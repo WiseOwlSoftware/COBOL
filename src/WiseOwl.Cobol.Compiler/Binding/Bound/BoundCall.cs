@@ -27,17 +27,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// recovered a literal from a computed operand took <c>(3)</c> for the literal 3 (a plain-group formal stored it).</para></summary>
 public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand? Value, bool Omitted = false)
 {
-    /// <summary>A <b>boolean-expression-1</b> argument (ISO §2023:14.9.4.2 Format 2; kb/Work PB238) — the third of
+    /// <summary>A <b>boolean-expression-1</b> argument (ISO §2023:14.9.4.2 Format 2) — the third of
     /// the BY CONTENT brace's four operand shapes, and the one the BY VALUE brace deliberately does not print.
     /// <para>It is its OWN value channel, not a spelling of <see cref="Value"/>: a boolean expression evaluates
     /// to a '0'/'1' bit-string value (§2023:8.8.2) whose length is fixed by §2023:8.8.2 GR10, never to an algebraic
     /// value, so it can neither be rendered by the numeric renderer nor stored by the numeric store. The exact
-    /// counterpart of <c>BoundInvokeArg.ContentBool</c>, which PB46 landed on the INVOKE side of the same rule;
+    /// counterpart of <c>BoundInvokeArg.ContentBool</c>, which serves the INVOKE side of the same rule;
     /// this slot is what closes §2023:14.9.4.3 SR17's third channel on the CALL side.</para>
     /// <para>BY CONTENT by construction — an expression has no storage to write back to.</para></summary>
     public BoundBoolExpr? ContentBool { get; init; }
 
-    /// <summary>An ADDRESS-IDENTIFIER argument (ISO §2023:14.9.4.3 SR3; kb/Work PB239) — §2023:8.4.3.1.2 identifier
+    /// <summary>An ADDRESS-IDENTIFIER argument (ISO §2023:14.9.4.3 SR3) — §2023:8.4.3.1.2 identifier
     /// Format 9, in its DATA arm (§2023:8.4.3.11, <c>ADDRESS OF identifier-1</c>). Its OWN value channel beside
     /// <see cref="Place"/> and <see cref="Value"/>, because it is neither: §2023:8.4.3.11.4 GR1 makes it "a unique data
     /// item of class pointer and category data-pointer", which has no storage of the program's to alias.
@@ -51,7 +51,7 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
 
     /// <summary>The PROGRAM arm of the same identifier Format 9 (§2023:8.4.3.13, <c>ADDRESS OF PROGRAM …</c>) —
     /// "a unique data item of class pointer and category program-pointer" (§2023:8.4.3.13.4 GR1), crossing exactly
-    /// as <see cref="DataAddress"/> does. kb/Work PB239.</summary>
+    /// as <see cref="DataAddress"/> does.</summary>
     public BoundProgramAddress? ProgramAddress { get; init; }
 
     /// <summary>The CORRESPONDING FORMAL PARAMETER (ISO §2023:14.2.3 GR2 — the positional correspondence), when the
@@ -62,7 +62,7 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
     /// NESTED phrase specified on the CALL statement", whose argument "is moved to this allocated record without
     /// conversion" — but ALSO a COMPUTE crossing the call site cannot see: a CALL by data-name or through a
     /// program-pointer that reaches a program the element has a program-specifier for. Those are landed at the activation
-    /// boundary through the formal's registered carrier instead (<c>ProgramTable.CallProgram</c>; kb/Work PB2549).</para>
+    /// boundary through the formal's registered carrier instead (<c>ProgramTable.CallProgram</c>).</para>
     /// <para>Set for a Format-2 CALL (AS NESTED or a program prototype whose §2023:12.3.8.4 GR10 details the group or the repository supplies) and
     /// for a user-defined FUNCTION reference. <c>CallEmitter.ArgText</c> reads it to perform GR9/GR10's COMPUTE
     /// and GR9's MOVE into a non-numeric formal's record on the ACTIVATING side, where
@@ -71,8 +71,7 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
 
     /// <summary>The argument's §2023:14.8.2 description (<c>ActivationDescriptions.OfCallArgument</c>) when the activated
     /// program is not a definition this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>
-    /// false): what §2023:14.9.4.4 GR3d compares with the activated program's registered formal at call initiation (kb/Work
-    /// PB165, PB2103). Null otherwise, and for an omitted argument.</summary>
+    /// false): what §2023:14.9.4.4 GR3d compares with the activated program's registered formal at call initiation. Null otherwise, and for an omitted argument.</summary>
     public WiseOwl.Cobol.Runtime.ActivationDescription? Description { get; init; }
 }
 
@@ -120,7 +119,7 @@ public sealed record BoundCallProgram(
     /// address, never a name string: a PROGRAM-POINTER CALL target (ISO §2023:14.9.4.3 SR1 — identifier-1 may
     /// reference a program-pointer data item; P10 Step 7) activates through <c>ProgramRegistry.CallPointer</c>,
     /// and — with <see cref="IsFunction"/> — a function-identifier written with function-pointer-name-1
-    /// (§2023:8.4.3.2.4 GR4/GR6c; kb/Work PB847) activates through <c>ProgramRegistry.CallFunctionPointer</c>. The
+    /// (§2023:8.4.3.2.4 GR4/GR6c) activates through <c>ProgramRegistry.CallFunctionPointer</c>. The
     /// category of the operand and <see cref="IsFunction"/> always agree; the emitter's ONE invocation renderer
     /// reads the flag pair.</summary>
     public bool IsPointerTarget { get; init; }
@@ -142,7 +141,7 @@ public sealed record BoundCallProgram(
     /// whose definition is in another group, GR10 c), a dynamic or pointer CALL), and §2023:14.9.4.4 GR3d — "the rules for
     /// conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply" to "the program being called" —
     /// is asked at run time against the activated element's registered formals: the site describes its operands
-    /// (<c>CallEmitter.DescribesOperands</c>; DESIGN-external-repository §4.2, kb/Work PB2103).</summary>
+    /// (<c>CallEmitter.DescribesOperands</c>; DESIGN-external-repository §4.2).</summary>
     public bool CalleeCompiledHere { get; init; }
 
     /// <summary>The RETURNING item's §2023:14.8.3 description (<c>ActivationDescriptions.OfPlace</c>) when
@@ -154,7 +153,7 @@ public sealed record BoundCallProgram(
 /// <summary><c>CANCEL {literal|identifier}…</c> (ISO §2023:14.9.5): each target's next CALL finds its initial state
 /// (GR3); contained programs cascade in reverse source order (GR4); open files close implicitly (GR9).
 /// <paramref name="RefusesEveryActiveProgram"/> is which edition's GR5 the statement obeys
-/// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.CancelRefusesEveryActiveProgram"/>; kb/Work PB5241): from 2002 a CANCEL of
+/// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.CancelRefusesEveryActiveProgram"/>): from 2002 a CANCEL of
 /// any active program raises EC-PROGRAM-CANCEL-ACTIVE; at 85 only one of a program called and not exited does, and a
 /// CANCEL of the run unit's main program, never called, takes no action (§1985:X.5.3.4 GR8).</summary>
 public sealed record BoundCancel(
@@ -181,8 +180,8 @@ public sealed record BoundGoback(Place? ReturningSource, BoundRaising? Raising =
     /// <summary>The move of <see cref="ReturningSource"/> into the program's procedure-division RETURNING item,
     /// BOUND through <c>MoveBinder.BindMoveOf</c> (<see cref="ImplicitMovePhrase.GobackReturning"/>) so the
     /// written GOBACK RETURNING gets the syntax screens and storage facts an explicit MOVE of the same pair does
-    /// (kb/Work PB880 — the emitter used to build it). Null when there is no RETURNING phrase, or when the
+    /// (the binder builds it, not the emitter). Null when there is no RETURNING phrase, or when the
     /// program has no RETURNING item: then the binder has folded <see cref="ReturningSource"/> into
-    /// <see cref="Status"/> (the extension's main-program exit status, kb/Work PB4335).</summary>
+    /// <see cref="Status"/> (the extension's main-program exit status).</summary>
     public BoundMove? ReturningMove { get; init; }
 }

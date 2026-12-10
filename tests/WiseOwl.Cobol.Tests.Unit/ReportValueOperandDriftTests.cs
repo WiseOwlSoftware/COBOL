@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SOURCE AND SUM CLAUSES SHARE ONE OPERAND PRODUCTION AND ONE ROUNDED PHRASE, AND THIS KEEPS THEM
-/// SHARING (kb/Work PB852 × PB883).
+/// SHARING.
 ///
 /// <para><b>The bug this guard is shaped from.</b> ISO §2023:13.18.53.2 (SOURCE) and §2023:13.18.54.2 (SUM) print the
 /// SAME operand brace — <c>{ identifier-1 | arithmetic-expression-1 }</c>, SUM adding <i>data-name-1</i>, which

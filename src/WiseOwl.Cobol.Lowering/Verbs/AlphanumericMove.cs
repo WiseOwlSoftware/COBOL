@@ -69,7 +69,7 @@ internal static class AlphanumericMove
 
     /// <summary>The value stored into <paramref name="target"/>, <c>MoveEmitter.ConvertSource</c>'s expression for <paramref name="sender"/> as nodes. A figurative constant and an
     /// <c>ALL literal</c> are the whole-width fill (§2023:8.3.3.6.4 GR2: repeated "until the size of the resultant string is greater than or equal to the number of character
-    /// positions in the associated data item"), the figurative's fill character being the receiver's character context's (§2023:14.9.25.4 GR7 Table 17; kb/Work PB442): they are
+    /// positions in the associated data item"), the figurative's fill character being the receiver's character context's (§2023:14.9.25.4 GR7 Table 17): they are
     /// stored as they stand. Every other sender is its characters fitted to the receiver's width by the runtime's store (§2023:14.9.25.4 GR6), justified on the right when the
     /// receiver is JUSTIFIED (§2023:13.18.32.4 GR1 and GR2). Null when a field has no tree.</summary>
     private static EmitExpr? Sent(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)

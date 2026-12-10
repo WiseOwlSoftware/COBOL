@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE EXACT INTRINSIC FAMILY ON THE EXACT WIDE INTERMEDIATE (kb/Work PB3953; docs/CONFORMANCE.md DOC-A.1-123): the bodies
+/// ⛔ THE EXACT INTRINSIC FAMILY ON THE EXACT WIDE INTERMEDIATE (docs/CONFORMANCE.md DOC-A.1-123): the bodies
 /// of ABS, SIGN, INTEGER, INTEGER-PART, FRACTION-PART, MOD, REM, MAX, MIN, ORD-MAX, ORD-MIN, SUM, RANGE, MEAN, MEDIAN and MIDRANGE
 /// over <see cref="CobolWide"/> values, for a call whose argument is an arithmetic expression whose exact value passes the
 /// <see cref="Int128"/> carrier (a nested product of 39 to 77 digits). They are the <c>…Scaled</c> bodies of
@@ -14,9 +14,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// implementor's (ISO/IEC 1989:2023 §2023:8.8.1.3), and so, by §2023:15.4.1, are "the characteristics and representation of the
 /// returned value". For that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and GnuCOBOL evaluates a function's argument
 /// expression into an arbitrary-precision temporary, so <c>FUNCTION ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is
-/// every digit of the 39-digit product. The argument used to reach these functions lowered to the 34-digit SDIDI by
-/// round-to-odd, and the function answered from that image: ABS showed <c>…100000</c> for <c>…000999</c> and
-/// <c>MOD (BIG * BIG * K3, 1000)</c> was 0 for 999.</para>
+/// every digit of the 39-digit product. An argument lowered to the 34-digit SDIDI by
+/// round-to-odd would make the function answer from that image: ABS would show <c>…100000</c> for <c>…000999</c> and
+/// <c>MOD (BIG * BIG * K3, 1000)</c> would be 0 for 999.</para>
 /// <para>Every constructive step is <see cref="CobolWide"/>'s own, which raises EC-SIZE-OVERFLOW rather than wrap (§2023:14.7.5
 /// case 5, A.1 item 179); the compiler routes a call here only when the arguments' digit bounds prove the work fits
 /// <see cref="CobolWide.MaxDigits"/> (<c>IntrinsicCarrierRules.WideLaneDigitBound</c>), so that raise is never reached on a
@@ -49,7 +49,7 @@ public static partial class CobolIntrinsics
         return integer;
     }
 
-    /// <summary>§2023:15.3 type 6 on an exact value whose scale only the run time knows (<see cref="CobolExact"/>, kb/Work PB4575): the
+    /// <summary>§2023:15.3 type 6 on an exact value whose scale only the run time knows (<see cref="CobolExact"/>): the
     /// wide arm of <see cref="IntegerArgWide"/> for a value on the wide form, <see cref="IntegerArgUnboundedDec"/> for one the SDIDI
     /// carries, so the integer keeps every digit the value has and the one integrality test applies to both.</summary>
     /// <remarks>A value at a scale of 0 or less is an integer already and is its own integer, even where its digits written out pass
@@ -71,12 +71,12 @@ public static partial class CobolIntrinsics
         return integer;
     }
 
-    // ⛔ THE UNARY EXACT FAMILY ON THE RUN-TIME-SCALED EXACT VALUE (kb/Work PB4575 review finding R1-2): ABS, SIGN, INTEGER,
+    // ⛔ THE UNARY EXACT FAMILY ON THE RUN-TIME-SCALED EXACT VALUE: ABS, SIGN, INTEGER,
     // INTEGER-PART and FRACTION-PART of an argument expression in which a wide value met an SDIDI operand (CobolExact). Their value is
     // the argument's own digits, so each keeps every one: a value on the wide form through the …Wide body at its run-time scale, an
     // SDIDI-carried one (past 77 digits) through the …Dec body over its own exact significand (Image IS the value then: TryWide
-    // fails at a positive scale only for an SDIDI value). Before them the argument entered as its 34-digit round-to-odd image, and
-    // INTEGER (P + 0.0E0) - P of a 39-digit P was the image's residue once the subtraction kept P exact.
+    // fails at a positive scale only for an SDIDI value). Passing the argument as its 34-digit round-to-odd image would make
+    // INTEGER (P + 0.0E0) - P of a 39-digit P the image's residue once the subtraction keeps P exact.
 
     /// <summary>ABS (§2023:15.7.4) of an exact value: its magnitude, the same precision.</summary>
     [GeneratedCodeCallable]

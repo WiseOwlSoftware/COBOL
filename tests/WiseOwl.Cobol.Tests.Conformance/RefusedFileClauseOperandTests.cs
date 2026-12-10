@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// KEY, START with no KEY phrase (a COBOL1756 "not implemented" warning, or GR8's "no RELATIVE KEY clause"), and the external
 /// file's "shall be an external data item" (COBOL1624) for a refused RELATIVE KEY, FILE STATUS or LINAGE operand.</para>
 /// <para>Each program below breaks exactly ONE rule, so its error list is exactly that one refusal, at every edition the program
-/// is otherwise legal at. The programs are fixed form: 85 defines no free form (kb/Work PB5754).</para>
+/// is otherwise legal at. The programs are fixed form: 85 defines no free form.</para>
 /// </summary>
 public sealed class RefusedFileClauseOperandTests
 {
@@ -339,7 +339,7 @@ public sealed class RefusedFileClauseOperandTests
            STOP RUN.
 """, edition, "COBOL1639");
 
-    // ── The refused clause hides no OTHER fault (kb/Work PB6041 review R1-1) ─────────────────────────────────────────────────────────
+    // ── The refused clause hides no OTHER fault ─────────────────────────────────────────────────────────
     // A refused key clause leaves out only what could be the refused key: a KEY operand outside the file's records can never be a key
     // (§1985:IX.2.7.3 SR2, §1985:IX.2.5.3 SR2), so READ's SR11 and START's SR6 are asked of it as if no clause were refused; and an
     // external describer's refused key is undecided in the agreement of the entries, its other keys still compared.
@@ -570,9 +570,9 @@ public sealed class RefusedFileClauseOperandTests
            STOP RUN.
 """;
 
-    /// <summary>kb/Work PB6473: ASSIGN USING resolves through the one clause-operand resolver, so an operand refused at capture is
-    /// that one verdict. The clause used to repeat the resolution by hand without the capture-refusal ask, and a reference-modified
-    /// operand (§2023:8.4.3.3.3 NOTE, COBOL2024) also drew SR7's COBOL1810 "no such data item is described". An ambiguous operand is
+    /// <summary>ASSIGN USING resolves through the one clause-operand resolver, so an operand refused at capture is
+    /// that one verdict. The clause does not repeat the resolution by hand without the capture-refusal ask, which would let a reference-modified
+    /// operand (§2023:8.4.3.3.3 NOTE, COBOL2024) also draw SR7's COBOL1810 "no such data item is described". An ambiguous operand is
     /// §2023:8.4.2.2.3 SR1's verdict alone (COBOL1639). The USING phrase is new in COBOL-2002.</summary>
     [Theory]
     [InlineData(2002, "WS-NAME OF TOP-A (1:4)", "COBOL2024")]

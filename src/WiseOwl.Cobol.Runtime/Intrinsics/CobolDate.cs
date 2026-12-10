@@ -123,9 +123,9 @@ public static class CobolDate
     /// legal); argument-3 in 1601..9999 (r4); argument-2+argument-3 in 1700..9999 (r6). Violations →
     /// EC-ARGUMENT-FUNCTION (§2023:15.3, default 0). maximum-year ≥ 1700, so truncating division ≡ the rule's
     /// FUNCTION INTEGER (floor).</summary>
-    // ⛔ OMITTED-NESS IS THE ARITY, NEVER A VALUE (fix-queue PB65). The previous single signature carried a
-    // `baseYear == 0` sentinel and resolved it to the clock year BEFORE the r4 range test, so a program that
-    // WROTE 0 — an r4 violation that must set EC-ARGUMENT-FUNCTION — was silently windowed against the
+    // ⛔ OMITTED-NESS IS THE ARITY, NEVER A VALUE. A single signature carrying a
+    // `baseYear == 0` sentinel would resolve it to the clock year BEFORE the r4 range test, so a program that
+    // WROTE 0 — an r4 violation that must set EC-ARGUMENT-FUNCTION — would be silently windowed against the
     // execution year instead. The renderer emits exactly the arguments present, so the arity is compile-time
     // fact: the two-argument overload IS the omitted form (argument-3 defaults per §2023:15.100.3 AR5 to the year of
     // FUNCTION CURRENT-DATE, read from the ONE injectable clock), and the three-argument overload validates
@@ -180,7 +180,7 @@ public static class CobolDate
         if (date is < 1 or > 999999)
             return Exceptions.ExceptionState.ArgumentError($"DATE-TO-YYYYMMDD argument-1 {date} is not a positive integer less than 1000000 (§2023:15.23.3 r1)");
         long y = YearToYyyyAt(date / 10000, off, baseYear);   // §2023:15.23.4 RV1 delegation
-        // ⛔ AN ERRORED DELEGATION RETURNS THE DOCUMENTED DEFAULT WHOLE (fix-queue PB65): the core's 0 is
+        // ⛔ AN ERRORED DELEGATION RETURNS THE DOCUMENTED DEFAULT WHOLE: the core's 0 is
         // never a legal windowed year, and composing mmdd onto it manufactured a value out of an evaluation
         // that raised EC-ARGUMENT-FUNCTION.
         return y == 0 ? 0 : y * 10000 + date % 10000;
@@ -213,8 +213,8 @@ public static class CobolDate
     /// (3) else the day subfield is not valid for the month of the year, Gregorian leap rules (r1c);
     /// (0) else valid (r1d). Codes confirmed by the informative D.31.3.8.</summary>
     /// <remarks>
-    /// ⛔ <b>THE PARAMETER IS <c>Int128</c> BECAUSE THIS FUNCTION IS TOTAL OVER THE INTEGERS</b> (kb/Work
-    /// PB254). §2023:15.90.3 AR1 is the WHOLE argument rule — "Argument-1 shall be an integer" — and it places no
+    /// ⛔ <b>THE PARAMETER IS <c>Int128</c> BECAUSE THIS FUNCTION IS TOTAL OVER THE INTEGERS</b>
+    /// §2023:15.90.3 AR1 is the WHOLE argument rule — "Argument-1 shall be an integer" — and it places no
     /// constraint on the VALUE; r1a is a CATCH-ALL ("less than 16 010 000 or greater than 99 999 999"), so
     /// every integer, however large, has a defined verdict. §2023:15.3's closing paragraph sets
     /// EC-ARGUMENT-FUNCTION only when "the evaluation of an argument results in an incorrect value for that
@@ -380,10 +380,10 @@ public static class CobolDate
 
     private static bool LongIsoYear(int y) => ISOWeek.GetWeeksInYear(y) == 53;   // §2023:15.3.1.7 — a "long" ISO year has 53 weeks
 
-    /// <summary>⛔ A SECONDS ARGUMENT WITH A TRAILING-P PICTURE HAS A NEGATIVE SCALE (kb/Work PB2633; PictureAnalyzer:
+    /// <summary>⛔ A SECONDS ARGUMENT WITH A TRAILING-P PICTURE HAS A NEGATIVE SCALE (PictureAnalyzer:
     /// scale = -trailingP): <c>PIC 9(3)PP</c> holding 36000 is the unscaled 360 at scale -2. Every body below that
-    /// splits the value with a power of ten reads it as whole seconds first - <c>Pow10.AsWide(-2)</c> used to answer 1
-    /// and FORMATTED-TIME rendered 00:06:00 for ten o'clock. Called AFTER the §2023:7.3.17.4 screen, so the value is a
+    /// splits the value with a power of ten reads it as whole seconds first - <c>Pow10.AsWide(-2)</c> would answer 1
+    /// and FORMATTED-TIME would render 00:06:00 for ten o'clock. Called AFTER the §2023:7.3.17.4 screen, so the value is a
     /// standard numeric time form (below 86 401 seconds) and the multiplication cannot leave the carrier.</summary>
     internal static void WholeSecondsAtScale(ref Int128 secUnscaled, ref int secScale)
     {
@@ -394,9 +394,9 @@ public static class CobolDate
 
     /// <summary>Emit a formatted value from integer date form + seconds-past-midnight (unscaled/scale) + a UTC
     /// offset in minutes (§2023:15.38–15.41). An OMITTED offset arrives as 0: §2023:15.40.3 AR7 / §2023:15.41.3 AR6 evaluate the
-    /// function "as though 0 were specified", so the omitted and the written 0 are one value on one path (kb/Work
-    /// PB2629: a separate "has offset" flag used to skip the UTC adjustment for the omitted form only, and the two
-    /// forms disagreed on the leap second). A date-only / time-only format ignores the components it does not
+    /// function "as though 0 were specified", so the omitted and the written 0 are one value on one path
+    /// (a separate "has offset" flag would skip the UTC adjustment for the omitted form only, and the two
+    /// forms would disagree on the leap second). A date-only / time-only format ignores the components it does not
     /// reference. An ill-formed format sets EC-ARGUMENT-FUNCTION and yields the §2023:15.3 default "".</summary>
     private static string EmitFormatted(string format, long integerDate, Int128 secUnscaled, int secScale,
                                         long offsetMinutes, bool leapSecond = false)
@@ -523,7 +523,7 @@ public static class CobolDate
            || OffsetOutOfRange("FORMATTED-TIME", "argument-3", offsetMinutes, "§2023:15.41.3 r4")
             // The predicate raised; this arm owes only the substituted result, and it READS the class rather
             // than spelling a literal (CONFORMANCE.md row DOC-A.1-90's zero-length class — the row names
-            // FORMATTED-TIME in it; kb/Work PB383, PB470).
+            // FORMATTED-TIME in it).
             ? Exceptions.ArgumentSubstitute.ZeroLength
             : EmitFormatted(format, 1, secUnscaled, secScale, offsetMinutes, leapSecond);
 
@@ -534,7 +534,7 @@ public static class CobolDate
 
     /// <summary>⛔ THE ONE reading of a WHOLE number of seconds past midnight as hours, minutes and seconds — shared by
     /// every function that shows a standard numeric time form (FORMATTED-TIME, FORMATTED-DATETIME, and
-    /// LOCALE-TIME-FROM-SECONDS, kb/Work PB1379): under <c>&gt;&gt;LEAP-SECOND ON</c> (§2023:7.3.17.4 GR4) a value in
+    /// LOCALE-TIME-FROM-SECONDS): under <c>&gt;&gt;LEAP-SECOND ON</c> (§2023:7.3.17.4 GR4) a value in
     /// [86 400, 86 401) is the day's leap second and IS the time 23:59:60 (§2023:15.3.3.3 — the seconds subfield may be
     /// 60); OFF never admits such a value (<see cref="SecondsOutOfStandardForm(string, string, CobolDec, bool)"/>
     /// has already refused it). LOCALE-TIME-FROM-SECONDS read 86 400 as <c>24:00:00</c> — a time the day does not
@@ -571,7 +571,7 @@ public static class CobolDate
 
     /// <summary>The SDIDI sibling of <see cref="SecondsOfReal"/>, scale 18 — the documented §2023:15.3.3.2 maximum
     /// fraction width (CONFORMANCE.md item 202). A magnitude the Int128 carrier cannot hold at scale 18 is past both
-    /// bounds and saturates by sign (it used to be EC-SIZE-OVERFLOW from the intermediate landing, a size error
+    /// bounds and saturates by sign (an intermediate landing would raise EC-SIZE-OVERFLOW, a size error
     /// where §2023:15.3 names EC-ARGUMENT-FUNCTION); below it, rounding toward negative infinity keeps the sign.</summary>
     [GeneratedCodeCallable]
     public static Int128 SecondsOfDec(CobolDec seconds) =>
@@ -585,23 +585,22 @@ public static class CobolDate
 
     /// <summary>The (unscaled, scale) form of the screen — the exact carrier's spelling of the SAME value, lifted
     /// through <see cref="CobolDec.From"/> (exact for every fixed-point operand, §2023:8.8.1.5.2 GR1) so that both
-    /// carriers ask ONE comparison and cannot drift in their answer or their message (kb/Work PB620; the PB32
-    /// lesson, where one rule written into two bodies was corrected in only one).</summary>
+    /// carriers ask ONE comparison and cannot drift in their answer or their message
+    /// (one rule written into two bodies is corrected in only one).</summary>
     private static bool SecondsOutOfStandardForm(string fn, string argName, Int128 secUnscaled, int secScale, bool leapSecond)
         => SecondsOutOfStandardForm(fn, argName, CobolDec.From(secUnscaled, secScale), leapSecond);
 
     /// <summary>§2023:15.41.3 AR3 / §2023:15.40.3 AR4: the seconds argument "shall be a value in STANDARD NUMERIC TIME FORM".
     /// The §2023:7.3.17 LEAP-SECOND directive defines that range — GR5 (OFF, the implied default): "greater than or
     /// equal to zero and less than 86,400"; GR4 (ON): "less than 86,401" — the compilation group's directive state
-    /// arrives as <paramref name="leapSecond"/> (kb/Work PB65; before it OFF was the only mode this compiler
-    /// supported). The bound is tied to the directive rather than to the number of seconds in a day, which is why
+    /// arrives as <paramref name="leapSecond"/>. The bound is tied to the directive rather than to the number of seconds in a day, which is why
     /// it is cited here rather than written as a bare 86400.
-    /// <para>Unenforced before this: a seconds argument of, say, 100000 produced <c>hh = 27</c> — a fabricated
+    /// <para>Without this screen a seconds argument of, say, 100000 would produce <c>hh = 27</c> — a fabricated
     /// time with no exception condition, the same failure mode as the offset bound below.</para>
     /// <para>⛔ The comparison is exact and is asked on the DECIMAL carrier:
-    /// <c>CobolDec.Compare</c> aligns at either operand's own exponent, so neither side is rescaled. It used to
+    /// <c>CobolDec.Compare</c> aligns at either operand's own exponent, so neither side is rescaled. It does not
     /// scale the BOUND up — <c>86 400 × 10^secScale</c> — which is exact only while that product fits
-    /// <see cref="Int128"/> and WRAPPED past secScale 33; scaling the VALUE down instead would truncate and
+    /// <see cref="Int128"/> and would WRAP past secScale 33; scaling the VALUE down instead would truncate and
     /// silently admit a fractional overshoot.</para></summary>
     private static bool SecondsOutOfStandardForm(string fn, string argName, CobolDec sec, bool leapSecond)
     {
@@ -623,7 +622,7 @@ public static class CobolDate
     /// <para>⛔ A RUN-TIME check, unlike its §2023:15.40.3 AR6 / §2023:15.41.3 AR5 sibling (COBOL1633, bind time): the
     /// offset is an ordinary numeric argument, so its VALUE is generally not known until execution. It was
     /// enforced NOWHERE — an offset of 5000 minutes formatted a nonsense zone with no exception condition, which
-    /// is the fabricated-value failure mode PB11 exists to close, not mere over-acceptance.</para></summary>
+    /// is the fabricated-value failure mode, not mere over-acceptance.</para></summary>
     private static bool OffsetOutOfRange(string fn, string argName, long offsetMinutes, string cite)
     {
         if (offsetMinutes is >= -1439 and <= 1439) return false;    // an omitted offset arrives as 0 (never Math.Abs: long.MinValue)
@@ -654,7 +653,7 @@ public static class CobolDate
     /// read through the run unit's injectable clock — the same seam CURRENT-DATE and SECONDS-PAST-MIDNIGHT read.
     /// Time accuracy (§2023:15.38.4 RV2 — implementor-defined, A.1 item 87 — docs/CONFORMANCE.md §7): the clock's TICK,
     /// 100 ns = 7 fraction digits, exactly SECONDS-PAST-MIDNIGHT's precision (item 171); the value is carried at 9
-    /// fraction digits (ticks × 100 — integer arithmetic, no binary64 on the way; kb/Work PB65), so a format's
+    /// fraction digits (ticks × 100 — integer arithmetic, no binary64 on the way), so a format's
     /// fraction field beyond the 7th digit renders zeros (§2023:15.3.3.2 admits up to 18).</summary>
     [GeneratedCodeCallable]
     public static string FormattedCurrentDate(string format)
@@ -671,8 +670,7 @@ public static class CobolDate
     /// be determined (§2023:15.92.4 — per-digit range narrowing: "20051314"/YYYYMMDD ⇒ 6, "15990316" ⇒ 2). On success
     /// fills the integer date form + seconds×10^f + fraction digit count.</summary>
     /// <remarks><para>⚠ TWO DETERMINATIONS LIVE ON THIS METHOD and both are written down at
-    /// <c>docs/CONFORMANCE.md</c> §3 <b>D-TFD1</b> / <b>D-TFD2</b> rather than left as behaviour (kb/Work
-    /// PB255).</para>
+    /// <c>docs/CONFORMANCE.md</c> §3 <b>D-TFD1</b> / <b>D-TFD2</b> rather than left as behaviour.</para>
     /// <list type="bullet">
     /// <item><b>argument-2 SHORTER than the format.</b> Each <c>pos >= data.Length</c> exit answers
     /// <c>data.Length + 1</c> — one position past the last, the position AT WHICH the error was detected.
@@ -740,9 +738,9 @@ public static class CobolDate
             };
             if (offZero && s.Field is Fld.OffHour or Fld.OffMinute) hi = 0;   // §2023:15.3.3.6.1 — zero sign ⇒ zero magnitude
 
-            // ⛔ WIDE accumulator (fix-queue PB65): the seconds FRACTION subfield may carry up to 18 digits
-            // (docs/CONFORMANCE.md item 202), and a 32-bit local wrapped modulo 2^32 before the widening
-            // assignment — SECONDS-FROM-FORMATTED-TIME at ten fractional digits was wrong by exactly that wrap.
+            // ⛔ WIDE accumulator: the seconds FRACTION subfield may carry up to 18 digits
+            // (docs/CONFORMANCE.md item 202), and a 32-bit local would wrap modulo 2^32 before the widening
+            // assignment — SECONDS-FROM-FORMATTED-TIME at ten fractional digits would be wrong by exactly that wrap.
             long val = 0;
             for (int k = 0; k < s.Width; k++)
             {
@@ -775,8 +773,8 @@ public static class CobolDate
         bool hasWeek = parsed.HasWeek, hasOrd = parsed.HasDayOfYear, hasCal = parsed.HasDayOfMonth;
         if (hasCal) integerDate = IntegerDateForm.Of(new DateTime(yy, mo, dm));
         else if (hasOrd) integerDate = IntegerDateForm.Of(new DateTime(yy, 1, 1).AddDays(doy - 1));
-        // ⛔ THE WEEK DATE IS COMPUTED IN INTEGER ARITHMETIC, NOT VIA ISOWeek.ToDateTime, AND THAT IS THE FIX
-        // (fix-queue PB23). `ISOWeek.ToDateTime(9999, 52, Saturday)` is 10000-01-01 and THROWS
+        // ⛔ THE WEEK DATE IS COMPUTED IN INTEGER ARITHMETIC, NOT VIA ISOWeek.ToDateTime.
+        // `ISOWeek.ToDateTime(9999, 52, Saturday)` is 10000-01-01 and THROWS
         // ArgumentOutOfRangeException — a raw CLR fault escaping from three intrinsics, where §2023:15.3 AR14 permits
         // only EC-ARGUMENT-FUNCTION or the implementor-defined result. The input is VALID (every §2023:15.3.1.7 subfield
         // rule is met), so the fault cannot be prevented by tightening the range table; the arithmetic must simply
@@ -826,7 +824,7 @@ public static class CobolDate
     /// <summary>SECONDS-FROM-FORMATTED-TIME (§2023:15.79): the hh/mm/ss subfields of a2 as (H*3600+M*60+S), scaled to
     /// the format's fractional-second count (the renderer supplies the matching result scale). Invalid → default 0.
     /// Int128, not long: a format may carry up to 18 fraction digits (CONFORMANCE.md item 202), and
-    /// 86 400 seconds scaled by 10^18 is 8.6E+22, past the 9.2E+18 a long holds - the product used to wrap silently.</summary>
+    /// 86 400 seconds scaled by 10^18 is 8.6E+22, past the 9.2E+18 a long holds - the product would wrap silently.</summary>
     [GeneratedCodeCallable]
     public static Int128 SecondsFromFormattedTime(string format, string data, int scale, bool leapSecond = false)
     {
@@ -929,7 +927,7 @@ public static class CobolDate
     /// and binary64 via CombinedDatetimeOutOfRangeReal): r1 bounds argument-1 to the §2023:15.5.2 integer date
     /// form and r2 requires argument-2 in standard numeric time form. Both are VALUE rules, so a
     /// violation is EC-ARGUMENT-FUNCTION with the §2023:15.3 documented default 0 — and the guard prologue mirrors
-    /// FormattedDatetime's (fix-queue PB65, the one-of-two-callers shape).</summary>
+    /// FormattedDatetime's (the one-of-two-callers shape).</summary>
     private static bool CombinedDatetimeOutOfRange(long integerDate, CobolDec seconds, bool leapSecond)
     {
         if (!IntegerDateForm.Contains(integerDate))

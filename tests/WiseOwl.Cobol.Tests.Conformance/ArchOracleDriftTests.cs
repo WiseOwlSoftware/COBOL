@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE ORACLE'S POPULATION IS THE SUITES' POPULATION (kb/Work PB2116; docs/rearchitecture/
+/// ⛔ THE ORACLE'S POPULATION IS THE SUITES' POPULATION (docs/rearchitecture/
 /// DESIGN-architecture-review.md §4): every <c>[PartitionedRowSource]</c> of this assembly is enrolled in
 /// <see cref="ArchOracle.Sources"/>, every row it yields is an oracle case (only the empty-manifest sentinel is not),
 /// two rows of one source are never one case, and an observation carries no machine-specific path or clock reading —
@@ -111,7 +111,7 @@ public sealed class ArchOracleDriftTests
         }
     }
 
-    /// <summary>THE PROGRAM DIGEST the differential carries a case on (kb/Work PB4333; scripts/gate_differential.py), over
+    /// <summary>THE PROGRAM DIGEST the differential carries a case on (scripts/gate_differential.py), over
     /// fresh compiles (never the cache): one program compiled in two directories is one digest, two programs are two; a
     /// compile that read the clock (FUNCTION WHEN-COMPILED) is named <see cref="ArchOracle.ClockProgram"/>, and one that
     /// read the environment (a <c>&gt;&gt;DEFINE … AS PARAMETER</c>, §2023:7.3.11.4 GR4) <see cref="ArchOracle.AmbientProgram"/>,
@@ -149,7 +149,7 @@ public sealed class ArchOracleDriftTests
             Assert.Equal(ArchOracle.ClockProgram, Observe(clock).Program);
             Assert.Equal(ArchOracle.AmbientProgram, Observe(ambient).Program);
             // A COPY of a text-name neither the scratch nor the working directory holds: the working directory's absent
-            // probe is recorded, portably (kb/Work PB4333 R2-2), so a library text appearing there later refuses the carry.
+            // probe is recorded, portably, so a library text appearing there later refuses the carry.
             var copied = Observe(copies);
             Assert.Contains(copied.Absent ?? [], p => p.Contains("PB4333ABSENT", StringComparison.OrdinalIgnoreCase)
                 && (p.StartsWith("<repo>/", StringComparison.Ordinal) || Path.IsPathRooted(p)));
@@ -165,7 +165,7 @@ public sealed class ArchOracleDriftTests
     /// <summary>THE TREE HASH AND THE ROSLYN-IL HASH FOLLOW THE PROGRAM (kb/Work PB6856; plan r2 W1-10). Both come from the one cold compile
     /// the observation makes: the same source twice is the same pair of 64-hex hashes; a program with another statement has another tree and
     /// another IL; a program that reads the compile clock has a real IL hash with its WHEN-COMPILED stamp masked, the same for two compiles at
-    /// two times and another for another statement (review R1-1: never a placeholder <c>--presentation</c> would accept a C# change on);
+    /// two times and another for another statement (never a placeholder <c>--presentation</c> would accept a C# change on);
     /// a refused program has no IL; and a comment line ahead of the source moves every line directive of the generated C# (so its text
     /// and its hash change) while the IL, which has no line numbers, is the hash it was: the proof
     /// <c>compare_oracle.py --presentation</c> accepts a presentation change on.</summary>
@@ -222,9 +222,8 @@ public sealed class ArchOracleDriftTests
     /// <summary>AN OBSERVATION IS THE SAME COLD OR WARM: the oracle observes a compile through the same
     /// path a case does (staged by <see cref="CompiledProgramCache.StageSource"/>, compiled by
     /// <see cref="CompiledProgramCache.Compile"/>), twice, of a program no store has seen. With the store on (every local
-    /// gate), the first compile used to MISS and record a read of its staged source under the store (so `ambient`), and
-    /// the second to HIT, whose result carries no recorded inputs (so a digest): gate run 000001-20261116T140220Z of
-    /// agent-a7ef6681efccf46e7. Every observation now compiles for real, and the store's staging directory, named by its
+    /// gate), a first compile that MISSed would record a read of its staged source under the store (so `ambient`), and
+    /// a second that HIT would carry no recorded inputs (so a digest). Every observation compiles for real, and the store's staging directory, named by its
     /// content, is the compile's own place.</summary>
     [Fact]
     public void AnObservation_IsTheSame_WhetherTheStoreIsColdOrWarm()

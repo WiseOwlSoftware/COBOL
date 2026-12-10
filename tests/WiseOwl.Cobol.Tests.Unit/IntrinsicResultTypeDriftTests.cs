@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// Keeps the ISO §15.x.1 RESULT-TYPE tables wired in, and keeps the population derived from the STANDARD rather
-/// than from anybody's memory (fix-queue PB15).
+/// than from anybody's memory.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// Nothing reminded anyone of the other TEN, and nothing could: a name list has no way to say what it omits.
 /// </para>
 /// <para>
-/// Measured 2026-08-04, every one a SILENT under-rejection — a national result mislabelled alphanumeric walks
+/// Every one is a SILENT under-rejection — a national result mislabelled alphanumeric walks
 /// straight through the §2023:14.9.25.3 Table-16 MOVE guard, so <c>MOVE FUNCTION TRIM(national-item) TO PIC X</c>
 /// compiled clean where the standard requires a diagnostic. Eight functions: TRIM, SUBSTITUTE, CONCAT,
 /// BASECONVERT and the four FORMATTED-*.
@@ -257,7 +257,7 @@ public sealed class IntrinsicResultTypeDriftTests
             + "does nothing.");
     }
 
-    /// <summary>The PB15 fixtures exist and are REGISTERED — an unregistered golden never runs.</summary>
+    /// <summary>The fixtures exist and are REGISTERED — an unregistered golden never runs.</summary>
     [Fact]
     public void ThePb15Fixtures_ExistAndAreRegistered()
     {

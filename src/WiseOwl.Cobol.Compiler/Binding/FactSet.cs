@@ -5,7 +5,7 @@ using System.Collections;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The APPEND view of a <see cref="FactSet{T}"/>: a pass that records facts of this set holds only this, so it can
-/// add a fact and do nothing else (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), kb/Work PB2296).</summary>
+/// add a fact and do nothing else (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).</summary>
 public interface IAppends<in T>
 {
     /// <summary>Record one fact. Recording a fact already recorded changes nothing.</summary>
@@ -24,7 +24,7 @@ public interface IReadsEarly<in T>
 
 /// <summary>The WHOLE read of a <see cref="FactSet{T}"/>: every fact the set will ever hold. It is legal only after the
 /// last phase that appends to the set (DESIGN-architecture-review §8.3 (1); <c>BindPipeline.ValidateDag</c> checks a pass's declared views against
-/// the phase order, kb/Work PB2352).</summary>
+/// the phase order).</summary>
 public interface IReads<T> : IReadOnlyCollection<T>
 {
     /// <summary>True when <paramref name="fact"/> is in the set.</summary>

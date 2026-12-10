@@ -39,7 +39,7 @@ public sealed class ArgumentSubstituteDriftTests
 {
     /// <summary>A <c>return</c> / lambda-body / ternary-arm whose whole value is a string literal of nothing but
     /// spaces — <c>return "";</c>, <c>return " ";</c>, <c>=&gt; "";</c>, a continuation line <c>? ""</c> or
-    /// <c>: " "</c>. Every one of the twelve sites PB470 converted matched one of these.</summary>
+    /// <c>: " "</c>. Every site that substitutes a blank result matches one of these.</summary>
     private static readonly Regex[] BannedSubstitute =
     [
         new(@"\breturn\s+""[ ]*""\s*[;,)]", RegexOptions.Compiled),
@@ -88,7 +88,7 @@ public sealed class ArgumentSubstituteDriftTests
     }
 
     /// <summary>⛔ THE WATCHDOG MUST BE SHOWN TO BITE (feedback: a passing check proves nothing if it never
-    /// looked at what changed). These are the VERBATIM pre-PB470 lines from the four LOCALE guards, the four
+    /// looked at what changed). These are the VERBATIM lines from the four LOCALE guards, the four
     /// CHAR / CHAR-NATIONAL guards and the FORMATTED-TIME ternary, beside the literals that are real results and
     /// must stay legal.</summary>
     [Fact]
@@ -96,9 +96,9 @@ public sealed class ArgumentSubstituteDriftTests
     {
         string[] banned =
         [
-            "            return \" \";",                                   // CHAR / CHAR-NATIONAL, pre-PB470
+            "            return \" \";",                                   // CHAR / CHAR-NATIONAL
             "            return \" \";                                      // EC default (§2023:15.3)",
-            "            return \"\";",                                     // LOCALE-DATE / LOCALE-TIME, pre-PB470
+            "            return \"\";",                                     // LOCALE-DATE / LOCALE-TIME
             "        if (SecondsOutOfStandardFormFor(\"LOCALE-TIME-FROM-SECONDS\", u, s, l)) return \"\";",
             "            ? \"\"",                                           // FORMATTED-TIME's ternary arm
             "            : \" \"",

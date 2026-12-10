@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE CANONICAL SIGNATURE IDENTITY AGREES WITH THE ONE SAME-SIGNATURE RELATION (DESIGN-external-repository §6.4, §17.2;
-/// kb/Work PB2103, PB4491). What a restricted program- or function-pointer may CONTAIN is bounded by its prototype's
+/// ⛔ THE CANONICAL SIGNATURE IDENTITY AGREES WITH THE ONE SAME-SIGNATURE RELATION (DESIGN-external-repository §6.4, §17.2).
+/// What a restricted program- or function-pointer may CONTAIN is bounded by its prototype's
 /// signature (ISO §2023:13.18.60.4 GR25: "the address of a program with the same signature as that identified by the specified
 /// program-prototype-name"; GR26 its function twin), and the run-time relations compare the identity a description carries,
 /// so <c>PrototypeSignatures.Identity</c> must name two prototypes alike exactly when
@@ -374,14 +374,14 @@ public sealed class SignatureIdentityDriftTests
         Assert.NotEqual(ids["PBASE"], ids[variant]);
     }
 
-    /// <summary>⛔ A POINTER FORMAL IS DESCRIBED BY THE PROTOTYPE ITS TO PHRASE NAMES (kb/Work PB4491; docs/CONFORMANCE.md
+    /// <summary>⛔ A POINTER FORMAL IS DESCRIBED BY THE PROTOTYPE ITS TO PHRASE NAMES (docs/CONFORMANCE.md
     /// D-RP1): §2023:13.7.3 SR2 matches "the description of the formal parameters", and a restricted pointer's description is its
     /// USAGE clause, whose TO phrase §2023:14.8.2.3.2 and §2023:8.5.3.1 compare by name. So a pointer restricted to PBASE and one
     /// restricted to QBASE are two signatures although PBASE and QBASE are one, two prototypes that name each other (QODD,
     /// QEVEN) are two signatures, and neither is the self-referring PSELF. The type declaration a typed pointer formal
     /// references is in the signature too (§2023:8.13: "type declarations required for the description of parameters"), and
     /// §2023:8.5.3.1 makes two of them equivalent only under one type-name, so TO PBASE through PT and through QPT are two
-    /// signatures (branch review R1-1 of kb/Work PB4491).</summary>
+    /// signatures.</summary>
     [Fact]
     public void APointerFormal_IsIdentifiedByThePrototypeItsToPhraseNames()
     {

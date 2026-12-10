@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// An implementor setting the runtime cannot read stops the run, naming the variable, its value and what it accepts
-/// (<see cref="EnvironmentSetting"/>, kb/Work PB5918); an unset or blank one is the setting's default. Every case reads a
+/// (<see cref="EnvironmentSetting"/>); an unset or blank one is the setting's default. Every case reads a
 /// VALUE, never the process environment: an unreadable value set there would stop each run unit that another test class
 /// starts meanwhile.
 /// </summary>

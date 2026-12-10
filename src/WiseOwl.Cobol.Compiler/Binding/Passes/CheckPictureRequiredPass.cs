@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <see cref="DataItem.Pic"/>.</para>
 ///
 /// <para><b>ISO §2023:13.18.40.3 SR1</b>, its whole text: "The PICTURE clause may be specified only at the
-/// elementary level." — <i>has a PICTURE ⇒ elementary</i>, the converse, added by kb/Work PB527. The two are
+/// elementary level." — <i>has a PICTURE ⇒ elementary</i>, the converse. The two are
 /// one rule about one thing (WHERE a PICTURE clause may stand) and they need the same fact to be decidable —
 /// whether the entry has subordinates — which is why they live in one pass and share
 /// <see cref="DataItem.HasSubordinates"/>. Neither can be asked at entry bind: the subordinate entries are not parsed
@@ -39,16 +39,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 ///   01 N PIC X(4).
 ///   …  MOVE "ABCD" TO M
 /// </code>
-/// M is elementary (nothing is subordinate to it) and has no PICTURE, so it is SR8-nonconforming; the compiler
-/// answered with a stack trace and no diagnostic. It is the same hole the PB487 catch-all reached through
-/// <c>01 M MESSAGE-TAG.</c>, but it is reachable WITHOUT the catch-all, which is why closing the §2023:13.16.2 clause
-/// list does not close it.
+/// M is elementary (nothing is subordinate to it) and has no PICTURE, so it is SR8-nonconforming; without this guard the compiler
+/// would answer with a stack trace and no diagnostic. The same hole opens through <c>01 M MESSAGE-TAG.</c>, but it is
+/// reachable WITHOUT any catch-all usage, which is why closing the §2023:13.16.2 clause list does not close it.
 ///
 /// <para><b>Where the picture-less usages are handled instead.</b> §2023:13.16.3 SR8's own first sentence exempts
 /// binary-char/short/long/double, float-short/long/extended, index, message-tag, object reference, pointer,
 /// function-pointer and program-pointer — for those <c>BindEntry</c> SYNTHESIZES a <see cref="PicInfo"/>, and
 /// SR9's VALUE-implied PICTURE arrives with one too, synthesized by <c>SynthesizeImpliedPictures</c> two passes
-/// earlier (kb/Work PB504/PB831; <c>DataBinder.ImpliedPicture.cs</c>). So the test here is simply "elementary and
+/// earlier (<c>DataBinder.ImpliedPicture.cs</c>). So the test here is simply "elementary and
 /// still no Pic after every synthesis and inheritance pass has run", which is exactly the population SR8 governs
 /// and needs no second copy of the exemption list — and no carve-out of any kind — to maintain.</para>
 ///
@@ -84,7 +83,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     /// <para>Reported over <see cref="DataBinder.ConformanceForest"/> (a defective TYPEDEF template is named once, at the
     /// entry the programmer must change) and RECOVERED over <see cref="DataBinder.CompositionForest"/> (every clone
     /// <c>ExpandTypes</c> made is repaired too). The recovery clears the clause, never the subordinates: for
-    /// PICTURE that makes the entry the group its hierarchy declares (kb/Work PB527 — the model cannot hold an
+    /// PICTURE that makes the entry the group its hierarchy declares (the model cannot hold an
     /// entry that is both), and for JUSTIFIED / BLANK WHEN ZERO it drops a flag no group consumer may read.</para></summary>
     private static void CheckElementaryOnlyClauses(DataBinder binder)
     {
@@ -141,14 +140,14 @@ internal sealed class CheckPictureRequiredPass : IBindPass
         foreach (var item in binder.ConformanceForest())
         {
             if (!item.IsPictureLessLeaf) continue;
-            // ⛔ NO CARVE-OUT, AND THE ABSENCE IS THE POINT (kb/Work PB504/PB831). SR8 defers to SR9 in its own
+            // ⛔ NO CARVE-OUT, AND THE ABSENCE IS THE POINT. SR8 defers to SR9 in its own
             // words — "except as indicated in Syntax rule 9" — and SR9 is APPLIED, not excused: the
             // SynthesizeImpliedPictures pass gives every entry inside SR9's grant the PICTURE the rule implies
-            // (DataBinder.ImpliedPicture.cs), so such an entry is no longer a picture-less leaf and this guard
+            // (DataBinder.ImpliedPicture.cs), so such an entry is not a picture-less leaf and this guard
             // never sees it. The FIGURATIVE case rides the same synthesis (§2023:8.3.3.1 makes a figurative constant a
-            // literal; §2023:8.3.3.6.4 GR3 b/c supply the length SR9 takes "as specified in 8.3.3"), so the former
-            // exemption — which let `01 G VALUE ALL "AB".` fall to the ONE-CHARACTER recovery item and store "A",
-            // a silent wrong answer — is gone rather than widened. What remains here is exactly SR8's own
+            // literal; §2023:8.3.3.6.4 GR3 b/c supply the length SR9 takes "as specified in 8.3.3"), so no
+            // exemption exists: one would let `01 G VALUE ALL "AB".` fall to the ONE-CHARACTER recovery item and
+            // store "A", a silent wrong answer. What remains here is exactly SR8's own
             // population: a numeric literal VALUE (`01 F VALUE 42.`), the class-pointer figurative NULL, a
             // zero-length literal (SR9 excludes it by name), a Format-2 table VALUE (SR9 grants only the
             // data-item format), and an entry with no VALUE clause at all.

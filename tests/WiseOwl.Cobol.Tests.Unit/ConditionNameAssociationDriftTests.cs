@@ -204,8 +204,8 @@ public sealed class ConditionNameAssociationDriftTests
     /// group is a group item whose data description has at least one dynamic-length elementary item or
     /// dynamic-capacity table as a subordinate item." The standard names the occurs-depending-on group
     /// separately wherever it means it, so reading ODO into h) would reject a shape COBOL-85 programs are full
-    /// of. The PB488 finding's own probe for h) used an ODO table and so measured the wrong construct; this is
-    /// the pin that the implementation did not inherit that mistake.</summary>
+    /// of. A probe for h) that uses an ODO table measures the wrong construct; this is
+    /// the pin that the implementation does not make that mistake.</summary>
     [Fact]
     public void OccursDependingOnGroupIsNotAVariableLengthGroup()
     {

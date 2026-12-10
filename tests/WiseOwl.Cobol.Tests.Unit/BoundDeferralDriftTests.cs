@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ kb/Work PB909 — <c>BoundUnsupported</c>'s TWO JOBS, split into two TYPES. The deferral carrier meant both
+/// ⛔ <c>BoundUnsupported</c>'s TWO JOBS, split into two TYPES. The deferral carrier meant both
 /// "WiseOwl COBOL has not built this" and "no general format prints this", so an ungrammatical statement and a
 /// missing feature looked the same: INSPECT … REPLACING TRAILING and SEARCH … NOT AT END compiled with a
 /// COBOL1756 warning and aborted the run unit, where ISO §2023:4.2.2 ¶2 owes a compile-time indication of
@@ -72,9 +72,9 @@ public sealed class BoundDeferralDriftTests
 
     /// <summary>The refusal cannot be constructed around its diagnostic: no public or internal constructor, and
     /// <see cref="BoundRejected.Report"/> (a descriptor), <see cref="BoundRejected.Reported"/> (a callee
-    /// reported; the statement funnel verifies it — kb/Work PB1029) and <see cref="BoundRejected.OnRefusedClause"/> (a file
+    /// reported; the statement funnel verifies it) and <see cref="BoundRejected.OnRefusedClause"/> (a file
     /// control entry clause the statement rests on was refused where it is written; the compile-wide backstop verifies an error
-    /// exists — kb/Work PB6041) are the only factories.</summary>
+    /// exists) are the only factories.</summary>
     [Fact]
     public void BoundRejected_IsObtainableOnlyThroughReport()
     {
@@ -133,7 +133,7 @@ MAIN.
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
     }
 
-    /// <summary>The three Report Writer operand rules that used to stage a deferral naming their own syntax rule:
+    /// <summary>The three Report Writer operand rules stage no deferral naming their own syntax rule:
     /// INITIATE §2023:14.9.21.3 SR1 and TERMINATE §2023:14.9.46.3 SR1 ("Report-name-1 shall be defined by a report
     /// description entry in the report section") and GENERATE §2023:14.9.16.3 SR1/SR2 (a detail report group, or a
     /// report). <c>ReportGroupResolution.Match.None</c> is undiagnosed by contract, so the GENERATE arm is the
@@ -195,7 +195,7 @@ PROCEDURE DIVISION.
     }
 
     /// <summary>The funnel's classification of an unresolvable operand: a subscript on a non-table item is
-    /// COBOL2096 (§2023:8.4.2.3.3 SR2), and the INSPECT whose identifier-1 it was used to ALSO announce "not
+    /// COBOL2096 (§2023:8.4.2.3.3 SR2), and the INSPECT whose identifier-1 it is, which does not ALSO announce "not
     /// implemented". A statement whose bind already drew an error makes no claim about the compiler.</summary>
     [Fact]
     public void RefusedOperand_DrawsNoDeferralAnnounce()
@@ -210,8 +210,7 @@ PROCEDURE DIVISION.
     /// <summary>And the other half, which a compiler that refused everything would fail: legal source the
     /// compiler has not built still COMPILES and still announces itself (INSPECT … FOR ALL LINAGE-COUNTER, a special
     /// register in a position the resolver routes none to — <c>StatementDeferralAnnounceDriftTests</c> keeps the
-    /// account of the exemplars this fixture has had: a SEARCH ALL of a nested OCCURS DYNAMIC table until kb/Work
-    /// PB3365, the table SORT keyed on a REDEFINES view until kb/Work PB599).</summary>
+    /// account of the exemplars this fixture draws on).</summary>
     [Fact]
     public void GenuineDeferral_StillCompiles_AndAnnounces()
     {
@@ -241,7 +240,7 @@ SKIPPER.
         Assert.Contains(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
     }
 
-    /// <summary>kb/Work PB938 — a test that PINS a capability limit is a decision about the standard. Now that the
+    /// <summary>A test that PINS a capability limit is a decision about the standard. Now that the
     /// deferral has one code of its own (COBOL1756 means "WiseOwl COBOL has not built this" and nothing else), a
     /// NEGATIVE golden expecting it would be asserting that the standard refuses what only this compiler does —
     /// the `pb17-function-subscript-varying-by` shape, which held conforming source as a rejection for months

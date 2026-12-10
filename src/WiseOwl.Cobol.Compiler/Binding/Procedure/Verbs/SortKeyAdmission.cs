@@ -20,10 +20,10 @@ internal enum SortKeyRules
 /// <summary>⛔ THE ONE KEY-ADMISSIBILITY PREDICATE of the sort-merge verbs: which data items
 /// may be a KEY, asked of the DATA DESCRIPTION alone, by the three statements that name keys. The rule is printed
 /// three times — §2023:14.9.40.3 SR6 (SORT Format 1), §2023:14.9.40.3 SR14 (Format 2) and §2023:14.9.24.3 SR4 (MERGE) — and each
-/// copy lists the same four shapes in slightly different words, so the statements used to enforce whichever one
-/// they remembered: the file verbs asked only whether the key had a character image (which happens to catch a
-/// dynamic-length item, and with the wrong diagnosis), the table sort asked nothing at all, and a BOOLEAN key, a
-/// POINTER key and an occurs-depending group key compiled clean in every one of them. Written once, here, so a fourth
+/// copy lists the same four shapes in slightly different words, so the statements would enforce whichever one
+/// they remembered: the file verbs would ask only whether the key has a character image (which happens to catch a
+/// dynamic-length item, and with the wrong diagnosis), the table sort would ask nothing at all, and a BOOLEAN key, a
+/// POINTER key and an occurs-depending group key would compile clean in every one of them. Written once, here, so a fourth
 /// shape is one arm and the three callers cannot drift apart.
 /// <para>The arms, with the rule each is:</para>
 /// <list type="bullet">
@@ -55,8 +55,8 @@ internal static class SortKeyAdmission
         _ => edition.Cite("§1985:XI.4.1.3 SR4", "ISO §2023:14.9.24.3 SR4"),
     };
 
-    /// <summary>The lettered sub-rule of the key rule that is the same obligation in both printings, in the edition in force
-    /// (kb/Work PB4950): COBOL-85 letters the record-membership rule a), the group-with-ODO rule c), the OCCURS rule e) and the
+    /// <summary>The lettered sub-rule of the key rule that is the same obligation in both printings, in the edition in force:
+    /// COBOL-85 letters the record-membership rule a), the group-with-ODO rule c), the OCCURS rule e) and the
     /// minimum-record-size rule f); 2023 letters them a), d), b) and f), and g).</summary>
     public static string Occurs(EditionInfo edition) => edition.Cite("e)", "b) and f)");
 
@@ -75,7 +75,7 @@ internal static class SortKeyAdmission
         // SR6 b) / f): subject to OCCURS — its own entry or any entry above it. The file verbs only (see the type).
         if (rules != SortKeyRules.TableSort && key.IsTableElement)
         {
-            // The level nearest the key — the table levels come from DataItem (the one arity walk, kb/Work PB877).
+            // The level nearest the key — the table levels come from DataItem (the one arity walk).
             var n = key.SubscriptLevels()[^1];
             return $"{verb} key '{name}' is "
                 + (ReferenceEquals(n, key) ? "described with an OCCURS clause" : $"subordinate to '{n.CobolName ?? n.ClrName}', "
@@ -101,7 +101,7 @@ internal static class SortKeyAdmission
         };
         // SR14 c) does not list message-tag, but a key is ORDERED and §2023:8.8.4.2.14 defines the message-tag comparison for
         // equality alone ("may be compared with another operand of class message-tag"; a tag has no order), so the table
-        // form is refused on that ground (kb/Work PB4740 review R1-3).
+        // form is refused on that ground.
         if (cls == "message-tag" && rules == SortKeyRules.TableSort)
             return $"{verb} key '{name}' is of class message-tag, which has no ordering: a message-tag operand "
                 + "\"may be compared with another operand of class message-tag\" for equality only, and a sort key "
@@ -112,7 +112,7 @@ internal static class SortKeyAdmission
                 + $"\" ({clause} c))";
 
         // An index data item: a KEY phrase references its key explicitly, and no edition's list of the contexts an index
-        // data item may be referenced in names a sort or merge key (§2023:13.18.60.3 SR10; §1985:VI.5.14.3 SR5; kb/Work PB5188).
+        // data item may be referenced in names a sort or merge key (§2023:13.18.60.3 SR10; §1985:VI.5.14.3 SR5).
         if (!key.IsGroup && IntrinsicArgumentRules.ClassOfItem(key) == CobolClass.Index)
             return $"{verb} key '{name}' is an index data item: "
                 + edition.Cite(

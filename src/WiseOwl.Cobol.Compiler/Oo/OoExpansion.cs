@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ PARAMETERIZED CLASSES AND INTERFACES ARE EXPANDED, NOT GENERIC (kb/Work PB759; OO deep-dive D12).
+/// ⛔ PARAMETERIZED CLASSES AND INTERFACES ARE EXPANDED, NOT GENERIC (OO deep-dive D12).
 ///
 /// <para><b>The rule.</b> ISO §2023:9.3.12: "A parameterized class is a generic or skeleton class that has formal
 /// parameters that will be replaced by one or more object-class-names or interface-names. When it is expanded by
@@ -54,7 +54,7 @@ using WiseOwl.Cobol.Runtime;
 /// paragraph") leaves it no other use. It is kept out of the class table and recorded as parameterized, so
 /// <see cref="OoNameResolution.Resolve"/> can name GR1 when some other position writes it. It is still a class or
 /// interface definition, so it BINDS as itself for its own rules — its data, environment and method headers, with each
-/// formal resolving as a formal (kb/Work PB2051; <c>OoDriver.BindParameterized</c>).</para>
+/// formal resolving as a formal (<c>OoDriver.BindParameterized</c>).</para>
 ///
 /// <para><b>It is published, and another group's is expanded.</b> A group built with <c>--repository-update on</c> publishes each
 /// definition as a SKELETON (<see cref="SkeletonSource"/>; <c>OoEmitter.EmitSkeletonUnit</c>): its text after text manipulation, its
@@ -62,7 +62,7 @@ using WiseOwl.Cobol.Runtime;
 /// is read from the external repository (<see cref="IOoImporter.Skeleton"/>) and lexed again from that recorded text
 /// (<c>FragmentParse.ParseUnit</c>), then expanded exactly as a written skeleton is. Which assembly an expansion lives in, and whether
 /// one that already exists is the class, is decided once the group is bound (<c>ExpansionPlacementPass</c>): an expansion's meaning is
-/// the published surface of everything it names, which exists only then (DESIGN-external-repository §10.5; kb/Work PB2104).</para>
+/// the published surface of everything it names, which exists only then (DESIGN-external-repository §10.5).</para>
 /// </summary>
 internal static class OoExpansion
 {
@@ -191,7 +191,7 @@ internal static class OoExpansion
         var outInterfaces = new List<Core.InterfaceDefinitionContext>(plainInterfaces);
         foreach (var x in order)
         {
-            // Who answers for the expansion's text (DiagnosticRegion; kb/Work PB4469, PB4483): a skeleton written in this group is the
+            // Who answers for the expansion's text (DiagnosticRegion): a skeleton written in this group is the
             // user's text, reported where the user wrote it; one read from the repository is reported at the EXPANDS entry.
             var region = x.Of.Source?.From is null ? new DiagnosticRegion(x.Name)
                 : new DiagnosticRegion(x.Name, new DiagnosticCursor(x.Entry.Start.Line, x.Entry.Start.Column));
@@ -270,7 +270,7 @@ internal static class OoExpansion
             // §2023:12.3.8.3 SR12 / SR13: a parameter-name is a user-defined word (§2023:8.3.2.2) in the scope
             // of this definition's REPOSITORY paragraph, so one its FUNCTION … INTRINSIC specifier identifies is
             // refused — through the one declaration funnel, in a scope of its own: the binder that binds the definition
-            // as itself (OoDriver.BindParameterized, kb/Work PB2051) declares the formal's class-specifier as an
+            // as itself (OoDriver.BindParameterized) declares the formal's class-specifier as an
             // object-class-name, and one word is only one type of user-defined word in a scope (§2023:8.3.2.2).
             new DataBinder(edition) { CobolWords = words }
                 .Words.DeclareParameterNames(RepositoryScope.RepositoryEntries(env), formals);
@@ -463,7 +463,7 @@ internal static class OoExpansion
     /// and SR7 name where the actuals are defined, GR1, GR5 and GR8 what the phrase does); the parameterized classes and interfaces are
     /// §2023:9.3.12 and §2023:9.3.13 (§2002:9.3.12, §2002:9.3.13, §2014:9.3.12, §2014:9.3.13), and the name's uniqueness is the scope of class-names and interface-names with the user-defined
     /// words (§2002:8.4.5.3 and §2002:8.3.1.1.1, §2014:8.4.5.3 and §2014:8.3.1.1.1, §2023:8.4.6.4 and §2023:8.3.2.2). Object orientation
-    /// came with COBOL-2002 (COBOL-85 refuses it, COBOL0900), so its rule stands for COBOL-85 (<c>CiteRuleFrom2002</c>, kb/Work PB6175).</summary>
+    /// came with COBOL-2002 (COBOL-85 refuses it, COBOL0900), so its rule stands for COBOL-85 (<c>CiteRuleFrom2002</c>).</summary>
     private static class ExpandsCitations
     {
         /// <summary>SR4 (a class) or SR7 (an interface): the actuals are defined in the same REPOSITORY paragraph.</summary>
@@ -504,7 +504,7 @@ internal static class OoExpansion
     /// only where <c>ParameterNameAppearsOnceInUsingClause</c> is active), where a formal may stand (<see cref="Placement"/>,
     /// worded with <see cref="ClassNameKind"/>: COBOL-2002 and COBOL-2014 say "class-name", COBOL-2023 "object-class-name") and
     /// no EXPANDS phrase in the definition's own REPOSITORY paragraph (<see cref="NoExpands"/>). COBOL-85 has no object
-    /// orientation (refused COBOL0900), so a rule of COBOL-2002 stands for it (<c>CiteRuleFrom2002</c>, kb/Work PB6175).</summary>
+    /// orientation (refused COBOL0900), so a rule of COBOL-2002 stands for it (<c>CiteRuleFrom2002</c>).</summary>
     private readonly record struct HeaderRules(string Declared, string Repeated, string Placement, string NoExpands, string ClassNameKind)
     {
         public static HeaderRules Of(EditionInfo e, bool isInterface) => new(
@@ -520,7 +520,7 @@ internal static class OoExpansion
 
     /// <summary>Whether the terminal <paramref name="t"/> is a user-defined-word occurrence, the one kind of occurrence of a formal
     /// parameter-name an expansion replaces (§2023:12.3.8.4 GR5 / GR8 "each specification of the formal parameter";
-    /// <c>SubstitutedTokens</c>) and so the one kind that is a reference to a formal (<c>AddSkeleton</c>, kb/Work PB5753).</summary>
+    /// <c>SubstitutedTokens</c>) and so the one kind that is a reference to a formal (<c>AddSkeleton</c>).</summary>
     private static bool IsUserWordOccurrence(ITerminalNode t) => t.Parent is Core.CobolWordContext || t.Symbol.Type == CobolLexer.IDENTIFIER;
 
     /// <summary>The user-defined-word occurrences (<see cref="IsUserWordOccurrence"/>) in <paramref name="definition"/>, in order,

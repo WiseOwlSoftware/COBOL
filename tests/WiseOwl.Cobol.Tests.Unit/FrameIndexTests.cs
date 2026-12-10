@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO READ OF A RECORD VARYING FILE HOLDS ONE OFFSET PER RECORD (kb/Work PB3350;
+/// ⛔ NO READ OF A RECORD VARYING FILE HOLDS ONE OFFSET PER RECORD (
 /// docs/rearchitecture/DESIGN-runtime-library.md 2.2.3). <c>RecordFraming.FrameStarts</c> built a <c>List&lt;long&gt;</c> of
 /// every frame's start — kept for the life of the OPEN by a backward READ, and built in full only to be counted by
 /// <c>CountRecords</c>. The count is now <c>RecordFraming.CountFrames</c> (stores nothing) and the start of a frame is
@@ -213,7 +213,7 @@ public sealed class FrameIndexTests
     [Fact]
     public void AWindowBuildThatThrows_LeavesNoTornWindowBehind()
     {
-        // kb/Work PB3350 review R1-1. A host read that throws while the window is rebuilt for another span must not leave the
+        // A host read that throws while the window is rebuilt for another span must not leave the
         // old span's window claimed with slots holding the new span's starts: the next ask for the old span would then answer
         // another record's start, with status 00. §2023:14.9.30.4 GR21c: the position names the record before the current one.
         const int Stride = 4;

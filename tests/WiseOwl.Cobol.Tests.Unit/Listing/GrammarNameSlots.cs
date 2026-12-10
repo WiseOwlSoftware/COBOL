@@ -42,7 +42,7 @@ internal sealed record NameSlotFinding(string Rule, IReadOnlyList<NameSlot> Slot
 ///     class (and the classes of its labelled alternatives) whose name has a classifying prefix (<see cref="Prefixes"/>).
 ///     ANTLR generates one field per label NAME, so a label reused on two slots, or a slot with no label, makes
 ///     M &lt; N; a classified label on an element that is no slot makes M &gt; N.</item>
-///   <item>The comparison is ELEMENT BY ELEMENT, not of the two counts (listing step 7 review lead R1-1): each slot is keyed by
+///   <item>The comparison is ELEMENT BY ELEMENT, not of the two counts: each slot is keyed by
 ///     the element it crosses into (the rule, or "a token" for an alternative-of-a-slot token) and each classified field by the
 ///     element its generated type holds (the rule whose context it is, or "a token" for an <c>IToken</c>), and the two multisets
 ///     must be equal. A classified label left on an element that is no slot can then never hide an unlabelled slot of the same

@@ -80,14 +80,14 @@ public sealed class ReferenceFormatMap
     /// a <c>&gt;&gt;SOURCE FORMAT</c>, <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> line — ascending, whether or not it
     /// changed the format. What decides whether a §2023:14.9.28.4 GR14 implicit PUSH ALL / POP ALL bracket can matter to the
     /// normalizer at all: a bracket that encloses no such line restores exactly the format it saved
-    /// (<see cref="ImplicitFormatOps.Place"/>; kb/Work PB1066).</summary>
+    /// (<see cref="ImplicitFormatOps.Place"/>).</summary>
     public IReadOnlyList<int> DirectiveLines => _directiveLines;
 
     /// <summary>Whether 1-based physical <paramref name="line"/> of this text is a written <c>&gt;&gt;SOURCE FORMAT</c>,
     /// <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> line (<see cref="DirectiveLines"/>). The conversion DISCARDS a
     /// <c>&gt;&gt;SOURCE FORMAT</c> line (§2023:6.5 GR1) and leaves a blank one in its place, so a later stage that must ask
-    /// whether a blank line is one — the COPY or REPLACE statement a directive interrupts (§2023:7.3.3 SR8b), kb/Work
-    /// PB1353 — asks the line's origin here.</summary>
+    /// whether a blank line is one — the COPY or REPLACE statement a directive interrupts (§2023:7.3.3 SR8b) — asks
+    /// the line's origin here.</summary>
     public bool HoldsDirectiveAt(int line) => Array.BinarySearch(_directiveLines, line) >= 0;
 
     /// <summary>A text read in <paramref name="initialFixed"/> from line 1 — <paramref name="detected"/> when no
@@ -127,7 +127,7 @@ public sealed class ReferenceFormatMap
 
     /// <summary>The 0-based index into the EXPANDED text of 1-based physical <paramref name="line"/>
     /// (<see cref="PhysicalText"/>, tabs expanded) of the character at 0-based PHYSICAL <paramref name="column"/>, the
-    /// column a source map names (<see cref="Common.SourcePoint"/>; kb/Work PB5503). A line that is not one of this text's
+    /// column a source map names (<see cref="Common.SourcePoint"/>). A line that is not one of this text's
     /// reads the column as it is.</summary>
     public int ExpandedIndexAt(int line, int column)
         => line >= 1 && line <= _columns.Length ? _columns[line - 1]?.ToExpanded(column) ?? column : column;
@@ -136,7 +136,7 @@ public sealed class ReferenceFormatMap
     /// in the expanded text of 1-based physical <paramref name="line"/> (<see cref="PhysicalText"/>, tabs expanded) of the character at
     /// 0-based physical <paramref name="column"/>. <see cref="ExpandedIndexAt"/> counts UTF-16 code units, so a supplementary-plane
     /// character before the column (an emoji in a literal) is one character but two units; this counts it once, as the text listing's
-    /// caret and every reader of a JSON column do (listing step 3 review lead R1-1). A line that is not one of this text's reads the
+    /// caret and every reader of a JSON column do. A line that is not one of this text's reads the
     /// column as it is.</summary>
     public int CharacterPositionAt(int line, int column)
     {
@@ -148,7 +148,7 @@ public sealed class ReferenceFormatMap
     }
 
     /// <summary>Where the areas of 1-based physical <paramref name="line"/> begin and end in its expanded text
-    /// (<see cref="PhysicalText"/>), as the one reader of fixed-form columns reads them (<see cref="FixedFormLine"/>, kb/Work PB1966);
+    /// (<see cref="PhysicalText"/>), as the one reader of fixed-form columns reads them (<see cref="FixedFormLine"/>);
     /// null when the line was read in free form, which has no areas (§2023:6.4.1), or is not a line of this text. What the source
     /// listing colours the areas of a line by (DESIGN-listing.md section 7.2): a result of the reader, not a second reader.</summary>
     public FixedFormRegions? RegionsAt(int line)
@@ -208,7 +208,7 @@ public sealed class ReferenceFormatMap
     /// statement" — or null when this text holds no format to hand on and the library text's own is detected.
     /// <para>A format a directive stated, or one the library text inherited, is handed on as the rule says. A
     /// DETECTED format comes only from the documented <c>--source-format auto</c> extension over §2023:7.3.24.3 GR2's
-    /// fixed-form default (text is classified by its structure — kb/Work PB1362): a text detected FIXED showed the fixed
+    /// fixed-form default (text is classified by its structure): a text detected FIXED showed the fixed
     /// column structure and hands fixed form on; a text detected FREE showed only that it is not column-bound —
     /// seven-space indentation is legal in both formats — which says nothing of the library text, so that library text
     /// is classified by its own structure, exactly as the compilation group was.</para></summary>

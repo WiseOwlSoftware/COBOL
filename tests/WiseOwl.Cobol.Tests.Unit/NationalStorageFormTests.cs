@@ -80,14 +80,13 @@ public sealed class NationalStorageFormTests
         Assert.Equal(PicCategory.National, ci.Category);
     }
 
-    /// <summary>⛔ THE TWO BOOLEAN USAGES OCCUPY DIFFERENT WIDTHS, and this test used to assert they did not.
-    /// It read "D-B1 — one boolean character per position; §2023:13.18.60.3 SR5/SR13b make DISPLAY and BIT the same
-    /// string storage" and pinned <c>ImageWidth == 4</c> for <c>PIC 1(4) USAGE BIT</c>. **Neither cited rule says
+    /// <summary>⛔ THE TWO BOOLEAN USAGES OCCUPY DIFFERENT WIDTHS.
+    /// A reading of "D-B1 — one boolean character per position; §2023:13.18.60.3 SR5/SR13b make DISPLAY and BIT the same
+    /// string storage" would pin <c>ImageWidth == 4</c> for <c>PIC 1(4) USAGE BIT</c>. **Neither cited rule says
     /// that**: SR13(b) implies USAGE DISPLAY only when NO usage clause is written, and SR5 merely requires a bit
     /// item to have a boolean picture. The rule that governs is <b>§2023:13.18.60.4 GR5</b> — "the USAGE BIT clause
     /// specifies that bits SHALL be used" — so a bit item occupies <c>ceil(n/8)</c> character positions
-    /// (design D19, fix-queue PB43). A GREEN test resting on a misreading is how the defect stayed invisible;
-    /// see <c>feedback_green_test_can_hold_a_gap_open</c>.</summary>
+    /// (design D19). A GREEN test resting on a misreading hides the defect.</summary>
     [Fact]
     public void Boolean_UsageBit_OccupiesCeilingOfEighth_DisplayFormStaysOnePerPosition()
     {

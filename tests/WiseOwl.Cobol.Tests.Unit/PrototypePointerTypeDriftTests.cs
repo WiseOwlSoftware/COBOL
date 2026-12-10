@@ -26,11 +26,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>PrototypeSignatures.SignatureRestriction</c> (the identity of the prototype's signature
 /// <c>PrototypeSignatures.StampContentRestrictions</c> attached) or, with the unit's prototype tables in hand,
 /// <c>PrototypeSignatures.Same</c>. The identity rules — §2023:9.3.6 3 e), §2023:14.8.2.3.2's "of the same type", §2023:14.8.3.3, the
-/// pair-mode checks of §2023:9.3.8.2.3 and the signature graph itself (§2023:13.7.3 SR2, kb/Work PB4491) — compare the USAGE clause's
+/// pair-mode checks of §2023:9.3.8.2.3 and the signature graph itself (§2023:13.7.3 SR2) — compare the USAGE clause's
 /// TO phrase by the prototype it NAMES, which is
 /// <c>PrototypeSignatures.NamedRestriction</c>: the folded EXTERNALIZED name, so neither a spelling's case nor a
 /// prototype's local word decides. A comparison of <c>PicInfo.RestrictedPrototypeName</c> itself is
-/// neither relation: it once refused two prototypes of one signature in a SET-governed relation, and
+/// neither relation: it would refuse two prototypes of one signature in a SET-governed relation, and
 /// this test keeps the NEXT relation from comparing it again. Behaviour is pinned by
 /// <c>conformance:cases/_unassigned/pb2464_prototype_pointer_signature_type</c>,
 /// <c>conformance:cases/_unassigned/pb2464_function_pointer_signature_type</c>,
@@ -155,7 +155,7 @@ public sealed class PrototypePointerTypeDriftTests
         Assert.True(violation is null, violation);
     }
 
-    /// <summary>The order pin, proven to fail on the shape the tree carried before kb/Work PB2495:
+    /// <summary>The order pin, proven to fail on the shape the tree must not carry:
     /// <c>CheckPrototypeSignaturePairs</c> inside <c>BuildRepositoryResolver</c> (a helper written BELOW <c>Bind</c>, which a
     /// text-offset comparison reads as "after" <c>ResolvePointerRestrictions</c>) and an OO check written ahead of it are
     /// both caught; the repaired shape passes, and a check hidden in a loop or a lambda, or missing, is caught.</summary>
@@ -246,7 +246,7 @@ public sealed class PrototypePointerTypeDriftTests
             var call = calls[0];
             var statement = call.Ancestors().OfType<StatementSyntax>().FirstOrDefault();
             // A guard `if (facilityPresent) Check(...);` with no else runs the check at the statement's place or not at all, so
-            // the guard's place is the check's (kb/Work PB6817: a group without classes does not enter the class checks).
+            // the guard's place is the check's (a group without classes does not enter the class checks).
             if (statement is { Parent: IfStatementSyntax { Else: null } guard } && guard.Statement == statement && guard.Parent == body)
                 statement = guard;
             if (statement?.Parent != body
@@ -275,7 +275,7 @@ public sealed class PrototypePointerTypeDriftTests
         _ => null,
     };
 
-    // ── decoded identities (DESIGN-external-repository §6.4 part 3; kb/Work PB2100) ─────────────────────────────────────
+    // ── decoded identities (DESIGN-external-repository §6.4 part 3) ─────────────────────────────────────
 
     /// <summary>The importing group: a prototype PA of one signature and a program holding a pointer restricted to it.</summary>
     private const string Importer = """
@@ -391,7 +391,7 @@ public sealed class PrototypePointerTypeDriftTests
             .Select(i => i.Identifier.Text)
             .FirstOrDefault(n => n is "ContentRestriction" or "PointerRestrictionIdentity" or "SignatureRestriction");
 
-    /// <summary>The pin, proven to fail on the arm PB4442 left and PB4491 removed: the pair-mode relation's
+    /// <summary>The pin, proven to fail on the arm the signature graph rules out: the pair-mode relation's
     /// <c>pointersBySignature</c> arm compared two pointers' <c>ContentRestriction</c>s; the repaired arm, which compares the
     /// clauses, passes.</summary>
     [Fact]

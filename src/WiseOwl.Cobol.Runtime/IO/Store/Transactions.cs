@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>⛔ THE KEYS AND VALUES OF THE THREE TRANSACTION TREES (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4
-/// and 2.2.1.10; kb/Work PB3337), written in ONE place so the writer of a holding and every reader of it agree:
+/// and 2.2.1.10), written in ONE place so the writer of a holding and every reader of it agree:
 /// <list type="bullet">
 /// <item>the TRANSACTIONS tree (its root in the meta page): the 8-byte big-endian transaction id → the 12-byte POINTER to
 /// the transaction's UNDO tree;</item>
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <item>the HOLDINGS tree (its root in the meta page): the same (kind, identity) keys → the 8-byte id of the transaction
 /// that holds them. It is the file's INDEX, by identity, of every open transaction's UNDO entries, and a transaction's
 /// UNDO tree is its own list of its holdings: after every statement the HOLDINGS tree's key set equals the union of the
-/// UNDO trees' key sets (finding R5-2).</item>
+/// UNDO trees' key sets.</item>
 /// </list>
 /// ⛔ The UNDO and HOLDINGS trees are ordered by <see cref="HoldingsKeyOrder"/>, the FILE'S OWN key orders (§2023:12.4.5.12.4
 /// GR1: <i>"The equality or inequality is based on the collating sequence used for the file according to the rules for a
@@ -101,7 +101,7 @@ internal static class TransactionKeys
     public static byte[]? ImageOf(byte[] value) => value.Length > 0 && value[0] == Present ? value[1..] : null;
 }
 
-/// <summary>⛔ THE ORDER OF THE UNDO AND HOLDINGS TREES' KEYS (DESIGN-runtime-library.md 2.2.1.10; kb/Work PB3485): a
+/// <summary>⛔ THE ORDER OF THE UNDO AND HOLDINGS TREES' KEYS (DESIGN-runtime-library.md 2.2.1.10): a
 /// holding key is a kind byte and then an identity, and two keys are the same holding exactly when the FILE says they are
 /// the same key. A <see cref="TransactionKeys.RecordKind"/> key compares its record identity through
 /// <paramref name="records"/>, the order of the prime tree (the record's identity IS its prime key, and §2023:12.4.5.12.4
@@ -194,8 +194,8 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
         throw new NotSupportedException("a holding key is never a partial key");
 }
 
-/// <summary>⛔ ONE WALK OF A TRANSACTION'S UNDO TREE, AND EVERYTHING THAT RETIRES IT (DESIGN-runtime-library.md 2.2.1.10,
-/// finding R5-2): every key the walk meets — R and V alike — removed from the HOLDINGS tree, the transaction's entry
+/// <summary>⛔ ONE WALK OF A TRANSACTION'S UNDO TREE, AND EVERYTHING THAT RETIRES IT (DESIGN-runtime-library.md 2.2.1.10):
+/// every key the walk meets — R and V alike — removed from the HOLDINGS tree, the transaction's entry
 /// removed from the TRANSACTIONS tree, and the UNDO tree emptied (every page of it superseded, so the statement releases
 /// it). A COMMIT's retirement (<c>PagedFile</c>'s retirement statement, which the slot write decided) walks with no
 /// restore; a ROLLBACK, a dead owner's rollback and a COMMIT's reversal re-apply every R before-image through
@@ -283,7 +283,7 @@ internal sealed class TransactionRetirement
 /// frame's ordinal vector, the ABSENT marker a delete — in memory; <see cref="Edited"/> lists every tree it changed with
 /// the meta root it sets (<see cref="TreeChange"/>). No uniqueness check and no lock test
 /// runs: every identity and unique value a rollback re-inserts is a holding of the transaction, which no writer passed
-/// while its owner lived and none after its death without this rollback having run first (findings R3-1, R4-1).</summary>
+/// while its owner lived and none after its death without this rollback having run first.</summary>
 internal interface IRestoringTrees
 {
     /// <summary>Re-apply <paramref name="image"/> (null: the record is absent) under <paramref name="identity"/>.</summary>
@@ -298,7 +298,7 @@ internal interface IRestoringTrees
 /// the page layer knowing an organization.</summary>
 internal delegate IRestoringTrees RestoringTreesFactory(PagedFile file, MetaPage meta);
 
-/// <summary>What a COMMIT's promotion did (2.2.1.10's three regions; finding R5-1).</summary>
+/// <summary>What a COMMIT's promotion did (2.2.1.10's three regions).</summary>
 internal enum CommitOutcome
 {
     /// <summary>Sync 2 landed: committed, whatever became of the retirement (the next entry completes it).</summary>

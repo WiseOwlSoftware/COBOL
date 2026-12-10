@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The message-tag storage-image codec (kb/Work PB4838; docs/CONFORMANCE.md §7 DOC-A.1-212). ISO §2023:13.18.60.4 GR9 leaves a
+/// The message-tag storage-image codec (docs/CONFORMANCE.md §7 DOC-A.1-212). ISO §2023:13.18.60.4 GR9 leaves a
 /// message-tag item's representation to the implementor (cite.py --check 13.18.60.4 OK, General rules 9), so the token is the
 /// documented determination: NULL is eight X"00" positions, any other tag is its identifier in the run unit, big-endian. The
 /// conformance golden can only build NULL tags (only the message control system makes another), so the non-null half of the
@@ -65,7 +65,7 @@ public sealed class MessageTagImageTests
     [Fact]
     public void ImagingNManyMessages_LeavesTheRunUnitTableBounded_AndEveryTokenReadsBackItsMessage()
     {
-        // kb/Work PB4926: the serial rides in the token, so the table holds one entry per party and serial block, not one per message.
+        // The serial rides in the token, so the table holds one entry per party and serial block, not one per message.
         var table = RunUnit.Current.SlotImages;
         int before = table.TagBlockCount;
         const int n = 20000;

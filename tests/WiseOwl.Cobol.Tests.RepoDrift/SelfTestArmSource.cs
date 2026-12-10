@@ -9,17 +9,15 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// ⛔ A SCRIPT SELF-TEST'S ARMS ARE HELD BY NAME FROM ITS SOURCE, AND ITS RUN IS LEFT TO THE RUNNER:
 /// <c>scripts/self_tests.py</c> discovers every script self-test and runs it in the lander's gate, the Linux gate and
 /// CI's jobs, where a red arm is a non-zero exit and a hang is bounded by the runner's machine-wide budget place
-/// (its own self-test holds the discovery and that every gate runs the runner, kb/Work PB4395). What the runner
+/// (its own self-test holds the discovery and that every gate runs the runner). What the runner
 /// cannot see is an arm DELETED from a self-test, which still exits 0 — so a drift test names the arms it requires and
 /// this reader finds each one among the script's string literals.
 /// </summary>
 /// <remarks>
-/// Until train 1058 four Unit drift tests ran their script's self-test a SECOND time under the test harness's fixed
-/// 120 s per-process budget (<c>WISEOWL_COBOL_RUN_TIMEOUT_MS</c>), and under a lander's whole-population gate beside the WSL
-/// Linux gate each went past it: <c>self_tests.py --self-test</c> took 19 s alone and over 120 s twice in train 1058's
-/// first gate (a harness non-observation, with every arm passing in the runner). A fixed time limit in a test is a
-/// defect; train 1055 fixed the first of them (GateSlotDriftTests, whose arms are scripts/self_test_arms.py's since kb/Work
-/// PB4395) and named these as its siblings.
+/// A drift test does not run its script's self-test a second time under the test harness's fixed 120 s per-process budget
+/// (<c>WISEOWL_COBOL_RUN_TIMEOUT_MS</c>): under a whole-population gate beside the WSL Linux gate the run goes past the
+/// budget (a harness non-observation, with every arm passing in the runner). A fixed time limit in a test is a defect, so a
+/// drift test reads the arms from the script's source (as GateSlotDriftTests does with scripts/self_test_arms.py's arms).
 /// <see cref="SelfTestArmSourceTests.TheArmReader_ReportsADeletedArm_AndFindsASplitLabelWhole"/> sees it fire.
 /// </remarks>
 internal static class SelfTestArmSource
@@ -32,7 +30,7 @@ internal static class SelfTestArmSource
     /// across two source lines reads as the one line the self-test prints.</summary>
     internal static string Joined(string source) => AdjacentLiterals.Replace(source, "");
 
-    /// <summary>The labels of <paramref name="arms"/> that <paramref name="source"/> no longer declares, in their order.
+    /// <summary>The labels of <paramref name="arms"/> that <paramref name="source"/> does not declare, in their order.
     /// A label of an f-string arm is written as its source spells it (<c>{_FLEET_GATES} concurrent …</c>).</summary>
     internal static IReadOnlyList<string> Missing(string source, IEnumerable<string> arms)
     {

@@ -7,8 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PROCEDURE TABLE, THE USE SCOPE AND THE DEBUG SUBJECTS EACH HAVE ONE WRITER (kb/Work PB2345;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3, census R0-0050). <c>ProcedureTableBuilder</c> holds the pc space, the
+/// ⛔ THE PROCEDURE TABLE, THE USE SCOPE AND THE DEBUG SUBJECTS EACH HAVE ONE WRITER (docs/rearchitecture/DESIGN-architecture-review.md §8.3). <c>ProcedureTableBuilder</c> holds the pc space, the
 /// sections and the procedure-name resolution over them, and records each declarative section's <c>BoundDeclarative</c> scope;
 /// <c>UseStatementBinder</c> binds a USE statement's trigger scope with the per-procedure-division repeat screens of ISO
 /// §2023:14.9.49.3 SR7, SR8, SR9 and SR14; <c>DebugDeclarativeResolver</c> resolves the X3.23-1985 USE FOR DEBUGGING operands to

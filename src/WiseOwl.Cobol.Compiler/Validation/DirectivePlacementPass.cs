@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// THE POSITION PASS for the placement rules of the §2023:7.3 directives that need the PARSE TREE (kb/Work PB1005,
-/// PB1065, PB1377, PB1378). Each rule is DATA on the directive's <c>constructs/</c> row
+/// THE POSITION PASS for the placement rules of the §2023:7.3 directives that need the PARSE TREE.
+/// Each rule is DATA on the directive's <c>constructs/</c> row
 /// (<see cref="ConstructDialectStatus.Placement"/>), so this pass is written once and a directive with one of these
 /// restrictions is one row field:
 /// <list type="bullet">
@@ -201,8 +201,8 @@ internal static class DirectivePlacementPass
         {
             if (IsContainer(a)) return a;
             // The procedure division header (PROCEDURE DIVISION, its USING, RETURNING and RAISING phrases, its period) is in
-            // the procedure division and is no statement, so a gap inside it is between no two statements (kb/Work PB6387
-            // review R1-4). The gap after its period is the boundary before the first statement, admitted.
+            // the procedure division and is no statement, so a gap inside it is between no two statements.
+            // The gap after its period is the boundary before the first statement, admitted.
             if (a is CobolParserCore.ProcedureDivisionContext pd && n <= pd.DOT().Symbol.TokenIndex) return pd;
         }
         return null;

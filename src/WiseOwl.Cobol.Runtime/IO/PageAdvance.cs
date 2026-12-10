@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="CobolFile.WriteAdvancing"/> (a print-control stream); <see cref="_physLine"/> tracks the physical
 /// position independently of LINE-COUNTER, because a NEXT GROUP clause moves LINE-COUNTER without printing
 /// (§2023:8.4.3.15.4 GR4, §2023:13.18.37.4). An owned collaborator of <see cref="CobolReport"/>; the group presentation
-/// decides each line's number and this places it (kb/Work PB2316; DESIGN-architecture-review §8.3).
+/// decides each line's number and this places it (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, int heading, int firstDetail, int footing)
 {
@@ -28,7 +28,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// <summary>The FOOTING integer (§2023:13.18.39.4 GR2, binder-supplied GR3 default).</summary>
     internal int Footing { get; } = footing;
 
-    /// <summary>The regions the one line placement reads (<see cref="ReportLinePlacement"/>, kb/Work PB1003).</summary>
+    /// <summary>The regions the one line placement reads (<see cref="ReportLinePlacement"/>).</summary>
     internal ReportPageRegions Regions { get; } = new(paged, heading, firstDetail, footing);
 
     /// <summary>The report's LINE-COUNTER (ISO §2023:8.4.3.15): an unsigned integer; 0 after INITIATE (GR3), set to
@@ -197,8 +197,8 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         // with nothing written there, so a record emitted with NO advance occupies line 1 and the travel to
         // line `target` is target − 1 while the page is still empty — target − _physLine only once a line has
         // been printed. A null `_physLine` IS that empty page, not a line zero to advance off; reading it as one
-        // put every report line of every report one line too low. Line 0 (a report not divided into pages, kb/Work
-        // PB5853) rests on the same first physical line as line 1 — the empty-page rest position of the ADVANCING
+        // would put every report line of every report one line too low. Line 0 (a report not divided into pages)
+        // rests on the same first physical line as line 1 — the empty-page rest position of the ADVANCING
         // ZERO determination (docs/conformance/4/ADVANCING-ZERO.md) — and every later line travels by its difference
         // from it, so the page's physical shape is the one the relative spacing gives.
         // ⛔ …BUT ONLY WHILE THE DEVICE IS NOT ON A LINE ALREADY. The connector owns "the open

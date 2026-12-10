@@ -2,13 +2,13 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE PAGE LAYER OF THE KEYED STORE ENGINE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4-2.2.1.7,
-/// kb/Work PB3331): pages over an <see cref="IPageMedium"/>, the three meta slots, stamped pointers, the generation
+/// <summary>⛔ THE PAGE LAYER OF THE KEYED STORE ENGINE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4-2.2.1.7):
+/// pages over an <see cref="IPageMedium"/>, the three meta slots, stamped pointers, the generation
 /// ledger, the reservation, the CLAIM, promotion into the alternate committed slot with its retirement, the restart of a
 /// promotion from its PROMOTING flag, and the OPEN's adoption rule with its fence. Every rule of 2.2.1.6 (R1-R6) is
-/// enforced in this type and its owned engines and nowhere else; the trees of kb/Work PB3332 and the connectors of
-/// PB3333/PB3334 are its callers.
-/// <para>⛔ ONE FACADE, FOUR ENGINES (kb/Work PB6609; DESIGN-architecture-review §8.3): the store keeps its state (the meta,
+/// enforced in this type and its owned engines and nowhere else; the trees and the connectors
+/// are its callers.
+/// <para>⛔ ONE FACADE, FOUR ENGINES (DESIGN-architecture-review §8.3): the store keeps its state (the meta,
 /// the ledger, the active statement) and the changing statement — its RESERVATION (<see cref="Reserve"/>), its CLAIM
 /// (<see cref="Begin"/>) and its completion with the bookkeeping pages (<see cref="Complete"/>) — and owns
 /// <see cref="PageIo"/> (the medium, the cache, the counters, every refusal), <see cref="StoreMints"/> (the generation last
@@ -66,7 +66,7 @@ internal sealed class PagedFile
     /// <summary>Whether the store is COHERENT (every sharing mode but NO OTHER): its every statement reads page 2 at entry.</summary>
     internal bool Coherent => _coherent;
 
-    /// <summary>⛔ THE ORDER OF THE UNDO AND HOLDINGS TREES (<see cref="HoldingsKeyOrder"/>; kb/Work PB3485): the file's own
+    /// <summary>⛔ THE ORDER OF THE UNDO AND HOLDINGS TREES (<see cref="HoldingsKeyOrder"/>): the file's own
     /// key orders, handed in by whoever opens it, because this layer retires a transaction — the OPEN's fence, the restart
     /// rule, a COMMIT's retirement — with no connector in reach, and a tree is read by the order it was built under.</summary>
     public IKeyOrder HoldingsOrder { get; }
@@ -104,7 +104,7 @@ internal sealed class PagedFile
     /// is never issued again, 2.2.1.3 decision 4).</summary>
     public ulong ReleaseMint => Math.Max(Mints.Release, Meta.ReleaseMint);
 
-    /// <summary>The lowest transaction id a first change under commit control may DRAW (2.2.1.10, finding R4-2): the
+    /// <summary>The lowest transaction id a first change under commit control may DRAW (2.2.1.10): the
     /// higher of the meta's <c>transaction mint</c> and what this store has claimed, never 0 (<c>committing</c> 0 means
     /// "no COMMIT"). The draw takes the id's liveness byte and skips a held one; <see cref="Begin"/> claims it.</summary>
     public ulong TransactionMint => Math.Max(1, Math.Max(Mints.Transaction, Meta.TransactionMint));
@@ -159,7 +159,7 @@ internal sealed class PagedFile
     /// and the pages those edits stopped referencing (<see cref="StatementBound.Of"/> reads both from the trees), minting
     /// <paramref name="ordinals"/> release ordinals and, when <paramref name="drawnTransaction"/> is not 0, claiming the
     /// transaction id a first change under commit control DREW by taking its liveness byte (<c>transaction mint</c> :=
-    /// at least the id + 1, 2.2.1.10, finding R4-2: an id is claimed before anything carries it). Its entry
+    /// at least the id + 1, 2.2.1.10: an id is claimed before anything carries it). Its entry
     /// (<see cref="Enter"/>, unless the caller already ran it for this statement — <paramref name="entered"/> — to read the
     /// trees its edits change); the ceiling and the ledger checkpoint (a promotion first, R2 and R5: it moves no data
     /// tree's root); its RESERVATION — the ledger's <c>released</c> pages, then one batch of the lowest FREE-tree pages,
@@ -192,8 +192,7 @@ internal sealed class PagedFile
 
     /// <summary>Complete <paramref name="s"/>: the FREE tree and then the LEDGER are written from the reservation, and
     /// page 2 LAST, with the claim as its generation (2.2.1.6 R1-R3). A refusal anywhere leaves page 2 naming the previous
-    /// statement's tree, untouched (R1), and the store's memory as it was but for the claim, which stays raised (finding
-    /// R4-3).</summary>
+    /// statement's tree, untouched (R1), and the store's memory as it was but for the claim, which stays raised.</summary>
     internal StoreStatus Complete(PageStatement s)
     {
         End(s);

@@ -36,19 +36,16 @@ public enum SetAmountRule
 
 /// <summary>
 /// THE ONE LANDING for every SET-family AMOUNT and for every modification of an index (ISO §2023:14.9.39.4 GR2a.1),
-/// GR3, GR4 a), GR29; §2023:13.18.38.4 GR2). kb/Work PB459.
+/// GR3, GR4 a), GR29; §2023:13.18.38.4 GR2).
 ///
 /// <para><b>Why this type exists.</b> §2023:14.9.39.4 states the SAME integrality guard once per amount-taking format
 /// — GR2 a) 1. a (Format 1), GR3 (Format 2), GR19 (Format 10, the data pointer) and GR29 (Format 14) — each time
 /// with the same three consequents (the condition is set to exist · the SET is unsuccessful · the receiving
-/// operand is unchanged) and only the exception-condition NAME differing. Before PB459 exactly ONE of the four
-/// was implemented (<see cref="CobolPtr"/>'s own copy, for GR19); the other three each rendered a bare
-/// <c>(long)(Align(…, 0))</c> narrowing at the emitter, which TRUNCATES the fraction the test is supposed to see
-/// and WRAPS a magnitude the carrier cannot hold. Writing the guard a fourth and fifth time would have repeated
-/// the shape that produced the defect, so this type landed all three INDEX formats and named their conditions
-/// through <see cref="SetAmountRule"/>. kb/Work PB465 then hoisted the integrality DECISION itself out to
-/// <see cref="SetAmount"/>, because the fourth format's copy still lived in <see cref="CobolPtr"/> and had a
-/// magnitude guard folded into it; what remains here is the INDEX half — this format's conditions and this
+/// operand is unchanged) and only the exception-condition NAME differing. The guard is written once, not per format:
+/// a bare <c>(long)(Align(…, 0))</c> narrowing at the emitter TRUNCATES the fraction the test is supposed to see
+/// and WRAPS a magnitude the carrier cannot hold. This type names the three INDEX formats' conditions through
+/// <see cref="SetAmountRule"/>; the integrality DECISION itself lives in <see cref="SetAmount"/>, shared with
+/// <see cref="CobolPtr"/> (the fourth format), so what remains here is the INDEX half — this format's conditions and this
 /// carrier's range.</para>
 ///
 /// <para><b>The implementor index range.</b> §2023:13.18.38.4 GR2 leaves "the rules for the range of values allowed in
@@ -97,7 +94,7 @@ public static class CobolIndex
 
     /// <summary>The NATIVE-FLOAT lane of <see cref="TryAmount(System.Int128,int,SetAmountRule,string,out long)"/>
     /// — the integrality test runs on the <c>double</c> itself, exactly as <see cref="CobolPtr.UpByAmountReal"/>
-    /// does for GR19 (kb/Work PB151: an emitter-side <c>(long)(double)</c> truncation bypasses the raise entirely).
+    /// does for GR19 (an emitter-side <c>(long)(double)</c> truncation bypasses the raise entirely).
     /// A NaN or an infinity is not an integer, so it takes the same unsuccessful leg.</summary>
     [GeneratedCodeCallable]
     public static bool TryAmountReal(double v, SetAmountRule rule, string detail, out long value)
@@ -165,14 +162,14 @@ public static class CobolIndex
     /// not a valid occurrence within this table", so no table bound is consulted.</summary>
     /// <remarks>The amount is <see cref="Int128"/>, not <see cref="long"/>: a PERFORM VARYING BY operand is an
     /// integer data item (§2023:14.9.28.3 SR4a) of up to 31 digits, and narrowing it at the emitter would wrap it
-    /// before this guard could see it — the very shape kb/Work PB459 is about.</remarks>
+    /// before this guard could see it — the very shape this guard exists to catch.</remarks>
     [GeneratedCodeCallable]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long Augment(long index, Int128 amount, bool down, string detail)
     {
         // The sum is formed WIDER than the carrier so the 64-bit boundary is a value this code can see rather
-        // than a wrap it cannot: `SET IDX UP BY 9223372036854775800` then `UP BY 100` used to leave IDX holding
-        // a NEGATIVE occurrence number and the program carried on (kb/Work PB459's measured repro).
+        // than a wrap it cannot: `SET IDX UP BY 9223372036854775800` then `UP BY 100` must not leave IDX holding
+        // a NEGATIVE occurrence number with the program carrying on.
         Int128 r = down ? (Int128)index - amount : (Int128)index + amount;
         if (r < MinIndex || r > MaxIndex)
         {

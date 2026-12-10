@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <paramref name="Layout"/> is set.</param>
 /// <param name="Length">The segment's byte width (a national position is two bytes, D-N1).</param>
 /// <param name="Layout">The record type's layout when a variable-length member precedes the segment, so the
-/// connector locates it in each record as written (kb/Work PB1025, docs/CONFORMANCE.md §3 D-KWV); null for a
+/// connector locates it in each record as written (docs/CONFORMANCE.md §3 D-KWV); null for a
 /// segment at a fixed position.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]

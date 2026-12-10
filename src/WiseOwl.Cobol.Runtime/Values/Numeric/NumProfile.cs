@@ -42,7 +42,7 @@ public enum NumericByteForm
     /// <summary>NO byte representation — the item never reaches a character image or a file record, so a codec
     /// that is handed one must reject it LOUDLY rather than invent bytes. No shipping numeric usage carries it
     /// any more (USAGE INDEX was the last, until the R40 owner decision pinned its 8-byte occurrence-number
-    /// image — kb/Work PB164): it remains the value every NON-profile usage reads and the guard a NEW usage
+    /// image): it remains the value every NON-profile usage reads and the guard a NEW usage
     /// hits until somebody decides its representation. Value 0, so an unstated byte form fails loud instead of
     /// silently claiming to be DISPLAY.</summary>
     None = 0,
@@ -77,7 +77,7 @@ public enum NumericByteForm
     PackedNoSign = 4,
 
     /// <summary>COMP-1 / FLOAT-SHORT / FLOAT-BINARY-32: the IEEE 754 binary32 interchange FORMAT, 4 bytes
-    /// (kb/Work PB164 wave 2 — the byte-form pin that admits a float leaf to group images/records). The FORMAT
+    /// (the byte-form pin that admits a float leaf to group images/records). The FORMAT
     /// and the BYTE ORDER are separate spec channels: §2023:13.18.60.4 GR14 pins FLOAT-BINARY-32 to the binary32
     /// interchange format (ISO/IEC 60559) while GR13/GR21 leave COMP-1/FLOAT-SHORT to the implementor — one
     /// form serves both. Byte order: §2023:13.18.60.4 GR19 (HIGH-ORDER-LEFT = big-endian, HIGH-ORDER-RIGHT =
@@ -88,7 +88,7 @@ public enum NumericByteForm
     Ieee32 = 5,
 
     /// <summary>COMP-2 / FLOAT-LONG / FLOAT-EXTENDED / FLOAT-BINARY-64: the IEEE 754 binary64 interchange
-    /// FORMAT, 8 bytes (kb/Work PB164 wave 2; FLOAT-EXTENDED maps to binary64 — the documented GR13 subset
+    /// FORMAT, 8 bytes (FLOAT-EXTENDED maps to binary64 — the documented GR13 subset
     /// nesting, no .NET quad). Format pinned by §2023:13.18.60.4 GR15 for FLOAT-BINARY-64, implementor-chosen
     /// (GR13/GR21) for the rest; byte order per GR19 + §2023:11.9.8 exactly as <see cref="Ieee32"/> documents —
     /// big-endian unless <see cref="NumProfile.FloatLittleEndian"/>.</summary>
@@ -100,13 +100,13 @@ public enum NumericByteForm
 /// the leading or trailing digit position, or in a separate leading/trailing character position. For binary/packed
 /// usages the DISPLAY image carries a leading minus only when negative.
 /// <para>WHICH characters a fused sign uses is the ORTHOGONAL axis <see cref="NumProfile.SignEncoding"/> carries
-/// (kb/Work PB803) — conflating the two is what would make a convention option a per-position enum explosion.</para>
+/// — conflating the two is what would make a convention option a per-position enum explosion.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public enum NumericSign
 {
     /// <summary>USAGE DISPLAY default: the sign is over-punched onto the LAST digit. WHICH characters the punch
-    /// uses is the orthogonal axis <see cref="NumProfile.SignEncoding"/> carries (kb/Work PB803) — this member is
+    /// uses is the orthogonal axis <see cref="NumProfile.SignEncoding"/> carries — this member is
     /// the POSITION only.</summary>
     TrailingOverpunch = 0,
     /// <summary>USAGE DISPLAY, SIGN LEADING (no SEPARATE): over-punched onto the first digit.</summary>
@@ -153,8 +153,8 @@ public readonly record struct NumProfile
     [GeneratedCodeCallable]
     public NumericSign SignKind { get; init; }
 
-    /// <summary>The OVER-PUNCH CONVENTION this item's compiled program uses (kb/Work PB803, owner decision
-    /// 2026-09-09; Annex A.1 items 177 and 178, ISO §2023:13.18.52.4 GR4 / GR5 b). Consulted only for an
+    /// <summary>The OVER-PUNCH CONVENTION this item's compiled program uses (kb/Work PB803, owner decision;
+    /// Annex A.1 items 177 and 178, ISO §2023:13.18.52.4 GR4 / GR5 b). Consulted only for an
     /// over-punched sign — <see cref="NumericSign.TrailingOverpunch"/> / <see cref="NumericSign.LeadingOverpunch"/>
     /// — since §2023:13.18.52.4 GR6b pins the SEPARATE signs to '+'/'-' with no latitude. Orthogonal to
     /// <see cref="SignKind"/>, which is the sign's POSITION: the four combinations are all reachable.

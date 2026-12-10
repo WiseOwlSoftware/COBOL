@@ -33,7 +33,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // must be materialized, or a receiver that aliases an operand (ADD A TO B A C) would poison the
             // receivers stored after it when the inlined expression re-reads the field — and with one receiver that
             // identifies at run time it is materialized too, so the operands are evaluated before the receiver is
-            // read or identified (MaterializesInitialEvaluation, kb/Work PB3261). The fold itself is
+            // read or identified (MaterializesInitialEvaluation). The fold itself is
             // receiver-INDEPENDENT (GR4 -- the initial evaluation precedes any receiver's involvement): None.
             // ⛔ KEPT EXACT: a FUNCTION operand of an exact wide value (`MULTIPLY FUNCTION ABS (A * A * A) BY R`) reaches the
             // receiver's Combine as itself, which settles it once at the final transfer, as MULTIPLY ... GIVING and COMPUTE do.
@@ -57,11 +57,10 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// <para>⛔ A CORRESPONDING PAIR IS A SEPARATE STATEMENT, SO IT GETS THE SEPARATE STATEMENT'S STORE.
     /// ISO §2023:14.9.2.4 GR5 (and §2023:14.9.44.4 GR5 for SUBTRACT): "The results are the same as if the user had referred to each
     /// pair of corresponding identifiers in separate ADD statements", and §2023:14.7.6 runs the SIZE ERROR imperative "after
-    /// all of the implied statements are completed". The CORRESPONDING emitter used to write its own combine-and-store
-    /// with no per-pair guard, inside the statement's one outer try, so a raise while one pair's sum was EVALUATED (a
-    /// binary64 sum past the range, EC-SIZE-OVERFLOW) abandoned every later pair, measured: <c>ADD CORRESPONDING</c>
-    /// over a FLOAT-LONG pair at 1E308 and a <c>PIC 9(3)</c> pair 5 + 10 left the second at 10. It also passed no
-    /// <c>outermost</c>, so its final transfer was not the one an explicit ADD makes.</para></summary>
+    /// all of the implied statements are completed". The CORRESPONDING emitter therefore guards each pair
+    /// separately, so a raise while one pair's sum is EVALUATED (a binary64 sum past the range, EC-SIZE-OVERFLOW) cannot
+    /// abandon a later pair: <c>ADD CORRESPONDING</c> over a FLOAT-LONG pair at 1E308 and a <c>PIC 9(3)</c> pair 5 + 10
+    /// leaves the second at 15. It passes <c>outermost</c>, so its final transfer is the one an explicit ADD makes.</para></summary>
     public void StoreInPlace(Receiver r, string op, NumX value, bool inSizeError)
         => GuardedStore(inSizeError, r.Place, r.Rounding, at =>
             StoreArith(at, num.Combine(num.FieldNum(at), op, value, RcvFor(r, inSizeError), outermost: true), r.Rounding));
@@ -84,7 +83,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             if (MaterializesInitialEvaluation(targets)) v = Snapshot(v);
             // Each store is that receiver's FINAL TRANSFER, settled for it as COMPUTE's several-receiver form settles: under
             // standard arithmetic a standard intermediate data item "being moved to a resultant-identifier for which the ROUNDED
-            // phrase has not been specified" is rounded to 31 digits first (§2002:8.8.1.3.1.3 situation 3; kb/Work PB5575), so
+            // phrase has not been specified" is rounded to 31 digits first (§2002:8.8.1.3.1.3 situation 3), so
             // ADD H TO N GIVING R2 with 10^30 + .5 stores 10^30 + 1, as COMPUTE R2 = N + H does.
             foreach (var r in targets)
                 GuardedStore(ise, r.Place, r.Rounding, at => StoreArith(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding));
@@ -93,7 +92,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// <summary><c>MULTIPLY a BY b GIVING r…</c> (ISO §2023:14.9.26): the product is each receiver's FINAL TRANSFER, so — like the
     /// quotient of <see cref="EmitDivide"/> — it renders PER RECEIVER at that receiver's scale and ROUNDED mode
     /// (<see cref="NumericRenderer.Multiply"/>'s outermost arm: a product past the Int128 carrier is the exact product
-    /// rounded once, whatever width the receiver is — kb/Work PB1143's review finding N1), from operands that are
+    /// rounded once, whatever width the receiver is), from operands that are
     /// identified and evaluated ONCE (§2023:14.7.7 GR4 + NOTE 3), materialized with several receivers so a receiver that
     /// aliases an operand cannot poison the products stored after it.</summary>
     public void EmitMultiplyGiving(IReadOnlyList<Receiver> targets, BoundExpr a, BoundExpr b, SizeErrorPhrase? sizeErr)
@@ -147,8 +146,8 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// <summary>⛔ THE ONE FORMER OF A DIVIDE QUOTIENT AS THE FINAL TRANSFER INTO A RESULTANT (ISO §2023:14.9.12.4 1) and 5) b) /
     /// 6) b): "The quotient is then formed as specified in General rule 1 and stored in identifier-3 as specified in 14.7.7")
     /// - <c>DIVIDE ... GIVING</c> and <c>DIVIDE ... GIVING ... REMAINDER</c> store the SAME quotient, because both ask this
-    /// method, so adding the REMAINDER phrase cannot change what identifier-3 holds (kb/Work PB2923: the REMAINDER arm used
-    /// to form it a second way, at the receiver's fixed scale, which a floating-point identifier-3 does not have). The
+    /// method, so adding the REMAINDER phrase cannot change what identifier-3 holds (the REMAINDER arm does not form it a
+    /// second way at the receiver's fixed scale, which a floating-point identifier-3 does not have). The
     /// subsidiary quotient of GR6 c) is derived FROM this quotient and never the other way round
     /// (<see cref="CarriedSubsidiaryQuotient"/>).</summary>
     private NumX FinalQuotient(NumX dividend, NumX divisor, ReceiverContext into) =>
@@ -162,17 +161,16 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// <para>⛔ ONE KERNEL PER LANE, AND THE SDIDI LANE'S IS THE SDIDI'S. GR1 makes the quotient "the
     /// result of the arithmetic expression (dividend / divisor)" under standard-decimal arithmetic and GR7 makes the
     /// remainder "(dividend - (subsidiary-quotient * divisor))", both SDIDI expressions, and GR6 c) derives the
-    /// subsidiary quotient from THAT quotient by truncation. The statement used to run an Int128 kernel in every mode
-    /// and let only the back-multiply and the subtraction ride the SDIDI, so an operand the Int128 carrier cannot hold
-    /// — an unsigned 16-byte dividend in [2^127, 2^128), a float or SDIDI dividend past 1.7E+38 — was a size error
+    /// subsidiary quotient from THAT quotient by truncation. An Int128 kernel in every mode, with only the back-multiply and the subtraction on the SDIDI,
+    /// would make an operand the Int128 carrier cannot hold
+    /// — an unsigned 16-byte dividend in [2^127, 2^128), a float or SDIDI dividend past 1.7E+38 — a size error
     /// (or a saturated sentinel quotient) where §2023:8.8.1.5.2 GR1 rounds it into the SDIDI and the quotient fits the
-    /// receiver. The SDIDI lane now forms the quotient, the subsidiary quotient and the remainder on
+    /// receiver. The SDIDI lane forms the quotient, the subsidiary quotient and the remainder on
     /// <c>CobolDec</c>, from the OPERANDS as they are (<see cref="NumericRenderer.DecOperand"/> lifts each); the native
     /// lane keeps the exact Int128 kernel for two scaled operands and a FIXED-POINT identifier-3, whose intermediate range
-    /// is checked (§2023:14.7.5 5)), and divides a binary64 or SDIDI operand as it is (<see cref="CarriedSubsidiaryQuotient"/>,
-    /// kb/Work PB3829). A FLOATING-POINT identifier-3 (a float item, a floating-point numeric-edited item) has no fixed
-    /// scale for that kernel to truncate at, so in EVERY mode it takes <see cref="CarriedSubsidiaryQuotient"/> (kb/Work
-    /// PB2923).</para></summary>
+    /// is checked (§2023:14.7.5 5)), and divides a binary64 or SDIDI operand as it is (<see cref="CarriedSubsidiaryQuotient"/>).
+    /// A FLOATING-POINT identifier-3 (a float item, a floating-point numeric-edited item) has no fixed
+    /// scale for that kernel to truncate at, so in EVERY mode it takes <see cref="CarriedSubsidiaryQuotient"/>.</para></summary>
     public void EmitDivideRemainder(BoundDivideRemainder d)
         => EmitArith(d.SizeError, readsFlag: true, emitStores: ise =>
         {
@@ -203,7 +201,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // NOT enabled and no phrase, the size error condition is §2023:14.6.13.1.3 GR8's, whose receivers are the
             // implementor's: docs/CONFORMANCE.md DOC-A.1-70 follows GnuCOBOL 3.2 (libcob cob_div_quotient /
             // cob_div_remainder), which stores the remainder whatever the quotient met, formed from the quotient truncated
-            // at identifier-3's scale with every integer digit (SubsidiaryShape; kb/Work PB3975). A zero divisor raises
+            // at identifier-3's scale with every integer digit (SubsidiaryShape). A zero divisor raises
             // before either store and leaves both.
             if (ise)
             {
@@ -245,7 +243,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// already. When the quotient DID meet a size error and the remainder is still stored (checking not enabled and no SIZE
     /// ERROR phrase: §2023:14.6.13.1.3 GR8, docs/CONFORMANCE.md DOC-A.1-70), the subsidiary quotient keeps every integer digit, as
     /// GnuCOBOL 3.2's <c>cob_div_quotient</c> does: <c>DIVIDE 1003 BY 4 GIVING B REMAINDER R</c> with B <c>PIC 99</c> stores
-    /// R = 3 (1003 - 250 x 4), where the digit cap kb/Work PB129 used to apply gave 803.
+    /// R = 3 (1003 - 250 x 4), whereas a digit cap would give 803.
     /// The two floating forms carry the item's <see cref="Pic"/> and nothing else: their shape is the item's own.</para></summary>
     private readonly record struct SubsidiaryShape(SubsidiaryForm Form, PicInfo? Pic, int Scale = 0);
 
@@ -291,7 +289,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     {
         var w = ctx.Writer;
         int qs = shape.Scale;
-        // ⛔ A SENDER THAT IS AN EXACT WIDE VALUE (a FUNCTION whose value passed the Int128 carrier, kb/Work PB4599) keeps every
+        // ⛔ A SENDER THAT IS AN EXACT WIDE VALUE (a FUNCTION whose value passed the Int128 carrier) keeps every
         // digit and goes to the carried arm with the SDIDI and binary64 senders: the quotient is the final transfer's, the
         // exact quotient (NumericRenderer.ExactFinalQuotient), and the remainder is formed from the exact back-multiply. The
         // image of `FUNCTION ABS (A * A * A)` divided by `FUNCTION ABS (A * A)` gave quotient ...998 and remainder 997999900000000000.
@@ -326,11 +324,11 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// 6) c) only feeds the remainder). A floating-point identifier-3 stores the quotient with all its digits and
     /// exponent, and its subsidiary quotient is the shape arm's (<see cref="FloatEditedSubsidiary"/>,
     /// <see cref="BinaryFloatSubsidiary"/>).</para>
-    /// <para>⛔ NO SENDER IS QUANTIZED BEFORE THE DIVISION (kb/Work PB3829's sweep). The native lane used to land such a sender
-    /// TRUNCATED at the receiver's float working scale first, so the ROUNDED decision saw a value already cut:
-    /// <c>DIVIDE FL BY 1 GIVING Q ROUNDED MODE AWAY-FROM-ZERO REMAINDER R</c> with FL = 0.12340000000001 stored 0.1234
-    /// where the same statement without REMAINDER stored 0.1235 (§2023:14.7.4.3 GR3), and <c>DIVIDE 0.09 BY FB GIVING Q
-    /// REMAINDER R</c> with FB = 0.30000000000001 stored 0.3000 where the quotient 0.2999999999999 truncates to 0.2999.
+    /// <para>⛔ NO SENDER IS QUANTIZED BEFORE THE DIVISION. The native lane does not land such a sender
+    /// TRUNCATED at the receiver's float working scale first, because the ROUNDED decision would then see a value already cut:
+    /// <c>DIVIDE FL BY 1 GIVING Q ROUNDED MODE AWAY-FROM-ZERO REMAINDER R</c> with FL = 0.12340000000001 must store 0.1235,
+    /// as the same statement without REMAINDER does (§2023:14.7.4.3 GR3), not 0.1234, and <c>DIVIDE 0.09 BY FB GIVING Q
+    /// REMAINDER R</c> with FB = 0.30000000000001 must store 0.2999, where the quotient 0.2999999999999 truncates, not 0.3000.
     /// One quotient, one rounding, whichever format of DIVIDE asks for it.</para></summary>
     private (NumX Dividend, NumX Divisor, NumX Subsidiary, Func<CobolRounding, NumX> QuotientFor) CarriedSubsidiaryQuotient(
         BoundDivideRemainder d, NumX dividend, NumX divisor, bool ise, SubsidiaryShape shape)
@@ -338,10 +336,10 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         var pic = d.Quotient.Place.Item.Pic;
         NumX QuotientAt(CobolRounding mode) => FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, TakenBy(ise)));
         NumX truncated = Snapshot(QuotientAt(CobolRounding.Truncation));
-        // ⛔ THE SUBSIDIARY QUOTIENT OF AN EXACT WIDE SENDER IS FORMED FROM THE EXACT OPERANDS (kb/Work PB4640, GR6 c) and GR7). The final
-        // transfer's quotient is held to the SDIDI's 34 digits, so truncating THAT at identifier-3's scale kept 34 digits of a quotient
+        // ⛔ THE SUBSIDIARY QUOTIENT OF AN EXACT WIDE SENDER IS FORMED FROM THE EXACT OPERANDS (GR6 c) and GR7). The final
+        // transfer's quotient is held to the SDIDI's 34 digits, so truncating THAT at identifier-3's scale would keep 34 digits of a quotient
         // that has more: `DIVIDE FUNCTION ABS (A * A * A + 7) BY 1000 GIVING R REMAINDER R2` (a 42-digit quotient, a size error at R with
-        // the remainder still stored, DOC-A.1-70) stored the remainder 99999999994 where it is 6. The subsidiary quotient is the exact
+        // the remainder still stored, DOC-A.1-70) has the remainder 6, not 99999999994. The subsidiary quotient is the exact
         // quotient truncated at the scale (every integer digit), an exact value, so `subsidiary × divisor` (a 45-digit product of a
         // 15-digit quotient and a 30-digit divisor, or 42 digits and 1000) and the dividend's subtraction keep every digit, as GnuCOBOL's
         // cob_div_quotient / cob_div_remainder do (CLAUDE.md rule 1 for §2023:8.8.1.3's latitude).
@@ -353,9 +351,9 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
                 SubsidiaryForm.BinaryFloat => BinaryFloatSubsidiary(truncated, shape.Pic!),
                 _ => FixedPointSubsidiary(truncated, ise, shape),
             };
-        // ⛔ THE BACK-MULTIPLY OF AN EXACT WIDE SENDER IS EXACT TOO (kb/Work PB4599, GR7): a floating-point numeric-edited identifier-3's
+        // ⛔ THE BACK-MULTIPLY OF AN EXACT WIDE SENDER IS EXACT TOO (GR7): a floating-point numeric-edited identifier-3's
         // subsidiary quotient (an SDIDI) beside a sender on the exact wide form joins it as an exact value, so `subsidiary × divisor`
-        // and the dividend's subtraction keep every digit. Left an SDIDI, the product beside the scaled divisor took the SDIDI lane's 34
+        // and the dividend's subtraction keep every digit. Left an SDIDI, the product beside the scaled divisor would take the SDIDI lane's 34
         // digits (DOC-A.1-82).
         if (subsidiary.Dec && (dividend.Wide || dividend.Exact || divisor.Wide || divisor.Exact))
             subsidiary = new NumX(RuntimeApi.ExactFromDec(subsidiary.Expr), 0, Exact: true);
@@ -372,8 +370,8 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     private bool TakesExactSubsidiary(NumX dividend, NumX divisor) =>
         !num.StandardDecimal && !dividend.Real && !divisor.Real && (dividend.Wide || dividend.Exact || divisor.Wide || divisor.Exact);
 
-    /// <summary>The subsidiary quotient for a FIXED-POINT identifier-3: the quotient truncated at its scale (kb/Work PB3017;
-    /// no digit cap, <see cref="SubsidiaryShape"/>, kb/Work PB3975).</summary>
+    /// <summary>The subsidiary quotient for a FIXED-POINT identifier-3: the quotient truncated at its scale (no digit cap,
+    /// <see cref="SubsidiaryShape"/>).</summary>
     private NumX FixedPointSubsidiary(NumX truncated, bool ise, SubsidiaryShape shape)
     {
         int qs = shape.Scale;
@@ -386,7 +384,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         // A binary64 quotient lands at identifier-3's scale by truncation; the CHECKED landing (the one that raises
         // EC-SIZE-TRUNCATION) only where that name is taken - a SIZE ERROR phrase or EC-SIZE-TRUNCATION checking - and not on
         // the statement's mere having the two-phase shape, which EC-SIZE-OVERFLOW checking alone also gives it
-        // (§2023:14.6.13.1.1 NOTE 3, kb/Work PB4093: the other name stores the low-order digits, DOC-A.1-70). A scaled quotient
+        // (§2023:14.6.13.1.1 NOTE 3: the other name stores the low-order digits, DOC-A.1-70). A scaled quotient
         // is already there.
         if (truncated.Real)
             return Snapshot(new NumX(RuntimeApi.FloatToScaled(truncated.Expr, truncated.Approximate, $"{qs}", CobolRounding.Truncation,
@@ -451,13 +449,13 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // length (§2023:13.18.29.4 GR1b) — raw Pic gave 0 and the store truncated the whole value.
             int width = t is RefModPlace ? -1 : t.Item.OperandPic?.Length ?? 0;
             // A SOLE positionless RHS — figurative ZERO, or a B-NOT fold of one (`COMPUTE B = B-NOT ZERO`,
-            // reachable since kb/Work PB157 un-conflated ZERO from the ALL literal) — REPLICATES its pattern
+            // reachable because ZERO is distinct from the ALL literal) — REPLICATES its pattern
             // over every position of the receiver, the whole item and a reference-modified slice alike
             // (§2023:8.3.3.6.4 "the string of characters is repeated character by character until the size of the
             // resultant string is greater than or equal to the number of character positions in the associated
             // data item"); the '0'-padding store would turn all-ones into 100…0. A slice's length is a run-time
             // value, so its repetition is the runtime's, through the one figurative slice fill MOVE also uses
-            // (PlaceRenderer.WriteFill; kb/Work PB6374).
+            // (PlaceRenderer.WriteFill).
             if (cb.Rhs is BoundBoolAll fill && t is RefModPlace slice)
             {
                 ctx.Writer.Line(PlaceRenderer.WriteFill(slice, EmitText.CsLiteral(fill.Bits)));
@@ -505,7 +503,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
                             StoreArith(at, num.Combine(ax, rootOp, bx, RcvFor(r, ise), outermost: true), r.Rounding));
                     return;
                 }
-                // An exact WIDE value (a nested product past the Int128 carrier, kb/Work PB1900) is snapshotted AS ITSELF and
+                // An exact WIDE value (a nested product past the Int128 carrier) is snapshotted AS ITSELF and
                 // settled per receiver, at that receiver's scale and with its mode — the one initial evaluation keeps
                 // every digit, and each receiver's ROUNDED phrase sees them. Any other value settles to itself.
                 NumX v = Snapshot(num.Render(c.Rhs, rcv, keepWide: true));
@@ -550,23 +548,23 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             GuardedStore(ise, p.Temp, CobolRounding.Truncation, at => StoreArith(at, position, CobolRounding.Truncation));
         });
 
-    /// <summary>The size-error catch pair (kb/Work PB129 — factored so the outer statement try and every
+    /// <summary>The size-error catch pair (factored so the outer statement try and every
     /// per-receiver <see cref="GuardedStore"/> emit the identical discipline).
-    /// <para>⛔ A statement WITHOUT a SIZE ERROR phrase catches only the conditions it TAKES (kb/Work PB4092,
-    /// <see cref="EcState.SizeErrOnlyNames"/>): the enabled names, and §2023:14.7.4.3 GR7's keep, which the rule makes
+    /// <para>⛔ A statement WITHOUT a SIZE ERROR phrase catches only the conditions it TAKES
+    /// (<see cref="EcState.SizeErrOnlyNames"/>): the enabled names, and §2023:14.7.4.3 GR7's keep, which the rule makes
     /// whether or not checking is enabled (the condition is latched, the receiver stays, and the EC-SIZE handling then
     /// finds the name not enabled and does nothing — <c>CobolSizeError.IsProhibitedInexact</c>). Every other condition
     /// is not enabled, so it propagates: a zero divisor or an exponentiation-rule violation ends the run unit exactly as
-    /// it does with checking off (DOC-A.1-70), where the family-wide catch used to latch it, drop it and go on with the
+    /// it does with checking off (DOC-A.1-70), where a family-wide catch would latch it, drop it and go on with the
     /// receiver unchanged. A statement WITH the phrase catches everything: §2023:14.7.5 enables checking of all of it. So
-    /// does a COBOL-85 statement without it, which checks nothing and ends only itself (§1985:VI.6.4.2 p3, kb/Work
-    /// PB5484; <see cref="EmitArith(SizeErrorPhrase?, bool, Action{bool})"/>).</para></summary>
+    /// does a COBOL-85 statement without it, which checks nothing and ends only itself (§1985:VI.6.4.2 p3;
+    /// <see cref="EmitArith(SizeErrorPhrase?, bool, Action{bool})"/>).</para></summary>
     private void WriteSizeCatches(string? flag, string? ecnVar, string alsoOnCatch = "")
     {
         var w = ctx.Writer;
         if (flag is null)
         {
-            // A FLAGLESS STATEMENT (kb/Work PB6821, EmitArith): nothing reads the outcome, so the catches only end the statement.
+            // A FLAGLESS STATEMENT (EmitArith): nothing reads the outcome, so the catches only end the statement.
             w.Line("catch (CobolSizeError) { }");
             w.Line("catch (global::System.OverflowException) { }");
             return;
@@ -588,10 +586,10 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         }
     }
 
-    /// <summary>Emit ONE receiver's compute+store inside its own try when size-error checking is on (kb/Work
-    /// PB129): §2023:14.7.7 GR4b makes a raised size error PER-RECEIVER — "processing proceeds to the next resulting
+    /// <summary>Emit ONE receiver's compute+store inside its own try when size-error checking is on:
+    /// §2023:14.7.7 GR4b makes a raised size error PER-RECEIVER — "processing proceeds to the next resulting
     /// data item to the right" — and §2023:14.7.5 storing rule 2 requires the untouched receivers to hold the values
-    /// they would have had. The old single statement-wide try let one receiver's PROHIBITED/overflow raise
+    /// they would have had. A single statement-wide try would let one receiver's PROHIBITED/overflow raise
     /// abandon every receiver to its right. <paramref name="mode"/> is the receiver's ROUNDED mode: a PROHIBITED
     /// receiver of an unchecked statement keeps its value on an inexact transfer (<see cref="KeepsOnProhibitedInexact"/>).</summary>
     private void GuardedStore(bool inSizeError, Place receiver, CobolRounding mode, Action<Place> emitOne)
@@ -601,7 +599,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// (<see cref="ReceiverBracketEmitter.Receive"/>), inside its own size-error try when checking is on. <paramref name="emitOne"/> stores
     /// through the place it is handed: the receiver as its store identifies it, "immediately before" the result is stored in it
     /// (§1985:VI.6.4.6 GR2's left-to-right sequence of single results, §1985:VI.6.11.4 GR4's REMAINDER), which a debugging section for the item
-    /// reads too (<see cref="DebugTriggerEmitter.IdentifiedAtStore"/>, kb/Work PB5385).</summary>
+    /// reads too (<see cref="DebugTriggerEmitter.IdentifiedAtStore"/>).</summary>
     private void ReceiverStore(bool inSizeError, Place receiver, Action<Place> emitOne)
     {
         var at = debug.IdentifiedAtStore(receiver);
@@ -656,7 +654,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// and execution continues (docs/CONFORMANCE.md DOC-A.1-70). Its two callers are the two places an implicit or
     /// explicit COMPUTE lands a PROHIBITED resultant with checking off: an arithmetic statement's receiver
     /// (<see cref="KeepsOnProhibitedInexact"/>) and a report printable item's §2023:13.18.53.4 GR2 / §2023:13.18.54.4 GR4
-    /// implicit COMPUTE (<c>ReportWriterEmitter.FieldImage</c>, kb/Work PB3990 review finding R1-1).</summary>
+    /// implicit COMPUTE (<c>ReportWriterEmitter.FieldImage</c>).</summary>
     internal static void EmitProhibitedInexactKeep(CodeWriter w, NameAllocator names, Action emit)
     {
         using (w.Block("try")) emit();
@@ -678,7 +676,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// factory replacing the mutable <c>SetTarget</c> context writes).</summary>
     /// <remarks>⛔ <c>FloatEdited</c> is carried because <see cref="ScaleOf"/> gives a FLOATING-POINT
     /// numeric-edited receiver its mask's SIGNIFICAND scale — a working-scale hint, not a scale the ROUNDED
-    /// transfer rounds at (that resultant normalizes into the mask instead, D21/PB66). Only
+    /// transfer rounds at (that resultant normalizes into the mask instead, D21). Only
     /// <see cref="ReceiverContext.RoundsAtItsScale"/> and <see cref="ReceiverContext.FloatLanding"/> read it
     ///.</remarks>
     public ReceiverContext RcvFor(Receiver r, bool inSizeError) =>
@@ -698,7 +696,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// accessed unless it was already done in step a". Two things make the order observable, and either one materializes:
     /// more than one receiver (NOTE 3 — a receiver that shares storage with a sender must not change the value the receivers
     /// after it store), and a receiver that identifies at run time
-    /// (<see cref="ItemIdentification.IdentifiesAtRunTime(Place)"/>; kb/Work PB3261): a store renders as
+    /// (<see cref="ItemIdentification.IdentifiesAtRunTime(Place)"/>): a store renders as
     /// <c>&lt;receiver&gt; = &lt;value&gt;</c> and C# evaluates the receiver's address first, so
     /// <c>COMPUTE N(I) = FUNCTION NUMVAL(X(1:L))</c> range-tested I before the reference modifier, and the in-place
     /// <c>ADD FUNCTION NUMVAL(X(1:L)) TO N(I)</c> read N(I) before the operand written to its left, selecting
@@ -795,10 +793,10 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         // statement's size error condition (ISO §2023:14.7.5 — the phrase ENABLES checking, incl. case 5 intermediate
         // overflow). >long-range overflow still needs the Int128 carrier (G3). This OUTER try now catches only
         // the INITIAL evaluation's raises (a statement with no formable initial value has no results to store);
-        // each receiver's compute+store sits in its own GuardedStore try (kb/Work PB129 — §2023:14.7.7 GR4b:
+        // each receiver's compute+store sits in its own GuardedStore try (§2023:14.7.7 GR4b:
         // "processing proceeds to the next resulting data item to the right", §2023:14.7.5 storing rule 2).
         // An exception that escapes the receivers' own tries is the INITIAL evaluation's (a zero divisor): no receiver was stored, so no debugging
-        // section for the item alone follows (§1985:XV.3.2.4 GR6; kb/Work PB5296).
+        // section for the item alone follows (§1985:XV.3.2.4 GR6).
         WriteSizeCatches(flag, ecnVar, string.Concat(debug.StoreFlags.Select(f => $" {f} = false;")));
         ecState.SizeErrVar = null;
         ecState.SizeErrEcVar = null;
@@ -821,20 +819,20 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         var w = ctx.Writer;
         // ⛔ A LONE FLOATING-POINT OPERAND IS AN SDIDI TOO. Under a standard-decimal mode every operation
         // yields the SDIDI, so a float ITEM reaches this funnel as a binary64 only when it is the whole expression
-        // (`COMPUTE R = F`; ADD Format 2 always writes two addends, kb/Work PB5203): §2023:8.8.1.5.1 makes standard-decimal the method of evaluating "an arithmetic
+        // (`COMPUTE R = F`; ADD Format 2 always writes two addends): §2023:8.8.1.5.1 makes standard-decimal the method of evaluating "an arithmetic
         // expression, an arithmetic statement", and §2023:8.8.1.5.2 GR1 converts "any operand of an arithmetic expression", a
         // lone one included. It lifts through the ONE conversion (CobolDec.FromBinary64) every other float operand uses,
         // instead of landing natively where `F + 0` converted: the two statements then store one value.
         if (num.StandardDecimal && value.Real)
             value = new NumX(num.DecOperand(value), 0, Dec: true);
-        // ⛔ §2023:14.7.4.3 RULE 7 HAS NO GATE HERE, AND NEEDS NONE (kb/Work PB3990, replacing PB654's gate). "If the PROHIBITED
+        // ⛔ §2023:14.7.4.3 RULE 7 HAS NO GATE HERE, AND NEEDS NONE. "If the PROHIBITED
         // phrase is specified, and the arithmetic value cannot be represented exactly in the resultant identifier, the
         // EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition exists, and the content of the
         // resultant identifier is unchanged": every landing an arm below writes asks it in its own rounding decision,
         // checked or not — a Try form answers false, any other raises CobolSizeError.ProhibitedInexact before a value
         // exists to store (RoundingRule over CobolNum.RoundDiv, CobolDec.RoundFromRemainder, FloatResultant, CobolEdit's floating
-        // store). A gate written here once tested a binary64 value before the store landed it, which wrote the value
-        // twice and covered only the checked statement; the unchecked one stored the value cut. GuardedStore
+        // store). A gate written here would test a binary64 value before the store landed it, which would write the value
+        // twice and cover only the checked statement, leaving the unchecked one to store the value cut. GuardedStore
         // keeps the receiver of an unchecked statement unchanged (KeepsOnProhibitedInexact). The value is read ONCE.
         //
         // A numeric-edited receiver stores the EDITED image of the result (ISO §2023:14.7.7 — arithmetic results store
@@ -842,7 +840,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         // fraction scale with the receiver's mode (§2023:14.7.4), then formatted.
         if (target.Item.Pic is { Category: PicCategory.NumericEdited, IsFloatEdited: true } fpic)
         {
-            // A FLOATING-POINT numeric-edited resultant (D21/PB66): the exact result normalizes into the mask, and the
+            // A FLOATING-POINT numeric-edited resultant (D21): the exact result normalizes into the mask, and the
             // receiver's §2023:14.7.4.3 mode rounds the SIGNIFICAND to the mask's digits — a fixed-point
             // receiver rounds at its fraction scale, this one at its significand's last digit, by the same rules 3 to
             // 10 (rule 4: "rounded to the nearest value that can be represented in the resultant identifier"). The
@@ -863,7 +861,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             w.Line(PlaceRenderer.Write(target, RuntimeApi.EditFormatFloat(fpic, value, mode, fcfg)));
             return;
         }
-        // A format-2 (LOCALE) numeric-edited resultant (kb/Work PB64 T6): the edit is the locale's LC_MONETARY at
+        // A format-2 (LOCALE) numeric-edited resultant: the edit is the locale's LC_MONETARY at
         // store time (§2023:13.18.40.5 GR9–r15) and the scale the PICTURE's. Under ON SIZE ERROR / EC-SIZE the digit
         // CAPACITY (the picture's integer positions) is the size error condition — EC-SIZE-TRUNCATION — while
         // EC-LOCALE-SIZE (r14 b's character truncation into the SIZE-declared item) is a DISTINCT condition the
@@ -913,8 +911,8 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         // the value into the binary format (rule 10's implied TRUNCATION, rules 3–9, rule 7's PROHIBITED as an
         // exactness test), and under ON SIZE ERROR / EC-SIZE checking a value further from zero than the format
         // permits is the §2023:14.7.5 case-3 size error, receiver unchanged, EC-SIZE-TRUNCATION (no-phrase rule 4) —
-        // the SAME condition name the fixed arm latches below. It used to be a bare IEEE round-to-nearest cast that
-        // ignored the mode and never raised. The rounding itself is ONE runtime rule, FloatResultant.
+        // the SAME condition name the fixed arm latches below. It is not a bare IEEE round-to-nearest cast, which
+        // would ignore the mode and never raise. The rounding itself is ONE runtime rule, FloatResultant.
         if (target.Item.Pic is { IsFloat: true } floatPic)
         {
             // A WINDOWED float receiver (Tier-B / image-stored — the Step D arm-1 dissolution) re-encodes the
@@ -1001,8 +999,8 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// mask has PicInfo.Scale 0 — the point lives in the mask, not in V); a LOCALE-edited or numeric item's is its PIC
     /// scale. The edited landing of StoreArith aligns at it.</summary>
     private static int ScaleOf(Place p) =>
-        // The ONE receiver-scale rule (PicInfo.ReceiverScale; PB64 T6 — this copy and MoveEmitter's
-        // SenderContext were the same rule written twice, and both fell to pic.Scale = 0 for a LOCALE item).
+        // The ONE receiver-scale rule (PicInfo.ReceiverScale, shared with MoveEmitter's
+        // SenderContext, so a LOCALE item does not fall to pic.Scale = 0).
         p.Item.Pic is { } pic ? pic.ReceiverScale() : 0;
 
     /// <summary>A positionless boolean pattern repeated to <paramref name="width"/> positions and truncated

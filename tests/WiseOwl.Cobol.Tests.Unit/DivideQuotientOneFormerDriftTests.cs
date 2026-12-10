@@ -10,10 +10,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A DIVIDE QUOTIENT IS FORMED BY ONE METHOD, AND THE SUBSIDIARY QUOTIENT HAS ONE ARM PER FORM OF IDENTIFIER-3.
 /// ISO §2023:14.9.12.4 5) b) and 6) b) both say "The quotient is then formed as specified in General rule 1
 /// and stored in identifier-3 as specified in 14.7.7": <c>DIVIDE ... GIVING</c> and <c>DIVIDE ... GIVING ... REMAINDER</c>
-/// store the same quotient, and 6) c) only derives the subsidiary quotient FROM it. The REMAINDER arm used to form the
-/// quotient a second way, truncated at the receiver's fixed scale, so a floating-point identifier-3 (which has none) held a
-/// different value with the phrase than without it (<c>DIVIDE 1 BY 3000 GIVING FE REMAINDER R</c> stored +3.30E-04 where the
-/// statement without REMAINDER stored +3.33E-04).
+/// store the same quotient, and 6) c) only derives the subsidiary quotient FROM it. The REMAINDER arm must not form the
+/// quotient a second way, truncated at the receiver's fixed scale, so a floating-point identifier-3 (which has none) would hold a
+/// different value with the phrase than without it (<c>DIVIDE 1 BY 3000 GIVING FE REMAINDER R</c> would store +3.30E-04 where the
+/// statement without REMAINDER stores +3.33E-04).
 /// <para>This reads <c>ArithmeticEmitter</c>: the division is rendered through <c>FinalQuotient</c> alone, both statements
 /// call it, and every <c>SubsidiaryForm</c> member has its arm in the carried subsidiary-quotient switch - so a new form of
 /// identifier-3 is a red test until its shape is written down, never a silent fall into the fixed-point arm.</para>
@@ -59,7 +59,7 @@ public sealed class DivideQuotientOneFormerDriftTests
     public void ABinaryFloatSubsidiaryQuotientIsTheItemsOwnTruncatingStore()
     {
         // ISO 14.7.4.3 10): the landing of an arithmetic value into a floating-point resultant under TRUNCATION is ONE
-        // mechanism (FloatResultant, kb/Work PB1196). The subsidiary quotient of a binary floating-point identifier-3 is that
+        // mechanism (FloatResultant). The subsidiary quotient of a binary floating-point identifier-3 is that
         // very landing, so it cannot disagree with what the item holds; a second truncation routine is the
         // duplicate this guard refuses.
         string text = string.Join(Environment.NewLine, Code());

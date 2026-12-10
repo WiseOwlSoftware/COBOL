@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static class CobolTable
 {
     /// <summary>The concatenated images of the first <paramref name="count"/> occurrences of an OCCURS DEPENDING
-    /// <paramref name="table"/> whose elements are VARIABLE-LENGTH groups (kb/Work PB244; ISO §2023:14.9.11.4 GR7's
+    /// <paramref name="table"/> whose elements are VARIABLE-LENGTH groups (ISO §2023:14.9.11.4 GR7's
     /// documented format): each occurrence contributes its own current extent
     /// (<paramref name="image"/> = its <c>CurrentImage()</c>), in occurrence order, and the count is the table's
     /// current one (§2023:13.18.38.4 GR8 — only the part the DEPENDING item names is used). A count outside the table is
@@ -68,7 +68,7 @@ public static class CobolTable
 
     /// <summary>⛔ THE ONE §2023:8.4.2.3.4 GR2 RANGE TEST of a subscript, for every kind of table the runtime holds: a
     /// fixed or occurs-depending table here, a dynamic-capacity table's <see cref="CobolDynTable{T}"/> accessors and a
-    /// report writer's repeating sum counter (kb/Work PB2648: each kind used to write the test itself). GR2: "If the
+    /// report writer's repeating sum counter, so no kind writes the test itself. GR2: "If the
     /// value of the subscript is not a positive integer or is less than one or is greater than the highest permissible
     /// occurrence number, the EC-BOUND-SUBSCRIPT exception condition is set to exist." <paramref name="highest"/> is
     /// the highest permissible occurrence number of the table kind asking.</summary>
@@ -104,8 +104,8 @@ public static class CobolTable
         return ref Scratch<T>.Slot;
     }
 
-    /// <summary>⛔ THE ONE §2023:13.18.38.4 GR7 BOUND TEST of an OCCURS DEPENDING value (kb/Work PB2648: the element
-    /// reference and the extent channel each wrote it): "the value of the data item referenced by data-name-1 shall
+    /// <summary>⛔ THE ONE §2023:13.18.38.4 GR7 BOUND TEST of an OCCURS DEPENDING value (the element
+    /// reference and the extent channel share it): "the value of the data item referenced by data-name-1 shall
     /// fall within the bounds from integer-1 through integer-2. If the value of the data item does not fall within
     /// the specified bounds, the EC-BOUND-ODO exception condition is set to exist." <paramref name="where"/> names the
     /// use the value was tested at, when that is a reference to the table.</summary>
@@ -122,7 +122,7 @@ public static class CobolTable
     /// fall within the bounds from integer-1 through integer-2. If the value of the data item does not fall within the
     /// specified bounds, the EC-BOUND-ODO exception condition is set to exist." A reference to the subject or to an
     /// item subordinate to it passes through this level's subscript, so the test is made HERE, before the element is
-    /// located (kb/Work PB1268 — only the superordinate group's extent, <see cref="OdoExtent"/>, used to test it).
+    /// located (not only in the superordinate group's extent, <see cref="OdoExtent"/>).
     /// With checking off the condition is not raised and the element reference proceeds exactly as
     /// <see cref="At{T}(T[], Occurrence)"/>; the subscript's own range is still 1..integer-2 (§2023:8.4.2.3.4 GR2): "the highest
     /// permissible occurrence number … of an occurs-depending table is the maximum number of occurrences").</summary>
@@ -146,7 +146,7 @@ public static class CobolTable
     }
 
     /// <summary>The <see cref="Subscript(Occurrence, long)"/> of an element of an occurs-depending table: the same bound test of
-    /// data-name-1 (§2023:13.18.38.4 GR7, kb/Work PB5605) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
+    /// data-name-1 (§2023:13.18.38.4 GR7) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
     /// element path makes, before the subscript's own range (§2023:8.4.2.3.4 GR2 against integer-2).</summary>
     [GeneratedCodeCallable]
     public static long Subscript(Occurrence occurrence, long highest, Occurrence depending, int min, int max)
@@ -184,7 +184,7 @@ public static class CobolTable
     /// <summary>The CURRENT extent, in positions, of an occurs-depending GROUP operand whose occurrences are
     /// <paramref name="strideUnits"/> apart but whose LAST occurrence ends where its own width does — a bit table's
     /// with an ALIGNED subject or member (§2023:13.18.1.4 GR2: "applies to each occurrence of that item", so the
-    /// occurrences are a whole number of bytes apart, kb/Work PB3167; §2023:8.5.1.6.3 generates filler only "as needed to advance alignment to a required natural boundary for the
+    /// occurrences are a whole number of bytes apart; §2023:8.5.1.6.3 generates filler only "as needed to advance alignment to a required natural boundary for the
     /// next item", and the last occurrence has no next one). <paramref name="trailingUnits"/> is the filler that pads
     /// that last occurrence to the stride (<c>stride − width</c>); it is given back once at least one occurrence
     /// exists: the extent at <c>c</c> occurrences is <c>fixed + c × stride − trailing</c> for <c>c &gt; 0</c> and
@@ -199,7 +199,7 @@ public static class CobolTable
     /// apart after <paramref name="fixedUnits"/>, the last of them giving back its <paramref name="trailingUnits"/> of
     /// filler (<see cref="OdoExtentTrimmed"/>'s rule, over a count already tested and clamped). Read by the extent
     /// channels here and by <see cref="OdoTail"/>, the variable-length group codec's and a cell window's geometry of the
-    /// same table (kb/Work PB3167 review R1-1: that third channel had restated the rule without the trailing term).</summary>
+    /// same table; every channel applies the trailing term.</summary>
     internal static int TrimmedExtent(long count, int fixedUnits, int strideUnits, int trailingUnits) =>
         fixedUnits + (int)count * strideUnits - (count > 0 ? trailingUnits : 0);
 
@@ -216,7 +216,7 @@ public static class CobolTable
 
     /// <summary>The current CHARACTER extent of an occurs-depending GROUP operand whose positions are counted in
     /// <paramref name="positionsPerChar"/> units (1 for a character subtree, 8 for one holding USAGE BIT leaves —
-    /// ISO/IEC 1989:2023 §2023:8.5.1.6.3, kb/Work PB173): <see cref="OdoExtentTrimmed"/> rounded UP to whole characters.
+    /// ISO/IEC 1989:2023 §2023:8.5.1.6.3): <see cref="OdoExtentTrimmed"/> rounded UP to whole characters.
     /// The ceiling is where §2023:8.5.1.6.3's trailing-filler rule puts the group's own partial byte, and it is the same
     /// rounding §2023:15.50.4 RV9 requires of every other bit width. With <paramref name="positionsPerChar"/> = 1 it is
     /// the identity, so the character channel has ONE arm, never a units branch.
@@ -233,7 +233,7 @@ public static class CobolTable
         return positionsPerChar <= 1 ? units : (units + positionsPerChar - 1) / positionsPerChar;
     }
 
-    // ── The table(ALL) intrinsic-argument enumeration (ISO §2023:15.3; kb/Work PB62) ─────────────────────────────
+    // ── The table(ALL) intrinsic-argument enumeration (ISO §2023:15.3) ─────────────────────────────
 
     /// <summary>
     /// The argument list a <c>table(… ALL …)</c> intrinsic argument stands for (ISO §2023:15.3 — "When ALL is specified
@@ -266,8 +266,7 @@ public static class CobolTable
 
     /// <summary>
     /// The STORAGE IMAGE of a whole table a statement references without the subscripts of its own level (X3.23-1985 USE FOR
-    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"; kb/Work
-    /// PB4855): the images of its CURRENT occurrences in storage order, the same row-major walk as <see cref="AllArgs{T}"/>,
+    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"): the images of its CURRENT occurrences in storage order, the same row-major walk as <see cref="AllArgs{T}"/>,
     /// each level's range read as that level is entered. A table whose current count is zero (an OCCURS DEPENDING table at
     /// integer-1 = 0, a dynamic-capacity table at capacity zero) has the empty image; it is not an error, because this is the
     /// content of a data item and not an argument list.
@@ -311,8 +310,8 @@ public static class CobolTable
     /// <summary>⛔ A FIXED TABLE'S INITIAL ELEMENTS, built at run time: <paramref name="element"/> composes occurrence
     /// <c>o</c> (1..<paramref name="count"/>) afresh for every element, so an element that holds a nested table gets
     /// its own array and no two occurrences share storage. It is what lets the compiler emit a table's initial
-    /// state in text proportional to its DESCRIPTION rather than to its element count (kb/Work PB1722: an array
-    /// literal of one hundred million element initializers is what a `10000 x 10000` table used to compile to).</summary>
+    /// state in text proportional to its DESCRIPTION rather than to its element count (an array
+    /// literal of one hundred million element initializers would be the text of a `10000 x 10000` table).</summary>
     [GeneratedCodeCallable]
     public static T[] Fill<T>(int count, Func<int, T> element)
     {
@@ -369,8 +368,8 @@ public static class CobolTable
     /// locale collation condition — is covered by construction rather than by remembering to add an arm.</para>
     /// </remarks>
     /// <param name="occurrences">The table's CURRENT occurrences, and only those (§2023:14.9.40.4 GR20 — "The number of
-    /// occurrences of table elements referenced by data-name-2 is determined by the rules in the OCCURS clause";
-    /// kb/Work PB1174): the first data-name-1 elements of an OCCURS DEPENDING table (§2023:13.18.38.4 GR7), a
+    /// occurrences of table elements referenced by data-name-2 is determined by the rules in the OCCURS clause"):
+    /// the first data-name-1 elements of an OCCURS DEPENDING table (§2023:13.18.38.4 GR7), a
     /// dynamic-capacity table's current capacity (<see cref="CobolDynTable{T}.CurrentOccurrences"/>), the whole
     /// array of a fixed one. Sorting the physical array pulled the stale content past the current count into the
     /// table and pushed real elements out of it. The sorted occurrences are placed back into the same span (GR24).</param>

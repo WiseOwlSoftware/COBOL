@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE OPEN MODE OF ONE FILE CONNECTOR AND THE LOGIC-ERROR STATUSES IT DECIDES (ISO §2023:9.1.4, §2023:9.1.13.7; kb/Work
-/// PB2335; docs/rearchitecture/DESIGN-architecture-review.md §8.3, the <c>FileConnector</c> row). Every organization's
+/// ⛔ THE OPEN MODE OF ONE FILE CONNECTOR AND THE LOGIC-ERROR STATUSES IT DECIDES (ISO §2023:9.1.4, §2023:9.1.13.7;
+/// docs/rearchitecture/DESIGN-architecture-review.md §8.3, the <c>FileConnector</c> row). Every organization's
 /// connector owns one (<see cref="FileConnector.Modes"/>). It holds the three facts the open mode is made of: whether the
 /// connector IS in an open mode, the mode it is in (or that an OPEN now executing attempts), and the mode the OPEN or CLOSE
 /// statement now executing is scoped to for USE-declarative selection; and it answers <see cref="Transition"/>, the one
@@ -35,8 +35,7 @@ internal sealed class OpenModeMachine
     /// when the statement began (<see cref="BeginClose"/>). It is a property of the STATEMENT'S EXECUTION, held apart from the
     /// file's open mode: set before the statement does anything (so an OPEN refused for '41' or '38', and a CLOSE that answers '30',
     /// have it too), kept through the statement's own USE procedure and cleared when the statement ends
-    /// (<see cref="EndModeScope"/>), so no later statement finds a mode a failed OPEN or CLOSE left behind (kb/Work PB5200,
-    /// PB5261).</summary>
+    /// (<see cref="EndModeScope"/>), so no later statement finds a mode a failed OPEN or CLOSE left behind.</summary>
     private FileOpenMode? _statementMode;
 
     /// <summary>The OPEN statement begins: the mode it attempts is the file's statement mode until <see cref="EndModeScope"/>.</summary>
@@ -59,7 +58,7 @@ internal sealed class OpenModeMachine
     internal void Settle(bool opened) => IsOpen = opened;
 
     /// <summary>A completed CLOSE, failed ('30') or not, leaves the connector in no open mode (§2023:9.1.4, §2023:14.9.6.4
-    /// GR8; kb/Work PB5261).</summary>
+    /// GR8).</summary>
     internal void Closed() => IsOpen = false;
 
     /// <summary>The open-mode view for USE-declarative mode scoping (§2023:14.9.49.4 GR6b–e): <c>(int)</c> of the mode an
@@ -80,7 +79,7 @@ internal sealed class OpenModeMachine
     /// file open in the output mode or in the process of being opened in the output mode"; §2023:14.9.49.4 GR6 the same). When
     /// only one of the two modes has a procedure it runs. When both have one the text names no order, and
     /// CLAUDE.md rule 1's order gives GnuCOBOL's: the procedure of the mode the file is open in (its <c>cob_open</c> answers 41
-    /// before it records the attempted mode the error handler selects on; kb/Work PB5878, docs/conformance/3/D-USE-OPEN-MODE-BOTH.md).</summary>
+    /// before it records the attempted mode the error handler selects on; docs/conformance/3/D-USE-OPEN-MODE-BOTH.md).</summary>
     public int UseModeView(int declaredModes)
     {
         int opened = OpenedModeView;

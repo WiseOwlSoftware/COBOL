@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal readonly record struct PlaceGap(DeferredShape? Deferred, DataItem Refused);
 
 /// <summary>
-/// ⛔ <b>THE ONE ITEM-TO-PLACE BUILDER</b> (DESIGN-architecture-review §8.3 (4), DESIGN-backend-abstraction §1.3 L6,
-/// kb/Work PB2375), in the model layer and free of the binder: given a <see cref="DataItem"/>, the typed
+/// ⛔ <b>THE ONE ITEM-TO-PLACE BUILDER</b> (DESIGN-architecture-review §8.3 (4), DESIGN-backend-abstraction §1.3 L6),
+/// in the model layer and free of the binder: given a <see cref="DataItem"/>, the typed
 /// <see cref="Position"/> of each OCCURS level on its path and the facts of the finished binding
 /// (<see cref="IPlaceFacts"/>), it answers the <see cref="Place"/> every consumer reads and writes through — a plain
 /// <see cref="MemberPlace"/>, a Tier-A alias forwarded to its canonical, a Tier-B/C view window, a level-66 RENAMES
@@ -54,7 +54,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // A report SUM counter's register: the engine holds its value, so its place is the counter's.
         if (facts.SumCounterPlaceOf(item) is { } counter) return counter;
         // A level-66 RENAMES entry (ISO §2023:13.18.45) is a data item of its own that owns no storage — its place is
-        // composed from the places of the items it renames (kb/Work PB1380: it is built HERE, in the one builder,
+        // composed from the places of the items it renames (it is built HERE, in the one builder,
         // so every caller — a reference-modified alias above all — receives it the same way).
         if (item.Renames is { } ren) return PlaceForRenames(item, ren, indexExprs, out gap);
         // A WHOLE (unsubscripted) OCCURS DYNAMIC table reference has no element access — it would otherwise fold to a
@@ -68,8 +68,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // The backing is emitted in the canonical's containing struct (FieldEmitter.PhysicalFields), so a NESTED
             // class's backing must be reached through that struct's access path — a bare `_redef_X` resolves only for a
             // top-level (static-field) class.
-            // ⛔ A CLASS WHOSE CANONICAL LIES WITHIN AN OCCURS IS REACHED THROUGH THE SUBSCRIPTED PARENT PATH (kb/Work
-            // PB1279). ISO §2023:13.18.44.3 SR5 sentence 2 — "However, data-name-2 may be subordinate to an item whose
+            // ⛔ A CLASS WHOSE CANONICAL LIES WITHIN AN OCCURS IS REACHED THROUGH THE SUBSCRIPTED PARENT PATH.
+            // ISO §2023:13.18.44.3 SR5 sentence 2 — "However, data-name-2 may be subordinate to an item whose
             // data description entry contains an OCCURS clause" — and §2023:13.18.44.4 GR1 associates the redefining
             // item's storage with the first bit of the redefined item IN EACH OCCURRENCE, so every occurrence of the
             // enclosing table holds its own backing, in that element's struct. §2023:8.4.2.3.3 SR3 gives the reference one
@@ -91,7 +91,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // — the view addresses wherever the pointer currently points; Phase-4b increment 2). The backing
             // property renders FIRST in both Read and Write, so the Deref null/bounds traps (GR3/GR4) fire
             // before the null-lenient OffsetOf. Only the record SCOPE is displaced: a dynamic-capacity table's element
-            // cell (an area formal may hold one — kb/Work PB2094) has offsets of its own; its component ordinals are
+            // cell (an area formal may hold one) has offsets of its own; its component ordinals are
             // displaced the same way (CellOrdinalBase, inside the scope walk).
             Position? based = null;
             if (sc.BasedPointerField is { } addr && scope.ScopeTable is null)
@@ -102,7 +102,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             var offset = new PositionOffset(origin, scope.Terms);
             // (whole-group image analysis moved OUT of resolve to the post-bind UsageCollectionPass, PHASE-05 Step 5)
             // A class-tier GROUP holding an occurs-depending table is an ODO operand exactly like a struct group
-            // (kb/Work PB80: a BASED record — string-canonical — sent its MAXIMUM image; §2023:13.18.38.4 GR8 does not
+            // (a BASED record — string-canonical — must not send its MAXIMUM image; §2023:13.18.38.4 GR8 does not
             // care how the group is stored). ONE wrap rule for both storage shapes.
             return WrapIfOdoGroup(scope.ViewOf(item, offset, based), item);
         }
@@ -123,7 +123,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             }
         // An unsubscripted reference to an OCCURS table (whole-table op) is a later slice → AccessPath null → loud.
         if (BuildAccessPath(accessItem, indexExprs, OdoReferenceCheckFor) is not { } path) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
-        // (Resolving a group no longer mutates WholeGroupReferenced — the "which groups are whole-image operands"
+        // (Resolving a group does not mutate WholeGroupReferenced — the "which groups are whole-image operands"
         // analysis is the post-bind UsageCollectionPass, which walks the BOUND tree and collects ONLY true
         // whole-group operands, not every RESOLVED group. PHASE-05 Step 5, §2023:14.9.25.4 MOVE GR4.)
         return WrapIfOdoGroup(new MemberPlace(path, item), item);
@@ -164,8 +164,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             var leaf = part.Leaf;
             if (part.Occurrence is { } occIdx)
             {
-                // ONE occurrence (or the one-and-only cell) of the leaf, possibly a partial slice of it (kb/Work
-                // PB96): the cell's storage image, then a BYTE slice of it when the part does not cover the whole cell
+                // ONE occurrence (or the one-and-only cell) of the leaf, possibly a partial slice of it:
+                // the cell's storage image, then a BYTE slice of it when the part does not cover the whole cell
                 // — bytes, because the cell's image is its storage bytes (SpanLeafPlace), so a slice that splits a
                 // national character is as addressable as any other.
                 if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(occIdx)), out gap) is not { } cell)
@@ -177,7 +177,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             }
             // An OCCURS leaf inside the span contributes EVERY occurrence in order (§2023:13.18.45 — the alias covers
             // the whole fixed-size area; NC252A's RENAME-7 over TABLE-ITEM-2 OCCURS 5). A leaf under an OCCURS GROUP is
-            // one part per occurrence of the group (RenamesSpanPart.Outer, kb/Work PB986), so its cell is addressed by
+            // one part per occurrence of the group (RenamesSpanPart.Outer), so its cell is addressed by
             // those subscripts first.
             int occ = RecordLayout.Occurrences(leaf);
             for (int k = 1; k <= occ; k++)
@@ -197,10 +197,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// PIC 999 leaves under RENAMES-TEST-1). Null with the gap when the cell has no place.
     /// <para>⛔ EVERY NUMERIC USAGE, NOT ONLY THE CHARACTER FORMS. GR2 defines data-name-1 as "an
     /// alphanumeric group item that includes all elementary items" of the range, so a COMP member contributes its
-    /// storage bytes exactly as it does to the record's own group image. This used to admit only
-    /// <see cref="PicInfo.IsCharacterFormNumeric"/> leaves and DEFER the rest (a COBOL1756 warning and a run-time
-    /// abort for <c>66 RN RENAMES RA THRU RC</c> over a <c>PIC 9(4) COMP</c> member), although the image place it
-    /// declined renders every numeric usage through the ONE storage codec (<c>NumFormatImage</c> /
+    /// storage bytes exactly as it does to the record's own group image. Admitting only
+    /// <see cref="PicInfo.IsCharacterFormNumeric"/> leaves and DEFERRING the rest (a COBOL1756 warning and a run-time
+    /// abort for <c>66 RN RENAMES RA THRU RC</c> over a <c>PIC 9(4) COMP</c> member) is wrong, because the image place
+    /// renders every numeric usage through the ONE storage codec (<c>NumFormatImage</c> /
     /// <c>NumStoreImage</c>, and the float lane). Pointer, object and message-tag members never reach here: §2023:13.18.45.3
     /// SR8 refuses them in the range at the declaration (<c>ResolveRedefinesPass.RenamesRangeFault</c>).</para>
     /// <para>⛔ A USAGE NATIONAL CELL IS ITS BYTES TOO: its value carrier holds one character
@@ -219,11 +219,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>A group whose subtree contains an occurs-depending table is an ODO operand (ISO §2023:13.18.38.4 GR8): wrap
     /// it so the sending slice / receiving direction-split applies — whatever the group's storage shape (a record
-    /// struct member, or a Tier-B / BASED class-tier window; kb/Work PB80). data-name-1 is resolved post-build,
+    /// struct member, or a Tier-B / BASED class-tier window). data-name-1 is resolved post-build,
     /// declared anywhere outside the table (SR20), and read at the operation site via CobolPosition&lt;PositionUse.Subscript&gt;.Read
     /// (storage-form-agnostic). Any other place passes through unchanged.
     /// <para>The recursion through <see cref="ResolveItem"/> ends because <c>OdoResolvePass</c> records only an
-    /// ADMITTED data-name-1 (<see cref="OccursSpec.Depending"/>: an integer, so an elementary item, kb/Work PB3510);
+    /// ADMITTED data-name-1 (<see cref="OccursSpec.Depending"/>: an integer, so an elementary item);
     /// a group data-name-1 — the record holding the table, or a record whose own table depends on this one — is
     /// refused there with its SR17/SR20 diagnostics and never reaches this wrap.</para></summary>
     private Place WrapIfOdoGroup(Place place, DataItem item) =>
@@ -306,11 +306,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// (<c>OUTER.GROUP._redef_X</c>); a top-level class's backing is the bare static field (<c>_redef_X</c>). Returns
     /// <see langword="null"/> when the containing path is unavailable. A canonical within a FIXED table is reached
     /// through the enclosing element — <paramref name="outerIndexExprs"/> are the subscripts of the canonical
-    /// parent's own dimensions, outermost first (ISO §2023:13.18.44.3 SR5, kb/Work PB1279). A canonical within an OCCURS
+    /// parent's own dimensions, outermost first (ISO §2023:13.18.44.3 SR5). A canonical within an OCCURS
     /// DYNAMIC table is reached the same way: the path's <see cref="DynTableSegment"/> renders its
     /// accessor from the direction <c>PlaceRenderer</c> renders the backing in — <c>RefSending</c> on a read,
     /// <c>RefReceiving</c> (grow-and-seed, §2023:8.5.1.9.3) on a store into the window. A METHOD's top-level class backing is a
-    /// local of the method (<see cref="RedefinesClass.BackingLocal"/>; kb/Work PB4416), the root of its path by identity.</summary>
+    /// local of the method (<see cref="RedefinesClass.BackingLocal"/>), the root of its path by identity.</summary>
     private AccessPath? BuildBackingPath(RedefinesClass cls, IReadOnlyList<Position> outerIndexExprs)
     {
         if (cls.Canonical.Parent is not { } parent)
@@ -322,7 +322,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>The STRUCTURAL access path to the <c>StorageCell</c> behind a CELL-BACKED class's backing —
     /// the second half of the one storage area, holding the MANAGED SLOTS a pointer-class member rides
-    /// (kb/Work PB231; <see cref="SlotWindow"/>). Null for a plain REDEFINES class, which has no cell.
+    /// (<see cref="SlotWindow"/>). Null for a plain REDEFINES class, which has no cell.
     /// <para>Always a bare root field: the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) all force a
     /// LEVEL-1 record — §2023:13.18.22.3 SR1 puts EXTERNAL only on "level 1 data description entries", the
     /// ADDRESS-OF forcer walks to the root before forcing, and a BASED entry is a 01/77 — so there is no
@@ -347,7 +347,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <summary>The subscript levels of a reference to <paramref name="item"/> WITHIN its Tier-B class
     /// <paramref name="cls"/>, outermost first: every fixed OCCURS level and every dynamic-capacity table level on
     /// its path (§2023:8.4.2.3.3 SR3 — one subscript per OCCURS clause, a dynamic table's included). The levels are SR3's own
-    /// (<see cref="DataItem.SubscriptLevels"/>, the one walk, kb/Work PB877, PB3217): the trailing run of them that lies in the class,
+    /// (<see cref="DataItem.SubscriptLevels"/>, the one walk): the trailing run of them that lies in the class,
     /// which is where the walk up from the item stops (a class is one region, so no ancestor above its boundary is in it again).</summary>
     private static List<DataItem> SubscriptLevelsWithin(DataItem item, RedefinesClass cls)
     {
@@ -386,9 +386,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// path builder — element, whole table, Tier-B backing — checks a reference to an omitted formal the same
     /// way, and a new builder that roots through here cannot forget it. A CARRIER-RESIDENT formal has no storage of its
     /// own: its root is its carrier's (<see cref="DataItem.ResidentCarrier"/>: a program's carrier member, a method's
-    /// carrier local, kb/Work PB4380) and the next step is the storage the carrier designates,
+    /// carrier local) and the next step is the storage the carrier designates,
     /// <see cref="CarrierValueSegment"/> (ISO §2023:14.2.3 GR8). A METHOD's root is a local of the method, named by its
-    /// identity (<see cref="DataItem.ActivationLocal"/>, ISO §2023:8.6.4; kb/Work PB4416); every other root is a member of the
+    /// identity (<see cref="DataItem.ActivationLocal"/>, ISO §2023:8.6.4); every other root is a member of the
     /// program class, named by its CLR name.</summary>
     private static void AddRoot(List<AccessSegment> segs, DataItem root)
     {
@@ -442,8 +442,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>The STRUCTURAL whole-table path (no subscript wraps) — the ONE whole-table path: the
     /// <see cref="CapacityRegisterPlace"/>'s table, the SEARCH bound and EC-FLOW-SEARCH bracket, and the base of a
-    /// whole-dynamic-table INITIALIZE element path (its string twin was deleted with kb/Work PB1042, which found it
-    /// blind to a cell-backed table). Null when an ancestor is itself a table (an ambiguous whole-table
+    /// whole-dynamic-table INITIALIZE element path (a separate string twin would be blind to a cell-backed table). Null when an ancestor is itself a table (an ambiguous whole-table
     /// reference).</summary>
     internal static AccessPath? BuildTablePath(DataItem table) => BuildTablePath(table, []);
 
@@ -453,15 +452,15 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// the entry" (GR7 — clamped to [integer-1, integer-2] with EC-BOUND-ODO outside); a dynamic-capacity table's
     /// current capacity (§2023:8.5.1.9.1), whose register view carries the OUTER index expressions of a nested table.
     /// Every statement that ranges over the CURRENT occurrences of a table it sends asks HERE — a table(ALL)
-    /// argument (§2023:15.3) and the Format-2 table SORT (§2023:14.9.40.4 GR20, kb/Work PB1174, whose sort used to reorder
-    /// the whole PHYSICAL array). INITIALIZE keeps its own <c>InitializeBinder.TableCount</c> because its operand is
+    /// argument (§2023:15.3) and the Format-2 table SORT (§2023:14.9.40.4 GR20, whose sort reorders
+    /// only the current occurrences, not the whole PHYSICAL array). INITIALIZE keeps its own <c>InitializeBinder.TableCount</c> because its operand is
     /// a RECEIVING one: §2023:13.18.38.4 GR8b gives a receiving group holding its own data-name-1 the MAXIMUM, a question
     /// this sending-count model does not ask. <see langword="null"/> when the count
     /// cannot be addressed (an unresolvable data-name-1, or a dynamic table with no reachable register) — the caller
     /// reports it in its own words.
     /// <para>The three-way switch itself is <see cref="Procedure.OccurrenceCounts.Current"/> — the ONE reading INITIALIZE and the
     /// §2023:14.6.9.2 element moves also take; this entry only supplies the whole-table path a dynamic level's capacity
-    /// register needs (the two used to be two copies of the switch, each documented as the one).</para></summary>
+    /// register needs (one switch serves both, not two copies each documented as the one).</para></summary>
     internal AllCount? CurrentOccurrenceCount(DataItem table, IReadOnlyList<Position> outerIndexExprs) =>
         OccurrenceCounts.Current(table, table.IsDynamicTable ? BuildTablePath(table, outerIndexExprs) : null, this);
 
@@ -493,7 +492,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     }
 
     /// <summary>The §2023:13.18.38.4 GR7 check a subscripted reference through <paramref name="level"/> carries
-    /// (<see cref="OdoReferenceCheck"/>, kb/Work PB1268): data-name-1's place and integer-1/integer-2 for an OCCURS
+    /// (<see cref="OdoReferenceCheck"/>): data-name-1's place and integer-1/integer-2 for an OCCURS
     /// DEPENDING level, when the compilation group can enable EC-BOUND-ODO at all; <see langword="null"/> otherwise
     /// (a fixed level, or no enabling >>TURN — the zero-scaffolding invariant). The bounds are the SAME the extent
     /// model uses (<see cref="CurrentOccurrenceCount"/>), so the superordinate and the element checks agree.</summary>
@@ -504,7 +503,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <summary>The STRUCTURAL whole-table path to a table that may itself lie under OTHER tables — one index
     /// position per enclosing table level, outermost first: the
     /// <see cref="CapacityRegisterPlace"/> of a NESTED dynamic-capacity table for a table(ALL) enumeration (ISO §2023:15.3
-    /// — each outer occurrence has its own capacity; kb/Work PB62). Null when fewer indices are supplied than there
+    /// — each outer occurrence has its own capacity). Null when fewer indices are supplied than there
     /// are enclosing tables — the zero-index form is exactly the whole-table ambiguity the one-argument overload
     /// reports.</summary>
     internal static AccessPath? BuildTablePath(DataItem table, IReadOnlyList<Position> outerIndexExprs)

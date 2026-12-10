@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ EVERY REPEATED FOR ALPHANUMERIC / FOR NATIONAL PHRASE IS READ BY THE ONE CHOICE-INDICATOR READER.
 /// <para>Five general formats print the same brace with choice indicators, <c>{ | FOR ALPHANUMERIC IS x-1 | FOR
 /// NATIONAL IS x-2 | }</c> (ISO §2023:5.2.6.4: "any single alternative may be specified only once"), and the grammar parses
-/// each as a <c>xxxForPhrase+</c> superset. Each binder used to walk its own array: four wrote their own "specified
-/// more than once" message and the file-level COLLATING SEQUENCE clause let the LAST repeat win in silence. The rule
-/// now lives in <c>ChoiceIndicators.ForPhrasePair</c>; this test keeps the NEXT clause automatic by deriving the
+/// each as a <c>xxxForPhrase+</c> superset. A binder that walks its own array writes its own "specified
+/// more than once" message, and the file-level COLLATING SEQUENCE clause would let the LAST repeat win in silence. The rule
+/// lives in <c>ChoiceIndicators.ForPhrasePair</c>; this test keeps the NEXT clause automatic by deriving the
 /// repeated FOR-phrase rules from the grammar and requiring every binder read of one to be an argument of a
 /// <c>ChoiceIndicators</c> call.</para>
 /// </summary>

@@ -51,7 +51,7 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         Assert.Equal("NAME=BOB   \r\nN=0005", stdout);
     }
 
-    /// <summary>kb/Work PB6082: the driver's options refuse a <c>default(EditionInfo)</c> where they are made, in the constructor and
+    /// <summary>The driver's options refuse a <c>default(EditionInfo)</c> where they are made, in the constructor and
     /// in a <c>with</c> expression alike, so no compilation runs for an edition that does not exist.</summary>
     [Fact]
     public void CompilerDriver_Options_RefuseADefaultEdition()
@@ -72,9 +72,9 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         Assert.False(result.Success);
     }
 
-    /// <summary>kb/Work PB4502: an output path that names no file in a directory (a volume root on every host; the NUL device,
+    /// <summary>An output path that names no file in a directory (a volume root on every host; the NUL device,
     /// which `-o /dev/null` from a POSIX shell becomes on Windows) is refused as OutputNotWritable before the bind, where its
-    /// null directory once threw ArgumentNullException out of the external repository's search space.</summary>
+    /// null directory would throw ArgumentNullException out of the external repository's search space.</summary>
     [Fact]
     public void CompilerDriver_RefusesAnOutputWithNoDirectory()
     {
@@ -97,7 +97,7 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>kb/Work PB4502 review R1-1: an output the file system refuses AFTER the path checks pass is OutputNotWritable
+    /// <summary>An output the file system refuses AFTER the path checks pass is OutputNotWritable
     /// with the host's message, not an unhandled exception. A directory standing where the `.g.cs` is written makes the
     /// write fail the same way on every host (`-o /dev/null` on Linux fails at that write for the same reason).</summary>
     [Fact]

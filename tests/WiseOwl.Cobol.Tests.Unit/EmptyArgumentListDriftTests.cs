@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class EmptyArgumentListDriftTests
 {
-    /// <summary>A body that TESTS the argument array for emptiness and then answers — the pre-PB257 shape, in
+    /// <summary>A body that TESTS the argument array for emptiness and then answers — the banned shape, in
     /// each form it appeared in: a guard statement, a ternary, an expression body.</summary>
     private static readonly Regex[] BannedEmptyAnswer =
     [
@@ -89,7 +89,7 @@ public sealed class EmptyArgumentListDriftTests
     }
 
     /// <summary>⛔ THE WATCHDOG MUST BE SHOWN TO BITE (feedback: a passing check proves nothing if it never
-    /// looked at what changed). These are the VERBATIM pre-PB257 lines from both carriers, beside the
+    /// looked at what changed). These are the VERBATIM banned lines from both carriers, beside the
     /// zero-length ARGUMENT-VALUE tests of the text family, which are a different rule and must stay legal.</summary>
     [Fact]
     public void TheEmptyListDetector_FlagsTheShapesItExistsToBan_AndNothingElse()

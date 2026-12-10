@@ -17,9 +17,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// screens them by classifying a <c>levelNumber</c> parse node from its ancestry. Two lists are load-bearing
 /// there: the ENTRY rules that spell a level-number, and — for a data description entry, whose set depends on the
 /// section — the SECTION rules that contain one.
-/// <para>Both lists were previously not lists at all: kb/Work PB485 recorded "two parser arms reach
-/// <c>levelNumber</c>" and the grammar had FOUR, while the typed-native front end screened ZERO of them, so
-/// <c>78 K VALUE 5.</c> compiled clean in the strict <c>--std 2023</c> lane and aborted at run time. A classifier
+/// <para>Both lists are derived, never remembered: a hand-kept list says "two parser arms reach
+/// <c>levelNumber</c>" while the grammar has FOUR, and a front end that screens ZERO of them lets
+/// <c>78 K VALUE 5.</c> compile clean in the strict <c>--std 2023</c> lane and abort at run time. A classifier
 /// that silently returns "no arm" for a rule it does not know reproduces exactly that failure, quietly.</para>
 /// <para>So the lists are DERIVED from the grammar here rather than remembered. A new grammar rule that spells a
 /// level-number, or a new section that hosts a data description entry, fails this test until <c>LevelNumberPass</c>

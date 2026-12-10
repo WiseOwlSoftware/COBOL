@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ <b>THE ONE LEFT-TO-RIGHT ARGUMENT ORDER</b> — ISO §2023:8.4.3.2.4 GR2 (kb/Work PB1423): "At the time reference is
+/// ⛔ <b>THE ONE LEFT-TO-RIGHT ARGUMENT ORDER</b> — ISO §2023:8.4.3.2.4 GR2: "At the time reference is
 /// made to a function, its arguments are evaluated individually in the order specified in the list of arguments,
 /// from left to right. An argument being evaluated may itself be a function-identifier or may be an expression
 /// containing function-identifiers." It governs every function-identifier — GR1's three name forms are all
@@ -28,21 +28,21 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// and the store is placed on the pending list at the position its argument finished binding — i.e. before the
 /// later argument's pre-ops. The list order IS the evaluation order, so no argument can observe a later one.</para>
 ///
-/// <para><b>A held argument keeps its DESCRIPTION (kb/Work PB4124).</b> An intrinsic function reads an argument's description as
+/// <para><b>A held argument keeps its DESCRIPTION.</b> An intrinsic function reads an argument's description as
 /// well as its value (ABS, MAX, MIN, MEDIAN and MEAN return a COPY of an argument's item, §2023:15.59.4, §2023:15.63.4, §2023:15.61.4; DISPLAY
 /// and <c>FUNCTION LENGTH</c> measure it), and the intermediate result item an argument is held in has its own digits. A held
 /// argument that is a function whose result copies an argument's item (<see cref="NeedsItsArguments"/>) is therefore not held as
 /// a value: <see cref="Hold"/> holds ITS arguments and the call is read over them, a pure selection reading what it read at its
 /// place. Any other held argument is described by its value (<c>FunctionDeviceText.Field</c>).</para>
 ///
-/// <para><b>A table(ALL) argument is a sequence of arguments, and is held as a table (kb/Work PB4162).</b> §2023:15.3 AR14: "When ALL is
+/// <para><b>A table(ALL) argument is a sequence of arguments, and is held as a table.</b> §2023:15.3 AR14: "When ALL is
 /// specified as a subscript, the effect is as if each table element associated with that subscript position were specified", each
 /// evaluated where it stands in the list. <c>IntrinsicBinder.TryBindAllArgument</c> records the operand it builds like any other, and
 /// <see cref="StoreAt"/> holds it with <see cref="SendingValueTemp.MaterializeTableAll"/>: a compiler-temporary TABLE of the element's
 /// own description, copied from the enumeration at the argument's place, which the call then enumerates in its stead - so a nested call
 /// naming an ALL is held by holding its arguments (<see cref="Hold"/>) like every other selecting call.</para>
 ///
-/// <para><b>An object property is an argument evaluated IN ITS PLACE (kb/Work PB1932).</b> Its value is temp-1,
+/// <para><b>An object property is an argument evaluated IN ITS PLACE.</b> Its value is temp-1,
 /// "determined as though the associated get property method were invoked" (§2023:8.4.3.9.4 GR1), so the GET IS the
 /// argument's evaluation. Every property reference in a function argument is SENDING — an intrinsic argument always
 /// is, and a user function's identifier argument is BY REFERENCE "other than an object property" (§2023:8.4.3.2.4 GR5a)
@@ -88,7 +88,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
         _open.Peek().Entries.Add(new Entry(operand, before.PreOps, Pending.Mark()));
     }
 
-    /// <summary>⛔ THE BINDER REPLACED AN ARGUMENT OPERAND THE WINDOW HAS ALREADY RECORDED (kb/Work PB4709, review R2-1): the window keys
+    /// <summary>⛔ THE BINDER REPLACED AN ARGUMENT OPERAND THE WINDOW HAS ALREADY RECORDED: the window keys
     /// every entry by REFERENCE to the operand as bound, and <see cref="Window.Settle"/> / <see cref="Window.Freeze"/> match the call's
     /// arguments against those keys, so an operand swapped for an equal-valued one (the scale-0 form of an Integer-row argument,
     /// <c>IntrinsicResultType.IntegerRowArguments</c>) must say so here, or it is never frozen and is read after a later argument's
@@ -122,7 +122,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
         /// bound). Operands that need no freeze are absent from the result. The caller passes the operands whose
         /// value is read at the activation — in argument order — and swaps the replacements in.
         /// <para>⛔ <paramref name="describedValue"/> is true when the frozen operand's DESCRIPTION is read as well as its value
-        /// (an intrinsic function's argument: <c>FunctionValueField</c>, kb/Work PB4124) and false when only its value is (a
+        /// (an intrinsic function's argument: <c>FunctionValueField</c>) and false when only its value is (a
         /// user-defined function's BY CONTENT / BY VALUE argument). Then a nested function whose returned value copies one of its
         /// arguments' items (<see cref="NeedsItsArguments"/>) is NOT frozen as a value, which keeps the value and loses the
         /// item copied: its own arguments are frozen where they are and the call is read after them.</para></summary>
@@ -156,8 +156,8 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
         /// CHANGES NO TYPE: the call's §2023:15.2 type (<see cref="BoundIntrinsicCall.ResultType"/>) was decided from the
         /// arguments as written when the call was built, and the <c>with</c> keeps it — a frozen arithmetic expression is
         /// a scale-0 temporary (an integer data item) where the expression it replaced was not one, so a type re-read from
-        /// the swapped arguments would depend on whether a LATER argument activated a user-defined function (kb/Work
-        /// PB4036; <c>ArgumentOrderDriftTests</c> refuses a reader that re-resolves it).</summary>
+        /// the swapped arguments would depend on whether a LATER argument activated a user-defined function
+        /// (<c>ArgumentOrderDriftTests</c> refuses a reader that re-resolves it).</summary>
         internal BoundExpr Settle(BoundExpr result)
         {
             if (result is not BoundIntrinsicCall call) return result;
@@ -178,8 +178,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
         return root;
     }
 
-    /// <summary>⛔ DOES THIS CALL'S RETURNED VALUE DEPEND ON THE DESCRIPTIONS OF ITS ARGUMENTS, NOT ONLY ON THEIR VALUES (kb/Work
-    /// PB4124)? ABS, MAX, MIN, MEDIAN and MEAN return a COPY of an argument's item (<see cref="FunctionDeviceForm.Argument"/>): what a
+    /// <summary>⛔ DOES THIS CALL'S RETURNED VALUE DEPEND ON THE DESCRIPTIONS OF ITS ARGUMENTS, NOT ONLY ON THEIR VALUES? ABS, MAX, MIN, MEDIAN and MEAN return a COPY of an argument's item (<see cref="FunctionDeviceForm.Argument"/>): what a
     /// function that reads the result sees (its value, <c>FUNCTION LENGTH</c>, DISPLAY) is that item, which a numeric
     /// intermediate result item holding the value alone does not keep. Every other numeric function's temporary is described by
     /// its value (<see cref="FunctionDeviceForm.Value"/>), and the intermediate that holds the value holds all of it;
@@ -214,7 +213,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
     /// (<see cref="StoreAt"/>), or, when its description is read and it is a function whose result copies an argument
     /// (<see cref="NeedsItsArguments"/>), hold each of ITS arguments instead and answer the call over the held ones - the call is a
     /// pure selection over its arguments, so reading it later over values that cannot change is the call read at its place, and the
-    /// item it copies is the item it copied (kb/Work PB4124). Null when nothing needs holding.</summary>
+    /// item it copies is the item it copied. Null when nothing needs holding.</summary>
     private BoundOperand? Hold(BoundOperand operand, int index, bool describedValue, out int added)
     {
         added = 0;
@@ -232,7 +231,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
             }
             else args.Add(arg);
         }
-        // ResultType stays the one the arguments as written gave (kb/Work PB4036): `with` copies it.
+        // ResultType stays the one the arguments as written gave: `with` copies it.
         return changed ? computed with { Expr = call with { Args = args } } : null;
     }
 
@@ -249,7 +248,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
             BoundBoolOperand { Expr: var boolean } => BooleanExpressionBinder.BoolResultLength(boolean) is int positions and > 0
                 ? temps.MaterializeBoolean(boolean, positions, "fnarg", index)
                 : null,
-            // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements (kb/Work PB4162).
+            // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements.
             BoundFieldOperand { Place: TableAllPlace all } => temps.MaterializeTableAll(all, "fnarg", index),
             _ => temps.Materialize(operand, "fnarg", index),
         };

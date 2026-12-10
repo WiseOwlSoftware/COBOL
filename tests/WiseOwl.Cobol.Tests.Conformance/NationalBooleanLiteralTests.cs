@@ -10,10 +10,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (the leading N/B and the quotes leaked into the value); now each funnel either DECODES the literal with its
 /// category tag (string-legal contexts — DISPLAY, MOVE, EVALUATE selection, INSPECT args, CALL USING) or
 /// rejects COBOL0844 (numeric contexts — §2023:8.8.1: a boolean/national literal is not a numeric operand).
-/// The literal guard rides COBOL0814: length &gt; 8,191 positions (§2023:8.3.3.4.3 SR1 / §2023:8.3.3.5.3 SR1; asked of every literal token by LiteralScreen — kb/Work PB1393). The
-/// content repertoire is the FULL national set (one UTF-16 char per position, D-N1) — the former
-/// Latin-1-only staged guard was LIFTED by the P10 national wave when the §2023:8.1.2 alphanumeric↔national
-/// correspondence landed (FUNCTION DISPLAY-OF / NATIONAL-OF, §2023:15.26/§2023:15.66).
+/// The literal guard rides COBOL0814: length &gt; 8,191 positions (§2023:8.3.3.4.3 SR1 / §2023:8.3.3.5.3 SR1; asked of every literal token by LiteralScreen). The
+/// content repertoire is the FULL national set (one UTF-16 char per position, D-N1) — no
+/// Latin-1-only guard applies, given the §2023:8.1.2 alphanumeric↔national
+/// correspondence (FUNCTION DISPLAY-OF / NATIONAL-OF, §2023:15.26/§2023:15.66).
 /// </summary>
 public sealed class NationalBooleanLiteralTests
 {
@@ -150,7 +150,7 @@ public sealed class NationalBooleanLiteralTests
 
     /// <summary>CALL USING with national and boolean LITERAL arguments (ISO §2023:14.9.4 — a literal argument
     /// passes BY CONTENT: spelled explicitly here, though Format 2's keyword-less literal binds the same
-    /// mode per §2023:14.9.4.4 GR9 a)2 since kb/Work PB130/PB131; the callee is CONTAINED because AS NESTED
+    /// mode per §2023:14.9.4.4 GR9 a)2; the callee is CONTAINED because AS NESTED
     /// requires it, §2023:14.9.4.3 SR15): the formals see the decoded values, never the prefixed token text.</summary>
     [Fact]
     public void Call_UsingNationalAndBooleanLiterals_PassesDecodedContent()
@@ -314,12 +314,12 @@ public sealed class NationalBooleanLiteralTests
         Assert.Equal($"A{'\u03A9'}B\nA{'\u03A9'}B", stdout);
     }
 
-    /// <summary>kb/Work PB5535 \u2014 THE EDITION GATE OF A NATIONAL OR BOOLEAN LITERAL NAMES THE LITERAL. Both are COBOL-2002
+    /// <summary>THE EDITION GATE OF A NATIONAL OR BOOLEAN LITERAL NAMES THE LITERAL. Both are COBOL-2002
     /// introductions (\u00A72023:8.3.3.5.1: "National literals are of the class and category national"; \u00A72023:8.3.3.4.1:
     /// "Boolean literals are of the class and category boolean"), where a COBOL-85 literal is one of "two types, nonnumeric
-    /// or numeric" (\u00A71985:IV.4.2.2.2). The gate used to report under the DATA rows, so <c>DISPLAY N"AB"</c> at 85 read
+    /// or numeric" (\u00A71985:IV.4.2.2.2). The gate does not report under the DATA rows, which would make <c>DISPLAY N"AB"</c> at 85 read
     /// "national data (PICTURE symbol N / USAGE NATIONAL) requires COBOL-2002" of a program that declares no such item. The
-    /// bug is in the words, so the test reads them: below 2002 the diagnostic names the literal's own row, and from 2002
+    /// words are what is wrong then, so the test reads them: below 2002 the diagnostic names the literal's own row, and from 2002
     /// there is none.</summary>
     [Theory]
     [InlineData("N\"AB\"", "the national literal N\"...\"", "national data", 85)]

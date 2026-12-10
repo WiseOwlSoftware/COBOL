@@ -19,17 +19,17 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// changes what the statement binds to.
 /// </summary>
 /// <remarks>
-/// WHY A SUBSET SWEEP AND NOT TWO SPELLINGS. kb/Work PB332: <c>useStatement</c> accepted STANDARD and ON as
-/// optional because "the CCVS suite and mainstream compilers write both" spellings — the optional-word set was
-/// derived from what a witness corpus happened to contain, so the two words no witness omitted (AFTER, PROCEDURE)
-/// stayed required and rejected legal COBOL for as long as nobody wrote them. A pair of hand-picked spellings
-/// would have passed the whole time. The POWER SET cannot: it writes the combination nobody thought of.
+/// WHY A SUBSET SWEEP AND NOT TWO SPELLINGS. An optional-word set derived from what a witness corpus happens to contain
+/// (as with <c>useStatement</c> accepting STANDARD and ON because "the CCVS suite and mainstream compilers write both"
+/// spellings) leaves the words no witness omits (AFTER, PROCEDURE)
+/// required, rejecting legal COBOL for as long as nobody writes them. A pair of hand-picked spellings
+/// would pass throughout. The POWER SET cannot: it writes the combination nobody thought of.
 ///
 /// Adding a format is one row in <see cref="Formats"/>. The optional-word list is measured from the printed page
 /// (<c>scripts/spec/figure_extract.py</c>), never from the transcription and never from the corpus, and
 /// <c>scripts/spec/audit_grammar_optional_words.py</c> is the tool that finds the ones still missing.
 ///
-/// ⛔ THIS FAMILY IS PARTITIONED (<see cref="TestPartitioning"/>, kb/Work PB2527, PB4146), and a row is one SPELLING,
+/// ⛔ THIS FAMILY IS PARTITIONED (<see cref="TestPartitioning"/>), and a row is one SPELLING,
 /// never one format. Each row compiles and runs one subset of one format's optional words and compares its output with
 /// the format's bare spelling (no optional word written), which <see cref="OptionalWordBaselines"/> observes once per
 /// test process for every partition. A row per format made the unit of work a whole power set (one format of seven
@@ -43,8 +43,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     where TSlot : ITestPartitionSlot
 {
-    /// <summary>Partition count: 8, the split kb/Work PB2527 measured and modeled for this sweep (with the conformance
-    /// suite's partitions and longest-first order, the Conformance leg 162 s to 118 s against a floor of 117 s). It is
+    /// <summary>Partition count: 8, the split measured and modeled for this sweep (with the conformance
+    /// suite's partitions and longest-first order, a floor of 117 s for the Conformance leg). It is
     /// set by the sweep's share of the leg's work and the gate host's parallelism, never by the sweep's size: the
     /// stride gives each partition an eighth of the spellings, so the sweep's growth grows every partition alike
     /// (<see cref="TestPartitionAudit"/> proves each holds its share). <c>ConformancePartitioningDriftTests</c> keeps
@@ -99,7 +99,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // ISO/IEC 1989:2002 Annex F.2 item 141: "USE statement syntax. The word PROCEDURE, previously required, is
     // optional." So the format printed above, PROCEDURE plain, is the 2002 format (row use-format-1 compiles at 2002),
     // and at COBOL-85 PROCEDURE is a required word. AFTER is one too: §1985:VII.4.6.2 underlines it,
-    // and the 2002 format is the first to print it plain (kb/Work PB4919, use-without-after-2002). This row therefore
+    // and the 2002 format is the first to print it plain (row use-without-after-2002). This row therefore
     // sweeps STANDARD and ON with AFTER and PROCEDURE always written. Allocated in textual order before Formats, which
     // reads it.
     private static readonly string UseFormat1Cobol85 = UseFormat1
@@ -207,7 +207,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // STANDARD-1/2, UCS-4, UTF-8/16 and SYMBOLIC. IS is in none of them, and neither is the CHARACTERS of
     // SYMBOLIC CHARACTERS (the heading line's one rule stops three points short of it). §2023:13.18.44 exchanges the
     // period and the comma under DECIMAL-POINT IS COMMA, so every spelling must edit 123,45 identically. The clauses
-    // stand in the §1985:VI.4.5.2 sequence, which binds at 85 (§1985:IV.2.1; kb/Work PB5171).
+    // stand in the §1985:VI.4.5.2 sequence, which binds at 85 (§1985:IV.2.1).
     private const string SpecialNames85 = """
            IDENTIFICATION DIVISION.
            PROGRAM-ID. OPWE.
@@ -236,7 +236,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
 
     // ── SPECIAL-NAMES §2023:12.3.7.2, the post-85 words ───────────────────────────────────────────────────────────
     // The FOR that introduces ALPHANUMERIC/NATIONAL is plain wherever the paragraph prints it (CLASS on folio
-    // 290, ALPHABET on 291, SYMBOLIC CHARACTERS on 292) — since PB695 one grammar rule serves all three — and
+    // 290, ALPHABET on 291, SYMBOLIC CHARACTERS on 292) — one grammar rule serves all three — and
     // the WITH of `[ WITH PICTURE SYMBOL literal-8 ]` is plain too.
     private const string SpecialNamesFor = """
            IDENTIFICATION DIVISION.
@@ -268,7 +268,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // ── SPECIAL-NAMES §2023:12.3.7.2, the implementor-switch entry ────────────────────────────────────────────────
     // Folio 290's switch rows carry EXACTLY two underline rules on the whole stack, under ON and under OFF, so
     // `[IS mnemonic-name-1]`, `ON [STATUS] [IS] condition-name-1` and the OFF row are five optional words. The
-    // grammar used to hand-write that power set as two alternatives per phrase and dropped a member of it.
+    // grammar writes that power set whole, not as two hand-written alternatives per phrase, which would drop a member of it.
     private const string SpecialNamesSwitch = """
            IDENTIFICATION DIVISION.
            PROGRAM-ID. OPWG.
@@ -313,8 +313,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // ⛔ THE COMPUTER-NAME IS WRITTEN DELIBERATELY, and it is what makes this row bite. Omitting it is a
     // SEPARATE 2002 relaxation (`computer-name-optional-2002`, COBOL0900), so a name-less spelling at 85 is
     // correctly rejected and would only measure that gate. With the name present, every subset also proves the
-    // clause is read as a CLAUSE after the name and not as the closed format's residue (kb/Work PB830's
-    // `unrecognizedClause`), whether it opens on PROGRAM, on COLLATING or on SEQUENCE.
+    // clause is read as a CLAUSE after the name and not as the closed format's residue (`unrecognizedClause`), whether it opens on PROGRAM, on COLLATING or on SEQUENCE.
     private const string ObjectComputerHead = """
            IDENTIFICATION DIVISION.
            PROGRAM-ID. OPWI.
@@ -465,7 +464,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
                STOP RUN.
     """;
 
-    // ── kb/Work PB695 family 3 ────────────────────────────────────────────────────────────────────────────────
+    // ── family 3 ────────────────────────────────────────────────────────────────────────────────
     // ALTERNATE RECORD KEY (§2023:12.4.5.6.2). PDF p350 / folio 320: ALTERNATE, RECORD, SOURCE, DUPLICATES and
     // SUPPRESS carry underline rectangles (94–96% cover); KEY (box 174.45–193.41), IS, WITH and WHEN (box
     // 303.50–334.12) carry none. The four plain words are the slots. §2023:12.4.5.6.4 GR6 withholds the ALTERNATE
@@ -641,7 +640,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
 
     // INHERITS (§2023:11.3.2). PDF p294 / folio 264: INHERITS carries a rule (95.0%) and FROM's box 140.01–168.09
     // carries none. ⛔ FROM sits inside the optional `[ INHERITS FROM … ]` group, the shape
-    // audit_grammar_optional_words.py reports only since kb/Work PB715 — and that audit reads the private PDF and
+    // audit_grammar_optional_words.py reports — and that audit reads the private PDF and
     // runs in no gate, so this row is the mechanical guard the gates run. §2023:11.3.4 GR1 gives the subclass its
     // superclass's methods, so the inherited MIX must answer in both spellings.
     private const string InheritsFromWord = """
@@ -768,8 +767,8 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // ── USAGE §2023:13.18.60.2, the three pointer usages: POINTER [ TO type-name-1 ], FUNCTION-POINTER TO
     // function-prototype-name-1, PROGRAM-POINTER [ TO program-prototype-name-1 ]. RENDERED — PDF
     // p533 / folio 503: the underline rule sits under POINTER / FUNCTION-POINTER / PROGRAM-POINTER, never under TO.
-    // ⛔ TO IS REQUIRED-INSIDE-AN-OPTIONAL-GROUP in the grammar's old `(TO cobolWord)?`, the shape
-    // audit_grammar_optional_words.py reports only since kb/Work PB715 and in no gate (it reads the private PDF),
+    // ⛔ TO IS REQUIRED-INSIDE-AN-OPTIONAL-GROUP in a `(TO cobolWord)?` group, the shape
+    // audit_grammar_optional_words.py reports and that is in no gate (it reads the private PDF),
     // so this row is the mechanical guard the gates run. Each TO slot
     // sits on the TO-FULL twin of a TO-less entry, and §2023:14.9.39.3 SR19/SR20/SR22 admit the copy between the twins
     // only because both name the same type / prototype — a TO-less operand that bound as nothing would fail to
@@ -842,8 +841,8 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     """;
 
     // ── USAGE OBJECT REFERENCE §2023:13.18.60.2: [ FACTORY OF ] ACTIVE-CLASS / [ FACTORY OF ] object-class-name-1 —
-    // FACTORY is underlined on folio 503 and OF is not (kb/Work PB848's sibling sweep; the grammar required OF).
-    // DERIVED from the PB389 golden, which writes BOTH forms (a factory-of-class item in the program, a
+    // FACTORY is underlined on folio 503 and OF is not (the grammar must not require OF).
+    // DERIVED from a golden that writes BOTH forms (a factory-of-class item in the program, a
     // factory-of-ACTIVE-CLASS item in a factory method) and prints what each one invokes — so the template can
     // never drift from a program whose output is already pinned.
     private static readonly string ObjectReferenceFactoryOf =
@@ -853,7 +852,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
             .Replace("PROGRAM-ID. PB389M.", "PROGRAM-ID. OPWX.", StringComparison.Ordinal)
             .Replace("END PROGRAM PB389M.", "END PROGRAM OPWX.", StringComparison.Ordinal);
 
-    // ── kb/Work PB3751 ─────────────────────────────────────────────────────────────────────────────────────────
+    // ── PAGE ─────────────────────────────────────────────────────────────────────────────────────────
     // PAGE (§2023:13.18.39.2). PDF p468 / folio 438 underlines PAGE alone, so all four words of `[ LIMIT IS | LIMITS ARE ]`
     // are optional — within the alternative chosen (the two rows below; a word of each, `PAGE LIMIT ARE`, is the
     // negative corpus's pb3751-page-limit-mixed-alternatives). The page limit is observable: GR3 d) makes LAST
@@ -935,19 +934,19 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
             ObjectComputerHead),
         new("options-initialize-and-set", "11.9.10.2 + 14.9.39.2 Formats 7/16", 2023,
             ["SECTION", "TO", "OF", "OF", "OF"], "OPWJ", OptionsAndSet),
-        // kb/Work PB695 family 2 — the four CobolData.g4 formats.
+        // Family 2 — the four CobolData.g4 formats.
         new("code-set-for", "13.18.13.2", 2002, ["FOR", "IS"], "OPWK", CodeSetFor),
         new("dynamic-length", "13.18.19.2", 2014, ["LENGTH", "IS"], "OPWL", DynamicLength),
         new("initialize-value-and-default", "14.9.20.2", 2002, ["WITH", "TO", "THEN", "TO"], "OPWM",
             InitializeWords),
         new("value-when-set-to-false", "13.18.63.2 Format 3", 2002, ["IS", "WHEN", "SET", "TO", "IS"], "OPWN",
             ValueFalseWords),
-        // kb/Work PB695 family 3 — the last eight audit candidates plus the INHERITS sibling the audit is
+        // Family 3 — the last eight audit candidates plus the INHERITS sibling the audit is
         // structurally blind to. The two DECLINED constructs family 3 also relaxed (VALIDATE-STATUS's WHEN, ERASE's
         // END and OF) cannot appear here — a subset row must COMPILE AND RUN, and those refuse by name — so they are
         // pinned by the negative corpus instead (pb695-validate-status-no-when, pb695-erase-no-end-of). APPLY COMMIT's
-        // ON, declined too until kb/Work PB3340 admitted the clause's SEQUENTIAL file, is pinned by the corpus case that
-        // now compiles and runs it (pb695-apply-commit-no-on: the ON-less clause's file is rolled back).
+        // ON, is pinned by the corpus case that
+        // compiles and runs the clause's SEQUENTIAL file (pb695-apply-commit-no-on: the ON-less clause's file is rolled back).
         new("alternate-suppress-when", "12.4.5.6.2", 2023, ["KEY", "IS", "WITH", "WHEN"], "OPWO",
             AlternateSuppress),
         new("lock-mode-words", "12.4.5.9.2", 2002, ["MODE", "IS", "WITH"], "OPWP", LockModeWords),
@@ -958,11 +957,11 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
             SortDuplicates),
         new("sort-duplicates-2023", "14.9.40.2 (DUPLICATES phrase, ORDER reserved)", 2023,
             ["WITH", "IN", "ORDER"], "OPWU", SortDuplicates2023),
-        // kb/Work PB848 — TO in the three pointer usages, and OF in OBJECT REFERENCE's FACTORY phrase.
+        // TO in the three pointer usages, and OF in OBJECT REFERENCE's FACTORY phrase.
         new("pointer-usage-to", "13.18.60.2 (pointer usages)", 2014, ["TO", "TO", "TO"], "OPWV", PointerUsageTo),
         new("object-reference-factory-of", "13.18.60.2 (OBJECT REFERENCE FACTORY OF)", 2002, ["OF", "OF"], "OPWX",
             ObjectReferenceFactoryOf),
-        // kb/Work PB3751 — the optional words of an optional GROUP, which the audit judges as a unit since PB715.
+        // The optional words of an optional GROUP, which the audit judges as a unit.
         new("page-limit-is", "13.18.39.2 (LIMIT IS)", 85, ["LIMIT", "IS"], "OPWY", PageLimitWords),
         new("page-limits-are", "13.18.39.2 (LIMITS ARE)", 85, ["LIMITS", "ARE"], "OPWZ",
             PageLimitWords.Replace("OPWY", "OPWZ", StringComparison.Ordinal)),

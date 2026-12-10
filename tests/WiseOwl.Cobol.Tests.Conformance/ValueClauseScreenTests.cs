@@ -36,8 +36,7 @@ public sealed class ValueClauseScreenTests
 
     private static readonly int[] Post85 = [2002, 2014, 2023];
 
-    /// <summary>The editions that have the CONSTANT RECORD clause, a COBOL-2014 introduction (VCR row 7.48, kb/Work
-    /// PB3600): at 2002 it is COBOL0900, so a rule about its content does not apply there.</summary>
+    /// <summary>The editions that have the CONSTANT RECORD clause, a COBOL-2014 introduction (VCR row 7.48): at 2002 it is COBOL0900, so a rule about its content does not apply there.</summary>
     private static readonly int[] WithConstantRecord = [2014, 2023];
 
     /// <summary>The sign rule's phrase, every edition's (§2023:13.18.63.3 SR3; at COBOL-85 §1985:VI.5.15.3 SR2, kb/Work PB4950).</summary>
@@ -142,7 +141,7 @@ public sealed class ValueClauseScreenTests
     public void Level88Literal_AtTheRangeBoundaries_Compiles() =>
         Accepts(Prog("VCS586F", "01 W PIC S9(2)V9.\n   88 C-ALL VALUE -99.9 THRU 99.9.\n   88 C-Z VALUE 0.\n01 U PIC 9(2).\n   88 U-TOP VALUE 99."));
 
-    // ── §2023:13.18.63.3 SR2 / SR3 / SR4 — ALL FORMATS: format 4, the report section (PB586's sibling) ────────────
+    // ── §2023:13.18.63.3 SR2 / SR3 / SR4 — ALL FORMATS: format 4, the report section ────────────
 
     private static string Report(string id, string entries) => $$"""
         IDENTIFICATION DIVISION.

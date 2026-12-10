@@ -29,8 +29,8 @@ public readonly record struct ResultantPoint(int Line, int Column);
 public sealed record SourceStatement(string Verb, ResultantPoint At);
 
 /// <summary>
-/// ⛔ WHAT THE PARSE SAYS ABOUT THE SOURCE that the listing places on it (DESIGN-listing.md sections 4.3 and 11, step 1;
-/// kb/Work PB5923): the source units with their nesting and resultant line ranges (the page heading names the innermost
+/// ⛔ WHAT THE PARSE SAYS ABOUT THE SOURCE that the listing places on it (DESIGN-listing.md sections 4.3 and 11, step 1):
+/// the source units with their nesting and resultant line ranges (the page heading names the innermost
 /// program of its first line, §1985:VI.3.3.4 GR1 and §1985:X.3.1.4 GR1), the DATE-COMPILED paragraphs whose comment-entry
 /// the listing replaces (§1985:VI.3.4.4 GR1), and the head of every comment-entry paragraph (which settles a
 /// <see cref="Preprocessor.PhysicalLineKind.CommentEntryCandidate"/> line), and every statement with its verb (the listing's

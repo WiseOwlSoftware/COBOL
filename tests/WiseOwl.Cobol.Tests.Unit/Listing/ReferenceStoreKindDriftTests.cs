@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
 /// ⛔ EVERY STORE OCCURRENCE CARRIES ITS TRUE STORE KIND, WHATEVER HOLDS THE STORE (docs/rearchitecture/DESIGN-listing.md sections 6.7
-/// and 6.7.1, "Store kind", kb/Work PB5925 step 7b review round 1, R1-1). A store position stands at a SITE the bound tree holds: a
+/// and 6.7.1, "Store kind"). A store position stands at a SITE the bound tree holds: a
 /// <c>Place</c>, or, for an index-name (whose cell is a field name, no place), the receiver node itself; and a whole-table store (a table
 /// SORT) at the whole-table place its resolver built. <c>BoundStores.StorePositionsOf</c> asks every
 /// site the tree holds and every site the table linked, so a store position with NO linked occurrence is still seen, and the pairing

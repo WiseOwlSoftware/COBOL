@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE HOST ENTRY IS A CALLER (DESIGN-external-repository §17.3; kb/Work PB2099). A generated host entry's <c>Call</c>
+/// ⛔ THE HOST ENTRY IS A CALLER (DESIGN-external-repository §17.3). A generated host entry's <c>Call</c>
 /// is the .NET counterpart of a CALL statement, never a second activation boundary: its body is exactly the parts §2023:4.3
 /// lists — <c>__CobolModule.EnsureRegistered()</c> (a definition's entry), one <c>HostLanding</c> landing per formal
 /// whose host value needs one (the door rules written once, no inline range test), one <c>CobolArg</c> per formal,
@@ -89,7 +89,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
 
     /// <summary>A write-back decode, its whitespace folded: a block declaring the decode's out local (<c>Int128 __hu;</c> or the record's <c>R __hg;</c>), then the
     /// validity test, <c>HostLanding.TryDecode</c> or the record's own <c>__TryGet</c> / <c>__TryGetArea</c>, the record named by its qualified name, which the
-    /// printer roots at the module namespace (<c>global::Cobol.prog.H2GRP.L_R_Record</c>, kb/Work PB6919).</summary>
+    /// printer roots at the module namespace (<c>global::Cobol.prog.H2GRP.L_R_Record</c>).</summary>
     private const string Decode = @"\{ \S+ __h[ug]; if \((HostLanding\.TryDecode\(|(global::)?[\w.]+_Record\.__TryGet(Area)?\()";
 
     /// <summary>A statement's text with every run of whitespace one space.</summary>
@@ -119,10 +119,10 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
             Assert.DoesNotContain("ProgramTable", body);
             Assert.DoesNotContain("_PRG_", body);   // no program class, so no instance
             // The only exception-name an entry names is its arm's not-found condition (DESIGN-external-repository §4.3), once: every argument of the node call is
-            // positional (kb/Work PB6912), so a program's states the default EC-PROGRAM-NOT-FOUND the text left to the parameter's default.
+            // positional, so a program's states the default EC-PROGRAM-NOT-FOUND the text left to the parameter's default.
             Assert.Single(call.Body.DescendantNodes().OfType<LiteralExpressionSyntax>().Where(l => l.Token.ValueText.StartsWith("EC-", StringComparison.Ordinal)),
                 l => l.Token.ValueText is "EC-FUNCTION-NOT-FOUND" or "EC-PROGRAM-NOT-FOUND");
-            // Every statement is one of §2023:4.3's parts. Call is a node (kb/Work PB6912), so each statement is read with its whitespace folded: a decode is a block
+            // Every statement is one of §2023:4.3's parts. Call is a node, so each statement is read with its whitespace folded: a decode is a block
             // declaring its out local before the test, and a record holding references has its cell declared first, a captured variable (the argument's closures read it).
             foreach (var s in call.Body.Statements)
             {
@@ -263,7 +263,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                """;
 
     /// <summary>⛔ A GROUP HOLDING A VARIABLE-LENGTH COMPONENT AND A REFERENCE HAS ITS ENTRY, AS THE DESCRIPTION'S OWN CELL AREA
-    /// (DESIGN-external-repository §4.3; kb/Work PB3273). ISO §2023:14.2.3 GR13 obliges the implementor to STATE the restrictions
+    /// (DESIGN-external-repository §4.3). ISO §2023:14.2.3 GR13 obliges the implementor to STATE the restrictions
     /// of a non-COBOL activator, and this one once stood only because the published record composed no area: the COBOL
     /// boundary carries such a group as a cell area holding its references and its components together, and
     /// the activated program's formal is laid over an area only when it states the group's shape. So the record must (1)
@@ -318,7 +318,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
     /// its storage length and its description — is rendered by the CALL lane's <c>CallEmitter.Described</c>, the renderer a
     /// CALL statement's argument is stated by, from the builders a CALL argument's facts come from
     /// (<c>CallEmitter.ArgumentLength</c>, and <c>ActivationDescriptions.Of</c>, which the binder runs for the entry unit's formals:
-    /// <c>BoundUnit.FormalDescriptions</c>, kb/Work PB2403). The entry composes neither fact itself, and the
+    /// <c>BoundUnit.FormalDescriptions</c>). The entry composes neither fact itself, and the
     /// emitted fixture shows every described argument in that renderer's form.</summary>
     [Fact]
     public void AHostEntryArgument_IsStatedByTheCallLanesRenderer()
@@ -348,7 +348,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
             $"a host-entry argument not stated by CallEmitter.Described: {a}"));
     }
 
-    /// <summary>⛔ ONE HOST ENTRY PER EXTERNALIZED NAME (DESIGN-external-repository §7.2; kb/Work PB3872). A group holding a
+    /// <summary>⛔ ONE HOST ENTRY PER EXTERNALIZED NAME (DESIGN-external-repository §7.2). A group holding a
     /// prototype and its definition publishes the definition's entry only, and the two pair by the Annex C fold
     /// (<c>ExternalizedNames.Same</c>; ISO §2023:8.3.2.2 2): every source element naming one externalized name refers to the same instance), so a
     /// prototype <c>psub</c> beside a definition <c>PSUB</c> publishes ONE class — the definition's, spelled as written.</summary>
@@ -402,7 +402,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
     /// (<c>AsImage</c>, <c>FromImage</c>, <c>Equals</c>, <c>ToString</c>, <c>GetHashCode</c>), a member spelling its
     /// enclosing record type (S1-Record in S1), a program whose host class spells a formal's record type
     /// (L-G-Record beside L-G), and a formal spelling another formal's record type (L-G-2-Record beside L-G-2: the
-    /// <c>Call</c> body names that record type, so the parameter may not shadow it; review w1093b R1-1).</summary>
+    /// <c>Call</c> body names that record type, so the parameter may not shadow it).</summary>
     private const string NameFixture = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. NMMAIN.
@@ -435,11 +435,10 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                END PROGRAM L-G-Record.
                """;
 
-    /// <summary>⛔ EVERY OUTERMOST UNIT HAS ITS ENTRY (DESIGN-external-repository §7.2, §17.3; kb/Work PB2100, PB3872). Over
+    /// <summary>⛔ EVERY OUTERMOST UNIT HAS ITS ENTRY (DESIGN-external-repository §7.2, §17.3). Over
     /// §17.2's corpus (<see cref="RepositoryRoundTripCorpusTests.Corpus"/>), the emitted module of each case carries exactly
     /// one <c>[CobolUnit]</c> per outermost program, function and prototype unit — except a prototype its group also defines,
-    /// which is one unit with its definition however the two names are cased (ISO §2023:8.3.2.2 2), the Annex C fold; kb/Work
-    /// PB3872) — and per class and interface, each on a type declaration (a host entry is a <c>public static class</c>), and
+    /// which is one unit with its definition however the two names are cased (ISO §2023:8.3.2.2 2), the Annex C fold) — and per class and interface, each on a type declaration (a host entry is a <c>public static class</c>), and
     /// its <c>Units</c> index lists exactly those units in the order emitted. A unit without an entry would leave the
     /// repository silently (§2023:7.2), so this is the Fact that no unit is withheld.</summary>
     [Fact]

@@ -366,7 +366,7 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
         return (committed.PrimeRoot, Slot(MetaPage.WorkSlot)!.PrimeRoot);
     }
 
-    /// <summary>The seeding's DeviceEnds row is durable before any device is written (§6 "Devices", PB4862): the seeding is PROMOTED, so the committed slot, which is all a power loss keeps,
+    /// <summary>The seeding's DeviceEnds row is durable before any device is written (§6 "Devices"): the seeding is PROMOTED, so the committed slot, which is all a power loss keeps,
     /// already names the seeded tree when the run unit's first statement, which changed nothing else, has answered.</summary>
     [Fact]
     public void Seeding_IsPromoted_SoAPowerLossKeepsItsDeviceEndsRows()
@@ -379,8 +379,8 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
         Assert.Contains(McsInspector.Rows(directory), row => row.Key[0] == (byte)'D' && row.Key.Length > 1);
     }
 
-    /// <summary>A device renamed only by case is one file on a case-insensitive host, and its old row must not outlive the rename (§6 "Devices", PB4863): seeding retires the row of a
-    /// device the definitions no longer name, so the new name's output is never cut to the old end, and a device removed keeps its file.</summary>
+    /// <summary>A device renamed only by case is one file on a case-insensitive host, and its old row must not outlive the rename (§6 "Devices"): seeding retires the row of a
+    /// device the definitions do not name, so the new name's output is never cut to the old end, and a device removed keeps its file.</summary>
     [Fact]
     public void DeviceRenamedOnlyByCase_LeavesNoStaleRow_AndItsDeliveredOutputIsNotCut()
     {

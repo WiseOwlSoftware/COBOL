@@ -13,18 +13,18 @@ using WiseOwl.Cobol.Runtime;
 /// the unit's own entries first, then its container's — SPECIAL-NAMES declarations are visible to contained source units (§2023:12.3.7.4 GR1),
 /// the nearest declaration winning — and, for a METHOD, its half's, which carries the class definition's (§2023:12.3.3 SR2: a
 /// method declares no configuration section; §2023:12.3.4 GR1). <see cref="SymbolTable.InheritConfigurationNames"/> produces the inheritance; this
-/// type used to walk the parse tree upward from the referencing statement for the purpose, a second
+/// type does not walk the parse tree upward from the referencing statement, which would be a second
 /// mechanism for the same rule.
 /// <para>⛔ The value is the <see cref="ImplementorName"/> ROW, so every consumer asks the row's KIND, never the
-/// spelling of the entry (kb/Work PB862). The map used to hold every two-word entry WITHOUT an ON/OFF phrase as a
-/// "device", so <c>SWITCH-1 IS SW1</c> made SW1 a legal WRITE ADVANCING operand and <c>WIBBLE WOBBLE</c> a
+/// spelling of the entry. A map holding every two-word entry WITHOUT an ON/OFF phrase as a
+/// "device" would let <c>SWITCH-1 IS SW1</c> make SW1 a legal WRITE ADVANCING operand and <c>WIBBLE WOBBLE</c> a
 /// device named WIBBLE. §2023:12.3.7.3 SR5/SR6/SR7 key the use of a mnemonic on the TYPE of the name it is
 /// associated with — SET for a switch, WRITE for a feature, ACCEPT/DISPLAY for a device — and §2023:8.3.2.3.1 makes
 /// that type a property of the name. An entry naming an unavailable name contributes nothing (the SPECIAL-NAMES
 /// binder reported it, COBOL2241); a switch entry with no mnemonic declares nothing a statement can
 /// reference.</para>
 /// (P7 Step 10h — moved off the ACCEPT partial onto <see cref="BinderContext"/>: ACCEPT-FROM, DISPLAY-UPON and
-/// the WRITE SR13 / SR16 / ADVANCING legs share the ONE per-unit map; since kb/Work PB454 so do SET Format 3's
+/// the WRITE SR13 / SR16 / ADVANCING legs share the ONE per-unit map; so do SET Format 3's
 /// switch operand (§2023:14.9.39.3 SR5) and the condition binder's "that is a switch mnemonic" diagnostic.)
 /// <para>⛔ A LOOKUP IS ONE OF TWO NAMED OPERATIONS, as for the data binder's other
 /// configuration-section names: <see cref="TryUse"/> resolves a reference the

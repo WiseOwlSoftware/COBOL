@@ -13,7 +13,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance.Listing;
 
 /// <summary>
-/// The table of flagged constructs by edition in the diagnostic summary (DESIGN-listing.md section 6.11; kb/Work PB5947): a program
+/// The table of flagged constructs by edition in the diagnostic summary (DESIGN-listing.md section 6.11): a program
 /// compiled at <c>--std 2023 --permissive --flag-extensions</c> that writes one construct of each kind the edition flags, in the front
 /// end and in the binder: a fixed-form continuation line, which is obsolete at 2023 (§2023:4.2.13 over Annex F.2) and, splicing a
 /// word, removed at 2023 (Annex E.2); a debugging line, removed at 2014; the CLOSE WITH LOCK phrase, removed at 2023; the EXIT PROGRAM
@@ -93,7 +93,7 @@ public sealed class ListingFlaggedConstructsTests : IDisposable
     /// <summary>A removal its registry row pins a code of its own for (COBOL1572, not the band's COBOL0902) is flagged like every other:
     /// a MERGE in a SORT's input procedure, which §2023:14.9.24 prohibits and Annex E.2 item 20 lists as a change from the prior
     /// standard, is removed at 2023 (row <c>merge-in-sort-merge-proc-removed-2023</c>) and, under <c>--permissive</c>, a warning the
-    /// table lists on the MERGE's line (listing step pb5947's review lead R1-2: the report was made by hand and carried no flag).</summary>
+    /// table lists on the MERGE's line (a hand-made report without a flag would be wrong).</summary>
     [Fact]
     public void ARemovalWithAPinnedCode_IsInTheTable()
     {

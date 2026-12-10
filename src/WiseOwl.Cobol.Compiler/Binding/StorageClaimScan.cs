@@ -106,7 +106,7 @@ internal sealed class StorageClaimScan
     /// containing program definition" a program-prototype-name of the REFERENCING source element, and the asker's own scope
     /// (<see cref="PrototypeNames.DeclaresPrototypeName"/>) holds only the asker and the programs containing it, so a container asking
     /// about a contained program's <c>CALL INNERP</c> inside INNERP answered Format 1 while INNERP's own CALL bind selected Format 2
-    /// and passed the keyword-less GLOBAL item BY REFERENCE with no cell (kb/Work PB3227 review R1-1). The REPOSITORY half needs no
+    /// and passed the keyword-less GLOBAL item BY REFERENCE with no cell. The REPOSITORY half needs no
     /// such fact: a contained program has no configuration section of its own (§2023:12.3.3 SR1) and inherits its container's.</para></summary>
     private readonly record struct AskedWord(string Word, bool Function, bool NamesContainingProgram = false);
 

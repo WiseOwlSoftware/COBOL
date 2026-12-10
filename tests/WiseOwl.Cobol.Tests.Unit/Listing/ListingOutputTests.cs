@@ -59,7 +59,7 @@ public sealed class ListingOutputTests
         return writer.ToString();
     }
 
-    /// <summary>Each format is written to the stream as UTF-8 with no byte order mark (DESIGN-listing.md section 7.1; kb/Work PB5941),
+    /// <summary>Each format is written to the stream as UTF-8 with no byte order mark (DESIGN-listing.md section 7.1),
     /// a character outside ASCII as its UTF-8 bytes, and the stream is left open for its owner.</summary>
     [Theory]
     [MemberData(nameof(EveryFormat))]
@@ -78,7 +78,7 @@ public sealed class ListingOutputTests
         else Assert.Contains(Written[23..], text, StringComparison.Ordinal);   // the words with no markup character
     }
 
-    /// <summary>Written as characters (the command line's standard output, DESIGN-listing.md section 8, kb/Work PB5941 review R1-1),
+    /// <summary>Written as characters (the command line's standard output, DESIGN-listing.md section 8),
     /// each format is the characters its file's bytes decode to, and the writer is left open.</summary>
     [Theory]
     [MemberData(nameof(EveryFormat))]
@@ -120,7 +120,7 @@ public sealed class ListingOutputTests
         Assert.Equal((ListingFormats)formats, new ListingRequest(outputBase, Formats: (ListingFormats)formats).Formats);
     }
 
-    /// <summary>The request refuses a request the listing would fail however it is built (review R1-3): the constructor, an
+    /// <summary>The request refuses a request the listing would fail however it is built: the constructor, an
     /// object initializer, a <c>with</c> expression and <see cref="ListingRequest.WithDestination"/> all ask the same rules.</summary>
     [Fact]
     public void ARequestTheListingWouldFail_IsRefused_HoweverItIsBuilt()
@@ -143,7 +143,7 @@ public sealed class ListingOutputTests
         Assert.Equal(new ListingRequest("out/x", 0, 200, ListingFormats.Json), new ListingRequest("out/x", 0, 200).WithDestination("out/x", ListingFormats.Json));
     }
 
-    /// <summary>The destination is one choice (listing step 2 review lead R2-1): the output base and the formats change together and
+    /// <summary>The destination is one choice: the output base and the formats change together and
     /// are judged as the pair, so moving between two valid destinations never passes through an invalid one, and the page geometry
     /// is kept. The rule (FormatsProblem): standard output takes one format alone; a file base takes any non-empty set.</summary>
     [Fact]

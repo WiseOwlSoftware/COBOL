@@ -6,12 +6,12 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
-/// ⛔ THE CALL STATEMENT'S SYNTAX RULES AS EACH EDITION NUMBERS THEM (kb/Work PB6149, PB4950: "a diagnostic cite the rule of the
-/// edition the program was compiled under"). A CALL message names its rule by its COBOL-2023 number, the number the code's comments
+/// ⛔ THE CALL STATEMENT'S SYNTAX RULES AS EACH EDITION NUMBERS THEM (a diagnostic cites the rule of the
+/// edition the program was compiled under). A CALL message names its rule by its COBOL-2023 number, the number the code's comments
 /// use, and asks <see cref="Rule"/> for the citation the edition in force prints:
 /// <list type="bullet">
 /// <item>COBOL-2023 and COBOL-2014 number the rules alike: §2023:14.9.4.3 SR<i>n</i> is §2014:14.9.4.2 SR<i>n</i> for every
-/// <i>n</i> (each re-read with <c>cite.py --check</c> on its 2023 words, 2026-11-24).</item>
+/// <i>n</i> (each checked with <c>cite.py --check</c> on its 2023 words).</item>
 /// <item>COBOL-2002 (§2002:14.8.4.2) has no SR12 (the variable-length group: 2002 has no DYNAMIC LENGTH item) and no SR14 (a
 /// restricted program-pointer), states the ANY LENGTH rules of SR11 and SR18 as its one SR10, and numbers the rest after them:
 /// <see cref="Rule2002"/>.</item>

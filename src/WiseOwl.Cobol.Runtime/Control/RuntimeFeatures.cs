@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The runtime's feature switches (DESIGN-external-repository §15.5; kb/Work PB2101): what an application's trimmer or
+/// The runtime's feature switches (DESIGN-external-repository §15.5): what an application's trimmer or
 /// native-AOT compiler may remove from the runtime.
 /// </summary>
 internal static class RuntimeFeatures

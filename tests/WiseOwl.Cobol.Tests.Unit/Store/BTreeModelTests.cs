@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ THE ENGINE'S TREE AGREES WITH A SORTED MODEL UNDER EVERY KEY ORDER, THROUGH SPLITS AND MERGES AT EVERY LEVEL
-/// (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12, "the engine's tree"; kb/Work PB3332).
+/// (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12, "the engine's tree").
 /// <para>Each run drives a <see cref="BTree"/> over a <see cref="PagedFile"/> and a <see cref="SortedDictionary{TKey,
 /// TValue}"/> ordered by the same <see cref="IKeyOrder"/> with the same seeded operations — insert, replace, upsert,
 /// delete, many to a statement and one to a statement — growing the tree to three levels and shrinking it back to one
@@ -67,7 +67,7 @@ public sealed class BTreeModelTests
         StoreKit.AssertR2(run.Medium);
     }
 
-    /// <summary>⛔ THE LOCALE ORDER'S START PREFIX IS THE SEQUENTIAL SEARCH (review w1122-a R1-1): the same model run under
+    /// <summary>⛔ THE LOCALE ORDER'S START PREFIX IS THE SEQUENTIAL SEARCH: the same model run under
     /// the root locale's CLDR/UCA order (§2023:8.8.4.2.11), whose qualifying entries for a partial key are not one run of the key
     /// order, so <see cref="BTree.Seek"/> walks the tree in the search's direction (§2023:14.9.41.4 GR17 c) and d)) from its
     /// primary-level bound (LocalePartialStartTests), and every relation must still agree with the model's <c>FindIndex</c> and <c>FindLastIndex</c>. Several leaves under one or two

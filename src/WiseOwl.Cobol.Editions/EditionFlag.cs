@@ -18,7 +18,7 @@ public enum EditionFlagKind
 }
 
 /// <summary>
-/// ⛔ THE FACT THAT A DIAGNOSTIC IS AN EDITION FLAG (DESIGN-listing.md section 6.11; kb/Work PB5947), carried on the diagnostic
+/// ⛔ THE FACT THAT A DIAGNOSTIC IS AN EDITION FLAG (DESIGN-listing.md section 6.11), carried on the diagnostic
 /// from the one place the flag is raised: <see cref="EditionWindow.VerdictAt"/> for an obsolete or removed element of a windowed
 /// catalog (the construct registry, the intrinsic-function catalog), <c>EditionContext.Extension</c> for a nonstandard extension of the extension register. A reader that
 /// groups the flags (the listing's table of flagged constructs by edition) reads this record, never the code or the message, so

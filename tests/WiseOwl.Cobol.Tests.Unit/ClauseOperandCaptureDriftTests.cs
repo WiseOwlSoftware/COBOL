@@ -28,7 +28,7 @@ public sealed class ClauseOperandCaptureDriftTests
     private static string DataBinderSource() => File.ReadAllText(
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
 
-    /// <summary>The post-build half of the file binder, where <c>ResolveFiles</c> lives since kb/Work PB2296 M7.</summary>
+    /// <summary>The post-build half of the file binder, where <c>ResolveFiles</c> lives.</summary>
     private static string FileResolveSource() => File.ReadAllText(
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "FileControlBinder.Resolve.cs"));
 
@@ -56,7 +56,7 @@ public sealed class ClauseOperandCaptureDriftTests
     }
 
     /// <summary>Inside the FILE CLAUSE binder, a <c>dataReference</c> is reduced to its first word in EXACTLY ONE
-    /// place. Every clause that captures a data-name operand goes through it, so a qualifier can no longer be
+    /// place. Every clause that captures a data-name operand goes through it, so a qualifier cannot be
     /// dropped by a new clause simply repeating the idiom — which is how FILE STATUS, RELATIVE KEY,
     /// RECORD … DEPENDING ON and all four LINAGE operands each acquired their own copy of it.
     /// <para>⚠ THE SCOPE IS <c>DataBinder.cs</c>, AND THAT IS STATED RATHER THAN IMPLIED. The idiom is measured
@@ -72,7 +72,7 @@ public sealed class ClauseOperandCaptureDriftTests
         string src = DataBinderSource();
         var hits = Regex.Matches(src, FirstWordReduction);
         Assert.Single(hits);
-        // internal since kb/Work PB1018: the SORT table-key phrase captures its qualifiers through this same one.
+        // internal: the SORT table-key phrase captures its qualifiers through this same one.
         string capture = MethodBody(src, "internal static WrittenDataName KeyReference(");
         Assert.Contains(hits[0].Value, capture, StringComparison.Ordinal);
     }
@@ -130,9 +130,9 @@ public sealed class ClauseOperandCaptureDriftTests
     }
 
     /// <summary>⛔ THE FILE BINDER'S POST-BUILD HALF RESOLVES EVERY data-name OPERAND THROUGH THE ONE RESOLVER.
-    /// The record keys (a local <c>ResolveKeyOperand</c>) and ASSIGN USING (<c>ResolveAssignUsing</c>) used to repeat
+    /// The record keys (a local <c>ResolveKeyOperand</c>) and ASSIGN USING (<c>ResolveAssignUsing</c>) must not repeat
     /// <c>DataBinder.ResolveClauseOperand</c>'s sequence by hand (candidate set, capture refusal, report-item refusal, ambiguity
-    /// verdict), and the ASSIGN USING copy had already lost the capture-refusal ask, so an operand refused at capture drew a
+    /// verdict), and a copy can lose the capture-refusal ask, so an operand refused at capture draws a
     /// second verdict. A step of that sequence written in this file is a copy again: the file calls the resolver and asks none
     /// of its parts. The resolver's own body is asserted to hold them, so the absence is a measurement.</summary>
     [Fact]
@@ -166,7 +166,7 @@ public sealed class ClauseOperandCaptureDriftTests
                     definitions.Add($"{Path.GetFileName(path)}: {line.Trim()}");
         }
         Assert.Single(definitions);
-        Assert.StartsWith("QualifierChains.cs:", definitions[0], StringComparison.Ordinal);   // the one walk's type since kb/Work PB6484
+        Assert.StartsWith("QualifierChains.cs:", definitions[0], StringComparison.Ordinal);   // the one walk's type
     }
 
     /// <summary>The first-word reduction, as it was written at every one of the sites this change collapsed:

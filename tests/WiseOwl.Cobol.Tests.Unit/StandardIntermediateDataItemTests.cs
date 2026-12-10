@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB5575 — the run-time standard intermediate data item of ARITHMETIC IS STANDARD
+/// the run-time standard intermediate data item of ARITHMETIC IS STANDARD
 /// (<see cref="CobolDec.ToSidi"/>, <see cref="CobolDec.ToSidiRounded"/>): "a precision of 32 decimal digits" in the range
 /// 10^-999 through 10^1000 - 10^968 (§2002:8.8.1.3.1.1), a result "truncated to 32 significant digits" (§2002:8.8.1.3.2), the size
 /// error and EC-SIZE-OVERFLOW / EC-SIZE-UNDERFLOW for a value outside it (§2002:8.8.1.3.1), and the rounding to 31 digits
@@ -104,7 +104,7 @@ public sealed class StandardIntermediateDataItemTests
     [Fact]
     public void ToSidiRounded_UnderProhibitedKeepsAnExactThirtyTwoDigitValue()
     {
-        // §2014:8.8.1.3.1.3.3 lists no 31-digit rounding situation: a 32-digit value is exact in the item (PB5575 R2-1).
+        // §2014:8.8.1.3.1.3.3 lists no 31-digit rounding situation: a 32-digit value is exact in the item.
         var value = Digits("19999999999999999999999999999999", -31);
         Assert.Equal(value, value.ToSidiRounded(CobolRounding.Prohibited));
     }
@@ -122,7 +122,7 @@ public sealed class StandardIntermediateDataItemTests
     [Fact]
     public void ModRemIntegerPart_RoundTheirInnerIntegerArgumentAt2014Only()
     {
-        // kb/Work PB6069. MOD is ((a) - ((b) * FUNCTION INTEGER ((a) / (b)))) (§2014:15.60.3 RV1), REM the same over INTEGER-PART
+        // MOD is ((a) - ((b) * FUNCTION INTEGER ((a) / (b)))) (§2014:15.60.3 RV1), REM the same over INTEGER-PART
         // (§2014:15.72.3 RV1), INTEGER-PART (SIGN (a) * INTEGER (ABS (a))) (§2014:15.45.3 RV1). At 2014 INTEGER's argument is rounded to
         // 31 digits (§2014:8.8.1.3.1.3.1 situation 2), at 2002 it "is not rounded" (§2002:15.34.3 RV1). By hand, a = -(10**32 - 3):
         // a / 3 cut to 32 digits is -33333333333333333333333333333332; rounded to 31 -33333333333333333333333333333330, so MOD and REM

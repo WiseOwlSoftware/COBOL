@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1669 — under <c>--permissive</c> at 2002 and later the boolean operators B-AND / B-OR / B-XOR / B-NOT are
+/// Under <c>--permissive</c> at 2002 and later the boolean operators B-AND / B-OR / B-XOR / B-NOT are
 /// reserved words (ISO §2023:8.9) that migration mode still admits as the user-defined words an older program declared
 /// (§2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words"). The standard spelling must not be
 /// rejected for it: §2023:8.8.2 SR6 ("The permissible combinations of operands, operators, and parentheses in a boolean

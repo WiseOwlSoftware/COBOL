@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ A DATA ITEM'S SIZE HAS ONE COMPUTATION (kb/Work PB5695 and its review R1-1). Every size the compiler takes of an item — its
+/// ⛔ A DATA ITEM'S SIZE HAS ONE COMPUTATION. Every size the compiler takes of an item — its
 /// image, its bytes, its storage with every overlay, an OCCURS product, a group sum, a REDEFINES comparison, an offset, a bit
 /// extent — is computed in 64 bits by <c>RecordLayout</c>'s size section and narrowed to <see cref="int"/> by ONE function,
 /// <c>RecordLayout.ItemSize</c>, which refuses a value no item within the limit has. Before it, the sums were written where each
@@ -20,15 +20,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// by <c>Enumerable.Sum</c> or accumulated by <c>+=</c>, a width clamped by <c>(int)Math.Min</c> — outside
 /// <c>Binding/Model/RecordLayout.cs</c>, on every line that is not wholly a comment. It cannot see arithmetic on a local that holds
 /// a width under another name; the shapes it names are the ones every one of the sites the review found had.</para>
-/// <para>Round 2 of the review (kb/Work PB5695 R2-3) widened it to the names a width travels under once it is read into a local —
+/// <para>The rule extends to the names a width travels under once it is read into a local —
 /// a product of a local named like a width or stride (<c>elemWidth</c>, <c>stride</c>, <c>elem</c>, <c>w</c>) and an offset
 /// accumulated by <c>off +=</c> / <c>offset +=</c> / <c>running +=</c> — and to <c>Occurs ?? 0</c>
 /// (<c>RecordLayout.DeclaredOccurrences</c>). Those go through <c>RecordLayout.OccurrenceAt</c>, <c>Advance</c>, <c>Product</c> and
 /// <c>Times</c>.</para>
 /// <para>⛔ <c>RecordLayout.ItemSize</c> narrows an ITEM'S OWN measure, which the limit has proved in range; a computation over a
 /// HYPOTHETICAL count (a search for the largest count a record length admits, a bound) is no item's size and never calls it: it
-/// stays in 64 bits (<c>BitLayout.TableBitsAtCount</c>) or goes through <c>RecordLayout.SaturatedBound</c> (kb/Work PB5695 review
-/// R2-2).</para>
+/// stays in 64 bits (<c>BitLayout.TableBitsAtCount</c>) or goes through <c>RecordLayout.SaturatedBound</c>.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class SizeArithmeticDriftTests

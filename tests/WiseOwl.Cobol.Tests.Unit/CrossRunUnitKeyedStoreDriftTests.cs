@@ -15,13 +15,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// statement is unsuccessful due to an attempt to access a record that is currently locked by another file
 /// connector"</i>; §2023:9.1.15 GR3: <i>"The sharing with all other mode allows concurrent access to a physical file
 /// through other file connectors specifying input, I-O, or extend mode … Record locks are in effect."</i>
-/// <para>Before PB2660 a keyed connector read the whole file at OPEN and rewrote it at CLOSE, and its record locks
-/// lived in its own run unit's table, so a second run unit's READ WITH LOCK of a record the first held answered
-/// '00', its REWRITE and WRITE answered '00', and the first run unit's CLOSE then erased them. A second
+/// <para>A keyed connector that read the whole file at OPEN and rewrote it at CLOSE, with record locks
+/// in its own run unit's table, would let a second run unit's READ WITH LOCK of a record the first held answer
+/// '00', its REWRITE and WRITE answer '00', and the first run unit's CLOSE then erase them. A second
 /// <see cref="FileRegistry"/> IS a second run unit here: it shares no table and no handle with the first
 /// (<see cref="RunUnitFileLockDriftTests"/>), so only what the physical file and the host's byte-range locks carry
 /// can pass between them.</para>
-/// <para>The PB754 half: emptying a keyed store is done in ONE place, <see cref="StoreTable.AttachCreated{T}"/>,
+/// <para>Emptying a keyed store is done in ONE place, <see cref="StoreTable.AttachCreated{T}"/>,
 /// which refuses a store another connector still holds — no connector clears one itself.</para>
 /// </summary>
 public sealed class CrossRunUnitKeyedStoreDriftTests
@@ -173,7 +173,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>kb/Work PB754 — Table 19 refuses an OUTPUT open beside any other connector (§2023:9.1.13.9 GR1e), and
+    /// <summary>Table 19 refuses an OUTPUT open beside any other connector (§2023:9.1.13.9 GR1e), and
     /// the refusal precedes the OPEN body: the existing connector keeps every record. The OPTIONAL-absent shape is
     /// the one place a connector is attached with a status other than '00', and it is registered all the same.</summary>
     [Theory]
@@ -213,7 +213,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>kb/Work PB2693 — a duplicate-key walk keeps its place across another run unit's change. §2023:14.9.30.4 GR26:
+    /// <summary>A duplicate-key walk keeps its place across another run unit's change. §2023:14.9.30.4 GR26:
     /// duplicates of an alternate key are made available "in the same order ... in which they are released by execution
     /// of WRITE statements, or by execution of REWRITE statements that create such duplicate values", and GR21 f) 1.
     /// resumes "immediately after the record that was made available by that prior READ statement". That order is
@@ -289,7 +289,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>kb/Work PB2693 — each key's duplicate order survives the CLOSE, even when no single order of the records
+    /// <summary>Each key's duplicate order survives the CLOSE, even when no single order of the records
     /// could carry them all. §2023:14.9.35.4 GR24b moves a REWRITTEN record last among the duplicates of each key the
     /// REWRITE changed and a) leaves its place under every other key, so two records can stand r2, r1 under one key and
     /// r1, r2 under another. A store that kept the order in the sequence of its frames had to lose one of them at the
@@ -359,8 +359,8 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
 
     /// <summary>⛔ ONE STORE PER PHYSICAL FILE, NOT PER PATH: an attachment through a handle on another physical
     /// file at the same path (the first removed or renamed away and another made there outside the run unit) gets a store of its
-    /// own, and so does a creation there; the store of the file the path no longer names stays its holder's, whose detach leaves
-    /// the path's entry alone. Where the host cannot tell a file (no identity on either side), the path decides as before.</summary>
+    /// own, and so does a creation there; the store of the file the path does not name any more stays its holder's, whose detach leaves
+    /// the path's entry alone. Where the host cannot tell a file (no identity on either side), the path decides.</summary>
     [Fact]
     public void AFileMadeAtAPathSinceGetsAStoreOfItsOwn()
     {
@@ -381,8 +381,8 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
 
     /// <summary>No connector empties a keyed store itself. Emptying is the store's CREATION, done in one place:
     /// <c>OPEN OUTPUT</c>'s <c>StoreTable.AttachCreated</c>, which refuses a store another connector still holds, and then
-    /// <c>KeyedStore.Create</c>'s <c>PagedFile.Create</c>, the one truncation (kb/Work PB754; on the keyed store engine,
-    /// kb/Work PB3335, a store holds no records in memory, so there is nothing a connector could clear).</summary>
+    /// <c>KeyedStore.Create</c>'s <c>PagedFile.Create</c>, the one truncation (on the keyed store engine
+    /// a store holds no records in memory, so there is nothing a connector could clear).</summary>
     [Fact]
     public void NoConnectorClearsASharedStore()
     {

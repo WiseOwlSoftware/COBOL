@@ -69,7 +69,7 @@ public sealed class ArgumentBreachEditionTests
     /// <summary>Every runtime source outside the raise site: none reads the EC-ARGUMENT-FUNCTION checking flag, none raises the
     /// condition by name (the two bodies with no value to return at all, an argument list that is empty, call
     /// <c>ArgumentFunctionViolation</c>, which takes <c>ArgumentError</c>'s answer first and then ends the reference with the stop
-    /// that raises no condition, kb/Work PB6298), and no intrinsic body terminates the run unit itself. A breach has one path, so a value check added tomorrow takes the edition's answer by calling
+    /// that raises no condition), and no intrinsic body terminates the run unit itself. A breach has one path, so a value check added tomorrow takes the edition's answer by calling
     /// <c>ArgumentError</c>, the only thing it can call. The exception catalog names the condition and raises nothing.</summary>
     [Fact]
     public void EveryBreach_TakesTheOnePath()

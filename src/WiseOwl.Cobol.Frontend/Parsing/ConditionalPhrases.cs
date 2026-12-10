@@ -134,8 +134,8 @@ public static class ConditionalPhrases
 /// KEY IS Format 2 only, §2023:14.9.30.2; WRITE ADVANCING is Format 1 only, §2023:14.9.51.2; a COMPUTE boolean-expression that
 /// is no arithmetic expression is Format 2, which prints no SIZE ERROR phrase, §2023:14.9.8.2) — and is not one of the
 /// phrases already written.
-/// <see cref="Owners"/> holds the general formats, one row per owning grammar rule. (Branch review R1-1 of PB3830: a
-/// table of phrase brackets alone let an inner <c>READ g NEXT</c> take the enclosing READ's NOT INVALID KEY.)</para>
+/// <see cref="Owners"/> holds the general formats, one row per owning grammar rule. (kb/Work PB3830: a
+/// table of phrase brackets alone would let an inner <c>READ g NEXT</c> take the enclosing READ's NOT INVALID KEY.)</para>
 ///
 /// <para><b>The superset reading, last of all — editions only.</b> The grammar parses the superset of every edition
 /// (DESIGN D7), so a phrase that only an EARLIER edition's format prints (CALL's ON OVERFLOW, removed at 2023)
@@ -164,7 +164,7 @@ public static class ConditionalPhraseAssociation
     /// <c>ConditionalPhraseDriftTests</c> holds every selector to that depth in the grammar.</para>
     /// <para>⛔ The test is on what the SOURCE wrote, never on which alternative the parser took:
     /// <see cref="AlsoPrinted"/> (given the edition in force) answers true for a written element that ALSO reads as syntax of the formats the
-    /// selector would rule out, and such an element selects nothing. (Branch review R2-1 of PB3830: a sole figurative
+    /// selector would rule out, and such an element selects nothing. (kb/Work PB3830: a sole figurative
     /// ZERO parses through COMPUTE's <c>booleanExpression</c> alternative but is a §2023:8.8.1.1 arithmetic expression, so
     /// <c>COMPUTE X = ZERO ON SIZE ERROR …</c> was refused and a nested one's phrase moved outward.)</para></summary>
     public sealed record Selector(int Rule, string Words)
@@ -223,7 +223,7 @@ public static class ConditionalPhraseAssociation
     private static readonly Selector ReadKey = new(Core.RULE_readKey, "KEY IS");
     private static readonly Selector WriteAdvancing = new(Core.RULE_writeBeforeAfter, "BEFORE or AFTER ADVANCING");
     // A right side that parses as a booleanExpression yet is Format 1 AT THE EDITION IN FORCE (a sole figurative ZERO,
-    // §2023:8.8.1.1; below COBOL-2002, where no Format 2 exists, every one, kb/Work PB6858, PB6868) selects
+    // §2023:8.8.1.1; below COBOL-2002, where no Format 2 exists, every one) selects
     // neither COMPUTE format: ComputeFormats is the one reading, shared with ArithmeticBinder's re-route.
     private static readonly Selector BooleanCompute = new(Core.RULE_booleanExpression, "a boolean-expression")
     {

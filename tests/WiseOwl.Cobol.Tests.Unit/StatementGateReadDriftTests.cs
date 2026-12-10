@@ -10,9 +10,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE STATEMENT BINDER READS A CONSTRUCT'S EDITION GATE, IT NEVER ASKS ONE (kb/Work PB6231; D7: VersionConformancePass is THE ONE
-/// edition gate). ENTER's gate used to be asked by the binder itself (<c>ConstructRegistry.Check</c> in <c>BindEnter</c>) while every
-/// other statement gate fired in the pass, and the binder re-derived the pass verdict through <c>IsAvailable</c> to stay quiet. Now the
+/// ⛔ THE STATEMENT BINDER READS A CONSTRUCT'S EDITION GATE, IT NEVER ASKS ONE (D7: VersionConformancePass is THE ONE
+/// edition gate). ENTER's gate is not asked by the binder itself (<c>ConstructRegistry.Check</c> in <c>BindEnter</c>) while every
+/// other statement gate fires in the pass, and the binder does not re-derive the pass verdict through <c>IsAvailable</c> to stay quiet. The
 /// binder's one read is <c>StatementBinder.GateRefuses</c>, and every construct it reads is one the pass reports, so a new removed or
 /// introduced statement has one shape: its Check in the pass, its quiet branch through the read.
 /// </summary>

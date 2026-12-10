@@ -16,7 +16,7 @@ public abstract class ManagedPointer
 
     /// <summary>Store <paramref name="value"/> into the referenced storage when the carried type can hold it — the
     /// type-erased face of <see cref="ManagedPointer{T}.Value"/>, for a delivery whose sender and receiver are
-    /// described differently but conform (kb/Work PB1164: §2023:14.8.3.3 rule 1 — an object reference of a class conforms
+    /// described differently but conform (§2023:14.8.3.3 rule 1 — an object reference of a class conforms
     /// to a receiver of a superclass or a universal one "as if a SET statement were performed", so the sender's
     /// carrier type is a SUBCLASS of the receiver's). False when it cannot — a pair no conformance rule admits.</summary>
     internal virtual bool TryAssign(object? value) => false;
@@ -66,7 +66,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
 
     private readonly bool _omittedArgument;
 
-    /// <summary>What this view is a window of (<see cref="TextViews"/>; kb/Work PB4768), or null for a carrier that is
+    /// <summary>What this view is a window of (<see cref="TextViews"/>), or null for a carrier that is
     /// not a view the CALL ABI composes: the next adaptation reads it to build ITS view over the underlying storage
     /// instead of over this view, so a formal passed on through N activations stays one indirection deep.</summary>
     internal object? ViewTag { get; private init; }
@@ -109,13 +109,13 @@ public sealed class ManagedPointer<T> : ManagedPointer
         _watched = cell;
     }
 
-    /// <summary>True for the omitted-argument carrier (ISO §2023:14.9.4.4 GR11; kb/Work PB133 wave C): the
+    /// <summary>True for the omitted-argument carrier (ISO §2023:14.9.4.4 GR11): the
     /// §2023:8.8.4.8 omitted-argument condition, <c>CobolArgAdapt.Present</c>, and GR1c's TRANSITIVE omission (an
     /// omitted formal forwarded as an argument) all read presence through this ONE test.</summary>
     [GeneratedCodeCallable]
     public override bool IsNull => _omittedArgument;
 
-    /// <summary>An omitted/absent CALL argument's typed carrier (kb/Work PB133 wave C) — IsNull answers true;
+    /// <summary>An omitted/absent CALL argument's typed carrier — IsNull answers true;
     /// the accessors carry the GR12 checked raise.</summary>
     internal static ManagedPointer<T> OmittedArgument(Func<T> get, Action<T> set) => new(get, set, omittedArgument: true);
 

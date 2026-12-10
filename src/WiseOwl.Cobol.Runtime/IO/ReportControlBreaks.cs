@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// with its prior control (GR3), the break test (GR3), the save-current / store-prior exchange of a control break and of
 /// TERMINATE (GR4a; §2023:14.9.46.4 GR3a, GR3d), and the control values a page group sees while a break's control
 /// footings print. An owned collaborator of <see cref="CobolReport"/>, which runs the break's footings
-/// and headings (kb/Work PB2316; DESIGN-architecture-review §8.3).
+/// and headings (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class ReportControlBreaks(CobolReport report)
 {
@@ -26,14 +26,14 @@ internal sealed class ReportControlBreaks(CobolReport report)
         public Func<string> Get { get; } = get;
         public Action<string> Set { get; } = set;
 
-        /// <summary>⛔ THE BREAK TEST IS THE PROGRAM'S RELATION CONDITION, NOT AN ORDINAL IMAGE COMPARE (kb/Work
-        /// PB1131). §2023:13.18.16.4 GR3 tests each control data item "for equality with the corresponding prior
+        /// <summary>⛔ THE BREAK TEST IS THE PROGRAM'S RELATION CONDITION, NOT AN ORDINAL IMAGE COMPARE.
+        /// §2023:13.18.16.4 GR3 tests each control data item "for equality with the corresponding prior
         /// control", and §2023:12.3.6.4 GR11c names that comparison — "Implicitly specified by the presence of a
         /// CONTROL clause in a report description entry" — among those whose truth value the alphanumeric and
         /// national PROGRAM COLLATING SEQUENCES determine. The compiler supplies the comparison the item's category
         /// takes under the program's sequence (the collated <c>CobolString.Compare</c> a relation condition over
         /// the same item renders); for an image-carried numeric item the comparison of two numeric operands
-        /// (<see cref="CobolReport.NumericControlEqual"/>, kb/Work PB5782: §2023:8.8.4.2.4 "Zero is considered a unique value
+        /// (<see cref="CobolReport.NumericControlEqual"/>: §2023:8.8.4.2.4 "Zero is considered a unique value
         /// regardless of the sign"; §1985:XIII.3.7.4 GR3a, since -0 and +0 are two images of one value); null where
         /// that comparison IS code-unit equality of the two equal-length images — no program collating sequence in
         /// effect, or a boolean item (§2023:8.8.4.2.8 collates neither) or a numeric one that is not image-carried,
@@ -118,7 +118,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
 
     /// <summary>The most-major control level whose CURRENT value differs from its prior (§2023:13.18.16.4 GR3 —
     /// tested major→minor, the first change wins; FINAL never breaks mid-report, GR2), by the program's own
-    /// comparison (<see cref="ControlEntry.ChangedFrom"/>, kb/Work PB1131). Null when no break.</summary>
+    /// comparison (<see cref="ControlEntry.ChangedFrom"/>). Null when no break.</summary>
     internal int? DetectBreakLevel()
     {
         for (int i = 0; i < _controls.Count; i++)
@@ -130,8 +130,8 @@ internal sealed class ReportControlBreaks(CobolReport report)
         return null;
     }
 
-    /// <summary>⛔ WHICH CONTROL VALUES A PAGE GROUP SEES WHILE A CONTROL FOOTING'S PHASE HAS THE PRIORS IN PLACE (kb/Work
-    /// PB5128; <see cref="DialectBehavior.ControlFootingPageGroupsSeePriorControlValues"/>). §2023:13.18.16.4 GR4a, and
+    /// <summary>⛔ WHICH CONTROL VALUES A PAGE GROUP SEES WHILE A CONTROL FOOTING'S PHASE HAS THE PRIORS IN PLACE
+    /// (<see cref="DialectBehavior.ControlFootingPageGroupsSeePriorControlValues"/>). §2023:13.18.16.4 GR4a, and
     /// the 2002 text it carries forward, give "any reference to a control data item" while the footings print the PRIOR
     /// value, and say so of a page heading or page footing a footing's page advance reaches. §1985:XIII.3.20.4 GR13a
     /// and b) give the prior values ONLY to a control footing's own USE procedure and SOURCE clauses (and, at TERMINATE,

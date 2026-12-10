@@ -33,7 +33,7 @@ public readonly record struct DirectiveSite(int Line, string Word, bool AllForm 
 /// This stage records each one's <see cref="DirectiveSite"/> on the FINAL text, which is the only frame in which
 /// a directive line number and a parser token line number are the same number (COPY expansion is already done;
 /// every stage from here on is line-count preserving). The binder's ONE lexical-containment predicate then
-/// decides all three bans — owner decision D20 (2026-07-19): a flat ban, a suppressible conformance warning, and
+/// decides all three bans — owner decision D20: a flat ban, a suppressible conformance warning, and
 /// <b>one shared predicate for TURN/PUSH/POP</b>, never a second region-partitioned mechanism.
 ///
 /// <para>It also CONSUMES the two lines no other stage owns. <c>&gt;&gt;PUSH</c> and <c>&gt;&gt;POP</c> were
@@ -58,16 +58,16 @@ public static class DirectiveSiteProcessor
     private static readonly IReadOnlySet<string> Consumed =
         new HashSet<string>(CobolKeywords.Comparer) { "PUSH", "POP" };
 
-    /// <summary>The directive words whose row carries a PLACEMENT rule (<see cref="ConstructDialectStatus.Placement"/>
-    /// — kb/Work PB1377, PB1378, PB1065), DERIVED from the catalog so a directive with a new placement restriction
-    /// is one <c>constructs/</c> field. Their sites are recorded too: the post-parse
+    /// <summary>The directive words whose row carries a PLACEMENT rule
+    /// (<see cref="ConstructDialectStatus.Placement"/>), DERIVED from the catalog so a directive with a new placement
+    /// restriction is one <c>constructs/</c> field. Their sites are recorded too: the post-parse
     /// <c>DirectivePlacementPass</c> judges the rules that need the parse tree.</summary>
     private static readonly IReadOnlySet<string> PlacementRuled =
         CompilerDirectiveCatalog.Words.Where(w => CompilerDirectiveCatalog.Find(w)?.Placement is not null)
             .ToHashSet(CobolKeywords.Comparer);
 
     /// <summary>⛔ THE ONE JUDGE OF <see cref="DirectivePlacementRule.BeforeFirstCompilationUnit"/> (§2023:7.3.10.3 SR1,
-    /// COBOL2652; kb/Work PB1377, PB1373): a directive whose row carries that rule — and a PUSH or POP that names
+    /// COBOL2652): a directive whose row carries that rule — and a PUSH or POP that names
     /// it (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2: "shall not be specified where directive-name must not be specified") — written
     /// on a line AFTER <paramref name="firstUnitLine"/> is a placement violation. The line is the boundary the
     /// COBOL-WORDS stage reports, because that stage is the one that reads the unit's header as the group's own

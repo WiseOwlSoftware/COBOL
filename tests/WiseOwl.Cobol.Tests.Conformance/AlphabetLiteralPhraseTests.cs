@@ -6,17 +6,17 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE SR14 c-SERIES — the ALPHABET clause's NATIONAL literal-phrase syntax rules — plus the two structural
-/// facts that made kb/Work PB770 possible in the first place.
+/// facts that made  possible in the first place.
 /// <para>The negative corpus carries the b-series (the ALPHANUMERIC arm) and SR14 a on both arms; these facts
 /// carry the c-series, whose messages differ from the b-series only in the operand class and the sub-rule letter.
 /// They are xUnit facts rather than corpus entries for one reason: they assert the EXACT WORDING that names the
 /// construct and the rule, and the c-series' whole point is that one builder now answers for both classes — a
 /// per-file <c>.err</c> substring per case would be five near-identical programs pinning five near-identical
 /// strings, where one class can state the pairing.</para>
-/// <para><b>Why the wording is the assertion.</b> Before PB770 the ALPHABET clause borrowed the CLASS clause's
-/// ordinal helper, so an out-of-range ALPHABET ordinal was reported as <c>COBOL1671: CLASS : … §2023:12.3.7.3
+/// <para><b>Why the wording is the assertion.</b> The ALPHABET clause does not borrow the CLASS clause's
+/// ordinal helper, which would report an out-of-range ALPHABET ordinal as <c>COBOL1671: CLASS : … §2023:12.3.7.3
 /// SR17 b2</c> on a program with no CLASS clause and under a rule about a different construct. A test that
-/// asserted only "it is rejected" would have called that green
+/// asserted only "it is rejected" would call that green
 /// (<c>feedback_a_real_clause_can_answer_a_different_question</c>).</para>
 /// </summary>
 public sealed class AlphabetLiteralPhraseTests
@@ -49,8 +49,8 @@ public sealed class AlphabetLiteralPhraseTests
     [Theory]
     [InlineData("PB770C1A", "0", "the ordinal 0 does not exist in the native national character set")]
     [InlineData("PB770C1B", "65537", "the ordinal 65537 does not exist in the native national character set")]
-    // kb/Work PB1557's sibling: an ordinal too long for an `int` is still an integer under c1 — it used to fail
-    // int.TryParse and be reported under c2, the NONINTEGER literal's class rule.
+    // An ordinal too long for an `int` is still an integer under c1 — it is not a failed
+    // int.TryParse reported under c2, the NONINTEGER literal's class rule.
     [InlineData("PB1557C1L", "12345678901", "the ordinal 12345678901 does not exist in the native national character set")]
     public void NationalOrdinal_OutsideTheNativeSet_IsSR14c1(string pid, string ordinal, string expected)
     {
@@ -85,7 +85,7 @@ public sealed class AlphabetLiteralPhraseTests
 
     /// <summary>§2023:12.3.7.3 SR14 c3 — "<i>Each national literal, when a THROUGH or ALSO phrase is specified, shall
     /// be one character in length.</i>" Both phrases, because the b-series arm silently DROPPED the whole entry
-    /// under exactly this shape (PB770 leg b) and one phrase's fix is not the other's.</summary>
+    /// under exactly this shape and one phrase's fix is not the other's.</summary>
     [Theory]
     [InlineData("PB770C3A", "N\"AB\" THRU N\"C\"")]
     [InlineData("PB770C3B", "N\"AB\" ALSO N\"C\"")]
@@ -103,9 +103,9 @@ public sealed class AlphabetLiteralPhraseTests
     /// <summary>⛔ THE ARM-PAIRING FACT. §2023:12.3.7.3 SR14 a is stated ONCE, above the b-series and the c-series, so
     /// it governs both classes; §2023:12.3.7.4 GR7 k is likewise stated once "<i>where the native coded character set
     /// is the type … being defined, either alphanumeric or national</i>". This is the fact that fails if either
-    /// arm is ever given its own builder again — the shape that produced PB770
-    /// (<c>feedback_two_arm_dispatch</c>, fifth instance): both arms carried the same
-    /// <c>// SR14a duplicate — first wins (diagnostic later)</c> deferral, and the alphanumeric one had no
+    /// arm is ever given its own builder — the shape where
+    /// (<c>feedback_two_arm_dispatch</c>) both arms carry the same
+    /// <c>// SR14a duplicate — first wins (diagnostic later)</c> deferral, and the alphanumeric one has no
     /// b-series at all.</summary>
     [Theory]
     [InlineData("PB770DUPA", "ALPHABET ALF IS \"A\" ALSO \"B\", \"A\".", "ALPHABET ALF: the character 'A'")]
@@ -114,9 +114,9 @@ public sealed class AlphabetLiteralPhraseTests
     public void DuplicateCharacter_IsSR14a_OnBothArms(string pid, string clause, string expected) =>
         Rejects(pid, clause, expected + " is specified more than once");
 
-    /// <summary>kb/Work PB790 — ONE literal-phrase entry carries a THROUGH range OR ALSO operands, never both: the
+    /// <summary>ONE literal-phrase entry carries a THROUGH range OR ALSO operands, never both: the
     /// printed figure (§2023:12.3.7.2, RENDERED — PDF p321 / folio 291) stacks the two in ONE bracket with no choice
-    /// indicators (§2023:5.2.6.2). The pair used to compile on both arms and drop the ALSO operands; it is refused by name
+    /// indicators (§2023:5.2.6.2). The pair is not compiled with the ALSO operands dropped; it is refused by name
     /// on BOTH arms, because the ONE builder answers for both (<c>feedback_two_arm_dispatch</c>). The entry order is
     /// flipped on the national arm so neither position of the pair is the only one pinned.</summary>
     [Theory]
@@ -138,9 +138,9 @@ public sealed class AlphabetLiteralPhraseTests
         Assert.True(ok, $"[{pid}] must COMPILE: {string.Join("\n", errors)}");
     }
 
-    /// <summary>⛔ THE MISFILING FACT (kb/Work PB770 leg d). An ALPHABET ordinal violation shall NOT be reported
+    /// <summary>⛔ THE MISFILING FACT. An ALPHABET ordinal violation shall NOT be reported
     /// under the CLASS clause's descriptor, message or rule number, and a CURRENCY SIGN literal shall not be
-    /// silently resolved as a native ordinal — both used to happen, because one general "literal characters"
+    /// silently resolved as a native ordinal — both would happen if one general "literal characters"
     /// helper with optional arguments defaulted to the CLASS clause's identity for every caller that did not pass
     /// a class-name. §2023:12.3.7.3 SR18: "<i>Literal-7 shall be an alphanumeric or national literal that is not a
     /// figurative constant.</i>"</summary>

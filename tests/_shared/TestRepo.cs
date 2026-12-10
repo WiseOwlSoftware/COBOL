@@ -55,7 +55,7 @@ internal static class TestRepo
     /// <summary><c>src/</c> — the product projects and the build's own Roslyn components.</summary>
     public static string Src(params string[] segments) => At(["src", .. segments]);
 
-    /// <summary>⛔ THE REPORT SECTION'S BINDER, AS SOURCES (kb/Work PB6669; DESIGN-architecture-review.md §8.3 (12)): its driver,
+    /// <summary>⛔ THE REPORT SECTION'S BINDER, AS SOURCES (DESIGN-architecture-review.md §8.3 (12)): its driver,
     /// <c>Binding/ReportSectionBinder.cs</c>, first, then every file of its parts' folder, <c>Binding/ReportSection/</c>, in
     /// ordinal order, as absolute paths. A test that reads the report section reads it here, so a step of the decomposition that
     /// moves a member into a part edits a test only where it names a member or a type, never to follow a path.</summary>
@@ -91,8 +91,7 @@ internal static class TestRepo
         Src([project, "bin", Configuration, TargetFramework, .. segments]);
 
     /// <summary>The built <c>cobol</c> command (the CLI's application host, <c>cobol.exe</c> on Windows) of THIS
-    /// configuration and framework: the one place a test that drives the command as a process finds it (kb/Work PB5941
-    /// review R1-1, which found three tests each spelling the path). A test project that runs it references
+    /// configuration and framework: the one place a test that drives the command as a process finds it (a path no test spells for itself). A test project that runs it references
     /// <c>WiseOwl.Cobol.Cli</c>, so building the test builds the command; the caller asserts it exists.</summary>
     public static string CobolCommand { get; } = SrcBin("WiseOwl.Cobol.Cli", OperatingSystem.IsWindows() ? "cobol.exe" : "cobol");
 

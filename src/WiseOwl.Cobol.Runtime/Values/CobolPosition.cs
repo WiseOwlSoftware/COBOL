@@ -74,7 +74,7 @@ public static class CobolPosition
 /// arity for every storage form: the emitted text names the field and C# overload resolution picks the carrier
 /// (native <c>long</c>, the character image the post-bind whole-group analysis may select, the <see cref="Int128"/>
 /// wide tier, or the unsigned <c>ulong</c> / <see cref="UInt128"/> BINARY-CAPACITY containers of §2023:13.18.60.4
-/// GR12) at backend-compile time — kb/Work PB201's carrier set, which <c>PositionCarrierOverloadDriftTests</c> holds
+/// GR12) at backend-compile time's carrier set, which <c>PositionCarrierOverloadDriftTests</c> holds
 /// to the compiler's list. The profile carries both rules the read owes. (1) §2023:14.6.13.2 GR2: a position operand
 /// is item identification, which rule 1 names as checked even inside a class condition, so the
 /// character-image arm is <see cref="CobolNum.ParseImageSending"/>, THE checked fixed-point sending read; the native

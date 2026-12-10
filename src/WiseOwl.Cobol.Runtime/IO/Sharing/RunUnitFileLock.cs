@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// host's (<see cref="IColumnLockHost"/>): a shared byte-range lock on the physical file on Linux
 /// (<see cref="OfdColumnLockHost"/>), a lock file per holder beside it on every other Unix
 /// (<see cref="SidecarColumnLockHost"/>), an exclusive byte of a range per column through a read handle of the holder's own
-/// on Windows (<see cref="HandleColumnLockHost"/>, kb/Work PB3482); this class is the POLICY and is the same on all three.</para>
+/// on Windows (<see cref="HandleColumnLockHost"/>); this class is the POLICY and is the same on all three.</para>
 /// <para><b>Why publish first.</b> Two run units opening at once cannot both pass: whichever publishes second
 /// finds the first already there, and a request against a column it refuses is answered '61' (§2023:9.1.13.9 GR1). It
 /// is the ordering that makes the test race-free without a mutex, and it needs a test that ignores the asker's
@@ -57,7 +57,7 @@ internal sealed class RunUnitFileLock : IDisposable
     /// <see cref="SidecarColumnLockHost"/>; and on Windows the byte ranges of <see cref="HandleColumnLockHost"/>. Its share
     /// modes are mandatory and per-access (<see cref="HostFile.ShareModesAreMandatory"/>), so the connector's own handle
     /// carries most of the table, but not all of it: a share mode cannot say that an INPUT opener owes writes
-    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>, kb/Work PB3482). A host is a fact of the process, so the
+    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>). A host is a fact of the process, so the
     /// platform question is asked HERE and never at a call site.</summary>
     internal static IColumnLockHost HostOfThisProcess { get; } =
         OfdRegionLocks.Available ? OfdColumnLockHost.Instance
@@ -114,7 +114,7 @@ internal sealed class RunUnitFileLock : IDisposable
     /// <summary>A test's view of every request the connectors of the calling flow make of the host
     /// (<see cref="HostOfThisProcess"/>): it wraps the host a <see cref="Take(string, FileSharing, FileOpenMode, out RunUnitFileLock?, bool)"/>
     /// establishes through, and the lock keeps that wrapper for its <see cref="Amend"/> and <see cref="Revert"/>. It is how
-    /// a test COUNTS the requests an OPEN makes (<see cref="FileConnector.Open"/> makes at most two, kb/Work PB3498). An
+    /// a test COUNTS the requests an OPEN makes (<see cref="FileConnector.Open"/> makes at most two). An
     /// <see cref="AsyncLocal{T}"/>, so only the calling test's own flow observes (the pattern of
     /// <c>PageMediumObserver</c>).</summary>
     internal static readonly AsyncLocal<Func<IColumnLockHost, IColumnLockHost>?> HostObserver = new();
@@ -133,7 +133,7 @@ internal sealed class RunUnitFileLock : IDisposable
     }
 
     /// <summary>⛔ REPLACE THIS LOCK BY THE ONE AN OPEN IN (<paramref name="sharing"/>, <paramref name="mode"/>) ESTABLISHES,
-    /// WITH NO INSTANT IN WHICH THE FILE IS UNLOCKED (kb/Work PB3483; <see cref="IColumnLockHost.Establish"/>'s
+    /// WITH NO INSTANT IN WHICH THE FILE IS UNLOCKED (<see cref="IColumnLockHost.Establish"/>'s
     /// <c>supersedes</c>). The one caller is a file lock a CLOSE under commit control KEPT: §2023:14.9.7.4 GR4, <i>"For files
     /// specified in active APPLY COMMIT clauses that have been closed and not reopened prior to the COMMIT statement, the
     /// file locks are released"</i>, so the connector's own re-OPEN, which establishes a lock of its own that the kept one
@@ -143,7 +143,7 @@ internal sealed class RunUnitFileLock : IDisposable
     /// <see cref="Outcome.Held"/>: this lock now holds the new column, and <see cref="Revert"/> can publish the old one
     /// again. <see cref="Outcome.Refused"/> or <see cref="Outcome.Unavailable"/>: the lock is exactly as it was.
     /// <para><paramref name="owesWrites"/> is true when the connector's re-OPEN is an INPUT opener whose handle is open for
-    /// WRITING, because the transaction its CLOSE kept still owes its COMMIT or ROLLBACK (kb/Work PB3499,
+    /// WRITING, because the transaction its CLOSE kept still owes its COMMIT or ROLLBACK (
     /// <see cref="IColumnLockHost.Establish"/>'s <c>owesWrites</c>): the one case a host share mode needs told about.</para></summary>
     internal Outcome Amend(FileSharing sharing, FileOpenMode mode, bool owesWrites)
     {
@@ -157,7 +157,7 @@ internal sealed class RunUnitFileLock : IDisposable
     /// <summary>Does another run unit's connector owe writes — is it open in the INPUT mode with a handle open for WRITING,
     /// because its transaction still owes its COMMIT or ROLLBACK (<see cref="IColumnLockHost.Establish"/>'s <c>owesWrites</c>)?
     /// It is the exact condition under which a SHARING WITH READ ONLY request's host share mode refuses what Table 19 admits
-    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>, kb/Work PB3482, PB3499): the writer that refuses it is that
+    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>): the writer that refuses it is that
     /// connector's own handle, and no other writer — a reader that merely holds an INPUT column, or a program outside the
     /// protocol — is a reason for the share mode to yield. Answered by a host whose share modes are mandatory
     /// (<see cref="HandleColumnLockHost"/>); false for any other and for a lock that was given back.</summary>
@@ -183,8 +183,8 @@ internal sealed class RunUnitFileLock : IDisposable
         return true;
     }
 
-    /// <summary>⛔ GIVE THE PUBLICATION BACK FOR A DELETE FILE'S REMOVAL, KEEPING WHAT THE LOCK WAS ESTABLISHED AS (kb/Work PB3492, review
-    /// finding R1-1): a column a host publishes through a handle on the file (<see cref="HoldsAHandle"/>) refuses the removal, so
+    /// <summary>⛔ GIVE THE PUBLICATION BACK FOR A DELETE FILE'S REMOVAL, KEEPING WHAT THE LOCK WAS ESTABLISHED AS:
+    /// a column a host publishes through a handle on the file (<see cref="HoldsAHandle"/>) refuses the removal, so
     /// it goes for the removal's instant, and <see cref="Resume"/> publishes it again when the removal does not land (§2023:14.9.10.4,
     /// an unsuccessful DELETE FILE leaves the file and what holds it as they were). From the removal on the transaction's journal
     /// holding is the lock (DESIGN-runtime-library.md 2.2.2.14). <see cref="Column"/> is null while suspended.</summary>

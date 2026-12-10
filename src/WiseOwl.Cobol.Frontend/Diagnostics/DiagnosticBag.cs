@@ -14,7 +14,7 @@ public sealed class DiagnosticBag
 
     public IReadOnlyList<Diagnostic> Diagnostics => _diagnostics;
 
-    /// <summary>The warnings this compilation does not record (<c>--suppress</c>; <see cref="WarningSuppression"/>, kb/Work PB2652). Every
+    /// <summary>The warnings this compilation does not record (<c>--suppress</c>; <see cref="WarningSuppression"/>). Every
     /// way into the bag asks it.</summary>
     public WarningSuppression Suppression { get; init; } = WarningSuppression.None;
     public bool HasErrors => _diagnostics.Exists(d => d.IsError);
@@ -22,7 +22,7 @@ public sealed class DiagnosticBag
     private readonly List<CompileOutputLine> _compileOutput = [];
 
     /// <summary>What the compilation itself TRANSFERS to its operator, in order: the lines the DISPLAY directive writes at
-    /// compile time (ISO §2023:7.3.12.4 GR1, kb/Work PB1538). Not a diagnostic — a diagnostic names a defect at a position,
+    /// compile time (ISO §2023:7.3.12.4 GR1). Not a diagnostic — a diagnostic names a defect at a position,
     /// and a transferred line is the program's own output — so it travels beside them on the sink every phase already
     /// holds, and the driver hands it to the CLI, which writes each line to the stream it names.</summary>
     public IReadOnlyList<CompileOutputLine> CompileOutput => _compileOutput;
@@ -68,7 +68,7 @@ public sealed class DiagnosticBag
     /// at index <paramref name="from"/> or later when the call began and sits in the same file at or after the cause's own
     /// position. A cause with no such effect is appended. Reports are otherwise kept in the order they were made; this is the
     /// one place a diagnosis found AFTER the stage whose failure it explains (a word-character screen that needs the partial
-    /// parse tree to know which tokens are words, kb/Work PB4131) is put where a reader meets it first. A tie in position puts
+    /// parse tree to know which tokens are words) is put where a reader meets it first. A tie in position puts
     /// the cause first: the cause outranks its effect. Causes that share an effect keep the order given: a
     /// cause is never an effect of another cause of the same call, so its place is decided against the diagnostics the bag held
     /// on entry, never against one this call inserted. Diagnostics of another file are never compared (the positions of two

@@ -87,7 +87,7 @@ public sealed class WordCharacterEveryEditionTests
     public void AnAnnexBLetter_IsNoCharacterViolationBelow2002(string word) =>
         Assert.Null(CobolWordRule.CharacterViolation(word, 85));
 
-    /// <summary>kb/Work PB6175: each arm of the repertoire's judgment cites the rule of the edition judging the word, never
+    /// <summary>Each arm of the repertoire's judgment cites the rule of the edition judging the word, never
     /// COBOL-2023's at an earlier edition. U+1E900 (ADLAM, added at 2023) is in neither the 2002 Annex C nor the 2014 Annex B;
     /// U+00B5 (MICRO SIGN) is a special character of both, which may not begin a word there (GR4b) and may at 2023; U+30FB
     /// (KATAKANA MIDDLE DOT) is a B.3 item 3 character at 2023.</summary>

@@ -7,8 +7,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.RepoDrift.Architecture;
 
 /// <summary>
-/// The newest committed architecture census record (<c>docs/rearchitecture/evidence/arch-census/&lt;sha&gt;.json</c>,
-/// kb/Work PB2115), the one reader of it the drift tests share: records are named by the commit they measured, and the
+/// The newest committed architecture census record (<c>docs/rearchitecture/evidence/arch-census/&lt;sha&gt;.json</c>), the one reader of it the drift tests share: records are named by the commit they measured, and the
 /// newest is the one with the latest commit date.
 /// </summary>
 internal static class CensusRecord

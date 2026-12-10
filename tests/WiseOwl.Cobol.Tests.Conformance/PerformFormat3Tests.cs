@@ -63,7 +63,7 @@ public sealed class PerformFormat3Tests
     public void OpenDupInImp1_Rejected1616() =>
         AssertRejects(ProgFiles("    PERFORM\n        OPEN INPUT F1 F1\n    WHEN EC-SIZE DISPLAY \"x\"\n    END-PERFORM.\n    STOP RUN."), "COBOL1616");
 
-    // kb/Work PB330 / PB417 — §2023:14.9.27.3 SR3 and §2023:14.9.20.3 SR2 ban the MULTI-OPERAND statement (their own
+    // §2023:14.9.27.3 SR3 and §2023:14.9.20.3 SR2 ban the MULTI-OPERAND statement (their own
     // §2023:14.9.27.4 GR20 / §2023:14.9.20.4 GR3 say "more than one file-name / identifier-1 is specified"), so two
     // DIFFERENT operands are rejected too, across open-mode groups as well as inside one.
     [Fact]
@@ -108,7 +108,7 @@ public sealed class PerformFormat3Tests
     public void MultiIdentifierValidate_Rejected1607() =>
         AssertRejects(Prog("    PERFORM\n        VALIDATE N M\n    WHEN EC-SIZE DISPLAY \"x\"\n    END-PERFORM.\n    STOP RUN."), "COBOL1607");
 
-    [Fact] // XS-DELETE-FILE-MULTI (region A) — went LIVE with PB134's Format-2 DELETE FILE grammar (§2023:14.9.10.3 SR4)
+    [Fact] // XS-DELETE-FILE-MULTI (region A) — the Format-2 DELETE FILE grammar (§2023:14.9.10.3 SR4)
     public void MultiFileDeleteInImp1_Rejected1613() =>
         AssertRejects(ProgFiles("    PERFORM\n        DELETE FILE F1 F2\n    WHEN EC-SIZE DISPLAY \"x\"\n    END-PERFORM.\n    STOP RUN."), "COBOL1613");
 

@@ -13,8 +13,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ A DEBUGGER STOPS ONCE PER STATEMENT, AT THE STATEMENT'S TEXT, DEAD OR NOT (kb/Work PB6834 P6; DESIGN-listing section
-/// 6.9; the lead's ruling 2026-12-06). For each accepted witness:
+/// ⛔ A DEBUGGER STOPS ONCE PER STATEMENT, AT THE STATEMENT'S TEXT, DEAD OR NOT (kb/Work PB6834; DESIGN-listing section
+/// 6.9). For each accepted witness:
 /// <list type="bullet">
 /// <item>the portable PDBs srm and cecil write hold, for every statement of the bound program, exactly one visible
 /// sequence point at the statement's span, and no other visible point; the two PDBs' points are equal;</item>

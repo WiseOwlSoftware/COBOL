@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The entire STRING/UNSTRING surface — including NOT ON OVERFLOW and END-STRING/END-UNSTRING — is
 // COBOL-85 (both verbs' phrases were complete by 1985); no edition gate applies. The post-85 deltas — class
-// national operands (a national receiver stores through the same image writer as an alphanumeric one, kb/Work
-// PB1179), the zero-length-item rules (UNSTRING GR2 terminates before any other rule, kb/Work PB1184) and
+// national operands (a national receiver stores through the same image writer as an alphanumeric one), the zero-length-item rules (UNSTRING GR2 terminates before any other rule) and
 // dynamic-length SIZE (§2023:14.9.43.4 GR1) — are bound here and emitted by StringEmitter; the EC-OVERFLOW-STRING /
 // EC-OVERFLOW-UNSTRING names (2002+, GR8b / GR16b) are raised through EcEmitter.EmitOverflow; the ON/NOT ON
 // OVERFLOW control flow itself is edition-invariant.
@@ -72,7 +71,7 @@ public sealed record BoundUnstringStmt(
     /// otherwise Alphanumeric. ONE fact, two rules read it: GR7 ("When a figurative constant is used as the
     /// delimiter, it stands for a single-character national literal if identifier-1 is a national data item;
     /// otherwise, it stands for a single-character alphanumeric literal" — the context §2023:8.3.3.6.4 GR6 reads to
-    /// choose the program collating sequence of a HIGH-VALUE / LOW-VALUE delimiter, kb/Work PB1185) and GR11 c)/d)
+    /// choose the program collating sequence of a HIGH-VALUE / LOW-VALUE delimiter) and GR11 c)/d)
     /// (the category of <see cref="Examined"/> and <see cref="Delimiting"/>, minted from it).</summary>
     public required PicCategory CharacterCategory { get; init; }
 

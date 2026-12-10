@@ -6,14 +6,14 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE MESSAGE OF A FATAL INDEX-AMOUNT EXCEPTION OPENS WITH THE PHRASE THE PROGRAMMER WROTE, NEVER WITH AN ELIDED
-/// STATEMENT (kb/Work PB4212, PB4160's rule at the layer of the running program).
+/// STATEMENT (the rule at the layer of the running program).
 /// <para>ISO §2023:14.9.39.4 GR2a.1.a (index-assignment), GR3 (index-arithmetic) and §2023:13.18.38.4 GR2
 /// (an index outside the implementor range, set by PERFORM VARYING as well) each set a Table 13 exception condition to exist; with
 /// checking on and no declarative the condition is fatal (§2023:14.6.13.1.3) and the run unit ends abnormally
-/// (<c>abnormal run-unit termination: EC-… (fatal): detail</c>). The detail used to open <c>SET … TO</c> /
+/// (<c>abnormal run-unit termination: EC-… (fatal): detail</c>). The detail does not open <c>SET … TO</c> /
 /// <c>SET … UP BY</c> / <c>PERFORM VARYING … FROM</c>, an ellipsis the console renders as <c>.</c>, a statement nobody
-/// wrote. The head now names the receiving operand's role in the general format (<c>SET index-name TO</c>), as the
-/// capacity register's own <c>SET capacity-register TO</c> already did. The expectation is the phrase and its rule
+/// wrote. The head names the receiving operand's role in the general format (<c>SET index-name TO</c>), as the
+/// capacity register's own <c>SET capacity-register TO</c> does. The expectation is the phrase and its rule
 /// citation, derived from the cited general rules and not from a run.</para>
 /// <para>The sibling messages of <c>FileRegistry</c> (<c>OPEN WITH NO REWIND</c>, <c>OPEN REVERSED</c>) are raised only
 /// when the binder let a verb reach the wrong connector, a compiler defect that no source reaches, so the source scan

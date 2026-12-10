@@ -15,8 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// with its citation, why this compiler holds no state for a PUSH to save. <c>DirectiveStateRegistryDriftTests</c>
 /// fails when a pushable row is missing here, when a carrier names a type that does not exist, when a
 /// <see cref="DirectiveResults"/> member is claimed by no entry, and when a carried row has no PUSH/POP
-/// behavioural case — so the next directive to gain state cannot silently escape PUSH/POP the way every one of
-/// them did before PB941.</para>
+/// behavioural case — so the next directive to gain state cannot silently escape PUSH/POP.</para>
 /// </summary>
 public static class DirectiveStateRegistry
 {

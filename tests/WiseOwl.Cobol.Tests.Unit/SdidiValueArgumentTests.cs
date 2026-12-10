@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN SDIDI VALUE CROSSES A CALL AT ITS OWN EXPONENT (kb/Work PB3677; <c>CobolArgAdapt.SdidiValue</c>). ISO §2023:14.2.3 GR9 moves
+/// ⛔ AN SDIDI VALUE CROSSES A CALL AT ITS OWN EXPONENT (<c>CobolArgAdapt.SdidiValue</c>). ISO §2023:14.2.3 GR9 moves
 /// the argument "without conversion" and fills a numeric formal by "a COMPUTE statement without the ROUNDED phrase", so no
 /// scale the activating element chose may cut the value before the formal does. The expected values are the VALUE's: its
 /// text is the text a MOVE of the function's value sends (<c>CobolDec.ToFunctionText</c>, the sign not moved, GR6 a)), and

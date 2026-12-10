@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ A PARAMETERIZED DEFINITION AS A SKELETON — written in this group or published by another (ISO §2023:9.3.12, §2023:9.3.13;
-/// DESIGN-external-repository §10.5; kb/Work PB2104). It is the one thing an expansion is made from and the one thing a group
+/// DESIGN-external-repository §10.5). It is the one thing an expansion is made from and the one thing a group
 /// publishes for a parameterized definition: the definition's context (the group's own tree, or the tree the recorded
 /// <see cref="Text"/> was parsed into), its identity, formals, source text after text manipulation and the
 /// <see cref="CompileState"/> it was compiled under. Its <c>Resolutions</c> are the class-specifiers and interface-specifiers of its
@@ -43,7 +43,7 @@ internal sealed record SkeletonSource(string Name, string Identity, bool IsInter
 /// <summary>
 /// WHAT MAKES A CLASS OR AN INTERFACE AN EXPANSION (ISO §2023:12.3.8.4 GR5 / GR8): the skeleton it was made from, the REPOSITORY entry
 /// that asked for it (<c>CLASS name [AS literal] EXPANDS definition USING actual …</c>) and the words of its actuals as that entry's
-/// paragraph declares them. The bind session's source map holds it for the expansion's symbol (<c>SourceMap.ExpansionOf</c>, kb/Work PB2401) so the repository can publish the
+/// paragraph declares them. The bind session's source map holds it for the expansion's symbol (<c>SourceMap.ExpansionOf</c>) so the repository can publish the
 /// expansion's identity and the placement pass can name what it means; an actual's IDENTITY is asked of the table once the table
 /// exists, as a resolution's is.
 /// </summary>
@@ -55,9 +55,9 @@ internal sealed record SkeletonSource(string Name, string Identity, bool IsInter
 /// <param name="Region">The region every token of the expansion's text names (<see cref="ExpansionToken"/>): what a diagnostic raised
 /// while the group binds the text is attributed to, where it is printed and who answers for it — the group withdraws the ones of a
 /// repository text that the expansion's own compilation, or the one that made an imported expansion, reports
-/// (<c>EditionContext.WithdrawWarningsOf</c>, kb/Work PB4469, PB4483).</param>
+/// (<c>EditionContext.WithdrawWarningsOf</c>).</param>
 /// <param name="ClientWritten">The texts of the tokens of <paramref name="Text"/> the CLIENT wrote (<see cref="ExpansionToken.ClientWritten"/>): the
 /// compilation of the expansion's own assembly lexes the text again, so its tokens carry no flag, and is handed these instead so it does not
-/// report a fault of the client's a second time, at the EXPANDS entry (<c>ClientWrittenTokens</c>, kb/Work PB4721).</param>
+/// report a fault of the client's a second time, at the EXPANDS entry (<c>ClientWrittenTokens</c>).</param>
 internal sealed record ExpansionOrigin(SkeletonSource Skeleton, Core.RepositoryEntryContext Entry, IReadOnlyList<string> ActualWords, string Text,
     DiagnosticRegion Region, IReadOnlySet<string> ClientWritten);

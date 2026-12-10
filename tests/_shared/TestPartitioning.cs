@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// ⛔ WHY THIS EXISTS (plan §11 A13, measured). xUnit <b>2.9.2 parallelizes at TEST-COLLECTION granularity, and by
 /// default each test CLASS is one collection</b> — so every test in a class, including every row of a
 /// <c>[Theory]</c>, runs <b>SERIALLY ON ONE THREAD</b>. A single fat class therefore caps an entire assembly's wall
-/// clock while the other cores idle, and nothing in the normal output says so. Measured on the battery #41 trx
-/// (2026-09-01, 32-core box, <c>scripts/profile-test-parallelism.py</c>): the Conformance assembly ran 5,241 tests
+/// clock while the other cores idle, and nothing in the normal output says so. Measured on a battery trx
+/// (32-core box, <c>scripts/profile-test-parallelism.py</c>): the Conformance assembly ran 5,241 tests
 /// in <b>721 s wall for 1,948 s of test time — 2.7x average concurrency</b>, of which
 /// <c>VersionMatrixTests</c> alone was <b>2,127 tests running serially for 720.5 s</b>, i.e. essentially the WHOLE
 /// leg was one class on one thread; the Unit assembly was <b>171 s wall / 329 s test time — 1.9x</b>, and one class

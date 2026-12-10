@@ -30,7 +30,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private const string AttrFullName = AttrNamespace + "." + AttrSimpleName;
 
     /// <summary>The stamp on every type this generator declares, so a reader of the built assembly (the backend-contract
-    /// test, kb/Work PB4266) knows the type's declaring file is this generator and not a source file of its namespace.</summary>
+    /// test) knows the type's declaring file is this generator and not a source file of its namespace.</summary>
     private const string GeneratedCodeLine =
         "[global::System.CodeDom.Compiler.GeneratedCode(\"WiseOwl.Cobol.Compiler.SourceGen.BoundVisitorGenerator\", \"1.0\")]\n";
 
@@ -153,7 +153,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         // The statement-tree child enumeration (PHASE-07 Step 6g) — the ONE drift-proof source of "what statements
         // nest inside statement X", so the walker consumers recurse over it instead of hand-listing children.
         EmitStatementChildren(sb, roots, allTypes);
-        // The statement's OWN value parts (fix-queue PB26) — the same completeness-by-construction technique
+        // The statement's OWN value parts — the same completeness-by-construction technique
         // applied to the expression/operand/condition side of a statement instead of its nested statements.
         EmitOwnValueParts(sb, roots, allTypes);
         // The state every node of the operand model holds: the walk a reference policy reads
@@ -167,7 +167,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// BoundExpr / BoundCondition / BoundOperand / BoundBoolExpr a statement holds DIRECTLY (through its own
     /// properties, its lists, and its single-depth helper records), and NOT the ones inside its nested statements.
     ///
-    /// <para><b>Why this exists (fix-queue PB26).</b> The former <c>EcBinder.DirectIntrinsic</c> hand-listed ~17 statement
+    /// <para><b>Why this exists.</b> The former <c>EcBinder.DirectIntrinsic</c> hand-listed ~17 statement
     /// kinds and defaulted to <c>false</c>, so the EC-ARGUMENT-FUNCTION ambient gate was emitted for a statement
     /// only if someone had remembered to add its arm. <b>ISO §2023:15.3 AR14 attaches that condition to the FUNCTION
     /// REFERENCE, with no statement-kind qualification anywhere</b> — so the identical reference raised in COMPUTE
@@ -184,7 +184,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         // ⛔ A [BoundNode] ROOT IS NOT AUTOMATICALLY A VALUE — some are CONTAINERS, and treating them as values is
         // the bug this walk shipped with. `BoundPerformControl` holds a PERFORM's UNTIL condition and
         // `BoundSetTarget` a SET's target; yielding the container and stopping meant `PERFORM UNTIL FUNCTION
-        // LOG10(0)` still never reached the EC gate — the same silence PB26 set out to remove, one level in.
+        // LOG10(0)` still never reached the EC gate — the same silence this walk exists to remove, one level in.
         // TERMINAL roots are the hierarchies a consumer INTERPRETS directly (BoundValueWalk descends each through
         // ValueChildren); every other root is walked THROUGH. This is the one place the distinction is written
         // down, and BoundNodeRootPartitionDriftTests fails if a new root appears without a decision here.
@@ -328,7 +328,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// Emit <c>BoundOperandWalk</c> (kb/Work PB6224; DESIGN-architecture-review §8.5 (b)): the STATE every type of the operand
+    /// Emit <c>BoundOperandWalk</c> (DESIGN-architecture-review §8.5 (b)): the STATE every type of the operand
     /// model holds, handed one value at a time to a caller's policy. The operand model is every type of the bound namespace and
     /// every type deriving from one marked <c>[OperandModel]</c> (a place, an access path, an access segment, a position, a
     /// window coding, a current occurrence count, an offset term); the walk covers the ones reachable from the bound tree's
@@ -713,8 +713,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// <summary>⛔ THE ONE COLLECTION RULE every walk this generator emits reads: a property or field declared
     /// <c>IReadOnlyList&lt;T&gt;</c>, <c>IEnumerable&lt;T&gt;</c> or <c>IReadOnlyCollection&lt;T&gt;</c> is a collection of
     /// <paramref name="element"/>, the shapes the bound tree declares its lists in. A concrete collection type (a <c>List&lt;T&gt;</c>, a
-    /// set) is no collection here: the report description's mutable model declares those, and the walks do not enter it (kb/Work
-    /// PB6349). The operand walk refuses, by <c>#error</c>, a position of any other collection shape that could hold a model value.</summary>
+    /// set) is no collection here: the report description's mutable model declares those, and the walks do not enter it. The operand walk refuses, by <c>#error</c>, a position of any other collection shape that could hold a model value.</summary>
     private static bool TryListElement(ITypeSymbol type, out ITypeSymbol element)
     {
         if (type is INamedTypeSymbol { IsGenericType: true } g

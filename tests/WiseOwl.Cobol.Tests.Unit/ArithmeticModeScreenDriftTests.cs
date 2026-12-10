@@ -15,12 +15,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// that can carry an OPTIONS paragraph — and the set of such units is read out of the GRAMMAR, not out of a list
 /// somebody remembered to update.
 ///
-/// <para><b>Why this test exists.</b> The screen used to live in <c>DataBinder</c>, which never sees a METHOD's
-/// or an INTERFACE's OPTIONS paragraph. Measured 2026-08-31: <c>METHOD-ID … OPTIONS. ARITHMETIC
-/// IS STANDARD-BINARY.</c> compiled at <c>--std 2014</c> with <b>no diagnostic at all</b>, and INTERFACE-ID was
-/// hollow the same way — a second arm the original finding did not name, found only by sweeping all of them.
+/// <para><b>Why this test exists.</b> The screen does not live in <c>DataBinder</c>, which never sees a METHOD's
+/// or an INTERFACE's OPTIONS paragraph: <c>METHOD-ID … OPTIONS. ARITHMETIC
+/// IS STANDARD-BINARY.</c> at <c>--std 2014</c> would compile with <b>no diagnostic at all</b>, and so would INTERFACE-ID.
 /// §2023:4.2.6 requires "a warning mechanism at compile time to indicate use of syntactically-detectable
-/// processor-dependent language elements not supported by that implementation"; two of seven unit kinds had
+/// processor-dependent language elements not supported by that implementation"; two of seven unit kinds would have
 /// none.</para>
 ///
 /// <para><b>What makes it a drift test rather than seven more assertions.</b> The fixture table is checked

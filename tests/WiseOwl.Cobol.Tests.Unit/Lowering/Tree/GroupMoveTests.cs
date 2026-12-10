@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// storage is its characters, is one recorded statement node of family <see cref="EmitFamily.Move"/> with no hole and no text of its own, and prints as §2023:14.9.25.4
 /// GR4's unconverted transfer: the sending storage image fitted to the receiver's width (<c>CobolString.Store</c>) and distributed by the receiving struct's
 /// <c>FromImage</c>, or stored as the elementary receiver's characters. A MOVE CORRESPONDING's group operands are <c>ref</c> locals declared as nodes (§2023:14.7.6 GR6), so
-/// its pairs build as the elementary MOVEs they are (§2023:14.9.25.4 GR11). The Roslyn IL of every program of the oracle is unchanged by the conversion (PB2116's
+/// its pairs build as the elementary MOVEs they are (§2023:14.9.25.4 GR11). The Roslyn IL of every program of the oracle is unchanged by the conversion (the oracle's
 /// <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class GroupMoveTests
@@ -74,7 +74,7 @@ public sealed class GroupMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The sixteen group MOVEs of the class (national, usage-bit and boolean operands among them, kb/Work PB6873 review R1-1), the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
+    /// <summary>The sixteen group MOVEs of the class (national, usage-bit and boolean operands among them), the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
     /// a hole or text; the CORRESPONDING pair of a numeric sender (an alphanumeric receiver of a numeric item is PB6886's text) and the group MOVE into a numeric item
     /// stay lines of text.</summary>
     [Fact]

@@ -234,10 +234,10 @@ public sealed class FlagDirectiveTests
     }
 
     // §2023:7.3.14.4 GR4 c flags "the WITH NO REWIND phrase or the UNIT phrase" — and §2023:14.9.6.3 SR2 makes REEL
-    // the SAME phrase as UNIT, so all three spellings flag (the REEL arm was deliberately excluded before —
-    // kb/Work PB141). The file must be SEQUENTIAL: §2023:14.9.6.3 SR1 restricts the phrases to sequential
-    // organization, and PB140's COBOL1693 rejects them elsewhere (this fixture previously rode the
-    // INDEXED ReadPreviousProgram).
+    // the SAME phrase as UNIT, so all three spellings flag (the REEL arm is included).
+    // The file must be SEQUENTIAL: §2023:14.9.6.3 SR1 restricts the phrases to sequential
+    // organization, and COBOL1693 rejects them elsewhere, so the INDEXED
+    // ReadPreviousProgram does not serve.
     [Theory]
     [InlineData("CLOSE F WITH NO REWIND.")]
     [InlineData("CLOSE F UNIT.")]
@@ -265,7 +265,7 @@ public sealed class FlagDirectiveTests
         Assert.Contains(warnings, w => w.Contains("warning COBOL1620", StringComparison.Ordinal));
     }
 
-    // ── PB1374: the printed defaults, end to end — ALL and ON omitted (§2023:5.2.6.3) ─────────────────────────────
+    // ── The printed defaults, end to end — ALL and ON omitted (§2023:5.2.6.3) ─────────────────────────────
 
     private static bool FlaggedValueZero(string directives) =>
         CompileWarnings(ValueProgram(directives, "01 NE PIC ZZ9.99 VALUE ZERO."))
@@ -587,7 +587,7 @@ public sealed class FlagDirectiveTests
     [Fact]
     public void Compile_MoveToSameNameOn_AmbiguousOperand_ReportsCobol1639OncePerOperand_NotAgainAtTheVerb()
     {
-        // kb/Work PB4119: the flag pass's declaration lookup is the resolver's silent ProbeDeclaration, so the ambiguous
+        // The flag pass's declaration lookup is the resolver's silent ProbeDeclaration, so the ambiguous
         // `X` (declared under G1 and G2, §2023:8.4.2.2.1) is COBOL1639's once at each operand and never again at the MOVE.
         string dir = ScratchDirectory.Create("WiseOwlCobol_Flag_");
         try
@@ -655,7 +655,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1620", StringComparison.Ordinal));
     }
 
-    /// <summary>kb/Work PB1952 — §2023:7.3.14.4 GR4 d) and e) are asked of every source element, a METHOD included: its
+    /// <summary>§2023:7.3.14.4 GR4 d) and e) are asked of every source element, a METHOD included: its
     /// operands resolve in its own name scope (§2023:11.7.4 GR5) over its class half's forest. The method-local AE and IX
     /// and the object's OAE and OX are each flagged once; before the fix the pass resolved nothing in a method and
     /// none of the four warned.</summary>
@@ -680,7 +680,7 @@ public sealed class FlagDirectiveTests
         Assert.Equal(2, flagged.Count(w => w.Contains("RANGE-EXCEPTION-FOR-INDEX", StringComparison.Ordinal)));
     }
 
-    /// <summary>kb/Work PB5932 (listing step 6b-close review R1-1) — a FACTORY or OBJECT half declares files too, and every
+    /// <summary>A FACTORY or OBJECT half declares files too, and every
     /// file question the flag pass asks inside its methods is the method's element's: the record-name and the FILE
     /// file-name forms of one WRITE find the one LINAGE file (§2023:7.3.15.4 GR4m), a relation on the half's FILE STATUS
     /// item tests it (GR4 e), and a method's own open-mode USE declarative governs that method's keyed WRITE (GR4 d) and
@@ -793,8 +793,8 @@ public sealed class FlagDirectiveTests
     {
         // SET of a plain numeric item is not an index-assignment into an index — no flag. The sender is
         // index-name-2, the ONLY sender ISO §2023:14.9.39.3 SR4 admits for a numeric receiver ("If identifier-1
-        // references a numeric data item, index-name-2 shall be specified"); this fixture used to write
-        // `SET N TO 3.`, source SR4 forbids and COBOL2326 now refuses.
+        // references a numeric data item, index-name-2 shall be specified"); this fixture does not write
+        // `SET N TO 3.`, which SR4 forbids and COBOL2326 refuses.
         var warnings = CompileWarnings(SetIndexProgram("       01 N PIC 9(4).\n",
             "       >>TURN EC-RANGE-INDEX CHECKING ON\n       >>FLAG-02 RANGE-EXCEPTION-FOR-INDEX ON\n", "SET N TO IDX."));
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1620", StringComparison.Ordinal));

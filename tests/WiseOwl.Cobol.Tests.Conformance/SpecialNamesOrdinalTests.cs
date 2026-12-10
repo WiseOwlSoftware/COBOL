@@ -5,13 +5,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1091 — THE SPECIAL-NAMES ORDINAL HAS ONE READER, so the three clauses that write one answer alike for
+/// THE SPECIAL-NAMES ORDINAL HAS ONE READER, so the three clauses that write one answer alike for
 /// every magnitude: ISO §2023:12.3.7.3 SR14 b1/c1 (ALPHABET literal phrase), SR17 b2/c2 (CLASS) and SR16 e/f (SYMBOLIC
 /// CHARACTERS). An ordinal is an unsigned INTEGER naming a 1-based position in a character set; its magnitude can only
-/// be out of range. Each site used to read it with <c>int.TryParse</c>, which answers "not an integer" for one too long
-/// for an <c>int</c>, and the sites then diverged: SYMBOLIC CHARACTERS skipped the name WITHOUT a diagnostic (a later
-/// reference said "not defined"), and ALPHABET / CLASS reported the noninteger-literal class rule for an integer. They
-/// now read through <c>IntegerOperandRules.HostValue</c>, which saturates; <c>SpecialNamesOrdinalReaderDriftTests</c>
+/// be out of range. A site that read it with <c>int.TryParse</c> would answer "not an integer" for one too long
+/// for an <c>int</c>, and the sites would diverge: SYMBOLIC CHARACTERS would skip the name WITHOUT a diagnostic (a later
+/// reference saying "not defined"), and ALPHABET / CLASS would report the noninteger-literal class rule for an integer.
+/// They read through <c>IntegerOperandRules.HostValue</c>, which saturates; <c>SpecialNamesOrdinalReaderDriftTests</c>
 /// holds the paragraph to that one reader.
 /// <para>Every expected diagnostic below is derived from the rule it names, never from a run: the native alphanumeric and
 /// national sets have 65,536 characters (DOC-A.1-188), STANDARD-1 has 128 (§2023:12.3.7.4 GR7c) and UCS-4 has 1,112,064
@@ -84,8 +84,8 @@ public sealed class SpecialNamesOrdinalTests
 
     /// <summary>One bad ordinal draws ONE diagnostic — the SR16 range rule's — not a second, false one at the name's first
     /// use ("'BIG' is not defined": the name was written, and declared, by the clause that failed). Beyond Int32 the
-    /// clause used to bind NOTHING and say nothing, so the use was the only diagnostic; below it the clause said so
-    /// and the use cascaded.</summary>
+    /// clause does not bind NOTHING and say nothing (the use would be the only diagnostic); below it the clause
+    /// says so and the use does not cascade.</summary>
     [Theory]
     [InlineData("PB1091U1", "65537")]
     [InlineData("PB1091U2", "99999999999")]
@@ -112,7 +112,7 @@ public sealed class SpecialNamesOrdinalTests
     }
 
     /// <summary>The positive controls: the LAST position of each set is legal — a check that refused every large
-    /// ordinal could not pass here — and the symbolic character is then DEFINED (an unparsed ordinal used to leave the
+    /// ordinal could not pass here — and the symbolic character is then DEFINED (an unparsed ordinal would leave the
     /// name undefined).</summary>
     [Theory]
     [InlineData("PB1091OK1", "SYMBOLIC CHARACTERS SX IS 65536.")]

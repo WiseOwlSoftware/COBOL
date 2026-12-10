@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ <b>THE REFERENCE-TIME *-ARG-OMITTED FACT OF A FORMAL PARAMETER</b> (kb/Work PB971) — carried by the formal's
+/// ⛔ <b>THE REFERENCE-TIME *-ARG-OMITTED FACT OF A FORMAL PARAMETER</b> — carried by the formal's
 /// root <see cref="DataItem"/> (<see cref="DataItem.OmittedGuard"/>) and copied onto the ROOT segment of every
 /// <see cref="AccessPath"/> built from that item, so every reference the backend renders through the path is
 /// checked, whatever verb or operand position produced it. ISO §2023:14.9.4.4 GR12 (program), §2023:8.4.3.2.4 GR8 (function)
@@ -23,12 +23,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// formal's reads its presence parameter (<see cref="OmittedProbe.MethodFlag"/>).</param>
 /// <param name="Kind">Which of the three conditions a reference raises: the kind of the activated element that owns the formal from 2014,
 /// and <see cref="ActivatedElementKind.Program"/> for every element at 2002, whose one condition is EC-PROGRAM-ARG-OMITTED
-/// (<see cref="WiseOwl.Cobol.Editions.ExceptionNameRule.OmittedArgumentRaisedKind"/>; kb/Work PB6107).</param>
+/// (<see cref="WiseOwl.Cobol.Editions.ExceptionNameRule.OmittedArgumentRaisedKind"/>).</param>
 /// <param name="FormalName">The COBOL name, for the diagnostic detail.</param>
 /// <param name="PassesCarrier">True when the root segment the guard rides is a reference-type CARRIER that is passed
 /// through the guard rather than taken by <c>ref</c>: a carrier-resident formal's <c>ManagedPointer</c> carrier (whose
 /// <see cref="CarrierValueSegment"/> then applies to what the guard hands back) or a cell-backed class's
-/// <c>StorageCell</c>. A fact about the root, never a piece of its text (kb/Work PB4320).</param>
+/// <c>StorageCell</c>. A fact about the root, never a piece of its text.</param>
 public sealed record OmittedFormalGuard(OmittedProbe Presence, ActivatedElementKind Kind, string FormalName,
     bool PassesCarrier = false)
 {

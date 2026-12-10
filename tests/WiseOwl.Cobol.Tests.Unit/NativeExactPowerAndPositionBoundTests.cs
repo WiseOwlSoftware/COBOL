@@ -7,11 +7,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The two exact lanes kb/Work PB2617 and PB2616 added, pinned at their kernels (the COBOL-level traces ride the
+/// The two exact lanes  pinned at their kernels (the COBOL-level traces ride the
 /// <c>pb2617_*</c> and <c>pb2616_*</c> goldens). Expected values are exact decimal arithmetic by hand.
-/// <para><b>PB2617.</b> A scaled or SDIDI base raised to an integer exponent is the exact power (§2023:8.8.1.3's native
+/// <para><b>Exact power.</b> A scaled or SDIDI base raised to an integer exponent is the exact power (§2023:8.8.1.3's native
 /// method follows GnuCOBOL's <c>mpz_pow_ui</c>, CLAUDE.md rule 1): <c>CobolExact.Pow</c> at run time,
-/// <c>CobolWide.Pow</c> for a compile-time literal exponent. <b>PB2616.</b> A directly rendered position is
+/// <c>CobolWide.Pow</c> for a compile-time literal exponent. <b>Position bound.</b> A directly rendered position is
 /// evaluated in the host's <c>long</c> only when its digit bound proves it cannot wrap (§2023:8.4.2.3.4 GR1b).</para>
 /// </summary>
 public sealed class NativeExactPowerAndPositionBoundTests

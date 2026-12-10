@@ -12,7 +12,7 @@ public enum AccessDir { Sending, Receiving }
 /// A structural access path to a storage location (P7 Step 11 — structural <see cref="Place"/>): an ordered chain of
 /// <see cref="AccessSegment"/>s the BACKEND renders to a C# lvalue expression (a field chain, table accessors), so a
 /// <see cref="MemberPlace"/>/<see cref="RedefViewPlace"/>/<see cref="CapacityRegisterPlace"/> carries STRUCTURE, not
-/// C# text. A table segment's subscript INDEX is a typed <see cref="Position"/> (kb/Work PB2151;
+/// C# text. A table segment's subscript INDEX is a typed <see cref="Position"/> (
 /// DESIGN-binder-bound-tree.md §3.9). The rendering lives in <c>Lowering.Roslyn.PlaceRenderer.RenderPath</c>.
 /// </summary>
 [OperandModel]
@@ -43,7 +43,7 @@ public closed record AccessSegment
 /// share what a root carries whichever storage it names: <paramref name="Guard"/> is non-null when the root is a FORMAL
 /// PARAMETER's storage whose reference can raise its *-ARG-OMITTED condition, and the backend then
 /// renders the root through the runtime guard. A path step that asks "is this a root" asks this type, so a third kind of
-/// root (kb/Work PB4380 added the second's three residual producers) is answered everywhere at once.</summary>
+/// root is answered everywhere at once.</summary>
 public closed record RootSegment : AccessSegment
 {
     /// <summary>The guard of a formal's root that can raise its *-ARG-OMITTED condition, else null.</summary>
@@ -85,7 +85,7 @@ public sealed record RootFieldSegment : RootSegment
 /// <c>ManagedPointer&lt;T&gt;</c> carrier — the path's root, <see cref="DataItem.ResidentCarrier"/> — to the argument
 /// storage it aliases on every access (ISO §2023:14.2.3 GR8: the activated element operates as if the formal parameter
 /// occupies the same storage area as the argument). A structural step, so each backend lowers the access itself and
-/// no name on the model holds the access text (kb/Work PB4320; DESIGN-backend-abstraction §1.3 L7).</summary>
+/// no name on the model holds the access text (DESIGN-backend-abstraction §1.3 L7).</summary>
 public sealed record CarrierValueSegment : AccessSegment
 {
     /// <summary>The storage a carrier-resident formal <paramref name="item"/> designates: one occurrence of it (<see cref="StorageType.OfElement"/>).</summary>
@@ -95,10 +95,9 @@ public sealed record CarrierValueSegment : AccessSegment
 }
 
 /// <summary>The character-string BACKING of a CELL-BACKED area: the step from the area's <c>StorageCell</c> (the
-/// accumulated path: the class's cell, or an element cell of a dynamic-capacity table, kb/Work PB1042) to the storage
+/// accumulated path: the class's cell, or an element cell of a dynamic-capacity table) to the storage
 /// the area's members are read from and written to. A structural step, so no model string spells the runtime cell's
-/// member; each backend lowers it, the Roslyn backend to <c>StorageCell.Ref</c> (DESIGN-backend-abstraction §1.3 L7;
-/// kb/Work PB4320).</summary>
+/// member; each backend lowers it, the Roslyn backend to <c>StorageCell.Ref</c> (DESIGN-backend-abstraction §1.3 L7).</summary>
 public sealed record CellBackingSegment : AccessSegment
 {
     /// <summary>The one instance: the step carries no data, and its storage is always the character string (<see cref="StorageType.Characters"/>).</summary>
@@ -110,7 +109,7 @@ public sealed record CellBackingSegment : AccessSegment
 /// program contained directly or indirectly within a program that describes a global name may reference that name
 /// without describing it again" — the storage stays the container's. Decided once per member by
 /// <c>BoundUnit.AnchorOf</c> and carried as structure on a GLOBAL bridge
-/// (<c>CallBridge</c>), so no model string holds the access text (kb/Work PB4320; DESIGN-backend-abstraction §1.3
+/// (<c>CallBridge</c>), so no model string holds the access text (DESIGN-backend-abstraction §1.3
 /// L7); each backend spells it.</summary>
 public closed record ContainerAnchor
 {
@@ -127,12 +126,11 @@ public closed record ContainerAnchor
 }
 
 /// <summary>A root that is a LOCAL of the generated method, named by its identity, never its name
-/// (<see cref="MethodLocal"/>; DESIGN-backend-abstraction §1.2, §1.3 L8; kb/Work PB4321, PB4380, PB4416): a CORRESPONDING
+/// (<see cref="MethodLocal"/>; DESIGN-backend-abstraction §1.2, §1.3 L8): a CORRESPONDING
 /// statement's hoisted group anchor (ISO §2023:14.7.6: "Any item identification associated with a corresponding pair of
 /// operands is done at the start of the execution of the statement containing the CORRESPONDING phrase"), a METHOD's
 /// carrier-resident formal's carrier (<see cref="FormalCarrier.Local"/>), a METHOD's level-1 data root
-/// (<see cref="MethodDataLocal"/>, ISO §2023:8.6.4) and its Tier-B class backing (<see cref="MethodRedefinesBackingLocal"/>;
-/// kb/Work PB4416), and the backend's own cell locals (a hoisted cell, a recreated dynamic table's element cell). A local is never a containing program's member.</summary>
+/// (<see cref="MethodDataLocal"/>, ISO §2023:8.6.4) and its Tier-B class backing (<see cref="MethodRedefinesBackingLocal"/>), and the backend's own cell locals (a hoisted cell, a recreated dynamic table's element cell). A local is never a containing program's member.</summary>
 public sealed record LocalRootSegment : RootSegment
 {
     /// <summary>The local of the generated method that holds the storage.</summary>
@@ -224,7 +222,7 @@ public sealed record DynTableSegment : AccessSegment
     public static DynTableSegment OfCell(Position oneBasedIndex) => new(oneBasedIndex, new StorageType.Cell());
 }
 
-/// <summary>A CELL-BACKED area's dynamic-capacity table (kb/Work PB1042; <see cref="CellComponents"/>): the
+/// <summary>A CELL-BACKED area's dynamic-capacity table (<see cref="CellComponents"/>): the
 /// accumulated path is the area's <c>StorageCell</c> (or an element cell of an enclosing such table) and this step
 /// reaches its component <paramref name="Ordinal"/> — <c>StorageCell.DynTableAt</c>, a <c>CobolDynTable</c> whose
 /// occurrences are element cells. <paramref name="Ordinal"/> is the typed component ordinal (a

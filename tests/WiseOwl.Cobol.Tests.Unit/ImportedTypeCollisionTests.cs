@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE NAMES AN IMPORTED CLASS HAS (DESIGN-external-repository §10.1, §10.2; kb/Work PB2104): the backend reads a source
+/// ⛔ THE NAMES AN IMPORTED CLASS HAS (DESIGN-external-repository §10.1, §10.2): the backend reads a source
 /// namespace or type meeting an imported one of the same full name as an ERROR (CS0435, CS0436, CS0437 are C# warnings that mean
 /// the compile silently chose one of two declarations), an imported class is named by its full name under <c>global::</c> and its
 /// factory beside it, and a description names a class by its identity without holding its symbol.

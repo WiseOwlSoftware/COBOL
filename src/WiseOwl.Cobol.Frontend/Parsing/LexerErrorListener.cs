@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// is a compiler defect (COBOL5704, <see cref="DiagnosticCatalog.LexerTextUnrecognized"/>), and it fails the compile.
 /// <para>The errors are COLLECTED, not reported as they occur, because the main lex runs more than once: a fixed-form
 /// debugging line that is source inside an open picture or subscript region is blanked and the text lexed again
-/// (<c>Frontend.LexAndParseOnce</c>, kb/Work PB1913), and only the last lexer read the text the parse sees. The caller
+/// (<c>Frontend.LexAndParseOnce</c>), and only the last lexer read the text the parse sees. The caller
 /// reports that lexer's errors (<see cref="ReportInto"/>). The lexer reports to it alone: <see cref="CobolTokenStream.Lexer"/>,
 /// the one construction of a lexer, removes every other listener.</para>
 /// </summary>

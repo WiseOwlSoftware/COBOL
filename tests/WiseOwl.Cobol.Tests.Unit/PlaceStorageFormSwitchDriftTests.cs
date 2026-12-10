@@ -40,17 +40,17 @@ public sealed class PlaceStorageFormSwitchDriftTests
     private static readonly string[] StorageForms =
     [
         "MemberPlace", "RedefViewPlace", "DynTablePlace", "CapacityRegisterPlace", "RenamesPlace",
-        // A REPORT SECTION sum counter (ISO §2023:13.18.54.4 GR1/GR5/GR12; kb/Work PB840): engine state rather than
+        // A REPORT SECTION sum counter (ISO §2023:13.18.54.4 GR1/GR5/GR12): engine state rather than
         // program storage, but a LEAF all the same — a switch over storage forms that meets it and falls into a
         // catch-all is the very defect this detector exists for, and GR12 makes it a RECEIVER too.
         "ReportSumCounterPlace",
         "DebugRegisterPlace",
-        // The predefined object reference EXCEPTION-OBJECT (ISO §2023:8.4.3.6.3 SR2; kb/Work PB922): a read-only VIEW
+        // The predefined object reference EXCEPTION-OBJECT (ISO §2023:8.4.3.6.3 SR2): a read-only VIEW
         // over the run unit's one ExceptionState rather than program storage, but a LEAF exactly as the CAPACITY
         // and DEBUG-ITEM registers are — a storage-form switch that meets it in a catch-all is this detector's
         // subject.
         "ExceptionObjectPlace",
-        // A report's PAGE-COUNTER (ISO §2023:8.4.3.15; kb/Work PB429): engine state like the sum counter beside it,
+        // A report's PAGE-COUNTER (ISO §2023:8.4.3.15): engine state like the sum counter beside it,
         // and §2023:8.4.3.15.3 SR1 admits it "may be referenced in any context where an integer data item may
         // appear" — so it is a RECEIVER as well as a source, and a storage-form switch that meets it in a
         // catch-all is exactly the defect this detector exists for.
@@ -62,8 +62,8 @@ public sealed class PlaceStorageFormSwitchDriftTests
     /// <c>file:subject</c>. Adding a row is an adjudication, not a formality.</summary>
     private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
     {
-        // Moved with the method from CallBinder.cs (kb/Work PB1418: the proof is shared by CALL and the
-        // function-identifier, so it lives in ParameterConformance).
+        // The proof is shared by CALL and the
+        // function-identifier, so it lives in ParameterConformance.
         ["ParameterConformance.cs:core"] =
             "ScreenBitAlignment peels the decorations ITSELF in the enclosing `while (core is PlaceDecorator "
             + "dec)` loop — accumulating each reference modifier's leftmost boolean position as it goes, which "

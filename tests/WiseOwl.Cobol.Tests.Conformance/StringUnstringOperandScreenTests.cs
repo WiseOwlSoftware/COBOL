@@ -58,7 +58,7 @@ public sealed class StringUnstringOperandScreenTests
     /// the rule of the edition compiled at: <paramref name="rule1985"/>, <paramref name="rule2002"/>, <paramref name="rule2014"/>.</summary>
     /// <param name="rule1985">The citation asked at COBOL-85, where the statement's rule is numbered by §1985:VI.6.25.3 or VI.6.27.3
     /// (kb/Work PB4950: a diagnostic cites the rule of the edition in force); null where <paramref name="rule"/> serves.</param>
-    /// <param name="rule2002">The citation asked at COBOL-2002 (kb/Work PB6488: each edition stands on its own text); null where <paramref name="rule"/> serves.</param>
+    /// <param name="rule2002">The citation asked at COBOL-2002 (each edition stands on its own text); null where <paramref name="rule"/> serves.</param>
     /// <param name="rule2014">The citation asked at COBOL-2014; null where <paramref name="rule"/> serves.</param>
     private static void Refuses(string pid, string extraData, string statement, string code, string rule, int fromEdition,
         string? rule1985 = null, string? rule2002 = null, string? rule2014 = null)
@@ -147,7 +147,7 @@ public sealed class StringUnstringOperandScreenTests
     public void Unstring_PScaledNumericReceiver_IsSR4(string pid, string statement) =>
         Refuses("PB1182" + pid, "", statement, "COBOL1626", "numeric one without the symbol P", fromEdition: 85);
 
-    /// <summary>§2023:14.9.48.3 SR4 on the GROUP receivers the screen used to exempt wholesale: a BIT group is class and
+    /// <summary>§2023:14.9.48.3 SR4 on the GROUP receivers the screen does not exempt wholesale: a BIT group is class and
     /// category boolean (§2023:13.18.29.4 GR1a) and a strongly-typed group's category is its type-name (§2023:8.5.2.1) —
     /// neither is "usage display and category alphabetic, alphanumeric, or numeric".</summary>
     [Theory]

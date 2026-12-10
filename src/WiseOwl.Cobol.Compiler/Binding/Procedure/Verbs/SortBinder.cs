@@ -24,17 +24,17 @@ using WiseOwl.Cobol.Runtime;
 /// <see cref="BinderContext"/>): <c>ResolveProcedure</c> stays a HOST edge called at the SAME bind point
 /// (INPUT/OUTPUT PROCEDURE resolution is position-dependent — never snapshot early). The RELEASE <c>FROM</c>
 /// and RETURN <c>INTO</c> phrases bind through <c>host.Move</c> — they are implicit MOVEs and the MOVE binder is
-/// where a MOVE's rules live. ⛔ That removed this binder's LAST reach into
-/// <c>SequentialIoBinder</c> (the former <c>WriteSource</c> operand hand-off, which applied none of RELEASE's
-/// own §2023:14.9.32.3 SR2/SR3/SR4), so the constructor no longer takes one: the sort verbs and the sequential I-O
-/// verbs are independent collaborators again. The 0870/0871/0872 gates moved
-/// VERBATIM with their exact control flow (report-and-continue at the table-SORT/RELEASE sites vs
-/// report+BoundUnsupported at alphabet-name-2 — Exec Step E folds them). The 8 bound types stayed in
+/// where a MOVE's rules live. ⛔ This binder has NO reach into
+/// <c>SequentialIoBinder</c> (a <c>WriteSource</c> operand hand-off would apply none of RELEASE's
+/// own §2023:14.9.32.3 SR2/SR3/SR4), so the constructor takes none: the sort verbs and the sequential I-O
+/// verbs are independent collaborators. The 0870/0871/0872 gates are kept
+/// with their exact control flow (report-and-continue at the table-SORT/RELEASE sites vs
+/// report+BoundUnsupported at alphabet-name-2 — Exec Step E folds them). The 8 bound types live in
 /// <c>Binding/Bound/BoundSort.cs</c>.
 /// <para>It binds the four STATEMENTS (SORT in both formats, MERGE, RELEASE, RETURN); the phrases SORT and MERGE share —
 /// the file KEY phrase, COLLATING SEQUENCE, USING and GIVING, the INPUT/OUTPUT PROCEDURE ranges, the SD record and the
 /// statement-level screens over the files the two verbs name — are <see cref="SortMergePhraseBinder"/>'s, one home for
-/// each rule both verbs state (kb/Work PB2341; docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
+/// each rule both verbs state (docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
 internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
 {
     private readonly SortMergePhraseBinder _phrases = new(ctx, host);
@@ -51,7 +51,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Symbols.IdentifyFile(SubjectWord(s), report: true) is not { } file)
             return SortBindTable(s, operand, name);
         // The FILE reading of the operand is file-name-1, which is written alone — `SORT S OF X …` named the SD `S`
-        // with its qualifier dropped in silence until kb/Work PB2040. The table reading's data-name-2 MAY be
+        // with its qualifier dropped in silence until. The table reading's data-name-2 MAY be
         // qualified and subscripted, which is why the split is decided by the base word and the shape asked after.
         return ctx.Validation.ScreenFileNameOperand(operand, "SORT") is null
             ? BoundRejected.Reported(ctx.Edition)
@@ -71,7 +71,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Is this SORT the FILE format (Format 1)? The parse node is shared by both formats and the split is
     /// semantic — a name declared in FILE-CONTROL / an SD is the file format — so every rule written about "a SORT
     /// statement" under the FORMAT 1 heading (§2023:14.9.40.3 SR3-SR12) asks THIS, never the node type: §2023:14.9.40.3 SR3's
-    /// exception-checking-PERFORM ban bound a legal Format-2 table SORT until kb/Work PB1139.</summary>
+    /// exception-checking-PERFORM ban bound a legal Format-2 table SORT until.</summary>
     internal static bool IsFileFormat(BinderContext ctx, Core.SortStatementContext s) =>
         ctx.Symbols.IdentifyFile(SubjectWord(s), report: false) is not null;
 
@@ -98,7 +98,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     {
         // Format 1 prints the KEY phrase in BRACES with an ellipsis (§2023:14.9.40.2) — at least one is required, and
         // its data-name-1 is required too (braces, not the Format-2 brackets). The grammar's `sortKeyPhrase*` is
-        // shared with Format 2, whose phrase MAY be omitted (§2023:14.9.40.3 SR15, kb/Work PB846), so the Format-1
+        // shared with Format 2, whose phrase MAY be omitted (§2023:14.9.40.3 SR15), so the Format-1
         // arity is screened here, where the operand's format is known.
         if (s.sortKeyPhrase().Length == 0)
         {
@@ -115,10 +115,10 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Reported(ctx.Edition);   // reported by SortAddFileKeys
         // ⛔ THE KEYS ARE SCREENED BEFORE THE RECORD'S IMAGE IS ASKED ABOUT: a record with a pointer or
         // object leaf has no image the store can hold, which is the compiler's gap, while a key of class pointer is the
-        // SOURCE's error (§2023:14.9.40.3 SR6c) — and the gap used to answer first, so the source's error was never told.
+        // SOURCE's error (§2023:14.9.40.3 SR6c) — and the gap must not answer first, or the source's error is never told.
         if (SortMergePhraseBinder.SortRecordOf(file) is null)
-            // The MECHANISM is derived from the record itself (the R40 fleet: a fixed "VARIABLE-LENGTH"
-            // string misdiagnosed a pointer-leafed record — the same wrong-cause defect twice removed).
+            // The MECHANISM is derived from the record itself (a fixed "VARIABLE-LENGTH"
+            // string would misdiagnose a pointer-leafed record).
             return new BoundUnsupported(TierCIsland.Reason(file.Records[0], "SORT SD record of"));
 
         var (collating, collErr) = _phrases.SortBindCollating(s.sortCollatingPhrase(), merge: false);
@@ -151,7 +151,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if ((usingFiles.Count == 0 && inputProc is null) || (givingFiles.Count == 0 && outputProc is null))
         {
             ctx.Validation.RejectStatementOperand("SORT Format 1 requires {INPUT PROCEDURE | USING} and "
-                + $"{{OUTPUT PROCEDURE | GIVING}} ({ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2", "§2023:14.9.40.2")} general format)");   // PB236
+                + $"{{OUTPUT PROCEDURE | GIVING}} ({ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2", "§2023:14.9.40.2")} general format)");   
             return BoundRejected.Reported(ctx.Edition);
         }
         if (!_phrases.ScreenSameClauses(file, usingFiles, givingFiles, merge: false)) return BoundRejected.Reported(ctx.Edition);   // SR10
@@ -174,15 +174,15 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             || s.sortInputProcedurePhrase() is not null || s.sortOutputProcedurePhrase() is not null)
         {
             ctx.Validation.RejectStatementOperand($"SORT of '{name}': USING/GIVING/INPUT/OUTPUT PROCEDURE apply "
-                + "only to a sort-merge FILE operand (ISO §2023:14.9.40.2 — Format 2 sorts the table in place)");   // PB236
+                + "only to a sort-merge FILE operand (ISO §2023:14.9.40.2 — Format 2 sorts the table in place)");
             return BoundRejected.Reported(ctx.Edition);
         }
 
         // SR13: data-name-2 shall have an OCCURS clause. Resolved like SEARCH's identifier-1 — the ordinary §2023:8.4.2.2
         // resolution of the WRITTEN reference, qualifiers and all (ReferenceResolver.ResolveTableOperand). This arm
-        // used to look up the base word and take the FIRST same-named item with an OCCURS clause, so `SORT E OF G2`
-        // with a table E in each of two groups sorted G1's — the SEARCH arm's PB-era defect, left in its twin
-        // (kb/Work PB1018's sibling sweep). An ambiguous or undeclared name is reported by the resolver itself.
+        // does not look up the base word and take the FIRST same-named item with an OCCURS clause, which would sort G1's
+        // table for `SORT E OF G2` with a table E in each of two groups — the defect SEARCH's identifier-1 resolution avoids.
+        // An ambiguous or undeclared name is reported by the resolver itself.
         bool declared = ctx.Symbols.DeclaresDataName(name, ctx.ActiveScope);
         DataItem? table = declared ? ctx.Refs.ResolveTableOperand(operand)?.Item : null;
         // SR13 is "an OCCURS clause", every format of it: a dynamic-capacity table (OCCURS DYNAMIC, §2023:13.18.38
@@ -192,24 +192,24 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             if (declared && table is null && ctx.Refs.WasDiagnosed(operand)) return BoundRejected.Reported(ctx.Edition);
             ctx.Validation.RejectStatementOperand($"SORT of '{name}' — neither a SELECTed/SD file nor an OCCURS "
                 + "table: file-name-1 shall be described in an SD (ISO §2023:14.9.40.3 SR4) and data-name-2 shall be "
-                + "described with an OCCURS clause (SR13)");   // PB236
+                + "described with an OCCURS clause (SR13)");
             return BoundRejected.Reported(ctx.Edition);
         }
         // §2023:14.9.40.3 SR13's second sentence — "Subscripting shall be specified in accordance with 8.4.2.3" — for the
         // subject of a table SORT (§2023:8.4.2.3.3 SR3, SR5 e), SR6): one subscript for each ENCLOSING table, none for the
         // table the statement sorts (a rightmost ALL says the same). Read ONCE here, so `SORT E(2)` over a table inside
-        // `ROW OCCURS 2` sorts ROW(2)'s E and an omitted or surplus subscript is the SOURCE's error, named (kb/Work
-        // PB1055 — the written list used to be discarded unread, and both spellings drew one deferral).
+        // `ROW OCCURS 2` sorts ROW(2)'s E and an omitted or surplus subscript is the SOURCE's error, named (the written list
+        // is read, not discarded; and the two spellings do not draw one deferral).
         // SR13 admits subscripting and nothing more: Format 2 prints `SORT data-name-2`, and "where data-name-n is
         // used in a general format or syntax rule, then reference-modification is not permitted" (ISO §2023:8.4.3.3.3
         // NOTE; §2023:5.2.4's NOTE says the same). The subscript reader below never looks at the reference-modifier
-        // suffix, so `SORT TE(1:2)` used to sort the WHOLE of TE in silence — the same screen the
+        // suffix, so `SORT TE(1:2)` would sort the WHOLE of TE in silence — hence the same screen the
         // KEY arm (ScreenDataNameShape) and SEARCH ALL's data-name-1 ask, refused before the subscripts are read.
         if (!DataBinder.ScreenReferenceModifier(operand, "SORT table subject", ctx.Edition))
             return BoundRejected.Reported(ctx.Edition);
         if (ctx.Refs.Subscripts.ReadTableSubjectSubscripts(operand, table, TableSubject.Sort, out var outer) is { } subjectAnswer)
             return subjectAnswer.Refusal(ctx.Edition);
-        // WHERE the elements live (kb/Work PB1175 / PB1055): a table inside a REDEFINES class, a record area shared by
+        // WHERE the elements live: a table inside a REDEFINES class, a record area shared by
         // several 01s, or a BASED / EXTERNAL record has NO element array — its elements are windows over the one
         // backing — while every other table (nested or not) is a typed array reached by its whole-table path.
         TableSortStorage storage;
@@ -220,11 +220,11 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             if (ctx.Refs.Places.ResolveItemAt(table, [.. outer, new PositionConstant(1)]) is null)
                 return new BoundUnsupported($"SORT of table '{name}': "
                     + DeferredShapes.Describe(DeferredShape.NestedClassBacking));
-            // A pointer-class member's VALUE rides the area's managed slot, not its bytes (D-SLOT, DOC-A.1-210; kb/Work
-            // PB231), and the elements move as byte images: the emitter carries each element's slots with its image,
+            // A pointer-class member's VALUE rides the area's managed slot, not its bytes (D-SLOT, DOC-A.1-210),
+            // and the elements move as byte images: the emitter carries each element's slots with its image,
             // so every such member needs a window of its own here, placed by the ONE place builder —
             // one per occurrence of every OCCURS level between the element and the member (a pointer TABLE inside the
-            // element, kb/Work PB1951), addressed as a reference to the member is (§2023:8.4.2.3.3 SR3). The ask is at
+            // element), addressed as a reference to the member is (§2023:8.4.2.3.3 SR3). The ask is at
             // occurrence 1 of each level: the builder's answer turns on the shape, never on the occurrence. A
             // dynamic-capacity inner level is enumerated at its current capacity, which must be addressable too.
             if (SlotWindow.MembersOf(table).Any(m => SlotWindow.InnerLevelsOf(m, table) is var inner
@@ -259,8 +259,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             // data-name-2 contains a KEY phrase". The grammar's key-phrase list is `*` for exactly
             // this reason: the omission is a Format-2 syntax rule that needs the RESOLVED table, so the screen
             // lives here and names SR15 instead of surfacing as a parse error. The table's KEY phrase is read
-            // through the ONE ordered model SEARCH ALL also reads (OccursSpec.Keys / OdoModel.KeyItems, kb/Work
-            // PB445) — significance order and per-key direction are the phrase's own (§2023:13.18.38.4 GR3), which is
+            // through the ONE ordered model SEARCH ALL also reads (OccursSpec.Keys / OdoModel.KeyItems)
+            // — significance order and per-key direction are the phrase's own (§2023:13.18.38.4 GR3), which is
             // GR21's "determined by" read literally.
             var specKeys = table.OccursSpec?.Keys ?? [];
             if (specKeys.Count == 0)
@@ -299,7 +299,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 // §2023:14.9.40.3 SR14b) — "Key data names shall not be subscripted" — and §2023:8.4.3.3.3's NOTE (no
                 // reference-modifier where the format prints data-name-n): the one data-name-n screen, ahead of
                 // KeyReference, which keeps the qualifiers and DROPS every other suffix — `SORT E ON ASCENDING
-                // KEY K(4:3)` used to sort on all of K (kb/Work PB481, measured).
+                // KEY K(4:3)` would sort on all of K.
                 // A table key lies UNDER the table's OCCURS by SR14 a), so the subscript sentence is SR14 b)'s own.
                 if (!DataBinder.ScreenDataNameShape(dref, "SORT table key", ctx.Edition,
                         "\"Key data names shall not be subscripted\" (ISO §2023:14.9.40.3 SR14b)"))
@@ -308,8 +308,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 // as, or subordinate to, the data item referenced by data-name-2" — over data-name-2's subtree,
                 // narrowed by the WRITTEN qualifiers and counted: the same §2023:8.4.2.2 subtree
                 // resolution the OCCURS KEY phrase takes (OccursKeyResolvePass, §2023:13.18.38.3 SR3). The base
-                // word alone used to be looked up here and the FIRST same-named item taken, so `SORT E ASCENDING
-                // K OF B` keyed on A's K. Ambiguity is §2023:8.4.2.2.3 SR1's verdict, reported by the ONE verdict.
+                // word alone is not looked up here with the FIRST same-named item taken, which would key `SORT E ASCENDING
+                // K OF B` on A's K. Ambiguity is §2023:8.4.2.2.3 SR1's verdict, reported by the ONE verdict.
                 var within = WrittenQualifiedName.Of(dref) is { } keyName
                     ? ctx.Symbols.IdentifyWithin(table, keyName, report: true)
                     : new NameCandidates<DataItem>([]);   // a reference that writes no name names no key
@@ -318,10 +318,10 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 {
                     if (!ambiguous)
                         ctx.Validation.RejectStatementOperand($"SORT table key '{kn}' is not data-name-2 nor "
-                            + "subordinate to it (ISO §2023:14.9.40.3 SR14a)");   // PB236
+                            + "subordinate to it (ISO §2023:14.9.40.3 SR14a)");
                     return BoundRejected.Reported(ctx.Edition);
                 }
-                // ⛔ TWO VERDICTS, WHICH USED TO SHARE ONE DEFERRAL: an inner OCCURS between the key
+                // ⛔ TWO VERDICTS, NOT ONE SHARED DEFERRAL: an inner OCCURS between the key
                 // and data-name-2 is the SOURCE's error (SR14 e), while a REDEFINES-view key is legal source this
                 // typed-array path has not built. Asked in that order, so a key that is both is refused, not deferred.
                 if (KeyUnderInnerOccurs(table, key))
@@ -332,10 +332,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 if (Inadmissible(key) is { } keyRefusal) return keyRefusal;   // SR14 c), d) — the ONE predicate
                 // A key of class national orders under the NATIONAL collating sequence — the GR5 lead-in
                 // ("the national collating sequence that applies to the comparison of key data items of class
-                // national"), resolved by GR5a/GR5b like its alphanumeric twin. It used to stage LOUD here, with
-                // a comment citing GR5b (the program-collating-sequence PRECEDENCE step, not the class rule) and
-                // claiming the file sort was "separately blocked by the D-N2 FD/SD record gate" — a gate PB327
-                // removed. The comparator now selects on the key's class, so both formats sort a
+                // national"), resolved by GR5a/GR5b like its alphanumeric twin. It is not staged LOUD here.
+                // The comparator selects on the key's class, so both formats sort a
                 // national key under the national sequence and nothing is staged.
                 if (TableSortKey(table, storage, outer, desc, key) is not { } k) return TableSortKeyUnsupported(kn);
                 // The key as written, in every current occurrence: an operand the statement explicitly references.
@@ -344,7 +342,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             }
         }
 
-        // A key with no stored field on the element struct (a REDEFINES view, kb/Work PB599) moves the WHOLE statement
+        // A key with no stored field on the element struct (a REDEFINES view) moves the WHOLE statement
         // to window reads: one comparer reads every key one way, so the typed array keeps its storage and learns
         // the enclosing occurrences the windows are placed by.
         if (storage is TableSortStorage.TypedArray typedStorage && keys.Any(k => k.MemberChain is null))
@@ -391,7 +389,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         var operand = m.mergeFileName().dataReference();
         _phrases.ScreenDeclarativePlacement(merge: true);   // §2023:14.9.24.3 SR1, the declarative leg
         // TWO verdicts, not one: "no such file-name" is §2023:8.4.2.1, "declared but under an FD"
-        // is §2023:14.9.24.3 — and both used to be answered by the same run-time loud.
+        // is §2023:14.9.24.3 — and neither is answered by a run-time loud.
         if (!ctx.Validation.ResolveFile(operand, "MERGE", out var file)) return BoundRejected.Reported(ctx.Edition);
         if (!file.IsSortMerge)
         {
@@ -422,7 +420,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (usingFiles.Count < 2)
         {
             ctx.Validation.RejectStatementOperand("MERGE requires at least two USING files ("
-                + $"{EditionInfo.Designated(ctx.Edition.Edition.Cite("§1985:XI.4.1.2", "§2023:14.9.24.2"))} general format — USING file-name-2 {{file-name-3}}…)");   // PB236
+                + $"{EditionInfo.Designated(ctx.Edition.Edition.Cite("§1985:XI.4.1.2", "§2023:14.9.24.2"))} general format — USING file-name-2 {{file-name-3}}…)");   
             return BoundRejected.Reported(ctx.Edition);
         }
 
@@ -440,7 +438,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (givingFiles.Count == 0 && outputProc is null)
         {
             ctx.Validation.RejectStatementOperand("MERGE requires {OUTPUT PROCEDURE | GIVING} "
-                + $"({ctx.Edition.Edition.CiteRule("§1985:XI.4.1.2", "§2023:14.9.24.2")} general format)");   // PB236
+                + $"({ctx.Edition.Edition.CiteRule("§1985:XI.4.1.2", "§2023:14.9.24.2")} general format)");   
             return BoundRejected.Reported(ctx.Edition);
         }
         // SR7 — "File-names shall not be repeated within the MERGE statement": over file-name-1 (an SD,
@@ -479,7 +477,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             return new BoundUnsupported($"RELEASE record '{WrittenSource.Of(rel.dataReference(), "")}' (unresolvable record-name)");
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } record)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
-        // ⛔ SR1 IS A SYNTAX RULE AND IS DECIDED HERE, NOT AT RUN TIME (kb/Work PB236, row SR-14.9.32.3-1).
+        // ⛔ SR1 IS A SYNTAX RULE AND IS DECIDED HERE, NOT AT RUN TIME (row SR-14.9.32.3-1).
         // The STAGE was the wrong one, and the cost was measured: with the statement on a path the flow GO TOs
         // past, the program compiled clean AND ran to normal completion with no message at any stage — illegal
         // source shipped in silence. ISO §2023:4.2.2 ¶2 makes the compile-time mechanism mandatory for "the general
@@ -499,24 +497,24 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 + "statements in any contained program\"", out var file))
             return BoundRejected.Reported(ctx.Edition);
         if (!ctx.Validation.CheckReleaseRecord(file, WrittenSource.Of(rn))) return BoundRejected.Reported(ctx.Edition);
-        // RELEASE ... FROM is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.32.4 GR4a; kb/Work PB348), so
+        // RELEASE ... FROM is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.32.4 GR4a), so
         // §2023:14.9.32.3 SR2 (the function-identifier class), SR3 (valid as a MOVE sending operand with
         // record-name-1 as the receiver) and SR4 (no zero-length literal-1) are applied HERE, at bind time,
         // together with the storage facts StorageFormPass consumes.
         // The literal-1 arm's edition edge (post-1985) is the one FROM-phrase gate WRITE and REWRITE share,
-        // VersionConformancePass.ParseArm.VisitRecordFromPhrase (construct from-literal-2002, kb/Work PB2650).
+        // VersionConformancePass.ParseArm.VisitRecordFromPhrase (construct from-literal-2002).
         BoundMove? from = rel.recordFromPhrase() is { } rf
             ? host.Move.BindFromPhrase(FromPhraseRules.Release, file, record, rf.sendingOperand())
             : null;
-        // ⛔ THE SIZE OF A FIXED-LENGTH SD'S RECORD IS THE LARGEST RECORD DESCRIPTION'S (kb/Work PB322 determination F;
-        // docs/CONFORMANCE.md DOC-A.1-147). With no RECORD clause the implicit clause is implementor-defined
+        // ⛔ THE SIZE OF A FIXED-LENGTH SD'S RECORD IS THE LARGEST RECORD DESCRIPTION'S
+        // (docs/CONFORMANCE.md DOC-A.1-147). With no RECORD clause the implicit clause is implementor-defined
         // (§2023:13.18.43.4 GR5), and the implied Format 1's integer-1 is "the record size of the largest record description
         // entry in this file description entry" (GR5 a)), so every record of the sort file is that size and a RELEASE
         // of a shorter record description (a secondary 01 of a multi-01 SD) releases MORE bytes than record-name-1
         // holds: §2023:14.9.32.4 GR6 leaves the extra bytes' content undefined (Annex A.2 item 45), and the determination
         // is the one WRITE and REWRITE already make (D-WRT1, FileModel.TransfersPastRecord) — position n past the end of
-        // record-name-1 is position n of the record area. The released length used to be the named record's OWN size,
-        // which left ONE SD holding records of two sizes and wrote a short record into a longer GIVING record.
+        // record-name-1 is position n of the record area. The released length is not the named record's OWN size,
+        // which would leave ONE SD holding records of two sizes and write a short record into a longer GIVING record.
         int width = file.TransfersPastRecord(record.Item) && ctx.Refs.Places.RecordArea(file) is { } area
             ? Model.RecordLayout.AreaWidth(area.Item)
             : Model.RecordLayout.AreaWidth(record.Item);
@@ -539,9 +537,9 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement BindReturn(Core.ReturnStatementContext r)
     {
         string name = r.fileName().GetText();
-        // ⛔ TWO VERDICTS, NOT ONE (kb/Work PB236, row SR-14.9.34.3-1). This test used to conflate "no such
+        // ⛔ TWO VERDICTS, NOT ONE (row SR-14.9.34.3-1). This test does not conflate "no such
         // file-name exists" — a §2023:8.4.2.1 name-resolution failure — with "the file exists but is described by an
-        // FD", which is §2023:14.9.34.3 SR1, and answered both with a run-time loud. They are different diagnoses and
+        // FD", which is §2023:14.9.34.3 SR1, and neither is answered with a run-time loud. They are different diagnoses and
         // the user needs the right one: telling someone whose file has an FD that the name is undefined sends
         // them hunting for a declaration that is right there.
         if (!ctx.Validation.ResolveFile(r.fileName(), "RETURN", out var file)) return BoundRejected.Reported(ctx.Edition);
@@ -552,12 +550,12 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (SortMergePhraseBinder.RecordLessSd(file)) return new BoundNop();
         if (SortMergePhraseBinder.SortRecordOf(file) is null || ctx.Refs.Places.RecordArea(file) is not { } area)
             return new BoundUnsupported($"RETURN '{name}' without a usable SD record area");
-        // RETURN ... INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.34.4 GR5b; kb/Work PB348) -
+        // RETURN ... INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.34.4 GR5b) -
         // THE SAME call READ ... INTO makes, because GR5 b) and §2023:14.9.30.4 GR4b are the same sentence.
         BoundMove? into = null;
         if (r.INTO() is not null)
         {
-            if (r.receivingIdentifier() is not { } d || host.Expr.ResolveReceivingAtStore(d) is not { } ip)   // identified after the record is returned (§1985:XI.4.3.4 GR6b; kb/Work PB5386)
+            if (r.receivingIdentifier() is not { } d || host.Expr.ResolveReceivingAtStore(d) is not { } ip)   // identified after the record is returned (§1985:XI.4.3.4 GR6b)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             into = host.Move.BindIntoPhrase(file, area, ip, IntoPhraseRules.Return);
         }
@@ -568,8 +566,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // RETURN (§2023:5.2.6.2: brackets are the only thing that makes a portion omissible; §2023:5.2.2: an underlined
         // keyword is required subject to those conventions). SR4's "when specified" permits REVERSING the two
         // phrases, never omitting either. ONE test covers every spelling because the phrases are bound by ROLE:
-        // `atEnd is null` holds for no phrase at all AND for a RETURN that writes only NOT AT END (kb/Work PB350 —
-        // the two-arm trap: screening "no phrase written" alone would have left the NOT-only spelling compiling).
+        // `atEnd is null` holds for no phrase at all AND for a RETURN that writes only NOT AT END (the two-arm trap:
+        // screening "no phrase written" alone would leave the NOT-only spelling compiling).
         ctx.Validation.ScreenOmittedRequiredPhrase(atEnd is null, "AT END", "RETURN",
             "its general format prints the AT END line without brackets, and "
             + ctx.Edition.Edition.CiteByChain("§2023:14.9.34.4 GR3")
@@ -586,7 +584,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
     /// addressed through the class's window law, so it must lie in the SAME class as the table; a typed-array key is
     /// a member chain over the element struct — or, when it lies behind a REDEFINES view of the element (no stored field
     /// on the struct), a key with a NULL member chain that the statement reads through its window at an occurrence number
-    /// (<see cref="TableSortStorage.TypedArray.KeyWindowOuter"/>; kb/Work PB599). <see langword="null"/> only for a key
+    /// (<see cref="TableSortStorage.TypedArray.KeyWindowOuter"/>). <see langword="null"/> only for a key
     /// no window can be placed for (see <see cref="TableSortKeyUnsupported"/>).</summary>
     private BoundTableSortKey? TableSortKey(DataItem table, TableSortStorage storage, IReadOnlyList<Position> outer,
         bool descending, DataItem key)

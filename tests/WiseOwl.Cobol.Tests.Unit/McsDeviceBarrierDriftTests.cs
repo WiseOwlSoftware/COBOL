@@ -8,11 +8,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SEND'S DEVICE BARRIER IS ONE WRITE-THROUGH WRITE, NEVER A FLUSH PER STATEMENT (kb/Work PB5147;
-/// DESIGN-communication-facility.md §6 "Devices", step 2). Each statement that transmits must make its device bytes durable
-/// before page 2 lands, and it did so with <c>RandomAccess.FlushToDisk</c> (<c>FlushFileBuffers</c>), which asks the volume to
-/// flush its whole write cache: on GitHub's Windows runners that call's median ran from 4 ms to 830 ms between merge groups,
-/// CM102M paid it 544 times, and the test stalled past its budget. The device is opened <c>FileOptions.WriteThrough</c>
+/// ⛔ A SEND'S DEVICE BARRIER IS ONE WRITE-THROUGH WRITE, NEVER A FLUSH PER STATEMENT
+/// (DESIGN-communication-facility.md §6 "Devices", step 2). Each statement that transmits must make its device bytes durable
+/// before page 2 lands, and <c>RandomAccess.FlushToDisk</c> (<c>FlushFileBuffers</c>) is not the way: it asks the volume to
+/// flush its whole write cache, which on a shared Windows runner can take hundreds of milliseconds per call, and
+/// a test that sends hundreds of times stalls past its budget. The device is opened <c>FileOptions.WriteThrough</c>
 /// instead, whose write is durable with its size change when it returns; a flush is made only when the statement created the
 /// device (an empty file's name is metadata a write-through write is not documented to carry). This test keeps that shape: under
 /// <c>Runtime/Communication</c>, every <c>RandomAccess.FlushToDisk</c> sits under a test of the device's creation, and every

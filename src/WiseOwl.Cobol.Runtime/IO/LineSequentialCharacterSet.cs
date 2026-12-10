@@ -6,23 +6,23 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// ("Line sequential character set", required + documented). The determination itself is published at
 /// <c>docs/CONFORMANCE.md</c> <c>DOC-A.1-115</c>; this type is its ONE executable copy.
 /// <para><b>THE SET:</b> with no CODE-SET clause the file is UTF-8 text (<see cref="LineSequentialEncoding"/>; owner
-/// decision kb/Work R51, superseding R47's U+00FF ceiling for this organization; kb/Work PB1760), and the set is
+/// decision kb/Work R51), and the set is
 /// every Unicode SCALAR VALUE from U+0020 (space) up, in an alphanumeric and a national record area alike — a
 /// surrogate pair is one character, HIGH-VALUE (U+FFFF) is a member. The characters BELOW U+0020 — the C0 controls
 /// U+0000–U+001F, which include the two line delimiters CR U+000D and LF U+000A and the tab U+0009 — are outside
 /// it, and so is an UNPAIRED surrogate (it is not a character and has no UTF-8 form; a byte that was not UTF-8 reads
 /// as one, U+DC80–U+DCFF, which is how such a line reports '09'). ⛔ The encoding IS part of the set, so a file
 /// with a CODE-SET clause takes the CODE-SET alphabet's set instead
-/// (§2023:13.18.13.4 GR6; kb/Work PB1542): under STANDARD-1, STANDARD-2 or ASCII an alphanumeric character above
+/// (§2023:13.18.13.4 GR6): under STANDARD-1, STANDARD-2 or ASCII an alphanumeric character above
 /// U+007F is outside, under EBCDIC every U+0020–U+00FF character is inside — the same membership
 /// <see cref="CodeSetConversion.Represents"/> answers for every other organization's '91'. A national record
 /// area's characters are written as UTF-16BE (§2023:13.18.60.4 GR8 / D-N1) and keep no ceiling.</para>
 /// <para><b>WHY ONE TYPE:</b> the standard names this one set from three places and they must never disagree —
 /// §2023:14.9.30.4 GR16 (a successful READ whose record area holds one ⇒ I-O status '09', §2023:9.1.13.2 GR7),
 /// §2023:14.9.51.4 GR23 (WRITE ⇒ unsuccessful, '71') and §2023:14.9.35.4 GR17d) (REWRITE ⇒ unsuccessful, '71';
-/// §2023:9.1.13.10 GR1 covers both write directions and adds that the record area remains unchanged). Before
-/// kb/Work PB329 only the REWRITE arm existed and it carried its own ad-hoc CR/LF test, so the WRITE arm was
-/// missing outright and the READ arm could not produce '09' at all.</para>
+/// §2023:9.1.13.10 GR1 covers both write directions and adds that the record area remains unchanged). One predicate
+/// serves all three arms, so none carries its own ad-hoc CR/LF test
+/// and none is missing.</para>
 /// <para><b>WHY THIS BOUNDARY</b> (the derivation the A.1 row publishes):
 /// (1) the delimiters are FORCED out — §2023:9.1.7.2 makes a line sequential record's extent "the number of
 /// characters between the preceding line delimiter and the following line delimiter", so an area holding CR or
@@ -45,8 +45,8 @@ public static class LineSequentialCharacterSet
     public const int Lowest = ' ';
 
     /// <summary>True when <paramref name="codePoint"/> is a member of the line sequential character set of a
-    /// record area of the given class. With no CODE-SET the file is UTF-8 text (<see cref="LineSequentialEncoding"/>;
-    /// kb/Work PB1760), so the members are the Unicode SCALAR VALUES from U+0020 up — every character UTF-8 can carry
+    /// record area of the given class. With no CODE-SET the file is UTF-8 text (<see cref="LineSequentialEncoding"/>),
+    /// so the members are the Unicode SCALAR VALUES from U+0020 up — every character UTF-8 can carry
     /// — and a surrogate CODE POINT (a lone surrogate, including the U+DC80–U+DCFF escape of a byte that was not
     /// UTF-8) is not a character at all. With a CODE-SET clause an alphanumeric area is bounded by the CODE-SET
     /// alphabet's own membership (<paramref name="codeSet"/>, <see cref="CodeSetConversion.Represents"/>) and a

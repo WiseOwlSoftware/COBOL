@@ -5,18 +5,16 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE FAULT, ONE DIAGNOSTIC, AND EVERY LATER FAULT STILL REPORTED (kb/Work PB4299, PB4382, PB4300;
-/// <c>CobolErrorStrategy</c>). Three ways the recovery after a syntax error used to cost the user a true diagnostic or
-/// add a false one:
+/// ⛔ ONE FAULT, ONE DIAGNOSTIC, AND EVERY LATER FAULT STILL REPORTED (<c>CobolErrorStrategy</c>).
+/// Three ways the recovery after a syntax error can cost the user a true diagnostic or add a false one:
 /// <list type="bullet">
-/// <item>a user-defined word in the faulted sentence's tail, not followed by a period, stopped the resynchronization as
+/// <item>a user-defined word in the faulted sentence's tail, not followed by a period, stops the resynchronization as
 /// a possible paragraph header (ISO §2023:14.4.3: "A paragraph consists of a paragraph-name followed by a separator period"),
-/// and the procedure division's own recovery then swallowed every later sentence, its faults with it;</item>
-/// <item>a fault caught by the rule of a statement an explicit scope terminator closes ended that rule, and its END-x
-/// met no open statement, a false COBOL0306 for a statement the source holds (§2023:14.5.3.2; PB4382, PB4299 R10);</item>
-/// <item>a WHEN OTHER phrase written in its place drew COBOL2073 "at most once, and only after every WHEN phrase" where
-/// the fault was before it: a statement missing its operand, or a WHEN group with no statement (§2023:14.9.13.2; PB4300,
-/// PB4382).</item>
+/// and the procedure division's own recovery then swallows every later sentence, its faults with it;</item>
+/// <item>a fault caught by the rule of a statement an explicit scope terminator closes ends that rule, and its END-x
+/// meets no open statement, a false COBOL0306 for a statement the source holds (§2023:14.5.3.2);</item>
+/// <item>a WHEN OTHER phrase written in its place draws COBOL2073 "at most once, and only after every WHEN phrase" where
+/// the fault was before it: a statement missing its operand, or a WHEN group with no statement (§2023:14.9.13.2).</item>
 /// </list>
 /// Each row asserts the WHOLE list of diagnostics, in order: its code and the word it names.
 /// </summary>
@@ -35,7 +33,7 @@ public sealed class ParseRecoveryCascadeTests
         }
     }
 
-    /// <summary>PB4299: the faulted sentence's tail holds a user-defined word that no period follows; the sentences after
+    /// <summary>The faulted sentence's tail holds a user-defined word that no period follows; the sentences after
     /// it are parsed afresh, so the MOVE that omits its TO (ISO §2023:14.9.25.2) is the second diagnostic.</summary>
     [Theory]
     [InlineData("IF W-N = 1 THEN ADD TO W-N END-IF. MOVE 1 W-N.")]                       // G4/V2
@@ -62,7 +60,7 @@ public sealed class ParseRecoveryCascadeTests
     public void ATerminatorOfAStatementTheRecoveryLeft_IsThatStatementsOwn(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4382: a branch with no statement is one COBOL2072 naming that branch's statement, and the construct's
+    /// <summary>A branch with no statement is one COBOL2072 naming that branch's statement, and the construct's
     /// terminator is its own.</summary>
     [Theory]
     [InlineData("IF W-N = 1 ELSE DISPLAY W-A END-IF. MOVE 1 W-N.", "COBOL2072@ELSE", "COBOL5506@W-N")]          // e1.cob
@@ -76,7 +74,7 @@ public sealed class ParseRecoveryCascadeTests
     public void ABranchWithNoStatement_IsOneCOBOL2072_AndItsConstructCloses(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4382, review R1-1: a fault reported AT a statement's own terminator (the empty block it ends) leaves no
+    /// <summary>A fault reported AT a statement's own terminator (the empty block it ends) leaves no
     /// record of that statement, so a terminator met later in the sentence is a stray one (ISO §2023:14.5.3.2 GR1): COBOL0306.</summary>
     [Theory]
     [InlineData("IF W-N = 1 END-IF DISPLAY \"X\" END-IF. MOVE 1 W-N.", "COBOL2072@END-IF", "COBOL0306@END-IF", "COBOL5506@W-N")]
@@ -84,7 +82,7 @@ public sealed class ParseRecoveryCascadeTests
     public void ATerminatorAfterTheFaultAtTheStatementsOwn_IsStray(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4382, review R2-1: an empty IF inside another statement faults at its own END-IF, which the IF takes
+    /// <summary>An empty IF inside another statement faults at its own END-IF, which the IF takes
     /// (ISO §2023:14.5.3.2 GR1); the ENCLOSING statement's own terminator is its own, not a stray one. The enclosing IF is left
     /// too (the prediction ended its block before the malformed one), so a terminator beyond it is the stray.</summary>
     [Theory]
@@ -96,7 +94,7 @@ public sealed class ParseRecoveryCascadeTests
     public void AnEmptyIfInsideAnotherStatement_TakesItsOwnTerminator(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4382, review R2-2: a statement the recovery left is terminated with the statement ENCLOSING it, by that
+    /// <summary>A statement the recovery left is terminated with the statement ENCLOSING it, by that
     /// statement's terminator (ISO §2023:14.5.3.2 GR2), so a terminator of its kind met after that is a stray one: COBOL0306.</summary>
     [Theory]
     [InlineData("PERFORM UNTIL W-N = 2 IF W-N = 1 END-PERFORM DISPLAY \"X\" END-IF. MOVE 1 W-N.", "COBOL2072@END-PERFORM", "COBOL0306@END-IF", "COBOL5506@W-N")]
@@ -107,25 +105,25 @@ public sealed class ParseRecoveryCascadeTests
     public void AStatementTheEnclosingTerminatorEnded_IsNotLeftForALaterTerminator(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4438, PB4436: the terminator a recovery consumed as a left statement's own ends the recovery, so a stray
+    /// <summary>The terminator a recovery consumed as a left statement's own ends the recovery, so a stray
     /// terminator written directly after it is met by the parse and drawn COBOL0306 (ISO §2023:14.5.3.2 GR1), and the
     /// statement enclosing an empty IF takes its own END-IF without the recovery swallowing it, so the true stray later in
     /// the sentence is drawn too.</summary>
     [Theory]
-    // PB4438: the empty IF's own END-IF, then a stray one directly after it.
+    // The empty IF's own END-IF, then a stray one directly after it.
     [InlineData("IF W-N = 1 END-IF END-IF. MOVE 1 W-N.", "COBOL2072@END-IF", "COBOL0306@END-IF", "COBOL5506@W-N")]
     [InlineData("IF W-N = 1 DISPLAY \"A\". IF W-N = 2 END-IF END-IF. MOVE 1 W-N.", "COBOL2072@END-IF", "COBOL0306@END-IF", "COBOL5506@W-N")]
     [InlineData("PERFORM UNTIL W-N = 2 END-PERFORM END-PERFORM. MOVE 1 W-N.", "COBOL2072@END-PERFORM", "COBOL0306@END-PERFORM", "COBOL5506@W-N")]
     // The same through the loop recovery: a fault in the condition leaves the IF, whose END-IF the recovery takes.
     [InlineData("IF W-N NOT <> 1 DISPLAY \"C\" END-IF END-IF. MOVE 1 W-N.", "COBOL0001@<>", "COBOL0306@END-IF", "COBOL5506@W-N")]
-    // PB4436: the empty inner IF takes its own END-IF, the enclosing IF's follows directly, and the stray one is last.
+    // The empty inner IF takes its own END-IF, the enclosing IF's follows directly, and the stray one is last.
     [InlineData("IF W-N = 1 DISPLAY \"A\" IF W-K = 2 END-IF END-IF DISPLAY \"X\" END-IF. MOVE 1 W-N.",
                 "COBOL2072@END-IF", "COBOL0306@END-IF", "COBOL5506@W-N")]
     [InlineData("IF W-N = 1 DISPLAY \"A\" IF W-K = 2 END-IF END-IF END-IF. MOVE 1 W-N.", "COBOL2072@END-IF", "COBOL0306@END-IF", "COBOL5506@W-N")]
     public void ATerminatorDirectlyAfterOneTheRecoveryTook_IsStray_AndTheNextFaultIsReported(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4448: a statement that begins the next statement of a block and whose own parse dies later (an IF whose
+    /// <summary>A statement that begins the next statement of a block and whose own parse dies later (an IF whose
     /// statement-1 is missing) is refused where it dies, COBOL2072 (ISO §2023:5.2.6.3: "the syntax element contained within
     /// the braces or one of the alternatives contained within the braces shall be explicitly specified"), never at its
     /// first token as a word "not expected here": the IF begins a statement where the block stands, so the block of an
@@ -143,7 +141,7 @@ public sealed class ParseRecoveryCascadeTests
     public void AStatementThatDiesAfterAnotherInABlock_IsRefusedWhereItDies(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4437: an IF that is the first statement of a WHEN group (EVALUATE, SEARCH) and faults at its ELSE is left
+    /// <summary>An IF that is the first statement of a WHEN group (EVALUATE, SEARCH) and faults at its ELSE is left
     /// by the recovery, and the EVALUATE or SEARCH ends before the statement after it. The IF's own END-IF, and the
     /// EVALUATE's or SEARCH's END-x after the statements the group's block could not take, are theirs (ISO §2023:14.5.3.2 GR1):
     /// not COBOL0306. A terminator beyond them is the stray one.</summary>
@@ -161,7 +159,7 @@ public sealed class ParseRecoveryCascadeTests
     public void AnIfFirstInAWhenGroupFaultingAtElse_KeepsItsOwnEndIf(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4447: a statement whose own optional terminator would match the one a left statement is due (an outer IF's
+    /// <summary>A statement whose own optional terminator would match the one a left statement is due (an outer IF's
     /// END-IF, which every statement inside it may be followed by) never takes it: the END-IF belongs to "the
     /// most-recently preceding unterminated statement" with that name (ISO §2023:14.5.3.2 GR1), the left inner IF, which began
     /// after the open one. The statements between go on as the source wrote them: the EVALUATE (or SEARCH, or ADD with
@@ -191,7 +189,7 @@ public sealed class ParseRecoveryCascadeTests
     public void ATerminatorAnOlderOpenStatementCouldTake_IsTheLeftStatementsOwn(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4447 review R1-1: "the next phrase of any containing statement" implicitly terminates a conditional statement
+    /// <summary>"The next phrase of any containing statement" implicitly terminates a conditional statement
     /// contained within it (ISO §2023:14.5.3.3 GR4b), so the statement the recovery left, which has taken the one phrase its
     /// format permits, is ended by the next phrase of the open statement around it: the END-IF after that phrase is the
     /// open statement's own, never the left statement's, and a second END-IF is the true stray (COBOL0306), as it is where
@@ -214,7 +212,7 @@ public sealed class ParseRecoveryCascadeTests
     public void TheNextPhraseOfAContainingStatement_EndsTheStatementTheRecoveryLeft(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4447 review R2-1: only a PHRASE of a containing statement ends the statement the recovery left (ISO §2023:14.5.3.3 GR4)
+    /// <summary>Only a PHRASE of a containing statement ends the statement the recovery left (ISO §2023:14.5.3.3 GR4)
     /// b)), never the START of the next statement of a containing block. A synchronization point inside the statement before
     /// the word (a MOVE or ADD receiving list, a DISPLAY operand list) meets the next statement's first word (DISPLAY) where the
     /// enclosing block takes it; that word is no phrase of the open IF or PERFORM, so the left IF stays due its own END-IF and
@@ -231,7 +229,7 @@ public sealed class ParseRecoveryCascadeTests
     public void TheStartOfTheNextStatement_EndsNoStatementTheRecoveryLeft(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4447, sibling: a fault deep inside a statement ends the lists around it early, not only the nearest
+    /// <summary>A fault deep inside a statement ends the lists around it early, not only the nearest
     /// one. The prediction that died inside the IF C ended the IF A before the IF B that holds it, so the IF A is left too
     /// (ISO §2023:14.5.3.2 GR1): its ELSE phrase and its END-IF are its own (§2023:14.5.3.3 GR4), where they drew a COBOL0001 and a
     /// false COBOL0306.</summary>
@@ -247,7 +245,7 @@ public sealed class ParseRecoveryCascadeTests
     public void AFaultDeepInsideAStatement_LeavesEveryStatementItEndedEarly(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4436 review R1-1: the ELSE, WHEN or WHEN OTHER that follows the terminator a recovery consumed belongs to the
+    /// <summary>The ELSE, WHEN or WHEN OTHER that follows the terminator a recovery consumed belongs to the
     /// statement the recovery left, whose block the prediction ended before the malformed IF (ISO §2023:14.5.3.3 GR4): "Any phrase
     /// encountered is the next phrase of the most-recently preceding unterminated statement with which that phrase may be
     /// syntactically associated"; the IF's statement-1 and statement-2, the WHEN groups of one EVALUATE or SEARCH, are the
@@ -277,7 +275,7 @@ public sealed class ParseRecoveryCascadeTests
     public void APhraseWordOfAStatementTheRecoveryLeft_IsItsOwn_AndDrawsNoSecondReport(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4449: "If all permitted occurrences of a phrase have already been specified for a given statement, a
+    /// <summary>"If all permitted occurrences of a phrase have already been specified for a given statement, a
     /// subsequent occurrence of that phrase is not syntactically associated with that statement" (ISO §2023:14.5.3.3 GR4), so
     /// the second ELSE of the IF the recovery left, and a WHEN OTHER after its WHEN OTHER, are no phrases of it: each is
     /// reported as the same word is after a statement the parse did not leave (COBOL2269, COBOL2073). A WHEN after any
@@ -299,7 +297,7 @@ public sealed class ParseRecoveryCascadeTests
     public void ASecondOccurrenceOfAPhraseIsNoPhraseOfTheStatementTheRecoveryLeft(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4449: the word is named by the statement whose format prints it after a statement it holds, here the IF
+    /// <summary>The word is named by the statement whose format prints it after a statement it holds, here the IF
     /// the recovery left, not by the DISPLAY before it (hint 0h's statement).</summary>
     [Fact]
     public void TheRepeatedElse_NamesTheIfTheRecoveryLeft()
@@ -310,7 +308,7 @@ public sealed class ParseRecoveryCascadeTests
                                      && e.Contains("The IF statement ends before this token", StringComparison.Ordinal));
     }
 
-    /// <summary>PB4300: COBOL2073 is drawn by a WHEN OTHER phrase that repeats one or stands before every WHEN group,
+    /// <summary>COBOL2073 is drawn by a WHEN OTHER phrase that repeats one or stands before every WHEN group,
     /// never by the one phrase written in its place after an incomplete statement.</summary>
     [Theory]
     // G4/i14, G4/S10: the statement before the only WHEN OTHER misses its operand; no misplaced phrase is named.
@@ -323,7 +321,7 @@ public sealed class ParseRecoveryCascadeTests
     public void TheOnlyWhenOther_AfterAnIncompleteStatement_IsNoRepeat(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
-    /// <summary>PB4300: a true repeat and a phrase before every WHEN group draw COBOL2073, whatever the line layout (the
+    /// <summary>A true repeat and a phrase before every WHEN group draw COBOL2073, whatever the line layout (the
     /// G4/S11 and W2 probes that drew COBOL2269 ran past column 72 of fixed form, where `WHEN OTHER` was cut to `WHEN
     /// OTH`: the layout dependence was the probes').</summary>
     [Theory]

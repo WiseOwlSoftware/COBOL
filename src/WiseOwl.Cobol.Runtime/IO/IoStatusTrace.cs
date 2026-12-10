@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <c>end</c> (the run unit terminates; the depth). The file on <c>enter</c> is what ties a declarative to the status it applies to:
 /// without it a later, unrelated
 /// declarative (an EC-SIZE one, another file's, one entered after its own was declined) would read as the procedure the status
-/// invoked (kb/Work PB6883 review R1-1, R2-1). A
+/// invoked. A
 /// trace that cannot be opened or written stops the run (<see cref="Sink.Write"/>), never a silent gap.</para>
 /// </summary>
 internal static class IoStatusTrace
@@ -39,7 +39,7 @@ internal static class IoStatusTrace
     /// the returned scope. The selection is run-unit state (<see cref="ExceptionEngine.SelectedBy"/>), set for the length of the
     /// invocation and taken by the declarative's own start (<see cref="ExceptionEngine.EnterDeclarative"/>), so a procedure the
     /// invoker declines to run (§2023:14.9.49.4 GR2: it is already active) names nothing, and a later, unrelated declarative cannot be
-    /// read as the one the status selected (kb/Work PB6883 review R2-1).</summary>
+    /// read as the one the status selected.</summary>
     internal static UseSelection Select(FileConnector connector)
     {
         RunUnit.Current.Exceptions.SelectedBy = connector.HostPath;
@@ -132,7 +132,7 @@ internal static class IoStatusTrace
 }
 
 /// <summary>The scope of one invocation of a USE procedure an I-O status selected (<see cref="CobolFile.UseSelected"/>; the I-O status
-/// trace, kb/Work PB6883): on its end the selection is gone, whether the procedure ran or was declined. The default value (the trace is
+/// trace): on its end the selection is gone, whether the procedure ran or was declined. The default value (the trace is
 /// off) does nothing.</summary>
 [GeneratedCodeCallable]
 public readonly struct UseSelection

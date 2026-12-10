@@ -91,7 +91,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>Hand <paramref name="division"/> the resultant lines it has not read — the LOGICAL text, after §2023:6.5 has
     /// joined a continued word or literal and removed the comments — so the one rule for which division the text is in
-    /// (<see cref="DivisionCursor"/>, kb/Work PB4241) never reads a half of a continued <c>PROCEDURE DIVI</c> /
+    /// (<see cref="DivisionCursor"/>) never reads a half of a continued <c>PROCEDURE DIVI</c> /
     /// <c>-SION.</c> header. Call it where the next physical line, one <see cref="TryFirstText"/> says holds text, is
     /// about to be classified as a NEW logical line: every line read so far is then complete, unless the latest one
     /// still awaits its floating-indicator continuation (§2023:6.5 GR8), whose join the classifiers never ask the division
@@ -153,7 +153,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <summary>A DEBUGGING line — the fixed indicator <c>D</c> or the floating indicator <c>&gt;&gt;D</c>, the one
     /// construct in two spellings (<see cref="TryEmitFloatingDebugging"/>) — carried as <paramref name="carrier"/> (the
     /// <see cref="TextCarrier.DebugLine.Text"/> and the line's program text) for <c>DebuggingLineRewriter</c> to keep or hide
-    /// per source unit (docs/CONFORMANCE.md D-DEBUG; kb/Work PB1705). Which of the two it is is decided after this
+    /// per source unit (docs/CONFORMANCE.md D-DEBUG). Which of the two it is is decided after this
     /// walk, so the walk must read the line so that BOTH readings agree on every OTHER line:
     /// <list type="bullet">
     /// <item>a line of spaces is a blank line (§2023:6.5 GR2): discarded, never a join target, but its slot holds the bare
@@ -161,10 +161,10 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <item>a line written while the latest logical line is inside a literal that needs its continuation (an open
     /// literal, or one a floating indicator continues) is passed over like a comment line — "Comment lines and blank
     /// lines may be interspersed among lines containing the parts of a literal" (§2023:6.3.5 SR2) — so the continuation line
-    /// after it still continues the literal (kb/Work PB1914; GnuCOBOL reads the line as a comment unless
+    /// after it still continues the literal (GnuCOBOL reads the line as a comment unless
     /// <c>-fdebugging-line</c>). It stays in the output as a logical line of its own, after the line it interrupts, and
     /// is NOTED to the gates: once the unit's WITH DEBUGGING MODE is known, a line that is source there is a source
-    /// line between the parts of a literal, which GnuCOBOL rejects and which is diagnosed (COBOL3473; kb/Work PB2490);</item>
+    /// line between the parts of a literal, which GnuCOBOL rejects and which is diagnosed (COBOL3473);</item>
     /// <item>any other debugging line is a new logical line and the join target from now on, so a continuation line
     /// after it continues the debugging line ("continuation of debugging lines is permitted").</item>
     /// </list></summary>
@@ -230,7 +230,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>A line whose program text begins with the floating debugging indicator <c>&gt;&gt;D</c> is a
     /// DEBUGGING line, whichever reference format it is in: carried exactly as the fixed indicator's line is
-    /// (<see cref="EmitDebugging"/>, docs/CONFORMANCE.md D-DEBUG; kb/Work PB4298), so <c>DebuggingLineRewriter</c>, the
+    /// (<see cref="EmitDebugging"/>, docs/CONFORMANCE.md D-DEBUG), so <c>DebuggingLineRewriter</c>, the
     /// PICMODE re-lex and the between-literal-parts rule treat the two spellings as one construct. The indicator is
     /// written as three spaces, so every character after it keeps its column. Gated by the registry row
     /// <c>floating-debugging-indicator-2002</c> (introduced 2002 with the floating indicators, obsolete at 2002,
@@ -480,7 +480,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <para>The introduction gate is asked in FIXED form only. Fixed form is the one reference format a COBOL-85
     /// source can be written in, and there the fixed indicators <c>*</c> and <c>/</c> are its comments; free form is
     /// itself a COBOL-2002 introduction that WiseOwl COBOL reaches below 2002 only through its documented
-    /// <c>--source-format free|auto</c> selection (docs/CONFORMANCE.md DOC-A.1-158; kb/Work PB1362), and a free-form
+    /// <c>--source-format free|auto</c> selection (docs/CONFORMANCE.md DOC-A.1-158), and a free-form
     /// source has no comment but the floating one, so gating it there would gate the extension's only comment rather
     /// than a construct.</para></summary>
     private void ReportComment(string text, int at, TextSite site)
@@ -645,7 +645,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     }
 
     /// <summary>A COBOL word-forming character (§2023:8.3.2.1 — basic letters, digits, hyphen, the underscore joined at
-    /// 2002, and the extended letters): the ONE lexical word class the lexer's NAME_BODY shares (kb/Work PB1402 — this
+    /// 2002, and the extended letters): the ONE lexical word class the lexer's NAME_BODY shares (this
     /// read char.IsLetterOrDigit, which a combining mark of a word is not).</summary>
     private static bool IsCobolWordChar(char c) => Editions.CobolCharacterRepertoire.IsWordCharacter(c);
 

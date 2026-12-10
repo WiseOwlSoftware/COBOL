@@ -62,6 +62,6 @@ internal enum ReferenceReportRule
     /// written qualifiers reach no level-88 the word declares.</summary>
     ConditionName,
 
-    /// <summary>A reference modifier written on a condition-name, which names no data item (§2023:8.4.3.3.3 SR5; kb/Work PB2468).</summary>
+    /// <summary>A reference modifier written on a condition-name, which names no data item (§2023:8.4.3.3.3 SR5).</summary>
     ConditionNameRefMod,
 }

@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB437 — the EVALUATION WINDOW of every PERFORM VARYING operand slot, pinned per slot.
+/// The EVALUATION WINDOW of every PERFORM VARYING operand slot, pinned per slot.
 ///
 /// <para><b>The rule.</b> ISO §2023:14.9.28.4 GR12 states it as one sentence: "Item identification for identifier-3,
 /// identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4 is done each time the content of the
@@ -28,8 +28,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// window is not observable from a program's output at all: GR13 uses that operand once whichever window it
 /// carries, so only the activation COUNT differs, and only a side-effecting function could see it. The window
 /// table is therefore pinned HERE, over the generated C#, where "before the loop" and "inside the loop" are
-/// directly measurable. Before PB437 the two per-evaluation slots had no window — they had a REFUSAL
-/// (COBOL1509, on source the standard admits).</para>
+/// directly measurable. The two per-evaluation slots have a window (they are not refused with COBOL1509, which
+/// would reject source the standard admits).</para>
 ///
 /// <para><b>What is measured.</b> Each program carries exactly ONE function reference, in one operand slot,
 /// written as a table SUBSCRIPT so it registers a §2023:15.4 temporary store as a pre-op — the same pending list a

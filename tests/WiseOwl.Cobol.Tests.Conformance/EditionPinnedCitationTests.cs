@@ -5,8 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC CITES THE RULE OF THE EDITION IT IS COMPILED UNDER, NEVER A RULE ANOTHER EDITION NUMBERS (kb/Work PB6219, the
-/// PB4950 rule). <c>CiteRuleArgumentDriftTests</c> reads the SOURCE (no citing call writes another edition's rule as an edition's
+/// ⛔ A DIAGNOSTIC CITES THE RULE OF THE EDITION IT IS COMPILED UNDER, NEVER A RULE ANOTHER EDITION NUMBERS (the kb/Work PB4950 rule). <c>CiteRuleArgumentDriftTests</c> reads the SOURCE (no citing call writes another edition's rule as an edition's
 /// text); these tests read the RENDERED message at each edition for the sites that pinned the 2023 text: the uniqueness-of-reference
 /// rule (§2002:8.4.1, §2014:8.4.1, §2023:8.4.2.1), the procedure division header's RAISING phrase, GOBACK RAISING's object and
 /// EC-USER rules, the REPOSITORY EXPANDS phrase's rules and the PERFORM VARYING FROM index-name rule that COBOL-85 numbers SR8.
@@ -46,7 +45,7 @@ public sealed class EditionPinnedCitationTests
 
     /// <summary>An unknown RAISING name is none of the phrase's three alternatives, so the message cites SR7 through SR9 in every
     /// edition: COBOL-2002 states the interface-name-1 rule too, "Interface-name-1 shall be the name of an interface specified in the
-    /// REPOSITORY paragraph" (§2002:14.1.2 SR9), numbered as §2014:14.2.2 SR9 and §2023:14.2.2 SR9 (the branch review's R1-1).</summary>
+    /// REPOSITORY paragraph" (§2002:14.1.2 SR9), numbered as §2014:14.2.2 SR9 and §2023:14.2.2 SR9.</summary>
     [Theory]
     [InlineData(2002, "§2002:14.1.2 SR7–SR9")]
     [InlineData(2014, "§2014:14.2.2 SR7–SR9")]

@@ -32,21 +32,21 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>⛔ THE EDITED CATEGORIES ARE NOT THE PLAIN ONES. <see cref="PicCategory"/> has no
 /// <c>AlphanumericEdited</c> or <c>NationalEdited</c> member — an alphanumeric-edited item carries category
 /// <see cref="PicCategory.Alphanumeric"/> and a national-edited one category <see cref="PicCategory.National"/>,
-/// each distinguished only by its edit mask (data-model design D-N6; kb/Work PB492) — but §2023:8.5.2.1 Table 2 lists
+/// each distinguished only by its edit mask (data-model design D-N6) — but §2023:8.5.2.1 Table 2 lists
 /// them as categories of their own, and §2023:8.5.2.1 says <i>"Use of the name of a data class or data category in the
 /// rules of COBOL refers to the category unless class is specifically indicated"</i>. So a rule worded "category
 /// alphanumeric" or "category national" admits neither edited category, and the screen below reads the edit axis
-/// (<see cref="Table16Operand.IsEdited"/>) beside the category. Until PB850 it did not, and every rule reading it
-/// accepted an edited record key, FILE STATUS item, ASSIGN USING operand, READ / RETURN INTO record or SET …
+/// (<see cref="Table16Operand.IsEdited"/>) beside the category. Without that screen every rule reading it
+/// would accept an edited record key, FILE STATUS item, ASSIGN USING operand, READ / RETURN INTO record or SET …
 /// ADDRESS OF PROGRAM operand without a word. A REFERENCE-MODIFIED view of an edited item is not edited
 /// (§2023:8.4.3.3.4 GR6 a) and b) rewrite both edited categories to the plain one), and
 /// <see cref="Table16Operand.Of(Place)"/> answers so. Category ALPHABETIC is visible (<c>PicInfo.IsAlphabetic</c>)
 /// and is excluded: §2023:8.8.4.2.4's <i>"A class alphabetic operand shall be treated as though it were an operand of
 /// class alphanumeric"</i> is a COMPARISON rule, not a category identity.</para>
-/// <para>⛔ AND THE ONE SPELLING OF A CATEGORY'S NAME (<see cref="CategoryName(PicInfo)"/>). Five sites each wrote
-/// their own <c>PicCategory → words</c> map, and they had drifted: one printed "category-numericedited", one
-/// could not say "alphanumeric-edited" at all (kb/Work PB850's refuter). A message, a Table-16 heading and the
-/// activation description now read Table 2's name from here.</para>
+/// <para>⛔ AND THE ONE SPELLING OF A CATEGORY'S NAME (<see cref="CategoryName(PicInfo)"/>). One map serves every site; separate
+/// <c>PicCategory → words</c> maps drift apart (one printed "category-numericedited", another
+/// could not say "alphanumeric-edited" at all). A message, a Table-16 heading and the
+/// activation description read Table 2's name from here.</para>
 /// </summary>
 public static class ItemCategory
 {
@@ -74,13 +74,12 @@ public static class ItemCategory
     /// ⛔ ISO §2023:13.18.29.4 GR3 — <i>"If a GROUP-USAGE clause is not specified or implied for a group item that is
     /// not strongly typed and is not a variable-length group, that group item is an alphanumeric group item."</i>
     /// THE ONE spelling of that definition; the rules worded <i>"an alphanumeric group item"</i> ask it here.
-    /// <para>⛔ ALL THREE conjuncts, and the third and fourth are why this is not inlined anywhere. The copy
-    /// inside <see cref="Admits"/> carried only the structural half (<c>item.IsGroup</c>) and therefore answered
-    /// TRUE for a strongly-typed group and for a variable-length group — two shapes GR3 excludes by name — so
-    /// every rule reading this predicate under-rejected them (kb/Work PB337: the DYNAMIC LENGTH <c>LIMIT</c>
+    /// <para>⛔ ALL THREE conjuncts, and the third and fourth are why this is not inlined anywhere. The structural
+    /// half (<c>item.IsGroup</c>) alone would answer TRUE for a strongly-typed group and for a variable-length group —
+    /// two shapes GR3 excludes by name — so every rule reading this predicate would under-reject them (the DYNAMIC LENGTH <c>LIMIT</c>
     /// operand of §2023:12.4.5.2 SR7 and the record keys of §2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2 each admitted a strong
-    /// group). A second, COMPLETE copy lived privately in the group-level VALUE screen for §2023:13.18.63.3 SR14;
-    /// ONE RULE WRITTEN DOWN IN TWO PLACES had already drifted, which is the whole reason it now lives here.</para>
+    /// group). The group-level VALUE screen for §2023:13.18.63.3 SR14 asks this predicate too;
+    /// ONE RULE WRITTEN DOWN IN TWO PLACES drifts, which is the whole reason it lives here.</para>
     /// <para><c>IsGroupEntry</c> (subordinates **and** no PICTURE the program wrote — the entry's form, which equals
     /// <c>IsGroup</c> once the usage walk has shed a picture-less usage's synthesized profile from a group header) is the
     /// structural half no classifier carries: a PICTURE-less entry with no subordinates is not a group item and has no category at all, and
@@ -91,9 +90,9 @@ public static class ItemCategory
     /// <summary>⛔ THE CATEGORY QUESTION "IS THIS A GROUP ITEM?" — any of the five kinds — as a rule worded
     /// <i>"group item"</i> asks it. It differs from the STRUCTURAL <see cref="DataItem.IsGroup"/> ("no PICTURE and
     /// has subordinates") in exactly one shape: the level-66 THROUGH alias, which §2023:13.18.45.4 GR2 makes an
-    /// alphanumeric group item although it has no subordinate entries (kb/Work PB907 — §2023:14.9.25.4 GR9's
-    /// antecedent "both the sending operand and the receiving data item are group items" was asked as
-    /// <c>IsGroup</c> and told the user their alias was "not a group item").</summary>
+    /// alphanumeric group item although it has no subordinate entries (§2023:14.9.25.4 GR9's
+    /// antecedent "both the sending operand and the receiving data item are group items" asked as
+    /// <c>IsGroup</c> would tell the user their alias was "not a group item").</summary>
     public static bool IsGroupItem(DataItem item) => GroupKindsOf(item) != GroupKinds.None;
 
     /// <summary>
@@ -131,8 +130,7 @@ public static class ItemCategory
         // SR8 bars "a strongly-typed group item … a variable-length data item, or an occurs-depending table"
         // from the range, and a level-66 entry writes no GROUP-USAGE clause. The no-THROUGH alias (GR1) takes
         // data-name-2's own attributes: a place reference to it is forwarded to that item by ReferenceResolver, and
-        // a rule that asks the DataItem itself — a RECORD KEY naming an alias of a group (§2023:12.4.5.12.3 SR2; kb/Work
-        // PB2502) — is answered here, as that item.
+        // a rule that asks the DataItem itself — a RECORD KEY naming an alias of a group (§2023:12.4.5.12.3 SR2) — is answered here, as that item.
         if (item.Renames is { IsAlias: false }) return GroupKinds.Alphanumeric;
         if (item.Renames is { IsAlias: true, From: { } renamed }) return GroupKindsOf(renamed);
         // The structural half no classifier carries. §2023:8.5.1.3.1 — "The most basic subdivisions of a record,
@@ -158,7 +156,7 @@ public static class ItemCategory
     /// own clause, else the nearest enclosing group's. The usage-inheritance walk WRITES the implied clause down
     /// onto every subordinate group, so after it has run this is the item's own <see cref="DataItem.GroupUsage"/>;
     /// asked PULL-style here so the answer is the same BEFORE that walk too — the SAME AS expansion
-    /// (§2023:13.18.49.4 GR3/GR5, kb/Work PB1300) classifies data-name-1's ancestors in the first bind pass, when a
+    /// (§2023:13.18.49.4 GR3/GR5) classifies data-name-1's ancestors in the first bind pass, when a
     /// group nested in a <c>GROUP-USAGE NATIONAL</c> group has not been marked yet and would otherwise read as
     /// an alphanumeric group.</summary>
     private static GroupUsage GroupUsageInEffect(DataItem item)
@@ -278,7 +276,7 @@ public static class ItemCategory
         Admits(Table16Operand.Of(place), place.Item, national: true, edition.AlphabeticIsAlphanumeric);
 
     /// <summary>Category ALPHANUMERIC asked of a REFERENCE, as an operand rule worded "of category alphanumeric" asks it
-    /// (§2002:A.2.5.2 SR2's RECEIVE identifier-1, the communication KEY operand; kb/Work PB6317): a reference-modified operand
+    /// (§2002:A.2.5.2 SR2's RECEIVE identifier-1, the communication KEY operand): a reference-modified operand
     /// is the unique data item it creates, whose category <see cref="Table16Operand.Of(Place)"/> reads, and any other
     /// reference is its item, a group answered by the one §2023:13.18.29.4 GR3 spelling (<see cref="IsAlphanumericGroup"/>:
     /// at COBOL-2002 too a strongly-typed group's category is its type-name, §2002:8.5.2). The edition axis is
@@ -342,7 +340,7 @@ public static class ItemCategory
         : place.Item.Pic is { } pic ? CategoryName(pic)
         : null;
 
-    /// <summary>⛔ "AN ELEMENTARY NUMERIC DATA ITEM", AS THE OPERAND IS REFERENCED (kb/Work PB5859; the same reading as kb/Work PB5734's
+    /// <summary>⛔ "AN ELEMENTARY NUMERIC DATA ITEM", AS THE OPERAND IS REFERENCED (the same reading as the
     /// STRING / UNSTRING integer test): class NUMERIC of §2023:8.5.2.1 Table 2 asked of the PLACE, so a reference-modified numeric item
     /// is refused — the unique data item it creates has class and category alphanumeric (§2023:8.4.3.3.4 GR6; §1985:IV.4.3.8.4.4 GR5) —
     /// and so is a group and a USAGE INDEX item, which is class index and whose storage PicInfo (category Numeric, Digits 0) must not
@@ -352,13 +350,13 @@ public static class ItemCategory
         Table16Operand.Of(place).Category is PicCategory.Numeric && place.Item.Pic is { Usage: not Usage.Index };
 
     /// <summary>Is this one of §2023:8.5.2.1 Table 2's three EDITED categories — numeric-edited, alphanumeric-edited or
-    /// national-edited? A recovery profile (no analysed category, kb/Work PB960) is none of them.</summary>
+    /// national-edited? A recovery profile (no analysed category) is none of them.</summary>
     public static bool IsEditedCategory(PicInfo pic) =>
         pic.AnalyzedCategory is PicCategory.NumericEdited || pic.IsCharacterEdited;
 
     /// <summary>The Table 2 category of a VALUE that has no PICTURE of its own to refine its <see cref="PicCategory"/> — a
     /// literal, the literal a constant-name stands for, an intrinsic function's §2023:15.2 result category — or of an
-    /// operand whose category was read without its item (kb/Work PB3229: the messages that spelled the member's C# name,
+    /// operand whose category was read without its item (a message never spells the member's C# name:
     /// "numericedited", "pointer" for data-pointer, "objectreference"). A group is no such value and throws.</summary>
     public static string CategoryName(PicCategory category) => CategoryName(new Table16Operand(category));
 
@@ -389,11 +387,9 @@ public static class ItemCategory
     /// <item>§2023:13.18.60.3 SR11 — <i>"An elementary data item of class index, message-tag, object, or pointer shall
     /// not be a conditional variable"</i>, the same prohibition stated the other way round;</item>
     /// <item>§2023:14.7.6 GR4 — <i>"Neither data item contains an OCCURS, REDEFINES, or RENAMES clause or is of
-    /// class index, message-tag, object, or pointer"</i>, the CORRESPONDING-phrase exclusion (kb/Work PB391,
-    /// which found the third asker holding a private one-usage copy: <c>Pic?.Usage is not Usage.Index</c>, so a
-    /// POINTER namesake pair was excluded only by the accident of a private Table-16 copy's
-    /// <c>_ =&gt; false</c> default, and deleting that copy would have turned the accident into a silent
-    /// pointer copy).</item>
+    /// class index, message-tag, object, or pointer"</i>, the CORRESPONDING-phrase exclusion (a private
+    /// one-usage copy such as <c>Pic?.Usage is not Usage.Index</c> would let a POINTER namesake pair through, excluded
+    /// only by the accident of a private Table-16 copy's <c>_ =&gt; false</c> default, a silent pointer copy).</item>
     /// </list>
     /// <para>⛔ IT IS §2023:13.18.60.3 SR4'S POPULATION, resolved through SR4's own phrase reader rather than a
     /// hand-written class list. SR4 names "The INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER,
@@ -430,7 +426,7 @@ public static class ItemCategory
 
     /// <summary>Which of ISO §2023:13.18.60.3 SR14's phrases a usage names, or null — asked of a
     /// <see cref="DataItem.OwnUsage"/> (the written clause) and of a resolved <see cref="PicInfo.Usage"/> alike
-    /// (<c>CheckUsageDeclarationsPass.Sr14PhraseOf(DataItem)</c> reads both, kb/Work PB819). MESSAGE-TAG is read by usage like its siblings.
+    /// (<c>CheckUsageDeclarationsPass.Sr14PhraseOf(DataItem)</c> reads both). MESSAGE-TAG is read by usage like its siblings.
     /// <para>SR14: "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or
     /// PROGRAM-POINTER phrase may be specified only for an elementary data item at level 1 or an elementary data
     /// item subordinate to a type declaration that includes the STRONG phrase."</para></summary>
@@ -458,10 +454,10 @@ public static class ItemCategory
     /// <summary>A short English face for a diagnostic — WHAT THE OPERAND IS, so a message names the reason
     /// instead of restating the rule it broke.
     /// <para>⛔ The GROUP arms are ordered the way <see cref="IsAlphanumericGroup"/> refuses, and the two
-    /// §2023:13.18.29.4 GR3 exclusions are named OUT LOUD: before kb/Work PB337 a PICTURE-less item with
-    /// <c>GROUP-USAGE NONE</c> fell straight to <i>"not an elementary or group data item"</i>, which is false of
-    /// every plain group — harmless only while no group could fail the predicate, and wrong the moment the
-    /// strongly-typed and variable-length exclusions began to bite.</para></summary>
+    /// §2023:13.18.29.4 GR3 exclusions are named OUT LOUD: a PICTURE-less item with
+    /// <c>GROUP-USAGE NONE</c> would fall straight to <i>"not an elementary or group data item"</i>, which is false of
+    /// every plain group — harmless only while no group can fail the predicate, and wrong once the
+    /// strongly-typed and variable-length exclusions bite.</para></summary>
     public static string Face(DataItem item) =>
         item.Pic is { } pic ? $"a category-{CategoryName(pic)} item"
         : GroupKindsOf(item) switch

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// <summary>
 /// ⛔ A PROCESS DEATH, A POWER LOSS OR A REFUSED WRITE OR SYNC AT EVERY POINT OF EVERY PATH THE PAGE LAYER OWNS LEAVES THE
 /// FILE AS THE LAST COMPLETED STATEMENT LEFT IT, NEVER TORN (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12's
-/// adoption matrix, 2.2.1.16's crash points and refused-statement table, 2.2.1.17's interleavings; kb/Work PB3331).
+/// adoption matrix, 2.2.1.16's crash points and refused-statement table, 2.2.1.17's interleavings).
 /// <para>The paths: a changing statement (coherent and NO OTHER), growth, a promotion (CLOSE and the checkpoint), the
 /// fence (a writable OPEN) and creation. Each is run once to count its operations (writes, syncs and the truncation) and
 /// its reads, then once per operation with the run unit killed BEFORE it, killed AFTER it, refused AT it and — at a write
@@ -48,8 +48,8 @@ public sealed class PagedFileCrashMatrixTests
         }
         var (ha, sa, a) = StoreKit.OpenAs(medium, "A", coherent: coherentA);
         Assert.Equal(StoreStatus.Ok, sa);
-        // A CLOSE owes a promotion only when a statement completed since the store's last one (its OPEN's fence; 2.2.1.7,
-        // kb/Work PB3333): the CLOSE path's scene has A rewrite record 1 with its own value, so the file's records are
+        // A CLOSE owes a promotion only when a statement completed since the store's last one (its OPEN's fence; 2.2.1.7):
+        // the CLOSE path's scene has A rewrite record 1 with its own value, so the file's records are
         // the base's and the CLOSE runs its whole promotion and retirement.
         if (changedA) Assert.Equal(StoreStatus.Ok, StoreKit.Put(a!, 1, "one"));
         return new Scene(medium, ha, a!, b, reader, hb, hr);
@@ -57,7 +57,7 @@ public sealed class PagedFileCrashMatrixTests
 
     /// <summary>The scene of <paramref name="path"/>: NO OTHER for the NO OTHER statement; A changed for the CLOSE that owes
     /// a promotion and UNCHANGED for the CLOSE that owes none, whose sync alone the matrix must refuse and kill too
-    /// (kb/Work PB3382: a scene that changes A first never reaches that sync).</summary>
+    /// (a scene that changes A first never reaches that sync).</summary>
     private static Scene SceneFor(PagePath path) =>
         NewScene(coherentA: path != PagePath.NoOtherStatement, changedA: path == PagePath.Close);
 
@@ -155,7 +155,7 @@ public sealed class PagedFileCrashMatrixTests
                 {
                     s.HandleA.Heal();
                     // The refused run unit is alive: its own next statement and its CLOSE (which ends the condition;
-                    // a refused CLOSE has closed the connector already) claim above the refused claim (finding R4-3).
+                    // a refused CLOSE has closed the connector already) claim above the refused claim.
                     if (!EndsTheRunUnitsUse(path))
                     {
                         Assert.Equal(StoreStatus.Ok, StoreKit.Put(s.A, 8, "eight"));
@@ -250,7 +250,7 @@ public sealed class PagedFileCrashMatrixTests
                 }
     }
 
-    /// <summary>2.2.1.16's OPEN OUTPUT row at a refusal whose UNDO the medium refuses too (kb/Work PB3493, review finding R1-1):
+    /// <summary>2.2.1.16's OPEN OUTPUT row at a refusal whose UNDO the medium refuses too:
     /// GR25's <i>"the file is not affected"</i> is then out of the creation's reach, so <see cref="PagedFile.Create"/> answers
     /// '30' with the file REPORTED REPLACED — the one fact a caller that keeps state over the previous store (a CLOSE under
     /// commit control's) ends it by — and R6 decides what the next OPEN adopts. The operations are the creation's six (the
@@ -288,7 +288,7 @@ public sealed class PagedFileCrashMatrixTests
     /// <summary>The previous files a creation meets that hold no store: empty, and foreign bytes of every length class.
     /// With no committed slot the commit write goes to slot A, page 0 (<see cref="MetaPage.SlotA"/>), so the classes are:
     /// inside page 0 (1 000 bytes: the commit slot's page partly held — a format-5 whole store of a few short records —
-    /// slot B's page and page 2 past the end; branch review R3-1); inside page 1 (5 000: page 0 whole, slot B's page partly
+    /// slot B's page and page 2 past the end); inside page 1 (5 000: page 0 whole, slot B's page partly
     /// held, page 2 past the end); exactly two pages (8 192: page 2 just past the end); inside page 2 (12 000: page 2
     /// partly held); exactly four pages; and past three pages with a partial tail (20 000) — a format-5 whole store, or any
     /// non-store file, need not be a whole number of pages.</summary>
@@ -297,8 +297,8 @@ public sealed class PagedFileCrashMatrixTests
     /// <summary>Creation over a file with no store in it: no committed slot exists until the commit write, so a death
     /// before it leaves the file as it was (the next OPEN answers '30') and after it the EMPTY store; a refusal at any point
     /// but the last sync is §2023:14.9.27.4 GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: every byte back AND the
-    /// length to the byte (finding R2-1: the undo once kept the length in whole pages, so it cut a 5 000-byte file to
-    /// 4 096 and never restored a partly held page), so an empty file stays empty.</summary>
+    /// length to the byte (an undo that kept the length in whole pages would cut a 5 000-byte file to
+    /// 4 096 and never restore a partly held page), so an empty file stays empty.</summary>
     [Theory]
     [MemberData(nameof(PreviousFileLengths))]
     public void Every_point_of_creation_over_a_file_with_no_store_leaves_it_byte_for_byte_or_the_empty_store(int length)
@@ -383,7 +383,7 @@ public sealed class PagedFileCrashMatrixTests
 
     public static TheoryData<PagePath> Paths() => new(Enum.GetValues<PagePath>());
 
-    /// <summary>The two CLOSEs the matrix runs stay the two the design names (2.2.1.7, kb/Work PB3333, PB3382): the CLOSE
+    /// <summary>The two CLOSEs the matrix runs stay the two the design names (2.2.1.7): the CLOSE
     /// of a store changed since its last promotion writes the claim, the slot and the retirement between syncs, and the
     /// CLOSE of a store that changed nothing is ONE sync and no write — so a refusal of that sync is the only fault the
     /// UNCHANGED scene can meet, and a scene that quietly changed A first would leave it untested.</summary>
@@ -655,7 +655,7 @@ public sealed class PagedFileCrashMatrixTests
         StoreKit.AssertNoStampReused(s.Medium);
     }
 
-    /// <summary>Finding R2-5: an INPUT OPEN of a crashed file walks the COMMITTED tree, and keeps walking it until a
+    /// <summary>An INPUT OPEN of a crashed file walks the COMMITTED tree, and keeps walking it until a
     /// writable opener's fence changes page 2's generation — then page 2's tree, never the rejected one.</summary>
     [Fact]
     public void Matrix_an_INPUT_OPEN_of_a_crashed_file_then_a_writable_OPEN_while_the_reader_is_live()
@@ -683,7 +683,7 @@ public sealed class PagedFileCrashMatrixTests
         Assert.Equal(Base + "7=seven;", StoreKit.Show(reader));
     }
 
-    /// <summary>Finding R3-4's row: a death mid-statement in A, a completed statement of B, then a power loss keeping A's
+    /// <summary>A death mid-statement in A, a completed statement of B, then a power loss keeping A's
     /// dead pages and losing B's writes over them — the committed meta, and no record of either WRITE.</summary>
     [Fact]
     public void Matrix_a_dead_statement_a_live_completed_one_and_a_power_loss_keeping_the_dead_pages()

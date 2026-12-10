@@ -17,7 +17,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// ⛔ A BACKEND DIAGNOSTIC ON A STATEMENT'S LINE IS PLACED ON ITS LISTING LINE (DESIGN-listing.md section 6.9; kb/Work PB5925 review R1-3).
+/// ⛔ A BACKEND DIAGNOSTIC ON A STATEMENT'S LINE IS PLACED ON ITS LISTING LINE (DESIGN-listing.md section 6.9).
 /// The Roslyn backend's line directives name each COBOL file relative to the document root, the main source's directory
 /// (<see cref="SourceDocuments.NameOf"/>); a Roslyn diagnostic on such a line crosses the seam naming the file by its full path
 /// (<see cref="SourceDocuments.PathOf"/>), and the listing finds that file whichever name the compilation read it by. Held here on a

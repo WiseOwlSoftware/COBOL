@@ -95,7 +95,7 @@ internal sealed class FacilityPresence
     }
 }
 
-/// <summary>The drift witness of the facility gate (kb/Work PB6817; <c>PassFacilityDriftTests</c>). While one is
+/// <summary>The drift witness of the facility gate (<c>PassFacilityDriftTests</c>). While one is
 /// <see cref="Current"/> on the calling flow, <see cref="DataBinder.BindResolve"/> enters every pass the gate skips and records
 /// what the pass did there: the diagnostics it reported and the fact-set appends it made. A gate is sound exactly when every
 /// such record is empty and the compile's diagnostics and emitted C# are those of the gated compile; a rule added to a

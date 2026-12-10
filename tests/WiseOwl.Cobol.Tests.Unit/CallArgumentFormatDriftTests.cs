@@ -20,8 +20,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c> or
 /// <c>BY CONTENT { identifier-2 } …</c>; Format 2 alone prints BY VALUE, OMITTED, arithmetic-expression-1,
 /// boolean-expression-1 and literal-2. The grammar parses the formats' shared <c>callArgument</c> wide, so a
-/// Format-2-only alternative reaches a binder arm that binds it. PB130 narrowed those spellings inside each arm,
-/// and the two OMITTED arms were missed: <c>CALL "P" USING W OMITTED</c>, <c>USING BY REFERENCE OMITTED</c> and
+/// Format-2-only alternative reaches a binder arm that binds it. Narrowing those spellings inside each arm
+/// would miss the two OMITTED arms: <c>CALL "P" USING W OMITTED</c>, <c>USING BY REFERENCE OMITTED</c> and
 /// <c>USING BY CONTENT W OMITTED</c> compiled and ran. <c>CallBinder.Format2OnlySpellingOf</c> now asks the question
 /// once per argument, before any arm; this test keeps a NEXT alternative from being unnarrowed by default.
 /// <para><b>What this test can and cannot see.</b> It is reflection over the generated parser (immune to a rename)
@@ -60,8 +60,8 @@ public sealed class CallArgumentFormatDriftTests
         StripComments(File.ReadAllText(TestRepo.Src(
             "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "CallBinder.cs")));
 
-    /// <summary>The ONE reduction of the expressionArgument brace (ActivationArguments.Reduce's overload over it,
-    /// kb/Work PB6437): the reader of the brace's operand alternatives the classifier reaches through it.</summary>
+    /// <summary>The ONE reduction of the expressionArgument brace (ActivationArguments.Reduce's overload over it),
+    /// the reader of the brace's operand alternatives the classifier reaches through it.</summary>
     private static string ExpressionArgumentReduction()
     {
         string source = StripComments(File.ReadAllText(TestRepo.Src(
@@ -129,7 +129,7 @@ public sealed class CallArgumentFormatDriftTests
             "BindCall must ask Format2OnlySpellingOf(a, bareArg, mode) for every argument BEFORE the dispatch over "
             + "callByReference / callByContent / callByValue / the keyword-less arms (kb/Work PB3996).");
 
-        // …and is the only place Format 1's narrowing is framed: the per-arm copies (PB130's) are gone.
+        // …and is the only place Format 1's narrowing is framed: there are no per-arm copies.
         Assert.DoesNotContain("BareNeedsFormat2", source, StringComparison.Ordinal);
         Assert.DoesNotContain("Format1VendorSpelling", source, StringComparison.Ordinal);
         string narrowing = MethodBody(source, "private bool Format1Narrowing");

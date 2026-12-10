@@ -153,7 +153,7 @@ public sealed class BoundValueWalkDriftTests
         Assert.True(failures.Count == 0, "the generated walks skip an operand position:\n" + string.Join("\n", failures));
     }
 
-    /// <summary>The PB6223 shape by name: a function-identifier CANCEL target is held in a value tuple.</summary>
+    /// <summary>The by-name shape: a function-identifier CANCEL target is held in a value tuple.</summary>
     [Fact]
     public void CancelYieldsItsDynamicNameFromTheTuple()
     {
@@ -193,8 +193,8 @@ public sealed class BoundValueWalkDriftTests
     }
 
     /// <summary>§2023:15.3 AR14, one position per row: the statement's operand-declared names include
-    /// EC-ARGUMENT-FUNCTION whatever condition kind or statement holds the function reference. Each row was silent before
-    /// kb/Work PB6223 / PB6328 (the relation rows already raised and pin that the new walk keeps them).</summary>
+    /// EC-ARGUMENT-FUNCTION whatever condition kind or statement holds the function reference. Each row is a position a skipping walk leaves silent;
+    /// the relation rows already raise and pin that the walk keeps them.</summary>
     public static TheoryData<string, Func<BoundStatement>> Positions => new()
     {
         { "relation left", () => IfOf(Cond<BoundRelational>("Left", FunctionOperand())) },

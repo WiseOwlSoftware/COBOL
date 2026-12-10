@@ -36,8 +36,8 @@ public enum ActivatedElementKind
 /// one of these guards (the structural <c>OmittedFormalGuard</c> on the path's root segment), which is what makes
 /// the two exemptions fall out rather than be listed: the omitted-argument condition reads the presence fact
 /// directly, and a formal forwarded as an argument is recognized as a WHOLE formal and its carrier forwarded
-/// without rendering the path (§2023:8.8.4.8.4 GR1c). The omitted CALL carrier itself (<c>CobolArgAdapt</c>) no longer
-/// raises anything: before PB971 it raised EC-PROGRAM-ARG-OMITTED on read, which named the PROGRAM condition in
+/// without rendering the path (§2023:8.8.4.8.4 GR1c). The omitted CALL carrier itself (<c>CobolArgAdapt</c>)
+/// raises nothing: an EC-PROGRAM-ARG-OMITTED raised on read would name the PROGRAM condition in
 /// a function and could not reach a method's copy-in local or a group formal's boundary copy at all.</para>
 /// <para>Checking OFF is lenient by construction: the guard returns the storage unchanged, and the storage holds
 /// its initial state (a method local / a group formal's callee field) or the omitted carrier's benign empty value.

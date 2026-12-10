@@ -38,7 +38,7 @@ public sealed class IntrinsicValueSourceDriftTests
         ["DAY-TO-YYYYDDD"] = (IntrinsicValueSource.ArgumentsOrCurrentYear, "windows the year as YEAR-TO-YYYY does"),
     };
 
-    /// <summary>Every function of the catalog whose value source was reviewed for kb/Work PB5891 (the catalog at that landing). A
+    /// <summary>Every function of the catalog whose value source is reviewed. A
     /// new function fails <see cref="EveryCataloguedFunction_HasTheReviewedValueSource"/> until it is added here, and to
     /// <see cref="NotByArguments"/> when its arguments do not fix its value.</summary>
     private static readonly string[] Reviewed =

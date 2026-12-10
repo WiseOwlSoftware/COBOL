@@ -49,9 +49,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>
 /// ⛔ <b>NO BODY HERE TAKES A §2023:15.3 TYPE-6 (INTEGER) ARGUMENT AS A DOUBLE</b>. An integer has no
 /// binary64-ness: the renderer's one argument entry (<c>IntrinsicRenderer.RawArg</c>) takes a type-6 operand's
-/// INTEGER through the one type-6 intake before any lane is chosen, so a float there no longer moves a call to this
-/// lane, and the integer-only functions' bodies (the date family, the TEST- validators, the windowing trio, MOD) were
-/// deleted rather than kept as unreachable code. A mixed row keeps its body for its type-10 position:
+/// INTEGER through the one type-6 intake before any lane is chosen, so a float there does not move a call to this
+/// lane, and the integer-only functions' bodies (the date family, the TEST- validators, the windowing trio, MOD) are
+/// absent rather than kept as unreachable code. A mixed row keeps its body for its type-10 position:
 /// <see cref="CombinedDatetimeReal"/> is reached by a float argument-2, and its argument-1 arrives an integer.
 /// </para>
 /// </remarks>
@@ -83,13 +83,13 @@ public static partial class CobolIntrinsics
     /// ⚠ Distinct from MOD exactly as the two exact bodies are: REM(−7, 3) is −1 where MOD(−7, 3) is 2. MOD has no
     /// binary64 body: both its positions are §2023:15.3 type 6, so the renderer takes their integers first and the call
     /// never reaches this lane. Shares <see cref="RemZeroDivisor"/> with the exact carrier (one raise
-    /// site per rule, fix-queue PB32), and computes C#'s <c>%</c> on the two doubles — IEC 60559's exact truncated
+    /// site per rule), and computes C#'s <c>%</c> on the two doubles — IEC 60559's exact truncated
     /// remainder, which IS §2023:15.77.4's value; the literal <c>a − (b × truncate(a / b))</c> cancels catastrophically
-    /// once <c>b·⌊a/b⌋</c> passes 2⁵³ (fix-queue PB65's sweep).</summary>
+    /// once <c>b·⌊a/b⌋</c> passes 2⁵³.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RemReal(double a, double b) => b == 0 ? RemZeroDivisor() : a % b;
 
-    /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (the one selection rule, kb/Work PB2635).</summary>
+    /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (the one selection rule).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MaxReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), true, "MAX")];
 
@@ -97,8 +97,8 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MinReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), false, "MIN")];
 
-    // ⛔ THE binary64 LIST BODIES FORM THEIR EQUIVALENT ARITHMETIC EXPRESSION IN THE binary64 INTERMEDIATE (kb/Work
-    // PB1581), so a sum or a half-sum that leaves binary64's range is §2023:14.7.5 case 5 — EC-SIZE-OVERFLOW, or
+    // ⛔ THE binary64 LIST BODIES FORM THEIR EQUIVALENT ARITHMETIC EXPRESSION IN THE binary64 INTERMEDIATE,
+    // so a sum or a half-sum that leaves binary64's range is §2023:14.7.5 case 5 — EC-SIZE-OVERFLOW, or
     // EC-SIZE-UNDERFLOW for a nonzero value rounded to zero — through the ONE check the checked native operators
     // and FUNCTION EXP use (CobolFloat.InBinary64Range), never a silent ±Infinity: SUM(C C) over a COMP-2 C
     // holding 1.0E+308 printed Infinity. A list with a NON-FINITE argument keeps its DOC-A.1-70 disposition
@@ -182,9 +182,9 @@ public static partial class CobolIntrinsics
     /// integer date. The exact twin in <c>CobolDate</c> expresses the same expression as a scale shift
     /// (<c>date × 10^(scale+5) + secUnscaled</c> read at scale+5), and the two agree by construction.
     /// <para>⛔ AND IT ASKS THE ONE §2023:15.17.3 SCREEN, like its two exact-carrier twins. This body
-    /// had no argument rule at all, so a COMP-2 argument-2 of 86400 computed a fabricated 1.8639999999999 in
-    /// silence where the identical VALUE in a fixed-point item terminated the run unit with
-    /// EC-ARGUMENT-FUNCTION — a rule about a VALUE answering differently for each CARRIER, which is the PB32
+    /// without an argument rule, a COMP-2 argument-2 of 86400 would compute a fabricated 1.8639999999999 in
+    /// silence where the identical VALUE in a fixed-point item terminates the run unit with
+    /// EC-ARGUMENT-FUNCTION — a rule about a VALUE answering differently for each CARRIER, which is the one-rule-per-carrier
     /// shape. The substituted result is §2023:15.3's documented default 0, the one both other carriers return, and
     /// the LEAP-SECOND state reaches here for the same reason it reaches them: §2023:7.3.17.4 GR4/GR5 is what sets
     /// the bound.</para>

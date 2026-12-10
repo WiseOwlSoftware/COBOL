@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ISO §2023:12.3.8.4 GR10 / GR11 — where a REPOSITORY prototype's details come from (kb/Work PB989; DESIGN-external-
+/// ISO §2023:12.3.8.4 GR10 / GR11 — where a REPOSITORY prototype's details come from (DESIGN-external-
 /// repository §2023:8.2, §2023:8.3, slice 6): a definition "specified previously in the same compilation group" (a), else a
 /// prototype definition in it (b), else the external repository (c), the whole search keyed by EXTERNALIZED name and
 /// run AS OF the referencing source element's position. The goldens <c>2002/pb989_*</c> and
@@ -282,7 +282,7 @@ public sealed class RepositoryDetailsOrderTests
         // The prototype block is the first unit: drop it, keep the caller and the following definition. Arm c) — "the
         // details are taken from the external repository" — finds no assembly that publishes P989CALLEE (the
         // compilation's output directory holds none), so ISO §2023:12.3.8.3 SR14 is violated: REPO-1 at the specifier, and the
-        // CALL through the unregistered prototype is COBOL1760 (DESIGN-external-repository §8.2 step 4; kb/Work PB2103).
+        // CALL through the unregistered prototype is COBOL1760 (DESIGN-external-repository §8.2 step 4).
         const string Header = "IDENTIFICATION DIVISION.";
         string withoutPrototype = string.Concat(CallerBetweenPrototypeAndDefinition
             .Split(Header, StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(unit => Header + unit));

@@ -53,8 +53,8 @@ internal static class SpecClauseText
     public static List<(string Section, string Name)> FunctionSections(string spec) =>
         [.. FunctionHeading.Matches(spec).Select(m => (m.Groups[1].Value, m.Groups[2].Value))];
 
-    /// <summary>The transcription, line by line. Read on every call: a drift guard that cached it could not be
-    /// used to prove a repair landed.</summary>
+    /// <summary>The transcription, line by line. Read on every call: a drift guard that cached it could not
+    /// prove a repair.</summary>
     public static string[] Lines() => File.ReadAllLines(TestRepo.Specs("ISO_COBOL_2023.md"));
 
     /// <summary>Compare on WORDS only — punctuation, quoting and line wrapping are typography, not content. The

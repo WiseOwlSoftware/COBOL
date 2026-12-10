@@ -11,10 +11,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ THE IL PRINTER PRINTS THE EMIT TREE (kb/Work PB6939, plan r2 P3): a module built of tree nodes, printed by <see cref="IlPrinter"/>, written by each IL writer, verified by
+/// ⛔ THE IL PRINTER PRINTS THE EMIT TREE: a module built of tree nodes, printed by <see cref="IlPrinter"/>, written by each IL writer, verified by
 /// ILVerify and run. The values are what the C# the tree prints computes. Two carried rules are pinned by their IL: a statement after an unconditional transfer is not printed
-/// (kb/Work PB6867: C# warns CS0162 and emits none) and an identity conversion of a <c>float</c> or <c>double</c> rounds to its precision
-/// with <c>conv.r4</c>/<c>conv.r8</c> (kb/Work PB6918; ECMA-334 clause 12.9.7: an explicit cast to the operand's own floating type narrows an extended-precision value).
+/// (C# warns CS0162 and emits none) and an identity conversion of a <c>float</c> or <c>double</c> rounds to its precision
+/// with <c>conv.r4</c>/<c>conv.r8</c> (ECMA-334 clause 12.9.7: an explicit cast to the operand's own floating type narrows an extended-precision value).
 /// </summary>
 public sealed class IlPrinterTests
 {

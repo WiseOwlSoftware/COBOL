@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT, KEYED BY THE PHYSICAL FILE IT BELONGS TO (§2023:9.1.15, §2023:14.9.6.4 GR9, §2023:14.9.7.4 GR4;
-/// DESIGN-runtime-library.md 2.2.1.10; kb/Work PB3494): the run unit's attachment to the file's store — and in it the run
+/// DESIGN-runtime-library.md 2.2.1.10): the run unit's attachment to the file's store — and in it the run
 /// unit's transaction on the file — until the next COMMIT or ROLLBACK or the run unit's end (<see cref="Release"/>), or the
 /// next OPEN of a connector on the SAME physical file, which carries it on (<c>KeyedConnector.CarryKeptOver</c>,
 /// <c>InheritKept</c>). It names the file (<see cref="HostPath"/>, <see cref="Physical"/>, <see cref="Store"/>) and the
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// with the rest at the COMMIT, the ROLLBACK or the run unit's end.
 /// <para><see cref="Handle"/> is null once given back early (a re-OPEN whose share mode it refused and could not be taken
 /// again) and <see cref="Adopted"/> is true while a re-OPEN that would take the same handle uses it as its own; the Table 19
-/// run-unit file lock in <see cref="FileLock"/> (one <see cref="KeptFileLockSlot"/> for the kept state's life, kb/Work PB6529) is empty where the host publishes none, or while a re-OPEN runs that has replaced it by its
+/// run-unit file lock in <see cref="FileLock"/> (one <see cref="KeptFileLockSlot"/> for the kept state's life) is empty where the host publishes none, or while a re-OPEN runs that has replaced it by its
 /// own (<c>FileConnector.TakeKeptFileLockOver</c>, put back by <c>TryRestoreKeptFileLock</c> when the re-OPEN is
 /// unsuccessful); and the <see cref="Endpoint"/> the record locks (§2023:14.9.6.4 GR9) are published through and are its to find:
 /// the CLOSE's, or the one a retake took, which stays named when the <see cref="Handle"/> is given back.</para>
@@ -28,8 +28,8 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
     StoreTable? Table, RestoringTreesFactory Restoring, IKeyOrder HoldingsOrder)
 {
-    /// <summary>⛔ The ROLLBACK of a capture restored the physical file this state was kept on from its before file (2.2.2.14; kb/Work
-    /// PB3492): the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
+    /// <summary>⛔ The ROLLBACK of a capture restored the physical file this state was kept on from its before file (2.2.2.14):
+    /// the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
     /// (<see cref="KeyedStore.AdoptRestored"/>) through <paramref name="through"/>, the handle the journal restored it through:
     /// the kept one, or — a DELETE FILE gave that back to remove the file — one opened for the restore.</summary>
     internal StoreStatus AdoptRestored(FileStream through) =>
@@ -76,8 +76,8 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// by a re-OPEN, else the dead-owner step's to settle), then the endpoint disposed, which unlocks every byte it holds,
     /// the liveness byte among them, while the handle is still open, and only then the handle closed: a byte left to the
     /// close outlives it wherever another copy of the handle lives (a <c>fork</c> not yet at its <c>exec</c>), and the next
-    /// writable OPEN would read the abandoned transaction's owner as alive (<see cref="StoreHandle.Close"/>, <see cref="HandleRegionLocks"/>;
-    /// kb/Work PB3549). The attachment is untouched.</summary>
+    /// writable OPEN would read the abandoned transaction's owner as alive (<see cref="StoreHandle.Close"/>, <see cref="HandleRegionLocks"/>).
+    /// The attachment is untouched.</summary>
     internal static void GiveBack(KeyedStore store, StoreHandle kept)
     {
         try
@@ -92,7 +92,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// the COMMIT statement"</i>; §2023:9.1.18.5, at the run unit's end <i>"all file and record locks are then released"</i>; and an
     /// <c>OPEN OUTPUT</c>, which creates the file anew: ALL the record locks the connector holds on the physical file, out of this
     /// run unit's table as well as off the host — by <see cref="LockOwner"/>, so a lock the host could not publish (a table entry
-    /// no endpoint carries, kb/Work PB3480) goes with the ones the kept endpoint published — the handle, the
+    /// no endpoint carries) goes with the ones the kept endpoint published — the handle, the
     /// run-unit file lock and the run unit's attachment to the store. Every path that ends a kept state ends it here, from the
     /// registry's COMMIT, ROLLBACK and run-unit end as from the connector's own OPEN. A transaction still standing at that
     /// moment (a ROLLBACK refused) is left as a death leaves it, for the dead-owner step.</summary>

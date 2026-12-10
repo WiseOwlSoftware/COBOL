@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (<see cref="CobolLocale"/>) asks these members; the ceiling, the epoch and the day-number conversion are written
 /// nowhere else (<c>IntegerDateFormDriftTests</c>). Before it the ceiling was a bare literal at six sites beside an unused
 /// constant and the epoch arithmetic was written out at five, and the forgotten copy had already cost defects (kb/Work
-/// R25: the UTC roll had no bound; PB23: the week path had no ceiling).
+/// R25: the UTC roll had no bound: the week path had no ceiling).
 /// </summary>
 internal static class IntegerDateForm
 {
@@ -19,7 +19,7 @@ internal static class IntegerDateForm
 
     /// <summary>The largest value in integer date form, 9999-12-31 (§2023:15.5.2). Pinned against the epoch arithmetic by
     /// <c>CobolDateRangeTests</c>.
-    /// <para>⛔ IT IS REACHABLE FROM VALID INPUT, WHICH IS THE WHOLE POINT (fix-queue PB23). A WEEK date's subfields are each
+    /// <para>⛔ IT IS REACHABLE FROM VALID INPUT, WHICH IS THE WHOLE POINT. A WEEK date's subfields are each
     /// in range (§2023:15.3.1.7: year ≤ 9999, week ≤ 52/53, day 1–7) while their COMBINATION lands past 9999-12-31 —
     /// 9999-12-31 IS ISO 9999-W52-5, so 9999-W52-6 and -7 are 10000-01-01/02. Two days, and the per-subfield range table
     /// cannot see them because no single subfield is wrong.</para></summary>
@@ -47,7 +47,7 @@ internal static class IntegerDateForm
         year is >= FirstYear and <= LastYear && month is >= 1 and <= 12 && day >= 1 && day <= DaysInMonth(year, month);
 
     // ── The calendar arithmetic of the four integer-date conversions (CobolDate.DateOfInteger and its three siblings,
-    // whose family comment states the edition's year bound, kb/Work PB5130). System.DateTime ends at year 9999 and the 1989
+    // whose family comment states the edition's year bound). System.DateTime ends at year 9999 and the 1989
     // module's form does not, so this is the calendar's own: 400 Gregorian years are 146,097 days, and 1601-01-01 starts
     // such a cycle. ──────────────────────────────────────────────────────────────────────────────────────────────────────
 

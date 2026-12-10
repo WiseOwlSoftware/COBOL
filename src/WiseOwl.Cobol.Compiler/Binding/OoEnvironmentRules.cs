@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 internal enum OoDefinition { Class, Factory, Instance, Interface, Method }
 
 /// <summary>
-/// ⛔ THE ONE HOME OF THE OO ENVIRONMENT-DIVISION PLACEMENT RULES (kb/Work PB1076 + PB813). Which parts of an
+/// ⛔ THE ONE HOME OF THE OO ENVIRONMENT-DIVISION PLACEMENT RULES. Which parts of an
 /// environment division each kind of OO definition may carry is one table, keyed by (definition kind × element),
 /// judged once per definition — never a per-site check that covers one arm (before this, only the METHOD arm was
 /// screened, and it tested the whole division instead of the sections the standard forbids):

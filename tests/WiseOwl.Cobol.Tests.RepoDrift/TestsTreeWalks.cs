@@ -8,11 +8,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ FINDS THE RECURSIVE LISTINGS OF A DIRECTORY THAT HOLDS A TEST HOST'S BUILD OUTPUT (kb/Work PB3814, review R1-1).
+/// ⛔ FINDS THE RECURSIVE LISTINGS OF A DIRECTORY THAT HOLDS A TEST HOST'S BUILD OUTPUT.
 /// A listing that recurses from the repository root, from <c>tests/</c> or from a test project's directory descends into
 /// <c>tests/&lt;project&gt;/bin/&lt;configuration&gt;/&lt;framework&gt;</c>, the working directory of the running test host,
 /// where another test's file I/O creates and deletes directories while the walk runs; a delete-pending directory answers
-/// the walk with access denied (the PB3677 merge-group failure). <c>TrackedTreeScopeDriftTests</c> refuses every such
+/// the walk with access denied (a merge-group failure). <c>TrackedTreeScopeDriftTests</c> refuses every such
 /// listing in the test sources.
 /// </summary>
 /// <remarks>

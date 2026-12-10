@@ -17,8 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 public sealed partial class DataBinder
 {
-    /// <summary>The group's one walk of the parse tree for storage-claim operands (<see cref="BindSession.ClaimScans"/>; kb/Work
-    /// PB4302), shared by every unit's binder because the units share the tree — a unit's question about the programs it
+    /// <summary>The group's one walk of the parse tree for storage-claim operands (<see cref="BindSession.ClaimScans"/>), shared by every unit's binder because the units share the tree — a unit's question about the programs it
     /// contains is then a slice of the container-independent answer, not a re-walk. A binder made outside a session (direct
     /// test construction) walks for itself.</summary>
     internal StorageClaimScan ClaimScans { get; init; } = new();
@@ -117,17 +116,15 @@ public sealed partial class DataBinder
         }
 
         var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
-        // ⛔ THE SAME gate as the main classifier — literally, now: ByteWindowResidueOf, ONE predicate for
-        // both surfaces. This site was a hand-written ALLOW-list facing ComputeTier's
-        // hand-written DENY-list, and every widening had to be applied twice. It was not: the Step D arm-1
-        // dissolution widened both (the eighth two-arm instance — ComputeTier admitted COMP/PACKED while this
-        // gate refused every non-DISPLAY leaf), but PB203's USAGE BIT widening reached only ComputeTier, so a
-        // BASED / EXTERNAL / ADDRESS-OF record with a bit leaf still rejected while its REDEFINES twin ran.
+        // ⛔ THE SAME gate as the main classifier: ByteWindowResidueOf, ONE predicate for both surfaces. A hand-written
+        // ALLOW-list here facing ComputeTier's hand-written DENY-list would need every widening applied twice, and a
+        // widening that reached only one of them (a USAGE BIT leaf that ComputeTier admits while this gate refuses every
+        // non-DISPLAY leaf) would reject a BASED / EXTERNAL / ADDRESS-OF record with a bit leaf while its REDEFINES twin ran.
         // §2023:13.18.5.3 SR1/SR2 restrict a BASED subject to "shall not be of class object" and "shall not be a
         // dynamic-length elementary item or a variable-length group"; §2023:14.9.3.3 SR1 asks only for the BASED
         // clause; §2023:13.18.22 conditions EXTERNAL on nothing subordinate at all. A bit leaf is admitted by all
-        // three, so the reject was rejects-legal-source — the same argument that retired the negative fixture
-        // pb151-based-comp-leaf at the PB164 landing. Its residue clause now names the ACTUAL leaf.
+        // three, so such a reject is rejects-legal-source.
+        // The residue clause names the ACTUAL leaf.
         if (CellResidueOf(leaves) is { } residue)
         {
             cls.Classify(RedefinesTier.Rejected, cls.Width,
@@ -140,13 +137,13 @@ public sealed partial class DataBinder
         // The cell's area is the members' maximum STORAGE extent, in BYTES — §2023:14.9.3.4 GR3's "the amount of
         // storage to be allocated is the number of BYTES required to hold an item as described by data-name-1",
         // and §2023:13.18.44.4 GR1's larger-of-the-two for a multi-member class. Character positions are NOT that
-        // number for a NATIONAL leaf (two bytes per position, §2023:13.18.60.4 GR8 / D-N1) — kb/Work PB231.
+        // number for a NATIONAL leaf (two bytes per position, §2023:13.18.60.4 GR8 / D-N1).
         cls.Classify(RedefinesTier.StringCanonical, cls.Members.Max(RecordLayout.OccupiedBytes),
             rejectReason: null);
         // ⛔ THE CELL CLAIM, made HERE because this method IS the one cell-backing forcer and its three callers
         // ARE the three cell surfaces: from now on the class has a StorageCell behind its backing
         // (RedefinesClass.BackingCellClrName), which is what a pointer-class member's MANAGED SLOT addresses
-        // (kb/Work PB231 — the pointer third; the implementor-defined D-SLOT representation, DOC-A.1-210 and DOC-A.1-216). A REDEFINES class never reaches this line and
+        // (the implementor-defined D-SLOT representation, DOC-A.1-210 and DOC-A.1-216). A REDEFINES class never reaches this line and
         // never gets one, which is exactly why ComputeTier still refuses a pointer leaf.
         cls.IsCellBacked = true;
         foreach (var member in cls.Members)

@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>The construct a parse-tree node ENDED with: its last child, when that is a rule context (kb/Work PB6453; the
+/// <summary>The construct a parse-tree node ENDED with: its last child, when that is a rule context (the
 /// error strategy, the offending position and the conditional-phrase association all walk down it).</summary>
 internal static class ParseTreeTail
 {
@@ -16,7 +16,7 @@ internal static class ParseTreeTail
     /// <summary>The last child that WROTE something, when it is a rule context: <see cref="LastRuleChild"/> past the
     /// trailing rule contexts that matched no token. Every statement that owns conditional phrases ends in its
     /// <c>conditionalPhrases</c>, which the parser enters (and so adds) even when no phrase is written; a walk that asks
-    /// which construct ENDED immediately before the offending token must look past it (kb/Work PB1528: ACCEPT's
+    /// which construct ENDED immediately before the offending token must look past it (ACCEPT's
     /// <c>acceptSource</c> and DISPLAY's <c>displayUpon</c> are followed by it). UnownedPhraseMessage keeps
     /// <see cref="LastRuleChild"/>: the empty phrase loop IS the ended statement it is looking for.</summary>
     public static ParserRuleContext? LastWrittenRuleChild(ParserRuleContext c)

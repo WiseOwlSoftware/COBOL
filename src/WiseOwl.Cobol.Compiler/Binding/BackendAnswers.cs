@@ -6,8 +6,7 @@ using WiseOwl.Cobol.Compiler.Oo;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ANSWERS THE BACKEND READS OF THE BINDER'S RULE FAMILIES, WRITTEN ONCE OVER THE FINISHED BIND (kb/Work PB2403;
-/// DESIGN-architecture-review §8; DESIGN-backend-abstraction §1.1). The activation descriptions (<see cref="ActivationDescriptions"/>,
+/// ⛔ THE ANSWERS THE BACKEND READS OF THE BINDER'S RULE FAMILIES, WRITTEN ONCE OVER THE FINISHED BIND (DESIGN-architecture-review §8; DESIGN-backend-abstraction §1.1). The activation descriptions (<see cref="ActivationDescriptions"/>,
 /// whose item half reads the binder's MOVE, Table 16 and prototype-signature rules), the §2023:9.3.8.2.3 pair-mode relation
 /// (<see cref="OoConformance.SignatureDifference"/>), the class table's RAISING resolution and an external file connector's
 /// §2023:12.4.5.3 GR1 identity (<see cref="FileEntryIdentity"/>) are binder questions. A backend renders their answers and never
@@ -32,7 +31,7 @@ internal static class BackendAnswers
             unit.RaisingObjects = Resolve(unit.Bound.Raising ?? [], table);
             bool entry = entries.Contains(unit);
             // The unit's registration states its descriptions only when it checks EC-PROGRAM-ARG-MISMATCH itself (§2023:14.9.4.4
-            // GR3 d)'s activated half; kb/Work PB165); a host entry's arguments always state them (DESIGN-external-repository §4.3).
+            // GR3 d)'s activated half); a host entry's arguments always state them (DESIGN-external-repository §4.3).
             if (entry || !unit.IsPrototype && unit.Data.UnitChecking.ArgMismatchChecking)
             {
                 unit.FormalDescriptions = [.. unit.Data.Linkage.Formals.Select(f => ActivationDescriptions.Of(f.Item, table))];

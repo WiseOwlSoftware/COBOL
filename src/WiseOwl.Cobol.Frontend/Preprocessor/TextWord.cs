@@ -233,7 +233,7 @@ internal static class TextWordScanner
     /// <summary>Whether <paramref name="text"/> holds the comment indicator (§2023:6.2.3.1) between its literals — never inside
     /// one, which is a text-word of its own. Comments were removed from source and library text by the §2023:6.5 logical
     /// conversion before text manipulation began, so in text a COPY or REPLACE replacing action produces a comment can only
-    /// be one the replacement SPELLED — a partial-word result such as <c>*&gt;1</c> (kb/Work PB1356; §2023:7.2.3.4 GR13 /
+    /// be one the replacement SPELLED — a partial-word result such as <c>*&gt;1</c> (§2023:7.2.3.4 GR13 /
     /// §2023:7.2.4.4 GR9). That text is read as it is written, so the indicator is a text-word, or part of a character-string.</summary>
     public static bool HoldsComment(string text, bool directiveLines)
     {
@@ -259,7 +259,7 @@ internal static class TextWordScanner
     /// <summary>A period, comma or semicolon is a separator only "when followed by a space" (§2023:8.3.5 2) / 3)); the end
     /// of a line and of the text count as one (a space is assumed at the end of a source line — §2023:7.2.4.4 NOTE 2), and
     /// so does a closing pseudo-text delimiter: §2023:8.3.5 SR8 lets the separator space OPTIONALLY precede that separator,
-    /// so <c>==STOP RUN.==</c> and <c>==STOP RUN. ==</c> must form the same text-words (⚠ determination, PB1350).</summary>
+    /// so <c>==STOP RUN.==</c> and <c>==STOP RUN. ==</c> must form the same text-words (⚠ determination).</summary>
     private static bool SeparatorFollows(string text, int pos)
         => pos + 1 >= text.Length || CobolSpace.IsSeparator(text[pos + 1]) || IsPseudoTextDelimiter(text, pos + 1);
 
@@ -298,8 +298,7 @@ internal static class TextWordScanner
 
     /// <summary>The end of the literal whose opening quotation symbol is at <paramref name="quotePos"/>: just past
     /// the matching closing delimiter (<see cref="CobolSourceText.LiteralEnd"/>), or the end of the line when the
-    /// literal is unterminated there — the line bounds it, as the lexer bounds it (kb/Work PB1804 plans the §2023:6.5
-    /// literal state this would ask instead).</summary>
+    /// literal is unterminated there — the line bounds it, as the lexer bounds it.</summary>
     private static int LiteralEnd(string text, int quotePos)
     {
         int lineEnd = text.IndexOf('\n', quotePos);

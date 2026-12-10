@@ -13,12 +13,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Formats 11 and 12, the locale (ISO §2023:14.9.39.2; Annex A.4.9 item 9; kb/Work PB64 T1): one binder of the SET format families <see cref="SetBinder"/> dispatches to (kb/Work
-/// PB2314; DESIGN-architecture-review §8.3, R0-0019). <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// <summary>The SET Formats 11 and 12, the locale (ISO §2023:14.9.39.2; Annex A.4.9 item 9): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
+/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary><c>SET LOCALE {category… | USER-DEFAULT} TO {identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT}</c>
-    /// (ISO §2023:14.9.39 Format 11; DESIGN-locale-facility §4.3; kb/Work PB64 T1). The first operand is USER-DEFAULT (GR22 —
+    /// (ISO §2023:14.9.39 Format 11; DESIGN-locale-facility §4.3). The first operand is USER-DEFAULT (GR22 —
     /// the user default is set) or a SET of categories (the printed brace carries choice indicators — §2023:5.2.6.4: one or
     /// more, each at most once, any order; a duplicate is COBOL1666). The TO operand is one dataReference split here:
     /// USER-DEFAULT / SYSTEM-DEFAULT (GR23b/c; SR25 — not with a USER-DEFAULT first operand → COBOL1667), a
@@ -26,10 +26,10 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
     /// shall be an elementary data item of category data-pointer (SR27 → COBOL1668).</summary>
     internal BoundStatement BindSetLocale(Core.SetLocaleStatementContext sl)
     {
-        var words = sl.formatWord();                // [0] = LOCALE, [1..] = categories | USER-DEFAULT (formatWords, kb/Work PB764)
+        var words = sl.formatWord();                // [0] = LOCALE, [1..] = categories | USER-DEFAULT (formatWords)
         bool setsUserDefault = false;
         var categories = LocaleCategorySet.None;
-        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4; kb/Work PB250): USER-DEFAULT and the LC_ categories are
+        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4): USER-DEFAULT and the LC_ categories are
         // §2023:8.9/§2023:8.10 words the lexer does not tokenize, so the map reaches them only here.
         if (ctx.CobolWords.Is(words[1].GetText(), "USER-DEFAULT"))
         {
@@ -78,7 +78,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             }
         }
         // The TO operand: USER-DEFAULT / SYSTEM-DEFAULT / locale-name-1 / identifier-10.
-        // The grammar split the keywords from the names (setLocaleSource, kb/Work PB764): USER-DEFAULT / SYSTEM-DEFAULT
+        // The grammar split the keywords from the names (setLocaleSource): USER-DEFAULT / SYSTEM-DEFAULT
         // arrive as a formatWord, identifier-10 / locale-name-1 as the dataReference.
         var source = sl.setLocaleSource();
         string first = setsUserDefault ? "SET LOCALE USER-DEFAULT" : $"SET LOCALE {string.Join(' ', words.Skip(1).Select(x => x.GetText()))}";
@@ -99,7 +99,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         // A bare word that is a declared locale-name (SR26): §2023:8.3.2.2 keeps the two name types apart within one
         // source element. A locale-name a CONTAINING element declares yields to the referring element's own item of
         // the same spelling — "a source element's reference to such a name, even when it is a different type of
-        // user-defined word, is to the item which that source element describes" (§2023:8.4.6.1; kb/Work PB3153) — so
+        // user-defined word, is to the item which that source element describes" (§2023:8.4.6.1) — so
         // the own-item test is asked first, and only the locale-name reading records the §2023:8.3.2.2 use.
         if (to.ChildCount == 1 && ctx.Symbols.DeclaresConfigurationName(NameClasses.Locale, toText) && !ctx.Refs.DescribesOwnItem(to)
             && ctx.Symbols.Identify(to, NameClasses.Locale, report: true)?.Symbol is { } symbol)
@@ -125,7 +125,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         return BoundRejected.Reported(ctx.Edition);
     }
 
-    /// <summary><c>SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12; kb/Work PB64 T1):
+    /// <summary><c>SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12):
     /// identifier-11 shall be an elementary data item of category data-pointer (SR28 → COBOL1668); the words after TO
     /// are LOCALE and LC_ALL (GR26) or USER-DEFAULT (GR27) — the predicate admitted exactly those.</summary>
     internal BoundStatement BindSaveLocale(Core.SetLocaleStatementContext sl)

@@ -121,7 +121,7 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Metadata
         return null;
     }
 
-    /// <summary>⛔ GR11 with determination D-R3 (DESIGN-external-repository §8.3; owner decision 2026-10-05) for a
+    /// <summary>⛔ GR11 with determination D-R3 (DESIGN-external-repository §8.3) for a
     /// REPOSITORY entry <c>FUNCTION <paramref name="word"/> [AS literal-5]</c> — <paramref name="externalizedName"/> is
     /// literal-5, or the word itself when no AS is written (GR11 NOTE 2) — as seen by a source element at
     /// <paramref name="position"/>:

@@ -5,7 +5,7 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE ONE BUDGET RULE for every child process a test observes (kb/Work PB3108; DESIGN-test-build-ci.md §3.10): a
+/// ⛔ THE ONE BUDGET RULE for every child process a test observes (DESIGN-test-build-ci.md §3.10): a
 /// process is bounded by the WORK it was started to do, at one harness unit (<see cref="UnitMs"/>) per serial step of
 /// that work, never by one fixed number of seconds whatever it does.
 /// </summary>
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// ⛔ WHY THIS TYPE EXISTS. The observer had one budget, 120 s, sized for ONE program: compile it, or run it. The
 /// conformance suite's two-runner drift test hands that budget to ONE <c>run.py</c> process that compiles and runs
 /// every test of the suite (78 processes, 8 at a time, 30 s on a quiet host), so a host loaded four-fold killed it,
-/// and it went RED on load alone at least eight times between 2026-10-18 and 2026-10-22 while the same test passed in
+/// and it goes RED on load alone while the same test passes in
 /// 38 s to 13 min elsewhere. A limit that a correct process meets on a quiet host and misses on a busy
 /// one is a measurement of the host, not of the code (kb/Work PB3022).
 /// </para>
@@ -26,16 +26,16 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// </para>
 /// <para>
 /// The unit stays the design's floor for one program: 120 s, against a recorded cost of at most 9.3 s for one suite
-/// test's compile AND run (run.py's <c>seconds</c>, 2026-10-22, 32 logical processors) and 7.0 s and 3.8 s for the two
-/// single-program tests the shared gate timings name in PB3108 (RelationPairShapeTests, ActivationResourcesTests),
+/// test's compile AND run (run.py's <c>seconds</c>, 32 logical processors) and 7.0 s and 3.8 s for the two
+/// single-program tests the shared gate timings name (RelationPairShapeTests, ActivationResourcesTests),
 /// so it carries a multiple of 13 to 32 for load. <c>WISEOWL_COBOL_RUN_TIMEOUT_MS</c> sets it.
 /// </para>
 /// <para>
 /// ⛔ A PROCESS THAT WAITS ON ITS OWN CLOCK STATES THE WAIT. The unit's load multiple assumes the work is
 /// computation and I/O, which load stretches. A program whose specification IS a wall-clock delay (CCVS CM102M spins on
 /// ACCEPT FROM TIME through three 30-second delays) spends that time whatever the host does, so inside one unit it left
-/// 30 s for everything else: green on the gate host in 91.6 s, killed twice at 120 s on a GitHub Windows runner
-/// (merge-group runs 42835167709 and 42841304077). Such a process gets one unit PLUS its stated wait
+/// 30 s for everything else: green on the gate host in 91.6 s, killed at 120 s on a GitHub Windows runner.
+/// Such a process gets one unit PLUS its stated wait
 /// (<see cref="OneProcessWaiting"/>): the wait is added, never multiplied, because load neither lengthens nor shortens it.
 /// </para>
 /// </remarks>

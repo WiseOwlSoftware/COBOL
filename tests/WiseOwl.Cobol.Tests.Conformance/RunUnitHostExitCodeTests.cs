@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB3163 — A RUN UNIT EMBEDDED IN A HOST PROCESS NEVER WRITES THE HOST'S EXIT CODE (docs/CONFORMANCE.md
+/// A RUN UNIT EMBEDDED IN A HOST PROCESS NEVER WRITES THE HOST'S EXIT CODE (docs/CONFORMANCE.md
 /// DOC-A.1-167: "STOP RUN, and a fatal exception condition that terminates the run unit (§2023:14.6.12), end the RUN UNIT
 /// ONLY — never the host process"; "A standalone <c>cobol</c> executable IS its own host"). The termination status of a
 /// run unit — STOP's STATUS operand (§2023:14.9.42.4 GR5: the value is "passed to the operating system") or the

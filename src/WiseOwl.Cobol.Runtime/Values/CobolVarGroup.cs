@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ACTIVATION-BOUNDARY CARRIER OF A VARIABLE-LENGTH GROUP (ISO §2023:8.5.1.12; kb/Work PB204).
+/// ⛔ THE ACTIVATION-BOUNDARY CARRIER OF A VARIABLE-LENGTH GROUP (ISO §2023:8.5.1.12).
 /// <para>A fixed-length group crosses a CALL / INVOKE boundary as ONE string — its record image — because
 /// §2023:14.2.3 GR8: the formal "occupies the same storage area as the argument" and that storage has a fixed
 /// window. A VARIABLE-LENGTH group has no such window, so a flat string cannot be inverted: the receiver
@@ -42,7 +42,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// content, and for a dynamic-capacity table of variable-length group elements its occurrences' own carriers, and for a
 /// table of STORAGE the element a statement creates in it. ONE list, so a structural operation (<see cref="Slice"/>,
 /// <see cref="Concat"/>, <see cref="SplitTail"/>, <see cref="JoinTail"/>) moves every fact of a component together and a
-/// fact added to <see cref="VarComponent"/> rides each of them without a change (kb/Work PB6534; before it three parallel
+/// fact added to <see cref="VarComponent"/> rides each of them without a change (before it three parallel
 /// arrays were rebuilt in lockstep at each).</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
@@ -96,7 +96,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// occurrence, §2023:14.6.9.2's recreation at capacity zero). The caller asks <see cref="HasDyn"/> first: an absent
     /// component is §2023:14.6.9.4's space fill. Every carrier of a nested table is built with its occurrence carriers
     /// (the emitted composer, <see cref="VarGroupConversion.Reshape"/>, <see cref="VarGroupConversion.Overlay"/>): a fixed-length group meets one through the
-    /// pair's two shapes (<see cref="VarGroupConversion.Reshape"/> over its image, kb/Work PB2690), so a nested component that holds
+    /// pair's two shapes (<see cref="VarGroupConversion.Reshape"/> over its image), so a nested component that holds
     /// characters but no occurrence is a carrier built wrongly, never a legal pair.</summary>
     /// <exception cref="InvalidOperationException">The component holds characters and no occurrence carriers.</exception>
     [GeneratedCodeCallable]
@@ -114,7 +114,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
 
     /// <summary>The content a dynamic-length component receives from component <paramref name="i"/>: replaced and
     /// truncated on the right at <paramref name="maxSize"/>, never padded (ISO §2023:8.5.1.10.4) — or, for a formal's
-    /// copy-in (<paramref name="storage"/>, kb/Work PB1937), the whole content, because the formal occupies the
+    /// copy-in (<paramref name="storage"/>), the whole content, because the formal occupies the
     /// argument's storage (§2023:14.2.3 GR8) and no member LIMIT applies to that store. <paramref name="national"/> decodes
     /// a NATIONAL component's UTF-16BE image to its characters first (<see cref="NationalImage.FromStorage"/>), so
     /// <paramref name="maxSize"/> counts POSITIONS and a store never cuts a position's pair; a receiver

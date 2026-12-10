@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A KEYED CLOSE THAT ANSWERS '30', THROUGH A COMPILED PROGRAM (kb/Work PB3335, review w1118-a5 lead R2-L1; the owner's
+/// ⛔ A KEYED CLOSE THAT ANSWERS '30', THROUGH A COMPILED PROGRAM (review w1118-a5 lead R2-L1; the owner's
 /// standing rule, MANDATORY-PRACTICES I11: the exception paths of file I/O are tested as fully as its success paths). The
 /// keyed store engine answers a CLOSE §2023:9.1.13.6 GR1's '30' — <i>"A permanent error exists and no further information
 /// is available concerning the input-output operation"</i> — in two ways (docs/rearchitecture/DESIGN-runtime-library.md
@@ -326,7 +326,7 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
         if (cover == Cover.Neither) Assert.Contains("(CLOSE)", ended.Message);
     }
 
-    /// <summary>⛔ A MODE-SCOPED USE PROCEDURE SEES THE CLOSE THAT FAILED, AND NO LATER STATEMENT (kb/Work PB5261; §2023:14.9.49.4 GR6d):
+    /// <summary>⛔ A MODE-SCOPED USE PROCEDURE SEES THE CLOSE THAT FAILED, AND NO LATER STATEMENT (§2023:14.9.49.4 GR6d):
     /// <i>"If I-O is specified, the associated procedure is executed when the condition described in the USE statement occurs for any
     /// file open in the I-O mode or in the process of being opened in the I-O mode"</i>). The file is open in the I-O mode when its
     /// CLOSE answers '30', so <c>USE AFTER STANDARD EXCEPTION PROCEDURE ON I-O</c> runs for the CLOSE (the statement's own scope,

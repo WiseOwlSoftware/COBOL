@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB815 + PB814 — the procedure-division-header RAISING phrase (ISO §2023:14.2.1) as the tuple it is printed
+/// The procedure-division-header RAISING phrase (ISO §2023:14.2.1) as the tuple it is printed
 /// as, `{ exception-name-1 | [FACTORY OF] object-class-name-1 | interface-name-1 } …`, partitioned ONCE
 /// (<c>RaisingPhrase.Partition</c>) for program and METHOD-ID headers, and consumed by the GOBACK §2023:14.9.18.3 SR4 /
 /// EXIT §2023:14.9.14.3 SR5 identifier check. The end-to-end run (every alternative, both header arms, the
@@ -127,8 +127,8 @@ public sealed class RaisingPhraseTupleTests
     }
 
     /// <summary>A method IS a source element: each method's GOBACK is checked against ITS OWN header. The
-    /// header state used to be loaded in the roster-registration loop, so both methods here were checked
-    /// against M2's (empty) header and M1's legal `GOBACK RAISING EXCEPTION EC-USER-RPT6` drew COBOL0717
+    /// header state is loaded per method, not in the roster-registration loop, where both methods here would be checked
+    /// against M2's (empty) header and M1's legal `GOBACK RAISING EXCEPTION EC-USER-RPT6` would draw COBOL0717
     /// (§2023:14.9.18.3 SR2).</summary>
     [Fact]
     public void MethodRaising_EachMethodChecksItsOwnHeader()
@@ -157,7 +157,7 @@ public sealed class RaisingPhraseTupleTests
     /// its container's REPOSITORY declares (§2023:12.3.4 GR1), so its census refuses the RAISING operand COBOL2692. The
     /// census records a referenced class-name as written, as the declaration funnel records a declared word, so the
     /// message names the word in the programmer's spelling at the RAISING site (the wording is the implementor's; the
-    /// RAISING partition passed the upper-folded word before listing step 6b's OO lane, review round 1 R1-2).</summary>
+    /// RAISING partition keeps the word as written, not upper-folded, before listing step 6b's OO lane).</summary>
     [Fact]
     public void ContainedHeaderRaising_ClassNameSpelledLikeOwnData_2692_NamesTheWordAsWritten()
     {

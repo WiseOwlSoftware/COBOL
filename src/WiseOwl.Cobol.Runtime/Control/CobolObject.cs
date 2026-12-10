@@ -35,7 +35,7 @@ public abstract class CobolObject
     /// class in the hierarchy declares a MATCHING method of that name → EC-OO-METHOD (§2023:9.3.6 6); GR7b).
     /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING.</summary>
     /// <para>EC-OO-METHOD is raised when checking for it is enabled at the INVOKE; unchecked, the run unit terminates with no
-    /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>; kb/Work PB6353).</para>
+    /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>).</para>
     [GeneratedCodeCallable]
     public virtual void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
         throw ExceptionState.OoMethodViolation(
@@ -46,7 +46,7 @@ public abstract class CobolObject
     /// so the most-derived override is the object's run-time class's. Null for a factory object (whose own type is
     /// its factory type). ISO §2023:9.3.6 match rule 3 d) 5. asks it of the object a method is invoked on: an ACTIVE-CLASS
     /// FACTORY formal "shall evaluate to an object reference to the factory of the class specified in the invocation"
-    /// (<see cref="ActivationMatch.Matches"/>; kb/Work PB1112).</summary>
+    /// (<see cref="ActivationMatch.Matches"/>).</summary>
     protected internal virtual Type? __FactoryClassType => null;
 
     /// <summary>The INSTANCE type of the class this FACTORY object belongs to — overridden by every emitted factory
@@ -57,18 +57,18 @@ public abstract class CobolObject
     /// <summary>Normalize an identifier-2 method-name value (§2023:14.9.23.4 GR2a): the content IS a
     /// user-defined word — formed by the one externalized-name rule (<see cref="ExternalizedNames.Form"/>: leading
     /// and trailing spaces, which include the PIC X padding, are not part of the name) and case-insensitive
-    /// (§2023:8.3.2.2) by the ONE Annex C fold, <see cref="CobolNames.Fold(string)"/> (kb/Work PB1402 — this upper-cased by
-    /// the host's case mapping, which disagrees with Annex C on the extended letters). The ONE word mapping: the
+    /// (§2023:8.3.2.2) by the ONE Annex C fold, <see cref="CobolNames.Fold(string)"/> (not the host's
+    /// case mapping, which disagrees with Annex C on the extended letters). The ONE word mapping: the
     /// INVOKE literal is normalized through it at bind time, and every generated case label is the method's
     /// EXTERNALIZED name through it (<c>OoMethodSymbol.DispatchKey</c>). The fold is 2023's at every edition, so an
     /// identifier-2 value reaches it already written in the compiled program's edition spelling
-    /// (<c>RuntimeApi.ExternalizedNameInEdition</c>, <see cref="ExternalizedNames.FormInEdition"/>; kb/Work PB2991), as the
+    /// (<c>RuntimeApi.ExternalizedNameInEdition</c>, <see cref="ExternalizedNames.FormInEdition"/>), as the
     /// literal does through <c>OoBinder.OoMethodNameOf</c>.</summary>
     [GeneratedCodeCallable]
     public static string NormalizeMethodName(string raw) => CobolNames.Fold(ExternalizedNames.Form(raw));
 
     /// <summary>Adopt this object's CLASS static storage — every method's WORKING-STORAGE, OO deep-dive D3 — into
-    /// <paramref name="runUnit"/> (<see cref="RunUnit.AdoptStaticStorage"/>, kb/Work PB1069). Called once, on the
+    /// <paramref name="runUnit"/> (<see cref="RunUnit.AdoptStaticStorage"/>). Called once, on the
     /// FACTORY object, when the run unit creates it (<see cref="RunUnit.FactoryObject{T}"/>). A generated factory
     /// whose class or factory half has method working-storage overrides it, adopting its own two resets and then
     /// calling the base, so every class on the inheritance chain adopts its static storage; a class with none
@@ -78,14 +78,14 @@ public abstract class CobolObject
     /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch —
     /// <c>CobolObject.RequireNonNull(recv).M(args)</c> — so a null object reference raises EC-OO-NULL (fatal,
     /// Table 13) through the EC engine when checking for it is enabled at the INVOKE, and otherwise terminates the run unit
-    /// with no condition raised (<see cref="ExceptionEngine.OoNullViolation"/>; kb/Work PB6353).</summary>
+    /// with no condition raised (<see cref="ExceptionEngine.OoNullViolation"/>).</summary>
     [GeneratedCodeCallable]
     public static T RequireNonNull<T>(T? receiver) where T : class =>
         receiver ?? throw ExceptionState.OoNullViolation(
             "INVOKE: the object reference used as the receiver is null (ISO §2023:14.9.23.4 GR5)");
 
     /// <summary>⛔ THE ACTIVE-CLASS RETURNING ITEM'S CONFORMANCE FOR A UNIVERSAL INVOCATION (ISO §2023:14.9.23.4 GR7c) with
-    /// §2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985), asked BEFORE the bound method runs by every method whose returning item is
+    /// §2023:14.8.3.3 rule 2 b) 4.), asked BEFORE the bound method runs by every method whose returning item is
     /// described ACTIVE-CLASS — each emitted <c>__CobolInvoke</c> case that has one, and the standard class BASE's New and
     /// FactoryObject (§2023:16.2). The method was invoked through a universal reference, so its ACTIVE-CLASS item is sent as a
     /// universal object reference (<see cref="ReturningConformance.ActiveClassReturningViolation"/>) and a receiving item
@@ -109,7 +109,7 @@ public abstract class CobolObject
     }
 
     /// <summary>⛔ THE ACTIVE-CLASS FORMAL'S CONFORMANCE FOR A UNIVERSAL INVOCATION (ISO §2023:14.9.23.4 GR7c) with §2023:14.8.2.3.2
-    /// rule 4; kb/Work PB2985) — the formal half of <see cref="CheckActiveClassReturning"/>, asked by each emitted
+    /// rule 4) — the formal half of <see cref="CheckActiveClassReturning"/>, asked by each emitted
     /// <c>__CobolInvoke</c> case for each of its ACTIVE-CLASS formals, after §2023:9.3.6's match bound the method and before
     /// it runs. The method was invoked through a universal reference, which rule 4 a) / b) do not admit, so the argument
     /// supplied for an ACTIVE-CLASS formal does not conform (<see cref="ArgumentConformance.ActiveClassFormalViolation"/>).
@@ -133,17 +133,17 @@ public abstract class CobolObject
     /// <typeparamref name="T"/>. The delivery follows the SET rules (§2023:14.8.3.3), and through a universal receiver the
     /// class of the object is a RUNTIME fact: the §2023:9.3.6 rule 6 match (<see cref="ActivationMatch.ReturningMatches"/>)
     /// already refused a method whose returning item's DESCRIPTION a SET could not send into the receiving item (an
-    /// unrelated class, an interface the class does not implement; kb/Work PB2463), but a returning item described
+    /// unrelated class, an interface the class does not implement), but a returning item described
     /// ACTIVE-CLASS — the standard class BASE's New and FactoryObject among them (§2023:16.2) — references an object of the
     /// class the method was invoked on (§2023:13.18.60.4 GR22e), which only the object can answer. This is the FLOOR under
     /// the conformance rules, never the rule: §2023:14.8.3.3 rule 2 conformance of an ACTIVE-CLASS item is decided by how the
-    /// method was invoked, before the method runs (<see cref="CheckActiveClassReturning"/>; kb/Work PB2985), and this
+    /// method was invoked, before the method runs (<see cref="CheckActiveClassReturning"/>), and this
     /// delivery runs for the invocation that proceeds because no checking was enabled. A non-conforming object
     /// is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL when the activator checks for it,
     /// and otherwise still cannot proceed into typed code (<see cref="CobolImplementorFatalException"/>) — never an
     /// unchecked cast's InvalidCastException.
     /// <para>The SET of a typed object reference from EXCEPTION-OBJECT, which is a universal object reference (§2023:8.4.3.6.3
-    /// SR2), narrows through here too (kb/Work PB6353's sweep): its run-time type check is Table 13's EC-OO-UNIVERSAL ("A
+    /// SR2), narrows through here too: its run-time type check is Table 13's EC-OO-UNIVERSAL ("A
     /// runtime type check failed"), raised only when the SET enables it, as every condition is (§2023:14.6.13.1.1).
     /// <paramref name="rule"/> names the rule the delivery is checked under, for the message.</para></summary>
     [GeneratedCodeCallable]
@@ -156,7 +156,7 @@ public abstract class CobolObject
         throw new CobolImplementorFatalException(detail);
     }
 
-    /// <summary>⛔ THE OBJECT-VIEW'S RUN-TIME CONFORMANCE CHECK (ISO §2023:8.4.3.5.4 GR2–GR6; kb/Work PB1425): the object
+    /// <summary>⛔ THE OBJECT-VIEW'S RUN-TIME CONFORMANCE CHECK (ISO §2023:8.4.3.5.4 GR2–GR6): the object
     /// <paramref name="value"/> references, seen through an AS phrase whose description emits as
     /// <typeparamref name="T"/> — an instance class (GR2), a factory class (GR3, the D11 sibling singleton type), an
     /// interface (GR6) — and, with <paramref name="exactClass"/> (the ONLY phrase, GR4/GR5), of exactly that class.

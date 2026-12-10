@@ -90,7 +90,7 @@ public static class AssemblyPackager
     /// packaging actually consumes — reduced accordingly.)</summary>
     /// <param name="library">The assembly is a library (a group with no main program, DESIGN-external-repository §7.2):
     /// it is loaded into a host's process, never launched, so it has no runtimeconfig.json.</param>
-    /// <returns>Every file packaging wrote, as full paths (kb/Work PB985 — the backend's output set).</returns>
+    /// <returns>Every file packaging wrote, as full paths (the backend's output set).</returns>
     internal static IReadOnlyList<string> Package(string outputDllPath, bool library)
     {
         var written = new List<string>();
@@ -103,7 +103,7 @@ public static class AssemblyPackager
     /// <c>WiseOwl.Cobol.Runtime.dll</c>, so it resolves at run time, and return its path (null when the
     /// program's directory is the compiler's own). A file already there that IS this runtime (<see cref="IsDeployed"/>) is
     /// left alone, writing nothing; any other is replaced by a COPY of the compiler's image, renamed over it.
-    /// <para>⛔ Never a hard link (review pb6823-perf R1-2): a link shares its bytes with the compiler's own image, so any
+    /// <para>⛔ Never a hard link: a link shares its bytes with the compiler's own image, so any
     /// writer that opens the deployed file in place (a build tool's copy over it, a cache that materializes it with
     /// <c>File.Create</c>, the user's own program) rewrites the compiler's runtime, and a write torn by a crash or a kill
     /// leaves every later compile deploying a corrupt runtime. A copy is a file of its own whatever writes it.</para>

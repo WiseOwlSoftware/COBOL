@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The source of the REFERENCE-RESOLUTION subsystem, found by what a file declares and never by a list that could rot
-/// (DESIGN-architecture-review §8.3 (4), kb/Work PB2299, PB2371–PB2375): the <c>ReferenceResolver</c> funnel and every part it
+/// (DESIGN-architecture-review §8.3 (4)): the <c>ReferenceResolver</c> funnel and every part it
 /// composes, each a class whose primary constructor takes <c>(ReferenceResolver refs, …)</c>. A source-scan drift test asks
 /// WHERE a rule is written, and the rule's home moved from one 3,300-line class to its parts; it reads the subsystem as one
 /// text, so the scan keeps measuring the rule whichever part holds it today.

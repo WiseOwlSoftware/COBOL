@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 using static RecordLayout;
 
 /// <summary>
-/// ⛔ THE FILE-KEY MATCHING RULES (kb/Work PB6661; DESIGN-architecture-review.md §8.3): where a record key, an alternate record
+/// ⛔ THE FILE-KEY MATCHING RULES (DESIGN-architecture-review.md §8.3): where a record key, an alternate record
 /// key or a SORT/MERGE key lies in its record and how far it reaches (§2023:12.4.5.12.3 SR4, §2023:12.4.5.6.3 SR5, §2023:14.9.40.3
 /// SR6g), which key of a file an operand IS (§2023:14.9.41.3 SR6a, §2023:14.9.30.3 SR11, the implicit keys of §2023:12.4.5.12.4 GR4)
 /// or is a generic key of (§2023:14.9.41.3 SR6b), and whether an item is in a record of the file. These are rules about a FILE's
@@ -19,7 +19,7 @@ using static RecordLayout;
 /// </summary>
 internal static class FileKeyMatching
 {
-    // ── A key's window in a VARIABLE-LENGTH record (kb/Work PB1025; docs/CONFORMANCE.md §3 D-KWV) ────────────────
+    // ── A key's window in a VARIABLE-LENGTH record (docs/CONFORMANCE.md §3 D-KWV) ────────────────
 
     /// <summary>A key's byte window in its record (<see cref="KeyWindowOf"/>): <paramref name="Offset"/> — the
     /// record offset, or for a key a variable-length member precedes (<paramref name="FollowsVariable"/>) its
@@ -113,13 +113,13 @@ internal static class FileKeyMatching
 
     // ── Key-of-reference operand screens (ISO §2023:14.9.41.3 SR6 · §2023:14.9.30.3 SR11 · §2023:12.4.5.12.4 GR4) ─────────────
     //
-    // ⛔ TWO RULES, TWO ENTRY POINTS. One method used to answer both, with the SR6 b) test —
-    // "leftmost position coincides AND no longer than the key" — standing in for BOTH the "this IS a record key"
-    // question READ asks and the "this is a legal GENERIC key" question START asks. That conflation is what let
-    // §2023:14.9.41.3 SR6b) 2.'s class/category/usage condition sit unimplemented behind a doc comment (it has no
-    // meaning for READ, so it could not be added to the shared body), and it made READ's §2023:14.9.30.3 SR11 — which
-    // carries NO generic-key arm at all — accept a short item where the rule names the key itself. The two rules
-    // now have one method each, and each names the clause it enforces.
+    // ⛔ TWO RULES, TWO ENTRY POINTS. One method answering both, with the SR6 b) test —
+    // "leftmost position coincides AND not longer than the key" — standing in for BOTH the "this IS a record key"
+    // question READ asks and the "this is a legal GENERIC key" question START asks, would leave
+    // §2023:14.9.41.3 SR6b) 2.'s class/category/usage condition unenforceable (it has no meaning for READ, so it
+    // cannot live in a shared body), and would make READ's §2023:14.9.30.3 SR11 — which carries NO generic-key arm
+    // at all — accept a short item where the rule names the key itself. The two rules have one method each, and
+    // each names the clause it enforces.
 
     /// <summary>ISO §2023:14.9.41.3 SR6a / §2023:14.9.30.3 SR11 — the operand IS a prime or alternate record key of
     /// <paramref name="file"/> (−1 = prime, i = the i-th alternate, null = it is not a key of this file): the
@@ -135,10 +135,10 @@ internal static class FileKeyMatching
         for (int i = 0; i < file.AlternateKeys.Count; i++)
             if (file.AlternateKeys[i].Key.Names(operand, occurrence)) return i;
         // §2023:12.4.5.12.4 GR4's implicit keys — the same byte window in ANOTHER record description of the file
-        // (a same-position item in a secondary 01 — NOT a REDEFINES inside the key's own record, kb/Work PB5877). The operand shall live in a
+        // (a same-position item in a secondary 01 — NOT a REDEFINES inside the key's own record). The operand shall live in a
         // record description entry OF THIS FILE: GR4 speaks of the file's own record description entries, and
-        // without that test offset 0 in ANY 01 anywhere — WORKING-STORAGE included — collided with offset 0 in
-        // the record (kb/Work PB354 part 1).
+        // without that test offset 0 in ANY 01 anywhere — WORKING-STORAGE included — collides with offset 0 in
+        // the record.
         if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence) is not { } off) return null;
         // The implicit key is "specified as a record key" only if it can be one: the item shares the key's class,
         // category and usage (§1985:IX.2.7.3 SR2 makes every key alphanumeric; §2023:14.9.41.3 SR6b), so a numeric
@@ -161,10 +161,9 @@ internal static class FileKeyMatching
     /// <b>b) 1.</b> whose leftmost character position <i>within a record of the file</i> corresponds to a record
     /// key's leftmost character position, <b>b) 2.</b> which has the same class, category and usage as that
     /// record key, and <b>b) 3.</b> whose length is not greater than that key's. All three conditions are
-    /// conjunctive; b) 2. used to be omitted by an explicit doc-comment note, which let a
-    /// <c>PIC 9(4) COMP-3</c> item stand in for an <c>X(6)</c> key and be compared on an incommensurable basis
-    /// (kb/Work PB354 part 4; b) 2. and b) 3. are addressed by their printed path on <c>SR-14.9.41.3-6</c> since the
-    /// PB698 transcription repair returned them to their printed level).
+    /// conjunctive; omitting b) 2. would let a
+    /// <c>PIC 9(4) COMP-3</c> item stand in for an <c>X(6)</c> key and be compared on an incommensurable basis;
+    /// b) 2. and b) 3. are addressed by their printed path on <c>SR-14.9.41.3-6</c>.
     /// <para>b) 1. also requires the key to be <i>"defined without the SOURCE phrase"</i>: a SOURCE-form key
     /// (kb/Work PB1099) has no data item of its own to coincide with, and <see cref="KeyIndexAtOffset"/> passes
     /// over it — the same exclusion START's §2023:14.9.41.3 SR6a and READ's §2023:14.9.30.3 SR11 get, since a SOURCE-form
@@ -205,8 +204,8 @@ internal static class FileKeyMatching
     /// Class comes from the ONE §2023:8.5.2.1 Table-2 classifier (<see cref="IntrinsicArgumentRules.ClassOfItem"/>),
     /// never a second copy of that table, and category from the ONE spelling of a Table 2 category
     /// (<see cref="ItemCategory.CategoryName(PicInfo)"/>), which tells alphanumeric-edited and national-edited from
-    /// the plain categories the model folds them into (kb/Work PB850: compared as a bare <see cref="PicCategory"/>,
-    /// an alphanumeric-edited operand passed as the same category as an alphanumeric key).</summary>
+    /// the plain categories the model folds them into (compared as a bare <see cref="PicCategory"/>,
+    /// an alphanumeric-edited operand would pass as the same category as an alphanumeric key).</summary>
     private static bool SameClassCategoryUsage(DataItem operand, DataItem key) =>
         IntrinsicArgumentRules.ClassOfItem(operand) == IntrinsicArgumentRules.ClassOfItem(key)
         && CategoryOfItem(operand) == CategoryOfItem(key)
@@ -226,8 +225,8 @@ internal static class FileKeyMatching
     /// <summary>The item's USAGE (ISO §2023:13.18.60), through THE ONE §2023:8.5.2.1 usage reader
     /// (<see cref="ItemCategory.UsageOf"/>): the PICTURE's resolved usage for an elementary item, the as-if
     /// PICTURE's for a bit / national group, and DISPLAY for an alphanumeric group — "An alphanumeric group item
-    /// is treated as though it had a usage of display" (kb/Work PB411's sibling sweep; the former
-    /// <c>?? item.OwnUsage</c> gave <c>01 G USAGE COMP.</c> the answer BINARY, which §2023:13.18.60.4 GR1 settles
+    /// is treated as though it had a usage of display" (falling back to <c>item.OwnUsage</c>
+    /// would give <c>01 G USAGE COMP.</c> the answer BINARY, which §2023:13.18.60.4 GR1 settles
     /// outright — "Unless the GROUP-USAGE clause is also specified or implied, the USAGE clause applies only to
     /// each elementary item in the group and not to the group itself"). The tail
     /// survives for the group kinds §2023:3.11 excludes from "alphanumeric group item", where the standard states no

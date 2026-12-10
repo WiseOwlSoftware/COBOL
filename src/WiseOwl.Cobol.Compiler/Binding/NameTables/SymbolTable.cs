@@ -18,8 +18,8 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// <list type="bullet">
 /// <item>§2023:8.4.6.2.1 rule 3a / §2023:11.7.4 GR5 — a method-local name REPLACES (never unions with) the object/program
 /// name: a lookup consults the scope's method overlay FIRST and falls through to the global maps only when the
-/// overlay has NO entry for the name. ⛔ §2023:11.7.4 GR5 VERBATIM, re-derived on this tree (kb/Work PB467 doubted
-/// it after probing for wording GR5 does not use): "If a given user-defined word is defined in the data division
+/// overlay has NO entry for the name. ⛔ §2023:11.7.4 GR5 VERBATIM, re-derived on this tree (GR5 uses no wording beyond the quote
+/// below): "If a given user-defined word is defined in the data division
 /// of this method definition and in the data division of the containing object definition, the use of that word
 /// in this method refers to the declaration in this method. The declaration in the containing object definition
 /// is inaccessible to this method." The rule is real, it is this clause, and it says exactly what this table
@@ -30,7 +30,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// <item>§2023:11.7.4 GR5 index privacy — a method-local index-name has its OWN cell, never the shared global one.</item>
 /// <item>§2023:8.4.6.2.1 GR3 for a CONTAINED program — the unit map holds its own names and every container's global
 /// names, each at its nesting depth, and <see cref="NearestDeclaring{T}"/> narrows a qualified candidate set to the
-/// nearest declaring source element (kb/Work PB1047 / PB1243).</item>
+/// nearest declaring source element.</item>
 /// </list>
 /// <para>Backed by the owning <see cref="DataBinder"/>'s live name maps (the P6 Step-7a wrapper stage — no data
 /// moves; <c>SymbolTableBuilder</c>-owned storage is deferred to P7 per the phase doc). One table per binder:
@@ -134,7 +134,7 @@ public sealed class SymbolTable
     }
 
     /// <summary>Each METHOD's own tables of every name class, by its name scope, and the one answer to whether a method declares
-    /// a word (<see cref="NameTables.MethodTiers"/>; kb/Work PB6275).</summary>
+    /// a word (<see cref="NameTables.MethodTiers"/>).</summary>
     internal MethodTiers MethodTiers { get; } = new();
 
     /// <summary>The one enumeration of the name set's classes and its resolver (<see cref="NameTables.NameSet"/>).</summary>
@@ -150,7 +150,7 @@ public sealed class SymbolTable
     /// (<see cref="TryResolveUnqualified"/>; <see cref="DataNameCandidates"/>, which applies the qualifier walk and passes the
     /// survivors): <see cref="NearestDeclaring{T}"/> keeps the survivors of the nearest declaring source element, and that tier
     /// stands only when no declaration of ANOTHER class of §1985:X.1.3.8.2 GR1's set, reached by the written
-    /// <paramref name="qualifiers"/>, is nearer (<see cref="NearestInNameSet"/>, kb/Work PB5975): "If the name is declared in
+    /// <paramref name="qualifiers"/>, is nearer (<see cref="NearestInNameSet"/>): "If the name is declared in
     /// program B, the object in program B is the referenced object" (GR3a), whatever class B declares it as. A nearer report entry,
     /// condition-name, file-name or report-name, index-name, cd-name,
     /// constant-name or CAPACITY register leaves NO survivor; the caller then meets an unidentified reference and its own verdict
@@ -167,7 +167,7 @@ public sealed class SymbolTable
 
     /// <summary>The condition-name twin of <see cref="NearestDeclaringData"/>: the nearest declaring source element's
     /// condition-names, or none when a declaration of another class of the spelling is declared nearer
-    /// (<see cref="NearestInNameSet"/>, kb/Work PB4196, PB4219, PB4432, PB5975). The CAPACITY register is the one class not asked
+    /// (<see cref="NearestInNameSet"/>). The CAPACITY register is the one class not asked
     /// here: it has ONE lookup, which judges the written reference (<c>CapacityRegisterReferenceDriftTests</c>), and
     /// <c>ConditionBinder.ConditionOf</c> asks that one of a condition-name. The caller's own verdict then says what the name is
     /// declared as.</summary>
@@ -184,8 +184,7 @@ public sealed class SymbolTable
     /// <summary>Is <see cref="NearestDeclaringConditions"/>' empty answer for <paramref name="candidates"/> (the
     /// level-88s the written <paramref name="qualifiers"/> reach) the work of an ordinary DATA ITEM of the spelling
     /// declared in a nearer source element (ISO §2023:8.4.6.2.1 GR3a)? A condition-only position then meets a reference that
-    /// names a data item, which is neither a misqualified condition-name nor an undeclared one (kb/Work PB4219 review
-    /// R1-1).</summary>
+    /// names a data item, which is neither a misqualified condition-name nor an undeclared one.</summary>
     private bool NearerDataItemHidesConditions(List<Condition88> candidates, string name, IReadOnlyList<string> qualifiers)
     {
         var tier = DataNames.NearestDeclaring(candidates, static c => c.Parent);
@@ -262,9 +261,9 @@ public sealed class SymbolTable
 
     /// <summary>§2023:13.18.38.3 SR30, "Data-name-3 shall not be defined elsewhere in the source element": whether a register named
     /// <paramref name="name"/> on <paramref name="table"/> duplicates a data-name of its source element (this element's own, or the
-    /// method's when the table is a method's, kb/Work PB3165) or the register of another written entry
+    /// method's when the table is a method's) or the register of another written entry
     /// (<see cref="CapacityRegisterNames.DuplicatesRegister"/>). A container's GLOBAL name is defined in ANOTHER source element, which
-    /// this element's declaration hides (§2023:8.4.6.2.1 GR3; kb/Work PB3766 review R2-1). A question across two classes, so the
+    /// this element's declaration hides (§2023:8.4.6.2.1 GR3). A question across two classes, so the
     /// element's table asks it.</summary>
     internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table) =>
         DataNames.DeclaresInElement(name, method) || CapacityRegisters.DuplicatesRegister(method, name, table);
@@ -288,8 +287,7 @@ public sealed class SymbolTable
     /// reads, never the token's text a second time.</para>
     /// <para>A name is ONE word, and a COBOL word is one token (<c>cobolWord</c> in CobolWords.g4), so the key is that token's
     /// text. A context of several tokens is no name and denotes nothing: its <c>GetText()</c> glues the tokens, so
-    /// <c>A - B</c> would read as the file-name <c>A-B</c> and <c>F OF G</c> as <c>FOFG</c> (kb/Work PB2040, PB5932 review
-    /// round 1). The rule lives here, once, so no caller can hand the table a glued text. A REFERENCE RULE's context is the
+    /// <c>A - B</c> would read as the file-name <c>A-B</c> and <c>F OF G</c> as <c>FOFG</c>. The rule lives here, once, so no caller can hand the table a glued text. A REFERENCE RULE's context is the
     /// exception, and its class reads the words from its children: a REPORT SECTION name (<see cref="NameReading.Context"/>), and
     /// a procedure-name (<c>ProcedureNames.ProcedureWords</c>).</para>
     /// </summary>
@@ -316,7 +314,7 @@ public sealed class SymbolTable
     /// <summary>
     /// THE lookup of a written PROCEDURE-NAME from <paramref name="site"/>, where it is written (its method and its containing
     /// section), which scopes its resolution (<see cref="ProcedureNames.ProcedureNamed"/>): a paragraph, a section, or, when the name denotes
-    /// several, their candidates (the reference reports them, kb/Work PB466, and records no occurrence), as the closed answer
+    /// several, their candidates (the reference reports them, and records no occurrence), as the closed answer
     /// <see cref="ProcedureIdentification"/> (DESIGN-architecture-review.md section 8.5). <paramref name="report"/> is
     /// <see cref="Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s.
     /// </summary>
@@ -334,7 +332,7 @@ public sealed class SymbolTable
     internal bool DeclaresProcedureName(string name) => Procedures.Declares(name, _data.ActiveScope.Method);
 
     /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive
-    /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second
+    /// made of the token (<see cref="FunctionWord.Name"/>: resolved once, from the token, never from its text a second
     /// time), or of the text for a word inside a token.</summary>
     private CobolName FunctionKey(WrittenWord written) =>
         NameKeys.Key((written.Start == 0 && written.Length == written.Token.Text.Length
@@ -384,7 +382,7 @@ public sealed class SymbolTable
 
     /// <summary>The file the written file-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the file-name class, its occurrence recorded when
     /// <paramref name="report"/> is true. The typed file-name question, so a caller outside the binding layer (the flag pass of
-    /// compiler.validation) names no compiler.symbols type (kb/Work PB6173; docs/rearchitecture/architecture-edges.json).</summary>
+    /// compiler.validation) names no compiler.symbols type (docs/rearchitecture/architecture-edges.json).</summary>
     internal FileModel? IdentifyFile(Antlr4.Runtime.ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
         => Identify(written, NameClasses.File, report, reach)?.Symbol;
 
@@ -523,11 +521,10 @@ public sealed class SymbolTable
     /// <para>⛔ IT RETURNS THE CANDIDATE SET, NOT A WINNER, because §2023:8.4.2.2.1 makes the number of survivors the whole answer:
     /// "uniqueness shall be established through qualification for each user-defined name explicitly referenced". One survivor
     /// resolves; zero or several is a resolution FAILURE the caller reports. A caller that took the first survivor would be
-    /// substituting declaration order for the standard's uniqueness requirement, which is exactly what the file-clause lookups did (a
-    /// bare <c>ByName[n][0]</c>) until PB489.</para>
-    /// <para>⛔ ONE RULE FOR THE UNQUALIFIED AND THE QUALIFIED REFERENCE (kb/Work PB5932's dated file <c>2026-11-19-step-6b-r1</c>, its
-    /// lead, decided here). An unqualified name used to be <c>TryResolveUnqualified</c>'s set and a qualified one this walk's, which
-    /// also drops a set of lapsed type-declaration members alone and drops a repeated candidate. The two answers are one: with no
+    /// substituting declaration order for the standard's uniqueness requirement, which is exactly what a
+    /// bare <c>ByName[n][0]</c> lookup does.</para>
+    /// <para>⛔ ONE RULE FOR THE UNQUALIFIED AND THE QUALIFIED REFERENCE. A separate <c>TryResolveUnqualified</c> set for an unqualified name
+    /// would differ from this walk's, which also drops a set of lapsed type-declaration members alone and drops a repeated candidate. The two answers are one: with no
     /// qualifier the walk keeps every candidate, a candidate list is never a lapsed member alone (<see cref="TryResolve"/>'s list is the
     /// spelling's storage definitions, never empty, with the members that lapse beside them, <see cref="WithLapsedTypeMembers"/>), and
     /// the multimap holds each item once. So an unqualified reference reads the table's list as it stands (no copy: section 9's
@@ -552,7 +549,7 @@ public sealed class SymbolTable
             if (survivors.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
         }
         // §2023:8.4.6.2.1 GR3 AFTER qualification (§2023:8.4.6.2.1 GR1 applies "the normal rules for qualification" over the whole set first): the
-        // survivors of the nearest declaring source element (kb/Work PB1047 / PB1243), and none when a report entry of a nearer source
+        // survivors of the nearest declaring source element, and none when a report entry of a nearer source
         // element is the referenced item.
         var tier = NearestDeclaringData(survivors, name, quals);
         // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME: its
@@ -562,8 +559,7 @@ public sealed class SymbolTable
         // WITH the items and resolves to none, and only beside one: a name the report section alone declares is the report-item
         // refusal's (ReportSectionBinder.ReportEntryReferenceRefused).
         int reportEntries = tier.Count == 0 ? 0 : ReportEntriesInTier(new NameCandidates<DataItem>(tier), name, quals);
-        // ⛔ AT COBOL-85 A CONDITION-NAME OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER NAME OF THE SAME DISJOINT SET (kb/Work
-        // PB5972, §1985:IV.4.2.2.1.1): counted with the items as the report entries are, so `DISPLAY X` over a data item X and a
+        // ⛔ AT COBOL-85 A CONDITION-NAME OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER NAME OF THE SAME DISJOINT SET (§1985:IV.4.2.2.1.1): counted with the items as the report entries are, so `DISPLAY X` over a data item X and a
         // level-88 X is nonunique (SRL2.1); `X OF R2` that reaches the data item alone is not.
         int conditionNames = tier.Count == 0 ? 0 : ConditionNamesRivalingData(name, quals, scope, _data.State.Forest.DeclaringDepth(tier[0]));
         return new NameCandidates<DataItem>(tier, reportEntries, conditionNames);
@@ -572,7 +568,7 @@ public sealed class SymbolTable
     /// <summary>How many report entries the written reference also reaches in the SAME source element as
     /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>NameSet.NearestInNameSet</c>): a
     /// report entry is a data-name §2023:8.4.2.2.3 SR1 counts with the ordinary ones ("uniqueness shall be established through a
-    /// sequence of qualifiers"; kb/Work PB3232, PB3767 review R1-2), so the ambiguity's wording counts it too. It answers and
+    /// sequence of qualifiers"), so the ambiguity's wording counts it too. It answers and
     /// reports nothing, so it is the table's: <see cref="DataNameCandidates"/> and
     /// <c>NameResolution.ReportUnidentified</c> ask it here.</summary>
     internal int ReportEntriesInTier(NameCandidates<DataItem> dataItems, string name, IReadOnlyList<string> qualifiers)
@@ -650,7 +646,7 @@ public sealed class SymbolTable
     /// specified"), or null when it spells none: inside a METHOD the method's own formals (<paramref name="methodFormals"/>,
     /// §2023:14.9.23.4 GR9), elsewhere the program's or function's (<c>LinkageBinder.Formals</c>). The formals are the source
     /// element's USING operands, so the condition's word is matched against their data-names here, where every comparison of
-    /// names is the table's (section 6.7.1, rule (5)); kb/Work PB133, PB757.</summary>
+    /// names is the table's (section 6.7.1, rule (5)).</summary>
     internal OmittedProbe? FormalSpelled(Antlr4.Runtime.ParserRuleContext written, IReadOnlyList<OoFormal>? methodFormals)
     {
         var key = NameKeys.Key(written.GetText().Trim());
@@ -669,11 +665,10 @@ public sealed class SymbolTable
     /// ⭐ THE LOOKUP OF A WRITTEN CONDITION-NAME (§2023:8.4.2.2.2 Format 2; docs/rearchitecture/DESIGN-listing.md section 6.7.1,
     /// "Step 6b, remainder slice 1"): its §2023:8.4.2.2 candidate set, whose count is the caller's uniqueness verdict
     /// (<c>ConditionBinder.ConditionOf</c> reports it, and records the level-88 a unique reference names for the post-bind
-    /// reader, kb/Work PB6388). Every level-88 of the spelling visible in the active scope (the
+    /// reader). Every level-88 of the spelling visible in the active scope (the
     /// method's own first, §2023:11.7.4 GR5) whose conditional-variable chain carries each written qualifier (§2023:8.4.2.2.3 SR4
-    /// and SR5), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3, kb/Work PB1047), and none when a declaration of
-    /// the spelling in another class of the name set is declared nearer (<see cref="NearestInNameSet"/>, kb/Work PB4196, PB4219,
-    /// PB4432, PB5975),
+    /// and SR5), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3), and none when a declaration of
+    /// the spelling in another class of the name set is declared nearer (<see cref="NearestInNameSet"/>),
     /// or when every survivor is a lapsed type-declaration condition (§2023:8.4.2.2.1 SR4: alone it names nothing to test).
     /// <para>A qualifiable name's identification IS its candidate set, typed and unboxed, as the index-name's is
     /// (<see cref="IdentifyIndexName"/>): the data-names' twin is <see cref="IdentifyDataName"/>. <paramref name="report"/> is
@@ -684,8 +679,8 @@ public sealed class SymbolTable
     {
         var scope = _data.ActiveScope;
         var matches = NearestDeclaringConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(written.Name), written.QualifierWords, scope), written.Name,
-            written.QualifierWords);   // kb/Work PB4196, PB4219, PB4432, PB5975
-        if (matches.TrueForAll(DataBinder.IsTypeDeclarationCondition)) return [];
+            written.QualifierWords);
+            if (matches.TrueForAll(DataBinder.IsTypeDeclarationCondition)) return [];
         if (report && matches is [var one]) RecordData(one, written, report);
         return matches;
     }
@@ -702,7 +697,7 @@ public sealed class SymbolTable
     internal List<Condition88> ConditionTier(WrittenQualifiedName written) =>
         ConditionNames.ConditionTier(NameKeys.Key(written.Name), written.QualifierWords, _data.ActiveScope);
 
-    /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a SEEN FROM A CONDITION-ONLY POSITION (kb/Work PB4219 review R1-1): the written qualifiers
+    /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a SEEN FROM A CONDITION-ONLY POSITION: the written qualifiers
     /// reach a level-88 of the spelling, but an ordinary data item of the spelling declared in a NEARER source element hides it, and
     /// that data item is what the reference names (it survives <see cref="DataNameCandidates"/>, so no report entry or
     /// condition-name nearer still takes the reference from it). "If the name is declared in source element B, the item in source

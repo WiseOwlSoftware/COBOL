@@ -24,7 +24,7 @@ public sealed class PerformFrame
     /// unreachable from a WHEN body: RESUME AT procedure-name in a WHEN is bind-rejected, COBOL1610) — or
     /// <see cref="DispatchResult.NoHandler"/> when neither a WHEN nor WHEN OTHER selects <c>(ec, file)</c>, the one
     /// "nothing selected" value of the protocol every selection path answers in (a handler that ran never answers it,
-    /// <see cref="DispatchResult.RanAHandler"/>; kb/Work PB2723). <c>file</c> is null for a
+    /// <see cref="DispatchResult.RanAHandler"/>). <c>file</c> is null for a
     /// non-I-O condition. <c>fatal</c> is deliberately NOT a parameter: the fatal-vs-nonfatal split (GR20) is
     /// realized by each raise site's own throw idiom, not by the matcher.</summary>
     [GeneratedCodeCallable]

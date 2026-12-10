@@ -175,14 +175,13 @@ public sealed class UdfInvocationTests
     /// <summary>The two PERFORM VARYING OPERAND windows §2023:14.9.28.4 GR12 names — a BY operand (read at every
     /// augment) and an AFTER level's FROM operand (re-read at every outer-augment re-initialization) — BIND,
     /// and carry NO 1509 stage.
-    /// <para>⛔ THIS THEORY USED TO ASSERT THE OPPOSITE, AND THAT IS THE POINT. It pinned
-    /// <c>Assert.False(ok)</c> + COBOL1509 on both rows, green, for source the standard admits — the same
+    /// <para>⛔ THIS THEORY MUST NOT ASSERT THE OPPOSITE, AND THAT IS THE POINT. A pin of
+    /// <c>Assert.False(ok)</c> + COBOL1509 on both rows would be green for source the standard admits — the same
     /// construct the FIRST-level FROM one position over and the UNTIL condition in the same statement both
-    /// accepted, and the diagnostic's own text said the refusal was "an activation cardinality this
+    /// accept, and the diagnostic's own text would call the refusal "an activation cardinality this
     /// implementation does not yet realize", i.e. a capability limit and not a rule. A green test pinning a
-    /// loud stage reads as a DECISION that the refusal is correct
-    /// (feedback_green_test_can_hold_a_gap_open), which is exactly how it survived; the EVALUATE selection
-    /// subject left the same list for the same reason (kb/Work PB394, the Fact below). The operands now ride
+    /// loud stage reads as a DECISION that the refusal is correct; the EVALUATE selection
+    /// subject is outside that list for the same reason (the Fact below). The operands ride
     /// <c>BoundUdfEvaluatedExpr</c>, the expression twin of the carrier the conditions already used, and the
     /// RUN-TIME cardinality proof — one activation per setting/augmenting operation — is the
     /// <c>pb437_varying_operand_windows</c> golden.</para></summary>
@@ -202,7 +201,7 @@ public sealed class UdfInvocationTests
     /// inline (one render already IS one evaluation); more than one materializes it into the intermediate result
     /// item, so the activation count is one either way. The RUN-TIME cardinality proof is the
     /// <c>pb394_sending_value_evaluated_once</c> golden at four editions; this fact is the compile-clean half,
-    /// and it is what the removed 1509 row used to deny.</summary>
+    /// and it is what a 1509 row would deny.</summary>
     [Fact]
     public void EvaluateValueSubject_HoistsToStatementScope_NoResidue()
     {
@@ -279,8 +278,8 @@ public sealed class UdfInvocationTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
     }
 
-    /// <summary>Two FUNCTION-ID definitions with one name. ⛔ The DIAGNOSTIC CHANGED with kb/Work PB660 and the
-    /// old one was citing the wrong clause: COBOL1508 keyed on the declared WORD and cited §2023:8.4.6.6, the
+    /// <summary>Two FUNCTION-ID definitions with one name. ⛔ The diagnostic is COBOL2213, not
+    /// COBOL1508, which keys on the declared WORD and cites §2023:8.4.6.6, the
     /// scope of function-prototype-NAMES, which says nothing about uniqueness. What makes THIS pair illegal is
     /// that both definitions externalize one name — §2023:8.3.2.2: "Except for method-names and property-names,
     /// when two or more source elements identify something with the same externalized name, they refer to the
@@ -476,8 +475,7 @@ public sealed class UdfInvocationTests
     /// alphanumeric, numeric-edited, national, FLOAT, BOOLEAN, INDEX, data POINTER, and groups of every shape
     /// (character image, binary leaf, internal REDEFINES, OCCURS DEPENDING, strongly typed). The runtime
     /// behavior is the udf_returning_categories and udf_returning_every_category goldens; this theory pins that no
-    /// category is refused (kb/Work PB1419 deleted the per-shape COBOL1510 residue list this test used to pin
-    /// GREEN — a green test holding a gap open). <paramref name="consumer"/> is the one statement that reads the
+    /// category is refused, so no per-shape COBOL1510 residue list exists. <paramref name="consumer"/> is the one statement that reads the
     /// result in the way its class admits (DISPLAY is not a reader of a pointer or an index).</summary>
     [Theory]
     [InlineData("ALN", "01 L-R PIC X(4).", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
@@ -847,7 +845,7 @@ public sealed class UdfInvocationTests
 
     /// <summary>A function prototype of the user-defined function UDFDBL, ahead of every unit (ISO §2023:10.6.2 SR1): what a
     /// REPOSITORY <c>FUNCTION UDFDBL</c> entry names when the group has no definition of it (§2023:12.3.8.4 GR11b); a specifier
-    /// nothing answers is REPO-1, kb/Work PB2103).</summary>
+    /// nothing answers is REPO-1).</summary>
     private const string UdfdblPrototype = """
         IDENTIFICATION DIVISION.
         FUNCTION-ID. UDFDBL IS PROTOTYPE.

@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
-/// ⛔ PLACEMENT (a): AN EXPANSION IN AN ASSEMBLY OF ITS OWN (ISO §2023:9.3.12; DESIGN-external-repository §10.5, §7.2; kb/Work PB2104). An
+/// ⛔ PLACEMENT (a): AN EXPANSION IN AN ASSEMBLY OF ITS OWN (ISO §2023:9.3.12; DESIGN-external-repository §10.5, §7.2). An
 /// expansion whose code names no class or interface of the expanding group is compiled apart: "as its OWN compilation — the skeleton's
 /// recorded source under its recorded state, the referenced assemblies as references — into <c>&lt;externalized name&gt;.dll</c> beside
 /// the group's output". That is exactly what this does: the expansion's text (the skeleton's tokens with the header renamed and each
@@ -28,7 +28,7 @@ internal static class ExpansionAssemblies
     /// <summary>What <see cref="Write"/> produced: the files written, and either the errors of the compilation that failed (with the
     /// generated C# of that compilation, null when it reached none, and <paramref name="Failure"/>, the outcome that compilation
     /// reached, which the group's result takes as its own: an expansion whose assembly the host refuses is OutputNotWritable, not a
-    /// backend error; kb/Work PB4502 review R2-1) or none (<paramref name="Failure"/> is then Success), with the warnings of every
+    /// backend error) or none (<paramref name="Failure"/> is then Success), with the warnings of every
     /// compilation that ran of the text of a skeleton read from the repository (one of a skeleton written in the group is the group's to
     /// report, <see cref="Write"/>). <paramref name="Diagnostics"/> holds the record of every diagnostic of <paramref name="Errors"/>
     /// and <paramref name="Warnings"/> that has one (each line of them is its record's <see cref="Diagnostic.Render"/>; the other lines name
@@ -42,7 +42,7 @@ internal static class ExpansionAssemblies
     /// file, line and column (<see cref="AtTheEntry"/>), where the group's own report prints a diagnostic about the text of an expansion of a
     /// skeleton it read from the repository (<c>DiagnosticRegion.ReportedAt</c>) — and never at the throw-away file its text was compiled from,
     /// which is gone by the time the user reads it. Who answers for the text's WARNINGS is the region's rule
-    /// (<c>DiagnosticRegion</c>; kb/Work PB4469, PB4483): for a skeleton read from the repository this compilation does, under the state the
+    /// (<c>DiagnosticRegion</c>): for a skeleton read from the repository this compilation does, under the state the
     /// skeleton was published with, and once it has reported <paramref name="edition"/> withdraws what the group's bind of the same text raised
     /// (<c>EditionContext.WithdrawWarningsOf</c>); for a skeleton written in the group the group does, where the user wrote it, under the same
     /// state, and this compilation's warnings are those facts a second time, so they are not reported. Errors are always reported. A
@@ -77,7 +77,7 @@ internal static class ExpansionAssemblies
                     ReferencePaths: references, RepositoryCheck: false, Suppress: options.Suppress,
                     ConformanceChecking: options.ConformanceChecking) { PublishAs = placement.Identity, ClientWritten = ClientWrittenTokens.OfTexts(clientWritten) },
                     backend);
-                // Who answers for the text's warnings (DiagnosticRegion; kb/Work PB4469, PB4483): the text of a skeleton read from the
+                // Who answers for the text's warnings (DiagnosticRegion): the text of a skeleton read from the
                 // repository is this compilation's, reported at the entry, and the group's bind of it withdraws what it raised; the text
                 // of a skeleton written in the group is the user's own, which the group has reported where the user wrote it, under the
                 // same state, so this compilation's report of it would be the same facts a second time.
@@ -118,7 +118,7 @@ internal static class ExpansionAssemblies
 
     /// <summary>A diagnostic of the compilation of the text of expansion <paramref name="expansion"/>, reported where the expansion was
     /// asked for: <paramref name="requestedAt"/> replaces the position in <paramref name="temp"/> (a line of text the user never wrote, in a
-    /// file that no longer exists), a diagnostic that names no position takes it, and the expansion is named after the message so the
+    /// file that is gone by then), a diagnostic that names no position takes it, and the expansion is named after the message so the
     /// text it concerns can be found. A diagnostic located elsewhere (a Roslyn diagnostic of the generated C#) keeps its location; a
     /// remaining mention of <paramref name="temp"/> in its message becomes the expansion's name.</summary>
     internal static Diagnostic AtTheEntry(Diagnostic diagnostic, string temp, string expansion, SourceLocation requestedAt)

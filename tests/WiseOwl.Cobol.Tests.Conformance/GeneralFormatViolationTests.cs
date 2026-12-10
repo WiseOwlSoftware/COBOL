@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The 42 conformance CLAIMS the deleted legacy <c>Overlenient/</c> suite made by NAME and never measured — every
-/// body was <c>{ }</c> (kb/Work PB387; <c>VacuousTestDriftTests</c> now fails on that shape). Each claim
+/// body was <c>{ }</c> (<c>VacuousTestDriftTests</c> fails on that shape). Each claim
 /// <c>Rejects_&lt;construct&gt;</c> is written here as the spelling its name describes, with the verdict computed
 /// from the statement's printed general format and the metalanguage that reads it: §2023:5.2.6.2 (only BRACKETED
 /// portions may be omitted), §2023:5.2.6.3 ("one of the alternatives contained within the braces shall be explicitly
@@ -26,20 +26,17 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>Each refused row names the code the compiler gives today. Several are the bare parse code COBOL0001
 /// ("cannot parse construct" / "unexpected") rather than a code that names the rule; a change that names the rule
 /// instead updates the row's code, which is the point of pinning it. The rows that repeat or misplace a phrase
-/// (PBGF03, 05, 18, 21, 24, 27, 36) drew COBOL0307 "A period may be missing" until kb/Work PB3832's review, then
-/// the bare COBOL0001 (a period was expected after the complete statement, but none written there lets the stray
-/// phrase word follow), and since kb/Work PB906 they draw COBOL2269: the statement ENDS before a phrase no general
+/// (PBGF03, 05, 18, 21, 24, 27, 36) draw COBOL2269, not COBOL0307 "A period may be missing" or the bare COBOL0001 (a
+/// period is expected after the complete statement, but none written there lets the stray phrase word follow): the statement ENDS before a phrase no general
 /// format of it prints there (ISO §2023:5.2.1), named with the statement whose own syntax prints the word (the IF of a
-/// second ELSE, PBGF05). PBGF15 and PBGF38 are COBOL2269 for another reason (§2023:14.5.3.3, kb/Work PB3830). Since kb/Work
-/// PB3428 and PB3861 the rows whose token stands where the parse expects only nameable elements, or a literal of
+/// second ELSE, PBGF05). PBGF15 and PBGF38 are COBOL2269 for another reason (§2023:14.5.3.3). The rows whose token stands where the parse expects only nameable elements, or a literal of
 /// another category, draw COBOL5506 naming what is expected there: OPEN F1 expects EXTEND, I-O, INPUT or OUTPUT (PBGF40),
-/// PERFORM VARYING … BY 1 expects UNTIL (PBGF12), CALL … RETURNING 5 expects no literal (PBGF23, which drew the
-/// guess COBOL0308 "a data-name is expected here"). Since kb/Work PB4301 a reserved word where an operand is due draws
+/// PERFORM VARYING … BY 1 expects UNTIL (PBGF12), CALL … RETURNING 5 expects no literal (PBGF23, not the
+/// guess COBOL0308 "a data-name is expected here"). A reserved word where an operand is due draws
 /// COBOL5506 naming the operand: PBGF25 (SET TO), PBGF32 (the USING of MERGE), PBGF34 (WRITE … FROM), PBGF37 (READ … INTO)
-/// and PBGF42 (the second mode of OPEN). Since kb/Work PB4133 every refused row draws exactly ONE
-/// diagnostic: PBGF04, 07 and 10 (a statement where the IF, WHEN or UNTIL operand is required) drew a false COBOL2072
-/// after the true COBOL0001, and PBGF32 a second one at the GIVING, when ANTLR's single-token deletion repaired the
-/// wrong element.</para>
+/// and PBGF42 (the second mode of OPEN). Every refused row draws exactly ONE
+/// diagnostic: PBGF04, 07 and 10 (a statement where the IF, WHEN or UNTIL operand is required) draw no false COBOL2072
+/// after the true COBOL0001, and PBGF32 no second one at the GIVING, whatever element ANTLR's single-token deletion repairs.</para>
 /// </summary>
 public sealed class GeneralFormatViolationTests
 {

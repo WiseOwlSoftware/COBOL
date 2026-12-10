@@ -35,9 +35,8 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// <summary>The COMPILATION-scoped WHEN-COMPILED stamp (§2023:15.99.3 RV2) — captured ONCE per
     /// <see cref="ProgramEmitter"/> (one compilation of one run unit), so every unit of the run unit — the
     /// containing compilation unit and its contained source units alike — bakes the SAME constant (r2's second
-    /// sentence), while the next compilation in the same process gets a FRESH capture (kb/Work PB120: a
-    /// process-static Lazy handed every subsequent compilation the FIRST one's timestamp). Read LAZILY (kb/Work
-    /// PB985): the clock is consulted only by a compilation that renders WHEN-COMPILED, so only that compilation's
+    /// sentence), while the next compilation in the same process gets a FRESH capture (a
+    /// process-static Lazy would hand every subsequent compilation the FIRST one's timestamp). Read LAZILY: the clock is consulted only by a compilation that renders WHEN-COMPILED, so only that compilation's
     /// output — and its recorded inputs — depend on when it ran.</summary>
     public string WhenCompiledStamp => whenCompiledStamp.Value;
 
@@ -49,7 +48,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 
     /// <summary>The METHOD OPTIONS override of the code now emitted (ISO §2023:11.9.4 GR1): a method's own OPTIONS model,
     /// which <c>OoEmitter.EmitMethod</c> pushes over the unit's (<see cref="ConfigurationFacts.Options"/>) around the
-    /// method's LOCAL-STORAGE initializers (kb/Work PB1215) and its whole body (kb/Work PB2296: the arithmetic mode and the
+    /// method's LOCAL-STORAGE initializers and its whole body (the arithmetic mode and the
     /// intermediate rounding the renderers read) — the emitter's own scope, as <see cref="ProcedureBindState.Options"/>
     /// is the statement binder's. <see cref="CurrentOptions"/> reads it.</summary>
     public Scoped<OptionsModel> Options { get; } = new();
@@ -59,13 +58,13 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options).InForce(NativeArithmeticOperation.Over(false));
 
     /// <summary>Whether the statement now emitted performs an operation with a native operand under ARITHMETIC IS STANDARD
-    /// (kb/Work PB5648): <c>StatementEmitter.EmitStatement</c> pushes the flag the binder stamped
+    ///: <c>StatementEmitter.EmitStatement</c> pushes the flag the binder stamped
     /// (<see cref="BoundStatement.NativeArithmeticOperation"/>), so the renderers read the arithmetic the binder bound the
     /// statement under through <see cref="CurrentOptions"/> (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
     public Scoped<bool> NativeArithmeticOperation { get; } = new();
 
     /// <summary>Puts in force the arithmetic the binder decided for the operation <paramref name="e"/> is
-    /// (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr.NativeArithmeticOperation"/>, kb/Work PB5648 review R1-1): a statement whose operations disagree
+    /// (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr.NativeArithmeticOperation"/>): a statement whose operations disagree
     /// renders each by its own arithmetic (§2002:8.8.1.3). Null for an expression that is no operation of its own.</summary>
     public Scoped<bool>.RestoreScope? InOperationArithmetic(WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr e) =>
         e.NativeArithmeticOperation is { } native ? NativeArithmeticOperation.Push(native) : null;
@@ -73,7 +72,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// <summary>The method scope pushed over the unit's element (<see cref="EnterElement"/>).</summary>
     private readonly Scoped<ElementEmissionScope> _element = new();
 
-    /// <summary>⛔ THE FACTS OF THE SOURCE ELEMENT WHOSE CODE IS NOW EMITTED (kb/Work PB6335): the method's, while
+    /// <summary>⛔ THE FACTS OF THE SOURCE ELEMENT WHOSE CODE IS NOW EMITTED: the method's, while
     /// <c>OoEmitter.EmitMethod</c> emits its body, else the unit's own, which <c>ProgramEmitter.BeginUnit</c> made with this
     /// context, so no fact of the element emitted before it can be read here.</summary>
     public ElementEmissionScope Element => _element.Over(unitElement);
@@ -83,7 +82,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     public Scoped<ElementEmissionScope>.RestoreScope EnterElement(ElementEmissionScope element) => _element.Push(element);
 
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
-    /// METHOD's (kb/Work PB1215). <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>
+    /// METHOD's. <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>
     /// never list a method's LOCAL-STORAGE (it binds into the method's own <c>Binding.LocalRoots</c>), so the §2023:11.9.10.4
     /// GR2 section selection of OPTIONS INITIALIZE could never select one. <c>OoEmitter.EmitMethod</c> sets this
     /// around the method's LOCAL-STORAGE initializers and restores it; null everywhere else.</summary>
@@ -93,13 +92,13 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// context of one generated module, so minted temporaries never collide across units.</summary>
     public NameAllocator Names { get; } = names;
 
-    /// <summary>The RUN-UNIT-scoped table of §2023:8.5.1.12 atom arrays (kb/Work PB2690) — the SAME instance rides every per-unit
+    /// <summary>The RUN-UNIT-scoped table of §2023:8.5.1.12 atom arrays — the SAME instance rides every per-unit
     /// context of one generated module, and states each distinct array once as a static field instead of allocating it at
     /// every execution of the statement that names it.</summary>
     public GroupAtomTable Atoms { get; } = atoms;
 
     /// <summary>⛔ ONE EVALUATION, N STORES — the emitter half of every "… is stored in each data item referenced
-    /// by identifier-N <b>in the order specified</b>" rule (kb/Work PB394). ISO §2023:14.9.39.4 GR12 / GR14 / GR16 /
+    /// by identifier-N <b>in the order specified</b>" rule. ISO §2023:14.9.39.4 GR12 / GR14 / GR16 /
     /// GR18 each state it for a SET format: the address is "identified" once and then stored into every receiver,
     /// with only the RECEIVER's item identification repeated ("done immediately before the value of that data
     /// item is changed"). Declaring the sender's value in a local is what makes the emitted code say that;
@@ -126,7 +125,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// for the text (<see cref="SendOnce"/>) and the tree (<c>SetNodes</c>).</summary>
     public string SendOnceName(string stem) => $"__{stem}{Names.NextStoreTmp()}";
 
-    /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803, owner decision 2026-09-09;
+    /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803;
     /// Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b) — the CLI's <c>--sign-encoding</c>, read from the ONE
     /// per-compilation context the driver set it on. EVERY emitted <c>NumProfile</c>
     /// (<c>NumProfileTree.Of</c>) and every emitted signed class condition
@@ -135,14 +134,14 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// each read storage by their own convention, exactly as two vendors' programs do.</summary>
     public SignEncoding SignEncoding => Data.SignEncoding;
 
-    /// <summary>⛔ THE FORM THE COMPILATION'S DISPLAY STATEMENTS GIVE A NUMERIC OPERAND (kb/Work PB3505, owner decision
-    /// PB3467; ISO §2023:14.9.11.4 GR1, Annex A.1 item 56) — the CLI's <c>--numeric-display</c>, read from the ONE
+    /// <summary>⛔ THE FORM THE COMPILATION'S DISPLAY STATEMENTS GIVE A NUMERIC OPERAND (owner decision
+    /// kb/Work PB3467; ISO §2023:14.9.11.4 GR1, Annex A.1 item 56) — the CLI's <c>--numeric-display</c>, read from the ONE
     /// per-compilation context the driver set it on. Read by <c>AcceptDisplayEmitter</c> alone: it reaches DISPLAY's
     /// device conversion and no other character rendering of a numeric item (MOVE's is §2023:14.9.25.4 GR6's).</summary>
     public NumericDisplayForm NumericDisplay => Data.NumericDisplay;
 
     /// <summary>The trailing collation argument for collated comparison renders — <c>", __COLLATE"</c> (the program's
-    /// ONE <c>CobolCollation</c> carrier — a literal-phrase table or a LOCALE sequence, kb/Work PB101) when a
+    /// ONE <c>CobolCollation</c> carrier — a literal-phrase table or a LOCALE sequence) when a
     /// PROGRAM COLLATING SEQUENCE is active (ISO §2023:12.3.6.4 GR11 — relation and condition-name comparisons), else empty
     /// (the native two-argument <c>CobolString.Compare</c> overload).</summary>
     public string CollateArg => Data.Configuration.Collating is null ? "" : $", {ObjectComputerEmit.ProgramCollation}";
@@ -163,7 +162,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// reorders '0' and '1' invert a boolean test.
     /// <para>⛔ BOTH operands, always. A comparison's rule is not a property of one side: §2023:8.8.4.2.5 makes a
     /// numeric-DISPLAY operand compared with an alphanumeric one an ALPHANUMERIC comparison, so asking only the
-    /// numeric side returns "no sequence" and silently drops the PROGRAM COLLATING SEQUENCE (kb/Work PB741 — NIST
+    /// numeric side returns "no sequence" and silently drops the PROGRAM COLLATING SEQUENCE (NIST
     /// NC215A `IF NINE-DU-9V0-1 &lt; SPACE`). Pass each item's OPERAND picture's (<c>DataItem.OperandPic</c>)
     /// category, so a bit / national GROUP is classified as the elementary operand §2023:13.18.29.4 GR1b/GR2b makes
     /// it; a figurative constant has no category of its own and takes its context's (§2023:8.3.3.6.4 GR1).</para></summary>
@@ -179,7 +178,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// mask (named arguments, composing after any <c>blankWhenZero:</c>): the mask's currency STRING when it is
     /// not the single character <c>$</c> (ISO §2023:12.3.7.4 GR13 — the mask itself is canonical, its symbol already
     /// <c>$</c>; <c>PictureAnalyzer</c> recorded the string on <see cref="PicInfo.CurrencyString"/>, so a unit with
-    /// SEVERAL currency signs edits each item with ITS string — kb/Work PB60 / AR-15.68.3-3) and DECIMAL-POINT IS
+    /// SEVERAL currency signs edits each item with ITS string — AR-15.68.3-3) and DECIMAL-POINT IS
     /// COMMA when set (GR14). Empty under the default config, so the generated code of an ordinary program is
     /// unchanged. The ONE producer of these arguments — used by the orchestrator's MOVE/arithmetic edited stores,
     /// ACCEPT/STRING's edited receivers and the renderer's DeEdit, over BOTH numeric-edited forms (fixed-point
@@ -188,12 +187,12 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// <para>⛔ It also carries the item's PICTURE EDITING rules (<see cref="RuntimeApi.EditsArg"/>). They were a
     /// SEPARATE suffix every caller had to remember to append, and the two floating-point arms were exactly the
     /// callers that did not — harmless only while COBOL1658 refused every EDITING phrase on that form; once the
-    /// IS form is admitted (§2023:13.18.40.3 SR12 bars only the FOR form's extended symbols; kb/Work PB866) a dropped
+    /// IS form is admitted (§2023:13.18.40.3 SR12 bars only the FOR form's extended symbols) a dropped
     /// suffix renders the mask LETTER. One producer, so the next edited-store site cannot drop it.</para></summary>
     public string EditCfg(PicInfo? pic) =>
         // A format-2 (LOCALE) item takes NEITHER argument: the currency string is the LOCALE's (§2023:13.18.40.5 GR9)
         // and DECIMAL-POINT IS COMMA has no effect on locale editing (§2023:12.3.7.4 GR14) — and CobolLocaleEdit's
-        // signature has no such parameters, so leaking either is a generated-code CS1739 (PB64 T6).
+        // signature has no such parameters, so leaking either is a generated-code CS1739.
         pic?.LocaleEdit is not null ? ""
         : (pic?.CurrencyString is { } cur
             ? $", currencyString: {CSharpLiteral.Format(cur, quote: true)}" : "")
@@ -222,7 +221,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 /// ENGINE produced — a floating-math function's returned value (§2023:15.4.1: "the characteristics and representation of
 /// the returned value are defined by the implementor"), a non-integer native power (§2023:8.8.1.3: under native arithmetic the method of evaluation is the implementor's) — and not the content
 /// of a floating-point data item or a floating-point carrier literal. The distinction is the lane's whole
-/// question (kb/Work PB1641): an operand "described with usage float-long" brings its expression into IEEE binary64
+/// question: an operand "described with usage float-long" brings its expression into IEEE binary64
 /// (§2023:14.9.2.4 GR4's exemption for ADD, §2023:14.9.44.4 GR4's for SUBTRACT, numeric design D16 for the rest), but a returned value is described with no usage at all, so
 /// beside fixed-point operands nothing licenses binary64 (for ADD / SUBTRACT: "enough places shall be carried so as
 /// not to lose significant digits") and <c>NumericRenderer.CombineCore</c> lifts it to the SDIDI through the
@@ -231,16 +230,16 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 /// dragging <c>13.2</c> into binary64 (where it is 13.199999999999999 and a truncating store gives 17.1 for
 /// <c>13.2 + FUNCTION SQRT(16)</c>).</param>
 /// <param name="Digits">An UPPER BOUND on the decimal digits of the UNSCALED value of an exact (non-<see cref="Dec"/>,
-/// non-<see cref="Real"/>) operand, or 0 when it is not known (kb/Work PB1143 / PB621). The bound is what lets the
+/// non-<see cref="Real"/>) operand, or 0 when it is not known. The bound is what lets the
 /// renderer decide at COMPILE time whether an operation on scaled <see cref="Int128"/> values can leave the
 /// carrier — a product of an N-digit and an M-digit unscaled value is below 10^(N+M) — and fall to the SDIDI,
 /// whose exponent is carried at run time, exactly where it can and never otherwise. Producers that know it set it
 /// (a field read: the PICTURE's digit count; a literal: its digit count; the exact additive, multiplicative and
 /// aligned results derived from those, and a nested quotient's from its operands' bounds); every other producer leaves
 /// it 0, and an operation on it then assumes the bound of the <see cref="Int128"/> that carries it, 39 digits
-/// (<c>PicInfo.CarrierDigitBound</c>, kb/Work PB3538).</param>
+/// (<c>PicInfo.CarrierDigitBound</c>).</param>
 /// <param name="Wide">True when <see cref="Expr"/> is a <c>CobolWide</c>-typed EXACT 256-bit intermediate of the NATIVE
-/// lane (kb/Work PB1900): the unscaled value at the compile-time <see cref="Scale"/>, with <see cref="Digits"/> its
+/// lane: the unscaled value at the compile-time <see cref="Scale"/>, with <see cref="Digits"/> its
 /// (always known, at most <c>CobolWide.MaxDigits</c>) magnitude bound. ⛔ IT NEVER LEAVES <c>NumericRenderer</c>: the
 /// renderer's public entries settle it — into the receiver's scale and mode at a final transfer, into the SDIDI
 /// otherwise (or the consumer opts in with <c>keepWide</c> and settles it itself) — so it is deliberately NOT a
@@ -252,13 +251,13 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 /// <c>null</c> means the precision is known only at RUN TIME (<see cref="RuntimePrecision"/>).</param>
 /// <param name="WithPrecision">Only with <see cref="RuntimePrecision"/>: the SAME value as a C# expression of type
 /// <c>CobolDecWithPrecision</c>, the SDIDI value paired with the precision its operands carry, built for a nested
-/// quotient that reads it (kb/Work PB3538 review finding R3-1). It is an ALTERNATIVE spelling of <see cref="Expr"/>,
+/// quotient that reads it. It is an ALTERNATIVE spelling of <see cref="Expr"/>,
 /// never an addition: a consumer emits exactly one of the two, so the operands are evaluated once either way, and a
 /// consumer that rewrites <see cref="Expr"/> drops it. <c>null</c> on a runtime-precision value means the precision is
 /// the fraction digits the value is held at (<c>CobolDecWithPrecision.Own</c>: a NUMVAL value's written places, a power's
 /// or a function's result's).</param>
 /// <param name="Exact">True when <see cref="Expr"/> is a <c>CobolExact</c>-typed EXACT value of the NATIVE lane whose scale only
-/// the run time knows (kb/Work PB4575): the sum, difference or product of an exact wide intermediate and an SDIDI-carried operand
+/// the run time knows: the sum, difference or product of an exact wide intermediate and an SDIDI-carried operand
 /// (a floating-point literal, a power, a function's SDIDI value), the nested quotient of such a pair, and every sum, difference,
 /// product, nested quotient and negation over one. It is exact on the 256-bit form at its run-time scale and the SDIDI past it
 /// (<c>CobolExact.Add</c>, <c>CobolExact.DivTruncated</c>). Like <see cref="Wide"/> it
@@ -271,15 +270,15 @@ internal readonly record struct NumX(string Expr, int Scale, bool Dec = false, b
     bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, string? WithPrecision = null,
     bool Exact = false)
 {
-    /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS (kb/Work PB3538 review finding R3-1): a
+    /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS: a
     /// <see cref="Dec"/> with no compile-time <see cref="Precision"/>, such as a NUMVAL value, a power formed on the SDIDI or
-    /// a function's result, and every operation over one. Its precision is NOT its placeholder scale 0: giving it 0 made
+    /// a function's result, and every operation over one. Its precision is NOT its placeholder scale 0: giving it 0 would make
     /// `IF FUNCTION NUMVAL ("0.000000000000001") / 2 > 0` truncate the quotient at 14 places, to zero.
     /// <see cref="FractionPrecision"/> refuses it; a nested quotient reads it through <see cref="WithPrecision"/>.</summary>
     public bool RuntimePrecision => Dec && Precision is null;
 
-    /// <summary>⛔ THE FRACTION DIGITS THE VALUE'S OPERANDS CARRY, which is not always its <see cref="Scale"/> (kb/Work PB3538;
-    /// numeric design D2). A nested quotient on the scaled lane is carried at its operands' precision plus the guard
+    /// <summary>⛔ THE FRACTION DIGITS THE VALUE'S OPERANDS CARRY, which is not always its <see cref="Scale"/>
+    /// (numeric design D2). A nested quotient on the scaled lane is carried at its operands' precision plus the guard
     /// digits of <c>NumericRenderer.Divide</c>, and those guard digits are a property of the CARRIER, not of the value: the
     /// next quotient derives its own working scale from this, never from <see cref="Scale"/>, or the guard digits
     /// compound with the expression's depth (14, 28, 42 …) until a value of 1 leaves the Int128 carrier. <c>null</c> (every
@@ -337,7 +336,7 @@ internal static class EmitText
     /// character until its length is ≥ <paramref name="width"/>, then truncated from the right to <paramref
     /// name="width"/> (or 1, whichever is greater). An empty literal yields spaces. (A length-UNSPECIFIED context —
     /// DISPLAY / STOP / STRING — uses the literal once per GR3c, NOT this.)
-    /// <para>⛔ THE RULE ITSELF LIVES IN THE RUNTIME (<c>CobolString.FigToWidth</c>, kb/Work PB297) — a relation
+    /// <para>⛔ THE RULE ITSELF LIVES IN THE RUNTIME (<c>CobolString.FigToWidth</c>) — a relation
     /// condition sizes the same figurative at RUNTIME (the associated operand may be a reference-modified or
     /// function-result item whose character-position count is not a compile-time property), and the constant fold
     /// must not be a second copy of GR2 that can drift from it. The call goes through
@@ -345,21 +344,21 @@ internal static class EmitText
     /// ratchet makes <c>RuntimeApi</c> the ONE CodeGen file that names the runtime.</para></summary>
     public static string RepeatToWidth(string literal, int width) => RuntimeApi.FigToWidthFold(literal, width);
 
-    // The ALL literal-1 form (ISO §2023:8.3.3.6.2 Format 6 / §2023:8.3.3.6.4 GR9) is no longer forwarded from here: every
-    // CodeGen reader of a VALUE / level-88 operand now asks FigurativeConstants.Classify, which parts Formats 1-5
-    // from Format 6 in ONE place and delegates the Format-6 half to CobolLiteral.AllLiteralRaw (kb/Work PB461).
-    // A forward with no callers is a second name for a rule, and this rule had five of those.
+    // The ALL literal-1 form (ISO §2023:8.3.3.6.2 Format 6 / §2023:8.3.3.6.4 GR9) is not forwarded from here: every
+    // CodeGen reader of a VALUE / level-88 operand asks FigurativeConstants.Classify, which parts Formats 1-5
+    // from Format 6 in ONE place and delegates the Format-6 half to CobolLiteral.AllLiteralRaw.
+    // A forward is a second name for a rule.
 
     /// <summary>Render a numeric literal as a scaled integer: its digits as the unscaled value, its fractional
     /// digit count as the scale (e.g. <c>"3.5"</c> → <c>(35L, 1)</c>, <c>"-12"</c> → <c>(-12L, 0)</c>). A literal
     /// wider than 18 digits (legal to 31, ISO §2023:8.3.3.3.2 — the 2002+ wide tier) emits an <c>Int128.Parse</c>
     /// since C# has no Int128 literal form.
     /// <para>⛔ A FLOATING-POINT literal is a scaled integer TOO (<c>NumericLiteral.TryUnscaledParts</c>, ISO §2023:8.3.3.3.3
-    /// rule 5) and this helper's contract IS that pair. It used to return the literal's own source text as a
-    /// binary64 <c>Real</c> NumX, which is not a scaled integer at all, and the two consumers that render an
-    /// OPERAND through this helper — the CALL argument lane and the INVOKE argument lane — then handed a C#
-    /// <c>double</c> to a <c>ManagedPointer&lt;long|Int128&gt;.Cell(…)</c>: the generated C# did not compile, so
-    /// conforming source was rejected by a RAW ROSLYN CS1503 with no COBOL diagnostic at all (kb/Work PB263).</para>
+    /// rule 5) and this helper's contract IS that pair. Returning the literal's own source text as a
+    /// binary64 <c>Real</c> NumX is not a scaled integer at all, and the two consumers that render an
+    /// OPERAND through this helper — the CALL argument lane and the INVOKE argument lane — would then hand a C#
+    /// <c>double</c> to a <c>ManagedPointer&lt;long|Int128&gt;.Cell(…)</c>: the generated C# would not compile, so
+    /// conforming source would be rejected by a RAW ROSLYN CS1503 with no COBOL diagnostic at all.</para>
     /// <para>⛔ THIS IS NOT THE ARITHMETIC LANE. <c>NumericRenderer.LiteralNum</c> takes a canonical
     /// floating-point literal onto the SDIDI (<c>Dec</c>) lane BEFORE it reaches here (owner decision D-B), so
     /// the §2023:8.8.1.3 intermediate-lane determination is untouched by this rendering; only a literal that is not
@@ -394,10 +393,10 @@ internal static class EmitText
     /// unsigned-wide flag, and the C# CARRIER TYPE that text is typed as, decided TOGETHER so they cannot
     /// disagree. The CALL / INVOKE argument lanes need the third fact: a <c>CobolArg</c>'s cell is a
     /// <c>ManagedPointer&lt;T&gt;</c> and <c>T</c> has to be the type the rendered expression actually has.
-    /// <para>kb/Work PB263: the cell type used to be re-derived at the call site from a SOURCE-TEXT digit
-    /// count, which counted a floating-point literal's EXPONENT digits as significand digits — <c>1.5E+3</c>
-    /// "has 3 digits", so the site asked for a <c>long</c> cell and handed it a <c>double</c> expression. Two
-    /// derivations of one fact, and they disagreed. Deriving the carrier HERE, from the same magnitude test that
+    /// <para>The cell type is not re-derived at the call site from a SOURCE-TEXT digit
+    /// count: that counts a floating-point literal's EXPONENT digits as significand digits — <c>1.5E+3</c>
+    /// "has 3 digits", so the site would ask for a <c>long</c> cell and hand it a <c>double</c> expression. Two
+    /// derivations of one fact disagree. Deriving the carrier HERE, from the same magnitude test that
     /// chooses the rendering, is what makes the next carrier tier automatic instead of a second edit.</para></summary>
     internal static (string Text, bool U, string Carrier) IntLiteralCore(string signedDigits)
     {

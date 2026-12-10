@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
 /// The AMBIENT exception-checking state as ONE copyable value — every <c>…Checking</c> flag the generated
-/// statement guards set inside a saved-and-restored scope (kb/Work PB891; ISO §2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled,
+/// statement guards set inside a saved-and-restored scope (ISO §2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled,
 /// no exception condition is raised").
 ///
 /// <para><b>Why a struct and not loose fields.</b> §2023:14.9.28.4 GR14 requires an exception-checking PERFORM to
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <para><b>Adding a condition</b> is five declarations and no prose: a field HERE, a delegating property on
 /// <see cref="ExceptionEngine"/>, its static shim forwarder, the (exception-name → this flag) row in
 /// <c>EcEmitter</c>'s gate table, and a ONE-LINE raise helper
-/// (<c>… => FatalIfEnabled(&lt;flag&gt;, "&lt;EC&gt;", detail)</c> — kb/Work PB676). Nothing else has to know.
+/// (<c>… => FatalIfEnabled(&lt;flag&gt;, "&lt;EC&gt;", detail)</c>). Nothing else has to know.
 /// <c>ExceptionCheckingFlagsDriftTests</c> fails if an engine flag is ever declared outside this struct, so GR14's
 /// PUSH ALL cannot be escaped; <c>ExceptionRaiseHelperDriftTests</c> fails if a helper reads a flag other than the
 /// one the emitter pairs to the name it raises, or records a fatality Table 13 does not carry. Both invariants are
@@ -36,7 +36,7 @@ public struct CheckingFlags
     public bool BoundOverflow;
 
     /// <summary>EC-BOUND-SET — an explicit SET of a dynamic-capacity table's capacity whose new capacity exceeds the
-    /// table's expected maximum capacity (§2023:14.9.39.4 GR30, second arm; kb/Work PB460).</summary>
+    /// table's expected maximum capacity (§2023:14.9.39.4 GR30, second arm).</summary>
     public bool BoundSet;
 
     /// <summary>EC-RANGE-INVALID — an alphanumeric/national THROUGH range whose starting value collates after its
@@ -62,11 +62,11 @@ public struct CheckingFlags
     /// <summary>EC-DATA-OVERFLOW — a MOVE whose finite sending algebraic value is farther from zero than a
     /// standard-float receiver's usage can represent — "the algebraic value of the sending operand is farther from
     /// zero than is permitted by the usage specifications of the receiving data item" (§2023:14.9.25.4 GR6d.4)a, which
-    /// is MOVE-specific). NOT EC-SIZE-OVERFLOW, which this doc named until kb/Work PB676.</summary>
+    /// is MOVE-specific). NOT EC-SIZE-OVERFLOW.</summary>
     public bool FloatOverflow;
 
     /// <summary>EC-DATA-INCOMPATIBLE — a de-editing MOVE whose numeric-edited sender holds content that is not a
-    /// possible result of any editing operation in that item (§2023:14.6.13.2 GR4; kb/Work PB66).</summary>
+    /// possible result of any editing operation in that item (§2023:14.6.13.2 GR4).</summary>
     public bool DataIncompatible;
 
     /// <summary>EC-DATA-PTR-NULL — a reference through a NULL data-address pointer (§2023:13.18.5.4 GR3), or a NULL
@@ -105,22 +105,21 @@ public struct CheckingFlags
     public bool SizeTruncation;
 
     /// <summary>EC-RANGE-PTR — a SET pointer UP/DOWN BY whose new address falls outside the implementor range
-    /// of data-pointer values (§2023:14.9.39.4 GR20; the range is DOC-A.1-216). kb/Work PB465.</summary>
+    /// of data-pointer values (§2023:14.9.39.4 GR20; the range is DOC-A.1-216).</summary>
     public bool RangePtr;
 
     /// <summary>EC-PROGRAM-ARG-OMITTED — a reference to an omitted formal parameter outside the
-    /// omitted-argument condition or an argument position (§2023:14.9.4.4 GR12; kb/Work PB133 wave C).</summary>
+    /// omitted-argument condition or an argument position (§2023:14.9.4.4 GR12).</summary>
     public bool ProgramArgOmitted;
 
-    /// <summary>EC-FUNCTION-ARG-OMITTED — the same reference in an ACTIVATED FUNCTION (§2023:8.4.3.2.4 GR8;
-    /// kb/Work PB971). One condition per activated-element kind, never the program's name in a function.</summary>
+    /// <summary>EC-FUNCTION-ARG-OMITTED — the same reference in an ACTIVATED FUNCTION (§2023:8.4.3.2.4 GR8). One condition per activated-element kind, never the program's name in a function.</summary>
     public bool FunctionArgOmitted;
 
-    /// <summary>EC-OO-ARG-OMITTED — the same reference in an INVOKED METHOD (§2023:14.9.23.4 GR10; kb/Work PB971).</summary>
+    /// <summary>EC-OO-ARG-OMITTED — the same reference in an INVOKED METHOD (§2023:14.9.23.4 GR10).</summary>
     public bool OoArgOmitted;
 
     /// <summary>EC-OO-RESOURCE — the standard class BASE's New could not obtain the resources to create an object
-    /// (§2023:16.2.1.2 GR2; kb/Work PB1524).</summary>
+    /// (§2023:16.2.1.2 GR2).</summary>
     public bool OoResource;
 
     /// <summary>EC-BOUND-SUBSCRIPT — a subscript below 1 or above the highest permissible occurrence number
@@ -133,11 +132,11 @@ public struct CheckingFlags
 
     /// <summary>EC-RANGE-INDEX — a PERFORM VARYING, SEARCH or SET that creates a value for an index outside the
     /// implementor's range of allowed index values (§2023:13.18.38.4 GR2; SET Format 1's GR2 a) 1. b / 2. a / 3. b and
-    /// Format 2's GR4 a) name the same limit). kb/Work PB459.</summary>
+    /// Format 2's GR4 a) name the same limit).</summary>
     public bool RangeIndex;
 
     /// <summary>EC-RANGE-INSPECT-SIZE — an INSPECT REPLACING / CONVERTING operand pair of unequal size, or a
-    /// CHARACTERS replacement that is not one character (§2023:14.9.22.4 GR14 / GR15 / GR22; kb/Work PB1126).</summary>
+    /// CHARACTERS replacement that is not one character (§2023:14.9.22.4 GR14 / GR15 / GR22).</summary>
     public bool RangeInspectSize;
 
     /// <summary>EC-OO-UNIVERSAL — the ACTIVATOR's half of §2023:14.9.23.4 GR7c's "enabled in BOTH" gate. Set around
@@ -146,14 +145,14 @@ public struct CheckingFlags
     public bool OoUniversal;
 
     /// <summary>EC-OO-CONFORMANCE — an object-view's run-time conformance check failed (§2023:8.4.3.5.4 GR2–GR6; checked
-    /// "if exception condition EC-OO-CONFORMANCE is enabled", §2023:14.8.1 NOTE 3; kb/Work PB1425).</summary>
+    /// "if exception condition EC-OO-CONFORMANCE is enabled", §2023:14.8.1 NOTE 3).</summary>
     public bool OoConformance;
 
-    /// <summary>EC-OO-NULL — an INVOKE whose receiver is a null object reference (§2023:14.9.23.4 GR5; kb/Work PB6353).</summary>
+    /// <summary>EC-OO-NULL — an INVOKE whose receiver is a null object reference (§2023:14.9.23.4 GR5).</summary>
     public bool OoNull;
 
     /// <summary>EC-OO-METHOD — an INVOKE whose method is not found or whose activation's resources are not available
-    /// (§2023:14.9.23.4 GR7b; kb/Work PB6353).</summary>
+    /// (§2023:14.9.23.4 GR7b).</summary>
     public bool OoMethod;
 
     /// <summary>EC-EXTERNAL-FORMAT-CONFLICT — the ACTIVATING element's half of §2023:14.8.4.1's "enabled in both the
@@ -201,46 +200,46 @@ public struct CheckingFlags
 
     /// <summary>EC-FLOW-RELEASE — a RELEASE executed other than within the range of an input procedure being
     /// executed by a SORT statement that references the file-name associated with its record-name-1
-    /// (§2023:14.9.32.4 GR1; kb/Work PB349).</summary>
+    /// (§2023:14.9.32.4 GR1).</summary>
     public bool FlowRelease;
 
     /// <summary>EC-FLOW-COMMIT — a COMMIT statement executed under the control of a recursive runtime element or a
-    /// file SORT or MERGE statement (§2023:14.9.7.4 GR2, §2023:9.1.18.7; kb/Work PB3338).</summary>
+    /// file SORT or MERGE statement (§2023:14.9.7.4 GR2, §2023:9.1.18.7).</summary>
     public bool FlowCommit;
 
     /// <summary>EC-FLOW-ROLLBACK — a ROLLBACK statement executed under the control of a recursive runtime element or a
-    /// file SORT or MERGE statement (§2023:14.9.36.4 GR2, §2023:9.1.18.7; kb/Work PB3338).</summary>
+    /// file SORT or MERGE statement (§2023:14.9.36.4 GR2, §2023:9.1.18.7).</summary>
     public bool FlowRollback;
 
     /// <summary>EC-FLOW-APPLY-COMMIT — a runtime element containing an APPLY COMMIT clause activated under the control
     /// of a recursive runtime element or a file SORT or MERGE (§2023:12.4.6.3.4 GR3/GR4, which spell the name
-    /// "EC-FLOW-APPLY"; Table 13's EC-FLOW-APPLY-COMMIT row is the one that describes it; kb/Work PB3338).</summary>
+    /// "EC-FLOW-APPLY"; Table 13's EC-FLOW-APPLY-COMMIT row is the one that describes it).</summary>
     public bool FlowApplyCommit;
 
     /// <summary>EC-FLOW-RETURN — a RETURN executed other than within the range of an output procedure being
-    /// executed by a MERGE or SORT statement that references its file-name-1 (§2023:14.9.34.4 GR1; kb/Work PB349).</summary>
+    /// executed by a MERGE or SORT statement that references its file-name-1 (§2023:14.9.34.4 GR1).</summary>
     public bool FlowReturn;
 
     /// <summary>EC-SORT-MERGE-RETURN — a RETURN executed in the current output procedure after the at end
-    /// condition for its file has occurred (§2023:14.9.34.4 GR3; kb/Work PB349).</summary>
+    /// condition for its file has occurred (§2023:14.9.34.4 GR3).</summary>
     public bool SortMergeReturn;
 
     /// <summary>EC-SORT-MERGE-ACTIVE — a MERGE, RETURN or format 1 SORT executed within the range of a SORT's
     /// input procedure, or a MERGE, RELEASE or format 1 SORT within the range of a SORT/MERGE output procedure
-    /// (§2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8; kb/Work PB1036).</summary>
+    /// (§2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8).</summary>
     public bool SortMergeActive;
 
     /// <summary>EC-SORT-MERGE-FILE-OPEN — a USING or GIVING file in an open mode when its SORT phase commences
-    /// or when the MERGE statement starts (§2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 / GR12; kb/Work PB1036).</summary>
+    /// or when the MERGE statement starts (§2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 / GR12).</summary>
     public bool SortMergeFileOpen;
 
     /// <summary>EC-SORT-MERGE-RELEASE — a released record's size outside the sort-merge file's record range, by
     /// a RELEASE statement (§2023:13.18.43.4 GR14b / GR19 b)) or by the implicit USING release (§2023:14.9.40.4 GR12b,
-    /// §2023:14.9.24.4 GR7b; kb/Work PB1036).</summary>
+    /// §2023:14.9.24.4 GR7b).</summary>
     public bool SortMergeRelease;
 
     /// <summary>EC-SORT-MERGE-SEQUENCE — a MERGE USING file whose records are not ordered as the KEY phrases
-    /// and the statement's collating sequence describe (§2023:14.9.24.4 GR6; kb/Work PB1036).</summary>
+    /// and the statement's collating sequence describe (§2023:14.9.24.4 GR6).</summary>
     public bool SortMergeSequence;
 
     /// <summary>EC-REPORT-ACTIVE — an INITIATE of a report that is already in the active state
@@ -256,32 +255,32 @@ public struct CheckingFlags
     public bool ReportFileMode;
 
     /// <summary>EC-REPORT-SUM-SIZE — a sum counter addition that is a size error (§2023:13.18.54.4 GR3), and the
-    /// presentation of a sum counter whose size error indicator is set (GR4); kb/Work PB1130.</summary>
+    /// presentation of a sum counter whose size error indicator is set (GR4).</summary>
     public bool ReportSumSize;
 
     /// <summary>EC-REPORT-VARYING — a report VARYING clause's FROM or BY arithmetic expression evaluated to a
-    /// noninteger value (§2023:13.18.64.4 GR5); kb/Work PB1305.</summary>
+    /// noninteger value (§2023:13.18.64.4 GR5).</summary>
     public bool ReportVarying;
 
     /// <summary>EC-REPORT-NOT-TERMINATED — a file closed while an associated report is active (§2023:14.9.6.4 GR5); the
     /// CANCEL statement's own flag, because the implicit CLOSE it executes (§2023:14.9.5.4 GR9) is compiled in the
-    /// cancelled program, which has no statement of its own to say whether the condition is checked; kb/Work PB5685.</summary>
+    /// cancelled program, which has no statement of its own to say whether the condition is checked.</summary>
     public bool ReportNotTerminated;
 
     /// <summary>EC-REPORT-LINE-OVERLAP — a report line printed on or above a line already printed on the page,
-    /// other than a relative line with an integer-2 of zero (§2023:13.18.35.4 GR3); kb/Work PB1247 / PB1130.</summary>
+    /// other than a relative line with an integer-2 of zero (§2023:13.18.35.4 GR3).</summary>
     public bool ReportLineOverlap;
 
     /// <summary>EC-REPORT-PAGE-LIMIT — a report line of a paged report placed beyond the page limit, i.e. a report
-    /// group split between two pages (§2023:13.18.35.4 GR2); kb/Work PB1188.</summary>
+    /// group split between two pages (§2023:13.18.35.4 GR2).</summary>
     public bool ReportPageLimit;
 
     /// <summary>EC-REPORT-COLUMN-OVERLAP — a printable item using a column position another printable item of the
-    /// same line already uses (§2023:13.18.14.4 GR4); kb/Work PB1188.</summary>
+    /// same line already uses (§2023:13.18.14.4 GR4).</summary>
     public bool ReportColumnOverlap;
 
     /// <summary>EC-REPORT-PAGE-WIDTH — a printable item whose final column exceeds the page width (§2023:13.18.14.4
-    /// GR5); kb/Work PB1188.</summary>
+    /// GR5).</summary>
     public bool ReportPageWidth;
 
     /// <summary>EC-ORDER-NOT-SUPPORTED — FUNCTION STANDARD-COMPARE naming a cultural ordering table this
@@ -306,7 +305,7 @@ public struct CheckingFlags
     public bool LocaleInvalid;
 
     /// <summary>EC-LOCALE-SIZE — locale editing of a PICTURE format-2 item truncated a character that is neither a
-    /// zero nor a space caused by a suppressed zero (§2023:13.18.40.5 GR14b; Table 13 Fatal; PB64 T6).</summary>
+    /// zero nor a space caused by a suppressed zero (§2023:13.18.40.5 GR14b; Table 13 Fatal; T6).</summary>
     public bool LocaleSize;
 
     /// <summary>The AMBIENT STATEMENT CONTEXT (<see cref="ExceptionEngine.EnterStatement"/>): the executing statement's
@@ -315,8 +314,8 @@ public struct CheckingFlags
     /// because it is a property of the same source text as the flags (§2023:7.3.25.4 GR6) and so has the same scope: every
     /// boundary that opens a checking BASELINE (<see cref="ExceptionEngine.PushAllCheckingOff"/> — a CALL or function
     /// activation, a method body, a USE procedure, a PERFORMed range or a nested statement list) clears it, and its
-    /// restore brings the activating statement's context back (kb/Work PB2745: kept beside the flags, it leaked across
-    /// those boundaries, and a raise in a CALLed program whose own TURN had no LOCATION answered the CALL statement's
+    /// restore brings the activating statement's context back (kept beside the flags, it would leak across
+    /// those boundaries, and a raise in a CALLed program whose own TURN had no LOCATION would answer the CALL statement's
     /// name and location where §2023:15.32.3 RV1 requires spaces). Internal: generated code reaches it only through
     /// <c>EnterStatement</c> / <c>ExitStatement</c>.</summary>
     internal (string? Name, string? Location, string[]? LocationNames) Statement;

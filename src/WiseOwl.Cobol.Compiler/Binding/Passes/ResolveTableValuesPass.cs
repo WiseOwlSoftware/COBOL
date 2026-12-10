@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR18–SR23 Format-2 (table) VALUE geometry + the §2023:13.18.63.4 GR12–GR16 odometer resolution (kb/Work PB505; Passes/ResolveTableValuesPass.cs). Placed HERE, and no earlier, because every one of those rules is written against the entry's OCCURS ANCESTORS — DataItem.Parent is assigned only after the entry binds — and because the dimension ceilings it measures subscripts against are the ones OdoResolve / DynamicResolve have settled (§2023:8.5.1.8's allocated maximum, the dynamic expected capacity). Nothing later than that: it reads declared shape only, and the emitters read the plan it produces.
+/// The §2023:13.18.63.3 SR18–SR23 Format-2 (table) VALUE geometry + the §2023:13.18.63.4 GR12–GR16 odometer resolution (Passes/ResolveTableValuesPass.cs). Placed HERE, and no earlier, because every one of those rules is written against the entry's OCCURS ANCESTORS — DataItem.Parent is assigned only after the entry binds — and because the dimension ceilings it measures subscripts against are the ones OdoResolve / DynamicResolve have settled (§2023:8.5.1.8's allocated maximum, the dynamic expected capacity). Nothing later than that: it reads declared shape only, and the emitters read the plan it produces.
 /// </para>
 /// <para>
 /// ⛔ THE FORMAT 2 (table) VALUE GEOMETRY — ISO §2023:13.18.63.3 SR18–SR23 and the §2023:13.18.63.4 GR12–GR16 resolution,
@@ -21,12 +21,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// an entry "<b>subordinate to</b> a data description entry that contains an OCCURS clause" (SR18) — properties of
 /// the entry's ANCESTORS. <c>DataBinder.BindEntry</c> runs before <see cref="DataItem.Parent"/> is assigned
 /// (<c>BindEntries</c> links the item into its parent AFTER the entry is built), so an entry-bind screen can ask
-/// only about the entry itself. The screen that stood there did exactly that, and it stood in for all six rules
-/// with ONE staged refusal: any shape whose subscript tuple was not exactly one long, or whose VALUE was not on
-/// the OCCURS entry itself, was rejected as "not yet implemented" — including the shapes SR18 expressly PERMITS
-/// (kb/Work PB505: `01 T OCCURS 3. 05 X PIC X(2) VALUE "AB" FROM (1).` is conforming source and was refused).
-/// SR18 was never written down at all, SR20 sentence 1 and SR22's subordinate arm had no site, SR21's ordering
-/// test was a scalar comparison that is only correct at one dimension, and SR23 could never fire.</para>
+/// only about the entry itself. A screen at entry bind cannot decide the six rules, and refusing every shape whose subscript tuple is not exactly one long,
+/// or whose VALUE is not on the OCCURS entry itself, as "not yet implemented" would reject the shapes SR18 expressly PERMITS
+/// (`01 T OCCURS 3. 05 X PIC X(2) VALUE "AB" FROM (1).` is conforming source). This pass writes SR18 down, gives
+/// SR20 sentence 1 and SR22's subordinate arm a site, compares SR21's ordering per dimension (a scalar comparison is
+/// only correct at one dimension), and lets SR23 fire.</para>
 ///
 /// <para><b>What stays at entry bind.</b> The ALL-FORMATS LITERAL SCREEN (SR2/SR3 and, through SR16, SR10–SR15)
 /// — <c>ValueLiteralScreen.ScreenTableValueLiterals</c>, which routes each occurrence-literal through the SAME
@@ -129,7 +128,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
     /// case of a dynamic-capacity table, the expected number of occurrences, specified by its corresponding
     /// OCCURS clause" — <see cref="DataItem.Occurs"/> for a fixed or occurs-depending table (§2023:8.5.1.8 allocates
     /// the maximum), the OCCURS TO capacity for a dynamic one, and null when a dynamic table declares none.</summary>
-    /// <para>The levels are SR3's own (<see cref="DataItem.SubscriptLevels"/>, the one walk, kb/Work PB877, PB3217): SR20 states the
+    /// <para>The levels are SR3's own (<see cref="DataItem.SubscriptLevels"/>, the one walk): SR20 states the
     /// dimension order as "the same order as a subscripted reference to the subject of the entry would be specified".</para>
     private static List<TableValueDim> OccursChainOf(DataItem item) =>
         [.. item.SubscriptLevels().Select(n =>
@@ -216,8 +215,8 @@ internal sealed class ResolveTableValuesPass : IBindPass
             //    the ones to the LEFT of the unbounded one: the odometer may not carry out of a dimension with
             //    no ceiling. The rule binds EVERY such OCCURS clause, so a level is constrained when ANY less
             //    inclusive dimension is unbounded — TableValueOdometer.UnboundedBelow, the one statement of the
-            //    rule's shape, which the fill's ElementCount reads too (kb/Work PB1716: the screen used to test
-            //    only the OUTERMOST unbounded dimension, so two nested ones let `FROM (1 1) TO (2 1)` through
+            //    rule's shape, which the fill's ElementCount reads too (testing
+            //    only the OUTERMOST unbounded dimension would let two nested ones pass `FROM (1 1) TO (2 1)`
             //    to a fill that could never carry out of the inner one).
             for (int k = 0; k < dims.Count; k++)
             {

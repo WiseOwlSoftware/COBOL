@@ -22,7 +22,7 @@ public enum DynamicLengthPrefix
 }
 
 /// <summary>
-/// ONE <c>DYNAMIC LENGTH STRUCTURE</c> declaration of a SPECIAL-NAMES paragraph (ISO §2023:12.3.7.2; kb/Work PB829) —
+/// ONE <c>DYNAMIC LENGTH STRUCTURE</c> declaration of a SPECIAL-NAMES paragraph (ISO §2023:12.3.7.2) —
 /// the physical layout a dynamic-length-structure-name stands for (§2023:8.3.2.2.8: "A dynamic-length-structure-name
 /// specifies the physical layout of a dynamic-length elementary item"), referenced by the DYNAMIC LENGTH clause
 /// (§2023:13.18.19.3 SR2) and visible in contained source elements (§2023:8.4.6.1).
@@ -33,7 +33,7 @@ public enum DynamicLengthPrefix
 /// be stored in an item of the usage specified in the PREFIXED phrase" (<see cref="PrefixedMaximum"/>), and with it the
 /// bound §2023:13.18.19.3 SR4 puts on the LIMIT phrase (<see cref="MaximumLength"/>). (2) The item's PHYSICAL form in the
 /// record a file carries — its data prefixed by the length field and followed by the delimiter
-/// (<see cref="Layout"/>, §2023:12.3.7.4 GR18 / GR19; docs/CONFORMANCE.md §3 D-DL3; kb/Work PB1094), realized once on the
+/// (<see cref="Layout"/>, §2023:12.3.7.4 GR18 / GR19; docs/CONFORMANCE.md §3 D-DL3), realized once on the
 /// way out and once on the way in by the record-image codec (<c>CobolContiguousLayout</c>), and counted by every record
 /// size the file's RECORD clause states (<c>RecordLayout.MaxDynamicExtent</c>).</para>
 /// </summary>
@@ -47,7 +47,7 @@ public enum DynamicLengthPrefix
 public sealed record DynamicLengthStructure(
     string Name, DynamicLengthPrefix Prefix, bool Delimited, string? PhysicalStructureName)
 {
-    /// <summary>⛔ THE STRUCTURE'S DEFINITION AS A KEY (DESIGN-external-repository §6.4; kb/Work PB2103): what lays the item
+    /// <summary>⛔ THE STRUCTURE'S DEFINITION AS A KEY (DESIGN-external-repository §6.4): what lays the item
     /// out — the PREFIXED phrase, the DELIMITED phrase, the physical structure — and never its name. A
     /// dynamic-length-structure-name is a word of its source element, so two separately compiled groups name one layout
     /// two ways; every relation that asks whether two DYNAMIC LENGTH clauses are the same (the §2023:8.5.3.1 profile, §2023:9.3.6 3 e)'s
@@ -85,7 +85,7 @@ public sealed record DynamicLengthStructure(
     /// that reaches code generation names one.</summary>
     public bool HasLayout => PrefixBytes > 0 || Delimited;
 
-    /// <summary>⛔ THE LAYOUT AS THE RUNTIME APPLIES IT (<see cref="CobolDynStructure"/>; kb/Work PB1094), over data
+    /// <summary>⛔ THE LAYOUT AS THE RUNTIME APPLIES IT (<see cref="CobolDynStructure"/>), over data
     /// that occupies <paramref name="unit"/> image characters per character position — null when the declaration lays
     /// nothing out. The ONE place the compiler turns a declaration into the runtime's layout: the record image
     /// codec's component table, the record-size accounting (<see cref="CobolDynStructure.Overhead"/>) and the

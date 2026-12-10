@@ -10,11 +10,10 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHICH SD RECORDS THE SORT STORE CARRIES WITH THEIR MANAGED SLOTS (kb/Work PB4772, review round 1). The slot-carrying
+/// ⛔ WHICH SD RECORDS THE SORT STORE CARRIES WITH THEIR MANAGED SLOTS (review round 1). The slot-carrying
 /// path (<c>SortMergePhraseBinder.SortRecordCarriesSlots</c>) admits a fixed-size, single-description SD record. Everything else a
 /// pointer-leafed SD record can meet stays the COBOL1756 deferral, never a silent compile: a variable-length file releases
-/// a size (ISO §2023:13.18.43.4 GR13a) the leaf-vector path ignores. USING, GIVING and MERGE are admitted since kb/Work
-/// PB4838 (a file record carries each slot leaf as its token). Each deferral case names its own reason text.
+/// a size (ISO §2023:13.18.43.4 GR13a) the leaf-vector path ignores. USING, GIVING and MERGE are admitted (a file record carries each slot leaf as its token). Each deferral case names its own reason text.
 /// </summary>
 public sealed class SortSlotRecordAdmissionTests
 {
@@ -101,7 +100,7 @@ public sealed class SortSlotRecordAdmissionTests
         Program("PB4772B", " RECORD IS VARYING IN SIZE FROM 2 TO 30 DEPENDING ON WS-N", Files, ProcForm),
         "pointer/object-class leaf");
 
-    /// <summary>kb/Work PB4838: a USING file, a GIVING file and a MERGE over a slot SD record are admitted - a file record
+    /// <summary>a USING file, a GIVING file and a MERGE over a slot SD record are admitted - a file record
     /// carries each pointer or message-tag leaf as its 8-position token, which the transfer decodes and writes back.</summary>
     [Theory]
     [InlineData("PB4772C", "SORT SF ON ASCENDING KEY SKEY OF SREC USING FI OUTPUT PROCEDURE IS OUTP.")]

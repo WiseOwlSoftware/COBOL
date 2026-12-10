@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB93 — a REDEFINES data-name-2 / RENAMES data-name-2/-3 that names nothing (or, for REDEFINES, a LATER
-/// sibling) is a diagnosed error at every edition (ISO §2023:13.18.44.3 SR4/SR7/SR10, §2023:13.18.45.3 SR4, §2023:8.4.2.1); it used to
+/// A REDEFINES data-name-2 / RENAMES data-name-2/-3 that names nothing (or, for REDEFINES, a LATER
+/// sibling) is a diagnosed error at every edition (ISO §2023:13.18.44.3 SR4/SR7/SR10, §2023:13.18.45.3 SR4, §2023:8.4.2.1); it does not
 /// compile silently into a storage shape no edition defines. A REDEFINES naming a redefinition (SR7) is an error
 /// strict and the anchor-chased chain under <c>--permissive</c>.
 /// </summary>
@@ -34,8 +34,7 @@ public sealed class RedefinesTargetTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1654");
     }
 
-    /// <summary>An unresolved redefiner is an ORDINARY entry before the next redefiner is linked (kb/Work PB93, PB5932 review
-    /// round 2 R2-1): C names the second A, the nearest preceding A that is no redefinition once the unfound clause is cleared
+    /// <summary>An unresolved redefiner is an ORDINARY entry before the next redefiner is linked: C names the second A, the nearest preceding A that is no redefinition once the unfound clause is cleared
     /// (§2023:13.18.44.3 SR7, NOTE 1), so the one error is the second A's. Linked while the second A still carried its unfound
     /// name, C named the first A and SR10 then reported the cleared second A as new storage between them.</summary>
     [Theory]
@@ -78,7 +77,7 @@ public sealed class RedefinesTargetTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1655");
     }
 
-    [Fact]   // the legal shapes still bind (a RENAMES range spanning a REDEFINES view is kb/Work PB96 — kept out of this shape)
+    [Fact]   // the legal shapes still bind (a RENAMES range spanning a REDEFINES view is kept out of this shape)
     public void LegalRedefinesAndRenames_StillBind()
     {
         string src = Head + "01 REC.\n   05 A PIC X(2) VALUE \"ab\".\n   05 B REDEFINES A PIC X(2).\n   05 C PIC X(2) VALUE \"cd\".\n   05 D PIC X(2) VALUE \"ef\".\n66 CD RENAMES C THRU D.\n"
@@ -88,7 +87,7 @@ public sealed class RedefinesTargetTests
         Assert.Equal("abcdef", stdout.Trim());
     }
 
-    /// <summary>kb/Work PB2518 — a REDEFINES clause inside a TYPEDEF is screened where the type is DECLARED, used or not
+    /// <summary>A REDEFINES clause inside a TYPEDEF is screened where the type is DECLARED, used or not
     /// (the roots-only walk never reached a template), and a used type is diagnosed once, not once per clone.</summary>
     [Theory]
     [InlineData("05 A PIC X(2).\n   05 C PIC X.\n   05 B REDEFINES A PIC X(2).\n", "COBOL2739")]   // SR10 across storage

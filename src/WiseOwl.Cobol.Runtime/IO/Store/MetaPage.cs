@@ -77,7 +77,7 @@ internal sealed record MetaPage(
     public const uint MetaPages = 3;
 
     /// <summary>The paged format's version, the byte after the magic. Versions 1 to 5 were the WHOLE-STORE image's
-    /// header (its magic at offset 0, where a paged store has its page header; deleted with its codec, kb/Work PB3335),
+    /// header (its magic at offset 0, where a paged store has its page header; deleted with its codec),
     /// so the paged format takes 6 and a whole-store file is <see cref="StoreFormat.Foreign"/>: no reader of the old
     /// format is kept (2.2.1.3 decision 1).</summary>
     public const byte FormatVersion = 6;

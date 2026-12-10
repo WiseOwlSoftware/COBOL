@@ -36,7 +36,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     // A METHOD's own type declarations are its MethodTier.TypeNames (MethodTier.cs).
 
     /// <summary>The GLOBAL type declarations of every containing program, the nearest container's declaration of a name kept
-    /// (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2; kb/Work PB1303). Kept apart from <see cref="_ownTypeNames"/>: an own declaration
+    /// (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2). Kept apart from <see cref="_ownTypeNames"/>: an own declaration
     /// must neither collide with an inherited one (§2023:8.4.6.2.1 GR3a) nor be walked, emitted or re-validated as this unit's.</summary>
     private readonly Dictionary<CobolName, DataItem> _inheritedTypeNames = [];
 
@@ -47,7 +47,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     private Dictionary<CobolName, List<DataItem>>? _lapsedTypeMembers;
 
     /// <summary>Declares a type declaration in the table of the source element <paramref name="scope"/> names (a method's
-    /// type-name is local to the method, §2023:8.4.6.2.2; kb/Work PB3192), and the declaration joins that element's list in
+    /// type-name is local to the method, §2023:8.4.6.2.2), and the declaration joins that element's list in
     /// source order. False when the spelling is already declared there (§2023:13.18.58: a type-name shall be unique).</summary>
     internal bool DeclareType(DataItem template, string name, Scope scope)
     {
@@ -154,7 +154,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// one such group, qualification with the name of the group is necessary"). Returns <paramref name="storage"/> itself when
     /// nothing lapses, so the common lookup allocates nothing. <paramref name="method"/> is the METHOD whose tier found
     /// <paramref name="storage"/>, whose own type declarations are the other definitions there, or null for this element's
-    /// (kb/Work PB3192: a method's type declarations are its own source element's).</summary>
+    /// (a method's type declarations are its own source element's).</summary>
     internal List<DataItem> WithLapsedTypeMembers(CobolName name, List<DataItem> storage, OoMethodDataScope? method)
     {
         List<DataItem>? merged = null;
@@ -195,7 +195,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>The members of every type declaration a TYPE clause references, by name (<see cref="WithLapsedTypeMembers"/>): the
     /// index once it is built, else (a SAME AS operand resolved while the declarations are being completed) walked live. A
-    /// METHOD's declarations (<paramref name="method"/>, kb/Work PB3192) are few and always walked live.</summary>
+    /// METHOD's declarations (<paramref name="method"/>) are few and always walked live.</summary>
     private IEnumerable<DataItem> LapsedTypeMembers(CobolName name, OoMethodDataScope? method)
     {
         if (method is null && _lapsedTypeMembers is { } index)

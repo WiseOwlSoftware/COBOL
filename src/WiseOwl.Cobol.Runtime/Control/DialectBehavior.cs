@@ -808,6 +808,17 @@ public enum DialectBehavior
     /// outside the intermediate's range is legal (kb/Work PB6399). The consumer is <c>IntrinsicBinder</c>'s algebraic-range screen
     /// (COBOL1660).</summary>
     AlgebraicArgumentInArithmeticRange = 86,
+    /// <summary>§1985:II.2.1.4.1 — at COBOL-85 a Format 1 file has ONE record size ("All input-output operations on the file can
+    /// process only this one record size", Format 1 applying "regardless of the individual record descriptions"), and the 1985 RECORD
+    /// clause sizes a record by its description only when no RECORD clause is written (§1985:VII.3.8.4 GR1), so the record a
+    /// sequential REWRITE releases through a shorter description is the file's integer-1 positions and §1985:VII.4.5.4 GR10's size
+    /// test is met. §2002:13.16.41.3 GR3 sizes every record, in every format, by its description ("The size of a record is
+    /// determined by the sum of the number of bytes in all fixed length elementary items"; §2014 and §2023:13.18.43.4 GR3 the same)
+    /// and leaves the 1985 sentence to the informative annex (§2002:E.1.1.4.1), so from 2002 §2002:14.8.33.3 GR16 counts the
+    /// description's size and a shorter description is refused '44' (kb/Work PB1168). The Format 1 rule and the REWRITE size test
+    /// read the same in every edition and are not the edge (determination D-FIXED-REWRITE-SIZE; kb/Work PB6966; VCR row 7.143).
+    /// The consumer is <c>WriteEmitter.RewriteLengthArg</c>.</summary>
+    FixedFileRewriteCountsFileRecordSize = 87,
 }
 
 /// <summary>
@@ -1226,6 +1237,11 @@ public static class DialectBehaviors
             "7.142", "§2014:15.39.3 RV1", "§2002:15.33.3 RV1",
             "the entry of a floating-point numeric-edited argument of HIGHEST-ALGEBRAIC or LOWEST-ALGEBRAIC shall be such that its "
             + "extreme passes an IN-ARITHMETIC-RANGE test only from COBOL-2014; COBOL-2002 has no such test and no such rule"),
+        new(DialectBehavior.FixedFileRewriteCountsFileRecordSize, "fixed-file-rewrite-counts-file-record-size", 2002,
+            "7.143", "§2002:13.16.41.3 GR3", "§1985:II.2.1.4.1",
+            "a sequential REWRITE of a record description shorter than the fixed record size of its file is refused '44' only from "
+            + "COBOL-2002, which sizes every record by its description; COBOL-85 lets a fixed file process only its one record size, so the "
+            + "record released equals the one replaced"),
     ];
 
     static DialectBehaviors()

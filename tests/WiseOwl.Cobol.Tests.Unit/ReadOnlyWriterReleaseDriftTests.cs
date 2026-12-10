@@ -17,17 +17,16 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// select from <i>"the physical file"</i>. The standard prints no buffering rule for a WRITE: the release is the
 /// whole of it.</para>
 ///
-/// <para><b>What PB1587 was.</b> <c>SequentialConnector.ReleaseRecord</c> flushed the writer only when the posture
-/// admitted another WRITER (<see cref="FileLockPosture.AdmitsAnotherWriter"/>, <c>SHARING WITH ALL OTHER</c>), so a
-/// <c>READ ONLY</c> writer's records sat in its 4,096-byte input-output area and the reader met AT END ('10') on a
-/// file whose writer had answered '00' for each of them. The RELATIVE organization, which writes at every
-/// statement, answered the same program the other way: two arms of one rule. The flush now follows
+/// <para><b>The failure it guards against.</b> A <c>SequentialConnector.ReleaseRecord</c> that flushed the writer only
+/// when the posture admitted another WRITER (<see cref="FileLockPosture.AdmitsAnotherWriter"/>, <c>SHARING WITH ALL
+/// OTHER</c>) would leave a <c>READ ONLY</c> writer's records in its 4,096-byte input-output area, and the reader would
+/// meet AT END ('10') on a file whose writer had answered '00' for each of them, while the RELATIVE organization, which
+/// writes at every statement, answered the same program the other way: two arms of one rule. The flush follows
 /// <see cref="FileLockPosture.AdmitsAnotherRunUnit"/> — every mode but <c>NO OTHER</c>.</para>
 ///
 /// <para><b>The exception paths.</b> An empty file is the at end condition ('10', §2023:14.9.30.4 GR21) and a READ after
 /// an unsuccessful READ is '46'; the reader Table 19 refuses beside the writer is '61' and leaves the writer as it
-/// was; and a writer whose medium refuses the flush answers its refusal at the FIRST WRITE ('34'), where it used to
-/// answer '00' until the area filled (the same boundary <see cref="FileBoundaryTests"/> pins for the sole writer).</para>
+/// was; and a writer whose medium refuses the flush answers its refusal at the FIRST WRITE ('34'), not '00' until the area fills (the same boundary <see cref="FileBoundaryTests"/> pins for the sole writer).</para>
 /// </summary>
 public sealed class ReadOnlyWriterReleaseDriftTests
 {

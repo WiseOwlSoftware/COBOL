@@ -11,14 +11,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE INTRINSIC CARRIER RULES ARE KEYED ON THE FUNCTION, AND EVERY KEY IS A CATALOG FUNCTION-NAME AS ITS ROW SPELLS IT
-/// (kb/Work PB4370; DESIGN-backend-abstraction.md §1.2 bullet 2, §1.3 L9). <c>IntrinsicCarrierRules</c> lives in the bound
+/// (DESIGN-backend-abstraction.md §1.2 bullet 2, §1.3 L9). <c>IntrinsicCarrierRules</c> lives in the bound
 /// layer a second backend consumes, so it names a function by its identity (<c>IntrinsicSig.Name</c>, <c>"MOD"</c>) and
 /// never by the runtime body one backend calls for it (<c>"ModScaled"</c>). A key is asked with <c>sig.Name</c> through an
 /// ordinal set, so a key that is not exactly a row's name (a runtime spelling, a misspelling, a lower-case spelling the
 /// catalog's own lookup would forgive) answers false in silence and drops its function from the SDIDI routing. This holds
 /// every key to its row, and <see cref="KeyOf"/> is the one place a test asks it of a key.
 /// <para>⛔ THE BACKEND'S TABLES KEY ON THE SAME NAME. The catalog row names no runtime member, so the bound layer's
-/// native-body and selection sets (<c>IntrinsicCarrierRules</c>, moved from <c>FunctionValueLane</c> by kb/Work PB6311, held by <see cref="Sets"/>)
+/// native-body and selection sets (<c>IntrinsicCarrierRules</c>, held by <see cref="Sets"/>)
 /// and the Roslyn renderer's function tables (<c>IntrinsicRenderer</c>) and switch arms are
 /// keyed on the function too; <see cref="EveryBackendFunctionKey_IsACatalogFunctionName"/> holds them to the catalog, so a body's
 /// spelling cannot creep back in as a key that answers false in silence.</para>

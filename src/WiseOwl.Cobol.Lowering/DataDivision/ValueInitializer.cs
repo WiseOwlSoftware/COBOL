@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// (action 1), then every VALUE clause, a group-level VALUE included (§2023:13.18.63.4 GR5).</item>
 /// <item><see cref="Initialize"/> — the new element of a dynamic-capacity table whose OCCURS carries INITIALIZED:
 /// §2023:8.5.1.9.5, "as though they had been the subject of a statement of the form INITIALIZE … WITH FILLER ALL TO
-/// VALUE THEN TO DEFAULT" — and the whole content of a CONSTANT RECORD, §2023:13.18.15.4 GR1 (kb/Work PB1233,
+/// VALUE THEN TO DEFAULT" — and the whole content of a CONSTANT RECORD, §2023:13.18.15.4 GR1 (
 /// chosen once at the root by <see cref="ValueInitializer.RecipeFor"/>). §2023:14.9.20.4 GR5c.1 b qualifies a leaf by "a data-item format VALUE clause … in the
 /// data description entry of the ELEMENTARY data item" (so a group-level VALUE is not an INITIALIZE sender), GR6
 /// a) 3. makes that leaf's sender "a literal that, when moved to the receiving-operand with a MOVE statement,
@@ -58,10 +58,10 @@ internal sealed class ValueInitializer(EmitContext ctx)
     internal static SeedRecipe RecipeFor(DataItem root, SeedRecipe requested) =>
         root.IsConstantRecord ? SeedRecipe.Initialize : requested;
 
-    /// <summary>⛔ THE ONE CONSTRUCTION OF A DYNAMIC-CAPACITY TABLE, from the table's OWN OCCURS clause (kb/Work PB1118's
-    /// invariant, <c>DynamicCapacityAgreementDriftTests</c>) — for both storage lanes: a record struct's typed
+    /// <summary>⛔ THE ONE CONSTRUCTION OF A DYNAMIC-CAPACITY TABLE, from the table's OWN OCCURS clause (the invariant of
+    /// <c>DynamicCapacityAgreementDriftTests</c>) — for both storage lanes: a record struct's typed
     /// <c>CobolDynTable&lt;T&gt;</c> (<see cref="FieldInitializer.FieldInit"/>) and a cell-backed area's table of element cells
-    /// (<c>ImageInitializer.CellDynSeeds</c>; kb/Work PB1042). <paramref name="elementAt"/> composes occurrence
+    /// (<c>ImageInitializer.CellDynSeeds</c>). <paramref name="elementAt"/> composes occurrence
     /// <c>o</c>'s element under a recipe. It opens at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when
     /// a table VALUE seeds the initial state (<paramref name="valuesSeedInitialState"/> false only for a PLAIN external
     /// record, §2023:13.18.63.4 GR4a — "If more than one VALUE clause applies, the maximum value thus calculated becomes
@@ -87,7 +87,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         bool openingKeyed = valuesSeedInitialState && item.ContainsTableValue;
         // The INITIALIZED seed is passed exactly when the phrase is written, even when it composes the opening element:
         // it also tells the table that §2023:8.5.1.9.5 DEFINES a created element, which a BY REFERENCE formal's view past the
-        // capacity shows (CobolDynTable.CreatedAs, kb/Work PB2690); without the phrase that content is undefined.
+        // capacity shows (CobolDynTable.CreatedAs); without the phrase that content is undefined.
         if (!openingKeyed && !(s.Initialized && item.ContainsTableValue))
         {
             var factory = new GenericInstance(RuntimeRefs.Types.Func_1, [elementType]);
@@ -104,10 +104,10 @@ internal sealed class ValueInitializer(EmitContext ctx)
         return b.New(RuntimeRefs.CobolDynTable_1.New_Func_Int32_T_Int32_Nullable_Int32_Func_Int32_T_Int32.On(elementType), openingAt, SeedNodes.Int(b, min), expected, createdAt, SeedNodes.Int(b, openingKeyed ? cap : min));
     }
 
-    /// <summary>⛔ THE ONE per-occurrence seed switch (kb/Work PB1042 made it shared): <paramref name="elementAt"/>
+    /// <summary>⛔ THE ONE per-occurrence seed switch: <paramref name="elementAt"/>
     /// composes the element of occurrence <c>o</c> — the record-struct lane's typed element, or a cell-backed area's
     /// element cell (<c>ImageInitializer.CellDynSeeds</c>) — once per run period over the table's opening capacity
-    /// (<paramref name="runs"/>, kb/Work PB1722), and <see cref="OccurrenceRunEmit.Switch"/> writes one arm per run.
+    /// (<paramref name="runs"/>), and <see cref="OccurrenceRunEmit.Switch"/> writes one arm per run.
     /// Occurrence 0 identifies no table element (§2023:13.18.63.3 SR20 admits none below 1), so it is the tuple that
     /// deliberately matches no FROM..TO range: the element as it stands with no table VALUE keyed to it, which every
     /// occurrence outside the runs takes.</summary>
@@ -121,7 +121,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // tuple (GR12–GR15). The image lane asks the same property, so the two cannot disagree.
         => InitializerFrom(item, item.ValueAt(subs), recipe);
 
-    /// <summary>⛔ THE ONE NO-VALUE SEED, both lanes, both recipes (kb/Work PB1267 over PB152's choke point): what
+    /// <summary>⛔ THE ONE NO-VALUE SEED, both lanes, both recipes: what
     /// a VALUE-less elementary item starts as, or null for the caller's own category baseline (spaces / zero /
     /// boolean zeros / null — which IS §2023:14.9.20.4 GR6c's figurative constant for every category but one).
     /// <see cref="SeedRecipe.InitialState"/> asks the §2023:14.6.2.3.2 background; <see cref="SeedRecipe.Initialize"/>
@@ -151,11 +151,11 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// not affected by a JUSTIFIED clause and no editing takes place") and GR8 (BLANK WHEN ZERO has no effect
     /// when the literal is alphanumeric or national), and §2023:13.18.63.3 SR34 imports SR11 ("Editing characters in
     /// a picture character-string for an alphanumeric-edited or national-edited data item do not cause editing
-    /// of the initial value"). The report emitter used to push a VALUE operand through the SOURCE clause's
-    /// implicit MOVE (§2023:13.18.53.4 GR1) instead, which applies exactly the three transforms those rules exclude:
-    /// `PIC XXBXX VALUE "AB CD"` printed `AB  C`, `PIC X(5) JUSTIFIED VALUE "AB"` printed `   AB`, and
-    /// `PIC ZZZ9 BLANK WHEN ZERO VALUE "0000"` printed spaces — each while the IDENTICAL working-storage entry,
-    /// through this method, was right.</para></summary>
+    /// of the initial value"). The report emitter does not push a VALUE operand through the SOURCE clause's
+    /// implicit MOVE (§2023:13.18.53.4 GR1), which applies exactly the three transforms those rules exclude:
+    /// `PIC XXBXX VALUE "AB CD"` would print `AB  C`, `PIC X(5) JUSTIFIED VALUE "AB"` would print `   AB`, and
+    /// `PIC ZZZ9 BLANK WHEN ZERO VALUE "0000"` would print spaces — each while the IDENTICAL working-storage entry,
+    /// through this method, is right.</para></summary>
     public EmitExpr InitializerFrom(DataItem item, string? effRaw, SeedRecipe recipe = SeedRecipe.InitialState)
     {
         // ⛔ THE ONE CATEGORY/WIDTH READER (DataItem.OperandPic, D20), never raw `Pic` — which is NULL for every
@@ -192,8 +192,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // precedes action 2 (the VALUE seed) and this is the only place that ordering has to appear, because a
         // field initializer is one expression. ONE choke point, shared with the Tier-B image arm — see
         // InitialStateBackground. A numeric leaf stored as its character image (whole-group-aliased / Tier-B) starts at
-        // the zero encoding of its own pinned byte form (a WINDOWED FLOAT member its IEEE zero; owner decision R53,
-        // kb/Work PB1134).
+        // the zero encoding of its own pinned byte form (a WINDOWED FLOAT member its IEEE zero; owner decision R53).
         if (effRaw is not { } raw)
             return NoValueSeed(b, item, pic, recipe)
                 ?? (!item.StoreAsImage ? SeedNodes.DefaultOf(b, pic, item.Carrier)
@@ -207,8 +206,8 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// <paramref name="raw"/> starts as, in its VALUE CARRIER's units, for BOTH storage lanes — the record-struct field
     /// (<see cref="InitializerFrom"/>) and the byte-addressed image (<c>ImageInitializer.CarrierInitOfOne</c>, which applies
     /// only its storage transform on top: a USAGE BIT item's positions packed, a national leaf's characters as byte pairs).
-    /// They used to dispatch the categories twice, in two orders with two arm sets, and the comments of both recorded five
-    /// fixes each made in one lane after the other was found right.
+    /// One dispatch serves both lanes: two dispatches, in two orders with two arm sets, would let a fix land in one lane
+    /// while the other stays wrong.
     /// Null for a category with no VALUE rule of its own here (the caller's baseline).
     /// <para>The one storage fact the recipe needs is how a NUMERIC item holds a number (<paramref name="numericAsImage"/>):
     /// a native carrier takes the literal (a figurative its category baseline), an image-stored one the BYTES of its
@@ -269,11 +268,11 @@ internal sealed class ValueInitializer(EmitContext ctx)
 
     /// <summary>The initial image of a numeric-edited item whose VALUE is NUMERIC — the ONE seed both storage lanes
     /// ask (the record-struct lane, <see cref="InitializerFrom"/>, and the Tier-B / EXTERNAL / BASED / OO-cell image
-    /// lane, <c>ImageInitializer.CarrierInitOfOne</c>; kb/Work PB6261). Null when the VALUE is not a numeric one
+    /// lane, <c>ImageInitializer.CarrierInitOfOne</c>). Null when the VALUE is not a numeric one
     /// for this item, so the caller falls to its own alphanumeric / figurative arms.
     /// <para>A FORMAT-2 (LOCALE) item's numeric VALUE has NO compile-time image — §2023:13.18.40.5 GR11 and
     /// §2023:14.6.6 GR6 make the locale the one current AT THE TIME of editing — so its seed is a RUNTIME
-    /// <c>CobolLocaleEdit</c> call (the ONE producer, <see cref="SeedNodes.LocaleEdit"/>; PB64 T6); the
+    /// <c>CobolLocaleEdit</c> call (the ONE producer, <see cref="SeedNodes.LocaleEdit"/>); the
     /// figurative ZERO counts as the literal zero from 2023 on. A quoted literal falls through to the verbatim store
     /// (§2023:13.18.63.3 SR7: the programmer supplies the edited form). Every other numeric-edited item takes the
     /// compile-time image of <see cref="ValueClauseImage.EditedImageOfNumericValue"/> (§2023:13.18.63.3 SR6; below 2023 a figurative
@@ -314,8 +313,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
 
     /// <summary>⛔ THE ONE INITIAL BOOLEAN CARRIER of an elementary boolean item with a VALUE clause — its
     /// <c>pic.Length</c> boolean positions, in the SAME three arms the standard writes them in, for every lane
-    /// that needs them (the record-struct field, the §2023:8.5.1.6.3 bit-run carrier, and the character-image seed —
-    /// kb/Work PB584).
+    /// that needs them (the record-struct field, the §2023:8.5.1.6.3 bit-run carrier, and the character-image seed).
     /// <list type="bullet">
     /// <item>A FIGURATIVE constant fills the positions: ISO §2023:8.3.3.6.4 GR4 makes the zero format "one or more of
     /// the boolean character '0'", and GR2 repeats the string "until the size of the resultant string is greater
@@ -336,9 +334,9 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// <c>ALL literal-1</c> VALUE (ISO §2023:8.3.3.6.2 Format 6, where ALL is REQUIRED; §2023:8.3.3.6.4 GR2: the literal repeated to the associated item's size), or null when the item is
     /// numeric (§2023:8.3.3.6.3 SR3 forbids a multi-character literal-1 there; a digit-only ALL on a numeric
     /// item is the numeric recipe's). It is asked by this initializer, by the boolean carrier AND by
-    /// <c>ImageInitializer</c>'s character-image seed — the third asker was missing, so a record that was the base of a
-    /// REDEFINES (a Tier-B image-backed record) seeded `PIC X(6) VALUE ALL "."` with the parse text `ALL"."`
-    /// instead of six periods (kb/Work PB1910 sibling sweep; the image seed is a second copy of this recipe).</summary>
+    /// <c>ImageInitializer</c>'s character-image seed — the third asker is needed because a record that is the base of
+    /// a REDEFINES (a Tier-B image-backed record) would otherwise seed `PIC X(6) VALUE ALL "."` with the parse text
+    /// `ALL"."` instead of six periods (the image seed is a second copy of this recipe).</summary>
     internal static string? AllLiteralValue(string raw, PicInfo pic) =>
         pic.Category is not PicCategory.Numeric && FigurativeConstants.Classify(raw).AllLiteral is { } allLit
             ? EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length)
@@ -363,7 +361,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// (ISO §2023:8.3.3.6.2) — or null when it is not one of those (a Format-6 <c>ALL literal-1</c> is the literal
     /// path below). The ONE detector shared by <see cref="FigurativeInitializer"/>, the VCR 35 numeric-edited
     /// figurative-ZERO branch, and the §2023:13.18.63.4 GR5 group-area rule
-    /// (<see cref="GroupValueSlicer.AreaOf"/> — internal for that third rider, kb/Work PB184); it reads the
+    /// (<see cref="GroupValueSlicer.AreaOf"/> — internal for that third rider); it reads the
     /// operand through <see cref="FigurativeConstants.Classify"/>, THE one classifier the SET store and the
     /// condition test read it through as well.</summary>
     internal static char? FigurativeKind(string raw) => FigurativeConstants.Classify(raw).Kind;

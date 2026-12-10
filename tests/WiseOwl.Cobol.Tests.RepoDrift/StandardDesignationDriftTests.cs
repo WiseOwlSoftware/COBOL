@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class StandardDesignationDriftTests
 {
-    /// <summary>The C# sources the messages are built in (declared, kb/Work PB3531).</summary>
+    /// <summary>The C# sources the messages are built in (declared).</summary>
     private static readonly TreeScope Sources = new(Under: ["src/"], Kinds: [".cs"]);
 
     /// <summary>The one function that writes the designation (it is the one place <c>"ISO " + citation</c> may stand).</summary>

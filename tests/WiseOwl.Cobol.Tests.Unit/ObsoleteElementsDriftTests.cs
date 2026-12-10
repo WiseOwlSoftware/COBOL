@@ -39,7 +39,7 @@ public sealed class ObsoleteElementsDriftTests
     public void AHiddenUseForDebuggingSection_IsReportedAtItsPhysicalColumn_NotTheResultantOne()
     {
         // §1985:p.XVII-86 (obsolete list item 18): the section the mode makes comment is still a use of the Debug module. Its COBOL0903 sits where the
-        // reader sees the section header: line 11, column 8 of the fixed-form source (kb/Work PB5986, review R1-1).
+        // reader sees the section header: line 11, column 8 of the fixed-form source.
         string source = string.Join('\n',
             "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. OUTR.", "       PROCEDURE DIVISION.", "       M0.",
             "           CALL \"INNR\".", "           STOP RUN.", "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. INNR.",

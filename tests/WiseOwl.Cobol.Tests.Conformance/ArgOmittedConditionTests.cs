@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB971 — the METHOD arm of the *-ARG-OMITTED rule, which the goldens cannot reach: ISO §2023:14.9.23.4 GR10
+/// The METHOD arm of the *-ARG-OMITTED rule, which the goldens cannot reach: ISO §2023:14.9.23.4 GR10
 /// ("If a parameter for which the omitted-argument condition is true is referenced in an invoked method, except as
 /// an argument or in the omitted-argument condition, the EC-OO-ARG-OMITTED exception condition is set to exist")
 /// is Table 13 Fatal, and a method's own DECLARATIVES are not implemented yet (COBOL0899), so the observable is
@@ -86,7 +86,7 @@ public sealed class ArgOmittedConditionTests
         Assert.DoesNotContain("AFTER SHOW", all);
     }
 
-    /// <summary>kb/Work PB6107 — the 2002 text has ONE omitted-argument condition: §2002:14.8.22.3 GR10 names EC-PROGRAM-ARG-OMITTED for
+    /// <summary>The 2002 text has ONE omitted-argument condition: §2002:14.8.22.3 GR10 names EC-PROGRAM-ARG-OMITTED for
     /// a reference in an invoked method, so a 2002 program enables that name (EC-OO-ARG-OMITTED is a 2014 name, refused at 2002) and
     /// the method's guard raises it: the fatal condition ends the run unit naming EC-PROGRAM-ARG-OMITTED, and never the 2014 name.</summary>
     [Fact]
@@ -106,7 +106,7 @@ public sealed class ArgOmittedConditionTests
     }
 
     /// <summary>A subordinate of an omitted GROUP formal names the formal's storage: the store raises too (the
-    /// method's group formal is a copy-in local, which is exactly where the pre-PB971 carrier raise never reached).</summary>
+    /// method's group formal is a copy-in local, which is exactly where a raise at the carrier never reaches).</summary>
     [Fact]
     public void GroupSubordinateStore_RaisesEcOoArgOmitted()
     {

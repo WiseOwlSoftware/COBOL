@@ -25,14 +25,13 @@ using Core = CobolParserCore;
 ///         admitted sections, is the resolver's: a SCREEN SECTION or REPORT SECTION entry, a constant-name and a
 ///         special register identify no data item here. COBOL 2002's fifth section, the communication section,
 ///         is the one the resolver cannot tell from the four, so §2002:8.4.2.11.2 SR1 is screened here →
-///         <see cref="DiagnosticCatalog.AddressOfOperandKind"/>, kb/Work PB5606.)</item>
+///         <see cref="DiagnosticCatalog.AddressOfOperandKind"/>.)</item>
 ///   <item>SR2 — an object reference, or an elementary item subordinate to a strongly-typed group item;
 ///         SR3 — a CONSTANT RECORD item or one subordinate to it; SR6 — a dynamic-length elementary item, an element
 ///         of or item under a dynamic-capacity table, an item under a group that contains a dynamic-length
 ///         elementary item → <see cref="DiagnosticCatalog.AddressOfOperandKind"/>.</item>
 ///   <item>§2002:8.4.2.11.2 SR4 / §2014:8.4.2.11.2 SR5 (below 2023 only) — a strongly-typed group item shall carry its own
-///         TYPE clause referencing a STRONG declaration → <see cref="DiagnosticCatalog.AddressOfOperandKind"/>,
-///         kb/Work PB5705.</item>
+///         TYPE clause referencing a STRONG declaration → <see cref="DiagnosticCatalog.AddressOfOperandKind"/>.</item>
 ///   <item>SR4 (2002: SR3) — a bit item must have literal subscripts and reference-modification positions and lengths, and sit on a byte
 ///         boundary → <see cref="DiagnosticCatalog.AddressOfBitAlignment"/>, through the ONE static-start walk
 ///         CALL, INVOKE and the function-identifier already spend (<see cref="ParameterConformance.BitStartOf"/>).</item>

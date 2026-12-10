@@ -9,10 +9,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1122 Task A / PB1761 — <b>THE DECLARATIVE DISPATCH-RESULT PROTOCOL IS ONE NAMED TYPE.</b> Every selection
+/// <b>THE DECLARATIVE DISPATCH-RESULT PROTOCOL IS ONE NAMED TYPE.</b> Every selection
 /// path answers its raise site with one <c>int</c> — <c>-1</c> normal, <c>-2</c> RESUME NEXT, <c>-3</c> no handler,
 /// <c>-4</c> handled nonfatal, <c>≥ 0</c> a RESUME AT pc — and the emitters spelled those as bare literals at a dozen
-/// sites, so adding a value (PB1122 Task B's <c>NotNormal</c>) meant finding every literal by hand. The emitters now
+/// sites, so adding a value (<c>NotNormal</c>) would mean finding every literal by hand. The emitters now
 /// render <see cref="DispatchResult"/>'s names and predicates. These pins keep a literal from creeping back, and keep
 /// every value reachable from a consumer predicate so a new value cannot be added without saying what a consumer asks
 /// of it.
@@ -55,10 +55,10 @@ public sealed class DispatchResultProtocolDriftTests
     }
 
     /// <summary>The protocol has exactly one definition: no other type redefines a dispatch-result constant, and the
-    /// names the protocol used to be spread over (<c>ResumeSignal.NextStatement</c>/<c>HandledNonfatal</c>,
+    /// alternative names for it (<c>ResumeSignal.NextStatement</c>/<c>HandledNonfatal</c>,
     /// <c>ExceptionState.DeclarativeCompleted</c>/<c>NoDeclarative</c>, and the exception-checking PERFORM's second and
-    /// third "nothing selected" encodings, <c>PerformFrame.NoMatch</c> and <c>RunTopFrame</c>'s <c>out bool handled</c>,
-    /// kb/Work PB2723) are gone from every source.</summary>
+    /// third "nothing selected" encodings, <c>PerformFrame.NoMatch</c> and <c>RunTopFrame</c>'s <c>out bool handled</c>) are absent from every
+    /// source.</summary>
     [Fact]
     public void TheProtocolHasOneDefinition()
     {

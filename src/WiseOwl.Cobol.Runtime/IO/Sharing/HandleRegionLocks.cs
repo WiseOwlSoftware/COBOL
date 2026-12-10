@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// ⛔ THE REGION LOCKS THAT ARE A PROPERTY OF THE CONNECTOR'S OWN OPEN HANDLE: the locks are taken
 /// through the handle that IS the connector's §2023:9.1.15 file lock (<c>KeyedConnector</c>'s store; the handle beneath a
-/// <c>SequentialConnector</c>'s reader or writer, kb/Work PB2692), never through a second handle on the path: a second
+/// <c>SequentialConnector</c>'s reader or writer), never through a second handle on the path: a second
 /// handle would have to be admitted by the connector's own share mode, and every other open of a host path is
 /// <c>HostFile</c>'s. Both expressions are owned by the HANDLE (the open file description on
 /// Linux, the file handle on Windows), so two connectors of one run unit, and two run units in one process, conflict

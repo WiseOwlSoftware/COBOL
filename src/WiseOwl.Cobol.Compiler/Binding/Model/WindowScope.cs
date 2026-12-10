@@ -8,13 +8,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// reference's subscript levels are folded through <see cref="Cross"/> (<c>PlaceBuilder.WindowScopeOf</c>) and the bind-time
 /// group cursor applies it once per occurrence it enters (<c>ViewCursor.Indexed</c>: INITIALIZE, VALIDATE, the group MOVE of
 /// §2023:14.6.9.2, the strong-group comparison and a cell-backed group's leaf vector), so a resolved reference and a group walk
-/// cannot read the layout two ways — which is how the BIT unit once went missing from three window builders at once (kb/Work
-/// PB203). <see cref="ViewOf"/> is the step from a scope to the window of one item in it, for both.</summary>
+/// cannot read the layout two ways — which is how the BIT unit once went missing from three window builders at once.
+/// <see cref="ViewOf"/> is the step from a scope to the window of one item in it, for both.</summary>
 /// <param name="Cell">The scope's <c>StorageCell</c> path: the class's cell for a cell-backed class, an element
 /// cell once a dynamic-capacity level opened one; null for a plain REDEFINES class, which has none.</param>
 /// <param name="Backing">The scope's character backing — the class backing, or an element cell's <c>Ref</c>.</param>
-/// <param name="OrdinalBase">The run-time component-ordinal base of the class scope (<c>PlaceBuilder.CellOrdinalBase</c>,
-/// kb/Work PB2094); null otherwise, and once an element cell opened a scope of its own.</param>
+/// <param name="OrdinalBase">The run-time component-ordinal base of the class scope
+/// (<c>PlaceBuilder.CellOrdinalBase</c>); null otherwise, and once an element cell opened a scope of its own.</param>
 /// <param name="Entry">The run-time component ordinal a group cursor entered the scope through a resolved window at, and that
 /// window item's static one; null for a scope entered whole, and once an element cell opened.</param>
 /// <param name="ScopeTable">The dynamic-capacity table whose ELEMENT CELL is the scope, or null for the class cell's. The
@@ -34,7 +34,7 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
 
     /// <summary>⛔ THE ONE STEP ACROSS AN OCCURS LEVEL, the scope at occurrence <paramref name="index"/> of
     /// <paramref name="level"/>. A fixed level displaces the window by <see cref="FixedLevelTerm"/>, its BIT twin by the
-    /// level's bit stride (kb/Work PB203: `PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits; ALIGNED strides whole bytes,
+    /// level's bit stride (`PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits; ALIGNED strides whole bytes,
     /// §2023:13.18.1.4 GR2), and, in a cell, the component ordinal by the level's components per occurrence
     /// (<see cref="CellComponents.PerOccurrence"/>), each term carrying <paramref name="bound"/> — the checks a reference's
     /// subscript is tested against, null where the index is in range by construction (a group walk's loop

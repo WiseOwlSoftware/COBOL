@@ -70,7 +70,7 @@ public sealed class AlignedBitTableExtentDriftTests
     }
 
     /// <summary>The padding between the occurrences is STORED filler (ISO §2023:8.5.1.6.3 "implicitly described as a filler elementary
-    /// bit data item"; kb/Work PB3564): <c>Strided</c> composes the occurrences around the stored pads and
+    /// bit data item"): <c>Strided</c> composes the occurrences around the stored pads and
     /// <c>StridePads</c> reads them back out of a carrier, so a write of the whole carrier round-trips.</summary>
     [Fact]
     public void Strided_TakesItsPaddingFromTheStoredFiller_AndStridePadsReadsItBack()
@@ -89,7 +89,7 @@ public sealed class AlignedBitTableExtentDriftTests
     }
 
     /// <summary>The third reader of the rule, <see cref="OdoTail"/> (the variable-length group codec's and a cell window's
-    /// geometry of the table, kb/Work PB3167 review R1-1), over a table that strides whole bytes but begins INSIDE a
+    /// geometry of the table), over a table that strides whole bytes but begins INSIDE a
     /// character: <c>05 ABA PIC 1(2) USAGE BIT. 05 ASUB GROUP-USAGE BIT OCCURS 0 TO 3 DEPENDING ON N. 10 ASA PIC 1 USAGE
     /// BIT. 10 ATA PIC 1(5) USAGE BIT ALIGNED.</c> — lead 2 bits, stride 16, width 11, so trailing filler 5. Its characters
     /// at every count are the character channel's (<see cref="CobolTable.OdoExtentChars"/> over the same fixed bits), and

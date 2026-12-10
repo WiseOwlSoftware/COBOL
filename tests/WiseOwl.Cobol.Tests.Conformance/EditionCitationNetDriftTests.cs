@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>The 1985 citation rule's own arithmetic (kb/Work PB4950), against planted diagnostics: a later-edition-only
+/// <summary>The 1985 citation rule's own arithmetic, against planted diagnostics: a later-edition-only
 /// citation fails under any code, and each of the three ways out (a 1985 citation beside it, the edition gate's words, a
 /// descriptor's <see cref="DiagnosticDescriptor.No1985Rule"/>) passes.</summary>
 public sealed class EditionCitationNetDriftTests
@@ -67,7 +67,7 @@ public sealed class EditionCitationNetDriftTests
                 + string.Join(", ", open.Where(c => !codes.Contains(c))));
     }
 
-    /// <summary>A code whose descriptors record their 1985 rule (<see cref="DiagnosticDescriptor.Rule1985"/>, kb/Work PB5993): a
+    /// <summary>A code whose descriptors record their 1985 rule (<see cref="DiagnosticDescriptor.Rule1985"/>): a
     /// message citing that rule passes, one citing another 1985 rule is mis-recorded, and one citing no 1985 rule is not this arm's.</summary>
     [Fact]
     public void ARecorded1985Rule_IsTheRuleTheMessageCites()

@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// sharing rules, thereby preventing other run units from opening that file with incompatible sharing
 /// rules"</i> — the host share mode IS that lock, and §2023:9.1.15's three rules say what it denies.</para>
 ///
-/// <para><b>What PB740 was.</b> One boolean — "did this SELECT write a SHARING or LOCK MODE clause?" — was spent
+/// <para><b>The failure this guards against.</b> One boolean — "did this SELECT write a SHARING or LOCK MODE clause?" — is spent
 /// on both questions, and answered each backwards. Two clause-less connectors on one ASSIGN that Table 19
 /// permits to share (<c>OPEN INPUT F-A</c> then <c>OPEN EXTEND F-B</c>) were refused by the host and the second
 /// OPEN answered '30' — a status no Table 19 row and no §2023:9.1.13.9 item produces — and the appended record was
@@ -50,7 +50,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class FileLockPostureDriftTests
 {
     /// <summary>The four spellings a connector's §2023:9.1.15 sharing mode can have at the registry. The first is the
-    /// implementor default of the open mode (<c>FileRegistry.ImplementorDefaultSharing</c>, kb/Work PB322)
+    /// implementor default of the open mode (<c>FileRegistry.ImplementorDefaultSharing</c>)
     /// reached the way a program reaches it — by writing no clause at all.</summary>
     public enum Mode { ClauseLess, NoOther, ReadOnly, AllOther }
 
@@ -78,13 +78,13 @@ public sealed class FileLockPostureDriftTests
     }
 
     /// <summary>The connector <paramref name="name"/> as a program that OPENs it in <paramref name="opens"/> declares it:
-    /// an EXTEND connector has sequential access, because §2023:14.9.27.3 SR2 allows EXTEND for no other (kb/Work PB3479;
+    /// an EXTEND connector has sequential access, because §2023:14.9.27.3 SR2 allows EXTEND for no other (
     /// <see cref="FileHarness.AccessFor"/>). Open it with <see cref="FileHarness.Open"/>.</summary>
     private static void RegisterAndShare(FileRegistry reg, string name, string host, Mode m, FileOrg org,
         FileOpenMode opens)
     {
         // ClauseLess registers NOTHING: a SELECT with neither clause never reaches RegisterSharing, which is
-        // exactly the shape PB740 measured. The other three record their declared sharing mode.
+        // exactly the failing shape. The other three record their declared sharing mode.
         FileHarness.Register(reg, name, host, org,
             sharing: m == Mode.ClauseLess ? null : SharingOf(m, FileOpenMode.Input), lockMode: FileLockMode.Manual,
             access: FileHarness.AccessFor(opens));
@@ -136,8 +136,8 @@ public sealed class FileLockPostureDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>The pair PB740 reported, end to end and with its DATA: two connectors on one ASSIGN declaring
-    /// <c>SHARING WITH ALL OTHER</c> (two clause-less connectors are NOT a Table 19 pair since kb/Work PB322:
+    /// <summary>The failing pair, end to end and with its DATA: two connectors on one ASSIGN declaring
+    /// <c>SHARING WITH ALL OTHER</c> (two clause-less connectors are NOT a Table 19 pair:
     /// the INPUT one is READ ONLY and refuses the EXTEND), <c>OPEN INPUT</c> then <c>OPEN EXTEND</c>, the
     /// appended record reaching the physical file (§2023:14.9.51.4
     /// GR12 <i>"releases a logical record to the operating environment"</i>, GR18 the successor relationship)
@@ -168,7 +168,7 @@ public sealed class FileLockPostureDriftTests
                 reg.ReadShared("A", false, FileRecordLock.None, false, false, FileRetryKind.None, 0, out string r1));
             Assert.Equal("AAAA", r1);
 
-            // The OPEN that used to answer '30'. It widens A's handle, which is A's handle being REBUILT.
+            // The OPEN that must not answer '30'. It widens A's handle, which is A's handle being REBUILT.
             reg.OpenStatic("B", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, reg.Status("B"));
             reg.Write("B", "CCCC", -1, page: null);
@@ -205,9 +205,9 @@ public sealed class FileLockPostureDriftTests
     /// <summary>⛔ THE MIRROR, and it needs no second process: a host share mode names no requester, so a handle
     /// opened by this test is exactly as foreign to the connector's handle as one opened by another program.
     /// §2023:9.1.15 GR1 — <i>"The sharing with no other mode specifies exclusive access to a physical file"</i> — with
-    /// two control arms, because the defect was a RELATIVE inversion and an absolute assertion about one mode
-    /// cannot see one: the clause-less arm is the posture PB740 left untouched (an open owner question), and
-    /// the ALL OTHER arm is §2023:9.1.15 GR3's <i>"allows concurrent access"</i>. Before the fix the three arms read
+    /// two control arms, because the failure is a RELATIVE inversion and an absolute assertion about one mode
+    /// cannot see one: the clause-less arm is the posture left untouched (an open owner question), and
+    /// the ALL OTHER arm is §2023:9.1.15 GR3's <i>"allows concurrent access"</i>. An inversion would make the three arms read
     /// (refused, refused, refused) with NO OTHER the most permissive of them at the OS.
     /// <para>⚠ THE ARMS ARE THE STANDARD'S; WHAT THE HOST CAN MAKE OF THEM IS MEASURED. The
     /// clause-less arm asserted that a <see cref="FileShare.Read"/> file lock refuses an outside WRITER, and on
@@ -309,7 +309,7 @@ public sealed class FileLockPostureDriftTests
     }
 
     /// <summary>⛔ THE POSTURE THAT YIELDS TO AN INPUT OPENER'S OWED WRITES DOES NOT YIELD TO A PROGRAM OUTSIDE THE PROTOCOL
-    /// (kb/Work PB3482; Annex A.1 item 75, docs/CONFORMANCE.md DOC-A.1-75). A bare handle open for WRITING holds the file when
+    /// (Annex A.1 item 75, docs/CONFORMANCE.md DOC-A.1-75). A bare handle open for WRITING holds the file when
     /// a SHARING WITH READ ONLY connector opens INPUT: where the host's share modes separate readers from writers (Windows)
     /// the connector's first attempt is refused '61', and its second attempt (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>)
     /// is taken only when another run unit's INPUT opener owes writes — here nobody does, so the refusal stands; where
@@ -389,11 +389,11 @@ public sealed class FileLockPostureDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>⛔ THE SECOND ATTEMPT OF AN OPEN IS REFUSED TOO, AND THEN THE OPEN IS UNSUCCESSFUL (kb/Work PB3498; §2023:9.1.13.9 GR1),
+    /// <summary>⛔ THE SECOND ATTEMPT OF AN OPEN IS REFUSED TOO, AND THEN THE OPEN IS UNSUCCESSFUL (§2023:9.1.13.9 GR1),
     /// <i>"A file sharing conflict condition exists because an OPEN statement is attempted on a physical file and that
     /// physical file is already open by another file connector in a manner that conflicts with this request"</i>, and
     /// §2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>). Another
-    /// run unit's INPUT opener that owes writes holds the file (SHARING WITH ALL OTHER; kb/Work PB3499) and a bare handle open
+    /// run unit's INPUT opener that owes writes holds the file (SHARING WITH ALL OTHER) and a bare handle open
     /// for writing stands for the handle it keeps; a connector's OPEN INPUT under SHARING WITH READ ONLY is a normal open beside the INPUT opener (Table 19), so
     /// its Table 19 column is held, and where the host's share modes are mandatory the share mode alone refuses it. The
     /// connector makes the OPEN again with the share mode that admits what an INPUT opener may owe
@@ -672,7 +672,7 @@ public sealed class FileLockPostureDriftTests
             {
                 foreach (var mode in Enum.GetValues<FileOpenMode>())
                 {
-                    // The connector a program that OPENs in this mode declares (§2023:14.9.27.3 SR2; kb/Work PB3479).
+                    // The connector a program that OPENs in this mode declares (§2023:14.9.27.3 SR2).
                     FileHarness.Register(reg, $"C{org}{mode}", host, org, sharing: null, access: FileHarness.AccessFor(mode));
                     var c = ConnectorOf(reg, $"C{org}{mode}");
                     var taken = c.HostAccess(mode);
@@ -720,16 +720,16 @@ public sealed class FileLockPostureDriftTests
     /// it SAYS it takes; a handle opened with an access spelled at its own site (the sequential reader's ternary and
     /// the write role's literal <c>FileAccess.Write</c> were two) can drift from that statement while the band stays
     /// green — an INPUT reader widened to read-write is refused by a SHARING WITH READ ONLY INPUT sibling Table 19
-    /// admits (<c>FileShare.Read</c> does not admit a writer), and the OPEN answers '30': kb/Work PB713/PB740's shape,
+    /// admits (<c>FileShare.Read</c> does not admit a writer), and the OPEN answers '30',
     /// and a read-only file refusing the OPEN INPUT that may read it, which the band's upper bound exists to forbid
     /// (<see cref="AccessesAHandleMayTake"/>). So every (organization ×
     /// open mode), under the clause-less posture and under a record-locking one (the sequential writer reads as well
-    /// as writes when it publishes record locks, <c>SequentialConnector.HostAccess</c>, kb/Work PB2692), opens a real
+    /// as writes when it publishes record locks, <c>SequentialConnector.HostAccess</c>), opens a real
     /// file, and the access the host GRANTED the connector's file-lock handle (<c>FileConnector.FileLock</c>) shall be
     /// its <c>HostAccess</c>; the region-lock endpoint shall be writable exactly when that handle is; and the CLOSE
     /// gives the handle back (§2023:9.1.15, <i>"The file lock is removed by an explicit or implicit CLOSE statement executed
     /// for that file connector"</i>). The temporary file is readable, so the sequential OUTPUT writer's narrowing to
-    /// the mode's floor (a host that refuses the read half, kb/Work PB2848) is not this measurement's case.</summary>
+    /// the mode's floor (a host that refuses the read half) is not this measurement's case.</summary>
     [Theory]
     [MemberData(nameof(EveryOrganizationOpenModeAndRecordLockPosture))]
     public void EveryOrganisationsLiveHandleTakesItsHostAccess(FileOrg org, FileOpenMode mode, Mode sharing)
@@ -773,7 +773,7 @@ public sealed class FileLockPostureDriftTests
     /// <summary>⛔ THE POSTURE IS DERIVED IN ONE PLACE. Every <c>FileShare</c> value under
     /// <c>WiseOwl.Cobol.Runtime/IO</c> lives in <c>FileLockPosture</c> (which derives it) or <c>HostFile</c>
     /// (whose bookkeeping role has a fixed one) — anywhere else is a call site deciding §2023:9.1.15 for itself,
-    /// which is the shape that produced PB740's two opposite wrong answers from one boolean.</summary>
+    /// which is the shape that produces two opposite wrong answers from one boolean.</summary>
     [Fact]
     public void NoOtherSiteUnderRuntimeIoNamesAShareMode()
     {
@@ -879,7 +879,7 @@ public sealed class FileLockPostureDriftTests
     /// allowed by the existing share mode, and the incoming share mode allowing the existing access. That is the
     /// property that makes "the arbiter decides, the handle obeys" true by construction: no handle is ever
     /// rebuilt to admit a sibling, because none needs widening.
-    /// <para>It is a theorem about THREE sharing modes, which is why it can be stated at all since kb/Work PB322:
+    /// <para>It is a theorem about THREE sharing modes, which is why it can be stated at all:
     /// every connector holds one of them (<see cref="FileRegistry.ImplementorDefaultSharing"/> gives the
     /// clause-less ones theirs from the open mode). While the default was <i>undetermined</i> the property
     /// failed for it — a clause-less reader (<see cref="FileShare.Read"/>) had to be widened to admit a sibling

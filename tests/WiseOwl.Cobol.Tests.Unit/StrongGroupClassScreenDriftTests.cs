@@ -87,7 +87,7 @@ public sealed class StrongGroupClassScreenDriftTests
             $"{path}: the screen no longer asks {reader} (kb/Work PB3355)");
     }
 
-    /// <summary>The report section's screen, somewhere in its binder (kb/Work PB3355; its sources, kb/Work PB6669).</summary>
+    /// <summary>The report section's screen, somewhere in its binder.</summary>
     [Fact]
     public void TheReportSectionScreen_AsksItsOneReader() =>
         Assert.True(TestRepo.ReportSectionText().Contains("!ItemCategory.IsAlphanumeric(item, Edition.Edition)", StringComparison.Ordinal),

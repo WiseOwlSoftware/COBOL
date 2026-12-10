@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// would add nothing the share mode does not already say. A holder that meets such a connector is refused: its read
 /// handle is refused by the share mode, which is Table 19's NO OTHER column (every request row refuses it).</para>
 /// <para><b>A superseding request</b> (<see cref="IColumnLockHost.Establish"/>'s <c>supersedes</c>, a kept lock's
-/// re-OPEN: kb/Work PB3483) publishes through the superseded hold's OWN handle, as the Linux host reuses its description:
+/// re-OPEN) publishes through the superseded hold's OWN handle, as the Linux host reuses its description:
 /// the new byte is held beside the old one, the test leaves both out, and the old byte is unlocked only once the new
 /// column stands — no instant in which the file is unlocked. ⚠ The one exception is a re-OPEN under SHARING WITH NO
 /// OTHER, whose own <see cref="FileShare.None"/> handle the holder's handle would refuse: after the test passes the holder
@@ -131,7 +131,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
         }
 
         /// <summary>A superseded hold stays as it was: only the bytes this request added are given back — unlocked explicitly
-        /// before a handle of this request's own is closed (kb/Work PB3549: never left to the close).</summary>
+        /// before a handle of this request's own is closed (never left to the close).</summary>
         public override void Abandon()
         {
             if (_added >= 0) WindowsByteRangeLocks.Unlock(handle, _added, 1);

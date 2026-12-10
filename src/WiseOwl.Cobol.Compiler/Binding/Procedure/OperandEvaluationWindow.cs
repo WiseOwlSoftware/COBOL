@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ THE OPERAND-EVALUATION WINDOW (kb/Work PB3223): the one protocol by which an operand that must run code before
+/// ⛔ THE OPERAND-EVALUATION WINDOW: the one protocol by which an operand that must run code before
 /// its statement (a user-function activation, an inline method invocation, a §2023:15.4 function-bearing subscript's
 /// temporary store, an object-property GET) is sequenced: <see cref="Mark"/> both statement-scoped pending lists on
 /// entry, then drain only the suffix registered since, either HOISTED in front of the statement (<see cref="Hoist"/>,
@@ -17,9 +17,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// step is stamped as an operand evaluation of the statement now binding (<see cref="OperandSteps"/>).
 /// <para>Four producers feed the lists (<see cref="UdfBinder"/>, the inline-invocation and property arms of
 /// <see cref="OoBinder"/>, <see cref="ArgumentOrder"/>'s subscript temps) and the statement funnel plus the condition,
-/// PERFORM, EVALUATE, SEARCH and report binders consume it, so it is owned by none of them: until PB3223 it lived in
-/// <c>UdfBinder</c> and read as the function binder's private mechanism, which is how a property in
-/// <c>PERFORM UNTIL P OF S &gt; 3</c> came to be fetched once for the whole loop (kb/Work PB987).</para>
+/// PERFORM, EVALUATE, SEARCH and report binders consume it, so it is owned by none of them: owned by <c>UdfBinder</c> it would read as the function binder's private mechanism,
+/// and a property in <c>PERFORM UNTIL P OF S &gt; 3</c> would be fetched once for the whole loop.</para>
 /// </summary>
 internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder host)
 {
@@ -27,7 +26,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// and drains only its own suffix — the property-op discipline).
     /// <para>⛔ IT IS THE SHARED <see cref="ProcedureBindState.PendingPreOps"/>, NOT A LIST OWNED HERE. A D18
     /// function-bearing subscript registers its §2023:15.4 temp store on the same list while a function's arguments
-    /// bind (fix-queue PB17), and only ONE list in registration order sequences the store before the activation
+    /// bind and only ONE list in registration order sequences the store before the activation
     /// that consumes it. Every member below is therefore written against <see cref="BoundStatement"/>, not
     /// <see cref="BoundCallProgram"/>.</para></summary>
     private DrainQueue<BoundStatement> Pending => ctx.Data.Procedure.PendingPreOps;
@@ -37,11 +36,11 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// subscript temps) and the object-property op list (<see cref="ProcedureBindState.PropertyOps"/>).</summary>
     internal readonly record struct PendingMark(int PreOps, int PropertyOps);
 
-    /// <summary>The pending-list mark for the host chokepoints (the suffix-drain protocol). ⛔ IT MARKS BOTH LISTS
-    /// (kb/Work PB987): a per-evaluation window drains everything that activates while it binds — a function, an
+    /// <summary>The pending-list mark for the host chokepoints (the suffix-drain protocol). ⛔ IT MARKS BOTH LISTS:
+    /// a per-evaluation window drains everything that activates while it binds — a function, an
     /// inline invocation AND an object-property GET — so none of the three can be hoisted out of a condition that
-    /// is evaluated repeatedly or conditionally. It marked only the pre-op list until PB987, and a property
-    /// reference in <c>PERFORM UNTIL P OF S &gt; 3</c> was fetched ONCE for the whole loop.</summary>
+    /// is evaluated repeatedly or conditionally. Marking only the pre-op list would fetch a property
+    /// reference in <c>PERFORM UNTIL P OF S &gt; 3</c> ONCE for the whole loop.</summary>
     internal PendingMark Mark => new(Pending.Mark(), ctx.Data.Procedure.PropertyOps.Mark());
 
     /// <summary>⛔ THE ONE DRAIN OF THE PENDING PRE-OP SUFFIX, and the only place the list is mutated on the way
@@ -52,17 +51,17 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// <para>It is one method because the three callers differ ONLY in the node they wrap the drained suffix in;
     /// three copies of the take-and-remove pair is the shape where one of them eventually forgets the remove and
     /// double-activates.</para>
-    /// <para>⛔ IT IS ALSO WHERE AN OPERAND-EVALUATION STEP IS STAMPED (kb/Work PB892, PB1432). Everything it drains
+    /// <para>⛔ IT IS ALSO WHERE AN OPERAND-EVALUATION STEP IS STAMPED. Everything it drains
     /// was WRITTEN INSIDE the statement now binding, so every step is marked
     /// <see cref="BoundStatement.OperandEvaluation"/> — an activation (§2023:14.9.33.4 GR2a.2): the applicable statement
     /// is "the statement in which the inline invocation or function invocation was specified") and a §2023:15.4
-    /// subscript temporary store alike (GR2 a) 1.: "the one in which the exception condition was raised"; before
-    /// PB1432 an unmarked store's size-error landing wrote a <c>goto</c> inside a short-circuited operand's lambda,
-    /// CS0159, and fell back INTO the statement when hoisted). An <see cref="IProfiledStatement"/> is also given THAT statement's
+    /// subscript temporary store alike (GR2 a) 1.: "the one in which the exception condition was raised"; an unmarked
+    /// store's size-error landing would write a <c>goto</c> inside a short-circuited operand's lambda,
+    /// CS0159, and fall back INTO the statement when hoisted). An <see cref="IProfiledStatement"/> is also given THAT statement's
     /// §2023:7.3.25 checking profile (§2023:14.9.18.4 GR1b) — "if checking for that exception condition is enabled in the
     /// activating runtime element"). The profile cannot wait for <c>EcNameSetBinder.EcWrap</c>'s stamp: a per-evaluation
     /// window's activations live inside a CONDITION or an OPERAND, which that statement-shaped walk never enters,
-    /// so before PB892 they carried an empty profile and every condition they propagated was discarded.</para></summary>
+    /// so without it they would carry an empty profile and every condition they propagated would be discarded.</para></summary>
     private List<BoundStatement>? DrainPending(int mark, List<BoundStatement>? leading = null)
     {
         var taken = leading ?? [];
@@ -70,7 +69,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
         return taken.Count == 0 ? null : OperandSteps(taken);
     }
 
-    /// <summary>⛔ THE ONE DRAIN OF THE OBJECT-PROPERTY SUFFIX (<see cref="ProcedureBindState.PropertyOps"/>, kb/Work PB6312): the
+    /// <summary>⛔ THE ONE DRAIN OF THE OBJECT-PROPERTY SUFFIX (<see cref="ProcedureBindState.PropertyOps"/>): the
     /// references registered past <paramref name="propertyMark"/>, removed, for <see cref="OoBinder"/> to translate into their
     /// accessor steps — the statement's own GET-before / SET-after wrap (<c>OoBinder.OoWrapPropertyOps</c>) or a
     /// per-evaluation window's GETs (<c>OoBinder.OoDrainPropertyGets</c>). Null when nothing was registered.</summary>
@@ -82,13 +81,13 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
 
     /// <summary>Take the pre-op suffix registered past <paramref name="mark"/> as OPERAND-EVALUATION steps the caller keeps
     /// apart from the statement hoist (<see cref="DrainPending"/>; null when nothing was registered): a per-pair MOVE
-    /// CORRESPONDING's identification, re-run before each pair (kb/Work PB5767). The object-property list is not drained:
+    /// CORRESPONDING's identification, re-run before each pair. The object-property list is not drained:
     /// its suffix stays for the statement's own property wrap, which classifies each reference by polarity.</summary>
     internal List<BoundStatement>? TakeOperandSteps(PendingMark mark) => DrainPending(mark.PreOps);
 
     /// <summary>Bind with <paramref name="bind"/> and take what it registered on the pre-op list as its own OPERAND-EVALUATION
     /// steps (<see cref="TakeOperandSteps"/>), the receiver's identification bracket that runs at its store
-    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>, kb/Work PB5386). A bind that answers null (reported) takes nothing,
+    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>). A bind that answers null (reported) takes nothing,
     /// and what it registered stays on the list as for any refused operand.</summary>
     internal (T? Value, List<BoundStatement>? Steps) Capture<T>(Func<T?> bind) where T : class
     {
@@ -97,7 +96,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     }
 
     /// <summary>Move the GETs of the object properties a FUNCTION ARGUMENT named since <paramref name="before"/> onto the pre-op
-    /// list, at the argument's position (<see cref="ArgumentOrder.Record"/>, kb/Work PB1932): §2023:8.4.3.9.4 GR1's GET precedes
+    /// list, at the argument's position (<see cref="ArgumentOrder.Record"/>): §2023:8.4.3.9.4 GR1's GET precedes
     /// the activation that consumes the argument's temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).</summary>
     internal void PlacePropertyGetsAtArgument(PendingMark before) =>
         Pending.AddRange(host.Oo.OoDrainPropertyGets(before.PropertyOps));
@@ -105,7 +104,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// <summary>Stamp <paramref name="taken"/> as OPERAND-EVALUATION steps of the statement now binding (see
     /// <see cref="DrainPending"/>): each step is marked, an activation is given the statement's checking profile, and
     /// the statement's operand-evaluation count grows. The ONE place a step is stamped — also for steps a binder
-    /// COPIES rather than drains (a SEARCH's prelude that fixes an enclosing occurrence, kb/Work PB3365).</summary>
+    /// COPIES rather than drains (a SEARCH's prelude that fixes an enclosing occurrence).</summary>
     internal List<BoundStatement> OperandSteps(List<BoundStatement> taken)
     {
         EcCheckingProfile? profile = null;
@@ -126,12 +125,12 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// <summary>Drain one per-evaluation window's suffix of BOTH lists (<see cref="Mark"/>): the object-property
     /// GETs first — the statement-level order, where the property wrap is the OUTER sequence — then the pre-ops, in
     /// registration order. A property written in a FUNCTION ARGUMENT is not among those GETs: ArgumentOrder moved its
-    /// GET onto the pre-op list at the argument's position (kb/Work PB1932), so it precedes the activation that
+    /// GET onto the pre-op list at the argument's position, so it precedes the activation that
     /// consumes its temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).
     /// Every property reference a window drains is a SENDING operand (a condition or an arithmetic expression
     /// has no receiving operand), so each one is a §2023:8.4.3.9.4 GR1 GET (<c>OoBinder.OoDrainPropertyGets</c>).
     /// <para>Called directly — not through a wrapper node — by a window whose carrier is no condition and no expression:
-    /// a report-section SOURCE identifier and CODE identifier (<c>ReportWriterBinder.PerEvaluation</c>, kb/Work PB4517).</para></summary>
+    /// a report-section SOURCE identifier and CODE identifier (<c>ReportWriterBinder.PerEvaluation</c>).</para></summary>
     internal List<BoundStatement>? DrainPerEvaluation(PendingMark mark) =>
         DrainPending(mark.PreOps, host.Oo.OoDrainPropertyGets(mark.PropertyOps));
 
@@ -140,7 +139,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// is never a receiving operand (§2023:8.4.3.2.3 SR1), so unlike property references there is no polarity
     /// classification and no post-ops. Runs INSIDE the property-op wrap at the BindStatement chokepoint; a
     /// property-reference ARGUMENT's GET is not in that wrap but on this list, at its argument's position
-    /// (ArgumentOrder, kb/Work PB1932), so it precedes the activation that consumes its temp and follows the
+    /// (ArgumentOrder), so it precedes the activation that consumes its temp and follows the
     /// arguments to its left. The hoist is EXACT here: every conditionally- or repeatedly-evaluated window
     /// already drained its own suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper BEFORE the
     /// statement completed
@@ -166,11 +165,10 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// operation" (§2023:8.4.3.2.4 GR1/GR6a). The drained suffix leaves the pending list, so the statement-level
     /// hoist never double-activates it; no pending growth returns the expression unchanged, so the UDF-free
     /// path costs nothing and the generated source is byte-identical.
-    /// <para>⛔ IT REPLACED A REFUSAL, NOT A SILENCE (kb/Work PB437). These two operand positions used to call
-    /// the (since deleted) narrowed residue stage and REJECT the program (COBOL1509) while the adjacent
-    /// first-level FROM and the UNTIL condition accepted the same construct — a capability limit shipped as a
-    /// diagnostic, pinned green by two tests. The carrier the condition already used is what the augment and
-    /// re-initialization sites needed too.</para></summary>
+    /// <para>⛔ IT IS A CARRIER, NOT A REFUSAL. These two operand positions do not reject the program (COBOL1509)
+    /// while the adjacent first-level FROM and the UNTIL condition accept the same construct: a capability limit
+    /// must not ship as a diagnostic. The carrier the condition uses serves the augment and
+    /// re-initialization sites too.</para></summary>
     internal BoundExpr AttachPerEvaluation(BoundExpr e, PendingMark mark) =>
         DrainPerEvaluation(mark) is { } taken ? new BoundUdfEvaluatedExpr(taken, e) : e;
 }

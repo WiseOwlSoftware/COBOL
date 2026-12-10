@@ -10,7 +10,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ WHAT THE PROCEDURE BINDER DECIDED, KEYED BY THE PARSE NODE IT DECIDED IT FOR (kb/Work PB6388;
+/// ⛔ WHAT THE PROCEDURE BINDER DECIDED, KEYED BY THE PARSE NODE IT DECIDED IT FOR (
 /// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), the <see cref="DataBindState.ActivationSites"/> shape): the model
 /// object each written operand of a source element's procedure division resolved to, in the name scope it stands in
 /// (§2023:8.4.2.2.1; a method's own names first, §2023:11.7.4 GR5), and each source element's effective procedure state.

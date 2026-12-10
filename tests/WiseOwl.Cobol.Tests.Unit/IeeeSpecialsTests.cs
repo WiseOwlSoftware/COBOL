@@ -79,10 +79,10 @@ public sealed class IeeeSpecialsTests
     public void TheStoredImage_CarriesTheDocumentedBits(int generalRule, bool single, bool negative)
     {
         var which = Of(generalRule);
-        // ⛔ THE STORED IMAGE, NOT THE EXPRESSION. This test used to evaluate the emitted
-        // expression by hand and passed while every stored FLOAT-BINARY-32 signaling NaN was QUIET: the
-        // expression was right, and the pipeline behind it — a JIT constant carried as a double, and a binary32
-        // image lane that widened through double — quieted it. So it now follows the value the whole way: the
+        // ⛔ THE STORED IMAGE, NOT THE EXPRESSION. This test does not evaluate the emitted
+        // expression by hand: that passes while every stored FLOAT-BINARY-32 signaling NaN is QUIET, because the
+        // expression is right and the pipeline behind it — a JIT constant carried as a double, and a binary32
+        // image lane that widens through double — quiets it. So it follows the value the whole way: the
         // text the emitter writes (RuntimeApi.FloatFromBits over IeeeSpecials.Bits) names the runtime call and
         // the literal, the literal is fed to THAT call, and the result is stored through the carrier's own image
         // lane, in both byte orders, then read back — as bits, and as the carrier value the typed store takes.

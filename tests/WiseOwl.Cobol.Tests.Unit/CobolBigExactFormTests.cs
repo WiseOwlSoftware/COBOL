@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ARBITRARY-PRECISION THIRD FORM OF <see cref="CobolExact"/> AGAINST AN EXACT ORACLE (kb/Work PB4592, PB4587, PB4701, PB4702,
-/// PB4730; docs/CONFORMANCE.md DOC-A.1-123): past the 256-bit wide form a native sum, difference, product, truncated quotient and
+/// ⛔ THE ARBITRARY-PRECISION THIRD FORM OF <see cref="CobolExact"/> AGAINST AN EXACT ORACLE
+/// (docs/CONFORMANCE.md DOC-A.1-123): past the 256-bit wide form a native sum, difference, product, truncated quotient and
 /// integer power is exact, and every consumer that lowers it reduces the EXACT value to the SDIDI's 34 digits ONCE, by round-to-odd.
 /// The oracle is <see cref="BigInteger"/> arithmetic written out in this file, from the value's definition and not from the code
 /// under test.
@@ -101,7 +101,7 @@ public sealed class CobolBigExactFormTests
         // the truncated quotient keeps every integer digit: 10^75 / 3 at scale 10 is an 85-digit integer past the form
         CobolExact quotient = CobolExact.SubsidiaryQuotient(CobolExact.Pow(Exact(Parse("10")), 75), CobolExact.From(3, 0), 10);
         AssertImage(Ten(85) / 3, BigInteger.One, -10, quotient, "10^75 / 3 truncated at 10 places");
-        // an exact quotient of exact values is not the quotient of their images (PB4599 sibling): 3^200 / 3^199 = 3
+        // an exact quotient of exact values is not the quotient of their images: 3^200 / 3^199 = 3
         Assert.Equal(0, CobolDec.Compare(CobolDec.From(3, 0), CobolExact.DivToOdd(big3, CobolExact.Pow(Exact(b), 199), CobolRounding.Truncation)));
     }
 
@@ -165,7 +165,7 @@ public sealed class CobolBigExactFormTests
         return negative ? -q : q;
     }
 
-    /// <summary>⛔ THE FINAL-TRANSFER QUOTIENT ON THE 256-BIT FORM (review R1-4): the third form is reached only where the 256-bit form
+    /// <summary>⛔ THE FINAL-TRANSFER QUOTIENT ON THE 256-BIT FORM: the third form is reached only where the 256-bit form
     /// fails, and the answer is the same either way. A dividend past 38 digits over a divisor, both on the wide form, at several receiver
     /// scales (the alignment up and down), both signs, every ROUNDED mode, against an integer oracle; a quotient past the carrier keeps its
     /// low-order 38 digits unchecked and is EC-SIZE-TRUNCATION checked; a quotient past 128 bits is the third form's.</summary>
@@ -198,7 +198,7 @@ public sealed class CobolBigExactFormTests
         }
     }
 
-    /// <summary>A float item's content on the 256-bit form (review R1-4): the integer <c>m &lt;&lt; e</c> up to 203 bits and <c>m × 5^k</c> at scale k
+    /// <summary>A float item's content on the 256-bit form: the integer <c>m &lt;&lt; e</c> up to 203 bits and <c>m × 5^k</c> at scale k
     /// while the product fits are the same exact values the third form writes, in both signs; a tiny magnitude whose expansion is
     /// wider is the third form's and lands the same.</summary>
     [Fact]
@@ -237,7 +237,7 @@ public sealed class CobolBigExactFormTests
         Assert.Throws<CobolSizeError>(() => CobolExact.Mul(atTheBound, CobolExact.From(10, 0)).Image);
     }
 
-    /// <summary>The remainder and integer-part members of the third form (MOD and REM past the wide form, kb/Work PB4592 S2).</summary>
+    /// <summary>The remainder and integer-part members of the third form (MOD and REM past the wide form).</summary>
     [Fact]
     public void ModAndRem_PastTheWideForm_AreExact()
     {
@@ -272,7 +272,7 @@ public sealed class CobolBigExactFormTests
         return (negative ? -kept : kept) * Ten(drop);
     }
 
-    /// <summary>⛔ THE ROUND DIGIT IS READ (review R1-1): a SUM, RANGE, MOD or REM value past the wide form is rounded to 34 digits in the
+    /// <summary>⛔ THE ROUND DIGIT IS READ: a SUM, RANGE, MOD or REM value past the wide form is rounded to 34 digits in the
     /// intermediate mode from the 35th digit and the tail beneath it, as the same value on the wide form is. Cut to exactly 34 digits first,
     /// the digit was gone and NEAREST-AWAY-FROM-ZERO and NEAREST-EVEN never rounded up. The values are 7^k (and their negations) for
     /// a spread of k, and 35-digit numbers ending in 5 followed by zeros (the exact tie), in every mode 11.9.11.1 offers (PROHIBITED raises
@@ -407,7 +407,7 @@ public sealed class CobolBigExactFormTests
         new[] { CobolRounding.Truncation, CobolRounding.NearestAwayFromZero, CobolRounding.NearestEven, CobolRounding.NearestTowardZero,
                 CobolRounding.AwayFromZero, CobolRounding.TowardGreater, CobolRounding.TowardLesser }.Select(m => new object[] { m });
 
-    /// <summary>⛔ AN EXACT VALUE LANDS IN A BINARY64 FROM ALL ITS DIGITS (review R1-3, kb/Work PB4730): the receiver's mode rounds the exact
+    /// <summary>⛔ AN EXACT VALUE LANDS IN A BINARY64 FROM ALL ITS DIGITS: the receiver's mode rounds the exact
     /// value ONCE, and a value that is a binary64 lands as itself in every mode. The values are the decimals 0.1, 0.001, 1/3 scaled,
     /// the integers 7^k and their products past the wide form, a float item's 41-digit content (2.5E+40), the exact tie
     /// 1 + 2^-53, and their negations; the expectation is the exact comparison against the binary64 neighbors, never a rounding.</summary>
@@ -478,7 +478,7 @@ public sealed class CobolBigExactFormTests
         Assert.False(fixedMean.TryBinary64(out _));
     }
 
-    /// <summary>⛔ A NON-INTEGER POWER OVER A FLOAT ITEM'S CONTENT IS THE BINARY64 POWER IN ITS KIND (kb/Work PB4923, review finding R1-1):
+    /// <summary>⛔ A NON-INTEGER POWER OVER A FLOAT ITEM'S CONTENT IS THE BINARY64 POWER IN ITS KIND:
     /// `M ** MAX (F M2)` is `M ** F` when MAX selected F, in the base and in the exponent position, and its value is itself a float
     /// item's content; over fixed-point operands alone it is an engine approximation (shortest decimal, no float-item mark).</summary>
     [Fact]

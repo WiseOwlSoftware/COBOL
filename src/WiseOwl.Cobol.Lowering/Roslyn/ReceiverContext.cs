@@ -31,13 +31,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// SEPARATE flag from <c>IntegerDigits == 0</c> deliberately: an all-fraction receiver such as <c>PIC V9(9)</c>
 /// also has no integer digits, but it does have a scale that defines a quantization, and only a genuinely
 /// receiver-less render may keep the float family's value in binary64
-/// (<c>IntrinsicRenderer.RenderFloat</c> / <c>NumericRenderer.Power</c>, PB13).
+/// (<c>IntrinsicRenderer.RenderFloat</c> / <c>NumericRenderer.Power</c>).
 /// </param>
 /// <param name="FloatEdited">
-/// True when the resultant identifier is a FLOATING-POINT numeric-edited item (data-model design D21 /
-/// kb/Work PB66). Such a receiver has NO fixed fraction scale for the ROUNDED transfer — the result normalizes
+/// True when the resultant identifier is a FLOATING-POINT numeric-edited item (data-model design D21). Such a receiver has NO fixed fraction scale for the ROUNDED transfer — the result normalizes
 /// into the mask and the store rounds its significand to the mask's digits by the receiver's mode
-/// (<c>CobolEdit.TryFormatFloat</c> / <c>FormatFloatStore</c>, kb/Work PB2638) — so <see cref="Scale"/> carries the
+/// (<c>CobolEdit.TryFormatFloat</c> / <c>FormatFloatStore</c>) — so <see cref="Scale"/> carries the
 /// mask's significand scale only as a working-scale hint (<c>RuntimeApi.ReceiverScaleOf</c>) and is NOT the
 /// scale a final transfer rounds at. <see cref="FloatLanding"/> is the one reader.
 /// </param>
@@ -49,12 +48,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </param>
 /// <param name="Single">
 /// True when the resultant identifier is a BINARY32 item (COMP-1, FLOAT-SHORT): the final transfer of an exact value rounds ONCE into it
-/// (<c>FloatResultant.FromExact</c>, kb/Work PB4730), never through a binary64 first. A SET of resultants carries no single answer and
+/// (<c>FloatResultant.FromExact</c>), never through a binary64 first. A SET of resultants carries no single answer and
 /// leaves it false; each receiver's own final transfer is rendered by <see cref="Of"/>.
 /// </param>
 /// <param name="KeepsSignificance">
 /// True for an intrinsic function's argument whose function value a floating-point receiver takes
-/// (<c>NumericLanes.ArgumentKeepsSignificance</c>, kb/Work PB5893): a quotient in it that may not terminate is the final quotient on the
+/// (<c>NumericLanes.ArgumentKeepsSignificance</c>): a quotient in it that may not terminate is the final quotient on the
 /// SDIDI (<c>NumericLanes.QuotientIsFinal</c>), so the argument keeps 34 significant digits at every magnitude. The argument context
 /// itself is never floating-point (<c>NumericRenderer.ArgumentReceiver</c>).
 /// </param>
@@ -62,7 +61,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// True when the resultant's ROUNDED phrase is WRITTEN (<c>Receiver.Rounded</c>): under ARITHMETIC IS STANDARD a standard
 /// intermediate data item moved to a resultant "for which the ROUNDED phrase has not been specified" is rounded to 31 digits first
 /// (§2014:8.8.1.3.1.3.1 situation 3), and <see cref="Rounding"/> cannot say so, since ROUNDED MODE IS TRUNCATION has the mode of no
-/// phrase (<c>NumericRenderer.SidiAtTransfer</c>, kb/Work PB5575).
+/// phrase (<c>NumericRenderer.SidiAtTransfer</c>).
 /// </param>
 internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
@@ -102,12 +101,12 @@ internal readonly record struct ReceiverContext(
     /// <summary>⛔ THE ONE RULE FOR "THE CONTEXT OF A SET OF RESULTANTS": the context a statement with
     /// SEVERAL resultant identifiers renders its once-evaluated operands (or its one initial evaluation) FOR. One
     /// rendered value has to land in every receiver, so the set takes the WIDEST receiver scale (no receiver-visible
-    /// digit is lost), the widest INTEGER part (the most constraining float-quantization headroom, PB13), is
+    /// digit is lost), the widest INTEGER part (the most constraining float-quantization headroom), is
     /// floating-point only when EVERY receiver is (D16), and is <see cref="FloatEdited"/> when ANY receiver is — a
     /// floating-point numeric-edited resultant has no fraction scale to carry a quotient AT, so a nested quotient
     /// rendered for the set must not be cut to the widest FIXED receiver's scale plus guard digits (the digits that
     /// receiver's normalized significand needs are far below them). It is <see cref="Truncation"/>-moded: the set has
-    /// no single ROUNDED mode — each receiver's own final transfer is rendered by <see cref="Of"/> (kb/Work PB2694;
+    /// no single ROUNDED mode — each receiver's own final transfer is rendered by <see cref="Of"/> (
     /// before it five emit sites each spelled this out again and none carried the floating-point edited flag).</summary>
     public static ReceiverContext OfSet(IReadOnlyList<PicInfo?> pics, SizeChecks checks)
     {
@@ -126,9 +125,9 @@ internal readonly record struct ReceiverContext(
     /// The floor <c>NumericRenderer.Landed</c> uses when it lands an SDIDI intermediate into the exact
     /// <c>Int128</c> lane for a VALUE-SEMANTICS consumer that supplies no scale of its own (an intrinsic argument,
     /// a SET pointer UP/DOWN BY amount, an ALLOCATE character count): 6 fraction digits. (Not a CALL argument: one
-    /// no formal can see crosses at its SDIDI's own exponent, <c>CobolArgAdapt.SdidiValue</c>, kb/Work PB3677.) It is the ONLY consumer of the constant.
-    /// <para>⛔ IT IS NOT A NUMVAL RULE, AND CALLING IT ONE HELD A WRONG ANSWER OPEN. Named
-    /// <c>NumvalScaleFloor</c>, it read as though §2023:15.67/§2023:15.68/§2023:15.69 prescribed a 6-digit working scale. They
+    /// no formal can see crosses at its SDIDI's own exponent, <c>CobolArgAdapt.SdidiValue</c>.) It is the ONLY consumer of the constant.
+    /// <para>⛔ IT IS NOT A NUMVAL RULE, AND CALLING IT ONE WOULD HOLD A WRONG ANSWER OPEN. Named
+    /// <c>NumvalScaleFloor</c>, it would read as though §2023:15.67/§2023:15.68/§2023:15.69 prescribed a 6-digit working scale. They
     /// prescribe no working scale at all: §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value as "the numeric value
     /// represented by argument-1" with no arithmetic-mode qualification, so NUMVAL and NUMVAL-C render on the
     /// SDIDI carrier in every mode and never consult this constant, and neither does NUMVAL-F, whose §2023:15.69.4 RV2
@@ -143,7 +142,7 @@ internal readonly record struct ReceiverContext(
     /// that rule is written down, feedback_one_rule_one_place): the receiver's scale, never below
     /// <paramref name="floor"/>, CAPPED so that the scaled value still fits the carrier: <c>ws ≤ 38 − IntegerDigits</c>.
     /// <para>
-    /// ⛔ <b>THE CAP IS A CORRECTNESS REQUIREMENT, NOT A TUNING KNOB (fix-queue PB13).</b> A landing puts the
+    /// ⛔ <b>THE CAP IS A CORRECTNESS REQUIREMENT, NOT A TUNING KNOB.</b> A landing puts the
     /// value at this working scale and SATURATES at <c>Int128.MaxValue</c>; the store then rescales ws→receiver
     /// scale, which DIVIDES the saturation sentinel back down and so destroys the very evidence the receiver's
     /// digit-capacity check exists to see. With a flat <c>ws = max(Scale, 9)</c> a <c>PIC 9(31)</c> receiver
@@ -157,7 +156,7 @@ internal readonly record struct ReceiverContext(
     ///         ws ≤ 38 − IntegerDigits give |v|×10^ws &lt; 10³⁸ &lt; Int128.MaxValue;</item>
     ///   <item>a value that does NOT fit always trips the receiver's capacity check — the sentinel descales to
     ///         1.7014×10^(38−ws) ≥ 1.7014×10^IntegerDigits, which exceeds the receiver's maximum
-    ///         10^IntegerDigits − 1 for every ws ≤ 38 − IntegerDigits. So the saturation can no longer be
+    ///         10^IntegerDigits − 1 for every ws ≤ 38 − IntegerDigits. So the saturation cannot be
     ///         SILENT: it is guaranteed to raise the size error condition (§2023:14.7.5 case 5).</item>
     /// </list>
     /// That is the same discipline <c>CobolFloat.ToScaled</c> already relies on — a landing past the carrier is a size error exactly when
@@ -171,9 +170,9 @@ internal readonly record struct ReceiverContext(
     /// receiver's own scale for a legal picture: §2023:13.18.40.3 SR14 caps digit positions at 31, so
     /// 38 − IntegerDigits ≥ 38 − 31 = 7 ≥ Scale whenever IntegerDigits + Scale ≤ 31.
     /// </para>
-    /// <para>⛔ A FLOOR IS A CHOICE AND MUST NEVER BE READ AS A FUNCTION'S RULE: the NUMVAL floor
-    /// that used to be listed here was never §2023:15.67's — the family has no working scale at all — and the name
-    /// alone kept a truncating native lane looking spec-derived. Every floor passed here is an implementor choice
+    /// <para>⛔ A FLOOR IS A CHOICE AND MUST NEVER BE READ AS A FUNCTION'S RULE: a NUMVAL floor
+    /// is not §2023:15.67's — the family has no working scale at all — and such a name
+    /// would make a truncating native lane look spec-derived. Every floor passed here is an implementor choice
     /// under §2023:8.8.1.2 / §2023:15.4.1; the cap is the only part the standard forces. (The float family has no floor of its
     /// own: its value lands at the receiver's own scale, <see cref="FloatLanding"/>.)</para>
     /// </summary>
@@ -186,8 +185,7 @@ internal readonly record struct ReceiverContext(
 
     /// <summary>
     /// ⛔ THE ONE PLACE a NATIVE-arithmetic float value's LANDING is decided — WHETHER it is quantized into the
-    /// fixed-point <c>Int128</c> lane at all, and when it is, at which SCALE and with which ROUNDING MODE
-    /// (kb/Work PB647, then PB653). The §2023:15.4.1 float-intrinsic family
+    /// fixed-point <c>Int128</c> lane at all, and when it is, at which SCALE and with which ROUNDING MODE. The §2023:15.4.1 float-intrinsic family
     /// (<c>IntrinsicRenderer.RenderFloatNative</c>) and native <c>**</c> (<c>NumericRenderer.Power</c>) are its
     /// two consumers, and they must agree because one returned value must not land two ways.
     /// <para>
@@ -203,11 +201,11 @@ internal readonly record struct ReceiverContext(
     ///     the store's rescale is the identity and no second rounding can contradict it.</item>
     ///   <item><b>A FLOATING-POINT numeric-edited resultant</b> (<see cref="FloatEdited"/>) is no final transfer
     ///     for this purpose: it has no fixed fraction scale to round at. The result normalizes into the mask and
-    ///     the STORE rounds its significand to the mask's digits by the receiver's mode (kb/Work PB2638; data-model
-    ///     D21 / kb/Work PB66), so the value keeps its binary64 like every shape below. ⛔ It used to land at the
-    ///     capped ≥ 9 working scale with TRUNCATION first (kb/Work PB3829's sweep), which is exactly the loss of
-    ///     small magnitudes a floating mask exists to avoid: <c>COMPUTE FE ROUNDED = FUNCTION SQRT(1.5241383936E-24)</c>
-    ///     into <c>PIC +9.999E+99</c> displayed +0.000E+00 where the same value through <c>+ 0</c> displayed
+    ///     the STORE rounds its significand to the mask's digits by the receiver's mode (data-model
+    ///     D21), so the value keeps its binary64 like every shape below. ⛔ It does not land at the
+    ///     capped ≥ 9 working scale with TRUNCATION first, which would lose exactly the small magnitudes a
+    ///     floating mask exists to keep: <c>COMPUTE FE ROUNDED = FUNCTION SQRT(1.5241383936E-24)</c>
+    ///     into <c>PIC +9.999E+99</c> would display +0.000E+00 where the same value through <c>+ 0</c> displays
     ///     +1.235E-12.</item>
     ///   <item><b>EVERYTHING ELSE KEEPS THE BINARY64 AND QUANTIZES NOT AT ALL</b> — a NESTED intermediate, a
     ///     float receiver, a receiver-less render. There is no transfer here, so there is no scale to quantize
@@ -215,17 +213,16 @@ internal readonly record struct ReceiverContext(
     /// </list>
     /// </para>
     /// <para>
-    /// ⛔ WHY THE NESTED ARM QUANTIZES NOTHING, AND WHY A GUARD-DIGIT WORKING SCALE IS NOT THE ANSWER
-    /// (kb/Work PB653 — the defect this arm closes). PB647 landed a nested intermediate at the ≥ 9 float working
-    /// scale with TRUNCATION, which truncates the returned value one digit too early and lets every operation
-    /// above it propagate the loss: with <c>R PIC 9V9(9)</c>, <c>COMPUTE R = FUNCTION SQRT(3) * 2</c> gave
-    /// 3.464101614 where a <c>COMP-2</c> item holding the IDENTICAL binary64 gave the correct 3.464101615, and
-    /// <c>COMPUTE R = FUNCTION SQRT(10) ** 2</c> gave 9.999999998 against the COMP-2 arm's 10.000000000.
+    /// ⛔ WHY THE NESTED ARM QUANTIZES NOTHING, AND WHY A GUARD-DIGIT WORKING SCALE IS NOT THE ANSWER:
+    /// a nested intermediate landed at the ≥ 9 float working
+    /// scale with TRUNCATION truncates the returned value one digit too early and lets every operation
+    /// above it propagate the loss: with <c>R PIC 9V9(9)</c>, <c>COMPUTE R = FUNCTION SQRT(3) * 2</c> would give
+    /// 3.464101614 where a <c>COMP-2</c> item holding the IDENTICAL binary64 gives the correct 3.464101615, and
+    /// <c>COMPUTE R = FUNCTION SQRT(10) ** 2</c> would give 9.999999998 against the COMP-2 arm's 10.000000000.
     /// §2023:15.4.1 forbids the split outright — "the returned value is the same for all instances of a given function
     /// within a single execution of the runtime element so long as the value and order of the arguments, the
     /// collating sequence, and the locale are unchanged" — and the RELATION channel, which never quantized,
-    /// already AGREED with the COMP-2 item, so the arithmetic channel was the one arm out of step
-    /// (feedback_two_arm_dispatch).
+    /// agrees with the COMP-2 item, so a quantizing arithmetic channel would be the one arm out of step.
     /// </para>
     /// <para>
     /// The obvious repair — give the nested arm guard digits, as <c>NumericRenderer.Divide</c>'s nested arm
@@ -234,8 +231,8 @@ internal readonly record struct ReceiverContext(
     /// and <c>FUNCTION SQRT(10) * FUNCTION SQRT(10)</c> would multiply two scale-23 operands into a scale-46
     /// product — past the <see cref="PicInfo.ScaledCarrierDigits"/> carrier, where the unchecked no-phrase store WRAPS.
     /// <c>Divide</c> can afford a guard only because it adds the guard to its operands' PRECISION, never to an
-    /// intermediate's scale, and falls to the SDIDI when its digit bound passes the carrier (kb/Work PB3538: the
-    /// guard it once added to the dividend's scale compounded with depth exactly this way); a float landing has
+    /// intermediate's scale, and falls to the SDIDI when its digit bound passes the carrier (a
+    /// guard added to the dividend's scale would compound with depth exactly this way); a float landing has
     /// no such bound. Keeping the binary64 removes the question instead of tuning it: the value IS
     /// then the same object a <c>COMP-2</c> item holds, <c>CombineCore</c>'s <c>Real</c> lane evaluates the whole
     /// expression in IEEE binary64 (numeric design D16, on §2023:8.8.1.3's "implementor-defined method of evaluating
@@ -244,20 +241,20 @@ internal readonly record struct ReceiverContext(
     /// channels rather than by arithmetic luck.
     /// </para>
     /// <para>
-    /// ⛔ NO LANDING CLAMPS TO A FUNCTION'S CODOMAIN (kb/Work PB3829, overturning PB65's clamp). A §15.x.4 bound is
+    /// ⛔ NO LANDING CLAMPS TO A FUNCTION'S CODOMAIN. A §15.x.4 bound is
     /// a rule on the RETURNED value, which every arm here leaves untouched; the final-transfer arm then rounds it
     /// once at the resultant identifier per §2023:14.7.4.3, and the value it lands may lie past the bound (ACOS(-1)
     /// ROUNDED into <c>9V9999</c> is 3.1416, beyond π) or fail to fit (a size error, §2023:14.7.5), exactly as the same
     /// value does when it arrives through a nested expression or a <c>COMP-2</c> item.
     /// </para>
     /// <para>
-    /// ⛔ WHAT PB647 ORIGINALLY CLOSED, KEPT BECAUSE IT IS WHY THE FINAL-TRANSFER ARM READS AS IT DOES. The
-    /// quantizer hard-coded <see cref="CobolRounding.NearestAwayFromZero"/> at the working scale in BOTH
-    /// positions, so with <c>S PIC 9V9(9)</c>, <c>MOVE FUNCTION SQRT(3) TO S</c> gave 1.732050807
+    /// ⛔ THE FINAL-TRANSFER ARM QUANTIZES WITH THE STATEMENT'S MODE, NEVER A FIXED ONE. A quantizer that hard-codes
+    /// <see cref="CobolRounding.NearestAwayFromZero"/> at the working scale in BOTH
+    /// positions would, with <c>S PIC 9V9(9)</c>, give 1.732050807 for <c>MOVE FUNCTION SQRT(3) TO S</c>
     /// (§2023:14.6.8.2 GR4 — "the data is aligned by decimal point and is transferred to the receiving digits with
-    /// zero fill or truncation on either end") while <c>COMPUTE S = FUNCTION SQRT(3)</c> gave 1.732050808, and
-    /// <c>SQRT(0.9999999999)</c> into <c>PIC 9V9</c> split across a whole tenth (0.9 against 1.0). The same
-    /// hard-coding made the ROUNDED phrase a NO-OP on this family, where §2023:14.7.4.3 GR2 says "If the ROUNDED
+    /// zero fill or truncation on either end") while <c>COMPUTE S = FUNCTION SQRT(3)</c> gives 1.732050808, and
+    /// <c>SQRT(0.9999999999)</c> into <c>PIC 9V9</c> would split across a whole tenth (0.9 against 1.0). The same
+    /// hard-coding would make the ROUNDED phrase a NO-OP on this family, where §2023:14.7.4.3 GR2 says "If the ROUNDED
     /// phrase is not specified, execution is as if ROUNDED MODE IS TRUNCATION had been specified".
     /// </para>
     /// <para>
@@ -273,11 +270,11 @@ internal readonly record struct ReceiverContext(
     /// <summary>⛔ THE ONE PREDICATE "A FINAL TRANSFER INTO THIS RESULTANT ROUNDS AT <see cref="Scale"/> WITH
     /// <see cref="Rounding"/>": a receiver that is neither receiver-less, nor floating-point, nor a FLOATING-POINT
     /// numeric-edited item (whose <see cref="Scale"/> is only the mask's working-scale hint: the value normalizes into
-    /// the mask, data-model D21 / kb/Work PB66). The exact-product transfer (<c>NumericRenderer.Settle</c>, the
+    /// the mask, data-model D21). The exact-product transfer (<c>NumericRenderer.Settle</c>, the
     /// <c>MulAtScale</c> arm of <c>Multiply</c>), the outermost quotient (<c>Divide</c>), the MAX/MIN selection
-    /// (<c>IntrinsicRenderer</c>) and <see cref="FloatLanding"/> ask it; a floating-point edited receiver otherwise saw
+    /// (<c>IntrinsicRenderer</c>) and <see cref="FloatLanding"/> ask it; a floating-point edited receiver would otherwise see
     /// <c>COMPUTE FE = A * A</c> (A = 10^20) carried at its hint scale and wrapped to 0, and <c>1 / 3000000</c> truncated
-    /// to 3.3E-07 (train 1039b review of kb/Work PB1900; golden 2023/pb1900_float_edited_resultant_scale).</summary>
+    /// to 3.3E-07 (golden 2023/pb1900_float_edited_resultant_scale).</summary>
     public bool RoundsAtItsScale => !Receiverless && !IsFloatingPoint;
 
     /// <summary>⛔ THE ONE PREDICATE "A FINAL TRANSFER INTO THIS RESULTANT LANDS IN A BINARY64 (OR BINARY32) ITEM": the
@@ -292,12 +289,12 @@ internal readonly record struct ReceiverContext(
 /// (<see cref="Binary64"/> — a nested intermediate, a float receiver, a receiver-less render) or it is
 /// QUANTIZED into the fixed-point <c>Int128</c> lane at <see cref="Scale"/> with <see cref="Mode"/>.
 /// <para>⛔ IT IS A DECISION AND NOT A SCALE, DELIBERATELY: exactly TWO answers, quantize at a
-/// fixed-point resultant's scale and mode or keep the binary64 (PB3829 removed the third, the clamp to a function's
-/// codomain). While the method returned a bare <c>(scale, mode)</c> pair, "do not quantize at all" had nowhere to
-/// live, so BOTH consumers wrote the receiver-shape half of the rule out again for themselves —
+/// fixed-point resultant's scale and mode or keep the binary64 (there is no third, a clamp to a function's
+/// codomain). A method returning a bare <c>(scale, mode)</c> pair leaves "do not quantize at all" nowhere to
+/// live, so BOTH consumers would write the receiver-shape half of the rule out again for themselves —
 /// <c>if (Receiver.Real || Receiver.Receiverless)</c> in <c>IntrinsicRenderer.RenderFloatNative</c> and
 /// <c>if (b.Real || e.Real || _rcv.Real || _rcv.Receiverless)</c> in <c>NumericRenderer.Power</c> — and neither
-/// of those two copies learned about the nested case. <c>Quantize</c> is what makes the NEXT consumer inherit
+/// of those two copies would learn about the nested case. <c>Quantize</c> is what makes the NEXT consumer inherit
 /// the whole rule instead of half of it; <c>FloatLandingModeDriftTests</c> holds that true.</para>
 /// </summary>
 internal readonly record struct FloatLandingDecision(bool Quantize, int Scale, CobolRounding Mode)

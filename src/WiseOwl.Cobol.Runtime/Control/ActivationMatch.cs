@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE MATCH RELATION OF ISO §2023:9.3.6 (method resolution) OVER A PAIR OF ACTIVATION DESCRIPTIONS, asked at run time
-/// by the generated universal-dispatch switch (<c>__CobolInvoke</c>; kb/Work PB480 / PB1780): <see cref="Matches"/> for a
+/// by the generated universal-dispatch switch (<c>__CobolInvoke</c>): <see cref="Matches"/> for a
 /// parameter (match rule 3 — every universal argument is BY REFERENCE, §2023:14.9.23.3 SR6) and
 /// <see cref="ReturningMatches"/> (match rules 6 / 7). A method that does not match is not bound; the search continues up
 /// the INHERITS chain and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6). The method §2023:9.3.6 binds is then asked
@@ -28,7 +28,7 @@ public static class ActivationMatch
     /// a method of the object <paramref name="receiver"/>? The description half (<see cref="MatchViolation"/>), and for
     /// an ACTIVE-CLASS formal 3 d) 4./5., a condition on the argument's VALUE — "the corresponding parameter shall
     /// evaluate to an object reference of the same class specified in the invocation" / "to the factory of the class
-    /// specified in the invocation" (kb/Work PB1112's universal leg).</summary>
+    /// specified in the invocation".</summary>
     [GeneratedCodeCallable]
     public static bool Matches(ActivationDescription argument, object? value, ActivationDescription formal,
         CobolObject receiver) =>
@@ -37,8 +37,8 @@ public static class ActivationMatch
             || formal is not { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }
             || ActiveClassValueMatches(value, formal.Factory, receiver));
 
-    /// <summary>⛔ THE DESCRIPTION HALF OF ISO §2023:9.3.6 MATCH RULE 3 — the ONE copy both INVOKE lanes ask (kb/Work PB2077,
-    /// decision PB3098; OO_DESIGN D6 item 6): the universal switch at run time (<see cref="Matches"/>) and the
+    /// <summary>⛔ THE DESCRIPTION HALF OF ISO §2023:9.3.6 MATCH RULE 3 — the ONE copy both INVOKE lanes ask
+    /// (decision PB3098; OO_DESIGN D6 item 6): the universal switch at run time (<see cref="Matches"/>) and the
     /// typed binder at compile time, where every description is static (§2023:14.9.23.4 GR7b) locates the method by §2023:9.3.6
     /// for every INVOKE). Rules 3 a), 3 b), 3 c), 3 d) 1.–3. and 3 e); 3 d) 4./5. is the value half, which
     /// <see cref="Matches"/> asks of the run-time object and the typed lane answers by §2023:14.8.2.3.2 rule 4. Null when

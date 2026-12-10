@@ -14,13 +14,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>ProgramEmitter</c>'s formal loop used to carry a <c>bool isNum</c>: numeric on one side, "everything else
-/// as a space-filled <c>ManagedPointer&lt;string&gt;</c>" on the other. The model has FOUR crossing forms, not
-/// two — the native cell, the character image, the §2023:8.5.1.12 variable-length carrier, and the MANAGED SLOT of a
-/// class-pointer or class-object-reference item — and the fourth had no arm at all. The consequence was not a
-/// wrong value: <c>01 L-P USAGE POINTER.</c> + <c>PROCEDURE DIVISION USING L-P.</c> emitted
-/// <c>ManagedPointer&lt;string&gt; __lnkp0 = … new string(' ', 1)</c>, and the first reference to the formal was
-/// a Roslyn <c>CS1503: cannot convert from 'string' to 'ManagedPointer?'</c> — the backend crashed on conforming
+/// <c>ProgramEmitter</c>'s formal loop does not carry a <c>bool isNum</c> (numeric on one side, "everything else
+/// as a space-filled <c>ManagedPointer&lt;string&gt;</c>" on the other): the model has FOUR crossing forms, not
+/// two: the native cell, the character image, the §2023:8.5.1.12 variable-length carrier, and the MANAGED SLOT of a
+/// class-pointer or class-object-reference item, and a two-form loop gives the fourth no arm. The consequence is not a
+/// wrong value: <c>01 L-P USAGE POINTER.</c> + <c>PROCEDURE DIVISION USING L-P.</c> would emit
+/// <c>ManagedPointer&lt;string&gt; __lnkp0 = … new string(' ', 1)</c>, and the first reference to the formal would be
+/// a Roslyn <c>CS1503: cannot convert from 'string' to 'ManagedPointer?'</c> — the backend would crash on conforming
 /// source.
 /// </para>
 /// <para>
@@ -144,7 +144,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         Assert.Equal("IN SUB", stdout);
 
         string generated = File.ReadAllText(Path.Combine(TempDir, "prog.g.cs"));
-        // The carrier is Uid-keyed (`__lnk{Uid}` — kb/Work PB1009), so the name is matched by shape.
+        // The carrier is Uid-keyed (`__lnk{Uid}`), so the name is matched by shape.
         Assert.Matches($@"private ManagedPointer<{System.Text.RegularExpressions.Regex.Escape(carrier)}> __lnk\d+ ", generated);
         Assert.DoesNotMatch(@"ManagedPointer<string> __lnk\d+ ", generated);
     }
@@ -152,7 +152,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ EVERY CROSSING FORM IS PRODUCED BY THE ONE CLASSIFIER. <c>CallEmitter.CrossingOf</c>,
     /// <c>ProgramClassEmitter</c>'s formal crossing and <c>HostEntryEmitter.Crossing</c> each decided it over a different input, so a
     /// storage class added to the model reached one and not the others and the two sides of a boundary declared different
-    /// carriers (the PB663 CS1503). Outside <see cref="ActivationCrossing"/> a <see cref="CallCrossing"/> member is only
+    /// carriers (Roslyn CS1503). Outside <see cref="ActivationCrossing"/> a <see cref="CallCrossing"/> member is only
     /// READ (a switch arm, an <c>is</c> test); the one other producer is the unresolvable non-resident formal's character
     /// arm, a policy that stages the existing loud rather than a classification.</summary>
     [Fact]

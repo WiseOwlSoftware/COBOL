@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Listing;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE ONE BUILDER OF A LINE'S SPANS (DESIGN-listing.md section 7.2; kb/Work PB5949): what the compiler read each stretch of a
+/// ⛔ THE ONE BUILDER OF A LINE'S SPANS (DESIGN-listing.md section 7.2): what the compiler read each stretch of a
 /// listed line as, made once, here, so the HTML page colours the text and the JSON carries the classes and neither renderer
 /// decides one. Two inputs, both the front end's own answers and neither a pattern over the text:
 /// <list type="bullet">
@@ -137,7 +137,7 @@ internal static class SyntaxSpanBuilder
     /// <summary>The 0-based index into the expanded text of its physical line of the first unit of origin span
     /// <paramref name="k"/> of <paramref name="spans"/>. Its source column names a character position, whose expanded text begins
     /// at <see cref="ReferenceFormatMap.ExpandedIndexAt"/>; a span that begins INSIDE that text (the second unit of a surrogate
-    /// pair, a space after the first of a tab's expansion: the reference format splits a span at each, kb/Work PB1801) begins as
+    /// pair, a space after the first of a tab's expansion: the reference format splits a span at each) begins as
     /// many units further on as the units before it, of the same line, that map to the same position.</summary>
     private static int StretchStart(ReadOnlySpan<OriginSpan> spans, int k, ReferenceFormatMap map)
     {

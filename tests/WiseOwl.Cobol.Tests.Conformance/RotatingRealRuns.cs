@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE REAL TWO-PROCESS PATH, ON A SAMPLE THAT WALKS EVERY STRATUM (kb/Work PB6829, review R1-3). The replay (<see cref="RunnerReplay"/>)
+/// ⛔ THE REAL TWO-PROCESS PATH, ON A SAMPLE THAT WALKS EVERY STRATUM. The replay (<see cref="RunnerReplay"/>)
 /// holds <c>run.py</c>'s verdict logic and its inputs equal to the in-process runner's; this holds that the <c>cobol</c> command and
 /// the program's own process, which only <c>run.py</c> starts, give a test the verdict the in-process runner gave it. A fixed sample
 /// would watch the same dozen tests for ever, a random one could not be reproduced, and one drawn by a hash reaches a given test of a

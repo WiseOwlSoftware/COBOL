@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// texts, never labelled derived or provisional: no row's <c>description</c>, <c>citation</c>, <c>vcr</c> or
 /// <c>rule1985</c> may say "derive"/"derived"/"derivation", "provisional", "decision 1", "ratified decision", "holds no
 /// &lt;year&gt;", "not quoted" or "vendor transcription", in any case. The repository holds the 1985, 2002, 2014 and 2023
-/// texts, so the reason those labels existed is gone (kb/Work PB3965: 122 rows re-cited, each citation through
+/// texts, so those labels have no reason to exist (each citation is checked through
 /// <c>scripts/spec/cite.py --check</c>); a new row writes its edge's quotations instead.
 /// </summary>
 public sealed partial class ConstructEdgeProvenanceDriftTests

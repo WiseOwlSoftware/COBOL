@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// hold the two together in BOTH directions: every grammar rule that writes <c>DOT?</c> has a row, and every row
 /// names a rule the grammar still writes that way, with the periods as the rule's OWN children (which is what
 /// <see cref="ParagraphPeriods.Sentences"/> reads). Another rule written with the shape cannot parse into silence —
-/// the SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs took it for kb/Work PB3370 and carry rows of their own.</para>
+/// the SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs take it and carry rows of their own.</para>
 /// </summary>
 public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
 {

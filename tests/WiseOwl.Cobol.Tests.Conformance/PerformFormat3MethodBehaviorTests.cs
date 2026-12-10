@@ -138,7 +138,7 @@ public sealed class PerformFormat3MethodBehaviorTests
 
     [Fact]   // GR18 + GR20: a NONFATAL condition named by no WHEN runs WHEN OTHER (imp-3), then resumes IN PLACE (the
              // method-scope mirror of PerformFormat3BehaviorTests.WhenOther_NonfatalWithoutResume_ContinuesInPlace; no
-             // RESUME in the handler, which would print the same output under either reading of GR18, kb/Work PB438).
+             // RESUME in the handler, which would print the same output under either reading of GR18).
     public void WhenOther_NonfatalWithoutResume_ContinuesInPlace()
         => AssertSpec("""
                 PERFORM
@@ -233,7 +233,7 @@ public sealed class PerformFormat3MethodBehaviorTests
     //    default terminates; if GR21 were violated, WHEN OTHER would RESUME). ─────────────────────────────────────
 
     [Fact]   // ⚠ Handler-local >>TURN, for the same reason as the program-level twin in PerformFormat3BehaviorTests:
-             // this used to rely on the enclosing `>>TURN EC-ALL CHECKING ON` reaching into the handler, which
+             // the enclosing `>>TURN EC-ALL CHECKING ON` cannot reach into the handler, which
              // §2023:14.9.28.4 GR14 forbids — "an implicit PUSH ALL followed by TURN OFF ALL is assumed at the end of
              // imperative-statement-1", so the ADD raises nothing. An explicit RAISE cannot substitute (§2023:14.9.29.3
              // SR4 bars RAISE outside imp-1, COBOL1611), so re-enabling inside the handler is the legal way to
@@ -272,7 +272,7 @@ public sealed class PerformFormat3MethodBehaviorTests
                 DISPLAY "DONE"
             """, "HANDLER N=5\nIMP1 N=5\nDONE");
 
-    // ── §9.10.1-C2 cross-INVOKE isolation (the activation boundary, kb/Work PB442) ──────────────────────────────
+    // ── §9.10.1-C2 cross-INVOKE isolation (the activation boundary) ──────────────────────────────
 
     [Fact]   // An F3 method OUTER whose imp-1 INVOKEs an F3 method INNER: INNER raises EC-USER-DEMO, which INNER's own
              // WHEN (EC-SIZE-OVERFLOW) does NOT match. OUTER's frame belongs to another activation, so INNER's EC is

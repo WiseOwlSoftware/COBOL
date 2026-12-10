@@ -8,8 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// DESIGN-data-model §2.3). A GROUP without a whole-group character image — the P1 island: a VARIABLE-LENGTH
 /// group (the dynamic axis of <see cref="DataItem.IsImageCapable"/>) or a group with a
 /// POINTER/PROGRAM-POINTER/FUNCTION-POINTER/OBJECT-REFERENCE leaf (class pointer/object — no character image;
-/// every NUMERIC leaf kind joined the image across kb/Work PB164: COMP-5/BINARY-* in wave 1, the floats in
-/// wave 2, USAGE INDEX with the R40 owner decision) — or a COMP/binary leaf that
+/// every NUMERIC leaf kind, COMP-5/BINARY-*, the floats and USAGE INDEX, has a character image) — or a COMP/binary leaf that
 /// was not whole-group image-promoted (<see cref="DataItem.IsCharacterImage"/>, P2) — has no whole-group
 /// character image, so the verbs that need one (MOVE/STRING/UNSTRING/INSPECT/ACCEPT/DISPLAY/CALL/SORT-key/
 /// record-area distribution/FILE-STATUS) stage LOUD by name (DESIGN §1.4). This is the "Tier-C byte
@@ -34,16 +33,15 @@ internal static class TierCIsland
     /// its offending-leaf <paramref name="leafKind"/>), then the canonical tail. <paramref name="leafKind"/>
     /// reflects the caller's predicate: <c>"COMP/binary"</c> for the stricter
     /// <see cref="DataItem.IsCharacterImage"/> guard; for an <see cref="DataItem.IsImageCapable"/> guard the
-    /// default is DERIVED FROM THE ITEM (kb/Work PB164 — a fixed string blamed a leaf kind even when the
+    /// default is DERIVED FROM THE ITEM (a fixed string blamed a leaf kind even when the
     /// group was imageless for a different reason): an imageless LEAF is named first (LIVE for the
     /// pointer/object-class usages — the R40 fleet's correction; R40 closed only the NUMERIC leaf kinds),
     /// else the VARIABLE-LENGTH mechanism (§2023:8.5.1.12).</summary>
     public static string Reason(DataItem item, string context, string? leafKind = null)
     {
-        // Derivation order per the PB164 review fleet: an IMAGELESS LEAF is tested FIRST (blaming the
-        // dynamic member when a leaf is the blocker handed the user a false remedy) — LIVE for the
-        // pointer/object-class usages (R40 closed only the NUMERIC leaf kinds; the R40 fleet corrected the
-        // first cut, which declared this arm dead); an item that IS a dynamic table / dynamic-length item
+        // Derivation order: an IMAGELESS LEAF is tested FIRST (blaming the
+                // dynamic member when a leaf is the blocker hands the user a false remedy) — LIVE for the
+                // pointer/object-class usages (the NUMERIC leaf kinds all have an image); an item that IS a dynamic table / dynamic-length item
         // names the dynamic
         // mechanism itself (HasVariableLengthSubordinate walks children only and answered false for it);
         // and the message PROMISES NOTHING about DISPLAY — some variable-length shapes (an in-element

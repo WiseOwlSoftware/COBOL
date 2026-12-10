@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance.Listing;
 
 /// <summary>
-/// The classes of the source text the listing colours by (DESIGN-listing.md section 7.2; kb/Work PB5949), end to end: each line's
+/// The classes of the source text the listing colours by (DESIGN-listing.md section 7.2), end to end: each line's
 /// spans are what the compiler read the text as, at the edition in force. Every expected column and length is the written text's
 /// own (found in the line the test wrote), and every expected class is the standard's category of that text:
 /// <list type="bullet">
@@ -160,7 +160,7 @@ public sealed class ListingSyntaxSpanTests : IDisposable
     }
 
     // A REPLACE whose pseudo-text names DIVISION leaves the division of the lines after it unknown to the logical conversion, which
-    // CARRIES their comment-entry candidates to the resolver (docs/CONFORMANCE.md D-CE2; kb/Work PB4281).
+    // CARRIES their comment-entry candidates to the resolver (docs/CONFORMANCE.md D-CE2).
     private const string Carried85 = """
         000100 IDENTIFICATION DIVISION.
         000200 PROGRAM-ID. CAR85.

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// formal crosses the method ABI exactly as a BY REFERENCE one does — the carrier, the area and the omitted flag —
 /// but the activator hands it a DETACHED cell and no area (never its own storage) and the method never copies it back
 /// (§2023:14.2.3 GR10), so the mode is a fact of the binding, not a second C# signature.
-/// <para>⛔ THE FORMAL OCCUPIES ITS ARGUMENT'S STORAGE (ISO §2023:14.2.3 GR8; kb/Work PB2087, the method arm). The parameter is
+/// <para>⛔ THE FORMAL OCCUPIES ITS ARGUMENT'S STORAGE (ISO §2023:14.2.3 GR8, the method arm). The parameter is
 /// the argument's CARRIER (<c>ManagedPointer&lt;T&gt;</c>) plus its AREA (<see cref="AreaParam"/>, the cell the argument
 /// lives in, or null), exactly the pair a program's <c>CobolArg</c> carries. A <paramref name="CarrierResident"/>
 /// formal (an elementary one no other LINKAGE entry REDEFINES and whose ADDRESS OF is not taken — the program arm's
@@ -26,7 +26,7 @@ public sealed record OoFormal(DataItem Item, int Position, string ParamName, boo
     bool CarrierResident = false)
 {
     /// <summary>The method-local carrier a RESIDENT formal's references read and write — named by its identity, which the
-    /// backend spells where it declares the local (DESIGN-backend-abstraction §1.2, §1.3 L8; kb/Work PB4380). Only a
+    /// backend spells where it declares the local (DESIGN-backend-abstraction §1.2, §1.3 L8). Only a
     /// <see cref="CarrierResident"/> formal's method declares it.</summary>
     public MethodLocal Carrier => new StatementLocal(StatementLocalRole.MethodFormalCarrier, Item.Uid);
 
@@ -45,7 +45,7 @@ public sealed record OoFormal(DataItem Item, int Position, string ParamName, boo
     public bool IsArea => FormalCarrier.IsAreaFormal(Item, CarrierResident);
 
     /// <summary>The C# name of the formal's omitted-presence parameter — the METHOD arm of the one presence fact
-    /// (<see cref="OmittedProbe.MethodFlag"/>; kb/Work PB757). EVERY formal carries one, not only an OPTIONAL
+    /// (<see cref="OmittedProbe.MethodFlag"/>). EVERY formal carries one, not only an OPTIONAL
     /// one: §2023:8.8.4.8.4 GR1c makes omission transitive through a forwarded formal whatever the receiving
     /// formal's own phrase, exactly as the program arm's null carrier is. The name is positional and outside
     /// every COBOL-word-derived family: every <c>ParamName</c> carries the <c>__formal_</c> tag

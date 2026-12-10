@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// kb/Work PB6141 — <b>THE TIER-A (ALIAS) REDEFINES VIEW RULE IS WRITTEN ONCE.</b> A Tier-A view owns no field and renders its
+/// <b>THE TIER-A (ALIAS) REDEFINES VIEW RULE IS WRITTEN ONCE.</b> A Tier-A view owns no field and renders its
 /// canonical's (§2023:13.18.44.4 GR1: one storage area). The test "a non-canonical member of an Alias class" was spelled inline at
 /// thirteen sites across the binder, the model and the emitter, in two guard shapes (one also asked class membership), so a
 /// change to the rule had to find every copy. It is now <see cref="DataItem.AliasCanonical"/>,

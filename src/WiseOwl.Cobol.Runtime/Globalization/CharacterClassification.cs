@@ -21,7 +21,7 @@ public enum LocalePhraseKind
 
 /// <summary>
 /// The CHARACTER CLASSIFICATION in effect for one runtime module (ISO §2023:12.3.6 OBJECT-COMPUTER; DESIGN-locale-facility
-/// §2023:4.5; kb/Work PB64 T5): the LC_CTYPE facts for alphanumeric characters and for national characters, each null
+/// §2023:4.5; T5): the LC_CTYPE facts for alphanumeric characters and for national characters, each null
 /// when "the character classification associated with the computer's coded character set" applies (§2023:12.3.6.4 GR5
 /// e/j, GR6 — the implementor's correspondence, §2023:15.57.4 RV4 / §2023:15.97.4 RV4). Resolved at the module's ACTIVATION
 /// (§2023:12.3.6.4 GR8 — "effective with the initial state of the runtime modules to which they apply"; §2023:14.6.6 GR2 —

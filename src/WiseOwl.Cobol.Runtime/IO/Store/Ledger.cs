@@ -10,7 +10,7 @@ internal enum LedgerState : byte
     /// <summary>Allocated since the committed generation and referenced by the work tree.</summary>
     Fresh = 1,
 
-    /// <summary>Allocated since the committed generation and no longer referenced: reusable by any LATER statement
+    /// <summary>Allocated since the committed generation and unreferenced: reusable by any LATER statement
     /// than the one that released it.</summary>
     Released = 2,
 
@@ -30,8 +30,8 @@ internal readonly record struct LedgerEntry(ulong Generation, LedgerState State)
 /// pages its own write takes and supersedes change what it holds, and <see cref="Write"/> SETTLES that before it writes a
 /// page: the pages it supersedes are <c>released</c> (they were allocated since the base), a reserved page it takes for
 /// itself leaves the list, and a reserved FREE page nobody took is <c>released</c>, never lost — repeated until nothing
-/// moves, with the tree's rebalancing off so that its page count only grows and the settling ends (kb/Work PB3332; the
-/// interim chain of PB3331 rewrote the whole list at every statement).</para></summary>
+/// moves, with the tree's rebalancing off so that its page count only grows and the settling ends (the
+/// interim chain would rewrite the whole list at every statement).</para></summary>
 internal sealed class Ledger
 {
     private const int ValueBytes = sizeof(ulong) + 1;
@@ -89,7 +89,7 @@ internal sealed class Ledger
     /// <summary>An upper bound of the pages <see cref="Write"/> takes when the statement reserves
     /// <paramref name="reservedPages"/> pages (each a ledger change at most twice: written or left over, and its
     /// settling) and stops referencing <paramref name="releases"/> pages (each one change: <c>released</c> or
-    /// <c>freed</c>; finding R1-1 — a dropped overflow chain of thousands of pages is thousands of entries): every page of
+    /// <c>freed</c> — a dropped overflow chain of thousands of pages is thousands of entries): every page of
     /// the tree copied and one split per copied node; for the entries the write adds, one new leaf per hundred (a split
     /// leaf keeps more than a hundred 19-byte entries) and above them one new internal node per hundred children (an
     /// internal entry is at most 18 bytes), level by level, each level able to raise a new root.</summary>

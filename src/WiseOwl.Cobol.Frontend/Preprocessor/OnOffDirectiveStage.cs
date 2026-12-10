@@ -18,13 +18,13 @@ public sealed record OnOffDirectiveEvent(int Line, bool On);
 
 /// <summary>
 /// The ONE collection loop of an <c>{ ON | OFF }</c> toggle directive whose ON is un-underlined (<c>&gt;&gt;LEAP-SECOND</c>
-/// §2023:7.3.17.2, <c>&gt;&gt;PROPAGATE</c> §2023:7.3.21.2, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> §2023:7.3.23.2; kb/Work PB2156,
-/// census R0-0054): each line the directive parse recognizes as the directive becomes one toggle event, in line order,
+/// §2023:7.3.17.2, <c>&gt;&gt;PROPAGATE</c> §2023:7.3.21.2, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> §2023:7.3.23.2):
+/// each line the directive parse recognizes as the directive becomes one toggle event, in line order,
 /// and the line is blanked, line-count preserving (the <c>&gt;&gt;TURN</c> H3 discipline). The PUSH/POP program of the
-/// same text is replayed over the events (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941).
+/// same text is replayed over the events (§2023:7.3.20 / §2023:7.3.22).
 /// <para>⛔ It takes NO diagnostic channel: the EDITION question was answered at the directive-recognition point
-/// (<c>CompilerDirectiveCatalog</c>, kb/Work PB725), the OPERAND question by the row's <c>directiveOperand</c> column
-/// (COBOL1911, kb/Work PB794) and the PLACEMENT question by <c>DirectivePlacementPass</c>, so a malformed
+/// (<c>CompilerDirectiveCatalog</c>), the OPERAND question by the row's <c>directiveOperand</c> column
+/// (COBOL1911) and the PLACEMENT question by <c>DirectivePlacementPass</c>, so a malformed
 /// operand was reported there and adds no event here. Each directive's own stage keeps only its keyword and its
 /// registry row; the loop and the event type <see cref="OnOffDirectiveEvent"/> are these ones.</para>
 /// </summary>

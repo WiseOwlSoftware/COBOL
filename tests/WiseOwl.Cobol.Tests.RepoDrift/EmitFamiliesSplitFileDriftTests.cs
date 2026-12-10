@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE FAMILY TABLE PARTITIONS A SPLIT FILE COMPLETELY (kb/Work PB6958; <see cref="EmitFamilies"/>). It lives beside the hatch ratchet because it reads the ratchet's list of raw-text
+/// ⛔ THE FAMILY TABLE PARTITIONS A SPLIT FILE COMPLETELY (<see cref="EmitFamilies"/>). It lives beside the hatch ratchet because it reads the ratchet's list of raw-text
 /// members (<c>Architecture/UnconvertedCSharpSites.json</c>), which <see cref="UnconvertedCSharpRatchetDriftTests"/> holds equal to the code.
 /// </summary>
 public sealed class EmitFamiliesSplitFileDriftTests

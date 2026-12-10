@@ -135,7 +135,7 @@ public sealed class FileBoundaryTests : IDisposable
     // ── §2023:9.1.13.5 GR4: the store's capacity ───────────────────────────────────────────────────────────
 
     /// <summary>⛔ AN INDEXED RECORD IS n + 1 ENTRIES, ITS ORDINALS IN ITS FRAME AND IN ITS COMPOSITE KEYS
-    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4; kb/Work PB3334, PB2693). Read back from the file's own pages
+    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4). Read back from the file's own pages
     /// (the committed meta through a fresh adoption, the trees by a walk): the prime tree holds each record's frame under
     /// its prime key's channel bytes, carrying one release ordinal per key the meta page records — a WRITE stamps one
     /// fresh ordinal into every slot (§2023:14.9.51.4 GR40), a REWRITE re-stamps only the key it changed (§2023:14.9.35.4 GR24) —
@@ -243,15 +243,15 @@ public sealed class FileBoundaryTests : IDisposable
     }
 
     /// <summary>⛔ THE BOUNDARY OF A RELATIVE FILE IS THE HOST'S (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.9,
-    /// docs/CONFORMANCE.md DOC-A.1-107; kb/Work PB3333). The record number's own range is §2023:14.9.51.4 GR29b's: a key
+    /// docs/CONFORMANCE.md DOC-A.1-107). The record number's own range is §2023:14.9.51.4 GR29b's: a key
     /// below 1 or above 2 147 483 647 is '34', and a key anywhere inside it is one leaf entry of the tree — the record at
     /// the highest permitted number and one in the billions answer '00' and cost a page each, where the whole store
     /// answered '24' for every key past 536 870 887 (its image's capacity). A WRITE whose pages the host refuses to GROW
     /// the file for (<c>ERROR_FILE_TOO_LARGE</c>, <c>EFBIG</c>) is outside the externally defined boundaries — GR33 b)'s
     /// '24', the invalid key condition — and a medium with no ROOM answers §2023:9.1.13.6 GR1's '30' at that statement;
     /// both leave the file as the previous statement left it, so the next OPEN reads exactly the records written
-    /// before. The key range's '34' holds from 2014, the first text with GR29 b)'s sentence (§2014:14.9.47.3 GR26b;
-    /// kb/Work PB5125).</summary>
+    /// before. The key range's '34' holds from 2014, the first text with GR29 b)'s sentence (§2014:14.9.47.3 GR26b).
+    /// </summary>
     [Theory]
     [InlineData(2014)]
     [InlineData(2023)]
@@ -350,7 +350,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal(tooLarge ? ["1=AAAA", "3=CCCC"] : ["1=AAAA"], Records(host));
     }
 
-    /// <summary>⛔ THE BOUNDARY'S '24' IS A RECORD WRITE'S ALONE (review finding R1-1 of kb/Work PB3333). §2023:9.1.13.5 GR4's
+    /// <summary>⛔ THE BOUNDARY'S '24' IS A RECORD WRITE'S ALONE. §2023:9.1.13.5 GR4's
     /// invalid key condition is <i>"An attempt is made to write outside the externally-defined boundaries of a physical
     /// relative or indexed file"</i>, and §2023:14.9.10.4 gives DELETE no boundary condition, so a DELETE whose copy-on-write
     /// pages the host refuses to grow the file for (<c>ERROR_FILE_TOO_LARGE</c>, <c>EFBIG</c>) is §2023:9.1.13.6 GR1's '30'
@@ -399,7 +399,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal(["1=AAAA"], Records(host));
     }
 
-    /// <summary>⛔ THE INDEXED SIBLING OF THE RELATIVE CASE ABOVE (review finding R1-1 of kb/Work PB3334): the boundary's
+    /// <summary>⛔ THE INDEXED SIBLING OF THE RELATIVE CASE ABOVE: the boundary's
     /// '24' is a record WRITE's or REWRITE's alone in an indexed file too (<c>KeyedConnector.RecordWriteFailed</c>, the one
     /// mapping both organizations share). A DELETE whose copy-on-write pages — the prime entry's leaf and the alternate
     /// entry's — the host refuses to grow the file for (<c>ERROR_FILE_TOO_LARGE</c>, <c>EFBIG</c>) is §2023:9.1.13.6 GR1's
@@ -581,7 +581,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => LineSequentialEncoding.ToChannel("A\uD83D", nationalArea: false));
     }
 
-    /// <summary>kb/Work PB2834 — <see cref="LineSequentialEncoding.ChannelLength"/> is <c>ToChannel</c>'s length where an
+    /// <summary><see cref="LineSequentialEncoding.ChannelLength"/> is <c>ToChannel</c>'s length where an
     /// image exists, and TOTAL: a lone surrogate (no UTF-8 form, so no image) counts at the fewest bytes any image
     /// could take, one, which is what lets REWRITE's GR17 b) size rule run before d)'s character-set rule.</summary>
     [Fact]
@@ -598,7 +598,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal(0, LineSequentialEncoding.ChannelLength("", nationalArea: false));
     }
 
-    /// <summary>⛔ THE STORAGE-BYTE LAW (kb/Work PB1759, design D29): byte 0xFF is HIGH-VALUE (U+FFFF), every other byte
+    /// <summary>⛔ THE STORAGE-BYTE LAW (design D29): byte 0xFF is HIGH-VALUE (U+FFFF), every other byte
     /// b is U+00bb, and a character's byte is its low byte — so U+00FF and U+FFFF share 0xFF, and the fixed-record
     /// channel writes HIGH-VALUE as 0xFF and reads 0xFF back as HIGH-VALUE.</summary>
     [Fact]

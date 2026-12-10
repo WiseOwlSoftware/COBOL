@@ -88,7 +88,7 @@ public sealed class RepositoryFind
 }
 
 /// <summary>
-/// ⛔ THE ONE LOCATOR OF A COMPILED UNIT IN A REPOSITORY DIRECTORY (DESIGN-external-repository §7.4; kb/Work PB2101), over
+/// ⛔ THE ONE LOCATOR OF A COMPILED UNIT IN A REPOSITORY DIRECTORY (DESIGN-external-repository §7.4), over
 /// <see cref="RepositoryIndex"/>: the run-time probe's way to a sibling module (<c>AppContext.BaseDirectory</c>, before it loads
 /// anything) and, from slice 7, the compiler's to a <c>--repository</c> directory.
 /// <list type="number">
@@ -169,11 +169,10 @@ public static class RepositoryLocator
     /// <param name="path">The assembly file.</param>
     /// <param name="kind">What the unit is.</param>
     /// <param name="externalizedName">The unit's externalized name.</param>
-    /// <param name="replacedBuild">The module version id of a build the caller has PROVED the file no longer holds (it reopened
+    /// <param name="replacedBuild">The module version id of a build the caller has PROVED the file does not hold (it reopened
     /// the file and read another id), or null. The facts this process holds for the file are keyed on its length and last write
     /// time, and a replacement of the same length written inside one tick of the file system's clock keeps both; facts that
-    /// still name <paramref name="replacedBuild"/> are therefore read again from the file, never answered from (kb/Work
-    /// PB6652).</param>
+    /// still name <paramref name="replacedBuild"/> are therefore read again from the file, never answered from.</param>
     public static RepositoryFind FindInFile(string path, RepositoryUnitKind kind, string externalizedName, Guid? replacedBuild = null)
     {
         string name = ExternalizedNames.Form(externalizedName);
@@ -338,7 +337,7 @@ public static class RepositoryLocator
     /// <summary>What <paramref name="path"/> is, or null when there is no such file or it is not a plain file (a reparse point
     /// is no repository entry, §2023:15.2). The facts are read once per build of the file: an equal length and last write
     /// time is taken as the same build, unless the cached facts are of <paramref name="replacedBuild"/>, which the caller has
-    /// proved gone (kb/Work PB6652: a stamp is no proof against a same-length replacement inside one clock tick).</summary>
+    /// proved gone (a stamp is no proof against a same-length replacement inside one clock tick).</summary>
     private static FileFacts? FactsOf(string? path, Guid? replacedBuild = null)
     {
         if (path is null) return null;

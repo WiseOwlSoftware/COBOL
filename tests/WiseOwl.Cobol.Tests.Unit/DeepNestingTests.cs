@@ -16,9 +16,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// group ~49 levels deep with a leaf and a subgroup at each level. The DATA-DIVISION emitter recomputed each node's
 /// physical width and composed initializer independently, each recursing — O(2^depth) time, so the compiler HUNG.
 /// <see cref="PhysicalModel"/> now memoizes the per-item physical-field list, making emission linear.
-/// <para>⛔ This test measures the GROWTH RATE, never the clock. It used to time a full compile
-/// (Roslyn included) against a 20-second ceiling, and a loaded hosted CI runner turned that red twice with no compiler
-/// change (26.4 s for a 1-second compile). It now counts the work the memo bounds —
+/// <para>⛔ This test measures the GROWTH RATE, never the clock. It does not time a compile
+/// against a ceiling, because a loaded hosted CI runner turns that red with no compiler
+/// change. It counts the work the memo bounds —
 /// <see cref="PhysicalModel.ListBuilds"/>, one physical-field list per group plus the root forest — at two depths and
 /// asserts it grows by exactly one list per added level. The depths are deliberately SMALL: were the memo to regress,
 /// depth 16 still finishes in about a second unmemoized (~2^16 builds), so the test FAILS with the count instead of
@@ -38,7 +38,7 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         Assert.Equal(16 - 8, deep - shallow);   // one more list per added nesting level — linear, not doubling
     }
 
-    /// <summary>kb/Work PB6263: a chain of nested VARIABLE-LENGTH groups (each holds the next, the innermost a
+    /// <summary>A chain of nested VARIABLE-LENGTH groups (each holds the next, the innermost a
     /// <c>PIC X DYNAMIC LENGTH</c> leaf, §2023:8.5.1.10) is classified once per group. Unmemoized, the classification of a
     /// nested member asked the nested group's own twice per level (its fixed width and its component count), so one call
     /// at depth D classified 2^(D+1)-1 groups and a 23-level chain took 93 s to compile. The count, never the clock.</summary>

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <list type="bullet">
 /// <item>the LENGTH rule — §2023:8.3.3.2.3 SR1 (alphanumeric, both formats), §2023:8.3.3.4.3 SR1 (boolean, both formats),
 /// §2023:8.3.3.5.3 SR1 (national, both formats): at most 8,191 character positions of the literal's class, 160 below COBOL-2014
-/// (<see cref="CobolLiteral.LengthViolation"/> → <c>COBOL0814</c>; the bound is the edition's, <see cref="CobolLiteral.MaxPositions"/>, kb/Work PB1615);</item>
+/// (<see cref="CobolLiteral.LengthViolation"/> → <c>COBOL0814</c>; the bound is the edition's, <see cref="CobolLiteral.MaxPositions"/>);</item>
 /// <item>the hexadecimal GROUPING rule — §2023:8.3.3.2.3 SR6 (<c>X"…"</c>, pairs) and §2023:8.3.3.5.3 SR5 (<c>NX"…"</c>, groups
 /// of four); a <c>BX"…"</c> literal has none (<see cref="CobolLiteral.HexGroupViolation"/> →
 /// <c>COBOL1635</c>);</item>
@@ -25,25 +25,25 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// a prefixed literal whatever its content, so this screen is the only place the rule is asked.</item>
 /// <item>the SIGN rule — §2023:8.3.3.3.2 SR2, a numeric literal's sign is its leftmost character — over the two grammar
 /// rules that parse a sign as a separate token (<c>signedNumericLiteral</c>, <c>signedIntegerLiteral</c>): a sign
-/// separated from its digits is refused (<c>COBOL2155</c>; kb/Work PB1445). Not a token rule, but a rule of the
+/// separated from its digits is refused (<c>COBOL2155</c>). Not a token rule, but a rule of the
 /// literal as written, so it rides the same walk and every future signed slot is screened with no arm.</item>
 /// <item>the DIGIT CAPACITY of a fixed-point numeric literal — §2023:8.3.3.3.2, the implementor "shall allow for
 /// fixed-point numeric literals of 1 through 31 digits in length", the edition's <see cref="EditionInfo.MaxDigits"/>
-/// (<see cref="EditionInfo.DigitCapacityExcess"/> → <c>COBOL0801</c> / <c>COBOL0802</c>; kb/Work PB5529), asked of the
+/// (<see cref="EditionInfo.DigitCapacityExcess"/> → <c>COBOL0801</c> / <c>COBOL0802</c>), asked of the
 /// literal NODE (<see cref="NumericLiteralOf"/>) because a comma-decimal literal is several tokens.</item>
 /// <item>the CLOSING DELIMITER — a literal its line ends inside, not continued (§2023:6.3.5 SR1), §2023:6.4.2;
 /// <see cref="ReportUnterminated(IEnumerable{IToken}, Action{IToken, DiagnosticDescriptor, string})"/> →
-/// <c>COBOL5563</c>, kb/Work PB3245). Asked of the TOKENS before the parse rather than by this walk, for the reason given
+/// <c>COBOL5563</c>). Asked of the TOKENS before the parse rather than by this walk, for the reason given
 /// there.</item>
 /// </list>
 /// </summary>
 /// <remarks>
-/// <para>⛔ WHY A TOKEN WALK AND NOT A CHECK IN EACH CONSUMER. Each rule used to live in whichever funnel its author
-/// was fixing: the length cap in the binder's national and boolean PROCEDURE-operand arms (so an alphanumeric
-/// literal, and every VALUE, level-88, CONSTANT and ALL literal of any class, went unchecked), and the grouping
-/// rule in the version pass's <c>nonNumericLiteral</c> and <c>ALL</c> visitors (so a concatenation operand — a
-/// <c>concatOperand</c>, not a <c>nonNumericLiteral</c> — and the keyword-omitted intrinsic argument, re-parsed
-/// from text the version pass never walks, decoded a malformed <c>X"4"</c> to the empty string in silence). A
+/// <para>⛔ WHY A TOKEN WALK AND NOT A CHECK IN EACH CONSUMER. A rule kept in whichever funnel consumes the literal would miss cases: the length cap in the binder's national and
+/// boolean PROCEDURE-operand arms would leave an alphanumeric literal, and every VALUE, level-88, CONSTANT and ALL
+/// literal of any class, unchecked, and the grouping rule in the version pass's <c>nonNumericLiteral</c> and <c>ALL</c>
+/// visitors would miss a concatenation operand — a <c>concatOperand</c>, not a <c>nonNumericLiteral</c> — and the
+/// keyword-omitted intrinsic argument, re-parsed from text the version pass never walks, so a malformed <c>X"4"</c> would
+/// decode to the empty string in silence. A
 /// literal is ONE TOKEN whichever rule consumes it, so the check sits on the token: every literal the lexer
 /// produced is screened here exactly once, and a new grammar position that admits a literal needs no arm.</para>
 /// <para>⛔ TWO LEXINGS, ONE BODY. A compiler-directive operand (<c>&gt;&gt;DEFINE X AS …</c>,
@@ -55,10 +55,10 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// directive lane reported these literals as the evaluator's COBOL1619 only along the path it evaluated, so an
 /// omitted branch, a short-circuited operand and the edition gates of the literal's format escaped; one walk of every
 /// parsed fragment closes all three.</para>
-/// <para>⚠ A SUBSCRIPT LIST AND A KEYWORD-OMITTED ARGUMENT LIST ARE PART OF THIS TREE. Since kb/Work PB2113 the tokens
+/// <para>⚠ A SUBSCRIPT LIST AND A KEYWORD-OMITTED ARGUMENT LIST ARE PART OF THIS TREE. The tokens
 /// between a reference's parentheses are the ordinary literal tokens, parsed in place, so they are screened here like
-/// any other — and a subscript the binder materializes into a temporary is bound from this same tree's node (kb/Work
-/// PB2151), so no second tree of it exists. <c>LiteralScreenDriftTests</c> derives <see cref="LiteralTokens.Types"/> from the lexer grammar
+/// any other — and a subscript the binder materializes into a temporary is bound from this same tree's node,
+/// so no second tree of it exists. <c>LiteralScreenDriftTests</c> derives <see cref="LiteralTokens.Types"/> from the lexer grammar
 /// (every token whose body is a literal fragment), so a new literal token cannot escape the screen.</para>
 /// <para>The syntax rules are edition-invariant: they carry no edition qualifier in the text the repository holds, and
 /// the checks they replace ran at every <c>--std</c>. The one edition question asked here is which literal FORMATS the
@@ -109,9 +109,9 @@ public static class LiteralScreen
     /// <summary>The sign token and the literal's first token of a SIGNED LITERAL SLOT — the three grammar rules that
     /// admit a sign as a separate token in front of a numeric literal: <c>signedNumericLiteral : (PLUS | MINUS)?
     /// numericLiteralCore</c> (every procedure-division <c>literal</c> slot — MOVE, ADD, DISPLAY …),
-    /// <c>signedIntegerLiteral : (PLUS | MINUS)? INTEGERLIT</c> (the slots the standard signs, kb/Work PB553) and the
+    /// <c>signedIntegerLiteral : (PLUS | MINUS)? INTEGERLIT</c> (the slots the standard signs) and the
     /// sign-led alternative of <c>residueOpening</c>, the error production's literal, which opens a
-    /// run and continues one (a tail item is a <c>residueOpening</c> too, kb/Work PB3390), so <c>FOO - 1</c> and a run
+    /// run and continues one (a tail item is a <c>residueOpening</c> too), so <c>FOO - 1</c> and a run
     /// opening at <c>- 1</c> are screened alike. All are superset parses: the DEFAULT-mode lexer emits MINUS INTEGERLIT for <c>-5</c>, <c>- 5</c> and a
     /// sign at the end of a line alike. (null, null) when the node is none of them or carries no sign.</summary>
     private static (IToken? Sign, IToken? First) SignedSlot(IParseTree node) => node switch
@@ -132,7 +132,7 @@ public static class LiteralScreen
     /// (§2023:8.3.3.3.3 has its own exponent range, asked by the binder). Neither is a bare INTEGERLIT token, which a
     /// digits-only user-defined word (a paragraph-name, a level-number) is too, nor the <c>integer-n</c> slots
     /// (<c>integerLiteral</c>, <c>signedIntegerLiteral</c>): <c>DYNAMIC LENGTH LIMIT IS</c> over the implementor maximum
-    /// is legal and reported (COBOL2027, <c>DynamicLengthTests</c>; kb/Work PB463), whatever the digits it is written in.</summary>
+    /// is legal and reported (COBOL2027, <c>DynamicLengthTests</c>), whatever the digits it is written in.</summary>
     private static string? NumericLiteralOf(ParserRuleContext node) =>
         node is CobolParserCore.NumericLiteralCoreContext core && core.FLOATLIT() is null && core.COMMA_FLOATLIT() is null
             ? core.GetText() : null;
@@ -160,7 +160,7 @@ public static class LiteralScreen
         return false;
     }
 
-    /// <summary>§2023:8.3.3.3.2 SR2 over a signed literal slot (kb/Work PB1445, generalizing PB553's one screened slot):
+    /// <summary>§2023:8.3.3.3.2 SR2 over a signed literal slot (generalizing 's one screened slot):
     /// the sign is the literal's leftmost character only when it ABUTS the digits — the ONE contiguity test,
     /// <see cref="ArithmeticFormationRules.SignAbuts"/>. A separated sign makes two things of one: <c>MOVE - 5 TO A</c>
     /// is refused, where <c>-5</c> is the literal. (<c>IF A = - 5</c> never reaches here: a relation operand is an
@@ -199,7 +199,7 @@ public static class LiteralScreen
 
     /// <summary>⛔ THE FLOATING-POINT NUMERIC LITERAL — ISO §2023:8.3.3.3.3 SR1, "formed from two fixed-point numeric literals
     /// separated by the letter 'E'", a COBOL-2002 introduction (<see cref="Constructs.FloatingPointLiteral2002"/>; VCR
-    /// row 7.37, kb/Work PB674): asked of the TOKEN (<see cref="LiteralTokens.FloatingPointTypes"/>), position-blind, so a
+    /// row 7.37): asked of the TOKEN (<see cref="LiteralTokens.FloatingPointTypes"/>), position-blind, so a
     /// COMPUTE operand, a MOVE source, a VALUE, a relation operand, a FUNCTION argument, a subscript and a CALL argument
     /// are one question with one answer and the next grammar position that admits a numeric literal needs no arm. The
     /// edge is QUOTED: §1985:IV.4.2.2.2.2 forms a numeric literal from digits, a sign and a decimal point
@@ -225,8 +225,8 @@ public static class LiteralScreen
     /// fragment's tree (<see cref="ReportUnterminated(IParseTree, EditionInfo, Action{ScreenViolation})"/>), whose
     /// lexing is apart from the unit's. <see cref="CobolLiteral.SyntaxViolation"/> never sees one: an open literal is no
     /// well-formed literal, so it has no content for the §2023:8.3.3 rules to judge and no format to gate.</para>
-    /// <para>A token on the <c>ABSENT_DEBUG_LINE</c> channel belongs to a debugging line that is a comment (kb/Work
-    /// PB1705), and one of an embedded precompiler block's text is another language, so neither is a
+    /// <para>A token on the <c>ABSENT_DEBUG_LINE</c> channel belongs to a debugging line that is a comment,
+    /// and one of an embedded precompiler block's text is another language, so neither is a
     /// literal (<see cref="ProgramText"/>).</para></summary>
     public static bool ReportUnterminated(IEnumerable<IToken> tokens, EditionInfo edition, Action<ScreenViolation> report)
     {
@@ -304,24 +304,24 @@ public static class LiteralScreen
     /// <c>B"…"</c> and <c>BX"…"</c>), COBOL-2002 introductions: a COBOL-85 literal is "nonnumeric or numeric"
     /// (§1985:IV.4.2.2.2). Each has its own row (<see cref="Constructs.NationalLiteral2002"/>,
     /// <see cref="Constructs.BooleanLiteral2002"/>), apart from its data class's, so the diagnostic names the literal the program
-    /// wrote and not PICTURE N / USAGE NATIONAL or PICTURE 1 / USAGE BIT data it may not use. The gate used to be the version
-    /// pass's, scoped to a procedure-division statement, on the reasoning that a data-division literal seeds an item whose
-    /// category <c>VersionConformancePass.GateData</c> gates; but a literal stands in positions that seed no item, so
+    /// wrote and not PICTURE N / USAGE NATIONAL or PICTURE 1 / USAGE BIT data it may not use. The gate is not the version
+    /// pass's, scoped to a procedure-division statement on the reasoning that a data-division literal seeds an item whose
+    /// category <c>VersionConformancePass.GateData</c> gates: a literal stands in positions that seed no item, so
     /// <c>VALUE OF ID IS N"AB"</c> in an FD, a level-88 or VALUE literal of an alphanumeric item and a SPECIAL-NAMES literal
-    /// compiled at --std 85 with no edition diagnostic. A national item's own national VALUE literal now
+    /// would compile at --std 85 with no edition diagnostic. A national item's own national VALUE literal
     /// draws two reports, the item's and the literal's, each at its own position and each naming its own construct;</item>
     /// <item>the HEXADECIMAL ALPHANUMERIC literal <c>X"…"</c> — §2023:8.3.3.2.2 format 2, a COBOL-2002 introduction
-    /// (<see cref="Constructs.HexAlphanumericLiteral2002"/>; VCR row 7.29, kb/Work PB1545). Its national and boolean
+    /// (<see cref="Constructs.HexAlphanumericLiteral2002"/>; VCR row 7.29). Its national and boolean
     /// twins <c>NX"…"</c> / <c>BX"…"</c> are gated by their classes, above;</item>
     /// <item>the ZERO-LENGTH literal — §2023:8.3.3.1, "If the opening and closing delimiters are contiguous, the length of
     /// the literal is zero, and it is known as a zero-length literal", in every one of its spellings
     /// (<see cref="CobolLiteral.IsZeroLength"/>), a COBOL-2014 introduction (<see cref="Constructs.ZeroLengthLiteral2014"/>;
-    /// VCR row 7.30, kb/Work PB895);</item>
+    /// VCR row 7.30);</item>
     /// <item>the APOSTROPHE as the quotation symbol — §2023:8.3.5 SR5, "Either an apostrophe or a quotation mark may be used
     /// as the quotation symbol character in opening and closing delimiters", in every prefixed and unprefixed format
     /// (<see cref="CobolLiteral.IsApostropheDelimited"/>), a COBOL-2002 introduction: §2002:F.2 item 3, "Apostrophe as
     /// quotation symbol", where §1985:IV.4.2.2.2.1 delimits a nonnumeric literal "at the beginning and at the end by the
-    /// separator quotation mark" (<see cref="Constructs.ApostropheQuotationSymbol2002"/>; VCR row 7.72, kb/Work PB5160).</item>
+    /// separator quotation mark" (<see cref="Constructs.ApostropheQuotationSymbol2002"/>; VCR row 7.72).</item>
     /// </list>
     /// The hexadecimal and zero-length edges are DERIVED, the derivation being the VCR row's; the national, boolean and
     /// apostrophe edges are QUOTED from the texts they cite.</summary>

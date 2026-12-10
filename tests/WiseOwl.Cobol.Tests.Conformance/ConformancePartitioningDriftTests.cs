@@ -8,8 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ NO SERIAL COLLECTION OF THE CONFORMANCE LEG MAY GROW BACK INTO ITS WALL: the conformance
 /// suite's runner (<see cref="ConformanceSuiteTestsBase{TSlot}"/>) keeps at least its measured 24 partitions, the
-/// runner-drift comparison (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>) at least its measured 16 (kb/Work
-/// PB6581), and the optional-word subset sweep at least its measured 8, and the sweep's row is one spelling, never a whole format. No
+/// runner-drift comparison (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>) at least its measured 16, and the optional-word subset sweep at least its measured 8, and the sweep's row is one spelling, never a whole format. No
 /// bound on a partition's SIZE exists: <see cref="TestPartitionAudit"/> proves each partition holds its even share of
 /// its family, so the suite and the sweep grow with no edit here and nothing turns red by count alone.
 /// </summary>
@@ -19,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// 3 partitions of about 1,546 cases (246-282 s each) and the optional-word sweep as one 23-row class (131-152 s).
 /// Replaying the measured durations onto 32 workers modeled the leg 247 s to 118 s with 24 corpus partitions, an 8-way
 /// optional-word split and longest-first order (today the test framework's orderer by the committed weights file,
-/// tests/_shared/Gate/GateOrderer.cs <c>GateOrderer</c>, kb/Work PB4328).
+/// tests/_shared/Gate/GateOrderer.cs <c>GateOrderer</c>).
 /// <para>Why the floors and not a size bound (DESIGN-test-build-ci.md section 3.11): a partition's time is the family's
 /// time over P, and the leg's ideal wall is the leg's time over the host's T workers, so a partition stays under the
 /// wall while P ≥ T × (the family's share of the leg). The family's rows set neither side: a suite that doubles doubles
@@ -35,10 +34,10 @@ public sealed class ConformancePartitioningDriftTests
     /// <summary>The optional-word sweep's measured floor.</summary>
     private const int OptionalWordFloor = 8;
 
-    /// <summary>The runner-drift comparison's measured floor: merge-group run 46596561547 measured the
-    /// family at 33 % of a CI shard's work on both OSes (Linux 3,685 of 11,115 s, Windows 5,619 of 17,113 s) and 44 % of
+    /// <summary>The runner-drift comparison's measured floor: the
+    /// family is 33 % of a CI shard's work on both OSes (Linux 3,685 of 11,115 s, Windows 5,619 of 17,113 s) and 44 % of
     /// the Conformance leg, so P ≥ T × share gives 32 × 0.44 = 15 on the gate host and 8 shards × 4 processors × 0.33
-    /// = 11 on CI; at 8 each partition was its shard's Conformance wall.</summary>
+    /// = 11 on CI; at 8 each partition would be its shard's Conformance wall.</summary>
     private const int RunnerDriftFloor = 16;
 
     [Fact]

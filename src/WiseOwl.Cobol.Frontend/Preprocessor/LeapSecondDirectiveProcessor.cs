@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// The <c>&gt;&gt;LEAP-SECOND [ON | OFF]</c> compiler directive (ISO/IEC 1989:2023 §2023:7.3.17) — the compilation fact every
-/// §2023:15.3 date/time consumer reads (kb/Work PB65, AR-15.79.3-4): with ON in effect a formatted-time argument's seconds
+/// §2023:15.3 date/time consumer reads (AR-15.79.3-4): with ON in effect a formatted-time argument's seconds
 /// subfield may be 60 (§2023:15.3.3.3 — "less than 61 when the LEAP-SECOND directive with the ON phrase is in effect") and
 /// a standard numeric time form value is bounded at 86,401 (§2023:7.3.17.4 GR4) instead of 86,400 (GR5). The directive used
 /// to be CONSUMED and DISCARDED (<c>ConditionalCompilationProcessor</c>'s known-ignored set), so
@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (only OFF is underlined — the figure note at §2023:7.3.17.2), so a bare <c>&gt;&gt;LEAP-SECOND</c> selects ON.</para>
 /// <para><b>§2023:7.3.17.3 SR1 (the directive shall not be specified within a compilation unit) is judged by the ONE
 /// placement pass</b> — the row's <c>directivePlacement</c> data, <c>DirectivePlacementPass</c> —
-/// not here: this stage holds no compilation-unit-boundary model. It used to latch "inside a unit" at the first
-/// unit's first line and never clear it, which rejected the legal between-units directive and gave the whole group
+/// not here: this stage holds no compilation-unit-boundary model. A latch on "inside a unit" set at the first
+/// unit's first line would reject the legal between-units directive and give the whole group
 /// one bool.</para>
 /// </summary>
 public static class LeapSecondDirectiveProcessor
@@ -36,10 +36,10 @@ public static class LeapSecondDirectiveProcessor
 
     /// <summary>Process <paramref name="lines"/>: collect the toggle events and blank the directive lines.
     /// ⛔ It takes NO diagnostic channel: the EDITION question was answered once at the directive-recognition point
-    /// (<c>CompilerDirectiveCatalog</c>, kb/Work PB725), the OPERAND question by the row's <c>directiveOperand</c>
-    /// column (COBOL1911, kb/Work PB794) and the PLACEMENT question by <c>DirectivePlacementPass</c>.
+    /// (<c>CompilerDirectiveCatalog</c>), the OPERAND question by the row's <c>directiveOperand</c>
+    /// column (COBOL1911) and the PLACEMENT question by <c>DirectivePlacementPass</c>.
     /// <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
-    /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
+    /// (§2023:7.3.20 / §2023:7.3.22). Line-count preserving.</summary>
     public static DirectiveTimeline<OnOffDirectiveEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
         OnOffDirectiveStage.Collect(lines, Keyword, Constructs.LeapSecondDirective2002, stackOps);
 }

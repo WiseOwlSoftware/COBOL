@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE EXTERNAL REPOSITORY'S PROVIDER AND ITS FINDINGS, end to end through the compiler (ISO §2023:12.3.8.4 GR10c / GR11 c),
-/// §2023:8.13; DESIGN-external-repository §8.2, §8.6, §9.2, §9.3, §14, §17.6; kb/Work PB2103). Each Fact compiles a library into a
+/// §2023:8.13; DESIGN-external-repository §8.2, §8.6, §9.2, §9.3, §14, §17.6). Each Fact compiles a library into a
 /// directory and a caller against it, as two separate compilations, and asserts what the caller's compilation says: these are
 /// the cases that need a directory layout, an option or a damaged file no manifest case states (the multi-unit goldens of
 /// §17.1 cover the default layout, <c>conformance-suite/wiseowl/cases/</c>).
@@ -112,7 +112,7 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    /// <summary>kb/Work PB4633: a verb's COBOL1760 sentence says WHY the word is no program prototype. A word a PROGRAM
+    /// <summary>A verb's COBOL1760 sentence says WHY the word is no program prototype. A word a PROGRAM
     /// specifier DECLARES whose specifier no provider answered (REPO-1, §2023:12.3.8.3 SR14) is declared, so the sentence
     /// must not say it is "neither declared"; a word no specifier declares keeps that sentence.</summary>
     private static string Refusal1760(CompilerDriver.Result r, string verbAndWord) =>
@@ -158,7 +158,7 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    /// <summary>kb/Work PB4708: the SECOND route to a declared word with no prototype. <c>PROGRAM R4708P AS ""</c> is refused
+    /// <summary>The SECOND route to a declared word with no prototype. <c>PROGRAM R4708P AS ""</c> is refused
     /// by §2023:12.3.8.3 SR2 (a zero-length literal-3), so it registers no ProgramSpecifiers row, yet the REPOSITORY paragraph
     /// DECLARES the word: the refusal is reported once, where the specifier is written (COBOL1761), and CALL, CANCEL and CALL AS
     /// are its silent cascade rather than a second COBOL1760, which would call the word undeclared or repeat SR2;
@@ -193,7 +193,7 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    /// <summary>kb/Work PB4708 (review R1-1, R1-2): SET ... ADDRESS OF PROGRAM, the third reader of the declared-word
+    /// <summary>SET ... ADDRESS OF PROGRAM, the third reader of the declared-word
     /// question, is the same silent cascade as CALL, and a contained program inherits the container's refused literal-3.</summary>
     [Fact]
     public void AReferenceThroughASpecifierWhoseLiteral3IsRefused_IsSilentForSetAddressOfProgramAndInContainedUnits()
@@ -229,9 +229,9 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    /// <summary>kb/Work PB4773: every specifier kind whose <c>AS literal-n</c> is refused by §2023:12.3.8.3 SR2 reports that refusal
+    /// <summary>Every specifier kind whose <c>AS literal-n</c> is refused by §2023:12.3.8.3 SR2 reports that refusal
     /// ALONE. The resolution rules (SR6 class, SR9 interface, SR16 property, SR10 function) ask for the externalized name,
-    /// and a refused literal gave none: they fell back to the word, so each drew a REPO-1 whose sentence said the name sought
+    /// and a refused literal gives none: falling back to the word would draw a REPO-1 whose sentence said the name sought
     /// was a word, or an <c>AS "WORD"</c>, the source never wrote.</summary>
     [Fact]
     public void ASpecifierWhoseLiteralIsRefused_DrawsNoRepo1ForTheWordTheSourceNeverGave()
@@ -260,8 +260,8 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    /// <summary>kb/Work PB4822: a REFERENCE to a function whose <c>AS literal-5</c> was refused (§2023:12.3.8.3 SR2) is the cascade
-    /// of that refusal, which was reported where it is written: no COBOL1505 ("declared but no prototype") and no internal-error
+    /// <summary>A REFERENCE to a function whose <c>AS literal-5</c> is refused (§2023:12.3.8.3 SR2) is the cascade
+    /// of that refusal, which is reported where it is written: no COBOL1505 ("declared but no prototype") and no internal-error
     /// COBOL2362 follows it, in the explicit-FUNCTION form, through a function-pointer restricted to the word, and in a
     /// contained program that inherits the container's REPOSITORY.</summary>
     [Fact]
@@ -303,7 +303,7 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    /// <summary>kb/Work PB4936: ONE cascade rule for every specifier kind whose <c>AS literal-n</c> is refused (§2023:12.3.8.3 SR2):
+    /// <summary>ONE cascade rule for every specifier kind whose <c>AS literal-n</c> is refused (§2023:12.3.8.3 SR2):
     /// the refusal is reported where the specifier is written and a reference through the word adds nothing. A kind is a row here.</summary>
     [Theory]
     [InlineData("PROGRAM R4936X AS \"\"", "literal-3", "CALL R4936X")]
@@ -384,7 +384,7 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.False(r.Success);
             Assert.Contains("COBOL5964", Codes(r), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
-            // kb/Work PB4708: no REPO-1 exists on this route, so the CALL's sentence cites no SR14 refusal either.
+            // No REPO-1 exists on this route, so the CALL's sentence cites no SR14 refusal either.
             string call = Refusal1760(r, "CALL R2103P");
             Assert.Contains("refused by that repository's own finding", call, StringComparison.Ordinal);
             Assert.DoesNotContain("SR14", call, StringComparison.Ordinal);
@@ -489,7 +489,7 @@ public sealed class ExternalRepositoryResolutionTests
     {
         WithDirectory("repo-11", dir =>
         {
-            // The class is published by an assembly of its own (kb/Work PB2104: a class the entry's own assembly or another one
+            // The class is published by an assembly of its own (a class the entry's own assembly or another one
             // publishes is IMPORTED, so it is answered); the program's assembly is the only place searched.
             string classes = Path.Combine(dir, "classes"), programs = Path.Combine(dir, "programs");
             Assert.True(Compile(classes, "R2103K", ClassOnly).Success);

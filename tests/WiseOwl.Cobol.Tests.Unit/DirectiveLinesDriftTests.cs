@@ -8,10 +8,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE POST-COPY DIRECTIVE STAGES READ ONE DIRECTIVE-LINE PASS, DirectiveLines, AND NONE OF THEM HOLDS THE TEXT (kb/Work
-/// PB6438). Before PB6438 each of the seven stages split the text itself, parsed every line as a directive line again,
-/// blanked its own lines and handed a new string to the next, and the pipeline asserted after each one that the line
-/// count was unchanged (hazard H3: every directive event line is a parser token line). Now the text is split and parsed
+/// ⛔ THE POST-COPY DIRECTIVE STAGES READ ONE DIRECTIVE-LINE PASS, DirectiveLines, AND NONE OF THEM HOLDS THE TEXT.
+/// A stage does not split the text itself, parse every line as a directive line again, blank its own lines and hand a
+/// new string to the next: each would then have to assert that the line count was unchanged (hazard H3: every
+/// directive event line is a parser token line). The text is split and parsed
 /// once, a stage takes the directives of its own word and consumes them, and a consumed line is blanked by the one type
 /// that can change a line, so the count is held by construction.
 /// </summary>

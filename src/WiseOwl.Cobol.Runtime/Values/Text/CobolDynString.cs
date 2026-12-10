@@ -12,13 +12,13 @@ namespace WiseOwl.Cobol.Runtime;
 /// dynamic-length item read as a SENDER, in a comparison, under reference modification, or in FUNCTION
 /// LENGTH/BYTE-LENGTH uses the plain string at its current length (§2023:8.5.1.10.4) — through <see cref="Agree"/> when
 /// the read's description does not own the storage (a LINKAGE formal, a shared cell-backed member), whose
-/// DYNAMIC LENGTH clause the content may not agree with (§2023:14.6.13.2 GR5, kb/Work PB1118).
+/// DYNAMIC LENGTH clause the content may not agree with (§2023:14.6.13.2 GR5).
 /// <para>⛔ EVERY entry point takes the item's MAXIMUM SIZE (§2023:8.5.1.10.1), never "the LIMIT phrase or a sentinel".
 /// <see cref="MaxSizeOf"/> is the ONE place that rule is written, and <see cref="MaxLength"/> is the implementor
 /// maximum it falls back to — so a dynamic-length item ALWAYS has a real bound and the <c>(int)</c> narrowings
-/// below are safe BY CONSTRUCTION. They used to be safe only by inspection, and they were not: a <c>-1</c>
-/// "no LIMIT phrase" sentinel skipped the clamp entirely, so a SET SIZE request of 2³²+k silently wrapped to k
-/// and a request between <see cref="int.MaxValue"/> and 2³² threw a raw <c>ArgumentOutOfRangeException</c> out of
+/// below are safe BY CONSTRUCTION. A <c>-1</c>
+/// "no LIMIT phrase" sentinel would skip the clamp entirely, so a SET SIZE request of 2³²+k would silently wrap to k
+/// and a request between <see cref="int.MaxValue"/> and 2³² would throw a raw <c>ArgumentOutOfRangeException</c> out of
 /// generated code.</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -69,7 +69,7 @@ public static class CobolDynString
 
     /// <summary>
     /// The SENDING read of a dynamic-length item whose storage another description may have written (ISO
-    /// §2023:14.6.13.2 GR5, kb/Work PB1118): "When the internal format of a dynamic-length elementary item is not
+    /// §2023:14.6.13.2 GR5): "When the internal format of a dynamic-length elementary item is not
     /// correctly formed or does not agree with the corresponding DYNAMIC LENGTH clause an EC-DATA-INCOMPATIBLE
     /// exception condition is set to exist." <paramref name="maxSize"/> is THIS description's §2023:8.5.1.10.1 maximum
     /// size; content longer than it does not agree, and with EC-DATA-INCOMPATIBLE checking enabled the fatal
@@ -100,8 +100,8 @@ public static class CobolDynString
     /// below), never narrowed first: the GR37 sign test and GR38's comparison with the maximum size are asked of the
     /// EVALUATED value, so a fractional negative in (−1,0) still takes GR37's leg and 2.5 against a maximum of 2 is
     /// still above it, and the non-integer truncation reads the value in its own domain — a binary64 image of
-    /// 2.99999999999999999 is 3.0, whose truncation is the wrong length (kb/Work PB464; the same discipline as
-    /// <see cref="CobolTiming.ContinueAfter(double, bool)"/>, kb/Work PB1529).
+    /// 2.99999999999999999 is 3.0, whose truncation is the wrong length (the same discipline as
+    /// <see cref="CobolTiming.ContinueAfter(double, bool)"/>).
     /// GR39 — growing initializes the ADDED positions to SPACES (the national space is U+0020 under the Latin-1
     /// identity), NEVER restoring previously-truncated content; shrinking drops the trailing positions.
     /// GR37 — when the evaluated value does not evaluate to a nonnegative number (a NaN is no number) the length is
@@ -119,17 +119,17 @@ public static class CobolDynString
     /// observable — an <see cref="OutOfMemoryException"/> there returns the item UNCHANGED with the condition set,
     /// rather than escaping into generated code. The condition is raised ONCE per statement: a request that already
     /// took the clamp leg has set it to exist and does not set it twice.</para>
-    /// <para>⛔ "Checking was enabled at this statement" used to arrive as a POSITIONAL argument, which made this the
-    /// one nonfatal raise site that could not reach a USE declarative: §2023:14.6.13.1.1's rule is applied by
+    /// <para>⛔ "Checking was enabled at this statement" does not arrive as a POSITIONAL argument: that would make this the
+    /// one nonfatal raise site that cannot reach a USE declarative, because §2023:14.6.13.1.1's rule is applied by
     /// <c>ExceptionEngine</c> per (ambient flag, exception-name) pair, and a site outside that pair also sits outside
-    /// the §2023:14.6.13.1.4 #3 selection the pair now runs (kb/Work PB367b).</para>
+    /// the §2023:14.6.13.1.4 #3 selection the pair runs.</para>
     /// </summary>
     [GeneratedCodeCallable]
     public static string SetSize(string? current, double newLen, int maxSize)
     {
         // A NaN is not a number, so it "does not evaluate to a nonnegative number" — GR37's leg — yet it fails BOTH
-        // comparisons a plain `< 0` / `> max` pair would make and used to fall to a narrowing that saturates it to 0
-        // SILENTLY: the length came out right and the condition was never set. The infinities need
+        // comparisons a plain `< 0` / `> max` pair would make and would fall to a narrowing that saturates it to 0
+        // SILENTLY: the length comes out right and the condition is never set. The infinities need
         // no screen: −∞ is below zero (GR37) and +∞ is above every maximum size (GR38's clamp).
         bool negative = double.IsNaN(newLen) || newLen < 0.0;
         long whole = CobolNum.PositionOf(newLen);

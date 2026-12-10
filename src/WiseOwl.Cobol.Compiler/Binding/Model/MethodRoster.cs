@@ -36,7 +36,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
 
     /// <summary>The method the roster's class inherits under <paramref name="key"/>: its superclasses searched in <see cref="OoClassSymbol.Lineage"/>
     /// order without the class's own (§2023:9.3.6), or null — what an OVERRIDE overrides (§2023:11.7.3 SR3) and where an unqualified SUPER
-    /// search starts (§2023:8.4.3.8.4 GR3; kb/Work PB5580, review R1-6).</summary>
+    /// search starts (§2023:8.4.3.8.4 GR3).</summary>
     public OoMethodSymbol? FindInherited(ExternalizedMethodName key)
     {
         if (Class is not { } cls) return null;

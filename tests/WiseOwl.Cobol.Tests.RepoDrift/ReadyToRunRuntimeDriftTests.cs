@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// ⛔ THE RUNTIME A COMPILED PROGRAM LOADS IS THE READYTORUN IMAGE FOR ITS PLATFORM, AND THE TESTS AND THE PACKAGE
-/// LOAD THE SAME ONE (kb/Work PB2528, owner decision 2026-10-07; DESIGN-test-build-ci §3.16). Every COBOL program runs
+/// LOAD THE SAME ONE (DESIGN-test-build-ci §3.16). Every COBOL program runs
 /// in its own process with <c>WiseOwl.Cobol.Runtime.dll</c> beside it; precompiled, a program starts about a quarter
-/// faster than with the JIT-compiled assembly (the measurement is in kb/Work PB2528). <c>src/WiseOwl.Cobol.Runtime</c> builds one Release image per platform of
+/// faster than with the JIT-compiled assembly. <c>src/WiseOwl.Cobol.Runtime</c> builds one Release image per platform of
 /// <c>CobolRuntimeReadyToRunIdentifiers</c> (<c>Directory.Build.props</c>), every referencing project carries them at
 /// <c>ReadyToRun/&lt;rid&gt;/</c>, and <c>AssemblyPackager.RuntimePath</c> picks this platform's. A broken build step,
 /// a renamed folder or a platform-naming slip would not fail a single program: the program would run, correctly, on

@@ -17,12 +17,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// for a bit group item or an elementary bit data item."
 ///
 /// <para><b>Why this exists at all.</b> ALIGNED is a clause of the §2023:13.16.2 Format-1 general
-/// format and had NO grammar rule anywhere in the frontend. It reached the parser as an <c>IDENTIFIER</c> and was
-/// eaten by the vendor-extension catch-all that used to close the clause list, so
-/// <c>05 B2 PIC 1(4) USAGE BIT ALIGNED.</c> compiled clean, laid out at the SAME bit offset as without the
-/// clause, and <c>FUNCTION LENGTH</c> of the containing group answered 1 where §2023:13.18.1.4 GR1 requires 2. That
+/// format and has its own grammar rule: without one it would reach the parser as an <c>IDENTIFIER</c> and be
+/// eaten by the vendor-extension catch-all that closes the clause list, so
+/// <c>05 B2 PIC 1(4) USAGE BIT ALIGNED.</c> would compile clean, laid out at the SAME bit offset as without the
+/// clause, and <c>FUNCTION LENGTH</c> of the containing group would answer 1 where §2023:13.18.1.4 GR1 requires 2. That
 /// is the silent-wrong-layout outcome the loud-guard discipline exists to prevent, and it is why the clause is
-/// now a rule of its own, adjudicated here and honoured at exactly one layout site.</para>
+/// a rule of its own, adjudicated here and honoured at exactly one layout site.</para>
 ///
 /// <para><b>Why a POST-FOREST pass and not <c>BindEntry</c>.</b> SR1's subject test asks whether the entry is "a
 /// bit group item or an elementary bit data item". A group can become a bit group by INHERITANCE — §2023:13.16.4 GR1:
@@ -90,8 +90,8 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// own. Three hints ride on top because they exist only for this rule: what a plain group
     /// would have to carry to be a bit group item (§2023:13.16.4 GR1), what makes an elementary boolean item a BIT
     /// data item (§2023:13.18.60.4 GR5) — said after the item's category face and never of a usage, because a boolean
-    /// item may be described with USAGE DISPLAY or USAGE NATIONAL (§2023:13.18.60.3 SR12) as well as BIT (kb/Work
-    /// PB4603) — and — because this pass judges the TEMPLATE once, where no item is yet
+    /// item may be described with USAGE DISPLAY or USAGE NATIONAL (§2023:13.18.60.3 SR12) as well as BIT — and —
+    /// because this pass judges the TEMPLATE once, where no item is yet
     /// strongly typed (§2023:8.5.3.1) — that a group inside a STRONG type declaration will be one in every item
     /// described with the type, which no GROUP-USAGE BIT clause can turn into a bit group (§2023:13.18.29.3 SR1), so
     /// the "write GROUP-USAGE BIT" hint would send the programmer to a second refusal.</summary>

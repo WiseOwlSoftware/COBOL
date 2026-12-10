@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// five source elements that may carry a Format-1/2 procedure division — "a function definition, a function
 /// prototype definition, a method definition, a program definition, or a program prototype definition" — and the
 /// EXIT / GOBACK placement rules are written against that enumeration, not against a program/not-program bit.
-/// <para>⛔ THE ENUMERATION IS THE POINT: <c>BindExit</c>'s SR7 arm used to test the single
-/// predicate <c>host.InMethod</c>, so of the four non-program elements exactly one was refused and a FUNCTION
-/// definition ending in EXIT PROGRAM was accepted AND given the program-activation machinery. A scalar where the
+/// <para>⛔ THE ENUMERATION IS THE POINT: <c>BindExit</c>'s SR7 arm does not test the single
+/// predicate <c>host.InMethod</c>: of the four non-program elements exactly one would be refused and a FUNCTION
+/// definition ending in EXIT PROGRAM would be accepted AND given the program-activation machinery. A scalar where the
 /// rule names a SET is the shape that rejects — or here admits — silently.</para></summary>
 internal enum SourceElementKind
 {
@@ -24,7 +24,7 @@ internal enum SourceElementKind
     /// still a PROGRAM's — the noun in §2023:14.2.2 SR10's fifth item is "program" — so it is admitted wherever SR7
     /// says "a program procedure division"; the alternative reading would reject source the standard never
     /// forbids.
-    /// <para>REACHABLE since kb/Work PB894 made §2023:11.10.2 Format 2 writable (<c>prototypePhrase</c>, shared with
+    /// <para>REACHABLE because §2023:11.10.2 Format 2 is writable (<c>prototypePhrase</c>, shared with
     /// FUNCTION-ID). Any statement in a prototype's procedure division is refused by §2023:10.6.2 SR4f
     /// (COBOL2272, <c>PrototypeUnitRules</c>), NOT by the placement rules — which is what
     /// <c>ExitPlacementContextDriftTests.ProgramPrototypeDefinition_ExitProgram_IsRefusedBySr4fNotBySr7</c>
@@ -68,7 +68,7 @@ internal enum EnclosingConstruct
 
 /// <summary>One frame of <see cref="EnclosingContext"/>'s stack: the construct, and — for an inline PERFORM — whether
 /// that PERFORM is written "with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase", the one fact
-/// ISO §2023:14.9.28.3 SR8 asks of every PERFORM a statement is UNDER (kb/Work PB434; the fact itself is
+/// ISO §2023:14.9.28.3 SR8 asks of every PERFORM a statement is UNDER (the fact itself is
 /// <c>PerformFormat.SpecifiesVaryingOrTest</c>). A frame, not a second stack beside the first, so the lexical
 /// "where am I bound?" answer stays one structure.</summary>
 internal readonly record struct EnclosingFrame(EnclosingConstruct Construct, bool SpecifiesVaryingOrTest = false);
@@ -173,8 +173,8 @@ internal readonly struct EnclosingContext
     /// <summary>⛔ THE ONE PREDICATE BEHIND "only in a declarative procedure or a WHEN phrase of a PERFORM
     /// statement" — the position THREE rules name, once per statement: the RAISING LAST phrase of GOBACK
     /// (§2023:14.9.18.3 SR5) and of EXIT (§2023:14.9.14.3 SR6), and the RESUME statement itself (§2023:14.9.33.3 SR1).
-    /// <para>kb/Work PB410 is what makes it one property rather than three tests: SR5 was written down TWICE in
-    /// the binder — not at all on the program arm, and as an UNCONDITIONAL refusal on the method arm, by a
+    /// <para>It is one property rather than three tests: SR5 written down twice in
+    /// the binder would be absent on the program arm and an UNCONDITIONAL refusal on the method arm, by a
     /// diagnostic whose own text quoted the rule the source satisfied. The rule carries no method qualifier and
     /// no verb qualifier, so neither does this predicate; what differs per statement is only the ORDINAL the
     /// message cites, which travels on <see cref="EcRaiseSite"/>.</para></summary>
@@ -223,8 +223,8 @@ internal static partial class PlacementRules
     /// ("or a WHEN phrase in a PERFORM statement") and mean the same two positions, so ONE predicate answers
     /// both and the ordinal comes from the site.
     /// <para>⛔ NO METHOD QUALIFIER. §2023:14.9.18.4 GR4 makes a method's GOBACK a GOBACK and §2023:14.9.18.3 carries no
-    /// "in a program" wording, so the method arm asks exactly this — it used to refuse the phrase outright, in a
-    /// message that quoted this very rule.</para></summary>
+    /// "in a program" wording, so the method arm asks exactly this, and does not refuse the phrase outright in a
+    /// message that quotes this very rule.</para></summary>
     public static bool RefusedRaisingLastHere(BinderContext ctx, EcRaiseSite site)
     {
         if (ctx.Enclosing.InDeclarativeOrPerformWhen) return false;

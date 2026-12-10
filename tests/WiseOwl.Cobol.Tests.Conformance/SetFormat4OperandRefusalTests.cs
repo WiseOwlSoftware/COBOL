@@ -5,14 +5,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ SET Format 4's two operand refusals name the mistake the program made, in the rule of the edition it is compiled at (kb/Work
-/// PB6355, PB6356; the PB4950 rule).
-/// <para>PB6355: a Format-4 operand that names a resource of another category (a data item, a procedure-name, a mnemonic-name, an
-/// alphabet-name, a class-name, an index-name) used to draw COBOL1639 "the reference identifies no resource", which is false: the
+/// ⛔ SET Format 4's two operand refusals name the mistake the program made, in the rule of the edition it is compiled at.
+/// <para>A Format-4 operand that names a resource of another category (a data item, a procedure-name, a mnemonic-name, an
+/// alphabet-name, a class-name, an index-name) does not draw COBOL1639 "the reference identifies no resource", which would be false: the
 /// name identifies one. The broken rule is SR6, "Condition-name-1 shall be associated with a conditional variable"
 /// (§2023:14.9.39.3 SR6; §2014:14.9.35.2 SR6; §2002:14.8.35.2 SR6; §1985:VI.6.23.3 SR6), so the refusal is COBOL1757 saying what the
 /// operand is. COBOL1639 stays for a name that resolves to nothing.</para>
-/// <para>PB6356: <c>SET condition-name TO FALSE</c> is a COBOL-2002 construct, so below 2002 the edition gate (COBOL0900) is the one
+/// <para><c>SET condition-name TO FALSE</c> is a COBOL-2002 construct, so below 2002 the edition gate (COBOL0900) is the one
 /// refusal and SR7's COBOL2049 stands down; from 2002 on COBOL2049 cites that edition's own SR7.</para>
 /// </summary>
 public sealed class SetFormat4OperandRefusalTests

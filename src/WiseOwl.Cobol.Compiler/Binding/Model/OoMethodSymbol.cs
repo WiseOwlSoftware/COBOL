@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public sealed record OoMethodSymbol
 {
     /// <summary>A method of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (a METHOD-ID of this group, whose
-    /// definition the bind session's source map holds, kb/Work PB2401), <see cref="OoSymbolOrigin.Standard"/> (the standard class BASE's,
+    /// definition the bind session's source map holds), <see cref="OoSymbolOrigin.Standard"/> (the standard class BASE's,
     /// ISO §2023:16.2), <see cref="OoSymbolOrigin.Imported"/> (read from an assembly of the external repository, DESIGN-external-repository
     /// §2023:10.1) or <see cref="OoSymbolOrigin.Generated"/> (a PROPERTY clause's accessor, ISO §2023:13.18.42).</summary>
     public OoMethodSymbol(string name, bool hasUsing, bool hasReturning, OoSymbolOrigin origin)
@@ -56,7 +56,7 @@ public sealed record OoMethodSymbol
     public string DispatchKey => WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(ExternalizedName);
 
     /// <summary>The emitted CLR method name — the module's ABI, the same for every backend and the one the
-    /// repository records (<c>MethodRecord.ClrName</c>; kb/Work PB4265). Starts as the sanitized-uppercase COBOL name; an OVERRIDE adopts
+    /// repository records (<c>MethodRecord.ClrName</c>). Starts as the sanitized-uppercase COBOL name; an OVERRIDE adopts
     /// its base slot's name verbatim (C# requires the override member name to match), and a collision with
     /// the owning class's type name (C# CS0542) or an emitted field takes a deterministic suffix — always a
     /// SYMBOL-level rename so every INVOKE site in the group follows automatically (§2023:8.3.2.2: the
@@ -127,7 +127,7 @@ public sealed record OoMethodSymbol
     public bool HasFixedClrName => Origin is OoSymbolOrigin.Standard or OoSymbolOrigin.Imported;
 
     /// <summary>The method's own OPTIONS paragraph folded over the class channel's model (§2023:10.6.1 method
-    /// skeleton / §2023:11.9.4 GR1; kb/Work PB135) — null when the method writes none. BindMethodRoster swaps it
+    /// skeleton / §2023:11.9.4 GR1) — null when the method writes none. BindMethodRoster swaps it
     /// in around THIS method's body bind.</summary>
     public OptionsModel? MethodOptions { get; set; }
 

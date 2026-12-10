@@ -56,7 +56,7 @@ public static class CobolFile
         => _reg.RegisterIndexed(cobolName, assignTarget, recordWidth, optional, accessMode, primeKey,
             varyMin, varyMax, primeCollation, selectName, edition);
 
-    /// <summary>The SELECT-spelled name of a registered connector (ISO §2023:15.28.4 RV1c/r2b; kb/Work PB63) — the
+    /// <summary>The SELECT-spelled name of a registered connector (ISO §2023:15.28.4 RV1c/r2b) — the
     /// no-argument FUNCTION EXCEPTION-FILE's display of the last-exception connector.</summary>
     public static string SelectNameOf(string cobolName) => _reg.SelectNameOf(cobolName);
 
@@ -75,7 +75,7 @@ public static class CobolFile
     // EXTERNAL file connector is ONE object per run unit, §2023:13.18.22.4 GR4 a; a RECURSIVE unit's is unit-scoped
     // across activations, §2023:8.6.4). Requiring the arguments makes an emitter path that forgets them a COMPILE
     // error rather than a silent wrong file / wrong page — the shape that replaced the connector-held
-    // SetAssignUsing/SetLinage closures (kb/Work PB673; kb/Work PB168 is why they could not simply be guarded).
+    // SetAssignUsing/SetLinage closures (is why they could not simply be guarded).
     //   assign        — data-name-1's CONTENT when assignDynamic, else literal-1 / device-name-1's value.
     //   assignDynamic — the executing element's file control entry writes the USING phrase (GR3 b).
     //   page          — the executing element's LINAGE operand values, or null when its FD has no LINAGE clause.
@@ -150,7 +150,7 @@ public static class CobolFile
         => _reg.WriteAdvancing(name, image, lines, before, page);
 
     /// <summary>Make <paramref name="drain"/> the holder of the one held-back print line of the connector of
-    /// <paramref name="name"/> — the report writer's (ISO §2023:13.18.35.4 GR3; kb/Work PB1247) — writing out any line
+    /// <paramref name="name"/> — the report writer's (ISO §2023:13.18.35.4 GR3) — writing out any line
     /// a different holder still holds first (<see cref="FileConnector.HeldLineDrain"/>).</summary>
     internal static void HoldLine(string name, Action drain) => _reg.HoldLine(name, drain);
 
@@ -180,25 +180,25 @@ public static class CobolFile
     public static int LastReadLength(string name) => _reg.LastReadLength(name);
 
     /// <summary>The record the most recent successful READ made available, at its own length — what an
-    /// OUT-OF-LINE record of the area receives (docs/CONFORMANCE.md §3 D-FRA; kb/Work PB981).</summary>
+    /// OUT-OF-LINE record of the area receives (docs/CONFORMANCE.md §3 D-FRA).</summary>
     [GeneratedCodeCallable]
     public static string CurrentRecord(string name) => _reg.CurrentRecord(name);
 
     /// <summary>The EXTENT TABLE <see cref="CurrentRecord"/> was sent with — where each variable-length component of
-    /// the variable-length group that wrote it ended (docs/CONFORMANCE.md §3 D-FRA (v); kb/Work PB1053); null when
+    /// the variable-length group that wrote it ended (docs/CONFORMANCE.md §3 D-FRA (v)); null when
     /// the record carries none. An out-of-line variable-length group record decomposes the current record by it.</summary>
     [GeneratedCodeCallable]
     public static RecordExtents? CurrentRecordExtents(string name) => _reg.CurrentRecordExtents(name);
 
     /// <summary>A READ whose just-landed record has an OCCURS DEPENDING ON item that makes it exceed the file
-    /// description's maximum is unsuccessful with '34' (§2023:9.1.13.6 item 4 b); kb/Work PB1513) — see
+    /// description's maximum is unsuccessful with '34' (§2023:9.1.13.6 item 4 b)) — see
     /// <see cref="FileRegistry.ReadExceedsRecordMaximum"/>. Returns the status.</summary>
     [GeneratedCodeCallable]
     public static string ReadExceedsRecordMaximum(string name) => _reg.ReadExceedsRecordMaximum(name);
 
     /// <summary>⛔ THE LOGICAL RECORD A WRITE, REWRITE OR RELEASE RELEASES, at its released length — what the
     /// "also available as a record of other files referenced in the same SAME RECORD AREA clause" rule makes
-    /// available in the other records of the area (§2023:14.9.51.4 GR4, §2023:14.9.35.4 GR6, §2023:14.9.32.4 GR3; kb/Work PB1195):
+    /// available in the other records of the area (§2023:14.9.51.4 GR4, §2023:14.9.35.4 GR6, §2023:14.9.32.4 GR3):
     /// the record-area image cut to the §2023:13.18.43.4 GR13a length when a DEPENDING ON item names one
     /// (<paramref name="length"/> ≥ 0), else the image itself (GR13 b)/c) — a record of its own size). A length past
     /// the image releases the image: a record cannot be longer than the area it was released from, so there is
@@ -215,7 +215,7 @@ public static class CobolFile
     /// scope: every selection of a file's USE procedure (the file-name and open-mode tiers <c>UseTierEmitter</c> renders for
     /// <c>__IoCheck</c>, <c>__IoCheckEc</c> and <c>__RunGlobalUse</c>, and the EC-I-O tier behind them in <c>__IoCheckEc</c>). It
     /// changes nothing: the declarative that starts inside the scope names the file on the I-O status trace's <c>enter</c> event
-    /// (<see cref="IoStatusTrace"/>, kb/Work PB6883), which tells the USE procedure that applies to a status from a later, unrelated one.</summary>
+    /// (<see cref="IoStatusTrace"/>), which tells the USE procedure that applies to a status from a later, unrelated one.</summary>
     [GeneratedCodeCallable]
     public static UseSelection UseSelected(string name) =>
         IoStatusTrace.On ? _reg.TraceUseSelected(name) : default;
@@ -226,11 +226,11 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static string? IoConditionName(string name) => _reg.IoConditionName(name);
 
-    /// <summary>⛔ THE ABNORMAL TERMINATION OF A FATAL I-O STATUS NOTHING COVERS (Annex A.1 item 103, kb/Work PB322 E):
+    /// <summary>⛔ THE ABNORMAL TERMINATION OF A FATAL I-O STATUS NOTHING COVERS (Annex A.1 item 103, E):
     /// the generated hook calls this only when the file's status is fatal (§2023:9.1.13.1: first digit 3, 4, 7, or a
     /// fatal 9x), the file has no FILE STATUS clause and no USE procedure ran, so the run unit ends
     /// (§2023:14.6.12 abnormal termination) with a message naming the condition, the statement, the file and the status, and the
-    /// rule in the executing element's edition (<see cref="FileRegistry.UncoveredFatalStatusRule"/>; kb/Work PB6712).
+    /// rule in the executing element's edition (<see cref="FileRegistry.UncoveredFatalStatusRule"/>).
     /// <c>Dispatched</c> is set because nothing remains to dispatch: no enclosing exception-checking guard may
     /// select a handler for a condition that checking never enabled.</summary>
     [GeneratedCodeCallable]
@@ -304,12 +304,12 @@ public static class CobolFile
     public static string ExceptionFile(string name) => _reg.ExceptionFile(name);
 
     /// <summary>Declare a SELECTed file's record area NATIONAL (§2023:14.9.30.4 GR15 — the short-record fill is then
-    /// the national space character; kb/Work PB327).</summary>
+    /// the national space character).</summary>
     [GeneratedCodeCallable]
     public static void RegisterNationalArea(string name) => _reg.RegisterNationalArea(name);
 
     /// <summary>Declare a SELECTed file's RECORD clause as carrying a DEPENDING phrase — see
-    /// <see cref="FileRegistry.RegisterRecordLengthFromDepending"/> (§2023:14.9.51.4 GR21/GR22; kb/Work PB1191).</summary>
+    /// <see cref="FileRegistry.RegisterRecordLengthFromDepending"/> (§2023:14.9.51.4 GR21/GR22).</summary>
     [GeneratedCodeCallable]
     public static void RegisterRecordLengthFromDepending(string name) => _reg.RegisterRecordLengthFromDepending(name);
 
@@ -324,7 +324,7 @@ public static class CobolFile
     public static void RegisterRerunRecords(string name, long every, string device, string file) =>
         _reg.RegisterRerunRecords(name, every, device, file);
 
-    // ── COMMIT AND ROLLBACK (ISO §2023:9.1.18; kb/Work PB3338) — see TransactionControl ───────────────────────────────────
+    // ── COMMIT AND ROLLBACK (ISO §2023:9.1.18) — see TransactionControl ───────────────────────────────────
 
     private static TransactionControl _txn => RunUnit.Current.Transactions;
 
@@ -383,7 +383,7 @@ public static class CobolFile
     /// <summary>Register a SELECTed file's declared SHARING / LOCK MODE (§2023:12.4.5.15/§2023:12.4.5.9). A null
     /// <paramref name="sharing"/> means the file control entry writes no SHARING clause — a LOCK MODE clause is not
     /// a sharing specification (§2023:9.1.15) — so each OPEN gives the connector the
-    /// <see cref="FileRegistry.ImplementorDefaultSharing"/> of its open mode (kb/Work PB321/PB322).</summary>
+    /// <see cref="FileRegistry.ImplementorDefaultSharing"/> of its open mode (/).</summary>
     [GeneratedCodeCallable]
     public static void RegisterSharing(string name, FileSharing? sharing, FileLockMode lockMode, bool multiple)
         => _reg.RegisterSharing(name, sharing, lockMode, multiple);
@@ -403,7 +403,7 @@ public static class CobolFile
     /// <paramref name="ignoringLock"/> the INDEPENDENT IGNORING LOCK phrase (§2023:14.9.30.2's other bracket, GR12).
     /// A Format-1 read of any organization uses <see cref="ReadShared"/> instead.</summary>
     /// <para><paramref name="areaExtents"/> — here and on every entry below that takes a record-area image — is the
-    /// record area's EXTENT TABLE when the record is a variable-length group (D-FRA (v); kb/Work PB1053): what
+    /// record area's EXTENT TABLE when the record is a variable-length group (D-FRA (v)): what
     /// frames the written record, and what locates a key the record's variable-length members precede.</para>
     [GeneratedCodeCallable]
     public static string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
@@ -436,7 +436,7 @@ public static class CobolFile
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12).
     /// <paramref name="nationalRecord"/> is the category of the record the statement sends, as for
-    /// <see cref="WriteShared"/> (§2023:14.9.35.4 GR17c's space fill, kb/Work PB1191).</summary>
+    /// <see cref="WriteShared"/> (§2023:14.9.35.4 GR17c's space fill).</summary>
     [GeneratedCodeCallable]
     public static string RewriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)

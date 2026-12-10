@@ -11,15 +11,15 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ NO COMPILER TEST OPENS A MARKDOWN FILE (owner 2026-11-02: "There is no compelling reason a compiler change needs to
-/// read an markdown note"). This class used to parse the register out of the Markdown, a C# twin of
-/// <c>scripts/spec/inventory_schema.py</c>'s <c>register_section</c>; now there is ONE parser, the Python one, and it writes
+/// ⛔ NO COMPILER TEST OPENS A MARKDOWN FILE (owner: "There is no compelling reason a compiler change needs to
+/// read an markdown note"). This class does not parse the register out of the Markdown (a C# twin of
+/// <c>scripts/spec/inventory_schema.py</c>'s <c>register_section</c> would be a second parser): there is ONE parser, the Python one, and it writes
 /// the extract (<c>python scripts/doc_audits.py --write-register</c>), which the DOC AUDITS gate audit holds fresh. A change
 /// to a register row reaches the tests that depend on it through the extract; a change to the prose around it does not.
 /// </para>
 /// <para>
 /// The extract keeps what the tests ask of a §7 row: its KEY (an item's rule-id, plus a letter on a further determination of
-/// the item, kb/Work PB3840, so unique) and the first 64 characters of its determination with leading emphasis removed, which
+/// the item, so unique) and the first 64 characters of its determination with leading emphasis removed, which
 /// every schema <c>determination-prefix</c> is shorter than. The prose behind it is not data.
 /// </para>
 /// </remarks>
@@ -38,8 +38,7 @@ internal static class ConformanceRegister
     /// <param name="Argument">the derivation itself, written for a reader (empty in the extract)</param>
     /// <param name="Signature">the signature, one of the keys of the schema's <c>derivation.signatures</c>
     /// (<c>&lt;signer&gt;: &lt;date&gt;</c>)</param>
-    /// <param name="Refuter">the refuter record file an argued arm signed by a refuter-bound signer names (kb/Work PB5373,
-    /// PB5374); a dash or empty for none</param>
+    /// <param name="Refuter">the refuter record file an argued arm signed by a refuter-bound signer names; a dash or empty for none</param>
     internal sealed record DerivationRow(string Key, string Arm, string Names, string Argument, string Signature, string Refuter);
 
     /// <summary>The extract file itself, so a caller can assert it exists before believing an empty parse.</summary>

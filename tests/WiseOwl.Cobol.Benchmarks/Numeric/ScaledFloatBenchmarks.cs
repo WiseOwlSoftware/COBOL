@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Benchmarks.Numeric;
 
 /// <summary>
 /// The SLOW PATH of the scaled→binary conversions (<see cref="CobolFloat.ScaledToDouble"/>,
-/// <see cref="CobolFloat.ScaledToSingle"/>; kb/Work PB2658): a value whose unscaled magnitude passes the exact-operand
+/// <see cref="CobolFloat.ScaledToSingle"/>): a value whose unscaled magnitude passes the exact-operand
 /// bound (2^53 / 2^24) or whose scale passes the exact power of ten (22 / 10) is converted by one correctly rounded
 /// decimal parse of <c>&lt;unscaled&gt;E&lt;−scale&gt;</c>. The comparison axis is the text's construction: the
-/// baseline is the form PB2658 replaced (two <c>ToString</c>s and a concatenation, three strings per conversion), the
+/// baseline is the earlier form (two <c>ToString</c>s and a concatenation, three strings per conversion), the
 /// candidate is the runtime's stack-formatted span. <see cref="Setup"/> is the witness that both compute the same
 /// thing: every corpus value converts to the SAME bits through both, or the run refuses to start.
 /// </summary>
@@ -29,7 +29,7 @@ public class ScaledFloatBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        // 64 slow-path operands, four shapes of sixteen: a 31-digit fixed-point value at scale 25 (the PB115 ASIN
+        // 64 slow-path operands, four shapes of sixteen: a 31-digit fixed-point value at scale 25 (the ASIN
         // case), an 18-digit value past 2^53 at scale 10, a small value at scale 30 (the exponent bound), and a
         // 38-digit value near the Int128 limit, negative, at scale 2.
         var rng = new Random(2658);
@@ -63,7 +63,7 @@ public class ScaledFloatBenchmarks
         return v;
     }
 
-    /// <summary>The construction PB2658 replaced: three strings, then the parse.</summary>
+    /// <summary>The baseline construction: three strings, then the parse.</summary>
     private static double BeforeDouble(Int128 unscaled, int scale) => double.Parse(
         unscaled.ToString(CultureInfo.InvariantCulture) + "E" + (-scale).ToString(CultureInfo.InvariantCulture),
         NumberStyles.Float, CultureInfo.InvariantCulture);

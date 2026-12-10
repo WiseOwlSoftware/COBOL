@@ -7,17 +7,17 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>THE BIT IMAGE CODEC (D19/PB43, D20/PB79; DESIGN-architecture-review §8.3, kb/Work PB2337): the run-time faces of
+/// <summary>THE BIT IMAGE CODEC (D19, D20; DESIGN-architecture-review §8.3): the run-time faces of
 /// USAGE BIT storage in a record struct — a bit group's elementary <c>AsBits()</c>/<c>FromBits</c> face and the byte face
 /// derived from it, and the PACKED image of a §2023:8.5.1.6.3 run inside any other group's <c>AsImage()</c>/<c>FromImage</c>
 /// (<see cref="GroupImageCodec"/> asks it for a run's slice). Every member is placed by <see cref="BitLayout"/>'s one walk,
-/// and the stored implicit filler between and after them (<see cref="BitLayout.FillersOf"/>, kb/Work PB3564) is read and
+/// and the stored implicit filler between and after them (<see cref="BitLayout.FillersOf"/>) is read and
 /// written here alone. <see cref="BitAreaOf"/> and the compile-time seed's <see cref="BitAreaNode"/> (<see cref="ImageInitializer"/>)
 /// are one placement walk, so the seed and the face cannot place a member at two positions.</summary>
 internal static class BitImageCodec
 {
     /// <summary>A BIT GROUP's byte face IS its bit face packed (§2023:13.18.29.4 GR1b — "treated as though it were an elementary
-    /// data item … PICTURE 1(m)", kb/Work PB3564): <c>AsImage()</c> is the m positions of <c>AsBits()</c> through
+    /// data item … PICTURE 1(m)"): <c>AsImage()</c> is the m positions of <c>AsBits()</c> through
     /// CobolBits.Pack and <c>FromImage</c> unpacks m positions into <c>FromBits</c>, so ONE composition — the §2023:8.5.1.6.3
     /// area, with its stored implicit filler — stands behind both faces (<see cref="EmitBitMethods"/>). Emitted for an
     /// image-capable bit group in place of <see cref="GroupImageCodec"/>'s member-by-member run packing, which a bit group
@@ -31,14 +31,14 @@ internal static class BitImageCodec
     }
 
     /// <summary>A BIT GROUP's elementary face (§2023:13.18.29.4 GR1b — "treated as though it were an elementary data item
-    /// … PICTURE 1(m), where m is the bit length of the group"; D20/PB79): <c>AsBits()</c> is the group's m
+    /// … PICTURE 1(m), where m is the bit length of the group"; D20): <c>AsBits()</c> is the group's m
     /// boolean positions and <c>FromBits</c> distributes m boolean positions back to the members. The packed byte
     /// form stays <c>AsImage()</c>/<c>FromImage()</c> (the record / REDEFINES / file image); the two agree because
     /// both compose the same area.
     ///
     /// <para>⛔ BOTH DIRECTIONS PLACE THE MEMBERS BY <see cref="BitLayout.StartBitWithin"/>, and the width is
-    /// <see cref="BitLayout.ExtentBits"/> — not a sum of the members' <see cref="BitLayout.RunBits"/>, which is
-    /// what both halves used to do. A sum is only right while every member is "immediately following … an item of
+    /// <see cref="BitLayout.ExtentBits"/> — not a sum of the members' <see cref="BitLayout.RunBits"/>, which would
+    /// misplace the members. A sum is only right while every member is "immediately following … an item of
     /// the SAME LEVEL" (§2023:8.5.1.6.3's one byte-sharing case); a member at a different level number starts at "the
     /// first bit position of the first available byte" and the skipped bits are implicit filler. MEASURED at
     /// b7004e6b on `01 BG GROUP-USAGE BIT. 05 B1 PIC 1(2) VALUE B"11". 03 B2 PIC 1(2) VALUE B"11".`:
@@ -58,7 +58,7 @@ internal static class BitImageCodec
                 EmitRunMemberFromBits(m, "__b", at < 0 ? 0 : at, w);
             }
             // ⛔ THE IMPLICIT FILLER BETWEEN THE RUNS TAKES WHAT THE AREA HOLDS THERE (§2023:8.5.1.6.3 "implicitly described as a
-            // filler elementary bit data item", kb/Work PB3564) — the positions are part of the m the group is described
+            // filler elementary bit data item") — the positions are part of the m the group is described
             // with (§2023:13.18.29.4 GR1b), so a MOVE of m boolean positions to the group stores them all.
             foreach (var filler in BitLayout.FillersOf(group))
                 if (filler.Kind is BitFillerKind.RunTail)
@@ -82,10 +82,10 @@ internal static class BitImageCodec
     /// <para>The filler positions are §2023:8.5.1.6.3's — "implicit filler bit positions are generated … as needed to
     /// advance alignment to a required natural boundary for the next item within that group" and, at the end,
     /// "as needed to increase the number of bits to fill an integral number of characters". On the emitted face
-    /// they are the owner's STORED filler fields (<see cref="BitLayout.FillersOf"/>,
-    /// kb/Work PB3564), because "the filler bit positions are implicitly described as a filler elementary bit data
-    /// item" and so hold what the last move put there; on the seed's face (<see cref="BitAreaNode"/>) they are ZEROS, the boolean
-    /// initial state §2023:13.18.63 gives a position no VALUE reaches (the string backing the seed starts stores them itself).</para></summary>
+    /// they are the owner's STORED filler fields (<see cref="BitLayout.FillersOf"/>), because "the filler bit positions
+    /// are implicitly described as a filler elementary bit data item" and so hold what the last move put there; on the
+    /// seed's face (<see cref="BitAreaNode"/>) they are ZEROS, the boolean initial state §2023:13.18.63 gives a
+    /// position no VALUE reaches (the string backing the seed starts stores them itself).</para></summary>
     internal static string BitAreaOf(DataItem group, Func<DataItem, string> carrierOf)
     {
         // The gaps between the runs are the owner's STORED filler on the emitted face.
@@ -124,7 +124,7 @@ internal static class BitImageCodec
     }
 
     /// <summary>Distribute one run member's slice of an unpacked bit carrier — THE one distributor, ridden by
-    /// both the bit-group <c>FromBits</c> face and the record <c>FromImage</c> run loop (kb/Work PB161: the
+    /// both the bit-group <c>FromBits</c> face and the record <c>FromImage</c> run loop (the
     /// FromImage copy lacked the OCCURS loop its sibling here had, so a <c>PIC 1(8) USAGE BIT OCCURS 3</c>
     /// member made the generated record fail backend compilation with CS0029 — the sixth instance of the
     /// two-arm-dispatch defect shape).</summary>
@@ -140,14 +140,14 @@ internal static class BitImageCodec
         }
         if (m.Occurs is { } o)
         {
-            // The occurrences are one STRIDE apart (§2023:13.18.1.4 GR2 — an ALIGNED table's or member's, kb/Work PB3156,
-            // PB3167), each `per` wide.
+            // The occurrences are one STRIDE apart (§2023:13.18.1.4 GR2 — an ALIGNED table's or member's),
+            // each `per` wide.
             int stride = BitLayout.StrideBits(m);
             using (w.Block($"for (int __i = 0; __i < {o}; __i++)"))
                 w.Line(m.IsGroup
                     ? $"{m.ClrName}[__i].{RecordStructMembers.FromBitsName}({RuntimeApi.BitsSlice(carrier, $"{at} + __i * {stride}", $"{per}")});"
                     : $"{m.ClrName}[__i] = {RuntimeApi.BitsSlice(carrier, $"{at} + __i * {stride}", $"{per}")};");
-            // The stored filler BETWEEN the occurrences (§2023:8.5.1.6.3, kb/Work PB3564) takes what the carrier holds there.
+            // The stored filler BETWEEN the occurrences (§2023:8.5.1.6.3) takes what the carrier holds there.
             if (BitLayout.TablePadOf(m) is { } pad)
                 w.Line($"{pad.ClrName} = {RuntimeApi.BitsStridePads(carrier, $"{at}", $"{per}", $"{stride}", $"{o}")};");
         }
@@ -170,11 +170,11 @@ internal static class BitImageCodec
         if (BackingOf(m) is { } backing) return RuntimeApi.BitsReadWindow(backing, "0", $"{BitLayout.WidthBits(m)}");
         if (m.Occurs is null) return m.IsGroup ? $"{m.ClrName}.AsBits()" : m.ClrName;
         string occurrences = m.IsGroup ? $"global::System.Array.ConvertAll({m.ClrName}, __e => __e.AsBits())" : m.ClrName;
-        // ⛔ THE OCCURRENCES SIT ONE STRIDE APART, NOT ONE WIDTH (§2023:13.18.1.4 GR2, kb/Work PB3156): an ALIGNED table puts
+        // ⛔ THE OCCURRENCES SIT ONE STRIDE APART, NOT ONE WIDTH (§2023:13.18.1.4 GR2): an ALIGNED table puts
         // every occurrence at the first bit of a byte, so the carrier carries the filler between them — the extent
         // BitLayout.TableBits states, which BitAreaOf and the run packer both advance by. A table whose layout does not
         // depend on where in a byte it begins has stride = width, and keeps the plain concatenation.
-        // ⛔ THAT FILLER IS STORED (§2023:8.5.1.6.3 "implicitly described as a filler elementary bit data item", kb/Work PB3564): the
+        // ⛔ THAT FILLER IS STORED (§2023:8.5.1.6.3 "implicitly described as a filler elementary bit data item"): the
         // table's TablePad field holds the positions between the occurrences, so a group move that wrote them is read back.
         return !BitLayout.HasTablePad(m)
             ? $"string.Concat({occurrences})"
@@ -197,7 +197,7 @@ internal static class BitImageCodec
     /// <see cref="BitLayout.RunTailOf"/> names when it fills exactly the characters the run occupies
     /// (<see cref="BitLayout.RunCharacters"/>), else null. The two are the same positions for every run of a group that
     /// begins on a byte of the record; a bit group that begins MID-BYTE measures the gap to its next run from that
-    /// position (§2023:8.5.1.6.3, kb/Work PB3158), which no character image of it states — its elementary bit face
+    /// position (§2023:8.5.1.6.3), which no character image of it states — its elementary bit face
     /// (<c>AsBits</c>) is where those positions live, and its byte face is derived from that (<see cref="EmitBitGroupFaces"/>).</summary>
     private static BitFiller? ImageTailOf(IReadOnlyList<DataItem> run)
     {
@@ -218,13 +218,13 @@ internal static class BitImageCodec
     }
 
     /// <summary>Distribute a §2023:8.5.1.6.3 run's slice of a group image — the <c>FromImage</c> half of
-    /// <see cref="PackedRunOf"/> (D19/PB43): the run's LEADER field, <paramref name="width"/> characters at character
+    /// <see cref="PackedRunOf"/> (D19): the run's LEADER field, <paramref name="width"/> characters at character
     /// <paramref name="off"/> of the image <c>__s</c>, unpacks the shared byte(s) ONCE and distributes the boolean positions
     /// back to each member in declaration order; the continuations have Width 0 and consume no slice.</summary>
     internal static void EmitRunFromImage(IReadOnlyList<DataItem> run, int off, int width, CodeWriter w)
     {
         int runBits = BitLayout.RunBitsOf(run);
-        // The run's stored trailing filler (§2023:8.5.1.6.3, kb/Work PB3564) is unpacked with it and stored back below.
+        // The run's stored trailing filler (§2023:8.5.1.6.3) is unpacked with it and stored back below.
         var tail = ImageTailOf(run);
         // ⚠ The carrier local is named for the run's OFFSET, not a bare `__bits`: a group may hold SEVERAL
         // runs (two bit items separated by a character item are two runs, §2023:8.5.1.6.3 — the character item
@@ -236,7 +236,7 @@ internal static class BitImageCodec
         foreach (var m in run)
         {
             // THE one distributor — a bit GROUP member spreads to its subordinates
-            // (FromBits, D20/PB79), a fixed-OCCURS member loops its occurrences.
+            // (FromBits, D20), a fixed-OCCURS member loops its occurrences.
             EmitRunMemberFromBits(m, carrier, at, w);
             at = RecordLayout.ItemSize(RecordLayout.Plus(at, BitLayout.RunBits(m)));
         }

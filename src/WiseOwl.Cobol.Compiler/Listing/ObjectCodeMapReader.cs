@@ -41,7 +41,7 @@ internal sealed record ObjectCodeFacts(IReadOnlyList<ObjectMethod> Methods, IRea
 internal static class ObjectCodeMapReader
 {
     /// <summary>Read <paramref name="assembly"/> and its PDB <paramref name="pdb"/>: each method with a visible sequence point, with its
-    /// body's exception-handling clauses (read from the body beside its IL, kb/Work PB5951), and each such point with the stretch of IL from it to the method's next visible point (a hidden point, the code a backend writes between two
+    /// body's exception-handling clauses (read from the body beside its IL), and each such point with the stretch of IL from it to the method's next visible point (a hidden point, the code a backend writes between two
     /// statements, does not end a stretch), decoded when <paramref name="instructions"/>. A document the PDB names relative to the
     /// document root (<c>BackendOptions.DocumentRoot</c>: the main source's directory) is resolved against
     /// <paramref name="documentRoot"/> by the one decider (<see cref="SourceDocuments.PathOf"/>).</summary>

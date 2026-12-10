@@ -7,9 +7,9 @@ public static partial class CobolEdit
     /// <summary>⭐ THE MASK'S DIGIT-POSITION FACTS — written ONCE. Which symbols of an edited
     /// PICTURE are digit positions is the question <see cref="Format"/> (the render), <see cref="TryFormat"/> (the
     /// size-error bound), <see cref="MaskCapacity"/>, <see cref="MaskScale"/> and <see cref="DeEdit"/> must all
-    /// answer identically, and each used to re-derive it from the mask text: three of the five dropped the
-    /// <see cref="EditRule"/> array, so a FLOATING extended editing sign control symbol — a digit position by
-    /// §2023:13.18.40.5 GR6 — was a digit in the render and not in the bound or the scale.
+    /// answer identically, and none re-derives it from the mask text: a version that dropped the
+    /// <see cref="EditRule"/> array would make a FLOATING extended editing sign control symbol — a digit position by
+    /// §2023:13.18.40.5 GR6 — a digit in the render and not in the bound or the scale.
     /// <para>The rule: 9, Z and * always; the currency symbol and the editing sign control symbols '+' and '-'
     /// when used as FLOATING insertion symbols (a string of at least two, rule 6); and a PICTURE EDITING
     /// character-1 whose <see cref="EditRule.Floating"/> bind decided. Rule 6's fourth paragraph — "The second
@@ -91,7 +91,7 @@ public static partial class CobolEdit
             // is fractional (scale = P-count + digit positions). P never coexists with V-fraction digits.
             // ⛔ The leading/trailing split anchors on EVERY digit position — 9/Z/* AND a FLOATING string's member
             // occurrences (§2023:13.18.40.6 Table 10 puts 'P (left of decimal point)' beside floating cs and +/−) — never
-            // on only the literal 9/Z/* (kb/Work PB155: `PIC $$$$PP` has no 9/Z/* at all, so its rightmost P run
+            // on only the literal 9/Z/* (`PIC $$$$PP` has no 9/Z/* at all, so its rightmost P run
             // read as LEADING and the mask scale came out +2 where the value is a multiple of 10^2, scale −2).
             // A FIXED single +/−/cs is not a digit position and must not anchor (a trailing fixed sign sits right
             // of a trailing P run: 99PPCR).

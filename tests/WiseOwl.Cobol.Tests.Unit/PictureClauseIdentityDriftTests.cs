@@ -16,11 +16,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// identical elementary descriptions in five places — §2023:8.5.3.1 type equivalence, §2023:9.3.6 method matching, §2023:9.3.8.2.3
 /// interface conformance (overrides, IMPLEMENTS), §2023:14.8.2.3.2 BY REFERENCE arguments, §2023:14.8.3.3 returning items —
 /// each with the same two exceptions: currency symbols match only when their currency STRINGS do, and period /
-/// comma symbols only when DECIMAL-POINT IS COMMA is in effect for both source elements or neither. Before PB1166
-/// the activation / signature comparator compared a per-category subset of the picture — the edit mask text, or
-/// nothing — so a class under DECIMAL-POINT IS COMMA returned <c>Z9,99</c> into a non-DPC <c>Z9,99</c> receiver that
-/// then read 1234 for 12.34, <c>PIC A(5)</c> passed for <c>PIC X(5)</c>, and ALIGNED / DYNAMIC LENGTH were compared
-/// nowhere. That comparator is deleted: every question is asked of the
+/// comma symbols only when DECIMAL-POINT IS COMMA is in effect for both source elements or neither. A
+/// comparator that compared a per-category subset of the picture — the edit mask text, or
+/// nothing — would let a class under DECIMAL-POINT IS COMMA return <c>Z9,99</c> into a non-DPC <c>Z9,99</c> receiver that
+/// then reads 1234 for 12.34, let <c>PIC A(5)</c> pass for <c>PIC X(5)</c>, and compare ALIGNED / DYNAMIC LENGTH
+/// nowhere. So there is no such comparator: every question is asked of the
 /// <see cref="ActivationDescription"/> <see cref="ActivationDescriptions"/> builds, whose clause key carries
 /// <see cref="PictureClauseIdentity"/>.
 /// <para>This pins the properties that keep the identity single: (1) the pair-mode relation

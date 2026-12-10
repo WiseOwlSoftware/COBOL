@@ -5,12 +5,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB94 — the VALUE clause's literal-class rules for numeric (ISO §2023:13.18.63.3 SR2) and alphabetic /
+/// The VALUE clause's literal-class rules for numeric (ISO §2023:13.18.63.3 SR2) and alphabetic /
 /// alphanumeric / alphanumeric-edited (SR4) subjects: an error strict at every edition; under <c>--permissive</c>
 /// the REPRESENTABLE vendor leniency is a COBOL1657 warning plus the value (a digits-only alphanumeric literal on a
 /// numeric item is that number, ALL "digits" repeated to the digit width; a numeric literal on an alphanumeric item
 /// is its characters as MOVE would store them; a character figurative on a numeric item is ZERO); a literal no
-/// numeric item can hold (`PIC 9 VALUE "abc"` — which used to reach the C# backend) is an error on both axes.
+/// numeric item can hold (`PIC 9 VALUE "abc"`) is an error on both axes.
 /// </summary>
 public sealed class ValueLiteralClassTests
 {
@@ -77,7 +77,7 @@ public sealed class ValueLiteralClassTests
     private static string Range(string decl) =>
         Head + decl + "\nPROCEDURE DIVISION.\nMAIN-PARA.\n    STOP RUN.\n";
 
-    /// <summary>kb/Work PB942: <c>literal-2 THROUGH literal-3</c> is ONE value specification of the format (§1985:VI.5.15.2
+    /// <summary><c>literal-2 THROUGH literal-3</c> is ONE value specification of the format (§1985:VI.5.15.2
     /// Format 2, §2023:13.18.63.2 Format 3), so a rule both endpoints break is ONE diagnostic naming both — at every edition,
     /// and under --permissive as one warning. A rule only one endpoint breaks keeps its own message.</summary>
     [Theory]

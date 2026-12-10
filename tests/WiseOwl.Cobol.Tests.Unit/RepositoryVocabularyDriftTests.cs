@@ -15,8 +15,8 @@ using static WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryVocabulary;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE REPOSITORY'S PERSISTED VOCABULARY IS TOTAL AND FIXED (DESIGN-external-repository §6.2 "Encoding" rule 1, §6.6, §17.2;
-/// kb/Work PB2100, PB6299). Every enum a repository attribute persists (the type of a constructor parameter or property of an
+/// ⛔ THE REPOSITORY'S PERSISTED VOCABULARY IS TOTAL AND FIXED (DESIGN-external-repository §6.2 "Encoding" rule 1, §6.6, §17.2).
+/// Every enum a repository attribute persists (the type of a constructor parameter or property of an
 /// attribute of <c>WiseOwl.Cobol.Runtime.Repository</c>: the schema's own enums, and <c>SignEncoding</c> and
 /// <c>ObjectReferenceKind</c>) is <c>int</c>-backed (a reader decodes an enum argument without the defining assembly), and its
 /// every <c>Member = value</c> is the table <c>src/WiseOwl.Cobol.Runtime/Repository/RepositorySchema.pin</c> records under the
@@ -54,7 +54,7 @@ public sealed class RepositoryVocabularyDriftTests
             (name, value) => string.Create(CultureInfo.InvariantCulture, $"{e.Name}.{name} = {value}")))];
 
     /// <summary>The persisted values are the pin's under the build's schema version (DESIGN-external-repository §6.6:
-    /// <c>SchemaVersion</c> increments on any named-property meaning change; kb/Work PB6299).</summary>
+    /// <c>SchemaVersion</c> increments on any named-property meaning change).</summary>
     [Fact]
     public void ThePersistedVocabulary_IsPinnedAtTheSchemaVersion()
     {
@@ -167,7 +167,7 @@ public sealed class RepositoryVocabularyDriftTests
         Assert.True(TranslationArm.Matches(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Repository", "RepositoryVocabulary.cs"))).Select(m => m.Groups["e"].Value).Distinct().Count()
             == TranslatedEnums.Length,
             "the translation-arm pattern no longer finds every listed enum's arms in RepositoryVocabulary.cs: the scan measures nothing");
-        // The failure branch: the two inline copies kb/Work PB6675 deleted from the importer are each caught.
+        // The failure branch: an inline copy of the translation in the importer is caught.
         Assert.Matches(TranslationArm, "char accessor = r.Accessor switch { RepositoryAccessor.Get => 'G', RepositoryAccessor.Set => 'S', _ => '\\0' };");
         Assert.Matches(TranslationArm, "                case RepositoryRaisingKind.ObjectClass:");
         Assert.DoesNotMatch(TranslationArm, ".Where(m => m.Accessor is not RepositoryAccessor.None)");

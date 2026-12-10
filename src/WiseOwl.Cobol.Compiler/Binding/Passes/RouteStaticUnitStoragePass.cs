@@ -56,7 +56,7 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
         if (!binder.UnitStaticWs) return;
         foreach (var root in binder.State.Forest.WorkingStorageRoots)
             RouteStaticRoot(binder, root, "WORKING-STORAGE");
-        // THE FILE SECTION ROUTES WITH IT (kb/Work PB168 — the review fleet's §2023:8.6.4 finding): "Data items
+        // THE FILE SECTION ROUTES WITH IT (§2023:8.6.4): "Data items
         // and file connectors defined in the working-storage or file section of a source element that is not
         // an initial program are static items … For static items that are not object data, there is one copy
         // in a run unit." The connector half is the static registration guard (same flag); the RECORD
@@ -72,7 +72,7 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     }
 
     /// <summary>Route ONE root of a <see cref="DataBinder.UnitStaticWs"/> unit onto the static channel — shared by the
-    /// WORKING-STORAGE walk and the kb/Work PB168 FILE SECTION walk (<paramref name="section"/> names the
+    /// WORKING-STORAGE walk and the FILE SECTION walk (<paramref name="section"/> names the
     /// section in the staged-loud message).</summary>
     private static void RouteStaticRoot(DataBinder binder, DataItem root, string section)
     {
@@ -81,9 +81,9 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
             return;   // an EXTERNAL-backed class (canonical AND views) — run-unit cell storage (§2023:14.6.2.3.3), not a class static
         if (root.IsBased)
         {
-            // kb/Work PB154 — §2023:14.6.2.3.2 action 5: a BASED root in a RECURSIVE unit's static WS routes
-            // its `__addr_X` bridge as a STATIC field, reset to NULL by __ResetStatics (the old code
-            // REJECTED this legal source). The DATA lives in the allocated cell, so no static root field
+            // §2023:14.6.2.3.2 action 5: a BASED root in a RECURSIVE unit's static WS routes
+            // its `__addr_X` bridge as a STATIC field, reset to NULL by __ResetStatics (this legal source is
+            // not rejected). The DATA lives in the allocated cell, so no static root field
             // joins the value-reset set. A based root whose class the substrate screen rejected
             // (COBOL1695) was already diagnosed — skip quietly.
             if (root.Class?.BasedPointerField is { } bp && !binder.State.StorageTier.AddressableCellOf.ContainsKey(root.Class))
@@ -97,11 +97,11 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
         }
         if (root.Class is { } ac && binder.State.StorageTier.AddressableCellOf.TryGetValue(ac, out var addrCell))
         {
-            // kb/Work PB234 — an ADDRESS-OF-taken record of a RECURSIVE unit's static WS. §2023:13.5.4 GR1 makes the
+            // An ADDRESS-OF-taken record of a RECURSIVE unit's static WS. §2023:13.5.4 GR1 makes the
             // data STATIC — one copy shared by every activation — and its storage IS the forced StorageCell (the
             // backing is a ref-bridge over it), so the CELL is what goes static; §2023:14.6.2.3.2 action 2 then
             // re-seeds it in place from __ResetStatics. Nothing in §2023:8.4.3.11, §2023:11.10.4 or §2023:14.9.5.4 forbids the
-            // source this used to refuse (COBOL0899): a static item's address is simply the one copy's.
+            // source (so it is not refused with COBOL0899): a static item's address is simply the one copy's.
             // Every root of the class (the canonical and each REDEFINES view) names the ONE cell.
             binder.State.StorageTier.AddStaticAddressableCell(addrCell);
             foreach (var idx in IndexDeclaration.Under(root))
@@ -113,8 +113,7 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
             // A non-BASED root of a BASED item's class — a level-01 REDEFINES of it (§2023:13.18.44 does not forbid
             // one, and §2023:13.18.5.3 names only class object and dynamic length). Its storage is the based item's
             // ALLOCATED cell reached through the ONE bridge the BASED root above already routed static, so it
-            // has no storage of its own to route; only its index cells do (kb/Work PB234 — this arm used to
-            // refuse the source with the same COBOL0899 as the ADDRESS OF arm).
+            // has no storage of its own to route; only its index cells do (the source is not refused with COBOL0899, as the ADDRESS OF arm does not).
             foreach (var idx in IndexDeclaration.Under(root))
                 binder.State.StorageTier.AddStaticIndexCell(idx.Cell);
             return;

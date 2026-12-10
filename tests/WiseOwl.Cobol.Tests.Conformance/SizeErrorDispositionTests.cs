@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB75 — a size error raised OUTSIDE an arithmetic statement's own catch is the fatal exception condition
+/// A size error raised OUTSIDE an arithmetic statement's own catch is the fatal exception condition
 /// ISO §2023:14.7.5's no-phrase rules name ("EC-SIZE-OVERFLOW … is set to exist, and processing proceeds as specified in
 /// 14.6.13.1.3"), never a raw CLR crash. The golden <c>pb75_sdidi_overflow_outside_arithmetic</c> pins #4/#5 (USE /
 /// PERFORM WHEN dispatch with RESUME); this class pins the two TERMINATING dispositions: #7 (checking enabled, no
@@ -69,7 +69,7 @@ public sealed class SizeErrorDispositionTests
                    STOP RUN.
         """;
 
-    /// <summary>kb/Work PB639 — §2023:14.7.5 NO-PHRASE RULE 4 over the RESULT: "if the result of the arithmetic
+    /// <summary>§2023:14.7.5 NO-PHRASE RULE 4 over the RESULT: "if the result of the arithmetic
     /// statement is a value further from zero than permitted for the associated resultant data item, the
     /// EC-SIZE-TRUNCATION exception condition is set to exist", disposed by §2023:14.6.13.1.3 #7 (checking enabled,
     /// nothing resumes) — the run unit terminates abnormally NAMING that condition, never EC-SIZE-OVERFLOW (which
@@ -131,14 +131,14 @@ public sealed class SizeErrorDispositionTests
         Assert.DoesNotContain("   at ", stderr);   // no CLR stack trace
     }
 
-    /// <summary>kb/Work PB1605 — the ZERO DIVISOR over every value lane and every divide shape. §2023:14.7.5 case 2 is the
+    /// <summary>The ZERO DIVISOR over every value lane and every divide shape. §2023:14.7.5 case 2 is the
     /// size error condition wherever a divisor is zero, and no-phrase rule 2 sets EC-SIZE-ZERO-DIVIDE; with checking
     /// not enabled §2023:14.6.13.1.3 GR8 hands the disposition to the implementor, and CONFORMANCE.md DOC-A.1-70's is
     /// that a quotient which cannot be formed has no value to store: the run unit terminates abnormally naming the
     /// condition, exit 1. <c>ARITHMETIC</c> is the lane switch — native (the scaled Int128 carrier, and binary64
-    /// wherever a FLOAT-LONG operand or receiver is present) or STANDARD-DECIMAL (the SDIDI intermediate, which
-    /// alone terminated before PB1605). The scaled rows stored 000 and ran on; the binary64 rows stored +Infinity
-    /// (FR), and the float-to-fixed row stored 000.</summary>
+    /// wherever a FLOAT-LONG operand or receiver is present) or STANDARD-DECIMAL (the SDIDI intermediate). Every lane terminates:
+    /// the scaled rows do not store 000 and run on, the binary64 rows do not store +Infinity (FR), and the float-to-fixed
+    /// row does not store 000.</summary>
     [Theory]
     [InlineData("NATIVE", "COMPUTE A = B / Z.")]
     [InlineData("NATIVE", "COMPUTE A = 1 + B / Z.")]                  // a nested (non-final) quotient
@@ -160,11 +160,11 @@ public sealed class SizeErrorDispositionTests
         Assert.DoesNotContain("   at ", stderr);   // no CLR stack trace
     }
 
-    /// <summary>kb/Work PB4092 — checking enabled for ANOTHER EC-SIZE name is not checking for the condition that occurred
+    /// <summary>Checking enabled for ANOTHER EC-SIZE name is not checking for the condition that occurred
     /// (§2023:14.6.13.1.1 NOTE 3: "An exception condition is set to exist only if checking for that condition is enabled"), so
     /// the zero divisor and the exponentiation-rule violation take the SAME not-enabled disposition as with no checking at
     /// all — the run unit terminates abnormally naming the condition (DOC-A.1-70) — in an arithmetic statement and in a
-    /// condition alike. The family-wide catch used to latch the condition, find its name not enabled, drop it and go on
+    /// condition alike. The family-wide catch does not latch the condition, find its name not enabled, drop it and go on
     /// with the receiver unchanged ("AFTER" printed).</summary>
     [Theory]
     [InlineData(">>TURN EC-SIZE-OVERFLOW CHECKING ON", "NATIVE", "COMPUTE A = B / Z.", "EC-SIZE-ZERO-DIVIDE")]
@@ -200,7 +200,7 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("AFTER", stdout);
     }
 
-    /// <summary>kb/Work PB3869 (retired) — a statement written with ONLY a NOT ON SIZE ERROR phrase meets a zero divisor
+    /// <summary>A statement written with ONLY a NOT ON SIZE ERROR phrase meets a zero divisor
     /// with checking off. §2023:14.7.5 sends it to the no-phrase rules ("If a NOT SIZE ERROR phrase is specified, it is
     /// ignored"), which end in §2023:14.6.13.1.3 GR8: the implementor defines whether execution continues and how the
     /// receivers are affected. CONFORMANCE.md DOC-A.1-70 follows GnuCOBOL there (CLAUDE.md rule 1): a statement carrying a
@@ -222,9 +222,9 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("AFTER", stdout);
     }
 
-    /// <summary>kb/Work PB3869 (retired) — the same NOT-only statement over a RESULT past its receiver, checking off, on
+    /// <summary>The same NOT-only statement over a RESULT past its receiver, checking off, on
     /// every receiver store (fixed-point, edited, float) and both value lanes. DOC-A.1-70's determination for a statement
-    /// carrying a NOT SIZE ERROR phrase (§2023:14.6.13.1.3 GR8, following GnuCOBOL, whose COMP-5 / COMP-X / COMP-N exemption is its own error, kb/Work PB3989): the
+    /// carrying a NOT SIZE ERROR phrase (§2023:14.6.13.1.3 GR8, following GnuCOBOL, whose COMP-5 / COMP-X / COMP-N exemption is its own error): the
     /// resultant keeps its value and the
     /// NOT imperative is skipped; a result that fits lands and the imperative runs (§2023:14.7.5's closing paragraph). A holds
     /// 7 and E holds 0 before each statement; the displays are the verdict.</summary>
@@ -247,7 +247,7 @@ public sealed class SizeErrorDispositionTests
     [InlineData("NATIVE", "DIVIDE 59 BY 30 GIVING A REMAINDER R", "A=001 E=  0 R=0 F=-")]
     [InlineData("NATIVE", "DIVIDE 66 BY 30 GIVING A REMAINDER R", "A=002 E=  0 R=6 F=N")]
     // §2023:14.9.12.4 GR6c after a QUOTIENT size error: 4003 / 2 = 2001 is past PIC 9(3), so A keeps 7 and,
-    // the NOT-only statement keeping every receiver as the ON phrase does (kb/Work PB3989), no remainder is stored (R keeps 0).
+    // the NOT-only statement keeping every receiver as the ON phrase does, no remainder is stored (R keeps 0).
     [InlineData("NATIVE", "DIVIDE 4003 BY 2 GIVING A REMAINDER R", "A=007 E=  0 R=0 F=-")]
     [InlineData("STANDARD-DECIMAL", "DIVIDE 4003 BY 2 GIVING A REMAINDER R", "A=007 E=  0 R=0 F=-")]
     public void NotSizeErrorAlone_CheckingOff_LeavesTheResultant_AndRunsOnlyWithoutASizeError(
@@ -276,7 +276,7 @@ public sealed class SizeErrorDispositionTests
         Assert.Equal(verdict, stdout.Trim());
     }
 
-    /// <summary>kb/Work PB3990 — ROUNDED MODE IS PROHIBITED in a statement with NO SIZE ERROR phrase and checking off.
+    /// <summary>ROUNDED MODE IS PROHIBITED in a statement with NO SIZE ERROR phrase and checking off.
     /// §2023:14.7.4.3 GR7: "If the PROHIBITED phrase is specified, and the arithmetic value cannot be represented exactly
     /// in the resultant identifier, the EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition
     /// exists, and the content of the resultant identifier is unchanged" — and with checking off execution continues
@@ -345,7 +345,7 @@ public sealed class SizeErrorDispositionTests
         Assert.Equal(verdict, stdout.Trim());
     }
 
-    /// <summary>kb/Work PB3869 (retired) — the NOT-only statement with EC-SIZE checking ENABLED: with no size error
+    /// <summary>The NOT-only statement with EC-SIZE checking ENABLED: with no size error
     /// condition the NOT phrase runs (§2023:14.7.5's closing paragraph); with one, no SIZE ERROR phrase being written,
     /// §2023:14.6.13.1.3 #7 ends the run unit naming EC-SIZE-TRUNCATION and the NOT phrase is ignored.</summary>
     [Theory]
@@ -359,12 +359,12 @@ public sealed class SizeErrorDispositionTests
         if (exit == 1) Assert.Contains("EC-SIZE-TRUNCATION", stderr);
     }
 
-    /// <summary>kb/Work PB5484 — COBOL-85 HAS NO FATAL SIZE ERROR. §1985:VI.6.4.2 p3: with no ON SIZE ERROR phrase "the values
+    /// <summary>COBOL-85 HAS NO FATAL SIZE ERROR. §1985:VI.6.4.2 p3: with no ON SIZE ERROR phrase "the values
     /// of the affected resultant identifiers are undefined" and "control is transferred to the end of the arithmetic statement";
     /// §1985:B.2.2 item 45: "the program will continue and the value of any affected resultant identifier is undefined". A zero
     /// divisor (GR2) and an exponentiation-rule violation (GR1) are size error conditions like any other. The value GR3 leaves
     /// undefined is WiseOwl COBOL's to choose (docs/CONFORMANCE.md DOC-A.1-70): a resultant whose value cannot be formed keeps
-    /// its content, as GnuCOBOL 3.2's does (A = 007, R = 009). Each row ended the run unit, EC-SIZE-… (fatal), before PB5484.</summary>
+    /// its content, as GnuCOBOL 3.2's does (A = 007, R = 009). No row ends the run unit with EC-SIZE-… (fatal).</summary>
     [Theory]
     [InlineData("COMPUTE A = B / Z.")]
     [InlineData("COMPUTE A = 1 + B / Z.")]                  // a nested (non-final) quotient
@@ -392,11 +392,11 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("A=002 R=001", stdout);
     }
 
-    /// <summary>kb/Work PB5501 — A COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR CONTINUES THE PROGRAM
+    /// <summary>A COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR CONTINUES THE PROGRAM
     /// (§1985:B.2.2 item 45: "the program will continue"), and the leaf (a relation or a sign condition, its own NOT inside) is
     /// FALSE (the determination, DOC-A.1-70); a logical NOT outside it inverts that. The expression may be an operand or sit
-    /// inside a function argument at any depth. Each row ended the run unit
-    /// (EC-SIZE-ZERO-DIVIDE, fatal) before PB5501.</summary>
+    /// inside a function argument at any depth. No row ends the run unit
+    /// with EC-SIZE-ZERO-DIVIDE (fatal).</summary>
     [Theory]
     [InlineData("IF B / Z > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "F")]
     [InlineData("IF B / Z NOT > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "F")]
@@ -407,7 +407,7 @@ public sealed class SizeErrorDispositionTests
     [InlineData("IF Z ** 0 = 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "F")]       // §1985:VI.6.2.3 GR5a
     [InlineData("IF B / Z > 1 OR B = 5 DISPLAY \"T\" ELSE DISPLAY \"F\".", "T")] // a sibling leaf is untouched
     [InlineData("IF B / 1 > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "T")]          // control: no size error, the true value
-    // The arithmetic expression inside a function argument (the 1989 intrinsic function module; PB5501 review R1-1).
+    // The arithmetic expression inside a function argument (the 1989 intrinsic function module).
     [InlineData("IF FUNCTION INTEGER (B / Z) > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "F")]
     [InlineData("IF NOT FUNCTION INTEGER (B / Z) > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "T")]
     [InlineData("IF FUNCTION MAX (1 FUNCTION INTEGER (B / Z)) IS POSITIVE DISPLAY \"T\" ELSE DISPLAY \"F\".", "F")]
@@ -434,7 +434,7 @@ public sealed class SizeErrorDispositionTests
     }
 
     /// <summary>The same conditions from 2002 on: a fatal exception condition (§2023:14.7.5), so the run unit ends, in every
-    /// statement that renders one (the IF, EVALUATE and SEARCH / SEARCH ALL rows above; kb/Work PB5559).</summary>
+    /// statement that renders one (the IF, EVALUATE and SEARCH / SEARCH ALL rows above).</summary>
     [Theory]
     [InlineData("IF B / Z > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".")]
     [InlineData("EVALUATE B / Z WHEN 1 DISPLAY \"T\" WHEN OTHER DISPLAY \"F\" END-EVALUATE.")]
@@ -450,7 +450,7 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("EC-SIZE-ZERO-DIVIDE", stderr);
     }
 
-    /// <summary>kb/Work PB5554, the determination in DOC-A.1-70: at COBOL-85 a size error in a POSITION expression (a reference modifier's
+    /// <summary>The determination in DOC-A.1-70: at COBOL-85 a size error in a POSITION expression (a reference modifier's
     /// leftmost-character-position or length; a 1985 subscript admits no arithmetic expression) ends the run unit naming its condition. §1985:VI.6.4.2 p3 (and item 45, which restates it)
     /// governs the resultant identifiers of an arithmetic statement, and a position has none; a position whose value could not be formed
     /// cannot satisfy §1985:IV.4.3.8.4.4 GR4a ("must result in a positive nonzero integer") by any value the run could invent.</summary>
@@ -577,11 +577,11 @@ public sealed class SizeErrorDispositionTests
     }
 
     /// <summary>The native carrier's receiverless-lane raise (§2023:8.8.1 alignment past the Int128 escape boundary —
-    /// <c>CobolNum.RescaleEscape</c>, kb/Work PB69's "stays loud") is the same condition and takes the same
+    /// <c>CobolNum.RescaleEscape</c>, which stays loud) is the same condition and takes the same
     /// disposition: a subscript expression whose alignment overflows terminates loudly, not with a stack trace.
-    /// The statement that reaches the lane is a numeric CONDITION: DISPLAY of a selecting function no longer aligns its
+    /// The statement that reaches the lane is a numeric CONDITION: DISPLAY of a selecting function does not align its
     /// arguments - it shows the selected argument's own item, so <c>DISPLAY FUNCTION MAX(BIG F)</c> prints
-    /// BIG whole where it used to terminate for a value that is perfectly representable.</summary>
+    /// BIG whole, not terminating for a value that is perfectly representable.</summary>
     [Fact]
     public void NativeReceiverlessOverflow_TerminatesLoudly()
     {

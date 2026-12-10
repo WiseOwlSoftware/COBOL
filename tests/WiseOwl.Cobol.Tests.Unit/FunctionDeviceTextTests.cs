@@ -6,13 +6,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHAT DISPLAY WRITES FOR A NUMERIC FUNCTION'S RETURNED VALUE (kb/Work PB3514; ISO/IEC 1989:2023 §2023:15.4 puts the value in
+/// ⛔ WHAT DISPLAY WRITES FOR A NUMERIC FUNCTION'S RETURNED VALUE (ISO/IEC 1989:2023 §2023:15.4 puts the value in
 /// "a temporary elementary data item", §2023:15.4.1 leaves its characteristics to the implementor under native arithmetic, and
 /// §2023:14.9.11.4 GR1 leaves the device conversion to the implementor; docs/CONFORMANCE.md DOC-A.1-92). The standard is silent on
 /// the temporary's description, so CLAUDE.md rule 1's precedence adopts GnuCOBOL 3.2.0's: <c>cob_alloc_field</c> derives it from the
 /// value (<c>CobolNum.DeviceFunctionText</c>), and ABS, MAX, MIN, MEDIAN and MEAN of one argument return a COPY of an argument's
 /// item (<c>FunctionValueField</c>). The expected strings below are what <c>cobc -x -std=default</c> 3.2.0 printed for the same
-/// values (probe matrix in the PB3514 report), EXCEPT the rows marked NOT COPIED, where GnuCOBOL shows a figure the value does not have.
+/// values, EXCEPT the rows marked NOT COPIED, where GnuCOBOL shows a figure the value does not have.
 /// The last section pins the same temporary's LENGTH.
 /// </summary>
 public sealed class FunctionDeviceTextTests
@@ -180,7 +180,7 @@ public sealed class FunctionDeviceTextTests
 
     // ── The temporary's LENGTH: FUNCTION LENGTH / BYTE-LENGTH of a numeric function measure the item DISPLAY shows ────────
     // ISO §2023:8.4.3.2.1 + §2023:15.4 make the function-identifier that temporary data item, §2023:15.50.4 RV2 / r3 and §2023:15.14.4 RV1 measure it, and §2023:15.4.1 leaves
-    // its representation to the implementor, so GnuCOBOL 3.2.0's sizes are the answers (the probe matrix of the PB3951 report; the rows
+    // its representation to the implementor, so GnuCOBOL 3.2.0's sizes are the answers (the rows
     // marked NOT COPIED are the same two deliberate departures as DISPLAY's).
 
     private static NumProfile Packed(int digits, int scale) => new()
@@ -203,7 +203,7 @@ public sealed class FunctionDeviceTextTests
         Assert.Equal(4, FunctionValueField.OfFloatItem(Dec("-1.5"), new NumProfile { Digits = 0, FractionDigits = 0, Signed = true, Truncation = NumericTruncation.BinaryCapacity, ByteForm = NumericByteForm.Ieee32, StorageLength = 4 }, "-1.5", 4).Abs().ByteLength);
     }
 
-    /// <summary>R1-1 of the PB3951 review: a USAGE NATIONAL argument's copy is five national POSITIONS and ten BYTES (PIC S9(5) NATIONAL), a
+    /// <summary>A USAGE NATIONAL argument's copy is five national POSITIONS and ten BYTES (PIC S9(5) NATIONAL), a
     /// SIGN SEPARATE one six and twelve; LENGTH reads the positions (§2023:15.50.4 RV2) and BYTE-LENGTH the bytes (§2023:15.14.4 RV1), through ABS too.</summary>
     [Fact]
     public void ACopyOfANationalArgumentHasPositionsAndBytes()
@@ -278,7 +278,7 @@ public sealed class FunctionDeviceTextTests
     }
 
     /// <summary>NOT COPIED: a binary64 result is the 8 bytes of a binary64 item; GnuCOBOL gives it a DISPLAY temporary of 38 to 96 digits
-    /// (kb/Work PB3505 declined that image for DISPLAY too).</summary>
+    /// (this compiler does not copy that image for DISPLAY either).</summary>
     [Fact]
     public void ABinary64ResultIsEightBytes() => Assert.Equal(8, FunctionValueField.OfFloat(2.5).ByteLength);
 }

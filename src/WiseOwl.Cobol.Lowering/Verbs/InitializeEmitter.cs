@@ -29,7 +29,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
     {
         // Each identifier-1 is its own implicit INITIALIZE statement (GR3), identified where that statement begins — after the
         // identifier-1s before it stored — so a debugging section that describes it reads that identification, not the written
-        // statement's start (§1985:XV.3.2.4 GR14, GR24c; kb/Work PB5385).
+        // statement's start (§1985:XV.3.2.4 GR14, GR24c).
         if (ini.Written is { } written) debug.IdentifyAgain(written);
         foreach (var action in ini.Actions) EmitAction(action);
     }
@@ -48,9 +48,8 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // MoveEmitter's float-receiver arm in ConvertSource, which owns the GR6 d)4.a EC-DATA-OVERFLOW
         // check, the single/double store cast, AND the WINDOWED (image-stored, Tier-B) re-encode
         // `target.StoreAsImage ? NumFormatImageFloat(v) : v`. ⛔ There is deliberately NO float arm here:
-        // one was carried until kb/Work PB420 on the premise that "the float MOVE path is deferred
-        // backend-wide", a premise that stopped being true (PB271 hardened that very path) with nothing
-        // to notice — one float leaf then made the WHOLE statement throw at run time.
+        // the float MOVE path is implemented backend-wide, and a float arm that declines it would make one float leaf
+        // throw at run time for the WHOLE statement.
         // <c>StaleDeferralDriftTests</c> keeps it that way.
         // ⛔ The move was BOUND — built here it missed every storage fact the bind collects.
         move.Emit(s.Move);

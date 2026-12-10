@@ -53,8 +53,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
     }
 
     /// <summary>An endpoint on the physical file at <paramref name="hostPath"/> that is held through no handle on it — the
-    /// one kind of endpoint that serves a file that may not exist (<see cref="HostRegionLocks.EntryMutexByte"/>, kb/Work
-    /// PB3340). Writable: a lock file holds an exclusive byte whatever the access to the physical file
+    /// one kind of endpoint that serves a file that may not exist (<see cref="HostRegionLocks.EntryMutexByte"/>).
+    /// Writable: a lock file holds an exclusive byte whatever the access to the physical file
     /// (<see cref="ExclusiveNeedsWritableHandle"/>).</summary>
     internal static RegionLocks ForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, parkReleased: false);
 
@@ -113,7 +113,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// <summary>⛔ A WIRE VALUE: the name a released byte's file is parked under (<see cref="IdlePrefix"/> and the id).</summary>
     private static string IdleName(long offset, Guid id) => $"{IdlePrefix(offset)}{id:N}";
 
-    /// <summary>Give back the holder of <paramref name="offset"/> that was never (or is no longer) a hold: parked under its idle
+    /// <summary>Give back the holder of <paramref name="offset"/> that is not a hold (or has ceased to be one): parked under its idle
     /// name when this endpoint parks and the host renames it, else closed and retired.</summary>
     private void GiveBack(long offset, SidecarLockFiles.LockFileHolder holder, Guid id)
     {
@@ -201,7 +201,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
                         default:
                             // A WAITING hold publishes ONE more round before it gives up: the holder that made its tries lose
                             // (its rmdir of the last file) may have let go during the round, so a lock that was free by the
-                            // time we looked is not a lock this host cannot carry (review R1-1). Two lost rounds in a row
+                            // time we looked is not a lock this host cannot carry. Two lost rounds in a row
                             // with nothing in the way are a host that cannot carry it, so the wait stays bounded.
                             if (wait && !extraRoundSpent) { lastRoundWasTheExtraOne = true; continue; }
                             return RegionLockResult.Unavailable;
@@ -304,7 +304,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
 
     /// <summary>Test seam: when set, the pause of a waiting hold is REPORTED (the attempt number) instead of performed, so a
     /// test lets a holder go BETWEEN two attempts of one waiting hold without a thread or a timed sleep (the precedent of
-    /// <see cref="SidecarLockFiles.PauseObserver"/>, kb/Work PB3676). An <see cref="AsyncLocal{T}"/>: only the calling test's
+    /// <see cref="SidecarLockFiles.PauseObserver"/>). An <see cref="AsyncLocal{T}"/>: only the calling test's
     /// own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> BackoffObserver = new();
 

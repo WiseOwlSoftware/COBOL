@@ -20,7 +20,7 @@ internal enum RecordRuleSubject
     RecordDescription,
 
     /// <summary>The RESOLVED data-name-1 of the Format 2 DEPENDING phrase — SR6's three obligations (elementary,
-    /// unsigned integer, described in the working-storage, local-storage or linkage section; kb/Work PB858).</summary>
+    /// unsigned integer, described in the working-storage, local-storage or linkage section).</summary>
     DependingOperand,
 }
 
@@ -61,7 +61,7 @@ internal readonly record struct RecordClauseSubject(DataItem? Record, int MinByt
 /// <param name="Since">The first edition (<see cref="EditionContext.DialectLevel"/>: 85, 2002, 2014 or 2023) whose text carries the rule.
 /// A rule is screened only at an edition that has it: ISO/IEC 1989:2002 added Format 3's ordering rule
 /// (§2002:13.16.41.2 SR8), and §1985:VII.3.8 states none for Format 3, so a program written to 1985 may give both
-/// integers one value (kb/Work PB5196).</param>
+/// integers one value.</param>
 /// <param name="Violated">Whether this subject breaks the rule.</param>
 /// <param name="Message">The diagnostic body — what was written, then the rule. NOT the citation: <see cref="Render"/> appends the
 /// one the targeted edition's text carries (<see cref="Citation"/>, or <see cref="Of1985"/> below COBOL-2002), so a row cannot
@@ -81,7 +81,7 @@ internal sealed record RecordClauseRule(
     Func<FileModel, RecordClauseFacts, RecordClauseSubject, EditionContext, string> Message,
     DiagnosticDescriptor Code)
 {
-    /// <summary>⛔ THE COBOL-85 RULE THIS ROW IS, where §1985:VII.3.8.3 prints one (kb/Work PB5361): the same obligation under
+    /// <summary>⛔ THE COBOL-85 RULE THIS ROW IS, where §1985:VII.3.8.3 prints one: the same obligation under
     /// the 1985 numbering and wording, so a refusal at <c>--std 85</c> cites the rule that edition's text carries rather than the
     /// 2023 clause. Null for a rule 1985 does not print (<see cref="Since"/> above 85). <c>RecordClauseRuleDriftTests</c>
     /// re-derives every one from <c>specs/ANSI_COBOL_1985.md</c>.</summary>
@@ -105,7 +105,7 @@ internal sealed record RecordClauseRule(
 /// <summary>
 /// ⛔ THE ONE SCREEN FOR THE RECORD CLAUSE'S SIZE SYNTAX RULES (ISO/IEC 1989:2023 §2023:13.18.43.3), run from
 /// <c>FileControlBinder.ResolveFiles</c> over EVERY declared file once the data forest is indexed — the sibling of
-/// <see cref="FileControlKeyRules"/>, at the same site, in the same shape (kb/Work PB721).
+/// <see cref="FileControlKeyRules"/>, at the same site, in the same shape.
 ///
 /// <para>WHY IT EXISTS. <c>FileControlBinder.BindRecordClause</c> parsed the clause's integers and stored them, and
 /// NOTHING checked them. Six of the subclause's nine syntax rules had no enforcement site anywhere in the
@@ -114,7 +114,7 @@ internal sealed record RecordClauseRule(
 /// status '44' on the first WRITE, which is §2023:13.18.43.4 GR14a's runtime CONSEQUENCE and not the clause's
 /// diagnosis. The same held for a record description that does not fit the clause it is written under
 /// (SR3/SR4). Those are syntax rules of the ENTRY: the entry violates them whether or not any statement
-/// references the file, exactly as PB699 established for the file control entry's key clauses.</para>
+/// references the file, exactly as for the file control entry's key clauses.</para>
 ///
 /// <para>WHY POST-BUILD, AND NOT AT <c>BindRecordClause</c>. SR3 and SR4 compare the clause's integers against
 /// §2023:13.18.43.4 GR8's byte counts of the file's RECORD DESCRIPTION ENTRIES, and GR8's summation reads occurrence
@@ -126,20 +126,20 @@ internal sealed record RecordClauseRule(
 /// <para>WHY A TABLE. §2023:13.18.43.3 states the SAME rule three times over different operands — SR3 bounds a record
 /// description by integer-1, SR4 bounds it by integer-2/integer-3, SR5 and SR9 are one sentence printed once per
 /// variable-length format — and a set of rules with one member written down as an <c>if</c> is exactly the shape
-/// in which the missing members hide (kb/Work PB354, PB699, PB742). One row per obligation, one loop, one report
+/// in which the missing members hide. One row per obligation, one loop, one report
 /// site: implementing the next rule of this subclause is adding a row, and <c>RecordClauseRuleDriftTests</c>
 /// re-derives every row's RULE TEXT from <c>specs/ISO_COBOL_2023.md</c> so a row can neither carry an inherited
 /// clause number nor go stale.</para>
 ///
 /// <para>⛔ SR4 IS ONE SENTENCE WITH TWO OBLIGATIONS AND THEREFORE TWO ROWS ("neither … a lesser number of bytes
 /// than that specified by integer-2 nor … a greater number of bytes than that specified by integer-3"). This is
-/// the PB743 clamp applied before the defect rather than after it: a rule read as one predicate gets one screen,
+/// the clamp applied before the defect rather than after it: a rule read as one predicate gets one screen,
 /// and the arm that ships alone is silent forever. The drift test re-derives the split from the printed rule.</para>
 ///
 /// <para>EDITIONS. Each row carries <see cref="RecordClauseRule.Since"/>, the first edition whose text has it. Every
 /// row but SR9 is present from 1985; Annex E — the complete 2014→2023 delta — carries no entry for this subclause.
 /// SR9 (Format 3's integer-5 greater than integer-4) first appears in §2002:13.16.41.2 SR8: §1985:VII.3.8 prints no syntax rule
-/// for Format 3, so at --std 85 <c>RECORD CONTAINS 5 TO 5 CHARACTERS</c> is legal (kb/Work PB5196).</para>
+/// for Format 3, so at --std 85 <c>RECORD CONTAINS 5 TO 5 CHARACTERS</c> is legal.</para>
 ///
 /// <para>⚖ NOT HERE, AND WHY, rule by rule, so the absences are decisions rather than oversights:</para>
 /// <list type="bullet">
@@ -235,13 +235,13 @@ internal static class RecordClauseRules
             { Of1985 = new("VII.3.8.3", 2, "nor records which contain a greater number of character positions than that specified by integer-3") },
 
         // SR6 — "Data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or
-        // linkage section" (kb/Work PB858). ⛔ THREE OBLIGATIONS, THREE ROWS, for the reason SR4 is two: a rule read
+        // linkage section". ⛔ THREE OBLIGATIONS, THREE ROWS, for the reason SR4 is two: a rule read
         // as one predicate ships with an arm silent. The integer arm asks only of an elementary item (a group has no
         // numeric description to judge, and the elementary row has already named it). "Integer" is §2023:5.5 SR2b 2.'s
         // "a fixed-point numeric data item … whose description does not include any digit positions to the right of
         // the radix point" — PicInfo.IsIntegerDescription, so a trailing-P PIC 99P (§2023:13.18.40.4 GR14) IS one; where
         // the standard bars the symbol P it says so (§2023:12.4.5.13.3 SR2). "Unsigned" is no S.
-        // The section is DataItem.Section (kb/Work PB1080), the fact §2023:12.4.5.8.3 SR2's FILE STATUS screen reads.
+        // The section is DataItem.Section, the fact §2023:12.4.5.8.3 SR2's FILE STATUS screen reads.
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
             "Data-name-1 shall describe an elementary",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
@@ -272,7 +272,7 @@ internal static class RecordClauseRules
             { Of1985 = new("VII.3.8.3", 4, "in the Working-Storage or Linkage Section") },
 
         // ── FORMAT 3 (fixed-or-variable-length) ──────────────────────────────────────────────────────────────
-        // ⛔ Since 2002 (kb/Work PB5196): §2002:13.16.41.2 SR8 is the first text to order integer-4 and integer-5;
+        // ⛔ Since 2002: §2002:13.16.41.2 SR8 is the first text to order integer-4 and integer-5;
         // §1985:VII.3.8.4 GR14 makes them the smallest and the largest record size, equal for a file of one size.
         // ⛔ SR9 IS SR5 ONE FORMAT OVER, AND FORMAT 3 HAS NO SR4-ANALOGUE — deliberately, not by omission:
         // §2023:13.18.43.4 GR18 says that for this format "the size of each record is completely defined in the
@@ -325,11 +325,11 @@ internal static class RecordClauseRules
         if (!Rules.Any(r => r.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription))) return;
         foreach (var record in file.Records)
         {
-            // ⛔ EVERY record description is a subject, a variable-length one included (kb/Work PB1562). GR8 b) sums
+            // ⛔ EVERY record description is a subject, a variable-length one included. GR8 b) sums
             // the MAXIMUM, and §2023:8.5.1.10.1 gives a dynamic-length item one — it "is smallest of" its LIMIT phrase, the
             // largest integer storable in its prefixed usage and the implementor maximum (DOC-A.1-62) — so a record
             // holding one has a maximum byte count like a record holding a table (RecordLayout.MaxRecordSize already
-            // computes it, and the implied clause of PB1276 reads it), and its minimum is the item at zero length
+            // computes it, and the implied clause reads it), and its minimum is the item at zero length
             // (RecordLayout.MinRecordSize). Skipping these records made SR3 and SR4 vacuous for exactly the descriptions
             // that can overflow them: `RECORD CONTAINS 20` over two unbounded dynamic members compiled clean and its
             // records read back mis-split. (A dynamic-capacity table cannot be in a record at all — COBOL1526,
