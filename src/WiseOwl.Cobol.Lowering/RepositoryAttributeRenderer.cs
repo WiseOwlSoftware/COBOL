@@ -28,13 +28,6 @@ internal static class RepositoryAttributeRenderer
     internal static string UnitRecord(RepositoryUnitKind kind, string name, string externalizedName, RepositoryRecord? signature) =>
         $"[{CSharp(RepositoryAttributes.UnitAttribute(kind, name, externalizedName, signature))}]";
 
-    /// <summary>A skeleton's <c>[CobolSkeleton]</c> (<see cref="RepositoryAttributes.SkeletonAttribute"/>).</summary>
-    internal static string SkeletonRecord(SkeletonRecord s) => $"[{CSharp(RepositoryAttributes.SkeletonAttribute(s))}]";
-
-    /// <summary>A skeleton's <c>[CobolUnit]</c> (<see cref="RepositoryAttributes.SkeletonUnitAttribute"/>).</summary>
-    internal static string SkeletonUnitRecord(PublishedSkeleton skeleton, bool signatures) =>
-        $"[{CSharp(RepositoryAttributes.SkeletonUnitAttribute(skeleton, signatures))}]";
-
     /// <summary>A method's <c>[CobolMethod]</c>, written before the CLR method that implements it
     /// (<see cref="RepositoryAttributes.MethodAttribute"/>).</summary>
     internal static string MethodRecord(MethodRecord m) => $"[{CSharp(RepositoryAttributes.MethodAttribute(m))}]";

@@ -53,14 +53,14 @@ internal sealed class GroupAtomTable
     }
 
     /// <summary>Declare the class holding every array <see cref="Ref"/> named — nothing when none was — as an emit-tree type (kb/Work PB6912): a node may then
-    /// name its fields (<see cref="RefNode"/>). Called once, after the last unit has been emitted.</summary>
-    public void Emit(CodeWriter w)
+    /// name its fields (<see cref="RefNode"/>). Called once, after the last unit has been emitted; null when no array was named.</summary>
+    public TypeDecl? Emit()
     {
-        if (_fields.Count == 0) return;
+        if (_fields.Count == 0) return null;
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.GroupRecords);
-        w.Declare(b.Stamp(new TypeDecl(ClassName, TypeDeclKind.StaticClass, Visibility.Internal, [],
+        return b.Stamp(new TypeDecl(ClassName, TypeDeclKind.StaticClass, Visibility.Internal, [],
             [.. _fields.Select(f => (EmitMember)b.Stamp(new FieldDecl(f.Field, ArrayOfAtoms, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Internal, [], f.Array)))],
-            [])));
+            []));
     }
 }
