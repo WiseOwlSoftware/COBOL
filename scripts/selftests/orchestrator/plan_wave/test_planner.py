@@ -39,7 +39,7 @@ import gate_slot  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 from reports import Report, Review, load_reports, parse_report, parse_review, report_index, same_commit, status_line  # noqa: E402
 from inflight import (Claim, InFlight, IndexPolicy, branch_replays, changed_files, classify_inflight, collision,
-                      collision_hits, collision_set, declared_sets, hold, inflight_file_sets, inflight_units,
+                      collision_set, declared_sets, hold, inflight_file_sets, inflight_units,
                       unlanded_branch_notes)
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, closed_by_branch,
                       declare_fix_lane, fold_unsited, lift_tiers, load_fix_clusters, load_notes, notes_cap,
@@ -3422,10 +3422,6 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     expect.equal("hold vs collision: the same pair meets by collision (one step in a wave) on a whole claim and holds nothing",
           (collision(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"})), hold(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"}))),
           ("a.cs", None))
-    expect.equal("collision_hits names each owner's meeting by the rule it is given (hold, for the owners that hold a group)",
-          (inb.collision_hits(C({"a.cs"}, {"a.cs": ["T.M"]}), {"o1": C({"a.cs"}), "o2": C({"a.cs"}, {"a.cs": ["T.M"]})}),
-           inb.collision_hits(C({"a.cs"}, {"a.cs": ["T.M"]}), {"o1": C({"a.cs"}), "o2": C({"a.cs"}, {"a.cs": ["T.M"]})}, hold)),
-          ([("o1", "a.cs"), ("o2", "a.cs#T.M")], [("o2", "a.cs#T.M")]))
 
 
 def case_188_block(expect):
@@ -3614,12 +3610,18 @@ def case_198_pb3528_reports_tied_on_wave_and_mtime_ar(expect):
 
 
 def case_199_pb3528_an_undecided_branch_this_wave_doe(expect):
-    # ... and a branch no group of this wave finishes still holds a group that meets it (the partition is unchanged)
-    pdl2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
-                   busy={"worktree dl-3 (worktree-dl-3)": running({F_BIND}, "worktree-dl-3", {F_BIND: ["Binder.Bind"]},
-                                                                    notes={"PB9"}, state="DECISION")})
-    expect.equal("PB3528: an undecided branch this wave does not finish still holds a group on its files",
-          ([g.notes for g in pdl2["groups"]], "PB5" in pdl2["waiting"]), ([], True))
+    # ... and a branch no group of this wave finishes still holds a group that meets it on a member while its work is ACTIVE
+    # (inflight.waits); one nobody is doing (a DECISION or BOUNCED branch, IDLE_STATES) holds nothing: a hold expires with
+    # its holder's activity (the tooling review of 2026-12-09, change 3)
+    def planned(state):
+        p2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
+                     busy={"worktree dl-3 (worktree-dl-3)": running({F_BIND}, "worktree-dl-3", {F_BIND: ["Binder.Bind"]},
+                                                                     notes={"PB9"}, state=state)})
+        return [g.notes for g in p2["groups"]], "PB5" in p2["waiting"]
+    expect.equal("PB3528: a branch IN FLIGHT this wave does not finish still holds a group on its member",
+          planned("IN FLIGHT"), ([], True))
+    expect.equal("a DECISION or a BOUNCED branch (nobody works on it) holds nothing: the group is planned",
+          (planned("DECISION"), planned("BOUNCED")), (([["PB5"]], False), ([["PB5"]], False)))
 
 
 def case_200_pb3528_r1_1_a_one_sided_meeting_between(expect):
