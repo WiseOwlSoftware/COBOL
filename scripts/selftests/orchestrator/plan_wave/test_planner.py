@@ -38,7 +38,7 @@ import file_census_notes  # noqa: E402
 import gate_slot  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 from reports import Report, Review, load_reports, parse_report, parse_review, report_index, same_commit, status_line  # noqa: E402
-from inflight import (Claim, InFlight, IndexPolicy, branch_replays, changed_files, classify_inflight, collision,
+from inflight import (Claim, InFlight, IndexPolicy, branch_replays, changed_files, classify_inflight,
                       collision_set, declared_sets, hold, inflight_file_sets, inflight_units,
                       unlanded_branch_notes)
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, closed_by_branch,
@@ -51,7 +51,7 @@ from groups import (Group, as_group_json, failed_attempts, body_of, campaign_req
 from dispatch_ledger import (held_by_dispatch, partition_record, partition_summary, record_dispatch,
                              record_partition, release_dispatch)
 from scratch_repo import ScratchRepo, isolate, scratch_dir  # noqa: E402
-from fixtures import cl, collided, note, on_members, report, returned, rules_capped, running, check_practices, once_rule, mds  # noqa: E402
+from fixtures import cl, sharing, note, on_members, report, returned, rules_capped, running, check_practices, once_rule, mds  # noqa: E402
 
 # the world's state: bound by case_000 from fixtures.plant(), read by every later case
 CLASS, CLUSTERS, F_BIND, F_EMIT, F_G4, F_OO, HALF, LIVE_RULES, REPORTS, RULES, TMP, UNLANDED, WORK, notes, reports = None, None, None, None, None, None, None, None, None, None, None, None, None, None, None
@@ -1533,6 +1533,11 @@ def case_079_cluster_order_tier_first_a_blocker_takes(expect):
               ([g.notes for g in capped["groups"]],
                all(min(rank[i] for i in g.notes) >= worst_chosen for g in capped["skipped"] if not g.after)),
               ([["PB943"], ["PB944"], ["PB948"], ["PB947"]], True))
+        crec = pw.plan_record(capped, {})
+        expect.equal("the plan record names each group the cap cut, with its notes and the cap as its reason",
+              [(g["notes"], g["reason"]) for g in crec["skipped"]],
+              [(g.notes, "the group cap") for g in capped["skipped"]])
+        expect("the cap cut at least one group, so the record's skipped notes are measured", len(crec["skipped"]) > 0)
         # THE LIFT, THROUGH campaign_clusters AND plan (deleting the call turns a check red).
         # At a cap of 2, Alpha.cs's three notes split [PB961, PB962] and [PB963]; Beta.cs's tier-1 PB964 shares a cluster
         # with the untiered PB965, whose blocker PB963 sits alone and untiered. Unlifted, that cluster ranks after the
@@ -1724,7 +1729,7 @@ def case_086_pb4396_past_the_turn_budget_the_group_ta(expect):
     s7c = pw.plan(notes, SEVEN, [], [], lambda b: "ABSENT", {}, rules_capped(LIVE_RULES, 3), budget_points=100)
     expect.equal("PB4396: past the turn budget the group takes what fits and the rest is its overflow, never a second group",
           ([len(g.notes) for g in s7c["groups"]], [len(g.overflow) for g in s7c["groups"]],
-           sorted(i for i in s7c["waiting"] if "one step per file (kb/Work PB4396)" in s7c["waiting"][i])
+           sorted(i for i in s7c["waiting"] if "one step per member (kb/Work PB4396, PB6985)" in s7c["waiting"][i])
            == sorted(s7c["groups"][0].overflow) if s7c["groups"] else None),
           ([3], [4], True))
     expect.equal("PB4396: the overflow's reason names the group whose branch the next wave continues",
@@ -2099,18 +2104,21 @@ def case_113_a_group_holding_against_running_work_the(expect):
 def case_114_fix_lane_a_group_meeting_only_a_finished(expect):
     global FG, FIN, fl
     # ONE rule for both lanes. The fix lane passes `busy` too (no deps): running work defers a group, a FINISHED
-    # branch (a DONE report, no review findings) makes it that branch's CONTINUATION (merge it first, no `after:`), and the
-    # group's own work never collides (the branch its pred continues; a dispatch of its own notes).
+    # branch (a DONE report, no review findings) that shares a MEMBER with it makes it that branch's CONTINUATION (merge it
+    # first, no `after:`), and the group's own work never collides (the branch its pred continues; a dispatch of its own
+    # notes).
     FIN = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], "worktree-done",
                     "E:/w/done", "abc1234")
-    fl = pw.plan(notes, [cl(F_BIND, "PB5"), cl("src/X/Misc.cs", "PB9"), on_members("src/X/Other.cs", ["Other.Run"], "PB11")],
+    fl = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), cl("src/X/Misc.cs", "PB9"),
+                         on_members("src/X/Other.cs", ["Other.Run"], "PB11")],
                  [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
-                 busy={"worktree done (worktree-done)": InFlight({F_BIND}, "worktree-done", finished=FIN),
+                 busy={"worktree done (worktree-done)": InFlight({F_BIND}, "worktree-done", finished=FIN,
+                                                                 members={F_BIND: frozenset({"Binder.Bind"})}),
                        "dispatched w1091a (PB9)": InFlight({"src/X/Misc.cs"}, notes={"PB9"}),
                        "dispatched w1091b (PB40)": InFlight({"src/X/Other.cs"}, notes={"PB40"},
                                                               members={"src/X/Other.cs": frozenset({"Other.Run"})})})
     FG = {tuple(g.notes): g for g in fl["groups"]}
-    expect.equal("fix lane: a group meeting only a FINISHED branch is planned as its continuation, no after:",
+    expect.equal("fix lane: a group sharing a member only with a FINISHED branch is planned as its continuation, no after:",
           (("PB5",) in FG, FG.get(("PB5",)) and FG[("PB5",)].after, FG.get(("PB5",)) and FG[("PB5",)].continues),
           (True, "", ["worktree-done"]))
     expect.equal("... its pred says merge that branch first and names the shared file",
@@ -2119,15 +2127,25 @@ def case_114_fix_lane_a_group_meeting_only_a_finished(expect):
 
 def case_115_pb4396_two_groups_on_the_files_of_one_fi(expect):
     global fl2
-    # kb/Work PB4396: JOIN IN-FLIGHT WORK. Two groups on two files of ONE finished branch are one continuation of it, never
-    # two branches behind it: the first takes the branch's claim, so the second meets it; the record reaches groups.json.
-    fl2 = pw.plan(notes, [cl(F_BIND, "PB5"), cl("src/X/Misc.cs", "PB9")], [], [], lambda b: "ABSENT", {}, RULES,
-                  budget_points=100,
-                  busy={"worktree done (worktree-done)": InFlight({F_BIND, "src/X/Misc.cs"}, "worktree-done", finished=FIN)})
+    # kb/Work PB4396: JOIN IN-FLIGHT WORK. Two groups on members of two files of ONE finished branch are one continuation
+    # of it, never two branches behind it: the first takes the branch's claim, so the second meets it; the record reaches
+    # groups.json.
+    FIN_MEMBERS = {F_BIND: frozenset({"Binder.Bind"}), "src/X/Misc.cs": frozenset({"Misc.Run"})}
+    fl2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), on_members("src/X/Misc.cs", ["Misc.Run"], "PB9")],
+                  [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
+                  busy={"worktree done (worktree-done)": InFlight({F_BIND, "src/X/Misc.cs"}, "worktree-done", finished=FIN,
+                                                                  members=FIN_MEMBERS)})
     expect.equal("PB4396: two groups on the files of one finished branch are ONE continuation of it, its record in groups.json",
           ([(g.notes, g.continues) for g in fl2["groups"]],
            [as_group_json(g, "9401", notes, "COBOL0001-COBOL0003").get("continues") for g in fl2["groups"]]),
           ([(["PB5", "PB9"], ["worktree-done"])], [["worktree-done"]]))
+    beside = pw.plan(notes, [cl(F_BIND, "PB5"), on_members("src/X/Misc.cs", ["Misc.Other"], "PB9")], [], [],
+                     lambda b: "ABSENT", {}, RULES, budget_points=100,
+                     busy={"worktree done (worktree-done)": InFlight({F_BIND, "src/X/Misc.cs"}, "worktree-done",
+                                                                     finished=FIN, members=FIN_MEMBERS)})
+    expect.equal("PB6985: a group sharing only the FILE with a finished branch (whole, or another member) runs beside it and "
+                 "never continues it",
+                 sorted((g.notes, g.continues) for g in beside["groups"]), [(["PB5"], []), (["PB9"], [])])
 
 
 def case_116_pb4419_two_fix_lane_groups_planned_onto(expect):
@@ -2213,8 +2231,8 @@ def case_120_pb4396_r1_2_the_next_wave_plans_an_overf(expect):
     expect.equal("PB4396 R1-2: ... and the arm can fail: read as the bare IN FLIGHT, every overflow note waits on the link",
           sorted((i for i, w in next_wave({r.name: r.state for r in OVF_ROWS})["waiting"].items() if "worktree-seven" in w),
                  key=pw.work.id_order), sorted(OVF_A.overflow, key=pw.work.id_order))
-    expect.equal("the one collision rule, path separators folded",
-          collided(Claim.of(["src" + chr(92) + "A.cs"]),
+    expect.equal("an in-flight file set folds path separators",
+          sharing(Claim.of(["src" + chr(92) + "A.cs"]),
                                  {"t": Claim.of({"src/A.cs"}), "u": Claim.of({"src/B.cs"})}), ["t (src/A.cs)"])
 
 
@@ -2286,7 +2304,7 @@ def case_121_a_dispatched_worktree_with_no_commit_is(expect):
     expect.equal("STATUS.md is never a product file", "STATUS.md" in flat, False)
     expect.equal("the harness's settings file is in no owner's set, so a finisher continuing one worktree meets no other on it "
           "(kb/Work PB3465: wave 1134 held PB3337, PB3460 and PB1278 on it)",
-          (SETTINGS_FILE in flat, collided(Claim.of([SETTINGS_FILE, "src/Mine.cs"]),
+          (SETTINGS_FILE in flat, sharing(Claim.of([SETTINGS_FILE, "src/Mine.cs"]),
                                                         {o: Claim.of(fs) for o, fs in fly.items()})), (False, []))
     expect.equal("coord.NEVER_WORK: the settings file, STATUS.md and everything under TestResults/ are never work; a path that "
           "merely contains one of them is",
@@ -2298,8 +2316,8 @@ def case_121_a_dispatched_worktree_with_no_commit_is(expect):
                                 "R  STATUS.md -> src/New.cs", ""]),
           [" M src/A.cs", "R  STATUS.md -> src/New.cs"])
     expect.equal("the planner's own checkout is not in flight", any("main" in k for k in fly), False)
-    expect.equal("the collision names the dispatched owner",
-          collided(Claim.of(["src/Dispatched.cs"]), {o: Claim.of(fs) for o, fs in fly.items()}),
+    expect.equal("the dispatched owner's set covers its file",
+          sharing(Claim.of(["src/Dispatched.cs"]), {o: Claim.of(fs) for o, fs in fly.items()}),
           ["dispatched w1040a (PB70) (src/Dispatched.cs)"])
 
     # 9e. the group's file set: its notes' DECLARED sets, the
@@ -2335,7 +2353,7 @@ def case_121_a_dispatched_worktree_with_no_commit_is(expect):
         expect.equal("a note's computed callers are in its group's file set", "src/Lib/Caller.cs" in files2["PB951"], True)
         expect.equal("callers never steer the clustering (the primary file is a named site)",
               sorted(c["file"] for c in o2), ["src/Lib/Alpha.cs", "src/Lib/Beta.cs"])
-        expect.equal("the collision check sees a caller", collided(Claim.of(files2["PB951"]),
+        expect.equal("the in-flight check sees a caller", sharing(Claim.of(files2["PB951"]),
                                                         {"train t": Claim.of({"src/Lib/Caller.cs"})}),
               ["train t (src/Lib/Caller.cs)"])
 
@@ -2959,88 +2977,191 @@ def case_165_and_the_folded_note_is_planned_as_a_grou(expect):
           sorted(g.notes for g in fu_plan["groups"]), [["PB11"], ["PB9"]])
 
 
-def case_166_collision_a_whole_file_meets_anything_on(expect):
+def case_166_hold_only_a_shared_member_meets(expect):
     global C
     C = Claim.of
-    expect.equal("collision: a whole file meets anything on it; different members never meet; one member (qualified or bare) "
-          "meets; an empty set meets nothing",
-          (collision(C({"a.cs"}), C({"a.cs", "b.cs"}, {"a.cs": ["T.M"]})),
-           collision(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"}, {"a.cs": ["T.N"]})),
-           collision(C({"a.cs"}, {"a.cs": ["M"]}), C({"a.cs"}, {"a.cs": ["T.M", "T.N"]})),
-           collision(C(set()), C({"a.cs"})), collision(C({"a.cs"}), C(set()))),
-          ("a.cs", None, "a.cs#M", None, None))
-    expect.equal("collision: no file is exempt (kb/Work PB5110): a note file both claim whole meets, where one file per entry "
-          "(a construct, an addendum) never does because two entries are two files",
-          (collision(C({"kb/Work/PB9.md"}), C({"kb/Work/PB9.md"})),
-           collision(C({"kb/Work/PB9/2026-11-10-a.md"}), C({"kb/Work/PB9/2026-11-10-b.md"}))), ("kb/Work/PB9.md", None))
-    expect.equal("Claim union: a file stays whole when either side claims it whole; members unite otherwise",
+    expect.equal("hold (kb/Work PB6985): a file claimed whole meets nothing (an unknown claim); different members never meet; "
+          "one member (qualified or bare) meets; an empty set meets nothing",
+          (hold(C({"a.cs"}), C({"a.cs", "b.cs"}, {"a.cs": ["T.M"]})),
+           hold(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"}, {"a.cs": ["T.N"]})),
+           hold(C({"a.cs"}, {"a.cs": ["M"]}), C({"a.cs"}, {"a.cs": ["T.M", "T.N"]})),
+           hold(C(set()), C({"a.cs"})), hold(C({"a.cs"}), C(set()))),
+          (None, None, "a.cs#M", None, None))
+    expect.equal("hold: two entries of a one-file-per-entry register are two files and never meet; one note file both "
+          "claim whole meets neither",
+          (hold(C({"kb/Work/PB9.md"}), C({"kb/Work/PB9.md"})),
+           hold(C({"kb/Work/PB9/2026-11-10-a.md"}), C({"kb/Work/PB9/2026-11-10-b.md"}))), (None, None))
+    expect.equal("Claim union: members unite, and a side claiming a file whole (unknown) erases no member the other knows",
           ((C({"a.cs"}, {"a.cs": ["M"]}) | C({"a.cs"}, {"a.cs": ["N"]})).member_lists(),
-           (C({"a.cs"}, {"a.cs": ["M"]}) | C({"a.cs"})).member_lists()),
-          ({"a.cs": ["M", "N"]}, {}))
-    expect.equal("collision_set: the primary file is whole unless every note declares a site block and one names it by member",
+           (C({"a.cs"}, {"a.cs": ["M"]}) | C({"a.cs"})).member_lists(), (C({"a.cs"}) | C({"a.cs"})).member_lists()),
+          ({"a.cs": ["M", "N"]}, {"a.cs": ["M"]}, {}))
+    expect.equal("collision_set: the notes' claims plus the primary file, which adds the file and never a member",
           (collision_set("a.cs", [C({"a.cs"}, {"a.cs": ["M"]})]).member_lists(),
-           collision_set("a.cs", [C({"a.cs"}, {"a.cs": ["M"]}), Claim(sited=False)]).member_lists(),
+           collision_set("a.cs", [C({"a.cs"}, {"a.cs": ["M"]}), Claim()]).member_lists(),
            collision_set("a.cs", [C({"b.cs"}, {"b.cs": ["M"]})]).member_lists(),
-           collision_set("", [Claim(sited=False)]).files),
-          ({"a.cs": ["M"]}, {}, {"b.cs": ["M"]}, frozenset()))
+           sorted(collision_set("a.cs", [C({"b.cs"}, {"b.cs": ["M"]})]).files),
+           collision_set("", [Claim()]).files),
+          ({"a.cs": ["M"]}, {"a.cs": ["M"]}, {"b.cs": ["M"]}, ["a.cs", "b.cs"], frozenset()))
 
 
 def case_167_in_a_wave_two_groups_on_different_member(expect):
     mw = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), on_members(F_BIND, ["Binder.Sync"], "PB9"),
                          on_members(F_BIND, ["Sync"], "PB10"), cl(F_BIND, "PB11")],
-                 [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
-    expect.equal("in a wave two groups on DIFFERENT MEMBERS of one primary file run side by side; one on the same member is that "
-          "group's work; one on the whole file joins the first with room and never unites them (multiple editors per "
-          "file, kb/Work PB4452)",
+                 [], [], lambda b: "ABSENT", {}, RULES, budget_points=100, pack_cap=3)
+    expect.equal("in a wave groups on DIFFERENT MEMBERS of one primary file pack into one group while it has room within the "
+          "fix lane's pack cap (one step per file, a preference), not the group size; one on the whole file (an unknown "
+          "claim) meets nothing and, the group full at the pack cap, runs beside it (kb/Work PB4396, PB6985)",
           ([(g.letter, g.after, g.notes) for g in mw["groups"]], mw["waiting"]),
-          ([("A", "", ["PB5", "PB11"]), ("B", "", ["PB9", "PB10"])], {}))
+          ([("A", "", ["PB5", "PB9", "PB10"]), ("B", "", ["PB11"])], {}))
+    mn = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), on_members(F_BIND, ["Binder.Sync"], "PB9"),
+                         on_members(F_BIND, ["Sync"], "PB10"), cl(F_BIND, "PB11")],
+                 [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
+    expect.equal("... and with no pack cap (the campaign lane) the file join holds up to the group size",
+          [(g.letter, g.after, g.notes) for g in mn["groups"]], [("A", "", ["PB5", "PB9", "PB10", "PB11"])])
+    mc = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5", "PB6"), on_members(F_BIND, ["Binder.Sync"], "PB9", "PB10"),
+                         cl(F_BIND, "PB11")],
+                 [], [], lambda b: "ABSENT", {}, rules_capped(RULES, 3), budget_points=100)
+    expect.equal("... and past the group size they run side by side, none waiting: a shared file never makes overflow "
+          "(multiple editors per file, kb/Work PB4452, PB6985)",
+          ([(g.letter, g.after, g.notes, g.overflow) for g in mc["groups"]], mc["waiting"]),
+          ([("A", "", ["PB5", "PB6", "PB11"], []), ("B", "", ["PB9", "PB10"], [])], {}))
 
 
 def case_168_and_without_the_whole_file_note_the_two(expect):
     global mw2
-    mw2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), on_members(F_BIND, ["Binder.Sync"], "PB9"),
-                          on_members(F_BIND, ["Sync"], "PB10")],
-                  [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
-    expect.equal("... and without the whole-file note the two member families stay side by side",
-          [(g.letter, g.after, g.notes) for g in mw2["groups"]], [("A", "", ["PB5"]), ("B", "", ["PB9", "PB10"])])
+    # the member families as the fix lane hands them over, each one unit (clusters.member_units)
+    mw2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5", "PB6"), on_members(F_BIND, ["Binder.Sync", "Sync"], "PB9", "PB10")],
+                  [], [], lambda b: "ABSENT", {}, rules_capped(RULES, 3), budget_points=100)
+    expect.equal("... and without the whole-file note the two member families still run side by side past the group size",
+          [(g.letter, g.after, g.notes) for g in mw2["groups"]], [("A", "", ["PB5", "PB6"]), ("B", "", ["PB9", "PB10"])])
 
 
 def case_169_block(expect):
     global held, label, want
-    # The in-wave rule asks the in-flight rule's question (collision) over EVERY file both groups claim, not
-    # the primary file alone: two groups on different members of one primary file that both claim a third file whole, and two
-    # on different primary files that share one, are one group (kb/Work PB4396); the same pair with nothing shared still runs side by
-    # side
+    # The in-wave rule asks the in-flight rule's question (hold) over EVERY file both groups claim, not the primary file
+    # alone: two groups that share a MEMBER of a secondary file are one group by the rule; two that share a file only, or a
+    # file both claim whole (an unknown claim), are one group only by the packing preference while it has room (kb/Work
+    # PB4396, PB6985), and running work holds exactly the pairs that share a member
     SHARED = "src/X/Shared.cs"
 
-
-    def two_files(primary, members, secondary, nid):
-        return {"file": primary, "harm": 1, "files": [primary, secondary], "members": {primary: members},
+    def two_files(primary, members, secondary, nid, shared_members=None):
+        return {"file": primary, "harm": 1, "files": [primary, secondary],
+                "members": {primary: members, **({secondary: shared_members} if shared_members else {})},
                 "notes": [{"id": nid, "area": "", "harm": 1, "title": ""}]}
 
-
-    for label, pair, want in (
+    for label, pair, want, meets in (
             ("on different members of one primary file that both claim a third file whole",
              [two_files(F_BIND, ["Binder.Bind"], SHARED, "PB5"), two_files(F_BIND, ["Binder.Sync"], SHARED, "PB9")],
-             [("A", "", ["PB5", "PB9"])]),
+             [("A", "", ["PB5", "PB9"])], False),
             ("on different primary files that share a secondary file whole",
              [two_files(F_BIND, ["Binder.Bind"], SHARED, "PB5"), two_files(F_EMIT, ["Emitter.Emit"], SHARED, "PB9")],
-             [("A", "", ["PB5", "PB9"])]),
-            ("on different members of one primary file that share nothing else (the control)",
-             [two_files(F_BIND, ["Binder.Bind"], "src/X/A.cs", "PB5"), two_files(F_BIND, ["Binder.Sync"], "src/X/B.cs", "PB9")],
-             [("A", "", ["PB5"]), ("B", "", ["PB9"])])):
+             [("A", "", ["PB5", "PB9"])], False),
+            ("on different primary files that share a MEMBER of a secondary file",
+             [two_files(F_BIND, ["Binder.Bind"], SHARED, "PB5", ["Shared.Run"]),
+              two_files(F_EMIT, ["Emitter.Emit"], SHARED, "PB9", ["Shared.Run"])],
+             [("A", "", ["PB5", "PB9"])], True),
+            ("on different primary files that share nothing (the control)",
+             [two_files(F_BIND, ["Binder.Bind"], "src/X/A.cs", "PB5"), two_files(F_EMIT, ["Emitter.Emit"], "src/X/B.cs", "PB9")],
+             [("A", "", ["PB5"]), ("B", "", ["PB9"])], False)):
         sw = pw.plan(notes, pair, [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
-        meets = len(want) == 1
-        expect.equal(f"in a wave two groups {label} are planned {'as one group' if meets else 'side by side'} "
-              f"(PB3696, PB4396)", [(g.letter, g.after, g.notes) for g in sw["groups"]], want)
+        expect.equal(f"in a wave two groups {label} are planned {'as one group' if len(want) == 1 else 'side by side'} "
+              f"(PB4396, PB6985)", [(g.letter, g.after, g.notes) for g in sw["groups"]], want)
         held = pw.plan(notes, pair[1:], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
                        busy={"worktree w (worktree-w)": InFlight(set(pair[0]["files"]), "worktree-w", {"PB70"}, state="IN FLIGHT",
-                                                                    members={F_BIND: frozenset(pair[0]["members"][F_BIND])})})
-        expect.equal(f"... and RUNNING work does NOT hold the second group, since no MEMBER is shared (`hold` is None; a "
+                                                                    members={f: frozenset(m) for f, m in pair[0]["members"].items()})})
+        expect.equal(f"... and RUNNING work holds the second group exactly when a MEMBER is shared (one rule, `hold`; a "
               f"shared file is git's to merge, PB4452, PB6517): {label}",
-              (bool(collision(clusters_mod.cluster_claim(pair[0]), clusters_mod.cluster_claim(pair[1]))),
-               bool(hold(clusters_mod.cluster_claim(pair[0]), clusters_mod.cluster_claim(pair[1]))),
-               bool(held["waiting"])), (meets, False, False))
+              (bool(hold(clusters_mod.cluster_claim(pair[0]), clusters_mod.cluster_claim(pair[1]))), bool(held["waiting"])),
+              (meets, meets))
+
+
+def case_169a_over_generated_clusters_only_a_shared_member_joins_or_holds(expect):
+    # THE PARTITION'S PROPERTY (kb/Work PB6985, the owner's rule of kb/Work PB6517): over clusters generated at random on
+    # a few files, with members or claimed whole, at random group sizes, every note is placed once, or waits as the
+    # OVERFLOW of a group whose claim shares a member with its own cluster's, or because it shares members with several
+    # groups one implementer cannot hold together; no two placed groups share a member
+    # (check_practices.py O2); and no note waits for a reason a shared FILE gave it.
+    import random  # noqa: PLC0415
+    rng = random.Random(6985)
+    files, members = [F_BIND, F_EMIT, "src/X/Third.cs"], ["T.A", "T.B", "U.A", "T"]
+    bad: list[str] = []
+    overflowed = joined_by_file = 0
+    for trial in range(150):
+        pool = {}
+        clusters = []
+        for k in range(rng.randint(1, 7)):
+            ids = [f"PB{9000 + 10 * k + j}" for j in range(rng.randint(1, 3))]
+            pool.update({i: Note(i, "open", "", i, [], "", 1) for i in ids})
+            fs = rng.sample(files, rng.randint(1, 2))
+            ms = {f: rng.sample(members, rng.randint(1, 2)) for f in fs if rng.random() > 0.3}
+            clusters.append({"file": fs[0], "harm": 1, "files": fs, "members": ms,
+                             "notes": [{"id": i, "area": "", "harm": 1, "title": ""} for i in ids]})
+        got = pw.plan({**notes, **pool}, clusters, [], [], lambda b: "ABSENT", {}, rules_capped(RULES, rng.randint(1, 6)),
+                      budget_points=1000, max_groups=100)
+        placed = {i: g for g in got["groups"] for i in g.notes}
+        owner = {n["id"]: c for c in clusters for n in c["notes"]}
+        for i in owner:
+            if i in placed:
+                continue
+            why = got["waiting"].get(i, "")
+            heads = [g for g in got["groups"] if i in g.overflow]
+            if why.startswith("its claim meets several groups of this wave"):
+                if sum(bool(hold(clusters_mod.cluster_claim(owner[i]), g.claim)) for g in got["groups"]) < 2:
+                    bad.append(f"trial {trial}: {i} waits on several groups, fewer than two of which share a member with it")
+                else:
+                    overflowed += 1
+            elif not why.startswith("one step per member") or len(heads) != 1:
+                bad.append(f"trial {trial}: {i} is neither placed nor one group's overflow: {why[:90]!r}")
+            elif not hold(clusters_mod.cluster_claim(owner[i]), heads[0].claim):
+                bad.append(f"trial {trial}: {i} overflows into group {heads[0].letter}, whose claim shares no member with it")
+            else:
+                overflowed += 1
+        for x, gx in enumerate(got["groups"]):
+            for gy in got["groups"][x + 1:]:
+                if hit := hold(gx.claim, gy.claim):
+                    bad.append(f"trial {trial}: groups {gx.letter} and {gy.letter} both edit {hit}")
+            parts = [owner[i] for i in gx.notes]
+            joined_by_file += any(not hold(clusters_mod.cluster_claim(a), clusters_mod.cluster_claim(b))
+                                  for a in parts for b in parts if a is not b)
+    expect.equal("every note placed once, or waiting on groups it shares a member with; no two groups share a member",
+                 bad[:3], [])
+    expect("the generator exercised overflow and the shared-file preference", overflowed > 20 and joined_by_file > 20,
+           f"{overflowed} notes waiting on a shared member, {joined_by_file} groups joined by a shared file only")
+
+
+def case_169b_no_group_formed_only_by_a_shared_file_exceeds_the_pack_cap(expect):
+    # THE PACK CAP BOUNDS THE FILE JOIN (kb/Work PB6985): over clusters generated at random, fed to the planner raw or
+    # through pack_by_cost, a group of several clusters that share no member pairwise (every join a shared file) holds at
+    # most the pack cap; only a shared member (absorb, overflow) grows a group to the group size, and one cluster over the
+    # cap is never split (a cluster is one unit)
+    import random  # noqa: PLC0415
+    rng = random.Random(69852)
+    files, members = [F_BIND, F_EMIT], ["T.A", "T.B", "U.A", "T"]
+    bad: list[str] = []
+    at_cap = 0
+    for trial in range(150):
+        pool, clusters = {}, []
+        for k in range(rng.randint(2, 8)):
+            ids = [f"PB{9000 + 10 * k + j}" for j in range(rng.randint(1, 2))]
+            pool.update({i: Note(i, "open", "", i, [], "", 1) for i in ids})
+            fs = rng.sample(files, rng.randint(1, 2))
+            ms = {f: rng.sample(members, 1) for f in fs if rng.random() > 0.3}
+            clusters.append({"file": fs[0], "harm": 1, "files": fs, "members": ms,
+                             "notes": [{"id": i, "area": "", "harm": 1, "title": ""} for i in ids]})
+        pack = rng.randint(1, 4)
+        given = clusters_mod.pack_by_cost(clusters, pack, 12) if trial % 2 else clusters
+        got = pw.plan({**notes, **pool}, given, [], [], lambda b: "ABSENT", {}, RULES, budget_points=1000, max_groups=100,
+                      pack_cap=pack)
+        owner = {n["id"]: c for c in clusters for n in c["notes"]}
+        for g in got["groups"]:
+            parts = list({id(owner[i]): owner[i] for i in g.notes}.values())
+            if len(parts) > 1 and len(clusters_mod.member_units(parts)) == len(parts):
+                at_cap += len(g.notes) == pack
+                if len(g.notes) > pack:
+                    bad.append(f"trial {trial}: group {g.letter} of {len(g.notes)} notes, joined by shared files only, "
+                               f"is over the pack cap {pack}")
+    expect.equal("no group formed only by sharing a file exceeds the pack cap", bad[:3], [])
+    expect("the generator filled file-joined groups to the pack cap", at_cap > 20, f"{at_cap} file-joined groups at the cap")
 
 
 def case_170_a_hold_s_plan_records_what_it_shared_the(expect):
@@ -3187,8 +3308,8 @@ def case_180_inflight_units_a_committed_body_edit_and(expect):
           ({"src/Binder.cs", "src/Solo.cs", "src/New.cs"}, {"src/Binder.cs": ["Binder.<own>", "Binder.Bind", "Binder.Sync",
                                                                               "Binder.Tail"]}))
     expect.equal("... so a group claiming another member of the file meets it, and one claiming no touched member does not",
-          (collision(C({"src/Binder.cs"}, {"src/Binder.cs": ["Bind"]}), UBUSY[UOWN].claim),
-           collision(C({"src/Binder.cs"}, {"src/Binder.cs": ["Other"]}), UBUSY[UOWN].claim)),
+          (hold(C({"src/Binder.cs"}, {"src/Binder.cs": ["Bind"]}), UBUSY[UOWN].claim),
+           hold(C({"src/Binder.cs"}, {"src/Binder.cs": ["Other"]}), UBUSY[UOWN].claim)),
           ("src/Binder.cs#Bind", None))
 
 
@@ -3203,9 +3324,10 @@ def case_181_inflight_units_a_git_failure_leaves_ever(expect):
     UERR = io.StringIO()
     with contextlib.redirect_stderr(UERR):
         inflight_units(UFAIL, UMETA, [C({"src/Binder.cs", "src/New.cs"})], failing_git, urepo.path)
-    expect.equal("inflight_units: a git failure leaves every file whole, so the owner meets every claim on its files",
-          (UFAIL[UOWN].members, collision(C({"src/Binder.cs"}, {"src/Binder.cs": ["Other"]}), UFAIL[UOWN].claim)),
-          ({}, "src/Binder.cs"))
+    expect.equal("inflight_units: a git failure leaves every file whole, an unknown claim, which meets no claim on its files "
+          "(PB6985)",
+          (UFAIL[UOWN].members, hold(C({"src/Binder.cs"}, {"src/Binder.cs": ["Other"]}), UFAIL[UOWN].claim)),
+          ({}, None))
     expect.equal("... and the unmeasured read is WARNED (a whole file holds nothing, PB4452), never silent",
           ("units not measured" in UERR.getvalue(), hold(C({"src/Binder.cs"}, {"src/Binder.cs": ["Bind"]}), UFAIL[UOWN].claim)),
           (True, None))
@@ -3340,7 +3462,7 @@ def case_186_pb3803_a_policy_with_a_record_dir_regene(expect):
     member_index.current = lambda repo, cache, regen, recorder=None: (cache, regen, recorder(repo, cache) if recorder else None)
     member_index.record = lambda repo, out_dir=None: out_dir
     member_index.note_file_set = lambda text, repo, index, drifted: (DECL_CALLS.append(index()),
-                                                                      {"files": [], "members": {}, "sited": True})[1]
+                                                                      {"files": [], "members": {}})[1]
     try:
         declared_sets(DRY, IndexPolicy.of(DRY / "coord", record_dir=DRY / "made" / "member-index"))("a note")
         declared_sets(DRY, IndexPolicy.of(DRY / "coord"))("a note")
@@ -3360,9 +3482,9 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     # in one directory: a campaign branch (PB90, SPLIT, DECISION) holding F_CAMP; a campaign branch whose worktree a live
     # agent holds; a campaign group dispatched and not yet answered (PB93, in the ledger) holding F_HELD; and the fix
     # lane's clusters on F_CAMP, F_HELD and a free file. Through the real ledger,
-    # inflight_file_sets and held_by_dispatch the one plan finishes each campaign branch ONCE, plans no fix-lane group beside
-    # the branch on its file (the group FOLLOWS the finisher: a successor), holds the dispatched campaign's note and the file's
-    # other notes, and plans the free file's group beside everything.
+    # inflight_file_sets and held_by_dispatch the one plan finishes each campaign branch ONCE, joins the fix-lane group that
+    # only shares the branch's FILE to the finisher by the packing preference (a shared file is no meeting, kb/Work PB6985),
+    # holds the dispatched campaign's note and the member's other notes, and plans the free file's group beside everything.
     CB = TMP / "coord-both"
     CB_REPORTS = CB / "reports"
     CB_REPORTS.mkdir(parents=True)
@@ -3393,8 +3515,8 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
           ([n for g in cb_plan["groups"] for n in g.notes if n in ("PB90", "PB94", "PB93")], cb_groups["PB90"].kind,
            sorted(n for n in cb_plan["waiting"] if n in ("PB94", "PB93", "PB95"))),
           (["PB90"], "finisher", ["PB93", "PB94", "PB95"]))
-    expect.equal("PB3746: the fix lane's group on the file the campaign branch holds joins that finisher (kb/Work PB4396); the "
-          "free file's group is planned beside everything",
+    expect.equal("PB3746, PB6985: the fix lane's group sharing only the FILE the campaign branch holds joins that finisher "
+          "by the packing preference (kb/Work PB4396), never after it; the free file's group is planned beside everything",
           (cb_groups["PB91"] is cb_groups["PB90"], cb_groups["PB90"].after, cb_groups["PB92"].after, "PB92" in cb_plan["waiting"]),
           (True, "", "", False))
 
@@ -3402,7 +3524,7 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     # edits to the same file typically will merge without conflict"). Open external-repository slices reserved
     # WHOLE against every restructuring wave would hold every open step of a campaign behind a file (BinderDriver.cs)
     # the running slices never edit. A group is held by RUNNING work only where a member of one matches a member of the
-    # other (inflight.hold); `collision` stays the rule of GROUPING and of joining a finished branch.
+    # other (inflight.hold), the same rule that groups work and joins a finished branch (kb/Work PB6985).
     expect.equal("hold: only a member of one that matches a member of the other holds; a shared file, a file either side claims "
           "whole, two whole claims, an empty set and a whole note file hold nothing",
           (hold(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"}, {"a.cs": ["T.M"]})),
@@ -3417,9 +3539,6 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     expect.equal("hold: a whole file on one side does not hide a member that meets on another shared file; the first meeting by "
           "name is the label",
           hold(C({"a.cs", "b.cs"}, {"b.cs": ["U.X"]}), C({"a.cs", "b.cs"}, {"a.cs": ["T.M"], "b.cs": ["U.X"]})), "b.cs#U.X")
-    expect.equal("hold vs collision: the same pair meets by collision (one step in a wave) on a whole claim and holds nothing",
-          (collision(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"})), hold(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"}))),
-          ("a.cs", None))
 
 
 def case_188_block(expect):
@@ -3440,12 +3559,16 @@ def case_188_block(expect):
               ((["PB5"], [], {"PB5": [F_BIND + "#Binder.Sync"]}) if held_want else ([], [["PB5"]], {})))
 
 
-def case_189_pb4452_a_finished_branch_on_the_file_is(expect):
-    hf = pw.plan(notes, [on_members(F_BIND, ["Binder.Sync"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
-                 busy={"worktree done (worktree-done)": InFlight({F_BIND}, "worktree-done", finished=FIN)})
-    expect.equal("PB4452: a FINISHED branch on the file is still the group's to continue, whole file or member (PB4396): "
-          "grouping is `collision`'s, the hold is only for running work",
-          ([(g.notes, g.continues) for g in hf["groups"]], hf["waiting"]), ([(["PB5"], ["worktree-done"])], {}))
+def case_189_pb6985_a_finished_branch_is_continued_by_a_shared_member(expect):
+    def finished(members):
+        return pw.plan(notes, [on_members(F_BIND, ["Binder.Sync"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES,
+                       budget_points=100, busy={"worktree done (worktree-done)": InFlight({F_BIND}, "worktree-done",
+                                                                                         finished=FIN, members=members)})
+    expect.equal("PB6985: a FINISHED branch is continued by a group that shares a MEMBER with it, never waited for; one that "
+          "changes the file whole (an unknown claim) or another member of it is no meeting, and the group runs beside it",
+          [([(g.notes, g.continues) for g in hf["groups"]], hf["waiting"])
+           for hf in (finished({F_BIND: frozenset({"Binder.Sync"})}), finished({}), finished({F_BIND: frozenset({"Binder.Bind"})}))],
+          [([(["PB5"], ["worktree-done"])], {}), ([(["PB5"], [])], {}), ([(["PB5"], [])], {})])
     expect.equal("PB4452: no reservation exists: no slice_reservation, SLICE_OWNER, InFlight.reserves, work.slice_file_set, "
           "work.open_slices or work.restructuring to read",
           ([hasattr(inb, n) for n in ("slice_reservation", "SLICE_OWNER")],

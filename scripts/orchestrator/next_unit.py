@@ -1,31 +1,39 @@
 #!/usr/bin/env python3
-"""Choose the orchestrator's next unit deterministically when the last handoff does not name one.
+"""Choose the orchestrator's next unit, and the housekeeping before it, deterministically.
 
-    python scripts/orchestrator/next_unit.py [--operator-handoff FILE] [--handoff FILE] [--last-failed]
-                                             [--last-started ISO] [--repo DIR] [--cluster LEAD ... [--work DIR]]
+    python scripts/orchestrator/next_unit.py [--operator-handoff FILE] [--handoff FILE] [--coord DIR]
+                                             [--cluster LEAD ... [--work DIR]]
 
-Prints JSON {unit, reason}. The order (docs/rearchitecture/DESIGN-orchestrator-loop.md section 3.2), first match wins:
+Prints JSON {unit, reason, housekeeping, ...}. The order (docs/rearchitecture/DESIGN-orchestrator-loop.md section 3.2),
+first match wins:
   0. the OPERATOR's steer (steer.ps1) -> its next_unit; the JSON also carries `"operator": true`, which
      tells the supervisor to consume the steer when it starts the unit. It wins over every unit's handoff (a synthesized
      one included) and every check below, because the operator is the one actor that sees the whole machine. The
      campaign rule does not re-decide it either; a `campaign` steer runs the first --cluster lead.
   1. the handoff carries owner_question            -> owner-question
-  2. the handoff names next_unit                    -> that unit; a wave-type unit (`wave` or `campaign`) names only a WAVE, and with --cluster the campaign rule below decides
-     its lane. A handoff's `enqueue` is honored only while rule 5 finds agent work: the landing and
-     review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 3 to 6
-     and the reason says so
-  3. the repository is dirty or has unpushed commits -> resume
-  4. the last unit failed or ended split, or a branch classified UNLANDED got a commit after the last unit
-     started (an agent of a unit that died)          -> resume
-  5. AGENT WORK for the enqueue unit                 -> enqueue: the landing lane's survey lists a branch WAITING FOR
+  2. DECISION rows of this account's landing-lane survey that need a judgment (`triage`) and that no `decide` unit
+     has already answered at their tip            -> decide, naming the rows in `decision_rows`
+  3. the handoff names next_unit                    -> that unit; a wave-type unit (`wave` or `campaign`) names only a WAVE, and with --cluster the campaign rule below decides
+     its lane. A handoff's `enqueue` is honored only while rule 4 finds agent work: the landing and
+     review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 4
+     and 5 and the reason says so
+  4. AGENT WORK for the enqueue unit                 -> enqueue: the landing lane's survey lists a branch WAITING FOR
      REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to, or a lane attempt STOPPED or ENQUEUED is
      not yet collected (its finisher or reviewer, its leads, its landing record; a survey row STOPPED counts through
      that attempt). The landing lane lands every branch WAITING TO LAND itself, beside whatever unit runs
      (land_lane.py), so a handoff's DONE branches alone start no enqueue unit, unless the lane has no
      current survey (it is not ticking: the enqueue unit's step 3 ticks it).
-  6. otherwise                                       -> wave
+  5. otherwise                                       -> wave
+A unit that failed, ended split or died leaves its branches to these rules: the survey classifies each, the planner
+continues a SPLIT one as a finisher, and the lanes take the finished ones, so no rule re-reads the last unit's outcome.
+HELD (`held`, every choice that has one): the rows a done `decide` unit answered at their tip that are still DECISION
+there. Every answer of that unit changes the row's state (units/decide.md), so a row still there is a failed answer:
+the supervisor says it at every choice and asks the operator through the mailbox, once per row.
+HOUSEKEEPING (`housekeeping`, every choice but an owner question): the survey's LANDED rows, which `prune_worktrees.py
+--apply` deletes once idle, and the DECISION rows a kb/Work note already records ABANDONED, which `--apply --abandon`
+removes. The supervisor runs it before the unit starts; it is a script's work, never a unit's.
 THE CAMPAIGN RULE (--cluster LEAD, repeatable: the CAMPAIGN lane) decides every wave-type choice, from
-rule 2 or rule 6: `campaign` when a lead's cluster has a ready note and the last wave-type unit was not a campaign, so
+rule 3 or rule 5: `campaign` when a lead's cluster has a ready note and the last wave-type unit was not a campaign, so
 campaign waves alternate with fix-lane waves; the ready leads take turns, least recently run first, and the JSON names
 the one chosen in `cluster`. A wave-type choice then carries `campaign` (run | between | waiting | landed | unknown, the
 lane as a whole). With --cluster every choice but an owner question
@@ -40,11 +48,12 @@ publish through ledger_state.py and the attended session publishes.)
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import datetime as dt
 import json
 import pathlib
-import subprocess
 import sys
+from typing import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -55,34 +64,6 @@ import work  # noqa: E402  (cluster_order: the one reader of cluster: and blocke
 from standard_streams import ensure_utf8  # noqa: E402
 
 WAVE_TYPES = ("wave", "campaign")
-def git(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8",
-                          errors="replace")
-
-
-def repo_state(repo: pathlib.Path) -> str:
-    dirty = coord.porcelain_work(git(repo, "status", "--porcelain").stdout.splitlines())
-    if dirty:
-        return f"{len(dirty)} uncommitted path(s) in {repo}"
-    ahead = git(repo, "rev-list", "--count", "@{u}..HEAD").stdout.strip()
-    if ahead and ahead != "0":
-        return f"{ahead} unpushed commit(s) in {repo}"
-    return ""
-
-
-def fresh_unlanded(repo: pathlib.Path, since: dt.datetime) -> list[str]:
-    import prune_worktrees  # noqa: PLC0415  (classifies against origin/main by content; no fetch here)
-    fresh = []
-    for b in git(repo, "branch", "--format=%(refname:short) %(committerdate:iso-strict)").stdout.splitlines():
-        name, _, when = b.partition(" ")
-        if name != "main" and when and dt.datetime.fromisoformat(when) > since:
-            fresh.append(name)
-    if not fresh:
-        return []
-    # the repository it listed, never prune_worktrees' default (a supervisor under test reads a scratch
-    # one); ONE graph for every fresh branch, never a merge-base per branch
-    names, graph = prune_worktrees.main_names(repo), prune_worktrees.branch_graph(fresh, repo)
-    return [b for b in fresh if prune_worktrees.classify(b, names, graph, repo)[0] == "UNLANDED"]
 
 
 def unit_history(cdir: pathlib.Path) -> list[dict]:
@@ -240,15 +221,94 @@ def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: s
             "reason": f"campaign {lead}: {len(ids)} ready note(s): {', '.join(ids[:6])}{handoff}", "campaign": "run"}
 
 
-def base_choice(h: dict, cdir: pathlib.Path, repo: pathlib.Path, last_failed: bool,
-                last_started: dt.datetime | None) -> dict[str, str]:
-    """Rules 2 to 6: the unit, before the campaign rule decides the lane of a wave-type one.
+#: The unit that answers the DECISION rows `triage` cannot decide (units/decide.md).
+DECIDE = "decide"
+
+
+@dataclasses.dataclass(frozen=True)
+class Triage:
+    """THE one reading of a landing-lane survey's own rows for the chooser. Every DECISION row of this account is in
+    exactly one of `decide`, `abandon`, `finisher` and `answered`; a foreign row (another account's, or one whose owner
+    cannot be read) is in none."""
+    decide: list[str]      # `branch@tip` of each row that needs a judgment: the `decide` unit's input
+    abandon: list[str]     # branches a kb/Work note records ABANDONED: `prune_worktrees.py --apply --abandon`
+    finisher: list[str]    # branches a finisher answers (the planner's or the review lane's): no decision to make
+    answered: list[str]    # `branch@tip` a done `decide` unit already had at this tip and whose answer changed
+                           # nothing: never asked again, named in every choice (`held`), escalated to the operator
+    landed: int            # LANDED rows: `prune_worktrees.py --apply` deletes each once it is idle
+
+
+def row_key(row: dict) -> str:
+    """A row at its tip: a decision answers the branch AS IT WAS, so a commit since makes it a new question."""
+    return f"{row.get('name')}@{row.get('tip') or ''}"
+
+
+def answered_keys(history: list[dict]) -> set[str]:
+    """The `branch@tip` keys every `decide` unit that ended `done` was given (units.jsonl `decision_rows`). A failed
+    or killed unit answered nothing, so its rows are asked again."""
+    return {k for r in history if r.get("unit") == DECIDE and r.get("handoff_outcome") == "done"
+            for k in r.get("decision_rows") or []}
+
+
+def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]], dict[str, str]]) -> Triage:
+    """Sort the survey's own rows. `abandoned(branches)`: prune_worktrees.abandon_records over the register, asked
+    once for every DECISION branch."""
+    own = [r for r in rows if not r.get("foreign")]
+    decisions = [r for r in own if r.get("state") == "DECISION"]
+    recorded = abandoned([r["name"] for r in decisions]) if decisions else {}
+    out: dict[str, list[str]] = {"decide": [], "abandon": [], "finisher": [], "answered": []}
+    for r in decisions:
+        if r["name"] in recorded:
+            out["abandon"].append(r["name"])
+        elif r.get("finisher"):
+            out["finisher"].append(r["name"])
+        elif row_key(r) in answered:
+            out["answered"].append(row_key(r))
+        else:
+            out["decide"].append(row_key(r))
+    return Triage(**out, landed=sum(r.get("state") == "LANDED" for r in own))
+
+
+def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Path,
+                  now: dt.datetime | None = None) -> tuple[Triage | None, str]:
+    """`triage` of the landing lane's current survey, or (None, why) when the lane has none younger than
+    land_lane.SURVEY_MAX_AGE_MIN: rows read from an old survey would decide branches as they no longer are."""
+    import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset)
+    import prune_worktrees  # noqa: PLC0415  (abandon_records: the one reader of an ABANDONED record)
+    lane = land_lane.view(cdir)
+    age = lane.survey_age_min(now)
+    if age is None or age > land_lane.SURVEY_MAX_AGE_MIN:
+        return None, ("the landing lane has no survey" if age is None else f"the landing lane's survey is {age:.0f} min old")
+    return triage(lane.rows, answered_keys(history),
+                  lambda names: prune_worktrees.abandon_records(names, work_dir)), ""
+
+
+def housekeeping(t: Triage | None) -> dict:
+    """What the supervisor runs before the unit (`prune_worktrees.py --apply [--abandon B ...]`), or {} for nothing."""
+    if t is None or not (t.landed or t.abandon):
+        return {}
+    return {"landed": t.landed, "abandon": t.abandon}
+
+
+def decide_choice(t: Triage | None) -> dict | None:
+    """Rule 2: a `decide` unit for the rows `triage` could not decide, else None."""
+    if t is None or not t.decide:
+        return None
+    left = f"; {len(t.answered)} answered before, still DECISION, held for the operator" if t.answered else ""
+    return {"unit": DECIDE, "reason": f"{len(t.decide)} DECISION row(s) need a judgment: {', '.join(t.decide[:6])}{left}",
+            "decision_rows": t.decide}
+
+
+def base_choice(h: dict, cdir: pathlib.Path, t: Triage | None) -> dict:
+    """Rules 2 to 5: the unit, before the campaign rule decides the lane of a wave-type one.
 
     A handoff's `enqueue` is a REQUEST, not an order: `enqueue` is the one unit whose work the lanes
-    own (the landing lane lands and the review lane reviews, beside whatever unit runs), so rule 2 honors the name only
-    while `enqueue_work` (rule 5's one reader) finds work no lane owns. Otherwise the choice falls through to rules 3
-    to 6 and says so: a handoff that names `enqueue` to wait for a merge does not chain one enqueue unit after
+    own (the landing lane lands and the review lane reviews, beside whatever unit runs), so rule 3 honors the name only
+    while `enqueue_work` (rule 4's one reader) finds work no lane owns. Otherwise the choice falls through to rules 4
+    and 5 and says so: a handoff that names `enqueue` to wait for a merge does not chain one enqueue unit after
     another while the waves and campaigns wait."""
+    if decided := decide_choice(t):
+        return decided
     named = h.get("next_unit")
     if named and named != "enqueue":
         return {"unit": named, "reason": "named by the last handoff: " + h.get("next_unit_reason", "")}
@@ -256,36 +316,21 @@ def base_choice(h: dict, cdir: pathlib.Path, repo: pathlib.Path, last_failed: bo
     if named and landing:
         return {"unit": "enqueue", "reason": "named by the last handoff: " + h.get("next_unit_reason", "") + "; "
                                              + landing["reason"]}
-    choice = after_handoff(h, repo, last_failed, last_started, landing)
+    choice = landing or {"unit": "wave", "reason": "nothing pending"}
     if named:
         choice["reason"] = ("the last handoff named enqueue for work the lanes own (a merge to wait for, a branch to "
                             "land or review), so no enqueue unit runs; " + choice["reason"])
     return choice
 
 
-def after_handoff(h: dict, repo: pathlib.Path, last_failed: bool, last_started: dt.datetime | None,
-                  landing: dict[str, str] | None) -> dict[str, str]:
-    """Rules 3 to 6; `landing` is rule 5's verdict from `enqueue_work`."""
-    state = repo_state(repo)
-    if state:
-        return {"unit": "resume", "reason": state}
-    if last_failed or h.get("outcome") in ("split", "failed"):
-        return {"unit": "resume", "reason": "the last unit failed or ended split"}
-    if last_started:
-        fresh = fresh_unlanded(repo, last_started)
-        if fresh:
-            return {"unit": "resume", "reason": "unlanded branches from the last unit: " + ", ".join(fresh)}
-    return landing or {"unit": "wave", "reason": "nothing pending"}
-
-
 def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
-    """Rule 5: an `enqueue` unit only for what its agents (or its clerk and records) must do — the landing lane lands
+    """Rule 4: an `enqueue` unit only for what its agents (or its clerk and records) must do — the landing lane lands
     the branches WAITING TO LAND itself (land_lane.agent_work), and the review lane reviews the branches
     WAITING FOR REVIEW and finishes the CONFLICT stops (review_lane.agent_work: only its holds, or its own work while it
     is not ticking, reach the unit). DONE branches in a handoff start one
     only while the lane has no survey younger than land_lane.SURVEY_MAX_AGE_MIN: the lane is not ticking, and the
     enqueue unit's step 3 ticks it."""
-    import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset: only rule 5 needs them)
+    import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset: only rules 2 and 4 need them)
     import review_lane  # noqa: PLC0415  (and the review lane's holds: what its agents could not do)
     work = land_lane.agent_work(cdir)
     reasons = [*work.reasons, *review_lane.agent_work(cdir)]
@@ -298,22 +343,34 @@ def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
     return None
 
 
-def choose(handoff: dict | None, cdir: pathlib.Path, repo: pathlib.Path, now: dt.datetime, last_failed: bool,
-           last_started: dt.datetime | None,
+def choose(handoff: dict | None, cdir: pathlib.Path, now: dt.datetime,
            clusters: list[str] | None = None, work_dir: pathlib.Path = work.WORK,
            operator: dict | None = None) -> dict:
     h = handoff or {}
     history = unit_history(cdir)
+    if h.get("owner_question") and not (operator and operator.get("next_unit")):
+        return {"unit": "owner-question", "reason": "the last handoff asks the owner"}
+    t, unread = survey_triage(cdir, history, work_dir)
+    choice = pick(h, cdir, t, clusters, work_dir, operator, history, now)
+    choice["housekeeping"] = housekeeping(t)
+    if t is not None and t.answered:
+        choice["held"] = t.answered
+    if unread:
+        choice["survey"] = unread + ": no DECISION row read, no housekeeping"
+    return choice
+
+
+def pick(h: dict, cdir: pathlib.Path, t: Triage | None, clusters: list[str] | None, work_dir: pathlib.Path,
+         operator: dict | None, history: list[dict], now: dt.datetime) -> dict:
+    """Rules 0 and 2 to 5, then the campaign rule (rule 1, the owner question, is `choose`'s)."""
     if operator and operator.get("next_unit"):
-        # Rule 0: the operator's steer names the unit itself, so neither rules 1-6 nor the campaign rule re-decide it.
+        # Rule 0: the operator's steer names the unit itself, so neither rules 1-5 nor the campaign rule re-decide it.
         choice = {"unit": operator["next_unit"], "reason": "the operator: " + operator.get("next_unit_reason", ""),
                   "operator": True}
         if choice["unit"] == "campaign" and clusters:
             choice["cluster"] = clusters[0]  # a steer names no lead: it runs the first (`-Unit campaign` is a steer)
-    elif h.get("owner_question"):
-        return {"unit": "owner-question", "reason": "the last handoff asks the owner"}
     else:
-        choice = base_choice(h, cdir, repo, last_failed, last_started)
+        choice = base_choice(h, cdir, t)
     only = campaign_only(cdir)
     if not clusters:
         if only is not None and choice["unit"] in WAVE_TYPES and not choice.get("operator"):
@@ -347,9 +404,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--operator-handoff", help="the operator's steer, handoff.operator.json, already validated by the "
                     "supervisor against handoff.schema.json (absent or unreadable = none)")
     ap.add_argument("--handoff", help="the last unit's handoff.json (absent or unreadable = none)")
-    ap.add_argument("--last-failed", action="store_true")
-    ap.add_argument("--last-started", help="ISO time the last unit started")
-    ap.add_argument("--repo", default=str(coord.REPO))
     ap.add_argument("--coord")
     ap.add_argument("--now")
     ap.add_argument("--cluster", action="append", default=[],
@@ -363,9 +417,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     handoff, operator = read_handoff(a.handoff), read_handoff(a.operator_handoff)
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
-    started = dt.datetime.fromisoformat(a.last_started) if a.last_started else None
-    print(json.dumps(choose(handoff, coord.coord_dir(a.coord), pathlib.Path(a.repo), now, a.last_failed, started,
-                            a.cluster, pathlib.Path(a.work), operator)))
+    print(json.dumps(choose(handoff, coord.coord_dir(a.coord), now, a.cluster, pathlib.Path(a.work), operator)))
     return 0
 
 

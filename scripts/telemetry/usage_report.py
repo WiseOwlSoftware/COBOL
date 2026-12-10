@@ -63,6 +63,29 @@ def events(files):
                             yield a
 
 
+def total_cost(files, account=None, since=None, until=None):
+    """(events, cost in USD, events with no readable time) of the `api_request` events in `files`, one account's only when
+    `account` is given, and only those whose `event.timestamp` falls in [since, until] when either is given (timezone-aware
+    datetimes); an event with no readable time is then left out and counted in the third figure."""
+    n, usd, untimed = 0, 0.0, 0
+    for a in events(files):
+        if account is not None and str(a.get(ACCOUNT_ATTR) or "-") != account:
+            continue
+        if since is not None or until is not None:
+            try:
+                at = datetime.datetime.fromisoformat(str(a.get("event.timestamp")).replace("Z", "+00:00"))
+            except ValueError:
+                untimed += 1
+                continue
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=datetime.timezone.utc)
+            if (since is not None and at < since) or (until is not None and at > until):
+                continue
+        n += 1
+        usd += num(a.get("cost_usd"))
+    return n, usd, untimed
+
+
 def main(argv):
     only = None
     if "--account-uuid" in argv:
