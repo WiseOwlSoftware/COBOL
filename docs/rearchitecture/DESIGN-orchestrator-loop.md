@@ -1366,9 +1366,10 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    This replaces kb/Work PB3381's "land the clean links as they come" for same-file chains; the history of PB3381,
    PB3670 and PB3704 is in the DEVLOG.
 5. **Model per group** from `model_rules.json`: Opus when the primary file or a code site matches a design-heavy
-   pattern (`/Oo/`, `.g4`, `Frontend/Grammar/`), a note's area matches (`oo`, `grammar`), a note's body says a
-   design question is open, or a note already appears in two reports while still open (a note that fails twice is a
-   task-spec problem, PB1981); else Sonnet. Fable is never a value. The reason is printed per group.
+   pattern (`/Oo/`, `.g4`, `Frontend/Grammar/`), a note's area matches (`oo`, `grammar`), or a note's body says a
+   design question is open; else Sonnet. A note's examination (item 10) may name `retry_model:`, which raises the
+   group's model when it ranks higher in `routing.allowed` (cheapest first): a retry follows a written diagnosis, so the
+   diagnosis, never a count of attempts, picks the retry's model. Fable is never a value. The reason is printed per group.
 6. **Cost**: tokens per group = `per_group + per_note × notes` for its model, converted to points with
    `tokens_per_point`; each group's landing at `landing_tokens` on Opus (the enqueue unit's turns per branch, kb/Work
    PB3023; seeded at the retired lander's cost over its five-group train). Groups are taken in rank
@@ -1406,6 +1407,24 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    until 2026-10-27 and held every note that recorded an approval the owner gave in the Mythos session, the
    owner-approved wrong-answer fix PB3869 among them (kb/Work PB3941). First case: PB2118, R1's authorship (R69
    section 4).
+10. **A note that failed is examined before it is retried** (kb/Work PB6983; the owner, 2026-12-09: "one failure should
+   be diagnosed before retrying"). A note's FAILED ATTEMPTS (`groups.failed_attempts`) are the reports that name it,
+   as the lead or as a rider of the group, over every report (an abandoned branch's included), less those whose work
+   is still on its way to main (`going_on`: the branch IN FLIGHT by its own lifecycle, `owned`; its gate running; or
+   a finished or READY report on a branch neither landed nor abandoned, which awaits its train, review or landing, so
+   a review finisher answering FINDINGS continues the attempt). A SPLIT or gate-ended report stopped short: its
+   finisher is a retry. A NOT STARTED report (`progress.answer_orphans`, a dispatch whose runner died before it began)
+   attempted nothing and is no attempt (`reports.NEVER_STARTED`). The planner asks only about a
+   note still open, so a report whose branch landed counts too: it landed a half and left the rest. When they reach
+   `wave.examine_after_failed_attempts` (1) and exceed the attempts the note's newest EXAMINATION answered, the note is
+   planned in no arm: `plan_held` decides it over the leads before any arm runs (`examine_wait`), a fresh cluster, a
+   half note, a finisher, a rider and an absorbed group alike, and a branch unit carrying it waits whole. An examination
+   is a line `examined_attempts: N` at the start of a line in the note or one of its addenda (`clusters.examination`;
+   an addendum carries no frontmatter), optionally with `retry_model: <a routing.allowed model>` in the same file;
+   the most attempts answered wins. The attended session writes it, as `kb/Work/<id>/<yyyy-mm-dd>-examined.md`, after
+   reading the failed reports: the cause, and the bounded remainder for a half landing. The note waits with the reason
+   `examine: attempted N time(s) without landing`, and the plan prints an `EXAMINE` line naming every such note. One
+   more failure stops it again. A `retry_model` outside `routing.allowed` holds the note, naming the value.
 
 Measured on 2026-10-04 against the repository after train 1015 (budget 3 points): eight groups in two trains,
 finishers first (PB244 from wave 1013's split, PB480 and PB1112 from wave 1013's not-started pair, PB1940 from

@@ -1,6 +1,6 @@
 """A GROUP OF A WAVE(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): its shape (Group:
 its kind, notes, primary file and claim, letter, successor link, tier), the model and the cost it is planned at
-(choose_model, group_cost, landing_cost; model_rules.json), the instruction a finisher or a continuation is given
+(choose_model, group_cost, landing_cost; model_rules.json), the failed attempts at a note (failed_attempts), the instruction a finisher or a continuation is given
 (finisher_pred, continuation_pred, branch_resume, replay_clause), the standing requirements of the campaigns its notes
 belong to (group_requirements), and its rendering as a groups.json entry and a spec body (as_group_json,
 body_of, sites_text, unpartitioned, title_of), the format make_dispatch_specs.py reads.
@@ -15,7 +15,7 @@ import dataclasses
 import pathlib
 import re
 import sys
-from typing import TYPE_CHECKING, Any, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, Sequence
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))
 import coord  # noqa: E402  (agent_model: the implementer's default model, from its agent definition)
 import work  # noqa: E402  (tier_rank: the one tier order)
-from reports import Report  # noqa: E402
+from reports import NEVER_STARTED, Report  # noqa: E402
 from inflight import Claim  # noqa: E402
 from clusters import Note, cluster_claim  # noqa: E402
 from once_rule import without_repeats  # noqa: E402  (a pred states each sentence once: Group.absorb, join_preds)
@@ -132,31 +132,52 @@ def letters():
         yield s
 
 
-def attempts(nid: str, reports: list[Report]) -> int:
-    return sum(1 for r in reports if nid in r.notes)
+def failed_attempts(nid: str, reports: Iterable[Report], live: Callable[[Report], bool]) -> int:
+    """The failed attempts at a note (kb/Work PB6983): the reports naming it, as lead or as a rider of the group, that
+    ended without landing its remaining work. Its caller asks only about a note that is still open, so a report whose
+    branch landed counts too (a half landing). A NOT STARTED report (progress.answer_orphans: a queued dispatch whose
+    runner died before it began, no worktree, branch or work) attempted nothing, so it has nothing to diagnose and is no
+    attempt. `live(report)`: the report's work is still on its way to main (plan_wave.going_on), which is no attempt yet."""
+    return sum(1 for r in reports if nid in r.notes and r.status != NEVER_STARTED and not live(r))
 
 
-def choose_model(g: Group, notes: dict[str, Note], reports: list[Report], rules: dict[str, Any]) -> tuple[str, str]:
-    rt = rules["routing"]
-    ow = rt["opus_when"]
+
+def design_route(g: Group, notes: dict[str, Note], ow: Mapping[str, Any]) -> str | None:
+    """Why `routing.opus_when` sends the group to Opus, or None."""
     for f in [g.file, *g.files]:
         for pat in ow["file_patterns"]:
             if f and pat in f:
-                return "opus", f"design-heavy file {f} ({pat})"
+                return f"design-heavy file {f} ({pat})"
     for nid in g.notes:
         n = notes[nid]
         for pat in ow["area_patterns"]:
             if re.search(pat, n.area, re.I):
-                return "opus", f"{nid} area {n.area}"
+                return f"{nid} area {n.area}"
         for pat in ow["body_patterns"]:
             if re.search(pat, n.body):
-                return "opus", f"{nid}: an open design question ({pat})"
-        if attempts(nid, reports) >= ow["failed_attempts_at_least"]:
-            return "opus", f"{nid} already attempted {attempts(nid, reports)} times without landing"
-    model = coord.agent_model("cobol-implementer")
-    if model not in rt["allowed"]:
-        raise SystemExit(f"⛔ the model of .claude/agents/cobol-implementer.md, {model!r}, is not in model_rules.json routing.allowed")
-    return model, "default"
+                return f"{nid}: an open design question ({pat})"
+    return None
+
+
+def choose_model(g: Group, notes: dict[str, Note], rules: dict[str, Any]) -> tuple[str, str]:
+    """The group's model and why: Opus where `routing.opus_when` routes it, else the implementer's default; raised to the
+    `retry_model` a note's written diagnosis names when that one ranks higher in `routing.allowed` (cheapest first). A
+    retry follows a diagnosis (kb/Work PB6983), so the diagnosis, never a count of attempts, decides the retry's model."""
+    rt = rules["routing"]
+    allowed = rt["allowed"]
+    if why := design_route(g, notes, rt["opus_when"]):
+        model = "opus"
+    else:
+        model, why = coord.agent_model("cobol-implementer"), "default"
+        if model not in allowed:
+            raise SystemExit(f"⛔ the model of .claude/agents/cobol-implementer.md, {model!r}, is not in model_rules.json routing.allowed")
+    for nid in g.notes:
+        if retry := notes[nid].retry_model:
+            if retry not in allowed:   # the planner holds such a note (plan_wave.examine_wait): reaching here is a bug
+                raise SystemExit(f"⛔ {nid}'s examination names retry_model {retry!r}, not in model_rules.json routing.allowed")
+            if allowed.index(retry) > allowed.index(model):
+                model, why = retry, f"{nid}'s examination names retry_model {retry}"
+    return model, why
 
 
 def group_cost(model: str, n_notes: int, rules: dict[str, Any]) -> float:
