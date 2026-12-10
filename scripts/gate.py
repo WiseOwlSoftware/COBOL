@@ -122,7 +122,7 @@ from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import AUDITS_VERDICT, audit_shape_main  # noqa: E402
 from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, VERDICT, Outcome  # noqa: E402
-from gate_host import BESIDE, Host, Spawn, _no_slot  # noqa: E402
+from gate_host import BESIDE, CAPTURE_CPU, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
 from gate_reuse import Carry, PassCarry  # noqa: E402
 import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
@@ -550,11 +550,12 @@ class Gate:
         preflown = {a: tuple(c) for a, c in (out.preflight.get("classes") or {}).items()}
         listings: dict[str, Counter] | None = None
         plan: dict[str, Path | None] = {asm: None for asm in todo}
-        # ⭐ THE PROGRAM DIFFERENTIAL (scripts/gate_differential.py; DESIGN-test-build-ci.md §3.14.13). When
-        # a pass set stands at this tree's harness key, the Conformance host's plan is DEFERRED: the other hosts start now,
-        # and in its own thread the capture (only the compiles the capture store does not hold) decides which of its cases
-        # are carried. When none stands, the capture runs BESIDE the hosts and the pass this gate records leaves the set.
-        # Anything it cannot read leaves the whole population to run.
+        # ⭐ THE PROGRAM DIFFERENTIAL (scripts/gate_differential.py; DESIGN-test-build-ci.md §3.14.13). The Conformance
+        # host's plan is DEFERRED: the other hosts start now, and in its own thread the capture (the compiles the capture
+        # store does not hold, made through the compiled-program store its host then hits: one compile of each program)
+        # decides which of its cases are carried; when no pass set stands at this tree's harness key it
+        # carries none, and the pass this gate records leaves the set. Anything it cannot read leaves the whole population
+        # to run.
         asm_d = gate_differential.ASSEMBLY
         selection: list[gate_differential.Selection] = []   # set by whichever thread made it
         prepared: gate_differential.Prepared | None = None
@@ -586,14 +587,14 @@ class Gate:
                 return self._finish(out, run, NOT_RUN_CAUSES["population"].verdict,
                                     f"the population could not be listed: {e}", 2)
             plan = self.legs.plan(out, run, listings, carry, todo, preflown)
-        if prepared is not None and prepared.passed is not None and asm_d in plan:
+        if prepared is not None and asm_d in plan:
             retry = plan[asm_d]
 
             def conformance_plan() -> Path | None | object:
                 """Conformance's plan, in its host thread: its retry (or whole run) when nothing is carried, else the cases
                 neither an earlier run nor the differential passed (`Legs.plan` over the one Carry)."""
                 sel = differential(self.say)
-                if sel is None:
+                if sel is None or not sel.carried:
                     return retry
                 merged = self._with_differential(carry, sel)
                 kept, runs = dict(out.carried), list(out.composed_from)
@@ -603,12 +604,6 @@ class Gate:
                     sel.carried.clear()   # `Legs.plan` dropped every carried pass of a host red in an earlier run
                 return one.get(asm_d, Legs.NO_HOST)
             plan[asm_d] = conformance_plan
-        elif prepared is not None:
-            def capture_beside() -> tuple[list[str], list[str]]:
-                lines: list[str] = []
-                differential(lines.append)
-                return [], lines
-            self._beside(out, "differential_capture", capture_beside)
         if out.tooling:
             self._beside(out, "post_build_self_tests", lambda: self.host.built_self_tests(spawn))
         first = self.legs.first(out, run, self.previous_run(run))
@@ -633,6 +628,8 @@ class Gate:
                                 f"the population could not be listed: {e}", 2)
         if selection:
             out.differential = selection[0].record()
+            if (capture_cpu := self.host.cpu.get(CAPTURE_CPU)) is not None:
+                out.differential["capture_cpu_s"] = capture_cpu
             # the one Carry the population check composes: an earlier run's passes and the cases the differential carried
             carry = self._with_differential(carry, selection[0])
         self.legs.check_populations(out, listings, run, carry, todo)
