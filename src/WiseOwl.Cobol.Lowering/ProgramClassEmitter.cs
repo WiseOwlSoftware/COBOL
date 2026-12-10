@@ -55,7 +55,7 @@ internal sealed class ProgramClassEmitter
         _owner.BeginUnit(w, data, unit.Places, unit.Parent,
             ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent),
                 outerClass: unit.Parent is { } parent ? QualifiedClassName(parent) : null),
-            QualifiedClassName(unit));
+            QualifiedClassName(unit), referenceBridges: ReferenceBridges(unit));
         var places = _owner.Current.Places;
 
         // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a
@@ -298,6 +298,15 @@ internal sealed class ProgramClassEmitter
         var getter = new MethodRef(declaring, "get_" + bridge.MemberClrName, [], Flag, false, 0, MethodRole.Getter, [], false);
         return b.Stamp(new PropertyDecl(bridge.MemberClrName, Flag, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(b.Call(getter, receiver)))));
     }
+
+    /// <summary>The members of <paramref name="unit"/>'s class that alias a containing program's storage by reference (<see cref="GlobalBridge"/>'s <c>ref</c> form): every
+    /// GLOBAL bridge but a formal's presence and a cell, each read and written by the unit's code as the variable its getter returns.</summary>
+    internal static IReadOnlySet<string> ReferenceBridges(BoundUnit unit) =>
+        unit.Bridges.Where(bridge => IsByReference(bridge.Kind)).Select(bridge => bridge.MemberClrName).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Whether a bridge of <paramref name="kind"/> aliases its member by reference: every member that holds storage; a presence is a <c>bool</c> computed per read
+    /// and a cell a <c>StorageCell</c> object, both aliased by value.</summary>
+    private static bool IsByReference(CallBridgeKind kind) => kind is not (CallBridgeKind.Presence or CallBridgeKind.Cell);
 
     /// <summary>⛔ A GLOBAL ITEM'S BRIDGE IN A CONTAINED PROGRAM (ISO §2023:13.18.27.4 GR2: the storage stays the containing program's, the name is visible in the contained one;
     /// kb/Work PB1009, PB4320, PB6902): a property of the contained program's class over the declaring program's member of the same name, reached through the bridge's anchor.
