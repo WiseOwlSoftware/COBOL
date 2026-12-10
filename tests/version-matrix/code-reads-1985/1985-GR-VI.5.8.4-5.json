@@ -2,62 +2,49 @@
  "rule-id": "1985-GR-VI.5.8.4-5",
  "rule-digest": "8e25b2a72335",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-014",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-001",
   "sources": {
-   "reader": "033c718f66fa8327f6c6097812f1d6775bf39f1061001634aaebd3db3ff0ac86",
-   "refuter": "4e2defe6b916e6fb79a025d09c8420aa472c43d66af8d98ecc224e3e85cee037"
+   "reader": "ed6d97fa5d7f91ddd087fcf69da905703d27aa1ecbc67d77ddd308f139a2e790",
+   "refuter": "0c4846679b5d0f8a2e19e4c89223d3e297601201c422d556162e9d90c1effff7"
   },
   "imported": {
-   "reader": "54f9034e003d595d61be776f6f851b0fb2ad8c752a75fa8101d34d56249b05ad",
-   "refuter": "fe6a22915f9367337c6900245fb135162f1a8b2f9fdf2aa0080e19135e0a17c1"
+   "reader": "ffedc76ba9b0829ca42721929a302a23fcdc1de6f7dc3faaf33331350ff79073",
+   "refuter": "c503bd943dc8bac82c2a7d6307550d1aeaa60ceee1a723a5e48b541df3a4f859"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.8.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, a record description holding a format 2 OCCURS under an FD or SD whose RECORD clause has VARYING makes the records variable length, and when the RECORD clause has no DEPENDING ON, WRITE, REWRITE and RELEASE size the record from the current value of the OCCURS data-name-1, for sequential, relative and indexed files, with data-name-1 inside or outside the record.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RewriteLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#LengthExpr; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#OdoExtent",
+  "requirement": "At 1985, a record containing an OCCURS DEPENDING ON table, of a file or sort-merge description whose RECORD clause has VARYING without DEPENDING ON, is variable length and each WRITE, REWRITE or RELEASE transfers the record at the length given by the ODO object's current value (sequential, relative and indexed files, the sort file, and WRITE FROM where the FROM move sets the object).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#RewriteLengthArg; src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#SendImage; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#LengthExpr; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#OdoExtent; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs (FileRegister call, ctx.Data.DialectLevel) -> src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
-    "switches": "the connector's edition: CLOSE WITH LOCK behaviour and the default file-sharing posture (DialectBehavior.FileSharingFacility, CloseWithLockLocksFileConnector); it does not touch the record length",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize sets BoundsEnforced for a format 3 (CONTAINS x TO y) clause only; a VARYING clause is BoundsEnforced at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ReleaseFloor",
+    "switches": "85 format 3 keyed/sort files send no shorter than the specified minimum; null for a VARYING clause, so inert on this rule's path",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Grepped SequentialIoEmitter.cs for VaryingLengthArg|DialectLevel|Edition.|EditionContext and the runtime for dialectLevel/edition: the only edition reads on the WRITE/REWRITE path are the connector registration's edition and DialectBehavior.SelectWhenOnlyForFilePhraseStatements, neither of which sizes the record.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1c20_odo_record_varying_no_depending covers sequential WRITE, REWRITE (00 and 44) and RELEASE with data-name-1 inside the record; relative and indexed files, WRITE FROM, data-name-1 outside the record, a zero-occurrence record and the WRITE after a failed OPEN are not exercised.",
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior in SequentialIoEmitter.cs, WriteEmitter.cs, KeyedIoEmitter.cs, RecordAreaImage.cs, SortEmitter.cs, FileModel.cs: only the format-3 BoundsEnforced/ReleaseFloor arms, which a VARYING clause does not take.",
+  "behaviour-differs-by-edition": "no: a RECORD VARYING file without DEPENDING ON sends the record image at its current ODO extent at every edition.",
+  "witnesses-cover": "part: l1c20 covers sequential WRITE/REWRITE and RELEASE; not exercised by it: relative and indexed files, indexed REWRITE at a changed length, WRITE FROM setting the ODO object.",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/odo5.cob",
-    "printed": "R1[2][2AB] R2 00 R3[4][4WXYZ] R4[5][5PQRST] X1[A3abc] X2[B1z] X3[A6abcdef]",
-    "expected": "relative and indexed: each record written and rewritten at 1+RN (2+XN) bytes; WRITE FROM sets RN through the receiving maximum and writes 5 bytes"
-   },
-   {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/odo5.cob",
-    "printed": "odo5s.dat bytes: 03 00 00 00 4c 4d 4e 01 00 00 00 4f",
-    "expected": "data-name-1 WN in Working-Storage: records of 3 and 1 bytes"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/odo6.cob",
-    "printed": "odo6-missing.dat bytes: 01 00 00 00 30 07 00 00 00 36 41 42 43 44 45 46 (FN=0 writes 1 byte, FN=6 writes 7)",
-    "expected": "zero occurrences: fixed part only; maximum: 7"
+    "file": "<tree>/conformance-suite/cases/13.18.38-OCCURS/l1c20_odo_record_varying_no_depending.cob",
+    "printed": "EXPECT: MATCH (W 2/4/7, G 2/3/5, RW2=44)",
+    "expected": "as the .out"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/odo6.cob",
-    "printed": "DECL 35 / OPEN 35 / DECL 48 / WRITE 48",
-    "expected": "failed OPEN INPUT of a missing file, then WRITE on the unopened connector: status 48 and the declarative runs"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/odo7.cob",
-    "printed": "COBOL1547 'UNBOUNDED' is not an integer literal (plus cascade COBOL0850 OCCURS 0 TO 0); COBOL0900 OCCURS DYNAMIC requires COBOL-2014",
-    "expected": "later editions' OCCURS forms refused at 85 (UNBOUNDED is an ordinary word in 1985)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-001/src/odo1.cob",
+    "printed": "RW 00 RW 00 RRW 00; R 03 [2AA]; R 04 [3BBB]; XW 00 XW 00 XRW 00; X 03 [K1X]; X 08 [K2ZZZZZZ]; WF 00; W 03 [2PQ]",
+    "expected": "relative WRITE at 3 and 6, REWRITE at ODO 3 -> length 4; indexed WRITE at 3, REWRITE at ODO 6 -> length 8; WRITE FROM sets ODO 2 -> length 3"
    }
   ],
   "citations": [
@@ -66,7 +53,7 @@
     "check": "OK  §1985:VI.5.8.4 GR5  (5.8.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "With no RECORD DEPENDING item, VaryingLengthArg yields null and the runtime takes the record image at its current ODO extent (LengthExpr), so the length written is the OCCURS count at the statement for every organization. The connector's edition argument governs sharing and CLOSE WITH LOCK, not the record size.",
+  "notes": "VaryingLengthArg returns null without RECORD DEPENDING, and the runtime takes the length of the record image, which RecordAreaImage builds at the ODO extent current at the statement; every organization and RELEASE route through it. Read-back with a DEPENDING ON file shows the lengths written.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -79,26 +66,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.5.8.4-5",
   "refutation": "UPHELD",
-  "classes": "c,e",
-  "evidence": "rv1.cob at --std 85: SD with RECORD IS VARYING IN SIZE FROM 2 TO 6 and an ODO record, no DEPENDING; RELEASE of records with SN=3,0,4 through SORT ... GIVING a VARYING FD, then OPEN EXTEND and WRITE of a second fixed 01 record (PIC X(3)). rv1.out bytes: 02 00 00 00 'A0' / 06 00 00 00 'B4wxyz' / 05 00 00 00 'C3abc' / 03 00 00 00 'XYZ': every record sized from the OCCURS count at RELEASE, kept through SORT, and the other 01 record written at its own size. Reader's probes already covered relative, indexed, outside data-name-1, zero occurrences and a failed OPEN. cite.py: OK §1985:VI.5.8.4 GR5.",
+  "classes": "a,e,f",
+  "evidence": "Probe odA.cob at --std 85: sequential VARYING 2 TO 10 without DEPENDING: ODO object 0 writes a 2-byte record, 8 writes 10, a second fixed 01 (PIC X(4)) writes 4, then ODO 1 writes 3 (read back with a DEPENDING ON file: 02 [00], 10 [08QQQQQQQQ], 04 [WXYZ], 03 [01Y]); a WRITE ... AFTER ADVANCING file writes length 5 and 2 records (od of ODAP.DAT shows 4-byte length 5 then '03ABC', length 2 then '00'); relative RANDOM WRITE with an ODO object outside the record (WN in WORKING-STORAGE) at 2/0/8 and a REWRITE at 3 read back as 01 [R], 03 [RRR], 04 [RRRR]. A ref-mod (1:9) of the group while the object was 0 aborted per §1985:IV.4.3.8.4.4 GR4 (probe error, fixed). cite.py: OK §1985:VI.5.8.4 GR5 'must be set to the number of occurrences to be written'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
-   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RewriteLengthArg",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#RewriteLengthArg",
-   "digest": "d9d6ba36aeab9e37686325ccdc49d3d5aacf553212ab549f02f9d563a3044efb"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#LengthExpr",
-   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#LengthExpr",
-   "digest": "a60a45c72c420495a8074fd7351339dd8579d322fa1c4c1253c286dd3914dd42"
-  }
- ]
+ }
 }
