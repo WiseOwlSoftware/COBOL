@@ -3183,7 +3183,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 Edition.Error(DiagnosticCatalog.ReportSumRoundedWithoutColumn, $"RD '{model.Name}' entry "
                     + $"'{entryName ?? "FILLER"}': the SUM clause writes a ROUNDED phrase, which is permitted "
                     + "only if the COLUMN clause is specified for the subject of the entry ("
-                    + EditionInfo.Designated(SumRoundedClause + " SR3") + ") — the phrase governs §2023:13.18.54.4 GR4's transfer of the sum counter to the "
+                    + EditionInfo.Designated(SumRoundedClause + " SR3") + ") — the phrase governs "
+                    + Edition.Edition.Cite("§2023:13.18.54.4 GR4", "§2023:13.18.54.4 GR4", y2014: "§2014:13.18.54.3 GR4")
+                    + "'s transfer of the sum counter to the "
                     + "printable item, and this entry defines none.");
             else
                 sum.Rounded = rnd;
