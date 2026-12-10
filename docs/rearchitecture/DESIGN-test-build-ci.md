@@ -1341,8 +1341,9 @@ the content of everything it read, in ONE store shared by every checkout of the 
   operand of awk, grep, sed, cat, echo, Get-Content …) or names in a message is an input as itself, and its own mentions
   are not followed: what it would read is not read. Which mentions are text is DECLARED by the mentioning script,
   `# SELF-TEST-TEXT: <script> …` on a header line, and CHECKED against its code every time the inputs are derived
-  (`Deriver.text_only`): a declared script that is sourced, executed, assigned or invoked, or read by a command that
-  can run one (`system(`, `getline`, sed's `e`), fails the derivation, so the runner records no PASS. An undeclared
+  (`Deriver.text_only`): a declared script that is sourced, executed, assigned or invoked, read on a line where any
+  other command is not a text reader (`cat x.sh | bash`, `eval "$(cat x.sh)"`), or read by a command that can run
+  one or write a script (`system(`, `getline`, awk `print |`, sed's `e`, `> y.sh`), fails the derivation, so the runner records no PASS. An undeclared
   mention stays followed: a key too wide costs a re-run, a key too narrow a wrong GREEN. `scripts/guard-verify.sh`
   declares `scripts/guard-fast.sh`, which it greps for a process substitution, and so is not keyed on
   `scripts/selftests`, which only guard-fast.sh runs;
