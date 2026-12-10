@@ -43,7 +43,7 @@ internal sealed class ProgramEmitter
 
     /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
     /// of the compilation unit that contains this function"), captured once per <c>Lowerer.Lower</c> through the
-    /// injectable <see cref="Binding.Procedure.Verbs.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
+    /// injectable <see cref="WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
     /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
     /// each successive compilation its OWN capture.</summary>
@@ -52,11 +52,11 @@ internal sealed class ProgramEmitter
     /// <param name="inputs">The compilation's ambient-input record (kb/Work PB985). The WHEN-COMPILED capture reads
     /// the compile clock THROUGH it, and only on first use — a compilation that never renders WHEN-COMPILED never
     /// reads the clock, so its output is a function of its inputs alone.</param>
-    internal ProgramEmitter(WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null)
+    internal ProgramEmitter(WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null)
     {
-        var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs();
+        var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Common.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
-            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.Verbs.IntrinsicBinder.CompileClock)),
+            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock)),
             LazyThreadSafetyMode.None);
     }
 

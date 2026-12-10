@@ -2,68 +2,75 @@
  "rule-id": "1985-GR-XII.2.4-8",
  "rule-digest": "0b2e58f8a250",
  "read": {
-  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
-  "slice": "1985-239",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-002",
   "sources": {
-   "reader": "204c971910d5f4e0cd8912654dcb31898d6ac9326064d9505c11d20a5e430ec5",
-   "refuter": "4ad490973e8fa4e395708d8252f64188831a4b7a7ae00917e7c4884df49a0e68"
+   "reader": "0aa808fb2c4b6ddef3c535fa03dfb78f1b372c416365f63e33c58a2168890160",
+   "refuter": "559558b6739d16235e0b35f786ab30059910d3d3be0584a19c4e7ca94b445770"
   },
   "imported": {
-   "reader": "6a4ae8aaa3b7cbb5a34108e517fea5448e2484a3f57e7edbd581775cd24e6830",
-   "refuter": "7746905bd18719ca9fe688a5cf2200bc09c299ef7ec232b9d086e5976ecc8e12"
+   "reader": "72715a2862594b670f9e2e3db7b5297e76cbaaf6d1bb29c208c1e8527364d4d2",
+   "refuter": "74bf01a53a34934b69c0d3f42a6effe567e6044f1affcca5fb404fcc300d3f9c"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XII.2.4-8",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the compiler must not judge library text's syntax on its own: a library text that is a syntactic fragment (part of a statement, a data entry, or text valid only after REPLACING or a REPLACE statement) must be accepted when the resultant program is valid, and the program's syntax (other than the COPY and REPLACE statements themselves) must be judged only on the text produced after every COPY and REPLACE is processed, so an error appears exactly when the resultant text is invalid.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#FindStatementKeyword; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#EndsCharacterString",
+  "requirement": "At COBOL-85 library text is not judged for syntax on its own, and (COPY and REPLACE statements apart) the program's syntax is judged only after all COPY and REPLACE processing, so fragmentary library text, library text whose words are not valid COBOL words until REPLACING changes them, and source text made valid by REPLACE all compile, while text still invalid after processing is refused.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy;src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor",
-    "switches": "edition.Has(2002): at 85 any COPY in library text is refused (§1985:XII.2.4 GR12, via ConstructRegistry CopyNestedLibraryText2002); from 2002 only COPY with REPLACING over nested COPY is refused",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy",
+    "switches": "MaxTextWordLength (322 at 85) is the only check made on library text before replacement; nested COPY gate CopyNestedLibraryText2002 at 85",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor",
-    "switches": "edition.MaxTextWordLength (322 at 85) and edition.HasCompilerDirectives in the library-text word scan: lexical limits, not syntax",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+    "switches": "ReplacedTextIsLaidOutInFixedForm and ForbiddenIn's later arms (comment/directive produced text only from 2002, via HasCompilerDirectives)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+    "switches": "HasCompilerDirectives for the DivisionCursor; COPY then REPLACE then parse at every edition",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition.Has/HasCompilerDirectives/MaxTextWordLength/DialectBehaviors in Preprocessor/CopyProcessor.cs; none of the switches makes a syntactic judgment of library text alone (GR12's nested-COPY check is a COPY-statement check, which GR8 excepts)",
-  "behaviour-differs-by-edition": "no for GR8 itself; the nested-COPY rule beside it differs (85 GR12 refuses any COPY in produced text)",
-  "witnesses-cover": "part: pb1350 and pb5732 cover text-word scanning and REPLACING that produces a comment-entry or leaves a nested COPY; library text that is a statement or data-entry fragment, text valid only after REPLACING or REPLACE, a REPLACE match spanning the library/source boundary and the error half (resultant text invalid) are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: word validity (30-character COBOL word, reserved words) is asked of the resultant text at every edition",
+  "witnesses-cover": "part: pb5732 covers a REPLACING result that makes a COPY part of a comment-entry and pb1350_text_words_85 text-word scanning; not covered are a fragmentary library text, an over-long or reserved word in library text fixed by REPLACING, and source text fixed by REPLACE",
   "probes": [
    {
-    "class": "c,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/copy/p08c.cob",
-    "printed": "IF TRUE ABC / W=7 / VIA REPLACE",
-    "expected": "an incomplete IF, a data entry missing its VALUE literal, MOVE ++ (valid only after REPLACING ==++== BY ==7==) and BOGUS-VERB (valid only after REPLACE) are all accepted because the resultant program is valid"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/gr8a.cob",
+    "printed": "X=FRG L=LNG M=MOV (EXIT 0, MATCH)",
+    "expected": "library text 'PIC' completes a data entry; a 37-character word and the reserved word MOVE in library text become WS-L / WS-M by COPY REPLACING; a 44-character word and ')(' in the Procedure Division become WS-L / WS-M by REPLACE: all compile"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/copy/p08d.cob",
-    "printed": "FRAGREP.cpy(1,18): error COBOL5506 unexpected '+' / FRAGPLAIN.cpy(1,12): error COBOL5506 unexpected 'DISPLAY'",
-    "expected": "the same fragments without the completing replacement, or copied where the resultant text is invalid, are refused, located in the library text"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/gr8b.cob",
+    "printed": "LONGW.cpy(2,12): error COBOL0901: 'MOVE' is a reserved word in COBOL-85 and cannot be used as a user-defined word",
+    "expected": "the same library text copied without REPLACING is judged in the resultant program and refused"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/copy/p08e.cob",
-    "printed": "HEAD SPANNED",
-    "expected": "REPLACE works on the resultant text, so pseudo-text matching the last library word and the next source word is replaced"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/gr8c.cob",
+    "printed": "error COBOL1567: the COBOL word 'ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789' is 37 characters, exceeding the 30-character maximum for COBOL-85",
+    "expected": "control: the over-long word is refused when written in the source and not replaced"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-2/conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-produces-comment-entry.cob",
+    "printed": "X=3 (EXIT 0, MATCH; COBOL0903 obsolete AUTHOR warning)",
+    "expected": "witness output"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XII.2.4 GR8",
     "check": "OK  §1985:XII.2.4 GR8  (2.4 General Rules)  the text is in GR8"
-   },
-   {
-    "cite": "§1985:XII.2.4 GR1",
-    "check": "OK  §1985:XII.2.4 GR1  (2.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "COPY and REPLACE are processed by the preprocessor into one resultant text before the parser runs; the only checks on library text alone are lexical (text-word length) and the COPY-statement checks GR8 excepts. Diagnostics on the resultant text keep the library file and line, which is correct attribution.",
+  "notes": "The text stage judges only text-word length/characters and the COPY/REPLACE statements themselves; COBOL-word rules (length, reserved words) are asked by the parser and binder of the resultant text, which is the GR8 split. gr8b's refusal names only MOVE (the first error), while gr8c shows the 37-character word is refused when it reaches the program unreplaced. Classes a and f do not apply.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -77,8 +84,10 @@
   "rule-id": "1985-GR-XII.2.4-8",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "q6a.cob (runs/q6a-002): library text that is a data entry cut after PIC, completed by the source line after the COPY; an empty library text; a comment-only library text; and a library text that IS a 1985 REPLACE statement (§1985:XII.3.4 GR4: REPLACE is processed after COPY), whose replacement then makes the source verb XSHOW a DISPLAY; REPLACE OFF after it. Compiled and ran: 'AFTER LIBRARY REPLACE WPX' / 'END'. q6b.cob (runs/q6b-002): one DISPLAY statement split across two COPY statements (verb in HALF1, operands in HALF2), and a COPY inside an IF: 'TWO HALVESZZ9' / 'TWO HALVESQQQ' / 'IN IF'. The two refusals met while writing the probes were resultant-text errors of my own (END-IF after a period; a text-name reused as a data-name, refused under the 1985 disjoint-sets rule, a COPY-statement check GR8 excepts). Citations: OK §1985:XII.2.4 GR8 (the text is in GR8); OK §1985:XII.3.4 GR4 (the text is in GR4).",
-  "edition-sites-missed": [],
+  "evidence": "r13 two fragmentary library texts (MOVE \"PQR\" / TO WS-B.) joined (B=PQR); v2 library text invalid until a source REPLACE fixes it (MOVEX->MOVE, B=MOV); r14 and v1 REPLACE statement and pseudo-text split across library and source compile; u1/u2/u3 at 85 '*>' is an ordinary text word in pseudo-text and library text and is replaced before syntax is judged (A=AAA, S=OLD) while 2023 refuses (COBOL2495/2449) - the 85 arm is right. cite.py: OK §1985:XII.2.4 GR8; OK §1985:XII.3.4 GR9; OK §1985:III.2 (text word item 3).",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ReadsComments: ReferenceFormatDiagnostics.FixedFormReadsFloatingComments (ConstructRegistry FloatingCommentIndicator2002) decides whether *> in fixed form is a comment or an ordinary text word inside pseudo-text and library text"
+  ],
   "corrected": ""
  }
 }
