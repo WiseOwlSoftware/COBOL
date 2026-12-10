@@ -70,7 +70,7 @@ public static class DataDescriptionCst
     public static string? TypeRefName(this Core.DataDescriptionClauseContext ctx) => ctx.typeClause()?.cobolWord()?.GetText();
 
     /// <summary>The <c>SAME AS data-name-1</c> operand as WRITTEN (ISO §2023:13.18.49), the whole <c>dataReference</c>, or null:
-    /// the binder's one data-name-n capture reads its qualifiers and screens its subscripts (kb/Work PB5658).</summary>
+    /// the binder's one data-name-n capture reads its qualifiers and screens its subscripts.</summary>
     public static Core.DataReferenceContext? SameAsTarget(this Core.DataDescriptionClauseContext ctx) => ctx.sameAsClause()?.refDataReference1;
 
     /// <summary>The REDEFINES clause's operand as WRITTEN — the whole <c>dataReference</c>, or null. ⛔ Never its

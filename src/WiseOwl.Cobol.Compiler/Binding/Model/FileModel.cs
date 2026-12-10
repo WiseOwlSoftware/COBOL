@@ -145,7 +145,7 @@ public sealed class PaddingCharacterSpec
     public WrittenDataName? DataName { get; init; }
 
     /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="Binding.SubscriptedClauseOperand.PaddingCharacter"/>, kb/Work PB5658); empty when none is written. The clause
+    /// (<see cref="Binding.SubscriptedClauseOperand.PaddingCharacter"/>); empty when none is written. The clause
     /// names the occurrence they select.</summary>
     public IReadOnlyList<int> Subscripts { get; init; } = [];
 
@@ -1299,7 +1299,7 @@ public sealed record LinageOperand(int? Literal, WrittenDataName? DataName)
     public DataItem? Item { get; set; }
 
     /// <summary>The integer-literal subscripts written on the data-name, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="Binding.SubscriptedClauseOperand.Linage"/>, kb/Work PB5658); empty when none is written. The operand's value is
+    /// (<see cref="Binding.SubscriptedClauseOperand.Linage"/>); empty when none is written. The operand's value is
     /// the occurrence they select.</summary>
     public IReadOnlyList<int> Subscripts { get; init; } = [];
 

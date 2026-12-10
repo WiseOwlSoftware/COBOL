@@ -169,7 +169,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
             new EditRuleRecord('\'', "", "\"", false, true)]) })),
         // OCCURS with every phrase, and a zero count; a currency class of value 0 (present).
         ["table"] = Unit("TBL", Elementary(Numeric) with { Occurs = 0, Table = new OccursRecord(0, 4, "<outside>", null, true, "CAP", 0, 9, true, RecordList<int>.Empty) }),
-        // A COBOL-2002 DEPENDING ON object written with subscripts: the occurrence is part of its identity (kb/Work PB5658).
+        // A COBOL-2002 DEPENDING ON object written with subscripts: the occurrence is part of its identity.
         ["table, subscripted object"] = Unit("TBS", Elementary(Numeric) with { Occurs = 0, Table = new OccursRecord(1, 5, "CNT", 0, false, null, null, null, false, new([2, 1])) }),
         ["currency class 0"] = Unit("CUR", Elementary(Numeric with { CurrencyString = "", CurrencyClass = RepositoryLiteralClass.Alphanumeric })),
         // The unit facts: currencies, RAISING, DECIMAL-POINT IS COMMA, and an OPTIONAL BY VALUE formal with a RETURNING item.

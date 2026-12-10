@@ -256,7 +256,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>⛔ THE ONE PLACE OF AN OCCURS DEPENDING ON TABLE'S data-name-1: the admitted object
     /// (<see cref="OccursSpec.Depending"/>) at the occurrence its COBOL-2002 subscripts select
-    /// (<see cref="OccursSpec.DependingSubscripts"/>, §2002:13.16.36.2 SR2; kb/Work PB5658), its own place when none is written.
+    /// (<see cref="OccursSpec.DependingSubscripts"/>, §2002:13.16.36.2 SR2), its own place when none is written.
     /// Literal subscripts select every table level the object lies under, so the place is absolute: no operand's cursor
     /// reaches it. Null for a table with no admitted object.</summary>
     internal Place? ResolveDepending(OccursSpec spec) =>
