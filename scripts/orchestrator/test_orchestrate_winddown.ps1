@@ -11,14 +11,14 @@ $Here = $PSScriptRoot
 
 # 4f. STOP while a unit runs closes work down asap WITHOUT losing it: the supervisor creates STOP-UNIT and the LOOP's own
 # fleet stop scratch/STOP-loop (never the owner's global scratch/STOP, which other sessions' agents obey),
-# the unit checkpoints and hands off (split, next unit resume), and the loop then ends instead of starting another unit
+# the unit checkpoints and hands off (split, no next unit named), and the loop then ends instead of starting another unit
 $r = Run-Orch 'stopnow' 'stopsme' @('-Unit', 'wave', '-FastFailSeconds', '0')
 Check 'stop during a unit exit' $r.code 0
 Check 'stop during a unit ran exactly one unit' $r.runs 1
 Check 'fleet STOP existed when the unit wound down' ((Get-Content (Join-Path $r.coord 'fleet-stop-seen.txt') -Raw).Trim()) 'True'
 Check 'the wind-down did not create the global STOP' ((Get-Content (Join-Path $r.coord 'global-stop-seen.txt') -Raw).Trim()) 'False'
 Check 'the unit was not killed' $r.units[0].killed $false
-Check 'the wind-down handoff is kept for resume' ((Get-Content (Join-Path $r.coord 'handoff.last.json') -Raw) -match '"next_unit":\s*"resume"') $true
+Check 'the wind-down handoff is kept for the next start' ((Get-Content (Join-Path $r.coord 'handoff.last.json') -Raw) -match '"outcome":\s*"split"') $true
 Check 'the owner STOP file is left in place' (Test-Path (Join-Path $r.coord 'STOP')) $true
 # a fleet STOP left by that wind-down must not stop the NEXT unit's fleet at its first step
 $r = Run-Orch 'stalefleetstop' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0') {
