@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.2.2-3",
+ "rule-digest": "4f1a9201bce1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenSubscriptArity; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenTableSubjectArity; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenTableSubjectRightmostAll",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb1016-constant-length-subscript-count; conformance:cases/_unassigned/pb1029-table-all-subscript-count; conformance:cases/8.4.2.3-Subscripts/pb1055-table-sort-subject-subscripts; conformance:cases/_unassigned/pb5641-table-sort-nested-subject-needs-all",
+ "notes": "§2002:8.4.1.2.2 SR3: the number of subscripts equals the number of OCCURS clauses of the referenced element, except as SR5 defines. At --std 2002 (wave 20262435 A re-probe) DISPLAY E(1) and DISPLAY E(1, 2, 1) of an element under two OCCURS levels are refused COBOL2097; the SR5 exception for a table SORT writes every level with ALL rightmost (§2002:14.8.36.2 SR13), and SORT E(2) is refused COBOL7369 (kb/Work PB5641)."
+}
