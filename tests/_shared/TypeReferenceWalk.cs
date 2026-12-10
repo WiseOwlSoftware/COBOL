@@ -721,7 +721,7 @@ internal sealed class TypeReferenceWalk
                 return known;
             }
 
-            string path = pdb.GetString(pdb.GetDocument(d).Name);
+            string path = TestRepo.FromBuildPath(pdb.GetString(pdb.GetDocument(d).Name));
             string normalized = path.Replace('\\', '/');
             string root = projectDirectory.Replace('\\', '/').TrimEnd('/') + "/";
             string relative = normalized.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? normalized[root.Length..] : normalized;

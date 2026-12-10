@@ -1911,7 +1911,10 @@ of one, and the longest pattern a path lies under wins:
   own bits named its checkout (the PDB path in its debug directory, the document paths in its PDB) made every program differ
   per worktree, and a pass recorded in one worktree carried none of the suite's accept tests in another. `Directory.Build.props`
   maps the checkout's root to `/_/` (`PathMap`) for every build, and `CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath`
-  holds it.
+  holds it. The cost, taken on purpose: a stack trace and an IDE's navigation show `/_/src/...` in every configuration, since a
+  map in some configurations only would give those builds per-worktree bits again; a test that opens a recorded path maps it
+  back through `TestRepo.FromBuildPath`, the one place (`TypeReferenceWalk` reads a PDB document's first comment through it;
+  `RecordedBuildPathTests` holds it).
 - `case`: `conformance-suite/cases/`, `conformance-suite/wiseowl/cases/`, `wiseowl/diagnostics/`, `wiseowl/options/`. A
   file there reaches a case as a file its entry names (staged byte for byte by `ConformanceSuiteRunner.Stage`, so in its
   digest), as library text its compile reads (so in its program digest), or through the generator into its entry.
