@@ -13,7 +13,7 @@
   state the determination). The **>>FLAG-02 / >>FLAG-14**
   flagging directives (§2023:7.3.14 / §2023:7.3.15) are NOT in this set: they emit the warnings they request (COBOL1620 /
   COBOL1621 — A.1 items 79 and 80 in §7). The **>>FLAG-85 / >>FLAG-NATIVE-ARITHMETIC** directives (§2002:7.2.11 / §2002:7.2.12, COBOL-2002 and COBOL-2014 only)
-  are NOT in this set either, and are no longer parsed-and-ignored: `>>FLAG-85 { ALL | option… } { ON | OFF }`
+  are NOT in this set either, being checked rather than ignored: `>>FLAG-85 { ALL | option… } { ON | OFF }`
   and `>>FLAG-NATIVE-ARITHMETIC { ON | OFF }` are syntax-checked (COBOL1622 for a word the format does not print) and their
   state is folded per option per line, ON from the line after the directive. The warning mechanism that §2002:7.2.11.3 GR1
   and §2002:7.2.12.3 GR1 require, and that 2002 A.1 item 60 (FLAG-85) requires the implementor to document, is a compile-time
@@ -27,8 +27,7 @@
   empty, or a statement referencing an item whose minimum length is zero, once per statement), and COBOL7391 for an arithmetic
   statement, a SUM clause or an arithmetic expression with an operator whose operand is described with usage binary-char,
   -short, -long, -double, float-short, -long or -extended (COMP-1, COMP-2) while ARITHMETIC IS STANDARD is in effect for the
-  source element (§2002:8.8.1.3). **Every one of these is edition-GATED**, which is the half that was missing until
-  kb/Work PB725: the roster is the `directiveWords` column of `tests/version-matrix/constructs/`, inverted by
+  source element (§2002:8.8.1.3). **Every one of these is edition-GATED**: the roster is the `directiveWords` column of `tests/version-matrix/constructs/`, inverted by
   `CompilerDirectiveCatalog` and checked once, where `ConditionalCompilationProcessor` recognizes a `>>` word
   (`>>SOURCE FORMAT` too: below 2002 `LogicalLineConverter` recognizes no directive line, so the driver gates it; from 2002 that stage consumes the line and checks its operand). Recognizing
   a directive the targeted edition does not have is not a leniency, it is an under-rejection — the `>>` facility

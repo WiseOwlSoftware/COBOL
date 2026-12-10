@@ -8,8 +8,7 @@ description: Use when asked for a code review, architecture review, performance 
 > report format) are the procedure. If the plugin is not loaded (a cloud session receives no project marketplace),
 > Read `tools/claude-skills/skills/review/SKILL.md` instead (`git submodule update --init tools/claude-skills` if the
 > path is missing). THEN apply this overlay: the project's review rules, which the base's "Project hooks" section
-> says to honor as hard criteria. It wins on conflict. Pinned: **brent-tools 1.22.0** (`tools/claude-skills`,
-> kb/Work/PB1699). Project context: scale=long-lived, consequence=high.
+> says to honor as hard criteria. It wins on conflict. Pinned: **brent-tools 1.22.0** (`tools/claude-skills`). Project context: scale=long-lived, consequence=high.
 
 # Review
 
@@ -60,8 +59,7 @@ copy is being made · anything O(n²) over the corpus or the symbol table.
 Repeated logic · two mechanisms doing one job · redundant recomputation of something the binder already resolved ·
 anything a single canonical implementation should absorb. This is the dimension most often skipped and the one the
 owner named explicitly.
-⛔ **Repeated work in the tests and the gates is a duplication finding, never a style note** (owner decision, kb/Work
-PB4182): a test that recomputes what another test in the same run already produced — re-running a population (the suite,
+⛔ **Repeated work in the tests and the gates is a duplication finding, never a style note** (owner decision): a test that recomputes what another test in the same run already produced — re-running a population (the suite,
 the corpus, the NIST goldens) to prove two mechanisms agree, re-judging rows a partition already judged, rebuilding or
 recompiling what an earlier step built — is a finding (category `duplication`), with the duplicated cost as its failure
 scenario. Agreement of two mechanisms is a property of their LOGIC: require a fixture with one case per path both implement
@@ -73,7 +71,7 @@ step's work.
 
 Every finished fix-lane branch is reviewed ON THE BRANCH before it may land (DESIGN-test-build-ci.md §3.17.2 step 2;
 MANDATORY-PRACTICES I10): the loop's review lane (`review_lane.py`, run by the landing driver, which the rolling wave
-wakes when an implementer returns DONE: kb/Work PB6580) starts ONE read-only `cobol-reviewer`, and a session dispatches
+wakes when an implementer returns DONE) starts ONE read-only `cobol-reviewer`, and a session dispatches
 one by hand for a branch it finished itself or one `python scripts/prune_worktrees.py --brief` lists WAITING FOR REVIEW
 while the loop is stopped. The landing step never reviews and never fixes. The prompt gives the branch, its worktree, its
 head, the implementer's report, the findings file (the lane's `<coord>\scratch\review-<branch slug>.jsonl`; any path
@@ -120,7 +118,7 @@ the implementer was told, and a branch that lacks a requirement is a finding (ca
    DONE, or DISCHARGED with a HEAD past its base): return verdict STOPPED with its refusal in the
    summary rather than edit the implementer's report. Return the verdict, the count, the head and the stamp line.
 
-THE FILE IS APPEND-ONLY THROUGH `RF`, and a TORN file is refused (kb/Work PB3381 review R4-1). The
+THE FILE IS APPEND-ONLY THROUGH `RF`, and a TORN file is refused. The
 survey finds findings files by NAME only (`review-*.jsonl`, and every file a stamp names) and never opens one to decide
 whether it is one; every content problem is the reader's, and is a tear: a file that cannot be opened or read (a
 directory in its place, a read denied), starts with a byte-order mark, holds bytes that are not UTF-8, does not end with

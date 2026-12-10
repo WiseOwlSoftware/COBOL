@@ -1,5 +1,4 @@
-- **D-KWV — the byte positions of a key that follows a variable-length member of its record** (2026-09-22; kb/Work
-  PB1025). A SORT/MERGE key (§2023:14.9.40.3 SR6 / §2023:14.9.24.3 SR4) and an indexed RECORD KEY / ALTERNATE RECORD KEY
+- **D-KWV — the byte positions of a key that follows a variable-length member of its record**. A SORT/MERGE key (§2023:14.9.40.3 SR6 / §2023:14.9.24.3 SR4) and an indexed RECORD KEY / ALTERNATE RECORD KEY
   (§2023:12.4.5.12 / §2023:12.4.5.6) are byte positions of the record, and a record with a dynamic-length member is sent and
   held as its contiguous image (§2023:8.5.1.11.2; D-FRA (iii)), so a key that such a member PRECEDES sits at a different
   position in each record. The standard bounds it — *"all the data items identified by key data-names shall be

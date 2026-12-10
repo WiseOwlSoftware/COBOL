@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """r2_subsystems.py — the R2 review fleet's subsystem table: each subsystem a COMPUTED file set, the sets a PARTITION of
-the reviewed code, and each set cut into shards a reviewer can read whole (kb/Work PB2558;
-docs/rearchitecture/DESIGN-architecture-review.md §3 R2; the R2 adversarial review's B1 and B2).
+the reviewed code, and each set cut into shards a reviewer can read whole (docs/rearchitecture/DESIGN-architecture-review.md §3 R2).
 
-WHY. The fleet's first brief named sixteen subsystems as prose ("data binding", "reference resolution", ...) and
-nothing mapped a name to files: `ReferenceResolver.cs` sat in two of them, the runtime's collation, Unicode and
-globalization code (about 6,000 lines) and the source generator sat in none, and the binding family (about 76,000
-lines) was one reviewer's whole share, so most of it would never have been read and no record would have said so.
-The same lesson as DESIGN-architecture-review §8.7: a file set is computed, never listed.
+WHY. A subsystem named only as prose ("data binding", "reference resolution", ...) maps to no files: one file can sit in
+two subsystems, a whole family of code in none, and one reviewer's share can be too large to read, with no record saying
+so. As in DESIGN-architecture-review §8.7, a file set is computed, never listed.
 
 WHAT.
   * DOMAIN — the files under review: every tracked authored code file (C#, grammar, project, script, CI and agent
@@ -18,9 +15,9 @@ WHAT.
   * THE PARTITION CHECK — every domain file belongs to EXACTLY one subsystem: a file in none is a HOLE, a file in two
     an OVERLAP, and either fails the run (exit 1). The drift test runs it on the committed tree, so a new folder no
     subsystem owns is red until the table owns it. The check reads the tree's PATHS only (`git ls-tree`), never a blob:
-    counting the lines of every blob of the tree, which the check never used, read about 200 MB per run, and through
-    the Linux gate's object alternates on the Windows checkout (`/mnt/e`) that took 16-24 s on a quiet host and past
-    the test harness's 120 s per-process budget twice under a landing gate's load (kb/Work PB2882).
+    counting the lines of every blob of the tree would read about 200 MB per run, which through the Linux gate's object
+    alternates on the Windows checkout (`/mnt/e`) takes 16-24 s on a quiet host and can pass the test harness's 120 s
+    per-process budget under load.
   * SHARDS — each subsystem's files, sorted by path, packed greedily into shards of at most `--max-lines` physical
     lines (default 6,000), balanced (the fewest shards the cap allows, each about the subsystem's lines divided by
     that count, with 15 % slack); a single file larger than the cap is its own shard. Lines are the blob's physical lines at

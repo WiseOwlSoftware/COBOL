@@ -29,7 +29,7 @@ from edition conformance (`VersionConformancePass`, keyed on `_edition.Year`) an
 ### 0.1 Directive syntax (settled from the corrected figure notes — no PDF render needed)
 
 Both general formats (spec figures at §2023:7.3.14.2 / §2023:7.3.15.2) wrap the option list in **§2023:5.2.6.4 choice
-indicators** (the `|…|` bars the OCR dropped, restored in the `.md` figure notes 2026-07-19):
+indicators** (the `|…|` bars the OCR dropped, restored in the `.md` figure notes):
 
 ```
 >> FLAG-02  { ALL | { |EC-PROGRAM-EXCEPTIONS | I-O-STATUS-07 | MOVE-TO-SAME-NAME
@@ -69,7 +69,7 @@ The directive *words* were added at different editions (Annex E.2 item 5 lists `
   Recognized-and-flagged even when obsolete — never silently dropped. (F.2, which §2023:4.2.13 says lists obsolete
   elements, does not name FLAG-02 — an ISO gap; the §2023:7.3.14.1 NOTE is the direct authority.)
 
-## 1. The verified census (adversarially reviewed 2026-07-21)
+## 1. The verified census (adversarially reviewed)
 
 Every row: the GR4 sub-rule (verbatim-checked), the construct to detect, where it is visible today, and the
 implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bound/data walk in
@@ -135,8 +135,8 @@ binder's by construction) and read the **role off the resolved object** (the `Fi
 and enters no binder scope: each source element's procedure state (its files, `FilesOfContainingChain` for a FILE STATUS
 item; its configuration; the OPTIONS paragraph in effect for its body; its own USE declaratives) is the binder's record
 too (`ProcedureElement`, keyed by a unit's IDENTIFICATION DIVISION or a method's definition), which the walk enters with
-the element. It used to rebuild the unit and method scopes and resolve every operand a second time, and each scope rule
-it missed was a defect (kb/Work PB5932). It builds **no name set** either: a spelling shared by an
+the element. It does not rebuild the unit and method scopes or resolve any operand a second time: a second resolution
+misses the scope rules the binder applies. It builds **no name set** either: a spelling shared by an
 unrelated item of another program or another group never carries the role.
 
 **D3 — ONE FlagState, ONE FlagOption catalog, ONE directive-line parser, ONE warning.** A single `FlagState`
@@ -184,7 +184,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
 1. **COLLECT** — `record FlagEvent(int Line, FlagDirective Which, bool On, IReadOnlyList<FlagOption> Options)`
    (Options empty ⇒ ALL). New `FlagDirectiveProcessor` (`WiseOwl.Cobol.Frontend/Preprocessor`), a line-by-line
    clone of `RefModZeroLengthDirectiveProcessor` (blank-not-delete, H3-preserving). ⛔ The introduction gate is
-   NOT here: kb/Work PB725 moved every directive's edition check to the ONE point
+   NOT here: every directive's edition check is made at the ONE point
    `ConditionalCompilationProcessor` recognizes a `>>` word, so this stage takes no dialect at all and
    `flag-02-directive-2014` / `flag-14-directive-2023` gate through their `directiveWords`. Wired by
    `Frontend.LeftDirectives` (which answers only WHICH STAGE OWNS THE LINE; FLAG-02/14 are catalog rows either
@@ -270,8 +270,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     `comparisonExpression` with 2 `comparisonOperand`s + a `comparisonOperator`, the FILE-STATUS item on either side
     and the nonnumeric literal '04'/'07' on the other); an **abbreviated combined relation** (`FS = "00" OR "04"`,
     `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject; the scan reads the subject the
-    condition binder inserted before the object, `ResolvedOperands.InsertedSubjectOf`, and carries none of its own,
-    kb/Work PB6679); a
+    condition binder inserted before the object, `ResolvedOperands.InsertedSubjectOf`, and carries none of its own); a
     bare **level-88 condition-name** (the one the condition binder resolved, `ConditionBinder.ConditionOf`; an ambiguous
     reference names none) whose singleton `Condition88.Values` DECODE (`CobolLiteral.Decode`;
     `X"3034"` is '04', `"0'4"` is three characters) to '04'/'07' and whose conditional variable is the FILE-STATUS

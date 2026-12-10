@@ -12,7 +12,7 @@
   so the owner's precedence (ISO, then GnuCOBOL, then IBM or Micro Focus) never reaches the model implementations;
   GnuCOBOL, which matches CORRESPONDING members by name one level at a time, is understood to skip a FILLER group's
   subtree, which this reading departs from (not measured: the implementer host has no GnuCOBOL install). The rejected
-  reading, which this compiler held until PB229 on "the legacy/NIST-proven" behavior and no clause, cut off every
-  FILLER group's subtree and silently skipped the pair. The same reading already governed rule 6's uniqueness count,
+  reading, which rests on "the legacy/NIST-proven" behavior and no clause, cuts off every
+  FILLER group's subtree and silently skips the pair. The same reading already governed rule 6's uniqueness count,
   which stands a FILLER group's subordinates at the group's level. Implemented at
   `CorrespondingBinder.cs#CorrMembers`, pinned by `conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`.

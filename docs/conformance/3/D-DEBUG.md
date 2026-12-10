@@ -1,5 +1,4 @@
-- **D-DEBUG — the COBOL-85 debug facility's debugging lines (indicator `D`) and `WITH DEBUGGING MODE`** (kb/Work
-  PB1705; owner decisions R56 and R61). ISO/IEC 1989:2023 no longer carries the facility: §2023:6.2.2 lists no
+- **D-DEBUG — the COBOL-85 debug facility's debugging lines (indicator `D`) and `WITH DEBUGGING MODE`** (owner decisions R56 and R61). ISO/IEC 1989:2023 does not carry the facility: §2023:6.2.2 lists no
   `D` fixed indicator (`cite.py --check 6.2.2 "The following are fixed indicators:"` → OK), so the earlier-edition
   behavior is X3.23-1985's, taken as owner decisions and not from the 2023 text. **Determination:** a debugging line is
   SOURCE — compiled as if the `D` were absent — when the program's SOURCE-COMPUTER paragraph says `WITH DEBUGGING MODE`,
@@ -50,8 +49,7 @@
   comment), `conformance:cases/_unassigned/pb1705_debugging_mode_obsolete_2002`, `conformance:cases/_unassigned/debugging-mode`,
   `conformance:cases/_unassigned/pb1494-debugging-line-at-2014`, `unit:DebuggingLineRewriterTests`.
 
-  **What a COPY statement on a debugging line introduces, and the two rules of the debugging-line presentation (--std 85; kb/Work
-  PB5214).** §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on a
+  **What a COPY statement on a debugging line introduces, and the two rules of the debugging-line presentation (--std 85).** §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on a
   debugging line" (`cite.py --check "§1985:XII.2.4 GR9"` → OK), so the library text of a COPY that begins on a debugging line is
   debugging lines, source under the clause and comment without it (§1985:VI.4.3.4 GR4, GR5). `CopyProcessor.ExpandCopiesOneLevel`
   is the one place text is introduced: it writes each non-blank line of the (replaced, nested-expanded) library text behind the
@@ -62,7 +60,7 @@
   with none, before its Data or Procedure Division) and "The content of a debugging line must be such that a syntactically
   correct program is formed with or without the debugging lines being considered as comment lines" (COBOL7061: a program that
   parses with its debugging lines as source is parsed again with them hidden, and reported at the last debugging line before the
-  first syntax error of that parse; and, from kb/Work PB5466, the converse: a program that parses with the lines of a unit
+  first syntax error of that parse; and the converse: a program that parses with the lines of a unit
   WITHOUT the mode as comment lines is read again with those lines as source (their carriers blanked, the text
   lexed and parsed again and put through the same token and operator screens source text gets, so an unterminated literal, a
   missing separator or an operator's spacing on a hidden debugging line is found too), and reported the same way, by one
@@ -96,9 +94,7 @@
   hyphen is refused, COBOL5770, at the indicator; the line is then read as its fixed indicator says. SR8 is a 2002 rule
   and binds from `--std 2002`: COBOL-85 has no floating debugging indicator, so a `D` line there holds no indicator of its own and SR8 is not asked
   (no COBOL5770). Its text `>>D` is not source either, and §1985:VI.7.3 requires a debugging line whose program parses with it
-  as source as well as without it, so a `D` line holding `>>D` is COBOL7061 at 85, with or without the mode (kb/Work PB5466;
-  witness `conformance:cases/_unassigned/pb4298_floating_debugging_text_on_d_line_85`, which until PB5466 was an accepted
-  commentary line). **Edition window
+  as source as well as without it, so a `D` line holding `>>D` is COBOL7061 at 85, with or without the mode (witness `conformance:cases/_unassigned/pb4298_floating_debugging_text_on_d_line_85`). **Edition window
   (registry row `floating-debugging-indicator-2002`):** introduced WITH the floating indicators at 2002 (COBOL0900 below,
   an error under `--permissive` too), obsolete from 2002 (COBOL0903), removed from 2014 (COBOL0902, an error under strict,
   a warning under `--permissive`, where the facility keeps working); GnuCOBOL 3.2 agrees at both edges (`-std=cobol2002`

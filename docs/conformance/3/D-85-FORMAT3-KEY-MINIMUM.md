@@ -14,7 +14,7 @@
   with COBOL0863. Neither reading of the text is ever applied to it at run time with a key the record may not hold.
 
   GnuCOBOL decides the same way (CLAUDE.md rule 1: the text leaves the choice, and GnuCOBOL decides). `cobc -std=cobol85`
-  (GnuCOBOL 3.2.0, run 2026-12-06) refuses both programs that one reading admits:
+  (GnuCOBOL 3.2.0) refuses both programs that one reading admits:
   - `k5-f3-under.cob` (10 TO 50 over one 50-character record, key at 11..15): "minimal record length 10 can not hold the
     key item 'FK'";
   - `k5-f3-small-prime-out.cob` (30 TO 50 over records of 50 and 10): "size of record 'FS' (10) smaller than minimum of

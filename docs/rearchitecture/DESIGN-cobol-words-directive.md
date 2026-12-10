@@ -84,15 +84,14 @@ The rewriter operates on **token TYPE** (keyword→identifier) and **token TEXT*
 disjoint sets, so within a directive order is irrelevant; across directives SR5 forbids overlap. The
 keyword→identifier direction matches on the token's TEXT as well as its type, because one token type can carry
 several COBOL words (`PIC : 'PICTURE' | 'PIC'` — the one multi-spelling keyword rule; the figurative spellings
-ZERO/ZEROS/ZEROES etc. are one token per word since kb/Work PB510, pinned by `KeywordSpellingDriftTests`) while SR3
+ZERO/ZEROS/ZEROES etc. are one token per word, pinned by `KeywordSpellingDriftTests`) while SR3
 names exactly one.
 
 ### §2.1 The rewriter is HALF the mechanism — the name-level resolution is the other half
 
-⛔ **This section was wrong until kb/Work PB250, and the wrong version cost a silent defect.** It read: "A word
-with **no keyword token type** (a pure intrinsic-function-name, or an unknown SR3 violation) is simply skipped by
-the rewriter and handled by the Compiler layer — the layers compose cleanly." The premise — that the only words
-without a keyword token type are intrinsic names — is false, and nothing measured it. **Measured against ISO
+⛔ **A word with no keyword token type is NOT simply skipped by the rewriter and left to the Compiler layer.** The
+premise that the only words without a keyword token type are intrinsic names is false, and a silent defect follows
+from it. **Measured against ISO
 §2023:8.9 ∪ §2023:8.10 (552 words): 447 are keyword tokens the rewriter can reach; 17 more ARE lexed but publish no ANTLR
 literal NAME (a multi-spelling rule), so the token map built from those names could not see them; and 88 are no
 token at all** — ANYCASE, LOCALE, HEX, NAT, ANUM, BYTE, CURRENT, ACTIVATING, NESTED, STACK, TOP-LEVEL, the LC_
@@ -193,14 +192,13 @@ like `FlagState`/`OnOffDirectiveState`.
   re-parse) with it.
 - **`WiseOwl.Cobol.Compiler`** — `BinderDriver.Bind` receives the map; `VersionConformancePass` consults a
   **composed** `ReservedWordSet` (replacing the hard-coded `ReservedWordSet.Default` at `ParseArm._reservedWords`)
-  so RESERVE rejects (COBOL0901) and UNDEFINE/SUBSTITUTE-lit4 no longer reject. `VersionConformancePass.Run`
+  so RESERVE rejects (COBOL0901) and UNDEFINE/SUBSTITUTE-lit4 do not reject. `VersionConformancePass.Run`
   also runs the **SR3/SR4 semantic validation** of the map (needs all three registries — `ReservedWords`
   [Editions, §2023:8.9], `ContextSensitiveWords` [Editions, §2023:8.10], `IntrinsicCatalog` [Compiler, §2023:8.11]).
   `IntrinsicBinder` consults the map to resolve function-name synonyms / removals before `IntrinsicCatalog.TryGet`.
 
 **Greenfield/legacy split:** `COBOL-WORDS` is a recognized directive of the ONE roster
-(`CompilerDirectiveCatalog`, from the `cobol-words-directive-2023` row's `directiveWords` — it was a member of the
-flat `KnownIgnoredDirectives` name set until kb/Work PB725 replaced that set with the registry-derived catalog), so
+(`CompilerDirectiveCatalog`, from the `cobol-words-directive-2023` row's `directiveWords`, the registry-derived catalog), so
 legacy callers still blank it; `Frontend.LeftDirectives` lets the greenfield pipeline's emitting-branch directive
 survive to the stage below. Legacy oracle stays byte-identical. ⛔ The 2023 introduction gate is NOT emitted by
 that stage any more: it fires once, at the directive-recognition point, like every other directive's.
@@ -255,7 +253,7 @@ is the user-word token type.
   line's first two words before the test (`IsAt(trimmed, map)`). `CobolWordsDirectiveProcessor.Process` returns that line
   as `FirstUnitLine` (the third result), and `DirectiveSiteProcessor.JudgeFirstUnitPlacement` is the ONE judge of the row's
   `BeforeFirstCompilationUnit` placement — for the directive and for a PUSH/POP naming it (§2023:7.3.20.3 SR2, §2023:7.3.22.3
-  SR2): a site after that line ⇒ COBOL2652 (it was COBOL1623 before kb/Work PB1377). The site stage cannot judge it on
+  SR2): a site after that line ⇒ COBOL2652. The site stage cannot judge it on
   the raw text, because it runs before the directive stage and so before any synonym exists.
 - **Operand reading (§2023:8.3.5 2, 5)** — the separator comma and semicolon (each followed by a space) are read as the space they
   stand for ONCE, by the directive-line parse (`CompilerDirectiveLine.SeparatorsAsSpaces`), for every directive operand, so
@@ -282,14 +280,14 @@ is the user-word token type.
   (§2023:8.3.2.1 SR1); §2023:7.3.10.1 and D.12.1 give the directive so a program may change which words are reserved, and D.12.3 names
   this very collision ("a change of compiler that includes new reserved words that conflict with existing code"), so
   `UNDEFINE`, `EQUATE` and `SUBSTITUTE` may name them and `RESERVE` and the new word of `EQUATE` / `SUBSTITUTE` may not (owner
-  decision 2026-10-31; docs/CONFORMANCE.md D-RW1). None ⇒ COBOL1623 (SR3). A synonym of such a word used as a
+  decision; docs/CONFORMANCE.md D-RW1). None ⇒ COBOL1623 (SR3). A synonym of such a word used as a
   user-defined word draws the parser's COBOL0313, whose sentence names the directive that wrote the synonym
   (`CobolWordsMap.SynonymBy`): EQUATE keeps the original reserved beside it (GR2), SUBSTITUTE frees the original and the new
   word replaces it (GR4). ⛔ The lexer vocabulary (`CobolKeywordTokens.TryTokenType`) is NOT a population of the standard and no
   longer answers either rule (SR3 accepted `UNDEFINE "AUTHOR"` because the lexer tokenizes it, and SR4
   refused `RESERVE "AUTHOR"` for the same reason).
-  ⛔ This used to read "context via `DefaultVocabulary` (a keyword token exists)", which answers a DIFFERENT
-  question — the vocabulary knows only the context words this compiler happens to tokenize, so SR3 rejected
+  ⛔ "Context via `DefaultVocabulary` (a keyword token exists)" answers a DIFFERENT
+  question — the vocabulary knows only the context words this compiler happens to tokenize, so SR3 would reject
   every legal directive naming one of the 31 that it does not (HEX, CURRENT, LC_ALL, ANUM, BYTE, ACTIVATING,
   STACK, TOP-LEVEL, UCS-4, UTF-8, UTF-16, …) and no directive could name them at all. §2023:8.10's
   own NOTE points the other way: "Words can be added or deleted from this list for a specific compilation
@@ -297,7 +295,7 @@ is the user-word token type.
   `scripts/gen-reserved-words.ps1` and drift-tested against it; SR3/SR4 need no per-edition flags because the
   directive is a COBOL-2023 introduction, so 2023 is the only edition at which they are ever asked. (Each row also
   carries `ContextSensitiveWordEntry.Introduced`, the edition the word is first a keyword, which only the syntax
-  diagnostics that name the words expected ask: kb/Work PB4174, CONFORMANCE.md D-EXPECT.)
+  diagnostics that name the words expected ask: CONFORMANCE.md D-EXPECT.)
 - **SR4 (lit2/5/6 NOT reserved/context/intrinsic; a valid user-defined word §2023:8.3.2.2)** — Compiler: reject if
   the word is in the same population (`CobolWordsCategoryPass.IsReservedContextOrIntrinsic`, the §2023:4.2.10 additions included;
   the sentence for such a word names that reservation and D-RW1, not "a reserved / context-sensitive / intrinsic-function
@@ -326,10 +324,9 @@ none.
 The lexer freezes three decisions at lex time; because the retype is applied by the lexer itself (§2), each reads
 the EFFECTIVE word:
 
-1. **The reference paren** (`_dataNameTokens` at `(`, REF_LPAREN — kb/Work PB2113). The previous token's type is
+1. **The reference paren** (`_dataNameTokens` at `(`, REF_LPAREN). The previous token's type is
    its EFFECTIVE type: a de-reserved keyword (UNDEFINE lit3 / SUBSTITUTE lit4) is an `IDENTIFIER` by the time `(` is
-   lexed, so a later `lit3(sub)` opens a reference paren; a synonym is the keyword's type, so `lit2 (` follows the keyword's own rule. (This
-   used to be a separate set of de-reserved types the lexer consulted; the retype made it redundant and it is gone.)
+   lexed, so a later `lit3(sub)` opens a reference paren; a synonym is the keyword's type, so `lit2 (` follows the keyword's own rule. (No separate set of de-reserved types is consulted by the lexer: the retype makes it redundant.)
 2. **PIC / FUNCTION** (`PicMode` push, `PreviousIsFunctionName`). A synonym of PIC/PICTURE enters PICMODE and a
    synonym of FUNCTION opens the argument region, because the token IS the keyword when the lexer acts on it; a
    de-reserved PICTURE/PIC/FUNCTION is a data-name and does neither.

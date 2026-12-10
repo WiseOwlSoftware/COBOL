@@ -18,8 +18,7 @@ is refused by **COBOL5818**, once, at its EXEC; the parse reads it as the statem
 block's text, another language, draws no COBOL diagnostic of its own. EXEC and END-EXEC stay user-defined words (no
 edition's §2023:8.9 list holds them): a source that writes EXEC as a word anywhere (a declaration, a reference) is read as
 COBOL throughout, so `01 EXEC PIC X.` … `DISPLAY EXEC SQL END-EXEC.` names three data items and compiles
-(`wiseowl/cases/4.2.10-Nonstandard-extensions/pb4341-*`). A block left without its END-EXEC is not such a word (kb/Work
-PB4381): an EXEC followed by a user-defined word whose sentence ends at a separator period (§2023:8.3.5 SR3) before any
+(`wiseowl/cases/4.2.10-Nonstandard-extensions/pb4341-*`). A block left without its END-EXEC is not such a word: an EXEC followed by a user-defined word whose sentence ends at a separator period (§2023:8.3.5 SR3) before any
 END-EXEC is **COBOL5842**, once, at its EXEC, taken through the text before that period, and the blocks that do close
 stay one **COBOL5818** each. That shape is a candidate only: a declaration that takes a list of user-defined words
 (`INDEXED BY EXEC IDX.`, `SYMBOLIC CHARACTERS EXEC BEL ARE …`) has the same one, so only the grammar settles it: the

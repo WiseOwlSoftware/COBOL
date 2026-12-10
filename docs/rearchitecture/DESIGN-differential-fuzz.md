@@ -1,8 +1,7 @@
 # DESIGN — the differential fuzz: the night, the morning's triage, and the filing of GnuCOBOL's side
 
 Status: current design of `scripts/differential_fuzz.py`, `scripts/fuzz_ollama.py`, `scripts/fuzz_claude.py`,
-`scripts/fuzz_night.ps1`, `scripts/fuzz_pair.py`, `scripts/fuzz_triage.py` and `.claude/workflows/fuzz-triage.js` (kb/Work PB3463 the harness
-the pause, PB3838 the upstream register, PB3972 the triage tool, PB4504 the Claude writer). Implemented FROM this document (CLAUDE.md rule 2); a change to the triage updates it in the same change set.
+`scripts/fuzz_night.ps1`, `scripts/fuzz_pair.py`, `scripts/fuzz_triage.py` and `.claude/workflows/fuzz-triage.js`. Implemented FROM this document (CLAUDE.md rule 2); a change to the triage updates it in the same change set.
 The nightly experiment records (what each night found) are `docs/rearchitecture/evidence/fleet-optimization/*differential-fuzz*.md`
 and are frozen; this document describes the machinery only.
 
@@ -16,13 +15,13 @@ spec decides"); nothing it writes enters `kb/Work/`, a golden or the conformance
 
 Owner rules the whole pipeline keeps:
 
-- **Fix nothing without approval.** 2026-10-24 ~17:00 PDT: "Also, run the fuzz analysis and report its findings. Do not begin
+- **Fix nothing without approval.** The owner: "Also, run the fuzz analysis and report its findings. Do not begin
   fixing any fuzz identified issues without my explicit approval." The triage reads, adjudicates and records; a confirmed
   WiseOwl defect becomes a `kb/Work` note only when the owner has approved the batch, and nothing in this pipeline changes the
   compiler.
-- **The run cadence** (2026-10-22 ~12:15 PDT): one run, its triage, every confirmed defect fixed and landed, the judge rebuilt
+- **The run cadence**: one run, its triage, every confirmed defect fixed and landed, the judge rebuilt
   from that main, then the next run. The harness refuses to start while a non-`process_only` `kb/Work` note tagged `fuzz` is open.
-- **The upstream bar** (owner decision ~11:45 PDT): a GnuCOBOL defect is recorded reproducibly, as a `kind: upstream`
+- **The upstream bar** (owner decision): a GnuCOBOL defect is recorded reproducibly, as a `kind: upstream`
   note carrying the eight items of the bar; every "GnuCOBOL is wrong" verdict goes to an independent refuter before it is
   filed; nothing is posted or submitted outside WiseOwlSoftware without the owner's approval of the exact text; no GnuCOBOL
   source, testsuite program or expected output is committed or quoted at length (GPL).
@@ -63,13 +62,13 @@ cannot resolve to one entry reads as defined).
 It abstains (no finding) for a program with a COPY, REPLACE, OPTIONS paragraph, compiler directive, RENAMES or a second program.
 The analysis is flow-insensitive, so a DISPLAY before the first write is not found; a variable subscript or reference-modification
 position and the content a MOVE moves at run time need the program run and stay leads. The row records the findings
-(`undefined`); a row recorded before PB3862 is read again from its source under the run directory, so `--report` shows an old night
-under today's classes. Only an OUTPUT difference becomes `UNDEFINED_RESULT`: an exit-status difference with the same output stays
+(`undefined`); a recorded row is read again from its source under the run directory (`rederived`), so `--report` shows an old night
+under the current classes. Only an OUTPUT difference becomes `UNDEFINED_RESULT`: an exit-status difference with the same output stays
 a lead (`WE_FAIL_RUN`, `EXIT_DIFFERS`), because no undefined value can end the run.
 
 ### 2.1 The writer
 
-`fuzz_ollama.ollama_chat` (the default, `--writer ollama`) and `fuzz_claude.claude_chat` (`--writer claude --model <alias>`) return one reply shape, `(reply, seconds, done, thinking)`, so `differential_fuzz.writer_reply` is the only line that knows which wrote a program; extraction, the repair rounds and the verdict are the same for both. The Claude writer runs `claude -p` as a plain text generator: `--safe-mode`, no tools, no session persistence, no settings sources or MCP servers, the fuzz's own system prompt, JSON output, a per-call `--max-budget-usd`, in an empty temporary directory (without the last two a call carried the repository's agent instructions: 3,781 input tokens against 693, measured 2026-11-03). Every call's `total_cost_usd` adds to a process-wide meter; `--max-usd` stops new programs and further corrections once it is reached (the generations in flight finish, so a run can pass it by at most `--jobs` calls), and a call that times out is charged its ceiling. `--api-key-file` bills the calls to an API key read from a file, placed in the CLI's environment only; when the file holds one labeled key per Claude account, `--api-account` names the account (`api_key.read_api_key`), and `run.json` records its name (`api_account`), never the key. `fuzz_batch.py` takes the same two options, records the account in `batch.json`, and its `collect` keeps that account (`api_key.read_run_key`: a batch belongs to the account that created it). The CLI has no sampling option, so `--temperature` does not reach a Claude model. The cadence rule (section 1) binds both writers.
+`fuzz_ollama.ollama_chat` (the default, `--writer ollama`) and `fuzz_claude.claude_chat` (`--writer claude --model <alias>`) return one reply shape, `(reply, seconds, done, thinking)`, so `differential_fuzz.writer_reply` is the only line that knows which wrote a program; extraction, the repair rounds and the verdict are the same for both. The Claude writer runs `claude -p` as a plain text generator: `--safe-mode`, no tools, no session persistence, no settings sources or MCP servers, the fuzz's own system prompt, JSON output, a per-call `--max-budget-usd`, in an empty temporary directory (without the last two a call carries the repository's agent instructions: 3,781 input tokens against 693). Every call's `total_cost_usd` adds to a process-wide meter; `--max-usd` stops new programs and further corrections once it is reached (the generations in flight finish, so a run can pass it by at most `--jobs` calls), and a call that times out is charged its ceiling. `--api-key-file` bills the calls to an API key read from a file, placed in the CLI's environment only; when the file holds one labeled key per Claude account, `--api-account` names the account (`api_key.read_api_key`), and `run.json` records its name (`api_account`), never the key. `fuzz_batch.py` takes the same two options, records the account in `batch.json`, and its `collect` keeps that account (`api_key.read_run_key`: a batch belongs to the account that created it). The CLI has no sampling option, so `--temperature` does not reach a Claude model. The cadence rule (section 1) binds both writers.
 
 ## 3. The morning: `fuzz_triage.py prepare`
 
@@ -96,7 +95,7 @@ the tool, the Workflow script or the briefs (the self-test greps for them). Subc
 `coord.scratch_problem`, any directory inside a git checkout). The default is NOT beside the run: the run directory is
 `<repo>/conformance-suite/results/fuzz-<stamp>`, and the adjudicators and refuters are read-only roles whose PreToolUse hook
 (`scripts/hooks/readonly_repo.py`) refuses every Write inside a git working tree, so a triage directory there would refuse every
-verdict file and record they write (PB3972 review R1-1). The roles READ the run directory and WRITE only under `<triage>`:
+verdict file and record they write. The roles READ the run directory and WRITE only under `<triage>`:
 
 ```
 triage.json  slices.json  refute-slices.json  filing.md
@@ -175,7 +174,7 @@ the rule exist in the claimed edition?), re-checks every citation, and appends `
 to `refute/<R>/refute-<R>.jsonl` with outcome `UPHELD`, `RECLASSIFY` (to another GnuCOBOL-side class or edition) or
 `OVERTURNED`. For the first two it writes the FINAL record to `refuted/<family>.md`, every correction applied in place in every
 section it touches, and the line's `citations` (`{clause, text}`, required for these two) are the clauses of THAT corrected copy:
-the refuter may cite a more specific rule than the adjudicator did, and the filed note is the corrected copy. Tier 3 of PB3838 measured why the step exists: 12 RECLASSIFY and 1 OVERTURNED of 113.
+the refuter may cite a more specific rule than the adjudicator did, and the filed note is the corrected copy. A measured sample shows why the step exists: 12 RECLASSIFY and 1 OVERTURNED of 113 adjudicator verdicts.
 
 ## 5. Filing GnuCOBOL's side
 
@@ -202,7 +201,7 @@ issue are exactly that list, and each listed clause is named in the Expected res
 line, never contradicts the body); and the resulting note passes the register's own `work.upstream_problems` (the structured fields, the eight
 sections non-empty, the 60-line fence cap that keeps GPL testsuite text out, no unapplied "this paragraph governs" correction,
 an edition-2023 behaviour only as `feature-missing`). A record that fails any of these is HELD in `<triage>/filing.md` with
-the reason and is never filed half (PB3838 standing requirement 1); an `OVERTURNED` or unrefuted record is held likewise.
+the reason and is never filed half; an `OVERTURNED` or unrefuted record is held likewise.
 
 ### 5.3 Deduplication
 
@@ -218,11 +217,11 @@ are not repeated, so a second `file` is a no-op.
 sections in the bar's order, then `## Witnesses`. Ids come from `scripts/orchestrator/alloc.py pb <n>` only, called once for the
 count of notes to write, and only under `--write`. Every note is rendered and checked before the first file is written, so a
 refusal leaves the register as it was. The operator then runs `python scripts/spec/work.py check`, commits the notes and
-lands the branch; filing the notes upstream (tier 6 of PB3838) stays owner-gated.
+lands the branch; filing the notes upstream stays owner-gated.
 
 ## 6. The cumulative history and its pages
 
-The owner asked on 2026-10-28 for a running summary of every night, published as an Artifact, written for a reader new to the
+The owner asked for a running summary of every night, published as an Artifact, written for a reader new to the
 project and "maintained automatically as an artifact of each fuzz testing run", then for the same summary at the repository root
 "so I can easily link to it and track readers". Three pieces make it:
 
@@ -232,7 +231,7 @@ project and "maintained automatically as an artifact of each fuzz testing run", 
   the run's own numbers (run.json, including its hours and its count of seed sections; report.md's headline and survivor line;
   the harness classes of results.jsonl), its `date` (the local date of run.json's `started` on the host that records the
   night, `fuzz_history.local_date`; the page's date of a night is this field and is never cut out of the run id, which is the
-  run directory's name and so any name: kb/Work PB5371), the adjudicators' verdict tally (signatures and programs per verdict) and the ids of
+  run directory's name and so any name), the adjudicators' verdict tally (signatures and programs per verdict) and the ids of
   the notes the night filed on the WiseOwl side. It never stores a status or a classification. The file also carries
   `artifact`, the one Artifact URL the HTML page is published to (https://claude.ai/artifact/UBCptoMp1GohHrvpUFRS7g).
 - **The notes of a night,** by ONE rule (`fuzz_history.defects_of`): every defect or adjudication note whose `source` names the
@@ -249,7 +248,7 @@ project and "maintained automatically as an artifact of each fuzz testing run", 
   name the harness gives a run directory (`fuzz-<yyyymmdd>-<hhmmss>`, `RUN_ID`), which states its date, so one whose directory
   was named by hand is not found. Only compiler bugs reach the totals; the
   per-night chart holds the nights; the table lists all four kinds. A GnuCOBOL record counts when the fuzzing produced it (its
-  `source` names the fuzz triage or the harvest plan PB3838) and it is not retired (`from_fuzzing`).
+  `source` names the fuzz triage or the upstream-harvest plan's id, the literal `PB3838` that `from_fuzzing` matches) and it is not retired (`from_fuzzing`).
 - **Two renderings of one text, written together,** by `scripts/fuzz_history.py`'s one writer `write_ledger` (`render`, and
   `history --write`): the HTML page for the Artifact (`<coord>/scratch/fuzz-summary.html`, or `--out`) and `FUZZ-LEDGER.md` at
   the repository root with its chart files in `docs/fuzz-ledger/*.svg`, which GitHub renders in place. There is no way to
@@ -271,9 +270,8 @@ project and "maintained automatically as an artifact of each fuzz testing run", 
   publish). That last answer is MAIN's own: `main_verdict` extracts origin/main's committed `scripts/`, `kb/Work/`, history and
   FUZZ-LEDGER.md with `git archive` into a temporary directory and runs that copy's `fuzz_history.py verify`, which renders its
   own tree and compares it with its own FUZZ-LEDGER.md. No file of the checkout running `status` reaches it: not an edit, not an
-  untracked note, not a stale script, and a checkout behind main reports main's state (the PB2987 lesson). Four review rounds
-  found a working-tree check one input short each time (a dirty input, work.py, coord.py and model_rules.json, an untracked
-  note); reading main's committed tree has no list to keep. The extract costs seconds, so it runs only when the Artifact already
+  untracked note, not a stale script, and a checkout behind main reports main's state. A working-tree check needs a list of its inputs and misses whatever the list lacks (a dirty input,
+  work.py, coord.py and model_rules.json, an untracked note); reading main's committed tree has no list to keep. The extract costs seconds, so it runs only when the Artifact already
   shows main's version.
 
 **The step.** The last step of every morning, after `file --write` and on the same branch: `python scripts/fuzz_triage.py history
@@ -285,11 +283,9 @@ and `FUZZ-LEDGER.md` with `docs/fuzz-ledger/` into the worktree, one ledger vers
 ledger and its charts with the night's filing and lands them; once they are on main it publishes the HTML file to the
 `artifact` URL with the Artifact tool, the only publisher (a script cannot publish), and runs `mark-published`.
 
-**Backfill.** Nights 1 to 7 were recorded on 2026-10-28 from their run directories and, for nights 3 to 7, the verdict files that
-survived in the triaging sessions' scratch. Every night's notes were then rebuilt by the one rule (the first backfill's
-hand-copied lists missed PB3523; branch review R1-1). Nights 1 and 2 were triaged before verdict files existed,
-so their records carry no tally (`verdicts: null`) and the pages mark them "not itemized". Night 1's report.md was regenerated
-after PB3490 changed the classes, so its survivor counts are that file's, not the first-night record's.
+**Nights without verdict files.** Nights 1 and 2 have no verdict files, so their records carry no tally (`verdicts: null`) and
+the pages mark them "not itemized". Night 1's survivor counts are those of its regenerated report.md, under the current
+classes.
 
 ## 6a. Pair mode: two back ends of the one compiler (kb/Work PB6847)
 
@@ -316,7 +312,7 @@ using none of the wanted families, are counted in the report's header. Its self-
 
 ## 7. Tests and drift
 
-`scripts/test_fuzz_undefined.py` proves `undefined_results` shape by shape, each program that must be found beside the nearest one that must not (the three storage shapes of PB3468 class 2, the statements that may have written an item, REDEFINES and EXTERNAL, the subscript and incompatible-data shapes, and the abstentions); `differential_fuzz.py --self-test` proves the class (`classify`, the row's `undefined`, `rederived`, the report heading).
+`scripts/test_fuzz_undefined.py` proves `undefined_results` shape by shape, each program that must be found beside the nearest one that must not (the three unwritten-storage shapes, the statements that may have written an item, REDEFINES and EXTERNAL, the subscript and incompatible-data shapes, and the abstentions); `differential_fuzz.py --self-test` proves the class (`classify`, the row's `undefined`, `rederived`, the report heading).
 `scripts/test_fuzz_triage.py` (discovered by `scripts/self_tests.py`; it needs no build or git) drives the tool on a fabricated
 run and proves the arms listed in its docstring: rescoring, slicing, the briefs (no unfilled placeholder, no night-specific
 literal, the vocabulary, dispositions and bar sections held equal to the tool's, the Workflow script's brief names held equal to
@@ -328,6 +324,6 @@ the write-nothing-on-refusal rule. `scripts/test_fuzz_history.py` proves the his
 - **One script per job (the earlier nights' shape).** Each night copied the previous night's scratch set and retargeted it by
   hand; a lesson survived only if the next session found it, and a scratchpad's end lost the tooling.
 - **The Workflow deciding.** A Workflow script is untested JavaScript with no file access; every decision lives in the tool.
-- **Filing straight from the adjudicator.** The tier-3 measurement (113 verdicts, 13 corrected) is the reason for the refuter.
-- **A `GNUCOBOL-SIDE` summary table in the evidence document only.** That is the prose form PB3838 replaced: nothing in it can be
+- **Filing straight from the adjudicator.** The measured sample (113 verdicts, 13 corrected) is the reason for the refuter.
+- **A `GNUCOBOL-SIDE` summary table in the evidence document only.** Nothing in a prose table can be
   filed upstream.

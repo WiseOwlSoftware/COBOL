@@ -210,13 +210,15 @@ def case_170_doc_pointers(expect):
             "The rule (PB11: the fence) holds.",
             "Set by the owner (owner 2026-11-10) and (2026-11-11).",
             "Wrapped (kb/Work PB11,",
+            'cells: ["A.1", "(kb/Work PB11) **Partial**"]',
         )]
     finally:
         ch.note_kind = real
     expect.equal("a pointer to a defect or analysis note goes, a rule note stays, a line ending inside a pointer is left",
                  got, ["One reader of the rule.", "One reader of the rule (kb/Work PB10).", "The rule (the fence).",
                        "The rule holds.", "The rule (the fence) holds.",
-                       "Set by the owner (owner decision) and.", "Wrapped (kb/Work PB11,"])
+                       "Set by the owner (owner decision) and.", "Wrapped (kb/Work PB11,",
+                       'cells: ["A.1", "**Partial**"]'])
 
 
 if __name__ == "__main__":

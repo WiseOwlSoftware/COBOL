@@ -1,7 +1,7 @@
 ---
 order: 1
 ---
-1. **Message Control System (MCS) asynchronous messaging** (E.3.2 item 1 / A.3 item 4) — **PROVIDED since kb/Work PB4744, and so no longer a documented non-support facility.** The slot keeps its number because
+1. **Message Control System (MCS) asynchronous messaging** (E.3.2 item 1 / A.3 item 4) — **PROVIDED, so not a documented non-support facility.** The slot keeps its number because
    the facility's documentation is cited as "§4 item N" throughout (the renumbering of items 2 to 5 would touch every citation of them and lands as a tree-wide rename of its own).
    The facility is `SEND` and `RECEIVE` (the ISO/IEC 1989:2023 MCS statements, Annex A.3 item 4, claimed in §2 row 4; the communication facility of COBOL-85 and 2002 left the standard at 2014, and §3.3
    records its implementation at those editions). **D-MCS-SERVER, D-MCS-LENGTH, D-MCS-WAIT, D-MCS-RAISE and D-MCS-CHECK (section 3) are its implementor determinations; D-MCS-NR and D-MCS-TRANSPORT name its

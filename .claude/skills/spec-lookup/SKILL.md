@@ -9,7 +9,7 @@ description: Use BEFORE implementing, debugging, or adjudicating any COBOL seman
 > no project marketplace), Read `tools/claude-skills/skills/spec-oracle/SKILL.md` instead
 > (`git submodule update --init tools/claude-skills` if the path is missing). THEN apply this overlay: where the
 > COBOL standard, its tools and the owner's decisions live. It wins on conflict. Pinned: **brent-tools 1.22.0**
-> (`tools/claude-skills`, kb/Work/PB1699).
+> (`tools/claude-skills`).
 
 # Spec lookup
 
@@ -57,7 +57,7 @@ rule boundaries from the printed labels and marks the verdict `[LABEL MODE ...]`
 
 ## 4. Latitude and defects in the standard
 
-- **Implementor latitude** follows the owner's precedence (CLAUDE.md rule 1, 2026-08-08 via `kb/Work/R13`): the ISO
+- **Implementor latitude** follows the owner's precedence (CLAUDE.md rule 1, via `kb/Work/R13`): the ISO
   spec where it controls → otherwise GnuCOBOL → if GnuCOBOL has nothing, IBM Enterprise COBOL or Micro Focus. It
   settles latitude only, never GnuCOBOL's non-ISO extensions. Record the choice in `docs/conformance/`
   (a `D-<KEY>.md` file in `3/`, or the row file of its register; `docs/CONFORMANCE.md` is the rendered view, never edited).

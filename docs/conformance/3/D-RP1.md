@@ -1,5 +1,4 @@
-- **D-RP1 — restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature** (kb/Work PB4107;
-  the deciding adjudication of PB3758, 2026-10-30 — the ISO text's reading, no latitude and no owner decision). A
+- **D-RP1 — restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature** (the ISO text's reading, no latitude and no owner decision). A
   restricted data- or program-pointer is a typed item (§2023:13.18.60.3 SR18 / SR19 require the TYPEDEF clause on the entry
   that restricts it). §2023:14.8.2.3.2's "If either is a restricted pointer, both shall be restricted and of the same type"
   is §2023:8.5.3.1's relation: the two items are described with TYPE clauses that reference equivalent type declarations —
@@ -26,7 +25,7 @@
   `EssentialCharacteristicsKey`): one declaration `TB TYPEDEF USAGE PROGRAM-POINTER TO P` is one type in a compilation
   that holds P's signature and in one that only names P (§2023:12.3.8.4 GR10c), and a strongly-typed group whose pointer
   member is `TO QA` is not of the type of one whose member is `TO QB`, whatever the signatures — so two prototypes whose
-  strong-group formals differ so have two signatures (§2023:9.3.8.2.3 GR7; branch review R1-1 of kb/Work PB4107).
+  strong-group formals differ so have two signatures (§2023:9.3.8.2.3 GR7).
   The pair-mode conformance of §2023:9.3.8.2.3 asks the same identity of an ELEMENTARY pointer: rule 3 (a
   formal) and rule 6 (a returning item) require "the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH,
   JUSTIFIED, PICTURE, SIGN, and USAGE clauses" — the very words §2023:9.3.6 3 e) and §2023:14.8.3.3 use — and a restricted
@@ -44,7 +43,7 @@
   §2023:14.8.2.3.2's "of the same type" refuses a pointer of type T1 BY REFERENCE into a formal of type T9 (§2023:8.5.3.1: "the same
   type-name"), so a prototype `USING TYPE T1` and a definition `USING TYPE T9`, both `TO Q1`, are refused too, as are an
   untyped `FUNCTION-POINTER TO F1` formal and a typed one (`PrototypeSignatures.SameDescription` over
-  `ActivationDescription.PointerType`; branch review R1-1 of kb/Work PB4491) — the pair-mode relation does not ask it,
+  `ActivationDescription.PointerType`) — the pair-mode relation does not ask it,
   since §2023:9.3.8.2.3 GR3 / 6 list only the clauses. Two prototypes whose formals name each other are two signatures,
   so §2023:14.9.39.3 SR22 refuses a SET between their pointers (COBOL1959): the signature is compared as TEXT and has no fixed
   point to find. What a pointer may CONTAIN is still its prototype's signature (§2023:13.18.60.4 GR25 / GR26), spelled

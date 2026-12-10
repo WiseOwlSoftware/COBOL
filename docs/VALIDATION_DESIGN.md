@@ -46,7 +46,7 @@ semantics).
   exception is the UDF-invocation gate, which stays bind-time because an intrinsic FUNCTION and a user-function
   call are syntactically identical). ALL severity routes through `Removed()`/the registry
   (see `docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
-- **Positions** (kb/Work PB82 — `WiseOwl.Cobol.Editions/DiagnosticCursor.cs`, `Binding/DiagnosticCursorAt.cs`,
+- **Positions** (`WiseOwl.Cobol.Editions/DiagnosticCursor.cs`, `Binding/DiagnosticCursorAt.cs`,
   `Frontend/Common/SourceLineMap.cs`): every diagnostic names the file, line and column the USER edits, in the
   `file(line,col): ` shape the parse layer prints, through TWO structural mechanisms — no report site passes a
   location. (1) **The diagnostic CURSOR**: `IDiagnosticSink.Cursor` (a default no-op member) is positioned by the
@@ -71,8 +71,7 @@ semantics).
   A pass that runs AFTER the
   bind, over the BOUND tree (`VersionConformancePass`'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement
   rules, the SET and MOVE statement gates), has no parse tree to read, and a bound node carries no span: the
-  position is `BoundStatement.At`, stamped on every statement node by the same funnel (`StatementBinder.BindStatement`,
-  kb/Work PB1925), read by `WalkStatement`; its data gates position at `DataItem.DeclaredAt` and its `>>COBOL-WORDS`
+  position is `BoundStatement.At`, stamped on every statement node by the same funnel (`StatementBinder.BindStatement`), read by `WalkStatement`; its data gates position at `DataItem.DeclaredAt` and its `>>COBOL-WORDS`
   SR3/SR4 checks at `CobolWordsOp.At`. A NEW bound statement node or a new gate over one inherits the position;
   `BoundArmDiagnosticPositionTests` pins each arm. `EditionContext` implements
   the cursor for real and `Error`/`Warning` stamp the prefix AUTOMATICALLY; no cursor ⇒ the bare
@@ -94,13 +93,12 @@ semantics).
 - **Reserved words**: `scripts/gen-reserved-words.ps1` derives the
   per-edition table from its sources — the in-repo ISO 2023 §2023:8.9 list (authoritative for 2023), VCR row 32
   (the Annex E.2 item-25 additions), the transcribed ISO 2002 §2002:8.9 list (`tests/version-matrix/reserved-words-2002.json`,
-  authoritative for 2002), the 2009 committee draft's 8.9/8.10 lists (`words-2009-cd.json`, one 2014 correction,
-  kb/Work PB4297), and GnuCOBOL's per-standard 85/2014 word lists (curl disk-to-disk into the gitignored `.cache/`;
+  authoritative for 2002), the 2009 committee draft's 8.9/8.10 lists (`words-2009-cd.json`, one 2014 correction), and GnuCOBOL's per-standard 85/2014 word lists (curl disk-to-disk into the gitignored `.cache/`;
   GPL files stay out — only derived FACTS with provenance are committed).
   Outputs: `WiseOwl.Cobol.Editions/ReservedWords.Table.cs` + `tests/version-matrix/reserved-words.json`, drift-tested
   both directions. Conservative policy: only `confidence: high` rows reject. ISO Annex E overrides source
   disagreements; continuity interpolation covers single-source gaps; a CCVS-85 program that uses a word as a user-defined word would PROVE it unreserved at 85
-  (none does: kb/Work PB3957 retired the ORDER override, which misread ST127A's WITH DUPLICATES IN ORDER keyword), and the
+  (none does; an ORDER override would misread ST127A's WITH DUPLICATES IN ORDER keyword), and the
   2002 Annex F.1 item 6 list of the words 2002 ADDED holds the 85 flag to the text (`reserved-words-2002.json`). Consumers go through **`ReservedWordSet`** (the per-unit D9 seam — the
   2023 COBOL-WORDS directive mutates the effective set per compilation group, roadmap Phase 7).
   **The funnel** (`VisitCobolWord`) checks IDENTIFIER occurrences (the whole newly-reserved payload) + the six
@@ -169,7 +167,7 @@ semantics).
 
 85→2002 removals (0902): LABEL RECORDS · VALUE OF · DATA RECORDS (FD+SD, pinned 0873) · MULTIPLE FILE [TAPE]
 · MEMORY SIZE · SEGMENT-LIMIT · WITH DEBUGGING MODE (modelled clauses gated at
-their nodes — kb/Work PB830) · the five identification comment paragraphs · REMARKS (≥2002 only — CCVS carve-out)
+their nodes) · the five identification comment paragraphs · REMARKS (≥2002 only — CCVS carve-out)
 · STOP literal (85 semantics implemented: `BoundStopLiteral` → operator channel/stderr + continue) · OPEN
 REVERSED · **the notInGrammar 85-acceptance gates (VCR Table 7 rows 7.15–7.18): RERUN (the integer-1 RECORDS form provided, the other forms without effect)
 · ENTER (BoundNop; system-name operands outside the funnel) · USE FOR DEBUGGING (the '85 debug module, VCR

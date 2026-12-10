@@ -9,6 +9,5 @@
   ("enqueues the message in the proper input queue (provided that input queue is enabled)") governs device input arriving while
   the run unit executes; seeding is this implementation's means of placing messages, which the standard does not describe, and the
   seeded message is already held. `DESIGN-communication-facility.md` "Logical paths" is the design. GnuCOBOL has
-  no communication module, so the precedence of CLAUDE.md rule 1 offers no other reading. Decided by the controller (account 2) on
-  2026-11-21 from the adjudication of wave 20262131 (decisions6). The test is
-  `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5363-mcs-seeded-message-disabled-terminal-85`. Source: `kb/Work/PB5363.md`.
+  no communication module, so the precedence of CLAUDE.md rule 1 offers no other reading. The test is
+  `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5363-mcs-seeded-message-disabled-terminal-85`.

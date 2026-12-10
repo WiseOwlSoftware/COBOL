@@ -1,7 +1,7 @@
 ---
 order: 17
 ---
-> ⚖ **DETERMINATION — ADVANCING 0 is an overprint, represented by a bare carriage return** (2026-09-30; owner
+> ⚖ **DETERMINATION — ADVANCING 0 is an overprint, represented by a bare carriage return** (owner
 > decision kb/Work R54). §2023:14.9.51.4 GR25c: "If integer-1 or the value of the data item referenced
 > by identifier-2 is zero, no repositioning of the representation of the printed page is performed." The NEXT line is
 > therefore presented at the SAME vertical position as the line the device stands on — an overprint, never a

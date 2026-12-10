@@ -1,5 +1,4 @@
-- **D-ALR1 — the length of an ANY LENGTH RETURNING item when the activation has no receiving item** (kb/Work PB1167;
-  ISO §2023:13.18.2.3 SR3b and §2023:13.18.2.4 GR1b). §2023:13.18.2.3 SR3 admits the clause's subject as the RETURNING item of a
+- **D-ALR1 — the length of an ANY LENGTH RETURNING item when the activation has no receiving item** (ISO §2023:13.18.2.3 SR3b and §2023:13.18.2.4 GR1b). §2023:13.18.2.3 SR3 admits the clause's subject as the RETURNING item of a
   contained program or a method (cite-checked), and §2023:13.18.2.4 GR1b fixes its length n as "the length of the
   corresponding argument or returning item of the activating runtime element"; GR1 a) makes it a zero-length item when
   that returning item is zero-length. With a receiver, n is the receiver's length and the standard decides it. The

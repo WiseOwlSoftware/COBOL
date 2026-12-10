@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The tolerated edges' landing check on planted edges files: a pair or row added at an unchanged census key is refused,
 naming the row and both counts; a rename, a fall, a recorded census and an absent file pass; a `uses`-only growth
-is outside the walked count (PB6991's open half); and against a scratch
+is outside the walked count; and against a scratch
 repository the check reads both revisions as committed and exits 1 on a refusal, 0 on a pass."""
 import json
 import sys

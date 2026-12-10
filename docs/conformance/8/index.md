@@ -3,7 +3,7 @@ heading: "## 8. Rules with no observable obligation — signed derivations (§20
 columns: ["Rule", "Arm", "Names", "The derivation", "Signed", "Refuted"]
 ---
 > **⛔ THIS SECTION IS THE ONE ALTERNATIVE TO A SPEC-DERIVED TEST, AND THE OWNER OPENED IT** — decision
-> `kb/Work/PB386`, 2026-09-03, implementing `docs/rearchitecture/DESIGN-spec-conformance-review.md` **§1.1**.
+> `kb/Work/PB386`, implementing `docs/rearchitecture/DESIGN-spec-conformance-review.md` **§1.1**.
 > Some normative rules impose no obligation a conforming program can observe, and for those §1(c)'s covering
 > test is not merely unwritten, it is **unmeetable**: any golden would pin an IMPLEMENTATION CHOICE as though it
 > were the standard's answer, which is the exact thing the traceability inventory's `spec-derived` clause exists
@@ -36,19 +36,18 @@ columns: ["Rule", "Arm", "Names", "The derivation", "Signed", "Refuted"]
 > cell is the record that the argument was read. An unchecked argument would make the GAP metric cheaper to move
 > than the work it stands for, which is the failure this whole register is built against. The cell is one of the
 > dated owner signatures `inventory-schema.json` lists under `derivation.signatures`, each mapped to the decision
-> that read the rows it signs: `owner: 2026-09-03` (kb/Work PB386, and the rows signed under it through 2026-09-25, whose
-> text names a later decision where there was one) and `owner: 2026-10-08` (the PB1636 batch of 32), and `owner: 2026-10-23` (PB3539 option (i); PB1636's last derivation, DRV-GR-12.4.5.9.4-2).
-> From kb/Work PB5373 the session that decides the rows signs them, `claude: <date>` mapped to its
-> `kind: decision` note (`claude: 2026-11-12`, kb/Work PB5373). The owner's signature was the independent read of an argued
+> that read the rows it signs: `owner: 2026-09-03` (kb/Work PB386, whose rows' own text names a later decision where there is one),
+> `owner: 2026-10-08` and `owner: 2026-10-23`. The session that decides the rows signs them, `claude: <date>` mapped to its
+> `kind: decision` note (kb/Work PB5373). The owner's signature was the independent read of an argued
 > arm; for a `claude:` row it is a `cobol-refuter` pass that tried to write the witness the derivation says cannot
 > exist: the `Refuted` cell names the refuter's record file, which must hold a record of the row's rule-id reading
 > UPHELD. A mechanical arm, and every row the owner signed, carries `—` there.
-> · **`definitional`** (owner decision `kb/Work/R43` item 4, 2026-09-24, extending `PB386` — answers `PB468`
+> · **`definitional`** (owner decision `kb/Work/R43` item 4, extending `PB386` — answers `PB468`
 > Q9) is a reviewed argument too: the rule DEFINES a property of the USER'S program and imposes no obligation on
 > the implementation, so there is nothing an implementation can do that a program could observe as meeting or
 > failing it. The `Names` cell must open `defines` and state the property and whose it is; a rule that says what
 > an implementation or implementor SHALL do is never this arm. Its first population was §2023:4.4 GR1/GR2; the owner
-> extended it on 2026-10-08 (the five definitional rows of that batch) to a CONSTRAINT on the
+> extended it to a CONSTRAINT on the
 > user's run unit that no rule gives a consequence (§2023:4.4 GR2 then leaves a violation undefined) and to a TERM
 > DEFINITION that no other rule reads.
 >

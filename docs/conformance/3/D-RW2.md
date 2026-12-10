@@ -1,5 +1,4 @@
-- **D-RW2 — METHOD is reserved at COBOL-2002 and COBOL-2014 and is a user-defined word at COBOL-2023 (§2023:4.2.8, §2023:8.9;
-  kb/Work PB2623).** §2023:4.2.8: "An implementation shall recognize as reserved words all the COBOL reserved words
+- **D-RW2 — METHOD is reserved at COBOL-2002 and COBOL-2014 and is a user-defined word at COBOL-2023 (§2023:4.2.8, §2023:8.9).** §2023:4.2.8: "An implementation shall recognize as reserved words all the COBOL reserved words
   specified in 8.9, Reserved words" (`cite.py --check 4.2.8 "shall recognize as reserved words all the COBOL reserved
   words specified in 8.9"` → OK). The printed 2023 §2023:8.9 list runs MERGE, MESSAGE-TAG, METHOD-ID, MINUS, MODE (PDF page
   236, printed page 206; `cite.py --check 8.9 "METHOD-ID"` → OK) and has no METHOD, and §2023:8.10 lists none either. An

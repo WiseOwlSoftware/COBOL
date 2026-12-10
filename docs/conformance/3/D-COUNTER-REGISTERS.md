@@ -45,10 +45,9 @@
   a USAGE clause a program wrote — and §2023:8.4.3.15.4 GR1 gives the counters no usage clause, only the category numeric and
   the unsigned-integer shape the implementor pins above; so `MOVE PAGE-COUNTER TO` an alphanumeric item is judged by
   Table 16's numeric-integer row alone and is legal (and cobc accepts it), whereas `MOVE` of a declared
-  `BINARY-LONG UNSIGNED` item to one is COBOL0819 (`MoveTable16.ShapeRefusal`, kb/Work PB1746 review R1-1);
+  `BINARY-LONG UNSIGNED` item to one is COBOL0819 (`MoveTable16.ShapeRefusal`);
   UNSTRING's identifiers "shall reference data items of category alphanumeric or national" (§2023:14.9.48.3 SR2), which a
-  numeric register is not, so **all three registers are refused as an UNSTRING sender or delimiter** (COBOL1651;
-  before PB1746 the statement compiled and split the register's image). `AlgebraicRanges.CounterRegisterDigits` /
+  numeric register is not, so **all three registers are refused as an UNSTRING sender or delimiter** (COBOL1651: the register's image would otherwise be split). `AlgebraicRanges.CounterRegisterDigits` /
   `CounterRegisterByteLength` / `CounterRegisterIsUsageDisplay` / `IsCounterRegister` are the one reader every consumer
   asks (`OperandText.AsString`, `IntrinsicResultType.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
   binder, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,

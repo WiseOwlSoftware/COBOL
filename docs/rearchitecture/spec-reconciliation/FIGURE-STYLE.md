@@ -1,6 +1,6 @@
 # How a general format is drawn in the transcription
 
-> **Settled 2026-07-27 by rendering, not by reasoning.** Every rule below was arrived at by putting candidate
+> **Settled by rendering, not by reasoning.** Every rule below was arrived at by putting candidate
 > figures in a browser and looking at them. Four of the six were found by the owner spotting a defect that was
 > invisible in the markup — which is the main lesson: **a figure style cannot be reviewed as source, only as
 > output.** Render before sweeping, not after.
@@ -265,8 +265,7 @@ one (the way a reader matches parentheses: same family, same height, nearest unm
 pair must be on a row inside the boundary when it lies inside it, and outside when it lies outside; a word beside
 the pair is not constrained by it. A row whose words agree stays whole and moves, when its average does not satisfy
 them, to the nearest height of one of its own words that does: `CODE-SET` stays on the point row of the brace it
-labels, beside `FOR ALPHANUMERIC`. A row is split only where its words cannot all be satisfied on one row (kb/Work
-PB3530 and its review). A row that merely spans a boundary drawn by a group alongside is not moved: `condition-1`,
+labels, beside `FOR ALPHANUMERIC`. A row is split only where its words cannot all be satisfied on one row. A row that merely spans a boundary drawn by a group alongside is not moved: `condition-1`,
 2.2 pt above the `{ BEFORE / AFTER }` hook beside it, stays on that row.
 
 ### A stem spans only the words it holds

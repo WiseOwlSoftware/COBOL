@@ -8,5 +8,4 @@
   decides: GnuCOBOL 3.2 accepts it (`-std=cobol85`). The COBOL-85 validation suite reads it the same way: CCVS-85 program
   SQ101M (`tests/nist/programs/SQ101M.cob`, test WRT-TEST-GF-25) writes `BEFORE ADVANCING ZERO` to overprint a marker line as
   a feature under test; it is evidence of how the text was read when it was in force, not the authority. Decided by the Mythos
-  session on 2026-11-20, reversing an adjudication and its refuter that read the rule narrowly without that evidence; the
-  earlier acceptance of `SEND ... ADVANCING ALL ZERO` stands. Source: `kb/Work/PB5902.md` and its addenda.
+  session: `SEND ... ADVANCING ALL ZERO` is accepted.

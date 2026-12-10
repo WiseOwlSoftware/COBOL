@@ -1,4 +1,4 @@
-- **D-SUPER-RUNTIME-CLASS — an unqualified SUPER searches the runtime class's methods (review R1-1).**
+- **D-SUPER-RUNTIME-CLASS — an unqualified SUPER searches the runtime class's methods.**
   §2023:8.4.3.8.4 GR3: "If SUPER is specified for a method invocation, the method resolution is based on the set of methods
   defined within the runtime class of the object that invoked the object referenced by SELF and ignores all the methods
   defined in the class containing the invocation and all the methods defined in any subclass of that class." NOTE 2 ("The

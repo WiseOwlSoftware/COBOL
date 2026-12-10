@@ -1,5 +1,4 @@
-- **D-SORT-RELEASE-SIZE-85 — a RELEASE of a record outside the SD's RECORD IS VARYING range at COBOL-85** (kb/Work PB5124;
-  the text decides, no latitude). §1985:VII.3.8.4 GR10 (the Amendment 2 paragraph): "If the number of character positions in
+- **D-SORT-RELEASE-SIZE-85 — a RELEASE of a record outside the SD's RECORD IS VARYING range at COBOL-85** (the text decides, no latitude). §1985:VII.3.8.4 GR10 (the Amendment 2 paragraph): "If the number of character positions in
   the logical record to be written is less than integer-2 or greater than integer-3, the output statement is unsuccessful and,
   except during execution of a RELEASE statement, the associated I-O status is set", and the SD's RECORD clause is this
   clause. COBOL-85 has no exception checking, so the sentence is the whole outcome: nothing is released, data-name-1 keeps

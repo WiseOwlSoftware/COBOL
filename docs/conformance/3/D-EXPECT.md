@@ -31,7 +31,7 @@
   source P2); 2023 for a word Annex E.3.3 item 13 of the 2023 standard says it added and that list lacks; 2014 for every
   other word of the 2023 table (E.1: the annex lists the changes since the previous standard, so a word it does not call
   new was in 2014, and it is not in the 2002 list). A word an older edition reserved outright (`MULTIPLE`, a 1985
-  reserved word) is the §2023:8.9 table's. The 2009 CD 1.2 of the 2014 line (PB3602 source P3) lists 14 of the 22 words
+  reserved word) is the §2023:8.9 table's. The 2009 CD 1.2 of the 2014 line lists 14 of the 22 words
   dated 2014 and none dated 2023; the GnuCOBOL per-standard lists were not used (they omit ISO's `NEAREST-EVEN` at
   2014). It is not given where a statement may begin (the
   imperative-statement and statement-shape diagnostics own those positions), where a forgotten separator period

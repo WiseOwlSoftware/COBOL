@@ -1,5 +1,5 @@
 - **D-FRA — the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer,
-  and the record image such a record sends and receives** (2026-09-22, row `GR-13.18.33.4-3`).
+  and the record image such a record sends and receives** (row `GR-13.18.33.4-3`).
   §2023:13.18.33.4 GR3 makes every level-1 entry of an FD or SD *"implicit redefinitions of the same area"*, and no rule
   forbids those records from being a dynamic-length item, a variable-length group (§2023:8.5.1.12.1) or a level-1
   pointer (§2023:13.18.60.3 SR14); §2023:12.4.6.4.4 GR2 extends the same sharing to the files of a record-area SAME clause.
@@ -24,11 +24,11 @@
   every dynamic item at zero length, maximum with each at its maximum size (GR8) — and Format 1 otherwise, as
   before; **an EXPLICIT Format 1 clause keeps the file FIXED** whatever its records hold (§2023:13.18.43.4 GR6, "Format 1 is
   used to specify fixed-length records"; §2023:9.1.6 makes the record type and size fixed file attributes every program
-  using the file shares — kb/Work PB1562; the form such a record takes is (vi)), integer-1 being the file's record
-  size and the area's width, which §2023:13.18.43.3 SR3 keeps every description within; and SR3 / SR4 now SCREEN such a record — GR8 b)'s maximum for a dynamic-length item is its
+  using the file shares; the form such a record takes is (vi)), integer-1 being the file's record
+  size and the area's width, which §2023:13.18.43.3 SR3 keeps every description within; and SR3 / SR4 SCREEN such a record — GR8 b)'s maximum for a dynamic-length item is its
   maximum size (§2023:8.5.1.10.1: the smallest of its LIMIT, the largest integer its prefixed usage stores and the
   implementor maximum, A.1 item 62) and its minimum is zero (§2023:8.5.4 GR4), so `RECORD CONTAINS 20` over an
-  unbounded dynamic member is COBOL2010 (it used to be skipped, on the ground that GR8 had nothing to sum);
+  unbounded dynamic member is COBOL2010;
   (v) **a variable-length group record is sent WITH ITS EXTENT TABLE** — each
   variable-length component's fixed-run offset and current length — because with two or more such components the
   contiguous image alone cannot be inverted (a record `"AA" "KEY" "CCCC"` and a record `"AAKEY" "CCC" "C"` are the
@@ -57,7 +57,7 @@
   "required by the operating environment", and the environment's requirement is a function of the file's type and
   size, not of a description the other program does not have). Each such record therefore occupies the ONE shape
   every record of the file shares: every dynamic-length member at the position it has when it holds its MAXIMUM size
-  (its §2023:8.5.1.10.1 maximum size — the LIMIT — which is the maximum §2023:13.18.43.4 GR8b sums for the record, as PB1276 reads it, so
+  (its §2023:8.5.1.10.1 maximum size — the LIMIT — which is the maximum §2023:13.18.43.4 GR8b sums for the record, so
   that `A` limit 9, `KY` X(3), `C` limit 8 are bytes 1-9, 10-12 and 13-20),
   space padded, the remainder of the integer-1 bytes spaces; a READ takes each member back at that width and drops
   its trailing spaces, so a member that does not end in a space round-trips exactly. **The one loss is stated:** in
@@ -68,9 +68,9 @@
   maximum layout (§2023:13.18.43.4 GR13 — the number of bytes in the record — compared by §2023:14.9.35.4 GR16), and a dynamic-length ELEMENTARY record is its content padded to integer-1 and read back
   without the padding. A file whose RECORD clause is Format 2 or 3, or is absent (the implied Format 2 of (iv)),
   keeps (v): its frames are variable-length records. **Rejected readings:** framing the Format 1 file as
-  variable-length records with the extent table (the first PB1562 landing: a second program describing the file as
-  `PIC X(20)` got OPEN '39' on a relative file and read the framing bytes as data on a sequential one); keeping the
-  contiguous image and padding it (the table cannot be carried, and the split is lost — the original defect); a
+  variable-length records with the extent table (a second program describing the file as
+  `PIC X(20)` would get OPEN '39' on a relative file and read the framing bytes as data on a sequential one); keeping the
+  contiguous image and padding it (the table cannot be carried, and the split is lost); a
   trailing-space-exact encoding (information-theoretically impossible in integer-1 bytes: 20 bytes cannot hold
   every length pair of two dynamic members and their content). **Rejected readings of the whole:** refusing the source (the
   previous staged-loud posture; no rule forbids it); treating the file's character bytes as the dynamic item's
@@ -81,7 +81,7 @@
   unstructured item it would put the lengths INSIDE the record
   a character record of the same area, a RECORD VARYING DEPENDING item and a key position all read, where (v) keeps
   them in the frame); refusing at bind a record the take step cannot invert (legal source, and the physical form
-  is the implementor's to choose); the take step alone for every record (the previous posture — PB1053 measured
+  is the implementor's to choose); the take step alone for every record (which gives
   `A=[AAKEY] KY=[CCC] C=[C]` for the record written as `AA` / `KEY` / `CCCC`). **EXTERNAL**: §2023:13.18.22.4 GR4b
   makes "the data contained in all record description entries" of an EXTERNAL file external, so an out-of-line
   record of such a file is run-unit storage of its own, shared by every describer — keyed by the FILE's

@@ -1,14 +1,14 @@
 # The asynchronous messaging facility (COBOL 2023)
 
 Status: APPROVED by the owner decision (the decision to implement the facility is PB4117's; §0's nine
-questions are decided as recommended). IMPLEMENTED: the slices of §9 (kb/Work PB4739-PB4745) have landed.
+questions are decided as recommended). IMPLEMENTED (§9 names its slices).
 
 WiseOwl COBOL implements the asynchronous messaging facility: SEND (§2023:14.9.38), RECEIVE (§2023:14.9.31), USAGE MESSAGE-TAG
 (§2023:13.18.60), the message-tag class and its NULL, comparison, SET, INITIALIZE and BY VALUE, the implicit SEND at run-unit
 end (§2023:14.6.11, §2023:14.6.12) and the EC-MCS exception conditions (§2023:14.6.13.1.6 Table 13). Its message control system (MCS)
 is a peer transport: run units talk directly over AF_UNIX stream sockets, hold every message in memory, and learn of a
-partner's death when its connection closes (§5). The communication facility of COBOL-85 and 2002 (kb/Work PB4677,
-`DESIGN-communication-facility.md`) has its own transport, a paged store with a wake-up bell. The two facilities share
+partner's death when its connection closes (§5). The communication facility of COBOL-85 and 2002
+(`DESIGN-communication-facility.md`) has its own transport, a paged store with a wake-up bell. The two facilities share
 the resolution of the MCS directory, the resolution of the socket directory and one framing layer, and nothing else (§6).
 This document owns the asynchronous messaging transport; `DESIGN-communication-facility.md` owns the store.
 
@@ -20,9 +20,9 @@ and match the transcription.
 
 ## 0. Owner decisions
 
-**Transport (decided 2026-11-04).** The facility uses the peer AF_UNIX transport of §5, gated on slice S0's
+**Transport.** The facility uses the peer AF_UNIX transport of §5, witnessed by slice S0's
 `PlatformAssumptionTests` on both CI operating systems (§7.2, §9). If Windows fails them, the liveness-byte design
-summarised in §8 becomes the candidate and the transport is re-decided before any runtime slice starts.
+summarised in §8 becomes the candidate and the transport is re-decided.
 
 The questions below remain open. The standard leaves each open, or prints a defect that decides behavior. Rule 1's
 precedence was applied to each: GnuCOBOL 3.3-dev has no implementation (its `send_body_mcs` action is
@@ -36,7 +36,7 @@ carries a recommendation; §3 records each answer as a `docs/CONFORMANCE.md` det
    specified, the content of data-name-5 shall be set to that of the null value". GR41 names an operand that is not
    written when NULL is. **Recommend:** data-name-4 is the receiver in both rules, as the format, every other SET format
    and §2023:14.9.39.1 ("setting the content of a message-tag data item to NULL or another message-tag") say; record it as a
-   defect in the printed standard (kb/Work PB453 owes this decision).
+   defect in the printed standard.
 2. **The other printed defects of SEND, and Table 13's attributions.** §2023:14.9.38.4 GR4 says "The message contains the
    content of data-name-1 as well as any additional implementor-defined data", but data-name-1 is the RETURNING message
    tag; GR1 ends "the execution of the RECEIVE statement is unsuccessful" in the SEND statement; GR7 raises "the
@@ -229,7 +229,7 @@ recommends fatal). Every Table 13 description is placed:
 ### 2.5 Annex entries
 
 - A.1 item 212, "USAGE MESSAGE-TAG (size and contents). This item is required. This item shall be documented in the
-  implementor's user documentation": DOC-A.1-212 (§4.2), and a messaging section of the user guide page PB4677 adds,
+  implementor's user documentation": DOC-A.1-212 (§4.2), and a messaging section of the user guide page
   `docs/manual/user-guide/communication.md` (the tag, the `servers` definition, `WISEOWL_COBOL_MCS_SERVER`). Item 125
   (NULL) gains the message-tag content; item 100 (EC-level-2-IMP) gains EC-MCS-IMP as a name the implementation sets (Q4).
 - A.3 item 4: the facility, claimed (§1).
@@ -269,7 +269,7 @@ a line number, finds them: the slice that retires the decline re-runs it and lea
 ### 4.1 Grammar
 
 The union grammar stays: `mcsReceiveStatement` and `mcsSendStatement` parse at every edition, keyword-led, and
-`VersionConformancePass.VisitMcsReceiveStatement` / `VisitMcsSendStatement` answer COBOL0900 below 2023. PB4677's
+`VersionConformancePass.VisitMcsReceiveStatement` / `VisitMcsSendStatement` answer COBOL0900 below 2023. The
 predicate `communicationNameFollows()` keeps a `SEND cd-name ...` out of the 2023 arm, and its RECEIVE parts by the word
 after the operand. Two changes:
 
@@ -366,7 +366,7 @@ then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's
 5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`DataItem.SelfAndDescendantsOf`) asks for each
    forbidden clause (`MessagingBinder.ForbiddenClause`). A depending-on item outside identifier-1 is found from the
    table's `OccursSpec` (`Binding/Model/OdoModel.cs`). RECEIVE's CONSTANT RECORD arm is the receiving funnel's, not the
-   walk's (PB4743's correction of this paragraph): a RECEIVE writes identifier-1, so `ResolveReceiving` has already
+   walk's: a RECEIVE writes identifier-1, so `ResolveReceiving` has already
    refused every item of a CONSTANT RECORD (COBOL1548, §2023:13.18.15.3 SR2) before the walk sees a place, and an arm in the
    walk would be unreachable. SEND reads identifier-1, so SEND accepts a constant record, as its list of clauses says.
 6. The written exception-name of RAISING resolves through `EcNameResolution.TryResolve`, the one funnel, with no level-3
@@ -374,8 +374,8 @@ then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's
    COBOL0878.
 
 Each refusal states its rule with the `cite.py`-checked text, the COBOL1720 precedent. Screens 2 to 5 are two codes in
-`DiagnosticCatalog`, allocated by PB4743: COBOL6265 `MessagingOperandClass` (screens 2 to 4: literal-1, the message-tag
-items, RECEIVE's integer item) and COBOL6266 `MessagingMessageArea` (screen 5). PB4677's COBOL6171 names the
+`DiagnosticCatalog`: COBOL6265 `MessagingOperandClass` (screens 2 to 4: literal-1, the message-tag
+items, RECEIVE's integer item) and COBOL6266 `MessagingMessageArea` (screen 5). COBOL6171 names the
 communication facility's operands and its rule texts, so its message does not fit and it is not reused. The one
 operand-class helper (`MessagingBinder.RefuseOperandClass`) quotes the rule; the third allocated code is unused.
 
@@ -814,8 +814,8 @@ to the enumeration. `MaxPathBytes` is pinned by S0.
 - **The budget.** `Fits(tailBytes)`, a member of the resolved `McsSocketDirectory` (its `<S>` is the one measured), is true when `<S>`'s length in UTF-8 bytes plus `tailBytes` is
   at most `McsSocketDirectory.MaxPathBytes` (the limit without its NUL: 107, and 103 on macOS; `PlatformAssumptionTests` asserts it against
   the longest path `Bind` accepts). Linux's `sun_path` "is 108 bytes in size" (unix(7),
-  man7.org, read 2026-11-04) and macOS's is `char sun_path[104]` (`bsd/sys/un.h`, apple-oss-distributions/xnu main,
-  read 2026-11-04), each counting the terminating NUL; "AF_UNIX comes to Windows" states no limit. §5.1 states the 2023 facility's longest entry (33 bytes) and
+  man7.org) and macOS's is `char sun_path[104]` (`bsd/sys/un.h`, apple-oss-distributions/xnu main),
+  each counting the terminating NUL; "AF_UNIX comes to Windows" states no limit. §5.1 states the 2023 facility's longest entry (33 bytes) and
   its worst case per OS, and `DESIGN-communication-facility.md` §6 its bell's (21 bytes).
 - **The endpoint.** `McsSocketDirectory.EndPointOf(path)` is the one place the runtime forms an AF_UNIX endpoint, and `AfUnixEndPointDriftTests` holds it so. A path of no
   bytes, over `MaxPathBytes` or holding a NUL is an `IOException` naming the path and the limit, where .NET's constructor would throw `ArgumentOutOfRangeException`.
@@ -986,10 +986,8 @@ decline. `SendFormatClassificationTests` and `MessageTagIntroductionGateTests` s
 
 ## 9. Slices
 
-Each slice is one kb/Work note. PB4700 depends on PB4677 only for the §6 types, which PB4677's slice 2 builds; S2a
-starts after it lands. Every slice carries its goldens,
-CONFORMANCE.md determinations and docs, narrows `derived-verdicts.mcs-only` to the rows still declined, re-runs the §7.3
-query, and leaves no bound statement that no emitter renders.
+The slice names this document uses (S0 to S5) are these parts of the facility. S2a builds on the §6 types the
+communication facility's slice 2 builds.
 
 | Slice | Content | Closes |
 |---|---|---|
@@ -1000,5 +998,3 @@ query, and leaves no bound statement that no emitter renders.
 | S3 | binding: `MessagingBinder`, the screens, the three nodes, the grammar renames and RECEIVED, with refusal goldens; `StatementBinder` still answers COBOL1578 and the EC-MCS decline stands | FMT-14.9.31.2, FMT-14.9.38.2, SR-14.9.31.3-1 to -3, SR-14.9.38.3-1 to -4 |
 | S4 | the exchange: `AsyncMessaging`, `MessagingEmitter`, the `NodeKindRaises` rows and raise helpers, CONTINUE AFTER, the runner's per-test MCS directory, §7.1's SEND and RECEIVE cases, §7.2's in-process and kill cases; COBOL1578, the EC-MCS rows of `DeclinedEcFamilies` and `declined-raise-sites.json`, `mcs-only` and CONFORMANCE §4 item 1 retire; A.3 row 4 flips; D-MCS-SERVER, -LENGTH, -WAIT, -RAISE, -CHECK, D-MCS-NR, DOC-A.1-100; the user guide's messaging section; the §2023:14.6.12 gap note | GR-14.9.31.4-1 to -5, GR-14.9.38.4-1 to -8, GR-14.6.11-7 |
 | S5 | activation: `ServerActivation`, `start/<N>.lock`, notify, server logs, EC-MCS-IMP for a failed start, its process tests; Q9's `servers` field | |
-
-S0 comes first, with S1 beside it. PB4677's slice 2 needs S0; S2a needs S0 and PB4677's slice 2, S2b needs S2a, S3 needs S1, S4 needs S2b and S3, S5 needs S4.

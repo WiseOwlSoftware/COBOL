@@ -14,7 +14,7 @@ order: 4
    one because a Format-3 ACCEPT needs a screen-name and a screen-name needs a SCREEN SECTION: with a single
    code every statement witness would pass on the section's own diagnostic. ACCEPT format 3 and DISPLAY format 2
    are named in every spelling — bare, positioned, and with the exception phrases with or without the positioning
-   phrase (the unpositioned `ACCEPT screen-name ON EXCEPTION …` used to be a parse error). Witnessed
+   phrase. Witnessed
    by 43 negative-corpus programs `a42-*` (`conformance-suite/wiseowl/cases/`) and by `ScreenFacilityConstructDriftTests`, which reads
    `CobolScreen.g4` and fails when a grammar alternative has no clause row — so a clause added to the grammar
    cannot ship un-named. At `--std 85` the posture is pinned by `negative/a42-screen-section-at-85`.
@@ -28,8 +28,7 @@ order: 4
    `{85,2002,2014,2023}/pb301_screen_words_as_user_words`, `negative/pb301-screen-words-reserved-from-2002`
    (both the data-name and the §2023:12.3.7 system-name slot §2023:8.3.2.1 SR1 bars) and
    `negative/pb301-column-reserved-at-every-edition`.
-   > **The A.4.2 item-10 EC-SCREEN naming surface used to be the one SILENT position in this facility, and it
-   > is now refused with the rest** (closed by the PB260 wave). Item 10 makes the EC-SCREEN
+   > **The A.4.2 item-10 EC-SCREEN naming surface is refused with the rest of this facility.** Item 10 makes the EC-SCREEN
    > condition NAMES optional wherever a program can write one — the RAISING phrase of the EXIT and GOBACK
    > statements, the RAISING phrase of the procedure division header, the USE statement, the WHEN phrase of
    > the PERFORM statement, the RAISE statement, and the TURN compiler directive. **Those six positions need

@@ -1,5 +1,5 @@
 - **D-ODO2 — a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the
-  file's maximum record size** (2026-09-30, row `GR-9.1.13.6-4`). §2023:9.1.13.6 item 4 b): *"A READ
+  file's maximum record size** (row `GR-9.1.13.6-4`). §2023:9.1.13.6 item 4 b): *"A READ
   statement is unsuccessfully executed because the records are variable in length because of an OCCURS DEPENDING ON
   clause in the record in the associated record description entry and the associated DEPENDING ON item contains a
   value that makes the number of bytes in the record exceed the value specified or implied by the file description

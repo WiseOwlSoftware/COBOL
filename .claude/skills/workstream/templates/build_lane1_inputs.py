@@ -19,16 +19,16 @@ REPO = pathlib.Path(r"E:\COBOL")
 OUT = pathlib.Path(__file__).resolve().parent / "in"
 OUT.mkdir(parents=True, exist_ok=True)
 MAX = 14
-# ⛔ Every slug carries a LANE PREFIX (argv[1], e.g. gl2). Lane 2 (2026-09-25) reused lane 1's bare slugs, and the
-# misc-p2 writer drafted golden-lane-1's misc-p2 rows from the repo's adjudication/golden-lane-1/scratch/in/ copy
-# instead of its own input: 12 foreign drafts, 0 of its 13 rows. A slug must be unique across every lane ever run.
+# ⛔ Every slug carries a LANE PREFIX (argv[1], e.g. gl2). A bare slug shared by two lanes lets one lane's writer draft
+# from another lane's copy of the repo's adjudication/<lane>/scratch/in/ instead of its own input. A slug must be
+# unique across every lane ever run.
 if len(sys.argv) < 2 or not re.fullmatch(r"[a-z][a-z0-9]*", sys.argv[1]):
     sys.exit("usage: build_lane1_inputs.py <lane-prefix>   (e.g. gl3 — unique per lane; slugs become <prefix>-<family>)")
 LANE = sys.argv[1]
 
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 from inventory_schema import NEWEST  # noqa: E402  (the newest edition's catalog: the schema's `editions.of`)
-from inventory_view import inventory  # noqa: E402  (the one view of the inventory, kb/Work PB4992)
+from inventory_view import inventory  # noqa: E402  (the one view of the inventory)
 cat = {r["id"]: r for r in NEWEST.rules()}
 inv = inventory()
 

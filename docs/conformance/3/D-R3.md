@@ -9,7 +9,7 @@
   REPOSITORY paragraph of any source element that follows that function definition". With `FUNCTION-ID. FX AS "F"` and
   `FUNCTION-ID. F AS "G"` both ahead of `FUNCTION F`, the two clauses name different functions and the standard does
   not rank them; CLAUDE.md rule 1's order settles it by GnuCOBOL, whose 3.2.0 resolves by externalized name only
-  (measured 2026-10-05). **WiseOwl COBOL:** (1) GR11 a), b), then c) — the external repository's entry of that
+  (measured). **WiseOwl COBOL:** (1) GR11 a), b), then c) — the external repository's entry of that
   externalized name (A.1 item 66) — by externalized name; whichever hits names the function. (2) When all miss, the
   function the WORD names: the definition specified before the referencing element
   whose user-function-name is F (its externalized name, "G", is what is activated), else the function prototype of that

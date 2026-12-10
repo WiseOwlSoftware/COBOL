@@ -20,4 +20,4 @@
   pinned by `pb5119_format3_odo_forms` and `pb5119_format3_odo_forms_1985`. STRING, UNSTRING, MOVE and SEARCH store into
   an operand's object correctly at every edition (`14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`).
   A function-identifier operand of any phrase is identified once, before the first counter is stored (§2023:14.9.22.4 GR6,
-  kb/Work PB5184, `pb5184_replacing_function_once`).
+  `pb5184_replacing_function_once`).

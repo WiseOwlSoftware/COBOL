@@ -20,8 +20,7 @@
   text "did not specify exactly when I-O status '07' was to be set" and that "The rules of the CLOSE statement have been
   updated to set the I-O status to '07'" (§2014:E.2); the 2002 OPEN rule already set it for an ignored NO REWIND ("If
   the NO REWIND phrase is ignored, the OPEN statement is successful", §2002:14.8.26.3 GR9). So the behaviour is
-  edition-invariant on the editions' own text. Corroboration, below the text: GnuCOBOL 3.2.0 (probed in WSL,
-  2026-10-17) answers '07' from `CLOSE … REEL/UNIT/NO REWIND` alone (it does not implement `OPEN … WITH NO REWIND`, which
+  edition-invariant on the editions' own text. Corroboration, below the text: GnuCOBOL 3.2.0 (probed in WSL) answers '07' from `CLOSE … REEL/UNIT/NO REWIND` alone (it does not implement `OPEN … WITH NO REWIND`, which
   ISO §2023:14.9.27.4 GR11 requires to answer '07') and never from a READ, WRITE, REWRITE, START or DELETE. The
   EC-I-O-WARNING raising of '07' (§2023:9.1.13.1) is a separate 2023 rule, gated below.Witnesses: `conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_open_close_only`
   and `…/pb1515_io_status_07_keyed_organizations` (the same output at 85, 2002, 2014 and 2023: each statement's
@@ -29,8 +28,4 @@
   `…/pb1515_io_status_07_sharing_conflict` (a refused `OPEN … WITH NO REWIND` answers '61', never '07'; 2002+, the
   file sharing mechanism's edition) and `…/pb1515_io_warning_07_raises_ec` (2023: the '07' is the exception condition
   EC-I-O-WARNING, §2023:9.1.13.1, raised by OPEN and CLOSE alone, with and without a FILE STATUS clause), plus the negative
-  `pb1515-io-warning-07-below-2023`. *(This bullet claimed until 2026-09-05 that CLOSE REEL/UNIT was the ONLY
-  setter — untrue since kb/Work PB141 added the CLOSE NO REWIND arm, and doubly so since PB317 added the OPEN
-  one — and, until PB1515, that "already met at all editions" had been derived from the 2023 text alone; a
-  determination that undercounts its own sites, or claims editions it never read, cannot be checked against the
-  code.)*
+  `pb1515-io-warning-07-below-2023`.

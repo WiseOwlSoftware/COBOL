@@ -42,10 +42,9 @@ settle any of these, and it is what proved every one above rather than a reading
 
 ## ✅ NOTHING OUTSTANDING on the transcription
 
-Figure D.6 landed 2026-07-28 and `lint_rendering.py` is green. Every Annex D illustration is now drawn or
-deliberately left (see the table), every general format is generated from the printed page, and the
-reconciliation itself closed at 210/210. The next spec-side work is not here — it is the **grammar ↔ spec
-audit**, plan §0 NEXT item 3.
+`lint_rendering.py` is green. Every Annex D illustration is drawn or deliberately left (see the table), every general
+format is generated from the printed page, and the reconciliation itself closed at 210/210. The next spec-side work is
+not here — it is the **grammar ↔ spec audit** (plan §0).
 
 Should a further figure ever need drawing: captions sit ABOVE their figure, and a figure may flow onto the
 NEXT page — p1185 carries D.11's caption and chart plus D.12's caption, with D.12's chart on p1186; D.6's
@@ -129,7 +128,7 @@ compiler-directive word — *with or without an intervening space*". Standard-wi
 spaced and 42 glued, faithfully. A conforming compiler must accept BOTH; ours does — all seven recognizers in
 `Frontend/Preprocessor/` slice `>>` then `TrimStart()` (or match `>>\s*`).
 
-✅ **OWNER DECISION 2026-07-28 — FOLLOW THE PDF; do not normalise either way.** Normalising to one spelling was
+✅ **OWNER DECISION — FOLLOW THE PDF; do not normalise either way.** Normalising to one spelling was
 considered and declined. It would make the figure GENERATOR deviate from the page it measures — either baked
 in, which blunts `sweep_figures --check` exactly where we deviate, or as a post-pass every sweep re-undoes —
 and it would need one mechanism for the generated figures and a second for the hand-written syntax rules. It
@@ -180,7 +179,7 @@ together. The ledger records how the transcription reads the page; the Errata re
 The acknowledgment is never corrected (its slips are Errata `D` entries). A correction inside a general format changes
 its figure verdict's `figure_lines` too, and the verdict becomes `neither` (sweep_figures.load_verdicts: a figure that
 reads differently from the batch's drawing is neither drawing), with the Errata entry named in its reason (C4, page 217).
-The 19 corrections of 2026-11-08 came from a scan for rare words one edit from a common word and a sweep of the body
+19 corrections came from a scan for rare words one edit from a common word and a sweep of the body
 for every accented or foreign letter (U+00C0 to U+024F, the dotless i), each read on the rendered page; the scan finds a misprint that makes a non-word, not one that makes
 another real word.
 
@@ -209,35 +208,31 @@ page): Section XI chapter 1 (`INTRODUCTION OF THE SORT-MERGE MODULE`, page 553) 
 STANDARD EXCEPTION PROCEDURE STATEMENT`, page 654). A level is markup: `cite.py` reads `#{1,6}` and a number, and the
 rule catalog opens and closes a block at any heading, so the normalizer changed no locator and no rule; the one catalog
 row it moved (`§1985:VII.1.3.7` paragraph 1, its box `part` to `whole`) was the running header of page 380, promoted to a
-heading, that had closed the block. The ledger records each change as a sweep `heading-levels`, or as an edit of the
-claim of PB6051's second pass that named it.
+heading, that had closed the block. The ledger records each change as a sweep `heading-levels`.
 
-**The second pass over the 1985 transcription** (owner decision) compared all 976 pages again with agents
-that did not see the first pass's claims: 236 claims, each with its own adversarial verdict, 167 confirmed (15 normative,
-142 structural, 10 cosmetic) and 69 refuted (`1985/compare-*.json`, `1985/verify-*.json`). Every confirmed claim is in the
-ledger as a claim with `pass: 2` and the id of its compare file, decided `APPLIED` with the edit it made, `ALREADY` (the
-heading stood at its derived level and its siblings moved to it) or `KEPT` (the standard's own index body, which
-Amendment 2 replaces whole, Errata C337). The repairs were read on the rendered page: `CHARACTERS` in the BLOCK CONTAINS
-braces is not underlined (6 pages named, 2 more found by the sweep, pages 396 and 486), level-2 box sides missing or
-misplaced (prose, tables and the one-row general formats), indentation of summary-table rows (pages 32, 34, 54, 738, 741)
-and the three clipped `Z` flags of page 738, which the first pass had kept as unreadable.
-
-**The third pass over the 1985 transcription** (decision PB6091) compared all 976 pages again: 25 claims, 7 confirmed and applied (a drawn figure, a brace, a title, three level-2 box markings, a table with row spans), 18 refuted; the ledger holds them with `pass: 3`. Its title claims fixed one form for every general-format page title, `## <u>GENERAL FORMAT FOR ...</u>`, which `heading_levels.check_format_titles` holds (kb/Work PB6095). A fourth pass is owed: PB6051 closes only on a pass that confirms nothing.
-
-**The fourth pass over the 1985 transcription** (run wf_e5491422-f0a) compared all 976 pages again: 19 claims, 5 confirmed and applied (the ELEMENT-column indentation of four Section XVII summary-of-differences pages, and four shaded Amendment 2 passages on page 924 without their level-2 box sides), 14 refuted; the ledger holds them with `pass: 4`. The sibling sweeps read every page of the Section XVII tables (pages 725 to 749) and every Amendment 2 page (907 to 960) on the rendered page: fourteen table pages set the ELEMENT column flat and now carry the printed hierarchy, one `&nbsp;` per printed column of indent (sweeps `summary-indent(PB6051 p729-1)`), and no other Amendment 2 page has shading without its marker. The refuted title claim p737-1 fixed one form for the summary-of-differences titles as well, held by `heading_levels.TITLE_FORMS`.
-
-**The fifth pass over the 1985 transcription** (run wf_10fdbb6c-b56) compared all 976 pages again: 16 claims, 4 confirmed and applied, 12 refuted; the ledger holds them with `pass: 5`. The confirmed claims: page 532's FD Format 2 RECORD clause set `[DEPENDING ON data-name-1]` as a fourth alternative of the brace instead of the IS VARYING alternative's indented continuation (normative); page 240's two `<pre>` blocks inside the box around all of 3.4 carried no box sides; page 419's rule (8) b read a box edge as an underline; page 32's Qualification rows were set one column off. The sibling sweeps found the continuation fault in the SD's RECORD clause (page 559), the SUM clause's `[RESET ON]` bracket (pages 210 and 632) and the RECORD clause's Format 2 (page 404); an unmarked boxed format on page 387; and Amendment 1's flat intrinsic-function summary (page 835 and its applied copy on page 59). `heading_levels.check_box_markup` now holds the two box-marking classes: an underline that crosses a box side, and a figure between box-marked lines with no box sides of its own. No further full pass runs (kb/Work PB6135): the transcription is finished by one mechanical check per error class and a PDF text-layer diff.
+**Passes over the 1985 transcription.** Full passes compared all 976 pages again, the later ones with agents that did not
+see the earlier passes' claims, each claim with its own adversarial verdict (`1985/compare-*.json`, `1985/verify-*.json`).
+The ledger holds every claim with its `pass` number: a confirmed claim is decided `APPLIED` with the edit it made,
+`ALREADY` (the heading stood at its derived level and its siblings moved to it) or `KEPT` (the standard's own index
+body, which Amendment 2 replaces whole, Errata C337), and a refuted claim stays as refuted. The repairs were read on the
+rendered page: `CHARACTERS` in the BLOCK CONTAINS braces is not underlined, level-2 box sides missing or misplaced
+(prose, tables and the one-row general formats), indentation of summary-table rows, the ELEMENT column of the
+Section XVII summary-of-differences pages (one `&nbsp;` per printed column of indent) and the shaded Amendment 2
+passages, FD Format 2's RECORD clause, the SD's RECORD clause, the SUM clause's `[RESET ON]` bracket and Amendment 1's
+flat intrinsic-function summary. The classes of repair are held mechanically: `heading_levels.check_format_titles`
+holds one form for every general-format page title, `## <u>GENERAL FORMAT FOR ...</u>`, `heading_levels.TITLE_FORMS`
+holds the summary-of-differences titles, and `heading_levels.check_box_markup` holds the two box-marking classes (an
+underline that crosses a box side, and a figure between box-marked lines with no box sides of its own). No further full
+pass runs: the transcription is finished by one mechanical check per error class and a PDF text-layer diff.
 
 **The PDF text-layer diff** (`scripts/spec/text_layer_diff.py`; the spec-reconciliation README's "The PDF text-layer diff")
 classes every word difference of each page's text layer against its Markdown. Every LIKELY-ERROR, UNEXPLAINED and
 UNCOVERED row is explained by a reader's verdict keyed to the row's content (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`),
 and its table-header and renumbered-marker classes excuse only what the printed layout and the marker series prove.
 `--require-zero` passes on both editions: `left for a reader: 0` (1985: 2,575 read-explained, 689 table
-rows whose indent the layer cannot place; 2002: 180 read-explained). With the whole-document checks of kb/Work PB6135
-and PB6809 it closed PB6051, and it is the SUITE 85 line's transcription term.
+rows whose indent the layer cannot place; 2002: 180 read-explained). With the whole-document checks it is the SUITE 85 line's transcription term.
 
-**The reserved-word list (Section IV, paragraph 8; PDF pages 191 and 192) is swept and held to its order** (kb/Work
-PB5060). Read against the rendered pages, the printed list has no misprint and no entry out of order, and its 350
+**The reserved-word list (Section IV, paragraph 8; PDF pages 191 and 192) is swept and held to its order**. Read against the rendered pages, the printed list has no misprint and no entry out of order, and its 350
 words are the set the compiler reserves at COBOL-85 (`tests/version-matrix/reserved-words.json`, taken from GnuCOBOL's
 list, an independent source); so it needed no Errata entry. The transcription keeps the printed columns, one table per
 page read down each column, with an empty cell for the blank line the page leaves between two initial letters.
@@ -302,16 +297,15 @@ ISO 1989-1985`) has two shapes: the table header row `| <u>Page No.</u> | <u>Cha
 follows it, and the single line `<u>Page No.</u> | <u>Change to …</u>` on a page of prose. Every table in that list is
 written with its outer pipes (ledger sweep `amendment-1-heads`).
 
-**Underlined words of Amendment 1's running text (PDF pages 842-906)** were measured on every page, not sampled (kb/Work
-PB5041): `figure_raster.py --underlined PAGE...` judges each OCR word by the rows below its baseline (a printed rule inks
+**Underlined words of Amendment 1's running text (PDF pages 842-906)** were measured on every page, not sampled: `figure_raster.py --underlined PAGE...` judges each OCR word by the rows below its baseline (a printed rule inks
 the word's whole width for three pixel rows; the feet of bold Times reach 0.94 at most), and the result was compared with
 the page's `<u>` marks. The Amendment's headings are bold, not underlined; the underlines are the running head, the general
 formats, and the column heads of its tables. Eight table heads the page underlines lacked `<u>` (`Argument Type` and
 `Function Type` on pages 882, 886, 895 and 901; `Character Positions` and `Contents` on 869, 870, 905 and 906); the ledger
 sweep is `table-head-underlines`. A table's border reads as a rule on pages 861 and 862 and is not an underline.
-The detector (as of kb/Work PB5044) judges a short word (one character, or under 14 pt: `to`, `and`, `of`) by the rule
+The detector judges a short word (one character, or under 14 pt: `to`, `and`, `of`) by the rule
 running on across the space beside it, and reaches 0.30 of the OCR box's height above its bottom, which finds the rule
-under `Argument` (page 882) and `Contents` (page 905) that the PB5041 run missed. It still misses page 869's `Contents`,
+under `Argument` (page 882) and `Contents` (page 905). It still misses page 869's `Contents`,
 whose box is displaced further than the window reaches. Its remaining blind spots are a short word underlined alone, an OCR box
 displaced beyond the window, and a table's border (read as a rule: pages 861 and 862); it also reads the bold ligature
 feet of `final` (page 851) and `the` (page 842) as rules. A hit is therefore read on the page and a miss is not proof.

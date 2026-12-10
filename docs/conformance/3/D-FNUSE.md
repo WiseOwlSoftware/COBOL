@@ -1,6 +1,6 @@
 - **D-FNUSE — a numeric, integer, index or boolean function-identifier is not "described … as usage display or
   national", so it is no STRING character operand, no INSPECT identifier-n and no numeric integer operand opposite a
-  character operand of a relation** (owner decision and 2026-10-25,
+  character operand of a relation** (owner decision,
   rules `SR-14.9.43.3-1`, `SR-14.9.22.3-2`, `GR-8.8.4.2.1-6`). §2023:14.9.43.3 SR1 requires every identifier of STRING but the POINTER to be
   *"described implicitly or explicitly as usage display or national"*, and §2023:14.9.22.3 SR2 requires *"an elementary item
   described implicitly or explicitly as usage display or national"* of INSPECT's identifier-3 … identifier-n. A

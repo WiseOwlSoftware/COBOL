@@ -78,11 +78,11 @@ The emit and analysis walks over the sealed bound hierarchy are a **source-gener
 IBoundStatementVisitor<bool>`, `NumericRenderer : IBoundExprVisitor<NumX>`/`IBoundOperandVisitor<NumX>`, and
 `ConditionRenderer` each implement their visitor once. **Adding a bound leaf without a visitor arm is a compile
 error**, not a runtime `LoudStmt` fall-through. The binder's statement dispatch works over *parse* contexts (not the
-bound tree), so it stays a switch — but it is no longer kept in lockstep with an emit god-switch, which was the
+bound tree), so it stays a switch — but it is not kept in lockstep with an emit god-switch, which was the
 actual hazard.
 
 ### 1.4 The emitter god class is dissolved
-`CSharpEmitter` no longer generates code: emission lives on real collaborators — `ProgramEmitter` (run-unit
+`CSharpEmitter` generates no code: emission lives on real collaborators — `ProgramEmitter` (run-unit
 orchestration) → `UnitEmitters` (the per-unit composition root) → `DispatchEmitter`/`StatementEmitter` + the
 `Verbs/*Emitter` set + `EcEmitter` + the `DataDivision/` emitters — over an immutable `EmitContext`. Binding is a
 real phase boundary: `BinderDriver.Bind` runs the bind passes (collect units, bind interface/class/program data,
@@ -256,7 +256,7 @@ is unwrapped first, and sliced to §2023:13.18.38.4 GR8's CURRENT extent exactly
 so — the direction law written once (GR8a and GR8b agree on the SENDING direction; only a depending-INSIDE group as a
 RECEIVING operand takes the maximum), asked by every channel (`AsImage` / `AsBits` / `AsNat`), by the reference-
 modification READ (a sending reference, §2023:8.4.3.3.4 GR5) and by the ref-mod receiver's splice BASE (`SpliceBase`, the
-receiving direction — kb/Work PB202); an imageless OPERAND (`Place.ImageCapable` false — asked of the referenced
+receiving direction); an imageless OPERAND (`Place.ImageCapable` false — asked of the referenced
 operand, never of the declaring entry, so a subscripted dynamic-capacity-table element is image-capable although its
 table entry is not) stages the Tier-C loud; otherwise it is the struct's generated `AsImage()`. `GroupImage` / `SendingGroupImage` /
 `WriteGroupImage` / `WriteFullGroupImage` are those arms. **No consumer may spell `.AsImage()` / `.FromImage(`
@@ -400,7 +400,7 @@ call is re-entrant), and `NumStatic/NumStaticExpr/StaticAdditive/StaticMul` are 
 | `ConditionRenderer` | `IBoundConditionVisitor<string>` |
 | `IntrinsicRenderer` | §15 FUNCTION dispatch — single channel |
 | `PlaceRenderer` | `Place`+`AccessSegment` → C# read/write |
-| `FigurativeConstants` | ONE figurative service (word/kind + PicCategory + collate → {runtime char, C# char literal, C# string literal}) — the string form is the SEED an ISO §2023:8.3.3.6.4 GR2 sizing repeats; it carries no width, because a figurative's width is the associated operand's and belongs to `CobolString.FigToWidth`/`CompareFig` at runtime. It is also the ONE OPERAND CLASSIFIER (`Classify` → `FigurativeOperand{Kind, AllLiteral}`): §2023:8.3.3.6.2's Formats 1–5, where the word `ALL` is OPTIONAL, versus Format 6 `ALL literal-1`, where it is required — in both the glued spelling `GetText()` produces and the spaced one. Every reader of a VALUE-clause / level-88 operand text asks it (the VALUE initializer, the group-VALUE slicer, the SET store, the condition test, the SR9 implied picture, the §2023:13.18.63.3 class validator, and — since kb/Work PB933 — `InitializeBinder.InitializeValueOperand`, the §2023:14.9.20.4 GR6a.3 sender, whose private word map sent `NULL` to a pointer-class `'N'` where the shared one sends it to `'L'`); the five private ALL-strips that preceded it each recognized a different subset of the spellings, so the store and the test of ONE condition-name disagreed |
+| `FigurativeConstants` | ONE figurative service (word/kind + PicCategory + collate → {runtime char, C# char literal, C# string literal}) — the string form is the SEED an ISO §2023:8.3.3.6.4 GR2 sizing repeats; it carries no width, because a figurative's width is the associated operand's and belongs to `CobolString.FigToWidth`/`CompareFig` at runtime. It is also the ONE OPERAND CLASSIFIER (`Classify` → `FigurativeOperand{Kind, AllLiteral}`): §2023:8.3.3.6.2's Formats 1–5, where the word `ALL` is OPTIONAL, versus Format 6 `ALL literal-1`, where it is required — in both the glued spelling `GetText()` produces and the spaced one. Every reader of a VALUE-clause / level-88 operand text asks it (the VALUE initializer, the group-VALUE slicer, the SET store, the condition test, the SR9 implied picture, the §2023:13.18.63.3 class validator, and `InitializeBinder.InitializeValueOperand`, the §2023:14.9.20.4 GR6a.3 sender, whose private word map sent `NULL` to a pointer-class `'N'` where the shared one sends it to `'L'`); the five private ALL-strips that preceded it each recognized a different subset of the spellings, so the store and the test of ONE condition-name disagreed |
 | `RuntimeApi` | typed façade over the runtime API (§3) |
 | `NameAllocator` | C#-identifier generation (SSOT §2 — already planned) |
 | `GroupAtomTable` | the ONE place an ISO §2023:8.5.1.12 atom array enters emitted C#: one per run unit, on `EmitContext.Atoms`; each distinct array is a `static readonly` field of the module's `__GroupAtoms` class, every use names the field, and the runtime caches its pair plans on the arrays' references |
@@ -499,7 +499,7 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `Backend.CSharp/` root) +
   `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState` run-unit state
   (`EmitterState.cs`) beside the per-element `ElementEmissionScope`. `FieldEmitter` is split five ways — the physical-field
-  model is a distinct 5th concern (`DataDivision/PhysicalModel`), a DECLARATION-ONLY layout since kb/Work PB6279: a
+  model is a distinct 5th concern (`DataDivision/PhysicalModel`), a DECLARATION-ONLY layout: a
   field's initializer is `FieldInitializer`'s (asked where the field is written), so the layout sits below the VALUE
   recipe (`ValueInitializer`), the image initializer, the group-area slicer and `FieldInitializer`, and the `DataEmitter`
   facade constructs them in dependency order with no property-wired back-edge. `ProgramEmitter` owns run-unit orchestration + the LIVE `Current` root and re-creates
@@ -508,8 +508,8 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   cyclic edges (verbs↔Statements↔Ec, KeyedIo↔SeqIo). Emission reads ZERO bind-host session state — `OoEmitter` takes
   `comp.Interfaces`/`comp.InterfaceData`/`comp.Imported` off the immutable compilation (no class table: the binder writes every
   OO answer into the bound data) and reads the per-unit set through
-  `ProgramEmitter.Current`. `CSharpEmitter` is gone, as this doc's end-state says (its last emit-entry shim and the
-  factory's bind-host parameter were deleted by kb/Work PB2290). The §3 guard's whitelist is the three remaining
+  `ProgramEmitter.Current`. `CSharpEmitter` is gone, as this doc's end-state says (it has no emit-entry shim and the
+  factory has no bind-host parameter). The §3 guard's whitelist is the three remaining
   expression/condition renderers (`NumericRenderer`, `ConditionRenderer`, `OperandText`), which route at the P9
   `Roslyn/` consolidation; `IntrinsicRenderer` routed at Step 12 and left the whitelist
   (the `CobolRounding.`/`CobolPassMode.` typed-enum accesses are excluded — their emitted forms route

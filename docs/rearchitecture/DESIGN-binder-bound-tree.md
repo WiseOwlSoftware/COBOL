@@ -17,7 +17,7 @@ SSOT alignment: `docs/DESIGN.md` §1.1 (no shared branch-level IR; one shared em
 order), §18 (settled decisions). This design **keeps** the §1.1/§18.23 rejection of a shared CIL-shaped branch IR and
 works within it — see §3.3 for the precise distinction between the *rejected* branch IR, the *adopted*
 semantic-normalization-on-the-bound-tree, and the structured **emit tree** below the bound tree (kb/Work PB6838,
-`DESIGN-emit-tree.md`), which reversed the 2026-06-08 rule "the bound tree is the single model every back end consumes".
+`DESIGN-emit-tree.md`).
 
 > **The binder is edition-agnostic (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1).** Version conformance is one mechanism, and this doc's binder contract reflects it
 > in three ways: (1) the binder makes ZERO `ConstructRegistry.Check` calls — edition gating is a single
@@ -272,8 +272,7 @@ interfaces. This closes every open write channel in §1.2 by construction. In pa
 
 **Decision: KEEP §1.1/§18.23 — there is NO shared branch-level IR.** The bound tree remains the single
 backend-neutral model of the COBOL program; the C# printer preserves structure, and the IL printer lowers structured
-control to branches privately. **Amended 2026-12-06 (owner's quality note, kb/Work PB6838):** the bound tree is no
-longer "the single model every back end consumes". `WiseOwl.Cobol.Lowering` lowers it once into a structured,
+control to branches privately. **The bound tree is not the model every back end consumes (kb/Work PB6838):** `WiseOwl.Cobol.Lowering` lowers it once into a structured,
 back-end-neutral **emit tree** (`DESIGN-emit-tree.md`), every code-generation decision is made there, and each back
 end prints that tree. The emit tree is structured, not CIL-shaped, so the rejection below stands.
 
@@ -285,7 +284,7 @@ tree" or "the IR":
 - **Semantic normalization ON the bound tree (ADOPTED):** the bound node carries the fully-resolved *semantic
   classification* of the operation, so no consumer re-derives it. This is not a new IR layer — it is completing
   the bind-once contract that §2/`BoundTree.cs:16` already promises but the emitter violates (§1.5).
-- **The emit tree BELOW the bound tree (ADOPTED 2026-12-06, kb/Work PB6838):** the .NET program the lowering
+- **The emit tree BELOW the bound tree (ADOPTED, kb/Work PB6838):** the .NET program the lowering
   decides (typed expressions, exact runtime members, explicit conversions, places, structured control, exception
   regions, closure environments, metadata declarations), printed as C# by one printer and as IL by another. It holds
   the code-generation decisions, never COBOL semantics: those stay on the bound tree, as the bullet above says.
@@ -342,7 +341,7 @@ the one producer of a written figurative, `ExpressionBinder.FigurativeOperand`, 
 sequence (`BoundFigurative.AlphanumericDigit`, `NationalDigit`), and `MoveClassifier.SendsNumber` / `FillDigit` pick the one of
 the receiver's class (§2023:14.9.25.4 GR7 Table 17). `Kind` answers `FillNumber` before `FigurativeToNumericImage`, so
 `MoveBinder.MarkFillImageStorage` never forces such a receiver into image storage and the emitter renders the bound kind
-(`MoveEmitter.ElementaryStore` no longer re-asks the classifier; `AllLiteralNumber` only renders the digits). Pinned by
+(`MoveEmitter.ElementaryStore` does not re-ask the classifier; `AllLiteralNumber` only renders the digits). Pinned by
 `FillNumberKindDriftTests`.
 
 **GR1's zero-length-*item* clause is CONDITIONAL, and §2023:8.5.4 says on what.** `ZeroLengthItemRoute` emits a
@@ -353,11 +352,10 @@ because the *shape* is not the whole antecedent: item 9 admits a reference-modif
 been permitted by use of the compiler directive REF-MOD-ZERO-LENGTH" (outside such a region §2023:7.3.23.3 GR1 raises
 EC-BOUND-REF-MOD instead of producing a zero-length item), and item 6 admits "an intrinsic function that returns
 a zero-length value", which a NUMERIC function never is — §2023:15.4 puts its returned value in a temporary
-elementary data item with at least one digit position. Freezing on the shape alone was a wrong answer rather
-than a wasted temp: a numeric function sender was re-described into a fixed S9(21)V9(9) item, narrower than a
-standard-decimal or floating-point result, so `MOVE FUNCTION E` into a 31-digit item re-rounded (kb/Work PB425
-finisher; the numeric intermediate is now described for its value, but a numeric function still
-never needs the freeze).
+elementary data item with at least one digit position. Freezing on the shape alone would be a wrong answer rather
+than a wasted temp: a numeric function sender re-described into a fixed S9(21)V9(9) item, narrower than a
+standard-decimal or floating-point result, re-rounds `MOVE FUNCTION E` into a 31-digit item (the numeric
+intermediate is described for its value, but a numeric function never needs the freeze).
 
 **GR4's elementary-vs-group decision is ONE predicate asked of BOTH operands** — `MoveClassifier.IsGroupPlace`,
 read by `IsGroupSender` for the sending side and by `Kind` for the receiving one, because GR4 states one rule
@@ -467,13 +465,11 @@ service). These are cross-cutting with the emitter-renderer sibling design; the 
 
 ### 3.6 The §2023:8.8.1.1 operand funnel — every entry declares its rule
 
-⛔ **An operand slot in this compiler used to acquire ISO §2023:8.8.1.1 BY DEFAULT — by being handed to
-`ExpressionBinder.BindExpr` — rather than by declaring that §2023:8.8.1.1 governs it.** Everything in the
-PB169–PB172 burn-down cluster followed from that default, and the four defects look different only because the
-decision was recorded in four different places: an enum member at ten sites, a call-site comment at two, a
-private category switch at three, and **nowhere at all** in `ReferenceResolver`'s token renderer.
+⛔ **An operand slot DECLARES that ISO §2023:8.8.1.1 governs it; it never acquires the rule BY DEFAULT by being
+handed to `ExpressionBinder.BindExpr`.** A default scatters the decision (an enum member, a call-site comment, a
+private category switch, or **nowhere at all** in a token renderer), and every scattered copy is a defect of its own.
 
-Every operand slot answers **four independent axes**, and all now live in `OperandContextRules.Rules()`
+Every operand slot answers **four independent axes**, and all live in `OperandContextRules.Rules()`
 (`ExpressionBinder.cs`), a switch with no discard arm:
 
 | Axis | Question | Clause |
@@ -487,9 +483,9 @@ Every operand slot answers **four independent axes**, and all now live in `Opera
 |---|---|---|---|---|---|
 | `Arithmetic` | screen | screen | no | no | the plain arithmetic-expression position |
 | `ArithmeticIndexWindow` | screen | exempt | yes | no | BOTH lists name it (SET amounts and values; a SEARCH or relation operand that is a bare name never reaches the expression spine) |
-| `ArithmeticIndexNameWindow` | screen | exempt | no | no | r7 lists it, SR10 does not (subscript segment · PERFORM VARYING FROM/BY) — PB215 |
+| `ArithmeticIndexNameWindow` | screen | exempt | no | no | r7 lists it, SR10 does not (subscript segment · PERFORM VARYING FROM/BY) |
 | `FunctionArgument` | exempt | screen | yes | no | a SOLE intrinsic argument: the function's own §15.x argument rule governs (COBOL1627) |
-| `GroupedFunctionArgument` | screen | screen | no | yes | a PARENTHESIZED sole intrinsic argument is an arithmetic expression (§2023:8.8.1.1) and also "a boolean expression enclosed in parentheses" (§2023:8.8.2), the two alternatives §2023:8.4.3.2.3 SR8 lists beside the identifier and the literal — PB4635 |
+| `GroupedFunctionArgument` | screen | screen | no | yes | a PARENTHESIZED sole intrinsic argument is an arithmetic expression (§2023:8.8.1.1) and also "a boolean expression enclosed in parentheses" (§2023:8.8.2), the two alternatives §2023:8.4.3.2.3 SR8 lists beside the identifier and the literal |
 | `CallByValue` | exempt | exempt | yes | no | §2023:14.9.4.3 SR22 governs, and screens the operand itself (COBOL1628) |
 
 ⛔ **AXIS C IS NOT A CONSEQUENCE OF AXIS A, and assuming it was is a measured mistake.** The two index lists
@@ -521,15 +517,15 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 
 | Entry | Rule that governs | Where | r7 lane |
 |---|---|---|---|
-| ADD/SUBTRACT/MULTIPLY/DIVIDE senders · COMPUTE RHS · CONTINUE AFTER · RETRY · ALLOCATE · START WITH LENGTH · boolean-shift count (bound here, then narrowed to §2023:8.8.2 SR5's ONE integer operand: Table 4 shape by `ExpressionFormationPass`, integer-ness by `IntrinsicResultType.IsIntegerOperand` — kb/Work PB1413) · CALL BY CONTENT/REFERENCE arithmetic arg | §2023:8.8.1.1 — genuinely `arithmetic-expression-1` | `BindExpr` | arithmetic: warn+coerce |
+| ADD/SUBTRACT/MULTIPLY/DIVIDE senders · COMPUTE RHS · CONTINUE AFTER · RETRY · ALLOCATE · START WITH LENGTH · boolean-shift count (bound here, then narrowed to §2023:8.8.2 SR5's ONE integer operand: Table 4 shape by `ExpressionFormationPass`, integer-ness by `IntrinsicResultType.IsIntegerOperand`) · CALL BY CONTENT/REFERENCE arithmetic arg | §2023:8.8.1.1 — genuinely `arithmetic-expression-1` | `BindExpr` | arithmetic: warn+coerce |
 | SET TO / UP BY / CAPACITY / SIZE · pointer SET UP BY | §2023:8.8.1.1 + r7 window + SR10 | `BindIndexWindowExpr` | exempt (r7 lists them) |
-| **COMPOUND** relation / EVALUATE operand (an arithmetic expression: `N < (K + 2)`, `IX + 1 = 4`) | §2023:8.8.1.1 — the index-name or index data item is an operand of the EXPRESSION, while r7 and §2023:8.8.4.2.13 name the relation's own operand; R29 had bound it in the SET window | `BindExpr` | arithmetic: warn+coerce |
+| **COMPOUND** relation / EVALUATE operand (an arithmetic expression: `N < (K + 2)`, `IX + 1 = 4`) | §2023:8.8.1.1 — the index-name or index data item is an operand of the EXPRESSION, while r7 and §2023:8.8.4.2.13 name the relation's own operand | `BindExpr` | arithmetic: warn+coerce |
 | PERFORM VARYING FROM/BY · D18 **subscript** segment | §2023:8.8.1.1 + r7 window; SR10 does NOT list them, so an index **data item** takes axis A | `BindIndexNameWindowOperandExpr` / `BindIndexNameWindowExpr` | exempt (r7 lists them) |
 | RW VARYING FROM/BY | §2023:13.18.64.2 → §2023:8.8.1.1; on neither index list | `BindExpr` | arithmetic: warn+coerce |
 | D18 **ref-mod** segment | §2023:8.4.3.3.3 SR4 → §2023:8.8.1.1; **r7 does NOT list a ref-mod position** | `BindExpr` | arithmetic: warn+coerce |
-| simple/compound subscript name · ref-mod bound name (the token renderer's fast path) | §2023:8.4.2.3.2 / §2023:8.4.3.3.3 SR4 → §2023:8.8.1.1 | axis A: `PositionBinder.ScreenPositionOperandClass`; axis B: `ResolveSubscriptName`'s index arm → `IndexNameInPositionError` (a SEPARATE site — the table used to leave this row's axis B undeclared) | arithmetic: warn+coerce |
+| simple/compound subscript name · ref-mod bound name (the token renderer's fast path) | §2023:8.4.2.3.2 / §2023:8.4.3.3.3 SR4 → §2023:8.8.1.1 | axis A: `PositionBinder.ScreenPositionOperandClass`; axis B: `ResolveSubscriptName`'s index arm → `IndexNameInPositionError` (a SEPARATE site) | arithmetic: warn+coerce |
 | sign-condition operand | §2023:8.8.4.7.3 SR1 → §2023:8.8.1.1 | `BindOperandExpr` — reached by a **wrapper WALK**, not `BindExprCore` | arithmetic: warn+coerce |
-| **SOLE** relation / EVALUATE comparand | §2023:8.8.4.2.1 + §2023:15.2 — **exempt**; the operand is a sending item of its own class | `RelationConditionBinder.ComparisonOperandOf` short-circuits — **one body**: EVALUATE's `BindValueOperand` calls it, since §2023:14.9.13.4 GR4a.6 makes each subject/object pair a relation (PB224 aligned two copies by hand; PB1935 made them one). A COMPOUND comparand (an operator, a sign, or enclosing parentheses) is the computed operand of an arithmetic expression (`CompoundOperand`), never the item or literal it encloses | exempt (r7 lists a relation operand) |
+| **SOLE** relation / EVALUATE comparand | §2023:8.8.4.2.1 + §2023:15.2 — **exempt**; the operand is a sending item of its own class | `RelationConditionBinder.ComparisonOperandOf` short-circuits — **one body**: EVALUATE's `BindValueOperand` calls it, since §2023:14.9.13.4 GR4a.6 makes each subject/object pair a relation. A COMPOUND comparand (an operator, a sign, or enclosing parentheses) is the computed operand of an arithmetic expression (`CompoundOperand`), never the item or literal it encloses | exempt (r7 lists a relation operand) |
 | CALL … USING BY VALUE | §2023:14.9.4.3 SR22 — **exempt** | `BindByValueExpr` + COBOL1628 | exempt |
 | intrinsic-function argument | the function's §15.x argument rule — **exempt** | `BindFunctionArgumentExpr` + COBOL1627 | arithmetic: warn+coerce |
 | PERFORM … TIMES count | §2023:14.9.28.3 SR2 — **exempt** | `ControlFlowBinder.CountOperand` | n/a |
@@ -577,11 +573,10 @@ express that, which is why the comparand positions short-circuit their sole oper
 literal, non-numeric literal, **function call**) instead of splitting the enum.
 
 **⛔ "Is this operand of class numeric?" has exactly ONE answer**, `IntrinsicArgumentRules.CandidateClasses`
-(the §2023:8.5.2.1 Table-2 classifier) via `IsArithmeticOperandClass`. It previously had four — a private category
-switch missing the index arm, a `ResultCategory` test that folded §2023:15.2 GR6 index functions into numeric, the
-receiving-side `ScreenResultant` (which DID have the index arm), and this classifier, which nothing in the funnel
-used. The extraction is what closes the index-data-item, pointer and object holes without a new rule, and what
-preserves the 2026-08-02 numeric-edited owner decision by construction rather than by a hand-written arm.
+(the §2023:8.5.2.1 Table-2 classifier) via `IsArithmeticOperandClass`; the receiving-side `ScreenResultant` asks the same classifier. A private category
+switch misses the index arm and a `ResultCategory` test folds §2023:15.2 GR6 index functions into numeric; the one
+classifier closes the index-data-item, pointer and object holes without a new rule, and keeps the owner's
+numeric-edited decision by construction rather than by a hand-written arm.
 
 **⛔ A word that stands for a literal is resolved in ONE place, `ExpressionBinder.LiteralAliasOf`.**
 A constant-name ("as if literal-1 … were written where constant-name-1 is written", §2023:13.10.4 GR1) and a
@@ -640,11 +635,11 @@ for an INTEGER function (§2023:15.2 GR5) read as text in a character formal, th
 30-digit `IntegerFunctionValuePic`; for any numeric or integer function a `double` when the value is a binary64, and
 an item of the receivers' own binary format when every receiver is floating-point of ONE format (`SharedFloatFormatPic`:
 a `float` for an all-binary32 set, since a binary64 narrowed into a binary32 rounds an exact value twice, ISO
-§2023:14.6.8.3 GR2 and kb/Work PB1110, review R2-1; a `double` for an all-binary64 set: an INTEGER of a FLOAT-LONG
-holding 1.5E50 is a 51-digit integer no fixed item holds, review R1-1); any other set of numeric receivers with a floating-point one
+§2023:14.6.8.3 GR2; a `double` for an all-binary64 set: an INTEGER of a FLOAT-LONG
+holding 1.5E50 is a 51-digit integer no fixed item holds); any other set of numeric receivers with a floating-point one
 among them (a binary32 beside a binary64, a floating-point item beside a fixed-point one) takes the 36-digit decimal
-floating-point item below, an INTEGER function's value included (`FloatingPointNumericSet`, review round 3 R1-1/R1-2: a
-fixed-point window cut a FLOAT-LONG beside a `PIC S9(3)V99` to 12 integer digits, and `ValueOperandPic` stored 1.234E-21
+floating-point item below, an INTEGER function's value included (`FloatingPointNumericSet`: a
+fixed-point window would cut a FLOAT-LONG beside a `PIC S9(3)V99` to 12 integer digits and store 1.234E-21
 as 0 in a FLOAT-SHORT and a FLOAT-LONG); otherwise, for an INTEGER function, the whole 38-digit carrier at scale 0 (`IntegerIntermediatePic`: a 31-digit
 integer reaches every receiver whole). The `double` is chosen for a value the
 renderer returns as a binary64 (`FunctionValueLane.ReturnsBinary64`: the §2023:15.4.1 float family and any numeric-argument
@@ -672,14 +667,14 @@ generated expression interface, states the integer digits and the scale of an ex
 fixed-point items and literals (a sum below 10^i and 10^j is below 10^(max(i, j)+1), a product below 10^(i+j) with the scales
 added; a mathematical bound, so it restates none of the renderer's carrier rules), and the intermediate is the fixed-point
 item of exactly those digits. The bound is an UPPER bound, never the value, so an extent past the 38-digit scaled carrier is
-still held (review R1-1): the expression is frozen because a later part of the statement may change an operand (GR3 "at the
-beginning of the execution", §2023:8.4.3.2.4 GR2), and leaving it un-hoisted read the changed operand. Where the bound's integer and fraction digits
-together pass the carrier the item is a superset of the S9(21)V9(17) hold on both axes (review R1-1 and its round 1): the integer
-digits keep priority up to the bound (the order `ShapedPic` keeps) but never below the 17 fraction digits the old item held, and the
+still held: the expression is frozen because a later part of the statement may change an operand (GR3 "at the
+beginning of the execution", §2023:8.4.3.2.4 GR2), and leaving it un-hoisted would read the changed operand. Where the bound's integer and fraction digits
+together pass the carrier the item is a superset of the S9(21)V9(17) hold on both axes: the integer
+digits keep priority up to the bound (the order `ShapedPic` keeps) but never below that hold's 17 fraction digits, and the
 fraction takes what the integer part leaves (`PIC 9V9(19)` times `PIC 9V9(19)`, bound 2 + 38, is S9(2)V9(36) and holds 12 whole); a
-value of more digits than the carrier is cut, as every fixed-point intermediate is (the residual, with PB3268's: a wide
+value of more digits than the carrier is cut, as every fixed-point intermediate is (a residual: a wide
 intermediate item). An expression holding a quotient, a power or a function keeps the 21 + 17
-item (a width no bound states). It is not the fixed S9(21)V9(9) (`FunctionValuePic`), the nominal returned-value item IN-ARITHMETIC-RANGE reads: that description cut `MOVE FUNCTION PI TO Q1 Q2` (PIC 9V9(15)) to 3.141592653000000 where `MOVE
+item (a width no bound states). It is not the fixed S9(21)V9(9) (`FunctionValuePic`), the nominal returned-value item IN-ARITHMETIC-RANGE reads: that description would cut `MOVE FUNCTION PI TO Q1 Q2` (PIC 9V9(15)) to 3.141592653000000 where `MOVE
 FUNCTION PI TO Q3` stores 3.141592653589793. A NUMERIC function's temporary is flagged
 `DataItem.FunctionValueSeparator` (the decimal separator its literal form is written with: the materializing unit's), and `OperandText`'s field image renders a flagged item in DOC-A.1-92's literal
 form — so `MOVE temp TO b` stores in a CHARACTER receiver what `MOVE a TO b` stores (the
@@ -688,8 +683,8 @@ A literal or figurative constant is NOT materialized: §2023:8.3.3.6.4 GR2 sizes
 description of its own. **The identity store is the copy the operand's CLASS has** (`SendingValueTemp.IdentityStore`):
 a MOVE for every item MOVE can store, and the SET that names the copy for the classes it cannot — an index data item
 (§2023:14.9.39.4 GR2b), a data-pointer, function-pointer or program-pointer (§2023:14.9.39 Formats 7, 8, 9)
-and an object reference (Format 5). A MOVE into a pointer clone stored nothing, so a pointer EVALUATE subject read by two WHEN
-arms compared a null intermediate (kb/Work PB1060's sweep). An address-identifier is never materialized: it is a
+and an object reference (Format 5). A MOVE into a pointer clone stores nothing, so a MOVE copy would leave a pointer EVALUATE subject read by two WHEN
+arms comparing a null intermediate. An address-identifier is never materialized: it is a
 unique item CREATED at the reference (§2023:8.4.3.11.4 GR1), with no storage an earlier store could change.
 
 **A group whose length is decided at run time freezes its EXTENT as well as its value.** A cloned DESCRIPTION has
@@ -738,9 +733,8 @@ The bracket's steps and that question read the same `OoPendingPropertyOp` member
 `Materialize`, a table(ALL) argument as a compiler-temporary TABLE of its elements through `MaterializeTableAll`, whose
 `BoundHoldTableAll` pre-op copies them in §2023:15.3's order), so it also
 precedes a receiver's pre-ops at N > 1. A NUMERIC function-identifier's temporary is described for the MOVE's receivers by the ONE description of the
-intermediate, `SendingValueTemp.IntermediatePic` (above, which PB370's receiver-shaped sizing merged
-into): the fixed 30-digit, scale-9 description stored `MOVE FUNCTION PI TO S1 S2` into `PIC 9V9(12)` as
-3.141592653000 where the single-receiver MOVE stores 3.141592653589. PB370 contributed two shapes to it: a set of
+intermediate, `SendingValueTemp.IntermediatePic` (above): a fixed 30-digit, scale-9 description would store `MOVE FUNCTION PI TO S1 S2` into `PIC 9V9(12)` as
+3.141592653000 where the single-receiver MOVE stores 3.141592653589. Two of its shapes are a set of
 floating-point receivers holding a floating-point numeric-edited one, and an all-fixed-point set whose digits pass the
 38-digit carrier (a `PIC 9(31)` beside a `PIC V9(28)`), both held on the widest floating-point edited item
 `+9.9(35)E+9999` (§2023:13.18.40.3 SR15, §2023:13.18.40.4 GR13b, a 36-digit decimal every receiver truncates (§2023:14.6.8.4 2,
@@ -770,12 +764,11 @@ compile time and item 1 — the occurs-depending group with integer-1 zero — i
 **The route's RECEIVER set is GR2/GR3's, asked through one predicate**.
 `MoveClassifier.SubstitutesForZeroLength` — "the receiving operand is other than a dynamic-length elementary
 item" — is asked by all three arms of the substitution: `Sender` (the written literal), `ZeroLengthItemRoute`
-(the item) and `NeedsLengthFreeze` (the freeze that serves it). The item arms used to carry a NUMERIC /
-NUMERIC-EDITED category filter, excused as a proof that every other category stores the same thing either way;
-it was true only for an elementary alphanumeric or national sender into an unedited receiver. A zero-length
-GROUP sender is a GR4 group move (no editing, alphanumeric fill), so an edited receiver lost its insertion
-characters and a boolean one took alphanumeric spaces; a zero-length BIT group's GR3 ZERO became spaces in a
-character receiver. The zero arm is therefore the statement's own dispatch (`MoveEmitter.EmitStore` over
+(the item) and `NeedsLengthFreeze` (the freeze that serves it). The item arms carry no NUMERIC /
+NUMERIC-EDITED category filter: such a filter is sound only for an elementary alphanumeric or national sender
+into an unedited receiver. A zero-length GROUP sender is a GR4 group move (no editing, alphanumeric fill), so under
+such a filter an edited receiver would lose its insertion characters and a boolean one take alphanumeric spaces,
+and a zero-length BIT group's GR3 ZERO would become spaces in a character receiver. The zero arm is therefore the statement's own dispatch (`MoveEmitter.EmitStore` over
 `Kind(figurative, target)`), so whatever SPACE / ZERO means for that receiver — an image fill, an edited fill,
 a slice fill, a group fill — is what it stores. ⚠ One DETERMINATION: when both operands are groups and one is a
 VARIABLE-LENGTH group, GR9 governs and no test is emitted (SR9 admits the statement only as a compatible-group
@@ -783,12 +776,11 @@ move, which a figurative is not). `ZeroLengthLiteralMoveTests.Gr1_ZeroLengthItem
 is the drift test: each zero-length sender shape against every receiver category Table 16 admits for it, the
 item and the matching zero-length literal into twin receivers, the two images required equal.
 
-**A group SENDER's value has one reader, and a group move's receiving AREA is in storage units** (kb/Work
-PB943/PB944). `PlaceRenderer.SendingGroupValue` is the §2023:13.18.29.4 dispatch — a bit group sends its boolean
+**A group SENDER's value has one reader, and a group move's receiving AREA is in storage units**. `PlaceRenderer.SendingGroupValue` is the §2023:13.18.29.4 dispatch — a bit group sends its boolean
 positions, a national group its national positions, an alphanumeric group its storage image — and every
-consumer asks it (`OperandText.FieldAsString`, `NumericRenderer.FieldNumCore`, the zero-length test); the numeric
-decoder used to read every group through the image alone, so a national group into `PIC 9(3)` decoded UTF-16BE
-bytes as digits. GR4's group move into an ELEMENTARY receiver (`MoveEmitter.EmitGroupToElementaryMove`) fits the
+consumer asks it (`OperandText.FieldAsString`, `NumericRenderer.FieldNumCore`, the zero-length test); a numeric
+decoder reading every group through the image alone would decode a national group's UTF-16BE bytes as digits
+into `PIC 9(3)`. GR4's group move into an ELEMENTARY receiver (`MoveEmitter.EmitGroupToElementaryMove`) fits the
 sending image to the receiver's STORAGE width (`DataItem.ByteWidth`) and decodes the receiver's representation
 from it — a USAGE NATIONAL receiver's two bytes per position (D-N1), a USAGE BIT receiver's packed bits, a native
 numeric receiver's zoned / radix-2 / BCD / IEEE bytes in its OWN byte form — because GR4 forbids "conversion of data
@@ -829,8 +821,8 @@ statement with an `ADDRESS OF data-name-1` receiver or a data-address-identifier
 (`SetToStatementCst.SpellsAddressPhrase`), so `SetBinder.BindSet` sends it to `PtrBinder.BindSetAddress` before any
 receiver is resolved, `VersionConformancePass` gates it on recognition (`set-address-2002`), and the FLAG-02 e index
 flag skips it. Everything else is selected here: a NULL sender through `SetBinder.BindSetToNull`, every other sender
-through `BindSetTo` after the one classifier (`SetSenders.Classify`) has read it. The grammar used to split the shape
-across three rules by the SENDER's form, and that split was what defeated SLL prediction on every `SET x TO NULL`
+through `BindSetTo` after the one classifier (`SetSenders.Classify`) has read it. The grammar does not split the shape
+across rules by the SENDER's form: such a split defeats SLL prediction on every `SET x TO NULL`
 (DESIGN-frontend-grammar §3.14).
 
 **`Binding/Procedure/Verbs/SetFormatSelection.cs` is the ONE place that choice is made**, and the fact it reads
@@ -850,14 +842,13 @@ Format 1's own sending brace cannot hold — §2023:8.8.1.1 admits only numeric 
 and SR2 makes `identifier-2` "a data item of class index". A data item of class object, or of category
 data-pointer / program-pointer / function-pointer, is admissible in no Format-1 sending position and is named by
 exactly one other format's sending brace, so `SelectForTo` picks that format and its own receiving rule refuses
-the receiver by name. `SET N4 TO U` used to reach the ARITHMETIC screen and be reported as "'U' … is not a
+the receiver by name. Without the column, `SET N4 TO U` would reach the ARITHMETIC screen and be reported as "'U' … is not a
 numeric operand" (§2023:8.8.1.1) — true, and silent about §2023:14.9.39.3 SR8, the rule the program broke. The column is
 `Row.SendsOnly`, so a new carrier format is still one row and nothing else, and the drift test pins that no kind
 Format 1 CAN send ever appears in it — otherwise the tie-break would take a legal Format-1 statement away from
 its own format.
 
-**The sender is an IDENTIFIER, of any of §2023:8.4.3.1.2's formats — `SetSender` / `SetSenders.Classify` (kb/Work PB1399 +
-PB1929).** Every sending brace of the To-formats names an identifier (identifier-2, -4, -6, -8, -13) and §2023:8.4.3.1.3
+**The sender is an IDENTIFIER, of any of §2023:8.4.3.1.2's formats — `SetSender` / `SetSenders.Classify`.** Every sending brace of the To-formats names an identifier (identifier-2, -4, -6, -8, -13) and §2023:8.4.3.1.3
 SR1 makes that "any of the formats for an identifier". Three of them are not a data-name reference — a
 function-identifier, an inline method invocation, and the keyword-omitted function (§2023:8.4.3.2.3 SR2, which parses as a
 subscripted data reference) — and each references a DATA ITEM (§2023:8.4.3.2.1; §2023:8.4.3.4.4 GR1), so the sender's class and
@@ -879,15 +870,14 @@ three shapes never reached.
 **The name operand of an address-identifier is one rule in one place.** §2023:8.4.3.12.3 SR1 and
 §2023:8.4.3.13.3 SR1 print the same sentence — "Identifier-1 shall be of category alphanumeric or national" — and
 `SetAddressBinder.ScreenAddressName` asks it of the data item, through `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)` (the
-`Place` form reads a reference-modified view's §2023:8.4.3.3.4 GR6 category). Both sites used to test the raw
-`Item.Pic?.Category`: null for a GROUP (refused as "category (none)"), and equal to alphanumeric for a PIC A item
-(accepted). Identifier-1 is any identifier format too, so both grammar rules take `functionCall | inlineMethodInvocation
+`Place` form reads a reference-modified view's §2023:8.4.3.3.4 GR6 category). Neither site tests the raw
+`Item.Pic?.Category`, which is null for a GROUP and alphanumeric for a PIC A item. Identifier-1 is any identifier format too, so both grammar rules take `functionCall | inlineMethodInvocation
 | dataReference` (`functionAddressIdentifier` is its own rule, as `programAddressIdentifier` is);
 `AddressNameOfIdentifier` binds such an operand once and yields its returned temporary (an intrinsic's character result
 is materialized by `SendingValueTemp`; one folded to a literal is the compile-time name). The emitter reads every such
 name through `PtrEmitter.NameImage`, the operand's character image, because a group's `Read` is its record struct.
 
-**A strongly-typed group's class is its type-name outside a function argument (sibling of PB1901).**
+**A strongly-typed group's class is its type-name outside a function argument.**
 `IntrinsicArgumentRules.ClassOf` answers ALPHANUMERIC for a strongly-typed group, and that is §2023:15.3 AR2's reading of a
 function ARGUMENT; §2023:8.5.2.1 makes the class and the category of the group its type-name everywhere else, so a rule outside
 an argument position must not read the lattice's alphanumeric answer. Two shapes, two readers: a rule worded in a CATEGORY
@@ -896,9 +886,8 @@ report CODE clause §2023:13.18.12.3 SR2; §2023:8.5.2.1: a class or category na
 is specifically indicated") asks `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)` / `IsAlphanumeric(DataItem, EditionInfo)` and prints
 `ItemCategory.Face`; a PAIR rule worded in CLASS (EVALUATE's range-expression §2023:14.9.13.3 SR4, "the same class") asks
 `IntrinsicArgumentRules.SameClass`, which takes a strongly-typed group to be of the class of another operand only when that
-operand is a strongly-typed group of the same type. The three screens used to ask the lattice (CALL and CANCEL accepted the
-group and read its character image as a program-name at run time; the range was refused only by the relation rule it lowers
-to). `StrongGroupClassScreenDriftTests` keeps `CobolClass.Alphanumeric` / `National` out of every Binding source that is not a
+operand is a strongly-typed group of the same type. None of the three screens asks the lattice: asking it accepts the group in CALL and CANCEL and reads its character
+image as a program-name at run time. `StrongGroupClassScreenDriftTests` keeps `CobolClass.Alphanumeric` / `National` out of every Binding source that is not a
 function-argument position or a listed lattice consumer. Moving the CALL / CANCEL / CODE screens from class to category also
 refuses an alphanumeric-edited, numeric-edited, national-edited and variable-length-group target, which the rule's category
 wording excludes (the same reading ASSIGN USING and the record keys take).
@@ -954,11 +943,10 @@ ordinal the place model computes from them is a `Position` (`Binding/Model/Posit
 abstraction but stops being a string", applied to the positions inside a place). No position travels between the binder
 and codegen as text, and `PositionCarrierDriftTests` keeps it so.
 
-**Why (DEVLOG).** Until PB2151 the binder rendered each position to a C# string at bind time, re-parsed the
-positions it could not render through a second, isolated grammar entry, and spliced the strings into seven string
-carriers of the place model that codegen re-read as text: byte offsets were computed as string arithmetic
-(`0 + (Occ(I) + 1 - 1) * 3 + 1`), the evaluate-once identification decided "is this a constant" by scanning characters,
-and the bit-alignment proof of §2023:14.9.4.3 SR6 re-parsed the text with a hand-written evaluator.
+**Why.** A position carried as C# text forces byte offsets computed as string arithmetic
+(`0 + (Occ(I) + 1 - 1) * 3 + 1`), a character scan to decide "is this a constant" for the evaluate-once identification,
+a second, isolated grammar entry to re-parse what the binder cannot render, and a hand-written evaluator for the
+bit-alignment proof of §2023:14.9.4.3 SR6.
 
 #### 3.9.1 The node shapes (`Binding/Model/Position.cs`)
 
@@ -998,11 +986,10 @@ component ordinal (`ClassDynOrdinal + Σ (index − 1) × components per occurre
 this node. The ORIGIN is any position: the static in-class offset or ordinal (a `PositionConstant`), that constant
 displaced by a BASED pointer (`PositionPointerOffset + c`), or an enclosing window's own offset — so a member window a
 cursor builds from a group window is the group's offset displaced again, `PositionOffset(group offset [+ delta], terms)`.
-A component ordinal in a class laid over storage through its data-address pointer (a BASED item, an AREA formal, kb/Work
-PB2094) has the origin `c + PositionPointerDynBase` (`WindowScope.OrdinalOf` over `PlaceBuilder.CellOrdinalBase`), carried
+A component ordinal in a class laid over storage through its data-address pointer (a BASED item, an AREA formal) has the origin `c + PositionPointerDynBase` (`WindowScope.OrdinalOf` over `PlaceBuilder.CellOrdinalBase`), carried
 by the window walk's scope and by a whole-table cursor until a dynamic-capacity table's element cell opens its own scope.
-(The first design wrote the origin as a fixed `Displacement` plus a `long Constant`; the cursor's origins — `k + (o) − e`,
-`L + (c − e)` over a CORRESPONDING anchor local `L` — are not of that shape, and a general origin renders every one of them
+(A fixed `Displacement` plus a `long Constant` cannot hold the cursor's origins — `k + (o) − e`,
+`L + (c − e)` over a CORRESPONDING anchor local `L` — and a general origin renders every one of them
 exactly.)
 
 | carrier | field(s) | type |
@@ -1040,7 +1027,7 @@ one — what the evaluate-once identification asks before it hoists).
 - a bare (possibly qualified) name → the existing resolution: an index-name → `PositionIndexCell` (§2023:8.4.2.3.3 SR4's
   collector, §2023:13.18.38.3 SR7's ref-mod screen); an integer constant-name → `PositionConstant`; a report VARYING counter
   → `PositionLocal(AsLong)`; a data item with a position overload → `PositionItemRead`, with the §2023:8.8.1.1 class screen
-  queued to the commit point exactly as PB220 required;
+  queued to the commit point;
 - anything else, at any depth, routes the WHOLE position to the D18 temporary: the statement site's `IStatementSite.MaterializeSegment`
   (`StatementBinder.BindPositionTemporary`) takes the position's own `arithmeticExpression` node and binds it through
   the expression binder. A `functionArgument` that is not an `arithmeticExpression` (a nonnumeric literal, a boolean
@@ -1056,10 +1043,9 @@ one — what the evaluate-once identification asks before it hoists).
   path; `A * B - C * D` over `PIC 9(21)` takes the expression binder's exact lane and then meets the §2023:8.4.2.3.4 GR2
   bound check once, on the result.
 
-The PB136 declaration-informed cut (Annex D.3.5.3 `DOG (XCOUNTER (- YCOUNTER))`: a name that cannot be subscripted
+The declaration-informed cut (Annex D.3.5.3 `DOG (XCOUNTER (- YCOUNTER))`: a name that cannot be subscripted
 gives its paren to a NEW subscript) is applied to the tree by ONE list reader, `WrittenListReader.GiveAwayClosingList`,
-which every list whose items a space separates asks (§2023:8.3.5 SR1): the subscript list (`SegmentsOf`) and, since
-kb/Work PB5781, the argument list of both function-identifier forms (`IntrinsicBinder.ArgumentsOf`; `FUNCTION MIN (A
+which every list whose items a space separates asks (§2023:8.3.5 SR1): the subscript list (`SegmentsOf`) and the argument list of both function-identifier forms (`IntrinsicBinder.ArgumentsOf`; `FUNCTION MIN (A
 (- B))` with A no table is two arguments, the §1985:VI.6.2.3 SR4 reading). A list it gives away is MARKED on the parse
 node (`SubscriptPartOwnership.GiveToNextItem`), so every reader of the written reference (`ReferenceResolver.ReadWritten`)
 reads the reference without it — the direct position walk, the expression binder behind a materialized position (`T
@@ -1068,10 +1054,9 @@ subscript form) — and the list's single item is the next subscript or argument
 expression is refused by name (COBOL2363 for a subscript, COBOL1543 for an argument). A cut list that does not close
 its item (`T (A + X (- Y) + 1)`, where the tree joins `+ 1` to `X (- Y)`) has no reading the tree can give; nothing is
 given away, and the subscript arm refuses it by name (COBOL2363). The operand lists outside parentheses (CALL and
-INVOKE USING, an inline invocation's argument list) do not yet ask the reader (kb/Work PB5781's report).
+INVOKE USING, an inline invocation's argument list) do not yet ask the reader.
 
-The place model's producers build the offsets as nodes. ONE per-OCCURS-level step, `WindowScope.Cross` (kb/Work PB6314:
-a fixed level's byte, bit and ordinal terms side by side, `WindowScope.FixedLevelTerm` the byte one; a dynamic-capacity
+The place model's producers build the offsets as nodes. ONE per-OCCURS-level step, `WindowScope.Cross` (a fixed level's byte, bit and ordinal terms side by side, `WindowScope.FixedLevelTerm` the byte one; a dynamic-capacity
 level opening its element cell's scope), is folded over a reference's levels by `PlaceBuilder.WindowScopeOf` and applied
 once per occurrence by the `ViewCursor` that INITIALIZE, VALIDATE, the group MOVE and the strongly-typed group comparison
 walk (its `Base` and its `WindowScope`), and CORRESPONDING too: its pair items are that cursor walked from the group's

@@ -22,8 +22,7 @@
   narrowed to `int` by one function, `RecordLayout.ItemSize`, which raises an internal compiler error for a value no item
   within the limit has; a size at a hypothetical count (the 2023 READ's search for the largest DEPENDING count a record
   maximum admits) is no item's size and stays in 64 bits (`BitLayout.TableBitsAtCount`) or saturates (`SaturatedBound`);
-  `SizeArithmeticDriftTests` holds that arithmetic to the one file. Before `COBOL7641`, `01 T. 05 E PIC X(1000) OCCURS
-  2000000000.` compiled clean (its size wrapped in the compiler's 32-bit model and the program committed memory until the
-  host ran out), and an over-limit group with a REDEFINES over it crashed the compiler with an OverflowException (kb/Work
-  PB5695 review R1-1). A limit on the size of an item is not a promise that the host can allocate an item within it: a run
+  `SizeArithmeticDriftTests` holds that arithmetic to the one file. `COBOL7641` refuses `01 T. 05 E PIC X(1000) OCCURS
+  2000000000.` (its size would wrap in a 32-bit model and the program would commit memory until the
+  host ran out), and an over-limit group with a REDEFINES over it is refused the same way, never with an OverflowException. A limit on the size of an item is not a promise that the host can allocate an item within it: a run
   unit that cannot obtain the storage its data needs ends as §2023:4.6 allows ("the limits of an implementation").

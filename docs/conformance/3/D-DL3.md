@@ -1,6 +1,5 @@
 - **D-DL3 — the DYNAMIC LENGTH STRUCTURE clause: the PREFIXED length field bounds the item, the layout is the
-  item's form in the record a file holds, and no physical-structure-name is supported** (kb/Work PB829;
-  rows `FMT-12.3.7.2`, `GR-12.3.7.4-19`). §2023:12.3.7.4 GR18
+  item's form in the record a file holds, and no physical-structure-name is supported** (rows `FMT-12.3.7.2`, `GR-12.3.7.4-19`). §2023:12.3.7.4 GR18
   sizes the PREFIXED length field ("If SIGNED is specified, the length field is a signed binary field"; SHORT the
   shorter one) and GR19 puts a binary-zero delimiter after DELIMITED data. WiseOwl COBOL's length fields are exactly
   those binary fields (32-bit, or 16-bit with SHORT), so §2023:8.5.1.10.1's candidate "the largest integer that can be
@@ -22,8 +21,7 @@
   for SHORT PREFIXED / SIGNED SHORT PREFIXED (SIGNED changes the range, never the bytes: a length is never
   negative), one image character per byte; the delimiter is **one character position of zero bits** — one
   character for an alphanumeric item, **two** for a national item, whether it is a member of a group or is itself
-  the record (its image is its UTF-16BE byte pairs, D-N1: the image of a group is its storage, A.1 items 57 and 63;
-  kb/Work PB3441). **The program never sees these characters:** §2023:8.5.1.11.2 makes a
+  the record (its image is its UTF-16BE byte pairs, D-N1: the image of a group is its storage, A.1 items 57 and 63). **The program never sees these characters:** §2023:8.5.1.11.2 makes a
   variable-length item behave "as though it were in fact contiguous with its neighbors whenever a procedural
   operation is applied to a group containing it", so a MOVE, a comparison, DISPLAY or READ … INTO of the record is
   over the data alone. A record has TWO FORMS: the *contiguous* image (the data alone, what the procedural

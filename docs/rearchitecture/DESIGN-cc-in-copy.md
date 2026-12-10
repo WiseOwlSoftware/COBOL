@@ -107,8 +107,7 @@ the edition has compiler directives (`EditionInfo.HasCompilerDirectives`, from 2
   error (`LiteralScreen.ReportUnterminated`, the lexer's own question). Each operand
   pair is screened by ONE `ScreenOperandPair` against its statement's `OperandRules` row — the §2023:7.2.3.3 / §2023:7.2.4.3
   content rules are word-for-word twins (COBOL2572) — and `ReadOperand` checks the §2023:8.3.5 SR6 separation of each
-  `==` (COBOL2573). The screen is the EDITION'S (`OperandScreen` holds the `EditionInfo`,
-  PB5608): the longest text-word is `EditionInfo.MaxTextWordLength` (322 at 2002, §2002:7.1.2.2 SR11 / §2002:7.1.3.2 SR9;
+  `==` (COBOL2573). The screen is the EDITION'S (`OperandScreen` holds the `EditionInfo`): the longest text-word is `EditionInfo.MaxTextWordLength` (322 at 2002, §2002:7.1.2.2 SR11 / §2002:7.1.3.2 SR9;
   65,535 from 2014; 1985 only "must allow" 322, §1985:XII.2.3 SR8, and takes 65,535), the characters of EVERY operand are
   judged by ONE question, `OperandScreen.Characters`, by what the operand's form is made of: a pseudo-text text-word below
   2014 is a sequence of COBOL characters (`EditionInfo.TextWordsAreCobolCharacters`, `TextWordCharacters`), each word of a
@@ -165,7 +164,7 @@ options b/c update the shared `FlagState.Scan`. REPLACE (Step 3) runs after the 
 (`ReplaceStatementProcessor.ApplyReplaceStatements` over the merged text); the five collection stages + COBOL-WORDS run
 unchanged on the final text.
 
-### §3.4 Copybook reference format (§2023:7.3.24.3 GR3 / GR5 — kb/Work PB1067)
+### §3.4 Copybook reference format (§2023:7.3.24.3 GR3 / GR5)
 
 `NormalizeCopybookMapped` runs library text through the ONE §2023:6.5 walker the main source uses
 (`LogicalLineConverter.NormalizeToFreeFormMapped`), starting in the format in effect for the COPY statement (GR3).
@@ -177,15 +176,15 @@ text detected free hands nothing on and the library text is detected on its own 
 copybook's own `>>SOURCE FORMAT` segments are resolved within it and the COPY's text was converted on its own, so
 GR5's revert holds by construction.
 
-### §3.5 The origin map (kb/Work PB82 — landed 2026-08-18; columns kb/Work PB1801 / PB1688)
+### §3.5 The origin map
 
 Every stage of the chain that CHANGES the line count or the columns is MAPPED, with no exception (the `--nist`
-placeholder substitution, `NistPreprocessor.Process`, was the last one): it takes and returns a
+placeholder substitution, `NistPreprocessor.Process`, included): it takes and returns a
 `MappedText` (the text plus ONE `LineOrigin` per `Split('\n')` piece — the invariant the constructor asserts), and its
 string overload is the mapped one's `.Text` (one implementation, never two). A `LineOrigin` is the piece's ordered list of
 `OriginSpan(ResultColumn, SourceOrigin(File, Line), SourceColumn)`: the characters from a resultant column on came
 from that physical line, starting at that PHYSICAL column (an index of the line as the file holds it, so a TAB counts
-one, as in the user's editor). The piece is NAMED by its first span's line (`LineOrigin.Origin`, the PB82 rule: the
+one, as in the user's editor). The piece is NAMED by its first span's line (`LineOrigin.Origin`: the
 origin of the first content written into it), and `LineOrigin.Locate(column)` is the one place a resultant column
 becomes a physical one. `OriginWriter` assembles the outputs: a slice of a mapped input keeps the input's spans,
 rebased to the column it lands on; text a stage writes itself takes one stretch at the position it stands for, a character position per character (a supplementary-plane character ends the span)
@@ -267,7 +266,7 @@ the text it writes, decided by the line the match begins on (`firstLineIsDebuggi
 - **It begins on a source line:** COPY and REPLACE keep the debugging lines pseudo-text-2 wrote, at every edition (GR9 / GR13: "only those
   text words that are specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines"). For
   COBOL-85's REPLACE the text is open: its GR11 (§1985:XII.3.4 GR11) can be read to give such a line the replaced line's
-  indicator (kb/Work PB5382's reading) or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the
+  indicator or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the
   additional lines a placement creates, and REPLACE's GR8 ("Debugging lines are permitted in pseudo-text") does not choose. CLAUDE.md rule
   1's precedence decides: GnuCOBOL keeps the line a debugging line, so §1985:VI.7.3 makes it a comment line when WITH DEBUGGING MODE is
   absent (determination `D-85-REPLACE-DEBUGGING-LINES`, docs/conformance/3/). Only an operand that is not pseudo-text takes the replaced

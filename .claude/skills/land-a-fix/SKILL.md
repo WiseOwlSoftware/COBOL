@@ -7,7 +7,7 @@ description: Use when landing a conformance fix-queue item or any spec-derived f
 
 # Land a fix
 
-> ⛔ **ONE WORK REGISTER: `kb/Work/`.** `python scripts/spec/work.py next` answers "what now" (`blocked`, `unharmed`, `analyses`, `landed` and `upstream` are its other views). **Keep it current in the SAME change set as the work**, and **never start a list, table, tracker or "remaining work" section anywhere else** — five registers accumulated by 2026-08-04 and three each claimed to be canonical (CLAUDE.md rule 8).
+> ⛔ **ONE WORK REGISTER: `kb/Work/`.** `python scripts/spec/work.py next` answers "what now" (`blocked`, `unharmed`, `analyses`, `landed` and `upstream` are its other views). **Keep it current in the SAME change set as the work**, and **never start a list, table, tracker or "remaining work" section anywhere else** — overlapping registers drift apart and each claims to be canonical (CLAUDE.md rule 8).
 
 
 The work register is **`kb/Work/`** — one note per item, and
@@ -15,8 +15,8 @@ The work register is **`kb/Work/`** — one note per item, and
 
 ⛔ **WORK THE `Fix next` VIEW TOP-DOWN, NOT SEVERITY TOP-DOWN.** It ranks on what a defect DOES to a user's
 program — `not landed AND (wrong-answer OR crashes) AND not blocked` — because severity cannot separate the
-cases that matter: PB24 (`FUNCTION LENGTH` silently wrong) and PB39 (rule-id numbering, zero wrong answers) are
-BOTH `[MAJOR]`, and a session picked PB39. Each item's forensic prose is in its own note body.
+cases that matter: a defect that makes `FUNCTION LENGTH` silently wrong and one in rule-id numbering with zero wrong answers
+can both be `[MAJOR]`. Each item's forensic prose is in its own note body.
 
 ## 1. Derive before you read
 
@@ -57,7 +57,7 @@ The exact section AND rule number (`§2023:14.9.24.4 GR4b`), not "per the spec".
   no manifest: the generator reads the header, and the suite runner (`ConformanceSuiteTests`) runs every test.
 - A program WiseOwl must refuse names no `accept` edition and gets a file of its own,
   `conformance-suite/wiseowl/diagnostics/<test id>.json` = `{"refuse-at": [<editions>], "expect": "<code or a message substring>"}`
-  (one file per refusal, so two landings never edit one file: kb/Work PB4147).
+  (one file per refusal, so two landings never edit one file).
 - A test of WiseOwl's own behaviour (documented non-support, a WiseOwl option) goes in `wiseowl/cases/`.
 
 `python conformance-suite/harness/generate.py --check` refuses a malformed header, an undeclared file and any file
@@ -86,7 +86,7 @@ Use the `gate` skill. Read the verdict line, then commit as a separate call.
 - **Update the item's `kb/Work/` note in the SAME commit** — `status: landed`, and `closes_rows:` naming the
   traceability-inventory rows this fix re-verdicted (`closes_rows: []` plus a `closes_rows_reason:` when it
   closed none). `work.py check` (the gate's WORK REGISTER audit) is red on a landed `kind: defect` note that says neither, and on
-  a row named as closed that the inventory still counts as a GAP (owner decision, `kb/Work/PB245`).
-  ⚠ There is no fix-queue LANDED header any more: `CONFORMANCE-FIX-QUEUE.md` was retired on 2026-08-04 and is
+  a row named as closed that the inventory still counts as a GAP (owner decision).
+  ⚠ There is no fix-queue LANDED header: `CONFORMANCE-FIX-QUEUE.md` is
   a pointer. Update plan §0 only for what §0 owns — live state, gates, owner decisions, narrative; never a worklist.
 - **Push.** Every checkpoint.
