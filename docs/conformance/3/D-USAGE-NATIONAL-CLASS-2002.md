@@ -1,5 +1,5 @@
 - **D-USAGE-NATIONAL-CLASS-2002 — at `--std 2002` a numeric or boolean item of USAGE NATIONAL is class and category numeric
-  or boolean, never national** (kb/Work PB5625 reading B, adjudicated 2026-11-15; §2002:8.5.2.7 GR3 is a defect in
+  or boolean, never national** (kb/Work PB5625 reading B, §2002:8.5.2.7 GR3 is a defect in
   the 2002 text, recorded here). §2002:8.5.2: "Each data item and each literal has a class and a category" (one of
   each). §2002:8.5.2.9 GR1 puts in category numeric "An elementary data item described as numeric by its PICTURE
   character-string and not described with a BLANK WHEN ZERO clause", and §2002:8.5.2.4 GR1 does the same for boolean

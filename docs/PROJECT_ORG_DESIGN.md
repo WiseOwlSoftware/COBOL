@@ -27,13 +27,11 @@
 | T1 | **`WiseOwl.Cobol.Tests.Unit`** | xUnit | `WiseOwl.Cobol.Tests.Unit` | — | Unit tests for the new compiler + runtime. |
 | T2 | **`WiseOwl.Cobol.Tests.Conformance`** | xUnit | `WiseOwl.Cobol.Tests.Conformance` | — | NIST + post-85 conformance corpus + the differential harness + the VERSION TEST MATRIX (`VersionMatrixTests` — the compiler exercised as four per-edition compilers per `docs/VERSION_TEST_MATRIX_DESIGN.md`), run against the new compiler. |
 
-> **2026-10-07 (owner, kb/Work PB2118 question 1):** the namespace roots become the project names. The product rename
-> (kb/Work PB3837, 2026-10-26) made the front end's, the editions leaf's, the CLI's and the runtime's roots their project
-> names; the compiler's, `WiseOwl.Cobol` → `WiseOwl.Cobol.Compiler`, was the architecture review's wave PB2415
-> (`DESIGN-architecture-review.md` §8.2). Every root is now its project's name, and every namespace is its project's
-> root plus its folder path (`DESIGN-architecture-review.md` §8.2 rule 1).
+> **Namespace roots (owner decision):** every namespace root is its project's name (the compiler's is
+> `WiseOwl.Cobol.Compiler`), and every namespace is its project's root plus its folder path
+> (`DESIGN-architecture-review.md` §8.2 rule 1).
 
-**Decision — name form (owner, kb/Work PB3837, 2026-10-26).** The code takes the product's name: assemblies, projects, folders, the solution and the namespace roots are **`WiseOwl.Cobol.*`**; each project's root namespace is its project name (e.g. `WiseOwl.Cobol.Backend.CSharp`; kb/Work PB2415). The NuGet id stays `WiseOwl.COBOL` and the executable `cobol`. The product's earlier names are retired outside history (`scripts/rename_retired_names.py`, the rename and the RETIRED NAMES audit). The design SSOT, `docs/DESIGN.md` §17, carries the full decision.
+**Decision — name form (owner, kb/Work PB3837).** The code takes the product's name: assemblies, projects, folders, the solution and the namespace roots are **`WiseOwl.Cobol.*`**; each project's root namespace is its project name (e.g. `WiseOwl.Cobol.Backend.CSharp`). The NuGet id stays `WiseOwl.COBOL` and the executable `cobol`. The product's earlier names are retired outside history (`scripts/rename_retired_names.py`, the rename and the RETIRED NAMES audit). The design SSOT, `docs/DESIGN.md` §17, carries the full decision.
 
 **Decision — CLI split (P2/P3).** Today `Program.cs` lives *inside* the exe project, so tests cannot reference the compiler without referencing an exe. Split it: `WiseOwl.Cobol.Compiler` (library, everything except the CLI shell) + `WiseOwl.Cobol.Cli` (exe, `<AssemblyName>cobol</AssemblyName>`, ~120-line driver). This lets the test projects reference a library.
 
@@ -116,16 +114,15 @@ The G0 extraction is complete and the tree in §1.2 is the record. Nothing maps 
 The new `WiseOwl.Cobol.Frontend.csproj`:
 - Inherits TFM/lang from `Directory.Build.props` (net11.0 / C# 15) — **do not** re-declare.
 - `<PackageReference Include="Antlr4.Runtime.Standard" />` — **no `Version`** (central package management via `Directory.Packages.props`). It needs `Antlr4.Runtime`; it does **not** need `Mono.Cecil`.
-- `ProjectReference`s: `WiseOwl.Cobol.Editions` (edition metadata) and `WiseOwl.Cobol.Runtime` (since kb/Work PB1592). **Why the Runtime edge:** the compile-time expression evaluator (`>>DEFINE`/`>>IF`/`>>EVALUATE` and the CONSTANT binder) carries its values in the runtime's ONE SDIDI decimal engine (`CobolDec`) and selects its arithmetic mode through the ONE per-edition behaviour register (`DialectBehaviors`); ISO Annex E.2 6) and 21) prescribe standard arithmetic for compile-time arithmetic at 2002/2014. The alternative was a second copy of that engine in the front-end, which CLAUDE.md rule 5 rejects (one arithmetic engine). **Layering: `WiseOwl.Cobol.Editions` and `WiseOwl.Cobol.Runtime` are leaves (they reference nothing in the solution) → Frontend → Compiler → Cli. `WiseOwl.Cobol.Runtime` must NEVER reference `WiseOwl.Cobol.Frontend` (or the Compiler)**: the runtime is the assembly every generated program loads, and an edge back up would pull the parser into each compiled program's closure and close a cycle.
-- Carries the ANTLR generation: the `WriteAntlrGenerationStamp` + `EnsureGeneratedFiles` + `CleanGenerated` targets, the `AntlrGrammar` item (`Grammar/**/*.g4`) and the `AntlrNamespace`/`AntlrJar`/`AntlrGenerator` properties live in its csproj; `EnsureGeneratedFiles` is the one up-to-date decision over every generation input (kb/Work PB2719), and its `Inputs`/`Outputs` paths are relative.
+- `ProjectReference`s: `WiseOwl.Cobol.Editions` (edition metadata) and `WiseOwl.Cobol.Runtime`. **Why the Runtime edge:** the compile-time expression evaluator (`>>DEFINE`/`>>IF`/`>>EVALUATE` and the CONSTANT binder) carries its values in the runtime's ONE SDIDI decimal engine (`CobolDec`) and selects its arithmetic mode through the ONE per-edition behaviour register (`DialectBehaviors`); ISO Annex E.2 6) and 21) prescribe standard arithmetic for compile-time arithmetic at 2002/2014. The alternative was a second copy of that engine in the front-end, which CLAUDE.md rule 5 rejects (one arithmetic engine). **Layering: `WiseOwl.Cobol.Editions` and `WiseOwl.Cobol.Runtime` are leaves (they reference nothing in the solution) → Frontend → Compiler → Cli. `WiseOwl.Cobol.Runtime` must NEVER reference `WiseOwl.Cobol.Frontend` (or the Compiler)**: the runtime is the assembly every generated program loads, and an edge back up would pull the parser into each compiled program's closure and close a cycle.
+- Carries the ANTLR generation: the `WriteAntlrGenerationStamp` + `EnsureGeneratedFiles` + `CleanGenerated` targets, the `AntlrGrammar` item (`Grammar/**/*.g4`) and the `AntlrNamespace`/`AntlrJar`/`AntlrGenerator` properties live in its csproj; `EnsureGeneratedFiles` is the one up-to-date decision over every generation input, and its `Inputs`/`Outputs` paths are relative.
 - `<InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />` if any internals need testing.
 
 **Namespaces.** The five front-end sub-namespaces are `WiseOwl.Cobol.Frontend.{Common,Diagnostics,Generated,Parsing,Preprocessor}` (rearchitecture PHASE 01, `docs/rearchitecture/PHASE-01-mechanical-rename-deadcode.md`); the legacy tree that once shared them is deleted.
 
 ### 1.5 Ordered git-mv sequence — executed
 The extraction, the runtime and compiler renames, the new test projects and the solution/script/CI update were executed in
-G0 (Steps 1–5); the tree above is the record. The legacy engine and its test projects were deleted at P15 Cut 2 (kb/Work
-PB2110) and are preserved at a git tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`); the product rename made the runtime's root namespace its assembly's, `WiseOwl.Cobol.Runtime` (kb/Work PB3837).
+G0 (Steps 1–5); the tree above is the record. The legacy engine and its test projects are not on `main` and are preserved at a git tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`); the runtime's root namespace is its assembly's, `WiseOwl.Cobol.Runtime`.
 
 > **`.sln` / config implications, summarized:** central package management means every `.csproj` `PackageReference` is **version-less**; `Directory.Build.props` is the single TFM/lang/nullable/warnings-as-errors source — projects never re-declare those; the `.sln`, the scripts and the CI YAML are the only places project/solution *paths* are hardcoded.
 
@@ -176,7 +173,7 @@ The free helpers (`DecodeCobolString`, `CsStringLiteral`, `Children`, `FirstToke
 
 ## 3. C# 15+ / .NET 11+ feature usage guideline
 
-> Toolchain floor: .NET 11 / C# 15 — **or later**. Upgrading (the move to .NET 11 landed 2026-11-20, kb/Work PB5971) is pre-authorized
+> Toolchain floor: .NET 11 / C# 15 — **or later**. Upgrading is pre-authorized
 > whenever newer features make the compiler clearer, safer, or more productive; the TFM/lang live in exactly one place
 > (`Directory.Build.props`), so the flip is a one-line change.
 

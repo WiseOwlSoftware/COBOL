@@ -10,11 +10,11 @@ export const meta = {
   ],
 }
 
-// kb/Work PB2558-PB2561; the R2 adversarial review (B1-B7, N1-N7) and the w1034 claim refuter (C2, C3). Inputs come from
+// The R2 adversarial review (B1-B7, N1-N7) and the claim refuter (C2, C3). Inputs come from
 // scripts/arch/r2_inputs.py (the shard table, the mechanical checks run ONCE, one input file per shard); decisions go to
 // disk as JSON lines through `r2_collect.py --append`, and scripts/arch/r2_collect.py — never this script's return —
 // decides what the batch found.
-// ⛔ RESUME IS FROM DISK, PER PAIR (the w1034 refuter's C2), AND THE LAUNCH IS A FILE (kb/Work PB2707). A Workflow script
+// ⛔ RESUME IS FROM DISK, PER PAIR (the refuter's C2), AND THE LAUNCH IS A FILE. A Workflow script
 // has no filesystem, so every launch — the first and each relaunch — is `<batch dir>\launch.js`, which
 // `r2_collect.py --out <batch dir> --launch` writes: this script with the plan line below replaced by the PLAN it built
 // from disk, after sizing it against the quota left (r2_cost.py). The operator's whole call is
@@ -38,8 +38,8 @@ for (const e of A.pairs)
     throw new Error('pair ' + e.slug + ' has no shard or no [file, lines] unread list: rewrite the plan with r2_collect.py --launch')
 const COLLECT = 'python scripts/arch/r2_collect.py'
 const TWO_FINDERS_OVER = 4000   // lines: a remainder this big gets a second finder starting from its other end (base review Scale: audit)
-// ⛔ THE MODEL FOLLOWS THE ROLE, NOT THE AGENT FILE (owner 2026-11-28, kb/Work PB6357 item 5): `cobol-reviewer` pins Opus, and
-// the seven R2 batches of 2026-11-27 ran ~770 agents on it, 72 % of a day's usage. Finders, completeness passes, null
+// ⛔ THE MODEL FOLLOWS THE ROLE, NOT THE AGENT FILE (owner decision, kb/Work PB6357 item 5): `cobol-reviewer` pins Opus, and
+// an R2 batch runs hundreds of agents, so putting them all on it would spend most of a day's usage. Finders, completeness passes, null
 // examiners and the lens skeptics run on Sonnet; Opus only for the refuter that adjudicates a finding the skeptics split on.
 // A pair of mix 'old' (r2_collect.py --launch --mix old|ab, the A/B of batch 2a) runs every role on Opus with no adjudication.
 const ROLE_MODEL = { find: 'sonnet', finish: 'sonnet', null: 'sonnet', skeptic: 'sonnet', refute: 'opus' }

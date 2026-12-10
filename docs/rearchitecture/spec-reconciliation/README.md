@@ -11,12 +11,12 @@ is interrupted, and re-deriving it costs another full page render and read.
 | `<dir>/verify-<id>.json` (2023's older files: `verify-p<page>-<kind>-<n>.json`) | a Verify agent | `claim_id` (the id of the claim it judged), `claim_key` (that claim's content key, which the verifier copies from `merge_reconciliation.py --claim-key` on the compare file; the merge attaches the verdict only to the claim with that id and key), the claim **and** the adversarial verdict, standing alone |
 | `LEDGER.json` / `REPORT.md` | `scripts/spec/merge_reconciliation.py --edition 2023 --write` | the 2023 merge: confirmed, refuted and unverified claims (the shape `spec-grammar-impact.js` reads), plus `pages_swept` and `pages_unread` |
 | `2002/ranges.json` | `scripts/spec/reconcile_ranges.py --edition 2002` | the 2002 page-range plan: 882 pages in batches of 12, each marked `figure`, `ambiguous` and `clauses`, flagged and figure batches first, two halves of equal estimated work (`account1`, `account2`), each cut into runs of up to six batches (six of six, then one of one); generated and `--check`ed, never typed |
-| `2014/ranges.json` | `scripts/spec/reconcile_ranges.py --edition 2014` | the 2014 page-range plan, by the same generator: 952 pages, 80 batches of 12, 31 flagged (the 55 ambiguous pages of the 2014 conversion run's `local.json`, §2014:11.2.1 and §2014:13.16.1, kb/Work PB5268), 54 with a figure; halves `account1` (38 batches) and `account2` (42) of equal estimated work; generated and `--check`ed, never typed |
-| `LEDGER-2002.json` / `2002/REPORT.md` | `scripts/spec/merge_reconciliation.py --edition 2002 --write`, on the branch that closes a set of runs only | the 2002 merge, in `LEDGER-1985.json`'s shape (`edition`, `about`, `book_pages`, `pages_swept`, `pages_unread`, `claims`, `sweeps`, `boxes`): each claim with its `id`, its own verdict as `batch` (CONFIRMED, REFUTED, UNVERIFIED) and its decision; a re-merge keeps every decision (by claim id), sweep and box; held to the transcription by `verify_publishable.py --edition 2002` (kb/Work PB5332) |
-| `LEDGER-1985.json` | the 1985 reconciliation (kb/Work PB4850) | `book_pages` (976), `pages_swept` (all 976) and `pages_unread` (none), and every claim of the 1985 batch passes with its decision (`APPLIED` with its edits, `REFUTED`, `ALREADY`, `FORMAT`, `BOX`, `FIGURE`, `KEPT`), the sweeps of each repair's siblings, and every level-2 box (`MARKED` with its blocks, `FORMAT`, `NOT MARKED`); kept apart from 2023's `LEDGER.json`, and held to the transcription by `verify_publishable.py --edition 1985` (TRANSCRIPTION-STATE.md "The 1985 transcription"); `LEDGER-2014.json` is held the same way since every claim in it was decided (kb/Work PB5331) |
-| `figures-<edition>/p<page>-<figure>.json` | a figure refuter (a scanned edition, kb/Work PB4849) | its verdict on the `figure`-th `<pre>` block (from 0) of PDF page `page` (the key), `drawn_lines` (the block's lines as drawn, copied from `sweep_figures.py --cross-check`'s ledger `drawn`: the identity, so a verdict whose ordinal a `<pre>` added or removed earlier on the page shifted onto another block is refused, never applied to it), `decided` (`generated`, `drawn`, `neither`, or `not-a-format`), `figure_lines` (the decided figure drawn by FIGURE-STYLE.md, for `drawn` the batch's drawing redrawn by `figure_reading.restyle`; none for `not-a-format`) and `reason` (what the printed page shows). `sweep_figures.py --edition <edition> --apply` writes it; `load_verdicts` refuses a malformed one |
+| `2014/ranges.json` | `scripts/spec/reconcile_ranges.py --edition 2014` | the 2014 page-range plan, by the same generator: 952 pages, 80 batches of 12, 31 flagged (the 55 ambiguous pages of the 2014 conversion run's `local.json`, §2014:11.2.1 and §2014:13.16.1), 54 with a figure; halves `account1` (38 batches) and `account2` (42) of equal estimated work; generated and `--check`ed, never typed |
+| `LEDGER-2002.json` / `2002/REPORT.md` | `scripts/spec/merge_reconciliation.py --edition 2002 --write`, on the branch that closes a set of runs only | the 2002 merge, in `LEDGER-1985.json`'s shape (`edition`, `about`, `book_pages`, `pages_swept`, `pages_unread`, `claims`, `sweeps`, `boxes`): each claim with its `id`, its own verdict as `batch` (CONFIRMED, REFUTED, UNVERIFIED) and its decision; a re-merge keeps every decision (by claim id), sweep and box; held to the transcription by `verify_publishable.py --edition 2002` |
+| `LEDGER-1985.json` | the 1985 reconciliation | `book_pages` (976), `pages_swept` (all 976) and `pages_unread` (none), and every claim of the 1985 batch passes with its decision (`APPLIED` with its edits, `REFUTED`, `ALREADY`, `FORMAT`, `BOX`, `FIGURE`, `KEPT`), the sweeps of each repair's siblings, and every level-2 box (`MARKED` with its blocks, `FORMAT`, `NOT MARKED`); kept apart from 2023's `LEDGER.json`, and held to the transcription by `verify_publishable.py --edition 1985` (TRANSCRIPTION-STATE.md "The 1985 transcription"); `LEDGER-2014.json` is held the same way since every claim in it was decided |
+| `figures-<edition>/p<page>-<figure>.json` | a figure refuter (a scanned edition) | its verdict on the `figure`-th `<pre>` block (from 0) of PDF page `page` (the key), `drawn_lines` (the block's lines as drawn, copied from `sweep_figures.py --cross-check`'s ledger `drawn`: the identity, so a verdict whose ordinal a `<pre>` added or removed earlier on the page shifted onto another block is refused, never applied to it), `decided` (`generated`, `drawn`, `neither`, or `not-a-format`), `figure_lines` (the decided figure drawn by FIGURE-STYLE.md, for `drawn` the batch's drawing redrawn by `figure_reading.restyle`; none for `not-a-format`) and `reason` (what the printed page shows). `sweep_figures.py --edition <edition> --apply` writes it; `load_verdicts` refuses a malformed one |
 | `TEXT-LAYER-DIFF-<edition>.json` (1985, 2002) | `scripts/spec/text_layer_diff.py --edition <edition> --arbitrate` | the word diff of each page's PDF text layer against its Markdown, every difference classed (the script's docstring defines each class), bound to its inputs by SHA-256; see "The PDF text-layer diff" below |
-| `<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json` (1985, 2002) | the readers of the rows the diff leaves (kb/Work PB6135, PB6764) | one record per row content a reader judged against the rendered page: `page`, `key` (`text_layer_diff.row_key`, a digest of the row's text-layer and Markdown words), `pdf`, `md`, `rows` (how many rows of that page carry that content), `verdict`, `evidence` and, for an AMENDMENT, `c_numbers`; an `MD-ERROR` record was repaired and must match no row |
+| `<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json` (1985, 2002) | the readers of the rows the diff leaves (kb/Work PB6135) | one record per row content a reader judged against the rendered page: `page`, `key` (`text_layer_diff.row_key`, a digest of the row's text-layer and Markdown words), `pdf`, `md`, `rows` (how many rows of that page carry that content), `verdict`, `evidence` and, for an AMENDMENT, `c_numbers`; an `MD-ERROR` record was repaired and must match no row |
 
 A `compare-*.json` with `findings: []` is meaningful — it is evidence that the pages in its `pages_checked` were swept
 and found clean. A page is swept ONLY when its agent lists it there; a page the agent could not read is in
@@ -40,7 +40,7 @@ came from the Message Batches passes and a merge would overwrite its decisions.
 
 ## Running a 2002 range (kb/Work PB5255)
 
-The decisions (the project owner's controller, 2026-11-11, kb/Work PB4813's addendum `2026-11-11-reconcile-route.md`):
+The decisions (the project owner's controller):
 the 2002 reconciliation runs through this Workflow on the plan's quota, never Message Batches; its agents are Opus at
 effort medium; all 882 pages are reconciled, the flagged batches (the 57 ambiguous pages, §2002:11.1.1 and
 §2002:13.14.1) and the figure batches first; every claim is verified by its own adversarial agent; the refuter pass
@@ -66,7 +66,7 @@ over every drawn figure is the campaign's second phase.
    `workDir` is the run's own scratch directory (name it after the run), so two fleets on one machine never share
    their renders. A gap in `pages` starts a new batch, so each batch of the plan is one Compare agent and its file is
    `compare-p<first>-p<last>.json` after the plan's batch.
-   THE FILE IS THE RECORD (kb/Work PB5255 review R3-1). An agent writes its file and its return separately and can
+   THE FILE IS THE RECORD. An agent writes its file and its return separately and can
    retype one differently, so nothing the run counts or a verifier copies is an agent's retyping. Each compare agent
    writes its file, then runs `merge_reconciliation.py --compare-summary <its file>` (the file read by the merge's own
    rules) and returns that line. Each verify agent runs `merge_reconciliation.py --claim-key <compare file> <claim id>`
@@ -100,7 +100,7 @@ Workflow({ scriptPath: ".claude/workflows/spec-reconcile.js", args: { pages: "<t
 The Workflow does not look at the disk, so it recomputes every batch it is given: give it only the batches with no
 valid compare file, or with unread pages.
 
-THE RE-RUN RULE (kb/Work PB5255 review R2-1): a re-run batch replaces its earlier files as a unit, and the run on disk
+THE RE-RUN RULE: a re-run batch replaces its earlier files as a unit, and the run on disk
 wins. Its compare file replaces the earlier one under the same name, and it numbers its claims afresh, so an id such as
 `p5-1` can now mean another claim. FIRST delete that batch's `compare-p<first>-p<last>.json` and every
 `verify-p<page>-<n>.json` of its pages on the re-run's branch. If one is left behind, the merge refuses it by name: each
@@ -111,7 +111,7 @@ files could delete a valid verdict, whereas a refusal loses nothing. A decision 
 the same key: if the claim now differs in any of those fields, or is gone, the next `--write` refuses it, so it is
 decided again, never moved.
 
-## The PDF text-layer diff (1985, 2002; kb/Work PB6135, PB6764)
+## The PDF text-layer diff (1985, 2002; kb/Work PB6135)
 
 ```
 python scripts/spec/text_layer_diff.py --edition 2002 --arbitrate            # measure, second reading, verdicts; writes the JSON
@@ -124,7 +124,7 @@ no space, a figure an HTML block, an HTML comment no text). Every difference is 
 a ledger correction, an Amendment applied in place, a table header read in another order, a renumbered marker, and the
 three mechanical spellings LIGATURE, LEADER and LINE-END-HYPHEN), or a second OCR reading arbitrates it, or a reader's
 verdict explains it (READ-EXPLAINED), or it is LEFT FOR A READER: PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED,
-INDENT, and each Amendment entry a note names that was not located. A rule excuses only what it proves (kb/Work PB6209).
+INDENT, and each Amendment entry a note names that was not located. A rule excuses only what it proves.
 TABLE-HEADER needs the header's cells (a `<th>` or pipe header row; a `<td>` row is a body row) laid out as printed: each
 cell's words in reading order, every cell left of or above another as the layer words' boxes place them.
 FOOTNOTE-RENUMBERED needs the marker's whole series, followed across pages, renumbered by an offset that only grows.
@@ -148,7 +148,7 @@ finds (MD-ERROR) is repaired in the Markdown in the same change and stays in the
 
 All 952 pages were compared (kb/Work PB5255's Workflow, fourteen runs) and merged into `LEDGER-2014.json`: 134 claims, 74
 confirmed (13 normative, 57 structural, 4 cosmetic), 60 refuted. Every confirmed claim is decided `APPLIED` with its edits,
-and the repairs of the siblings no claim named are its `sweeps` (kb/Work PB5331). `LEDGER-2014.json` is in
+and the repairs of the siblings no claim named are its `sweeps`. `LEDGER-2014.json` is in
 `verify_publishable.LEDGER`, so `verify_publishable.py --edition 2014` holds the transcription to it: every page compared,
 every claim decided, every edit and sweep on its page. Two of the repairs were the figure generator's (`figure_extract.py`,
 `render_figure.py`), so `sweep_figures.py --check --edition 2014` regenerates them; a re-run batch's decisions are kept by
@@ -158,10 +158,10 @@ claim id and key, as for 2002.
 
 All 882 pages are compared (the fourteen runs, #1522 to #1525): 123 claims, 83 confirmed (17 normative, 62
 structural, 4 cosmetic), 40 refuted, each with its own adversarial verdict. Every confirmed claim is APPLIED with its
-edits, made from the rendered page (kb/Work PB5332, PB4813), and each repair's siblings are recorded as the ledger's
+edits, made from the rendered page, and each repair's siblings are recorded as the ledger's
 `sweeps`. `LEDGER-2002.json` is in `verify_publishable.LEDGER`, so `verify_publishable.py --edition 2002` holds the
 transcription to it (every claim decided, every repair and sweep on its page). The refuter pass over every drawn
-figure (the campaign's second phase) is still open: kb/Work PB4813.
+figure (the campaign's second phase) has not run.
 
 ## 2023 STATUS: sweep COMPLETE — repairs pending
 

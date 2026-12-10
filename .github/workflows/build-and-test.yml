@@ -552,6 +552,9 @@ jobs:
       - name: Doc audits — the Markdown agrees with the facts it states (doc_audits.py --check)
         if: ${{ !cancelled() && matrix.group == 'citations' }}
         run: python3 scripts/doc_audits.py --check
+      - name: Owner rules — each owner rule has one enforcing function and a property test (owner_rules.py --check)
+        if: ${{ !cancelled() && matrix.group == 'citations' }}
+        run: python3 scripts/owner_rules.py --check
       - name: Arch subsystems — the R2 subsystem table partitions the tree and its design block is current (r2_subsystems.py --check)
         if: ${{ !cancelled() && matrix.group == 'tree' }}
         run: python3 scripts/arch/r2_subsystems.py --check

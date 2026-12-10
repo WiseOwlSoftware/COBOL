@@ -1,15 +1,12 @@
 # PHASE-12 — Verified spec anchors + code seams (retained reference)
 
-> **STATUS: RETAINED REFERENCE (produced at PHASE-12 kickoff; the phase itself is NOT STARTED).** This is the
-> persisted output of the P12 anchor re-scout (6 parallel read-only scouts + an adversarial verify pass,
-> 2026-07-17), run per the standing P10/P11 lesson (`feedback_persist_anchor_rescout`: *every multi-wave phase
-> re-scouts its anchors spec-first, persists the result, and trusts it over the drift-prone phase plan*). Each
-> section is one scout's verified findings: exact ISO/IEC 1989:2023 §/GR/SR anchors as `specs/ISO_COBOL_2023.md`
+> **Reference: verified spec anchors for the PHASE-12 features** (6 read-only scouts plus an adversarial
+> verify pass; a multi-wave phase re-scouts its anchors spec-first and trusts the result over the drift-prone
+> phase plan). Each section is one scout's verified findings: exact ISO/IEC 1989:2023 §/GR/SR anchors as `specs/ISO_COBOL_2023.md`
 > numbers them (with line numbers), and the code seams (file:line) each feature touches in the CURRENT tree.
 >
-> **Why this doc exists / how to trust it.** The `PHASE-12-m3-2014-deltas.md` plan was authored 2026-07-07,
-> **before P8/P9/P10/P11 landed** — so nearly every code-state claim in it is stale, and several spec anchors
-> drifted. This re-scout found **one spec-faithfulness inversion** (the IEEE-754 fidelity claim, §float-family),
+> **Why this doc exists / how to trust it.** The `PHASE-12-m3-2014-deltas.md` plan predates P8-P11, so its
+> code-state claims are stale and several of its spec anchors are wrong. This re-scout found **one spec-faithfulness inversion** (the IEEE-754 fidelity claim, §float-family),
 > **two large already-done features the plan treats as absent** (PROGRAM-POINTER, the E-picture staging), a
 > **severe diagnostic-band collision** (17 of the 20 planned codes are already live), a **mis-identified feature**
 > (TYPE TO is not a pointer form), and a **wrong edition span** (`>>PROPAGATE` is live-in-2023, not ≤2014). Trust
