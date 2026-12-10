@@ -2,8 +2,8 @@
 
 Every standing rule the owner gave is a row here. A rule that a machine can judge names ONE enforcing function (`file#symbol`: a
 `def`, a class, a method or a module-level name the file defines) and ONE property test that fails when the rule is broken.
-A rule that only a reader can judge names the review role that judges it. `scripts/docchecks/rules.py` (the `OWNER RULES` checks
-of `python scripts/doc_audits.py --check`, a gate audit) fails when
+A rule that only a reader can judge names the review role that judges it. `scripts/owner_rules.py` (the gate audit OWNER RULES,
+`python scripts/owner_rules.py --check`) fails when
 
 - an enforced row names no enforcer, more than one, or a file or symbol that does not exist;
 - a property test names a file or symbol that does not exist;
