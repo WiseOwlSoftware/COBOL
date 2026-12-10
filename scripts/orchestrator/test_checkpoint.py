@@ -61,7 +61,7 @@ run("synthesize", "--unit", "wave", "--out", str(out))
 h = json.loads(out.read_text(encoding="utf-8"))
 check("schema-required keys present", all(k in h for k in SCHEMA["required"]), True)
 check("no key the schema forbids", sorted(set(h) - set(SCHEMA["properties"])), [])
-check("outcome split, next unit resume", (h["outcome"], h["next_unit"], h["synthesized"]), ("split", "resume", True))
+check("outcome split, no next unit named (next_unit.py chooses)", (h["outcome"], h["next_unit"], h["synthesized"]), ("split", None, True))
 check("summary within the cap", len(h["summary"]) <= 900, True)
 check("only worktrees holding work are pending", sorted(b["branch"] for b in h["branches_pending"]), ["committed", "dirty"])
 check("summary quotes the last milestone", "train 1 landed" in h["summary"], True)
@@ -69,9 +69,9 @@ check("branch statuses are schema values", {b["status"] for b in h["branches_pen
 
 (COORD / "checkpoint.json").unlink()
 (COORD / "milestones.jsonl").unlink()
-run("synthesize", "--unit", "resume", "--out", str(out))
+run("synthesize", "--unit", "decide", "--out", str(out))
 h = json.loads(out.read_text(encoding="utf-8"))
-check("with no checkpoint and no milestones it still synthesizes", ("no checkpoint" in h["summary"], h["next_unit"]), (True, "resume"))
+check("with no checkpoint and no milestones it still synthesizes", ("no checkpoint" in h["summary"], h["next_unit"]), (True, None))
 
 # A worktree removed between the listing and its measurement is left out; the checkpoint is still written.
 # The subject runs git itself, in this process, so the caller's repository-selection variables are dropped first.
