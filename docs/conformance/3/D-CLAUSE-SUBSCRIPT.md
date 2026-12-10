@@ -1,26 +1,44 @@
-- **D-CLAUSE-SUBSCRIPT — at COBOL-2002 a data-name-n clause operand may be subscripted, and each subscript is an integer
-  literal (§2002:5.1.3; kb/Work PB5602)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and
-  subscription if needed", and the clauses of COBOL-2002 that print data-name-n say only that it "may be qualified" — the FILE
-  STATUS clause (§2002:12.3.4.7.2 SR1), the RECORD KEY clause (§2002:12.3.4.12.2 SR1), the ALTERNATE RECORD KEY clause
-  (§2002:12.3.4.5.2 SR1), the RELATIVE KEY clause (§2002:12.3.4.13.2 SR1) and the CONTROL clause (§2002:13.16.15.2 SR3, with a
-  reference-modified operand also named in SR4). A table element reference shall be subscripted (§2002:8.4.1.2.2 SR5), so at
-  COBOL-2002 `RELATIVE KEY IS RK(2)` and `CONTROL IS T-C(1)` are the way a table element is named in those clauses, and
-  §2002:8.4.1.2.2 SR2/SR3/SR5 and §2002:8.4.1.2.3 GR2 judge the subscripts (COBOL2096, COBOL2097, COBOL2270, COBOL7355). COBOL-2014
-  forbids the subscript (§2014:13.18.16.2 SR3 "Data-name-1 shall not be subscripted"; likewise §2014:12.4.4.11.2 SR1) and
-  COBOL-2023 forbids an operand subject to any OCCURS clause (§2023:13.18.16.3 SR3), so both refuse it (COBOL2024, COBOL1699).
-  The standard leaves one point open: whether the subscript may be an expression whose value is read at run time. These
-  clauses identify ONE data item whose place is fixed when the program is compiled — a record key's "relative location within a
-  record shall be the same as that used when the file was created" (§2002:12.3.4.12.3 GR3), a control's prior control has "the
-  same data description as the corresponding data item" (§2002:13.16.15.3 GR3), and the clause's reference modifier already takes
-  integer literals (§2002:13.16.15.2 SR4). **WiseOwl COBOL requires each subscript to be an integer literal** (COBOL7354 for
+
+- **D-CLAUSE-SUBSCRIPT — a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at
+  COBOL-2002, COBOL-2014 and COBOL-2023, and each subscript is an integer literal (§2002:5.1.3, §2023:5.2.4; kb/Work PB5602,
+  PB6984, PB6993)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
+  needed", §2023:5.2.4 reads "User-defined word, including qualification and subscripting if needed", and §2014:E.2 item 25 states
+  the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or both", restricted
+  only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted
+  (§2002:8.4.1.2.2 SR5, §2023:8.4.2.3.3 SR5), so where a clause's rule refuses no subscript, `RELATIVE KEY IS RK(2)` (2002) or
+  `ASSIGN USING F-NAME(2)` (2002, 2014, 2023) is the way a table element is named, and §2023:8.4.2.3.3 SR2/SR3/SR5 and
+  §2023:8.4.2.3.4 GR2 (their 2002 and 2014 counterparts §2002:8.4.1.2.2, §2014:8.4.1.2.2 and §2002:8.4.1.2.3, §2014:8.4.1.2.3) judge the subscripts (COBOL2096, COBOL2097,
+  COBOL2270, COBOL7355).
+  **Edition scope, clause by clause** (the determination with its citations: `kb/Work/PB6984/2026-12-10-determination.md`):
+  - COBOL-2002: FILE STATUS (§2002:12.3.4.7.2 SR1), RECORD KEY (§2002:12.3.4.12.2 SR1), ALTERNATE RECORD KEY (§2002:12.3.4.5.2
+    SR1), RELATIVE KEY (§2002:12.3.4.13.2 SR1), key-level COLLATING SEQUENCE (§2002:12.3.4.6.2 SR4), CONTROL and its TYPE CH/CF and
+    RESET ON twins (§2002:13.16.15.2 SR3), the READ and START KEY phrase (§2002:14.8.29.2 SR11), ASSIGN USING (§2002:12.3.4.2 SR8)
+    and RECORD VARYING DEPENDING ON (§2002:13.16.41.2 SR5) admit the subscript, each saying only that the operand "may be qualified"
+    or printing no rule about it. (LINAGE, OCCURS DEPENDING ON, PADDING CHARACTER, SAME AS and the SORT table key admit it too and
+    are kb/Work PB5658's.)
+  - COBOL-2014 and COBOL-2023: ASSIGN USING (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7) and RECORD VARYING DEPENDING ON
+    (§2014:13.18.43.2 SR5, §2023:13.18.43.3 SR6) admit it, no rule of either clause refusing a subscript. The other clauses above
+    refuse it: COBOL-2014 by "shall not be subscripted" (§2014:13.18.16.2 SR3, §2014:12.4.4.11.2 SR1), COBOL-2023 by "shall not be
+    subject to any OCCURS clauses" (§2023:13.18.16.3 SR3, §2023:12.4.5.12.3 SR1) (COBOL2024, COBOL1699).
+  - COBOL-85: no clause operand admits it; a data-name "must not be reference-modified, subscripted, or qualified unless
+    specifically permitted by the rules of the format" (§1985:III.2 p69).
+  **The form of the subscript is WiseOwl COBOL's determination**: the standard leaves open whether it may be an expression whose
+  value is read at run time. The key, status and control clauses identify ONE data item whose place is fixed when the program is
+  compiled — a record key's "relative location within a record shall be the same as that used when the file was created"
+  (§2002:12.3.4.12.3 GR3), a control's prior control has "the same data description as the corresponding data item"
+  (§2002:13.16.15.3 GR3), and the clause's reference modifier already takes integer literals (§2002:13.16.15.2 SR4). ASSIGN USING
+  and RECORD DEPENDING ON name the item whose content the runtime reads at an OPEN or at each record transfer, and the binder
+  carries that item as one place the same way. **WiseOwl COBOL requires each subscript to be an integer literal** (COBOL7354 for
   a data-name, an index-name, an arithmetic expression, ALL or the figurative ZERO). Rejected: a run-time subscript, which
-  would make the key's, the status's or the control's location a run-time quantity the connector registration and the prior-control
-  save have no place for. Edition scope: COBOL-2002 only; COBOL-85 keeps its own reading of data-name-n, which the register leaves
-  open.
-  Code sites: `EditionInfo.SubscriptedClauseOperands` (the one edition predicate), `DataBinder.ScreenDataNameShape`,
-  `DataBinder.ScreenOperandOccurrence`, `ReportSectionBinder.ControlOperandRef`, `PlaceTable.OccurrenceOf`,
-  `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's location), `RecordKey.Names`; pinned by
+  would make the key's, the status's, the control's, the assignment's or the length register's location a run-time quantity the
+  connector registration and the prior-control save have no place for.
+  Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
+  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ScreenOperandOccurrence`, `FileControlBinder.ScreenClauseOperandOccurrence`,
+  `ReportSectionBinder.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
+  location), `RecordKey.Names`; pinned by
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb5602-control-subscripted-2002`,
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002`,
-  `conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb5602-indexed-keys-subscripted-2002` and
-  `conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/pb5602-collating-key-subscripted-2002`.
+  `conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb5602-indexed-keys-subscripted-2002`,
+  `conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/pb5602-collating-key-subscripted-2002`,
+  `conformance:cases/12.4.5-File-control/pb6993_assign_using_subscripted` and
+  `conformance:cases/13.18.43-RECORD/pb6993_record_depending_subscripted`.

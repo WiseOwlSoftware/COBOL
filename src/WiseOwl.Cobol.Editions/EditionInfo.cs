@@ -62,14 +62,6 @@ public readonly record struct EditionInfo
     /// positions).</summary>
     public int MaxDigits => Year < 2002 ? 18 : 31;
 
-    /// <summary>⛔ WHETHER A data-name-n CLAUSE OPERAND MAY BE WRITTEN SUBSCRIPTED: COBOL-2002 reads data-name-n as "a
-    /// user-defined word, including qualification and subscription if needed" (§2002:5.1.3), and its FILE STATUS, RECORD KEY,
-    /// ALTERNATE RECORD KEY, RELATIVE KEY, COLLATING SEQUENCE and CONTROL clauses say only that the operand "may be qualified". The
-    /// COBOL-2014 text prints the restriction (§2014:13.18.16.2 SR3 "Data-name-1 shall not be subscripted"), COBOL-2023's is "shall not
-    /// be subject to any OCCURS clauses" (§2023:13.18.16.3 SR3), and COBOL-85 keeps its own reading, which the register leaves open.
-    /// ONE predicate, asked by every clause that admits the subscript (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md).</summary>
-    public bool SubscriptedClauseOperands => Year == 2002;
-
     /// <summary>⛔ THE LONGEST TEXT-WORD A COPY LIBRARY TEXT, A COPY REPLACING PSEUDO-TEXT OR A REPLACE PSEUDO-TEXT MAY HOLD:
     /// 322 character positions at COBOL-2002 (§2002:7.1.2.2 SR11 "shall be from 1 through 322 character
     /// positions"; §2002:7.1.3.2 SR9), 65,535 from 2014 (§2014:7.2.2.2 SR11; §2023:7.2.3.3 SR9). COBOL-85 only says "The implementor
