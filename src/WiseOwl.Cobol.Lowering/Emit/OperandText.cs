@@ -337,7 +337,7 @@ internal static class OperandText
 
     /// <summary>The verbatim image arm's last step (REDEFINES view, StoreAsImage item): the stored image, and for the sending
     /// image that drops the sign (<paramref name="deSign"/>) the P scaling zeros every other numeric arm lays after
-    /// <see cref="PExpand"/> (§2023:14.9.25.4 GR6 a): an unsigned P-scaled item compared in such a context
+    /// <see cref="PExpand"/> (§2023:14.9.25.4 GR6a): an unsigned P-scaled item compared in such a context
     /// is laid out with its P zeros, so `PIC 99PP` holding 1200 compares as "1200", not as its stored digits "12".</summary>
     private static string VerbatimImage(Place p, bool deSign, SendingRef sending, bool? deviceComma)
     {

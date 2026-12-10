@@ -55,7 +55,7 @@ public sealed record MultipleFileReel(IReadOnlyList<FileModel> Members);
 
 /// <summary>One X3.23-1985 RERUN clause of the integer-1 RECORDS form (§1985:VII.2.12.2: <c>RERUN ON implementor-name-1
 /// EVERY integer-1 RECORDS OF file-name-2</c>): the rerun information goes to the device implementor-name-1 names
-/// <i>"whenever integer-1 records of file-name-2 have been processed"</i> (§1985:VII.2.12.4 GR2 d).
+/// <i>"whenever integer-1 records of file-name-2 have been processed"</i> (§1985:VII.2.12.4 GR2d).
 /// <see cref="Every"/> is at least 1.</summary>
 public sealed record RerunRecordsClause(string Device, long Every);
 

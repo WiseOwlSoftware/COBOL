@@ -37,7 +37,7 @@ PATTERNS = (
     ("date", re.compile(r"\b20\d\d-[01]\d-[0-3]\d\b")),
     ("wave/run number", re.compile(r"\b(?:wave|run|train|gate run)s? \d{6,}", re.I)),
     ("review round id", re.compile(r"\b(?:review )?R\d+-\d+\b")),
-    ("past tense of the code", re.compile(r"\b(?:used to|no longer|until PB\d+|before PB\d+|since PB\d+)\b", re.I)),
+    ("past tense of the code", re.compile(r"\b(?:used to|no longer(?! than\b)|until PB\d+|before PB\d+|since PB\d+)\b", re.I)),
 )
 NOTE_ID = re.compile(r"\bPB(\d{2,5})\b")
 PAST = "past tense of the code"
@@ -48,7 +48,8 @@ COMMENT_MARKER = re.compile(r"^(?:#:?|///?|/\*+|\*/?)$")
 
 
 def _norm(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[\"“”'’`]", "", s)).strip().lower()
+    """Words only: quotation marks and XML documentation tags (`<i>`, `</c>`) are not the standard's text."""
+    return re.sub(r"\s+", " ", re.sub(r"[\"“”'’`]|</?[A-Za-z]+>", "", s)).strip().lower()
 
 
 @functools.cache

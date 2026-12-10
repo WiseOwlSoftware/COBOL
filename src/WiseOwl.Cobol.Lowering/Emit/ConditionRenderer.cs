@@ -176,7 +176,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
     public string Visit(BoundUserClassCondition n) => n.Negated
         ? "!" + RuntimeApi.ClassIsInClass(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), EmitText.CsLiteral(n.Members))
         : RuntimeApi.ClassIsInClass(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), EmitText.CsLiteral(n.Members));
-    // An alphabet-name class (§2023:8.8.4.4.4 GR3 a): membership of the alphabet's coded character set
+    // An alphabet-name class (§2023:8.8.4.4.4 GR3a): membership of the alphabet's coded character set
     // (routed through the RuntimeApi façade — the P7 Step 4b ratchet forbids NEW bare runtime accesses here).
     public string Visit(BoundCodedSetClassCondition n) => n.Negated
         ? $"!{RuntimeApi.ClassInCodedSet(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), n.Kind)}"
