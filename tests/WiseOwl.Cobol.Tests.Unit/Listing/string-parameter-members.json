@@ -282,7 +282,7 @@
       "reason": "it builds a value that records the word as written (a descriptor, an analysis, a bound node) and resolves nothing"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Model.StorageTierSlice.AnchorOf(string, string, int)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Model.StorageTierSlice.AnchorOf(string, int)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {

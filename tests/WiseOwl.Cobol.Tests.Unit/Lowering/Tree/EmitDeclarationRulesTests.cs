@@ -50,12 +50,12 @@ public sealed class EmitDeclarationRulesTests
         Assert.Empty(EmitTreeChecker.Check(module));
     }
 
-    /// <summary>A module of the types <paramref name="build"/> makes, every node under one family.</summary>
+    /// <summary>A module of the types <paramref name="build"/> makes, every node under one family, named so its namespace is the one <see cref="EmitTreeSamples.CSharpErrors"/> compiles in.</summary>
     private static EmitModule Module(Func<EmitBuilder, ImmutableArray<TypeDecl>> build)
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.ProgramShell);
-        return new EmitModule([], b.Stamp(new ModuleDecl("M", build(b), [])));
+        return new EmitModule([], b.Stamp(new ModuleDecl("T", build(b), [])));
     }
 
     private static ModuleType M(string name) => new(name);
@@ -441,7 +441,7 @@ public sealed class EmitDeclarationRulesTests
 
     /// <summary>B12's sound counterpart (kb/Work PB6902, a contained program's GLOBAL bridges): a by-reference property returns a place that outlives the call: an instance
     /// field of its class, a static field, an array element, and the variable another type's by-reference property returns. The nested class aliases its container's static
-    /// field under the field's own name, so the printer must qualify the container's static there (a bare name would bind to the alias itself and recurse): the module is
+    /// field under the field's own name, so the printer must root the container's static at the module's namespace there (a bare name would bind to the alias itself and recurse): the module is
     /// clean, prints that name qualified, and compiles.</summary>
     [Fact]
     public void AByReferenceProperty_OverStorageThatOutlivesTheCall_IsClean_PrintsTheContainersStaticQualified_AndCompiles()
@@ -472,7 +472,7 @@ public sealed class EmitDeclarationRulesTests
         Assert.Empty(EmitTreeChecker.Check(module));
         string text = PrintDeclared(module);
         Assert.Contains("public ref int total", text, StringComparison.Ordinal);
-        Assert.Contains("return ref Prog.total;", text, StringComparison.Ordinal);
+        Assert.Contains("return ref global::Cobol.T.Prog.total;", text, StringComparison.Ordinal);
         Assert.Contains("return ref outer.Count;", text, StringComparison.Ordinal);
         Assert.Empty(CSharpErrors(text));
     }

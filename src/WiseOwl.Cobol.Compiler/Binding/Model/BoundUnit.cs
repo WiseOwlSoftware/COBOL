@@ -125,7 +125,9 @@ internal sealed class BoundUnit
 /// (<see cref="BoundUnit.InheritedFormals"/>; kb/Work PB2096). <paramref name="MemberClrName"/> is the member's CLR name, which
 /// the bridge declares under the same name, and <paramref name="Anchor"/> is how the contained program reaches the
 /// container's member of that name (<see cref="BoundUnit.AnchorOf"/>) — two facts the backend joins (kb/Work
-/// PB4320).</summary>
+/// PB4320). <paramref name="Item"/> is the root the member belongs to: the item a <see cref="CallBridgeKind.Field"/> bridge's
+/// field holds, and the Tier-B root whose class (<c>DataItem.Class</c>) says how the container declares a
+/// <see cref="CallBridgeKind.Backing"/> or <see cref="CallBridgeKind.Cell"/> (kb/Work PB6902); null for the other kinds.</summary>
 internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, CallBridgeKind Kind, DataItem? Item,
     LinkageFormal? Formal = null);
 
