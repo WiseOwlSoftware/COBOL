@@ -148,7 +148,8 @@ public sealed class NumericMoveTests
         var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
         var move = Assert.Single(moves);
         Assert.True(move.Holes.IsDefaultOrEmpty);
-        Assert.Contains("GN = (long)(CobolNum.Store((Int128)(LN), 0, _P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
+        // the container's static profile, named by its class inside the contained one (a nested type's members print with it as their type, kb/Work PB6902)
+        Assert.Contains("GN = (long)(CobolNum.Store((Int128)(LN), 0, _PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
     /// <summary>A floating-point sender into a fixed-point receiver is not the class: it stays the text its emitter writes (the float lane of <c>NumericRenderer</c>, kb/Work
