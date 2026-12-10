@@ -2353,7 +2353,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// what the user wrote — one join, at the three declined-clause sites that quote a multi-word clause
     /// (FORMAT, SELECT WHEN, RECORD DELIMITER).</summary>
     internal static string Spelled(Antlr4.Runtime.Tree.IParseTree node) =>
-        string.Join(' ', Enumerable.Range(0, node.ChildCount).Select(i => node.GetChild(i).GetText()));
+        string.Join(' ', Enumerable.Range(0, node.ChildCount).Select(i => node.GetChild(i) is Antlr4.Runtime.ParserRuleContext child ? WiseOwl.Cobol.Frontend.Common.CobolWordRule.WrittenText(child) : node.GetChild(i).GetText()));
 
     /// <summary>Bind one data-description entry (skips level-66 RENAMES and level-88 condition names for now).</summary>
     private DataItem? BindEntry(Core.DataDescriptionEntryContext entry, EntrySection section)

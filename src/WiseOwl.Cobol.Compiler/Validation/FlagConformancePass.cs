@@ -67,6 +67,9 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private readonly List<SourceElement> _elements = [];
     private SourceElement? _currentElement;
     private readonly IReadOnlySet<object> _activationSites;
+    /// <summary>The item each data description entry bound to (null for none), the binders' own record of it: the description a
+    /// TYPE clause stands for is the item's, never the clauses written on the entry (§2023:13.18.57.4 GR1, kb/Work PB6715).</summary>
+    private readonly Func<CobolParserCore.DataDescriptionEntryContext, DataItem?> _itemOf;
 
     /// <summary>One source element's own line span (its contained source units' text is inside it but not part of it —
     /// the innermost element containing a line owns that line) and whether it calls or invokes.</summary>
@@ -88,8 +91,10 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private readonly EditionContext _discard = new(2023);
 
     private FlagConformancePass(FlagState flag, IDiagnosticSink sink,
-        OnOffDirectiveState refModZl, TurnState turn, ResolvedOperands resolved, IReadOnlySet<object> activationSites) : base(sink)
+        OnOffDirectiveState refModZl, TurnState turn, ResolvedOperands resolved, IReadOnlySet<object> activationSites,
+        Func<CobolParserCore.DataDescriptionEntryContext, DataItem?> itemOf) : base(sink)
     {
+        _itemOf = itemOf;
         _flag = flag;
         _sink = sink;
         _refModZl = refModZl;
@@ -114,7 +119,14 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         var activationSites = new HashSet<object>(ReferenceEqualityComparer.Instance);
         foreach (var binder in binders) activationSites.UnionWith(binder.State.ActivationSites);
 
-        var pass = new FlagConformancePass(flag, sink, group.Session.RefModZeroLength, group.Session.Turn, resolved, activationSites);
+        var demands = binders.Select(binder => binder.Demand).ToList();
+        DataItem? ItemOf(CobolParserCore.DataDescriptionEntryContext entry)
+        {
+            foreach (var demand in demands)
+                if (demand.ItemOf(entry) is { } item) return item;
+            return null;
+        }
+        var pass = new FlagConformancePass(flag, sink, group.Session.RefModZeroLength, group.Session.Turn, resolved, activationSites, ItemOf);
         pass.VisitPositioned(group.Tree);
         pass.FlagEcProgramDirectives();   // b EC-PROGRAM-EXCEPTIONS — cross-ref >>TURN lines with the source elements that call/invoke
     }
@@ -353,13 +365,18 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
             // PICTURE; COMP-*/INDEX/POINTER/… imply one), and NOT a group (a group's figurative VALUE is filled to
             // the subordinates' length, §2023:13.18.63.3 SR13). Applies to any real data item (levels 1-49, 77); a
             // level-88 condition-name reaches here via valueClause and is excluded.
-            if (fig is not null && picture is null && UsageGivesNoLength(usage)
-                && IsRealDataLevel(ctx) && !HasSubordinates(ctx))
+            // An entry with a TYPE clause is described as though the type declaration's description were coded in its place
+            // (§2023:13.18.57.4 GR1): its length and category are the bound item's, which the TYPE expansion gave it.
+            var typed = TypedItem(ctx);
+            if (fig is not null && IsRealDataLevel(ctx)
+                && (typed is not null ? typed.Pic is null && typed.Children.Count == 0
+                    : picture is null && UsageGivesNoLength(usage) && !HasSubordinates(ctx)))
                 Flag(FlagOption.Flag14ValueFigConLength, line,
                     "a figurative constant in the VALUE clause of a data item with no specified length");
 
             // g/l/j — numeric-edited items only.
-            if (picture is not null && IsNumericEditedPicture(picture, blankWhenZero))
+            if (typed is not null ? typed.Pic is { Category: PicCategory.NumericEdited }
+                : picture is not null && IsNumericEditedPicture(picture, blankWhenZero))
             {
                 if (fig is not null)
                 {
@@ -583,6 +600,11 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
             break;   // GR4 e flags the SET once, however many receivers are index-names
         }
     }
+
+    /// <summary>The item an entry with a written TYPE clause bound to, its description the type declaration's (§2023:13.18.57.4 GR1),
+    /// or null for an entry written without one, whose description is its own clauses.</summary>
+    private DataItem? TypedItem(CobolParserCore.DataDescriptionEntryContext ctx) =>
+        _itemOf(ctx) is { WrittenTypeName: not null } item ? item : null;
 
     /// <summary>The entry's PICTURE string, VALUE clause, and USAGE clause (each null when absent), and whether it
     /// carries a BLANK WHEN ZERO clause — read once from the data-description clauses.</summary>

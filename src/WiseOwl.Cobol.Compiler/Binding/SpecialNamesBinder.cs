@@ -102,8 +102,7 @@ public sealed partial class SpecialNamesBinder
         // The digit limits are the edition's: §2002:8.3.1.2.2.2, items 2-3 say 31 and three, §2014:8.3.1.2.2.2
         // rules 2-3 and §2023:8.3.3.3.3 SR2/SR3 say 36 and four; each message cites its own edition's rule.
         bool wideLimits = DialectBehaviors.IsActive(DialectBehavior.FloatingLiteralWideLimits, Edition.Edition.Year);
-        if (Frontend.Common.NumericLiteral.IsFloatingPointForm(norm)
-            && Frontend.Common.NumericLiteral.CheckFloatingPointForm(norm, wideLimits) is var fissue && fissue != Frontend.Common.NumericLiteral.FloatingLiteralIssue.None)
+        if (FloatingFormIssue(norm, Edition.Edition.Year) is var fissue && fissue != Frontend.Common.NumericLiteral.FloatingLiteralIssue.None)
             Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': " + fissue switch
             {
                 Frontend.Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => $"the significand shall be from 1 to "
@@ -117,6 +116,18 @@ public sealed partial class SpecialNamesBinder
             });
         return norm;   // canonical dot-decimal; a diagnosed literal is normalized too so downstream decode stays well-formed
     }
+
+    /// <summary>Which §2023:8.3.3.3.3 SR2/SR3/SR4 form rule the canonical literal <paramref name="norm"/> violates at the
+    /// edition of <paramref name="year"/> (<see cref="Frontend.Common.NumericLiteral.FloatingLiteralIssue.None"/> for a
+    /// fixed-point literal or a well-formed floating-point one). <see cref="NormalizeNumericLiteral"/> refuses the literal
+    /// on this answer; a later screen of the same literal's value (the decimal128 range of the expression funnel, the
+    /// binary range of a FLOAT-usage VALUE) asks it first and judges only a literal whose form was admitted, so one
+    /// refused literal draws one diagnostic.</summary>
+    internal static Frontend.Common.NumericLiteral.FloatingLiteralIssue FloatingFormIssue(string norm, int year) =>
+        Frontend.Common.NumericLiteral.IsFloatingPointForm(norm)
+            ? Frontend.Common.NumericLiteral.CheckFloatingPointForm(norm,
+                DialectBehaviors.IsActive(DialectBehavior.FloatingLiteralWideLimits, year))
+            : Frontend.Common.NumericLiteral.FloatingLiteralIssue.None;
 
     /// <summary>Normalize <paramref name="text"/> when it is a numeric literal (digits with optional sign and
     /// separators); any other operand text (quoted literal, figurative word, data-name) passes through. Used by
