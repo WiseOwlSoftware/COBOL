@@ -1,4 +1,4 @@
-## PB6520: FileSupport.cs splits along its jobs, and its 33 stored 1985 code reads are re-sited instead of re-read
+## Entry 4603 — 2026-12-09 19:07 PST — PB6520: FileSupport.cs splits along its jobs, and its 33 stored 1985 code reads are re-sited instead of re-read
 
 **Mechanism.** `FileSupport.cs` declared nine public vocabulary types, the static `HostFile` (seven jobs) and `SharedAppendStream`,
 and no type was named after the file. `FileStatus.cs` declared `FileStatusCode`, and two of its methods classified host
@@ -39,3 +39,4 @@ The record is `kb/Work/PB6520/2026-12-09-merged-main-finish.md`.
 Unit 45,963/45,963 ran · RepoDrift 322/322 ran · Characterization 39/39 ran (skipped 0)` (run 000001-20261210T015755Z).
 
 The emitted C# cannot change: the only compiler edits are comments and a bind-time constant whose value is the same.
+
