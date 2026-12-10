@@ -101,7 +101,7 @@ Check 'capsub: handoff done' $r.units[0].handoff_outcome 'done'
 Check 'capsub: subagent peak recorded' ($r.units[0].peak_subagent_context -gt 900000) $true
 
 # 8. an owner question stops the loop and is written down
-$r = Run-Orch 'owner' 'owner' @('-Unit', 'resume', '-FastFailSeconds', '0')
+$r = Run-Orch 'owner' 'owner' @('-Unit', 'decide', '-FastFailSeconds', '0')
 Check 'owner exit' $r.code 5
 Check 'owner ran once' $r.runs 1
 Check 'owner question written' ((Get-Content (Join-Path $r.coord 'OWNER-QUESTIONS.md') -Raw) -match 'reading A or reading B') $true

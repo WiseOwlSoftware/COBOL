@@ -212,7 +212,7 @@ import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocke
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
 # held by scripts/script_layering.py):
-from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
+from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report, unfinished  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
                       branch_replays, classify_inflight, collision, declared_sets, git_branch_classifier,
                       hold, inflight_file_sets, inflight_units, landing_view, lands_through, local_branches,
@@ -346,12 +346,6 @@ class PlanState:
 
     def rows(self, ids: list[str]) -> int:
         return sum(len(self.notes[i].rows) for i in ids if i in self.notes)
-
-
-def unfinished(r: Report) -> bool:
-    """A report whose work stopped short: SPLIT or NOT STARTED, or a GATE-PENDING one whose gate is running or ended
-    other than GREEN."""
-    return r.status in FINISH_STATUSES or r.gate_state in ("RUNNING", "ENDED")
 
 
 def plan_held(s: PlanState) -> None:
