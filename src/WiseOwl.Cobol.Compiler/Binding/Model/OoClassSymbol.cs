@@ -329,7 +329,14 @@ public sealed class OoClassSymbol
     /// "If the FACTORY phrase is not specified, the object referenced by this data item shall be an instance
     /// object of the specified class or of a subclass of the specified class" (the typed OBJECT REFERENCE
     /// narrow in <c>OoEmitter.EmitSetObjectRef</c> is instance-only for exactly that reason).</summary>
-    public IReadOnlyList<string> FactoryOrInstanceClrNames => [ClrName, FactoryClrName];
+    public IReadOnlyList<string> FactoryOrInstanceClrNames => [.. FactoryOrInstanceClasses.Select(c => c.TypeName)];
+
+    /// <summary>The two halves of <see cref="FactoryOrInstanceClrNames"/> as the classes a type names them by: the standard class BASE's halves are the RUNTIME's
+    /// types (<see cref="StandardClass.Base"/>, <see cref="StandardClass.BaseFactory"/>; §2023:16.1), which no module declares, and every other class's are the
+    /// module's (kb/Work PB6909 review R1-1: a Format-4 USE naming BASE, §2023:14.9.49.3 SR16, tests for the runtime's types).</summary>
+    public IReadOnlyList<ClassRef> FactoryOrInstanceClasses => Origin is OoSymbolOrigin.Standard
+        ? [new(ClrName, StandardClass.Base), new(FactoryClrName, StandardClass.BaseFactory)]
+        : [new(ClrName), new(FactoryClrName)];
 
     /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.ClrTypeName</c>): its two halves
     /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory INTERFACES
