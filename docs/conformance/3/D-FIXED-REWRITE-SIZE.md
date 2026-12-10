@@ -13,7 +13,12 @@
   descriptions"*. The 1985 RECORD clause sizes a record by its description only where no RECORD clause is written
   (§1985:VII.3.8.4 GR1: *"If the RECORD clause is not specified, the size of each data record is completely defined in
   the record description entry"*), and its rule that counts *"the number of character positions in the record"* for an
-  output statement (§1985:VII.3.8.4 GR10) stands under the Format 2 heading. So a REWRITE through a 7-position
+  output statement (§1985:VII.3.8.4 GR10) stands under the Format 2 heading. A file with no RECORD clause is fixed or
+  variable as the implementor defines (§1985:II.2.1.4.3); WiseOwl COBOL makes it fixed at its largest record (the
+  implicit Format 1, D-FRA), so it is a fixed-length file and §1985:II.2.1.4.1 governs it the same way: its REWRITE
+  through a shorter description also releases the file's one size
+  (`9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16`, `.85.out`). So a REWRITE
+  through a 7-position
   description of a `RECORD CONTAINS 10 CHARACTERS` file releases a 10-position record, space-filled as WRITE fills it,
   GR10 of §1985:VII.4.5.4 is met, and the record is replaced with status '00'.
   (ii) **COBOL-2002, 2014 and 2023: the description's own size.** A new rule for ALL FORMATS sizes every record by its
