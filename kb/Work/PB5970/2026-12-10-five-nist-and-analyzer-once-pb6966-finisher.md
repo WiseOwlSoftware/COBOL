@@ -13,5 +13,5 @@ The re-gate at head 3259a8584b (run `000002-20261210T111900Z`, after the waiting
 went RED on SQ214A and SQ224A alone, each TimedOut twice at 120000 ms with 1.4-3.4 s of processor time; AnalyzerBuildsOnce passed.
 Of the 17 stack files that run took, every one taken of a NIST program (SQ205A, IC114A, SQ214A twice, SQ116A, SQ224A twice, SQ217A;
 SQ205A, IC114A, SQ116A and SQ217A then passed on their retry) has the run-unit thread inside `SidecarLockFiles.LockFileHolder.Rename`,
-eight of eight. The same five NIST programs and SQ224A pass alone on that build (`dotnet test --no-build` filtered to them, 30/30 with
-the branch's goldens, 5 s). The hang is the rename of a sidecar lock file (kb/Work PB4398), not a starved processor.
+eight of eight. Every one of these programs passes alone on the branch's build (`dotnet test --no-build` filtered to the first run's
+five with the branch's goldens, 30/30 in 5 s; to SQ224A and SQ205A, 8/8 in 2 s). The hang is the rename of a sidecar lock file (kb/Work PB4398), not a starved processor.
