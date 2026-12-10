@@ -82,5 +82,12 @@
    "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing: DialectBehavior.FileSharingFacility; at 85 a second connector's OPEN of an open physical file is 41, so a probe's OPEN 00 shows the earlier connector was closed"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose",
+   "digest": "5b260f86df76c2da99e85014cb199842f62d0ce9eb3e3ec6e43104a8f45e63d8"
+  }
+ ]
 }

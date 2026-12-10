@@ -2,64 +2,51 @@
  "rule-id": "1985-GR-VII.4.5.4-5",
  "rule-digest": "a91bb36ce6a2",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-125",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-007",
   "sources": {
-   "reader": "bc455473fa2de6f1c4fc150fe11ea0c6256448ddaab13f91ff98d875bd743e30",
-   "refuter": "56a1c9193d22777bd10fa0ae78650e0f8a9a3b26f4ead5cf93fb85dbde45e5b5"
+   "reader": "b47c9832aa00618768ca902226f84d6344096891b1b3761be2b06393e8ec43f2",
+   "refuter": "ed213b0e79532334fb1ec6f12845f4ec9aba8f0b7fbfa2cccd183cdd152221dd"
   },
   "imported": {
-   "reader": "cfc503a253edd16aba33423651e50fae0b18f38c933bc673f1aebe55e4b9774d",
-   "refuter": "c51b3276dc77cb104fb1be50784a0929d5c9d80528a46060bbcf4042efd733e0"
+   "reader": "6a5c551fb4cf99de2fff7328b3af1e20da11dafc3f019eb7e763d4e276fa7669",
+   "refuter": "9cea278b565e69df16521cbbfa1103946a2f9acc379b992fd2e30d3d575fc6ab"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.5.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, after REWRITE record-name-1 FROM identifier-1 completes, identifier-1 (which in 1985 may only be an identifier, not a literal) still holds its content, whatever its class, usage or subscripting, while record-name-1's content is available only under SAME RECORD AREA.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
-    "switches": "construct from-literal-2002 (ConstructRegistry.g.cs): FROM literal-1 refused COBOL0871 at 85, accepted from 2002",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
-    "switches": "the OPEN's default sharing mode read by the REWRITE's lock step; inert for this rule",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep of Edition|DialectLevel in SequentialIoEmitter.cs and SequentialIoBinder.cs: the FROM move is the bound MOVE, emitted the same at every edition.",
-  "behaviour-differs-by-edition": "yes: identifier-1 only at 1985; 2002 and later add FROM literal-1 (refused at 85 with COBOL0871, accepted at 2023)",
-  "witnesses-cover": "part: g85_bf07_06 covers an alphanumeric FROM item; a group FROM with COMP-3, a subscripted FROM whose subscript lies in the record area, and the literal refusal are not exercised by it",
+  "requirement": "After REWRITE ... FROM identifier-1 completes, identifier-1 still holds its content (record-name-1 is available only through SAME RECORD AREA).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#SentRecordImage; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord",
+  "edition-consulted": [],
+  "edition-search": "grep -n Edition|CobolVersion|DialectBehavior|ConstructRegistry over SequentialConnector.cs (Rewrite..RewriteLine), FileConnector.cs (MutationOpenModeGuard, Status, ProgramStatus), WriteEmitter.cs, ReleasedRecordEmitter.cs, FileControlBinder.IoControl.cs#LinkSameRecordArea and FileModel.cs: the FROM move is the bound implicit MOVE (rw.FromMove) with no edition arm",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness covers an elementary identifier-1; a group identifier-1 with SAME RECORD AREA and a failed REWRITE FROM are not exercised (probed here)",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-125/src/p3sra.cob",
-    "printed": "FRM=2 -12345 NEWT after REWRITE A-REC FROM WS-NEW (group with COMP-3)",
-    "expected": "identifier-1 still available"
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p2sra.cob",
+    "printed": "W-A ST=00 A=5XYZW12345 BK=5XYZ C=5XYZW1 | W-A WS-A=5XYZW12345 | W-C ST=00 A=4LMNO      BK=4LMN C=4LMNO | R-B ST=00 A=OLD1000001 | RW-B ST=00 A=KEYB654321 BK=KEYB BN=654321 C=K | RW-B WS-B=KEYB654321 | RW2-B ST=00 A=QQQQ999999 | IN1 KEYB654321 IN2 QQQQ999999 C1 4LMNO",
+    "expected": "after a successful WRITE/REWRITE of a file in SAME RECORD AREA A B C the released record is available as A-REC, B-REC and C-REC (an OCCURS DEPENDING ON record included); identifier-1 of FROM keeps its content"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-125/src/p3sra.cob",
-    "printed": "REWRITE C-REC FROM T(C-I) with C-I inside C-REC: SC=00 T1=2ABCDEFG T2=3XYZWXYZ, file FILC=2ABCDEFG",
-    "expected": "T(1) moved (subscript evaluated before the move), T unchanged"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-125/src/p4clit.cob",
-    "printed": "--std 85: error COBOL0871 FROM literal-1 requires COBOL-2002; --std 2023: EXIT 0",
-    "expected": "1985 format allows only identifier-1"
+    "class": "a,b,f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p4vary.cob",
+    "printed": "V 16 over max=44 VL=16; V 3 under min=44; V 9-over-10 FROM=44 area=FROMFROMFROM; V back1=00 VL=10 VVVVVVVVVV back2=00 VL=05 VVVVV; W(VARYING no DEPENDING) long-over-short=44 short-over-long=44 short-over-short=00 back OKAY5/LLLLLLLLLLLL; T(RECORD CONTAINS 5 TO 12) long-over-short=44 back TTTTT; every unsuccessful REWRITE ran the USE procedure with the status already stored",
+    "expected": "44 for a size outside the VARYING bounds or unequal to the replaced record; the file record unchanged; the FROM move done (GR4) and the record area otherwise unaffected; data-name-1 unaltered (VII.3.8.4 GR9)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.4.5.4 GR5",
     "check": "OK  §1985:VII.4.5.4 GR5  (4.5.4 General Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:VII.4.5.4 GR4",
+    "check": "OK  §1985:VII.4.5.4 GR4  (4.5.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "The FROM phrase is the bound implicit MOVE of GR4 followed by the REWRITE; nothing writes identifier-1 afterwards. Probes covered a mixed-usage group, a subscript changed by the move itself, and the 1985 refusal of a literal.",
+  "notes": "identifier-1 is only the source of the implicit MOVE, never written by the REWRITE: WS-B stayed KEYB654321 after REWRITE B-REC FROM WS-B, and SRC stayed intact after a failed (44) REWRITE FROM.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -72,16 +59,9 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.5.4-5",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "q3rw.cob at --std 85: REWRITE R8 FROM WS-LONG (X(9)) -> WS-LONG still 123456789; REWRITE R4 FROM WS-SHORT -> still abc; T7 REWRITE H-REC FROM FUNCTION UPPER-CASE(WS-LOW) (Amendment 1 alphanumeric function) 00, record LOWER1, WS-LOW still lower1. q4sra.cob: REWRITE FC-NUM FROM WS-NUM (COMP-3) -> WS-NUM still -7654321. q6RFROMFUNCTION.cob: FROM FUNCTION LENGTH(WS) refused COBOL1914 citing §1985:VII.4.5.3 SR1; FROM FUNCTION REVERSE(WS) accepted, 00. cite.py: OK §1985:VII.4.5.4 GR5 'the information in the area referenced by identifier-1 is available'; OK §1985:VII.4.5.3 SR1 'If identifier-1 is a function-identifier, it must reference an alphanumeric function'.",
+  "classes": "c,d,f",
+  "evidence": "cite.py: OK §1985:VII.4.5.4 GR5. Class f: identifier-1 subscripted by an item inside record-name-1, which the implied MOVE changes: E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r4sub.cob (run E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/runs/r4sub-001): REWRITE A-REC FROM TE(A-I) with A-I inside record-name-1: ST=00, TE(1..3) unchanged after, file holds 3BBBBB (subscript evaluated once before the move); E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r4same.cob --compile-only: REWRITE B-REC FROM A-REC in SAME RECORD AREA refused COBOL6827 (§1985:VII.4.5.3 SR1) (cite.py: OK §1985:VII.4.5.4 GR5). Class c: identifier-1 as a function-identifier (85 Amendment 1) is admitted and a numeric one refused: E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r1fn.cob (run E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/runs/r1fn-002): W-FN ST=00 A=ABCDEF BK=ABC W=abcdef | W-FN2 ST=00 A=fedcba BN=cba | RW-FN ST=00 A=qrstuv BK=qrs | BACK1 qrstuv BACK2 fedcba; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r1fnnum.cob --compile-only: COBOL1914 '§1985:VII.4.5.3 SR1 ... this function's result is of category numeric' (cite.py: OK §1985:VII.4.5.3 SR1 the text is in SR1). W stayed 'abcdef' after WRITE FROM FUNCTION UPPER-CASE(W).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRewrite",
-   "digest": "fe90e17cb1d926904624dd6e0fbb8ac62fd7a38a817c6fe74f4899e429876cba"
-  }
- ]
+ }
 }

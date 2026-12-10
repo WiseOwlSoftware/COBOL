@@ -5868,7 +5868,7 @@ public static class DiagnosticCatalog
     /// 1047 review of kb/Work PB1935): <c>IF (N) IS NUMERIC</c>, <c>EVALUATE (N) WHEN IS NUMERIC</c>. A parenthesized
     /// operand binds as the arithmetic expression it is (§2023:8.8.1.2 GR1), so it reached the class test as a computed
     /// value and answered from the decoded number, not from the item's characters. Reported by
-    /// <c>ConditionBinder.CheckClassConditionOperand</c>, the one screen of every class condition's subject.</summary>
+    /// <c>ClassConditionBinder.CheckClassConditionOperand</c>, the one screen of every class condition's subject.</summary>
     public static readonly DiagnosticDescriptor ClassConditionSubjectNotIdentifier = new(
         "COBOL3318", "class-condition-subject-not-identifier", DiagnosticSeverity.Error,
         "The subject of a class condition is an expression or a literal. The class condition's format prints "
@@ -6777,7 +6777,7 @@ public static class DiagnosticCatalog
     /// include a transfer of control out of the PERFORM statement within imperative-statement-5" — a GO TO (every
     /// procedure-name is outside a statement), an EXIT PARAGRAPH / SECTION / PROGRAM / METHOD / FUNCTION, a GOBACK,
     /// a NEXT SENTENCE or a STOP RUN, after which "control is transferred to the operating system" (§2023:14.9.42.4 GR6)
-    /// (kb/Work PB434). It is one region predicate beside its siblings in <c>EcBinder.CheckCrossStatementBans</c>.
+    /// (kb/Work PB434). It is one region predicate beside its siblings in <c>ExceptionPerformBinder.CheckCrossStatementBans</c>.
     /// <para>An EXIT PERFORM is NOT a transfer out and stays admitted: GR16's own third sentence sends it to "an
     /// implicit CONTINUE statement following the END-PERFORM".</para></summary>
     public static readonly DiagnosticDescriptor ExceptionPerformFinallyTransferOut = new(
@@ -6793,7 +6793,7 @@ public static class DiagnosticCatalog
     // The family was emitted as bare string literals (the semgrep rule wiseowl-cobol-raw-diagnostic-code-literal's
     // baseline) and so had no catalogue row, no docs/DIAGNOSTICS.md entry and no suppress key. Every one is an
     // ERROR at every edition the Format-3 PERFORM exists (COBOL-2023; the introduction gate is COBOL0900), reported
-    // by EcBinder (EcBinder.ExceptionPerform.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the
+    // by EcBinder (ExceptionPerformBinder.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the
     // OFFENDING statement or WHEN item rather than at the PERFORM that contains it.
 
     /// <summary>COBOL1597 — a Format-3 PERFORM with no WHEN phrase: the WHEN phrase is a required brace group of the
@@ -10896,7 +10896,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL6916 — at COBOL-85, the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 class condition over
     /// an item described as numeric (kb/Work PB5122). The 1985 arm of COBOL6000's rule: 1985 bars a numeric item only, a numeric
-    /// edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>
+    /// edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>
     /// through <c>ClassConditionModel</c>'s 1985 rules.</summary>
     public static readonly DiagnosticDescriptor ClassConditionAlphabeticNumeric1985 = new(
         "COBOL6916", "class-condition-alphabetic-numeric-1985", DiagnosticSeverity.Error,
@@ -10908,7 +10908,7 @@ public static class DiagnosticCatalog
         "§1985:VI.6.3.1.2");
 
     /// <summary>COBOL6917 — at COBOL-85, the NUMERIC class condition over an item described as alphabetic or a group of signed
-    /// items (kb/Work PB5122); ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>.</summary>
+    /// items (kb/Work PB5122); ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>.</summary>
     public static readonly DiagnosticDescriptor ClassConditionNumericAlphabeticOrSignedGroup1985 = new(
         "COBOL6917", "class-condition-numeric-alphabetic-or-signed-group-1985", DiagnosticSeverity.Error,
         "At COBOL-85, a NUMERIC class condition is written over an item described as alphabetic, or over a group item that "
@@ -10919,7 +10919,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL6918 — at COBOL-85, a class condition (NUMERIC included) over an item whose usage is not DISPLAY, or a
     /// function-identifier that is not alphanumeric (kb/Work PB5122). From 2002 the NUMERIC test also admits a numeric item of
-    /// any usage (§2023:8.8.4.4.3 SR8). Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>.</summary>
+    /// any usage (§2023:8.8.4.4.3 SR8). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>.</summary>
     public static readonly DiagnosticDescriptor ClassConditionUsageDisplay1985 = new(
         "COBOL6918", "class-condition-usage-display-1985", DiagnosticSeverity.Error,
         "At COBOL-85, a class condition is written over an item whose usage is not DISPLAY, or over a function-identifier "

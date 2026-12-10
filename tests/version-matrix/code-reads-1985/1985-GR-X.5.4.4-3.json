@@ -74,5 +74,12 @@
   "evidence": "Read §1985:X.5.4.4 GR3, X.5.3.4 GR2/GR4/GR10, and IV.4.4.2 p7 (no next executable statement in a called program is an implicit EXIT PROGRAM). Read ProgramTable.cs#EndInitialActivation (CloseFiles, then CancelContained, then CalledSinceCancel=false) and #CancelNode. Probe src/r3.cob (runs/r3-002): an INITIAL program called by identifier has NO EXIT PROGRAM (it falls off the end) and leaves open its own OUTPUT file and a contained program's OUTPUT file. The caller then OPENs both INPUT with 00 and reads AAAA and BBBB. At 85 a second connector's OPEN of an open physical file is 41, so the implicit CANCEL and its cascade closed both. The second call re-initializes (CNT 1, OPEN 00), and a later explicit CANCEL is a no-op. cite.py: OK §1985:X.5.4.4 GR3 (the text is in GR3); OK §1985:IV.4.4.2 (it lies in p7); OK §1985:X.5.3.4 GR4 (the text is in GR4); OK §1985:X.5.3.4 GR10 (the text is in GR10). Still read from the code only, not probed: that no USE procedure runs (no CLOSE failure could be provoked).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose",
+   "digest": "5b260f86df76c2da99e85014cb199842f62d0ce9eb3e3ec6e43104a8f45e63d8"
+  }
+ ]
 }

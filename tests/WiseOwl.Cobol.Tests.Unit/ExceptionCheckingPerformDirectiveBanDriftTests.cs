@@ -154,7 +154,7 @@ public sealed class ExceptionCheckingPerformDirectiveBanDriftTests
     public void TheSiteScannerAndTheBanTable_NameTheSameDirectives()
     {
         string binder = File.ReadAllText(WiseOwl.Cobol.Tests.Shared.TestRepo.Src(
-            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "EcBinder.ExceptionPerform.cs"));
+            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ExceptionPerformBinder.cs"));
         foreach (string word in DirectiveSiteProcessor.PositionRuled)
             Assert.Contains($"(\"{word}\", \"§2023:7.3.", binder);
         Assert.Equal(3, DirectiveSiteProcessor.PositionRuled.Count);

@@ -2,44 +2,60 @@
  "rule-id": "1985-GR-IX.3.2.4-1",
  "rule-digest": "f5573691ab4a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-092",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-010",
   "sources": {
-   "reader": "802346bf7c4f3075dd9e8af4a425b7a7f938f3455695110c87108b360860151f",
-   "refuter": "1db6eb72e0544f501bce746da16bb23083a2a78ea1f776434ccf6be424af4050"
+   "reader": "b6689eb2a5f39fa59725ac3f5ca06c43c02084102199b5a5edf4ceaab31bc809",
+   "refuter": "567bf11988a5087ecea442e2157f9418ba669b7775957ec6527dc9aec3d7ac58"
   },
   "imported": {
-   "reader": "11deff92d7d87a43d2104abf371d7c4975654d18f3e03ad4342b97f10fcabd7d",
-   "refuter": "88ccd543c05e2f2cf575273a64be7589e42755e2042b2997ece771387eff2db2"
+   "reader": "409c1c7233bdf87964065af50dfce40208da2152bd8c66e2e137844fc6c67f3e",
+   "refuter": "d87db1428ae5826cf686ceecc73ba4b96820a6354df2df1709b6ffef938586e0"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.3.2.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, each indexed FD associates its file-name with a file connector of its own, so two file-names (even ASSIGNed to one physical file) open, position and fail independently.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed",
+  "requirement": "Each indexed file description entry associates its file-name with a file connector: one internal connector per FD and per program (two FDs, or same-named FDs in a containing and a contained program, are distinct connectors), and one shared run-unit connector for an EXTERNAL FD.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-    "switches": "passes the edition to the connector it registers; one connector per FD at every edition",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep DialectLevel in SequentialIoEmitter.cs#EmitFileRegistration (only the report-file registration passes it) and KeyedIoEmitter.cs",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f17_08 covers two FDs on different physical files; not covered: two FDs on one physical file open at once, a failed OPEN on one connector beside open ones",
-  "probes": [
-   {
-    "class": "witness",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/g85_f17_08-001",
-    "printed": "MATCH",
-    "expected": "g85_f17_08.out"
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord",
+    "switches": "Edition.DialectLevel < 2002: a record-less FD is refused under §1985:IX.3.2.3 SR3 (COBOL1837) instead of getting the implied record of 2002 and later",
+    "same-arm-as-latest": false
    },
    {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+    "switches": "ctx.Data.DialectLevel passed to RegisterIndexed as the connector's Edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitLabelRecordsClause",
+    "switches": "LABEL RECORDS (and its DATA RECORDS and VALUE OF siblings): COBOL0903 obsolete warning at 85, COBOL0902/0873 removed at 2002",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: only the FD's clause set and the record-less FD (refused at 85, implied record from 2002); the FD-to-connector association is the same at every edition",
+  "witnesses-cover": "part: g85_f17_08 covers two indexed FDs in one program; not same-named FDs in nested programs, EXTERNAL connectors, or the 1985-only FD clauses",
+  "probes": [
+   {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/fd12-001",
-    "printed": "XC OPEN 35; OPEN 00 00; XB 00 K002DATA-2; XA 00 K004DATA-4; XB 00 K003DATA-3; XA 00 K005DATA-5; XB 00 K004DATA-4 (after CLOSE XA)",
-    "expected": "XA (dynamic) and XB (sequential) on one physical file keep separate file position indicators; closing XA does not disturb XB; XC's failed OPEN affects neither"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p7fdconn.cob",
+    "printed": "OUTER W 00 / INNER REC (spaces) / INNER R 47 / INNER W 00 / INNER WE 00 / OUTER W2 00 REC K002OUTR / OUTER WE2 00 / OUTER RE 00 E001INNR",
+    "expected": "the contained program's own FD XF is a distinct, unopened connector (47) while the outer XF stays open; the EXTERNAL FD XE is one connector: the inner WRITE goes through the outer's OPEN and the outer reads it back"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p8fd85.cob",
+    "printed": "85: COBOL0903 warnings for LABEL RECORDS, DATA RECORDS, VALUE OF; R 00 K001DATA. 2002: COBOL0902/0873 refusals",
+    "expected": "the 1985 indexed FD's clauses are accepted at 85"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p9fdnorec.cob",
+    "printed": "85: COBOL1837 citing §1985:IX.3.2.3 SR3; 2023: COBOL1837 citing §2023:13.4.5.3 SR7",
+    "expected": "an indexed FD with no record description is refused"
    }
   ],
   "citations": [
@@ -48,11 +64,11 @@
     "check": "OK  §1985:IX.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "Each FD registers its own connector keyed by its file-name; the probe interleaves two connectors over one physical file and each keeps its own position.",
+  "notes": "FileRegistrationEmitter.EmitFileRegistration registers one connector per declared FD under the program's file key. RegisterIndexed reuses an existing connector only for the ::EXT:: (EXTERNAL) key, so the internal FDs of nested programs stay distinct. The probes at 85 show both halves.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "p9 is refused at 2023 too (SR7)",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -61,21 +77,9 @@
  "refuter": {
   "rule-id": "1985-GR-IX.3.2.4-1",
   "refutation": "UPHELD",
-  "classes": "c,e",
-  "evidence": "Attacked the file connector through the 1985 EXTERNAL and GLOBAL file forms (Inter-Program Communication), not tried by the reader. Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-092/fdx-001 (src/fdx.cob): outer FD XF IS EXTERNAL and FD XG IS GLOBAL (indexed), nested INNER declares its own FD XF IS EXTERNAL and uses XG unqualified. Printed: INNER SEES K001OUT1 (shared record area), W2 00 (inner WRITE without OPEN: one open connector), G2 00 (GLOBAL), BACK 00 00, W3 IK 22 (outer sees inner's K002), read-back F K001OUT1, K002INN2, G G001GOU1, G002GIN2. Each file-name is associated with exactly one connector, shared where EXTERNAL says so. cite.py: 'OK  §1985:IX.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1'.",
+  "classes": "b,c,e",
+  "evidence": "r4glob.cob at --std 85 (runs/r4glob-001): a GLOBAL indexed FD written by a contained program with no FD of its own goes through the outer's connector ('G1 G001OUTR', 'G2 G002INNR' read back by the outer); an EXTERNAL indexed FD in a separately compiled sibling program (not nested; the reader's p7 was nested) shares the connector: the sibling WRITEs and CLOSEs and re-OPENs I-O, and the outer READs 'OUTER RE 00 E002SIBL'. r8codeset: CODE-SET on an indexed FD refused COBOL2604 citing IX.3.2.2's format. cite: OK  §1985:IX.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
-  }
- ]
+ }
 }
