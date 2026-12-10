@@ -66,7 +66,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/OpenModeOperand.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ArgOmitted.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs"] = 1,

@@ -404,7 +404,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // `(3)` or `(N)` an operator-free boolean node held inside its grouping parentheses: arithmetic-expression-1,
                 // bound as the computed operand it is, never as the literal or identifier it encloses (kb/Work PB3760 review R1-1).
                 else if (cGrouped is { } cgx)
-                    args.Add(OperandArg(host.Cond.CompoundOperand(cgx), CobolPassMode.Content));
+                    args.Add(OperandArg(host.Cond.Relation.CompoundOperand(cgx), CobolPassMode.Content));
                 else if (cBool is { } cbx)
                     args.Add(BooleanContentArg(cbx));
                 else
@@ -655,7 +655,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // the expression it is, it takes GR9 a)2's BY CONTENT, so a callee's store never reaches N.
             else if (bareArg.Grouped is { } bGrouped)
             {
-                AddBareExpressionArg(host.Cond.CompoundOperand(bGrouped), WrittenSource.Of(a));
+                AddBareExpressionArg(host.Cond.Relation.CompoundOperand(bGrouped), WrittenSource.Of(a));
             }
             else
                 return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(a)}'");
@@ -673,7 +673,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // arithmetic one. BY CONTENT by construction: an expression has no storage to write back to.
         BoundCallArg BooleanContentArg(Core.BooleanExpressionContext bx)
         {
-            var bound = host.Cond.BindBoolExpr(bx);
+            var bound = host.Cond.Boolean.BindBoolExpr(bx);
             return new BoundCallArg(CobolPassMode.Content, null, null) { ContentBool = bound };
         }
 
@@ -720,7 +720,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // ARITHMETIC EXPRESSION (§2023:14.9.4.4 GR8 regards as an identifier or literal only an argument that "consists
                 // merely of a single identifier or literal"), whatever tree the binder reduced it to - `(C)` binds to C's
                 // BoundNumRef and `(FUNCTION MIN(N 3))` to the sole call's BoundIntrinsicCall (kb/Work PB3678, PB1935).
-                : host.Cond.CompoundOperand(ax);
+                : host.Cond.Relation.CompoundOperand(ax);
 
         // A KEYWORD-LESS function-/method-identifier (Format 1's identifier-2, Format 2's GR9). It is never "a data item
         // defined in the file, working-storage, local-storage, or linkage section" (SR3), so GR9 a)2 assumes BY CONTENT
@@ -1388,7 +1388,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (status is null && source is not null && returningMove is null)
             status = host.ControlFlow.ReturningAsStatus(source);
         if (p.Raising is { } raising)
-            return host.Ec.EcBindRaising(raising, g.Start.Line, EcRaiseSite.Goback) is { } r
+            return host.Raising.EcBindRaising(raising, g.Start.Line, EcRaiseSite.Goback) is { } r
                 ? new BoundGoback(source, r, status) { ReturningMove = returningMove }
                 : new BoundUnsupported("GOBACK RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
         return new BoundGoback(source, null, status) { ReturningMove = returningMove };
@@ -1432,7 +1432,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <param name="Returning">RETURNING/GIVING identifier-1 (§2023:14.9.18.4 GR2's activation result) — the only
     /// direct <c>dataReference</c> child of the rule; the RAISING tail nests its own.</param>
     /// <param name="Raising">The RAISING phrase (§2023:14.9.18.3 SR2–SR5), unbound: the program arm binds it through
-    /// <c>EcBinder.EcBindRaising</c> and the method arm through <c>OoBinder.OoBindMethodRaising</c>.</param>
+    /// <c>RaisingBinder.EcBindRaising</c> and the method arm through <c>OoBinder.OoBindMethodRaising</c>.</param>
     /// <param name="Status">The 2023 status phrase, ALREADY SCREENED by §2023:14.9.18.3 SR6/SR7/SR8 (the shared
     /// <c>ControlFlowBinder.BindTerminationStatus</c>), or null when the phrase is absent.</param>
     internal readonly record struct GobackPhrases(

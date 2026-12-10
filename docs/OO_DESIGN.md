@@ -1195,7 +1195,52 @@ definitions"):
   kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md, and kb/Work/PB5580/2026-12-05-decision-copy-of-no-source-class.md):
   a lineage no one class's lineage holds every no-source class of, in the subclass's order (two imported classes on
   two lineages; BASE alone always serves, so only an imported class reaches it), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
-  into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes).
+  into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes). Its design is the next paragraph.
+
+#### A copy of an imported class (kb/Work PB6969; PROPOSED, awaiting its adversarial review, not built)
+
+§2002:11.2.3 GR2 makes the INHERITS clause name classes "inherited by class-name-1 according to 9.3.9", and §2002:9.3.9 says "Each
+instance object has its own copy of inherited data", the NOTE reading that as if "their source code had a copy of the superclass
+definitions". COBOL8989 refuses the one lineage the copy model cannot build today: a class no single superclass lineage can derive from,
+because two imported classes sit on two lineages (`ExternalRepositoryClassImportTests.TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable`,
+row 2002-GR-11.2.3-2 PARTIAL). Building it owes two things, and the design answers each with a mechanism the compiler already has.
+
+1. **The bodies: a carried definition, re-bound as a copy.** A copy is re-emitted from a bound unit (`OoEmitter.EmitCopy`), and an importer
+   holds only signatures. The repository already carries a definition the importer re-binds: a parameterized class's skeleton publishes its
+   post-text-manipulation source, the resolution of every class and interface word its own REPOSITORY declares, and the `CompileState` that
+   fixes what the source means, and `OoExpansion.Expand` re-parses and re-binds it under that state (DESIGN-external-repository §10.5). The
+   design extracts that triple as one record, `CarriedDefinition(Source, Resolutions, State)`, which `SkeletonRecord` holds beside its
+   formals, and which `ClassRecord` gains as `Definition` for every published class that is not FINAL (a FINAL class "shall not be the superclass for any other class",
+   §2023:11.3.4 GR3). An importer whose lineage needs a copy of an imported class binds that class's carried definition as a COPY UNIT: the
+   expansion path's parse and scope (the recorded state, the recorded resolutions, never the importer's options or words), marked so that it
+   emits only its copy type (`__COPY_{k}_<CLASS>`, as an in-group copy does), declares no class identity of this group, and publishes
+   nothing. Its methods' bodies then run on the subclass's own data, which is §2002:9.3.9's obligation; a delegate to an instance of the
+   imported class would give the subclass a separate object's data and is rejected for that reason.
+2. **The conformance: a published class is referenced through its class interface.** An object of the subclass derives from the C# type
+   of its emitted base, not from the second lineage's imported class, so it is not an instance of that class's C# type, and every module
+   compiled against that class (its own module included) types a reference to it by that C# type. Today only a CARRIED class (one a subclass
+   of its own group copies) emits `__CLASSIF_<CLASS>`/`__FACTORYIF_<CLASS>` and is referenced through them (`ObjectRefDescriptor.Carried`).
+   Since any published class may be carried by a module compiled later, the design makes every published class that is not FINAL a carried
+   class in this sense: it emits its class and factory interfaces, and every object reference of it that is not ONLY is typed by them in
+   every module. An ONLY reference keeps the class type: it references "an instance object of the specified class" (§2023:13.18.60.4 GR22d.2.b).
+
+**What changes, and its cost.** The repository schema goes from 4 to 5 (`CobolRepositoryAttribute.CurrentSchemaVersion`; one reader, so a
+module compiled at 4 is refused as another version and recompiled). Every module that publishes a non-FINAL class emits its two interfaces and
+its definition string (the size of the class source), and an invocation through a reference to such a class is an interface call instead
+of a virtual one. The generated C# of every OO program with such a class changes; its behaviour does not, which the PB2116 oracle proves
+for every program that does not use the new shape.
+
+**Rejected.** Relocatable bodies (each published class's methods as static bodies over an abstract data part, or default interface
+methods over a data accessor): every data reference of every method of every class becomes an indirection, a far larger change for the same
+two obligations. An IL copy of the imported module's method bodies retargeted onto the copy type: a back-end-specific rewrite the Roslyn
+back end cannot express, and one the carried definition makes unnecessary.
+
+**For the review.** (a) Whether `CompileState` is complete for a class as it is for a skeleton (a class definition may hold its own
+ENVIRONMENT DIVISION; the DESIGN-external-repository §6.1 drift test keeps the state exhaustive for skeletons only). (b) EXTERNAL and GLOBAL items inside a copied
+class, which re-bind by name in the importer's run unit. (c) A copied class's own SUPER entries and targets (`SuperEntries`,
+`SuperTargets`), re-derived from the copy unit, against the names the imported module already published. (d) Whether the interface typing
+of every published class is needed at schema 5 or only for a class a module marks copyable. The build follows the review, as slices: the
+`CarriedDefinition` extract (behaviour-neutral), schema 5 with the definition and the interfaces, then the copy unit and COBOL8989's retirement.
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 

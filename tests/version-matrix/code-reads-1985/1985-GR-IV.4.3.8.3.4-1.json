@@ -122,5 +122,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs (line ~3252, ReservedWords.AdmitsAsKeyword): ANYCASE read as a data name at 85 (probed)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#IsBooleanFunction",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#IsBooleanFunction",
+   "digest": "baf5af97a3016079e0f661d81674a1709a6e71bc52502f5e89a098dd91000c0c"
+  }
+ ]
 }

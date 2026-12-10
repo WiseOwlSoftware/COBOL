@@ -68,8 +68,11 @@ public sealed class NameTableOwnershipDriftTests
     /// 129 -> 133, the constant-entry binder's extract: <c>ConstantLengthOperand.BindConstantLength</c> and
     /// <c>ConstantOperandEvaluator.BindConstantFrom</c>, <c>BindConstantStringLiteral</c> and <c>BindConstantArithmetic</c>, private
     /// members the extract made internal so the binder can call them; their strings are the entry being defined and the
-    /// diagnostic's words, and their operand is the parser context.)</summary>
-    private const int StringMembersCeiling = 133;
+    /// diagnostic's words, and their operand is the parser context. kb/Work PB2313: 133 -> 135, the
+    /// ConditionBinder Extract made two members a part calls across the seam internal, so the scan now sees them:
+    /// <c>RelationConditionBinder.WrittenRelational</c> (its string is the relational operator) and
+    /// <c>AbbreviatedConditionBinder.RefuseAbbreviationAfterBooleanRelation</c> (its string words the diagnostic); neither is new.)</summary>
+    private const int StringMembersCeiling = 135;
     private const int ComparisonsCeiling = 93;   // PB6912: CarrierTypes.Of maps the universal object reference to the runtime root, the twin of OoEmitter.OoReturnClrType's comparison
 
     /// <summary>Where every run writes its findings, one per line.</summary>
