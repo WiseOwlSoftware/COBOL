@@ -14,7 +14,7 @@
       *>   fail are LeapSecondReportedSecondsPinTests (run time, clock
       *>   at 2016-12-31T23:59:59.9999999+00:00) and the Unit facts
       *>   WhenCompiledStampTests.WhenCompiled_LeapSecond* (compile
-      *>   time, IntrinsicBinder.CompileClock at the same instant).
+      *>   time, CompilationInputs.CompileClock at the same instant).
       *> GR2: "When ON is specified or implied, the implementor defines
       *>   whether a value greater than 59 may be reported in the seconds
       *>   position of the value returned from: the ACCEPT statement with
