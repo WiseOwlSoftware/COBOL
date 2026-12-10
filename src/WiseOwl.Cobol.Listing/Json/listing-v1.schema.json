@@ -375,7 +375,7 @@
             "description": "What the compiler read each stretch of Text as, in column order and never overlapping: its reference-format areas, comments, words, literals, picture character-strings and separators, at the edition in force. The HTML listing colours the text by them; text no span covers (spaces, a line no stage read) has no class.",
             "type": "array",
             "items": {
-              "description": "One classified stretch of a listing line's text (DESIGN-listing.md section 7.2; kb/Work PB5949).",
+              "description": "One classified stretch of a listing line's text (DESIGN-listing.md section 7.2).",
               "type": "object",
               "properties": {
                 "column": {
