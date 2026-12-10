@@ -94,5 +94,12 @@
    "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ComparisonText: below 2002, a numeric operand compared with a nonnumeric figurative uses OperandText.AsComparisonTemporary1985"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#StringMembershipOperand",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#StringMembershipOperand",
+   "digest": "1e1bcfbecc37c9877970dc721895b6e400f92ae6de5150bb8eda905b59a496f1"
+  }
+ ]
 }
