@@ -1155,10 +1155,14 @@ scaling probe), never by assuming.
   rule it sits. DFA edges cover characters 0–127 only and the EOF transition is never cached, so those are REPORTED, never
   asserted. The one-thread wall of the scaling probe fell from 110.1 s to 3.4 s, with ZERO contended `Monitor` acquisitions.
   Sharing one front end across editions was REJECTED as unsound (edition state is cached in the front end).
-- **Server GC (kb/Work PB2526).** Once the lexer lock was gone, 69 % of a 32-thread compile probe's wall was workstation-GC
-  pause; `tests/Directory.Build.props` sets `ServerGarbageCollection` for every test host (Conformance 318 s to 255 s, Unit
-  74 s to 56 s, identical pass sets), and each gated assembly's `GateLegDriftTests` asserts its host's runtimeconfig carries
-  `System.GC.Server`.
+- **Server GC with a bounded heap count (kb/Work PB2526, PB6988).** Once the lexer lock was gone, 69 % of a 32-thread compile
+  probe's wall was workstation-GC pause; `tests/Directory.Build.props` sets `ServerGarbageCollection` for every test host
+  and `System.GC.HeapCount` to 8. Server GC's default is one heap per logical processor, and on the 32-processor host the
+  GC threads of 32 heaps spin between collections: the Unit leg (46,193 cases, identical pass sets) ran in 268 s of wall and
+  2,525 CPU seconds by default, in 190 s and 1,656 with 8 heaps (4 heaps 215 s and 1,638; 16 heaps 199 s and 1,630; a
+  workstation GC 559 s and 1,915). CPU is what concurrent gates and agents share, so it is the measure. Each gated assembly's
+  `GateLegDriftTests` asserts its host's runtimeconfig carries `System.GC.Server` and a `System.GC.HeapCount` of 1 to
+  `GateLegAudit.MaxGcHeapCount`.
 - **M7 — the long poles.** `pb505-table-value-dynamic-span-levels` (266 s; 29.6 s alone through the CLI for a 26-line
   program) and `DynamicWithoutTo_HigherSubscriptsShallBeEqual_1946` (116 s) were one product defect: `TableValueOdometer.Resolve`
   filled up to 64,000,000 elements before reaching the SR23 violation that `COBOL1946` reports (ISO §2023:13.18.63.3 SR23). The
