@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.25.2-4",
+ "rule-digest": "9a88861c5b4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+ "test-ref": "conformance:cases/14.8.25@2002-MULTIPLY-STATEMENT/pb5642-multiply-composite-counts-float-literal-2002",
+ "notes": "§2002:14.8.25.2 SR4 with §2002:14.6.6 SR2a: every operand counts, a floating-point literal by its significand, so MULTIPLY 1.0000000000000000000000000001E0 BY W (9(5)V9(5)) is a 33-digit composite: COBOL0805 at --std 2002 (kb/Work PB5642)."
+}

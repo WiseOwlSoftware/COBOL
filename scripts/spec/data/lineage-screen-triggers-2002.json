@@ -379,6 +379,13 @@
     "15.77"
    ],
    "why": "the NUMVAL-F argument format, §2002:15.56.2 AR1 (one to three exponent digits), and TEST-NUMVAL-F, §2002:15.77.3 RV1 (the 4th exponent digit in error, no magnitude leg) at 2002 (kb/Work PB5719, VCR row 7.141)"
+  },
+  "algebraic-argument-in-arithmetic-range": {
+   "sections": [
+    "15.33",
+    "15.46"
+   ],
+   "why": "HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC, §2002:15.33.3 RV1 (\"the positive algebraic value of greatest magnitude that may be represented in argument-1\") and §2002:15.46.3 RV1 (\"the lowest algebraic value\"), read from the argument's own description, with no screen of a float-edited argument against the arithmetic range, which arrives in 2014 (kb/Work PB6399, VCR row 7.142)"
   }
  },
  "holds": {
