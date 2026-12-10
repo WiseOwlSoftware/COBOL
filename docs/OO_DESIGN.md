@@ -1197,7 +1197,7 @@ definitions"):
   two lineages; BASE alone always serves, so only an imported class reaches it), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
   into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes). Its design is the next paragraph.
 
-#### A copy of an imported class (kb/Work PB6969; PROPOSED, reviewed: accepted with amendments R1-R4, kb/Work/PB6969/2026-12-09-design-review-w20262435d.md; not built)
+#### A copy of an imported class (kb/Work PB6969; reviewed: accepted with amendments R1-R4, kb/Work/PB6969/2026-12-09-design-review-w20262435d.md; slice 1 built, slices 2 and 3 not built)
 
 §2002:11.2.3 GR2 makes the INHERITS clause name classes "inherited by class-name-1 according to 9.3.9", and §2002:9.3.9 says "Each
 instance object has its own copy of inherited data", the NOTE reading that as if "their source code had a copy of the superclass
@@ -1236,7 +1236,7 @@ two obligations. An IL copy of the imported module's method bodies retargeted on
 back end cannot express, and one the carried definition makes unnecessary.
 
 **For the review.** (a) Whether `CompileState` is complete for a class as it is for a skeleton (a class definition may hold its own
-ENVIRONMENT DIVISION; the DESIGN-external-repository §6.1 drift test keeps the state exhaustive for skeletons only). (b) EXTERNAL and GLOBAL items inside a copied
+ENVIRONMENT DIVISION; when drafted, the DESIGN-external-repository §6.1 drift test kept the state exhaustive for skeletons only). (b) EXTERNAL and GLOBAL items inside a copied
 class, which re-bind by name in the importer's run unit. (c) A copied class's own SUPER entries and targets (`SuperEntries`,
 `SuperTargets`), re-derived from the copy unit, against the names the imported module already published. (d) Whether the interface typing
 of every published class is needed at schema 5 or only for a class a module marks copyable. The build follows the review, as slices: the
@@ -1249,6 +1249,14 @@ records its definition's digest as an expansion does (`ExpansionIdentity.Key`), 
 copy. R3, question (d): interface typing is needed for every published non-FINAL class (a later module decides the copy), its factory
 interface included. R4, questions (a) to (c): the `CompileState` exhaustiveness test extends to a class definition in slice 1, a copied
 class's EXTERNAL items describe under its own half key, and slice 3 tests SUPER into an imported superclass that is also the first lineage.
+
+**Slice 1, built (kb/Work PB6969).** `CarriedDefinition(Source, Resolutions, State)` (Binding/Model/SkeletonRecord.cs) is the one record of a
+definition another compilation binds again; `SkeletonRecord` holds it as `Definition` beside its formals, and the skeleton's writer, reader,
+expansion key and re-parse read it there. The `[CobolSkeleton]` attribute and the schema are unchanged, and so is every expansion key: the key's
+parts digest the same values. R4 (a): `CompileStateDriftTests` states each reason for every definition a module may carry, holds the COPY-name
+reason at every edition a class definition is written in (`ACarriedDefinitionsEdition_HasNoCopyNameWords`), and re-parses a class
+definition that is not parameterized, with its own SPECIAL-NAMES (DECIMAL-POINT IS COMMA, a CURRENCY SIGN with a PICTURE SYMBOL) and
+REPOSITORY, from its carried text to the tree its group read (`AClassDefinitionsOwnEnvironmentDivision_TravelsInItsCarriedText`).
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 

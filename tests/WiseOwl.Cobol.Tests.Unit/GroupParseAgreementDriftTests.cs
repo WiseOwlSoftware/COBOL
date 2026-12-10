@@ -105,7 +105,7 @@ public sealed class GroupParseAgreementDriftTests
     }
 
     /// <summary>The tree's shape: one line a node, a rule by its name, a terminal by its token type and text, indented by depth.</summary>
-    private static string Shape(IParseTree tree)
+    internal static string Shape(IParseTree tree)
     {
         var text = new StringBuilder();
         var work = new Stack<(IParseTree Node, int Depth)>();
