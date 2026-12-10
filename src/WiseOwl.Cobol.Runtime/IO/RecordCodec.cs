@@ -83,6 +83,11 @@ internal abstract class RecordCodec
     /// form cannot be positioned by ordinal.</summary>
     internal abstract bool TryStartOf(Stream stream, long ordinal, out long start);
 
+    /// <summary>Whether the form positions a record by its ordinal (<see cref="TryStartOf"/>), which a backward retrieval needs: a
+    /// medium in a form that does not cannot deliver its records in reversed order, so COBOL-85's OPEN ... REVERSED is ignored
+    /// there (§1985:VII.4.3.4 GR10, kb/Work PB6965).</summary>
+    internal virtual bool PositionsByOrdinal => true;
+
     /// <summary>The records that start in [<paramref name="from"/>, <paramref name="to"/>) of the physical file, under the
     /// SAME framing <see cref="ReadPhysicalRecord"/> reads, so a count and a READ can never disagree about what a record is.
     /// <paramref name="indexWholeFile"/> takes a whole-file count (<c>from</c> 0, <c>to</c> <see cref="long.MaxValue"/>)
@@ -210,6 +215,9 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
         start = 0;
         return false;
     }
+
+    /// <inheritdoc/>
+    internal override bool PositionsByOrdinal => false;
 
     /// <summary>Counted under the SAME delimiter rule <see cref="ReadPhysicalLine"/> applies (DOC-A.1-114): a record ends
     /// at an LF (a CR LF pair ends at its LF) and a lone CR is data, so the count is the LF bytes plus a final record with
