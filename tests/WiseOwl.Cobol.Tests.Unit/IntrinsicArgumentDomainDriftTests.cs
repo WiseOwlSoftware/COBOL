@@ -12,8 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ARGUMENT-1 VALUE DOMAINS OF THE binary64 FAMILY, HELD TO THE STANDARD AND TO THE EXACT OPERAND (kb/Work
-/// PB952). ISO §2023:15.3 AR14 sets EC-ARGUMENT-FUNCTION for "an incorrect value for that argument", and the seven
+/// ⛔ THE ARGUMENT-1 VALUE DOMAINS OF THE binary64 FAMILY, HELD TO THE STANDARD AND TO THE EXACT OPERAND. ISO §2023:15.3 AR14 sets EC-ARGUMENT-FUNCTION for "an incorrect value for that argument", and the seven
 /// §15.x.3 rules that state such a value domain for a <c>Float: true</c> catalog row are ONE catalog column
 /// (<see cref="IntrinsicSig.Domain"/>) screened by ONE runtime seam on the argument's own carrier BEFORE the
 /// binary64 conversion — because a correctly-rounded conversion moves a value across the bound (ASIN(1 + 10^-18)
@@ -96,7 +95,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
         Assert.True(problems.Count == 0, "IntrinsicSig.Domain disagrees with the standard:\n  " + string.Join("\n  ", problems));
     }
 
-    /// <summary>At COBOL-2002 and COBOL-2014 the screen's message cites the edition's own rule (kb/Work PB6632, PB4950): the numbered
+    /// <summary>At COBOL-2002 and COBOL-2014 the screen's message cites the edition's own rule (kb/Work PB4950): the numbered
     /// rule of the function's <c>15.m.2 Arguments</c> subclause that says "The value of argument-1 shall be …" the same domain, read
     /// from that edition's transcription, never the 2023 rule.</summary>
     [Theory]

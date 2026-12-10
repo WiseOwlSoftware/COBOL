@@ -27,7 +27,7 @@ using System.Collections.Immutable;
 /// runtime's <see cref="DispatchResult"/>: every value is rendered by NAME (<c>DispatchResult.Normal</c>,
 /// <c>ResumeNext</c>, <c>NoHandler</c>, <c>HandledNonfatal</c>, <c>NotNormal</c>) and every question a consumer asks
 /// by PREDICATE (<c>IsTransfer</c>, <c>SuppressesFatal</c>, <c>TerminatesSortMerge</c>), never by a bare literal —
-/// <c>DispatchResultProtocolDriftTests</c> pins that (kb/Work PB1122 Task A, PB1761). The values' meanings are
+/// <c>DispatchResultProtocolDriftTests</c> pins that. The values' meanings are
 /// documented once, on <see cref="DispatchResult"/>.</para>
 /// </summary>
 internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch, IStatementSink statements)
@@ -63,7 +63,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     public bool UnitHasDispatchFunnel => ctx.Element.UnitHasF3 || ctx.Element.UnitHasF3Perform;
 
     /// <summary>The declarative scope a format 1 SORT registers with itself (<c>CobolSort.RegisterFormat1Sort</c>) for
-    /// §2023:14.9.40.4 GR17 (kb/Work PB1177): the emitted <c>__useActive</c> exactly when this scope's <c>__RunUse</c> asks
+    /// §2023:14.9.40.4 GR17: the emitted <c>__useActive</c> exactly when this scope's <c>__RunUse</c> asks
     /// <c>CobolSort.AfterUseProcedure</c> — the EC-model form over at least one DECLARATIVE id
     /// (<c>DispatchEmitter.EmitRunUseBody</c>) — else null. Without an EC-model declarative no USE procedure of THIS
     /// scope can return having completed not normally (RESUME and the fatal-in-scope mark are EC-model facts, and EXIT
@@ -85,11 +85,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// for the exception condition is enabled, execution of the run unit is terminated abnormally as specified in
     /// 14.6.12". Only RESUME (NOTE 2 — <c>ResumeNext</c>, or a <c>IsTransfer</c> result the landing already took) lets
     /// execution continue; a nonfatal condition continues in every case (§2023:14.6.13.1.4 3)/4)).
-    /// <para>⛔ THIS IS THE ONE PLACE THE FATAL DEFAULT IS DECIDED (kb/Work PB1549). Every emitted raise site used
-    /// to spell <c>dispatch + ResumeTransfer</c> itself and was separately responsible for remembering the
-    /// <c>if (r != -2) throw</c> after it; the SET … ADDRESS OF PROGRAM / FUNCTION raise sites (fatal
-    /// EC-PROGRAM-NOT-FOUND, EC-FUNCTION-NOT-FOUND, EC-FUNCTION-PTR-INVALID) forgot, and a failed SET with checking
-    /// on and no declarative CONTINUED the run unit while the CALL arm of the same condition terminated it.
+    /// <para>⛔ THIS IS THE ONE PLACE THE FATAL DEFAULT IS DECIDED. A raise site does not spell
+    /// <c>dispatch + ResumeTransfer</c> itself, so none is separately responsible for the
+    /// <c>if (r != -2) throw</c> after it: were one to forget (the SET … ADDRESS OF PROGRAM / FUNCTION sites for the fatal
+    /// EC-PROGRAM-NOT-FOUND, EC-FUNCTION-NOT-FOUND, EC-FUNCTION-PTR-INVALID), a failed SET with checking
+    /// on and no declarative would CONTINUE the run unit while the CALL arm of the same condition terminated it.
     /// <c>EcRaiseSelectionDriftTests</c> pins that no emitter outside this class renders the selector.</para>
     /// </summary>
     /// <param name="ecNameExpr">The C# expression naming the raised level-3 exception-name.</param>
@@ -105,7 +105,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         var w = ctx.Writer;
         string r = $"__r{ctx.Names.NextEc()}";
         w.Line($"int {r} = {EcDispatchExpr(ecNameExpr, "\"\"")};");
-        // The ONE landing — it unwinds by itself inside an operand-evaluation step (kb/Work PB892, PB1432).
+        // The ONE landing — it unwinds by itself inside an operand-evaluation step.
         w.Line(dispatch.ResumeTransfer(r));
         if (terminate is null)
             return r;   // nonfatal: declarative completed / RESUME NEXT / no handler all continue (§2023:14.6.13.1.4 3)/4))
@@ -120,7 +120,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     }
 
     /// <summary>⛔ THE ONE RENDERING OF AUTOMATIC PROPAGATION of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6); the
-    /// §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>; kb/Work PB1119): stage the condition as the LAST exception for
+    /// §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the condition as the LAST exception for
     /// the activator (<c>ExceptionState.StageAutomaticPropagation</c>, which excludes EC-FLOW-GLOBAL-EXIT and
     /// EC-FLOW-GLOBAL-GOBACK) and return as a GOBACK does — <c>ProgramReturn</c> from a called program or function,
     /// <c>MethodReturn</c> from a method. Null when the element being emitted is not under PROPAGATE ON (GR4's
@@ -135,7 +135,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     };
 
     /// <summary>§2023:14.6.13.1.5's EXIT/GOBACK item 3 — the ACTIVATOR's automatic propagation of an exception OBJECT that
-    /// no declarative took (kb/Work PB1119): "if a PROPAGATE ON directive is in effect for the activating runtime
+    /// no declarative took: "if a PROPAGATE ON directive is in effect for the activating runtime
     /// element, the exception is propagated as if a GOBACK statement with the RAISING LAST EXCEPTION phrase were
     /// specified in this activating runtime element", or with EXCEPTION EC-OO-EXCEPTION when the object is of no
     /// class or interface this element's PROCEDURE DIVISION header RAISING phrase specifies. Null when the element is
@@ -156,13 +156,13 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// "a) an object whose class is specified or whose class is a subclass of a class specified in the RAISING phrase of
     /// the procedure division header … or b) an object that implements an interface specified in" it. <c>false</c> when
     /// the element's header names no class or interface (<see cref="ElementEmissionScope.PdRaisingObjectCsTypes"/>), because then no
-    /// object is applicable (kb/Work PB1121).</summary>
+    /// object is applicable.</summary>
     public string ObjectApplicableTest(string objExpr) =>
         ctx.Element.PdRaisingObjectCsTypes.Count == 0
             ? "false" : $"{objExpr} is {string.Join(" or ", ctx.Element.PdRaisingObjectCsTypes)}";
 
     /// <summary>The standard terminate statement of <see cref="EmitSelection"/>: a <c>CobolFatalException</c>
-    /// pre-marked <c>Dispatched</c> (one dispatch per raise — kb/Work PB75 — so an enclosing statement's guard lets
+    /// pre-marked <c>Dispatched</c> (one dispatch per raise, so an enclosing statement's guard lets
     /// it pass to the §2023:14.6.12 run-unit boundary instead of selecting a second time).</summary>
     public static string FatalTermination(string ecNameExpr, string reasonExpr) =>
         $"throw new CobolFatalException({ecNameExpr}, {reasonExpr}) {{ Dispatched = true }};";
@@ -182,7 +182,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// Table 13 says the condition is fatal. The form every constant-name raise site uses, so "is this condition
     /// fatal?" is answered by the catalog rather than remembered per emitter.
     /// <para><paramref name="detailExpr"/> is a C# string expression naming what the condition was about, evaluated only
-    /// on the fatal path and put in front of the standard termination reason (kb/Work PB2847: the SET … TO ENTRY and
+    /// on the fatal path and put in front of the standard termination reason (the SET … TO ENTRY and
     /// ADDRESS OF FUNCTION miss tells the user which name was not located and why, as the CALL arm's message does).</para></summary>
     public void EmitConditionRaise(string ecName, string why, string? detailExpr = null)
     {
@@ -201,7 +201,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             : throw new InvalidOperationException(
                 $"'{ecName}' is not a catalogued level-3 exception-name (§2023:14.6.13.1.6 Table 13) — an emitter bug");
 
-    /// <summary>Emit the statement an OPERAND-EVALUATION step was specified in (kb/Work PB892, PB1432) — the landing
+    /// <summary>Emit the statement an OPERAND-EVALUATION step was specified in — the landing
     /// <see cref="DispatchState.ResumeTransfer"/> unwinds to from inside such a step. ISO §2023:14.9.33.4 GR2a.2 makes
     /// that statement the applicable one for a condition a function reference or an inline invocation propagates,
     /// GR2 a) 1. for one a §2023:15.4 subscript temporary store raises, and GR2 a) 3. makes it the LOWEST such
@@ -220,7 +220,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         int id = ctx.Names.NextEc();
         using (w.Block("try"))
             statements.EmitStatement(site.Inner);
-        // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom (PB405).
+        // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom.
         w.Line($"catch (RaiseResumeSignal __as{id}) {{ {dispatch.ResumeTransfer($"__as{id}.TargetPc", "")} }}"
             + "   // RESUME after a condition an operand activation propagated: the statement it was specified in "
             + "(§2023:14.9.33.4 GR2 a) 2./3.; GR3)");
@@ -261,19 +261,18 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     [
         ("EC-DATA-CONVERSION", "DataConversionChecking"),   // §2023:15.19.4 RV1/r3 — CONVERT / DISPLAY-OF / NATIONAL-OF
         ("EC-BOUND-OVERFLOW", "BoundOverflowChecking"),     // §2023:8.5.1.9.6 GR1 — OCCURS DYNAMIC implicit growth
-        ("EC-BOUND-SET", "BoundSetChecking"),               // §2023:14.9.39.4 GR30 — OCCURS DYNAMIC explicit SET (kb/Work PB460)
-        // These two USED TO CARRY THEIR OWN, SECOND enablement mechanism — the ThruMember carrier was emitted
-        // only under checking, and SetSize took a `checkStorage` argument — which put their raises outside the
-        // engine's (flag, name) pair and therefore outside the §2023:14.6.13.1.4 #3 selection it runs (kb/Work PB367b).
+        ("EC-BOUND-SET", "BoundSetChecking"),               // §2023:14.9.39.4 GR30 — OCCURS DYNAMIC explicit SET
+        // These two rows are the ONLY enablement mechanism of their raises: the (flag, name) pair puts them inside the
+        // §2023:14.6.13.1.4 #3 selection the engine runs, with no carrier or argument of their own.
         ("EC-RANGE-INVALID", "RangeInvalidChecking"),       // §2023:14.7.8 GR2 — an inverted alphanumeric/national THRU range
         ("EC-STORAGE-NOT-AVAIL", "StorageNotAvailChecking"),// §2023:14.9.39 F16 GR37/GR38 — a dynamic-length resize
-        // The Report Writer's NONFATAL raise sites (kb/Work PB1247 / PB1130 / PB1188), all raised while a GENERATE or
+        // The Report Writer's NONFATAL raise sites, all raised while a GENERATE or
         // TERMINATE produces the report. Each resumes where §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 put it — "at the next
         // report item, line, or report group, whichever follows in logical order": ReportGroupPresentation.PresentLine abandons
         // an overlapping LINE and, past the page limit, the rest of the GROUP; CobolReport.Place abandons an
         // overlapping ITEM; a page-width violation is truncated and printed as §2023:13.18.14.4 GR5 states outright.
         // EC-REPORT-NOT-TERMINATED is the CANCEL statement's, raised by ProgramTable.Cancel after the implicit CLOSE of a file with an
-        // active report (§2023:14.9.5.4 GR9; §2023:14.9.6.4 GR5; kb/Work PB5685) — an explicit CLOSE decides it at compile time.
+        // active report (§2023:14.9.5.4 GR9; §2023:14.9.6.4 GR5) — an explicit CLOSE decides it at compile time.
         ("EC-REPORT-NOT-TERMINATED", "ReportNotTerminatedChecking"),
         ("EC-REPORT-LINE-OVERLAP", "ReportLineOverlapChecking"),// §2023:13.18.35.4 GR3 — overlapping report lines (GENERATE / TERMINATE)
         ("EC-REPORT-PAGE-LIMIT", "ReportPageLimitChecking"),    // §2023:13.18.35.4 GR2 — a report group split between two pages
@@ -287,19 +286,19 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// statement being emitted (§2023:7.3.25.4 GR6 keys enablement on the statement's own source LINE), and every
     /// member of such a list is a statement of its own that went through <c>StatementBinder.BindStatement</c>
     /// and therefore carries its own <see cref="BoundEcChecked"/> — or carries none, because nothing is enabled
-    /// at ITS line. Leaving the enclosing statement's region ambient made "none" read as the enclosing region.
-    /// <para>⛔ kb/Work PB441 measured what that cost: §2023:14.9.28.4 GR14 puts imperative-statement-5 inside the
-    /// implicit <c>PUSH ALL</c> + <c>TURN OFF ALL</c> window, the binder's GR14 floor duly bound the FINALLY
-    /// body with EC-ALL off — and the ADD inside it still emitted the EC-SIZE guard, because that guard is
+    /// at ITS line. Leaving the enclosing statement's region ambient would make "none" read as the enclosing region.
+    /// <para>⛔ §2023:14.9.28.4 GR14 puts imperative-statement-5 inside the
+    /// implicit <c>PUSH ALL</c> + <c>TURN OFF ALL</c> window: the binder's GR14 floor binds the FINALLY
+    /// body with EC-ALL off, and an ADD inside it would still emit the EC-SIZE guard were the region left ambient, because that guard is
     /// decided at EMIT time from this ambient region and imp-5 is emitted INLINE inside the PERFORM's own. The
-    /// window was realized by two mechanisms (the bind-time floor and the run-time
-    /// <c>ExceptionState.PushAllCheckingOff</c>) and a COMPILED-IN gate was inside neither. The boundary is
+    /// window is realized by two mechanisms (the bind-time floor and the run-time
+    /// <c>ExceptionState.PushAllCheckingOff</c>) and a COMPILED-IN gate is inside neither. The boundary is
     /// here, at the ONE funnel every nested source statement list is emitted through, so every emit-time-gated
     /// family — EC-SIZE today, the next one automatically — sees the region of the statement it guards.</para>
     /// <para>A desugar's <c>BoundSequence</c> / <c>BoundImplicitSeries</c> steps are NOT such a list: they are
     /// parts of ONE source statement, emitted through <c>EmitStatement</c> directly, and they must keep the
     /// region their statement's wrapper opened.</para></summary>
-    /// <para>⛔ The same boundary holds for the RUN-TIME flags (kb/Work PB891): the list opens a
+    /// <para>⛔ The same boundary holds for the RUN-TIME flags: the list opens a
     /// <see cref="EnterCheckingBaseline"/> scope, so a nested statement that enables nothing does not inherit the
     /// enclosing statement's standing flags (§2023:7.3.25.4 GR5 — a TURN inside a statement "applies to any succeeding
     /// statement … whether or not that succeeding statement is within the scope of the statement in which the
@@ -322,7 +321,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         public void Dispose() { _state.Info = _saved; _checking.Dispose(); }
     }
 
-    // ── The ambient checking flags: ONE save/restore discipline (kb/Work PB891 / PB841) ─────────────────────
+    // ── The ambient checking flags: ONE save/restore discipline ─────────────────────
     //
     // Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time
     // `ExceptionState.<Flag>` bits are how a raise site deep in the runtime learns it. So every change to them is a
@@ -337,10 +336,10 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <summary>Open the flag scope of ONE statement guard: save the ambient checking state, set the flags this
     /// statement's own line enables, and (on dispose) emit the <c>finally</c> that restores the saved state. The
     /// caller emits the <c>try</c> block and any <c>catch</c> clauses between the two. An empty flag list is a no-op
-    /// scope (the null-flag gates — EC-PROGRAM-NOT-FOUND, the EC-SIZE family — set nothing). kb/Work PB891: the former
-    /// <c>finally { &lt;Flag&gt; = false; }</c> assumed the flag had been off; a guarded statement executed while an
-    /// ENCLOSING statement's guard stood cleared that statement's enable, and a later raise site of the enclosing
-    /// statement read "not enabled" (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the
+    /// scope (the null-flag gates — EC-PROGRAM-NOT-FOUND, the EC-SIZE family — set nothing). The scope restores the SAVED value rather than
+    /// <c>finally { &lt;Flag&gt; = false; }</c>, which would assume the flag had been off: a guarded statement executed while an
+    /// ENCLOSING statement's guard stands would clear that statement's enable, and a later raise site of the enclosing
+    /// statement would read "not enabled" (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the
     /// exception condition will not be raised" — the converse holds for an enabled one).</summary>
     internal CheckingScope OpenGateFlags(IReadOnlyList<string> flags)
     {
@@ -418,7 +417,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 + $"{CsLiteral(ec.Info.Location)}, new[] {{ {arr} }});");
             // The context is part of the run-time checking state (CheckingFlags.Statement), so while it stands the
             // checking state is not the baseline: other source text reached from inside this statement (a PERFORMed
-            // range, a nested statement list) opens one, whether or not a gate flag is set (kb/Work PB2745).
+            // range, a nested statement list) opens one, whether or not a gate flag is set.
             bool standing = ecState.FlagsStanding;
             ecState.FlagsStanding = true;
             using (w.Block("try"))
@@ -449,7 +448,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         {
             var w = ctx.Writer;
             int id = ctx.Names.NextEc();
-            using (OpenGateFlags([.. gates.Select(g => g.Flag)]))   // save / set / RESTORE — never reset (PB891)
+            using (OpenGateFlags([.. gates.Select(g => g.Flag)]))   // save / set / RESTORE — never reset
             {
                 using (w.Block("try"))
                     EmitArgOrPlain(ec);
@@ -458,7 +457,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 // dead text in every such program (the zero-scaffolding invariant applies to what CAN happen).
                 if (UnitHasDispatchFunnel)
                     // A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not be left that way), so
-                    // the resume landing uses the same dispatcher-transfer idiom as every other raise site (PB405).
+                    // the resume landing uses the same dispatcher-transfer idiom as every other raise site.
                     w.Line($"catch (RaiseResumeSignal __nr{id}) {{ {dispatch.ResumeTransfer($"__nr{id}.TargetPc", "")} }}"
                         + "   // RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), "
                         + "AT NEXT STATEMENT abandons the interrupted statement (GR2)");
@@ -473,38 +472,38 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// statement guard catches for USE F3 dispatch (RESUME) else re-throws to terminate. Fixed order for
     /// byte-stability. (Nonfatal twins live in <see cref="EmitGatesOrInner"/>'s save/set/restore scope — they need no
     /// catch.) <c>ExceptionRaiseHelperDriftTests</c> reads BOTH tables: the flag named here for an exception-name
-    /// is asserted to be the flag the runtime helper that raises that name actually reads (kb/Work PB676).</summary>
+    /// is asserted to be the flag the runtime helper that raises that name actually reads.</summary>
     internal static readonly (string Ec, string? Flag)[] FatalAmbientGates =
     [
         ("EC-ARGUMENT-FUNCTION", "ArgumentFunctionChecking"),   // §2023:15.3 — intrinsic argument/domain error
         ("EC-BOUND-REF-MOD", "BoundRefModChecking"),            // §2023:8.4.3.3.4 — ref-mod out of range / zero-length
         ("EC-DATA-NOT-FINITE", "FloatNotFiniteChecking"),       // §2023:14.6.13.2 GR3 — NaN/±Inf float sending operand
-        ("EC-DATA-OVERFLOW", "FloatOverflowChecking"),          // §2023:14.9.25.4 GR6d.4a — MOVE overflows a float receiver / a floating-point edited one (D21/PB66)
-        ("EC-DATA-INCOMPATIBLE", "DataIncompatibleChecking"),   // §2023:14.6.13.2 GR2 — a fixed-point numeric sending item whose content fails its numeric class condition (PB230); rule 4 — a de-editing MOVE from impossible edited content (D21/PB66)
+        ("EC-DATA-OVERFLOW", "FloatOverflowChecking"),          // §2023:14.9.25.4 GR6d.4a — MOVE overflows a float receiver / a floating-point edited one
+        ("EC-DATA-INCOMPATIBLE", "DataIncompatibleChecking"),   // §2023:14.6.13.2 GR2 — a fixed-point numeric sending item whose content fails its numeric class condition; rule 4 — a de-editing MOVE from impossible edited content
         ("EC-RANGE-PERFORM-VARYING", "PerformVaryingChecking"), // §2023:14.9.28.4 GR3 — index-name varied from a non-positive item
         ("EC-DATA-PTR-NULL", "DataPtrNullChecking"),            // §2023:13.18.5.4 GR3 / §2023:14.9.39 F10 GR18 — NULL data-address
         ("EC-BOUND-PTR", "BoundPtrChecking"),                   // §2023:13.18.5.4 GR4 — address neither NULL nor valid
         ("EC-SIZE-ADDRESS", "SizeAddressChecking"),             // §2023:14.9.39.4 GR19 — a SET UP/DOWN BY amount that does not evaluate to an integer
-        ("EC-RANGE-PTR", "RangePtrChecking"),                   // §2023:14.9.39.4 GR20 — the NEW ADDRESS outside the implementor data-pointer range (DOC-A.1-216; kb/Work PB465)
+        ("EC-RANGE-PTR", "RangePtrChecking"),                   // §2023:14.9.39.4 GR20 — the NEW ADDRESS outside the implementor data-pointer range (DOC-A.1-216)
         ("EC-BOUND-SUBSCRIPT", "BoundSubscriptChecking"),       // §2023:8.4.2.3.4 GR2 — subscript outside 1..highest
         ("EC-BOUND-ODO", "BoundOdoChecking"),                   // §2023:13.18.38.4 GR7 — DEPENDING value outside int-1..int-2
-        ("EC-RANGE-INSPECT-SIZE", "RangeInspectSizeChecking"),  // §2023:14.9.22.4 GR14/GR15/GR22 — an INSPECT operand pair of unequal size (kb/Work PB1126)
-        ("EC-RANGE-INDEX", "RangeIndexChecking"),               // §2023:13.18.38.4 GR2 / §2023:14.9.39.4 GR2a.1 b + GR4 a) — an index driven outside the implementor range (kb/Work PB459)
+        ("EC-RANGE-INSPECT-SIZE", "RangeInspectSizeChecking"),  // §2023:14.9.22.4 GR14/GR15/GR22 — an INSPECT operand pair of unequal size
+        ("EC-RANGE-INDEX", "RangeIndexChecking"),               // §2023:13.18.38.4 GR2 / §2023:14.9.39.4 GR2a.1 b + GR4 a) — an index driven outside the implementor range
         // The *-ARG-OMITTED trio — one rule per activated-element kind, raised at the formal's guarded reference
-        // by OmittedFormal (kb/Work PB971); the binder queries exactly the current element's name.
-        ("EC-PROGRAM-ARG-OMITTED", "ProgramArgOmittedChecking"),// §2023:14.9.4.4 GR12 — reference in a called program to an omitted formal (kb/Work PB133 wave C)
+        // by OmittedFormal; the binder queries exactly the current element's name.
+        ("EC-PROGRAM-ARG-OMITTED", "ProgramArgOmittedChecking"),// §2023:14.9.4.4 GR12 — reference in a called program to an omitted formal
         ("EC-FUNCTION-ARG-OMITTED", "FunctionArgOmittedChecking"),// §2023:8.4.3.2.4 GR8 — the same reference in an activated function
         ("EC-OO-ARG-OMITTED", "OoArgOmittedChecking"),          // §2023:14.9.23.4 GR10 — the same reference in an invoked method
-        ("EC-OO-RESOURCE", "OoResourceChecking"),               // §2023:16.2.1.2 GR2 — BASE's New could not create the object (kb/Work PB1524)
-        ("EC-OO-CONFORMANCE", "OoConformanceChecking"),         // §2023:8.4.3.5.4 GR2–GR6 — an object-view's run-time conformance check (kb/Work PB1425)
-        // ⛔ EC-PROGRAM-NOT-FOUND OF A program-address-identifier OPERAND (kb/Work PB1453): the raise site is
+        ("EC-OO-RESOURCE", "OoResourceChecking"),               // §2023:16.2.1.2 GR2 — BASE's New could not create the object
+        ("EC-OO-CONFORMANCE", "OoConformanceChecking"),         // §2023:8.4.3.5.4 GR2–GR6 — an object-view's run-time conformance check
+        // ⛔ EC-PROGRAM-NOT-FOUND OF A program-address-identifier OPERAND: the raise site is
         // ProgramRegistry.EntryOfOperand, an unconditional fatal throw whose only switch is the carrying statement's
         // compile-time TURN state (PtrEmitter.ProgramAddressText renders `checkNotFound: true` exactly when this name
         // is enabled at the statement), so there is no ambient flag — the row gives the statement its try/catch and
         // the condition its way to a declarative. SET … TO ENTRY and a CALL argument raise it through their own
         // shapes (EmitSetEntry's in-statement selection; CobolCallException), which this catch never sees.
         ("EC-PROGRAM-NOT-FOUND", null),                         // §2023:8.4.3.13.4 GR4 — a program-address-identifier operand's locate miss
-        // FLAGGED, as every condition whose raise site runs inside the guard (kb/Work PB6353): §2023:14.9.23.4 GR5 ("If identifier-1
+        // FLAGGED, as every condition whose raise site runs inside the guard: §2023:14.9.23.4 GR5 ("If identifier-1
         // is null, the EC-OO-NULL exception condition is set to exist and execution of the INVOKE statement is terminated") and
         // GR7b (the method is not found, or its activation's resources are not available) raise only when checking is enabled
         // at the INVOKE (§2023:14.6.13.1.1). The receiver guard (CobolObject.RequireNonNull), the universal dispatch's root
@@ -517,7 +516,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // elements, and this flag is how the ACTIVATOR's half reaches the callee's __CobolInvoke, which runs
         // synchronously inside the guard. The method's half is a compile-time literal (OoEmitter.OoUnivStop).
         ("EC-OO-UNIVERSAL", "OoUniversalChecking"),             // §2023:14.9.23.4 GR7c — universal-INVOKE conformance
-        // The EC-EXTERNAL trio (kb/Work PB1138): FLAGGED for the same reason as EC-OO-UNIVERSAL — the flag IS
+        // The EC-EXTERNAL trio: FLAGGED for the same reason as EC-OO-UNIVERSAL — the flag IS
         // §2023:14.8.4.1's ACTIVATING-element half, read by every activation boundary before the activated element's
         // checking scope opens (ProgramTable.CallProgram for a CALL or function activation; the method prologue's
         // ExternalStore.DescribeAtMethodActivation for an INVOKE, §2023:14.9.23.4 GR7d). The catch arm takes the
@@ -525,54 +524,50 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         ("EC-EXTERNAL-FORMAT-CONFLICT", "ExternalFormatConflictChecking"),   // §2023:14.8.4.3
         ("EC-EXTERNAL-DATA-MISMATCH", "ExternalDataMismatchChecking"),       // §2023:14.8.4.2
         ("EC-EXTERNAL-FILE-MISMATCH", "ExternalFileMismatchChecking"),       // §2023:14.8.4.4
-        // kb/Work PB3338: FLAGGED for the same reason — Table 13's EC-FLOW-APPLY-COMMIT is the "Invocation of a runtime
+        // FLAGGED for the same reason — Table 13's EC-FLOW-APPLY-COMMIT is the "Invocation of a runtime
         // element with an APPLY COMMIT clause in effect by a runtime element for which commit and rollback is not
         // permitted", the ACTIVATING element's condition (§2023:12.4.6.3.4 GR3/GR4). The CALL's guard sets the flag, the
         // activation boundary latches it before the callee's checking scope opens (ProgramTable.CallProgram), and the
         // clause's activation raises under the latch (TransactionControl.Activate).
         ("EC-FLOW-APPLY-COMMIT", "FlowApplyCommitChecking"),
         ("EC-FLOW-SEARCH", "FlowSearchChecking"),               // §2023:14.9.39.4 GR31 — capacity SET during a SEARCH
-        ("EC-FLOW-USE", "FlowUseChecking"),                     // §2023:14.9.49.4 GR2 — a USE procedure re-entered while active (kb/Work PB368)
-        // §2023:14.9.18.4 GR6 — a GOBACK executed within the RANGE of one of THIS program's GLOBAL declaratives
-        // (kb/Work PB409). Before this row the name was a catalog entry with no raise site and no gate, so
-        // `>>TURN EC-FLOW-GLOBAL-GOBACK CHECKING ON` was accepted and wired nothing — a green compile that read
-        // as support.
+        ("EC-FLOW-USE", "FlowUseChecking"),                     // §2023:14.9.49.4 GR2 — a USE procedure re-entered while active
+        // §2023:14.9.18.4 GR6 — a GOBACK executed within the RANGE of one of THIS program's GLOBAL declaratives.
+        // The row gives the name a raise site and a gate, so `>>TURN EC-FLOW-GLOBAL-GOBACK CHECKING ON` wires the check.
         ("EC-FLOW-GLOBAL-GOBACK", "FlowGlobalGobackChecking"),  // §2023:14.9.18.4 GR6 — GOBACK in a global declarative's range
         // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 — an EXIT PROGRAM, EXIT FUNCTION or EXIT METHOD executed within the range
         // of a global declarative of the same element. A row at EVERY edition is harmless: from 2023 no statement declares the
         // name (§2023 states no rule that sets it, DialectBehavior.FlowGlobalExitIsNeverSet), so no gate ever reads it.
         ("EC-FLOW-GLOBAL-EXIT", "FlowGlobalExitChecking"),
-        // The sort-merge flow conditions (kb/Work PB349). Before these rows the three names were catalog entries
-        // with no gate, no flag and no raise site, so `>>TURN EC-FLOW-RELEASE CHECKING ON` compiled clean and
-        // wired nothing. Each rides a flag CobolSort's statement entry consults against the store's phase.
+        // The sort-merge flow conditions. Each rides a flag CobolSort's statement entry consults against the store's phase,
+        // so `>>TURN EC-FLOW-RELEASE CHECKING ON` wires the check.
         ("EC-FLOW-RELEASE", "FlowReleaseChecking"),             // §2023:14.9.32.4 GR1 — RELEASE outside its SORT's input procedure
-        // kb/Work PB3338 — the commit-and-rollback flow conditions, each read by TransactionControl at the statement's
+        // The commit-and-rollback flow conditions, each read by TransactionControl at the statement's
         // entry. (EC-FLOW-APPLY-COMMIT's row is with the activation-boundary rows above.)
         ("EC-FLOW-COMMIT", "FlowCommitChecking"),               // §2023:14.9.7.4 GR2 — COMMIT under a recursive element or a SORT/MERGE
         ("EC-FLOW-ROLLBACK", "FlowRollbackChecking"),           // §2023:14.9.36.4 GR2 — ROLLBACK under a recursive element or a SORT/MERGE
         ("EC-FLOW-RETURN", "FlowReturnChecking"),               // §2023:14.9.34.4 GR1 — RETURN outside its SORT/MERGE's output procedure
         ("EC-SORT-MERGE-RETURN", "SortMergeReturnChecking"),    // §2023:14.9.34.4 GR3 — RETURN after the at end condition in the same output procedure
-        // The sort-merge STATEMENT conditions (kb/Work PB1036). Before these rows the four names were catalog
-        // entries with no flag and no raise site, so `>>TURN EC-SORT-MERGE CHECKING ON` wired nothing and a SORT
-        // … GIVING an open file ran on with its declarative silent. Each rides a flag CobolSort consults at the
+        // The sort-merge STATEMENT conditions. Each has a flag and a raise site, so `>>TURN EC-SORT-MERGE CHECKING ON` wires the
+        // check and a SORT … GIVING an open file reaches its declarative. Each rides a flag CobolSort consults at the
         // point its rule names; when the SORT/MERGE itself raised it, VerbDisposes hands the disposition to the verb.
         ("EC-SORT-MERGE-ACTIVE", "SortMergeActiveChecking"),    // §2023:14.9.40.4 GR10/GR13, §2023:14.9.24.4 GR8 — a SORT/MERGE/RELEASE/RETURN a running procedure may not execute
         ("EC-SORT-MERGE-FILE-OPEN", "SortMergeFileOpenChecking"),// §2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7/GR12 — a USING/GIVING file already open
         ("EC-SORT-MERGE-RELEASE", "SortMergeReleaseChecking"),  // §2023:13.18.43.4 GR14/GR19, §2023:14.9.40.4 GR12b, §2023:14.9.24.4 GR7b — record size outside the SD's range
         ("EC-SORT-MERGE-SEQUENCE", "SortMergeSequenceChecking"),// §2023:14.9.24.4 GR6 — a MERGE USING file out of KEY order
-        // The Report Writer's four statement-precondition conditions (kb/Work PB326). Each rides a flag its
+        // The Report Writer's four statement-precondition conditions. Each rides a flag its
         // runtime raise site in CobolReport consults; each is Table 13 Fatal, and each leaves the verb
         // unexecuted whether or not the raise happens (the standard states every lenient outcome outright).
         ("EC-FLOW-REPORT", "FlowReportChecking"),               // §2023:14.9.49.4 GR10 — RWCS verb inside a BEFORE REPORTING range
         ("EC-REPORT-ACTIVE", "ReportActiveChecking"),           // §2023:14.9.21.4 GR2  — INITIATE of an active report
         ("EC-REPORT-INACTIVE", "ReportInactiveChecking"),       // §2023:14.9.16.4 GR7 / §2023:14.9.46.4 GR1 — GENERATE/TERMINATE of an inactive report
         ("EC-REPORT-FILE-MODE", "ReportFileModeChecking"),      // §2023:14.9.21.4 GR3  — INITIATE with the connector not open OUTPUT/EXTEND
-        // kb/Work PB1130 — a sum counter's size error (§2023:13.18.54.4 GR3, at the GENERATE that adds) and the presentation
+        // A sum counter's size error (§2023:13.18.54.4 GR3, at the GENERATE that adds) and the presentation
         // of a counter whose size error indicator is set (GR4, at the GENERATE / TERMINATE that prints it). Unlike its
         // four neighbours the lenient outcome is not "the verb does nothing": the counter keeps the ADD-with-SIZE-ERROR
         // result and the printable item is spaces, whether or not the raise happens.
         ("EC-REPORT-SUM-SIZE", "ReportSumSizeChecking"),        // §2023:13.18.54.4 GR3 / GR4 — overflow of a sum counter
-        // kb/Work PB1305 — a VARYING FROM/BY expression that evaluates to a noninteger value, raised by the compose of
+        // A VARYING FROM/BY expression that evaluates to a noninteger value, raised by the compose of
         // the line that carries the counter (the GENERATE / TERMINATE that prints it). The lenient outcome is GR5's
         // undefined print-line content: the counter takes the value's integer part.
         ("EC-REPORT-VARYING", "ReportVaryingChecking"),         // §2023:13.18.64.4 GR5 — VARYING clause expression noninteger
@@ -582,8 +577,8 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         ("EC-LOCALE-INVALID-PTR", "LocaleInvalidPtrChecking"), // §2023:14.9.39.4 GR21 — SET LOCALE through a pointer that holds no saved locale
         ("EC-LOCALE-INCOMPATIBLE", "LocaleIncompatibleChecking"),// §2023:8.8.4.2.11 / L6 — a locale comparison over an ill-formed operand
         ("EC-LOCALE-INVALID", "LocaleInvalidChecking"),        // §2023:8.2.1 — a locale operation over incomplete locale content (no culture data)
-        ("EC-LOCALE-SIZE", "LocaleSizeChecking"),              // §2023:13.18.40.5 GR14 b — locale editing truncated a non-zero, non-suppressed character (PB64 T6)
-        // ⛔ THE EC-SIZE FAMILY FOR NON-ARITHMETIC STATEMENTS (kb/Work PB75). §2023:14.7.5: the size error condition "may
+        ("EC-LOCALE-SIZE", "LocaleSizeChecking"),              // §2023:13.18.40.5 GR14 b — locale editing truncated a non-zero, non-suppressed character
+        // ⛔ THE EC-SIZE FAMILY FOR NON-ARITHMETIC STATEMENTS. §2023:14.7.5: the size error condition "may
         // occur as a result of … the evaluation of an arithmetic expression" — a condition, a function argument, a
         // subscript, an INVOKE argument — and without a SIZE ERROR phrase the level-3 EC-SIZE-* "is set to exist,
         // and processing proceeds as specified in 14.6.13.1.3". The raise sites are unconditional throws of
@@ -592,13 +587,13 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // (#7). ARITHMETIC statements are EXCLUDED below (IArithmeticStatement): EmitArith owns their §2023:14.7.5 shape
         // (phrase, EC-SIZE handling, fatal default) and a second guard would dispatch the same condition twice.
         ("EC-SIZE-OVERFLOW", null),                             // §2023:14.7.5 cases 5/7 — an intermediate past its range
-        ("EC-SIZE-UNDERFLOW", null),                            // §2023:14.7.5 cases 5/7 — a nonzero intermediate nearer to zero than its range (kb/Work PB4092: the row was missing, so the condition the checked binary64 operators raise reached no declarative)
+        ("EC-SIZE-UNDERFLOW", null),                            // §2023:14.7.5 cases 5/7 — a nonzero intermediate nearer to zero than its range (the row lets the condition the checked binary64 operators raise reach a declarative)
         ("EC-SIZE-ZERO-DIVIDE", null),                          // §2023:14.7.5 case 2 — a zero divisor
         ("EC-SIZE-EXPONENTIATION", null),                       // §2023:14.7.5 case 1 — the exponentiation rules violated
         // The EC-SIZE family's one RUN-TIME reader is the report compose a GENERATE or TERMINATE runs, compiled outside
         // every statement: those two statements alone carry it there (ExceptionState.SizeOverflowChecking,
         // SizeUnderflowChecking and SizeTruncationChecking, one per name — EcState.SizeCheckRows), through this same
-        // OpenGateFlags scope (ReportWriterEmitter.EmitPresenting, kb/Work PB4031, PB4092) — every other render and store
+        // OpenGateFlags scope (ReportWriterEmitter.EmitPresenting) — every other render and store
         // selects its kernel at compile time. These rows stay null-flagged.
         ("EC-SIZE-TRUNCATION", null),                           // §2023:14.7.4.3 GR7 / §2023:11.9.11.2 GR3d — a PROHIBITED-inexact intermediate
     ];
@@ -609,7 +604,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// a method prologue, a generated <c>__CobolInvoke</c> — and never by an <c>ExceptionEngine …Error</c> helper.
     /// Derived from <see cref="Binding.Model.ExternalConditions.Names"/> so a fourth checkable EC-EXTERNAL name
     /// joins by construction; <c>ExceptionRaiseHelperDriftTests</c> exempts exactly these from the helper census and
-    /// asserts the EC-EXTERNAL flags' boundary reader instead (kb/Work PB1138).</summary>
+    /// asserts the EC-EXTERNAL flags' boundary reader instead.</summary>
     internal static readonly IReadOnlySet<string> ActivatingHalfGates =
         new HashSet<string>([.. Binding.Model.ExternalConditions.Names, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
 
@@ -620,7 +615,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     {
         // The fatal ambient gates enabled at this statement: intrinsic calls / ref-mod render inline inside
         // arbitrary expressions, so the guard wraps the STATEMENT and the runtime error sites consult the flag(s).
-        // An ARITHMETIC statement owns its EC-SIZE family (EmitArith — kb/Work PB75), so those gates skip it.
+        // An ARITHMETIC statement owns its EC-SIZE family (EmitArith), so those gates skip it.
         bool arithmetic = ec.Inner is IArithmeticStatement;
         var gates = FatalAmbientGates
             .Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)
@@ -635,26 +630,26 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // ⇒ the actual __af.EcName drives the status/dispatch.
         string ecExpr = gates.Count == 1 ? CsLiteral(gates[0].Ec) : $"__af{id}.EcName";
         string nameTest = string.Join(" || ", gates.Select(g => $"__af{id}.EcName == {CsLiteral(g.Ec)}"));
-        // save / set / RESTORE — never reset (kb/Work PB891); the null-flag gates set nothing, so they open no scope.
+        // save / set / RESTORE — never reset; the null-flag gates set nothing, so they open no scope.
         using (OpenGateFlags([.. gates.Where(g => g.Flag is not null).Select(g => g.Flag!)]))
         {
             using (w.Block("try"))
                 statements.EmitStatement(ec.Inner);
             // `!Dispatched`: a condition an INNER statement's guard already processed passes through to the boundary
-            // (§2023:14.6.13.1.3 #7) — one dispatch per raise, not one per nesting level (kb/Work PB75).
+            // (§2023:14.6.13.1.3 #7) — one dispatch per raise, not one per nesting level.
             using (w.Block($"catch (CobolFatalException __af{id}) when (!__af{id}.Dispatched && ({nameTest}))"))
             {
                 // §2023:14.6.13.1.1: "If checking for an exception condition is enabled and an exception status indicator
                 // is set … the last exception status is set to indicate that exception condition." The guard only
                 // exists where checking IS enabled, so the status is set here unconditionally. The §2023:15.32.3 RV2 /
-                // §2023:15.30.3 RV2 operands come from the AMBIENT statement context (kb/Work R14 — EmitChecked entered
+                // §2023:15.30.3 RV2 operands come from the AMBIENT statement context (EmitChecked enters
                 // it with exactly the WITH-LOCATION names, so an uncovered name answers r1's spaces): one channel
-                // for every raise site, in place of the per-site (stmt, loc) literals this call used to bake.
+                // for every raise site, in place of per-site (stmt, loc) literals.
                 w.Line($"{RuntimeApi.Access.ExceptionStateSet}({ecExpr}, true);");
                 // Terminate by RETHROWING the caught condition (its runtime subtype and message intact), marked
                 // dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition the SORT/MERGE
                 // statement raised itself is the verb's to dispose of — the statement is terminated and execution
-                // continues after it (VerbDisposes; kb/Work PB1036), so on that guard the fatal default applies only
+                // continues after it (VerbDisposes), so on that guard the fatal default applies only
                 // to an unmarked condition.
                 EmitSelection(ecExpr, $"{{ __af{id}.Dispatched = true; throw; }}",
                     fatalWhen: VerbDisposes(ec.Inner, ctx.Data.DialectLevel) ? $"!__af{id}.RaisedBySortMerge" : null);
@@ -668,12 +663,12 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// True for a SORT or MERGE statement's guard, whose catch then disposes of every condition the runtime marked
     /// <c>RaisedBySortMerge</c> by the verb: the applicable declarative runs, the statement is terminated and
     /// execution continues after it — the reading <c>__IoCheckEc(…, __verbRule: true)</c> applies to the implicit
-    /// transfers' I-O statuses (docs/CONFORMANCE.md §3 D-SMA; kb/Work PB993). The mark, not the exception-name,
+    /// transfers' I-O statuses (docs/CONFORMANCE.md §3 D-SMA). The mark, not the exception-name,
     /// decides, because the rule keys on the statement that EXECUTED: <c>CobolSort</c> sets it on whatever its
     /// statement entries raise (an EC-SORT-MERGE-* condition, an EC-LOCALE-* one from a locale-collated key), while a
     /// condition from a statement of an input or output procedure — or the same EC-SORT-MERGE names raised by a
     /// RELEASE or RETURN — arrives unmarked and keeps 5)/7).
-    /// <para>⛔ ONLY FROM 2023 (kb/Work PB5612; VCR row 7.133, <see cref="DialectBehavior.SortMergeStatementDisposesItsFatalConditions"/>):
+    /// <para>⛔ ONLY FROM 2023 (VCR row 7.133, <see cref="DialectBehavior.SortMergeStatementDisposesItsFatalConditions"/>):
     /// §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such item — a fatal exception condition runs the applicable declarative
     /// and "If execution of the declarative completes normally the execution of the run unit is terminated abnormally", so at
     /// <c>--std 2002</c> and <c>2014</c> the SORT/MERGE guard keeps the general fatal disposition like every other statement's.
@@ -706,7 +701,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             // A FATAL exception-name raised with checking off is the §2023:14.6.13.1.3 GR8 implementor choice — this
             // implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive). Nothing is raised
             // (§2023:14.6.13.1.1), so the stop is the runtime's one unchecked abort, which names no condition an enclosing
-            // or activating statement guard could select (kb/Work PB6298 review R1-1).
+            // or activating statement guard could select.
             w.Line($"throw {RuntimeApi.Access.ExceptionStateRaiseNotEnabled}({CsLiteral(r.EcName)});   // checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)");
             return true;
         }
@@ -723,7 +718,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
 
     /// <summary>Emit RESUME (ISO §2023:14.9.33.4). Returns true when the statement UNCONDITIONALLY unwinds (the
     /// caller then treats it as a transfer out of the paragraph case), false when GR1 can make it a CONTINUE.
-    /// <para>⛔ GR1 IS A RUN-TIME QUESTION, ASKED HERE AND ANSWERED BY THE SAME ARRAY GOBACK USES (kb/Work PB1160):
+    /// <para>⛔ GR1 IS A RUN-TIME QUESTION, ASKED HERE AND ANSWERED BY THE SAME ARRAY GOBACK USES:
     /// "If the RESUME statement is executed within the scope of execution of a global declarative, it is the
     /// equivalent of the execution of a CONTINUE statement." A declarative may PERFORM a LOCAL declarative or any
     /// other procedure (§2023:14.9.49.3 SR4), so a RESUME that SR2 let through statically can still be executed while a
@@ -734,7 +729,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// unconditional unwind, byte-identical to before. The RESUME was EXECUTED even when it continues, so the
     /// declaratives of THIS program that are open have not completed normally (§2023:14.6.13.1.2 1: "a RESUME … that is
     /// specified in this … program is executed") — the no-op arm marks their activation records, and the declarative
-    /// falls off its end as <see cref="DispatchResult.NotNormal"/> (kb/Work PB1122 Task B).</para></summary>
+    /// falls off its end as <see cref="DispatchResult.NotNormal"/>.</para></summary>
     public bool EmitResume(BoundResume r)
     {
         string signal = r.TargetPc == DispatchResult.ResumeNext
@@ -744,7 +739,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             ? "RESUME AT NEXT STATEMENT (§2023:14.9.33.4 GR2)"
             : "RESUME AT procedure-name ≡ GO TO (§2023:14.9.33.4 GR3)";
         // The statements that enclose this RESUME in its declarative are abandoned by the unwind, and the after-statement debugging
-        // sections they owe run first, on the arm that unwinds (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c, kb/Work PB4857).
+        // sections they owe run first, on the arm that unwinds (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c).
         string owed = dispatch.OwedBeforeTransferText();
         if (ctx.Element.InGlobalDeclarativeRangeTest is not { } inGlobalRange)
         {
@@ -762,7 +757,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <summary>Is <paramref name="ec"/> enabled for the statement being emitted? The general form of
     /// <see cref="EnabledSizeNames"/> — an emitter needs it whenever a rule's SHAPE (not merely a raise) depends
     /// on checking being on, so that the checking-off output stays byte-identical. §2023:14.7.6's CORRESPONDING
-    /// deferral region is the first such caller (kb/Work PB230).</summary>
+    /// deferral region is the first such caller.</summary>
     public bool Enabled(string ec) =>
         ecState.Info?.Enabled.Any(p => string.Equals(p.Ec, ec, StringComparison.Ordinal)) ?? false;
 
@@ -869,7 +864,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         var keys = self ?? (ctx.UnitType is { } unitType ? new ModuleType(unitType) : null);
         var body = new List<EmitStmt>();
         // The tiers in GR3's order, source order within each; the tier is the bound entry's and the test is the one
-        // renderer's that the PERFORM Format-3 WHEN matcher shares (§2023:14.9.28.4 GR17; kb/Work PB2723).
+        // renderer's that the PERFORM Format-3 WHEN matcher shares (§2023:14.9.28.4 GR17).
         foreach (var tier in Enum.GetValues<ExceptionSelectionTier>())
         {
             bool any = false;
@@ -909,15 +904,14 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// or a subclass; only if none qualifies does "all of the USE statements in the source element are analyzed
     /// again" and b) scan for an <i>interface-name-1</i> entry the object's IMPLEMENTS clause references. A
     /// single interleaved pass would let an EARLIER interface entry beat a LATER class entry, which GR14 orders
-    /// the other way round (kb/Work PB365 — before it, pass b) did not exist at all and the interface
-    /// alternative was rejected at bind).</para>
+    /// the other way round.</para>
     /// <para>Each pass renders its alternative's OWN CENSUS of emitted C# types as one <c>is</c> or-pattern:
     /// ONE COBOL name is not ONE C# type. GR14 a) selects when the exception object "is a factory object or
     /// instance object of object-class-name-1 or of a subclass of object-class-name-1" — ONE clause naming BOTH
     /// object kinds, and a COBOL class is emitted as TWO DISJOINT C# hierarchies (the instance class and its
     /// sibling <c>__FACTORY_…</c> singleton, each rooted at its base's corresponding half) — so its census is
     /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>; testing only the instance name selected NO
-    /// declarative for any factory exception object, silently (kb/Work PB366). GR14 b)'s "described with an
+    /// declarative for any factory exception object, silently. GR14 b)'s "described with an
     /// IMPLEMENTS clause that references interface-name-1" is §2023:11.8.4 GR2 (instance objects) / §2023:11.4.4 GR2
     /// (factory objects) as a CLOSURE — the direct IMPLEMENTS, plus anything an implemented interface inherits,
     /// plus anything an inherited class implements — and the emitter renders each emitted HALF of a class with
@@ -967,7 +961,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// interface-pass scaffolding at all (MEASURED: its whole selector is the GR14 a) banner, one <c>is</c>
     /// test and the tail). Each entry's test is one type pattern per census class, joined by <c>or</c> (rule B13), each typed by
     /// <see cref="CarrierTypes.OfClass"/>: the object classes and interfaces the module declares as text (<see cref="EmitModule.OoTypes"/>), and the standard
-    /// class BASE's halves, which are the runtime's types (kb/Work PB6909 review R1-1). <paramref name="run"/> returns declarative <c>i</c>'s selection, the
+    /// class BASE's halves, which are the runtime's types. <paramref name="run"/> returns declarative <c>i</c>'s selection, the
     /// <c>return __RunUse(…);</c> of the selector's placement.</summary>
     private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<ClassRef>?> census, string banner,
         EmitBuilder b, EmitType obj, Func<int, EmitStmt> run, List<EmitStmt> body)
@@ -990,7 +984,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// behind the F1 tiers, and the fatal-status default (status 3x/4x/7x/9x + enabled checking → abnormal
     /// termination unless a RESUME redirected — §2023:9.1.13.1 / §2023:14.9.49.4 GR12c; checking off keeps today's
     /// continue-on-error behavior, scout hazard H6), which a SORT/MERGE implicit transfer suppresses with
-    /// <c>__verbRule</c> (§2023:14.6.13.1.3 GR2 — kb/Work PB993). Returns the resume action, -1 when a procedure completed
+    /// <c>__verbRule</c> (§2023:14.6.13.1.3 GR2). Returns the resume action, -1 when a procedure completed
     /// normally, or -3 when none applied. A program class's member is returned as a node; an OO unit's is written as text and null returned.</summary>
     public MethodDecl? EmitIoCheckEc(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
     {
@@ -1033,7 +1027,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         var body = new List<EmitStmt>
         {
             b.LocalDecl(stLocal, b.Call(RuntimeRefs.CobolFile.Status, null, File())),
-            // ⛔ THE RAISED NAME COMES FROM THE RUNTIME, NOT FROM THE STATUS ALONE (kb/Work PB526). §2023:9.1.13.1's
+            // ⛔ THE RAISED NAME COMES FROM THE RUNTIME, NOT FROM THE STATUS ALONE. §2023:9.1.13.1's
             // status→EC correspondence is the DEFAULT and covers every EC-I-O condition reached through a status;
             // §2023:13.18.34.4 GR6b 2 NAMES EC-I-O-LINAGE, for which no status value exists, so the connector
             // carries the name and CobolFile.IoConditionName is the one place the two are combined.
@@ -1052,7 +1046,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // PERFORM's WHEN, the USE declarative) apply only "If the END-OF-PAGE phrase is not specified".
         // The condition is still SET above (a)), so EXCEPTION-STATUS names it inside the phrase. __atEnd
         // carries the statement's own condition phrase — AT END on a READ, END-OF-PAGE on a WRITE; no
-        // statement has both (kb/Work PB854).
+        // statement has both.
         var warning = b.NewLocal("__w", @int);
         bool f3Dispatch = decls.Any(d => d.EcEntries is not null);
         EmitStmt SelectWarning() =>
@@ -1069,8 +1063,8 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             SelectWarning(),
             b.Commented(b.Return(b.Call(RuntimeRefs.DispatchResult.ForHandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 2)/3): no NOT phrase"))));
         // The statement's ON EXCEPTION phrase is its own handler for EVERY unsuccessful family (§2023:14.9.10.4
-        // GR20c — DELETE FILE): the level-3 EC is ALREADY set above (GR20b — the old emitter skipped this
-        // whole hook, leaving EXCEPTION-STATUS stale inside imperative-statement-3, kb/Work PB141), and
+        // GR20c — DELETE FILE): the level-3 EC is ALREADY set above (GR20b), so EXCEPTION-STATUS is
+        // current inside imperative-statement-3, and
         // only the declarative dispatch and the fatal default are suppressed, exactly like the AT END /
         // INVALID KEY suppressions below.
         body.Add(b.If(Param(3, "__onExc", flag), b.Block(ReturnNormal())));
@@ -1085,7 +1079,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // The F1 file-name and open-mode tiers come from the ONE UseTierEmitter that __IoCheck and
         // __RunGlobalUse also use, so the EC-model arm cannot drift from the plain one. `__sel == -3` is
         // this arm's OWN precondition (nothing selected yet), never an edition condition: both tiers are
-        // edition-invariant, and the determination is written on UseTierEmitter (kb/Work PB344).
+        // edition-invariant, and the determination is written on UseTierEmitter.
         List<EmitStmt> UseTiers()
         {
             var tiers = new List<EmitStmt>(UseTierEmitter.EmitScopeTiers(b, decls, File, self ?? (ctx.UnitType is { } t ? new ModuleType(t) : null),
@@ -1094,7 +1088,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 NoHandlerYet));
             if (f3Dispatch)
             {
-                // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)
+                // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope
                 // an OO class's __EcDispatch is a member of a class with no type declaration, so its call stays text (plan r2 package 6-1, which declares the OO class; kb/Work PB6908 decision 6)
                 EmitStmt select = self is null ? Text("__sel = __EcDispatch(__ec!, __f);")
                     : b.Do(b.Store(b.LocalAt(selLocal), b.Call(Own("__EcDispatch", [str, str]), b.Load(b.ThisAt(self)), Ec(), File())));
@@ -1121,7 +1115,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         else body.AddRange(UseTiers());
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, Sel()), b.Block(b.Return(Sel()))), "RESUME redirected/suppressed (§2023:14.9.33)"));
         // §2023:14.6.13.1.3 GR3 sends a fatal EC-I-O condition on to "the following rules", so 6)'s automatic propagation
-        // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON (kb/Work PB1119).
+        // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON.
         if (ctx.Element.Propagation is { } propagation)
         {
             var unhandled = b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), NotVerbRule()), Fatal());
@@ -1136,7 +1130,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // ⛔ §2023:14.6.13.1.3 GR2 PRECEDES 5) and 7): "If the executed statement is a MERGE or SORT statement, then
         // the rules for those statements apply." A SORT/MERGE implicit transfer passes __verbRule, and the fatal
         // disposition is then the verb's own (SortEmitter.EmitTransferDisposition — terminate the statement,
-        // bypass the file, or continue), never the run-unit termination below (kb/Work PB993).
+        // bypass the file, or continue), never the run-unit termination below.
         var stmt = Param(6, "__stmt", str);
         var detail = b.Concat(b.Constant(str, "I-O status "), St(), b.Constant(str, " on "), File(),
             b.Conditional(b.IsNull(stmt), b.Constant(str, ""), b.Concat(b.Constant(str, " ("), Param(6, "__stmt", str), b.Constant(str, ")"))));
@@ -1146,7 +1140,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // Normal = a qualifying procedure ran and completed normally; NoHandler = none qualified (HookNoProcedure). The two
         // are the same to every explicit I-O statement (both fall through) but not to the SORT/MERGE implicit
         // transfers, whose rules turn on "an applicable USE procedure that completes normally" (§2023:14.9.24.4
-        // GR7 a), GR12 a)/b)) — kb/Work PB993.
+        // GR7 a), GR12 a)/b)).
         body.Add(b.Return(Sel()));
         var block = b.Block([.. body]);
         ImmutableArray<ParameterDecl> parameters =
@@ -1180,7 +1174,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
 
     /// <summary>The declaration modifier of a generated selection member: a class MEMBER for a program (and the
     /// class-level funnels of a COBOL class), a LOCAL FUNCTION inside an OO method whose own declaratives or
-    /// Format-3 PERFORM give it method-scoped selection (kb/Work PB1010; design SSOT §9.10) — a local function
+    /// Format-3 PERFORM give it method-scoped selection (design SSOT §9.10) — a local function
     /// of the same name shadows the class member, so every raise site in the method's body reaches the method's
     /// OWN selection (§2023:14.9.49.4 GR3/GR4 a)) with no second spelling of the call.</summary>
     internal static string MemberMod(bool asLocal) => asLocal ? "" : "private ";
@@ -1212,7 +1206,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// Matcher, emitted inline where the F3 PERFORM statement is (so a method-local <c>__RunF3</c> is in scope).
     /// ONE return path for imp-2 AND imp-3: GR17 and GR19 hand control to GR20, and so does GR18 (its second sentence,
     /// whose cross-reference to the RAISE clause is the standard's misprint for GR20, which names "General rules 17, 18, and 19";
-    /// docs/CONFORMANCE.md §3, kb/Work PB438) - the composer returns <c>Normal</c> and the raise site's guard continues
+    /// docs/CONFORMANCE.md §3) - the composer returns <c>Normal</c> and the raise site's guard continues
     /// after the raiser (nonfatal) or terminates (fatal), whichever handler ran.</summary>
     public static void EmitRunF3(CodeWriter w, bool asLocal)
     {
@@ -1224,7 +1218,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             // be done at runtime, and not only by binding the handler bodies under a disabled TurnState: the ambient
             // gates are set by the guard around the RAISING statement, and this composer is called from inside that
             // guard. It is done by __RunUse, which opens the all-off checking scope for EVERY procedure it runs
-            // (kb/Work PB891) — a second push here would be a second realization of the same window.
+            // — a second push here would be a second realization of the same window.
             w.Line("int __a = __RunUse(__u, __pc, __pc);   // imp-2 / imp-3 (a single-pc synthetic handler range)");
             w.Line($"if (__a == {RuntimeApi.Access.DispatchResultNormal} && __cpc >= 0) __a = __RunUse(__cu, __cpc, __cpc);   // WHEN COMMON (imp-4, GR19); ResumeNext short-circuits");
             w.Line("return __a;");

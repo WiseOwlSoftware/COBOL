@@ -213,8 +213,8 @@ internal sealed record ElementEmissionScope(
     /// <summary>ISO §2023:14.9.18.4 GR6's run-time question, rendered — "is one of THIS program's GLOBAL declarative
     /// procedures currently activated and not yet returned", i.e. is the executing statement within its RANGE —
     /// or null when the element declares no GLOBAL declarative and the test can never be true.
-    /// <para>⛔ IT IS THE SAME ARRAY §2023:14.9.49.4 GR2's re-entrancy guard uses, and that is the point (kb/Work
-    /// PB409): "within the range of a declarative procedure" is a DYNAMIC relation — a declarative may PERFORM
+    /// <para>⛔ IT IS THE SAME ARRAY §2023:14.9.49.4 GR2's re-entrancy guard uses, and that is the point:
+    /// "within the range of a declarative procedure" is a DYNAMIC relation — a declarative may PERFORM
     /// arbitrary procedures — so no bind-time "is this paragraph inside a declarative" test can answer it, and
     /// <c>__RunUse</c> already maintains exactly the activated-and-not-yet-returned flag the rule asks for.
     /// "Specified in the same program as the GOBACK statement" comes free: the array is per program instance,

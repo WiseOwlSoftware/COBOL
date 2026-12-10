@@ -6,9 +6,9 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE DEFINITION OF WHAT A SOURCE ELEMENT SAYS OF AN EXTERNAL RECORD, as the run unit compares it (kb/Work PB5996): the
+/// ⛔ THE ONE DEFINITION OF WHAT A SOURCE ELEMENT SAYS OF AN EXTERNAL RECORD, as the run unit compares it: the
 /// run time's own <see cref="ExternalRecordDescriptor"/>, composed here and nowhere else, whose one agreement rule
-/// (<see cref="ExternalRecordDescriptor.Disagreement"/>) both checks ask (kb/Work PB6605). Two checks read it:
+/// (<see cref="ExternalRecordDescriptor.Disagreement"/>) both checks ask. Two checks read it:
 /// the compile-time agreement of the descriptions in one compilation group (<see cref="ExternalRecordDescriptionRules"/>,
 /// COBOL7735) and the run-time registration each describer makes at its activation entry
 /// (<see cref="CallExternalBacking.Descriptor"/>, rendered by <c>OoEmitter.ExternalDescribes</c> and compared by
@@ -41,7 +41,7 @@ internal static class ExternalRecordDescription
     /// its rule 6).</summary>
     public static bool DefinesItsSize(CallExternalBacking backing) => !RecordLayout.IsVariableLengthRecord(backing.Record);
 
-    /// <summary>⛔ THE VALUE-IDENTITY KEY OF A RECORD NAME'S VALUE CLAUSE (kb/Work PB1236). §2023:13.18.22.4 GR6 compares the
+    /// <summary>⛔ THE VALUE-IDENTITY KEY OF A RECORD NAME'S VALUE CLAUSE. §2023:13.18.22.4 GR6 compares the
     /// specification, and a literal's CHARACTERS are its content: "ABCD" and "abcd" are two different VALUE clauses. Only the
     /// WORDS of the clause are case-insensitive — a figurative constant's keyword (SPACE / space, ALL, the N / B / X literal
     /// prefix) and a hexadecimal literal's digits (X"4a" is X"4A") — so those are folded and a quoted literal's text is kept

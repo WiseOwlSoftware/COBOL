@@ -277,7 +277,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         // B7 (kb/Work PB6906): the value is no null literal (CS8119: a switch on null has no type); every section has a case label (CS1513); a constant case is a
         // non-null string (CS0029; the tree's switch is by ordinal equality) and names one section (CS0152); a guard is a bool (CS0029) and no constant expression of C#
         // (ECMA-334 clause 12.23: `true`, `true && true`, `1 == 1`, `"a" == "a"`), since a guard C# folds to true takes every value and it refuses each later case as
-        // unreachable (CS8120; review R1-3). Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
+        // unreachable (CS8120). Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
         if (n.Value is Constant { Value: null }) Report(n, "B7: a string switch's value is the null literal");
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var section in n.Sections)
@@ -356,7 +356,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         else if (n.Value is { } lambdaValue)
         {
             var type = Value(lambdaValue);
-            // B4: a lambda's value is of its delegate's return type, by the runtime's metadata (PB6882 review R1-3)
+            // B4: a lambda's value is of its delegate's return type, by the runtime's metadata
             if (_isLambda && _lambdaReturn is { } expected)
             {
                 if (expected == "void") Report(n, "B4: a lambda of a void delegate returns a value");
@@ -376,7 +376,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    /// <summary>B6 (kb/Work PB6902 review R1-2): <c>throw;</c> stands in a catch body (CS0156; a lambda's body is its own, so a catch around a lambda does not count), and no finally
+    /// <summary>B6: <c>throw;</c> stands in a catch body (CS0156; a lambda's body is its own, so a catch around a lambda does not count), and no finally
     /// stands between it and its nearest catch (CS0724). A fragment's surrounding text may hold the catch, but never undoes a finally the nodes state.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Rethrow n)
     {
@@ -386,7 +386,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    /// <summary>B6 (kb/Work PB6902 review R1-2): a try has a catch or a finally (CS1524); each catch type is <c>System.Exception</c> or a class derived from it, by the runtime's
+    /// <summary>B6: a try has a catch or a finally (CS1524); each catch type is <c>System.Exception</c> or a class derived from it, by the runtime's
     /// metadata (CS0155); and no catch follows an earlier catch with no filter of its type or a base of it, which would catch everything it does first (CS0160). The catch
     /// variable's type and the filter's are the type rules every value is held to.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Try n)
@@ -569,7 +569,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return type;
     }
 
-    /// <summary>D11 over the type of an expression, a value's or a statement expression's: no type argument annotates a value type (PB6882 review R1-4).</summary>
+    /// <summary>D11 over the type of an expression, a value's or a statement expression's: no type argument annotates a value type.</summary>
     private void TypeArguments(EmitExpr expr, EmitType type)
     {
         if (EmitDeclarationChecker.NullableValueArgument(_types, type) is { } annotated) Report(expr, EmitDeclarationChecker.NullableValueArgumentMessage(annotated, $"the value's type {T(type)}"));
@@ -1022,8 +1022,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// <summary>B9 (kb/Work PB6908): a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
     /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call. A module type no
     /// declaration of this module states (a fragment's) is refused too: it may be a record struct (CS0037); an object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object
-    /// class or interface, written as text or imported, kb/Work PB6912, PB6927) is a reference. The operand is a value: not the null literal (CS8117), and no
-    /// lambda or method group, which C# refuses as the operand of <c>is</c> (CS0837; review R1-4).</summary>
+    /// class or interface, written as text or imported) is a reference. The operand is a value: not the null literal (CS8117), and no
+    /// lambda or method group, which C# refuses as the operand of <c>is</c> (CS0837).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(IsNull n)
     {
         var type = Value(n.Operand);
@@ -1076,9 +1076,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
         EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)", ofLambda: true);
-        // D12 (kb/Work PB6906): a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
+        // D12: a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
         foreach (var p in n.Parameters.Where(p => p.IsParams)) Report(n, $"D12: the lambda's parameter '{p.Name}' is a parameter array");
-        // B4 (PB6882 review R1-3): the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
+        // B4: the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
         var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
         if (signature is null) Report(n, $"B4: the lambda's delegate type {T(n.DelegateType)} is no runtime delegate");
         else if (!n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)).SequenceEqual(signature.Value.Parameters))
@@ -1086,7 +1086,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
             lambdaReturn: signature?.Return, ooTypes: _ooTypes);
         // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
-        // kb/Work PB6912 review R1-1: a lambda of an inner environment reads an outer one's variable)
+        // a lambda of an inner environment reads an outer one's variable)
         foreach (var captures in _environments.Values)
             foreach (var field in captures.Fields.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
         body.CheckBody(n.Body);
