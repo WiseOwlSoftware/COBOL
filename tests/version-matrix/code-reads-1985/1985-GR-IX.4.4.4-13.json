@@ -83,12 +83,5 @@
    "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UncoveredFatalStatusRule: the rule text cited for an uncovered fatal status (IoStatus1985.CriticalStatusRule at 85, §2023:9.1.13.1 later); message only, no behaviour"
   ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite",
-   "to": "src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite",
-   "digest": "366968234b175201cec62bce105485a7ac2b8c80836300bbcc591fce6af5c1e9"
-  }
- ]
+ }
 }

@@ -92,7 +92,7 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#IsFileSizeLimit",
    "to": "src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsFileSizeLimit",
-   "digest": "854645933223643d78ad826b5fddada3364cc1b31915ddeb3fe7a5088de40532"
+   "digest": "d3a938e839022c43f2898df22da5eecf123cb4909dc7a913eccbba910df20472"
   }
  ]
 }

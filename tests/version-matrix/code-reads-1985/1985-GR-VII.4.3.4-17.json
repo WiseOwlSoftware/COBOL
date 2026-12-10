@@ -84,12 +84,12 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite",
    "to": "src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite",
-   "digest": "366968234b175201cec62bce105485a7ac2b8c80836300bbcc591fce6af5c1e9"
+   "digest": "004e2dd1e6cf89d1c2f5733e5f5ddde38ea44fa4371a63cc93144d4a389afb58"
   },
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#Probe",
    "to": "src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#Probe",
-   "digest": "b8e490e0cf481158f574d1d44d19b52cd57007eac676a119fffb1926f06bd885"
+   "digest": "70a5a7ddc81dbf2df0943d9df9987147ccd6b1d7411c181b409a2dd005133ab5"
   }
  ]
 }

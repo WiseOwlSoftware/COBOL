@@ -106,7 +106,7 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#AtEnd",
    "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
-   "digest": "2de7aa3d112e79730ffda4f4dab72b55bbd981d09cfb26fc63dda9a755beef34"
+   "digest": "b71594bf4fc2d9f9e1f917e605094b6787145ba3a97ea0cb4c93ecaf158a68e6"
   }
  ]
 }
