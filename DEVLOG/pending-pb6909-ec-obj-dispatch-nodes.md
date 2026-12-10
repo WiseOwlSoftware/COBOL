@@ -1,0 +1,39 @@
+## PB6909: the exception-object selector as emit-tree nodes, with a type pattern and an or-pattern
+
+**Note:** kb/Work PB6909 (decision, architecture), wave 20262435 group F. No conformance row moves (`closes_rows: []`).
+
+**Re-probe.** On base 518ff2a195 the Format-4 selector of §2023:14.9.49.4 GR14 was still text: `pb365_use_eo_interface_two_pass`
+(compiled with `--source-format free --emit-csharp`) printed `if (__obj is CY365 or __FACTORY_CY365) return __RunUse(1, 1, 1);` and
+`if (__obj is IZ365) return __RunUse(0, 0, 0);` from `CodeWriter` lines.
+
+**The first blocker had already been met.** The note waited for the OO units to declare their classes as `TypeDecl`s. kb/Work PB6912
+and PB6927 had since given the module `EmitModule.OoTypes`, which lets a `ModuleType` name an object class or interface the OO
+emitter writes as text. Both GR14 censuses are subsets of that list.
+
+**The second blocker, the pattern node.** `TypePattern` and `OrPattern` join `EmitPattern`, with builder methods and C# printer arms.
+An `or` that is an operand of `and` prints in parentheses, because C# binds `and` tighter. The new body rule B13 holds a type
+pattern to an `isinst` of an object reference against a reference type (CS8121, CS8116; ECMA-335 III.4.6). It sits in
+`EmitDeclarationChecker.Rules`, in `PropertyRules` (`MethodDecl.Body`) and in DESIGN-emit-tree.md's B table, with planted defects
+B13, B13b and B13c.
+
+**The selector.** `EcEmitter.EmitObjDispatchSelector` now returns a `MethodDecl` for a program class, the way `EmitDispatchSelector`
+does, and `DispatchEmitter.EmitUseMachinery` takes it as a member. An OO method's local function and an OO class's member get the
+same nodes behind their text header. The emitted C# changes only in layout: each test is now a braced block, and the tail is
+`return -3;`.
+
+**Two defects the conversion exposed, both fixed.** `EmitBodyChecker.ForFragment` did not receive the module's `OoTypes`, so a
+fragment could not name an object type as a reference. `ProgramEmitter.Emit`'s class-only path called `ToModule` with no `OoTypes`
+at all. `MethodSelectionScopeDriftTests` found the second one when a class-only compilation threw `EmitTreeCheckException` (B13 on
+`MSSEX`). Both returns now pass the one list.
+
+**Tests.** New: `TypePatternTests` (the shapes are clean and compile, an `or` under `and` is parenthesized, and `OoTypes` is admitted
+in a body and in a fragment), plus B13, B13b and B13c in `EmitDeclarationRulesTests` (B13 is held to CS8121). Changed:
+`Format4UseObjectSelectorDriftTests.Selector` now reads the body up to the tail's comment, because each test is a braced block.
+Unit, Lowering.Tree plus the EcEmitter drift classes plus the selector tests: `Passed! - Failed: 0, Passed: 457`. Conformance suite,
+OO/EC/USE subset: `Passed! - Failed: 0, Passed: 7860`.
+
+**Self-review.** One mechanism builds the selector for all three placements. No C# text is left in a program class's node. The type
+pattern's rule lives in one place (B13, `EmitBodyChecker.IsReference`). It admits the module's `OoTypes` as B9 does, but B9 keeps
+its own two messages, which its planted defects pin. The sibling,
+`EcEmitter.ObjectApplicableTest` (§2023:14.6.13.1.5's RAISING-phrase test), stays text: its consumers are text owned by kb/Work PB6896,
+and the pattern nodes are now available to that conversion.

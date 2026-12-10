@@ -344,7 +344,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     {
         public string Visit(ConstantPattern n) => printer.Print(n.Value);
         public string Visit(RelationalPattern n) => $"{BinarySymbol(n.Op)} {printer.Print(n.Bound)}";
-        public string Visit(AndPattern n) => $"{n.Left.Accept(this)} and {n.Right.Accept(this)}";
+        public string Visit(AndPattern n) => $"{Conjunct(n.Left)} and {Conjunct(n.Right)}";
+        public string Visit(TypePattern n) => CSharpTypeText.Of(n.Tested);
+        public string Visit(OrPattern n) => $"{n.Left.Accept(this)} or {n.Right.Accept(this)}";
+
+        /// <summary>An operand of <c>and</c>: C# binds <c>and</c> tighter than <c>or</c>, so a disjunction there is parenthesized.</summary>
+        private string Conjunct(EmitPattern operand) => operand is OrPattern ? $"({operand.Accept(this)})" : operand.Accept(this);
         public string Visit(PropertyPattern n) => n.Subpatterns.IsEmpty ? "{ }" : $"{{ {string.Join(", ", n.Subpatterns.Select(s => $"{s.Property.Name}: {s.Pattern.Accept(this)}"))} }}";
     }
 
