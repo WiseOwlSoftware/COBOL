@@ -868,6 +868,17 @@ not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--mod
 brief is (`land_lane.conflict_target`: a foreseen conflict against the queued entry ahead). A larger conflict, or one
 git cannot list or whose dry merge finds nothing, runs on the role's own model.
 
+**A finisher's work is published before it counts (kb/Work PB7000).** A finisher is told to push its commits to the branch
+(`finisher-brief.md` step 4: `git push origin <branch>`, never main, never forced), and the lane does not take its word. A finished
+CONFLICT or FINDINGS run that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
+(`review_lane.publication`, the one predicate: PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN; `status` asks the same
+function): AHEAD (a fast-forward) is pushed by the lane (`push_tip`: plain, never forced, never main) so the review and the
+landing read the new tip; BEHIND, DIVERGED and UNKNOWN are a HOLD (kind conflict, the operator mailed) naming both heads;
+UNPUBLISHED (origin has no such branch, a review finisher before its first landing) needs nothing. The run's `published` field
+ends the check. The same tick runs the stall detector (`stalled`): a branch the survey reads WAITING FOR REVIEW, STOPPED,
+BOUNCED or a findings DECISION that stands at one head and state for `IDLE_ALERT_MIN` (60) minutes with no lane agent running
+and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.json` records only when it was first read so.
+
 **What stays with the enqueue unit.** `review_lane.agent_work` is `next_unit.py`'s second reader (rule 4): the lane's
 uncollected HOLDS (each names the findings file a hand-dispatched reviewer records in), and, while the lane has not ticked in 30 minutes, the branches that wait for it (the unit ticks it
 once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold. Everything else the unit did
