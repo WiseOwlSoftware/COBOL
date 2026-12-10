@@ -23,7 +23,7 @@ def _same(name: str, old: str, new: str) -> bool:
 def case_010_the_marks(expect):
     tmp = pathlib.Path(tempfile.mkdtemp()) / "x.py"
     tmp.write_text('def f():\n    """Done 2026-11-30, wave 20262384; it used to fail (R1-3)."""\n    return 1  # fine\n',
-                   encoding="utf-8")
+                   encoding="utf-8", newline="\n")
     kinds = sorted({what for _, what, _ in ch.violations(tmp)})
     expect.equal("a date, a wave number, a review round id and the past tense of the code are marks",
                  kinds, ["date", "past tense of the code", "review round id", "wave/run number"])
@@ -69,7 +69,7 @@ def case_070_strip(expect):
     root = pathlib.Path(tempfile.mkdtemp())
     p = root / "s.py"
     p.write_text("x = 1  # the value (kb/Work PB11, R1-2).\n# (PB22) leads a line\n"
-                 "# a sentence ends here\n# (PB33). next\n", encoding="utf-8")
+                 "# a sentence ends here\n# (PB33). next\n", encoding="utf-8", newline="\n")
     old_repo = ch.REPO
     ch.REPO = root
     try:
