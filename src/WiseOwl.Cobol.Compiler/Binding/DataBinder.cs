@@ -1192,7 +1192,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>⛔ A CLAUSE OPERAND'S OWN SUBSCRIPT RULE, IN THE EDITION IN FORCE (kb/Work PB2041): <paramref name="y1985"/> at
     /// COBOL-85 (empty where the 1985 text has no sentence of the clause's own, the data-name rule of §1985:III.2 p69 that the
     /// screen states being the whole of it) and <paramref name="y2023"/>, quoted with its rule, at COBOL-2023 (empty where the
-    /// 2023 clause has none, the qualified-data-name rule the screen states being the whole of it). The operands differ in
+    /// 2023 clause has none, the data-name-n operand rule of §2023:5.2.4 the screen states being the whole of it). The operands differ in
     /// whether they may lie under an OCCURS at all: a file clause's may not (§2023:12.4.5.8.3 SR1), an OCCURS KEY data-name-2
     /// does by definition and is only not WRITTEN subscripted (§2023:13.18.38.3 SR2), so the one fixed sentence the screen once
     /// closed with was false for some (kb/Work PB1281). ⚠ At COBOL-2002 and COBOL-2014 the message prints
@@ -1216,9 +1216,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para><paramref name="subscriptRule"/> is the CALLER's own rule about a subscript, quoted after the general
     /// sentence: the operands differ in whether they may lie under an OCCURS at all (a file clause's may not; a
     /// table SORT key and a REDEFINES data-name-2 may, they are only not WRITTEN subscripted), so one fixed sentence
-    /// was false for two of the four callers (kb/Work PB1281).</para></summary>
-    /// <para><paramref name="subscriptedOperand"/> is the operand's row of <see cref="SubscriptedClauseOperand"/> when its clause admits a
-    /// subscript in some edition; null for an operand no edition's rule lets carry one.</para>
+    /// was false for two of the four callers (kb/Work PB1281).</para>
+    /// <para><paramref name="subscriptedOperand"/> is the operand's row of <see cref="SubscriptedClauseOperand"/> when its clause
+    /// admits a subscript in some edition; null for an operand no edition's rule lets carry one.</para></summary>
     internal static bool ScreenDataNameShape(Core.DataReferenceContext dref, string clauseFace, EditionContext edition,
         string subscriptRule, SubscriptedClauseOperand? subscriptedOperand = null)
     {
