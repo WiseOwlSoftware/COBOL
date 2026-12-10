@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// modifier (<c>REF_LPAREN</c> / <c>REF_RPAREN</c>) — or say in a comment that it means the grouping
 /// paren ONLY.
 /// <para>The reference twin is the second split of the same lexeme, and the more dangerous one: the
-/// subscript paren is NOT a plain LPAREN (its content is another lexer mode's tokens), so a site that counts
-/// "an LPAREN" does not see subscript parens, silently.</para>
+/// subscript paren is NOT a plain LPAREN, so a site that counts "an LPAREN" does not see subscript parens,
+/// silently.</para>
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,15 +21,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// token types — the argument-list <c>(</c> of ISO §2023:8.4.3.2.3 SR6 versus an arithmetic grouping <c>(</c> — is
 /// invisible to the compiler's type system: every existing `t.Type is LPAREN` keeps compiling and silently
 /// stops matching the parens that belong to the twin. The GRAMMAR consumers are written against both (`functionCall`,
-/// `refModPart`); a CODE consumer that tests only the plain type misses the twins. A token mapper such as
-/// <c>MapFunctionArgTokens</c> — which maps a nested call's argument tokens down to their SUBSCRIPT-mode twins, and has an
-/// arm for the FNARG_SEPARATOR twin — silently drops the paren twins without an arm for them: a clean compile that
-/// throws <c>IndexOutOfRangeException</c> at RUN TIME.
+/// `refModPart`); a CODE consumer that tests only the plain type misses the twins. A token mapper that rewrites
+/// a nested call's argument tokens and has an arm for the FNARG_SEPARATOR twin but none for the paren twins drops
+/// them silently: a clean compile that throws <c>IndexOutOfRangeException</c> at RUN TIME.
 /// </para>
 /// <para>
 /// ⚠ THE RULE IS "DECIDE", NOT "INCLUDE" — a blanket helper would be WRONG here, and that is the whole design.
 /// The sites genuinely differ: <c>ZeroTokenRewriter</c> must see grouping parens ONLY (including the FNARG twin
-/// is precisely the defect this test guards), while <c>MapFunctionArgTokens</c> must see both. So this asserts that
+/// is precisely the defect this test guards), while a mapper of a call's argument tokens must see both. So this asserts that
 /// the author CONSIDERED the twin, and leaves which answer is right to the site.
 /// </para>
 /// <para>

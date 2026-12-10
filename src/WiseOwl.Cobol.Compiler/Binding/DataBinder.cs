@@ -1252,12 +1252,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // A subscript or a reference-modifier may be written on the base word OR on a qualifier (`qualification`
         // carries both suffix kinds too), and it is the same violation in either place: every name in
         // §2023:8.4.2.2.2 Format 1 — data-name-1 and each data-name-2 — is a bare data-name.
-        // ⛔ THE SUFFIXES ARE READ BY THE ONE LEXICAL READER, RefModBinder.ReadOperandSuffixes.
-        // A reference-modifier reaches the binder through TWO carriers frozen at lex time — the parsed
-        // `refModPart` and the SUBSCRIPT-mode captured group with a depth-0 colon — and a screen that walks
-        // the parse tree itself and counts EVERY `subscriptPart` as a subscript would refuse `RECORD KEY IS IX-KEY(1:3)`
-        // (the captured carrier, the usual one) as "written with a subscript". The refusal would be right
-        // and the sentence false; the reader that knows both carriers is the only one that can say which.
+        // ⛔ THE SUFFIXES ARE READ BY THE ONE LEXICAL READER, RefModBinder.ReadOperandSuffixes: it counts the
+        // `subscriptPart` and `refModPart` suffixes of the base word AND of every qualifier (`C IN G (1:3)` hangs
+        // the modifier off the qualification), so every clause screen counts a written reference the same way.
         var sfx = RefModBinder.ReadOperandSuffixes(dref);
         bool subscripted = sfx.Subscripts > 0, refModified = sfx.RefMods > 0;
         // ⛔ A data-name-n IS A USER-DEFINED WORD "INCLUDING QUALIFICATION AND SUBSCRIPTING IF NEEDED" (§2002:5.1.3,

@@ -77,11 +77,10 @@ public sealed class ClauseOperandCaptureDriftTests
         Assert.Contains(hits[0].Value, capture, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ THE DATA-NAME-N SCREEN READS SUFFIXES THROUGH THE ONE LEXICAL READER. A
-    /// reference-modifier reaches the binder through two carriers frozen at lex time — the parsed <c>refModPart</c>
-    /// and the SUBSCRIPT-mode captured group with a depth-0 colon — and a screen that walked the parse tree itself
-    /// counted every <c>subscriptPart</c> as a subscript, refusing <c>RECORD KEY IS IX-KEY(1:3)</c> as "written
-    /// with a subscript". Only <c>RefModBinder.ReadOperandSuffixes</c> knows both carriers.</summary>
+    /// <summary>⛔ THE DATA-NAME-N SCREEN READS SUFFIXES THROUGH THE ONE LEXICAL READER,
+    /// <c>RefModBinder.ReadOperandSuffixes</c>, which counts the <c>subscriptPart</c> and <c>refModPart</c> suffixes
+    /// of the base word and of every qualifier; a screen that walks <c>subscriptPart</c> itself counts a different
+    /// set from the other clause screens.</summary>
     [Fact]
     public void TheDataNameScreen_ReadsSuffixesThroughTheOneReader()
     {
