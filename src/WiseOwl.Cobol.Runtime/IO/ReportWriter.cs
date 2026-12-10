@@ -167,14 +167,14 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// statement that caused the group to be produced, and then from the GLOBAL declaratives of its containers —
     /// so one group of a GLOBAL report (§2023:13.18.27) runs different declaratives for a GENERATE written in the
     /// declaring program and for one written in a contained program. The selector therefore travels with the
-    /// GENERATE / TERMINATE call (kb/Work PB369).</para></summary>
+    /// GENERATE / TERMINATE call.</para></summary>
     public int Index { get; internal set; } = -1;
 
     /// <summary>ISO §2023:13.18.28.4 GR1 — the GROUP INDICATE condition of THIS detail group: true from an INITIATE
     /// (a), a page advance (b) or a control break (c) until the next GENERATE issued for this group has been
     /// processed. It is per group because the rule is per group — "true only on the first occasion that a
     /// GENERATE is issued for the current detail group after any of the following events" — so a GENERATE of
-    /// another detail group neither reads nor consumes it (kb/Work PB1244). Only <see cref="CobolReport"/> writes
+    /// another detail group neither reads nor consumes it. Only <see cref="CobolReport"/> writes
     /// it (through <see cref="ReportGroupPresentation"/>); a non-detail group never holds it, since §2023:13.18.28.3 SR1 admits the clause only in a detail group.</summary>
     internal bool GroupIndicatePending { get; set; }
 
@@ -194,7 +194,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// sum counter of this group (roll forward) or the counter added into is defined in this group (crossfoot) — which
     /// precede the group's USE BEFORE REPORTING declarative (§1985:XIII.3.20.4 GR10 a)/b); §2023:14.9.49.4 GR9b). Any
     /// other addition is a data entry's contribution into ANOTHER group's counter (a detail's SOURCE added into its
-    /// control footing's total): it follows the declarative, which may compute the entry's source (kb/Work PB5127).</summary>
+    /// control footing's total): it follows the declarative, which may compute the entry's source.</summary>
     internal readonly record struct RolledAddition(SumCounters Target, int SumId, int PresentSlot, Func<Int128, Int128> Apply, bool CrossFoot);
 
     /// <summary>The group's NEXT GROUP clause (ISO §2023:13.18.37; §2023:13.15.3 SR6 — level 1 only), null when none.</summary>
@@ -207,7 +207,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     [GeneratedCodeCallable]
     public bool OrPage { get; set; }
 
-    /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION (kb/Work PB1272). ISO §2023:13.18.41.4 GR2: "condition-1
+    /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION. ISO §2023:13.18.41.4 GR2: "condition-1
     /// of each PRESENT WHEN clause is evaluated before the processing of any LINE clauses for the report group",
     /// and §2023:13.18.38.4 GR13 evaluates an OCCURS … DEPENDING data-name-1 "just before the processing for the first
     /// LINE clause of the report group". Every such test of the group — a line's, a printable item's, a SUM
@@ -304,7 +304,7 @@ public sealed class CobolReport
     /// appear", and SR3 subtracts only LINE-COUNTER from the receiving side; §2023:13.18.37.4 GR6's parenthetical
     /// "(unless procedurally altered)" is the standard saying a program assigning page numbers is the intended
     /// use). §2023:8.4.3.15.4 GR1 makes the counter an UNSIGNED integer, so the binder's receiving place carries an
-    /// unsigned profile and the value reaching here is already the stored one (kb/Work PB429).</summary>
+    /// unsigned profile and the value reaching here is already the stored one.</summary>
     [GeneratedCodeCallable]
     public void SetPageCounter(long value) => _page.PageCounter = value;
 
@@ -312,7 +312,7 @@ public sealed class CobolReport
 
     /// <summary>The report is in the ACTIVE state — INITIATEd and not yet TERMINATEd (§2023:14.9.21.4 GR4). Read
     /// by the emitted CLOSE of the report's file: §2023:14.9.6.4 GR5 completes the CLOSE and sets
-    /// EC-REPORT-NOT-TERMINATED to exist when any associated report is still active (kb/Work PB141).</summary>
+    /// EC-REPORT-NOT-TERMINATED to exist when any associated report is still active.</summary>
     [GeneratedCodeCallable]
     public bool IsActive => _active;
 
@@ -367,7 +367,7 @@ public sealed class CobolReport
 
     /// <summary>The break test of an image-carried NUMERIC control item (§1985:XIII.3.7.4 GR3 a: "the relation test is
     /// for the comparison of two numeric operands"; §2023:8.8.4.2.4): the two saved character images are decoded through
-    /// the item's profile and compared by value, so a signed zero equals zero (kb/Work PB5782).</summary>
+    /// the item's profile and compared by value, so a signed zero equals zero.</summary>
     [GeneratedCodeCallable]
     public static bool NumericControlEqual(string a, string b, in NumProfile item) =>
         CobolNum.ParseImage(a, item) == CobolNum.ParseImage(b, item);
@@ -482,7 +482,7 @@ public sealed class CobolReport
     /// range integer-1 to (integer-2 - 1), the OCCURS clause has the same effect as an OCCURS clause with no TO or
     /// DEPENDING phrases and with an integer-2 equal to the current value of data-name-1." The ONE evaluation of that
     /// sentence: the per-repetition presence test and a table(ALL) argument over a repeating sum counter both call
-    /// it (kb/Work PB1271).</summary>
+    /// it.</summary>
     [GeneratedCodeCallable]
     public static int DependingCount(int value, int minOccurs, int maxOccurs) =>
         value >= minOccurs && value <= maxOccurs - 1 ? value : maxOccurs;
@@ -491,7 +491,7 @@ public sealed class CobolReport
 
     /// <summary>A VARYING FROM or BY value (ISO §2023:13.18.64.4 GR3 a)/b)) as the INTEGER GR1 makes the counter —
     /// "an independent temporary integer data item that shall be large enough to contain the maximum expected
-    /// value", so the carrier is <see cref="Int128"/>, the widest native fixed-point carrier (kb/Work PB1305). A
+    /// value", so the carrier is <see cref="Int128"/>, the widest native fixed-point carrier. A
     /// fixed-point value arrives UNSCALED at <paramref name="scale"/>. When it has a nonzero fraction, GR5 applies:
     /// "the EC-REPORT-VARYING exception condition is set to exist, the execution of the INITIATE, GENERATE, or
     /// TERMINATE statement is unsuccessful, and the content of the print line is undefined" — raised here (fatal,
@@ -538,7 +538,7 @@ public sealed class CobolReport
     /// output or the extend mode, and when it is not, EC-REPORT-FILE-MODE is raised and no action is taken on the
     /// report. §2023:14.9.49.4 GR10 outranks both: inside a USE BEFORE REPORTING range the statement is unsuccessful
     /// (EC-FLOW-REPORT) and the report's state is unchanged. All three raises are >>TURN-gated; all three RETURNS
-    /// are unconditional, because the standard states each lenient outcome outright (kb/Work PB326).</summary>
+    /// are unconditional, because the standard states each lenient outcome outright.</summary>
     [GeneratedCodeCallable]
     public void Initiate()
     {
@@ -588,7 +588,7 @@ public sealed class CobolReport
     /// an unsuccessful fit page-advances per GR6 (PF → physical advance → PAGE-COUNTER → LINE-COUNTER ← 0 → PH).
     /// GR7: a GENERATE for an INACTIVE report raises EC-REPORT-INACTIVE and does nothing; §2023:14.9.49.4 GR10: one
     /// executed inside a USE BEFORE REPORTING range raises EC-FLOW-REPORT, is unsuccessful, and leaves the state
-    /// of the report unchanged (kb/Work PB326).</summary>
+    /// of the report unchanged.</summary>
     [GeneratedCodeCallable]
     public void Generate(string? detailName, Func<int, bool>? beforeReporting = null) =>
         GenerateWith(detailName, printDetail: true, beforeReporting);
@@ -596,7 +596,7 @@ public sealed class CobolReport
     /// <summary>GENERATE report-name — SUMMARY reporting (§2023:14.9.16.4 GR2: "the same processing as for a GENERATE
     /// data-name statement for the same report, except that no detail is printed"). <paramref name="detailName"/> is the
     /// detail group the report has when it has exactly one (§1985:XIII.3.20.4 GR11, "as though a GENERATE data-name
-    /// statement were being executed"): its SUM ... UPON subtotalling is performed (kb/Work PB5249) and the detail is
+    /// statement were being executed"): its SUM ... UPON subtotalling is performed and the detail is
     /// processed — its USE BEFORE REPORTING procedure runs (§1985:XIII.3.20.4 GR11b, kb/Work PB5337) — but its
     /// presentation is not. Null for a report with no single named detail.</summary>
     [GeneratedCodeCallable]
@@ -664,7 +664,7 @@ public sealed class CobolReport
             // runs it, and GR11 d) ends the processing there), so it takes the one group prologue — its own sum
             // additions, the declarative, its end-of-group reset — and no presentation. It leaves the GROUP INDICATE
             // occasion owed: §1985:XIII.3.13.4 GR1 keys it to a presentation, and §2023:13.18.28.4 GR1 to the occasion
-            // "that a GENERATE is issued for the current detail group", which the report-name form is not (kb/Work PB5337).
+            // "that a GENERATE is issued for the current detail group", which the report-name form is not.
             _presentation.ProcessWithoutPrinting(detail);
             return;
         }
@@ -687,7 +687,7 @@ public sealed class CobolReport
     /// LEVEL is processed whether or not a control footing is DECLARED for it, because §2023:13.18.54.4 GR2 resets a
     /// RESET ON counter "at the end of the processing of the control footing for the specified level of control.
     /// If no such control footing is defined, it is assumed to be present and to consist of a 01-level entry
-    /// alone" (kb/Work PB1297): the reset belongs to the LEVEL, and used to be keyed on a presented CF group, so a
+    /// alone": the reset belongs to the LEVEL, and used to be keyed on a presented CF group, so a
     /// level with no CF never reset its counters. §2023:13.18.37.4 GR1 — only the footing AT the break level applies
     /// its NEXT GROUP clause ("no effect when it is specified in a control footing that is at a level other than
     /// the highest level at which the control break is detected").</summary>
@@ -709,7 +709,7 @@ public sealed class CobolReport
 
     /// <summary>TERMINATE this report (ISO §2023:14.9.46.4). GR1: inactive → EC-REPORT-INACTIVE, the statement is
     /// unsuccessful. §2023:14.9.49.4 GR10: inside a USE BEFORE REPORTING range → EC-FLOW-REPORT, unsuccessful, the
-    /// state of the report unchanged (kb/Work PB326).
+    /// state of the report unchanged.
     /// GR2: with NO GENERATE since INITIATE, no report group is processed at all — the sole effect is
     /// active→inactive. GR3: otherwise the control items revert to their prior values (GR3a), each control
     /// footing prints minor→major as though a most-major break occurred (GR3b), the page footing of the last
@@ -752,7 +752,7 @@ public sealed class CobolReport
                 _page.NextGroupSave = 0;
                 _page.LineCounter = _page.LineCounterBeforeSave;
             }
-            // ⛔ GR3 a) … d) IS ONE BRACKET, AND c) IS INSIDE IT (kb/Work PB1187). "a) The contents of any control
+            // ⛔ GR3 a) … d) IS ONE BRACKET, AND c) IS INSIDE IT. "a) The contents of any control
             // data items are changed to their prior values. b) Each control footing is printed … c) The report
             // footing is printed, if defined. d) The contents of any control data items are restored to the values
             // they had at the start of execution of the TERMINATE statement." The restore is the LAST action, so
@@ -795,7 +795,7 @@ public sealed class CobolReport
 
     /// <summary>Place a printable item's image at COLUMN (1-based, ISO §2023:13.18.14) — the image is already
     /// width-exact (the §2023:13.18.53.4 GR1 implicit-MOVE result). The two COLUMN rules that constrain a printed line
-    /// are tested here, where the item is placed (kb/Work PB1188):
+    /// are tested here, where the item is placed:
     /// <list type="bullet">
     /// <item>§2023:13.18.14.4 GR4 — "any given column position is used for only one printable item when the line is
     /// printed. If this rule is violated the EC-REPORT-COLUMN-OVERLAP exception condition is set to exist and the
@@ -842,7 +842,7 @@ public sealed class ReportLineImage
     /// <summary>Does any column in [<paramref name="start"/>, <paramref name="start"/> + <paramref name="length"/>)
     /// already belong to a printable item? The occupancy reaches as far as the page width lets an item go
     /// (<see cref="Write"/>), not as far as the record: GR4 is stated over the report line's column positions, so two
-    /// items overlapping past the record's cut overlap all the same (kb/Work PB1934).</summary>
+    /// items overlapping past the record's cut overlap all the same.</summary>
     internal bool Overlaps(int start, int length)
     {
         int end = Math.Min(start + length, _used.Length);

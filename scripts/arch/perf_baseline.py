@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""perf_baseline.py — THE performance baseline of WiseOwl COBOL, recorded and compared (kb/Work PB2117, kb/Work A6;
+"""perf_baseline.py — THE performance baseline of WiseOwl COBOL, recorded and compared (kb/Work A6;
 docs/rearchitecture/DESIGN-architecture-review.md §3 R0 and §4 item 5).
 
     python scripts/arch/perf_baseline.py --gate-run TestResults/build-local/<run>      # record a baseline
@@ -21,8 +21,8 @@ WHAT IT MEASURES, each with the witness that proves the work ran (an unwitnessed
   * PEAK MEMORY of every whole process (cold compiles, the host-OS runs and both implementations under WSL): the
     child's own peak resident set (`wait4`'s `ru_maxrss` on Linux, `GetProcessMemoryInfo`'s peak working set on
     Windows), a `peak/` row beside each time row. Allocated bytes cannot stand in for it: a run that keeps every record
-    alive allocates no more than one that frees them (kb/Work PB2777);
-  * SORT and MERGE under two memory limits (kb/Work PB2777): a program with an SD entry is timed twice, once under the
+    alive allocates no more than one that frees them;
+  * SORT and MERGE under two memory limits: a program with an SD entry is timed twice, once under the
     default sort memory (SORT_LIMITS: every scale fits, so the sort is done in memory) and once as `<program>-SPILL`
     under a limit several times smaller than its records (sorted runs on temporary files, merged; docs/CONFORMANCE.md
     §3 D-SWK), the limit given to both implementations alike. The spilling case's peak stays nearly flat from 1x to
@@ -38,7 +38,7 @@ holds two sessions, the between-session spread (|m1 - m2| / (m1 + m2)). A compar
 A row slower than its band is a REGRESSION and a finding (DESIGN-architecture-review §4 item 5), never a footnote;
 a baseline row the current run did not produce is a red too (a measurement that silently vanished).
 
-⛔ No test asserts any of these numbers (owner 2026-09-25, NoWallClockAssertionDriftTests): the baseline is a RECORD,
+⛔ No test asserts any of these numbers (NoWallClockAssertionDriftTests): the baseline is a RECORD,
 and this script is the only thing that compares one.
 
 Exit status: 0 recorded / no regression · 1 a regression or a missing row · 2 a measurement or witness failure ·
@@ -319,7 +319,7 @@ def release_exe(project_dir: str, name: str) -> str:
 
 
 def measure_bdn(work: str) -> dict:
-    """Run the two PB2117 benchmark classes and read BenchmarkDotNet's full JSON report. The witness: each class's
+    """Run the two benchmark classes and read BenchmarkDotNet's full JSON report. The witness: each class's
     GlobalSetup checks its own output, and the case population here must be exactly the classes' [Params] x methods."""
     compile_programs = bench_params(os.path.join("Compile", "CompileBenchmarks.cs"))
     hot = bench_params(os.path.join("GeneratedCode", "GeneratedProgramBenchmarks.cs"))
@@ -519,7 +519,7 @@ def wsl_leg(stage_mnt: str, repeat: int) -> int:
 
 def gate_rows(run_dirs: list[str]) -> tuple[dict, list[dict]]:
     """The whole-population gate time, from the gate's own verdict.json (scripts/gate.py, its record schema). The gate
-    has one shape (kb/Work PB4328): a GREEN gate of the full lane ran every case of every population it ran, so its rows are
+    has one shape: a GREEN gate of the full lane ran every case of every population it ran, so its rows are
     keyed by the part alone, and every run given pools its sample into the one row. Refused, each with the reason: a
     record of another schema (its fields mean something else), a gate that is not GREEN (a RED one stopped early), one
     that REUSED a recorded verdict and one of the inert lane (neither ran a test)."""
@@ -533,12 +533,12 @@ def gate_rows(run_dirs: list[str]) -> tuple[dict, list[dict]]:
                                    f"{gate_runs.RECORD_SCHEMA}: its timings measured another gate")
         if v.get("verdict") != "GREEN":
             raise MeasurementError(f"{path} is {v.get('verdict')}: only a GREEN gate ran the whole population")
-        if v.get("reused_from"):  # kb/Work PB3536: a re-gate of an unchanged tree answers from a record, running nothing
+        if v.get("reused_from"):  # a re-gate of an unchanged tree answers from a record, running nothing
             raise MeasurementError(f"{path} REUSED the verdict of run {v['reused_from']} and ran nothing: pass that run")
         if v.get("composed_from"):  # kb/Work PB5099: a retry ran only the cases an earlier run had not passed
             raise MeasurementError(f"{path} COMPOSED its verdict with run(s) {', '.join(v['composed_from'])} and ran only "
                                    "part of the population: pass a run that ran all of it")
-        if v.get("lane") != "full":  # kb/Work PB2878: the inert lane runs the audits and no test
+        if v.get("lane") != "full":  # the inert lane runs the audits and no test
             raise MeasurementError(f"{path} is a gate of the {v.get('lane')} lane: only the full lane ran the population")
         t = v["timings"]
         # The gate's wall time includes its wait for a gate slot (other worktrees' gates), which measures the queue,
@@ -844,7 +844,7 @@ def self_test() -> int:
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(render(base))
         case("round-trips the record", read_record(path) == json.loads(json.dumps(base)))
-    # The gate rows read the record scripts/gate.py WRITES (kb/Work PB4328): the gate's own self-test host runs a
+    # The gate rows read the record scripts/gate.py WRITES: the gate's own self-test host runs a
     # planted GREEN gate, and gate_rows reads its verdict.json, so a field the writer renames or drops is red here.
     with tempfile.TemporaryDirectory() as tmp:
         planted = gate.Gate(gate_fake_host.FakeHost(Path(tmp), Path(tmp) / "gate.lock"), Path(tmp) / "runs",
@@ -872,7 +872,7 @@ def self_test() -> int:
             case(name, refused)
 
         refuses("refuses a RED gate (it stopped early)", {"verdict": "RED"}, "only a GREEN gate")
-        # a re-gate of an unchanged tree answers from a recorded verdict, running nothing (kb/Work PB3536)
+        # a re-gate of an unchanged tree answers from a recorded verdict, running nothing
         refuses("refuses a gate run that REUSED another run's verdict (it ran nothing)",
                 {"reused_from": "000001-20261022T000000Z"}, "REUSED")
         refuses("refuses a gate run that COMPOSED its verdict with an earlier run's passes (it ran part of the "

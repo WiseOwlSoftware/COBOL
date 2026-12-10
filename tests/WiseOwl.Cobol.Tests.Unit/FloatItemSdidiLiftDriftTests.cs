@@ -100,7 +100,7 @@ public sealed class FloatItemSdidiLiftDriftTests
         // right for a floating-point data item and wrong for any other value that reaches it as a double: a fixed-point
         // sender at a CALL's activation boundary (0.3 would show as +2.9999999999999998E-01) and an engine approximation
         // (a function's value). Each states its own exact form instead (kb/Work PB1606 review round 1, finding R1-1).
-        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MovedRecordBuilder.cs"));   // EditedValue, the activation boundary's record (kb/Work PB6321)
+        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MovedRecordBuilder.cs"));   // EditedValue, the activation boundary's record
         Assert.Contains("MoveSendingExactValue(sending)", move);
         Assert.DoesNotContain("MoveSendingBinary64", move);
         Assert.Null(typeof(WiseOwl.Cobol.Runtime.MoveSending).GetProperty("Binary64"));

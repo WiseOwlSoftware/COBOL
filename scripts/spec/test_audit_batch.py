@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test for audit_batch.py (kb/Work PB4886): planted catalogs, a planted 1985 transcription and a FAKE Message Batches
+"""Self-test for audit_batch.py: planted catalogs, a planted 1985 transcription and a FAKE Message Batches
 client (fake_batches.py). It makes no API call and opens no real key file. The stamp line it plants is built from pieces, so
 no tracked file carries one.
 Run: python scripts/spec/test_audit_batch.py   (every gate and CI run it through scripts/self_tests.py.)
@@ -9,9 +9,9 @@ between `create` and the state write adopted on the next run; a text-only reques
 an answer outside the pass's shape kept in raw/ and retried; the full submit priced by the canary's measured cost and refused
 past --max-usd; an answer never overwritten; the cost so far counting every billed reply (a retried item's refused or
 cut-off first reply too, and each reply once when a collect is repeated); the verify plan from the SAME answers, and the
-dispositions; the drafts plan; the adjudicate, refute and recheck plans (each decided kind's one check, kb/Work PB5008),
+dispositions; the drafts plan; the adjudicate, refute and recheck plans (each decided kind's one check),
 their answer shapes and the decided or contested change records they give (and the change batch that records them, never
-over a fleet adjudication, kb/Work PB4995, PB5008); the misprints plan, its answer shape and its leads (kb/Work PB4984);
+over a fleet adjudication); the misprints plan, its answer shape and its leads;
 the claims plan from the 1985 text and its
 citation check; a stamp in a prompt refused before any batch; the key never
 printed or stored, and the account recorded.
@@ -361,7 +361,7 @@ def main() -> int:
             check(f"change-batch --edition {year} with no --state is refused by name, and writes nothing: a record "
                   "follows only from a read decision (kb/Work PB5589)",
                   isinstance(code, str) and "needs --state" in code and not stateless.exists())
-        import lineage_reads  # noqa: PLC0415  (the read records, kb/Work PB5597)
+        import lineage_reads  # noqa: PLC0415  (the read records)
         import lineage_screen  # noqa: PLC0415  (the flags a decision answers)
         detail = "band-formats [1, 2] against [[1]]"
         flagged = {"marks": {"2002-GR-1.1.3-1": {"band-formats": detail}}}
@@ -382,7 +382,7 @@ def main() -> int:
         check("a decision's answers travel from the adjudication into the change record the writer writes",
               carried[0]["next"].get("answers") == {"deferral": said})
 
-        # THE IMPORT (kb/Work PB5597): a fleet's read and refute files become the tracked read records and a run whose
+        # THE IMPORT: a fleet's read and refute files become the tracked read records and a run whose
         # map and verify passes are the reads'; change-batch writes what may be KEPT and refuses each other record ALONE.
         screen = lineage_screen.committed(2002)
         marks = screen["marks"]
@@ -496,7 +496,7 @@ def main() -> int:
               isinstance(refused_run, str) and "not imported from reads" in refused_run)
         # THE DERIVATION FROM A READ (kb/Work PB5453; section 10.6): a 1985 read that proposes a derivation its refuter
         # UPHELD becomes, in one derivation-batch, its section 8 register row, its slice's refuter record file and its
-        # store record; the 1985 read's `compiler-at-1985` is read (until 2026-11-21 only `compiler-at-2002` was).
+        # store record; the 1985 read's `compiler-at-1985` is read, as `compiler-at-2002` is.
         # The planted rules are any three GR rules of the 1985 catalog: derivation-batch writes into the scratch `repo`
         # below, whose store starts empty, so no planted rule depends on the live store still holding unrecorded rows
         # (until train-1985-c it took three GR rules the live store had no record of, and failed once 1985 had fewer).
@@ -982,7 +982,7 @@ def main() -> int:
         ok, _ = claim(locator="VI.5.8.3", rule="SR1")
         check("a CONFIRMED claim citing a locator and its rule is an answer, its citation rendered in the one format",
               ok is not None and ok["citation"] == "§1985:VI.5.8.3 SR1")
-        # The claims canary of 2026-11-07: three right answers, each citing a Function paragraph (kb/Work PB4886).
+        # The claims canary: three right answers, each citing a Function paragraph.
         function, why = claim(locator="VII.3.5.1", rule=None)
         check("a paragraph with no numbered rule (a Function) is cited by its locator alone, the rule null",
               function is not None and function["citation"] == "§1985:VII.3.5.1" and why == "")

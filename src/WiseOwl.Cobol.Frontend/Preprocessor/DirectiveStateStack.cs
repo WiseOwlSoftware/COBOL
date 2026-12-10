@@ -20,8 +20,8 @@ public enum DirectiveStackKind { Push, Pop }
 public readonly record struct DirectiveStackOp(int Line, DirectiveStackKind Kind, string? Row)
 {
     /// <summary>Read a parsed directive line as a PUSH/POP op. False when the line is not a PUSH or POP, and also
-    /// when its operand is malformed — <c>COBOL1911</c> has already said so at the one recognition point
-    /// (kb/Work PB794), and a malformed directive changes no state.</summary>
+    /// when its operand is malformed — <c>COBOL1911</c> has already said so at the one recognition point,
+    /// and a malformed directive changes no state.</summary>
     public static bool TryParse(CompilerDirectiveLine directive, int line, out DirectiveStackOp op)
     {
         op = default;
@@ -177,14 +177,14 @@ public sealed class DirectiveEventLog<T>
     /// <paramref name="line"/>, in line order.</summary>
     public void Add(string row, int line, T ev) => _entries.Add(new(row, line, ev));
 
-    /// <summary>The events with the PUSH/POP <paramref name="program"/> of the same text applied (kb/Work PB941).</summary>
+    /// <summary>The events with the PUSH/POP <paramref name="program"/> of the same text applied.</summary>
     public DirectiveTimeline<T> ToTimeline(IReadOnlyList<DirectiveStackOp> program) =>
         _entries.Count == 0 ? DirectiveTimeline<T>.Empty : DirectiveTimeline<T>.Replay([.. _entries], program);
 }
 
 /// <summary>
 /// A directive's line-ordered events plus, per event, the line of the POP that revoked it (or
-/// <see cref="int.MaxValue"/>) — what the binder's compile-time directive states fold over (kb/Work PB941). It IS
+/// <see cref="int.MaxValue"/>) — what the binder's compile-time directive states fold over. It IS
 /// the event list (<see cref="IReadOnlyList{T}"/>), so a consumer that only enumerates is unchanged; a fold asks
 /// <see cref="InEffectAt"/> in addition to its own line test.
 ///
@@ -257,7 +257,7 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
 
     /// <summary>This timeline with <paramref name="ops"/> — PUSH/POP ops placed by a LATER phase — merged into its
     /// op program (line order; an op on the same line as another keeps the order given, which is source order for
-    /// the ops of one phase) and the whole program REPLAYED (kb/Work PB1004). Itself when there is nothing to add
+    /// the ops of one phase) and the whole program REPLAYED. Itself when there is nothing to add
     /// or no event to revoke.</summary>
     public DirectiveTimeline<T> WithStackOps(IReadOnlyList<DirectiveStackOp> ops)
     {

@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY RESIDENCE A GLOBAL NAME CAN HAVE IS REACHABLE FROM A CONTAINED PROGRAM (kb/Work PB1009).
+/// ⛔ EVERY RESIDENCE A GLOBAL NAME CAN HAVE IS REACHABLE FROM A CONTAINED PROGRAM.
 /// </summary>
 /// <remarks>
 /// ISO §2023:13.18.27.3 SR1b admits GLOBAL on a level-1 entry "specified in the file, working-storage, local-storage,
@@ -35,8 +35,8 @@ public sealed class GlobalBridgeResidenceDriftTests : WiseOwlCobolTestBase
     [InlineData(9, "linkage-elementary-addressed", "", "", "GLOBAL", "", "SET P TO ADDRESS OF X", "X")]
     [InlineData(10, "linkage-group", "", "", "", "GLOBAL", "", "X1")]
     // §2023:13.18.27.4 GR3 — only the SUBJECT of a GLOBAL REDEFINES is global. A Tier-A (Alias) subject owns no member, so its
-    // bridge names the original's field; an elementary and a group subject; both entries global (one member, one bridge)
-    // (kb/Work PB1523).
+    // bridge names the original's field; an elementary and a group subject; both entries global (one member, one bridge).
+    //
     [InlineData(11, "global-alias-redefiner", "01 GX PIC X(4) VALUE \"INIT\".\n       01 GY REDEFINES GX GLOBAL PIC X(4).", "", "", "", "", "GY")]
     [InlineData(12, "global-group-redefiner", "01 GX PIC X(4) VALUE \"INIT\".\n       01 GY REDEFINES GX GLOBAL.\n          05 GY1 PIC X(2).\n          05 GY2 PIC X(2).", "", "", "", "", "GY")]
     [InlineData(13, "global-original-and-redefiner", "01 GX PIC X(4) VALUE \"INIT\" GLOBAL.\n       01 GY REDEFINES GX GLOBAL.\n          05 GY1 PIC X(2).\n          05 GY2 PIC X(2).", "", "", "", "", "GX")]
@@ -96,7 +96,7 @@ public sealed class GlobalBridgeResidenceDriftTests : WiseOwlCobolTestBase
     /// <summary>The storage-less residence: a GLOBAL constant-name (§2023:13.18.27.4 GR1 lists constant-names among the
     /// global names) substitutes in a contained program — including in its DATA DIVISION, since the substitution is
     /// compile-time (§2023:13.10.4 GR1) — and a contained program's own declaration of the name, constant or data item,
-    /// shadows it (§2023:8.4.6). The contained-program reference used to fail as an undefined name (kb/Work PB1009).</summary>
+    /// shadows it (§2023:8.4.6). The contained-program reference used to fail as an undefined name.</summary>
     [Fact]
     public void AGlobalConstantIsVisibleInAContainedProgramAndShadowable()
     {

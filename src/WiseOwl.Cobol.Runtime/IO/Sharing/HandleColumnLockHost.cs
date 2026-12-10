@@ -6,7 +6,7 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE WINDOWS HOST OF <see cref="RunUnitFileLock"/> (kb/Work PB3482): Table 19 as a lock between run units on the one
+/// ⛔ THE WINDOWS HOST OF <see cref="RunUnitFileLock"/>: Table 19 as a lock between run units on the one
 /// host whose share modes are mandatory and per access. ISO §2023:9.1.15's file lock <i>"prevent[s] other run units from
 /// opening that file with incompatible sharing rules"</i>, and a Windows share mode can say that only as far as an
 /// access can: <see cref="FileShare.Read"/> refuses every writer, so a connector under SHARING WITH READ ONLY that
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (<see cref="OfdColumnLockHost"/>): two OPENs at the same instant cannot both pass, because whichever publishes second
 /// finds the first (both may be refused, which is a refused OPEN and no violated lock). The lock dies with the handle, so
 /// a run unit that is killed releases it.</para>
-/// <para><b>The owed-writes byte</b> (kb/Work PB3499). A holder whose connector is an INPUT opener with a handle open for
+/// <para><b>The owed-writes byte</b>. A holder whose connector is an INPUT opener with a handle open for
 /// WRITING (<see cref="IColumnLockHost.Establish"/>'s <c>owesWrites</c>) holds exclusively one byte more, of the range
 /// <see cref="HostRegionLocks.OwedWritesRangeStart"/>, chosen and tested exactly as a column's is. It is the one fact that
 /// lets a share mode yield to the right writer: <see cref="FileConnector.Open"/>'s second attempt asks
@@ -67,7 +67,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
         if (previous is not null) return new Request(previous.Handle!, previous);
         SafeFileHandle handle;
         try { handle = HostFile.OpenColumnHolder(hostPath); }
-        catch (IOException e) when (HostFile.IsSharingRefusal(e))
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e))
         {
             failure = RunUnitFileLock.Outcome.Refused;
             return null;
@@ -113,7 +113,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
         /// <summary><see cref="RegionLockResult.Held"/> is an exhausted publication on a handle that carries locks, so the
         /// columns are there to be seen; <see cref="RegionLockResult.Unavailable"/> is a handle or filesystem that carries no
         /// byte-range lock, whose test would fail the same way, and whose "an unobservable holder is a holder" answer would refuse
-        /// an OPEN no other connector contradicts, so nothing is tested (kb/Work PB3518).</summary>
+        /// an OPEN no other connector contradicts, so nothing is tested.</summary>
         private static ColumnPublication Unpublished(RegionLockResult failed) =>
             failed == RegionLockResult.Held ? ColumnPublication.Exhausted : ColumnPublication.Unavailable;
 
@@ -293,7 +293,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
             return OthersHoldRange(held, HostRegionLocks.OwedWritesRangeStart, own[..count], whenUnobservable: false);
         }
 
-        /// <summary>Unlock the published bytes, THEN close the handle (kb/Work PB3549): Windows documents that the time it
+        /// <summary>Unlock the published bytes, THEN close the handle: Windows documents that the time it
         /// takes to unlock a closed handle's locks "depends upon available system resources", so a successor must not be
         /// refused for a column already given back.</summary>
         public void Dispose()

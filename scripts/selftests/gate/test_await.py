@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""`--await` and a detached gate's follower (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
+"""`--await` and a detached gate's follower (DESIGN-orchestrator-loop.md section 16.2)."""
 import datetime as dt
 import json
 import os
@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 import time
-from detached import kill_tree, pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller (kb/Work PB3536), THE one tree kill (PB4072), THE one liveness probe (PB4008)
+from detached import kill_tree, pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller, THE one tree kill, THE one liveness probe
 from gate_slot import (ExclusiveLock, GateSlots, Heartbeat, QueueAbandoned, Slot,  # noqa: E402
                        gate_class_from_env)
 from pathlib import Path
@@ -40,7 +40,7 @@ def case_00_await_reads_verdict_file_line_exit_code(expect):
     dead.mkdir()                  # one), the very case Windows and Linux both produce when they reuse a pid
     write_pid(dead, os.getpid())
     stamp_now = f"{dt.datetime.now(dt.timezone.utc):%Y%m%dT%H%M%SZ}"
-    fresh = d / f"000090-{stamp_now}"   # a gate that has not taken its lock yet, so wrote no pid (kb/Work PB3707)
+    fresh = d / f"000090-{stamp_now}"   # a gate that has not taken its lock yet, so wrote no pid
     fresh.mkdir()
     spawned = d / f"000091-{stamp_now}"  # ... and one whose launcher recorded the live child it spawned
     spawned.mkdir()

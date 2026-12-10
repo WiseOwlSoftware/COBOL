@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// floating-point literal, a power), an argument expression the exact wide lane could not take, a binary64 beside an exact
 /// selection — and VARIANCE, STANDARD-DEVIATION and PRESENT-VALUE in every native call. Each takes its arguments as their EXACT
 /// values (<see cref="CobolExact"/>), forms the value of the function's equivalent arithmetic expression from them on the 256-bit
-/// wide form and, where a step leaves it, on the arbitrary-precision form (kb/Work PB4592), and rounds it ONCE into the returned-value
+/// wide form and, where a step leaves it, on the arbitrary-precision form, and rounds it ONCE into the returned-value
 /// carrier; a selection compares the exact values (<see cref="CobolExact.Compare"/>) and returns the selected one, whole.
 /// <para>WHY. Under native arithmetic the method of evaluating "all integer and numeric functions" is the implementor's (ISO/IEC
 /// 1989:2023 §2023:8.8.1.3), and §2023:15.4.1 makes the value of a function with an equivalent arithmetic expression "an implementor-defined
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1: a float item's 41-digit expansion included, kb/Work PB4730); an ordinal is exact. The SUM,
 /// RANGE, MEAN, MIDRANGE, MEDIAN, MOD and REM bodies are exact at any size the arbitrary-precision form holds (|value| &lt; 10^6145);
 /// VARIANCE, STANDARD-DEVIATION and PRESENT-VALUE take the wide form first and, where their work leaves it, the same identity on the
-/// arbitrary-precision form (kb/Work PB4750); none of them evaluates an SDIDI image.</para>
+/// arbitrary-precision form; none of them evaluates an SDIDI image.</para>
 /// </summary>
 public static partial class CobolIntrinsics
 {
@@ -52,7 +52,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolExact MedianWhole(params ReadOnlySpan<CobolExact> xs) => Median(xs, null);
 
-    /// <summary>⛔ MEDIAN (§2023:15.61.4), ONE BODY FOR BOTH LANES (kb/Work PB4827, PB4859, PB4891). An odd count returns the middle argument whole,
+    /// <summary>⛔ MEDIAN (§2023:15.61.4), ONE BODY FOR BOTH LANES. An odd count returns the middle argument whole,
     /// as its own kind (§2023:15.61.4 RV1). An even count is the mean of the two middle values (§2023:15.61.4 RV2), a new value: when a MIDDLE value
     /// is binary64 (<see cref="CobolExact.TryBinary64"/>: a float item's content or an engine's approximation, written or returned by a nested
     /// selection, which only the run time knows) the mean is evaluated in binary64 (§2023:15.4.1: "an implementor-defined approximation of the value
@@ -209,8 +209,8 @@ public static partial class CobolIntrinsics
     /// <summary>MOD (§2023:15.64.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the
     /// exact values (the renderer passes the §2023:15.3 type-6 integers; <see cref="ModWide"/>), returned WHOLE for the receiver to round once
     /// (§2023:14.7.4.3), never cut to the SDIDI's 34 digits: the value is below the divisor's magnitude, which may be 62 digits, and the 34-digit
-    /// image of <c>MOD (AP * AP * E, A * A2)</c> stored zeros where the exact value's low 31 digits are 0000000099999899999999999000002
-    /// (kb/Work PB6766). A zero divisor is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    /// image of <c>MOD (AP * AP * E, A * A2)</c> stored zeros where the exact value's low 31 digits are 0000000099999899999999999000002.
+    /// A zero divisor is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
     [GeneratedCodeCallable]
     public static CobolExact ModWhole(CobolExact a, CobolExact b)
     {
@@ -232,7 +232,7 @@ public static partial class CobolIntrinsics
             : CobolExact.Remainder(a, b, floored: false);
     }
 
-    /// <summary>⛔ VARIANCE (§2023:15.98.4 RV1) OF THE EXACT ARGUMENTS, DIVIDED ONCE (kb/Work PB4111): the mean of the squared deviations from
+    /// <summary>⛔ VARIANCE (§2023:15.98.4 RV1) OF THE EXACT ARGUMENTS, DIVIDED ONCE: the mean of the squared deviations from
     /// the EXACT mean. With every argument aligned to the common scale s as an integer Xᵢ and shifted by the first, dᵢ = Xᵢ − X₁ (the
     /// variance of a list does not move with it, and the shift makes the differences small exactly where the expression cancels),
     /// Σ(xᵢ − mean)² / n is algebraically <c>(n·Σdᵢ² − (Σdᵢ)²) / (n²·10^(2s))</c>: one numerator and one denominator on the wide form,
@@ -246,7 +246,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolExact VarianceExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
-        RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
+        RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
         return TryBinary64Args(xs, out double[] doubles, out bool floatContent) ? Binary64Result(Variance(doubles), floatContent, floatFamily: true) : CobolExact.FromDec(VarianceOfExact(xs, mode));
     }
 
@@ -257,7 +257,7 @@ public static partial class CobolIntrinsics
     /// <summary>The identity of <see cref="VarianceOfExact"/> where a step leaves the wide form: the same numerator
     /// <c>n·Σdᵢ² − (Σdᵢ)²</c> and denominator <c>n²</c> formed by <see cref="CobolExact"/>'s operations (the wide form, then the
     /// arbitrary-precision one, kb/Work PB4592), divided once, so a variance of arguments past 77 digits is the exact variance
-    /// rounded once and never the SDIDI body's (kb/Work PB4750).</summary>
+    /// rounded once and never the SDIDI body's.</summary>
     private static CobolDec VarianceBig(ReadOnlySpan<CobolExact> xs, CobolRounding mode)
     {
         CobolExact sum = CobolExact.From(0, 0).Working(), squares = sum, first = xs[0].Working();
@@ -294,7 +294,7 @@ public static partial class CobolIntrinsics
     /// <summary>STANDARD-DEVIATION (§2023:15.86.4 RV1): <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, the two bodies composed,
     /// so §2023:15.84.4's square root is the ONE SQRT body's (<see cref="SqrtDec"/>). The variance rounded once at 34 digits before the
     /// root is harmless: the square root's condition number is ½.
-    /// <para>A binary64 argument (<see cref="TryBinary64Args"/>) takes the binary64 body, <c>StandardDeviation (F M)</c>'s (kb/Work PB4979).</para></summary>
+    /// <para>A binary64 argument (<see cref="TryBinary64Args"/>) takes the binary64 body, <c>StandardDeviation (F M)</c>'s.</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact StdDevExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
@@ -304,7 +304,7 @@ public static partial class CobolIntrinsics
             : CobolExact.FromDec(SqrtDec(DecArithmetic.Sdidi(mode), VarianceOfExact(xs, mode)));
     }
 
-    /// <summary>⛔ PRESENT-VALUE (§2023:15.74.4 RV1) OF THE EXACT ARGUMENTS, DIVIDED ONCE (kb/Work PB4111): <c>Σ aₖ / (1 + rate)^k</c>, k = 1…n,
+    /// <summary>⛔ PRESENT-VALUE (§2023:15.74.4 RV1) OF THE EXACT ARGUMENTS, DIVIDED ONCE: <c>Σ aₖ / (1 + rate)^k</c>, k = 1…n,
     /// with the discount base written as the reduced fraction <c>1 + rate = p / q</c> and the amounts aligned to their common scale t
     /// as integers Aₖ, is <c>Σ Aₖ·q^k·p^(n−k) / (10^t·p^n)</c>: one numerator (Horner, <c>Nₖ = Nₖ₋₁·p + Aₖ·q^k</c>) and one
     /// denominator on the wide form, rounded once. §2023:15.74.3 AR2 (rate &gt; −1, so p &gt; 0) is screened on the exact rate through the ONE
@@ -312,8 +312,8 @@ public static partial class CobolIntrinsics
     /// PRESENT-VALUE (0, P, 1 − P) = 0 for 1 and PRESENT-VALUE (3, 10^33 + 1, −4·10^33) = 0.3 for 0.25. A discount whose powers leave
     /// the wide form (many periods at a rate of many places) takes the same identity on the arbitrary-precision form (<see cref="PresentValueBig"/>).
     /// <para>⛔ A BINARY64 RATE OR AMOUNT (<see cref="TryBinary64Args"/>, kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b) takes the binary64 body
-    /// <c>PRESENT-VALUE (F M)</c> takes, over the discount base <c>1 + rate</c> formed on the rate's own carrier and then narrowed
-    /// (kb/Work PB1000): the base is this exact <c>1 + rate</c> or, for a binary64 rate, the binary64 sum.</para></summary>
+    /// <c>PRESENT-VALUE (F M)</c> takes, over the discount base <c>1 + rate</c> formed on the rate's own carrier and then narrowed:
+    /// the base is this exact <c>1 + rate</c> or, for a binary64 rate, the binary64 sum.</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact PresentValueExact(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {
@@ -329,7 +329,7 @@ public static partial class CobolIntrinsics
     /// (<see cref="CobolExact.TryBinary64"/>): the value is then <c>ANNUITY (F n)</c>'s binary64 (<see cref="Annuity(double, double)"/>, the
     /// domain screen §2023:15.9.3 AR2/r3 through the same raise site as <see cref="AnnuityDec"/>), an approximation
     /// (<see cref="CobolExact.FromApproximation"/>: the floating-math family's value). Otherwise the SDIDI evaluation of <see cref="AnnuityDec"/>, which takes
-    /// <paramref name="periods"/> as the unbounded SDIDI integer the §2023:15.3 type-6 position intake left (kb/Work PB637).</summary>
+    /// <paramref name="periods"/> as the unbounded SDIDI integer the §2023:15.3 type-6 position intake left.</summary>
     [GeneratedCodeCallable]
     public static CobolExact AnnuityExact(CobolRounding mode, CobolExact rate, CobolDec periods)
     {
@@ -343,7 +343,7 @@ public static partial class CobolIntrinsics
     /// <summary>The identity of <see cref="PresentValueExact"/> where a step leaves the wide form (many periods at a rate of many
     /// places): <c>Σ aₖ·d^(n−k) / d^n</c> for the discount base d = 1 + rate, the numerator by Horner's rule
     /// (<c>Nₖ = Nₖ₋₁·d + aₖ</c>), formed by <see cref="CobolExact"/>'s operations (the arbitrary-precision form past the wide one,
-    /// kb/Work PB4592) and divided once (kb/Work PB4750).</summary>
+    /// kb/Work PB4592) and divided once.</summary>
     private static CobolDec PresentValueBig(CobolExact discount, ReadOnlySpan<CobolExact> amounts, CobolRounding mode)
     {
         discount = discount.Working();

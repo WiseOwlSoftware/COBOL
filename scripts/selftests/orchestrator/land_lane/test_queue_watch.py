@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: THE QUEUE WATCH: each pull request the lane queued, one writer per field, a hung GitHub call, the class of a merge-queue red (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
-section 16.2, kb/Work PB5434). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
+section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_queue_watch.py"""
 from __future__ import annotations
@@ -67,7 +67,7 @@ def case_000_queue_watch_under_a_stop_it_reads_but_acts_on_no(expect):
     global acts, c14, f14, facts, green_gate, n_of, pr, queue_facts, red_gate, root, running_gate, stuck_gate, t, watch
     root = fixtures.world()
 
-    # 14. THE QUEUE WATCH (kb/Work PB3527): each pull request the lane queued, followed into the merge queue from a
+    # 14. THE QUEUE WATCH: each pull request the lane queued, followed into the merge queue from a
     #     stubbed reader of GitHub's facts, on a planted clock; PR #385's shape is a ci-gate check-run in progress
     #     whose job completed at 18:46:46Z.
     import queue_facts  # noqa: PLC0415
@@ -210,7 +210,7 @@ def case_007_queue_watch_a_third_stalled_read_alerts_the_oper(expect):
 
 
 def case_008_queue_watch_a_pull_request_queued_and_then_out_o(expect):
-    # kb/Work PB3772: PR #593's shape. QUEUED at 19:45 (the last reading in the queue), then out of it with auto-merge
+    # A pull request QUEUED at its last reading in the queue, then out of it with auto-merge
     # OFF, its ci-gate green and no failed run: the queue dropped it (a ruleset toggle, a dequeue). The watch that
     # ended at QUEUED never saw it; this one waits the grace from the last reading in the queue, never re-runs a
     # check whose work passed, requeues, and reads it in the queue again. Its sibling qm is merged by the queue.
@@ -285,7 +285,7 @@ def case_013_queue_watch_a_pull_request_that_conflicts_with_m(expect):
 def case_014_one_writer_per_field_a_collect_between_the_tick(expect):
     global c15, f15, planted
 
-    # 12b. ONE WRITER PER FIELD (kb/Work PB3527 review R1-3): the tick reads the attempts before its slow survey (git
+    # 12b. ONE WRITER PER FIELD: the tick reads the attempts before its slow survey (git
     #      fetch, the GraphQL read, the jobs API); the enqueue unit's `collect` that lands in between is kept, and the
     #      watch's own field is written beside it. And a runner that writes its rc after reap read the record is
     #      never marked DIED.
@@ -324,7 +324,7 @@ def case_015_one_writer_per_field_a_runner_that_wrote_its_rc(expect):
 def case_016_a_remedy_github_does_not_answer_gh_s_timeout_is(expect):
     global ruleset
 
-    # 12c. A HUNG GITHUB CALL NEVER STOPS THE TICK (kb/Work PB3527 review R1-4): the real remedy (enqueue.rerun_check)
+    # 12c. A HUNG GITHUB CALL NEVER STOPS THE TICK: the real remedy (enqueue.rerun_check)
     #      on a gh that gives no answer (real_gh's timeout raises ruleset.Unobserved) is a FAILED read, recorded and
     #      measured; the tick still launches the branch WAITING TO LAND; the next stalled read escalates.
     import enqueue  # noqa: PLC0415
@@ -370,7 +370,7 @@ def case_016_a_remedy_github_does_not_answer_gh_s_timeout_is(expect):
 def case_017_classify_red_results_unread_or_no_record_is_uncl(expect):
     global lm, rec_, tp
 
-    # 18. THE CLASS OF A MERGE-QUEUE RED (kb/Work PB4271, PB4331; the rule of CLAUDE.md Testing). First the one decision, pure: each
+    # 18. THE CLASS OF A MERGE-QUEUE RED (the rule of CLAUDE.md Testing). First the one decision, pure: each
     #     class from planted facts. Then the facts read from a worktree (a planted gate record and a planted bounce's
     #     results, the fetch planted: no GitHub). Then the queue watch: an INFRA or RUNNER red re-queued once with no
     #     agent, a second red (or the same one again) left to the finisher, a MERGE red left at once, a failed
@@ -448,7 +448,7 @@ def case_018_red_facts_results_of_an_older_bounce_are_never_t(expect):
         **json.loads((rec_dir / "verdict.json").read_text(encoding="utf-8")), "reused_from": rec_dir.name}),
         encoding="utf-8", newline="\n")
     reused = red_facts(att18, pr18, fetch)
-    import host_resources  # noqa: PLC0415  (kb/Work PB5697: the gate's one table, which the lane reads too)
+    import host_resources  # noqa: PLC0415  (the gate's one table, which the lane reads too)
     plant_bounce(893, [("A.Pass", ["Failed"]), ("A.Skip", ["Failed"])],
                  messages={"A.Pass": host_resources.OBSERVED["commitment-limit"], "A.Skip": host_resources.OBSERVED["empty-output"]})
     exhausted = red_facts(att18, pr18, fetch)
@@ -463,9 +463,9 @@ def case_018_red_facts_results_of_an_older_bounce_are_never_t(expect):
     (rec_dir / "Unit.trx").unlink()
     pruned = red_facts(att18, pr18, fetch)
     gone = red_facts({**att18, "worktree": str(root / "no-such-worktree")}, pr18, fetch)
-    # An EARLIER bounce's results of the same pull request (run 9001, a reused pull request keeps its number) still
+    # An EARLIER bounce's results of the same pull request (a reused pull request keeps its number) still
     # sit in the directory when the NEW red's results cannot be downloaded (the fetch answers run 0), or when the
-    # fetch answers another run than the one the directory's marker names (kb/Work PB4271, review w20261808a r1).
+    # fetch answers another run than the one the directory's marker names.
     plant_bounce(893, [("A.Pass", ["Failed"])])
     answered[0] = 0
     stale = red_facts(att18, pr18, fetch)
@@ -623,7 +623,7 @@ def case_021_queue_watch_a_runner_red_whose_red_case_was_alre(expect):
 def case_022_hold_releases_kb_work_pb5483_review_r1_1_r1_4_a(expect):
     global quiet
     hold_alert = next((e for e in f19.effects if e[0] == "alert" and "held" in e[1].lower()), ("", "", ""))
-    # THE RELEASES (review R1-1): the PB5478 case. Its fix lands the ordinary way (no fix-first); the note the hold
+    # THE RELEASES: a hold's cause whose fix lands the ordinary way (no fix-first); the note the hold
     # names reads landed on origin/main, so the next read of the open causes releases it, recorded; the operator's
     # release refuses a cause that is not open; a hold older than HOLD_ALARM_H is alerted again, once per window.
     c20 = fresh("releases")
@@ -659,9 +659,9 @@ def case_022_hold_releases_kb_work_pb5483_review_r1_1_r1_4_a(expect):
 
 
 def case_023_review_round_2_kb_work_pb5483_a_runner_red_of_mo(expect):
-    # Review round 2. R2-1: a RUNNER red of more than FLAKE_CASES cases is no flake (never re-run, never held, the
-    # finisher's), even when one of its cases is an open cause. R2-2: the hold's note is the ONE open note whose title or
-    # Sites line names the test; a mere mention is none, two claimants are none. R2-3: a hold with no note gains one
+    # A RUNNER red of more than FLAKE_CASES cases is no flake (never re-run, never held, the
+    # finisher's), even when one of its cases is an open cause. The hold's note is the ONE open note whose title or
+    # Sites line names the test; a mere mention is none, two claimants are none. A hold with no note gains one
     # filed later, on the next read, and that note's landing releases it; `name-hold` attaches one by hand.
     wide = frozenset(f"W.Case{i}" for i in range(lm.FLAKE_CASES + 1)) | {"A.Pass"}
     too_many = bounce_step({}, pr19, lm.RUNNER, "w", wide, frozenset({"A.Pass"}))

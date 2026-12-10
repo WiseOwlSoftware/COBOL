@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE RUNTIME ASKS THE OPERATING ENVIRONMENT ABOUT A PHYSICAL FILE IN EXACTLY ONE PLACE — <c>HostFile</c>,
-/// in <c>WiseOwl.Cobol.Runtime/IO/FileSupport.cs</c> — AND THE OPEN CONTRACT ASKS EACH QUESTION ONCE, ABOVE THE
+/// in <c>WiseOwl.Cobol.Runtime/IO/HostFile.cs</c> — AND THE OPEN CONTRACT ASKS EACH QUESTION ONCE, ABOVE THE
 /// ORGANIZATIONS. There are two such questions and this class guards both: <c>HostFile.Probe</c> ("is the file
 /// there, and may this process observe it?") and <c>HostFile.PermitsWrite</c> ("may this process write it?").
 /// <para>The presence rule exists because a two-valued probe cannot state the answer the standard requires. ISO
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>⛔ NEITHER IS HYPOTHETICAL, AND NEITHER IS A ONE-OFF. The DELETE FILE presence arm was fixed in
 /// kb/Work PB140 with a comment naming the exact mechanism; the OPEN arm of the same sweep was never done and
-/// kept answering '35'/'05' in THREE connectors for another five months (kb/Work PB323). PB328 is the same
+/// kept answering '35'/'05' in THREE connectors for another five months. PB328 is the same
 /// shape one question over: the sequential arm answered '37' for a read-only file and the two keyed arms
 /// answered '00' (the repo's most reproducible defect shape — a dispatch with two arms, only one of them
 /// fixed). A hand-written probe is cheap to add and invisible in review, so the guard is structural: there is
@@ -43,7 +43,7 @@ public sealed class HostFileProbeDriftTests
 
     /// <summary>The one file allowed to carry a probe — <c>HostFile.Probe</c> and the <c>FilePresence</c> it
     /// answers with live here.</summary>
-    private const string ProbeHome = "FileSupport.cs";
+    private const string ProbeHome = "HostFile.cs";
 
     [Fact]
     public void OnlyHostFileProbe_AsksWhetherAPhysicalFileIsPresent()
@@ -88,7 +88,7 @@ public sealed class HostFileProbeDriftTests
         Assert.Contains("FilePresence.Unauthorized", text, StringComparison.Ordinal);
     }
 
-    // ── The write-capability question: asked in the OPEN contract, never in an organization arm (PB328) ──────
+    // ── The write-capability question: asked in the OPEN contract, never in an organization arm ──────
 
     /// <summary>The file that owns the OPEN contract — the ONE caller §2023:14.9.27.4 GR16's question is allowed to
     /// have.</summary>

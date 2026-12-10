@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// prose (this subject is discussed in several of these files) is not mistaken for one performed in code. It
 /// cannot see a bound node built by a helper the emitter calls in another assembly.</para>
 ///
-/// <para><b>And the non-phrase implicit moves (kb/Work PB880).</b> Three more were emitter-built after PB348 —
+/// <para><b>And the non-phrase implicit moves.</b> Three more were emitter-built after PB348 —
 /// MOVE CORRESPONDING's per-pair moves, INITIALIZE's §2023:14.9.20.4 GR4 stores and GOBACK RETURNING's move — and this
 /// class used to NAME them in a dictionary so their count could only go down. A green test that enumerates known
 /// holes is a decision, not a gate: <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> aborted the run unit
@@ -67,8 +67,8 @@ public sealed class ImplicitMoveConstructionDriftTests
             + "which is how RELEASE … FROM QUOTE came to abort the run unit (kb/Work PB348).");
     }
 
-    /// <summary>⛔ NO BoundMove IS CONSTRUCTED ANYWHERE IN THE C# BACK END (kb/Work PB880). Every implicit move — each
-    /// FROM / INTO phrase (PB348), INITIALIZE's §2023:14.9.20.4 GR4 stores, MOVE CORRESPONDING's §2023:14.9.25.4 GR11
+    /// <summary>⛔ NO BoundMove IS CONSTRUCTED ANYWHERE IN THE C# BACK END. Every implicit move — each
+    /// FROM / INTO phrase, INITIALIZE's §2023:14.9.20.4 GR4 stores, MOVE CORRESPONDING's §2023:14.9.25.4 GR11
     /// per-pair moves and GOBACK RETURNING's move — is built by <c>MoveBinder.BindMoveOf</c> and carried on the
     /// bound node the emitter walks. A move built after binding is checked by no bind pass and carries none of the
     /// storage facts codegen consumes; the three this test used to enumerate as "known" each aborted the run unit

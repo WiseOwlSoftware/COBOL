@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""verdict_line.py — THE ONE HOME OF THE LANDING'S VERDICT LINE (kb/Work PB3714).
+"""verdict_line.py — THE ONE HOME OF THE LANDING'S VERDICT LINE.
 
     python scripts/verdict_line.py --self-test
 
 Every `enqueue.py land` ends on ONE line, `=== ENQUEUE: <OUTCOME> (<branch>) ===` (MANDATORY-PRACTICES P2: an agent
 blocks on it), and two programs touch that line: `enqueue.py` WRITES it and the landing lane (`land_lane.py`) READS its
-outcome out of a run's log to classify the attempt. Until PB3714 the prefix was a literal in each of three programs and the
-line's grammar a regex in the second, so a change to the line's shape (a field, a terminator) had to be made in all of them and no test failed when one
+outcome out of a run's log to classify the attempt. A prefix held as a literal in each of three programs, with the
+line's grammar a regex in the second, would force a change to the line's shape (a field, a terminator) in all of them
+with no test failing when one
 was missed: a writer and a reader could drift apart unseen.
 
-This module is a LEAF (of the repository it imports only `standard_streams`, itself a leaf, kb/Work PB3637), so `git_merge.py` (which `enqueue.py` imports) can use
+This module is a LEAF (of the repository it imports only `standard_streams`, itself a leaf), so `git_merge.py` (which
+`enqueue.py` imports) can use
 it without importing the landing script. It owns:
   * the line: `PREFIX`, `render(outcome, branch)` (the one writer) and `parse(line)` / `outcomes(text)` (the readers);
   * the CONFLICT outcome inside it: `conflict_outcome(files)` (the one writer: `enqueue.py land`'s exit 4) and

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fuzz_triage.py — THE ONE TOOL OF THE MORNING AFTER A DIFFERENTIAL-FUZZ NIGHT (kb/Work PB3972, PB3838 tier 5).
+"""fuzz_triage.py — THE ONE TOOL OF THE MORNING AFTER A DIFFERENTIAL-FUZZ NIGHT.
 
     python scripts/fuzz_triage.py prepare --run <run dir> [--judge <cobol.exe>] [--fresh-judge <cobol.exe>] [--triage <dir>]
     python scripts/fuzz_triage.py collect --triage <dir>        # tally and VALIDATE the adjudicators' verdict files
@@ -15,16 +15,16 @@ The design is docs/rearchitecture/DESIGN-differential-fuzz.md §3-§5; the Workf
 refuters is .claude/workflows/fuzz-triage.js, and every decision it makes is made HERE. The tool takes the run directory
 `scripts/differential_fuzz.py` wrote and the judge `scripts/fuzz_night.ps1` named (the judge defaults to the one run.json
 records), and writes everything under `--triage` (default `<coord>/scratch/fuzz-triage/<run id>`; a directory inside a git
-checkout is refused, because the read-only adjudicators cannot write there, PB3972 R1-1): no night-specific path, run id
+checkout is refused, because the read-only adjudicators cannot write there): no night-specific path, run id
 or date is written in this file or in the briefs it renders (scripts/fuzz_triage_briefs/).
 
-⛔ THE TOOL READS THE RUN AND FIXES NOTHING. The owner's standing decision (2026-10-24 ~17:00 PDT): "Do not begin fixing
+⛔ THE TOOL READS THE RUN AND FIXES NOTHING. The owner's standing decision: "Do not begin fixing
 any fuzz identified issues without my explicit approval". `file` writes `kind: upstream` kb/Work notes, which RECORD a
-defect of another project (kb/Work PB3838); it changes no compiler, test or suite file, and posts nothing anywhere.
+defect of another project; it changes no compiler, test or suite file, and posts nothing anywhere.
 
 ⛔ A GNUCOBOL-SIDE VERDICT IS FILED ONLY AFTER AN INDEPENDENT REFUTER AND ONLY TO THE EIGHT-ITEM BAR. `file` writes a note
 for a record whose refutation line says UPHELD or RECLASSIFY, using the refuter's corrected copy; an unrefuted, an
-OVERTURNED or a bar-failing record stays in `<triage>/filing.md` and is never filed half (PB3838 standing requirement 1).
+OVERTURNED or a bar-failing record stays in `<triage>/filing.md` and is never filed half.
 Every note is checked with the register's own `work.upstream_problems` before any note is written, every quoted citation
 with `cite.py`'s own check, and the minimal program inline in the note must equal the repro file. A family an existing
 `upstream` note already records gains the run's program ids as WITNESSES of that note and is never filed twice. Ids come
@@ -48,8 +48,8 @@ from standard_streams import ensure_utf8
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE / "spec"))
-import citation  # noqa: E402  (scripts/spec: the one citation format and its parser, kb/Work PB4887)
-import work_editions  # noqa: E402  (scripts/spec: a filed note declares the editions it blocks, kb/Work PB5995)
+import citation  # noqa: E402  (scripts/spec: the one citation format and its parser)
+import work_editions  # noqa: E402  (scripts/spec: a filed note declares the editions it blocks)
 BRIEFS = HERE / "fuzz_triage_briefs"
 NL = "\n"
 
@@ -400,7 +400,7 @@ def triage_directory(triage: str | pathlib.Path | None, run: pathlib.Path, coord
 
     The adjudicators and refuters are READ-ONLY roles whose PreToolUse hook (scripts/hooks/readonly_repo.py) refuses every
     Write inside a git working tree, and a run directory is `<repo>/conformance-suite/results/fuzz-<stamp>` by default:
-    a triage directory beside it would refuse every verdict file and record the roles write (PB3972 review R1-1). The one
+    a triage directory beside it would refuse every verdict file and record the roles write. The one
     rule for where a fleet's files may live is `coord.scratch_problem`, so it decides here too."""
     coord = _coord()
     d = pathlib.Path(triage) if triage else coord.coord_path(coord_override) / "scratch" / "fuzz-triage" / run.name
@@ -646,7 +646,7 @@ class Spec:
 
 
 def clauses_in(text: str) -> set[str]:
-    """The 2023 clauses `text` cites, read by the one citation parser (`scripts/spec/citation.py`, kb/Work PB4887)."""
+    """The 2023 clauses `text` cites, read by the one citation parser (`scripts/spec/citation.py`)."""
     return {c.locator for c in citation.scan(text) if c.edition == 2023 and not c.error}
 
 
@@ -687,7 +687,7 @@ def compile_command(judge: str, src: pathlib.Path, dll: pathlib.Path, edition: s
 def verify(t: Triage, c: Collected) -> tuple[int, list[str]]:
     """Re-run every WISEOWL-DEFECT repro on the fresh judge: `(how many verdicts, the ones that could not be re-run)`. A
     missing repro file or a compile that outlives its timeout is a PROBLEM the exit code reports, and the loop goes on to
-    the next repro (PB3972 review R1-5)."""
+    the next repro."""
     n = 0
     problems: list[str] = []
     for s, v in c.verdicts:
@@ -907,7 +907,7 @@ def record_held(t: Triage, v: dict, ref: dict | None, spec: Spec) -> Draft | str
         return "the Draft issue section does not open with its `**Title:**` line"
     # ⛔ THE CITATIONS ARE THE FILED RECORD'S, not the adjudicator's: the note is the refuter's corrected copy, which may
     # cite a more specific clause than the adjudicator did, so the clauses checked and written into `spec_refs` come from
-    # the refutation line, and the record's own `§` citations must be exactly them (PB3972 review R1-2).
+    # the refutation line, and the record's own `§` citations must be exactly them.
     cites = ref.get("citations")
     if not citations_shaped(cites):
         return ("the refutation line carries no `citations` (a non-empty list of {clause, text}: every clause the CORRECTED "
@@ -971,7 +971,7 @@ def add_witness(text: str, run_id: str, programs: list[str]) -> str:
     """The note text with this run's program ids in its `## Witnesses` section (ids only, never program text).
 
     One bullet per run: `- <run id>: fz1 fz2`. A second call for the same run APPENDS the ids the bullet does not hold yet
-    (one mechanism seen under two signatures is the common case, PB3972 review R1-3), and a call whose ids are all there
+    (one mechanism seen under two signatures is the common case), and a call whose ids are all there
     adds nothing, so a second `file` is a no-op."""
     ids = list(dict.fromkeys(programs))
     prefix = f"- {run_id}:"
@@ -1065,7 +1065,7 @@ def history(t: Triage, c: Collected, work_dir: pathlib.Path, args) -> int:
                           prior.get("defects", []) + fh.defects_of(items, t.run_id) + args.defect,
                           args.judge_commit or prior.get("judge"), prior.get("evidence"))
     # The whole page is drawn BEFORE anything is written: every note it shows (this night's, every other night's and a
-    # run's with no night) must be a note in the register, and a finding it classifies (fuzz_history.finding_kind, kb/Work PB4010), so a
+    # run's with no night) must be a note in the register, and a finding it classifies (fuzz_history.finding_kind), so a
     # refusal leaves the history untouched.
     hist = fh.upsert(hist, rec)
     try:

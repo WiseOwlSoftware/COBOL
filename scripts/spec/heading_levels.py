@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The heading levels of the 1985 transcription, derived from the printed Table of Contents (kb/Work PB6057).
+"""The heading levels of the 1985 transcription, derived from the printed Table of Contents.
 
-THE RULE (owner 2026-11-22: "Shouldn't the PDF Table of Contents provide the correct heading structure?"). The printed
+THE RULE (owner: "Shouldn't the PDF Table of Contents provide the correct heading structure?"). The printed
 contents (PDF pages 9-15) list every Section, chapter (`6.`) and clause (`6.18 The INSPECT Statement ... VI-94`) with its
 folio, and below the clause the number fixes the depth. A Section is level 1, an Appendix level 2, a chapter `n.` level 2, a
 clause `n.n` level 3, and each further number one level deeper: a numbered heading's level is its number's depth plus one, at most 6 (Markdown's deepest; the 14 headings of six and seven parts share it).
@@ -10,14 +10,14 @@ module and clause names, `Sequential I-O - Input-Output Section`) is no heading.
 
 THE SCOPE is the standard itself, from Section I, and Amendment 1's Section A (the intrinsic function module, set out as
 the other modules are), to the part heading of Amendment 2. Amendment 1's addendum and Amendment 2 quote the standard's
-clause numbers as change instructions and print their own structure (kb/Work PB6057 Sites).
+clause numbers as change instructions and print their own structure.
 
 THE FORMAT TITLE RULE (kb/Work PB6095). A page of general formats prints one centred, bold, underlined title ("GENERAL FORMAT
 FOR COBOL VERBS"), and the transcription sets every one of them as a level-2 heading, `## <u>GENERAL FORMAT FOR ...</u>`: no
 bold, no bare underlined line, none inside a `<pre>` figure. `check_format_titles` holds each to it. Amendment 1's addendum
 (pages 846 and 847) prints its own, bold and not underlined, and is out of the rule's scope as it is out of this module's.
 
-THE BOX MARKING RULE (kb/Work PB6051, fifth pass). A level-2 box is marked `║...║`, and two of its misreadings are held
+THE BOX MARKING RULE. A level-2 box is marked `║...║`, and two of its misreadings are held
 mechanically by `check_box_markup`: an underline that crosses a box side (a box edge read as an underline, p419-1), and
 a figure standing between box-marked lines with no box sides of its own (p240-1).
 
@@ -218,12 +218,12 @@ FORMAT_TITLE = re.compile(r"^\s*(?:#+\s+)?(?:║|\*\*|<u>)*GENERAL FORMAT FOR\b"
 FORMAT_TITLE_FORM = re.compile(r"^## <u>GENERAL FORMAT FOR [^<*║]+</u>$")
 #: A line that is a summary-of-elements table title (pages 31 to 83), whatever markup it carries.
 SUMMARY_TITLE = re.compile(r"^\s*(?:#+\s+)?(?:║|\*\*|<u>)*SUMMARY OF ELEMENTS IN\b")
-#: THE form a summary-of-elements table title takes (kb/Work PB6051): the page prints it as the table's own title, repeated
+#: THE form a summary-of-elements table title takes: the page prints it as the table's own title, repeated
 #: on every page of the table and never a node of the document's tree, so it is one underlined line and no heading.
 SUMMARY_TITLE_FORM = re.compile(r"^<u>SUMMARY OF ELEMENTS IN [^<*║#]+</u>$")
 #: A line that is a summary-of-differences table title (Section XVII, pages 725 to 748), whatever markup it carries.
 DIFFERENCES_TITLE = re.compile(r"^\s*(?:#+\s+)?(?:║|\*\*|<u>)*SUMMARY OF DIFFERENCES IN\b")
-#: THE form a summary-of-differences table title takes (kb/Work PB6051, fourth pass p737-1): like the summary-of-elements
+#: THE form a summary-of-differences table title takes: like the summary-of-elements
 #: titles, the page prints it as the table's own title repeated on every page of the table, so one underlined line and no
 #: heading.
 DIFFERENCES_TITLE_FORM = re.compile(r"^<u>SUMMARY OF DIFFERENCES IN [^<*║#]+</u>$")
@@ -237,7 +237,7 @@ TITLE_FORMS = ((FORMAT_TITLE, FORMAT_TITLE_FORM, "a general-format page title", 
 
 def check_format_titles(lines: list[str], first: int, last: int) -> list[str]:
     """Every repeated page title of the standard (`TITLE_FORMS`: the general-format titles, kb/Work PB6095, and the
-    summary-of-elements and summary-of-differences table titles, kb/Work PB6051) stands in its one form on a line of its own: found anywhere, a `<pre>`
+    summary-of-elements and summary-of-differences table titles) stands in its one form on a line of its own: found anywhere, a `<pre>`
     figure included (Amendment 1's addendum, and the quoting notes and tables, out of scope)."""
     failures: list[str] = []
     page = 0
@@ -257,7 +257,7 @@ def check_format_titles(lines: list[str], first: int, last: int) -> list[str]:
 
 
 #: The marks of a drawn flowchart (an arrowhead): a drawing inside a level-2 box carries no box sides of its own, they stand
-#: on its prose and its caption (pages 346 to 351 and 358, kb/Work PB6051 p351-1).
+#: on its prose and its caption (pages 346 to 351 and 358).
 DRAWING_MARKS = frozenset("▼▲►◄")
 #: The tokens whose nesting `check_box_markup` reads: an underline's ends and a level-2 box side.
 UNDERLINE_OR_SIDE = re.compile(r"</?u>|║")
@@ -275,7 +275,7 @@ def box_marked(line: str) -> bool:
 
 
 def check_box_markup(lines: list[str], first: int, last: int) -> list[str]:
-    """The level-2 box marking (kb/Work PB6051, fifth pass p419-1, p240-1) agrees with its neighbours:
+    """The level-2 box marking agrees with its neighbours:
     - an underline opens and closes on one side of a box side: a `<u>` opened outside a `║...║` span and closed inside it
       (or the reverse) is a box edge read as an underline, the claim p419-1 found;
     - a `<pre>` figure that stands between two box-marked prose lines (`box_marked`: the nearest line of text before it
@@ -357,7 +357,7 @@ def check_box_markup(lines: list[str], first: int, last: int) -> list[str]:
 
 
 def check(text: str) -> list[str]:
-    """The audit (kb/Work PB6057): every numbered heading of the standard at its number's depth plus one, no numbered title
+    """The audit: every numbered heading of the standard at its number's depth plus one, no numbered title
     line left as plain text, no running header promoted to a heading, each Section heading once and on its first page,
     every contents entry a heading of its level, on the page its folio names, every general-format page title
     in its one form (`check_format_titles`), and the level-2 box marking agreeing with its neighbours (`check_box_markup`)."""

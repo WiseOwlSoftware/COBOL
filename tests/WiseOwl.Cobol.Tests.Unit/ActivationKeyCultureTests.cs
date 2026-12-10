@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The activation-description keys are the same text on every compiling host (kb/Work PB3257). A universal INVOKE
+/// The activation-description keys are the same text on every compiling host. A universal INVOKE
 /// compares a caller's description with the method's ordinally at run time (<see cref="ActivationMatch"/>), and the
 /// two descriptions are built by two compilations, possibly on two hosts — so a key that formats a number with the
 /// host culture keys one type apart from itself. The ISO relations they carry are §2023:8.5.3.1's same type ("Two type

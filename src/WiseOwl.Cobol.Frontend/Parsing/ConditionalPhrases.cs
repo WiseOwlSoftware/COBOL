@@ -145,7 +145,7 @@ public static class ConditionalPhrases
 /// admits beside what the statement already wrote (a NOT ON OVERFLOW on a CALL; a READ's INVALID KEY after its AT END,
 /// or after its NEXT) associates with nothing and is a syntax error, COBOL2269 (<see cref="UnownedPhraseMessage"/>).</para>
 ///
-/// <para><b>The presumed reading, last of all too (kb/Work PB1528).</b> ACCEPT Format 3 and DISPLAY Format 2 differ from
+/// <para><b>The presumed reading, last of all too.</b> ACCEPT Format 3 and DISPLAY Format 2 differ from
 /// Format 1 by the CATEGORY of their operand (screen-name-1 where Format 1 writes identifier-1), which the parser cannot
 /// see. Their phrases join the statement outright only when the positioning phrase proves the format
 /// (<see cref="Format.ProvedBy"/>); otherwise only when no enclosing open statement may take the phrase, exactly as the
@@ -197,7 +197,7 @@ public static class ConditionalPhraseAssociation
         /// proof. Non-empty and none written: the format is only PRESUMED, and a phrase joins the statement by it only
         /// when no enclosing open statement may take the phrase (<see cref="Associates"/>) — so
         /// <c>DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION …</c> keeps the NOT phrase the DELETE's when X is a
-        /// data item, while <c>ACCEPT SG ON EXCEPTION …</c> reaches the binder's named refusal (kb/Work PB1528).</summary>
+        /// data item, while <c>ACCEPT SG ON EXCEPTION …</c> reaches the binder's named refusal.</summary>
         public IReadOnlyList<Selector> ProvedBy { get; init; } = [];
     }
 
@@ -284,7 +284,7 @@ public static class ConditionalPhraseAssociation
         [Core.RULE_messagingSendStatement] = [Pair(ConditionalPhraseFamily.Exception)],
         [Core.RULE_deleteFileStatement] = [Pair(ConditionalPhraseFamily.Exception)],
         // §2023:14.9.1.2 / §2023:14.9.11.2: only the screen format (ACCEPT Format 3, DISPLAY Format 2) prints the pair, beside an
-        // independent positioning phrase that proves it; written without one, the format is presumed (kb/Work PB1528).
+        // independent positioning phrase that proves it; written without one, the format is presumed.
         [Core.RULE_acceptStatement] =
         [
             Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [AcceptFrom], ProvedBy = [ScreenPosition] },

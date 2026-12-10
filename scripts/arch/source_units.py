@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """source_units.py — the natural UNITS of a source file, the units a change touches, and when two claims on units meet
-(kb/Work PB3670; docs/rearchitecture/DESIGN-architecture-review.md §8.7 "the file-set partition").
+(docs/rearchitecture/DESIGN-architecture-review.md §8.7 "the file-set partition").
 
-WHY. The wave planner's partition once refused two groups on one FILE (and, for a note with no site block, on a whole
-SUBSYSTEM), so unrelated fixes waited hours behind work that never touched their code (the owner, 2026-10-24: "I do
-not understand why we cannot update separate regions of code in a single source file from different groups such that a
-merge conflict doesn't occur"). Git's three-way merge combines edits to different regions of one file; what conflicts
+WHY. A partition that refuses two groups on one FILE (and, for a note with no site block, on a whole SUBSYSTEM) makes
+unrelated fixes wait behind work that never touches their code: separate regions of one source file can be updated by
+different groups without a merge conflict. Git's three-way merge combines edits to different regions of one file; what conflicts
 is an edit to the SAME region. The partition's key is therefore the UNIT a change edits, named stably across versions
 of the file (a name survives the lines moving under it), never a line number:
 
   * C# (`.cs`): a member (method, constructor, property, indexer, operator, event, field, delegate, a nested type's
     member) named `Type.Member` (nested types `Outer.Inner.Member`, overloads one unit), each entry of an enum
-    `Enum.Entry` (with its doc comment, kb/Work PB6740), a body-less record as one unit, the lines of a type that lie in no member (its header, its closing brace, the trivia after its
+    `Enum.Entry` (with its doc comment), a body-less record as one unit, the lines of a type that lie in no member (its header, its closing brace, the trivia after its
     last member) as the unit `Type.<own>` (so a change there meets a claim on the whole type, never one on a
     member of it), and the file's own lines outside every type as `<header>` (before the first type)
     and `<footer>` (after the last). A member's leading trivia (its doc comment, its attributes, the blank lines before
@@ -57,7 +56,7 @@ from pathlib import Path
 from typing import Iterable, Sequence
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 
 HEADER, FOOTER, PREAMBLE, MODULE, IMPORTS, OWN = ("<header>", "<footer>", "<preamble>", "<module>", "<imports>",
                                                  "<own>")
@@ -263,7 +262,7 @@ def _skip_group(toks: list[tuple[str, int]], i: int) -> int:
 
 #: The modifiers a member header can carry before its type: a `(` group right after one of them (or at the header's
 #: start, or after `<`) is a TUPLE TYPE, never the parameter list (`private static (char[] A, bool B) Render(...)`).
-#: The one vocabulary's declaration modifiers (scripts/csharp_modifiers.py, kb/Work PB6170), with the two words of a
+#: The one vocabulary's declaration modifiers (scripts/csharp_modifiers.py), with the two words of a
 #: conversion operator's header (`public static implicit operator T(...)`), which are no modifier but never its name.
 _MODIFIERS = csharp_modifiers.DECLARATION | {"implicit", "explicit"}
 
@@ -382,7 +381,7 @@ def _enum_entries(toks: list[tuple[str, int]], i: int, end: int, prefix: str,
                   out: list[tuple[str, int, int, bool]]) -> None:
     """Append (name, first line, last line, False) for each entry of the enum body toks[i:end] (`end` is its `}`): an
     entry runs from its first token (an attribute included) through its separating `,`, and is named by its first
-    identifier outside a bracketed group. Each entry is a unit of its own (kb/Work PB6740): two branches that edit
+    identifier outside a bracketed group. Each entry is a unit of its own: two branches that edit
     different entries of one enum (a doc comment here, an entry appended there) merge without conflict, so they must
     not meet; only an edit to the same entry does."""
     while i < end:
@@ -529,7 +528,7 @@ _PS_FUNCTION = re.compile(r"(?i)(?:function|filter)[ \t]+(?:(?:global|script|loc
 
 
 def powershell_units(text: str) -> list[Unit] | None:
-    """A top-level `function`/`filter` (kb/Work PB3797) is a unit named by its name, from its declaration to the closing
+    """A top-level `function`/`filter` is a unit named by its name, from its declaration to the closing
     brace that returns the brace depth to zero, with the comment lines straight above it (its help block: `<# … #>` or
     `#`) as its leading trivia. The reading tracks what a brace may hide in: `#` and `<# … #>` comments, `'…'` and `"…"`
     strings (a doubled quote or a backtick escapes, a string may span lines) and `@'…'@` / `@"…"@` here-strings (closed by
@@ -618,8 +617,8 @@ READERS = {".cs": csharp_units, ".py": python_units, ".md": markdown_units, ".ps
            ".psm1": powershell_units}
 #: The kinds whose unit is PROSE: a Markdown section is a whole table or chapter, so two edits in one section are mostly
 #: independent rows or paragraphs that git merges (or a finisher joins at landing). A prose unit locates a claim, but
-#: no shared prose unit HOLDS work (inflight.hold, kb/Work PB6517: on 2026-11-30 Table 7 of VERSION_CHANGE_REFERENCE.md
-#: and DESIGN-architecture-review §8.3 held about a hundred notes).
+#: no shared prose unit HOLDS work (inflight.hold): a table of VERSION_CHANGE_REFERENCE.md or a section of
+#: DESIGN-architecture-review §8.3 would hold about a hundred notes).
 PROSE = frozenset({".md"})
 
 
@@ -789,10 +788,10 @@ def self_test() -> int:
            {"DataBinder.Bind"})
     expect("C#: the class's closing brace is the type's own unit, the usings the header",
            (names_at(us, [lines.index("}") + 1]), names_at(us, [1, 2])), ({"DataBinder.<own>"}, {"<header>"}))
-    # PB3670 review finisher: four header shapes the reader once misnamed, each measured on the tree (DataItem.cs's
+    # four header shapes the reader must name, each measured on the tree (DataItem.cs's
     # `DisplayTextWidth` read as `DisplayTextWidthOf`, BinderDriver.cs's `CollectUnits` and CobolEdit.cs's `Render` as
-    # `static`, EcEmitter.cs's `FatalAmbientGates` as `readonly`), so a change to them was attributed to a unit no claim
-    # names and two groups editing one of them were planned side by side
+    # `static`, EcEmitter.cs's `FatalAmbientGates` as `readonly`): a misnamed header attributes a change to a unit no
+    # claim names, and two groups editing one of them would be planned side by side
     shapes = chr(10).join((
         "class A", "{",
         "    public int Width => Pic is { } p ? WidthOf(p) : Image;",
@@ -805,8 +804,8 @@ def self_test() -> int:
            "tuple type argument each name their member",
            [u.name for u in units("x.cs", shapes) or []],
            ["A.<own>", "A.Width", "A.Render", "A.Gates", "A.Twice", "A.Pair", "A.<own>", "<footer>"])
-    # kb/Work PB6740: an enum's entries are units, so a doc-comment edit to one entry and an entry appended at the end
-    # (DialectBehavior: branch c0a-5's comments, branch 47d-1's new entry, which git merges cleanly) never meet
+    # an enum's entries are units, so a doc-comment edit to one entry and an entry appended at the end
+    # (which git merges cleanly) never meet
     en = chr(10).join((
         "public enum E", "{",
         "    /// <summary>First.</summary>",

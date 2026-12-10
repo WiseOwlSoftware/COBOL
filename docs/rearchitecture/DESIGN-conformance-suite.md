@@ -1303,6 +1303,80 @@ statement's own program and line (`at line 70 of ST102A`). Units 7,101 to 6,896;
 6,893 to 5,381 of 6,687 (`suite_status.py --edition 85`: `NIST 5381`). `--build` keeps 1,517 adjudicated entries verbatim, 0
 conflicts; `--check` GREEN.
 
+**Stage 4, ninth step: the Relative I-O module** (kb/Work PB4696). The 165 open units of RL101A to RL302M, 92 of them under no
+ANSI-REFERENCE, are adjudicated: 163 to `rows`, 2 `excluded` (`ccvs-scaffolding`). A unit's test executes
+input-output statements on a relative file (its file control entry says ORGANIZATION IS RELATIVE) and checks their effect: the
+records read back, the I-O status, the invalid key or at end branch taken, the count a USE procedure kept. Its region is the
+CCVS paragraphs of its test number in the file's own program (REL-INIT-009, REL-TEST-009-R and REL-TEST-009-2; RL107A's
+TEST-13-INIT, TEST-13 and TEST-13-EXIT for REL-TEST-013), with each paragraph the region PERFORMs, or PERFORMs THRU, outside the
+CCVS scaffolding; when no relative-file statement of those paragraphs runs before the region's first check (its first IF, or
+PERFORM of PASS, FAIL, PRINT-DETAIL or DE-LETE; a statement in a paragraph a PERFORM ahead of that check executes counts), the
+region reaches back to the nearest paragraph before it that holds one, since the check reads what an earlier statement did: RL211A's
+REL-TEST-2 to 6 hold no statement and check the record their loop's REL-INIT-1 read, and its REL-TEST-002-2 checks the number of
+the last record REL-INIT-1 read before the at end condition, the CLOSE of its REL-WRITE-002 running only after the check (review
+finding R1-1: a region that counted that CLOSE dropped the READ and at end rows the unit witnesses); a unit whose `PAR-NAME` move lies in
+a declarative procedure (RL113A's RL-FD2-01-01, a USE procedure that must not run) is that procedure's section. It maps to each
+relative-file statement's format and every general rule of its section (OPEN, CLOSE, READ, WRITE, REWRITE, DELETE, START:
+§1985:VIII.4, the overclaim side, as the IF tranche), the invalid key condition for an INVALID KEY phrase (§1985:VIII.1.3.5),
+the at end condition for an AT END phrase (§1985:VIII.1.3.6), the RECORD clause's format and general rules for a file whose
+RECORD clause is variable (§1985:VIII.3.2.4 GR5 takes it from §1985:VII.3.8.4), the I-O status for a FILE STATUS item the region
+reads (§1985:VIII.1.3.4), and the USE statement's format and general rules (§1985:VIII.4.8.4) for a USE procedure applying to a
+file or open mode of the region whose data items the region reads or which reports the test's result itself (RL119A's checks
+the status the failed OPEN set). The rows of the unit's own reference join them when it is chapter VIII's or a chapter VII
+record-description clause the relative file description entry takes from chapter VII (§1985:VIII.3.2.4 GR2 to GR6): NIST's
+`VIII-31 3.8.4` (chapter VIII has no 3.8) is the RECORD clause, and a chapter VII reference to another section (`VII-3 1.3.4`,
+the sequential module's file position indicator; `VII-26 4.5.4`) is not the unit's, its relative counterpart read from the
+statements. RL116A's and RL118A's REL-TEST-009 are `excluded`, `ccvs-scaffolding`: CCVS names the test while it builds a file
+and the next unit renames it before any check, so the golden never reports it and its paragraph holds no IF and performs no
+PASS, FAIL or PRINT-DETAIL. RL302M's four OBSOLETE flags describe TFIL, a relative file, so each takes its element's chapter VIII
+candidates and the chapter VII rows of the clause the chapter VIII rule defers to (§1985:VIII.2.6.3 GR1 for RERUN, §1985:VIII.3.2.4
+GR3, GR4 and GR6 for DATA RECORDS, LABEL RECORDS and VALUE OF), not the sequential module's own I-O-CONTROL paragraph or file
+description entry rows nor the indexed or sort modules'. RL109A's REL-TEST-003 and RL208A's REL-TEST-014, open again since the
+eighth step, map by their own statements. The refuter is a second extraction sharing no code with the adjudicator (its own
+fixed-form reader and end program cut, tokenizer, paragraph table, test-number reading, statement and phrase scan, USE reading
+and reference reading, its rows looked up in the catalog by locator): 165 checked, 0 refuted; given every proposal's rows
+swapped for another's, one row dropped, or each disposition flipped between `rows` and `excluded`, it refuted 165 of 165 each
+time. With the first-check reach-back both re-derive the 161 statement units (the 4 flags have no region): 0 refuted, the three
+controls 161 of 161 each, and the entries the earlier rule wrote refuted for exactly the 9 it changed (RL107A's REL-TEST-003, 009,
+011, 013, 017 and 026, RL116A's REL-TEST-2, RL211A's REL-TEST-002 and 002-2), each gaining rows and losing none. Mapped 2,408 to
+2,571, ambiguous 2,354 to 2,285, unmapped 1,919 to 1,823, excluded 215 to 217; the NIST term 5,381 of 6,687 to 5,376 of 6,685, since a `rows` unit stays owed until a cleared test witnesses each row. `--build` keeps 1,682 adjudicated
+entries verbatim, 0 conflicts; `--check` GREEN.
+
+**Stage 4, tenth step: the Sequential I-O module** (kb/Work PB4696). The 484 open units of SQ101M to SQ303M, 407 of them under
+no ANSI-REFERENCE and 6 OBSOLETE flags, are adjudicated: 468 to `rows`, 16 `excluded` (`ccvs-scaffolding`). The reading is the
+ninth step's with the sequential module's chapter (§1985:VII.4): a unit's test executes OPEN, CLOSE, READ, WRITE or REWRITE
+statements on a sequential file (an FD whose file control entry says no ORGANIZATION or ORGANIZATION IS SEQUENTIAL) and checks
+their effect. Its region is narrower than the ninth step's because SQ programs number several tests alike (SQ114A's
+OPEN-TEST-GF-01, WRITE-TEST-GF-01 and READ-TEST-GF-01): the run of paragraphs whose names begin with the unit's first word and
+carry its test number (a sub-unit's own numbers first), with the unnumbered paragraphs between two of them (SQ114A's
+RECORD-CHECK), the run nearest the unit's `PAR-NAME` move; a unit whose first word no paragraph shares (SQ132A's CLOS-TEST-01,
+whose paragraph is CLOSE-TEST-01) takes the paragraphs of its number. The first-check reach-back, the PERFORMed paragraphs and the
+declarative reading are the ninth step's, except that a declarative region's statements on CCVS's report file (the
+declarative's copy of the report routines, DECL-PRINT-DETAIL and DECL-WRITE-LINE, writes it) are CCVS's, not the test's; a
+test's own WRITE of the report file (SQ101M's and SQ201M's ADVANCING and LINAGE tests) is its statement. It maps to each
+statement's format and every general rule of its section, the RECORD clause's format and general rules (§1985:VII.3.8.4) for a file whose
+records vary (RECORD VARYING, RECORD CONTAINS integer-2 TO integer-3, or a record holding an OCCURS DEPENDING ON table:
+§1985:VII.3.8.4 GR10), the PADDING CHARACTER, RECORD DELIMITER, CODE-SET or LINAGE clause of a file of the region
+(§1985:VII.2.7.1, §1985:VII.2.8.1, §1985:VII.3.4.1, §1985:VII.3.7.1), LINAGE-COUNTER when the region reads it (§1985:VII.1.3.7),
+the file control entry for an OPEN of a file SELECTed OPTIONAL (§1985:VII.2.3.4 GR2), the I-O status for a FILE STATUS item
+the region reads (§1985:VII.1.3.5), the USE statement as the ninth step (§1985:VII.4.6.1), and the rows NIST's own reference
+names in chapter VII (SQ125A's and SQ131A's `1.5.3(1)A` names no held section and adds none). A region with no check of its
+own whose sequential-file statement a USE procedure follows (it applies to the statement's file or open mode), where that
+procedure reads the file's FILE STATUS item and performs a PASS or FAIL itself, is checked by that procedure, and the
+procedure's reads are the region's: SQ129A's OPEN-TEST-01 (an OPEN INPUT of an absent file, status 35 checked by the INPUT
+procedure), SQ212A's REWRITE-44-1 and 44-2 (status 44 checked by the procedure on SQ-VS7; their golden never reports them
+because the conforming run stops after the first status-44 WRITE, kb/Work PB367), and the reported SQ125A SEQ-TEST-OP-02,
+SQ147A READ-TEST-01, SQ151A WRITE-TEST-01 and SQ229A READ-TEST-01, which so gain the I-O status rows. A procedure that reads
+no status and only fails an entry it did not expect (SQ139A's and SQ140A's NOT-DECL-9) checks no statement. The 16 exclusions
+are setup steps that never report and that nothing checks (SQ144A's SEQ-TEST-OP-01 to RD-06, SQ228A's SEQ-TEST-OP-01 to RD-05,
+SQ136A to SQ140A's SEQ-TEST-OP-01). SQ302M's and SQ303M's six OBSOLETE flags describe sequential files, so
+each takes its element's chapter VII candidates and none of the relative, indexed or report writer modules'. The refuter is a
+second extraction sharing no code with the adjudicator (its own reader, end program cut, file table, test-run reading,
+statement scan, USE and reference reading, rows by locator): 484 checked, 0 refuted; given every proposal's rows swapped for
+another's, one row dropped, or each disposition flipped, it refuted 484 of 484 each time. Mapped 2,571 to 3,039, ambiguous 2,285
+to 2,210, unmapped 1,823 to 1,414, excluded 217 to 233; the NIST term 5,376 of 6,685 to 5,358 of 6,669. `--build` keeps 2,166
+adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden

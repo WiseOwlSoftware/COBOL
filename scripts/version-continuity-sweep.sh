@@ -40,8 +40,8 @@ for SRC in tests/nist/programs/*.cob; do
 done
 
 # One warm process parse+bind-checks the whole manifest in parallel (no Roslyn emit).
-# ⛔ EVIDENCE + POPULATION (plan §11 A12c; DESIGN-test-build-ci.md §3.10). The exit code used to be discarded
-# and nothing compared the result count to the manifest, so a check-batch that died partway simply produced
+# ⛔ EVIDENCE + POPULATION (plan §11 A12c; DESIGN-test-build-ci.md §3.10). A discarded exit code
+# and no comparison of the result count to the manifest would let a check-batch that died partway simply produce
 # FEWER lines — and the aggregation below reads a program with NO 85 row as "OK", because `p85[n]` is only
 # ever "FAIL" when a FAIL row was actually seen. A truncated run therefore reported FEWER breaks, which is a
 # FALSE GREEN in a sweep whose whole purpose is to find breaks.

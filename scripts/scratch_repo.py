@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""scratch_repo.py — THE ONE FIXTURE THROUGH WHICH EVERY SCRIPT SELF-TEST BUILDS AND DRIVES A SCRATCH GIT REPOSITORY
-(kb/Work PB3584).
+"""scratch_repo.py — THE ONE FIXTURE THROUGH WHICH EVERY SCRIPT SELF-TEST BUILDS AND DRIVES A SCRATCH GIT REPOSITORY.
+
 
     from scratch_repo import ScratchRepo            # a self-test under scripts/ (sys.path holds scripts/ for it)
     repo = ScratchRepo.init(tmp / "repo")           # `git init -b main`, the fixture's settings in its own config
@@ -12,8 +12,8 @@
     python scripts/scratch_repo.py --audit          # every self-test under live_tools.ROOTS: exit 1 on a finding
     python scripts/scratch_repo.py --self-test      # the fixture's guarantees and the audit's arms, then --audit
 
-⛔ WHY ONE FIXTURE. Until PB3584 fifteen self-tests `git init`-ed their own scratch repositories, and seven defined a
-git helper of their own (devlog.py `sh`, prune_worktrees.py `g`, rendered_views.py `git`, gate.py two,
+⛔ WHY ONE FIXTURE. Self-tests that each `git init` their own scratch repositories and define a
+git helper of their own (as devlog.py `sh`, prune_worktrees.py `g`, rendered_views.py `git`, gate.py two,
 enqueue.py `sh`, landing_check.py `sh`, the plan_wave fixtures `git`), each with its own identity, its own checking (some
 raised with git's message, some with none, some never checked) and its own idea of the environment. A change to how a
 self-test drives git reached one helper and left the others behind. Measured: run outside scripts/self_tests.py
@@ -23,15 +23,15 @@ self-test drives git reached one helper and left the others behind. Measured: ru
 WHAT IT GUARANTEES, for every repository it creates and every command it runs:
   ISOLATION   git's repository-selection variables (`git rev-parse --local-env-vars`: GIT_DIR, GIT_WORK_TREE,
               GIT_INDEX_FILE, …) are dropped from every command's environment, so a self-test run from inside a hook or
-              a linked worktree never acts on the caller's repository (kb/Work PB1719); `isolate()` drops them from the
+              a linked worktree never acts on the caller's repository; `isolate()` drops them from the
               process's own environment for a self-test whose CODE UNDER TEST runs git itself.
   SETTINGS    `init` writes REPO_CONFIG into the new repository's own config file (no extra git process): one identity,
-              no automatic maintenance or `gc --auto` (NO_AUTO_MAINTENANCE carries the measurement, kb/Work PB1957)
+              no automatic maintenance or `gc --auto` (NO_AUTO_MAINTENANCE carries the measurement)
               and no commit signing. Every git process in that repository reads it — the fixture's, the code
               under test's, a linked worktree's — whoever runs the self-test: self_tests.py, CI, or a hand run.
   CHECKING    `git` raises ScratchRepoError with the command, the directory and git's own message when git fails (an
-              unchecked fixture command once left a branch where the fixture never meant it, and a lifecycle FAIL on
-              that branch was the only trace: merge-group run 39193754708); `run` is the unchecked form, for a command
+              unchecked fixture command could leave a branch where the fixture never meant it, and a lifecycle FAIL on
+              that branch would be the only trace); `run` is the unchecked form, for a command
               whose failure the self-test asserts.
   DECODING    text as UTF-8 (errors replaced), `binary=True` for bytes in and out (a text-mode pipe on Windows writes
               CRLF into a `-z` or `--index-info` input).
@@ -57,7 +57,7 @@ Python file under live_tools.ROOTS but this one,
   EMPTY   an audit that read no self-test code at all is a finding: a net over nothing is no net.
 Calling the code under test's own git functions from a self-test's body is no finding: that is the subject under test.
 
-THE RULES ARE WRITTEN ONCE (`rule_copies`, run over the real tree by the self-test; kb/Work PB3821, PB4395): a broader text
+THE RULES ARE WRITTEN ONCE (`rule_copies`, run over the real tree by the self-test): a broader text
 net than the audit's syntax tree, over every live Python file but this one: no code line creates a repository (a quoted
 `git` and a quoted `init`), none reads `--local-env-vars` or declares the identity or the maintenance settings (the
 runner imports this file's), and `git_env` (here) and `test_population.scrubbed_env` are each defined only at home.
@@ -80,7 +80,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_tools  # noqa: E402  (this directory's: the one list of the live tools' trees, which the audit reads)
-import selftest_layout  # noqa: E402  (this directory's: which files are self-test code by their place, kb/Work PB5428)
+import selftest_layout  # noqa: E402  (this directory's: which files are self-test code by their place)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: The git identity every self-test commits under: written into each scratch repository's config by `init`, and into
@@ -92,11 +92,10 @@ IDENTITY = ("self-test", "self-test@localhost")
 #: push; in git 2.55 (CI's runner, WSL) that background process packs refs (`pack-refs --all --prune --auto`) and
 #: repacks (`repack -d -l`, `multi-pack-index write`) in the very scratch repository a self-test is still building and
 #: surveying. Measured: one prune_worktrees self-test run started 60 of them, and 15 of its own git commands (switch,
-#: add, commit) ran while one did; run by hand, outside the runner's private global config, it started 74 (PB3584). A
+#: add, commit) ran while one did; run by hand, outside the runner's private global config, it started 74. A
 #: self-test's repository is then changed by a process it neither started nor waits for, at a moment that differs on
-#: every run and every host. It was the one such actor in the fixture when merge-group run 39193754708 read a fixture
-#: branch MERGED, an ancestor of main it was built not to be, on the CI runner while every local run passed (kb/Work
-#: PB1957, the CI invariant). `gc.auto = 0` keeps an older git's `gc --auto` out the same way.
+#: every run and every host: a fixture branch read MERGED, an ancestor of main it was built not to be, on the CI runner
+#: while every local run passed (the CI invariant). `gc.auto = 0` keeps an older git's `gc --auto` out the same way.
 NO_AUTO_MAINTENANCE = (("maintenance", "auto", "false"), ("gc", "auto", "0"))
 
 #: What `init` writes into a new scratch repository's own config: the identity, no automatic maintenance, no signing
@@ -132,9 +131,9 @@ def local_env_vars() -> list[str]:
 
 
 def git_env(base: Mapping[str, str] | None = None) -> dict[str, str]:
-    """`base` (default: this process's environment) without git's repository-selection variables (kb/Work PB1719): the one
+    """`base` (default: this process's environment) without git's repository-selection variables: the one
     environment a git child of a self-test or an audit runs under. NOT the dotnet-test scrub (`test_population.scrubbed_env`,
-    kb/Work PB1718), which drops the gate's leg handshake and the VSTest filters; the two jobs are unrelated (kb/Work PB3821)."""
+    which drops the gate's leg handshake and the VSTest filters; the two jobs are unrelated."""
     drop = set(local_env_vars())
     return {k: v for k, v in (os.environ if base is None else base).items() if k not in drop}
 
@@ -147,11 +146,10 @@ def isolate() -> None:
 
 
 def remove_tree(path: Path | str) -> None:
-    """Remove a scratch directory WHOLE, read-only entries included, and say so when it cannot (kb/Work PB3194).
+    """Remove a scratch directory WHOLE, read-only entries included, and say so when it cannot.
 
     git writes its objects read-only, which `shutil.rmtree` cannot delete on Windows, and `ignore_errors=True` hid
-    that: every self-test that built a scratch repository left its objects in the machine-wide temp directory, 7,359
-    directories (0.75 GB) on one host by 2026-10-23. Here a refused entry is made writable (with its directory) and
+    that: every self-test that built a scratch repository left its objects in the machine-wide temp directory. Here a refused entry is made writable (with its directory) and
     removed again; what still cannot go (a file another process holds open) is printed, never swallowed. A path
     already gone is no error."""
     def writable(func, entry, _exc):   # rmtree's onexc
@@ -169,7 +167,7 @@ def remove_tree(path: Path | str) -> None:
 def scratch_dir(prefix: str) -> Path:
     """A directory of this run's own in the machine-wide temp directory, removed (`remove_tree`) when this process
     exits, whatever the way out: a return, a raised exception, sys.exit. THE way a self-test makes its scratch, so none
-    leaves it behind (the audit's SCRATCH arm, kb/Work PB3194); a self-test may still remove it sooner."""
+    leaves it behind (the audit's SCRATCH arm); a self-test may still remove it sooner."""
     path = Path(tempfile.mkdtemp(prefix=prefix))
     atexit.register(remove_tree, path)
     return path
@@ -321,7 +319,7 @@ def _runs_any_git(node: ast.AST) -> bool:
 def _self_test_scopes(tree: ast.Module, standalone: bool) -> tuple[list[ast.AST], list[ast.AST]]:
     """(the SELF-TEST scopes, the scopes ONLY self-test code reaches). The first: the module itself for a standalone
     `test_*.py` or ANY file under a `<root>/selftests/` tree (a `fixtures.py` is called from other files and is no
-    function whose name says it is a self-test: kb/Work PB5428, DESIGN-orchestrator-loop.md section 16.2), else every function whose name says it is a self-test (not one nested in another, whose walk already
+    function whose name says it is a self-test, DESIGN-orchestrator-loop.md section 16.2), else every function whose name says it is a self-test (not one nested in another, whose walk already
     covers it). The second: every top-level function that only self-test code refers to, to a fixed point
     (file_census_notes.py's `stage`, which builds the scratch tree its self-test reads); such a function may be the
     subject itself (sharedfile.py's `second_copies`, which only the self-test runs), so only the INIT arm reads it."""
@@ -361,7 +359,7 @@ def _inits(node: ast.AST) -> bool:
 
 
 def _scratch_leak(node: ast.AST) -> str | None:
-    """The SCRATCH arm (kb/Work PB3194): a scratch directory made in the machine-wide temp directory with
+    """The SCRATCH arm: a scratch directory made in the machine-wide temp directory with
     `tempfile.mkdtemp` (no `dir=`: one inside a directory the self-test already owns goes with it), which nothing
     removes on every way out, or a removal through `shutil.rmtree(..., ignore_errors=True)`, which leaves git's
     read-only objects behind on Windows and says nothing."""
@@ -436,7 +434,7 @@ def audit(repo: Path = REPO) -> list[str]:
     return findings
 
 
-# ── THE FIXTURE'S RULES ARE WRITTEN ONCE (kb/Work PB3584, PB3821, PB4395): a text net broader than the audit's tree ──
+# ── THE FIXTURE'S RULES ARE WRITTEN ONCE: a text net broader than the audit's tree ──
 
 #: The commonest shape of a repository made by hand, `["git", "-C", d, "init", "-q"]`: a quoted `git` and a quoted
 #: `init` on one code line.
@@ -447,9 +445,9 @@ LOCAL_ENV_VARS_LITERAL = re.compile(r"""["']--local-env-vars["']""")
 #: A second declaration of the self-test identity or the no-maintenance settings (self_tests.py imports the fixture's).
 OWN_IDENTITY_OR_MAINTENANCE = re.compile(
     r"""^\s*(GIT_)?(IDENTITY|NO_AUTO_MAINTENANCE)\s*=|["']maintenance["']\s*,\s*["']auto["']""", re.MULTILINE)
-#: The two environment scrubs, each defined only at its home (kb/Work PB3821): the git child's, which drops git's
+#: The two environment scrubs, each defined only at its home: the git child's, which drops git's
 #: repository-selection variables, and `dotnet test`'s, which drops the gate's handshake and the VSTest filters
-#: (kb/Work PB1718): two jobs, named apart so a caller cannot take one for its twin.
+#:: two jobs, named apart so a caller cannot take one for its twin.
 ENVIRONMENT_SCRUBS = (("git_env", THIS), ("scrubbed_env", "scripts/test_population.py"))
 #: The runner's private global config takes the fixture's identity and maintenance settings from here.
 RUNNER_IMPORT = ("scripts/self_tests.py", "from scratch_repo import IDENTITY, NO_AUTO_MAINTENANCE")
@@ -458,7 +456,7 @@ RUNNER_IMPORT = ("scripts/self_tests.py", "from scratch_repo import IDENTITY, NO
 def rule_copies(repo: Path, paths: list[str]) -> list[str]:
     """Every copy of a rule this fixture owns among the repository-relative Python `paths` (this file left out): a code
     line that creates a repository, a second `git rev-parse --local-env-vars`, a second identity or maintenance
-    declaration, an environment scrub defined away from its home; and the runner no longer importing the fixture's
+    declaration, an environment scrub defined away from its home; and the runner not importing the fixture's
     settings. This file must itself hold the rules the net looks for, or the net looks for nothing."""
     own = (repo / THIS).read_text(encoding="utf-8")
     bad = [f"{THIS}: no longer holds the {name} rule, so the net for its copies is blind"
@@ -591,7 +589,7 @@ def self_test() -> int:
                                    "    v = scratch_dir('y-')\n    remove_tree(v)\n") == ["SCRATCH", "SCRATCH"]
               and arms("scripts/test_x.py", "TMP = pathlib.Path(tempfile.mkdtemp())\n") == ["SCRATCH"])
 
-        # remove_tree and scratch_dir (kb/Work PB3194): git's read-only objects go too, on every way out of a process.
+        # remove_tree and scratch_dir: git's read-only objects go too, on every way out of a process.
         ro = tmp / "ro"
         (ro / "objects").mkdir(parents=True)
         (ro / "objects" / "pack").write_bytes(b"x")
@@ -623,7 +621,7 @@ def self_test() -> int:
         print(f"  FINDING {f}")
     check("the tree: no self-test drives git around the fixture", not findings, f"{len(findings)} finding(s)")
 
-    # THE FIXTURE'S RULES ARE WRITTEN ONCE (kb/Work PB4395: until then SelfTestFixtureDriftTests, a compiler test).
+    # THE FIXTURE'S RULES ARE WRITTEN ONCE (until then SelfTestFixtureDriftTests, a compiler test).
     planted = scratch_dir("scratch-repo-rules-")
     try:
         files = {

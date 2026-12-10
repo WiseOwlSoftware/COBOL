@@ -5,10 +5,10 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ ONE HOST HANDLE OF A KEYED CONNECTOR ON ITS PHYSICAL FILE, AND ALL THAT TRAVELS WITH IT (kb/Work PB6433): the stream that is
+/// ⛔ ONE HOST HANDLE OF A KEYED CONNECTOR ON ITS PHYSICAL FILE, AND ALL THAT TRAVELS WITH IT: the stream that is
 /// the connector's §2023:9.1.15 GR3 file lock (<i>"The successful opening of a file establishes a file lock for the applicable sharing
 /// rules"</i>, its share mode being the only thing a .NET process can say to another run unit), the <see cref="SafeFileHandle"/> the
-/// store's pages are read and written through positionally (kb/Work PB771, PB2660), the region endpoint the store mutex, the
+/// store's pages are read and written through positionally, the region endpoint the store mutex, the
 /// record locks and the run unit's transaction's liveness byte are held through (<see cref="HostRegionLocks"/>, kb/Work PB2936), and
 /// the access and share mode it was taken with. The connector's open handle (<c>KeyedConnector._storeHandle</c>) and the one a
 /// CLOSE under commit control kept (<see cref="KeptFile.Handle"/>) are the same object: a re-OPEN that takes the kept handle back
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the length of its step (<see cref="DeadOwnerSettle.Settle"/>, kb/Work PB6431), so every keyed host handle is taken here.
 /// <para>The handle is taken once (<see cref="Take"/>) and given up once (<see cref="Close"/>), each rule written here next to the
 /// state it governs: the endpoint is made with the handle and disposed before it — every byte it holds unlocked while the
-/// handle is still open, since a byte left to the close outlives it wherever another copy of the handle lives (kb/Work PB3549).</para>
+/// handle is still open, since a byte left to the close outlives it wherever another copy of the handle lives.</para>
 /// </summary>
 internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, RegionLocks Regions, FileAccess Access, FileShare Share)
 {
@@ -46,8 +46,8 @@ internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, Reg
     /// beside a READ ONLY writer would otherwise meet a half-written path. Only SHARING WITH NO OTHER runs without the mutex.</summary>
     internal bool Coherent => FileLockPosture.AdmitsAnotherRunUnit(Share);
 
-    /// <summary>Give the handle up: the region endpoint first, every byte it holds unlocked while the handle is still open
-    /// (kb/Work PB3549), then the handle, closed whatever the endpoint's disposal throws.</summary>
+    /// <summary>Give the handle up: the region endpoint first, every byte it holds unlocked while the handle is still open,
+    /// then the handle, closed whatever the endpoint's disposal throws.</summary>
     internal void Close()
     {
         try { Regions.Dispose(); }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_fuzz_undefined.py — the self-test of scripts/fuzz_undefined.py (kb/Work PB3862).
+"""test_fuzz_undefined.py — the self-test of scripts/fuzz_undefined.py.
 
     python scripts/test_fuzz_undefined.py        # no build, no compiler, no network
 
@@ -8,13 +8,14 @@ difference from the triage, so a false one is worse than a missed one):
   STORAGE    an item no statement wrote and no VALUE initialises, DISPLAYed: found; an item with a VALUE (or a group above it with
              one), written by a MOVE of a literal, a figurative constant, a function or a DEFINED item, or named by any other statement
              (ADD, COMPUTE, ACCEPT, INITIALIZE, SET, PERFORM VARYING), or aliased by REDEFINES / EXTERNAL: not. A MOVE or a
-             MOVE CORRESPONDING from storage that is itself unwritten writes nothing defined (the three shapes of PB3468 class 2:
+             MOVE CORRESPONDING from storage that is itself unwritten writes nothing defined (the three shapes:
              a MOVE CORRESPONDING whose names do not correspond, an item never targeted, and a copy of an unwritten group).
   SUBSCRIPT  an integer-literal subscript outside 1 .. OCCURS (every dimension): found; inside, or a variable: not.
   INCOMPAT   an unprefixed alphanumeric literal with a letter MOVEd to a numeric item: found; a digit literal, an alphanumeric
              receiver, a national or hexadecimal literal, a reference-modified receiver: not.
   ABSTAIN    a program the analysis cannot follow (COPY, OPTIONS, more than one program) has no finding.
-The STORAGE arms are the minimal programs of the shapes the fifth night's PB3468 class 2 met (fz01110, fz01111, fz01282, fz01933,
+The STORAGE arms are the minimal programs of the shapes of unwritten storage that the differential fuzz met (fz01110,
+fz01111, fz01282, fz01933,
 fz01980, fz02818, fz04400, fz00704), named in each arm's text.
 """
 from __future__ import annotations
@@ -72,7 +73,7 @@ def main() -> int:
     expect("STORAGE: the chain follows a copy of a copy",
            kinds("01 X PIC 9.\n01 Y PIC 9.\n01 Z PIC 9.", "MOVE X TO Y MOVE Y TO Z DISPLAY Z") == [U])
 
-    # ── STORAGE: storage the runtime or a description elsewhere defines (PB3862 review R1-1, R1-2, R1-4)
+    # ── STORAGE: storage the runtime or a description elsewhere defines
     def full(env: str, data: str, proc: str) -> str:
         return NL.join(["IDENTIFICATION DIVISION.", "PROGRAM-ID. FUZZ.", env, "DATA DIVISION.", "WORKING-STORAGE SECTION.", data,
                         "PROCEDURE DIVISION.", "MAIN-PARA.", proc, "STOP RUN."]) + NL

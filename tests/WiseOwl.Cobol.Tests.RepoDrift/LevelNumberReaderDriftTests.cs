@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A LEVEL-NUMBER'S VALUE IS READ BY ONE READER, <c>LevelNumberCst.Value</c> (kb/Work PB6392). Seven stages parsed the
+/// ⛔ A LEVEL-NUMBER'S VALUE IS READ BY ONE READER, <c>LevelNumberCst.Value</c>. Seven stages parsed the
 /// <c>levelNumber</c> token's text themselves and gave four answers for one spelling: 0, -1 or null when the parse failed, and one
 /// compared the TEXT with "66" and "88", so <c>088</c> was a data entry to the edition gate and a condition-name to the binder. A
 /// source that reads <c>levelNumber().GetText()</c> outside the reader writes that disagreement again; it asks the reader instead.

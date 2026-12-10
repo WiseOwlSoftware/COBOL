@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""landing_driver.py — THE LANDING DRIVER (kb/Work PB6580, decided in PB6579): one detached process that takes the loop's
+"""landing_driver.py — THE LANDING DRIVER(decided in PB6579): one detached process that takes the loop's
 landing work from READY to merged, each step started when the previous one ends, never when a supervisor's 300 s timer
 next fires.
 
@@ -9,11 +9,11 @@ next fires.
     python scripts/orchestrator/landing_driver.py status                    # the run record, the paths in flight, the last steps
     python scripts/orchestrator/landing_measure.py gaps [--since ISO]       # waits between steps above a minute (its measure)
 
-WHY. The owner's rule (2026-11-30): "Each path to main should run sequentially, not wait indefinitely for some random
+WHY. The rule: "Each path to main should run sequentially, not wait indefinitely for some random
 other process to detect its waiting and pick it up". The lanes (land_lane.py, review_lane.py, train_lane.py) are
-state machines that each advance one step per tick; the supervisor ticked them every `-LandLaneSeconds` (300 s). A gate that
-ended one second after a tick waited 299 s for the release, the review that follows waited another tick, the finisher a
-third: a path of eight steps paid its waits eight times (PB6578 measured DONE -> clean p90 215 min).
+state machines that each advance one step per tick; a tick every `-LandLaneSeconds` (300 s) would make a gate that
+ended one second after a tick wait 299 s for the release, the review that follows another tick, the finisher a
+third: a path of eight steps would pay its waits eight times (measured DONE -> clean p90 215 min).
 
 THE DRIVER keeps those state machines and is the ONLY thing that runs them for the loop: the supervisor ticks no lane
 (orchestrate.ps1 Step-Lane only runs `ensure`). Its CYCLE is the steps of a path, in order, each a process of its own (so
@@ -28,16 +28,16 @@ After a cycle the driver waits only while it must: FAST_S when a path is in flig
 the driver, or the driver's next cycle can advance it), IDLE_S when nothing is. A step that ends GREEN or a gate that
 finishes is therefore picked up within FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED
 landing, a queue watch that has ALERTED, a review lane hold at its tip) is no path in flight: polling it every FAST_S moves
-nothing (review R1-2 of train-20261201T081124Z).
+nothing.
 
-A NEW PATH WAKES THE DRIVER (kb/Work PB6580, the rolling wave's hand-off). A path starts when an implementer returns READY or
+A NEW PATH WAKES THE DRIVER(the rolling wave's hand-off). A path starts when an implementer returns READY or
 DONE. The rolling wave reviews nothing itself (wf_rolling_wave.js): for that return it runs `wake`, which writes
 `landing-driver/wake.json`. The driver's wait re-reads that record every POLL_S and starts its next cycle once the record
 changed after the cycle before began (`wake_mark`), so a branch returned to an idle driver is built or reviewed within
 POLL_S, not after the rest of an IDLE_S. `wake` starts no driver: that is the supervisor's `ensure`, the one caller bound to
 the loop's lock.
 
-THE DRIVER LIVES AND DIES WITH ITS SUPERVISOR (review R1-1, R1-3 of train-20261201T081124Z). `ensure` starts it only for the
+THE DRIVER LIVES AND DIES WITH ITS SUPERVISOR. `ensure` starts it only for the
 supervisor that holds the loop's lock now (`coord.LOOP_LOCK`, judged by `coord.lock_held`) and names that holder ({pid,
 started_at}) to `drive`; the driver ends, before each step and within POLL_S of its wait, once that lock is gone (the
 supervisor exited: its circuit breaker, an owner question, -MaxUnits, Ctrl+C) or names another supervisor (a restart:
@@ -97,7 +97,7 @@ POLL_S = 5
 #: The survey states whose next step the driver's own cycle starts (the train lane builds a READY branch, the landing lane
 #: lands a WAITING TO LAND one, the review lane reviews or finishes the other two). STOPPED waits for the operator (but a
 #: CONFLICT stop the review lane finishes, which `paths` reads from the lane's own rule), and an ENQUEUED or NOT QUEUED
-#: branch is the queue watch's, which `paths` reads from its attempt (review R1-2).
+#: branch is the queue watch's, which `paths` reads from its attempt.
 PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED")
 
 #: The cycle's steps, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES), whose gap rule
@@ -212,7 +212,7 @@ def supervisor_of(cdir: pathlib.Path) -> dict[str, Any] | None:
 
 
 def supervisor_gone(cdir: pathlib.Path, sup: dict[str, Any]) -> str | None:
-    """Why the driver's supervisor `sup` no longer runs the loop (the driver ends), or None while it does. A lock caught
+    """Why the driver's supervisor `sup` does not run the loop (the driver ends), or None while it does. A lock caught
     mid-write (unreadable) proves nothing and reads as still held, as `coord.loop_state` reads it."""
     try:
         held = json.loads((cdir / coord.LOOP_LOCK).read_text(encoding="utf-8-sig"))

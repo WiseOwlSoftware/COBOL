@@ -47,8 +47,8 @@ public sealed class BindPipelineTests
         Assert.True(link < Array.IndexOf(names, "ResolveRedefines"), "the link precedes the REDEFINES entry rules");
     }
 
-    /// <summary>The storage passes after <see cref="PassPhase.FilesResolved"/> are ordered by declared edges, never by list position
-    /// (kb/Work PB6666): the pointer pass asks the EXTERNAL backings and GLOBAL roots the linkage pass makes, the static routing reads
+    /// <summary>The storage passes after <see cref="PassPhase.FilesResolved"/> are ordered by declared edges, never by list position:
+    /// the pointer pass asks the EXTERNAL backings and GLOBAL roots the linkage pass makes, the static routing reads
     /// the bridges and cells the pointer pass claims, and the group tail starts only once the per-unit prefix's last milestone is
     /// produced.</summary>
     [Fact]
@@ -166,7 +166,7 @@ public sealed class BindPipelineTests
         BindPipeline.ValidateDag(passes);   // must not throw
     }
 
-    /// <summary>⛔ THE DESCRIPTION-COMPLETION SUBSET IS READ OUT OF THE PIPELINE (kb/Work PB6447): a constant's LENGTH OF operand is
+    /// <summary>⛔ THE DESCRIPTION-COMPLETION SUBSET IS READ OUT OF THE PIPELINE: a constant's LENGTH OF operand is
     /// completed ahead by exactly the passes of <see cref="BindPipeline.Build"/> that declare <see cref="IDescriptionCompletion"/>, in
     /// the pipeline's order, composing before inheriting. Pinned by name so a change to the subset is a change a reviewer sees.</summary>
     [Fact]

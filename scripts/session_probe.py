@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""session_probe.py — the §0 SESSION BOOTSTRAP step-③ mechanizer (plan §0; first written 2026-07-19 as scripts/session-probe.ps1,
-DEVLOG 922; ported to this concurrent driver by kb/Work PB5939).
+"""session_probe.py — the §0 SESSION BOOTSTRAP step-③ mechanizer (plan §0).
 
 Prints the live repo state a session must confirm before touching code. Mechanical, because manual state ledgers drift
 (the COBOL1573 collision class). Read-only; safe to run any time.
 
-HOW IT RUNS (kb/Work PB5939). The SessionStart hook runs this at every start, resume, clear and compaction, and ran the
+HOW IT RUNS. The SessionStart hook runs this at every start, resume, clear and compaction, and ran the
 sections one after another: 32.7 s typical and 107 s worst over 51 hooks, the sum of about twenty independent reads.
 Each section below is one function that returns its lines; `run()` starts every section at once and prints the lines in
 SECTIONS' order, so the wall time is the slowest section and the output is the same text the sequential probe printed.
@@ -133,22 +132,22 @@ def tree_state() -> list[str]:
 
 
 def mailbox() -> list[str]:
-    """The two lanes' mailbox (kb/Work PB2814): this session's open messages and whether IT has an inbox watcher armed.
+    """The two lanes' mailbox: this session's open messages and whether IT has an inbox watcher armed.
     Only the session can arm one (a background Bash task, whose exit wakes it), so the probe — which the SessionStart hook
     runs at every start, resume, clear and compaction — prints a ⛔ with the command whenever none is armed."""
     return py("scripts/orchestrator/mailbox.py", "status").lines
 
 
 def memory_index() -> list[str]:
-    """The auto-memory index rides EVERY turn of every session and agent (kb/Work PB3779: 19.5K chars, about 4.9K tokens a
-    turn, $75 a week). The cap and the key of its path live once, in account.py; the probe prints its line and flags it
+    """The auto-memory index rides EVERY turn of every session and agent (its size is a recurring
+    cost). The cap and the key of its path live once, in account.py; the probe prints its line and flags it
     over the cap, so the drift is seen when it starts instead of measured once."""
     r = py("scripts/orchestrator/account.py", "--memory-index")
     return [f"{'⛔ ' if r.rc != 0 else ''}{r.text}"]
 
 
 def stops() -> list[str]:
-    """Every stop file present and its age (kb/Work PB6058): a stop halts whatever reads it until someone lifts it, so a
+    """Every stop file present and its age: a stop halts whatever reads it until someone lifts it, so a
     forgotten one halted the loop for six days with no line showing it. The rule and the ⛔ live in coord.py."""
     return py("scripts/orchestrator/coord.py", "stops").lines
 
@@ -183,16 +182,15 @@ def suite() -> list[str]:
 
 # ── 5. Traceability inventory ──────────────────────────────────────────────────────────────────────────────────────────────
 def inventory() -> list[str]:
-    """Each edition's inventory is a VIEW, its catalog joined with its store and each rule's state computed (kb/Work
-    PB4992, scripts/spec/inventory_view.py): the probe prints the view's own summary, each edition's rules and GAP count
+    """Each edition's inventory is a VIEW, its catalog joined with its store and each rule's state computed (by
+    scripts/spec/inventory_view.py): the probe prints the view's own summary, each edition's rules and GAP count
     side by side, then each edition's verdicts and its CONFORMS rows still a spec-derived test from closing."""
     return py("scripts/spec/inventory_view.py", "--summary").lines
 
 
 def work_next() -> list[str]:
-    """⛔ THE WORK LIST, PRINTED, FROM THE ONE REGISTER. Deriving "what should I fix next" from a 2,400-line prose queue is
-    what led to picking PB39 (rule-id cosmetics, zero wrong answers) over PB24 (FUNCTION LENGTH silently wrong) — both are
-    [MAJOR], so severity could not separate them. kb/Work/ replaced FIVE overlapping registers; this ranks on what a
+    """⛔ THE WORK LIST, PRINTED, FROM THE ONE REGISTER. Severity alone cannot separate a cosmetic defect from one that
+    silently gives a wrong answer ([MAJOR] covers both), so kb/Work/, the one register, is ranked on what a
     defect DOES to a user's program."""
     if not (REPO / "kb" / "Work").is_dir():
         return []
@@ -214,7 +212,7 @@ def rendered_views() -> list[str]:
     and was once STALE for days because it was a file someone had to remember to regenerate (five of twelve clause notes
     wrong, §15 claiming 533 GAP where the live number was 481). A copy cannot be stale if it is RENDERED here, from the
     inventory read above, at every session start; the render is cheap and the directory is gitignored, so the checkout
-    stays clean. The conformance statement is a rendered view too (kb/Work PB5430): docs/CONFORMANCE.md from
+    stays clean. The conformance statement is a rendered view too: docs/CONFORMANCE.md from
     docs/conformance/. A render refuses to overwrite a hand-edited copy (rendered_views rule (e)), so a failure here names
     an edit to carry. The two renders run one after the other: they share the inventory's caches."""
     out = []
@@ -226,26 +224,26 @@ def rendered_views() -> list[str]:
     return out
 
 
-# ── THE FUZZ LEDGER (owner 2026-10-28, kb/Work PB4010) ──────────────────────────────────────────────────────────────────
+# ── THE FUZZ LEDGER ──────────────────────────────────────────────────────────────────
 def fuzz() -> list[str]:
     """The Artifact and FUZZ-LEDGER.md must show the same ledger. The rule lives in fuzz_history.py; the probe prints its
     one status line (current, PUBLISH OWED or REGENERATE OWED)."""
     return [f"fuzz   : {l}" for l in py("scripts/fuzz_history.py", "status").lines]
 
 
-# ── ⛔ NO BRANCH IS LEFT UNDECIDED (owner 2026-10-08 00:00 PDT, kb/Work PB2600; MANDATORY-PRACTICES O10) ──────────────────
+# ── ⛔ NO BRANCH IS LEFT UNDECIDED (MANDATORY-PRACTICES O10) ──────────────────
 def branches() -> list[str]:
     """Every local branch and detached worktree is IN FLIGHT, WAITING FOR REVIEW, WAITING TO LAND, STOPPED, ENQUEUED, NOT
     QUEUED, BOUNCED, LANDED or needs a DECISION; the rows someone must act on print here every session, so an undecided
-    branch can no longer be carried forward from handoff to handoff unseen. The rule lives once, in prune_worktrees.py;
+    branch cannot be carried forward from handoff to handoff unseen. The rule lives once, in prune_worktrees.py;
     the probe prints its --brief form and never recomputes it."""
     return [f"branch : {l}" for l in py("scripts/prune_worktrees.py", "--brief").lines]
 
 
 def holds() -> list[str]:
-    """Every operator's HOLD on a worktree (a lock reason beginning `HELD`, kb/Work PB6496), each past its re-ask date a ⛔
-    question for the owner, so no hold waits without an owner: on 2026-11-29 eight frozen branches held about 30 notes
-    for days, read as live agents. The rule (what a hold is, its setter, its re-ask date) lives once, in
+    """Every operator's HOLD on a worktree (a lock reason beginning `HELD`), each past its re-ask date a ⛔
+    question for the owner, so no hold waits without an owner: a frozen branch would hold its notes
+    for days, read as a live agent. The rule (what a hold is, its setter, its re-ask date) lives once, in
     prune_worktrees.py; the probe prints its --holds lines."""
     r = py("scripts/prune_worktrees.py", "--holds")
     if r.rc != 0:
@@ -253,10 +251,10 @@ def holds() -> list[str]:
     return [f"holds  : {l}" for l in r.lines]
 
 
-# ── ⛔ A GATE SLOT HELD FAR PAST ITS KIND'S MEDIAN IS NAMED, NOT DISCOVERED (kb/Work PB3310) ──────────────────────────────
+# ── ⛔ A GATE SLOT HELD FAR PAST ITS KIND'S MEDIAN IS NAMED, NOT DISCOVERED ──────────────────────────────
 def slots() -> list[str]:
-    """On 2026-10-16 a hung Linux gate held one of the three slots for 6 h 40 min and the operator's peer session noticed
-    it, not a tool. `gate_slot.py status` flags a hold older than HOLD_LONG_FACTOR times the median of its kind's recorded
+    """A hung gate can hold one of the three slots for hours with only a person noticing
+    it. `gate_slot.py status` flags a hold older than HOLD_LONG_FACTOR times the median of its kind's recorded
     holds (the gates' own history); the probe only prints those lines. SURFACED, never a kill: verify the holder's pid
     first (feedback_verify_pid_before_kill)."""
     r = py("scripts/gate_slot.py", "status")
@@ -267,11 +265,11 @@ def slots() -> list[str]:
 
 
 def growth() -> list[str]:
-    """THE GATE'S GROWTH TRIGGER (PB4323 section 3.4, kb/Work PB4333): the whole-population gate grows with the suite, and
+    """THE GATE'S GROWTH TRIGGER: the whole-population gate grows with the suite, and
     the design builds the emitted-program differential when the weekly median of the code lane's test phase passes 6 min
     or Conformance passes 1.5 times its 20,406 cases. The rule lives in gate_growth.py; the probe prints its status lines,
-    the verdict and the program differential's carried fraction (kb/Work PB6938); FIRED is the only one that asks for action,
-    and its next step is gate_growth's (kb/Work PB6941: that step still names the differential PB4333 built)."""
+    the verdict and the program differential's carried fraction; FIRED is the only one that asks for action,
+    and its next step is gate_growth's."""
     return [f"growth : {l}" for l in py("scripts/gate_growth.py", "status").lines]
 
 
@@ -279,8 +277,8 @@ def ci_disabled() -> list[str]:
     """⛔ A DISABLED GATE MUST NOT BE INVISIBLE. Reported here because the probe is the one thing every session reads, and
     "CI is off" is exactly the kind of live state that rots into a false sense of coverage (feedback_green_gates_arent_
     evidence) — the battery is NOT a superset of CI: it is Windows/DEBUG only, so the Linux legs and the Release
-    configuration are verified by CI and by nothing else. EARNED 2026-08-06, when the workflow was turned off during
-    GitHub's Actions outage and five pushes queued nothing. It prints ONLY while some workflow is non-active, so it clears
+    configuration are verified by CI and by nothing else. A disabled workflow, as during
+    an Actions outage, queues nothing on a push. It prints ONLY while some workflow is non-active, so it clears
     itself the moment CI comes back. Re-enabling is an OWNER decision; the re-entry sequence is in plan §0. Network-
     tolerant: any failure to reach GitHub is silent, so the probe still works offline. The repository is read from the
     remote, never hard-coded (kb/Work PB3078)."""
@@ -300,9 +298,9 @@ def ci_disabled() -> list[str]:
 
 def ci_main() -> list[str]:
     """⛔ AND IS THE ENABLED WORKFLOW ACTUALLY PASSING? The check above answers "is CI running at all" and says nothing about
-    the VERDICT, so a red main is invisible to a session that reads only this probe: main was red for 29 hours across 16
-    consecutive completed runs (2026-09-05 → 2026-09-06) while every landing in that window reported green, because no step
-    of the landing protocol looked at CI after the push and the battery cannot see the Linux legs (kb/Work/PB796). Printed
+    the VERDICT, so a red main is invisible to a session that reads only this probe: main can stay red across many
+    consecutive completed runs while every landing reports green, because no step
+    of the landing protocol looks at CI after the push and the battery cannot see the Linux legs. Printed
     unconditionally — a green line is the positive evidence a silence never is. Degrades to one quiet line with no gh, no
     network and no runs."""
     unread = "ci     : gh unavailable — CI verdict UNREAD (do not infer green)"
@@ -326,7 +324,7 @@ def ci_main() -> list[str]:
 
 def merge_queue() -> list[str]:
     """⛔ AND IS THE REQUIRED CHECK STILL IN PLACE? `main` requires the `ci-gate` status check with `enforce_admins: true`
-    (owner decision 2026-09-06, question 23; kb/Work/PB796), and that rule lives on the SERVER, outside this repository —
+    (owner decision), and that rule lives on the SERVER, outside this repository —
     so it is the ONE part of the landing gate no test in this tree can pin, and nothing but this line would notice it being
     turned off. Printed unconditionally, green included, and a 404 is told apart from an unreadable API: "I could not look"
     must never render as "it is off", nor as silence.
@@ -334,8 +332,8 @@ def merge_queue() -> list[str]:
     scripts/orchestrator/ruleset-main.json. ACTIVE: landings are pull requests queued by enqueue.py and the classic
     protection is gone (its lookup would only report the 404 the ruleset replaced). DRIFT: the line names what differs, and
     enqueue.py refuses every landing until it is fixed. ABSENT (no ruleset on main): enqueue.py refuses every landing too
-    (exit 8; kb/Work PB3023 review R1-1), and the classic protection is read. SKIPPED: UNREAD, never a pass. The exit code
-    is the child's own, never a pipeline's (a stale code once printed an ABSENT queue as ACTIVE)."""
+    (exit 8), and the classic protection is read. SKIPPED: UNREAD, never a pass. The exit code
+    is the child's own, never a pipeline's (a stale code would print an ABSENT queue as ACTIVE)."""
     q = py("scripts/orchestrator/ruleset.py", "check")
     line = q.lines[0] if q.lines else ""
     out = []

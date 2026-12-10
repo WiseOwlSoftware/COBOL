@@ -33,8 +33,8 @@ internal static partial class IntrinsicCitations
     public static string ClauseSince2002(EditionInfo edition, string function, string clause2023) =>
         edition.Cite(clause2023, clause2023, OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
-    /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it
-    /// (kb/Work PB6023, PB6345): through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
+    /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it:
+    /// through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
     /// <see cref="IntrinsicCatalog.Paragraph1989"/> derives, with the row's rule number (<c>§1989:A.2.40.3 AR2</c>) — and the row's
     /// COBOL-2023 rule (<see cref="IntrinsicSig.DomainRule"/>) after it. The 1989 paragraph is derived here, as <see cref="Clause"/>
     /// derives it, so no row writes it a second time.</summary>
@@ -94,7 +94,7 @@ internal static partial class IntrinsicCitations
         return lacksAFunction ? NotInEdition(edition, function, clause2023) : clause;
     }
 
-    /// <summary>The argument rules COBOL-2002 numbers differently from COBOL-2023 or lacks (kb/Work PB5922): (function, 2023's rule) to the
+    /// <summary>The argument rules COBOL-2002 numbers differently from COBOL-2023 or lacks: (function, 2023's rule) to the
     /// ordinal in <c>§2002:15.n.2</c>, null where 2002 has no such rule. A rule absent here is the same rule under the same ordinal. Each pair
     /// was found by matching the 2023 rule's text against the 2002 clause's rules and read; <c>IntrinsicEditionClausesDriftTests</c> holds every
     /// ordinal to the rules the 2002 text prints.</summary>
@@ -120,7 +120,7 @@ internal static partial class IntrinsicCitations
         [("TRIM", 2)] = null, [("TRIM", 3)] = null,   // 2014's TRIM has no argument-2
     };
 
-    /// <summary>⛔ A §2023:15 CITATION A MESSAGE SPELLS, AS THE EDITION IN FORCE PRINTS IT (kb/Work PB6118, PB4950, PB5922): the citation
+    /// <summary>⛔ A §2023:15 CITATION A MESSAGE SPELLS, AS THE EDITION IN FORCE PRINTS IT (kb/Work PB4950): the citation
     /// <paramref name="cite2023"/> (one, <c>§2023:15.19.3 AR3</c>; the legacy spellings <c>r3</c> and <c>rule 3</c> are read as the
     /// rule) as the standard of the program's edition numbers it, its standard named (<see cref="EditionInfo.Designated"/>).
     /// COBOL-2023 prints it unchanged; COBOL-2002 and COBOL-2014 the rule of the same function in their own text (an argument

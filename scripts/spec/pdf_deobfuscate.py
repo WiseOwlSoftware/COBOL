@@ -50,7 +50,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one PDF locator, kb/Work PB3208)
+import spec_pdf  # noqa: E402  (scripts/spec: the one PDF locator)
 PDF = spec_pdf.path(2023)
 WINFONTS = pathlib.Path("C:/Windows/Fonts")
 
@@ -73,7 +73,7 @@ REFERENCES = {
     "symbol":               ("symbol.ttf", 0),
 }
 
-# Facts about the printed standard, used to prove the decode. None of these come from our transcription.
+# Facts about the printed standard that prove the decode. None of these come from our transcription.
 GROUND_TRUTH = [
     (1,   ["INTERNATIONAL STANDARD", "1989"]),
     (632, ["COMPUTE", "SIZE ERROR"]),
@@ -98,7 +98,7 @@ _advcache: dict[str, dict] = {}
 
 
 def _reference_advance(stem: str, uni: int):
-    """The advance width of one character in the stock font — used to identify blank glyphs such as SPACE."""
+    """The advance width of one character in the stock font, for identifying blank glyphs such as SPACE."""
     if stem not in _advcache:
         from fontTools.ttLib import TTFont, TTCollection
 

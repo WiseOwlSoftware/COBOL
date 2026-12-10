@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class SocketTransportTests : IDisposable
 {
-    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
+    /// <summary>Only ever the failure of a hang, and one harness unit: the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
     /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
@@ -222,8 +222,8 @@ public sealed class SocketTransportTests : IDisposable
     /// <summary>The connection <paramref name="listener"/> accepts; one that never arrives is the failure of the guard, not a hang.</summary>
     internal static Socket Accepted(Socket listener) => listener.AcceptAsync().WaitAsync(Guard).GetAwaiter().GetResult();
 
-    /// <summary>Holds every thread the pool has and as many as it would add for a while, the way a run unit's own blocking work (or a neighbouring test's) can
-    /// (kb/Work PB6789): the transport's accepts and pumps must not wait on the pool. Setting the event releases them; it is never disposed, because a blocker
+    /// <summary>Holds every thread the pool has and as many as it would add for a while, the way a run unit's own blocking work (or a neighbouring test's) can:
+    /// the transport's accepts and pumps must not wait on the pool. Setting the event releases them; it is never disposed, because a blocker
     /// that starts late still waits on it, and a set event holds no handle.</summary>
     internal static ManualResetEventSlim BlockEveryPoolThread()
     {
@@ -305,7 +305,7 @@ public sealed class SocketTransportTests : IDisposable
         var accepted = Assert.IsType<LinkAccepted>(Next(server, serverWake));
         raw.Send([0, 0, 0, 0, 200]);                                                  // a kind byte no build knows
         Assert.Equal(accepted.Link, Assert.IsType<LinkLost>(Next(server, serverWake)).Link);
-        Assert.Empty(_faults);                                                        // a frame that does not decode is a link's end, not a fault (kb/Work PB6921)
+        Assert.Empty(_faults);                                                        // a frame that does not decode is a link's end, not a fault
     }
 
     [Fact]
@@ -318,7 +318,7 @@ public sealed class SocketTransportTests : IDisposable
         var accepted = Assert.IsType<LinkAccepted>(Next(server, serverWake));
         raw.Send([0xF0, 0xFF, 0xFF, 0x7F, (byte)McsFrameKind.Offer]);                 // below the 2^31 guard, above Array.MaxLength: new byte[length] throws OutOfMemoryException
         Assert.Equal(accepted.Link, Assert.IsType<LinkLost>(Next(server, serverWake)).Link);
-        // No socket's end: the pump names it before it posts the end (kb/Work PB6921).
+        // No socket's end: the pump names it before it posts the end.
         var (where, fault) = Assert.Single(_faults);
         Assert.Equal($"messaging link {accepted.Link.Value}", where);
         Assert.IsType<OutOfMemoryException>(fault);
@@ -413,7 +413,7 @@ public sealed class SocketTransportTests : IDisposable
         Assert.True(bellFailed.Wait(Guard), "the accept never failed");
         requestor.RingBells("RINGS");
         Assert.Equal("RINGS", Assert.IsType<BellRung>(Next(bell, bellWake)).Spelling);
-        Assert.Empty(_faults);                                                        // an accept the OS fails is a socket's end, not a fault (kb/Work PB6921)
+        Assert.Empty(_faults);                                                        // an accept the OS fails is a socket's end, not a fault
     }
 
     [Fact]

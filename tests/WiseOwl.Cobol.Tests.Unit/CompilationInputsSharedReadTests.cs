@@ -2,14 +2,14 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Frontend;
-using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A COMPILATION READS ITS SOURCE WHATEVER ELSE HOLDS IT OPEN (kb/Work PB6076). <see cref="CompilationInputs.ReadSourceText"/>
+/// ⛔ A COMPILATION READS ITS SOURCE WHATEVER ELSE HOLDS IT OPEN. <see cref="CompilationInputs.ReadSourceText"/>
 /// read with <c>File.ReadAllBytes</c>, which shares read only, so a file another handle held with write or delete access was
 /// refused with "being used by another process": the gate's Conformance host saw it on a staged source
 /// (<c>.cache/compiled-programs/src/&lt;hash&gt;/&lt;case&gt;.cob</c>), which <c>CompiledProgramCache.StageFile</c> places by a
@@ -45,7 +45,7 @@ public sealed class CompilationInputsSharedReadTests : IDisposable
         if (OperatingSystem.IsWindows()) Assert.Throws<IOException>(() => File.ReadAllBytes(path));   // a read-only share is refused
 
         var inputs = new CompilationInputs();
-        Assert.Equal(Text, inputs.ReadSourceText(path, null));
+        Assert.Equal(Text, inputs.ReadSourceText(path).Text);
         Assert.Equal([Path.GetFullPath(path)], inputs.FilesRead);
     }
 
@@ -58,6 +58,6 @@ public sealed class CompilationInputsSharedReadTests : IDisposable
             FileOptions.DeleteOnClose);
         if (OperatingSystem.IsWindows()) Assert.Throws<IOException>(() => File.ReadAllBytes(path));
 
-        Assert.Equal(Text, new CompilationInputs().ReadSourceText(path, null));
+        Assert.Equal(Text, new CompilationInputs().ReadSourceText(path).Text);
     }
 }

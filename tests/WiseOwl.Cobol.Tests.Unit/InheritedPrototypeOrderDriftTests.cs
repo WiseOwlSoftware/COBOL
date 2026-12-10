@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE §2023:11.6.3 SR5 PRESENTED PROTOTYPE IS RESOLVED ONCE, BEFORE EVERY READER (kb/Work PB6252). An interface that inherits one
+/// ⛔ THE §2023:11.6.3 SR5 PRESENTED PROTOTYPE IS RESOLVED ONCE, BEFORE EVERY READER. An interface that inherits one
 /// method-name from several interfaces presents the prototype every other one conforms to, and <c>ObjectClassNames.AllPrototypes</c>
 /// answers that choice once it is made; before it, the nearest inherited one. The IMPLEMENTS check, the class bodies' INVOKE binding
 /// and <c>StorageFormPass</c> read it, so a reader that ran first compared a class with the prototype it need not conform to

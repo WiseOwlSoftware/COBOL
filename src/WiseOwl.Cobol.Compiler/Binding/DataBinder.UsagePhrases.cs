@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// <param name="Unsigned">UNSIGNED on a fixed-width binary usage (SIGNED is the default, §2023:13.18.60.4 GR12).</param>
 /// <param name="NoSign">WITH NO SIGN on PACKED-DECIMAL (§2023:13.18.60.4 GR11). Its effect and its §2023:13.18.40.3 SR31
 /// screen are adjudicated per elementary item in <c>UsageInheritancePass</c>, because §2023:13.18.60.4 GR1 hands a
-/// group-level clause, phrase included, to each elementary item in the group (kb/Work PB570).</param>
+/// group-level clause, phrase included, to each elementary item in the group.</param>
 /// <param name="Endianness">The item's own endianness-phrase (§2023:13.18.60.4 GR19a/b), which wins over the OPTIONS
 /// FLOAT-BINARY clause's implied one by §2023:11.9.8.3 SR2/SR3's own wording.</param>
 /// <param name="Encoding">The item's own encoding-phrase (§2023:13.18.60.4 GR20). Applicable only to FLOAT-DECIMAL-16/-34,

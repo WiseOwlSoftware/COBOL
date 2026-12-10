@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>DisplayPointerGroup_RendersPlaceholderPositions</c>/<c>MovePointerGroup_SendsPlaceholderPositions</c> pin it WORKING). DISPLAY of a COMPOSABLE variable-length group is NOT here: it renders the documented A.1 item-57
 /// format (<c>2023/pb164_vlg_display</c>, and kb/Work PB244's tables of variable-length elements, struct-resident or
 /// cell-backed). A file or sort RECORD holding an OCCURS DEPENDING table of them is written and read back too (kb/Work
-/// PB2497, <c>2014/pb2497_vlg_record_odo_element_tables</c>), and a DYNAMIC-CAPACITY table of them moves and compares
-/// (kb/Work PB2496); the variable-length loud that remains is a fixed-length group opposite such a dynamic-capacity
+/// PB2497, <c>2014/pb2497_vlg_record_odo_element_tables</c>), and a DYNAMIC-CAPACITY table of them moves and compares;
+/// the variable-length loud that remains is a fixed-length group opposite such a dynamic-capacity
 /// table across an activation boundary. ACCEPT/STRING receivers and INSPECT's identifier-1
 /// are BIND-screened by their own syntax rules (§2023:14.9.1.3 SR6 / §2023:14.9.43.3 SR11 / §2023:14.9.22.3 SR1) and pinned as such.
 /// </summary>
@@ -67,7 +67,7 @@ public sealed class TierCRejectionTests
     /// <inheritdoc cref="MoveIntoGroup_BindRejected"/>
     [Fact] public void MoveGroupToElementary_BindRejected() => AssertBindRejected("    MOVE WS-G TO WS-DEST.");
 
-    /// <summary>INSPECT joins the MOVE legs for the same reason (kb/Work PB856): ISO §2023:14.9.22.3 SR1 admits as
+    /// <summary>INSPECT joins the MOVE legs for the same reason: ISO §2023:14.9.22.3 SR1 admits as
     /// identifier-1 only "an alphanumeric or national group item or an elementary item described implicitly or
     /// explicitly as usage display or national", and a variable-length group is neither of the two group kinds
     /// it names (§2023:3.11 excludes it from "alphanumeric group item" by name). A SYNTAX rule, so a bind rejection
@@ -76,7 +76,7 @@ public sealed class TierCRejectionTests
     [Fact] public void StringIntoGroup_BindRejected() => AssertBindRejected("    STRING WS-SRC DELIMITED BY SIZE INTO WS-G.");
     [Fact] public void AcceptIntoGroup_BindRejected() => AssertBindRejected("    ACCEPT WS-G.");
 
-    /// <summary>The POINTER/OBJECT-CLASS leg, pinned WORKING (kb/Work PB244). A strongly-typed group with a class
+    /// <summary>The POINTER/OBJECT-CLASS leg, pinned WORKING. A strongly-typed group with a class
     /// pointer leaf is a legal DISPLAY identifier-1 (ISO §2023:14.9.11.3 SR1 bars only an item OF class message-tag,
     /// object or pointer; a strongly-typed group's class is its type-name, §2023:8.5.2.1) and a legal MOVE sender
     /// (§2023:14.9.25.3 SR2 constrains only a strongly-typed RECEIVER). Both used to compile and abort at run time with

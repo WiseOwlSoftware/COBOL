@@ -36,8 +36,8 @@ public sealed class SourceEncodingDriftTests
 {
     private static readonly byte[] Bom = [0xEF, 0xBB, 0xBF];
 
-    /// <summary>The three populations the <see cref="Scopes"/> table names, each a declared scope of the COMMITTED tree
-    /// (kb/Work PB3814, PB3531): the drift-rule index (scripts/spec/drift_rules.py) sees the trees this class reads and
+    /// <summary>The three populations the <see cref="Scopes"/> table names, each a declared scope of the COMMITTED tree:
+    /// the drift-rule index (scripts/spec/drift_rules.py) sees the trees this class reads and
     /// plans it for a change to a file under either (kb/Work PB3112: a root taken from the theory's parameter named
     /// nothing, so the class governed no file), and a walk of the directory from the file system, which enters every
     /// running test host's <c>bin/</c> and <c>obj/</c>, is never made.</summary>
@@ -57,7 +57,7 @@ public sealed class SourceEncodingDriftTests
     };
 
     /// <summary>Source trees whose files shall not begin with a byte-order mark, with why it matters. The test
-    /// sources are covered too (kb/Work PB927): the same bad tool write produced them, and a file a sweep reads
+    /// sources are covered too: the same bad tool write produced them, and a file a sweep reads
     /// wrongly is a file the sweep misjudges.</summary>
     public static IEnumerable<object[]> Scopes =>
     [

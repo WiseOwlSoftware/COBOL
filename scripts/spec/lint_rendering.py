@@ -68,7 +68,7 @@ import sys
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 SEPARATOR = re.compile(r"^\s*\|(?:\s*:?-+:?\s*\|)+\s*$")
 ROW = re.compile(r"^\s*\|.*\|\s*$")

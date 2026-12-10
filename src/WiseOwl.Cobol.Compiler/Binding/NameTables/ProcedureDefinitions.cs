@@ -3,8 +3,8 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>⛔ THE procedure-name declaration map: a name → definition map that REMEMBERS THAT A NAME WAS DECLARED MORE THAN ONCE
-/// (kb/Work PB466). A bare <c>Dictionary.TryAdd</c> keeps the first and discards the rest, so it cannot even represent the
+/// <summary>⛔ THE procedure-name declaration map: a name → definition map that REMEMBERS THAT A NAME WAS DECLARED MORE THAN ONCE.
+/// A bare <c>Dictionary.TryAdd</c> keeps the first and discards the rest, so it cannot even represent the
 /// question §2023:8.4.2.2.1 makes the whole of resolution ("uniqueness shall be established through qualification for each
 /// user-defined name explicitly referenced", excused by rule 1, "No other name has the identical spelling", or for a paragraph
 /// by rule 6, "the section containing the reference also contains the named paragraph"). The first declaration lives in

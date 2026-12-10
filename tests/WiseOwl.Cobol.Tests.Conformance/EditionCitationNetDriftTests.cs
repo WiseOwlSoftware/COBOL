@@ -31,7 +31,7 @@ public sealed class EditionCitationNetDriftTests
         Assert.Empty(EditionCitationNet.Offences([$"prog.cob(1,8): error {exempt}: planted (ISO §2023:14.9.37.3 SR7)"]));
     }
 
-    /// <summary>The 2002 and 2014 arm (kb/Work PB5922): a citation of a later edition alone fails under a code the open sweep does not
+    /// <summary>The 2002 and 2014 arm: a citation of a later edition alone fails under a code the open sweep does not
     /// hold; its own edition's citation beside it, or the edition gate's words naming the edition, passes; a code the sweep holds passes
     /// until it leaves.</summary>
     [Fact]
@@ -53,7 +53,7 @@ public sealed class EditionCitationNetDriftTests
         Assert.False(EditionCitationNet.CitesOnlyALaterEditionAt("prog.cob(1,8): error COBOL0001: planted (ISO §2002:14.8.4.2 SR19)", "2014")); // citation-audit: example
     }
 
-    /// <summary>The open sweep only shrinks (kb/Work PB6118): every code it holds is a code of the catalog or of the front end's descriptors.</summary>
+    /// <summary>The open sweep only shrinks: every code it holds is a code of the catalog or of the front end's descriptors.</summary>
     [Fact]
     public void TheOpenSweep_HoldsOnlyCatalogCodes()
     {
@@ -79,7 +79,7 @@ public sealed class EditionCitationNetDriftTests
     }
 
     /// <summary>A code whose every descriptor records that 1985 has no such rule (<see cref="DiagnosticDescriptor.No1985Rule"/>):
-    /// a message at 85 that cites a 1985 rule contradicts it (kb/Work PB5993); one citing only the later rule does not, and a code
+    /// a message at 85 that cites a 1985 rule contradicts it; one citing only the later rule does not, and a code
     /// that records its 1985 rule is not this arm's.</summary>
     [Fact]
     public void ANo1985RuleCode_CitingA1985Rule_IsContradicted()
@@ -93,7 +93,7 @@ public sealed class EditionCitationNetDriftTests
 
     /// <summary>⛔ A MESSAGE THAT CITES BOTH A 1985 RULE AND A 2023 CLAUSE PASSES THE NET (a 1985 citation beside it is a way out), yet
     /// one arm of it can still name only the later edition: COBOL2318's switch-mnemonic arm, COBOL1639's unreserved-word arm and
-    /// COBOL0862's START NOT EQUAL arm did (kb/Work PB6712). The net cannot tell such an arm from a message that quotes 2023 on purpose, so each arm that note
+    /// COBOL0862's START NOT EQUAL arm did. The net cannot tell such an arm from a message that quotes 2023 on purpose, so each arm that note
     /// closed is pinned here: the refusal's rendered diagnostic at --std 85 names no later edition at all.</summary>
     [Theory]
     [InlineData("pb6712-switch-mnemonic-as-condition", "COBOL2318")]
@@ -113,7 +113,7 @@ public sealed class EditionCitationNetDriftTests
         });
     }
 
-    /// <summary>⛔ COBOL2318's alphabet-name arm is edition-chosen in its prefix as well as its suffix (kb/Work PB6761): COBOL-85's class condition
+    /// <summary>⛔ COBOL2318's alphabet-name arm is edition-chosen in its prefix as well as its suffix: COBOL-85's class condition
     /// names a class-name only (§1985:VI.6.3.1.2), so the 85 text never says an alphabet-name forms a class condition, and it states what does.
     /// Every later edition's class condition takes an alphabet-name (§2002:8.8.4.1.3, §2014:8.8.4.1.3, §2023:8.8.4.4.2), and says so.</summary>
     [Theory]
@@ -129,7 +129,7 @@ public sealed class EditionCitationNetDriftTests
         if (!claims) Assert.Contains("is no class-name", line, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ USE BEFORE REPORTING naming no report group cites the rule of the edition in force (kb/Work PB6746): §1985:XIII.4.9.3 SR2,
+    /// <summary>⛔ USE BEFORE REPORTING naming no report group cites the rule of the edition in force: §1985:XIII.4.9.3 SR2,
     /// §2002:14.8.45.2 SR9, §2014:14.9.45.2 SR9, §2023:14.9.49.3 SR9.</summary>
     [Theory]
     [InlineData("85", "(§1985:XIII.4.9.3 SR2)")]

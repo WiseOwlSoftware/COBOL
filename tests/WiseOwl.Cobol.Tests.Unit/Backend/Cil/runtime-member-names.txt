@@ -1151,7 +1151,8 @@ ExceptionState.set_SortMergeReleaseChecking	static [WiseOwl.Cobol.Runtime]WiseOw
 ExceptionState.set_SortMergeReturnChecking	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::set_SortMergeReturnChecking(bool)void
 ExceptionState.set_SortMergeSequenceChecking	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::set_SortMergeSequenceChecking(bool)void
 ExceptionState.set_StorageNotAvailChecking	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::set_StorageNotAvailChecking(bool)void
-ExternalDescriptor.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalDescriptor::.ctor(string,~[System.Runtime]System.Nullable`1<i4>,string,string,bool,string,string,string,string,string,bool)void
+ExternalFileDescriptor.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalFileDescriptor::.ctor(string,string,string,string,string,bool)void
+ExternalRecordDescriptor.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalRecordDescriptor::.ctor(~[System.Runtime]System.Nullable`1<i4>,string,string,bool)void
 ExternalStore.Cell_String_Func_StorageCell	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalStore::Cell(string,[System.Runtime]System.Func`1<[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.StorageCell>)[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.StorageCell
 ExternalStore.Cell_String_String	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalStore::Cell(string,string)[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.StorageCell
 ExternalStore.Describe	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalStore::Describe(string,string,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalDescriptor,i4)void
@@ -1607,6 +1608,8 @@ Types.Exception	[System.Runtime]System.Exception
 Types.ExceptionCatalog	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog
 Types.ExceptionState	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState
 Types.ExternalDescriptor	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalDescriptor
+Types.ExternalFileDescriptor	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalFileDescriptor
+Types.ExternalRecordDescriptor	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalRecordDescriptor
 Types.ExternalStore	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalStore
 Types.ExternalSwitches	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalSwitches
 Types.ExternalizedNames	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ExternalizedNames

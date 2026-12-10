@@ -6,7 +6,7 @@ Usage:  python3 scripts/render-spec-page.py <page> [<page> ...] [--dpi 300] [--o
 
 Each page is written to DIR/spec_p<N>.png and its path printed. Without --out, DIR is a NEW directory of this run's own
 under the machine-wide temp directory (`spec-pages-XXXXXXXX`): the temp directory is one place for every agent on the
-host, so a fixed name there would let two renders of one page overwrite each other (kb/Work PB2922). Read the path
+host, so a fixed name there would let two renders of one page overwrite each other. Read the path
 this prints, never a guessed one.
 """
 import argparse
@@ -17,7 +17,7 @@ import tempfile
 from standard_streams import ensure_utf8
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spec'))
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

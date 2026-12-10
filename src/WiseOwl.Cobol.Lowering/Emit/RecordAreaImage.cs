@@ -40,7 +40,7 @@ internal static class RecordAreaImage
     /// (measured: `01 L-REC PIC N(5).` holding N"AB" wrote `41 42` where D-N1's representation is
     /// `00 41 00 42`), and a USAGE BIT one wrote its '0'/'1' carrier into a ceil(n/8)-byte record. A GROUP record
     /// took the same string either way, which is exactly why the elementary half went unnoticed.
-    /// <para>⛔ AN OUT-OF-LINE RECORD (<c>FileModel.IsOutOfLineRecord</c> — determination D-FRA, kb/Work PB981)
+    /// <para>⛔ AN OUT-OF-LINE RECORD (<c>RecordLayout.IsOutOfLineRecord</c> — determination D-FRA, kb/Work PB981)
     /// has no character window, so its record image is stated by the determination rather than read from one: a
     /// VARIABLE-LENGTH GROUP sends its contiguous image at its current extent (ISO §2023:8.5.1.11.2 — the
     /// <c>CurrentImage()</c> composer; §2023:13.18.43.4 GR13c sizes it), a DYNAMIC-LENGTH record its content at its
@@ -84,7 +84,7 @@ internal static class RecordAreaImage
     /// (<c>CobolContiguousLayout.MediumImage</c>). Every emitter that hands a record to a connector or the sort store —
     /// WRITE, REWRITE, RELEASE, and the keyed READ / START / DELETE whose key is read out of the same image — asks
     /// THIS, never <see cref="Of"/>, and the READ / RETURN landing
-    /// (<c>SequentialIoEmitter.EmitOutOfLineInto</c>) is its exact inverse. A record with no structured member answers
+    /// (<c>ReadEmitter.EmitOutOfLineInto</c>) is its exact inverse. A record with no structured member answers
     /// <see cref="Of"/> and renders as before (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
     /// READ INTO sender (<see cref="CurrentRecord"/>) is a procedural operation and keeps the contiguous view.
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a

@@ -989,7 +989,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   of the other's records, a fixed-length file only the upper one; USING bounded by the SD, the SD bounded by GIVING;
   kb/Work PB995). **A fixed-length SD's record is the largest record description's** (the implied Format 1,
   §2023:13.18.43.4 GR5a), so a RELEASE of a shorter record description sends the record area's image like WRITE does
-  (D-WRT1; `SequentialIoEmitter.SentRecordImage`, kb/Work PB322 F). **WHICH items may be a key is ONE predicate** — `SortKeyAdmission.Violation(key, rules)`
+  (D-WRT1; `ReleasedRecordEmitter.SentRecordImage`, kb/Work PB322 F). **WHICH items may be a key is ONE predicate** — `SortKeyAdmission.Violation(key, rules)`
   (kb/Work PB1173, PB1052), asked of the data description by all three key-naming statements (SORT Format 1 §2023:14.9.40.3
   SR6, Format 2 SR14, MERGE §2023:14.9.24.3 SR4): a key subject to OCCURS (file verbs; Format 2's own is SR14 e) over the walk
   to data-name-2), of class boolean / object / pointer (message-tag has no representation yet), a dynamic-length
@@ -1608,7 +1608,7 @@ round trip (the locked NC107A shape: `MOVE U5 TO U9`, `IF U22 > U12`). Non-align
   CLOSE resets the connector's open-mode view to none (§2023:9.1.4), and so does a failed one (docs/CONFORMANCE.md DOC-A.1-105;
   `FileConnector.Close` clears the mode whatever the outcome) — the mode an OPEN statement attempts, and the mode a CLOSE was issued
   against, is the file's STATEMENT mode for GR6b scoping (`CobolFile.BeginOpen`/`BeginClose`/`EndModeScope`, emitted around the
-  statement, its status store and its USE hook by `SequentialIoEmitter.EmitOpenScope`/`EmitCloseScope`, the SORT/MERGE implicit opens
+  statement, its status store and its USE hook by `OpenCloseEmitter.EmitOpenScope`/`EmitCloseScope`, the SORT/MERGE implicit opens
   and closes too), set before the statement does anything so a refused OPEN ('41', '38') and a CLOSE that answers '30' have it, and
   ended with the statement so no later statement finds a failed OPEN's or CLOSE's mode (kb/Work PB5200, PB5261).
   **⛔ THE PAIR HANDED TO `__RunUse` IS THE DECLARATIVE SECTION'S OWN `PcRange`, AND NOTHING SHORTENS IT**
@@ -1929,8 +1929,9 @@ src/WiseOwl.Cobol.Frontend/
   Generated/       CobolLexer.cs, CobolParserCore.cs, *Visitor.cs  (build output; git-ignored or tracked per current policy)
   Parsing/         CobolParserCoreBase.cs, CobolErrorListener.cs, CobolErrorStrategy.cs, ZeroTokenRewriter.cs
   Preprocessor/    LogicalLineConverter.cs, FixedFormConverter.cs, FreeFormConverter.cs, LogicalLineBuilder.cs,
-                   ConditionalCompilationProcessor.cs, CopyProcessor.cs, NistPreprocessor.cs
-  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, CompileOutputLine.cs
+                   ConditionalCompilationProcessor.cs, CopyProcessor.cs (with CopyTextLocator.cs, ReplacingOperandReader.cs,
+                   ReplacingMatcher.cs, ReplaceStatementProcessor.cs, StatementCursor.cs), NistPreprocessor.cs
+  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, CompileOutputLine.cs, SourceTextFindings.cs
   Common/          SourceLocation.cs, SourceLineMap.cs, TextSpan.cs, CobolLiteral.cs, NumericLiteral.cs, CobolWordRule.cs,
                    CompilerDirectiveWords.cs
   ANTLR4/          antlr-4.13.2-complete.jar
@@ -1964,7 +1965,7 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
   IO/          FileConnector.cs (abstract base: §2023:9.1.13 status machine + read-position pair) +
                SequentialConnector/RelativeConnector/IndexedConnector, FileRegistry.cs (ONE polymorphic
                registry), RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
-               RunUnit.Current.Files), FileStatus.cs, FileSupport.cs, Clock.cs (IClock/SystemClock),
+               RunUnit.Current.Files), FileStatusCode.cs, HostFile.cs, HostFaultClassifier.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
                AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
                PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/

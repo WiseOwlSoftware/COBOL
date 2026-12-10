@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// to a fixed width).
 /// <para>⛔ EVERY entry point takes the §2023:8.5.1.10.1 MAXIMUM SIZE, and <see cref="CobolDynString.MaxSizeOf"/> is the
 /// one place that rule is written, so there is no "no LIMIT phrase" sentinel for a clamp to skip. It used to be
-/// <c>-1</c>, and the clamp DID skip it (kb/Work PB463): a SET SIZE request of 2³²+k wrapped to k — a length nobody
+/// <c>-1</c>, and the clamp DID skip it: a SET SIZE request of 2³²+k wrapped to k — a length nobody
 /// asked for, no condition, exit 0 — and a request between <see cref="int.MaxValue"/> and 2³² narrowed NEGATIVE and
 /// threw a raw <c>ArgumentOutOfRangeException</c> out of generated code. The two halves below are what make that
 /// unreachable: the maximum is real for every item, and the clamp is applied to the value AS WRITTEN, before any
@@ -74,7 +74,7 @@ public sealed class CobolDynStringTests
     public void MaxSizeOf_LimitBelowTheImplementorMaximum_IsTheLimit(int limit)
         => Assert.Equal(limit, CobolDynString.MaxSizeOf(limit));
 
-    /// <summary>⛔ THE DEFECT'S COMPILE-SIDE HALF (kb/Work PB463). A LIMIT phrase AT or ABOVE the implementor
+    /// <summary>⛔ THE DEFECT'S COMPILE-SIDE HALF. A LIMIT phrase AT or ABOVE the implementor
     /// maximum yields the implementor maximum — §2023:8.5.1.10.1 takes the SMALLEST of the candidates. It used to be
     /// read by an <c>int.TryParse</c> that simply FAILED on such a literal and left the item at the <c>-1</c>
     /// "no bound at all" sentinel, so writing a LIMIT too large removed the bound instead of lowering it.</summary>
@@ -98,7 +98,7 @@ public sealed class CobolDynStringTests
         Assert.InRange(max, 0, CobolDynString.MaxLength);
     }
 
-    /// <summary>§2023:8.5.1.10.1's PREFIXED candidate (kb/Work PB829): the length field of the item's
+    /// <summary>§2023:8.5.1.10.1's PREFIXED candidate: the length field of the item's
     /// dynamic-length-structure-name bounds the maximum size — the smallest of the three — so a SHORT PREFIXED
     /// field (65535, §2023:12.3.7.4 GR18) beats an absent or larger LIMIT, a smaller LIMIT beats the field, and a
     /// 32-bit field never raises the implementor maximum.</summary>
@@ -154,7 +154,7 @@ public sealed class CobolDynStringTests
     public void SetSize_Shrink_TruncatesTowardZeroAndDropsTrailingPositions()
         => Assert.Equal("ABC", CobolDynString.SetSize("ABCDE", 3.9, 20));
 
-    /// <summary>GR37 second sentence (kb/Work PB464) — "truncated to the nearest integer" is applied as truncation
+    /// <summary>GR37 second sentence — "truncated to the nearest integer" is applied as truncation
     /// TOWARD ZERO, the reading the standard's own TRUNCATION rounding mode fixes (§2023:14.7.4.3 GR10 "rounded to the
     /// nearest value nearer to zero"): 2.7 gives 2 (a nearest-integer rounding would give 3), a half does not round
     /// away, and 0.9 gives 0 with NO condition (it is nonnegative). The unit twin of
@@ -176,7 +176,7 @@ public sealed class CobolDynStringTests
         });
     }
 
-    /// <summary>⛔ THE AMOUNT IS READ IN ITS OWN DOMAIN (kb/Work PB464). 2.99999999999999999 is the scaled integer
+    /// <summary>⛔ THE AMOUNT IS READ IN ITS OWN DOMAIN. 2.99999999999999999 is the scaled integer
     /// 299999999999999999 at scale 17; its binary64 image is 3.0, whose truncation gave a THREE character item where
     /// the exact value truncates to two. The sign and the fraction are the exact value's: −10^-17 is below zero
     /// (GR37's leg: length 0 and the condition), and 9.00000000000000001 against a maximum of 9 is above it (GR38's
@@ -202,8 +202,8 @@ public sealed class CobolDynStringTests
         });
     }
 
-    /// <summary>The standard-decimal and the unsigned-wide carriers take the same legs as the scaled one
-    /// (kb/Work PB464): the SDIDI sign is the significand's and its whole part the saturating truncation, so 10^40 is
+    /// <summary>The standard-decimal and the unsigned-wide carriers take the same legs as the scaled one:
+    /// the SDIDI sign is the significand's and its whole part the saturating truncation, so 10^40 is
     /// above every maximum size and not the zero its 38 low-order digits make; an unsigned-wide value at 2^128 − 1 is
     /// above the maximum and never negative.</summary>
     [Fact]
@@ -266,7 +266,7 @@ public sealed class CobolDynStringTests
         }
     }
 
-    /// <summary>⛔ THE DEFECT'S RUNTIME HALF, ARM 1 (kb/Work PB463) — a request past 2³² must take GR38's clamp,
+    /// <summary>⛔ THE DEFECT'S RUNTIME HALF, ARM 1 — a request past 2³² must take GR38's clamp,
     /// NOT wrap to its low 32 bits. 4294967306 = 2³² + 10 used to yield a TEN-character item, silently, with no
     /// condition; the clamp is now applied to the value AS WRITTEN, before any narrowing.</summary>
     [Fact]
@@ -277,7 +277,7 @@ public sealed class CobolDynStringTests
         Assert.Equal(5, got.Length);         // and emphatically NOT 10, the low 32 bits of the request
     }
 
-    /// <summary>⛔ THE DEFECT'S RUNTIME HALF, ARM 2 (kb/Work PB463) — a request between <see cref="int.MaxValue"/>
+    /// <summary>⛔ THE DEFECT'S RUNTIME HALF, ARM 2 — a request between <see cref="int.MaxValue"/>
     /// and 2³² used to narrow NEGATIVE and throw <c>ArgumentOutOfRangeException</c> out of generated code. GR38's
     /// clamp is the only outcome.</summary>
     [Fact]
@@ -306,7 +306,7 @@ public sealed class CobolDynStringTests
     public void SetSize_StorageNotAvailable_LeavesTheSizeUnchanged()
         => Assert.Equal("AB", CobolDynString.SetSize("AB", 2_000_000_000d, int.MaxValue));
 
-    /// <summary>GR38 once per statement (kb/Work PB463): a request above the maximum takes the clamp leg, which sets
+    /// <summary>GR38 once per statement: a request above the maximum takes the clamp leg, which sets
     /// EC-STORAGE-NOT-AVAIL; when the clamped growth is then refused by the host (the third leg) the condition is
     /// already set and the USE declarative must not run a second time. The in-range request that only the third leg
     /// refuses raises exactly once, so the guard is not a blanket suppression.</summary>
@@ -335,7 +335,7 @@ public sealed class CobolDynStringTests
         public int NonfatalDispatch(string ec) { Count++; return DispatchResult.NoHandler; }
     }
 
-    /// <summary>ISO §2023:14.6.13.2 GR5 (kb/Work PB1118): content within THIS description's maximum agrees and is
+    /// <summary>ISO §2023:14.6.13.2 GR5: content within THIS description's maximum agrees and is
     /// read unchanged; with EC-DATA-INCOMPATIBLE checking off (the default) over-long content is read whole — the
     /// condition does not exist (§2023:14.6.13.1.1) — and is never truncated by the read, which is not a store. The
     /// checked raise is pinned end to end by conformance:cases/14.6.13.2-Incompatible-data/pb1118_dyn_length_agreement.</summary>

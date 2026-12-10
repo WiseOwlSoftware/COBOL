@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""THE STORE OF CODE READS and the outcome of a record: the half of the code reads the inventory view reads (kb/Work
-PB5759; DESIGN-spec-conformance-review.md section 10.6.1). `code_reads.py` is the rest (the record's shape, the import,
+"""THE STORE OF CODE READS and the outcome of a record: the half of the code reads the inventory view reads (DESIGN-spec-conformance-review.md section 10.6.1).
+`code_reads.py` is the rest (the record's shape, the import,
 `work`, `adjudicate`, `withdraw`, `plan` and the CODE READS audit) and the only writer.
 
 WHY TWO FILES. `inventory_view.py` is in the conformance-suite generator's import closure (scripts/build_targets.json, the
@@ -17,7 +17,7 @@ THE OUTCOME OF A RECORD is ONE function, `outcome`, which the audit, the view an
                 adjudication whose verdict is not CONFORMS (it names its `work`);
   undecided     the refuter OVERTURNED or DOUBTFUL a CONFORMS, or the reader answered UNDECIDED (it did not decide), or a
                 resolving non-CONFORMS read of a row whose chain shares no verdict, and nobody has adjudicated it;
-  stale         the rule's catalog text is no longer the text it was read against: it counts as no read.
+  stale         the rule's catalog text is not the text it was read against: it counts as no read.
 """
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def outcome(record: dict[str, Any], rows: dict[str, Row], shared: dict[str, str]
     """The outcome of `record` against the edition's `rows` by id (module docstring): `stale` when the rule's text moved
     under it, else the adjudication's, else the reader's (an UNDECIDED reader leaves it undecided) and the refuter's. A
     resolving non-CONFORMS verdict (a documented decline) is confirmed by the verdict the row `shared` and contradicts a
-    different one; where the row shares none the record is undecided (kb/Work PB5865)."""
+    different one; where the row shares none the record is undecided."""
     row = rows.get(record["rule-id"])
     if row is None or row["rule-digest"] != record["rule-digest"]:
         return STALE
@@ -108,8 +108,8 @@ def owed(rows: dict[str, Row], schema: Schema, shared: dict[str, str], records: 
     """The KEPT rows of `rows` (in their order) that no confirmed or contradicted record decides: a stale or an undecided
     record is still owed. `witnessed` keeps those that carry a test-ref of their own (`lineage.own_witness_refs`). A chained
     row the view computes OK with no test-ref of its own is closed on a derivation of its own (kb/Work PB5822, the one
-    predicate `lineage.derivation_refusals`, asked through the state): it needs no code read and is not owed one
-    (kb/Work PB5842)."""
+    predicate `lineage.derivation_refusals`, asked through the state): it needs no code read and is not owed one.
+   """
     decided = {rid for rid, r in records.items() if outcome(r, rows, shared, schema) in (CONFIRMED, CONTRADICTED)}
     return [rid for rid, row in rows.items() if lineage.chained(row, schema) and rid not in decided
             and not (row.get("state") == "OK" and not lineage.own_witness_refs(row, schema))

@@ -5,7 +5,7 @@ using System.Numerics;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE SELECTION RULE OF MAX / MIN / ORD-MAX / ORD-MIN (kb/Work PB2635): "the content of the argument-1 having
+/// ⛔ THE ONE SELECTION RULE OF MAX / MIN / ORD-MAX / ORD-MIN: "the content of the argument-1 having
 /// the greatest value", the leftmost on a tie (§2023:15.59.4 RV1/RV2, §2023:15.63.4), and ORD-MAX / ORD-MIN the ordinal of
 /// that same argument (§2023:15.71.4, §2023:15.72.4). <see cref="ExtremeIndex{TOrder}"/> owns the empty-list assertion,
 /// the strict-update leftmost rule and the first-ordinal rule; each carrier supplies only its §2023:8.8.4.2 comparison as

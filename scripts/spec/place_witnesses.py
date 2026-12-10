@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""place_witnesses.py - THE placement of an older edition's checked drafts in the conformance suite (kb/Work PB4995 item 3;
+"""place_witnesses.py - THE placement of an older edition's checked drafts in the conformance suite (
 DESIGN-spec-conformance-review.md §10.2, DESIGN-conformance-suite.md §3.5).
 
 The edition audit's drafts pass wrote, for each 1985 rule of its own, a program and the outcome the rule requires
@@ -27,7 +27,7 @@ This script does the placement from the records, never by hand:
     python scripts/spec/place_witnesses.py --self-test
 
 Each witness is first judged again on THIS build through the harness (`run_drafts.harness_run`, `run_drafts.judge`: the
-one judge of a draft); one that no longer matches is not placed. A placed witness is ONE test of the rule, in the folder
+one judge of a draft); one that does not match is not placed. A placed witness is ONE test of the rule, in the folder
 of the rule's own clause of its own edition (`cases/<clause>@<year>-<Name>/`, the generator's CLAUSE_FOLDER), its id the
 rule id (`.` spelled `_`), `portable: unverified` until a clause pass clears its portability (design §6: a draft is a
 model's, checked against its rule, never yet against the portability lint or the profiles' `requires`):
@@ -37,7 +37,7 @@ model's, checked against its rule, never yet against the portability lint or the
   refusal the rule's when it was judged; the control's expected output is no draft's, so the flagged form (design §3.2)
   waits for the clause pass that writes it.
 A draft's library texts (its `files`, audit_batch.py `draft_problem`) lie beside its test and its header declares them
-(`files`, design §3.1), as the harness staged them when it judged the draft (kb/Work PB5067). A library text in a
+(`files`, design §3.1), as the harness staged them when it judged the draft. A library text in a
 library folder (`<library>/<file>`) is no portable suite test's: where a library-name's text is found is the
 implementor's, so the generator admits the folder only in a WiseOwl test, and such a draft is placed as one, in the
 same clause folder under `wiseowl/cases/` (kb/Work PB5453: `COPY text-name OF library-name`). A library text
@@ -82,7 +82,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(SUITE / "harness"))
 import generate  # noqa: E402  (the suite's ONE reader of a test's header: the files a placed test declares)
 import inventory_schema  # noqa: E402
-import inventory_view  # noqa: E402  (THE view of an edition's rules, kb/Work PB4992)
+import inventory_view  # noqa: E402  (THE view of an edition's rules)
 import run as harness  # noqa: E402
 import run_drafts  # noqa: E402  (THE judge of a draft: its tests, its harness run, its verdict)
 from audit_batch import answers_by_id  # noqa: E402
@@ -558,7 +558,7 @@ def self_test() -> int:
             {"rule-id": undecided, "decision": "UNDECIDED", "basis": "b", "question": "Is it testable?"}]}),
             encoding="utf-8", newline="\n")
         (confirm / "slice-02.json").write_text(json.dumps({"records": [
-            # a redraft that COPYs a library text it carries (kb/Work PB5067): the stub's `need` fails the compile without
+            # a redraft that COPYs a library text it carries: the stub's `need` fails the compile without
             # it, so it matches only when the judge stages it; and one whose text lies in a library folder
             {"rule-id": copying, "decision": "WRONG", "basis": "b", "redraft_run": "MATCH",
              "draft": {"program": "       COPY LIB1.\n*> STUB need LIB1.cpy\n*> STUB run out X",
@@ -667,8 +667,8 @@ def self_test() -> int:
         except SystemExit as e:
             ok("LIB1.cpy" in str(e) and clashing in str(e) and "another test" in str(e) and snapshot() == before,
                "a library text another test of the folder holds with other text refuses the run, which writes nothing")
-        # the same name with the same text is one file two tests share; a --replace of one of them that no longer
-        # needs it keeps it for the other, and the replace of the last one removes it
+        # the same name with the same text is one file two tests share; a --replace of one of them that does not
+        # need it keeps it for the other, and the replace of the last one removes it
         (confirm3 / "clash.json").write_text(json.dumps({"records": [
             {"rule-id": clashing, "decision": "DRAFTED", "pass": "the triage pass", "redraft_run": "MATCH",
              "draft": {"program": "       COPY LIB1.\n*> STUB need LIB1.cpy\n*> STUB run out Y",

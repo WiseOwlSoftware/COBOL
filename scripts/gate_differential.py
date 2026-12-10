@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_differential.py - THE PROGRAM DIFFERENTIAL (kb/Work PB4333, step 10 of PB4323; DESIGN-test-build-ci.md section
+"""gate_differential.py - THE PROGRAM DIFFERENTIAL (step 10 of DESIGN-test-build-ci.md section
 3.14.13): which Conformance cases a local gate need not run because each is BYTE-IDENTICAL IN EVERY INPUT to a case that
 already passed on this host.
 
@@ -12,7 +12,7 @@ this gate's HARNESS KEY. Both are digests of inputs, never of names or time:
     (scripts/build_targets.json `differential`: the runtime, the harness, the build, the suite's adapters and profiles),
     the target's facets (platform, configuration, toolchain), the suite manifest's content that is no case's entry, and
     the differential's own inputs (the capture's host, this file, the classification). Any change there is a new harness
-    key, where no pass is recorded yet: the whole population runs. An `uncarried` input (kb/Work PB6938: no carried case
+    key, where no pass is recorded yet: the whole population runs. An `uncarried` input (no carried case
     reads it, only tests of no carried family, which always run) is in neither key.
   * the CASE DIGEST (`case_digests`) of one listed case of a carried family covers its theory and row (edition, id), its
     manifest entry as the generator wrote it, the blob of every file that entry names (source, data, expected output),
@@ -80,7 +80,7 @@ _SUITE_CLASS = r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\
 _SUITE_THEORY = "SuiteTest_IsNoWorseThanItsVerdictAllows"
 _REFUSAL_THEORY = "WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic"
 #: A listed display name of either carried theory, whatever its row (a truncated one too): the cases the conversion
-#: oracle's digests cover, which scripts/preflight.py's compile-through classes leave out (kb/Work PB6936).
+#: oracle's digests cover, which scripts/preflight.py's compile-through classes leave out.
 CARRIED_THEORY = re.compile(_SUITE_CLASS + rf"(?:{_SUITE_THEORY}|{_REFUSAL_THEORY})\(")
 #: THE CARRIED FAMILIES: a listed display name -> (family, edition, id). A name no pattern matches exactly (another
 #: theory, a truncated argument `"..."...`) is never carried.
@@ -275,7 +275,7 @@ def compiler_key(target: buildgraph.TestTarget, entries: list[tuple[bytes, str]]
 
 
 class CaptureStore:
-    """THE CAPTURES OF EARLIER GATES (kb/Work PB4333): `<dir>/<compiler key>.tsv`, one line per compile: oracle id, its
+    """THE CAPTURES OF EARLIER GATES: `<dir>/<compiler key>.tsv`, one line per compile: oracle id, its
     case's own-input digest, and the three digests. A gate compiles only the cases this store has no row of at its
     compiler key with the same own-input digest: a landing that changes no compiler source compiles only its new and
     changed cases."""
@@ -424,7 +424,7 @@ class Captured:
 
 
 class Differ:
-    """THE GATE'S COLLABORATOR (kb/Work PB4333; the shape of `gate_generated.Generations`): it returns what it found and
+    """THE GATE'S COLLABORATOR (the shape of `gate_generated.Generations`): it returns what it found and
     never calls back into `Gate`. Every failure is said and leaves the selection unmade, so the whole population runs:
     the differential can only ever carry less, never decide a verdict."""
 

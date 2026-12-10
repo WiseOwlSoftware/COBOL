@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """THE READ RECORDS of an older edition's rules: the durable record of each READ decision of a rule against its
-counterpart in the next edition, and what may become a kept change record (kb/Work PB5597; DESIGN-spec-conformance-
+counterpart in the next edition, and what may become a kept change record (DESIGN-spec-conformance-
 review.md section 10.6).
 
-    python scripts/selftests/spec/lineage_reads/test_reads.py         # its cases (the case layout, kb/Work PB5428)
+    python scripts/selftests/spec/lineage_reads/test_reads.py         # its cases (the case layout)
     python scripts/spec/audit_batch.py import-reads --edition 2002 --reads DIR [--asked DIR] --state NEW
                                                     # the IMPORT: DIR's <slice>-read.json and <slice>-refute.json become
                                                     # the tracked read records and an audit run's state (audit_batch.py)
@@ -12,7 +12,7 @@ review.md section 10.6).
                                                     # widen the witnesses of the KEPT rows with none of their own
     python scripts/spec/lineage_reads.py witness-batch --edition YEAR --out BATCH  # the stored KEPT rows' own witnesses
 
-THE OWNER'S RULE (2026-11-14): "2002 spec covers 2002 rules. It should not matter to the 2002 rules whether or not 2023
+THE OWNER'S RULE: "2002 spec covers 2002 rules. It should not matter to the 2002 rules whether or not 2023
 removes/adds/changes a clause." An older rule is judged on its own edition's text at its own `--std`; the next edition's
 rule is only a POINTER to the code and to candidate tests. So a row closes only on evidence produced at its own edition.
 
@@ -62,7 +62,7 @@ Every stored OWN verdict of a rule whose tracked read decides `own-verdict-from-
 own `test-ref`, whatever its notes say, and one whose notes name its read (`OWN_SOURCE`) to that read's standing as well
 (`own_stored_errors`). A later change that narrows a witness's band, moves
 it, or rewrites a read, turns it red, naming the row and the case; a KEPT row with no witness of its own is a GAP. (A flag the screen raises AFTER a record is stored is the screen's change, listed as owed by
-lineage_screen.py --check, never red: kb/Work PB5597, branch review R2-1 of PB5589.)
+lineage_screen.py --check, never red.)
 """
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ import inventory_schema  # noqa: E402  (the editions, the repository root, the t
 import inventory_view  # noqa: E402  (each edition's rows: the next edition's witnesses, the stored records)
 import lineage  # noqa: E402  (the candidate pairing's file, the form of a suite witness)
 import lineage_screen  # noqa: E402  (the flags a decision answers)
-import rule_moves  # noqa: E402  (the tracked moves a read record follows: kb/Work PB6020)
+import rule_moves  # noqa: E402  (the tracked moves a read record follows)
 from inventory_schema import Edition, edition  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -101,13 +101,13 @@ COMPILER = re.compile(r"\A\s*(correct|wrong|not probed)\b", re.I)
 #: THE EDITION-KEYED FIELDS of a read or refute case (kb/Work PB5453): each names the edition it speaks of, and a case
 #: speaks only of its record's own edition. `compiler-at` and `licence` are read (`_judgment`, `normal_read`); `scope`
 #: and `evidence` are the brief's own-edition fields, kept verbatim. A key of these families that names another edition,
-#: or no edition at all, is REFUSED by slice and rule, never dropped: until 2026-11-21 `_judgment` read only
-#: `compiler-at-2002`, so a 1985 read's `compiler-at-1985` was ignored and 13 rows the pilot proved correct imported
+#: or no edition at all, is REFUSED by slice and rule, never dropped: reading only
+#: `compiler-at-2002` would ignore a 1985 read's `compiler-at-1985` and import its rows as
 #: `undecided`. A suffix after the year (`compiler-at-2002-probe`, `answer-evidence-2002`) is the same edition's.
 EDITION_KEY = re.compile(r"(?:\A|-)(compiler-at|licence|scope|evidence)(?:-(?P<year>[^-]*))?(?=-|\Z)")
 #: Why a SAME read upheld by its refuter is still refused a kept record.
 NO_REFUTER, FLAG_UNANSWERED, NO_OWN_WITNESS = "no refuter record", "flag unanswered", "no own-edition witness"
-#: ... and why a read's targets cannot be a KEPT record's (kb/Work PB5597, branch review R1-1, R1-2).
+#: ... and why a read's targets cannot be a KEPT record's.
 NO_LICENCE, NOT_THE_PAIRING = "no own-edition licence stated", "targets are not the pairing's"
 #: The work items of the reads that are not kept. A SAME for a rule with no candidate pair (its `to` a nearest-rule
 #: POINTER, or empty) is never a KEPT record: the row is recorded with its own verdict, citing the pointer's witness
@@ -118,7 +118,7 @@ KEPT = "KEPT"
 #: A slice's name is an opaque label (`p-01`, `q-44`, `t-annexA`, `u-07`): any name a file can carry and that pairs a
 #: `<name>-read.json` with its `<name>-refute.json`.
 SLICE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
-#: THE EVIDENCE TABLE (data, kb/Work PB5597 branch review R1-1): which catalog `kind`s a DIAGNOSIS can witness, and the
+#: THE EVIDENCE TABLE (data): which catalog `kind`s a DIAGNOSIS can witness, and the
 #: verdict of a next-edition rule whose facility the compiler declines.
 EVIDENCE_TABLE = pathlib.Path(__file__).resolve().parent / "data" / "lineage-evidence-kinds.json"
 #: The head of a flags-answered entry: the trigger's name first.
@@ -473,7 +473,7 @@ def record_path(year: int, slice_name: str, directory: pathlib.Path | None = Non
 
 def follow_moves(slices: Iterable[Slice], moves: list[list[tuple[str, str, frozenset[str]]]]) -> None:
     """Each slice a recorded MOVE names (`rule_moves.recorded_moves`: old id, new id, the slices that read the old id
-    when it was applied) reads the moved rule under its NEW id, in place (kb/Work PB6020). The record itself is sealed by
+    when it was applied) reads the moved rule under its NEW id, in place. The record itself is sealed by
     its digests and stays as imported; a batch's moves are one simultaneous renaming (p4 to p3 and p5 to p4 at once),
     and the batches apply in order. A slice the move does not name keeps its ids: it was read after the move."""
     slices = list(slices)
@@ -524,12 +524,12 @@ def load(year: int, directory: pathlib.Path | None = None,
 
 def digest(data: Any) -> str:
     """The SHA-256 of a source's CONTENT, as the record holds it (canonical JSON): what `load` recomputes from the record
-    itself, so an edit of a record's reads after the import is refused (kb/Work PB5597, branch review R1-6)."""
+    itself, so an edit of a record's reads after the import is refused."""
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def digest_errors(name: str, doc: dict[str, Any]) -> list[str]:
-    """Why the record `doc` does not hold what it was imported from: a part whose digest no longer matches."""
+    """Why the record `doc` does not hold what it was imported from: a part whose digest does not match."""
     held = doc.get("imported")
     if not isinstance(held, dict) or "read" not in held:
         return [f"{name}: the record carries no digest of its sources (`imported`)"]
@@ -598,7 +598,7 @@ def import_records(year: int, reads: pathlib.Path, asked: pathlib.Path | None, o
         taken.append(s)
         docs[name] = doc
     # A rule read in two slices, imported now or already recorded, with no line of second reads: refused BEFORE any
-    # write (review R1-5).
+    # write.
     errs += supersede([*held, *taken])
     if errs:
         raise SystemExit(f"{TOOL}: {len(errs)} read file(s) cannot be interpreted; nothing is written:\n  " + "\n  ".join(errs))
@@ -683,7 +683,7 @@ class CaseInfo:
     refusal: pathlib.Path | None = None
     expect: str = ""
     source_format: str = "fixed"
-    #: Is the case's band the COMMITTED tree's (review R2-1)? A case file or refusal entry changed and not committed is a
+    #: Is the case's band the COMMITTED tree's? A case file or refusal entry changed and not committed is a
     #: band no gate has run, so it is no witness: on a committed tree every band ran green in the gate before it landed.
     committed: bool = True
     #: The generator's own `Case`, for `Witnesses.entries` (None for a planted one).
@@ -695,7 +695,7 @@ class EvidenceTable:
     """What a witness of each kind shows (`EVIDENCE_TABLE`, data): a DIAGNOSIS (a refusal test's `refuse-at`, a flagged
     case's `at`) witnesses a rule only when what the rule asks of a compiler IS a diagnosis (its catalog `kind` is one
     of `diagnosed`: a syntax rule, which a program can violate; never a general format, which GRANTS forms that only an
-    accepted case shows compile, kb/Work PB5740) or the next-edition rule's facility
+    accepted case shows compile) or the next-edition rule's facility
     is DECLINED (its verdict is `declined`, and then the read must state the older text's licence to decline it), or the
     rule of any kind WITHHOLDS something (`withholds`: "does not imply", whose one observable consequence is the refusal
     of a program that relies on what is withheld, kb/Work PB5783). Every other rule needs a case that RUNS and passes at
@@ -703,7 +703,7 @@ class EvidenceTable:
     diagnosed: frozenset[str]
     declined: str
     #: `needs-accepting-case`: the patterns that mark a rule text as GRANTING a form ("may be specified", "is optional",
-    #: "in any order"), which no refusal of a forbidden form can witness (review R2-3). A text heuristic that fails
+    #: "in any order"), which no refusal of a forbidden form can witness. A text heuristic that fails
     #: closed: a match sends the rule to an accepted case, whatever its kind and whatever else it says.
     grants: tuple[re.Pattern[str], ...] = ()
     #: `withholding-rules`: the patterns that mark a rule text, of any kind, as WITHHOLDING a property from a clause or
@@ -745,7 +745,7 @@ class EvidenceTable:
 class Lineage:
     """What a read's rule is in its own edition and its pairing: the catalog's `kind` of each rule, the candidate
     pairing's targets of each paired rule (docs/rearchitecture/spec-lineage-candidates-<year>.json), and the evidence
-    table. A KEPT record carries exactly the pairing's targets (review R1-2)."""
+    table. A KEPT record carries exactly the pairing's targets."""
     kinds: dict[str, str]
     pairs: dict[str, tuple[str, ...]]
     table: EvidenceTable
@@ -764,7 +764,7 @@ class Lineage:
 
 
 def licence_problem(ed: Edition, licence: str | None) -> str | None:
-    """Why the read's `licence-<year>` is no licence (None when it is one), review R2-2: it must OPEN with a citation of
+    """Why the read's `licence-<year>` is no licence (None when it is one),: it must OPEN with a citation of
     the row's own edition, and every citation in it must parse (citation.py, the one parser), be of that edition and name
     a unit of its text (cite.resolve, the one checker, on the structure: a licence quotes nothing it must hold). The
     forms the reads write (`none`, `not needed: ...`, a sentence) are no licence, never guessed into one."""
@@ -787,7 +787,7 @@ def licence_problem(ed: Edition, licence: str | None) -> str | None:
 
 def uncommitted(repo: pathlib.Path = REPO) -> set[str]:
     """The suite's files the working tree changes or adds against HEAD (repository-relative POSIX paths): bands no gate
-    has proven (review R2-1). git's own status, read once."""
+    has proven. git's own status, read once."""
     r = subprocess.run(["git", "-C", str(repo), "status", "--porcelain=v1", "-z", "--untracked-files=all", "--",
                         "conformance-suite"], capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
@@ -818,7 +818,7 @@ class Suite:
             key = pathlib.PurePath(c.path).with_suffix("").as_posix()
             at = tuple(c.flag.at) if c.flag is not None else ()
             refusal = inputs.diagnostics.get(c.test_id)
-            refuse_at = tuple(str(e) for e in refusal.get("refuse-at", ())) if refusal else ()   # a warn-at entry has none (PB5461)
+            refuse_at = tuple(str(e) for e in refusal.get("refuse-at", ())) if refusal else ()   # a warn-at entry has none
             sidecar = g.SUITE / g.sidecar_path(g.DIAGNOSTICS_DIR, c.test_id) if refusal else None
             files = [g.SUITE / c.path] + ([sidecar] if sidecar else [])
             cases[key] = CaseInfo(key, g.SUITE / c.path, tuple(dict.fromkeys((*c.accept, *at, *refuse_at))),
@@ -860,7 +860,7 @@ class Witnesses:
         """Each case of `keys` with the edition `sp` added to its band IN MEMORY (its `accept`, its flag's `at`, a flagged
         case's control with it), checked by the generator's own `check_cases` and given its manifest entries by the
         generator's own `entry_for`: the cases the generator accepts there with their entries (the case's, then its
-        control's), and why each other is refused. The tracked suite is not touched (review R2-1)."""
+        control's), and why each other is refused. The tracked suite is not touched."""
         if self.generator is None:
             raise SystemExit(f"{TOOL}: these witnesses were not read from the suite: no manifest entry can be made")
         g, inputs = self.generator
@@ -908,7 +908,7 @@ class Witnesses:
     def search(self, ed: Edition, diagnosable: bool, to: Iterable[str], licence: str | None,
                table: EvidenceTable) -> tuple[list[str], list[tuple[str, str]]]:
         """THE CANDIDATE SEARCH of the writer (kb/Work PB5675): through the cases of each rule of `to`, the committed
-        cases that witness the older rule at `ed`, by `witnesses_at` (review R1-1: an accepted case always; a diagnosis
+        cases that witness the older rule at `ed`, by `witnesses_at`: an accepted case always; a diagnosis
         only for a `diagnosable` rule or a declined facility with a licence), and why each rule of `to` that has none
         lacks one. A target is a POINTER to candidate cases here and nowhere else: the cases found become the row's own
         `test-ref`, and the audit checks them with no target (`own_problems`)."""
@@ -940,7 +940,7 @@ class Witnesses:
         for a `diagnosable` rule or a read whose `licence` `licence_problem` accepts (the declined facility the writer
         found it through). A diagnosis beside a case ACCEPTED at the edition is the rule's restriction witnessed beside
         its grant, so it is reported only when no reference of the row is accepted there (a stored own verdict cites
-        both: kb/Work PB5597 review R1-4). Empty when every one witnesses."""
+        both:. Empty when every one witnesses."""
         sp, out = ed.spelling, []
         refs = list(refs)
         keys = [key.strip() for form, _, key in (r.partition(":") for r in refs) if form == lineage.SUITE_FORM]
@@ -978,7 +978,7 @@ class Witnesses:
 
 
 def pairing_problems(rid: str, to: Iterable[str], lin: Lineage) -> list[tuple[str, str]]:
-    """Why a NEW KEPT record's targets are not the candidate pairing's for the rule (review R1-2); empty when they are. The
+    """Why a NEW KEPT record's targets are not the candidate pairing's for the rule; empty when they are. The
     writer asks it of a new record, never the audit of a stored one (kb/Work PB5675): the pairing is word-identical
     text, so an edition whose wording differs (1985 pairs 0 of 2,274 rules) records its rows with their own verdicts."""
     want = lin.pairs.get(rid)
@@ -1030,7 +1030,7 @@ def own_citations(ed: Edition, read: Read) -> list[str]:
 
 
 def own_verdict_problems(ed: Edition, read: Read, lin: Lineage, w: Witnesses) -> list[tuple[str, str]]:
-    """THE ONE CHECK of an own verdict from a pointer (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6),
+    """THE ONE CHECK of an own verdict from a pointer,
     shared by `decide`, the writer (`audit_batch.py own-verdict-batch`), `widen` and the audit: the read names a pointer;
     every pointer's verdict resolves and all agree (the record states ONE verdict); a declined facility
     (DOCUMENTED-NON-SUPPORT) is declined at the edition only with the read's licence (`licence_problem`), whatever its
@@ -1258,7 +1258,7 @@ def register_prose(text: str) -> str:
 
 def own_reads(ed: Edition, slices: Iterable[Slice], lin: Lineage) -> dict[str, Read]:
     """Each rule whose tracked read decides `own-verdict-from-pointer` (a SAME its refuter UPHELD, of a rule with no
-    candidate pair: `decide`), with that read: the rules whose stored own verdict the audit holds (review R1-4: found
+    candidate pair: `decide`), with that read: the rules whose stored own verdict the audit holds: found
     from the read records, never from a record's prose)."""
     slices = list(slices)
     by = {(s.name, rid): s.reads[rid] for s in slices for rid in s.reads}
@@ -1268,7 +1268,7 @@ def own_reads(ed: Edition, slices: Iterable[Slice], lin: Lineage) -> dict[str, R
 
 def own_stored_errors(ed: Edition, row: dict[str, Any], read: Read | None, by_slice: dict[str, "Slice"],
                       w: Witnesses | None, lin: Lineage, schema: inventory_schema.Schema) -> list[str]:
-    """Why a STORED own verdict (a verdict, no `next` kind) no longer stands as one from a read. `read` is the rule's
+    """Why a STORED own verdict (a verdict, no `next` kind) does not stand as one from a read. `read` is the rule's
     tracked read when it decides `own-verdict-from-pointer` (`own_reads`). A record whose notes name its read
     (`OWN_SOURCE`, which `own_verdict` writes) claims that read: it must hold a read of the rule, a SAME its refuter
     UPHELD, of a rule with no candidate pair. Every such record, whatever its notes, is held (with `w`) to the KEPT row's
@@ -1414,7 +1414,7 @@ def decide(ed: Edition, slices: Iterable[Slice], screen: dict[str, Any] | None,
                 # A SAME its refuter UPHELD, for a rule no candidate pair pairs (its `to` a nearest-rule pointer): never
                 # KEPT; its own verdict follows from the pointer once each target is witnessed at the edition
                 # (`own_verdict_problems`, checked when `witnesses` is given; `own_verdict` writes the record). The
-                # refuter is read first (kb/Work PB5699).
+                # refuter is read first.
                 out.append(Decision(**base, work=OWN_VERDICT_FROM_POINTER, probe=r.probe,
                                     refused=tuple(own_verdict_problems(ed, r, lin, witnesses)) if witnesses else (),
                                     why=f"a SAME its refuter upheld, for a rule with no candidate pair (its `to` "
@@ -1452,9 +1452,9 @@ UNCOMMITTED = "uncommitted"
 NEEDS_OWN = "needs an own witness"
 #: A planned row's state: a widening gives every lacking target a witness (`WIDENABLE`); none does for some target
 #: (`NEEDS_OWN_WITNESS`, the work kind of the same name); the search already finds a witness for every target, so
-#: `witness-batch` writes it and nothing need widen (`WITNESSED`: a stored row only, kb/Work PB5730).
+#: `witness-batch` writes it and nothing need widen (`WITNESSED`: a stored row only).
 WIDENABLE, WITNESSED = "widenable", "witness-batch"
-#: WHY a lacking target of a row has no widening that helps it (kb/Work PB5730), one reason per case by its
+#: WHY a lacking target of a row has no widening that helps it, one reason per case by its
 #: `case_status` (`REASON_OF`), and `NO_CASE` for a target whose test-ref names no suite case: the input of the witness
 #: lane, which writes the row's own witness.
 NO_CASE, BAND_HELD, NOT_EVIDENCE, DIAGNOSIS_ONLY, PLACED_NOWHERE, NOT_COMMITTED, NOT_ITS_FORMAT = (
@@ -1479,7 +1479,7 @@ class Unwitnessed:
     rule_id: str
     to: tuple[str, ...]
     source: str
-    #: What the row is for: a KEPT record, or an own verdict from a pointer (`OWN_VERDICT_FROM_POINTER`, kb/Work PB5597)
+    #: What the row is for: a KEPT record, or an own verdict from a pointer (`OWN_VERDICT_FROM_POINTER`)
     #: whose read decided own-verdict work and whose only blocker is its evidence (`own_verdict_problems`).
     purpose: str = KEPT
 
@@ -1495,7 +1495,7 @@ def bare_kept(rows: Iterable[dict[str, Any]], schema: inventory_schema.Schema) -
 
 def unwitnessed(rows: Iterable[dict[str, Any]], decisions: Iterable[Decision],
                 schema: inventory_schema.Schema) -> list[Unwitnessed]:
-    """THE POPULATION `widen` plans (kb/Work PB5730): the KEPT rows of the edition that lack a witness of their own, from
+    """THE POPULATION `widen` plans: the KEPT rows of the edition that lack a witness of their own, from
     BOTH sources through this one function: the STORED KEPT records with no own `test-ref` (`bare_kept`, 1985's 1,373
     records of its comparison audit among them) and the READ DECISIONS refused only for their evidence
     (`NO_OWN_WITNESS`: a SAME, upheld, every flag answered, the pairing's targets; or an own verdict from a pointer,
@@ -1549,7 +1549,7 @@ def widen_plan(ed: Edition, population: Iterable[Unwitnessed], w: Witnesses, lin
     and the own verdicts from a pointer blocked only by their evidence; the row's `for` says which), each target that
     lacks a witness of the kind the rule needs: its suite cases and what each can do at `ed`
     (`case_status`). A widening helps a target when it would give it such a witness: an ACCEPTED case always; a
-    diagnosis (a flag or a refusal) only for a kind the evidence table names, or a declined facility (review R1-1). A row
+    diagnosis (a flag or a refusal) only for a kind the evidence table names, or a declined facility. A row
     is `WIDENABLE` (every lacking target has a case that helps), `NEEDS_OWN_WITNESS` (with `reasons`: for each target no
     widening helps, why, `lacking_reasons`), or `WITNESSED` (no target lacks one: `witness-batch` writes it). The counts
     give rows by state and by reason (a row under each reason it carries) and cases by status."""
@@ -1595,8 +1595,7 @@ def _listed(text: str) -> list[str]:
 
 
 def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tuple[str, str]]:
-    """Add `spelling` to the case header's `accept` list and to its flag's `at` list (the S1 measurement's method, kb/Work
-    PB5574): the lines changed, as (old, new); the file's bytes are otherwise kept."""
+    """Add `spelling` to the case header's `accept` list and to its flag's `at` list (the S1 measurement's method): the lines changed, as (old, new); the file's bytes are otherwise kept."""
     lines = path.read_text(encoding="utf-8").split("\n")
     edits = []
     for i, line in enumerate(lines):
@@ -1642,16 +1641,16 @@ def revert(path: pathlib.Path, edits: list[tuple[str, str]]) -> None:
 
 #: The exit statuses of conformance-suite/harness/run.py that mean it ran every test and wrote its results: 0 (no
 #: verdict worse than PASS) and 1 (a verdict worse: each test's is in the results). Any other (2, a usage error; a
-#: crash) means the results are not this run's, and no case it was to judge is proven (review R1-3).
+#: crash) means the results are not this run's, and no case it was to judge is proven.
 RUN_RAN = (0, 1)
-#: The run's two records in its scratch (review R2-1): what it PROVED (written once every proof is in) and what it has
+#: The run's two records in its scratch: what it PROVED (written once every proof is in) and what it has
 #: WRITTEN to the tracked tree since (each case added after its files are written).
 PROOF, APPLIED = "proof.json", "applied.json"
 
 
 def prove(plan: dict[str, Any], w: Witnesses, ed: Edition, compiler: pathlib.Path, scratch: pathlib.Path,
           run: Any = subprocess.run) -> dict[str, str]:
-    """PROVE FIRST, WITHOUT TOUCHING THE TRACKED SUITE (review R2-1): each `WIDEN` case of `plan` (a flagged one with its
+    """PROVE FIRST, WITHOUT TOUCHING THE TRACKED SUITE: each `WIDEN` case of `plan` (a flagged one with its
     control), its band widened IN MEMORY, through the generator's own check and manifest entry (`Witnesses.entries`),
     run at the edition by the suite's runner (run.py, on a manifest written into `scratch`); each `WIDEN_REFUSAL` case
     compiled at the edition. Returns why each case is NOT proven, by key ("" for one that is): a case the generator
@@ -1703,7 +1702,7 @@ def _write(w: Witnesses, k: str, sp: str, order: list[str]) -> None:
 
 def widen_apply(plan: dict[str, Any], w: Witnesses, ed: Edition, compiler: pathlib.Path, scratch: pathlib.Path,
                 run: Any = subprocess.run, on_write: Any = None) -> dict[str, Any]:
-    """Widen to `ed` only what is PROVEN at it, and write it LAST (review R2-1). In a fresh `scratch` it proves every
+    """Widen to `ed` only what is PROVEN at it, and write it LAST. In a fresh `scratch` it proves every
     candidate without touching the tracked suite (`prove`), writes the proof (`PROOF`) and then writes each proven
     widening into the tree, recording each in `APPLIED` once its files are written. A kill before the writes leaves the
     tree untouched; a kill during them leaves only PROVEN widenings, and running `--apply` again with the same scratch
@@ -1761,7 +1760,7 @@ def refused_at(c: CaseInfo, spelling: str, compiler: pathlib.Path, scratch: path
                reference: str | None = None) -> str | None:
     """Why the refusal test `c` does not WITNESS its rule by a refusal at the edition (None when it does). Compiled at
     `--std` with `compiler`, the compilation must fail and report the entry's code or text, as the gate's refusal row
-    requires, AND every error it draws there must be one the case expects (review R1-1 of records-2002-reads-2): a code
+    requires, AND every error it draws there must be one the case expects of records-2002-reads-2): a code
     its entry's `expect` names, or one it draws too at `reference`, an edition it is already refused at and witnesses its
     rule (a cascade the gate's row passes there). Any other error, an introduction gate (COBOL0900: the construct does
     not exist at the edition) or the edition's own limit (COBOL1567: a word longer than it allows), makes the program
@@ -1846,17 +1845,17 @@ def stored_errors(ed: Edition, rows: Iterable[dict[str, Any]], slices: list[Slic
 
 def unknown_rule_errors(year: int, rules: set[str], slices: Iterable[Slice]) -> list[str]:
     """Why a read record of `year` reads a rule the edition's catalog `rules` does not hold, AFTER `load` has followed
-    every recorded move (`follow_moves`): a row relabelled with no recorded move (kb/Work PB6022), or a read of a row the
+    every recorded move (`follow_moves`): a row relabelled with no recorded move, or a read of a row the
     catalog dropped. The one test of it, run by the gate's audit (`check`), by `audit_batch.py import-reads` over the
-    records already there before it writes anything, and by `import_records` over the slices it imports; before PB6022 only the import ran it, after writing, so `--check` stayed GREEN over orphaned reads."""
+    records already there before it writes anything, and by `import_records` over the slices it imports; running it only after writing would leave `--check` GREEN over orphaned reads."""
     return [f"{s.name}: {rid}: no rule of the {year} catalog and no recorded move maps it "
             f"(record the relabel with record_verdicts.py, kb/Work PB6020)"
             for s in slices for rid in sorted(s.reads) if rid not in rules]
 
 
 def refutation_errors(year: int, slices: Iterable[Slice], repo: pathlib.Path = REPO) -> list[str]:
-    """Why a derivation refuter record file generated from the read records (`REFUTATIONS`) no longer is what its slice's
-    tracked record gives (`refutation_lines`): edited by hand, or left behind by a slice that no longer has one. A file
+    """Why a derivation refuter record file generated from the read records (`REFUTATIONS`) is not what its slice's
+    tracked record gives (`refutation_lines`): edited by hand, or left behind by a slice that has none. A file
     `derivation-batch` has not written yet is no error: the register names the files its rows stand on."""
     by = {s.name: s for s in slices}
     pattern = pathlib.Path(REFUTATIONS.format(year=year, slice="*"))
@@ -1950,7 +1949,7 @@ def witness_batch(year: int, out: pathlib.Path) -> int:
 
 
 def widen_reads(year: int, state: pathlib.Path | None, tracked: pathlib.Path | None = None) -> list[Slice]:
-    """The read records whose decisions `widen` plans beside the stored rows (kb/Work PB5730): the audit run's (`state`,
+    """The read records whose decisions `widen` plans beside the stored rows: the audit run's (`state`,
     the run import-reads wrote), or none when the edition has no read records (`tracked`, its tracked records'
     directory). An edition WITH read records and no `state` stops the tool, saying so: its decisions would be silently
     missing from the plan."""

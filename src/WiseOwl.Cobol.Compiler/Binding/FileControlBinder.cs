@@ -202,10 +202,10 @@ public sealed partial class FileControlBinder
                 // RESERVE clause (ISO §2023:12.4.5.14) — integer-1 is the connector's input-output area count
                 // (§2023:12.4.5.14.3 GR1, "If the RESERVE clause is specified, the number of input-output areas allocated
                 // is equal to the value of integer-1"; kb/Work PB643): the emitter tells the connector
-                // (SequentialIoEmitter.EmitReserveRegistration), whose reader, writer or store handle allocates them.
+                // (FileRegistrationEmitter.EmitReserveRegistration), whose reader, writer or store handle allocates them.
                 // It is also part of an external file connector's entry identity — §2023:12.4.5.3 GR1d, "The same value
                 // for integer-1 in the RESERVE clause" (kb/Work PB1079, the EC-EXTERNAL-FILE-MISMATCH fingerprint).
-                // The areas are one host buffer, so integer-1 above HostFile.MaxInputOutputAreas is refused
+                // The areas are one host buffer, so integer-1 above IoAreaSizing.MaxInputOutputAreas is refused
                 // (COBOL2897, §2023:4.2.15: "A conforming implementation may place such limits").
                 else if (clauses.fileReserveClause() is { } res)
                 {
@@ -213,11 +213,11 @@ public sealed partial class FileControlBinder
                     reserveAt = res;
                     file.ReserveAreas = _host.IntegerOperands.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
                         ?? IntegerOperandConstants.RecoveredIntegerOperand;
-                    if (file.ReserveAreas > WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas)
+                    if (file.ReserveAreas > WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas)
                     {
                         Edition.Error(DiagnosticCatalog.ReserveAreasBeyondLimit,
                             $"file '{name}': RESERVE {file.ReserveAreas} AREAS exceeds this implementation's limit of "
-                            + $"{WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas} input-output areas ("
+                            + $"{WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas} input-output areas ("
                             + Edition.Edition.CiteRule("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1",
                                 "§2023:4.2.15") + ")");
                         file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;

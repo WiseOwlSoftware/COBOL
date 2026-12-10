@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of landing_driver.py (kb/Work PB6580): the driver's cycle runs the landing step and the review step back to back
+"""Cases of landing_driver.py: the driver's cycle runs the landing step and the review step back to back
 (the run record names the step BEFORE it runs), waits FAST_S while a path is in flight and IDLE_S when none is, ends under a
 stop, is ONE per coordination directory (an OS lock a dead process releases, so `ensure` resumes a dead driver and never
 starts a second), measures a wait between steps as a defect, names every path in flight with the step that moves it next
@@ -152,7 +152,7 @@ def case_070_the_supervisor_starts_the_driver_and_the_cycle_is_the_lanes_own_tic
 
 
 def case_080_the_driver_ends_when_its_supervisor_exits_or_another_takes_the_loop(expect):
-    """Review R1-1 and R1-3 of train-20261201T081124Z: a supervisor that exits without a stop file (its circuit breaker, an
+    """A supervisor that exits without a stop file (its circuit breaker, an
     owner question, -MaxUnits, Ctrl+C) leaves no driver running the lanes, and a restarted supervisor's driver replaces
     the old one (new code, new -ReviewAgents)."""
     c = _cdir()
@@ -206,7 +206,7 @@ def _survey(c: Path, *rows: tuple[str, str, str]) -> None:
 
 
 def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
-    """Review R1-2 of train-20261201T081124Z: STOPPED, NOT QUEUED after the watch ALERTED, and a review hold at the tip
+    """STOPPED, NOT QUEUED after the watch ALERTED, and a review hold at the tip
     wait for the operator, so they keep the driver at IDLE_S; work the driver's cycle (or a running step) advances keeps
     it at FAST_S."""
     c = _cdir()

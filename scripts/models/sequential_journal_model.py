@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """sequential_journal_model.py — THE EXECUTABLE MODEL of a SEQUENTIAL file under APPLY COMMIT
-(docs/rearchitecture/DESIGN-runtime-library.md 2.2.2; kb/Work PB3340, PB3426).
+(docs/rearchitecture/DESIGN-runtime-library.md 2.2.2).
 
     python scripts/models/sequential_journal_model.py --self-test     # the bounded sweep every gate and CI runs
     python scripts/models/sequential_journal_model.py --depth 6       # a deeper sweep by hand (minutes)
     python scripts/models/sequential_journal_model.py --rows          # run and print the 2.2.2.12 rows
 
-WHY IT EXISTS. The owner's rule for a crash-consistent, multi-process design (2026-10-17, after the keyed store's five
-prose review rounds): the design is checked by an executable model from round one, and reviewed only once the model
-passes. This file IS that model for 2.2.2, and the reviews of 2026-10-19 (kb/Work PB3426 R1-1, R1-2, R2-1) are what it
+WHY IT EXISTS. The rule for a crash-consistent, multi-process design (prose review alone is not enough):
+the design is checked by an executable model from round one, and reviewed only once the model
+passes. This file IS that model for 2.2.2, and these are what it
 catches: a REWRITE journaled after a capture, a created file left in place by a rollback, and a rollback that EXTENDED
 a file another transaction's rollback had shortened. It runs the
 protocol — the files, the writes, the syncs, the locks and the ORDER of the steps — over a medium that can REFUSE any
@@ -26,11 +26,11 @@ entry" (a fresh run unit's writable OPEN, which runs the entry step), that
 
 WHAT IT IS NOT. It models the protocol, not the bytes: a record is a token, a file is a list of records, L is a
 record count, a checksum is "the unit is whole or it is not". Framing, CRCs, the host APIs and the SidecarLockFiles
-publication dance are the implementation's (PB3340), whose IHostMedium simulator (2.2.2.12) re-runs these rows over
+publication dance are the implementation's, whose IHostMedium simulator (2.2.2.12) re-runs these rows over
 real bytes. The second run unit's statements run atomically at an interleaving point of the first — before every medium
 operation, and before every statement (the point where a ROLLBACK, a writable OPEN, a DELETE FILE or a COMMIT takes the
 entry mutex as its first act; offered the points before medium operations only, the second run unit could never begin
-between an append and the ROLLBACK that undid it: review round 3, R3-1): every mutual exclusion the protocol relies on
+between an append and the ROLLBACK that undid it): every mutual exclusion the protocol relies on
 inside one statement is the entry mutex, modelled as a lock, so a finer interleaving reaches no state this one cannot (a
 statement that finds the mutex held is BLOCKED and simply runs after the holder's statement, which is another point of the
 same sweep).
@@ -46,8 +46,8 @@ THE PROTOCOL UNDER TEST (2.2.2.4–2.2.2.8, in the model's terms; every name bel
             length, and everything at or past it is this transaction's own from then on; later appends write
             nothing; a REWRITE of an ordinal k that is not its own append (every k before its first append, k < L
             after it) writes R(k, image) and syncs it BEFORE the overwrite, once per ordinal. The length at the BEGIN
-            is never recorded: it may count another transaction's uncommitted appends, present or still in flight
-            (review round 2, R2-1), and a transaction that never appended has nothing to truncate.
+            is never recorded: it may count another transaction's uncommitted appends, present or still in flight,
+            and a transaction that never appended has nothing to truncate.
   capture:  under the mutex, with no other handle on F: copy F to .before, sync it, sync D, append K, sync; the
             phase is REPLACED: nothing more is journaled, whatever the verbs after it do to F.
   start A:  F absent at the first change (a creation): REPLACED from the start; no entry is ever written.
@@ -64,13 +64,13 @@ THE PROTOCOL UNDER TEST (2.2.2.4–2.2.2.8, in the model's terms; every name bel
             set and, once it has appended, every ordinal ≥ L (READ not IGNORING LOCK, REWRITE: '51'), and the WHOLE
             file once REPLACED (a
             writable OPEN by another run unit: '61'); an OPEN OUTPUT or DELETE FILE also needs no other handle ('61'; a
-            DELETE FILE's sharing conflict is '62', ISO 9.1.13.9 2), as the implementation answers it, kb/Work PB3340).
+            DELETE FILE's sharing conflict is '62', ISO 9.1.13.9 2), as the implementation answers it).
 
-ITS OWN WATCHDOG (review round 2, R2-2; round 3, R3-1). A model that stays GREEN proves nothing once its oracle or its
+ITS OWN WATCHDOG. A model that stays GREEN proves nothing once its oracle or its
 fault injector is weakened, so --self-test also runs the protocol with each named MUTATION applied (each a defect a review
 found or a write-ahead order broken); each mutation names the rows of 2.2.2.12 that must catch it, and the proof requires
 each of those rows RED under it on its own — a RED from some other row proves nothing about the row the design names for
-the defect (R3-1: the R2-1 row was GREEN under its own mutation while the arm passed on the twin found elsewhere).
+the defect (a row can be GREEN under its own mutation while the arm passes on the twin found elsewhere).
 `--mutations` runs that arm alone; `--mutation <name>` applies one to a hand run.
 """
 from __future__ import annotations
@@ -128,8 +128,8 @@ class Fault:
     POINTS of the first run unit's program — every medium operation AND the boundary before every statement, its implicit
     COMMIT and item 8's ROLLBACK (the point where a ROLLBACK, a writable OPEN, a DELETE FILE or a COMMIT takes the entry
     mutex as its first act: offered the points before medium operations only, the second run unit could never begin
-    between an append and the ROLLBACK that undid it, and the row named for R2-1 was a dead witness — review round 3,
-    R3-1) — and the second run unit's program runs at the n-th point."""
+    between an append and the ROLLBACK that undid it, and a row naming that case would be a dead witness)
+    — and the second run unit's program runs at the n-th point."""
 
     def __init__(self, target: int = 0, mode: str | None = None, hook=None, die_after_hook: bool = False):
         self.target, self.mode, self.hook, self.die_after_hook = target, mode, hook, die_after_hook
@@ -494,7 +494,7 @@ class RunUnit:
         if j["start"] == "P":
             if not self.m.exists(F):
                 # the protocol never reaches this: START P is written for a file that exists, a capture's removal is
-                # undone above, and a creation is START A (the mutation R1-2 reaches it: a creation as START P)
+                # undone above, and a creation is START A (the creation-as-START-P mutation reaches it)
                 raise Violation(f"I1: journal {t} says F existed at its begin (START P) but F is absent")
             cur = self._recs()
             for k, old in sorted(j["R"].items()):
@@ -591,7 +591,7 @@ class RunUnit:
 
     def _begin_creation(self):
         """The first change creates F: START A, REPLACED from the start (the mutation: journaled as START P on an empty
-        file, so the rollback truncates the created file to nothing instead of removing it — the review's R1-2)."""
+        file, so the rollback truncates the created file to nothing instead of removing it)."""
         self._begin("P" if self.mutation == "R1-2" else "A")
         if self.mutation == "R1-2":
             self.txn.L = 0
@@ -636,7 +636,7 @@ class RunUnit:
                 if self.m.exists(b):
                     self.m.delete(b)
                 raise
-            # The entry is in the cache and may or may not be on the medium: the journal is no longer known, so
+            # The entry is in the cache and may or may not be on the medium: the journal is not known, so
             # nothing more changes through this transaction — the statement is fatal and item 8 rolls back from the
             # cache (K present: the before file holds what F still holds). A power loss that drops K drops nothing
             # else: F was not truncated, and the before file is litter the next entry removes.
@@ -789,7 +789,7 @@ class RunUnit:
                     self._drop_mutex()
             txn = self.txn
             # R2: an image of every record that is not this transaction's own append (every ordinal before its first
-            # append; k < L after it), in the base phase only (the mutation R1-1: in the REPLACED phase too)
+            # append; k < L after it), in the base phase only (the mutation in the REPLACED phase too)
             if (txn.phase == "BASE" or self.mutation == "R1-1") and (txn.L is None or k < txn.L) \
                     and k not in txn.journaled:
                 try:
@@ -1047,7 +1047,7 @@ B_COVERED_PROGRAMS = {
     "append-open-roll": [("OE",), ("W", "B1"), ("CL",), LATER, ("RB",)],
     "append-open-dies": [("OE",), ("W", "B1"), LATER, DIE],
     "rewrite-open":   [("OI",), ("R",), ("RW", "BY1"), ("CL",), LATER],
-    "rewrite-open-roll": [("OI",), ("R",), ("RW", "BY1"), ("CL",), LATER, ("RB",)],   # R2-1: B's L counts A's appends
+    "rewrite-open-roll": [("OI",), ("R",), ("RW", "BY1"), ("CL",), LATER, ("RB",)],   # B's L counts A's appends
     "rewrite-open-dies": [("OI",), ("R",), ("RW", "BY1"), ("CL",), LATER, DIE],
     "rewrite-open-append-roll": [("OI",), ("R",), ("RW", "BY1"), ("CL",), LATER, ("OE",), ("W", "B2"), ("RB",)],  # L record
     "rewrite-open-append-commit": [("OI",), ("R",), ("RW", "BY1"), ("CL",), LATER, ("OE",), ("W", "B2"), ("CM",)],
@@ -1147,7 +1147,7 @@ def execute(sc: Scenario) -> Outcome:
     try:
         fatal = False
         for stmt in sc.program:
-            fault.boundary()                           # the point before the statement: B may begin here (R3-1)
+            fault.boundary()                           # the point before the statement: B may begin here
             st = run_statement(a, stmt)
             out.statuses.append(st)
             if st == "30":
@@ -1231,7 +1231,7 @@ def sweep_scenario(base: Scenario) -> int:
 
 
 def sweep_interleavings(base: Scenario, b_prog: list, b_covered: bool) -> int:
-    """B's program at every interleaving point of A's: before every medium operation and before every statement (R3-1),
+    """B's program at every interleaving point of A's: before every medium operation and before every statement,
     with A continuing, and with A dying at its next point."""
     count = 0
     plain = run(base)
@@ -1269,8 +1269,8 @@ ROWS = [
     ("COMMIT then more, ROLLBACK", ("C1",), False,
      [("OE",), ("W", "X1"), ("CM",), ("W", "X2"), ("RB",)]),
     ("CLOSE under commit, then COMMIT", ("C1",), False, [("OE",), ("W", "X1"), ("CL",), ("CM",)]),
-    # R2-1 lives in these two rows' interleavings, one arm each: B "rewrite-open-roll" begins while A's append X1 is live
-    # — at the boundary before A's CLOSE or its ROLLBACK, the points R3-1 added — and rolls back after A's ROLLBACK
+    # The rewrite-open rollback case lives in these two rows' interleavings, one arm each: B "rewrite-open-roll" begins while A's append X1 is live
+    # — at the boundary before A's CLOSE or its ROLLBACK — and rolls back after A's ROLLBACK
     # shortened F (an L read at the begin would be 3: the extension with zero bytes); or begins in flight, between A's
     # begin and its write, and rolls back after A's COMMIT kept X1 (that L would be 2: the cut). "rewrite-open-append-
     # roll" appends into the end A's ROLLBACK vacated and rolls back.
@@ -1343,9 +1343,9 @@ def run_sweep(depth: int, b_depth: int, verbose: bool, mutation: str | None = No
 
 
 def prove_mutations(verbose: bool) -> int:
-    """The watchdog proves itself (review round 2, R2-2; round 3, R3-1): with each named mutation applied, every row it
+    """The watchdog proves itself: with each named mutation applied, every row it
     names as its witness must turn RED on its own. A RED from some other row proves nothing about the row the design names
-    for the defect (R3-1: the R2-1 row was GREEN under its own mutation while the arm passed on the twin other rows
+    for the defect (a row can be GREEN under its own mutation while the arm passes on the twin other rows
     reached). Returns the number of (mutation, witness) pairs the model failed to catch."""
     rows = {name: (initial, optional, prog) for name, initial, optional, prog in ROWS}
     dead = 0

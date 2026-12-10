@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """PreToolUse hook of every DISPATCHED agent role (.claude/agents/*.md) — BLOCK a Write/Edit/NotebookEdit target, or a
-Bash/PowerShell command, that names the harness's session scratchpad (kb/Work PB4473; MANDATORY-PRACTICES P16, PB4466).
+Bash/PowerShell command, that names the harness's session scratchpad (MANDATORY-PRACTICES P16).
 
 The session scratchpad is the one folder every agent of a session shares, and the harness's own system prompt tells each
-agent to use it: two agents of wave 20261834 each wrote a `callers.py` there, and one ran the other's copy against its own
+agent to use it: two agents that each write a `callers.py` there can run each other's copy against their own
 worktree. P16 and the dispatch spec's `Scratch:` line override the harness by instruction, and an instruction is forgotten
 (the owner's reason for readonly_repo.py and dispatch_guard.py before this). This hook is the structural half: a
 dispatched agent's file and shell calls never name that folder, so its files can only go to its own scratch directory.

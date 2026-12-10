@@ -3,13 +3,13 @@
 
     python scripts/git_merge.py --self-test
 
-⛔ NO CUSTOM MERGE DRIVER, ANYWHERE (owner, 2026-11-10: "I continue to fail to understand why we need our custom merge drivers.
+⛔ NO CUSTOM MERGE DRIVER, ANYWHERE (owner: "I continue to fail to understand why we need our custom merge drivers.
 Multiple developers submit changed files all the time. Sometimes those changes affect common files. Git merges them when
 there's no conflict and raises a merge error to be resolved when there is a conflict. No custom merge drivers are required.
-This seems a far better design."). This module replaced `merge_drivers.py` (kb/Work PB3610), whose drivers merged four shared
+This seems a far better design."). This module replaced `merge_drivers.py`, whose drivers merged four shared
 files by key because two branches that each added an entry beside the same neighbour made git stop. GitHub's merge queue
 runs plain git with no driver, so the drivers could not protect a landing there and every branch sharing a driver-covered
-file with an open pull request had to wait (kb/Work PB3642). The shared registries are one file per ENTRY now, so two
+file with an open pull request had to wait. The shared registries are one file per ENTRY now, so two
 branches never edit one file for an addition and plain git merges everything, here and in the merge queue alike: the
 work notes' addenda (scripts/spec/work.py `read_addenda`), the construct catalogue (scripts/spec/construct_store.py), the
 traceability inventory (inventory_store.py) and the refusal registry are each a directory of files. The runtime ABI pin and
@@ -18,7 +18,7 @@ regenerating (`scripts/abi_pin.py settle` writes the pin and its two numbers; RS
 and `RuntimeAbiPinDriftTests` a wrong pin).
 
 THE MERGE (`merge`): `git merge --no-commit --no-ff`, then the merge commit. It answers with a `Merged`, which tells THREE ends
-apart (kb/Work PB3673): the branch now contains the ref (`clean`), files left in conflict (`conflicts`: a finisher resolves
+apart: the branch now contains the ref (`clean`), files left in conflict (`conflicts`: a finisher resolves
 them), and a merge git refused to start or to commit (`incomplete`: a lock, a full disk, a worktree it would overwrite; the
 host's, a retry's). Both non-clean ends abort the merge and leave the branch unchanged; `keep` (a finisher) leaves a
 conflicting merge in progress. THE DRY RUNS (`probe`, `merge_conflicts`, `merged_tree`, `foresee_queue`) are `git merge-tree
@@ -34,7 +34,7 @@ from typing import NamedTuple
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import abi_pin  # noqa: E402  (the Failure a refused merge is classified by, gate_verdict.NOT_RUN_CAUSES, kb/Work PB3673)
+import abi_pin  # noqa: E402  (the Failure a refused merge is classified by, gate_verdict.NOT_RUN_CAUSES)
 from standard_streams import ensure_utf8  # noqa: E402
 
 NL = chr(10)
@@ -46,7 +46,7 @@ def git(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
 
 
 class Merged(NamedTuple):
-    """What `merge` made of its ref (kb/Work PB3673): THREE ends, which a caller must tell apart because three different
+    """What `merge` made of its ref: THREE ends, which a caller must tell apart because three different
     people fix them. `clean`: the branch now contains the ref. `conflicts`: the files left in conflict, a finisher's work.
     `incomplete`: git refused to start the merge or to make its commit, with the cause classified by gate
     (abi_pin.MERGE_BLOCKED: the host's, a retry's). Never both a conflict and an incomplete merge. `in_progress`: the merge
@@ -97,7 +97,7 @@ def merge_conflicts(repo: pathlib.Path | str, ref: str) -> list[str] | None:
 
 
 def probe(repo: pathlib.Path | str, parents: list[str]) -> tuple[str | None, list[str] | None]:
-    """THE ONE `git merge-tree --write-tree` (kb/Work PB3723): (the merged tree, []) when `parents` merge clean; (None, the
+    """THE ONE `git merge-tree --write-tree`: (the merged tree, []) when `parents` merge clean; (None, the
     conflicted files) when they do not; (None, None) when git cannot say (a missing ref, unrelated histories: merge-tree
     exits 1 for that too, with no tree on stdout, so the tree line decides). The worktree and the index are not touched."""
     r = git(pathlib.Path(repo), "merge-tree", "--write-tree", "--name-only", "--no-messages", *parents)
@@ -117,7 +117,7 @@ class Foreseen(NamedTuple):
 
 
 def foresee_queue(repo: pathlib.Path | str, base: str, entries: list[tuple[str, str]]) -> dict[str, Foreseen]:
-    """THE MERGE QUEUE, SIMULATED (kb/Work PB3723): the queue builds each entry's merge group on main plus the entries
+    """THE MERGE QUEUE, SIMULATED: the queue builds each entry's merge group on main plus the entries
     ahead of it that stay, and REMOVES an entry whose head conflicts there (reason `merge_conflict`, with no failed run
     and no event a reader sees until it has happened). `entries`: (label, head commit) in queue order; `base`: main.
     Each head is merged onto the result of those before it with git's own merge, which is what GitHub's merge group runs.
@@ -150,8 +150,8 @@ def foresee_queue(repo: pathlib.Path | str, base: str, entries: list[tuple[str, 
 
 def merged_tree(repo: pathlib.Path | str, parents: list[str]) -> str | None:
     """The tree of git's own merge of `parents` (`git merge-tree --write-tree`), computed without touching the worktree or
-    the index; None when it does not merge clean or git cannot say. THE ONE DEFINITION OF A CLEAN MERGE'S TREE (kb/Work
-    PB3713): the review's coverage rule (`is_clean_merge`) and the branch survey's LANDED proof
+    the index; None when it does not merge clean or git cannot say. THE ONE DEFINITION OF A CLEAN MERGE'S TREE : the
+    review's coverage rule (`is_clean_merge`) and the branch survey's LANDED proof
     (prune_worktrees.merges_to_main_unchanged) both read it, so the survey and the landing agree on what merges clean."""
     return probe(repo, parents)[0]
 
@@ -226,7 +226,7 @@ def self_test() -> int:
         expect("merge: a refusal git makes with no file in conflict is `incomplete` (the host's, MERGE_BLOCKED), never a conflict",
                refused.incomplete is not None and refused.incomplete.cause == abi_pin.MERGE_BLOCKED and not refused.conflicts
                and not refused.clean, str(refused))
-        # THE QUEUE SIMULATED (kb/Work PB3723): e1 and e2 edit one line of a.txt, e3 another file, e4 that line again, e6 a
+        # THE QUEUE SIMULATED: e1 and e2 edit one line of a.txt, e3 another file, e4 that line again, e6 a
         # line of c.txt that main changed since the branches were cut. The queue removes an entry that conflicts on the
         # entries ahead that STAY, so e2 conflicts with e1, e3 stays, e4 conflicts with e1 (e2 is gone), e6 with main alone;
         # a head this repository lacks is unknown, never a conflict.

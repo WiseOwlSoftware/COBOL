@@ -28,7 +28,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// (DESIGN-external-repository §7.1, §9.1) — the class's or interface's facts, each method's on the CLR method that implements
 /// it, each property's on the type of its accessors (§2023:6.2). The record is the one the binder wrote (<see cref="OoClassUnit.Record"/>,
 /// <paramref name="ifaceRecords"/>; kb/Work PB4319): this emitter transcribes it and never encodes one.</para></summary>
-internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUnitState callState,
+internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     ProgramEmitter program,
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
     IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> ifaceRecords,
@@ -195,6 +195,17 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         }
     }
 
+    /// <summary>⛔ THE MEMBER FORMS THE TWO BACKING RENDERERS DECLARE (kb/Work PB6902), the first of two: whether the Tier-B class <paramref name="cls"/>'s backing is a PROPERTY.
+    /// A cell-backed class's backing (an EXTERNAL record's, <see cref="EmitExternalBackings"/>; an ADDRESS-OF-taken record's or a BASED root's, <see cref="EmitPointerBackings"/>)
+    /// is a by-reference property over its cell's <c>Ref</c>; any other class's backing is the string field the data emitter declares. A contained program's GLOBAL bridge reads
+    /// the declaring program's member through this answer, so it names a field as a field and a property as its getter.</summary>
+    internal static bool BackingIsProperty(RedefinesClass cls) => cls.IsCellBacked;
+
+    /// <summary>The second (kb/Work PB6902): whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
+    /// ADDRESS-OF-taken record's cell is a field that holds its storage (<see cref="StorageTierSlice.AddressableCellOf"/>); an EXTERNAL record's cell and a BASED root's deref
+    /// cell are computed on every read.</summary>
+    internal static bool CellIsProperty(DataBindResult data, RedefinesClass cls) => !data.StorageTier.AddressableCellOf.ContainsKey(cls);
+
     /// <summary>The fresh <c>StorageCell</c> of an ADDRESS-OF-taken record — seeded with the SAME VALUE-honoring
     /// image expression the Tier-B stored backing uses (the based_pointer first-run lesson: a default image loses
     /// VALUE). ONE composer for the member's declaration and a method's per-activation re-seed.</summary>
@@ -265,7 +276,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 string valueSpec = d.ValueImage is { } vs ? CsLiteral(vs) : "null";
                 string strongKey = d.StrongTypeKey is { } tn ? CsLiteral(tn) : "null";
                 w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(ext.ExternalName)}, "
-                    + $"new ExternalDescriptor(\"record\", ByteCount: {(d.ByteCount is { } bc ? bc.ToString() : "null")}, ValueImage: {valueSpec}, "
+                    + $"new {RuntimeApi.Access.ExternalRecordDescriptorType}(ByteCount: {(d.ByteCount is { } bc ? bc.ToString() : "null")}, ValueImage: {valueSpec}, "
                     + $"StrongTypeKey: {strongKey}, ConstantRecord: {(d.ConstantRecord ? "true" : "false")}), "
                     + $"{selfMask});   // §2023:14.8.4.3 / §2023:13.18.22.4 GR6");
             }
@@ -286,7 +297,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                         ? $"={op.Literal}"
                         : op.Item?.ExternalItemIdentity()?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};")));
                 w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(f.ExternalName!)}, "
-                    + $"new ExternalDescriptor(\"file\", FileStatusRef: {ItemRef(f.FileStatusOperand?.Name, fsId)}, "
+                    + $"new {RuntimeApi.Access.ExternalFileDescriptorType}(FileStatusRef: {ItemRef(f.FileStatusOperand?.Name, fsId)}, "
                     + $"RelativeKeyRef: {ItemRef(f.RelativeKeyOperand?.Name, rkId)}, LinageRef: {linage}, "
                     + $"SelectFingerprint: {CsLiteral(f.SelectFingerprint ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)"))}, "
                     + $"RecordDelimiter: {(f.RecordDelimiter is { } rd ? CsLiteral(rd) : "null")}, "
@@ -307,7 +318,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             w.Line($"private readonly string {f.InstanceKeyField} = {RuntimeApi.FileMintInstanceKey(CsLiteral(f.CobolName))};");
         using (w.Block($"public {csName}()"))
         {
-            U.SeqIo.EmitFileRegistration(w, U.KeyedIo);   // each file registers under FileKeyExpr(f): a factory literal, or this.__fkey_X
+            U.SeqIo.Registration.EmitFileRegistration(w, U.KeyedIo);   // each file registers under FileKeyExpr(f): a factory literal, or this.__fkey_X
             // ⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21 — Annex
             // D.19.9.2's own worked example is an instance file, "SELECT EMPLOYEE-FILE ASSIGN USING FILE-REF")
             // and the LINAGE operand values (§2023:13.18.34.4 GR6b) now travel with the OPEN/WRITE statements that read
@@ -664,17 +675,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     {
         if (methodRecords is not null && methodRecords.Count != roster.Count)
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
-        program.BeginUnit(w, data, places, container: null, unitType: csName);
-        callState.SelfPath = CallUnitState.NoProgramPath;   // a method is contained in no program (§2023:8.4.6.3; kb/Work PB2843)
-        callState.ReturningPlace = null;      // methods deliver results via slice-2 RETURNING, never the program ABI
-        callState.Formals = [];               // a class has no program-ABI formals — clear the last program's (GR1c recognition)
-        ecState.UnitHasF3 = false;            // declaratives inside methods are staged loud (no __EcDispatch here)
-        ecState.UnitHasF3Perform = false;     // an F3 PERFORM inside a method is loud-rejected (§9.1-B) — never emitted here
-        dispatch.UseDecls = false;               // a class owns no USE declaratives — clear any bleed from a prior unit (M2-OO-1i review)
-        dispatch.OuterGlobalUse = false;
+        // A class half is a source element of its own (kb/Work PB6335): its facts are built once, as the root of its unit's
+        // emission context, so nothing of the program or class half emitted before it is in force here.
+        program.BeginUnit(w, data, places, container: null, ElementEmissionScope.OfClassHalf(bound), unitType: csName);
         dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit (kb/Work PB369)
-        dispatch.DebugActive = false;            // a class owns no USE FOR DEBUGGING facility — clear any bleed (VCR 7.17)
-        dispatch.UnitHasResume = bound.Ec?.HasResume ?? false;   // a METHOD declarative's RESUME needs the PERFORM landing (kb/Work PB1010)
 
         foreach (string attribute in typeAttributes)
             w.Line(attribute);
@@ -704,23 +708,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // EcEmitIoCheckEc reduces to the status→EC bridge — no __RunUse/__EcDispatch needed (M2-OO-1i review).
             // C1 (design SSOT §9.10.1): when ANY method has an F3 PERFORM (bound.Ec.HasF3Perform is class-level true),
             // the class-member __IoCheckEc must carry its frame-first branch (GR17 — a WHEN preempts the USE) and the
-            // class needs the __EcPerform raise-site funnel. Both read ecState.UnitHasF3Perform AT EMIT TIME, and it
-            // was cleared for the class at BeginUnit (set true only PER METHOD, later) — so set it for the duration of
-            // these two class-member emissions. Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
-            bool classHasF3Perform = bound.Ec is { HasF3Perform: true };
-            bool savedUnitF3P = ecState.UnitHasF3Perform;
-            ecState.UnitHasF3Perform = classHasF3Perform;
-            // The class-member __IoCheckEc serves every method's I-O statements, so its fatal default takes the METHODS'
-            // automatic propagation (kb/Work PB1119). §2023:7.3.21.3 SR1 keeps the directive out of a class, so every method
-            // of one class folds the same state; the header RAISING census (EcState.PdRaisingObjectCsTypes) is not read
-            // here (it serves GOBACK … RAISING LAST and the INVOKE pickup, which are emitted inside each method with
-            // that method's own header).
-            var savedPropagation = ecState.Propagation;
-            ecState.Propagation = AutomaticPropagation.Of(roster.Any(m => m.Checking.AutomaticPropagation), inMethod: true);
-            if (bound.Ec is { HasIoChecked: true }) U.Ec.EmitIoCheckEc([], w, asLocal: false);
-            if (classHasF3Perform) U.Ec.EmitEcPerformMember(w);   // the raise-site funnel, once per class (§9.10.1-C1)
-            ecState.UnitHasF3Perform = savedUnitF3P;
-            ecState.Propagation = savedPropagation;
+            // class needs the __EcPerform raise-site funnel. Both read Ctx.Element.UnitHasF3Perform AT EMIT TIME, which is false
+            // for the class half (set true only PER METHOD) — so these two class members are emitted under the class members'
+            // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
+            using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
+            {
+                if (bound.Ec is { HasIoChecked: true }) U.Ec.EmitIoCheckEc([], w, asLocal: false);
+                if (bound.Ec is { HasF3Perform: true }) U.Ec.EmitEcPerformMember(w);   // the raise-site funnel, once per class (§9.10.1-C1)
+            }
             if (bound.Paragraphs.Count > 0)
                 w.Line($"private const int __N = {bound.Paragraphs.Count};   // paragraph count (all methods — one pc space)");
             w.Line();
@@ -1094,7 +1089,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         int id = Ctx.Names.NextStoreTmp();
         // A spelled OMITTED argument boxes as the omitted sentinel; a forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its
         // presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument") — kb/Work PB757.
-        string?[] fwd = u.Args.Select(a => a.Source is { } s && callState.WholeFormalProbe(s) is { } pr
+        string?[] fwd = u.Args.Select(a => a.Source is { } s && Ctx.Element.WholeFormalProbe(s) is { } pr
             ? CallEmitter.OmittedTest(pr) : null).ToArray();
         string boxes = string.Join(", ", u.Args.Select((a, i) => a.Address is { } ao
             // An ADDRESS-IDENTIFIER (kb/Work PB1137) boxes its pointer VALUE — the ONE address-operand renderer the
@@ -1332,9 +1327,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         }
         using (w.Block($"public {mods}{retType} {name}({sig})   // METHOD-ID {m.Name} (ISO §2023:11.7)"))
         {
-            // This body's formals, for the §2023:8.8.4.8.4 GR1c forwarding recognition (CallUnitState.WholeFormalProbe)
-            // that every CALL and INVOKE argument inside the body consults (kb/Work PB757). Cleared below.
-            callState.MethodFormals = m.Binding!.Formals;
+            // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT (kb/Work PB1010, PB1119, PB757, PB6335): its declaratives, handlers,
+            // automatic propagation, header RAISING census and formals are in force for its whole body, over the class half's,
+            // and the end of this block restores the half's by construction (ElementEmissionScope.OfMethod).
+            using var methodElement = Ctx.EnterElement(ElementEmissionScope.OfMethod(Ctx.Element, m, boundMethod, bound));
             string __mLit = CSharpLiteral.Format(m.Name.ToUpperInvariant(), quote: true);
             string __cLit = CSharpLiteral.Format(m.Owner.Name.ToUpperInvariant(), quote: true);
             // §2023:14.9.23.4 GR7b (kb/Work PB2659): "If the method is not found or the resources necessary to execute the
@@ -1536,28 +1532,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             var mDecls = boundMethod.Declaratives;
             bool methodF3 = m.Binding!.HandlerCount > 0;
             bool methodSelects = methodF3 || mDecls.Count > 0;
-            var savedSel = (ecState.UnitHasF3Perform, ecState.UnitHasF3, ecState.UnitHasF4, dispatch.UseDecls,
-                dispatch.DeclCount, dispatch.F3HandlerBasePc);
-            // ⛔ UNCONDITIONAL: a method is contained in no source element with a procedure division (§2023:14.2.2
-            // SR12/SR13), so §2023:14.9.18.4 GR6 has no GLOBAL declarative to be within the range of and the emitted
-            // method must not inherit the last PROGRAM's slots from this run-unit-lifetime state object (kb/Work PB409).
-            var savedGlobalDecls = dispatch.GlobalDeclIds;
-            dispatch.GlobalDeclIds = [];
-            // A method is a source element of its own for §2023:7.3.21.4 GR1 too (kb/Work PB1119): ITS automatic
-            // propagation and ITS header's RAISING classes drive the fatal default and the INVOKE pickup in its body.
-            var savedPropagation = ecState.Propagation;
-            var savedRaisingTypes = ecState.PdRaisingObjectCsTypes;
-            ecState.Propagation = AutomaticPropagation.Of(m.Checking.AutomaticPropagation, inMethod: true);
-            ecState.PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(m.Binding!.RaisingObjects);   // §2023:14.6.13.1.5 items 1 and 3 (kb/Work PB1121)
-            if (methodSelects)
-            {
-                ecState.UnitHasF3Perform = methodF3;                            // raise sites emit __EcPerform
-                ecState.UnitHasF3 = mDecls.Any(d => d.EcEntries is not null);   // → the method's __EcDispatch
-                ecState.UnitHasF4 = mDecls.Any(d => d.Eo is not null);          // → the method's __EcObjDispatch
-                dispatch.UseDecls = mDecls.Count > 0;                            // I-O verbs call the method's __IoCheck
-                dispatch.DeclCount = mDecls.Count;
-                dispatch.F3HandlerBasePc = methodF3 ? bound.F3HandlerBasePc : null;
-            }
             // BY REFERENCE copy-out (§2023:14.2.3 GR8). A Tier-B REDEFINES canonical's storage IS its string backing (a
             // width-correct image), not the suppressed root struct — write that back, else the generated C# names an
             // undeclared local (review A/emission).
@@ -1581,8 +1555,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 // The method's slice of the class's one pc space, as a LOCAL FUNCTION (captures the locals
                 // above by reference — zero allocation for direct calls). The slice opens at the method's
                 // declarative sections (DeclStartPc), entered only through the method's own __RunUse.
-                string saved = dispatch.DispatchName;
-                dispatch.DispatchName = "__MDispatch";
                 // The method's GR4 a) USE BEFORE REPORTING selectors (kb/Work PB1044) — declared BEFORE the dispatch
                 // local function whose GENERATE/TERMINATE statements capture the cached-delegate slot.
                 U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, w);
@@ -1605,7 +1577,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 else
                     U.Dispatch.EmitDispatchMethod(bound, w, $"int __MDispatch(int __startPc, int __exitPc, bool {DispatchState.DirectParam} = false)",
                         m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true);
-                dispatch.DispatchName = saved;
                 dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals — no other unit's statement may name them
                 // The ACTIVATION boundary's checking scope (kb/Work PB841 — the INVOKE twin of ProgramTable.CallProgram):
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
@@ -1649,11 +1620,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // arithmetic mode and the intermediate rounding from the emitter's scoped override while the dispatch above
             // renders the statements. An emission error abandons the whole compile, so no finally is owed.
             methodOptions?.Dispose();
-            (ecState.UnitHasF3Perform, ecState.UnitHasF3, ecState.UnitHasF4, dispatch.UseDecls,
-                dispatch.DeclCount, dispatch.F3HandlerBasePc) = savedSel;
-            dispatch.GlobalDeclIds = savedGlobalDecls;
-            ecState.Propagation = savedPropagation;
-            ecState.PdRaisingObjectCsTypes = savedRaisingTypes;
             // A method with no statements to run has no dispatch, so its copy-out is the plain store-back here.
             foreach (var line in copyOut) w.Line(line);
             // RETURNING (§2023:14.9.23.4 GR8) — a Tier-B REDEFINES canonical returns its string backing, as above.
@@ -1670,7 +1636,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // taken into the method's LOCAL-STORAGE is not a valid address once the method returns.
             string ptrRestore = string.Concat(ptrSeeds.Select((p, i) => $"{(p.End is null ? "" : p.End + " ")}{p.Member} = __ptrSv{i}; "));
             w.Line($"finally {{ {ptrRestore}__ms.Pop(); }}   // §2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)");
-            callState.MethodFormals = [];
         }
         w.Line();
     }
@@ -1797,7 +1762,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         // Interface units emit no statements, so the per-unit resolver is never consulted — and none can
         // exist: interfaces emit FIRST, before any program/class unit begins (the pre-9n code passed the
         // host's null-or-stale _refs field here, equally unread). The fresh renderers are unused but harmless.
-        program.BeginUnit(w, data, null!, container: null, unitType: iface.ClrName);
+        program.BeginUnit(w, data, null!, container: null, ElementEmissionScope.None, unitType: iface.ClrName);
         string bases = iface.Inherits.Count > 0
             ? " : " + string.Join(", ", iface.Inherits.Select(b => b.ClrName))
             : "";
@@ -2005,9 +1970,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // ⛔ A FORWARDED FORMAL (§2023:8.8.4.8.4 GR1c): an argument that is itself a whole formal parameter of this
             // source element carries its presence on, and — because §2023:14.9.23.4 GR10 / §2023:14.9.4.4 GR12 exempt a
             // reference "as an argument" — it is read only when it is present (a view reads lazily; a detached cell's
-            // value is taken under the presence test). The recognition is the ONE CallUnitState.WholeFormalProbe the
+            // value is taken under the presence test). The recognition is the ONE ElementEmissionScope.WholeFormalProbe the
             // CALL arm uses.
-            string? fwdTest = a.Source is { } fsrc && callState.WholeFormalProbe(fsrc) is { } fprobe
+            string? fwdTest = a.Source is { } fsrc && Ctx.Element.WholeFormalProbe(fsrc) is { } fprobe
                 ? CallEmitter.OmittedTest(fprobe) : null;
             // The arm chain states the argument's VALUE in the formal's crossing form, once; the declared type each arm
             // names is that crossing form (the C# signature takes exactly it).

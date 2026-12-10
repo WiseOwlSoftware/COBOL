@@ -275,7 +275,7 @@ internal sealed class StorePromotion(PagedFile file)
         foreach (uint p in moved)
             if (free.Put(KeyOrders.PageKey(p), []) != StoreStatus.Ok) return StoreStatus.PermanentError;
         // A promotion has no '24', and its claim is already taken: it is refused ('30') only if it WRITES a page past the
-        // format's last, never for the bound its reservation is sized to (kb/Work PB3396).
+        // format's last, never for the bound its reservation is sized to.
         if (PagedFile.Reserve(StatementBound.Of([.. transactionTrees]), ledger, free, promoted.PageCount, BoundaryAt.Take,
                 out var reservation) != StoreStatus.Ok)
         {

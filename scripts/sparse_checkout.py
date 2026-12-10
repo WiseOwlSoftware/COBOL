@@ -1,31 +1,30 @@
 #!/usr/bin/env python3
 """sparse_checkout.py — ⛔ A CI JOB THAT CHECKS OUT ONLY SOME PATHS LISTS EVERY REPOSITORY FILE ITS SCRIPTS REACH
-(kb/Work PB3787, PB3810, PB4395, PB5230).
+ (kb/Work PB5230).
 
     python scripts/sparse_checkout.py --check       # every sparse job of every workflow; exit 1 naming each file left out
     python scripts/sparse_checkout.py --self-test   # each arm on a planted workflow, then the real workflows
 
 Every job of a workflow under `.github/workflows/` whose checkout has a `sparse-checkout` list (the `supersede` job of
-kb/Work PB3769, `toolchain-cache` and `ci-gate` of kb/Work PB4007, and the nightly workflow's) runs on a tree without
+the `supersede` job, `toolchain-cache` and `ci-gate`, and the nightly workflow's) runs on a tree without
 the rest, so each file its steps name, each file a local action it uses names, and each repository module a Python
 script it runs imports anywhere in its text (transitively, a function body's lazy import included) must be inside that
 list; the job sets `sparse-checkout-cone-mode: false`, the mode the list is read in. `supersede`'s step is
-`continue-on-error`, so a missing `scripts/standard_streams.py` made it cancel nothing while the run stayed green and no
-test failed (kb/Work PB3637 added the file by hand). The first shape was `cancel_superseded.py --self-test` as kb/Work
-PB3787 reproduced it: the reviewer's `git archive` of `scripts/orchestrator` alone fails with `ModuleNotFoundError: No
+`continue-on-error`, so a missing `scripts/standard_streams.py` makes it cancel nothing while the run stays green and no
+test fails. The reviewer's `git archive` of `scripts/orchestrator` alone fails with `ModuleNotFoundError: No
 module named 'standard_streams'`.
 
 WHAT A JOB REACHES: every token of its steps (comments and the sparse lists themselves set aside) that names an existing
 repository file, and the files of a local action (`uses: ./…`) it calls; from a Python file, the files of every
 repository module it imports anywhere in its text (an `import`, a `from … import` or a submodule the latter names, at
 module level, in a class body, in a function body or under an `if`: a lazy import runs on the job's path when its
-function does, and an over-approximated closure is loud where an under-approximated one is silent, kb/Work PB3810); from
+function does, and an over-approximated closure is loud where an under-approximated one is silent); from
 a shell script, a PowerShell script or an action, the same token scan of its non-comment text. From a Python file too,
 each repository file it READS by a literal path: the receiver of a `.read_text(`, `.read_bytes(` or `.open(` call, or the
 first argument of `open(`, whose string constants, or a `/` chain of them (`REPO / "scripts" / "build_targets.json"`),
-name an existing file from the repository root or from the reading file's directory (kb/Work PB5230's bounce:
-`test_population.py` came to read `scripts/build_targets.json` at import, the `ci-gate` job's list did not hold it, and
-merge-group run 43552030404 failed every population check with `FileNotFoundError`). A read anywhere in the file counts,
+name an existing file from the repository root or from the reading file's directory (a script that reads
+`scripts/build_targets.json` at import fails every population check with `FileNotFoundError` when the `ci-gate`
+job's list does not hold it). A read anywhere in the file counts,
 the same over-approximation as a lazy import, except inside the script's own `self_test` function, which no sparse job
 runs; a file read is data, so nothing it names is followed. Python resolves a bare
 module name through `sys.path`, which the scripts extend themselves (`sys.path.insert(0, str(HERE))`), so the audit
@@ -37,14 +36,14 @@ sibling of the last).
 THE LIST is read as `git sparse-checkout` reads it in non-cone mode (gitignore patterns: a name covers the file or
 directory and everything beneath it; `*`, `**` and `?` glob; a leading `/` anchors), so a job that does not set
 `sparse-checkout-cone-mode: false` is refused (the action defaults to cone mode, where the same lines name directories
-only), and a `!` pattern is refused as unmodelled. A job's checkout and the checkout's one retry (kb/Work PB4324) each
+only), and a `!` pattern is refused as unmodelled. A job's checkout and the checkout's one retry each
 carry a list, and scripts/ci_bounds.py holds the two equal: the patterns are the first list's, and NO list is part of the
 steps' text the scripts are read from.
 
-The jobs are read by scripts/ci_workflow.py, the one reader of a workflow's jobs (never an `on:` trigger: kb/Work PB3810,
-where a reader over the whole file returned the triggers as jobs). Until kb/Work PB4395 this audit was a C# class of the
-compiler's test assembly (SparseCheckoutDriftTests over SparseCheckoutAudit), so a change to a workflow or a script was
-a compiler change that only a build could check; it is the pipeline's, and runs in the tooling lane.
+The jobs are read by scripts/ci_workflow.py, the one reader of a workflow's jobs (never an `on:` trigger: a reader
+over the whole file returns the triggers as jobs). This audit is the pipeline's, not a class of the
+compiler's test assembly, so a change to a workflow or a script is checked without a compiler build; it runs in the
+tooling lane.
 """
 from __future__ import annotations
 
@@ -599,7 +598,7 @@ def self_test(repo: Path = REPO) -> int:
         f"supersede misses {[f for f in want_supersede if f not in supersede]}, "
         f"toolchain-cache misses {[f for f in want_cache if f not in cache]}")
 
-    # The acceptance of kb/Work PB3787: the real workflow without scripts/standard_streams.py in the supersede lists is
+    # The acceptance case: the real workflow without scripts/standard_streams.py in the supersede lists is
     # flagged, naming the file and the script that imports it. The supersede job's lists (its checkout and the
     # checkout's retry) are the file's first two; the toolchain-cache and ci-gate lists name the file too.
     wf_path = ".github/workflows/build-and-test.yml"
@@ -616,7 +615,7 @@ def self_test(repo: Path = REPO) -> int:
         and "`scripts/standard_streams.py`" in found[0] and "scripts/orchestrator/" in found[0],
         f"{job_text.count(entry)} list entries; {found}")
 
-    # The bounce of kb/Work PB5230 (merge-group run 43552030404): the ci-gate job's two lists without
+    # The ci-gate job's two lists without
     # scripts/build_targets.json are flagged once, naming the job, the file and test_population.py, which reads it at import.
     entry = "\n            scripts/build_targets.json\n"
     start = wf.find("\n  ci-gate:")

@@ -18,7 +18,7 @@ WHAT A BATCH IS MARKED WITH
              from `--ambiguous-from`, and `--check` regenerates the plan from the carried list and, given
              `--ambiguous-from`, also holds the carried list to the run's;
   clauses    pages of a clause the plan names (`FLAGGED`: for 2002 and 2014 the two clauses whose figure count the
-             generator and the text layer read differently, kb/Work PB4813 and PB5268), read from the transcription's
+             generator and the text layer read differently), read from the transcription's
              own headings.
 A batch that is ambiguous or holds a flagged clause is FLAGGED.
 
@@ -41,7 +41,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 import sweep_figures  # noqa: E402  (THE reading of a figure page)
 
 BATCH = 12          # pages per compare agent: the spec-reconcile workflow's BATCH
@@ -60,7 +60,7 @@ class Plan:
 #: The editions with a page-range plan. An edition with no row exits naming the table (spec_pdf.edition_data).
 PLANS: dict[int, Plan] = {
     2002: Plan("2002", ("11.1.1", "13.14.1")),
-    # The two clauses whose figure count the generator and the text layer read differently (kb/Work PB5268).
+    # The two clauses whose figure count the generator and the text layer read differently.
     2014: Plan("2014", ("11.2.1", "13.16.1")),
 }
 CLAUSE_HEADING = re.compile(r"^#{1,6}\s+((?:\d+|[A-Z])(?:\.\d+)*)\s")

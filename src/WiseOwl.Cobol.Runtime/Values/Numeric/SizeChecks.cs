@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ WHICH SIZE ERROR CONDITIONS A STATEMENT TAKES (kb/Work PB4092, PB4093) — the EC-SIZE names whose kernels have an
+/// ⛔ WHICH SIZE ERROR CONDITIONS A STATEMENT TAKES — the EC-SIZE names whose kernels have an
 /// unchecked twin that CONTINUES, so the choice between the two is per name and never per family.
 /// §2023:14.6.13.1.1: "If checking for an exception condition is enabled and an exception status indicator is set as a
 /// result of an exception detected during the execution of a statement, the associated exception condition is

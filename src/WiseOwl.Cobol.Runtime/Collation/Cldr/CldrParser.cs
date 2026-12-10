@@ -74,7 +74,7 @@ public static class CldrParser
         var root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Object) throw new FormatException($"{source}: the JSON root must be an object");
         // ⛔ A property of the wrong JSON kind, or a string escaping a lone surrogate, is a malformed file, raised as the
-        // parser's one contract, a FormatException naming the property (kb/Work PB6426): JsonElement.GetString throws
+        // parser's one contract, a FormatException naming the property: JsonElement.GetString throws
         // InvalidOperationException for both, which the one locale-data boundary (CldrLocaleLoader.ReadFile, kb/Work
         // PB2773) does not catch. An explicit null is absent.
         string? Text(JsonElement v, string name)
@@ -286,7 +286,7 @@ public static class CldrParser
 
     /// <summary>The code point at <c>s[i]</c>: a BMP character or a well-formed surrogate pair. ⛔ A lone surrogate is a
     /// malformed file, raised through <paramref name="error"/> as the parser's one contract, a
-    /// <see cref="FormatException"/> (kb/Work PB6426): <see cref="char.ConvertToUtf32(string, int)"/> would throw an
+    /// <see cref="FormatException"/>: <see cref="char.ConvertToUtf32(string, int)"/> would throw an
     /// ArgumentException that the one locale-data boundary (<c>CldrLocaleLoader.ReadFile</c>, kb/Work PB2773) does not
     /// turn into a <see cref="LocaleCollationException"/>.</summary>
     private static int CodePointAt(string s, int i, Func<string, FormatException> error)
@@ -300,7 +300,7 @@ public static class CldrParser
     /// <summary>The escape at <c>s[i]</c> (a backslash): <c>\uXXXX</c>, <c>\UXXXXXXXX</c>, <c>\x{H…}</c>, <c>\xHH</c>,
     /// or a backslash-quoted literal character. Every answer is a Unicode scalar value, so the caller's
     /// <see cref="char.ConvertFromUtf32"/> cannot throw; a malformed escape, a value past U+10FFFF or a surrogate is
-    /// raised through <paramref name="error"/> (kb/Work PB6426).</summary>
+    /// raised through <paramref name="error"/>.</summary>
     private static int ReadEscape(string s, ref int i, Func<string, FormatException> error)
     {
         if (i + 1 >= s.Length) throw error("dangling backslash");
@@ -468,7 +468,7 @@ public static class CldrParser
                 }
                 case "strength" or "alternate" or "maxvariable" or "casefirst" or "backwards" or "normalization"
                     or "caselevel" or "numericordering" or "hiraganaq":
-                    // The one settings vocabulary, shared with the -u- keys of a locale tag (kb/Work PB6427).
+                    // The one settings vocabulary, shared with the -u- keys of a locale tag.
                     Settings = Settings.With(keyword.ToLowerInvariant(), value, out string? error)!;
                     if (error is not null) throw Error($"[{keyword} {value}] {error}");
                     break;

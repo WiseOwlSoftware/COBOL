@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>⛔ THE RECORD §2023:14.2.3 GR9 FILLS BY A MOVE AT THE ACTIVATION BOUNDARY (kb/Work PB2587, PB6321): the builder of the
+/// <summary>⛔ THE RECORD §2023:14.2.3 GR9 FILLS BY A MOVE AT THE ACTIVATION BOUNDARY: the builder of the
 /// C# value of a non-numeric formal parameter's record, which exists only as a value. <see cref="RecordValue"/> builds it when the
 /// activating element sees the formal (a CALL or a typed INVOKE), <see cref="MovedRecord"/> when the activated element registers it
 /// for a sending operand known only at run time. Its callers are the activation boundary's (<c>CallEmitter</c>, <c>OoEmitter</c>),
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// boundary fills and the item a MOVE statement fills cannot be taught different rules.</summary>
 internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, MoveEmitter move)
 {
-    /// <summary>⛔ THE VALUE OF A RECORD THAT EXISTS ONLY AS A VALUE, FILLED BY A MOVE (kb/Work PB2587) — the C# expression
+    /// <summary>⛔ THE VALUE OF A RECORD THAT EXISTS ONLY AS A VALUE, FILLED BY A MOVE — the C# expression
     /// of a FIXED- or DYNAMIC-length elementary record of <paramref name="record"/>'s description after a MOVE from
     /// <paramref name="source"/>. ISO §2023:14.2.3 GR9's second regime allocates, for a non-numeric formal, "a data item with
     /// the same description and the same number of bytes as the formal parameter" and fills it by "otherwise, a MOVE
@@ -33,7 +33,7 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, M
             ? GroupRecord(record, StorageImage.GroupMoveSender(source, num, "group MOVE into"))
             : move.ConvertSource(source, record);
 
-    /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY (kb/Work PB2587) — the C# expression of
+    /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY — the C# expression of
     /// <see cref="RecordValue"/>'s record over a sending operand known only at run time, <paramref name="sending"/> (a C#
     /// expression of a <see cref="MoveSending"/>, which the activating element renders from its argument: see
     /// <c>CallEmitter.MoveSendingText</c>). It is what an activated unit registers for each non-numeric elementary formal

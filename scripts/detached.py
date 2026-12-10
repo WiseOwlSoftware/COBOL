@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""detached.py — THE ONE WAY a script starts a process that must OUTLIVE ITS CALLER (kb/Work PB3536, PB3103, PB3117).
+"""detached.py — THE ONE WAY a script starts a process that must OUTLIVE ITS CALLER.
 
     from detached import spawn_detached
     pid = spawn_detached([sys.executable, "tool.py", ...], log_path, cwd=repo)
     python scripts/detached.py --self-test
 
 Two callers need it: the loop's landing lane starts each `enqueue.py land` so that a supervisor tick that ends does not
-end a landing mid-gate (kb/Work PB3103), and the gate driver starts every gate so that the agent or session that asked
-for it can end without ending the gate (scripts/gate.py, kb/Work PB3536). Measured 2026-10-22 (wave 1150
-group A's review finisher): a workflow agent's return KILLS the process tree of every background command it started,
-so its gate (run `20261022T225440Z-2797b8`) died mid-audit with no verdict, and the wave's only path was a new finisher
-re-running the same gate at the same head. The harness kills by walking the process TREE (the agent's shell is in no
+end a landing mid-gate, and the gate driver starts every gate so that the agent or session that asked
+for it can end without ending the gate (scripts/gate.py). A workflow
+agent's return KILLS the process tree of every background command it started, so a gate it started dies mid-audit
+with no verdict. The harness kills by walking the process TREE (the agent's shell is in no
 job object: `IsProcessInJob` is false there), so a process the caller started directly dies with it, whatever its
 creation flags.
 
@@ -18,7 +17,7 @@ THE MECHANISM, both platforms: a short-lived LAUNCHER (this file, `--launch`) st
 the target's parent is gone before anyone walks the caller's tree, and no walk from the caller reaches it.
   * Windows: the target gets CREATE_NO_WINDOW (a new console with no window, which every descendant inherits; never
     DETACHED_PROCESS, under which each console program it starts — git, pwsh, dotnet — opens a console WINDOW of its own
-    that takes the desktop's focus, kb/Work PB3117) and CREATE_NEW_PROCESS_GROUP (no Ctrl+C from the caller's console),
+    that takes the desktop's focus) and CREATE_NEW_PROCESS_GROUP (no Ctrl+C from the caller's console),
     and CREATE_BREAKAWAY_FROM_JOB where the caller's job allows it (a job that refuses breakaway keeps it: a job kill
     still ends it, and that is said in the launcher's answer).
   * POSIX: the target starts a new session (no signal to the caller's process group reaches it) and is re-parented to
@@ -76,7 +75,7 @@ def spawn_detached(argv: list[str], log: pathlib.Path, cwd: str | os.PathLike | 
 
 
 def pid_alive(pid: int) -> bool:
-    """Is process `pid` RUNNING? THE ONE liveness probe of the scripts (kb/Work PB4008): it asks the operating system
+    """Is process `pid` RUNNING? THE ONE liveness probe of the scripts: it asks the operating system
     whether the process has EXITED, never whether a process listing still names it. On Windows an exited process whose
     object another handle keeps (a `Popen` not yet closed) is signaled, and `WaitForSingleObject(h, 0)` says so; a
     snapshot can still list it under its image name, which once read as alive. On Linux a zombie still answers
@@ -107,7 +106,7 @@ def pid_alive(pid: int) -> bool:
 
 def proc_stat(pid: int) -> "tuple[str, int] | None":
     """Linux: (state, process group id) from /proc/<pid>/stat, or None when it cannot be read (no such pid, no /proc).
-    THE ONE parse of that file (kb/Work PB5206, review R1-1): the second field, the command name, is the process's own
+    THE ONE parse of that file: the second field, the command name, is the process's own
     choice of up to 15 BYTES in parentheses, so it may hold spaces, ')' and bytes that are not ASCII; the fields after
     it start after the LAST ') ', and are read as bytes so no name can make the parse raise."""
     try:
@@ -123,9 +122,9 @@ def kill_tree(pid: int) -> None:
     `taskkill /T /F` walks the tree by parent id; on POSIX the tree is `pid`'s process GROUP, so `pid` must lead one
     (start it with `start_new_session=True`, as the launcher here does). A `pid` already gone is no error. A LIVE `pid`
     that leads no group is the caller's defect, never "already gone": it is killed alone and ChildProcessError says so,
-    since whatever it started lives on (kb/Work PB4072: the review lane started its reviewer with a plain Popen, this
-    swallowed the ProcessLookupError, the hung reviewer was never killed on Linux, and the self-test that should have
-    caught it waited out two 600 s sleeps and passed)."""
+    since whatever it started lives on (a reviewer started with a plain Popen would
+    swallow the ProcessLookupError, a hung reviewer would never be killed on Linux, and the self-test would wait out
+    its sleeps and pass)."""
     if os.name == "nt":
         subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
         return
@@ -162,8 +161,8 @@ def self_test() -> int:
     survivor = None
     if sys.platform.startswith("linux"):
         # 0. a running process whose command name holds ') Z ' and a byte that is not ASCII reads as RUNNING, and the
-        #    parse does not raise (kb/Work PB5206 review R1-1: a first-') ' split read it as a zombie, an ASCII decode
-        #    raised). PR_SET_NAME = 15 sets the name; the child sleeps until killed.
+        #    parse does not raise (a first-') ' split would read it as a zombie, an ASCII decode
+        #    would raise). PR_SET_NAME = 15 sets the name; the child sleeps until killed.
         named = subprocess.Popen([sys.executable, "-c",
                                   "import ctypes, time; ctypes.CDLL(None).prctl(15, b'x) Z \\xc3\\xa9', 0, 0, 0); "
                                   "print('named', flush=True); time.sleep(600)"],
@@ -179,11 +178,11 @@ def self_test() -> int:
             named.kill()
             named.wait()
     try:
-        # 1. a detached process OUTLIVES a tree kill of its caller (the agent harness's kill, kb/Work PB3536): a caller
+        # 1. a detached process OUTLIVES a tree kill of its caller (the agent harness's kill): a caller
         #    process starts it, the caller's whole tree is killed, and the target still runs and still writes its log.
         mark, log, go = root / "target.pid", root / "target.log", root / "go"
         # The pid is written atomically (a temp file beside the name, then os.replace onto it), so a reader that sees the
-        # name sees the whole pid (kb/Work PB5131: a read between the name's creation and its write found an empty file).
+        # name sees the whole pid (a read between the name's creation and its write would find an empty file).
         target = ("import os, pathlib, time\n"
                   f"tmp = pathlib.Path({str(mark)!r} + '.tmp')\n"
                   "tmp.write_text(str(os.getpid()), encoding='utf-8')\n"
@@ -219,7 +218,7 @@ def self_test() -> int:
             refused = True
         expect("a target that cannot start raises OSError (the launcher's answer is missing)", refused)
 
-        # 3. a launch opens no window (kb/Work PB3117): the target OWNS a console with no visible window, so every
+        # 3. a launch opens no window: the target OWNS a console with no visible window, so every
         #    console program it starts (enqueue.py, git, pwsh, dotnet) shares it. Under DETACHED_PROCESS the target has
         #    no console (code page 0), and each program it starts gets a console of its own, a window that takes focus.
         if os.name == "nt":
@@ -234,7 +233,7 @@ def self_test() -> int:
                    words[:4:2] == ["console-cp", "visible"] and words[1] != "0" and words[3] == "0", " ".join(words))
 
         # 4. kill_tree reaches the whole tree of a process that leads its own group, and never passes silently over one
-        #    that leads none (kb/Work PB4072): POSIX only, where the tree is the process group.
+        #    that leads none: POSIX only, where the tree is the process group.
         if os.name != "nt":
             sleeper = [sys.executable, "-c", "import time; time.sleep(600)"]
             lead = subprocess.Popen(sleeper, start_new_session=True)
@@ -259,7 +258,7 @@ def self_test() -> int:
                    f"led {led_rc}, plain {plain_rc}, said {said!r}, gone {gone}")
 
         # 5. pid_alive never raises, and a live process that is not ours to open reads as running on both systems
-        #    (kb/Work PB4008 review R1-1, R1-2): Windows' System process (pid 4) refuses this probe's open with
+        #: Windows' System process (pid 4) refuses this probe's open with
         #    ERROR_ACCESS_DENIED to an unelevated caller (an elevated one opens it and finds it running: the same answer);
         #    on POSIX, kill(pid, 0) answers EPERM for another user's process, made here for every host (a root runner may
         #    signal any pid) by an os.kill that refuses as the kernel would.

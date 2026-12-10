@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHICH READING WINS WHEN A WORD COULD BE EITHER AN OPERAND OR THE NEXT KEYWORD (kb/Work PB805).
+/// ⛔ WHICH READING WINS WHEN A WORD COULD BE EITHER AN OPERAND OR THE NEXT KEYWORD.
 /// <para>A greedy operand list whose items can be a <c>cobolWord</c> will absorb any keyword token that
 /// <c>cobolWord</c> admits, and the construct that keyword begins vanishes. The migration mode admits every word
 /// §2023:8.9 took away from an older edition (<c>ConstructAvailability.Removed</c>), so under <c>--permissive</c>
@@ -29,8 +29,8 @@ public sealed class OperandListKeywordDriftTests
 {
     private static readonly int[] Editions = [85, 2002, 2014, 2023];
 
-    /// <summary>⛔ THE LOOPS THAT CAN END AT A KEYWORD CARRY THE LIST-END PREDICATE, AND NO ALTERNATIVE OF <c>cobolWord</c> DOES
-    /// (kb/Work PB6811). ANTLR's LL(1) analysis gives up on a decision as soon as an alternative's left edge reaches a predicate, and
+    /// <summary>⛔ THE LOOPS THAT CAN END AT A KEYWORD CARRY THE LIST-END PREDICATE, AND NO ALTERNATIVE OF <c>cobolWord</c> DOES.
+    /// ANTLR's LL(1) analysis gives up on a decision as soon as an alternative's left edge reaches a predicate, and
     /// every decision whose alternatives can begin with a name reaches <c>cobolWord</c>: the predicate on its 67 keyword alternatives
     /// made about a quarter of the parser's decisions adaptive. The question is asked where it can matter, the loops. Derived from
     /// the ATN: a loop needs <c>{!keywordContinuesHere()}?</c> at its body's left edge exactly when the body can begin with a

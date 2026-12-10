@@ -20,11 +20,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>⛔ A NEW MEMBER THE EMITTER WRITES INTO A RECORD STRUCT OR A PROGRAM CLASS IS ADDED TO ITS SET HERE, in the
 /// same change — <c>CsNameReservationDriftTests</c> reads every member declaration the code generator writes and is
 /// red when one is spelled like a COBOL word and is in neither set.</para>
-/// <para>⛔ EVERY SCOPE IS ALSO SEEDED WITH <see cref="ImportedTypeNames"/> (kb/Work PB3270): the generated file imports
+/// <para>⛔ EVERY SCOPE IS ALSO SEEDED WITH <see cref="ImportedTypeNames"/>: the generated file imports
 /// <c>System</c> and the runtime's namespaces and names their types by SIMPLE name (<c>CobolString.Store(…)</c>,
 /// <c>HostLanding.LandText(…)</c>, <c>Int128</c>), and a member, field or parameter spelled like one of them shadows the
 /// type for every such reference in its scope — the CS errors that rejected legal COBOL.</para>
-/// <para>⛔ AND WITH <see cref="CSharpReservedKeywords"/> (kb/Work PB4265): a lowercase data-name such as <c>int</c> or
+/// <para>⛔ AND WITH <see cref="CSharpReservedKeywords"/>: a lowercase data-name such as <c>int</c> or
 /// <c>double</c> is a legal COBOL word and a legal CLR name, but not a C# identifier. A name allocated here is therefore
 /// never a C# keyword, so it is the SAME text in the CLR metadata and in the generated C#, and it stays a valid
 /// identifier when a prefix or suffix is joined to it (<c>_redef_int_2</c>, <c>_scell_int_2</c>). The <c>@int</c> escape
@@ -88,7 +88,7 @@ public static class CsNames
     /// holds them, so <see cref="Allocate"/> never returns one and a CLR name needs no C#-only <c>@</c> spelling (kb/Work
     /// PB4265). The contextual keywords (<c>var</c>, <c>value</c>, <c>record</c>) are identifiers wherever a declaration
     /// puts a name, so they are not here. WRITTEN here rather than read from Roslyn, because the model references no
-    /// code-generation backend (kb/Work PB4272): <c>CsNameReservationDriftTests</c> is red the day the set differs from the
+    /// code-generation backend: <c>CsNameReservationDriftTests</c> is red the day the set differs from the
     /// reserved keywords of the Roslyn the compiler builds against (<c>SyntaxFacts.GetReservedKeywordKinds</c>), so a
     /// Roslyn upgrade that reserves a keyword is caught by the build that takes it.</summary>
     public static readonly FrozenSet<string> CSharpReservedKeywords = FrozenSet.ToFrozenSet(
@@ -107,7 +107,7 @@ public static class CsNames
     /// Lt, Lm, Lo), a letter number (Nl) or the underscore. These are the identifier characters of the CLS (ECMA-335
     /// Partition I, CLS Rule 4, after Unicode Technical Report 15 Annex 7) and of a C# identifier, so a name built from
     /// them is the same text in either backend's output and the Roslyn backend writes it unescaped. Stated here, never
-    /// asked of Roslyn, because the model references no code-generation backend (kb/Work PB4272);
+    /// asked of Roslyn, because the model references no code-generation backend;
     /// <c>RoslynFreeSeamDriftTests</c> pins it to <c>SyntaxFacts.IsIdentifierStartCharacter</c> for every UTF-16 code
     /// unit.</summary>
     public static bool IsIdentifierStartCharacter(char c) =>
@@ -160,7 +160,7 @@ public static class CsNames
     public static ModuleNamespace ModuleNamespaceOf(string assemblySimpleName) =>
         new($"Cobol.{DataItem.Sanitize(assemblySimpleName)}");
 
-    /// <summary>The C# spelling of a module namespace (kb/Work PB4265): its CLR name with every segment that is a C# reserved
+    /// <summary>The C# spelling of a module namespace: its CLR name with every segment that is a C# reserved
     /// keyword written <c>@</c>-escaped (<c>Cobol.class</c> is declared <c>namespace Cobol.@class;</c>). The namespace is the one
     /// emitted name not allocated in a scope that refuses a keyword (<see cref="ModuleNamespaceOf"/>), so its spelling is formed
     /// here, once, for the declaration (<c>ProgramEmitter.Emit</c>) and for a reference to a type of another module
@@ -258,7 +258,7 @@ public sealed class CsNameScope
     public static CsNameScope ModuleTypes(IEnumerable<string> reserved) => new(EveryScopeReserved, reserved);
 
     /// <summary>Claim names this scope already holds from elsewhere — a container's GLOBAL roots, bridged into this
-    /// unit's class under their own member names (kb/Work PB1047).</summary>
+    /// unit's class under their own member names.</summary>
     public void Reserve(IEnumerable<string> names) => _claimed.UnionWith(names);
 
     /// <summary>Claim <paramref name="name"/> when it is free; false when the scope already holds it.</summary>

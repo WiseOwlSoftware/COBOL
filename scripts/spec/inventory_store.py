@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The traceability inventory's STORE: one JSON file per ADJUDICATED rule, per edition, and the only code that reads or
-writes them (kb/Work PB4148, PB4992).
+writes them.
 
     python scripts/spec/inventory_store.py --self-test
 
 WHAT A FILE HOLDS: the adjudication, and nothing a catalog or a rule decides (DESIGN-spec-conformance-review.md section
-4's table, owner 2026-11-08: "We must eliminate redundant code and data"). A store file is
+4's table; owner: "We must eliminate redundant code and data"). A store file is
 
     {"rule-id": ..., "rule-digest": ..., <the edition's adjudicated fields that say something>}
 
@@ -14,9 +14,8 @@ catalog; its state (OK or GAP) is computed. Joining the two is the VIEW's job (`
 the view and never this module: the store and the view are two modules because they are two jobs.
 
 WHY ONE FILE PER RULE. The inventory was one 7.6 MB JSON list of 4,214 rows. A fix that closes a row edits that file, and
-two branches that closed different rows could merge only through a merge driver the merge queue cannot run (kb/Work
-PB3642), so `enqueue.py` admitted one such pull request at a time: the second-largest cause of landing holds after the
-refusal registry (PB4147). The adjudications now live where two different rules never share a file:
+two branches that close different rows could merge only through a merge driver the merge queue cannot run, so `enqueue.py`
+would admit one such pull request at a time. The adjudications now live where two different rules never share a file:
 
     tests/version-matrix/inventory/<rule-id>.json            2023
     tests/version-matrix/inventory-<edition>/<rule-id>.json  an older edition (kb/Work PB4991)
@@ -32,8 +31,8 @@ THE FILE'S NAME IS ITS RULE ID, so a reader finds a record without a scan and a 
 `row_name` is the one place that turns an id into a file name and refuses an id that would not be a safe, case-
 insensitively unique one.
 
-HISTORY. Every commit before PB4148 stored the 2023 inventory as a single file (the edition's `legacy_file`), and every
-commit before PB4992 stored each rule's catalog fields and state in its file. `store_at(tree, edition)` reads either layout
+OLDER COMMITS. A commit of the legacy layout holds the 2023 inventory as a single file (the edition's `legacy_file`), and a
+commit of the whole-row layout holds each rule's catalog fields and state in its file. `store_at(tree, edition)` reads either layout
 as committed; the view (`inventory_view.inventory_at`) decides what a commit's rows were.
 """
 from __future__ import annotations
@@ -64,7 +63,7 @@ def inventory_dir(edition: Edition, root: pathlib.Path = REPO) -> pathlib.Path:
 
 def history_pathspecs(edition: Edition) -> tuple[str, ...]:
     """The pathspecs under which a commit "touched `edition`'s store", for `git log`: its directory and the single file
-    that held it before PB4148, if it had one."""
+    that holds it in the legacy layout, if there is one."""
     return (edition.store, *((edition.legacy_file,) if edition.legacy_file else ()))
 
 
@@ -130,7 +129,7 @@ def read_store(directory: pathlib.Path) -> dict[str, dict[str, Any]]:
 
 def read_store_at(tree: Tree, rel: str) -> dict[str, dict[str, Any]]:
     """`read_store` of the store at `rel` (repository-relative) as committed at `tree.rev`: the same records and the same
-    refusals, read from the commit and never from a working tree (kb/Work PB6056 branch review R1-2: a check that judges a
+    refusals, read from the commit and never from a working tree (a check that judges a
     commit reads that commit's store, so an uncommitted edit cannot change its verdict). A commit with no such directory
     holds no record; a `rev` that names no commit is a SystemExit. The blobs are read in one batch (`git_batch.blobs`)."""
     listing = tree.git("ls-tree", "-z", f"{tree.rev}^{{commit}}", "--", rel.rstrip("/") + "/")
@@ -161,7 +160,7 @@ def _store_of(records: list[dict[str, Any]], problems: list[str], where: str) ->
 
 def write_store(records: Iterable[dict[str, Any]], directory: pathlib.Path) -> int:
     """Make the store at `directory` hold exactly `records`, writing only the files whose text changed and deleting the
-    file of a rule no longer among them. Returns the number of files written or deleted.
+    file of a rule not among them. Returns the number of files written or deleted.
 
     Each file is written ATOMICALLY (a temp file in the directory, then an os-level replace), so a torn write never leaves
     a half record; an interrupted batch leaves earlier records written and later ones as they were, and running the same
@@ -194,7 +193,7 @@ def write_store(records: Iterable[dict[str, Any]], directory: pathlib.Path) -> i
 def landed_head(repo: pathlib.Path = REPO) -> str:
     """The newest commit main had that HEAD holds: HEAD's merge base with origin/main (or main), HEAD when neither exists.
     A history reader walks `--first-parent` from here, so every commit it reads is a landing, a state main had, and never
-    a merged branch's WIP checkpoint (branch review R2-1 of PB4992)."""
+    a merged branch's WIP checkpoint."""
     for ref in ("origin/main", "main"):
         if (base := Tree(repo).git("merge-base", "HEAD", ref)) is not None:
             return base.decode("utf-8").strip()
@@ -203,12 +202,12 @@ def landed_head(repo: pathlib.Path = REPO) -> str:
 
 def store_at(tree: Tree, edition: Edition) -> list[dict[str, Any]] | None:
     """`edition`'s store as committed at `tree.rev`, in file order, or None when the commit has none. Reads the per-rule
-    directory and, for a commit before PB4148, the edition's single legacy file. The records are as committed: a commit
-    before PB4992 stored each rule's catalog fields and state beside its adjudication."""
+    directory and, for a legacy-layout commit, the edition's single legacy file. The records are as committed: a whole-row
+    commit holds each rule's catalog fields and state beside its adjudication."""
     listing = tree.git("ls-tree", "-r", tree.rev, "--", edition.store)
     if listing:
         # Through git_batch.blobs, so a partial clone (CI's `filter: blob:none`) fetches the commit's records in ONE
-        # request, not one round trip per record (the merge-queue bounce of kb/Work PB4992).
+        # request, not one round trip per record (a merge queue's CI checkout).
         oids = [ln.split(b"\t", 1)[0].split()[2].decode("ascii") for ln in listing.splitlines()]
         data = dict(git_batch.blobs(tree.root, oids))
         return [json.loads(data[oid].decode("utf-8")) for oid in oids]
@@ -284,7 +283,7 @@ def self_test() -> int:
     collide = _problems_of([d / "GR-4.4-1.json", d / "gr-4.4-1.json"], lambda f: rec(f.stem))[1]
     check(any("only in case" in p for p in collide), "two ids that differ only in case are refused")
 
-    # The acceptance of kb/Work PB4148, against git itself: the merge queue runs no merge driver, so two branches that close
+    # The acceptance is checked against git itself: the merge queue runs no merge driver, so two branches that close
     # different rules must merge with git's plain merge, and only the SAME rule changed twice is a conflict.
     repo = ScratchRepo.init(t / "repo")
     store = repo.path / new.store
@@ -315,19 +314,19 @@ def self_test() -> int:
     check(clash.returncode != 0 and "CONFLICT" in clash.stdout, "the SAME rule closed two ways is a conflict, as it must be")
     repo.run("merge", "--abort")
 
-    # A commit before PB4148 holds the one legacy file; store_at reads it.
+    # A legacy-layout commit holds the one legacy file; store_at reads it.
     old = ScratchRepo.init(t / "old")
     old.commit("legacy", {new.legacy_file: json.dumps([rec("GR-4.4-2"), rec("GR-4.4-1")])})
     check([r["rule-id"] for r in store_at(Tree(old.path, "HEAD"), new) or []] == ["GR-4.4-2", "GR-4.4-1"],
           "store_at reads the single legacy file of a commit before PB4148, as committed")
 
-    # The second merge-queue bounce of PB4992: CI checks out with `filter: blob:none`, and a base commit's store read
+    # CI checks out with `filter: blob:none`, and a base commit's store read
     # blob by blob made one lazy fetch per record (cancelled after 8.5 minutes over 4,214). In a planted partial clone
     # whose base records are all absent, store_at fetches them in ONE request, counted from git's own trace.
     src = ScratchRepo.init(t / "promisor")
     src.git("config", "uploadpack.allowFilter", "true")
     src.git("config", "uploadpack.allowAnySHA1InWant", "true")
-    others = [f"docs/f{i}.json" for i in range(5)]   # the view's other base files: Tree.read_ahead (review R6-1)
+    others = [f"docs/f{i}.json" for i in range(5)]   # the view's other base files: Tree.read_ahead
     write_store([rec(f"GR-9.9-{i}", verdict="PARTIAL") for i in range(8)], src.path / new.store)
     src.commit("base", {rel: json.dumps({"at": "base", "n": rel}) for rel in others})
     write_store([rec(f"GR-9.9-{i}", verdict="CONFORMS") for i in range(8)], src.path / new.store)

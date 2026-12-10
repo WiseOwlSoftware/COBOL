@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_runs.py - THE GATE'S RUN STORE AND THE AWAIT (kb/Work PB5433, PB3536, PB3707; docs/rearchitecture/DESIGN-orchestrator-loop.md section
+"""gate_runs.py - THE GATE'S RUN STORE AND THE AWAIT (docs/rearchitecture/DESIGN-orchestrator-loop.md section
 16.5): a run's directory, its record, pid, spawn and lock, how a run is named, found, kept and read, and `watch`, the await that
 `gate.py --await` and `build-local` follow a detached gate through."""
 from __future__ import annotations
@@ -18,7 +18,7 @@ from typing import Callable
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from gate_slot import ExclusiveLock  # noqa: E402
-from detached import pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller (kb/Work PB3536), THE one tree kill (PB4072), THE one liveness probe (PB4008)
+from detached import pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller, THE one tree kill, THE one liveness probe
 from gate_verdict import BUSY, EXIT_BUSY, GREEN_READING, NOT_RUN, NOT_RUN_CAUSES, VERDICT, read_verdict  # noqa: E402
 from gate_host import Host  # noqa: E402
 
@@ -30,8 +30,8 @@ RUN_ROOT = Path("TestResults") / "build-local"
 #: than every run there, taken under the run root's lock (`Gate.new_run`). THE ORDER OF RUNS IS THE ORDER OF THEIR
 #: NUMBERS (`run_order`), and "the newest earlier run" reads it: the first classes, the reuse rule, the
 #: pruning. Never the clock's: a stamp orders nothing finer than the clock's resolution, and on a CI runner three runs
-#: started in the same MICROSECOND, so a stamp-and-nonce name sorted by its random nonce (kb/Work PB3536, merge-group
-#: run 39888287569). A run named before the numbers (`<stamp>Z-<nonce>`) is older than every numbered run, and is still
+#: started in the same MICROSECOND, so a stamp-and-nonce name sorted by its random nonce (as in a
+#: merge group). A run named without a number (`<stamp>Z-<nonce>`) is older than every numbered run, and is still
 #: read and pruned.
 RUN_DIR = re.compile(r"(?P<n>\d{6,})-\d{8}T\d{6}Z|\d{8}T\d{6}Z-[0-9a-f]{6}")
 
@@ -48,16 +48,16 @@ KEEP_RUNS = 5
 VERDICT_FILE = "verdict.json"
 
 
-#: A run directory's other fixed names (kb/Work PB3536): the gate process's pid, and its output when it runs detached.
+#: A run directory's other fixed names: the gate process's pid, and its output when it runs detached.
 PID_FILE = "gate.pid"
 
 
-#: ⛔ THE STARTING STATE OF A DETACHED GATE (kb/Work PB3707). A run directory exists before its child process has taken the
+#: ⛔ THE STARTING STATE OF A DETACHED GATE. A run directory exists before its child process has taken the
 #: gate lock and written `gate.pid` (interpreter start, imports), and in that window neither the lock nor the pid file says
 #: a gate is coming. The launcher therefore records the child it spawned in `gate.spawn` (the child's pid), and the
 #: child's first act under the lock (`write_pid`) replaces it with `gate.pid`. A reader (`gate_phase`) decides a run with
 #: no pid by THREE facts: the run is younger than START_WINDOW_S (its name's own stamp), and the spawn record, when it
-#: has one, names a process that is alive. A pid alone is never trusted (Windows reuses them, kb/Work PB3662 R1-1): the
+#: has one, names a process that is alive. A pid alone is never trusted (Windows reuses them): the
 #: window bounds a reused one to START_WINDOW_S of a wrong "starting".
 SPAWN_FILE = "gate.spawn"
 
@@ -87,30 +87,30 @@ AWAIT_PENDING_EXIT = 4
 AWAIT_WAIT_S = 540
 
 
-#: The verdict record's schema: 3 adds the measured head, tree (start and end), base, exit code and reuse (PB3536); 4 adds
-#: `head_tree` and `lane`, which the landing requires as evidence (PB3612; PB3660). The Linux half's `linux` field that
-#: PB3612 also added is gone (kb/Work PB4327: the Linux half left the per-change gate); no landing reads it, so a record
-#: that still carries it is read as before. Schema 5 (kb/Work PB4328): the gate runs the whole population, so a record
+#: The verdict record's schema: 3 adds the measured head, tree (start and end), base, exit code and reuse; 4 adds
+#: `head_tree` and `lane`, which the landing requires as evidence (kb/Work PB3612). The Linux half's `linux` field that
+#: PB3612 also added is gone (the Linux half left the per-change gate); no landing reads it, so a record
+#: that still carries it is read as before. Schema 5: the gate runs the whole population, so a record
 #: of schema 4 or below may be a `LEG 1 ONLY` one, and the reuse rule (`PassCarry.reusable`) never answers from one; it drops
 #: the plan's, the scope's, the identity check's and the timings store's fields, which no reader read.
 RECORD_SCHEMA = 5
 
 
-#: The first schema a gate that ran the WHOLE population writes (kb/Work PB4328): the oldest record `PassCarry.reusable` answers from.
+#: The first schema a gate that ran the WHOLE population writes: the oldest record `PassCarry.reusable` answers from.
 SCHEMA_WHOLE = 5
 
 
-#: THE NOTE THAT INTRODUCED EACH RECORD SCHEMA, next to the number (kb/Work PB3717): `predates_landing` words "this gate
+#: THE NOTE THAT INTRODUCED EACH RECORD SCHEMA, next to the number: `predates_landing` words "this gate
 #: predates kb/Work <note>" from this table, never from a note id typed into the sentence, so the next bump of
 #: `RECORD_SCHEMA` cannot leave a refusal naming the previous change. A bump adds its row here (the self-test fails
 #: while `RECORD_SCHEMA` has none).
 SCHEMA_NOTES = {3: "PB3536", 4: "PB3612", 5: "PB4328"}
 
 
-#: THE OLDEST RECORD SCHEMA THE LANDING READS AS EVIDENCE, AND THE FIELDS IT REQUIRES (`enqueue.tested_locally`, kb/Work
-#: PB3660). The record is written by the BRANCH's driver and read by main's lander, so a field the lander starts to require
-#: strands every branch gated before it, and only the record itself can tell that from a dirty tree. Schema 3 was written
-#: both before and after PB3612 added `head_tree` (the number was not bumped: PB3660), so for schema 3 the
+#: THE OLDEST RECORD SCHEMA THE LANDING READS AS EVIDENCE, AND THE FIELDS IT REQUIRES (`enqueue.tested_locally`).
+#: The record is written by the BRANCH's driver and read by main's lander, so a field the lander starts to require
+#: strands every branch gated before it, and only the record itself can tell that from a dirty tree. Schema 3 is written
+#: both with and without `head_tree` (kb/Work PB3612; the number was not bumped), so for schema 3 the
 #: fields themselves are the discriminator; from schema 4 on the number is. Whenever the lander requires a field a record
 #: did not carry: raise `RECORD_SCHEMA` and `LANDABLE_SCHEMA` and add the field to `LANDING_FIELDS` (the self-test pins
 #: RECORD_SCHEMA >= LANDABLE_SCHEMA, every landing field to a key `Gate._record` writes, and the lander's planted records to
@@ -135,7 +135,7 @@ def read_pid(run: Path) -> int | None:
 
 
 def write_spawn(run: Path, pid: int) -> None:
-    """The launcher's record of the child it spawned for `run`, until the child's `write_pid` replaces it (PB3707)."""
+    """The launcher's record of the child it spawned for `run`, until the child's `write_pid` replaces it."""
     (run / SPAWN_FILE).write_text(json.dumps({"pid": pid}) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -167,7 +167,7 @@ def run_age_s(run: Path, now: float | None = None) -> float | None:
 
 
 def gate_starting(run: Path, now: float | None = None) -> bool:
-    """A detached gate that has been spawned and has not yet taken its lock (kb/Work PB3707): the run has no `gate.pid`, is
+    """A detached gate that has been spawned and has not yet taken its lock: the run has no `gate.pid`, is
     younger than START_WINDOW_S, and its spawn record, when the launcher has written one, names a live process. A run with
     a pid is past starting; one past the window, or whose spawned child is gone, is a gate that DIED before its lock."""
     if read_pid(run) is not None:
@@ -195,7 +195,7 @@ def record_schema(rec: dict) -> int:
 
 
 def predates_landing(rec: dict) -> str | None:
-    """Why a record cannot be evidence to the landing although its verdict may be GREEN (kb/Work PB3660): it was written by
+    """Why a record cannot be evidence to the landing although its verdict may be GREEN: it was written by
     a gate older than the lander's reading (schema below `LANDABLE_SCHEMA`, or a field of `LANDING_FIELDS` absent), so a
     "missing field" the lander finds is the gate's age, never the tree's state. None when the record is current."""
     have = record_schema(rec)
@@ -217,7 +217,7 @@ def _record_exit(rec: dict) -> int:
 
 
 def resolve_run(run: str | os.PathLike, worktree: str | os.PathLike | None) -> Path:
-    """THE ONE RESOLUTION of a handed gate run's name (kb/Work PB3536, review R1-1): an absolute path is itself; a
+    """THE ONE RESOLUTION of a handed gate run's name: an absolute path is itself; a
     relative one (`TestResults/build-local/<run>`, the form an agent returns) names a run of the WORKTREE that gated it,
     never of the reader's checkout: the rolling wave and the planner read it from the main checkout. With no worktree a
     relative name is the current directory's."""
@@ -238,7 +238,7 @@ def lock_of_run(run: Path) -> Path | None:
 
 
 def gate_phase(run: Path, live: "LiveGate | None") -> str:
-    """WHERE A RUN'S GATE IS (kb/Work PB3662, PB3707), from the worktree's `live_gate` reading (None: no gate lock is
+    """WHERE A RUN'S GATE IS, from the worktree's `live_gate` reading (None: no gate lock is
     held): RUNNING when the lock is held by a gate that writes this run (or by one whose label names none), never by a
     process id, which the OS reuses; STARTING when no lock is held for it yet but it was spawned moments ago and its
     child is alive (`gate_starting`); else DIED, a gate that ended or never got its lock, with no verdict."""
@@ -248,11 +248,11 @@ def gate_phase(run: Path, live: "LiveGate | None") -> str:
 
 
 def gate_running(run: Path) -> Callable[[], bool]:
-    """THE READER'S TEST OF "THIS RUN'S GATE IS STILL RUNNING" (kb/Work PB3662, review R1-1 of wave 20261104): the gate
+    """THE READER'S TEST OF "THIS RUN'S GATE IS STILL RUNNING": the gate
     lock (`live_gate`) is held by a gate that writes this run, never a process id, which the OS reuses: a reader that
     arrives after a reboot or a long death (the planner's survey of a handed-over gate, `--await` from the rolling wave)
     must not read a stranger holding the dead gate's pid as the gate. A run whose gate has not taken its lock yet is
-    STARTING (`gate_phase`, kb/Work PB3707) and reads as running for START_WINDOW_S at most; a run from before that
+    STARTING (`gate_phase`) and reads as running for START_WINDOW_S at most; a run from before that
     window, or whose spawned child is gone, is a gate that died."""
     return lock_running(run, lock_of_run(run))
 
@@ -266,7 +266,7 @@ def lock_running(run: Path, lock: Path | None) -> Callable[[], bool]:
 
 def watch(run: Path, wait_s: float | None, running: Callable[[], bool], echo: Callable[[str], None] | None = None,
           poll_s: float = 0.5) -> tuple[int, str]:
-    """THE ONE WAY TO WAIT FOR A GATE (kb/Work PB3536): its run directory's VERDICT FILE, never a log's tail.
+    """THE ONE WAY TO WAIT FOR A GATE: its run directory's VERDICT FILE, never a log's tail.
     `running()` says whether the gate that writes the run still runs: `gate_running(run)` for every reader of a gate it
     did not start (the lock, never a reused pid), the follower's own child's liveness for the gate it just launched.
     Returns (exit code, verdict line): the record's own once `verdict.json` is there; NOT RUN [verdict] (2) when the
@@ -317,7 +317,7 @@ def watch(run: Path, wait_s: float | None, running: Callable[[], bool], echo: Ca
 
 def launch_and_follow(new_run: Callable[[], Path], argv_for: Callable[[Path], list[str]],
                       say: Callable[[str], None]) -> int:
-    """`build-local`'s gate (kb/Work PB3536): make the run directory, start the gate DETACHED in it (scripts/detached.py:
+    """`build-local`'s gate: make the run directory, start the gate DETACHED in it (scripts/detached.py:
     it outlives this process and whatever kills this process's tree), name it, and follow it to its verdict. Returns the
     gate's exit code. `argv_for(run)` is the gate's command line; the self-test plants its own."""
     try:
@@ -331,7 +331,7 @@ def launch_and_follow(new_run: Callable[[], Path], argv_for: Callable[[Path], li
         say(f"{VERDICT}{NOT_RUN_CAUSES['launch'].verdict} — the gate could not be started detached: {e} ===")
         return 2
     # the gate writes its own gate.pid UNDER its lock (`Gate.run`), so a reader that finds a pid file knows the gate took the
-    # lock: the launcher writes none, but it records the child it spawned (`write_spawn`, kb/Work PB3707), so a reader in the
+    # lock: the launcher writes none, but it records the child it spawned (`write_spawn`), so a reader in the
     # window before the lock reads a young run with a live child as STARTING (`gate_phase`), never as a gate that died. The
     # run is young from the moment its directory exists (its name's stamp), so no gap lies between the two. The follower
     # alone has watched its child since the spawn, so its liveness is the child's.
@@ -348,13 +348,13 @@ def launch_and_follow(new_run: Callable[[], Path], argv_for: Callable[[Path], li
     return code
 
 
-#: THE ORIGINAL RECORD OF A RE-DERIVED RUN (kb/Work PB5205; `PassCarry.rederive`): the verdict file as its gate wrote it, kept
+#: THE ORIGINAL RECORD OF A RE-DERIVED RUN (`PassCarry.rederive`): the verdict file as its gate wrote it, kept
 #: beside the re-derived one and never overwritten.
 ORIGINAL_VERDICT_FILE = "verdict.original.json"
 
 
 def run_started(run: Path) -> float | None:
-    """WHEN A RUN'S GATE STARTED, by the filesystem's clock (kb/Work PB5205): the modification time of its `gate.pid`, which
+    """WHEN A RUN'S GATE STARTED, by the filesystem's clock: the modification time of its `gate.pid`, which
     the gate writes under its lock BEFORE it measures the tree (`Gate.run`). The filesystem's clock, never the run name's
     stamp (the driver's clock, which a self-test moves): the window it opens is compared with the hosts' file times and
     HEAD's reflog, which are the same real clock. None when the run has no pid file."""
@@ -365,7 +365,7 @@ def run_started(run: Path) -> float | None:
 
 
 def measuring_runs(run: Path) -> list[Path]:
-    """THE RUN DIRECTORIES WHOSE TRX FILES ARE THE EVIDENCE OF `run`'s VERDICT (kb/Work PB5099, PB5218): the run that
+    """THE RUN DIRECTORIES WHOSE TRX FILES ARE THE EVIDENCE OF `run`'s VERDICT (kb/Work PB5099): the run that
     measured it (itself, or the one a REUSED record names), the runs its verdict composed with (`Outcome.composed_from`)
     and the run of each target's pass the store showed up to date (`Outcome.up_to_date`, any worktree's), those that
     still exist. The ONE resolution a reader of a gate's test results (the landing lane's classification of a merge
@@ -411,11 +411,11 @@ class LiveGate:
 
 
 def live_gate(lock_path: Path) -> LiveGate | None:
-    """THE ONE READER OF "A GATE IS RUNNING HERE" (kb/Work PB3662): the worktree's gate lock is held. `Gate.run` takes it
+    """THE ONE READER OF "A GATE IS RUNNING HERE": the worktree's gate lock is held. `Gate.run` takes it
     before anything else and holds it until its verdict file is written; it is an OS lock the OS drops when its holder
     dies, so it is held exactly while a gate runs: a gate that died without a verdict frees it, and no process id
     (which Windows reuses) is ever trusted. Taken and released at once to read it. None when no gate runs.
-    ⛔ THE WINDOW (kb/Work PB3707): a detached gate's run directory exists, and its child is alive, before the child takes
+    ⛔ THE WINDOW: a detached gate's run directory exists, and its child is alive, before the child takes
     the lock, so the lock is NOT held for that moment of interpreter start and imports. A reader that must tell a gate
     still starting from one that died asks `gate_phase`, which adds the spawn record and the run's age to this reading."""
     lock = ExclusiveLock.try_take(lock_path, f"live_gate probe (pid {os.getpid()})")

@@ -11,14 +11,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ AN ITEM'S OFFSET IN ITS RECORD IS WALKED ONCE (kb/Work PB6667). <c>RecordLayout</c>'s one offset walk
+/// ⛔ AN ITEM'S OFFSET IN ITS RECORD IS WALKED ONCE. <c>RecordLayout</c>'s one offset walk
 /// (<c>WalkEveryIndexOne</c>) places every item of a record: a redefiner at its target's offset (§2023:13.18.44.4 GR1), every other
 /// child after the <c>ExactPhysicalAdvance</c> of the children before it. The RENAMES tiler of <c>ResolveRedefinesPass</c> kept a
 /// second walk, a local <c>Offset</c> that summed the earlier siblings' bytes, beside the one its comment said it used, so the
 /// next layout rule would have had to be written into both. The tiler (<c>RenamesWindowTiler</c>) now reads the record's offsets
 /// from the one walk, and no other source re-derives an offset by summing the siblings before an item. The standard-data-format
-/// layout (<c>ItemLength.StandardLayout</c>) kept a third, a running offset advanced by each storage child's <c>OccupiedBytes</c>
-/// (kb/Work PB6685); it reads the walk rooted at the group (<c>RecordLayout.OffsetsInGroupWithEveryIndexOne</c>).
+/// layout (<c>ItemLength.StandardLayout</c>) kept a third, a running offset advanced by each storage child's <c>OccupiedBytes</c>;
+/// it reads the walk rooted at the group (<c>RecordLayout.OffsetsInGroupWithEveryIndexOne</c>).
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class RecordOffsetWalkDriftTests
@@ -49,7 +49,7 @@ public sealed class RecordOffsetWalkDriftTests
         Assert.Equal(4 + 3 * 7, offsets[c]);
     }
 
-    /// <summary>Behaviour (kb/Work PB6686): the per-record memo a many-item caller reads gives the one-item answer for every item
+    /// <summary>Behaviour: the per-record memo a many-item caller reads gives the one-item answer for every item
     /// of two records, a level-66 alias (placed at data-name-2, §2023:13.18.45.4 GR1) and an alias whose data-name-2 is unresolved
     /// (no place) included, walking each record once.</summary>
     [Fact]
@@ -119,7 +119,7 @@ public sealed class RecordOffsetWalkDriftTests
 
     /// <summary>Structure: no compiler source but <c>RecordLayout.cs</c> walks an item's earlier siblings to its offset — a
     /// <c>foreach</c> over a parent's <c>Children</c> that stops at the item being placed, or a running offset advanced by each
-    /// child's <c>OccupiedBytes</c> (kb/Work PB6685).</summary>
+    /// child's <c>OccupiedBytes</c>.</summary>
     [Fact]
     public void NoSecondOffsetWalk_SumsTheSiblingsBeforeAnItem()
     {

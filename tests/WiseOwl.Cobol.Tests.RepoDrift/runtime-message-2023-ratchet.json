@@ -1,68 +1,438 @@
 {
-  "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs": 6,
-  "src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs": 6,
-  "src/WiseOwl.Cobol.Runtime/Control/ActivationStack.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Control/BASE.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs": 6,
-  "src/WiseOwl.Cobol.Runtime/Control/CallSiteRules.cs": 4,
-  "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs": 5,
-  "src/WiseOwl.Cobol.Runtime/Control/ConformanceClauses.cs": 8,
-  "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs": 11,
-  "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Control/ModuleStack.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Control/ObjectReferenceSet.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Control/OmittedFormal.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Control/ProgramCatalog.cs": 4,
-  "src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs": 7,
-  "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Control/RuntimeConfig.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/Control/SiblingModuleProbe.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs": 10,
-  "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs": 5,
-  "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs": 5,
-  "src/WiseOwl.Cobol.Runtime/IO/LineSequentialEncoding.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs": 9,
-  "src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/IO/Sharing/RunUnitFileLock.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/IO/StoreTable.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/IO/TransactionControl.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs": 22,
-  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs": 7,
-  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs": 6,
-  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs": 22,
-  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.TwoPi.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs": 13,
-  "src/WiseOwl.Cobol.Runtime/Values/CobolVarGroup.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Values/MoveValidity.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs": 10,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs": 7,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs": 5,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs": 4,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolRounding.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs": 6,
-  "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs": 4,
-  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs": 4,
-  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs": 3,
-  "src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/Values/VarGroupGeometry.cs": 2,
-  "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs": 3
+  "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#ActivationClauses.MoveViolation": {
+    "lines": 3,
+    "at85": "an EC-PROGRAM-ARG-MISMATCH conformance answer: the activation asks it only when argument-mismatch checking is enabled in both elements (ActivationConformance.Admit's mismatchChecked), which no COBOL-85 element can do (re-probed 2026-12-09: category-mismatched BY REFERENCE and BY CONTENT arguments at 85 print nothing); the compiler asks it for a nested CALL only from COBOL-2002"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#ActivationConformance.Admit": {
+    "lines": 3,
+    "at85": "an EC-PROGRAM-ARG-MISMATCH conformance answer: the activation asks it only when argument-mismatch checking is enabled in both elements (ActivationConformance.Admit's mismatchChecked), which no COBOL-85 element can do (re-probed 2026-12-09: category-mismatched BY REFERENCE and BY CONTENT arguments at 85 print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ActivationMatch.MatchViolation": {
+    "lines": 6,
+    "at85": "an EC-PROGRAM-ARG-MISMATCH conformance answer: the activation asks it only when argument-mismatch checking is enabled in both elements (ActivationConformance.Admit's mismatchChecked), which no COBOL-85 element can do (re-probed 2026-12-09: category-mismatched BY REFERENCE and BY CONTENT arguments at 85 print nothing); the compiler asks it for a nested CALL only from COBOL-2002"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs#ActivationSignature.SignatureDifference": {
+    "lines": 6,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ActivationStack.cs#ActivationStack.RequireForMethod": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#BoundaryItem.ArgumentViolation": {
+    "lines": 1,
+    "at85": "an EC-PROGRAM-ARG-MISMATCH conformance answer: the activation asks it only when argument-mismatch checking is enabled in both elements (ActivationConformance.Admit's mismatchChecked), which no COBOL-85 element can do (re-probed 2026-12-09: category-mismatched BY REFERENCE and BY CONTENT arguments at 85 print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#BoundaryItem.ReturningViolation": {
+    "lines": 1,
+    "at85": "CALL ... RETURNING: COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#CobolArgAdapt.StoreReturnArea": {
+    "lines": 1,
+    "at85": "CALL ... RETURNING of a strongly-typed group: COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#CobolArgAdapt.Undeliverable": {
+    "lines": 1,
+    "at85": "CALL ... RETURNING delivery: COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#CobolArgAdapt.Unreadable": {
+    "lines": 2,
+    "at85": "the default arm of a formal's adoption, reached only by a carrier no COBOL-85 item has (object reference, pointer, boolean, variable-length or dynamic-length item) or by a BY VALUE formal (COBOL-2002); every COBOL-85 carrier (character, numeric, index) has its own arm"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallSiteRules.cs#CallSiteRules.NotFound": {
+    "lines": 1,
+    "at85": "the COBOL-2023 default; every COBOL-85 CALL site hands its own rule (CallEmitter.SiteRulesText, §1985:X.5.2.4 GR3)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallSiteRules.cs#CallSiteRules.PointerNull": {
+    "lines": 1,
+    "at85": "the COBOL-2023 default of a CALL through a program-pointer (COBOL-2002, refused at --std 85)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallSiteRules.cs#CallSiteRules.RecursiveCall": {
+    "lines": 1,
+    "at85": "the COBOL-2023 default; every COBOL-85 CALL site hands its own rule (CallEmitter.SiteRulesText, §1985:X.5.2.4 GR15)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CallSiteRules.cs#CallSiteRules.Resources": {
+    "lines": 1,
+    "at85": "the COBOL-2023 default; every COBOL-85 CALL site hands its own rule (CallEmitter.SiteRulesText, §1985:X.5.2.4 GR3)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.CheckActiveClassFormal": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.CheckActiveClassReturning": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.ObjectView": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.RequireNonNull": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.__CobolInvoke": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ConformanceClauses.cs#ConformanceClauses.Iso2023": {
+    "lines": 8,
+    "at85": "the COBOL-2023 arm of a per-edition citation table; the compiler hands a COBOL-85 site its own edition's arm (EditionInfo.Choose), and the run time shows nothing from it"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#ExternalTable.CheckFile": {
+    "lines": 2,
+    "at85": "an EC-EXTERNAL-* conformance answer, asked only under the gate the registering element's EC-EXTERNAL checking states (ExternalChecks, None when checking is off), which no COBOL-85 element can enable"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#ExternalTable.CheckRecord": {
+    "lines": 1,
+    "at85": "an EC-EXTERNAL-* conformance answer, asked only under the gate the registering element's EC-EXTERNAL checking states (ExternalChecks, None when checking is off), which no COBOL-85 element can enable"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs#HostLanding.Lossy": {
+    "lines": 1,
+    "at85": "the .NET host's landing of a host argument or the host's own activation (DESIGN-external-repository §4.3): no COBOL source states it, and the host contract is the implementation's one, cited in COBOL-2023's terms for every edition of the activated program (kb/Work PB6712 decision)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs#HostLanding.TryDec": {
+    "lines": 1,
+    "at85": "the .NET host's landing of a host argument or the host's own activation (DESIGN-external-repository §4.3): no COBOL source states it, and the host contract is the implementation's one, cited in COBOL-2023's terms for every edition of the activated program (kb/Work PB6712 decision)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs#HostLanding.TryDecode": {
+    "lines": 1,
+    "at85": "the .NET host's landing of a host argument or the host's own activation (DESIGN-external-repository §4.3): no COBOL source states it, and the host contract is the implementation's one, cited in COBOL-2023's terms for every edition of the activated program (kb/Work PB6712 decision)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs#HostLanding.TryOccurrences": {
+    "lines": 1,
+    "at85": "the .NET host's landing of a host argument or the host's own activation (DESIGN-external-repository §4.3): no COBOL source states it, and the host contract is the implementation's one, cited in COBOL-2023's terms for every edition of the activated program (kb/Work PB6712 decision)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ObjectReferenceSet.cs#ObjectReferenceSet.Refusal": {
+    "lines": 2,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ObjectReferenceSet.cs#ObjectReferenceSet.Rules2023": {
+    "lines": 1,
+    "at85": "the COBOL-2023 arm of a per-edition citation table; the compiler hands a COBOL-85 site its own edition's arm (EditionInfo.Choose), and the run time shows nothing from it"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs#ProgramRegistry.EntryOfArgument": {
+    "lines": 2,
+    "at85": "ADDRESS OF PROGRAM and program-pointers: COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs#ProgramRegistry.EntryOfOperand": {
+    "lines": 1,
+    "at85": "ADDRESS OF PROGRAM and program-pointers: COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate": {
+    "lines": 2,
+    "at85": "the FUNCTION arm of the activation (user-defined functions: COBOL-2002, refused at --std 85); the CALL arm cites the rule its call site hands (CallSiteRules)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallFromHost": {
+    "lines": 1,
+    "at85": "the .NET host's landing of a host argument or the host's own activation (DESIGN-external-repository §4.3): no COBOL source states it, and the host contract is the implementation's one, cited in COBOL-2023's terms for every edition of the activated program (kb/Work PB6712 decision)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallFunctionPointer": {
+    "lines": 1,
+    "at85": "function-pointers: COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Create": {
+    "lines": 1,
+    "at85": "the FUNCTION arm of a code-load failure (user-defined functions: COBOL-2002); the CALL arm cites the rule its call site hands (CallSiteRules)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.RegisterEntryModule": {
+    "lines": 1,
+    "at85": "the run unit's first module failed to load before its main program exists: no element, and so no edition, is known to choose by (the main's IsCobol85 is the module's own, unloaded code); the message reports a .NET load failure"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#ReturningConformance.ActiveClassReturningViolation": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.InitializationFailure": {
+    "lines": 1,
+    "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/RuntimeConfig.cs#RuntimeConfig.All": {
+    "lines": 2,
+    "at85": "the description of an implementor environment variable (WISEOWL_COBOL_*), the public settings catalog a host or the documentation reads; no COBOL run prints it"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#StorageCell.DynTableAt": {
+    "lines": 2,
+    "at85": "dynamic-capacity tables (COBOL-2023), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.UncheckedAbort": {
+    "lines": 1,
+    "at85": "the checking-off stop of a condition COBOL-85 lacks: its callers are the pointer, OO and RAISE violations (COBOL-2002) and the reference-modification and function-argument violations, whose COBOL-85 activation terminates before it (RefModViolation, ArgumentError)"
+  },
+  "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ReportGroupPresentation.PresentLine": {
+    "lines": 2,
+    "at85": "the detail of ReportPageLimitError / ReportLineOverlapError, which return false unless their checking is enabled and never print the detail (a nonfatal raise); no COBOL-85 element can enable it"
+  },
+  "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#CobolReport.Place": {
+    "lines": 1,
+    "at85": "the detail of ReportColumnOverlapError, which returns false unless its checking is enabled and never prints the detail (a nonfatal raise); no COBOL-85 element can enable it"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CombinedDatetimeOutOfRange": {
+    "lines": 1,
+    "at85": "FUNCTION COMBINED-DATETIME: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CombinedDatetimeOutOfRangeReal": {
+    "lines": 1,
+    "at85": "FUNCTION COMBINED-DATETIME: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DateToYyyymmddAt": {
+    "lines": 1,
+    "at85": "FUNCTION DATE-TO-YYYYMMDD: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DayToYyyydddAt": {
+    "lines": 1,
+    "at85": "FUNCTION DAY-TO-YYYYDDD: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted": {
+    "lines": 3,
+    "at85": "the FORMATTED-* functions' format parse and UTC adjustment (COBOL-2014), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedDate": {
+    "lines": 1,
+    "at85": "FUNCTION FORMATTED-DATE: introduced in COBOL-2014 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedDatetime": {
+    "lines": 2,
+    "at85": "FUNCTION FORMATTED-DATETIME: introduced in COBOL-2014 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedTime": {
+    "lines": 1,
+    "at85": "FUNCTION FORMATTED-TIME: introduced in COBOL-2014 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.IntegerOfFormattedDate": {
+    "lines": 2,
+    "at85": "FUNCTION INTEGER-OF-FORMATTED-DATE: introduced in COBOL-2014 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.SecondsFromFormattedTime": {
+    "lines": 1,
+    "at85": "FUNCTION SECONDS-FROM-FORMATTED-TIME: introduced in COBOL-2014 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.SecondsOutOfStandardForm": {
+    "lines": 1,
+    "at85": "the LEAP-SECOND directive's range (COBOL-2014 SECONDS-FROM-FORMATTED-TIME / FORMATTED-TIME), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyyAt": {
+    "lines": 3,
+    "at85": "FUNCTION YEAR-TO-YYYY: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.Factorial": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCInvalidCurrency": {
+    "lines": 1,
+    "at85": "NUMVAL-C's §2023:15.68.3 AR2 screen of argument-2, which a COBOL-85 site skips (contentUnrestricted, DialectBehavior.NumvalCCurrencyContentRules; the 1989 module puts no rule on its characters)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalFReject": {
+    "lines": 3,
+    "at85": "FUNCTION NUMVAL-F: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.SizeEscapeError": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.TestNumvalC": {
+    "lines": 1,
+    "at85": "FUNCTION TEST-NUMVAL-C: introduced in COBOL-2014 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.NumvalCLocaleReject": {
+    "lines": 3,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.NvScanLocale": {
+    "lines": 2,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.BaseConvert": {
+    "lines": 4,
+    "at85": "FUNCTION BASECONVERT: introduced in COBOL-2023 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.BooleanOfInteger": {
+    "lines": 2,
+    "at85": "FUNCTION BOOLEAN-OF-INTEGER: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.CharNational": {
+    "lines": 2,
+    "at85": "FUNCTION CHAR-NATIONAL: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Convert": {
+    "lines": 1,
+    "at85": "FUNCTION CONVERT: introduced in COBOL-2023 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.HexDigitsToBytes": {
+    "lines": 3,
+    "at85": "FUNCTION CONVERT: introduced in COBOL-2023 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.IntegerOfBoolean": {
+    "lines": 1,
+    "at85": "FUNCTION INTEGER-OF-BOOLEAN: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.ReturnedValueOverMaximum": {
+    "lines": 1,
+    "at85": "the returned-value maximum of CONCAT, SUBSTITUTE, CONVERT, BASECONVERT and BOOLEAN-OF-INTEGER (COBOL-2002 and later), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.StandardCompare": {
+    "lines": 3,
+    "at85": "FUNCTION STANDARD-COMPARE: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Substitute": {
+    "lines": 1,
+    "at85": "FUNCTION SUBSTITUTE: introduced in COBOL-2023 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.SubstituteFlat": {
+    "lines": 3,
+    "at85": "FUNCTION SUBSTITUTE: introduced in COBOL-2023 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Trim": {
+    "lines": 1,
+    "at85": "FUNCTION TRIM: introduced in COBOL-2002 (IntrinsicCatalog), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Date": {
+    "lines": 1,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Facts": {
+    "lines": 7,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.FoldLower": {
+    "lines": 1,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.LowerCase": {
+    "lines": 1,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale (LOWER-CASE's locale arm; its COBOL-85 call has no classification)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Time": {
+    "lines": 2,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.UpperCase": {
+    "lines": 1,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale (UPPER-CASE's locale arm; its COBOL-85 call has no classification)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/MoveValidity.cs#MoveCitations.Iso2023": {
+    "lines": 3,
+    "at85": "the COBOL-2023 arm of a per-edition citation table; the compiler hands a COBOL-85 site its own edition's arm (EditionInfo.Choose), and the run time shows nothing from it"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs#CobolBig.Overflow": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs#CobolBig.Underflow": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.Clamp": {
+    "lines": 3,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.Exponential": {
+    "lines": 2,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.PowCore": {
+    "lines": 2,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.RejectNonFinite": {
+    "lines": 2,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.Round34Wide": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#CobolFloat.InBinary64Range": {
+    "lines": 2,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#CobolLocaleEdit.DeEdit": {
+    "lines": 2,
+    "at85": "PICTURE format 2 locale editing (COBOL-2002), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#CobolLocaleEdit.Format": {
+    "lines": 1,
+    "at85": "PICTURE format 2 locale editing (COBOL-2002), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#CobolLocaleEdit.Incompatible": {
+    "lines": 1,
+    "at85": "PICTURE format 2 locale editing (COBOL-2002), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#CobolNum.Rule2Detail": {
+    "lines": 1,
+    "at85": "the detail of a checking-gated raise the sweep cannot prove from the syntax (a local checking test, or a helper that tests its flag before NonfatalIfEnabled/FatalIfEnabled): printed only when checking for its exception condition is enabled, which no COBOL-85 element can do (DataIncompatibleError: EC-DATA-INCOMPATIBLE)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum.FromAlphanumericSending": {
+    "lines": 1,
+    "at85": "the detail of a checking-gated raise the sweep cannot prove from the syntax (a local checking test, or a helper that tests its flag before NonfatalIfEnabled/FatalIfEnabled): printed only when checking for its exception condition is enabled, which no COBOL-85 element can do (DataIncompatibleError: EC-DATA-INCOMPATIBLE)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum.RescaleEscape": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum.SizeTruncation": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum.Widen": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#CobolPower.Rule6Error": {
+    "lines": 2,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError.AlignmentTruncation": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError.BeyondCarrier": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError.FloatTruncation": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError.IntermediateOverflow": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError.ProhibitedInexact": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError.ZeroDivide": {
+    "lines": 1,
+    "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#CobolBool.Sending": {
+    "lines": 1,
+    "at85": "boolean items (COBOL-2002), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass.IsAlphabetic": {
+    "lines": 1,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass.IsAlphabeticLower": {
+    "lines": 1,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass.IsAlphabeticUpper": {
+    "lines": 1,
+    "at85": "locales and the CHARACTER CLASSIFICATION clause (COBOL-2002): refused at --std 85, so no COBOL-85 run reaches a locale"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Agree": {
+    "lines": 1,
+    "at85": "dynamic-length elementary items (COBOL-2023), refused at --std 85"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#CobolString.InvertedRange": {
+    "lines": 1,
+    "at85": "the detail of a checking-gated raise the sweep cannot prove from the syntax (a local checking test, or a helper that tests its flag before NonfatalIfEnabled/FatalIfEnabled): printed only when checking for its exception condition is enabled, which no COBOL-85 element can do (its two readers pass it to RangeInvalidError: EC-RANGE-INVALID)"
+  },
+  "src/WiseOwl.Cobol.Runtime/Values/VarGroupGeometry.cs#VarGroupGeometry.Content": {
+    "lines": 1,
+    "at85": "USAGE BIT (COBOL-2002), refused at --std 85"
+  }
 }

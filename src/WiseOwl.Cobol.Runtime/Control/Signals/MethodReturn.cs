@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// The method-return signal (ISO §2023:14.9.18.4 GR4 — GOBACK within a method terminates the executing METHOD and
 /// returns control to the INVOKE site; OO deep-dive D8): a method-context GOBACK (and, in pre-2023 editions,
 /// EXIT METHOD — removed by 2023, Annex E.2) raises it, unless every frame above it tests for the direct form
-/// <see cref="ElementReturn.Returned"/> (kb/Work PB6140); the emitted method's public entry catches it and
+/// <see cref="ElementReturn.Returned"/>; the emitted method's public entry catches it and
 /// returns normally, delivering the method's RETURNING item (if any) as the invocation result. The exception
 /// form (rather than a plain <c>return</c> out of the PC loop) is required for the same reason as
 /// <see cref="ProgramReturn"/>: a GOBACK inside an out-of-line PERFORM executes in a NESTED bounded

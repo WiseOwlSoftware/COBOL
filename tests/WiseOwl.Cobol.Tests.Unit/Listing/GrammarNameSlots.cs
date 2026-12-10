@@ -35,7 +35,7 @@ internal sealed record NameSlotFinding(string Rule, IReadOnlyList<NameSlot> Slot
 ///     path from its start state to its stop state crosses exactly one transition into the set (or one alternative-of-a-
 ///     slot token) and nothing else.</item>
 ///   <item>A REFERENCE RULE is a rule that is not a name rule some path of which BEGINS with a transition into a name
-///     rule or an alternative-of-a-slot token: its HEAD, whose class a use-site label gives (R5-2). <c>procedureName</c>
+///     rule or an alternative-of-a-slot token: its HEAD, whose class a use-site label gives. <c>procedureName</c>
 ///     and <c>dataReference</c> are reference rules; a rule whose paths begin with a keyword is not.</item>
 ///   <item>Each slot transition is one ELEMENT OCCURRENCE, so N, the count of a rule's slot transitions, counts a slot
 ///     in a loop once and two alternatives' slots twice. M is the count of distinct label fields of the rule's context

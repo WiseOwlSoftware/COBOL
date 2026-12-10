@@ -1,19 +1,19 @@
 #Requires -Version 7.0
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (adopt), driven by a fake -ClaudeExe (testdata/fake-claude.ps1) and a fake -GhExe; no Pester,
-# no real session. Proves (kb/Work PB2699; DESIGN-orchestrator-loop.md section 4.10): a main commit that landed while the loop
+# no real session. Proves (DESIGN-orchestrator-loop.md section 4.10): a main commit that landed while the loop
 # ran is fast-forwarded into the checkout BETWEEN units once CI's push run on it succeeded; a red main is not adopted and
 # the unit still runs on the checkout as it is; a landing that changed the supervisor's own script RESTARTS the supervisor
 # from the adopted checkout, carrying its arguments and counters and releasing the lock to the successor; a dry run adopts
 # nothing. The repository is a scratch clone of a scratch bare origin, never this machine's real one.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_adopt.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_adopt.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 # A failed check quotes the run's adoption line: adopt_main's outcome and its reason, the supervisor's line when
-# adopt_main.py itself failed, and any tool's stderr the supervisor said (kb/Work PB4046).
+# adopt_main.py itself failed, and any tool's stderr the supervisor said.
 $script:Evidence = 'adopt main:|main not adopted|wrote to stderr'
 
 function G { & git -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
@@ -85,7 +85,7 @@ Check 'restart: the lock was handed over, not left behind' (Test-Path (Join-Path
 Check 'restart: the exit code is the successors' $r.code 0
 Check 'restart: the checkout is origin/main' (Head $Checkout) (Head $Lander)
 
-# 5. A TOOL'S STDERR IS SAID, NEVER PARSED (kb/Work PB4046): adopt_main.py writes a line to stderr and still answers.
+# 5. A TOOL'S STDERR IS SAID, NEVER PARSED: adopt_main.py writes a line to stderr and still answers.
 #    Folded into its JSON answer, that line made the answer unreadable. adopt_main.py had already fast-forwarded the
 #    checkout, so the harm was the supervisor's: a false "main not adopted" and NO RESTART although the landing changed
 #    its own script. So this landing changes the supervisor, and the restart is what the case holds.
@@ -101,10 +101,10 @@ Check 'stderr: the supervisor still restarts from the adopted checkout' ($r.out 
 Check 'stderr: no unit ran in the predecessor' $r.runs 0
 Check 'stderr: the checkout is origin/main' (Head $Checkout) (Head $Lander)
 
-# 6. THE SUPERVISOR'S FETCHES WRITE NO REF THE LANDING DRIVER'S TICKS WRITE (kb/Work PB4046, PB6580): the driver's landing
+# 6. THE SUPERVISOR'S FETCHES WRITE NO REF THE LANDING DRIVER'S TICKS WRITE: the driver's landing
 #    step surveys, and so fetches the checkout's shared remote-tracking ref, every 30 s while a path is in flight, at any
 #    moment of the supervisor's own git work; two fetches that update one ref at once fail one of them ("cannot lock ref"),
-#    which kept an old commit for a whole unit (CI merge-group runs 40918334805 and 40987962746). So the adoption fetches
+#    which keeps an old commit for a whole unit. So the adoption fetches
 #    into adopt_main's own ref and the ledger check into ledger_state's: a run that adopts a landing and checks the ledger
 #    leaves refs/remotes/origin/main where it was, and fills both of its own refs.
 Land $Lander 'kb/Work/PB5.md' (Note 'PB5' 'landed while the driver ticks')

@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ HOW MUCH OF AN OCCURS DEPENDING GROUP A STATEMENT USES OF ITS RECORD AREA IS ASKED OF <c>AreaUse</c>, ONCE
-/// (kb/Work PB5309, PB5377). §1985:VI.5.8.4 GR3 sizes the part of the table used from the DEPENDING item (GR3a) or, for a group
+/// ⛔ HOW MUCH OF AN OCCURS DEPENDING GROUP A STATEMENT USES OF ITS RECORD AREA IS ASKED OF <c>AreaUse</c>, ONCE.
+/// §1985:VI.5.8.4 GR3 sizes the part of the table used from the DEPENDING item (GR3a) or, for a group
 /// that holds its own DEPENDING item and is a receiving item, at its maximum (GR3b); a READ ... INTO sender is fixed by
 /// §1985:VII.3.8.4 GR12 alone. The three arms of that choice are one enum, so the two consumers that name one cannot each
 /// re-derive it: the INTO sender reads the area <c>Whole</c>, and RECEIVE's receiving area <c>Receiving</c>.
@@ -28,7 +28,7 @@ public sealed class RecordAreaUseDriftTests
     {
         string source = Code("WiseOwl.Cobol.Lowering", "Emit", "RecordAreaImage.cs");
         // The area arm (:) is the description-wide record area, read WHOLE; the other arm is the connector's current record
-        // where the RECORD clause sizes the record larger than every description (kb/Work PB5785).
+        // where the RECORD clause sizes the record larger than every description.
         Assert.Matches(@"CurrentRecord\s*\(\s*BoundCurrentRecord\s+n\s*\)\s*=>\s*RuntimeApi\.StrWindow\(\s*n\.File\.RecordClauseExceedsDescriptions[^;]*:\s*Of\(\s*n\.Area\s*,\s*use:\s*AreaUse\.Whole\s*\)", source);
     }
 

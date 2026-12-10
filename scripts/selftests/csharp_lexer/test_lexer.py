@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The one C# lexer of the build and gate tooling (kb/Work PB5230 review R2-1): every literal form it follows, as `parts`
+"""The one C# lexer of the build and gate tooling: every literal form it follows, as `parts`
 (the code and the literals' values, the INERT LANE's Markdown audit) and `kind_at` (what an offset is, the BUILD TARGETS audit)
-report it, and the forms the two audits used to read differently."""
+report it, and the forms on which the two audits must read one partition."""
 import sys
 
 import selftest_cases
@@ -69,7 +69,7 @@ def case_05_a_verbatim_literal_ending_in_an_escaped_quote_is_not_raw(expect):
 
 
 def case_06_the_two_audits_read_one_partition(expect):
-    # The forms the BUILD TARGETS and the INERT LANE audits used to lex differently (review R2-1): a preprocessor line is no
+    # The forms the BUILD TARGETS and the INERT LANE audits must lex alike: a preprocessor line is no
     # code to either; an interpolation's format is text to both; an unterminated regular literal ends at its line's end.
     pre = "#if IMPACT\nvar x = @\"a\";\n#endif\n#region Don't\nvar y = X.Y;\n"
     fmt = f"var s = ${Q}{{DateTime.Now:yyyy-MM-dd HH}}{Q}; X.Y;\n"

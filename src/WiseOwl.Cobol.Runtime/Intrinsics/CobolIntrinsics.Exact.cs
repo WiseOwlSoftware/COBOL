@@ -33,8 +33,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// (kb/Work PB62, then PB252). The rule is now structural and lives in ONE place — the compiler's
 /// <c>IntrinsicCarrierRules.CrossAligningFunctions</c>: <b>every function whose native arm cross-aligns (MOD · REM · SUM ·
 /// RANGE · MEDIAN · MIDRANGE) routes to its <c>…Dec</c> body under a standard mode</b>, so §2023:15.4.1 r1 is satisfied by the
-/// SDIDI and not by a bound on this carrier; MEAN, whose quotient is inexact, takes <c>MeanDec</c> in every mode
-/// (kb/Work PB3860). Under NATIVE arithmetic these bodies keep the exact-Int128 lane unless the aligned arguments may
+/// SDIDI and not by a bound on this carrier; MEAN, whose quotient is inexact, takes <c>MeanDec</c> in every mode.
+/// Under NATIVE arithmetic these bodies keep the exact-Int128 lane unless the aligned arguments may
 /// leave it (<c>IntrinsicCarrierRules.AlignmentMayLeaveCarrier</c>, kb/Work PB621), and reaching the D1 boundary is the
 /// §2023:14.7.5 SIZE ERROR condition, never a wrap (see <c>SizeEscape</c>).</para>
 /// <para>The ONE recorded residue: a result whose exact form exceeds 34 significant digits (FACTORIAL of 31–33)
@@ -89,7 +89,7 @@ public static partial class CobolIntrinsics
     public static Int128 Truncate(Int128 v, int scale) => scale <= 0 ? ExactMul(v, Pow10.AsWide(-scale), "INTEGER-PART") : v / Pow10.AsWide(scale);
 
     /// <summary>ABS (§2023:15.7.4, COBOL-2002+): the absolute value, at the argument's own scale.</summary>
-    /// <remarks>⛔ <see cref="Int128.MinValue"/> HAS NO REPRESENTABLE MAGNITUDE (kb/Work PB2698). A signed 16-byte binary
+    /// <remarks>⛔ <see cref="Int128.MinValue"/> HAS NO REPRESENTABLE MAGNITUDE. A signed 16-byte binary
     /// item holds −2^127 (its container, DOC-A.1-208), <c>-v</c> on it wraps to itself, and the former
     /// <c>v &lt; 0 ? -v : v</c> returned a NEGATIVE "absolute value" that a signed receiver then stored as garbage. The
     /// result 2^127 is past the native intermediate data item (a scaled <see cref="Int128"/>, DOC-A.1-123), so it is
@@ -105,14 +105,14 @@ public static partial class CobolIntrinsics
     /// fold past <see cref="Int128.MaxValue"/>): never negative, so 0 or +1. A separate U-named entry (see
     /// <see cref="CobolNum.FormatDisplayU"/> for why the lanes are named, not overloaded) — narrowing the argument
     /// through <see cref="CobolNum.Widen"/> would raise a size error for a function whose result is −1, 0 or +1
-    /// (kb/Work PB2698).</summary>
+    ///.</summary>
     [GeneratedCodeCallable]
     public static long SignOfU(UInt128 v) => v == 0 ? 0 : 1;
 
     /// <summary>INTEGER (§2023:15.44.4) and INTEGER-PART (§2023:15.49.4) of an UNSIGNED-WIDE argument at
     /// <paramref name="scale"/> fraction digits: floor and truncation agree on a non-negative value, so one body
     /// answers both. The result is a scale-0 integer in the unsigned-wide lane — an argument of 2^127 + 1 at scale 0
-    /// IS its own integer part, which the Int128 body cannot hold (kb/Work PB2698). A negative scale (trailing P)
+    /// IS its own integer part, which the Int128 body cannot hold. A negative scale (trailing P)
     /// multiplies, and a product past 2^128 is the §2023:14.7.5 rule 5 size error like every other exact step.</summary>
     [GeneratedCodeCallable]
     public static UInt128 IntegerPartU(UInt128 v, int scale)
@@ -124,7 +124,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an UNSIGNED-WIDE argument: <c>argument − INTEGER-PART(argument)</c>,
     /// at the argument's own scale. The fraction is below 10^scale, so it always fits the Int128 carrier — the one
-    /// unary exact function whose unsigned-wide result needs no wide lane (kb/Work PB2698).</summary>
+    /// unary exact function whose unsigned-wide result needs no wide lane.</summary>
     [GeneratedCodeCallable]
     public static Int128 FractionPartU(UInt128 v, int scale) => scale <= 0 ? 0 : (Int128)(v % (UInt128)Pow10.AsWide(scale));
 
@@ -202,7 +202,7 @@ public static partial class CobolIntrinsics
     /// a per-iteration guard would not be). §2023:15.88.3 AR1 admits any class-numeric argument list, so the aligned
     /// values are bounded only by <see cref="NumericRenderer"/>'s PER-ARGUMENT escape — which says nothing about
     /// their SUM: three aligned 38-digit arguments exceed the carrier while each one passes. See
-    /// <see cref="SizeEscape"/> for why a wrap is never the answer (kb/Work PB252).</remarks>
+    /// <see cref="SizeEscape"/> for why a wrap is never the answer.</remarks>
     [GeneratedCodeCallable]
     public static Int128 SumScaled(params ReadOnlySpan<Int128> xs)
     {
@@ -219,7 +219,7 @@ public static partial class CobolIntrinsics
     /// <summary>RANGE (§2023:15.76.4 RV1): <c>FUNCTION MAX − FUNCTION MIN</c>, at the common scale. The SUBTRACTION is
     /// the escape: both operands are argument CONTENTS that individually passed the per-argument escape, and their
     /// difference is up to twice the larger — a positive maximum less a negative minimum wrapped to a NEGATIVE
-    /// range, a value §2023:15.76.4 RV1 cannot produce (kb/Work PB252).</summary>
+    /// range, a value §2023:15.76.4 RV1 cannot produce.</summary>
     [GeneratedCodeCallable]
     public static Int128 RangeScaled(params ReadOnlySpan<Int128> xs)
     {
@@ -411,7 +411,7 @@ public static partial class CobolIntrinsics
     // ≤34 digits, which Int128 carries exactly, so the lift itself never rounds; NUMVAL-F's E-exponent can reach
     // past decimal128's range and passes through the ONE §2023:8.8.1.5.2 GR2 range check (CobolDec.FromParsed).
     //
-    // ⛔ THE WHOLE FAMILY REACHES HERE UNDER **NATIVE** ARITHMETIC TOO (kb/Work PB251, PB3839). §2023:15.4.1's closing
+    // ⛔ THE WHOLE FAMILY REACHES HERE UNDER **NATIVE** ARITHMETIC TOO. §2023:15.4.1's closing
     // sentence withdraws the implementor latitude "unless otherwise specified in the function definition", and
     // §2023:15.67.4 RV1 / §2023:15.68.4 RV1 specify it — with no arithmetic-mode qualification — so the native value of NUMVAL
     // and NUMVAL-C is the parsed value exactly, and only the REPRESENTATION is the implementor's. NUMVAL-F is the
@@ -489,8 +489,8 @@ public static partial class CobolIntrinsics
 
     /// <summary>NUMVAL-F's value as the ONE correctly rounded binary64 of the scan's exact (significand, scale): the text
     /// of an ACCEPT device transfer into a binary64 receiver (<see cref="IO.AcceptSource.DeviceFloat"/>), where the record
-    /// IS the NUMVAL-F argument format and no function-reference lands it. ⛔ THE FUNCTION REFERENCE DOES NOT USE IT
-    /// (kb/Work PB3839): <c>FUNCTION NUMVAL-F</c> returns <see cref="NumvalFDec"/>'s exact value in every channel, and a
+    /// IS the NUMVAL-F argument format and no function-reference lands it. ⛔ THE FUNCTION REFERENCE DOES NOT USE IT:
+    /// <c>FUNCTION NUMVAL-F</c> returns <see cref="NumvalFDec"/>'s exact value in every channel, and a
     /// COMP-2 receiver converts that exact value once, so the binary64 here and the one the receiver stores are the
     /// same number. The conversion is <see cref="CobolFloat.ScaledToDouble"/>, the ONE correctly rounded scaled→binary64
     /// conversion (as <see cref="NumvalFSingle"/> is <see cref="CobolFloat.ScaledToSingle"/>; kb/Work PB2658) — never a
@@ -519,7 +519,7 @@ public static partial class CobolIntrinsics
     /// non-space after it, r b.1; a significand longer than the cap ⇒ the cap+1-th significand digit, r b.2;
     /// a standard-decimal magnitude past the SDIDI's ±6144 range ⇒ the exponent's first digit, r b.6 —
     /// kb/Work PB121); else (all spaces, empty, or a valid-but-incomplete string like <c>" +."</c>) LENGTH+1
-    /// (r c). A projection of the ONE <see cref="NvfScan"/> the NUMVAL-F value path also rides (PB60).</summary>
+    /// (r c). A projection of the ONE <see cref="NvfScan"/> the NUMVAL-F value path also rides.</summary>
     /// <param name="digitCap">The §2023:15.95.4 RV1b sub-note cap — 31 native, 34 standard-decimal; the emitter's
     /// <c>DigitCapFlag</c>, exactly as TEST-NUMVAL/TEST-NUMVAL-C already receive it (the hardcoded 31 this
     /// replaces was the PB60 probe fleet's sibling find).</param>
@@ -530,7 +530,7 @@ public static partial class CobolIntrinsics
     public static long TestNumvalF(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
                                    int? capacityExponent = null)
     {
-        // §2023:15.95.4 RV1b.6 (kb/Work PB121): a conforming scan can still carry the capacity
+        // §2023:15.95.4 RV1b.6: a conforming scan can still carry the capacity
         // flag — TEST-NUMVAL-F reports it; the value twins do not (their own range check disposes).
         NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, capacityExponent);
         return p.ErrPos != 0 ? p.ErrPos : p.CapPos;
@@ -555,7 +555,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.68.3 AR2's content bans on the currency string (after the rule's own edge-space trim):
     /// empty/all-space, any digit 0-9, any of <c>* + - , .</c> (the characters are named outright — the
     /// comma/period ban does not flex with DECIMAL-POINT IS COMMA), or a CR/DB letter pair in any case.
-    /// ⛔ THE ONE COPY OF THE RULE (kb/Work PB5161): the binder asks it of a LITERAL argument-2 at compile time
+    /// ⛔ THE ONE COPY OF THE RULE: the binder asks it of a LITERAL argument-2 at compile time
     /// (<c>IntrinsicBinder.BindNumvalCFamily</c>, COBOL1627) and NUMVAL-C and TEST-NUMVAL-C of a data item's content at run time
     /// (§2023:15.94.3 AR1 mirrors the argument rules), each only where the edition has the rule (from 2002,
     /// <c>DialectBehavior.NumvalCCurrencyContentRules</c>; TEST-NUMVAL-C is itself a 2002 function).</summary>
@@ -578,7 +578,7 @@ public static partial class CobolIntrinsics
     /// <c>ArithmeticModes.NumvalDigitCap</c> and unreachable: the mode is declined at bind, kb/Work PB198]);
     /// else — no specific character in error: zero-length, only spaces, or valid-but-incomplete like
     /// <c>" +."</c> — LENGTH+1 (r1c). A pure projection of the ONE <see cref="NvScan"/> the NUMVAL value path also rides
-    /// (PB60) — positions are ordinal in the ORIGINAL string, which is exactly why the scan never
+    /// — positions are ordinal in the ORIGINAL string, which is exactly why the scan never
     /// pre-normalizes.</summary>
     [GeneratedCodeCallable]
     public static long TestNumval(string text, bool commaMode = false, int digitCap = 31) =>
@@ -668,8 +668,8 @@ public static partial class CobolIntrinsics
                 continue;
             }
             // §2023:15.68.3 AR4a: a grouping separator is `digit [ , digit ] ...` - admitted only as ", digit", never
-            // doubled and never ahead of the decimal separator, a space, a sign or the end of the text
-            // (kb/Work PB2631). Grouping only BEFORE the decimal separator (§2023:15.68.4 RV2).
+            // doubled and never ahead of the decimal separator, a space, a sign or the end of the text.
+            // Grouping only BEFORE the decimal separator (§2023:15.68.4 RV2).
             if (allowGroup && c == group && !sawDot && anyDigit && !pendingGroup) { pendingGroup = true; continue; }
             if (pendingGroup) break;
             if (c == dec && !sawDot) { sawDot = true; frac = 0; continue; }
@@ -712,7 +712,7 @@ public static partial class CobolIntrinsics
     /// first digit, and around the exponent parts — and a space may not SPLIT either digit run, the significand's
     /// (r5's except-clause) or the exponent's <c>n</c> (the determination at the exponent loop below); §2023:15.95.4
     /// r1 b) 1 reports the first non-space character following such a space in both.</summary>
-    /// <param name="CapPos">§2023:15.95.4 RV1b sub-note 6 (kb/Work PB121): when the scan CONFORMS but the magnitude
+    /// <param name="CapPos">§2023:15.95.4 RV1b sub-note 6: when the scan CONFORMS but the magnitude
     /// exceeds the standard intermediate data item's capacity for the mode in effect (the scan's
     /// <c>capacityExponent</c>: the SDIDI's 6144 adjusted exponent under standard-decimal, §2023:8.8.1.5.2 NOTE 2; 999 under
     /// standard arithmetic from 2014, §2014:8.8.1.3.1.1), the 1-based position of the FIRST DIGIT of the exponent; else 0. A separate field, not an <c>ErrPos</c>, because the
@@ -796,7 +796,7 @@ public static partial class CobolIntrinsics
             // and recorded in docs/CONFORMANCE.md §3.
             while (i < n && char.IsAsciiDigit(text[i]))               // n = 1..exponentDigits exponent digits
             {
-                // §2014:15.88.3 RV1 NOTE 5 — the FIFTH digit; §2002:15.77.3 RV1 NOTE 2 — the 4th (kb/Work PB5719)
+                // §2014:15.88.3 RV1 NOTE 5 — the FIFTH digit; §2002:15.77.3 RV1 NOTE 2 — the 4th
                 if (++ed > exponentDigits) return new(Pos(), false, false, 0, 0, 0);
                 if (ed == 1) expDig1 = Pos();
                 ev = ev * 10 + (text[i] - '0');
@@ -805,13 +805,13 @@ public static partial class CobolIntrinsics
             // No exponent digit. The spaces after the sign are already consumed, so a remaining character IS a
             // character in error (§2023:15.95.4 RV1b): "12.34E+AB" → 8, "1E++2" → 4, "1E+ A" → 5 — only text that ENDS
             // here is valid-but-incomplete (r1 c: "1E+" → 4, "1E+ " → 5), the same discrimination the significand
-            // arm and NvScan make (kb/Work PB121, PB4096).
+            // arm and NvScan make.
             if (ed == 0) return new(i < n ? Pos() : n + 1, false, false, 0, 0, 0);
             exp = eneg ? -ev : ev;
         }
         while (i < n && text[i] == ' ') i++;                          // trailing spaces (r5)
         if (i != n) return new(Pos(), false, false, 0, 0, 0);         // any leftover char is in error
-        // §2023:15.95.4 RV1b.6 (kb/Work PB121, PB5719): under a standard mode with a capacity leg (see CapPos) a conforming
+        // §2023:15.95.4 RV1b.6: under a standard mode with a capacity leg (see CapPos) a conforming
         // argument whose magnitude exceeds the intermediate's range flags the exponent's first digit. The most-significant
         // digit's exponent is (digits₁₀(unscaled) − 1) + exp − frac; with the significand within the mode's digit cap the value
         // is within the range iff that is ≤ capacityExponent. Underflow is NOT this leg — a small magnitude does not "exceed

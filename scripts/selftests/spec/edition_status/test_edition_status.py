@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Is edition N complete (kb/Work PB5924): the verdict is COMPLETE only when all four parts are measured and zero, and
+"""Is edition N complete: the verdict is COMPLETE only when all four parts are measured and zero, and
 NOT COMPLETE when any one is nonzero or unmeasured; a reader's refusal is an unmeasured part and never a zero, for the
 real readers too (an unheld edition, an unreadable register); the work part reads the notes' declared `editions:` and
-nothing else, and an open note that declares none leaves it unmeasured (kb/Work PB5995); and the prose holes are measured on a planted 1985 transcription through the catalog's own walk:
-every printed paragraph in no row AT OR UNDER its locator counts (R1-2, R1-4), the deontic sentences are a floor inside
-it, a catalog row the walk does not reach refuses (R1-3), and an edition no reader here reads is refused; and on a
-planted 2002 transcription through the ISO clause walk and the ISO units (kb/Work PB6775): what is left out is counted
+nothing else, and an open note that declares none leaves it unmeasured; and the prose holes are measured on a planted 1985 transcription through the catalog's own walk:
+every printed paragraph in no row AT OR UNDER its locator counts, the deontic sentences are a floor inside
+it, a catalog row the walk does not reach refuses, and an edition no reader here reads is refused; and on a
+planted 2002 transcription through the ISO clause walk and the ISO units: what is left out is counted
 by class, a NOTE is never excluded, a disposition covers only on its UPHELD record, and each counted paragraph says why."""
 import sys
 
@@ -145,7 +145,7 @@ def case_07_a_catalog_row_the_walk_does_not_reach_refuses(expect):
 
 
 def case_07b_a_paragraph_leaves_the_count_only_on_a_disposition_and_its_record(expect):
-    # kb/Work PB6001: the measure reads the one disposition store through the one segmentation and the one test of a
+    # The measure reads the one disposition store through the one segmentation and the one test of a
     # record; a disposition with no UPHELD record of the unit's text, a pending unit and a stale block stay counted.
     import json  # noqa: PLC0415
     H = C.catalog_prose_holes
@@ -194,7 +194,7 @@ def case_07b_a_paragraph_leaves_the_count_only_on_a_disposition_and_its_record(e
 
 
 def case_07c_an_examples_clause_is_units_and_its_code_is_no_prose(expect):
-    # kb/Work PB6001 (wave 20262132 group a): a clause headed "Examples" is text like any other, so its preamble, its
+    # A clause headed "Examples" is text like any other, so its preamble, its
     # label and its table rows are units disposed on their own records; its fenced code is a display (text_units
     # .display_mask), no unit and so no hole. On the base the clause had no units and its code lines were holes.
     import json  # noqa: PLC0415
@@ -236,7 +236,7 @@ def case_08_an_edition_no_reader_reads_is_refused(expect):
 
 
 def case_08b_the_prose_holes_of_a_planted_2002_transcription(expect):
-    # kb/Work PB6775: the 2002 transcription is walked by its clause regions and read as the ISO units read it.
+    # The 2002 transcription is walked by its clause regions and read as the ISO units read it.
     H = C.catalog_prose_holes
     root = F.planted_text(2002, scratch_dir("edition-status-holes02-"), F.ROWS_2002, F.TRANSCRIPTION_2002)
     h = H.holes(2002, root)

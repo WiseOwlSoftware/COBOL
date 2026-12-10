@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A READ DELIVERS THE RECORD THE PHYSICAL FILE HOLDS NOW, NEVER A BUFFERED IMAGE A SIBLING CONNECTOR HAS
-/// ALREADY REPLACED (kb/Work PB753) — the READ-side twin of <see cref="SharedExtendWriteDriftTests"/>'s
+/// ALREADY REPLACED — the READ-side twin of <see cref="SharedExtendWriteDriftTests"/>'s
 /// write-side rule.
 ///
 /// <para><b>The derivation.</b> §2023:14.9.35.4 GR4: <i>"The successful execution of the REWRITE statement releases a
@@ -46,8 +46,8 @@ public sealed class SharedReadCoherenceDriftTests
 {
     /// <summary>The sharing spellings a READER can wear. The two FILE-CONTROL spellings come from
     /// <see cref="SharedExtendOpenDriftTests.Spelling"/> so the matrices cannot drift apart; the third is the
-    /// one this note added — NO clause anywhere (kb/Work PB740), which reaches the read-coherence rule on its
-    /// own connector's medium even though no sibling can be open beside it (kb/Work PB322).</summary>
+    /// one this note added — NO clause anywhere, which reaches the read-coherence rule on its
+    /// own connector's medium even though no sibling can be open beside it.</summary>
     public enum ReaderSpelling
     {
         /// <summary>SHARING WITH ALL OTHER + LOCK MODE IS MANUAL.</summary>
@@ -361,7 +361,7 @@ public sealed class SharedReadCoherenceDriftTests
 
     /// <summary>The KEYED control, and the argument that named the fix. <c>RelativeConnector</c> and
     /// <c>IndexedConnector</c> do not read the host file per operation — they attach to the ONE
-    /// <c>StoreTable</c> store for the path (kb/Work PB143), so a sibling's REWRITE is visible to every
+    /// <c>StoreTable</c> store for the path, so a sibling's REWRITE is visible to every
     /// attached connector the instant it happens. That is a release generation, already built, for the other two
     /// organizations; the sequential connector's shared medium is the file system, and PB753 gave it the same
     /// property. Measured, not assumed.</summary>
@@ -558,8 +558,8 @@ public sealed class SharedReadCoherenceDriftTests
     /// <c>HostFile.OpenConnectorStream</c> (read) and both arms of <c>OpenConnectorWriteStream</c> — hold none, in
     /// ANY posture. This was proved, not assumed — with the generation in place and the read handle still
     /// 4096-byte buffered, a sibling's REWRITE was STILL invisible, because <see cref="FileStream.Seek"/> reuses its
-    /// read buffer when the target offset falls inside it (kb/Work PB753). The one buffer the connector keeps is
-    /// sized in ONE place, <c>HostFile.InputOutputAreaBuffer</c>, from the RESERVE clause's count (ISO §2023:12.4.5.14.3
+    /// read buffer when the target offset falls inside it. The one buffer the connector keeps is
+    /// sized in ONE place, <c>IoAreaSizing.InputOutputAreaBuffer</c>, from the RESERVE clause's count (ISO §2023:12.4.5.14.3
     /// GR1, kb/Work PB643): the sequential reader and writer and the keyed connectors' areas all ask it, so a role
     /// that spelled its own size would be a connector whose RESERVE clause does nothing again. The keyed store handle
     /// is unbuffered too, and both keyed organizations' areas are the keyed store engine's page cache floor, one page
@@ -569,7 +569,7 @@ public sealed class SharedReadCoherenceDriftTests
     [Fact]
     public void TheConnectorKeepsOneBuffer_ItsInputOutputAreas_SizedInOnePlace()
     {
-        string[] support = File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "FileSupport.cs"));
+        string[] support = File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "HostFile.cs"));
         string read = Statement(support, "public static FileStream OpenConnectorStream(");
         Assert.Contains("bufferSize: 1", read, StringComparison.Ordinal);
         Assert.DoesNotContain("AdmitsAnotherWriter", read, StringComparison.Ordinal);
@@ -585,13 +585,13 @@ public sealed class SharedReadCoherenceDriftTests
             Assert.DoesNotContain("4096", role, StringComparison.Ordinal);
 
         string connector = string.Concat(File.ReadAllLines(ConnectorSource).Select(Strip));
-        Assert.Equal(2, connector.Split("HostFile.InputOutputAreaBuffer(InputOutputAreas)").Length - 1);   // reader + writer
+        Assert.Equal(2, connector.Split("IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas)").Length - 1);   // reader + writer
         string keyed = string.Concat(File.ReadAllLines(
             TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "KeyedConnector.cs")).Select(Strip));
         string handle = string.Concat(File.ReadAllLines(
             TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "StoreHandle.cs")).Select(Strip));
-        Assert.Contains("HostFile.OpenConnectorStore(", handle, StringComparison.Ordinal);   // the keyed handle's one take (kb/Work PB6433)
-        Assert.Equal(1, keyed.Split("HostFile.InputOutputAreaBuffer(InputOutputAreas)").Length - 1);   // the cache's floor
+        Assert.Contains("HostFile.OpenConnectorStore(", handle, StringComparison.Ordinal);   // the keyed handle's one take
+        Assert.Equal(1, keyed.Split("IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas)").Length - 1);   // the cache's floor
         Assert.False(File.Exists(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "IndexedConnector.WholeStore.cs")),
             "the whole store's transfer buffer went with the whole store (kb/Work PB3334)");
         foreach (string organization in new[] { "RelativeConnector.cs", "IndexedConnector.cs" })
@@ -608,7 +608,7 @@ public sealed class SharedReadCoherenceDriftTests
     {
         int decl = Array.FindIndex(lines, l => l.Contains(signature, StringComparison.Ordinal)
             && !l.TrimStart().StartsWith("//", StringComparison.Ordinal));
-        Assert.True(decl >= 0, $"'{signature}' is no longer declared in FileSupport.cs.");
+        Assert.True(decl >= 0, $"'{signature}' is no longer declared in HostFile.cs.");
         var code = new System.Text.StringBuilder();
         for (int i = decl; i < lines.Length; i++)
         {
@@ -636,7 +636,7 @@ public sealed class SharedReadCoherenceDriftTests
             + string.Join("\n  ", writes));
         Assert.Contains("RecordLocksSetUnder(posture, sharing)", writes[0], StringComparison.Ordinal);   // kb/Work PB3372
         // The state itself is UNCONDITIONAL — a clause-less connector on a shared physical file still has to
-        // see a sibling's release (kb/Work PB753). If this ever becomes a ternary again the reach is lost.
+        // see a sibling's release. If this ever becomes a ternary again the reach is lost.
         Assert.DoesNotContain("? st : null", writes[0], StringComparison.Ordinal);
     }
 }

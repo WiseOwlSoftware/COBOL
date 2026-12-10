@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SHAPE PIN FOR "WHICH KIND OF GROUP ITEM IS THIS?" (kb/Work PB392).
+/// ⛔ THE SHAPE PIN FOR "WHICH KIND OF GROUP ITEM IS THIS?".
 ///
 /// <para><b>Why this test exists.</b> ISO §2023:14.9.2.3 SR6 and §2023:14.9.44.3 SR6 name FOUR of the five group kinds —
 /// <i>"alphanumeric group items, national group items, variable-length groups, or strongly-typed group

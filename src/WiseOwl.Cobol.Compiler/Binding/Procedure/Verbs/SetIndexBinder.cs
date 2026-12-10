@@ -21,7 +21,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// <see cref="BoundSetTo"/>.</summary>
     internal BoundStatement BindIndexAssignment(Core.DataReferenceContext[] recvs, SetSender sender, Core.ArithmeticExpressionContext amount)
     {
-        // §2023:14.9.39.3 SR2 — the sending alternative, classified ONCE for every receiver (kb/Work PB212).
+        // §2023:14.9.39.3 SR2 — the sending alternative, classified ONCE for every receiver.
         if (IndexAssignmentSenderOf(recvs, sender) is not { } alternative) return BoundRejected.Reported(ctx.Edition);
         GateCobol85IndexAmount(amount, upDown: false);
         var targets = new List<BoundSetTarget>();
@@ -35,7 +35,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         if (!admitted) return BoundRejected.Reported(ctx.Edition);
         // §2023:14.9.39.4 GR2: "item identification of the data item referenced by identifier-1 is done immediately before the
         // value of that data item is changed", so SetEmitter places an object-property receiver's accessors around ITS
-        // store (kb/Work PB2078): `SET IX, BAL OF AR(IX) TO 2` reaches AR(2).
+        // store: `SET IX, BAL OF AR(IX) TO 2` reaches AR(2).
         ctx.Data.Procedure.ClaimInterleavedReceiver(targets.OfType<SetPlaceTarget>().Select(t => t.Place));
         return new BoundSetTo(targets, FormatOneValueOf(sender, amount),
             alternative is IndexAssignmentSender.ArithmeticExpression);
@@ -69,7 +69,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// arithmetic-expression-1 unable to be a single data item. What SR2 DOES refuse is a bare identifier that
     /// is neither of class index nor numeric: it is no alternative of the brace. That refusal is written HERE, in
     /// SR2's own words, rather than left to the §2023:8.8.1.1 arithmetic screen to reach incidentally.</para>
-    /// <para>⛔ A SENDER IS CLASSIFIED BY ITS CLASS, NOT BY HOW IT IS WRITTEN (kb/Work PB1399). identifier-2 is "a data
+    /// <para>⛔ A SENDER IS CLASSIFIED BY ITS CLASS, NOT BY HOW IT IS WRITTEN. identifier-2 is "a data
     /// item of class index" (§2023:14.9.39.3 SR2) and §2023:8.4.3.1.3 SR1 lets it be any identifier format, so an INDEX
     /// FUNCTION — §2023:15.2 GR6: "These are of the class and category index" — is identifier-2 exactly as an index data
     /// item is. The classifier used to return <see cref="IndexAssignmentSender.ArithmeticExpression"/> for every
@@ -126,7 +126,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         bool indexReceiver = (OperandClassScreen.ClassesOf(p) & OperandClasses.IndexDataItem) != 0;
         // The rule each pairing breaks, per edition (§1985:VI.6.23.4 GR5's table names the general rule of each "No": an index data
         // item receiver is GR3b's, an integer data item receiver GR3c's); a later edition's wording is one more Cite argument.
-        // COBOL-2002 and COBOL-2014 word SR3 and SR4 as 2023 does, under their own locators (kb/Work PB5978).
+        // COBOL-2002 and COBOL-2014 word SR3 and SR4 as 2023 does, under their own locators.
         const string sr3 = ": \"If identifier-1 references a data item of class index, arithmetic-expression-1 shall not be specified\"";
         const string sr4 = ": \"If identifier-1 references a numeric data item, index-name-2 shall be specified\"";
         (string Later, string Y1985, string Y2002, string Y2014)? rule = (indexReceiver, sender) switch
@@ -151,7 +151,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     }
 
     /// <summary><c>SET index-name… {UP|DOWN} BY amount</c> (ISO §2023:14.9.39 Format 2), with Formats 10 and 14
-    /// sharing the same grammar shape — selected from the WHOLE receiving list (kb/Work PB449).
+    /// sharing the same grammar shape — selected from the WHOLE receiving list.
     /// <para>⛔ FORMAT 2's RECEIVING BRACE IS <c>{ index-name-3 } …</c>, AND THAT IS THE WHOLE LIST: §2023:14.9.39.2
     /// prints no <c>identifier</c> alternative for it and §2023:14.9.39.4 GR4 is written "For each occurrence of
     /// index-name-3". So the three UP/DOWN formats between them admit an index-name, a data-pointer (SR23) and a
@@ -188,7 +188,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         return new BoundSetUpDown(targets, host.Expr.BindIndexWindowExpr(amount), down);
     }
 
-    /// <summary>⛔ THE X3.23-1985 SENDING OPERANDS OF FORMATS 1 AND 2 (kb/Work PB5074). §1985:VI.6.23.2 prints Format 1's
+    /// <summary>⛔ THE X3.23-1985 SENDING OPERANDS OF FORMATS 1 AND 2. §1985:VI.6.23.2 prints Format 1's
     /// sender as <c>{ index-name-2 | identifier-2 | integer-1 }</c> and Format 2's amount as <c>{ identifier-3 | integer-2 }</c>,
     /// held to §1985:VI.6.23.3 SR2 ("Identifier-1 and identifier-2 must each reference an index data item or an elementary
     /// item described as an integer"), SR3 ("Identifier-3 must reference an elementary numeric integer") and SR4
@@ -196,7 +196,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// unless explicitly allowed". ISO/IEC 1989:2002 prints arithmetic-expression-1 and arithmetic-expression-2 in those
     /// positions (14.8.35.1), so any other operand, a non-integer literal or item, a zero or negative integer-1, an
     /// expression, is the 2002 form: row <c>set-arithmetic-expression-2002</c>, or <c>set-up-down-index-amount-2002</c> for an
-    /// index-name or index data item as Format 2's amount (kb/Work PB5593), asked once per statement, after the
+    /// index-name or index data item as Format 2's amount, asked once per statement, after the
     /// format is selected (a statement no format admits is refused already).</summary>
     internal void GateCobol85IndexAmount(Core.ArithmeticExpressionContext amount, bool upDown)
     {
@@ -221,7 +221,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
             return Cobol85OperandForms.IsInteger(unary, upDown ? Cobol85IntegerSign.Any : Cobol85IntegerSign.Positive)
                 ? null : Constructs.SetArithmeticExpression2002;
         // §1985:VI.6.23.3 SR3 — "Identifier-3 must reference an elementary numeric integer": an index-name and an index
-        // data item are neither (kb/Work PB5421). Format 1's sender admits an index-name (the index-name-2 brace) and an index data
+        // data item are neither. Format 1's sender admits an index-name (the index-name-2 brace) and an index data
         // item (identifier-2, SR2), so only the UP/DOWN amount asks.
         if (upDown && fmt.KindOf(dref) is SetOperandKind.IndexName or SetOperandKind.IndexDataItem)
             return Constructs.SetUpDownIndexAmount2002;
@@ -233,7 +233,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// resolvable data item (an index data item or an integer item — the emitter dispatches on its usage).
     /// <para>It applies NO class screen, and that is deliberate: it is shared with PERFORM VARYING's induction
     /// variable, whose class rule is a different one (§2023:14.9.28.3 SR2). Each caller asks the ONE operand-class
-    /// screen for its OWN position — <see cref="BindIndexAssignment"/> for §2023:14.9.39.3 SR1 (kb/Work PB212), the varying
+    /// screen for its OWN position — <see cref="BindIndexAssignment"/> for §2023:14.9.39.3 SR1, the varying
     /// phrase for §2023:14.9.28.3 SR2 / SR5 a). The FORMAT question is not carried here either —
     /// <see cref="SetFormatSelection"/> has already established that every receiver belongs to Format 1's or
     /// Format 2's brace.</para></summary>

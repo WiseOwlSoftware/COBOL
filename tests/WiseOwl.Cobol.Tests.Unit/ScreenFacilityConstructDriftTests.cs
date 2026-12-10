@@ -16,8 +16,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The Annex A.4.2 (screen handling) REFUSAL, held from the three directions a negative golden cannot reach
-/// (kb/Work PB260).
+/// The Annex A.4.2 (screen handling) REFUSAL, held from the three directions a negative golden cannot reach.
+///
 ///
 /// <para>The negative corpus proves that each declined construct DRAWS its named diagnostic. It cannot prove
 /// (a) that every clause the grammar admits HAS a name — a clause added to <c>CobolScreen.g4</c> with no
@@ -272,7 +272,7 @@ public sealed class ScreenFacilityConstructDriftTests
         Assert.False(Has(errors, "COBOL1560"));
     }
 
-    // ══ THE SCREEN SURFACE'S OWN WORDS (kb/Work PB301) ═══════════════════════════════════════════════════════
+    // ══ THE SCREEN SURFACE'S OWN WORDS ═══════════════════════════════════════════════════════
     //
     // ⛔ THE POPULATION IS DERIVED FROM THE GRAMMAR, NEVER LISTED. This used to be eight `[InlineData]` rows
     // naming five words at two editions — a selector that was evidence about the five it named and silent about
@@ -348,7 +348,7 @@ public sealed class ScreenFacilityConstructDriftTests
         from edition in new[] { 85, 2002, 2014, 2023 }
         select new object[] { word, edition };
 
-    /// <summary>⛔ THE SCREEN ENTRY'S NAME SLOT IS THE DATA ENTRY'S (kb/Work PB4890). ISO §2023:13.17.2 prints
+    /// <summary>⛔ THE SCREEN ENTRY'S NAME SLOT IS THE DATA ENTRY'S. ISO §2023:13.17.2 prints
     /// <c>level-number [ entry-name-clause ]</c>, and the entry-name clause is §2023:13.18.20, the rule the data and report
     /// group description entries read too, so a word §2023:8.9 reserves draws the same COBOL0901 there as in WORKING-STORAGE
     /// (§2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words or system-names"). The screen arm had a

@@ -193,7 +193,7 @@ public abstract class CobolObject
 
     /// <summary>The file registry of the RUN UNIT that created this object — the registry its instance files were
     /// registered in, captured on the constructing thread when the first one is tracked. The finalizer enqueues
-    /// its closes HERE (kb/Work PB1532): it runs on the GC finalizer thread, where the ambient
+    /// its closes HERE: it runs on the GC finalizer thread, where the ambient
     /// <see cref="RunUnit.Current"/> (an <see cref="System.Threading.AsyncLocal{T}"/>) is empty, so resolving the
     /// registry there reached a fresh ORPHAN run unit whose queue nothing drains, and the file stayed open until
     /// run-unit termination (a later OPEN OUTPUT of the same physical file: status 61).</summary>
@@ -225,7 +225,7 @@ public abstract class CobolObject
     /// object owns. This runs on the GC finalizer THREAD, so it must NOT touch the single-thread file registries
     /// directly — it only ENQUEUES each key on the OWNING run unit's registry (<see cref="__instFilesOwner"/>;
     /// <see cref="FileRegistry.EnqueueInstanceClose"/>, lock-free), never on whatever run unit the finalizer thread
-    /// happens to resolve (kb/Work PB1532). The mutator thread performs the actual close when it next drains, at
+    /// happens to resolve. The mutator thread performs the actual close when it next drains, at
     /// its next OPEN or at run-unit termination (§2023:9.1.4's NOTE licenses this GC-deferred timing). Reached only for
     /// file-owning objects (see the ctor's SuppressFinalize).</summary>
     ~CobolObject()

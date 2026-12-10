@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of session_probe.py (kb/Work PB5939): the sections run at once and print in the list's order, a failing section
+"""Cases of session_probe.py: the sections run at once and print in the list's order, a failing section
 says UNREAD without costing the others theirs, and a GitHub timestamp reads as the sequential probe printed it.
 Run: python scripts/self_tests.py --only scripts/selftests/session_probe/test_session_probe.py"""
 from __future__ import annotations
@@ -40,7 +40,7 @@ def _merge_queue_with(protection: str) -> list[str]:
 
 
 def case_protection_without_required_checks_is_drift_not_unread(expect) -> None:
-    # GitHub omits required_status_checks when none are enabled (kb/Work PB5939 review R1-1): that is the DRIFTED alarm
+    # GitHub omits required_status_checks when none are enabled: that is the DRIFTED alarm
     # with contexts=[], as the pwsh probe printed it, never the "did not parse" line.
     got = _merge_queue_with('{"enforce_admins": {"enabled": true}}')
     expect("an absent required_status_checks is the DRIFTED alarm", len(got) == 1 and "DRIFTED" in got[-1]

@@ -32,7 +32,9 @@
       "tests/_shared/TestRepo.cs|$\"repo root not found above '{AppContext.BaseDirectory}' — looked for a directory holding \"": "TestRepo.Locate's refusal: the message NAMES the directory the walk started from, as text; nothing is read",
       "tests/_shared/HostLoad.cs|string.IsNullOrEmpty(workingDirectory) ? Environment.CurrentDirectory : workingDirectory;": "HostLoad.RunDirectory: the directory a load report NAMES when the caller gave none, as text; nothing is read",
       "tests/_shared/HostLoad.cs|string[] fields = File.ReadAllText(\"/proc/loadavg\").Split(' ', StringSplitOptions.RemoveEmptyEntries);": "the Linux kernel's load counters (/proc), outside the repository: a host observation, no input",
-      "tests/_shared/HostLoad.cs|using var reader = new StreamReader(\"/proc/stat\");": "the Linux kernel's CPU counters (/proc), outside the repository: a host observation, no input"
+      "tests/_shared/HostLoad.cs|using var reader = new StreamReader(\"/proc/stat\");": "the Linux kernel's CPU counters (/proc), outside the repository: a host observation, no input",
+      "tests/_shared/HungChildStacks.cs|else if (Directory.Exists(\"/proc\"))": "the Linux kernel's process table (/proc), outside the repository: names the descendants of a hung child to read their stacks, a host observation, no input",
+      "tests/_shared/HungChildStacks.cs|foreach (string dir in Directory.EnumerateDirectories(\"/proc\"))": "the Linux kernel's process table (/proc), outside the repository: names the descendants of a hung child to read their stacks, a host observation, no input"
     }
   },
   "preflight": {

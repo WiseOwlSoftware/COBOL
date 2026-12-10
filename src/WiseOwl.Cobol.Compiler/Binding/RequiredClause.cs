@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>ONE clause that a §2023:12.4.5.1 general format prints with NO bracket around it, so every entry of that
-/// format shall specify it (kb/Work PB4236). The figure notes state the reading: "No choice indicators appear
+/// format shall specify it. The figure notes state the reading: "No choice indicators appear
 /// anywhere in this figure — every stacked group is a plain brace (exactly one) or a plain bracket (zero or
 /// one)". ASSIGN is such a clause in all four formats; the prime RECORD KEY is one in Format 1.</summary>
 /// <param name="Face">The clause as a diagnostic names it, and as the diagram opens its line — the ONLY spelling

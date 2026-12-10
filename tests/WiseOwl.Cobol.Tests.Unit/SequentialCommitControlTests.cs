@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
-using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -810,7 +810,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     [MemberData(nameof(KeptHolds))]
     public void An_open_or_delete_file_refused_by_what_this_run_unit_holds_is_not_waited_for(FileSharing kept, bool replaced)
     {
-        // §2023:14.7.9.3 GR3 waits for a holder that can release (kb/Work PB1163); what a CLOSE under commit control kept stands until
+        // §2023:14.7.9.3 GR3 waits for a holder that can release; what a CLOSE under commit control kept stands until
         // the COMMIT or ROLLBACK (§2023:14.9.7.4 GR4), and the run unit's own transaction until its end, so neither releases while
         // another connector's statement of the same run unit waits: RETRY FOREVER on the OPEN lands '61' at once (§2023:9.1.13.9 GR1),
         // on the DELETE FILE '62' (§2023:9.1.13.9 GR2) — DOC-A.1-109's file-conflict rule — and only the COMMIT lets them succeed.
@@ -864,7 +864,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         // §2023:9.1.13.6 GR6b: "insufficient authority exists to access the file" ('37'; §2023:14.9.10.4 GR16 for the DELETE FILE). The
         // entry step cannot tell whether a transaction lives on the file, and no holder is known to conflict, so the answer is
         // the missing authority, never a '61' or '62' sharing conflict; the file is unaffected (§2023:14.9.27.4 GR25). An OPEN INPUT
-        // runs the entry step too (kb/Work PB4097): a dead run unit's rewrite is rolled back before any reader meets it
+        // runs the entry step too: a dead run unit's rewrite is rolled back before any reader meets it
         // (§2023:9.1.18.5), and a reader that cannot list the lock directory cannot tell that none stands.
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
@@ -1320,7 +1320,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 }
 
-/// <summary>The fault sweeps of the rows that first write, rewrite and capture (kb/Work PB4325): each sweep runs its
+/// <summary>The fault sweeps of the rows that first write, rewrite and capture: each sweep runs its
 /// program fault-free and under every fault at every operation of the medium, about 2 to 5 s each, so the sweeps are three
 /// classes that run in parallel.</summary>
 [Trait("Host", "ReFS")]
@@ -1369,7 +1369,7 @@ public sealed class SequentialCommitControlSweepATests : SequentialCommitControl
         });
 }
 
-/// <summary>The fault sweeps of the rows that append, create and delete (kb/Work PB4325); see
+/// <summary>The fault sweeps of the rows that append, create and delete; see
 /// <see cref="SequentialCommitControlSweepATests"/>.</summary>
 [Trait("Host", "ReFS")]
 public sealed class SequentialCommitControlSweepBTests : SequentialCommitControlHarness

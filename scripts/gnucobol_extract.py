@@ -7,7 +7,7 @@ Plan §11 A4 / PHASE-14 Step 13 — the EXTERNAL DIFFERENTIAL CORPUS.
 This script is OURS and is committed; the corpus it reads is NOT and lives in the git-ignored
 `tests/external/gnucobol/`. Extracted case text is written ONLY under that ignored tree (or held in memory).
 
-WHERE THE LINE SITS (owner decision 2026-07-19): never emit their COBOL test SOURCE or their EXPECTED
+WHERE THE LINE SITS (owner decision): never emit their COBOL test SOURCE or their EXPECTED
 OUTPUT/diagnostic text into a committed file — that is the substantial expressive content. Short factual
 group TITLES and KEYWORDS are citable identification (the nominative use any write-up describing the suite
 would make) and MAY appear in our committed reports and ledger, which is what makes them usable for triage.
@@ -174,19 +174,19 @@ def parse_file(path: str) -> list[Group]:
     return groups
 
 
-# ── THE ONE EXTERNAL-CORPUS POPULATION (PB209) ────────────────────────────────────────────────────────────
+# ── THE ONE EXTERNAL-CORPUS POPULATION ────────────────────────────────────────────────────────────
 #
-# ⛔ WHY THIS SECTION EXISTS. Until 2026-08-31 the differential defined "the corpus" INSIDE its own worker
-# (`run_case` re-derived "has a COBOL member AND has a compile check" inline), while every reachability sweep
-# defined it with a `find … -name '*.cob'` over `tests/external/gnucobol/`. Those two definitions disagree by
+# ⛔ WHY THIS SECTION EXISTS. The differential must not define "the corpus" INSIDE its own worker
+# (`run_case` re-deriving "has a COBOL member AND has a compile check" inline) while a reachability sweep
+# defines it with a `find … -name '*.cob'` over `tests/external/gnucobol/`. Those two definitions disagree by
 # three orders of magnitude: the whole external tree holds 75 files of which exactly TWO are `.cob`, because
-# the 1,323 programs live as `AT_DATA` heredocs inside the `.at` wrappers this module parses. A wave therefore
-# proved a shape ABSENT from a corpus the gate then found it in — twice, and one of the cases is titled
-# "REDEFINES: with OCCURS" (PB209; §2023:13.18.44.3 SR5 s.1 / §2023:13.18.63.3 SR13 s.2).
+# the 1,323 programs live as `AT_DATA` heredocs inside the `.at` wrappers this module parses. A sweep would
+# prove a shape ABSENT from a corpus in which the gate then finds it; one such case is titled
+# "REDEFINES: with OCCURS" (§2023:13.18.44.3 SR5 s.1 / §2023:13.18.63.3 SR13 s.2).
 #
 # So the population is defined ONCE, here, and BOTH readers call it: `gnucobol_differential.py` for the cases
-# it compiles, `corpus_sweep.py` for the programs it greps. A sweep over "the corpus" now mechanically includes
-# the extracted programs, and `corpus_sweep.py --self-test` fails if the two ever diverge again.
+# it compiles, `corpus_sweep.py` for the programs it greps. A sweep over "the corpus" mechanically includes
+# the extracted programs, and `corpus_sweep.py --self-test` fails if the two diverge.
 #
 # The canonical currency is the `asdict(Group)` DICT, not the dataclass: the differential ships groups across a
 # ProcessPoolExecutor, so they have to be picklable plain data anyway, and one shape means the predicate below

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY PARSER RULE NAME IS DEFINED IN EXACTLY ONE GRAMMAR FILE (kb/Work PB2292). <c>CobolParserCore.g4</c> imports
+/// ⛔ EVERY PARSER RULE NAME IS DEFINED IN EXACTLY ONE GRAMMAR FILE. <c>CobolParserCore.g4</c> imports
 /// the <c>Core/*.g4</c> fragments, and when two imported grammars define the same rule ANTLR keeps the FIRST definition
 /// it finds and drops the other without a diagnostic. So a duplicated name is never two rules: it is one rule chosen
 /// by the import order. <c>className</c> was defined in <c>CobolExpressions.g4</c> (the class-condition operand) and in

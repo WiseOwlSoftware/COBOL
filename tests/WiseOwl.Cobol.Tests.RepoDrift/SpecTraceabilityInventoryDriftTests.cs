@@ -69,7 +69,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 public sealed class SpecTraceabilityInventoryDriftTests
 {
     /// <summary>The test sources a <c>unit:</c>, <c>repo-drift:</c>, <c>conformance-test:</c> or <c>characterization:</c> test-ref resolves
-    /// against (kb/Work PB3814): the COMMITTED tests, never a walk of <c>tests/</c> from the file system, which enters
+    /// against: the COMMITTED tests, never a walk of <c>tests/</c> from the file system, which enters
     /// every running test host's <c>bin/</c> and <c>obj/</c> and met a delete-pending sidecar-lock directory there.</summary>
     private static readonly TreeScope TestSources = new(Under: ["tests/"], Kinds: [".cs"]);
 
@@ -79,14 +79,14 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// that moved there with the lexer's <c>@members</c>, kb/Work PB2726: moved, not deleted).</summary>
     private static readonly TreeScope GrammarSources = new(Under: ["src/WiseOwl.Cobol.Frontend/Grammar/", "src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs", "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs"], Kinds: [".g4", ".cs"]);
 
-    /// <summary>The compiler's C# sources: the population the two resolvers' declared names are compared over (kb/Work PB5863).</summary>
+    /// <summary>The compiler's C# sources: the population the two resolvers' declared names are compared over.</summary>
     private static readonly TreeScope CompilerSources = new(Under: ["src/"], Kinds: [".cs"]);
 
     // ── the artifacts under test ─────────────────────────────────────────────────────────────────────
 
     /// <summary>A row of the view (<see cref="TraceabilityInventory.Row"/>, the one row type) with <paramref name="State"/>:
     /// the state the OTHER engine computed for it (the Python view's, <c>inventory_view.py --states</c>; a fabricated row's
-    /// is what that engine would say). No state is stored anywhere (kb/Work PB4992), so this engine's own is always
+    /// is what that engine would say). No state is stored anywhere, so this engine's own is always
     /// <see cref="DerivedState"/>.</summary>
     private sealed record Judged(TraceabilityInventory.Row Row, string State);
 
@@ -157,7 +157,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         bool EditionsRunThroughLast,
         Regex CodeLocationPattern,
         string CodeLocationSeparator,
-        //: The schema's `notes.retired-witness-mark` (kb/Work PB762): where a row's PROSE ends and the history the
+        //: The schema's `notes.retired-witness-mark`: where a row's PROSE ends and the history the
         //: writer appended begins. The writer (record_verdicts.py) reads the same spelling.
         string RetiredWitnessMark,
         string TestRefSeparator,
@@ -178,10 +178,10 @@ public sealed class SpecTraceabilityInventoryDriftTests
         //: the object from the JSON closes the door in both engines at once.
         DerivationRule? Derivation,
         //: Every held edition's catalog, rule-id → (its edition's year, its text): the arms that read a catalog read the
-        //: row's OWN edition's (kb/Work PB5374). Twin of `inventory_schema.Schema.catalog`.
+        //: row's OWN edition's. Twin of `inventory_schema.Schema.catalog`.
         IReadOnlyDictionary<string, (int Year, string Text)> Catalog,
         //: The schema's `next` kind whose verdict is its CHAIN's (`chained`: KEPT): an older row of that kind has the state of
-        //: the rules it carries into (kb/Work PB4994). Twin of `inventory_schema.Schema.next.chained`.
+        //: the rules it carries into. Twin of `inventory_schema.Schema.next.chained`.
         string ChainedKind);
 
     private static string Str(JsonElement e, string name) =>
@@ -1054,7 +1054,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>A row that names the screen-handling module, Annex A.4.2 (ACCEPT and DISPLAY screen handling), in its notes.
-    /// A module's rows are the rows whose adjudication says they hang off it (kb/Work PB3319).</summary>
+    /// A module's rows are the rows whose adjudication says they hang off it.</summary>
     private static readonly Regex ScreenModuleNote = new(@"\bA\.4\.2\b", RegexOptions.Compiled);
 
     /// <summary>
@@ -1109,7 +1109,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// legitimately anchored in the string that carries it), and <see cref="Paths"/> is every DECLARED name of a
     /// type, namespace or member (method, constructor, property, indexer, event, field, enum member, delegate,
     /// local function, record-positional parameter) in every suffix of its qualified path —
-    /// <c>N.Live.Run</c> is <c>Run</c>, <c>Live.Run</c> and <c>N.Live.Run</c> (kb/Work PB3278). Built once per file
+    /// <c>N.Live.Run</c> is <c>Run</c>, <c>Live.Run</c> and <c>N.Live.Run</c>. Built once per file
     /// per process.
     /// </summary>
     private sealed record CSharpSymbols(string Code, HashSet<string> Paths);
@@ -1159,7 +1159,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     };
 
     /// <summary>
-    /// ⛔ THE ONE PREDICATE for "this <c>#Symbol</c> still exists in that file" (kb/Work PB762), asked of a row's
+    /// ⛔ THE ONE PREDICATE for "this <c>#Symbol</c> still exists in that file", asked of a row's
     /// <c>code-location</c> and of a <c>path#Symbol</c> spelling in its <c>notes</c> alike. A symbol, not a line
     /// number: it survives every edit that does not delete the thing it names, which is the only event this gate
     /// should go red for. In a C# file a SIMPLE name must be in the file's CODE (<see cref="CSharpSymbols.Code"/>: its
@@ -1187,7 +1187,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>The file kinds that are DOCUMENTS (<c>tests/doc-facts/inventory-anchor-kinds.json</c>): an anchor into one
     /// (<c>docs/CONFORMANCE.md#DOC-A.1-n</c>, today) is resolved by <c>scripts/docchecks/inventory.py</c>, because no compiler (citation-audit: example)
-    /// test opens a Markdown file (kb/Work PB4453). An anchor into any other file is resolved here.</summary>
+    /// test opens a Markdown file. An anchor into any other file is resolved here.</summary>
     private static readonly Lazy<string[]> DocumentKinds = new(() =>
         [.. DocFacts.Load("inventory-anchor-kinds.json").GetProperty("documentKinds").EnumerateArray().Select(e => e.GetString()!)]);
 
@@ -1210,8 +1210,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
                 string[] parts = loc.Split('#', 2);
                 string file = Path.Combine(root, parts[0].Replace('/', Path.DirectorySeparatorChar));
                 // A DOCUMENT's location, its file included, is docchecks/inventory.py's to resolve: the conformance
-                // statement is a rendered view whose file a fresh checkout lacks (kb/Work PB5430), and its sources are
-                // Markdown no compiler test opens (kb/Work PB4453).
+                // statement is a rendered view whose file a fresh checkout lacks, and its sources are
+                // Markdown no compiler test opens.
                 if (!ResolvedHere(file)) continue;
                 if (!File.Exists(file))
                 {
@@ -1240,7 +1240,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// Every <c>path#Symbol</c> spelling in a row's PROSE that no longer resolves (kb/Work PB762). The writer
+    /// Every <c>path#Symbol</c> spelling in a row's PROSE that no longer resolves. The writer
     /// appends a retired witness to the notes behind a mark (<see cref="ProseOf"/>), and that history may name a
     /// symbol that is gone; the prose above it is what a reader takes for the present state of the code.
     /// </summary>
@@ -1273,7 +1273,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>
     /// Every row whose PROSE names a grammar rule that some row's retirement mark records as retired and that
-    /// no grammar file declares any more (kb/Work PB3848). The writer's side of kb/Work PB762 is per ROW: retiring a
+    /// no grammar file declares any more. The writer's side of kb/Work PB762 is per ROW: retiring a
     /// witness obliges the prose of the row that CITED it, and a grammar restructure that deletes a rule retires
     /// the witnesses of the rows that cited the rule and nothing else, so another row's prose that described the
     /// mechanism through the same rule kept naming it — ten rows named the three per-statement phrase rules
@@ -1391,8 +1391,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// <c>state</c> is DERIVED from the verdict and its evidence, by two engines that read one schema, and stored nowhere
-    /// (kb/Work PB4992): every rule's state as this engine computes it is the state the Python view computes, and the two
+    /// <c>state</c> is DERIVED from the verdict and its evidence, by two engines that read one schema, and stored nowhere:
+    /// every rule's state as this engine computes it is the state the Python view computes, and the two
     /// views hold the same rules. This is the test that makes the burn-down honest: an evaluator that drifted from its
     /// twin, or a join that lost a rule, turns it red instead of quietly moving the GAP count.
     /// </summary>
@@ -1647,7 +1647,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// stands for". This is where that cost is charged continuously, as the register, the catalog and the spec
     /// change underneath a determination recorded sessions ago.
     /// </remarks>
-    /// <para>⛔ EVERY HELD EDITION'S ROWS (kb/Work PB5374): each against its own edition's catalog, and a §8 row that no
+    /// <para>⛔ EVERY HELD EDITION'S ROWS: each against its own edition's catalog, and a §8 row that no
     /// row of any held edition claims is refused, since a derivation on a row of an edition this test did not open would
     /// otherwise be SKIPPED — never checked, and never reported.</para>
     [Fact]
@@ -1711,7 +1711,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             // partition the media; every connector answers non-unit, forced by §2023:9.1.13.2 GR6; kb/Work PB317).
             // GR-14.9.20.4-9 and GR-14.9.28.4-2: the MECHANICAL undefined-A.2 arm — Annex A.2 items 20
             // (INITIALIZE onto overlapping storage) and 37 (overlapping PERFORM ranges) resolve to exactly these
-            // rule-ids, so no expected value exists to test for (kb/Work PB370).
+            // rule-ids, so no expected value exists to test for.
             "GR-14.9.27.4-12", "GR-14.9.20.4-9", "GR-14.9.28.4-2",
             // ⚙ The THIRTEENTH, added deliberately (kb/Work PB245, wave 40, 2026-09-19) — and it is the first
             // whose vacuity is the STANDARD'S rather than this implementation's. RV-15.4.1-4 is §2023:15.4.1 NOTE 1
@@ -1825,7 +1825,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             // records of tests/version-matrix/derivation-refutations/lineage-reads-1985-s-101.jsonl.
             "1985-GR-IV.4.1-p2", "1985-SR-IV.4.1-p3",
             // ⚙ Fifty-nine more, added deliberately (kb/Work PB5453 and decision PB6003, signature `claude: 2026-11-21`): the
-            // §1985:III.2 glossary rows the 85w mint added (kb/Work PB5452), read in slices g-01..g-07 and g-99, each written by
+            // §1985:III.2 glossary rows the 85w mint added, read in slices g-01..g-07 and g-99, each written by
             // `audit_batch.py derivation-batch` on the UPHELD record of its slice's derivation refuter
             // (tests/version-matrix/derivation-refutations/lineage-reads-1985-g-NN.jsonl); five of them (p91, p196, p198, p200, p220) on the informative arm
             // (kb/Work PB6012).
@@ -1864,7 +1864,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         ];
 
         var s = LoadSchema();
-        // EVERY held edition's rows (kb/Work PB5374), each in its state AT its edition (kb/Work PB5822: a chained row closed
+        // EVERY held edition's rows, each in its state AT its edition (kb/Work PB5822: a chained row closed
         // on a derivation of its own is OK only through its chain, which DerivedState alone never reads).
         var closed = TraceabilityInventory.Editions.SelectMany(e => StatesOf(e, s).Values)
             .Where(x => x.Row.Derivation.Trim().Length > 0 && x.State == "OK")
@@ -2051,7 +2051,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// ⛔ THE CROSS-LANGUAGE PARITY GATE OF THE RESOLVER (kb/Work PB5863). A code read
+    /// ⛔ THE CROSS-LANGUAGE PARITY GATE OF THE RESOLVER. A code read
     /// (<c>tests/version-matrix/code-reads-&lt;year&gt;/</c>) is evidence AT ITS PIN: <c>scripts/spec/code_reads.py</c>
     /// validates its <c>code-location</c> once, at its import, against the tree of the commit it was read at, and lists a
     /// read whose code has MOVED since as owed a re-read; the tree moving is never a red of this gate. Those questions are
@@ -2107,7 +2107,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// The planted cases above measure the rule; this measures the population (kb/Work PB5863): for EVERY tracked C# file
+    /// The planted cases above measure the rule; this measures the population: for EVERY tracked C# file
     /// under <c>src/</c>, the names the Python engine finds declared (<c>code_location.csharp_symbols</c>) and the words
     /// of its code are the ones Roslyn gives (<see cref="CSharpSymbolsOf"/>), compared as one digest per file. A C# form
     /// the Python lexer or declaration reader mishandles shows up here on the first file that uses it, never as a code
@@ -2171,11 +2171,11 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// Every <c>path#Symbol</c> spelling in a row's PROSE still resolves (kb/Work PB762). The prose is the field a
+    /// Every <c>path#Symbol</c> spelling in a row's PROSE still resolves. The prose is the field a
     /// reader opens to learn why a row has its verdict, and it was the one adjudicated field no gate ever read, so a
     /// landing that renamed a method re-pointed <c>code-location</c> (a gate makes it) and left the prose narrating
     /// the dead name. A symbol retired on purpose sits behind a retired-witness mark and is exempt. EVERY held edition's
-    /// store is read, as <see cref="EveryCodeLocation_ResolvesInTheTree"/> reads them (kb/Work PB6066): the older editions'
+    /// store is read, as <see cref="EveryCodeLocation_ResolvesInTheTree"/> reads them: the older editions'
     /// notes name the same tree, and a rename breaks their spellings exactly as it breaks the 2023 store's.
     /// </summary>
     [Fact]
@@ -2187,7 +2187,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// No row's PROSE names a grammar rule that a retirement mark records as deleted (kb/Work PB3848): the
+    /// No row's PROSE names a grammar rule that a retirement mark records as deleted: the
     /// cross-row half of the rule <see cref="EveryNotesLocation_ResolvesInTheTree"/> and the writer's retirement
     /// check enforce per row. See <see cref="RetiredGrammarRulesNamedInProse"/>.
     /// </summary>
@@ -2243,7 +2243,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         // record a CONFORMS — only to CLOSE the row — which is what makes CONFORMS-but-untested expressible.)
         Assert.Single(MissingEvidence([Base("X-4") with { Verdict = "CONFORMS" }], s));
 
-        // An edition the compiler does not have, and each other shape the one spelling refuses (kb/Work PB3172):
+        // An edition the compiler does not have, and each other shape the one spelling refuses:
         // a spaced list, an out-of-order one, a doubled separator, a repeated edition; and since kb/Work PB3173
         // an empty field and a band that is not a run through 2023 (a gap, an early stop, a start edition
         // written alone). The one spelling of a run through 2023 passes.
@@ -2290,7 +2290,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             [Base("AR-15.7.3-3") with { Section = "15.7.3", Editions = "2014,2023" }], s, absOnly, _ => 2002,
             (_, _) => "Argument-1 shall be class alphabetic.", Abs2002, out _));
 
-        // A screen-module rule whose band starts before the screen facility (kb/Work PB3319): refused at 85, passed from
+        // A screen-module rule whose band starts before the screen facility: refused at 85, passed from
         // 2002; a CONFORMS row naming A.4.2 is a shared rule, and A.4.21 is not A.4.2.
         Assert.Contains("exists from 2002", Assert.Single(EarlyScreenModuleBands(
             [Base("X-5o") with { Verdict = "DOCUMENTED-NON-SUPPORT", Editions = "85,2002,2014,2023", Notes = "Annex A.4.2 is optional" }],
@@ -2319,7 +2319,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             [Covered("X-5d", "nist:IF128A; conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text")], s));
         Assert.Empty(BadStates([Covered("X-5e", "nist:IF128A; conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text")], s));
 
-        // ⛔ A KEPT rule's state is its CHAIN's, evaluated at its own edition (kb/Work PB4994): OK only when it carries into
+        // ⛔ A KEPT rule's state is its CHAIN's, evaluated at its own edition: OK only when it carries into
         // a rule, that rule is OK, and its band places the chain's test at the older edition; AND it carries a witness of
         // its own, a spec-derived test-ref (kb/Work PB5675: one rule for every older edition). Each way to fail is a GAP.
         var older = TraceabilityInventory.Editions[0];
@@ -2380,7 +2380,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
                 TestRef = "repo-drift:SpecTraceabilityInventoryDriftTests.EveryRuleState_AgreesWithThePythonView",
             }], s, root));
 
-        // ⛔ A SYMBOL IN A COMMENT IS NOT A SYMBOL (kb/Work PB762), and a row's prose is read too. Built in a scratch
+        // ⛔ A SYMBOL IN A COMMENT IS NOT A SYMBOL, and a row's prose is read too. Built in a scratch
         // tree so the fixture cannot rot with production code: `Live.cs` holds the symbols in its code and the same
         // kinds of name where the old whole-body word search would have found them.
         string fixture = ScratchDirectory.Create("pb762_");
@@ -2440,7 +2440,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             ScratchDirectory.Remove(fixture);
         }
 
-        // ⛔ A DELETED GRAMMAR RULE IS NAMED IN NO ROW'S PROSE (kb/Work PB3848). One row's mark records the rule as
+        // ⛔ A DELETED GRAMMAR RULE IS NAMED IN NO ROW'S PROSE. One row's mark records the rule as
         // retired; ANOTHER row's prose still describes the mechanism through it. Built from planted rows and planted
         // grammar text, so the fixture cannot rot with the production grammar.
         {

@@ -448,7 +448,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         var (okP, output, detailP) = EditionHarness.CompileAndRun(
             Program("01 T PIC X(8).", "    MOVE FUNCTION NUMVAL(\"1\") TO T.\n    DISPLAY T."), 2023, permissive: true);
         Assert.True(okP, detailP);
-        // ⛔ "1", NOT "1.000000" (kb/Work PB251). The permissive text is the item-92 LITERAL form of the value,
+        // ⛔ "1", NOT "1.000000". The permissive text is the item-92 LITERAL form of the value,
         // and NUMVAL's value is now the parsed value at its OWN scale in every arithmetic mode — §2023:15.67.4 RV1
         // fixes it ("The returned value is the numeric value represented by argument-1") with no mode
         // qualification, and §2023:15.4.1's implementor latitude reaches only a function whose definition does NOT
@@ -721,7 +721,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Convert_AnumNatAnum_RoundTrip_2023()
         // §2023:15.19.4 RV1/r3 — ANUM→NAT→ANUM round-trip returns the original character. The correspondence is the
-        // Annex A.1 item-33 TOTAL UTF-16 identity (PB59), so the round trip holds for EVERY character — the
+        // Annex A.1 item-33 TOTAL UTF-16 identity, so the round trip holds for EVERY character — the
         // wide leg (Š, U+0160) is the one the old Latin-1 cut substituted to '?', which is the whole point.
         => AssertSpec(Program("01 A PIC XX VALUE \"ZŠ\".\n           01 NR PIC N(2).\n           01 R PIC X(4).",
             "    MOVE FUNCTION CONVERT(A ANUM NAT) TO NR.\n    MOVE FUNCTION CONVERT(NR NAT ANUM) TO R.\n"
@@ -786,7 +786,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Convert_CharacterPathway_NeverSetsDataConversion_2023()
     {
-        // The character↔character pathway is the Annex A.1 item-33 TOTAL identity (PB59): a wide national
+        // The character↔character pathway is the Annex A.1 item-33 TOTAL identity: a wide national
         // character (Š, U+0160) IS translatable, so NO EC-DATA-CONVERSION is set even under enabled checking —
         // a POSITIVE assertion that the old '?'+EC arm is gone, not a blank-status accident (the value leg
         // proves the conversion really ran and carried the character).
@@ -961,7 +961,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     //    implementor usage latitude is SMALLEST-ALGEBRAIC's alone (§2023:15.83.3 AR4 / Annex A.1 item 180); §2023:15.43.3
     //    r2 / §2023:15.58.3 AR2-r3 bar only the STANDARD float usages under the OPPOSITE standard mode. The value is
     //    §2023:15.43.4 RV2's greatest finite magnitude of the carrier, negated for LOWEST (§2023:15.58.4 RV2). That value IS the
-    //    carrier's, exactly, so a COMP-2 resultant holds it under the implied TRUNCATION (kb/Work PB1196): the binary32
+    //    carrier's, exactly, so a COMP-2 resultant holds it under the implied TRUNCATION: the binary32
     //    extreme widens exactly and prints as the binary64 it is, −3.4028234663852886E+38 (−(2 − 2^−23) × 2^127). ──
 
     [Fact]
@@ -978,7 +978,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Algebraic_SmallestFloat_FoldsToCarrierSubnormal()
     {
-        // §2023:15.83.1/§2023:15.83.4 RV2 (kb/Work PB122): the smallest algebraic difference between two values the
+        // §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the
         // item can represent = the carrier's smallest positive subnormal — a FORMAT property, foldable like
         // 10^(−scale). binary64 → 2^−1074, binary32 → 2^−149 (each printed shortest-round-trip by the
         // COMP-2 receiver's own display). The old guard refused every float on the r4 native latitude with
@@ -994,7 +994,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Algebraic_SmallestStandardDecimalBarsStandardBinaryFloat_1516()
     {
-        // §2023:15.83.3 AR2 now reaches SMALLEST through the shared mode-aware float path (kb/Work PB122).
+        // §2023:15.83.3 AR2 now reaches SMALLEST through the shared mode-aware float path.
         var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(
             "IDENTIFICATION DIVISION.\nPROGRAM-ID. ALGSB.\nOPTIONS.\n    ARITHMETIC IS STANDARD-DECIMAL.\n"
             + "DATA DIVISION.\nWORKING-STORAGE SECTION.\n"
@@ -1096,7 +1096,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void IntegerOfFormattedDate_Ordinal_2014()
         // §2023:15.48.3 AR3 — argument-2 "shall be a DATA ITEM of the same type as argument-1"; a literal is not
-        // admitted (kb/Work PB58), so the date travels through an item.
+        // admitted, so the date travels through an item.
         => AssertSpec(Program("01 N PIC +9(9).\n01 D7 PIC X(7) VALUE \"2021167\".",
             "    MOVE FUNCTION INTEGER-OF-FORMATTED-DATE(\"YYYYDDD\", D7) TO N.\n    DISPLAY N.", "IOF"), "+000153569", 2014);
 
@@ -1309,7 +1309,7 @@ public sealed class IntrinsicFunctionDifferentialTests
                 DISPLAY FUNCTION SMALLEST-ALGEBRAIC(X-INT).
                 DISPLAY FUNCTION SMALLEST-ALGEBRAIC(X-FRAC).
                 DISPLAY FUNCTION SMALLEST-ALGEBRAIC(X-PSCL).
-            """), "000000001\n000000.001\n000000100", 2023);   // DISPLAY's device form of the value's own temporary (PB3514)
+            """), "000000001\n000000.001\n000000100", 2023);   // DISPLAY's device form of the value's own temporary
 
     [Fact]
     public void Concatenate_NotAnIsoFunction_1501()

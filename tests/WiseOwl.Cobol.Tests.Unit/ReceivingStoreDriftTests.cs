@@ -103,8 +103,8 @@ public sealed class ReceivingStoreDriftTests
         Assert.Contains("nameof(CobolBool.FromCharacters)", runtimeApi);
         string verbs(string f) => File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", f));
         // A storage-area store (a GR4 group move into an elementary item, a READ or RETURN into an elementary record area)
-        // converts the DECODED characters of a boolean item, display or national, in ONE place: StorageCharacters
-        // (kb/Work PB3697). It converts the characters the area decodes to, never the area's bytes (review R1-1 of PB3666:
+        // converts the DECODED characters of a boolean item, display or national, in ONE place: StorageCharacters.
+        // It converts the characters the area decodes to, never the area's bytes (review R1-1 of PB3666:
         // N"101" became three CJK characters); a USAGE BIT item is exempt, every bit pattern being valid.
         string home = verbs("ReceivingStore.cs");
         string storageCharacters = Between(home, "public static string StorageCharacters(", "private static string DecodedStorage(");
@@ -112,7 +112,7 @@ public sealed class ReceivingStoreDriftTests
         Assert.Contains("Category: PicCategory.Boolean, Usage: not Usage.Bit", storageCharacters);
         Assert.Contains("DecodedStorage(item, area, positions)", storageCharacters);
         // The representation decode and the pass-through test are one pair: the decoding arms are the complement of
-        // AreaHoldsCharacters, and the reference-modified arm asks the predicate rather than spelling it (kb/Work PB3698).
+        // AreaHoldsCharacters, and the reference-modified arm asks the predicate rather than spelling it.
         string decoded = Between(home, "private static string DecodedStorage(", "public static string ContentCharacters(");
         Assert.Contains("{ Usage: Usage.National }", decoded);
         Assert.Contains("{ Usage: Usage.Bit }", decoded);

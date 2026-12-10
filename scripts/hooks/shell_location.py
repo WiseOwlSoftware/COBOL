@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Where each command of a Bash or PowerShell tool call runs: the ONE parser of location changes the hooks share.
 
-kb/Work PB2599. A hook that asks "which tree does this command act on?" must follow the command line the way the shell
-does. Each hook used to carry its own partial parser: the former `fleet_active_build.py` honoured only a LEADING `cd <dir> &&`,
+A hook that asks "which tree does this command act on?" must follow the command line the way the shell
+does. A hook must not carry its own partial parser: one that honoured only a LEADING `cd <dir> &&`,
 `worktree_rm_allow.py` a bare `cd|Set-Location <dir>` prefix, `forbidden_commands.py` an unquoted `cd|Set-Location`
 anywhere, and the former `status_guard.py` none at all. So a PowerShell `Set-Location <worktree>; dotnet build` or a Bash
 `git worktree add … && cd <worktree> && dotnet build` was judged to run in the payload's cwd (the main checkout), and
-the build guard denied it while a main-tree fleet was live (2026-10-07/08, six denials in the operator's transcripts).
+the build guard would then deny it while a main-tree fleet is live.
 
 `steps(command, cwd, shell)` splits a tool call into its simple commands and gives each the directory it runs in,
 following every location change the two shells accept:
@@ -21,16 +21,16 @@ following every location change the two shells accept:
   Both         separators `&&`, `||`, `;`, `|` and newlines; a single `&` (Bash, and PowerShell 7's background
                operator after a command) ends an and-or list and runs THE WHOLE LIST in a background subshell or job,
                so no location change in that list persists: `cd X && a & b` runs `a` under X and `b` in the caller's
-               directory (kb/Work PB3095; the step after it carries the list's targets in `stranded`); quotes, escapes,
+               directory(the step after it carries the list's targets in `stranded`); quotes, escapes,
                comments, `$( … )`, `{ … }`, heredoc bodies and PowerShell here-strings never split a command; `~` is the home dir; a variable set earlier in the SAME call to a literal
                (`WT=/e/x`, `$wt = 'E:\\x'`) is substituted.
   cmd.exe      (a `cmd /c "…"` payload) `cd [/d] dir`, `chdir`, `pushd`, `popd`; `&` runs the next command after it.
 
-It is also the ONE model of a command line that every guard rule reads (kb/Work PB3198): a step's `text` and `words` are
+It is also the ONE model of a command line that every guard rule reads: a step's `text` and `words` are
 its command without the BODIES of the heredocs it introduces (a body is cut at its own delimiter line, never at the first
 `<<`, and a `<<` inside quotes or `$(( … ))` is no heredoc), the bodies ride beside it in `heredocs`, quoted text is one
 word, `expands` marks each word the shell expands at run time and `shell` names the shell that runs the step (a `cmd /c`
-payload's is cmd.exe; kb/Work PB5764), and `git_calls` reads every `git` invocation of a step (its global options, the directory its `-C` options name,
+payload's is cmd.exe), and `git_calls` reads every `git` invocation of a step (its global options, the directory its `-C` options name,
 its subcommand). EVERY place either shell takes a command line from is walked as the command line it is:
   - a command substitution, in a word or inside double quotes: Bash `$( … )`, a backquote, `<( … )`, `>( … )`;
     PowerShell `$( … )`, `@( … )`, a `( … )` expression and a `{ … }` script block. Its steps come BEFORE the step
@@ -44,12 +44,12 @@ its subcommand). EVERY place either shell takes a command line from is walked as
     spells that (`echo|printf|Write-Output` of words, `cat` of a heredoc or here-string, a PowerShell literal string),
     or the stdin a group reading a pipe, a Bash substitution or a `-c` payload inherits from the command holding it.
 A rule that scans the raw text instead sees a heredoc body as commands, or a command after a heredoc as body: the hole
-PB3198 closed in four rules at once; a model that skips any of those places hides the commands inside it from every rule
-(the branch review of PB3198, R1-1 and R1-2: a stash or a push inside `$( … )`, `eval "…"`, `cmd /c "…"` or `| bash`).
+Four rules share the one model; a model that skips any of those places hides the commands inside it from every rule
+(e.g. a stash or a push inside `$( … )`, `eval "…"`, `cmd /c "…"` or `| bash`).
 
 A directory the line does not determine (a target spelled with an unknown variable or a command substitution, `popd`
 with nothing pushed in this call) is `None`, and so is every later step of that shell until an absolute location
-change: a caller treats it as UNKNOWN, never as the payload's cwd. Paths: an MSYS drive path (`/e/x`, `/cygdrive/e/x`) is `E:/x` on Windows (PB474);
+change: a caller treats it as UNKNOWN, never as the payload's cwd. Paths: an MSYS drive path (`/e/x`, `/cygdrive/e/x`) is `E:/x` on Windows;
 a path absolute on EITHER platform is kept as written; anything else is joined to the directory in effect.
 
 Self-test: `python scripts/hooks/test_shell_location.py` (the gate's audits, CI's audits job, the Linux gate's hooks leg).
@@ -85,7 +85,7 @@ _ASSIGN_BASH = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
 _ASSIGN_PS = re.compile(r"^\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", re.S)
 _VAR = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$(?:env:)?([A-Za-z_][A-Za-z0-9_]*)")
 # Git Bash / MSYS spell a Windows drive path `/e/COBOL/…` (or `/cygdrive/e/…`); one letter, then `/` or the end, so a
-# POSIX path such as `/tmp/x` is left alone (kb/Work PB474).
+# POSIX path such as `/tmp/x` is left alone.
 _MSYS_DRIVE = re.compile(r"^/(?:cygdrive/)?([A-Za-z])(?=/|$)(.*)$")
 
 
@@ -103,13 +103,13 @@ class Step:
                                  # argument (`cd` = home, `popd`); None when the step is not a location change
     stranded: tuple[str, ...] = ()  # on the FIRST step after an and-or list a single `&` sent to the background: that
                                  # list's own location changes (as `location` spells them), which moved only the
-                                 # background job and do NOT apply here (forbidden_commands.py rule 6, kb/Work PB3095)
+                                 # background job and do NOT apply here (forbidden_commands.py rule 6)
     heredocs: tuple[str, ...] = ()  # the bodies of the Bash heredocs (`<<DELIM`, `<<-DELIM`) the command introduces, in
                                  # order, each without its delimiter line; a `-c` payload's last step carries the
                                  # bodies that feed the payload (`bash -c '…' <<EOF`)
     expands: tuple[bool, ...] = ()  # one per word of `words`: whether the shell expands a variable or a substitution in
                                  # it at run time (`_scan`), so its value is not the text written (forbidden_commands.py
-                                 # rule 7, kb/Work PB5764); a variable this model substituted from a literal still counts
+                                 # rule 7); a variable this model substituted from a literal still counts
     shell: str = BASH            # the shell that runs it: the tool's, or the interpreter a payload is handed to
                                  # (`cmd /c "rd /s …"` is cmd.exe's), so a rule reads its words in that shell's syntax
 
@@ -138,7 +138,7 @@ def native_path(target: str) -> str:
 
 def is_absolute(p: str) -> bool:
     """Absolute on EITHER platform (a POSIX root or a drive): `Path.is_absolute` answers for the host only, and a hook's
-    self-test runs on Linux CI with Windows spellings in it (kb/Work PB2142)."""
+    self-test runs on Linux CI with Windows spellings in it."""
     return pathlib.PurePosixPath(p).is_absolute() or pathlib.PureWindowsPath(p).is_absolute()
 
 
@@ -347,7 +347,7 @@ def _words(text: str, shell: str) -> list[str]:
     return _scan(text, shell)[0]
 
 
-# Where the shell EXPANDS a word at run time (`_scan`'s flags; forbidden_commands.py rule 7, kb/Work PB5764): a parameter
+# Where the shell EXPANDS a word at run time (`_scan`'s flags; forbidden_commands.py rule 7): a parameter
 # expansion, outside single quotes, and cmd.exe's `%name%` / `!name!` (a substitution or an expression is a construct,
 # flagged where `construct_end` finds it).
 _EXPANSION = {BASH: re.compile(r"\$[A-Za-z_{(0-9@*#?$!-]"), POWERSHELL: re.compile(r"\$[A-Za-z_{(?^$]"),
@@ -467,8 +467,7 @@ def _walk(command: str, state: _State, shell: str, depth: int, out: list[Step], 
     (`_output`): a group that is the read side of a `|` (`echo x | ( cd X; bash )`), a Bash substitution and a `-c`
     payload inherit the stdin of the command that holds them. Every command of the walk reads it except the read side
     of a `|` of the walk itself, which reads the stage before it. Inheriting a stdin never makes a command a pipeline
-    side: that is the enclosing group's, so a `cd` inside the group still moves the group's later steps (the branch
-    review of PB3198, R3-1)."""
+    side: that is the enclosing group's, so a `cd` inside the group still moves the group's later steps."""
     began: _State | None = None        # the shell's state when the current and-or list began
     stranded: tuple[str, ...] = ()     # a backgrounded list's location changes, for the next step
     piped: tuple[str, ...] | None = None  # when a `|` of THIS walk precedes the next command: what that stage writes
@@ -487,7 +486,7 @@ def _walk(command: str, state: _State, shell: str, depth: int, out: list[Step], 
             continue
         if sep == "&":
             # A single `&` ends the and-or list and runs ALL of it in a background subshell (Bash) or job (PowerShell
-            # 7): its location changes and variables never reach the calling shell (kb/Work PB3095).
+            # 7): its location changes and variables never reach the calling shell.
             # The moves it strands are the ones that would have reached the shell without the `&` (a `{ … }` group's
             # too; a `( … )` subshell's, a pipeline side's or a `-c` payload's never would).
             stranded = tuple(state.moved[len(began.moved):])

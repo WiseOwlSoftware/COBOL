@@ -10,10 +10,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.60.3 USAGE declaration-PLACEMENT screen — SR14/SR15/SR4 (kb/Work PB183). Placed HERE, and not one pass earlier or later, for two reasons. It needs UsageInheritancePass to have settled §2023:13.18.60.4 GR1 group-usage inheritance, so an INHERITED pointer usage is screened exactly as a written one. And it must precede ClassifyRedefinesClasses, whose Tier-D backstop rejects a nested pointer/object leaf under REDEFINES with a message that names THIS rule as the missing screen: the declaration's own defect should be reported before the downstream machinery's defense against it. A plain syntax rule, so NOT the terminal VersionConformancePass — that pass is the edition gate.
+/// The §2023:13.18.60.3 USAGE declaration-PLACEMENT screen — SR14/SR15/SR4. Placed HERE, and not one pass earlier or later, for two reasons. It needs UsageInheritancePass to have settled §2023:13.18.60.4 GR1 group-usage inheritance, so an INHERITED pointer usage is screened exactly as a written one. And it must precede ClassifyRedefinesClasses, whose Tier-D backstop rejects a nested pointer/object leaf under REDEFINES with a message that names THIS rule as the missing screen: the declaration's own defect should be reported before the downstream machinery's defense against it. A plain syntax rule, so NOT the terminal VersionConformancePass — that pass is the edition gate.
 /// </para>
 /// <para><b>The rule this pass enforces.</b></para>
-/// THE §2023:13.18.60.3 USAGE DECLARATION-PLACEMENT screen (kb/Work PB183) — the syntax rules of the USAGE clause
+/// THE §2023:13.18.60.3 USAGE DECLARATION-PLACEMENT screen — the syntax rules of the USAGE clause
 /// that restrict WHERE a usage phrase may be written, as opposed to what a PICTURE may accompany it (SR3 / SR5 /
 /// SR12 / SR13 / SR20, enforced per entry in <c>PictureAnalyzer</c>) or what may REFERENCE the resulting item
 /// (SR10, enforced in <c>ExpressionBinder</c>), run as this declared pass (see <c>BindPipeline</c>).
@@ -112,7 +112,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// have reproduced that duplication at twice the scale. A fifth acquisition route added later is screened
     /// here for free.</para>
     ///
-    /// <para>⛔ ONE route is not a clone of a judged template: the TYPE entry ITSELF (kb/Work PB3129). The pruning
+    /// <para>⛔ ONE route is not a clone of a judged template: the TYPE entry ITSELF. The pruning
     /// skips it with its clone subtree, and for a GROUP type that is right (the template's members were judged), but
     /// an ELEMENTARY pointer-class type declaration is a level-1 entry that passes SR14, while the TYPE entry that
     /// references it stands wherever it was written. So the second loop asks arm B
@@ -204,13 +204,13 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
 
             // ARM B — an ELEMENTARY item that carries one of SR14's usage phrases, however it acquired it. ⛔ BOTH ARMS
             // READ THE SAME SOURCE OF TRUTH, the phrase (Sr14PhraseOf: the written clause, else the resolved profile's
-            // usage), never the resolved CATEGORY (kb/Work PB819): a usage the compiler refuses by name — MESSAGE-TAG,
+            // usage), never the resolved CATEGORY: a usage the compiler refuses by name — MESSAGE-TAG,
             // declined non-support — binds a recovery profile with no class, so a class-keyed arm B never saw
             // `05 A USAGE MESSAGE-TAG.` inside an ordinary group while arm A reported its group spelling.
             ScreenSr14ElementaryPlacement(binder, item, name);
         }
 
-        // ── THE COMPOSED-ENTRY HALF OF §2023:13.18.22.3 SR4 AND §2023:13.18.5.3 SR1 (kb/Work PB1212) ──────────────────
+        // ── THE COMPOSED-ENTRY HALF OF §2023:13.18.22.3 SR4 AND §2023:13.18.5.3 SR1 ──────────────────
         // Both rules are about an entry whose CLASS comes from one place and whose clause from another: `01 A TYPE PT
         // EXTERNAL.` writes the EXTERNAL clause at the site and takes class pointer from the type declaration PT
         // (§2023:13.18.57.4 GR1), and the first loop above never sees A — ConformanceForest PRUNES every entry that carries
@@ -218,7 +218,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // each entry that DIRECTLY carries a TYPE clause. Only a level-1 entry can write EXTERNAL or BASED, so the
         // entries reached here are the site entries and nothing is reported twice (the templates were judged above).
         //
-        // ⛔ §2023:13.18.60.3 SR14 IS THE THIRD RULE OF THAT KIND (kb/Work PB3129). `01 PT IS TYPEDEF USAGE POINTER.` writes
+        // ⛔ §2023:13.18.60.3 SR14 IS THE THIRD RULE OF THAT KIND. `01 PT IS TYPEDEF USAGE POINTER.` writes
         // the phrase at level 1, which SR14 permits, so the template passes; `01 G. 05 A TYPE PT.` then places it at
         // level 05 in an ordinary group, "as though the data description identified by type-name-1 had been coded in
         // place of the TYPE clause" (§2023:13.18.57.4 GR1) — the level-05 spelling arm B refuses. SAME AS states that effect
@@ -378,7 +378,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     private const string Sr14PhraseList = "MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or "
         + "PROGRAM-POINTER";
 
-    /// <summary>⛔ THE ONE SOURCE OF TRUTH FOR "WHICH OF SR14's FIVE PHRASES DOES THIS ITEM CARRY" (kb/Work PB819): the
+    /// <summary>⛔ THE ONE SOURCE OF TRUTH FOR "WHICH OF SR14's FIVE PHRASES DOES THIS ITEM CARRY": the
     /// item's own WRITTEN usage clause when it wrote one, else the usage of its resolved profile — a usage acquired
     /// by §2023:13.18.60.4 GR1 inheritance, a TYPE clone or a SAME AS copy has no written clause of its own and is visible
     /// only there. Null for every other usage, INDEX included (SR14 names five phrases where SR4 names six; see
@@ -389,7 +389,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// recovery profile whose category is no analysis: arm B used to key on the class
     /// (<c>PointerObjectClass</c>, the §2023:13.18.44.3 REDEFINES screen's predicate), so it was blind to exactly the usages
     /// whose keyword was refused while arm A, reading the written clause, still reported them — a staged or declined
-    /// usage took a different path from a landed one. FUNCTION-POINTER (kb/Work PB817) and MESSAGE-TAG (kb/Work
+    /// usage took a different path from a landed one. FUNCTION-POINTER and MESSAGE-TAG (kb/Work
     /// PB4740) gained a model since. A usage added tomorrow is covered by
     /// <see cref="ItemCategory.Sr14PhraseOf(Usage?)"/>'s recorded verdict
     /// (<c>UsageDeclarationPlacementDriftTests</c>) instead of by this screen's author remembering it.</para></summary>
@@ -417,7 +417,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER phrases", SR14 reads the same list without
     /// INDEX. Keeping them as two predicates is the whole guard against a future "unification" that would start
     /// rejecting legal <c>05 IX USAGE INDEX.</c>; the unit drift test asserts the difference is exactly INDEX.
-    /// <para>⛔ BOTH PHRASE READERS NOW LIVE ON <see cref="ItemCategory"/> (kb/Work PB391), because SR4's
+    /// <para>⛔ BOTH PHRASE READERS NOW LIVE ON <see cref="ItemCategory"/>, because SR4's
     /// population is also §2023:14.7.6 GR4's CLASS exclusion and §2023:13.16.3 SR24e's, and the CORRESPONDING binder
     /// is outside <c>DataBinder</c>. This file keeps only what is about USAGE-CLAUSE PLACEMENT.</para>
     /// <para>Reads the RESOLVED class as well as the written clause, because SR4's reach is "in a data item

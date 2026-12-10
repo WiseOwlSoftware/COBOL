@@ -2986,7 +2986,7 @@ public static class DiagnosticCatalog
     // failure surfaced downstream as COBOL1639 on the never-replaced name. REPLACE's operands were NEVER
     // literals in any ISO edition (unlike COPY's, which 2023 removed — COBOL0902's territory): the
     // §2023:7.2.4.2 general format admits pseudo-text/partial-word operands only, and §2023:7.2.4.3 SR7 bars literals
-    // as partial-words explicitly. Emitted by CopyProcessor.ApplyReplaceStatements via the same
+    // as partial-words explicitly. Emitted by ReplaceStatementProcessor.ApplyReplaceStatements via the same
     // NoteNonPseudoText hook the COPY gate rides — one detector, two rules, each cited at its own site.
     // §2023:12.3.3 SR1 — a contained program has NO configuration section of its own: the container's applies to it
     // (§2023:12.3.4 GR1), which is why ConfigurationStep.Produce copies the whole configuration-derived state
@@ -3968,7 +3968,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2572 — a COPY REPLACING or REPLACE operand whose CONTENT breaks the operand syntax rules
     /// (kb/Work PB1353). The rules are written twice, word for word — §2023:7.2.3.3 SR6/SR9/SR10/SR11/SR12/SR13 (COPY) and
-    /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (CopyProcessor.ScreenOperandPair).
+    /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (ReplacingOperandReader.ScreenOperandPair).
     /// Before, an empty or comma-only pseudo-text-1 was silently dropped, a multi-word partial-word used only its first
     /// word, and a literal partial-word, a directive line inside pseudo-text or an over-long text-word compiled.</summary>
     public static readonly DiagnosticDescriptor ReplacingOperandContent = new(
@@ -3993,7 +3993,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2574 — a replacing action that produces text its statement's rule forbids (kb/Work PB1356):
     /// §2023:7.2.3.4 GR13 (COPY: a COPY statement, a SOURCE FORMAT directive, a comment or a blank line) and §2023:7.2.4.4 GR9
     /// (REPLACE: the same, and a REPLACE statement). Checked on the text each match produces — a pseudo-text-2 once
-    /// per operand pair, a LEADING/TRAILING result word per match (CopyProcessor.ForbiddenIn). A blank line cannot be
+    /// per operand pair, a LEADING/TRAILING result word per match (ReplacingMatcher.ForbiddenIn). A blank line cannot be
     /// produced: logical conversion discarded every blank line before text manipulation (§2023:6.5 GR2). Before, such text
     /// was spliced and processed (or silently lost downstream).</summary>
     public static readonly DiagnosticDescriptor ReplacingResultForbidden = new(
@@ -5868,7 +5868,7 @@ public static class DiagnosticCatalog
     /// 1047 review of kb/Work PB1935): <c>IF (N) IS NUMERIC</c>, <c>EVALUATE (N) WHEN IS NUMERIC</c>. A parenthesized
     /// operand binds as the arithmetic expression it is (§2023:8.8.1.2 GR1), so it reached the class test as a computed
     /// value and answered from the decoded number, not from the item's characters. Reported by
-    /// <c>ConditionBinder.CheckClassConditionOperand</c>, the one screen of every class condition's subject.</summary>
+    /// <c>ClassConditionBinder.CheckClassConditionOperand</c>, the one screen of every class condition's subject.</summary>
     public static readonly DiagnosticDescriptor ClassConditionSubjectNotIdentifier = new(
         "COBOL3318", "class-condition-subject-not-identifier", DiagnosticSeverity.Error,
         "The subject of a class condition is an expression or a literal. The class condition's format prints "
@@ -6777,7 +6777,7 @@ public static class DiagnosticCatalog
     /// include a transfer of control out of the PERFORM statement within imperative-statement-5" — a GO TO (every
     /// procedure-name is outside a statement), an EXIT PARAGRAPH / SECTION / PROGRAM / METHOD / FUNCTION, a GOBACK,
     /// a NEXT SENTENCE or a STOP RUN, after which "control is transferred to the operating system" (§2023:14.9.42.4 GR6)
-    /// (kb/Work PB434). It is one region predicate beside its siblings in <c>EcBinder.CheckCrossStatementBans</c>.
+    /// (kb/Work PB434). It is one region predicate beside its siblings in <c>ExceptionPerformBinder.CheckCrossStatementBans</c>.
     /// <para>An EXIT PERFORM is NOT a transfer out and stays admitted: GR16's own third sentence sends it to "an
     /// implicit CONTINUE statement following the END-PERFORM".</para></summary>
     public static readonly DiagnosticDescriptor ExceptionPerformFinallyTransferOut = new(
@@ -6793,7 +6793,7 @@ public static class DiagnosticCatalog
     // The family was emitted as bare string literals (the semgrep rule wiseowl-cobol-raw-diagnostic-code-literal's
     // baseline) and so had no catalogue row, no docs/DIAGNOSTICS.md entry and no suppress key. Every one is an
     // ERROR at every edition the Format-3 PERFORM exists (COBOL-2023; the introduction gate is COBOL0900), reported
-    // by EcBinder (EcBinder.ExceptionPerform.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the
+    // by EcBinder (ExceptionPerformBinder.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the
     // OFFENDING statement or WHEN item rather than at the PERFORM that contains it.
 
     /// <summary>COBOL1597 — a Format-3 PERFORM with no WHEN phrase: the WHEN phrase is a required brace group of the
@@ -8837,7 +8837,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2897 — a RESERVE clause's integer-1 exceeds 524,287, this implementation's limit on the
     /// number of input-output areas (kb/Work PB643). A connector's areas are one host buffer whose length is a
-    /// 32-bit count (<c>HostFile.MaxInputOutputAreas</c>), and §2023:12.4.5.14.3 GR1 makes the count exact, so a larger
+    /// 32-bit count (<c>IoAreaSizing.MaxInputOutputAreas</c>), and §2023:12.4.5.14.3 GR1 makes the count exact, so a larger
     /// integer-1 cannot be honored and is refused rather than silently reduced.</summary>
     public static readonly DiagnosticDescriptor ReserveAreasBeyondLimit = new(
         "COBOL2897", "reserve-areas-beyond-limit", DiagnosticSeverity.Error,
@@ -10896,7 +10896,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL6916 — at COBOL-85, the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 class condition over
     /// an item described as numeric (kb/Work PB5122). The 1985 arm of COBOL6000's rule: 1985 bars a numeric item only, a numeric
-    /// edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>
+    /// edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>
     /// through <c>ClassConditionModel</c>'s 1985 rules.</summary>
     public static readonly DiagnosticDescriptor ClassConditionAlphabeticNumeric1985 = new(
         "COBOL6916", "class-condition-alphabetic-numeric-1985", DiagnosticSeverity.Error,
@@ -10908,7 +10908,7 @@ public static class DiagnosticCatalog
         "§1985:VI.6.3.1.2");
 
     /// <summary>COBOL6917 — at COBOL-85, the NUMERIC class condition over an item described as alphabetic or a group of signed
-    /// items (kb/Work PB5122); ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>.</summary>
+    /// items (kb/Work PB5122); ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>.</summary>
     public static readonly DiagnosticDescriptor ClassConditionNumericAlphabeticOrSignedGroup1985 = new(
         "COBOL6917", "class-condition-numeric-alphabetic-or-signed-group-1985", DiagnosticSeverity.Error,
         "At COBOL-85, a NUMERIC class condition is written over an item described as alphabetic, or over a group item that "
@@ -10919,7 +10919,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL6918 — at COBOL-85, a class condition (NUMERIC included) over an item whose usage is not DISPLAY, or a
     /// function-identifier that is not alphanumeric (kb/Work PB5122). From 2002 the NUMERIC test also admits a numeric item of
-    /// any usage (§2023:8.8.4.4.3 SR8). Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>.</summary>
+    /// any usage (§2023:8.8.4.4.3 SR8). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>.</summary>
     public static readonly DiagnosticDescriptor ClassConditionUsageDisplay1985 = new(
         "COBOL6918", "class-condition-usage-display-1985", DiagnosticSeverity.Error,
         "At COBOL-85, a class condition is written over an item whose usage is not DISPLAY, or over a function-identifier "

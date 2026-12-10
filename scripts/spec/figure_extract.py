@@ -41,7 +41,7 @@ from typing import NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 import figure_geometry  # noqa: E402  (`strokes`: the one reader of a page's vector drawing)
 
 # A bracket FOOT and an underline are both short horizontal rules, and they CANNOT be told apart by width.
@@ -56,8 +56,7 @@ import figure_geometry  # noqa: E402  (`strokes`: the one reader of a page's vec
 # rules too short to underline anything at all. That floor is the underline of a ONE-CHARACTER word: the narrowest
 # measured is 2.85 pt, under the level number `1` of the constant entry's general format (§2002:13.9.1, PDF page 267,
 # where the word is 5.0 pt wide, so the rule covers 57% of it; §2014:13.10.1, PDF page 306, the same). A 3.0 floor
-# dropped it, and the figure made the required `1` an optional word beside a required `01` (kb/Work PB5332, claim
-# p267-1; kb/Work PB5331, claim p306-1).
+# would drop it, and the figure would make the required `1` an optional word beside a required `01`.
 MIN_RULE_W = 2.5
 MAX_RULE_H = 3.0
 MAX_GAP = 4.0         # how far below a word's bottom edge its underline may sit
@@ -163,7 +162,7 @@ GLYPH_PIECES = {
     "ö": ("paren", "R", "top"), "÷": ("paren", "R", "ext"), "ø": ("paren", "R", "bot"),
     "ê": (None, None, "ext"),
     # The SAME pieces as Adobe's private-use code points (the Adobe Glyph List names in each comment): a PDF whose
-    # Symbol font maps its glyphs there decodes them so — the 2002 edition does, for every piece (kb/Work PB4813).
+    # Symbol font maps its glyphs there decodes them so — the 2002 edition does, for every piece.
     "\uf8f1": ("brace", "L", "top"), "\uf8f2": ("brace", "L", "mid"), "\uf8f3": ("brace", "L", "bot"),  # braceleft*
     "\uf8fc": ("brace", "R", "top"), "\uf8fd": ("brace", "R", "mid"), "\uf8fe": ("brace", "R", "bot"),  # braceright*
     "\uf8eb": ("paren", "L", "top"), "\uf8ec": ("paren", "L", "ext"), "\uf8ed": ("paren", "L", "bot"),  # parenleft*
@@ -206,7 +205,7 @@ def level_top(own: list[Char], chars: list[Char], y0: float) -> float:
     A word's top is its font's ASCENT above the baseline, and the Symbol face's ascent is the larger: 2002 sets the
     `{`, `}` and `…` of MULTIPLY Format 1's `BY { identifier-2 [ ROUNDED ] } …` (folio 482) 2.0 and 3.4 pt above
     the tops of the words printed level with them (the `…` 1.4 pt raised besides), so the row clustering lifted them
-    onto the line above (PB4813); 2023's ellipsis rises the same way (MULTIPLY Format 1, folio 673). A Symbol word
+    onto the line above; 2023's ellipsis rises the same way (MULTIPLY Format 1, folio 673). A Symbol word
     therefore takes the top of the text-face character whose baseline is nearest its own AT OR BELOW it, within
     BASELINE_TOL: STRING's inner `…` (2023 folio 759) lies 1.7 pt from both `STRING` above it and `DELIMITED` below,
     and is printed level with `DELIMITED`. A delimiter PIECE (GLYPH_PIECES) keeps its own top: a hook or a point
@@ -269,7 +268,7 @@ def extract(page, band=None):
 def page_extractor(edition: int):
     """The page -> words function of `edition`'s measuring arm (spec_pdf.geometry): `extract` over a PyMuPDF page's text
     layer and vector underlines, or `figure_raster.extract` over a `figure_raster.RasterPage`, whose words are the
-    converted figures' words paired with the scan's pixels (`figure_raster.measure_figures`, PB4849). The stems' twin is
+    converted figures' words paired with the scan's pixels (`figure_raster.measure_figures`). The stems' twin is
     `figure_geometry.page_classifier`."""
     arm = spec_pdf.geometry(edition)
     if arm == "vector":

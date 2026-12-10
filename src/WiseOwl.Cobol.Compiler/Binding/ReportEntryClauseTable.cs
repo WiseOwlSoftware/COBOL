@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The clauses of a report group description entry that §1985:XIII.3.9.3 SR11 Table 1 tabulates (kb/Work PB5243).</summary>
+/// <summary>The clauses of a report group description entry that §1985:XIII.3.9.3 SR11 Table 1 tabulates.</summary>
 [Flags]
 internal enum ReportEntryClause
 {
@@ -21,8 +21,8 @@ internal enum ReportEntryClause
 }
 
 /// <summary>
-/// ⛔ §1985:XIII.3.9.3 SR11 TABLE 1 — "Permissible Clause Combinations in Format 3 Entries", ONE ROW SET AND ONE QUESTION
-/// (kb/Work PB5243). The table is read left to right along a row: an <c>M</c> cell is a clause the row requires, a <c>P</c> cell
+/// ⛔ §1985:XIII.3.9.3 SR11 TABLE 1 — "Permissible Clause Combinations in Format 3 Entries", ONE ROW SET AND ONE QUESTION.
+/// The table is read left to right along a row: an <c>M</c> cell is a clause the row requires, a <c>P</c> cell
 /// one it permits, and "a blank indicates that the clause is not permitted". An elementary entry of format 3 is legal at
 /// COBOL-85 exactly when some row's <c>M</c> cells are all written and every clause it writes sits in an <c>M</c> or
 /// <c>P</c> cell. The 2023 report group entry has no such table (its §2023:13.15.3 SRs and the clauses' own rules take its

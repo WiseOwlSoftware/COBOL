@@ -5,7 +5,7 @@ with what body.
     python scripts/spec/grammar_source.py              # the population: files, parser, lexer and fragment rules
     python scripts/spec/grammar_source.py --self-test  # prove every trap below is handled, on planted grammar
 
-⛔ WHY ONE MODULE (kb/Work PB3204, an R2 finding of the PB1754 architecture review; DESIGN-architecture-review
+⛔ WHY ONE MODULE (DESIGN-architecture-review
 §8.2). "Which rules does the grammar declare, where, and with what body" is ONE fact about the grammar, and three
 scripts each re-derived it with their own rule-head regex and their own comment handling: the Phase-B dossier
 (`phase_b_batch.py`), the frozen-evidence audit (`audit_evidence_supersession.py`) and the optional-word audit
@@ -165,7 +165,7 @@ TOKEN = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|\[(?:\\.|[^\]\\])*\]
 
 
 def rule_tokens(rule: Rule) -> tuple[str, ...]:
-    """THE RULE'S TEXT AS TOKENS, for an identity test (kb/Work PB6683: a code read of a moved rule is re-sited when the rule's
+    """THE RULE'S TEXT AS TOKENS, for an identity test (a code read of a moved rule is re-sited when the rule's
     tokens did not change). Its source lines from the head through the `;` with comments blanked and actions and predicates
     KEPT (a predicate decides what parses), split into tokens, so re-indenting, re-wrapping, a comment or a line ending
     changes nothing and one changed token, inside an action or not, changes the text. Text on the `;` line after the `;`
@@ -208,7 +208,7 @@ def self_test() -> int:
         "methodDefinition",                                          # 4  name alone; the `:` comes later
         "    // a comment between the head and its colon",           # 5
         "    : METHOD_ID methodName",                                # 6
-        "    ;   // the terminating ';' carries a trailing comment", # 7  PB3204's case
+        "    ;   // the terminating ';' carries a trailing comment", # 7  a trailing comment
         "methodName : IDENTIFIER {isOk();}? ;   // a predicate holds a ';'",  # 8
         "fragment Q_BODY : '\\'' (~['\\n] | '\\'\\'')* '\\'' ;",     # 9  a set holding a quote
         "SEMI : ';' ;",                                              # 10 a literal holding a ';'
@@ -265,7 +265,7 @@ def self_test() -> int:
     return 0 if ok else 1
 
 
-#: The names the three private readers this module replaced were declared under (kb/Work PB3204). One of them
+#: The names the three private readers this module replaced were declared under. One of them
 #: reappearing in another script is the duplication coming back, so the self-test refuses it.
 PRIVATE_READER_NAMES = ("grammar_rules", "strip_comments", "RULE_HEAD", "LEXER_RULE")
 

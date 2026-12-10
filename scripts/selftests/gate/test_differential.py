@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The program differential inside the gate (kb/Work PB4333; scripts/gate_differential.py; DESIGN-test-build-ci.md section
+"""The program differential inside the gate (scripts/gate_differential.py; DESIGN-test-build-ci.md section
 3.14.13): over a planted suite, which Conformance cases a gate carries as byte-identical to a passed case and which it runs,
 each arm one input that changes (a program, an expected output, the harness, the runtime, the compiler alone, a path no
 carried case reads, the suite's adapter), one case that is new, one pass set that is missing and one capture that fails. Each
@@ -39,7 +39,7 @@ def _world():
     blobs.update({"src/WiseOwl.Cobol.Runtime/Move.cs": "a" * 40, "src/WiseOwl.Cobol.Compiler/Emit.cs": "b" * 40,
                   "tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunner.cs": "c" * 40,
                   "scripts/gate_differential.py": "5" * 40,
-                  # kb/Work PB6938: two `uncarried` paths (no carried case reads them) and one of the suite's own
+                  # two `uncarried` paths (no carried case reads them) and one of the suite's own
                   # `everything` paths, the adapter a carried theory's verdict reads (ConformanceSuite.LoadCompiler)
                   "conformance-suite/harness/run.py": "1" * 40, "tests/nist/NC101A.CBL": "2" * 40,
                   "conformance-suite/adapters/wiseowl.json": "0" * 40})
@@ -134,7 +134,7 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
            "`program` class, out of the harness key",
            compiler.verdict == "GREEN" and ran7 == [HAND] and compiler.differential.get("carried") == 5, f"{ran7}")
 
-    def uncarried(host):   # kb/Work PB6938: the compiler-neutral runner and a NIST program change, nothing else
+    def uncarried(host):   # the compiler-neutral runner and a NIST program change, nothing else
         host.blobs["conformance-suite/harness/run.py"] = "c" * 40
         host.blobs["tests/nist/NC101A.CBL"] = "d" * 40
     unread, hun, ran_un = gate(change=uncarried)
@@ -229,7 +229,7 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
 
 
 def case_01_the_classification_refuses_an_unclassified_input(expect):
-    """THE DRIFT RULE (kb/Work PB4333): the targets file with one declared input of Conformance left out of its differential
+    """THE DRIFT RULE: the targets file with one declared input of Conformance left out of its differential
     classes is refused by the graph's one reader, so the BUILD TARGETS audit is RED."""
     isolate()
     d = scratch_dir("gate-differential-graph-")
@@ -239,7 +239,7 @@ def case_01_the_classification_refuses_an_unclassified_input(expect):
     data = json.loads(buildgraph.TARGETS_FILE.read_text(encoding="utf-8"))
     data["targets"]["conformance"]["differential"]["classes"]["docs/nowhere/"] = ["case", "a path no input holds"]
     (d / "stray.json").write_text(json.dumps(data), encoding="utf-8", newline="\n")
-    # kb/Work PB6938: code compiled into the host and a build input are never `uncarried`
+    # code compiled into the host and a build input are never `uncarried`
     for name, pattern in (("project", "tests/WiseOwl.Cobol.Tests.Conformance/"), ("shared", "tests/_shared/"),
                           ("runtime", "src/WiseOwl.Cobol.Runtime/")):
         data = json.loads(buildgraph.TARGETS_FILE.read_text(encoding="utf-8"))
@@ -301,7 +301,7 @@ def case_03_a_set_no_gate_wrote_for_three_weeks_is_pruned(expect):
 
 
 def case_04_no_product_variable_of_the_shell_reaches_a_test_host(expect):
-    """THE RUN'S ENVIRONMENT IS THE GATE'S (kb/Work PB4333 F3): a product variable the operator's shell holds (a sort
+    """THE RUN'S ENVIRONMENT IS THE GATE'S a product variable the operator's shell holds (a sort
     budget, a fixed clock, a collation directory) reaches neither a test host nor the capture, so no pass, whole or per
     case, stands for a run under an environment its key does not name; the gate's own channels are added after."""
     import os

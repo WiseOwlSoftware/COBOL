@@ -10,6 +10,6 @@
 
 **Target:** keep the three members (rule (b), the product does not allow the move: their lists are private state the gateway fills); with PB2407 they move to frontend.common unchanged; the summary names their consumers as they are (the Conformance compiled-program cache and the hermeticity oracle) and states that no product depfile output exists; the census row R0-0105 is closed as judged (b)
 
-**Sites:** src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs:9-38 (CompilationInputs, FilesRead, Probes, EnvironmentReads)
+**Sites:** src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs (moved from `Frontend/Pipeline/` by PB2407; CompilationInputs, FilesRead, Probes, EnvironmentReads)
 
 The finding's own finder tied it to this note, and the note's mechanism holds it, so it is recorded here and not filed as a note of its own. The sites are the pin's.

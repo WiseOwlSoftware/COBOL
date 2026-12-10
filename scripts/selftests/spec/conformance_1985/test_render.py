@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The COBOL-85 conformance statement's computed part (kb/Work PB4997): it renders from this repository's 1985 rows with no
+"""The COBOL-85 conformance statement's computed part: it renders from this repository's 1985 rows with no
 finding, its module table covers every module the standard names and every rule once, and each way section 9.1 can part
 from the rows (a rule the claim does not support with no row, a row of a supported rule, a row whose citation is not its
 rule's) is a finding naming the rule; a rule is outside the claim by its own DOCUMENTED-NON-SUPPORT verdict or through a
@@ -31,8 +31,8 @@ def case_00_the_live_statement_renders_with_no_finding(expect):
         expect(f"the module table has a row for {m}", f"| {m} | " in text, m)
     expect("a totals row", "| **All** |" in text, text[-400:])
     expect("the obsolete list's 18 items", all(f"\n| {n} | " in text for n in range(1, 19)), "")
-    # Appendix B's rows (kb/Work PB5452's 85w mint: §1985:B.2.1) have no module: a lettered section orders after the
-    # Roman ones (inventory_view._section_key), where reading "B" as a Roman numeral raised KeyError.
+    # Appendix B's rows (§1985:B.2.1) have no module: a lettered section orders after the
+    # Roman ones (inventory_view._section_key), where reading "B" as a Roman numeral would raise KeyError.
     expect("the rows of no module name their sections in the standard's order, a lettered one last",
            "(no module: Sections II, III, IV, B)" in text, [ln for ln in text.splitlines() if "no module" in ln])
 

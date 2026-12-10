@@ -144,7 +144,7 @@ public sealed class NumericDisplayDecimalTests
     // Every expected value is GnuCOBOL 3.2.0's own result for the same declaration and the same typed text
     // (cobc -x -std=default, measured 2026-10-23 over 1,300 receiver and text pairs; the survey is in DOC-A.1-1), as
     // an UNSCALED value: the PICTURE's digits with the scale implied. A character-form item is handed its own
-    // window (its digit count plus a SIGN SEPARATE position), whatever its usage (kb/Work PB5856): ParseDeviceDecimal is handed that window.
+    // window (its digit count plus a SIGN SEPARATE position), whatever its usage: ParseDeviceDecimal is handed that window.
 
     private static void Reads(Int128 unscaled, string text, NumProfile p, bool comma = false) =>
         Assert.Equal(unscaled, CobolNum.ParseDeviceDecimal(text, p, comma));

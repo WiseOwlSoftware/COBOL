@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — its arms run nested runners that move the clock themselves, and compare it with file modification times
-"""self_tests.py — THE ONE RUNNER OF EVERY SCRIPT SELF-TEST among the live tools (kb/Work PB2563).
+"""self_tests.py — THE ONE RUNNER OF EVERY SCRIPT SELF-TEST among the live tools.
 
     python scripts/self_tests.py            # every self-test that needs no build, in parallel; exit 0 only when all pass
     python scripts/self_tests.py --built    # the ones that read the BUILT test assemblies (after a solution build)
@@ -9,30 +9,30 @@
     python scripts/self_tests.py --only scripts/selftests/orchestrator/plan_wave/test_planner.py   # named files, by hand
     python scripts/self_tests.py --self-test
 
-THE CASE LAYOUT (kb/Work PB5428; DESIGN-orchestrator-loop.md section 16.2): every run first calls
+THE CASE LAYOUT (DESIGN-orchestrator-loop.md section 16.2): every run first calls
 scripts/selftest_layout.py over the tracked tree, and a refusal is the run's verdict (`=== SELF-TESTS: RED — layout: … ===`),
 so no gate, CI job or hand run runs the self-tests of a tree that breaks it. A file under a `<root>/selftests/` tree runs
 as any `test_*.py` does (rule b), with `PYTHONPATH` = `scripts/` prepended in `Runner.run_one`, the one place, so its
 `import selftest_cases` resolves; run bare it fails at that import. `--only <path> ...` runs the named discovered files.
 
-⛔ WHY ONE RUNNER, AND WHY DISCOVERY. Until PB2563 the gates ran self-tests from hand lists: the gate driver's AUDITS
-named five, CI's audits job named those five plus `landing_check.py`, linux-gate.sh named three, and eleven of the
-fourteen orchestrator self-tests (the loop's unit choice, the allocator's lock, the wave planner, …) ran in no gate and
-no CI job at all, so a regression in any of them passed everything. A list goes stale the day a self-test is added.
+⛔ WHY ONE RUNNER, AND WHY DISCOVERY. Hand lists of self-tests (one in the gate driver's AUDITS, another in CI's audits job, another
+in linux-gate.sh) diverge, and a self-test on none of them (the loop's unit choice, the allocator's lock, the wave
+planner, …) runs in no gate and no CI job at all, so a regression in it passes everything. A list goes stale the day a
+self-test is added.
 This runner FINDS them, and the local gate (scripts/gate_audits.py AUDITS, only for a change that touches tooling,
-kb/Work PB4326, and beside its build and legs, never inside the gate slot), the Linux gate
+and beside its build and legs, never inside the gate slot), the Linux gate
 (scripts/linux-gate.sh leg `selftests`) and CI (the `audits` job on Linux and `windows-self-tests` on Windows) all run
-THIS entry point, so no gate can run a self-test CI does not, or the reverse (the CI invariant, kb/Work PB1957).
+THIS entry point, so no gate can run a self-test CI does not, or the reverse (the CI invariant).
 
 THE DISCOVERY RULE (one rule, `discover`): a tracked file under one of the live tools' trees (`live_tools.ROOTS`:
-scripts/, .claude/ and the conformance suite's harness, whose generator is a gate audit and must self-test like one;
-kb/Work PB3174, PB3176) is a self-test when
+scripts/, .claude/ and the conformance suite's harness, whose generator is a gate audit and must self-test like one)
+is a self-test when
   (a) it HANDLES `--self-test`: a .py file whose code (not a docstring or a comment) compares an argument with the
       string `--self-test` or declares it with `add_argument` — read from its syntax tree, so a script that only
       PASSES `--self-test` to another one is not one; a .sh file with a `--self-test)` case arm or a
       `= "--self-test"` test outside a comment. It runs as `<file> --self-test`.
   (b) otherwise, it is NAMED `test_*.py` or `test_*.ps1`: a standalone test script. It runs bare.
-This runner's own self-test holds the rule to a broader net over the real tree (`net`, kb/Work PB4395), so a self-test
+This runner's own self-test holds the rule to a broader net over the real tree (`net`), so a self-test
 written in a shape this rule misses fails a self-test instead of silently never running; it also holds every gate entry
 point to running this runner and naming no self-test by hand (`entry_point_arms`).
 
@@ -51,24 +51,24 @@ The default run names it `deferred to --built` in its verdict; `--built` runs ex
 `linux-built-self-tests` job; linux-gate.sh after its unit and conformance legs). The default run never builds: it is one of the
 gate's audits, which run outside the gate slot, and the slot is what rations builds.
 
-POPULATION (kb/Work PB4326): every self-test that passes is held to the tooling flag (scripts/lane_classification.py): what it read
+POPULATION: every self-test that passes is held to the tooling flag (scripts/lane_classification.py): what it read
 must be tooling, a TOOLING_READS entry or under a CORPORA entry (DEVLOG/, kb/), else it is RED naming the path; an
-INERT path is judged too (kb/Work PB6899: the inert lane runs no self-test, so a self-test may read no inert path). The one exemption is a self-test
+INERT path is judged too (the inert lane runs no self-test, so a self-test may read no inert path). The one exemption is a self-test
 that reads the tracked tree as a population, declared the same way and checked against the trace (a declaration whose
 trace shows no git command over the whole repository is RED; a whole-tree git command without the declaration is judged):
     # SELF-TEST-POPULATION: tree — <why it reads the whole tracked tree>
 
-UNKEYED READ (kb/Work PB5227, the owner 2026-11-10): a self-test that passes but whose trace holds a read the tracer
+UNKEYED READ (the owner's rule): a self-test that passes but whose trace holds a read the tracer
 cannot key (self_test_inputs.py `UnkeyedRead`: a git subcommand, option or argument form outside `GIT_GRAMMAR`, the
 declared grammar `git_reads` reads a command by; pathspec magic it does not model; a path outside the repository or past
 its top; a trace record of no known kind) is RED, labelled `UNKEYED READ`, naming each command and its directory, and
 records no PASS. It is never keyed as the whole tree: such a read is a hermeticity defect of the self-test (run git in
 its scratch repository) or a gap in the grammar (declare the form).
 
-THE CLOCK PROOF (kb/Work PB4358; scripts/self_test_clock.py; DESIGN-test-build-ci.md §3.14.10): a Python self-test whose
+THE CLOCK PROOF (scripts/self_test_clock.py; DESIGN-test-build-ci.md §3.14.10): a Python self-test whose
 run opened a tracked `.py` file that can read the wall clock is run a SECOND time, in the same budget place, with the clock
 moved forward CLOCK_SHIFT_DAYS in every Python process it starts, and passes only if both runs do. A fixture dated near
-its authoring day (PB4353's shape) goes RED in the first gate that runs the self-test, not on the day the clock overtakes
+its authoring day goes RED in the first gate that runs the self-test, not on the day the clock overtakes
 it. A self-test that compares the clock with a REAL one the shift cannot move (a file's modification time, a process's
 start time, a git commit time) declares it, with the reason, on a `#` line among its first HEADER_LINES lines:
     # SELF-TEST-CLOCK: real — <the real clock it compares the Python clock with>
@@ -78,7 +78,7 @@ inputs of its run that show a syntactic sign of time handling (a time-module imp
 dated data file). A `--reuse` run that must re-run the self-test (its PASS inputs changed) but finds, after the first
 run, a proof recorded under the same key inside its horizon runs it ONCE and says `clock proof reused`; the new PASS
 keeps that proof's day and horizon. A run without `--reuse` (CI, the Linux gate, a hand run) always runs both. The
-residue, accepted and pinned by this file's self-test (review R1-2): a module with no time import, no clock read and no
+residue, accepted and pinned by this file's self-test a module with no time import, no clock read and no
 date literal that does arithmetic or comparison on time values handed to it is outside the key, so an edit to it reuses
 the 400-day-ahead answer; today's answer is still tested on every re-run, and every CI run (the merge group's Windows
 self-tests, the nightly) runs both runs fresh, so such a change is caught before main, at the price of a bounce.
@@ -86,17 +86,17 @@ self-tests, the nightly) runs both runs fresh, so such a change is caught before
 ISOLATION: each self-test runs with `COBOL_COORD_DIR` pointed at a fresh private directory, so none can read or write
 the live coordination state (`E:\\COBOL-coord`: the loop's units, leases and allocations), and without git's
 repository-selection variables (`git rev-parse --local-env-vars`), so a self-test that builds a scratch repository
-never acts on the caller's (kb/Work PB1719), and with `GIT_CONFIG_GLOBAL` naming a private config that holds only a
+never acts on the caller's, and with `GIT_CONFIG_GLOBAL` naming a private config that holds only a
 git identity, so a self-test that commits behaves the same on a developer's machine and on a CI runner with no global
 config. On Windows each self-test's TEMP (and TMP, TMPDIR) is a junction to a directory of the run's scratch
 (`aliased_temp`): CI's `windows-self-tests` runner hands every process the 8.3 alias `C:\\Users\\RUNNER~1\\...` as TEMP,
 a spelling that is not the directory's canonical path, so a self-test that compares a path it built under TEMP with one
-a tool resolved is red there, and with a junction it is red here too (#714's bounce, kb/Work PB1957 row 25).
+a tool resolved is red there, and with a junction it is red here too (#714's bounce row 25).
 On Windows `bash` is Git for Windows' own (from `git --exec-path`), never System32's WSL launcher, which a
 PATH lookup can find first. The public-skills submodule some of them import (`tools/claude-skills`:
 `check_practices.py`) is fetched once when absent, as CI's fleet-practices step does.
 
-REUSE (kb/Work PB2914; DESIGN-test-build-ci.md §3.14.10): every run of a self-test is TRACED, and each PASS is recorded
+REUSE (DESIGN-test-build-ci.md §3.14.10): every run of a self-test is TRACED, and each PASS is recorded
 with the content of everything it read (scripts/self_test_inputs.py: the files and directory listings its Python
 processes touched, plus what a PowerShell or bash script mentions and the runner itself) in ONE store shared by every
 checkout of the repository, `<git common dir>/cobol-self-test-passes/` (beside the gate slots, never keyed on a branch).
@@ -107,25 +107,25 @@ new PASS). The default run —
 CI, the Linux gate, a hand run — reuses nothing: it runs every self-test, and records each PASS. The `--built` phase
 reads build output no key covers, so it always runs and never records.
 
-THE BUDGET (kb/Work PB2914): at most BUDGET_CAP self-tests run at once on the MACHINE, from every gate of every checkout
+THE BUDGET: at most BUDGET_CAP self-tests run at once on the MACHINE, from every gate of every checkout
 together — one OS lock file per place under `<git common dir>/cobol-self-test-slots/`. A self-test waits for a place
 before it starts and holds it to its end, so one gate alone runs as wide as the cores, and N gates share the cores
-instead of multiplying them: a gate's self-test time no longer grows with the number of gates. A gate's
-self-tests keep running OUTSIDE its gate slot (kb/Work PB2524, PB4326: a red one fails the gate without queueing behind other
-gates' builds and legs, PB2523); the budget is their own, so they never wait for a whole gate either.
-WHETHER THE CORES ARE THE LIMIT (kb/Work PB3585): the verdict line says how busy the host's processors were across the
+instead of multiplying them: a gate's self-test time does not grow with the number of gates. A gate's
+self-tests run OUTSIDE its gate slot: a red one fails the gate without queueing behind other
+gates' builds and legs; the budget is their own, so they never wait for a whole gate either.
+WHETHER THE CORES ARE THE LIMIT: the verdict line says how busy the host's processors were across the
 phase (`HostCpu`, the reading HostLoad.cs takes). Near 100 % the cores were the limit and a wider budget cannot shorten
 the phase; well below it, the self-tests were waiting and a wider one may, which `--budget N` measures (one run at
 another width; never a gate's or CI's setting, since a run wider than the others takes the places above their width).
 
-NO VERDICT FROM THE CLOCK (the owner's no-wall-clock rule, 2026-09-25): a self-test is never RED for being slow. A run
+NO VERDICT FROM THE CLOCK (the owner's no-wall-clock rule): a self-test is never RED for being slow. A run
 that is still going HANG_AFTER_S after it took its budget place is stopped and reported HANG, with its output so far —
 its own state, verdict and exit code, never RED.
 
 THE VERDICT LINE: `=== SELF-TESTS: GREEN — n ran, r reused (inputs unchanged since a recorded PASS) in m s (budget B
 places machine-wide; w s waited for places; the host's P processors u% busy) (k not run on <platform>) ===`,
 `=== SELF-TESTS: RED — …` or
-`=== SELF-TESTS: HANG — …`. A self-test that RAN says WHY on its console line (kb/Work PB3061) — `first run: no PASS
+`=== SELF-TESTS: HANG — …`. A self-test that RAN says WHY on its console line — `first run: no PASS
 recorded for <platform>, Python <v>` or `re-run: N input(s) changed since the newest PASS — a, b, c (+k more)` — and
 how long it waited for a budget place when that was a second or more, so a gate log shows what a re-run cost and what
 caused it (50 of 75 re-ran in every first gate of wave 1062, the slowest 6 min, with no line saying why).
@@ -154,16 +154,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator
 
-import process_job  # this directory's: the self-test's whole process tree, stopped as one (kb/Work PB5098)
+import process_job  # this directory's: the self-test's whole process tree, stopped as one
 import sharedfile  # this directory's: the one Windows share-retry rule for files several processes read and replace
 import live_tools  # this directory's: the one list of the live tools' trees, which discovery reads
-import selftest_layout  # this directory's: the case layout rule, called first by every run (kb/Work PB5428)
+import selftest_layout  # this directory's: the case layout rule, called first by every run
 import lane_classification  # this directory's: the one classification of what a change touches, whose tooling flag `_record` proves
 import self_test_inputs as inputs  # this directory's: what a self-test read, and the tracer that records it
-import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against (kb/Work PB4358)
+import self_test_clock as clocks  # this directory's: the clock a self-test's PASS is proven against
 from gate_slot import ExclusiveLock, git_common_dir  # this directory's: the OS file lock every gate place is
 # this directory's: the one scratch-repository fixture, whose identity, maintenance settings and scrubbed environment
-# the private global config and every self-test's environment share (kb/Work PB3584)
+# the private global config and every self-test's environment share
 from scratch_repo import IDENTITY, NO_AUTO_MAINTENANCE, ScratchRepo, config_text, git_env
 from standard_streams import ensure_utf8
 
@@ -174,22 +174,20 @@ VERDICT = "=== SELF-TESTS: "
 SUBMODULE = "tools/claude-skills"
 #: ⛔ A HANG DETECTOR, NEVER A VERDICT ON SPEED (module docstring): counted from the moment the self-test holds its
 #: budget place, so waiting behind other gates never counts, and set far above every PASS measured — the slowest,
-#: test_orchestrate_stop.ps1, took 466 s beside four other gates (2026-10-10) and 1,291 s at the worst of the unbounded
-#: fleet load this budget removed (kb/Work PB2897's measurements). A run past it is HANG, exit HANG_EXIT.
+#: test_orchestrate_stop.ps1, took 466 s beside four other gates and 1,291 s under an unbounded fleet load. A run past it is HANG, exit HANG_EXIT.
 HANG_AFTER_S = 3600
 HANG_EXIT = 3
-#: The machine-wide budget (module docstring): one place per core, the width one gate alone always ran at. kb/Work
-#: PB3585 asked whether a 4-core CI runner gains from more places, since the self-tests start processes and touch disk;
-#: the verdict line says how busy the host's processors were across the run (`HostCpu`), which answers it from every
+#: The machine-wide budget (module docstring): one place per core, the width one gate alone runs at. Whether a 4-core CI runner gains from more places is a measurement, since
+#: the self-tests start processes and touch disk: the verdict line says how busy the host's processors were across the run (`HostCpu`), which answers it from every
 #: run, and `--budget N` runs one phase at another width for a measurement.
 BUDGET_CAP = os.cpu_count() or 4
 BUDGET_DIR = "cobol-self-test-slots"
 BUDGET_POLL_S = 0.25
 #: The shared PASS store (module docstring), and how many PASS records it keeps per self-test and platform.
 PASS_STORE_DIR = "cobol-self-test-passes"
-#: 2: Deps.trees (kb/Work PB2914); 3: the clock proof (kb/Work PB4358); 4: the clock proof's own key and the day its
-#: shifted run ran (`clock.key`, `clock.proved`, kb/Work PB5226); 5: git reads by a declared grammar, a history read
-#: keyed by its revisions (`rev:`), the import key's `__init__` entries (kb/Work PB5227 review round 2)
+#: 2: Deps.trees; 3: the clock proof; 4: the clock proof's own key and the day its
+#: shifted run ran (`clock.key`, `clock.proved`); 5: git reads by a declared grammar, a history read
+#: keyed by its revisions (`rev:`), the import key's `__init__` entries
 PASS_SCHEMA = 5
 PASS_KEEP = 20
 #: A marker counts only on a `#` line among a file's first lines: its header comment.
@@ -346,15 +344,15 @@ class Result:
     rc: int | None            # the exit code when it ran; None otherwise
     seconds: float
     output: str
-    note: str = ""            # what the console line adds: why it ran (PB3061), why no PASS was recorded, which reused
-    waited: float = 0.0       # seconds it waited for a budget place before it ran (kb/Work PB3061)
+    note: str = ""            # what the console line adds: why it ran, why no PASS was recorded, which reused
+    waited: float = 0.0       # seconds it waited for a budget place before it ran
 
 
 def private_git_config(scratch: Path) -> Path:
     """A private global git config holding only an identity and NO_AUTO_MAINTENANCE. A self-test that commits in a
     scratch repository then behaves the same on a developer's machine (whose global config names a user, an editor,
     credential helpers) and on a CI runner (whose global config names no user, so `git commit` fails), and no git
-    process it did not start changes that repository under it: local == CI, the CI invariant (kb/Work PB1957). The
+    process it did not start changes that repository under it: local == CI, the CI invariant. The
     system config (Git for Windows' core.autocrlf) is left as it is, as on every host."""
     cfg = scratch / "gitconfig"
     cfg.write_text(config_text((("user", "name", IDENTITY[0]), ("user", "email", IDENTITY[1]),
@@ -370,10 +368,10 @@ TEMP_VARS = ("TMPDIR", "TEMP", "TMP")
 def aliased_temp(scratch: Path) -> Path | None:
     """THE TEMP DIRECTORY EVERY SELF-TEST IS HANDED ON WINDOWS: a junction `<scratch>/temp-alias` to `<scratch>/temp`,
     so the spelling a self-test gets is NOT its canonical path, as on CI's `windows-self-tests` runner, whose TEMP is
-    the 8.3 alias `C:\\Users\\RUNNER~1\\AppData\\Local\\Temp` (measured, merge-group run 40611089948). `Path.resolve()`
+    the 8.3 alias `C:\\Users\\RUNNER~1\\AppData\\Local\\Temp` (measured on that runner). `Path.resolve()`
     and `os.path.realpath` expand a junction as they expand an 8.3 name, so a self-test that compares a path it built
-    under TEMP with one a tool resolved is red on this host too, never first in CI (the CI invariant; PR #714 bounced
-    on `test_fuzz_triage.py` because this host's TEMP, `E:\\Temp` on ReFS, has no 8.3 names; kb/Work PB1957 row 25).
+    under TEMP with one a tool resolved is red on this host too, never first in CI (the CI invariant: a host whose
+    TEMP, such as `E:\\Temp` on ReFS, has no 8.3 names would show such a self-test green here and red in CI).
     None elsewhere: CI's Linux TEMP is `/tmp`, canonical, as on the Linux gate. `mklink /J` needs no privilege, unlike
     a symbolic link; the caller removes the junction (`os.rmdir`, which never touches its target) before the scratch."""
     if os.name != "nt":
@@ -388,7 +386,7 @@ def aliased_temp(scratch: Path) -> Path | None:
 
 @dataclass(frozen=True)
 class HostCpu:
-    """THE HOST'S PROCESSOR TIMES AT ONE MOMENT (kb/Work PB3585): the ticks its processors spent idle and in all, from
+    """THE HOST'S PROCESSOR TIMES AT ONE MOMENT: the ticks its processors spent idle and in all, from
     `GetSystemTimes` on Windows (whose kernel time includes the idle time) and the aggregate `cpu` line of `/proc/stat`
     on Linux, the reading tests/_shared/HostLoad.cs takes for a harness non-observation. Two readings give the share of
     the host's processors busy between them: near 100 % across a phase means the cores were its limit and more budget
@@ -420,7 +418,7 @@ class HostCpu:
     def describe(start: "HostCpu | None", end: "HostCpu | None") -> str:
         if start is None or end is None or end.total <= start.total:
             return "the host's processor use not readable"
-        busy = 100.0 * (1.0 - max(0, end.idle - start.idle) / (end.total - start.total))   # an idle count steps back (PB5873)
+        busy = 100.0 * (1.0 - max(0, end.idle - start.idle) / (end.total - start.total))   # an idle count steps back
         return f"the host's {os.cpu_count() or '?'} processors {busy:.0f}% busy"
 
 
@@ -492,7 +490,7 @@ class PassStore:
         return self.lookup(test, platform, tree)[0]
 
     def lookup(self, test: str, platform: str, tree: "inputs.Tree") -> tuple[dict | None, str]:
-        """`find`, with WHY when it finds none (kb/Work PB3061): `first run: …` when no PASS of this platform and Python
+        """`find`, with WHY when it finds none: `first run: …` when no PASS of this platform and Python
         is recorded at all, else the inputs of the newest PASS that changed — so the gate log says what caused a
         re-run (50 of 75 re-ran in every first gate of wave 1062 with no line saying why)."""
         newest_changed: list[str] | None = None
@@ -649,7 +647,7 @@ class Runner:
         here = [t for t in tests if t.runs_on(self.platform)]
         results = [Result(t, NOT_RUN, None, 0.0, "") for t in tests if not t.runs_on(self.platform)]
         todo = []
-        why: dict[str, str] = {}  # why each one runs instead of reusing (kb/Work PB3061); "" when reuse is off
+        why: dict[str, str] = {}  # why each one runs instead of reusing; "" when reuse is off
         for t in here:
             rec, reason = (self.store.lookup(t.path, self.platform, self.tree) if self.reuse and not t.needs_build
                            else (None, ""))
@@ -686,7 +684,7 @@ class Runner:
                  + (f" in {r.seconds:.1f}s" if r.state not in (REUSED, NOT_RUN) else "")
                  + (f" (after {r.waited:.1f}s waiting for a budget place)" if r.waited >= 1.0 else "")
                  + (f" — {r.note}" if r.note else ""))
-        if r.state in (RED, HANG):  # a red or hung self-test's COMPLETE output, as for a red gate leg (kb/Work PB1573)
+        if r.state in (RED, HANG):  # a red or hung self-test's COMPLETE output, as for a red gate leg
             for line in r.output.rstrip().splitlines():
                 self.say(f"    {line}")
 
@@ -706,7 +704,7 @@ class Runner:
         asked = time.monotonic()
         with self.budget.place(f"self-test {test.path} of {self.by}"):
             start = time.monotonic()
-            waited = start - asked  # the budget's queue, reported apart from the run itself (kb/Work PB3061)
+            waited = start - asked  # the budget's queue, reported apart from the run itself
             ran = self._exec(test, env, why, waited)
             if isinstance(ran, Result):
                 return ran
@@ -766,11 +764,11 @@ class Runner:
         """One run of the self-test's command, or the HANG or RED-127 Result when it did not finish (`label` says which
         run of a clock-proved self-test it was).
 
-        ⛔ THE WHOLE TREE, AND FILES, NEVER PIPES (kb/Work PB5098): the self-test runs as the root of a ProcessJob
+        ⛔ THE WHOLE TREE, AND FILES, NEVER PIPES: the self-test runs as the root of a ProcessJob
         (scripts/process_job.py), so the HANG stop kills every process it started, an orphaned grandchild included, and
         whatever it leaves running when it exits is killed too and named; its output goes to files, because a pipe an
-        orphan still holds blocks its reader (on 2026-11-10 an orphaned test supervisor held one and the HANG stop
-        itself waited 87 minutes in subprocess.run's post-kill communicate())."""
+        orphan still holds blocks its reader (an orphaned test supervisor holding one would make the HANG stop
+        itself wait in subprocess.run's post-kill communicate())."""
         start = time.monotonic()
         out_dir = Path(tempfile.mkdtemp(prefix="out-", dir=env.get("COBOL_COORD_DIR") or None))
         out_path, err_path = out_dir / "stdout.txt", out_dir / "stderr.txt"
@@ -881,7 +879,7 @@ class Runner:
 
 def _unkeyed(test: SelfTest, reads: "frozenset[inputs.UnkeyedRead]") -> str:
     """The red of a self-test that read what no key can hold (self_test_inputs.py `UnkeyedRead`): a PASS recorded
-    without it would be reused whatever that read saw, so none is recorded (kb/Work PB5227, the owner 2026-11-10)."""
+    without it would be reused whatever that read saw, so none is recorded."""
     shown = sorted(str(r) for r in reads)
     return (f"\n⛔ {inputs.UNKEYED_READ}: {test.path} passed, but its trace holds {len(shown)} read(s) the tracer cannot "
             f"place inside the repository, so no PASS is recorded:\n"
@@ -929,7 +927,7 @@ def verdict(results: list[Result], platform: str, wall: float,
     if hung:
         return HANG_EXIT, f"{VERDICT}HANG — {hangs}{not_run} ==="
     done = f"{len(ran)} ran, {len(reused)} reused (inputs unchanged since a recorded PASS)" if reused else f"{len(ran)} ran"
-    # kb/Work PB3061: the budget's share of the phase, from the log; PB3585: whether the cores were its limit (HostCpu)
+    # the budget's share of the phase, from the log, and whether the cores were its limit (HostCpu)
     budget = (f" (budget {budget_cap} places machine-wide; {sum(r.waited for r in ran):.0f}s waited for places"
               f"{'; ' + host if host else ''})" if ran and budget_cap else "")
     return 0, f"{VERDICT}GREEN — {done} in {wall:.0f}s{budget}{not_run} ==="
@@ -951,7 +949,7 @@ def _shard(text: str) -> tuple[int, int]:
 
 
 def shard_of(tests: list[SelfTest], shard: tuple[int, int]) -> list[SelfTest]:
-    """Shard K of N of the discovered self-tests (kb/Work PB6581): the tests in discovery order whose index is K-1 modulo N,
+    """Shard K of N of the discovered self-tests: the tests in discovery order whose index is K-1 modulo N,
     so the N shards partition the population exactly, whatever it holds."""
     k, n = shard
     return [t for i, t in enumerate(tests) if i % n == k - 1]
@@ -1174,7 +1172,7 @@ def self_test() -> int:
         check("arm: a failing self-test is RED", (by["scripts/test_red.py"].state, by["scripts/test_red.py"].rc), (RED, 1))
         check("arm: a failing self-test's output reaches the console", any("planted failure" in s for s in said), True)
         check("arm: a self-test for another platform is NOT RUN, not run", by["scripts/elsewhere.py"].state, NOT_RUN)
-        # kb/Work PB5428: a file under a selftests/ tree runs with scripts/ first on PYTHONPATH; no other file does
+        # a file under a selftests/ tree runs with scripts/ first on PYTHONPATH; no other file does
         (root / "scripts" / "selftests" / "tool").mkdir(parents=True)
         (root / "scripts" / "selftests" / "tool" / "test_c.py").write_text(
             "import os\nprint('path=' + os.environ.get('PYTHONPATH', ''))\n", encoding="utf-8", newline="\n")
@@ -1196,7 +1194,7 @@ def self_test() -> int:
         check("arm: a GREEN line names the budget and how busy the host's processors were (kb/Work PB3585)",
               "(budget 3 places machine-wide; 0s waited for places; the host's 4 processors 97% busy)" in line, True)
 
-    # kb/Work PB5428: the layout rule is the run's first step, and `--only` names discovered files
+    # the layout rule is the run's first step, and `--only` names discovered files
     import contextlib  # noqa: PLC0415
     import io  # noqa: PLC0415
 
@@ -1224,14 +1222,14 @@ def self_test() -> int:
     rc, said_only = main_says("--only", "scripts/self_tests.py", "--list")
     check("arm: `--only` narrows the list to the named discovered files",
           (rc, said_only.strip().splitlines()[-1]), (0, "1 self-tests"))
-    # kb/Work PB3585: the host's processor reading, on both platforms the runner supports, and the --budget width
+    # the host's processor reading, on both platforms the runner supports, and the --budget width
     a, b = HostCpu(100, 1000), HostCpu(400, 2000)  # 1,000 ticks elapsed, 300 of them idle: 70 % busy
     check("arm: the busy share is 1 - idle/total between two readings",
           HostCpu.describe(a, b).endswith("processors 70% busy"), True)
     check("arm: a reading that is missing or did not advance is said to be unreadable, never guessed",
           {HostCpu.describe(None, b), HostCpu.describe(a, None), HostCpu.describe(a, a)},
           {"the host's processor use not readable"})
-    # kb/Work PB5873: GetSystemTimes moves once a timer tick and sums per-processor counters that step back a few ticks
+    # GetSystemTimes moves once a timer tick and sums per-processor counters that step back a few ticks
     # under load (23 of 20,000 back-to-back pairs on a busy 32-processor host, idle and total both), so two readings a
     # few microseconds apart are no witness of "advance", and an idle count need not advance at all when every processor
     # is busy. A tenth of a second is several ticks: the total moves by the processors' whole elapsed time, far past any step.
@@ -1257,7 +1255,7 @@ def self_test() -> int:
 _FLEET_SLEEP_S, _FLEET_CAP, _FLEET_GATES = 0.5, 2, 4
 
 
-# ── THE REAL TREE (kb/Work PB4395: until then SelfTestDiscoveryDriftTests, a compiler test, held these, so a change to
+# ── THE REAL TREE (until then SelfTestDiscoveryDriftTests, a compiler test, held these, so a change to
 #    any script was a compiler change): discovery misses nothing a broader net finds, and every gate entry point runs
 #    this runner and names no self-test by hand ─────────────────────────────────────────────────────────────────────
 
@@ -1338,9 +1336,9 @@ def hand_named(sources: dict[str, str], tests: list[SelfTest]) -> list[str]:
 
 def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
     """Every gate entry point runs this runner: the local gate's audits (SELF-TESTS, only for a change that touches
-    tooling, TOOLING_ONLY, kb/Work PB4326) and its post-build half, the Linux gate's two legs, CI's `audits` job on
+    tooling, TOOLING_ONLY) and its post-build half, the Linux gate's two legs, CI's `audits` job on
     Linux, its `linux-built-self-tests` job and `windows-self-tests` on Windows; only the gate REUSES a recorded PASS
-    (kb/Work PB2914, PB3022); and none of them runs a discovered self-test itself (a hand list again, kb/Work PB2563)."""
+; and none of them runs a discovered self-test itself (a hand list again)."""
     from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
     scripts = REPO / "scripts"
     gate_audits = scripts / "gate_audits.py"
@@ -1352,8 +1350,8 @@ def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
           (("SELF-TESTS", ["scripts/self_tests.py"]) in audits, _module_literal(gate_audits, "BUILT_SELF_TESTS"),
            _module_literal(gate_audits, "TOOLING_ONLY"), _module_literal(gate_audits, "SELF_TESTS_REUSE")),
           (True, ["scripts/self_tests.py", "--built"], ("SELF-TESTS",), "--reuse"))
-    # linux-gate.sh runs its legs in parallel (kb/Work PB2879) in the AUDIT clone, outside the inert watch of its test
-    # legs (kb/Work PB2878): each runner call may redirect to its leg's result file and run in the background.
+    # linux-gate.sh runs its legs in parallel in the AUDIT clone, outside the inert watch of its test
+    # legs: each runner call may redirect to its leg's result file and run in the background.
     check("arm: the Linux gate's two self-test legs run this runner, and neither the Linux gate nor CI reuses a PASS",
           (bool(re.search(r'(?m)^\s*selftests_leg selftests "\$auditsnap"( > "\$out/selftests\.result" 2>&1 &)?\r?$', linux)),
            bool(re.search(r'(?m)^\s+selftests_leg selftests-built "\$auditsnap" --built'
@@ -1364,7 +1362,7 @@ def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
         """The one-line `run:` commands of a job's steps (a block scalar is not one line)."""
         return [v for s in by[jid].steps if (v := s.value("run")) and v not in ("|", ">", "|-", ">-")]
     by = {j.id: j for j in jobs(workflow)}
-    # kb/Work PB3581, PB4329: the self-tests are their own jobs, never a step of a test shard.
+    # the self-tests are their own jobs, never a step of a test shard.
     check("arm: CI's audits (Linux), linux-built-self-tests and windows-self-tests jobs run this runner on their "
           "platforms; no test shard runs it, and windows-self-tests builds nothing",
           ("python3 scripts/self_tests.py" in runs("audits"), "python3 scripts/self_tests.py --built" in runs("linux-built-self-tests"),
@@ -1391,8 +1389,7 @@ def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
 def _rewrite(module: Path, text: str) -> None:
     """Rewrite a planted Python module between two runs, and drop its compiled bytecode: CPython trusts a .pyc whose
     source still has the size and the whole-second mtime it recorded, and an arm's edit is often the same size inside
-    one second on a fast runner (two ISO dates), so the next run imported the OLD module (the merge-group bounce of
-    2026-11-11, kb/Work PB5227)."""
+    one second on a fast runner (two ISO dates), so the next run imported the OLD module."""
     module.write_text(text, encoding="utf-8", newline="\n")
     for stale in (module.parent / "__pycache__").glob(module.stem + ".*.pyc"):
         stale.unlink()
@@ -1409,7 +1406,7 @@ def _max_overlap(spans: list[tuple[float, float]]) -> int:
 
 
 def fleet_arms(check: Callable[[str, object, object], None]) -> None:
-    """kb/Work PB2914: the self-test phase from N CONCURRENT simulated gates over one planted repository — every gate
+    """the self-test phase from N CONCURRENT simulated gates over one planted repository — every gate
     its own Runner, Budget and PassStore objects (separate processes in life) over the SAME shared directories. One
     full run records; N gates on the unchanged tree re-run nothing; a changed input re-runs exactly the
     self-tests that read it, never more than the budget at once; a hang is HANG, never RED."""
@@ -1434,10 +1431,10 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
             (root / "scripts" / name).write_text(REAL_CLOCK + body + span.format(sleep=_FLEET_SLEEP_S), encoding="utf-8",
                                                  newline="\n")
         # The hung one and the one that exits leaving a process behind each start a grandchild that sleeps and records
-        # its pid (kb/Work PB5098: the HANG stop and the runner kill the WHOLE tree, an orphan included).
+        # its pid (the HANG stop and the runner kill the WHOLE tree, an orphan included).
         pids = Path(tempfile.mkdtemp(dir=s))
         # The pid is written atomically (a temp file beside it, then os.replace onto the name), so a reader that sees the
-        # name sees the whole pid (kb/Work PB5131: a read between create and write found an empty file).
+        # name sees the whole pid (a read between create and write found an empty file).
         grandchild = ("import os, subprocess, sys\np = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'],"
                       " stdin=subprocess.DEVNULL)\nopen({path!r} + '.tmp', 'w').write(str(p.pid))\n"
                       "os.replace({path!r} + '.tmp', {path!r})\n")
@@ -1454,14 +1451,14 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
                 "open('elsewhere/x.txt').read()\n")
         declare = "# SELF-TEST-POPULATION: tree — the arm's walker\n"
         for name, body in (("test_stray.py", "open('elsewhere/x.txt').read()\n"), ("test_walker.py", walk),
-                           ("test_nopid.py", "import sys\nsys.exit(0)\n"),  # exits at once, writing no pid (PB5131)
+                           ("test_nopid.py", "import sys\nsys.exit(0)\n"),  # exits at once, writing no pid
                            ("test_population.py", declare + walk), ("test_claim.py", declare + "open('data/a.txt').read()\n"),
                            ("test_unkeyed.py", "import subprocess\nsubprocess.run(['git', 'ls-files', '--', "
                                                "':(icase)DATA'], check=True, capture_output=True)\n")):
             (root / "scripts" / name).write_text(body, encoding="utf-8", newline="\n")
-        # The clock proof (kb/Work PB4358; scripts/self_test_clock.py): a fixture written when the arm runs (an hour ago)
+        # The clock proof (scripts/self_test_clock.py): a fixture written when the arm runs (an hour ago)
         # and compared with the wall clock, which the real clock keeps within its window and a clock moved forward
-        # overtakes (PB4353's shape); the same test deriving its fixture from the clock, which cannot expire; a child
+        # overtakes; the same test deriving its fixture from the clock, which cannot expire; a child
         # process whose clock must move with its parent's; a Python clock compared with a file's modification time,
         # a real clock the shift cannot move, undeclared and declared; and a self-test that cannot read the clock.
         authored = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)
@@ -1493,7 +1490,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         (root / "scripts" / "helper_plain.py").write_text("LIMIT = 1\n", encoding="utf-8", newline="\n")
         (root / "scripts" / "helper_window.py").write_text("import datetime\nWINDOW = datetime.timedelta(days=30)\n",
                                                            encoding="utf-8", newline="\n")
-        # review R1-2's KNOWN RESIDUE: a helper with no time import, no clock read and no date literal, which compares
+        # the KNOWN RESIDUE: a helper with no time import, no clock read and no date literal, which compares
         # the time values it is handed (the arms below make the self-test call it)
         (root / "scripts" / "helper_compare.py").write_text("def ok(today, expires):\n    return True\n",
                                                             encoding="utf-8", newline="\n")
@@ -1503,7 +1500,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
             "now = datetime.datetime.now(datetime.timezone.utc)\n"
             "sys.exit(0 if now - (now - datetime.timedelta(hours=1)) < helper_window.WINDOW else 1)\n",
             encoding="utf-8", newline="\n")
-        # R1-2's and R2-1's bash arms: a script self-test whose OWN text reads a clock, one that reads none, one that
+        # the bash arms: a script self-test whose OWN text reads a clock, one that reads none, one that
         # sources a helper which does, and one that runs a Python helper which does (its trace is planted below)
         for name, body in (("test_date.sh", "stamp=$(date +%s)\n"), ("test_none.sh", "echo 1\n"),
                            ("test_sourced.sh", ". helper_date.sh\n"), ("helper_date.sh", "stamp=$(date +%s)\n"),
@@ -1629,12 +1626,12 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
             while pid_alive(pid):  # no limit: a tree the kill does not end is the hang detector's (no wall clock)
                 time.sleep(0.1)
             return True
-        # The stop above may come before a loaded host has started the grandchild (review R2-1): the whole-tree proof
+        # The stop above may come before a loaded host has started the grandchild: the whole-tree proof
         # re-runs the hung self-test with a doubled hang limit until its grandchild recorded its pid, so the check
         # never reads a slow start as a surviving tree; no limit on the doubling (no wall clock in a verdict).
         def pid_written(test, name: str) -> bool:
             """Re-run `test` with a doubled hang limit until it recorded its pid; False once a rerun has ENDED on its own
-            (any state but HANG: the job's exit observed) without writing it (kb/Work PB5131)."""
+            (any state but HANG: the job's exit observed) without writing it."""
             limit = 1.0
             while not (pids / name).exists():
                 limit *= 2
@@ -1688,7 +1685,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         check("arm: a Python self-test whose trace does not show its own file records no PASS (the tracer did not run)",
               note.startswith("no PASS recorded"), True)
 
-        # kb/Work PB4358: the clock proof (scripts/self_test_clock.py)
+        # the clock proof (scripts/self_test_clock.py)
         def recorded(name: str) -> dict | None:
             return PassStore(store_dir).find(f"scripts/{name}", plat, inputs.Tree.load(root))
 
@@ -1819,7 +1816,7 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         check("arm: a proof under an unchanged key whose horizon has ended is not reused: both runs, and it says so",
               (expired.state, expired_shifts, "ended 2000-01-01" in expired.note), (GREEN, ["0", "400"], True))
 
-        # Review R1-1 and R1-2 (kb/Work PB5226): the self-test now also compares today with a date a constants module
+        # The self-test also compares today with a date a constants module
         # holds (`helper_plain.EXPIRES`) and asks `helper_compare.ok` about a date of its own, 100 days ahead: inside the
         # shift, so the shifted run fails exactly when the comparison is made
         today = dt.date.today()

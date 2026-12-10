@@ -9,7 +9,7 @@ using Regime = WiseOwl.Cobol.Compiler.Binding.PrototypeSignatures.ProgramPointer
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ §2023:14.9.39.3 SR22 OVER A PROGRAM-POINTER PAIR IS DECIDED ONCE, IN THE REGIME THE STORE IS IN (kb/Work PB6342). A SET of a
+/// ⛔ §2023:14.9.39.3 SR22 OVER A PROGRAM-POINTER PAIR IS DECIDED ONCE, IN THE REGIME THE STORE IS IN. A SET of a
 /// program-pointer (<c>SetPointerBinder.PointerAssignmentReason</c>), a SET TO ADDRESS OF PROGRAM
 /// (<c>SetAddressBinder.BindSetProgramAddress</c>) and a program-address-identifier argument
 /// (<c>PtrBinder.AddressConformanceReason</c>) ask one predicate, <c>PrototypeSignatures.ProgramPointerStore</c>. An argument passed BY

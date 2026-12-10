@@ -98,7 +98,7 @@ public sealed class PagedFileBoundaryTests
     /// pages it WRITES, never the bound its reservation was sized to (R2): it is refused only while the format has
     /// fewer pages than it writes, so the first headroom that lets it complete is exactly the number of pages it wrote
     /// (the store then fills the format's last page) and every smaller headroom answers '30' with the committed records
-    /// unchanged and readable (R1) — the refusal arm and the success arm of one rule (kb/Work PB3396).</summary>
+    /// unchanged and readable (R1) — the refusal arm and the success arm of one rule.</summary>
     [Fact]
     public void An_open_fence_is_refused_only_for_the_pages_it_writes_not_for_the_bound_of_its_reservation()
     {
@@ -166,7 +166,7 @@ public sealed class PagedFileBoundaryTests
     /// retirement has no page to move into the FREE tree and writes its ledger from growth — ONE page — while the bound
     /// its reservation is sized to is several. The CLOSE completes whenever the page exists (the statement left at least
     /// one: its own reservation was the larger bound) and the store reopens holding the record; a bound-sized
-    /// reservation refused it for headrooms the statement fitted in (kb/Work PB3396). Coherent and NO OTHER alike.</summary>
+    /// reservation refused it for headrooms the statement fitted in. Coherent and NO OTHER alike.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -291,12 +291,12 @@ public sealed class PagedFileBoundaryTests
     [Fact]
     public void The_file_size_limit_is_the_narrower_half_of_the_medium_boundary()
     {
-        Assert.True(HostFile.IsFileSizeLimit(new IOException("too large", unchecked((int)0x800700DF))));
-        Assert.Equal(!OperatingSystem.IsWindows(), HostFile.IsFileSizeLimit(new IOException("errno", 27)));
+        Assert.True(HostFaultClassifier.IsFileSizeLimit(new IOException("too large", unchecked((int)0x800700DF))));
+        Assert.Equal(!OperatingSystem.IsWindows(), HostFaultClassifier.IsFileSizeLimit(new IOException("errno", 27)));
         int quota = OperatingSystem.IsLinux() ? 122 : 69;
         foreach (int hr in new[] { unchecked((int)0x80070027), unchecked((int)0x80070070), unchecked((int)0x8007050F), 28, quota })
-            Assert.False(HostFile.IsFileSizeLimit(new IOException("full", hr)), $"0x{hr:X8}");
+            Assert.False(HostFaultClassifier.IsFileSizeLimit(new IOException("full", hr)), $"0x{hr:X8}");
         foreach (int hr in new[] { unchecked((int)0x800700DF), unchecked((int)0x80070070) })
-            Assert.True(HostFile.IsMediumBoundary(new IOException("boundary", hr)), $"0x{hr:X8}");
+            Assert.True(HostFaultClassifier.IsMediumBoundary(new IOException("boundary", hr)), $"0x{hr:X8}");
     }
 }

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ ONE VIOLATION A TOKEN SCREEN FOUND (kb/Work PB6254): the token that carries it, the catalogue descriptor of the rule it
+/// ⭐ ONE VIOLATION A TOKEN SCREEN FOUND: the token that carries it, the catalogue descriptor of the rule it
 /// breaks, and the message. Every screen of the token stream and of the parse tree that runs beside the parse (the
 /// unterminated-literal, PICTURE separator-period, separator and operator screens, and the embedded-block reading) yields
 /// this one shape, and <see cref="CobolErrorListener.Report(ScreenViolation)"/> reports it, located exactly as a syntax

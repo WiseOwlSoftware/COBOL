@@ -3,34 +3,34 @@
 
     python scripts/orchestrator/account.py [--json] [--account NAME | --config-dir DIR] [--repo DIR]
     python scripts/orchestrator/account.py --field config_dir|child_config_dir|name|project_dir|account_uuid|email
-    python scripts/orchestrator/account.py --config-dir DIR --seed-plan | --seed-check   # kb/Work PB2480
-    python scripts/orchestrator/account.py [--config-dir DIR] --skill-review              # kb/Work PB2598
-    python scripts/orchestrator/account.py [--config-dir DIR] --memory-index              # kb/Work PB3779
+    python scripts/orchestrator/account.py --config-dir DIR --seed-plan | --seed-check   #
+    python scripts/orchestrator/account.py [--config-dir DIR] --skill-review              #
+    python scripts/orchestrator/account.py [--config-dir DIR] --memory-index              #
     python scripts/orchestrator/account.py --self-test
 
-Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1 (kb/Work PB2478, PB2479). Owner 2026-10-07: the fix
+Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1. The fix
 lane runs from TWO Claude accounts at once (the operator on account 2, the Mythos work on account 1), so the account is
 a PARAMETER of every coordination tool, never an assumption.
 
 - The CONFIG DIR is `CLAUDE_CONFIG_DIR` when it is set, else `~/.claude`. Claude Code keeps its own files there:
   `settings.json`, `projects/<repo key>/<session>` transcripts, `skills/`, `plugins/`.
 - The GLOBAL CONFIG, which names the signed-in account (`oauthAccount.accountUuid`), is `<config dir>/.claude.json`
-  when `CLAUDE_CONFIG_DIR` is set and `~/.claude.json` when it is not (measured 2026-10-07 on both accounts).
+  when `CLAUDE_CONFIG_DIR` is set and `~/.claude.json` when it is not (as measured on both accounts).
 - The ACCOUNTS TABLE is `model_rules.json` `accounts`: per account its name, config dir (null = the default) and weekly
   reset, plus any `quota` keys that differ from the shared `quota`. A config dir the table does not name is an error,
   never a silent default: a new account is one row in the table.
 - LAUNCHING a process as an account (`child_config_dir`): a row that names a config dir runs with `CLAUDE_CONFIG_DIR`
   set to it; the default row runs with the variable UNSET. Setting it to `~/.claude` is NOT the same: Claude Code would
   then look for its global config in `~/.claude/.claude.json` and find no sign-in.
-- SEEDING a named account's config dir (`model_rules.json` `accounts.seed`, kb/Work PB2480): `--seed-plan` prints what
+- SEEDING a named account's config dir (`model_rules.json` `accounts.seed`): `--seed-plan` prints what
   `scripts/account-profile.ps1` copies, junctions and flags; `--seed-check` lists what is missing (tooling_check.py runs
   it at every session start). The default account is the source and needs no seed.
-- The weekly /skill-doctor REVIEW (kb/Work PB2598) covers a SKILL SET, not an account: the command reports what each
+- The weekly /skill-doctor REVIEW covers a SKILL SET, not an account: the command reports what each
   skill costs and how often it is used "so you can decide which ones to turn off" (code.claude.com/docs/en/skills), and
   the pruning it drives edits the skills and plugins the seed copies. So `skill_review` answers "was THIS account's
   skill set reviewed within the week?" from every account's stamp: a review under an account whose skill set contains
   this one's covers it, which is how a freshly seeded account inherits its source's review instead of re-asking.
-- The auto-MEMORY INDEX (kb/Work PB3779) is `<config dir>/projects/<main checkout's repo key>/memory/MEMORY.md`, which every
+- The auto-MEMORY INDEX is `<config dir>/projects/<main checkout's repo key>/memory/MEMORY.md`, which every
   agent turn and every main-thread turn carries (about 4.9K tokens at 19.5K chars). It holds the anchors, the START HERE
   pointers and the standing rules, and stays under `MEMORY_INDEX_CAP_CHARS`: every dated decision, resume note and lane
   handoff is one line in `project_history_index.md` instead. `--memory-index` prints its size and exits 1 over the cap,
@@ -59,10 +59,10 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 ENV = "CLAUDE_CONFIG_DIR"
 # The owner's /skill-doctor review: a stamp file in the reviewing account's config dir, touched after the review; its
-# mtime is the review's time. It is due again SKILL_REVIEW_DAYS later (kb/Work R49 item 11, PB2598).
+# mtime is the review's time. It is due again SKILL_REVIEW_DAYS later.
 SKILL_REVIEW_STAMP = "wiseowl-cobol-skill-doctor.stamp"
 SKILL_REVIEW_DAYS = 7
-# The auto-memory index rides every turn of every session, so it is capped (kb/Work PB3779: 19.5K chars was about 4.9K
+# The auto-memory index rides every turn of every session, so it is capped (19.5K chars was about 4.9K
 # tokens a turn, $75 a week at the measured turn rate).
 MEMORY_INDEX_CAP_CHARS = 6000
 
@@ -161,8 +161,8 @@ def _make(row: dict[str, Any], cdir: pathlib.Path, explicit: bool, rules: dict[s
 
 def _weekly_reset(row: dict[str, Any]) -> dict[str, Any]:
     """A row's `weekly_reset`, refused unless its `tz` is UTC. A weekly reset is a fixed instant, so a local wall-clock
-    time moves an hour against it at every daylight saving change (kb/Work PB4746: both accounts' resets read an hour
-    late after 2026-11-01)."""
+    time moves an hour against it at every daylight saving change (the reset then reads an hour
+    late)."""
     r = row["weekly_reset"]
     if r.get("tz") != "UTC":
         raise ValueError(f"model_rules.json accounts.list {row['name']!r} weekly_reset: tz must be \"UTC\" (a reset is a "
@@ -178,7 +178,7 @@ def _overrides(row: dict[str, Any], quota: dict[str, Any]) -> tuple:
     """A row's `quota_overrides`, validated: each entry names its window (`until`, optionally `from`, ISO times with a
     zone), the owner's words (`_source`) and at least one key of the quota it changes. A malformed entry is an error,
     never a silently ignored row: an override the budget skips would leave the loop on the cap the owner lifted, and
-    one without its source would be an overage nobody approved (owner 2026-10-14: overages are named special cases)."""
+    one without its source would be an overage nobody approved (overages are named special cases)."""
     out = []
     for i, o in enumerate(row.get("quota_overrides") or []):
         where = f"model_rules.json accounts.list {row['name']!r} quota_overrides[{i}]"
@@ -238,7 +238,7 @@ def default_account(rules: dict[str, Any] | None = None) -> Account:
 
 def main_checkout(repo: pathlib.Path = coord.REPO) -> pathlib.Path:
     """The main working tree of `repo` (a linked worktree's sessions still keep their memory under the main one's key):
-    the directory holding the git common dir (gate_slot.git_common_dir, the one reader of it, kb/Work PB6845), or `repo`
+    the directory holding the git common dir (gate_slot.git_common_dir, the one reader of it), or `repo`
     itself when it is no checkout."""
     import gate_slot  # noqa: PLC0415  (scripts/, on the path through coord)
     try:
@@ -343,7 +343,7 @@ def skill_review(acct: Account, rules: dict[str, Any], now: datetime.datetime | 
     """The newest /skill-doctor review younger than SKILL_REVIEW_DAYS that covers `acct`'s whole skill set, or None
     when the review is due. A review covers `acct` when the reviewing account's skill set CONTAINS `acct`'s: the owner
     pruned that set, and `acct` runs no skill outside it. The reviewer's set is read as it is now, the same reading an
-    account's own stamp has always had. Every account in the table is a candidate (kb/Work PB2598): a freshly seeded
+    account's own stamp has always had. Every account in the table is a candidate: a freshly seeded
     account whose copied skills were reviewed under its source is not asked again."""
     now = now or datetime.datetime.now()
     mine = skill_set(acct)
@@ -435,7 +435,7 @@ def _quota_override_cases(check, rules: dict[str, Any], row: dict[str, Any], d: 
             check(f"override with {what} refused", False, True)
         except ValueError:
             check(f"override with {what} refused", True, True)
-    # kb/Work PB4746: a weekly reset in a local zone is refused (it would shift an hour at each daylight saving change)
+    # a weekly reset in a local zone is refused (it would shift an hour at each daylight saving change)
     local = dict(row, weekly_reset=dict(row["weekly_reset"], tz="America/Los_Angeles"))
     try:
         current(dict(rules, accounts={"list": [local]}), {ENV: str(d)})
@@ -445,7 +445,7 @@ def _quota_override_cases(check, rules: dict[str, Any], row: dict[str, Any], d: 
 
 
 def _skill_review_cases(check) -> None:
-    """kb/Work PB2598, over temporary config dirs: a seeded account inherits its source's review, and only that."""
+    """over temporary config dirs: a seeded account inherits its source's review, and only that."""
     import tempfile
     now = datetime.datetime(2026, 10, 7, 23, 47)
     with tempfile.TemporaryDirectory() as t:
@@ -493,7 +493,7 @@ def _skill_review_cases(check) -> None:
 
 
 def _memory_index_cases(check) -> None:
-    """kb/Work PB3779, over a scratch config dir and repository: the key is the MAIN checkout's, the cap is exact."""
+    """over a scratch config dir and repository: the key is the MAIN checkout's, the cap is exact."""
     from scratch_repo import ScratchRepo, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     root = scratch_dir("account-selftest-")
     cfg = root / "cfg"

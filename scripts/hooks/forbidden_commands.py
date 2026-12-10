@@ -1,57 +1,56 @@
 #!/usr/bin/env python3
 """PreToolUse hook — BLOCK the shell commands this repo's rules forbid, with the reason fed back to the agent.
 
-Owner decision 2026-09-25 (tooling recommendation 2): prose rules are forgotten, a hook is not, and a PreToolUse hook
+Owner decision: prose rules are forgotten, a hook is not, and a PreToolUse hook
 fires inside subagents and Workflow agents too. Each rule below was written in a skill or memory AND broken anyway:
 
-  git stash / --autostash   the stash stack is SHARED by every linked worktree (common git dir); PB713's implementer
-                            popped the registrar's stash. WIP goes into a commit (workstream skill, references/landing.md).
+  git stash / --autostash   the stash stack is SHARED by every linked worktree (common git dir), so one agent can
+                            pop another's stash. WIP goes into a commit (workstream skill, references/landing.md).
   bare push to main         main takes only queued pull requests (the ruleset binds administrators); the ONE route is
                             `python scripts/orchestrator/enqueue.py land <branch>` (kb/Work PB3023: main merged in, the
                             gate, the DEVLOG stamp, then one pull request into GitHub's merge queue; owner decision Q23,
-                            2026-09-06; kb/Work PB3024). A push to a work branch is fine.
+                            kb/Work PB3024). A push to a work branch is fine.
   a unit's push to another  inside an orchestrator unit (COBOL_COORD_DIR set) a `git push` whose remote is not THIS
-  repository                repository, any flags: a unit never publishes another repo (owner 2026-10-05, kb/Work/PB2044:
-                            the wave unit pushed the public skills repo's main with `git push -q origin HEAD:main`). Its
-                            own work branch it pushes like any session (kb/Work PB5234: every one of 31 refusals was that).
+  repository                repository, any flags: a unit never publishes another repo (kb/Work/PB2044: a unit
+                            must not push the public skills repo's main with `git push -q origin HEAD:main`). Its
+                            own work branch it pushes like any session.
   a push that publishes a   a `git push` to THIS repository whose unpublished commits (what the push sends: its source
   licence stamp             refs `--not --remotes=<remote>`) carry a per-copy licence stamp in a file they change, a
                             message or an annotated tag they send: the matcher is verify_publishable's tree matcher,
-                            the scan scripts/hooks/git_pre_push.py's (kb/Work PB6136: a branch pushed OCR text carrying
-                            the stamp before its gate, and GitHub serves the commit by SHA after the force-push; PB4814
-                            took a history rewrite). Fails closed: a push after a commit-making git call on the same
-                            line, or fed by xargs, is refused, because the scan runs before the line does; so is a
-                            push whose git reads do not finish within the guard's budget (GUARD_BUDGET_S, kb/Work
-                            PB6780: a 10 s limit per read once let a slow git through as "not this repository").
+                            the scan scripts/hooks/git_pre_push.py's (a pushed commit carrying the stamp stays served by
+                            SHA on GitHub even after a force-push). Fails closed: a push after a commit-making git call
+                            on the same line, or fed by xargs, is refused, because the scan runs before the line does;
+                            so is a push whose git reads do not finish within the guard's budget (GUARD_BUDGET_S: a
+                            limit per read would let a slow git through as "not this repository").
   a backslash run in a      the Bash TOOL halves every run of two or more backslashes that does not end at a double
-  Bash heredoc body         quote, after this hook and before bash runs (measured 2026-11-10, kb/Work PB5234; a single
+  Bash heredoc body         quote, after this hook and before bash runs (kb/Work PB5234; a single
                             backslash and the PowerShell tool are byte-exact), so a quoted heredoc body that holds one
                             arrives altered; write the file with the Write tool instead.
   bare `~X` test filter     `--filter "~X|~Y"` matches NOTHING and exits 0 — a silent green; every term needs a
                             property (FullyQualifiedName~X).
   `cd` in a backgrounded    a location change (`cd`, `pushd`, `Set-Location`, ...) inside an and-or list that a single
   list, then more           `&` sends to the background, with another command after that `&` (MANDATORY-PRACTICES
-                            P14(b), kb/Work PB3095): `cd X && a & b &` runs `a` in a background subshell under X and
-                            `b` in the CALLER's directory; a landing audit written that way reported a false OK into
-                            the queue on 2026-10-11. Use absolute paths or `git -C <dir>`.
+                            P14(b)): `cd X && a & b &` runs `a` in a background subshell under X and
+                            `b` in the CALLER's directory, so an audit written that way can report a false OK.
+                            Use absolute paths or `git -C <dir>`.
 
   a recursive delete of a   `rm -r|-rf|--recursive`, `rmdir|rd /s`, `Remove-Item -Recurse` whose target the shell expands
   variable path             (`"$rd"`, `$R/$id`, `$(…)`, `$env:X`, `%X%`): an empty variable makes it the filesystem root,
-                            and the harness warned the owner for each one (owner 2026-11-15, kb/Work PB5764,
-                            MANDATORY-PRACTICES P17). A probe runs through `scripts/orchestrator/run_probe.py` in a new
-                            directory, so nothing needs deleting; a file that must go is removed by its literal path.
+                            and the harness warns the owner for each one (MANDATORY-PRACTICES P17). A probe runs through
+                            `scripts/orchestrator/run_probe.py` in a new directory, so nothing needs deleting; a file
+                            that must go is removed by its literal path.
 
   a kill by process name    `Stop-Process -Name`, `taskkill /IM`, `pkill`, `killall`, and any command line that both
                             lists processes by name (Get-Process, ps, pgrep, pidof, tasklist, wmic, Win32_Process) and
                             kills (Stop-Process, `.Kill()`, kill, taskkill, `xargs kill`, Terminate), in any order or pipe:
                             a name matches every process of that image on the host, and one agent's cleanup killed
-                            another agent's gate compiles (kb/Work PB6034, MANDATORY-PRACTICES P18). Stop only what you
+                            another agent's gate compiles (MANDATORY-PRACTICES P18). Stop only what you
                             started, by its pid.
 
   WSL lifecycle commands   `wsl --terminate/--shutdown/--update/--export/--import/--unregister/--install` (owner
-                            2026-10-04): they can end the owner's open session or burn tens of GB, so only the owner runs
+                            rule): they can end the owner's open session or burn tens of GB, so only the owner runs
                             them. Commands inside a distro (`wsl -d Ubuntu -e ...`) stay allowed. This is the guard that
-                            matters most under an unattended `bypassPermissions` run, where prompts no longer protect.
+                            matters most under an unattended `bypassPermissions` run, where prompts do not protect.
 
 Exit 2 blocks the call and returns stderr to the agent. Anything unparseable passes (a hook must never wedge a session).
 """
@@ -65,7 +64,7 @@ import time
 _START = time.monotonic()
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import shell_location  # noqa: E402  (the one parser of a command's location changes, kb/Work PB2599)
+import shell_location  # noqa: E402  (the one parser of a command's location changes)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -80,7 +79,7 @@ def block(reason: str) -> None:
 def _budget_s() -> float:
     """GUARD_BUDGET_S: 15 s, or WISEOWL_COBOL_GUARD_BUDGET_S when it reads as a number, kept within 0 and 15 s: the
     variable can only lower the default, so the watchdog always decides with the rest of Claude Code's 30 s kill left for
-    the interpreter's start (a killed hook is not a refusal; kb/Work PB6785: a 25 s ceiling left 5 s). Only the
+    the interpreter's start (a killed hook is not a refusal). Only the
     self-test, which runs the hook outside that kill so that no case's verdict depends on the host's load, raises the
     ceiling to 600 s (WISEOWL_COBOL_GUARD_SELFTEST=1; the ceiling bounds `inf` and any typo, which would leave no useful
     watchdog)."""
@@ -92,11 +91,11 @@ def _budget_s() -> float:
     return min(ceiling, budget) if budget > 0 else 0.0   # NaN compares false: it is 0, which refuses
 
 
-#: The seconds this hook may spend reading git for a push's rules (2b, 2c), counted from its start (kb/Work PB6780).
+#: The seconds this hook may spend reading git for a push's rules (2b, 2c), counted from its start.
 #: Claude Code kills the hook at its settings.json timeout (30 s), and a killed hook is not a refusal: the command runs.
 #: 15 s leaves the rest of the 30 s for the interpreter's start, which `_START` does not see, on a host at 100 % CPU.
-#: So no git read has a limit of its own, which used to turn a slow git into a "no" (10 s per read: a push from a clone of
-#: this repository outside it passed unscanned under gate load). The first git read starts a watchdog instead, and the
+#: So no git read has a limit of its own, which would turn a slow git into a "no" (a push from a clone of this
+#: repository outside it would pass unscanned under gate load). The first git read starts a watchdog instead, and the
 #: command is refused when the budget runs out before the hook has decided.
 GUARD_BUDGET_S = _budget_s()
 _WATCHDOG: list[object] = []
@@ -140,14 +139,14 @@ except Exception:  # noqa: BLE001
 
 cmd = (data.get("tool_input") or {}).get("command", "") or ""
 
-# EVERY rule reads the command line through the ONE model of it, the shared parser `shell_location.steps` (kb/Work
-# PB2599, PB3198): its simple commands in order, each with its words (quoted text is one word), the heredoc bodies it
-# introduces cut out beside it at their own delimiter lines, every place a shell takes a command line from walked as the
-# command line it is (a `$( … )` / backquote / PowerShell expression or script block, a `bash -c` / `pwsh -Command` /
-# `cmd /c` payload, `eval` / `iex`, a heredoc, here-string or pipe a shell reads as its script; the branch review's R1-1
-# and R1-2), and every `git` invocation read by `shell_location.git_calls`. No rule scans the raw text: a private view of
-# it reads a heredoc body as commands, a command written after a heredoc as body, or a `<<` inside quotes as the start of
-# one (kb/Work PB3198: five such views let a stash, a push to main and a bare test filter through after a heredoc).
+# EVERY rule reads the command line through the ONE model of it, the shared parser `shell_location.steps` (its simple
+# commands in order, each with its words (quoted text is one word), the heredoc bodies it introduces cut out beside it
+# at their own delimiter lines, every place a shell takes a command line from walked as the command line it is (a `$( …
+# )` / backquote / PowerShell expression or script block, a `bash -c` / `pwsh -Command` / `cmd /c` payload, `eval` /
+# `iex`, a heredoc, here-string or pipe a shell reads as its script), and every `git` invocation read by
+# `shell_location.git_calls`. No rule scans the raw text: a private view of it reads a heredoc body as commands, a
+# command written after a heredoc as body, or a `<<` inside quotes as the start of
+# one (a private view lets a stash, a push to main or a bare test filter through after a heredoc).
 # The cwd is "." so a relative location stays relative: a relative `cd` never leaves this
 # repository unless it names a registered submodule (rule 2). A parse failure leaves the rules nothing to judge.
 try:
@@ -170,14 +169,14 @@ for call in GIT_CALLS:
 
 # 2. a push that targets main directly — THIS repo only (another repo reached by `cd`/`-C` has its own rules).
 # "This repo" is recognized by its FOLDER NAME, derived from where this hook lives — never a hard-coded literal: the
-# literal of the repo's earlier folder name silently failed OPEN when the repo became E:\COBOL (2026-09-26), so no
-# earlier name is listed (kb/Work PB3837 retired them); a RELATIVE `cd` never leaves the repo.
+# literal of the repo's folder name would fail OPEN when the folder is renamed, so no name is listed;
+# a RELATIVE `cd` never leaves the repo.
 _ROOT_DIR = pathlib.Path(__file__).resolve().parents[2]
 _ROOT = _ROOT_DIR.name.lower()
 _THIS_REPO = {_ROOT, "cobol"}
 # A path registered in .gitmodules is ANOTHER repository nested under this one (tools/claude-skills is the public
 # skills repo, whose main has no ci-gate), so a push of ITS main is not a push to this repo's main. The folder-name
-# rule below would otherwise catch it, because the submodule's path contains the repo's name (2026-10-06).
+# rule below would otherwise catch it, because the submodule's path contains the repo's name.
 _GITMODULES = _ROOT_DIR / ".gitmodules"
 _SUBMODULES = [tuple(p.lower().split("/")) for p in re.findall(r"^\s*path\s*=\s*(\S+)",
                _GITMODULES.read_text(encoding="utf-8"), re.M)] if _GITMODULES.exists() else []
@@ -203,8 +202,8 @@ def _names_main(refspec: str) -> bool:
 
 
 # Each push is judged in the directory IT runs in (`GitCall.cwd`: every location change either shell accepts, a `-C`,
-# a `-WorkingDirectory`, read by the one shared parser, kb/Work PB2599): a `cd` to another repository elsewhere in the
-# line no longer exempts a push to this one.
+# a `-WorkingDirectory`, read by the one shared parser): a `cd` to another repository elsewhere in the
+# line does not exempt a push to this one.
 for call in GIT_CALLS:
     if call.subcommand == "push" and _is_this_repo(call.cwd) and any(_names_main(a) for a in call.args):
         block("a direct push to main is refused by the server (required `ci-gate` check). Land with "
@@ -212,28 +211,28 @@ for call in GIT_CALLS:
               "runs the gate, stamps the DEVLOG entry and queues one pull request into GitHub's merge queue (it "
               "refuses while `ruleset.py check` does not report the queue ACTIVE). It is idempotent; run it with "
               "run_in_background and block on its `=== ENQUEUE: ` line.")
-# 2b. inside an orchestrator unit, a `git push` to ANOTHER repository, whatever its flags (owner 2026-10-05, kb/Work/PB2044).
+# 2b. inside an orchestrator unit, a `git push` to ANOTHER repository, whatever its flags (kb/Work/PB2044).
 # Rule 2 guards THIS repo's main and deliberately leaves another repository to its own rules, so an attended session may
-# push the sites and the public skills repo. A unit has no such need and runs under `bypassPermissions`: on 2026-10-05 the
-# wave unit published the public skills repo's main with `git push -q origin HEAD:main` from a scratch clone. The
+# push the sites and the public skills repo. A unit has no such need and runs under `bypassPermissions`: a unit must not
+# publish the public skills repo's main with `git push -q origin HEAD:main` from a scratch clone. The
 # supervisor exports COBOL_COORD_DIR into every unit's environment and hooks (also in its subagents) inherit it; attended
-# and cloud sessions never have it set. Until kb/Work PB5234 this refused EVERY push in a unit; measured over three days
-# (2026-11-08..10), all 31 refusals were a unit pushing its own work branch of this repository, which CLAUDE.md rule 7 asks
-# of every checkpoint. So the repository is now judged by what the push publishes to, the remote's URL, never by a folder
+# and cloud sessions never have it set. Refusing EVERY push in a unit would also refuse a unit's push of its own work
+# branch of this repository, which CLAUDE.md rule 7 asks of every checkpoint (kb/Work PB5234). So the repository is
+# judged by what the push publishes to, the remote's URL, never by a folder
 # name: a scratch clone of another repository under `E:/COBOL-coord` (whose name starts with this repo's) is another
-# repository. The destination is resolved by `_push_urls` (its docstring lists what it reads): the first positional
-# word or `--repo`, else the branch's `pushRemote`, `remote.pushDefault`, the branch's remote, `origin`; a remote's PUSH
-# URLs are asked of git in the directory the push runs in (`GitCall.cwd`), and EVERY one must be this repository. A push
-# redirected by `--git-dir`, `GIT_DIR`-style variables in the line or a `url.*.insteadOf` is refused (`_redirected`;
-# kb/Work PB5269). A push whose repository cannot be determined (an unknown directory) is refused inside a unit: the rule
-# fails closed. A git that does not answer is refused in every session, by the watchdog (GUARD_BUDGET_S, kb/Work PB6780).
+# repository. The destination is resolved by `_push_urls` (its docstring lists what it reads): the first positional word
+# or `--repo`, else the branch's `pushRemote`, `remote.pushDefault`, the branch's remote, `origin`; a remote's PUSH URLs
+# are asked of git in the directory the push runs in (`GitCall.cwd`), and EVERY one must be this repository. A push
+# redirected by `--git-dir`, `GIT_DIR`-style variables in the line or a `url.*.insteadOf` is refused (`_redirected`). A
+# push whose repository cannot be determined (an unknown directory) is refused inside a unit: the rule fails closed. A
+# git that does not answer is refused in every session, by the watchdog (GUARD_BUDGET_S).
 _HOOK_CWD = pathlib.Path(data.get("cwd") or os.getcwd())
 
 
 def _selftest_stall() -> None:
     """The self-test's stand-in for a git that does not answer: under WISEOWL_COBOL_GUARD_SELFTEST=1, a git read first
     sleeps WISEOWL_COBOL_GUARD_STALL_S seconds, so the watchdog's thread is proved to fire on every host however fast its
-    git is (the PB6780 branch review: a 0.1 s budget alone passed on a fast Linux host). A stall can only make the hook
+    git is (a 0.1 s budget alone can pass on a fast Linux host). A stall can only make the hook
     refuse, never pass a push."""
     if os.environ.get("WISEOWL_COBOL_GUARD_SELFTEST") == "1" and (stall := os.environ.get("WISEOWL_COBOL_GUARD_STALL_S")):
         time.sleep(float(stall))
@@ -242,7 +241,7 @@ def _selftest_stall() -> None:
 def _git_out(cwd: pathlib.Path, *args: str, config: tuple[str, ...] = ()) -> list[str] | None:
     """The lines git prints for `git -C cwd [-c k=v ...] args`; None when git answers with a failure or prints nothing.
     A git that cannot be started refuses the command, and one that does not answer within GUARD_BUDGET_S is refused by
-    the watchdog: neither is ever read as an answer (kb/Work PB6780)."""
+    the watchdog: neither is ever read as an answer."""
     import subprocess  # only a unit's push reaches git: importing it for every tool call cost ~11 ms
     _start_watchdog()
     _selftest_stall()
@@ -260,7 +259,7 @@ def _repo_key(url: str) -> str:
     """One key per repository however its remote is spelled. A URL (`scheme://[user@]host[:port]/O/R`) or git's scp form
     (`[user@]host:O/R`) is keyed by its last two path segments, OWNER/REPO, whatever the host, port, user or leading
     slashes: `https://github.com:443/O/R.git`, `ssh://git@ssh.github.com:443/O/R`, `git@github.com:/O/R` and an
-    `~/.ssh/config` alias `gh:O/R` all name O/R (kb/Work PB6785: three of them passed as "elsewhere"). A host that only
+    `~/.ssh/config` alias `gh:O/R` all name O/R (each is this repository, not "elsewhere"). A host that only
     mirrors O/R keys the same, which costs a scan, never a pass. A local path (`E:/x`, `/e/x`, `../x`, `file://`) is its
     resolved path."""
     u = url.strip().replace("\\", "/").rstrip("/")
@@ -301,10 +300,10 @@ def _push_repository(args: tuple[str, ...]) -> str | None:
 # git's own inputs that move or rewrite a push's destination out of reach of the remote's configuration: a repository
 # chosen by `--git-dir` or the environment (GIT_DIR, GIT_COMMON_DIR, GIT_CONFIG*, which can carry `url.*.insteadOf`), the
 # location of the user's own configuration (HOME, XDG_CONFIG_HOME, USERPROFILE, HOMEDRIVE/HOMEPATH: a `.gitconfig`
-# there can carry a `pushInsteadOf`, and the hook's git reads its own; kb/Work PB6785), a URL rewrite given with `-c`,
+# there can carry a `pushInsteadOf`, and the hook's git reads its own), a URL rewrite given with `-c`,
 # and `--config-env`, whose value the hook's git reads never see. A push that carries one is refused outright.
 _GIT_ENV_WORD = re.compile(r"^(?:\$?env:)?(?:GIT_(?:DIR|COMMON_DIR|CONFIG\w*)|HOME|XDG_CONFIG_HOME|USERPROFILE|HOMEDRIVE"
-                           r"|HOMEPATH)(?:\+?=|$)", re.I)   # `X=`, `X+=` (the PB6785 review R1-4), or the bare name
+                           r"|HOMEPATH)(?:\+?=|$)", re.I)   # `X=`, `X+=` or the bare name
 #: The same variables set through .NET from PowerShell (`[Environment]::SetEnvironmentVariable('HOME', …)`), which every
 #: process the line starts afterwards inherits.
 _SET_ENV_CALL = re.compile(r"SetEnvironmentVariable\(\s*['\"](?:GIT_|HOME|XDG_CONFIG_HOME|USERPROFILE)", re.I)  # HOME*
@@ -364,7 +363,7 @@ def _pushes_elsewhere(call) -> bool:
 
 
 def _fail_closed(rules) -> None:
-    """Run a push's rules (2b, 2c); any exception in them refuses the command (kb/Work PB6780). A crashed hook is not a
+    """Run a push's rules (2b, 2c); any exception in them refuses the command. A crashed hook is not a
     refusal (Claude Code runs the command), so an ImportError in the scan's modules, an OSError starting a process or
     an undecodable line must never let a push through unchecked. The other rules keep the module's policy: anything
     unparseable passes."""
@@ -392,22 +391,21 @@ def _unit_push_rule() -> None:
 
 if os.environ.get("COBOL_COORD_DIR"):
     _fail_closed(_unit_push_rule)
-# 2c. a push to THIS repository that would publish a per-copy licence stamp (kb/Work PB6136). The repository is public,
-# and the gate's tree check (verify_publishable.check_tree) runs after a checkpoint push, not before it: on 2026-11-23 a
-# branch pushed tesseract OCR text carrying a purchaser's name and download date, the gate went RED on it, the branch was
-# force-pushed clean, and GitHub still serves the commit by its SHA (the first incident, PB4814, took a history rewrite
-# and a GitHub Support purge). So every push whose destination is this repository's origin (`_push_destinations`: any of
-# its URLs) is scanned first, attended or in a unit: every file changed by a commit it would publish (its source refs,
-# `_push_sources`, `--not --remotes=<remote>`), read whole at that commit, those commits' messages and the annotated tags
-# it sends, through verify_publishable's tree matcher; the scan is git_pre_push.scan, the one git's own pre-push hook
-# (`.githooks/pre-push`) runs for a push made any other way. The rule runs before any step of the command line, so a push
-# to ANY repository that follows a step that could change what it publishes or where (anything but a location change or
-# a literal `_PRINTS_ONLY` program, and any git call: `_writes_nothing`, kb/Work PB6785), or that takes its refspecs from
-# xargs, is refused and pushed in its own command. A push whose destination cannot be determined from a directory that
-# is this repository, or whose commits git cannot read, is refused: the rule fails closed, and a git that does not answer
-# in time refuses the push from any directory (the watchdog, kb/Work PB6780; `git_pre_push.GitDidNotAnswer` inside the
-# scan). A push elsewhere (another
-# repository, a submodule) is not judged here. Git runs only for a push, as rule 2b's does.
+# 2c. a push to THIS repository that would publish a per-copy licence stamp. The repository is public, and the gate's
+# tree check (verify_publishable.check_tree) runs after a checkpoint push, not before it: a branch that pushed OCR text
+# carrying a purchaser's name and download date would stay served by its SHA even after a force-push (only a history
+# rewrite and a GitHub Support purge remove it). So every push whose destination is this repository's origin
+# (`_push_destinations`: any of its URLs) is scanned first, attended or in a unit: every file changed by a commit it
+# would publish (its source refs, `_push_sources`, `--not --remotes=<remote>`), read whole at that commit, those
+# commits' messages and the annotated tags it sends, through verify_publishable's tree matcher; the scan is
+# git_pre_push.scan, the one git's own pre-push hook (`.githooks/pre-push`) runs for a push made any other way. The rule
+# runs before any step of the command line, so a push to ANY repository that follows a step that could change what it
+# publishes or where (anything but a location change or a literal `_PRINTS_ONLY` program, and any git call:
+# `_writes_nothing`), or that takes its refspecs from xargs, is refused and pushed in its own command. A push whose
+# destination cannot be determined from a directory that is this repository, or whose commits git cannot read, is
+# refused: the rule fails closed, and a git that does not answer in time refuses the push from any directory (the
+# watchdog; `git_pre_push.GitDidNotAnswer` inside the scan). A push elsewhere (another repository, a submodule) is not
+# judged here. Git runs only for a push, as rule 2b's does.
 
 
 def _push_sources(args: tuple[str, ...]) -> list[str] | None:
@@ -450,18 +448,18 @@ def _tracking_remote(args: tuple[str, ...]) -> str | None:
 
 
 #: The programs a push may follow on one command line besides a location change: each prints literal text or a listing,
-#: and has no option that writes a file or sets a variable (kb/Work PB6785 review R1-2: `uniq a .git/config`, `sort -o`
+#: and has no option that writes a file or sets a variable (`uniq a .git/config`, `sort -o`
 #: and `printf -vHOME` write, so a list of "readers" is not a list of programs that cannot write). No git call is here:
 #: `git -c core.fsmonitor=<cmd> status` runs a command, `git fetch . +wip:topic` moves a branch and `git log --output=f`
-#: writes a file (R1-3), so a push follows no git call on its line.
+#: writes a file, so a push follows no git call on its line.
 _PRINTS_ONLY = frozenset({"echo", "ls", "dir", "pwd", "true", "write-output", "write-host", "get-location", "gl",
                           "get-childitem", "gci"})
 #: An output discarded (`2>&1`, `>/dev/null`, `*> $null`, `> nul`): no file is written. The target is the WHOLE word
-#: (the PB6785 branch review R2-1: with `\b`, `>> $null.git/config` read as a discard, and bash expands the unset `$null`
+#: (with `\b`, `>> $null.git/config` read as a discard, and bash expands the unset `$null`
 #: to nothing, so it appended to `.git/config`; `> nul.cfg` wrote a file).
 _DISCARDED = re.compile(r"[0-9&*]*>>?\s*(?:&[0-9]|/dev/null|\$null|nul)(?=\s|$)", re.I)
-#: What makes a step's text more than literal words: a redirection (`>`, joined to its word or not: `'x'>>.git/config`,
-#: R1-1), an expansion or substitution (`$`, a backquote, cmd's `%`), each of which can write or set what git reads.
+#: What makes a step's text more than literal words: a redirection (`>`, joined to its word or not: `'x'>>.git/config`),
+#: an expansion or substitution (`$`, a backquote, cmd's `%`), each of which can write or set what git reads.
 _ACTIVE = re.compile(r"[>$`%]")
 
 
@@ -469,8 +467,7 @@ def _writes_nothing(step) -> bool:
     """Whether a step that runs before a push on its line can change neither what the push publishes nor where: a location
     change, a `_PRINTS_ONLY` program, or a PowerShell literal piped into what follows (`'y' | …`), whose text holds no
     redirection to a file, expansion or substitution (`_ACTIVE`). Anything else (any git call, a script, `printf … >>
-    .git/config`) runs before the push yet after this hook has judged it, so it fails closed (kb/Work PB6136 review R1-1,
-    PB6785 and its review)."""
+    .git/config`) runs before the push yet after this hook has judged it, so it fails closed."""
     if _ACTIVE.search(_DISCARDED.sub("", step.text)):
         return False
     if step.location is not None:
@@ -485,7 +482,7 @@ def _writes_nothing(step) -> bool:
 
 def _push_follows_a_writer(_k: int) -> None:
     """Refuse the push at GIT_CALLS[_k] when an earlier step of the line, or an earlier git call in its own step, could
-    change what it publishes or where: the hook judges every push before any step has run (kb/Work PB6785: `git remote
+    change what it publishes or where: the hook judges every push before any step has run (`git remote
     set-url origin <this> && git push` was judged by the OLD url and passed)."""
     here = GIT_CALL_STEP[_k]
     writer = next((st for st in STEPS[:here] if not _writes_nothing(st)), None)
@@ -507,11 +504,11 @@ def _stamp_push_rule(_k: int, call) -> None:
     _push_follows_a_writer(_k)
     _here = _push_destinations(call)
     if _here is None:
-        # Unknown is not "elsewhere" (kb/Work PB6780): a push redirected by `--git-dir`, `GIT_DIR` or a URL rewrite, or one
+        # Unknown is not "elsewhere": a push redirected by `--git-dir`, `GIT_DIR` or a URL rewrite, or one
         # whose git fails, may publish to this repository from any directory, and git's own pre-push hook does not run
         # for a `--git-dir` push from outside it. A directory that does not exist YET is refused too: the hook reads the
         # disk before any step of the line runs, so `git clone <this> d && cd d && git commit … && git push` (or a `cd ~/x`
-        # after the line sets HOME) would push from a directory it judged absent (the PB6780 review, round 2). Refusing
+        # after the line sets HOME) would push from a directory it judged absent. Refusing
         # costs nothing where the directory never appears, since git cannot push from it.
         block("this `git push`'s destination cannot be determined (a `--git-dir` or `GIT_DIR` redirect, a URL rewrite, "
               "a directory that does not exist yet when the line starts, or a git that cannot read the directory or "
@@ -524,7 +521,7 @@ def _stamp_push_rule(_k: int, call) -> None:
            for st in STEPS):
         block("this `git push` to this repository takes its refspecs from `xargs`, which this hook cannot read, so what "
               "it publishes cannot be scanned for a per-copy licence stamp (kb/Work PB6136). Push named refspecs.")
-    import git_pre_push  # noqa: E402  (THE push-time stamp scan, kb/Work PB6136; imported only for a push)
+    import git_pre_push  # noqa: E402  (THE push-time stamp scan; imported only for a push)
     _sources = _push_sources(call.args)
     _findings = (None if _sources is None
                  else git_pre_push.scan(_HOOK_CWD / call.cwd, _sources, _tracking_remote(call.args)))
@@ -543,12 +540,12 @@ for _k, call in enumerate(GIT_CALLS):
     if call.subcommand == "push":
         _fail_closed(lambda: _stamp_push_rule(_k, call))
 
-# 3. a run of two or more backslashes, not ending at a double quote, inside a Bash heredoc body. Measured 2026-11-10
-# (kb/Work PB5234, its guard-measurements addendum): the Bash tool hands bash `eval '<command>'` with every such run
+# 3. a run of two or more backslashes, not ending at a double quote, inside a Bash heredoc body
+# (kb/Work PB5234): the Bash tool hands bash `eval '<command>'` with every such run
 # halved (`\\n` arrives as `\n`, four backslashes as two), AFTER this hook has read the command; a single
 # backslash (`\n`, `\d`, `C:\Users`), a run that ends at `"`, the Write tool and the PowerShell tool all arrive
-# byte-exact, and bash runs a heredoc exactly as POSIX specifies. Until 2026-11-10 this rule refused ANY backslash
-# escape in a body: 576 refusals in three days, 400 of them bodies that would have arrived intact. The bodies are the
+# byte-exact, and bash runs a heredoc exactly as POSIX specifies. This rule does not refuse ANY backslash
+# escape in a body, since most arrive intact. The bodies are the
 # ones the model cut out at their delimiter lines, never the text after the first `<<`.
 _HALVED_RUN = re.compile(r'(?<!\\)\\{2,}(?![\\"])')
 if data.get("tool_name") != "PowerShell" and any(_HALVED_RUN.search(body) for st in STEPS for body in st.heredocs):
@@ -575,7 +572,7 @@ for st in STEPS:
               "green. Write `FullyQualifiedName~X` for every term. (A GATE never filters: it is "
               "`scripts/build-local.ps1`, the ordered gate.)")
 
-# 5. WSL lifecycle commands (owner 2026-10-04): `wsl --terminate/--shutdown/--update/--export/--import/--unregister/--install`
+# 5. WSL lifecycle commands (owner rule): `wsl --terminate/--shutdown/--update/--export/--import/--unregister/--install`
 # can end the owner's open session, race a procedure they run by hand, or burn tens of GB of disk, so NO agent or unattended
 # unit runs them; the owner does. Reads and commands INSIDE a distro (`wsl -d Ubuntu -e ...`) stay allowed. Only a segment
 # whose command IS wsl is checked, so a commit message or a grep pattern that mentions the flags passes.
@@ -587,12 +584,12 @@ for _st in STEPS:   # every simple command, a `-c` payload's and a pipeline's la
               "`--install`) are the OWNER's to run (owner 2026-10-04: they can end an open session or burn disk). Give the "
               "owner the exact command and wait; commands inside a distro (`wsl -d Ubuntu -e ...`) are fine.")
 
-# 6. a location change inside a BACKGROUNDED and-or list that another command follows (MANDATORY-PRACTICES P14(b),
-# kb/Work PB3095). A single `&` ends an and-or list and runs THE WHOLE LIST in a background subshell (bash) or job
+# 6. a location change inside a BACKGROUNDED and-or list that another command follows (MANDATORY-PRACTICES P14(b)).
+# A single `&` ends an and-or list and runs THE WHOLE LIST in a background subshell (bash) or job
 # (PowerShell 7), so a `cd` joined to it by `&&`/`||` moves only that subshell: `cd X && a & b &` runs `a` under X and
-# `b` in the caller's directory. On 2026-10-11 a landing audit written that way reported a false OK into the queue. A
+# `b` in the caller's directory. An audit written that way can report a false OK. A
 # `cd` in its OWN list (`cd X; a & b`) moves the calling shell and stays allowed, as do `cd X && a` and `cd X && a &`
-# with nothing after the `&`. The list structure is the shared parser's (`shell_location.steps`, kb/Work PB2599): it
+# with nothing after the `&`. The list structure is the shared parser's (`shell_location.steps`): it
 # knows quotes, escapes, comments, heredocs, redirections and PowerShell's call operator, and it marks the first step
 # after such a list with the list's location changes (`Step.stranded`).
 for _after in STEPS:
@@ -605,9 +602,9 @@ for _after in STEPS:
               "instead of `cd` (MANDATORY-PRACTICES P14(b), kb/Work PB3095); independent commands go as parallel tool "
               "calls in one turn.")
 
-# 7. a RECURSIVE DELETE whose target the shell EXPANDS at run time (owner 2026-11-15, kb/Work PB5764, MANDATORY-PRACTICES
-# P17): `rd=$R/$id; rm -rf "$rd"` is `rm -rf /` when a variable in it is empty, and the harness raised a warning to the
-# owner for every one the probing agents wrote. A target is judged by the shared model's `Step.expands` (`_scan`): a `$`
+# 7. a RECURSIVE DELETE whose target the shell EXPANDS at run time (MANDATORY-PRACTICES
+# P17): `rd=$R/$id; rm -rf "$rd"` is `rm -rf /` when a variable in it is empty, and the harness warns the
+# owner for every one. A target is judged by the shared model's `Step.expands` (`_scan`): a `$`
 # inside single quotes is literal, and a variable in ANOTHER command of the line is no target of this one. Each shell's
 # recursive delete: Bash `rm` with a recursive flag in any spelling (`-r`, `-R`, `-rf`, `-fr`, `--recursive`, before a
 # `--`), cmd.exe `rmdir|rd /s`, PowerShell `Remove-Item` and its aliases with `-Recurse` (any prefix of it). NOT refused:
@@ -682,13 +679,13 @@ for _st in STEPS:   # every simple command, in the shell that runs it (`Step.she
               "which gives each run a NEW directory, so nothing needs deleting; a file that must go is removed by "
               "its one literal path.")
 
-# 8. a KILL BY PROCESS NAME (owner-controller 2026-11-21, kb/Work PB6034, MANDATORY-PRACTICES P18): a name matches EVERY
-# process of that image on the host, other agents' included. `Get-Process dotnet-stack,cobol | Stop-Process -Force`, run
-# by one implementer to clean up its own sampling, killed the cobol.exe compiles of another agent's gate (exit 4294967295,
-# empty streams), and that gate read them as failed cases. A by-name kill has two halves, and the rule judges the WHOLE
-# command line, not a pipe's two neighbours (the branch review of train-1985-c, R1-1: a `Where-Object` stage between them,
-# `-Id (Get-Process cobol).Id`, `ForEach-Object { $_.Kill() }`, `kill $(pgrep cobol)` and `pgrep cobol | xargs kill` each
-# passed a rule that read only `Get-Process | Stop-Process`): a step that ENUMERATES processes by name or all of them
+# 8. a KILL BY PROCESS NAME (MANDATORY-PRACTICES P18): a name matches EVERY process of that image on the host, other
+# agents' included. `Get-Process dotnet-stack,cobol | Stop-Process -Force`, run by one implementer to clean up its own
+# sampling, kills the cobol.exe compiles of another agent's gate (exit 4294967295, empty streams), which that gate reads
+# as failed cases. A by-name kill has two halves, and the rule judges the WHOLE command line, not a pipe's two
+# neighbours (a `Where-Object` stage between them, `-Id (Get-Process cobol).Id`, `ForEach-Object { $_.Kill() }`, `kill
+# $(pgrep cobol)` and `pgrep cobol | xargs kill` each passes a rule that reads only `Get-Process | Stop-Process`): a
+# step that ENUMERATES processes by name or all of them
 # (`_enumerates`: Get-Process / gps / PowerShell's ps without -Id, Bash ps without -p, pgrep, pidof, tasklist and wmic or
 # a Win32_Process query not filtered to one ProcessId, .NET's GetProcesses / GetProcessesByName) and a step that KILLS
 # (`_kills`: Stop-Process / spps / kill, taskkill, pkill, killall, a kill run by xargs / find -exec / timeout, a `.Kill()` or

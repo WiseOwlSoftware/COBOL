@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ REPETITION IN A REPORT GROUP IS A SUBTREE REPLAY, AND EVERY CLAUSE RIDES IT FOR FREE (kb/Work PB565).
+/// ⛔ REPETITION IN A REPORT GROUP IS A SUBTREE REPLAY, AND EVERY CLAUSE RIDES IT FOR FREE.
 /// ISO §2023:13.18.38.4 GR10 says a repeating entry "causes the entry to define integer-2 distinct report items" and
 /// GR11 says every clause has "the same effect on each repetition as they would on a single data item without
 /// the OCCURS clause" — so the ONE correct shape is to bind the entry's subtree once per repetition, not to
@@ -126,7 +126,7 @@ public sealed class ReportRepeatingEntryDriftTests
     public void EveryLinePlacementKind_IsDeclaredByBothTheModelAndTheEngine()
     {
         string binder = BinderText(), modelText = ModelText();
-        // The engine is CobolReport over its collaborators (kb/Work PB2316): the line kinds are declared in ReportWriter.cs
+        // The engine is CobolReport over its collaborators: the line kinds are declared in ReportWriter.cs
         // and read by the group presentation, which owns the line placement this guard is about.
         string io = Path.Combine(TestRepo.Src("WiseOwl.Cobol.Runtime"), "IO");
         string presentationText = File.ReadAllText(Path.Combine(io, "ReportGroupPresentation.cs"));
@@ -154,7 +154,7 @@ public sealed class ReportRepeatingEntryDriftTests
         Assert.Single(Regex.Matches(runtime, @"SubsequentTarget\(l\)"));
         foreach (string presentation in new[] { "PresentBody", "PresentPageHeading", "PresentPageFooting", "PresentHeadingFooting" })
         {
-            // PresentBody answers whether the group presented (kb/Work PB5246); the other three return nothing.
+            // PresentBody answers whether the group presented; the other three return nothing.
             var declaration = Regex.Match(presentationText, $@"(private|internal) (void|bool) {presentation}\(");
             int start = declaration.Success ? declaration.Index : -1;
             Assert.True(start >= 0, $"{presentation} is no longer a presentation method — re-derive this guard");
@@ -169,7 +169,7 @@ public sealed class ReportRepeatingEntryDriftTests
     /// the recurrence §2023:13.18.64.3 SR3 creates ("may be referenced in arithmetic-expression-2 of the same VARYING
     /// clause"): a BY naming a counter of its own entry is not FROM + n × BY, so only a counter the binder marked
     /// <c>Recurrent</c> is advanced step by step — and it is advanced from FROM afresh in every placement's block,
-    /// so it too is a function of the occurrence number and never of the replay's state (kb/Work PB1306).</summary>
+    /// so it too is a function of the occurrence number and never of the replay's state.</summary>
     [Fact]
     public void TheVaryingCounter_IsClosedFormOverTheOccurrenceNumber()
     {

@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY SHAPE OF THE ISO §2023:15.3 TYPE 6 EXPRESSION HAS A RECORDED VERDICT OF THE FAIL-CLOSED SCREEN (kb/Work PB5345, PB5886).
+/// ⛔ EVERY SHAPE OF THE ISO §2023:15.3 TYPE 6 EXPRESSION HAS A RECORDED VERDICT OF THE FAIL-CLOSED SCREEN.
 /// </summary>
 /// <remarks>
 /// <para>§2023:15.3 type 6 (cite.py --check): "An arithmetic expression that will always result in an integer value or an integer data

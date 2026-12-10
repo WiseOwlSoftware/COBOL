@@ -1,34 +1,35 @@
 #!/usr/bin/env python3
 """test_linux_gate.py — ⛔ THE LINUX REPRODUCTION TOOL RUNS WHAT CI'S LINUX JOBS RUN, AND A CI TEST STEP LEAVES ITS HARNESS
-LOG WHERE IT CAN BE READ (kb/Work PB1732, PB1955, PB2880, PB4327, PB3108, PB4395).
+LOG WHERE IT CAN BE READ.
 
     python scripts/test_linux_gate.py     # each audit fires on every planted shape it forbids, then the real tree
 
 scripts/linux-gate.sh is the tool that reproduces a Linux CI red, run by hand under WSL (DESIGN-test-build-ci.md section
 3.15). Its own `--self-test` measures its behaviour (the host hand-off, the footprint, one gate per tree); this test holds
 the FACTS of its text against the workflows, which a shell self-test cannot read without a second workflow reader:
-  THE LEGS (kb/Work PB1732, PB1955): every test project a Linux job of build-and-test.yml runs with `dotnet test`, and
+  THE LEGS: every test project a Linux job of build-and-test.yml runs with `dotnet test`, and
     every repository script a Linux job of build-and-test.yml or nightly.yml runs as `run: bash scripts/<x>.sh`, is a
     leg of linux-gate.sh, the guard leg among its DEFAULT legs. Train 71b's first push went red in CI's Linux unit job on
     a Windows path literal that was green on Windows, and CI's guard job ran the one script no local gate ran (train
     1013), so a Linux job that gains a test the tool does not know is red here until it learns it.
-  THE TREE'S OWN GIT (kb/Work PB2880): every git call of linux-gate.sh that names the tree goes through its one `wgit`,
+  THE TREE'S OWN GIT: every git call of linux-gate.sh that names the tree goes through its one `wgit`,
     defined once per tree kind, each arm passing `--no-optional-locks`, a Windows drive read by Windows git (git.exe):
-    Linux git reading a Windows tree through /mnt re-hashed every tracked file across 9P and wrote the index back.
-  NO GATE STARTS IT (kb/Work PB4327, owner 2026-10-31): the per-change gate runs nothing on Linux, so no gate script
+    Linux git reading a Windows tree through /mnt re-hashes every tracked file across 9P and writes the index back.
+  NO GATE STARTS IT (the owner's rule): the per-change gate runs nothing on Linux, so no gate script
     (gate.py, enqueue.py, land_lane.py, build-local.{ps1,sh}) starts linux-gate.sh, the driver has no Linux leg and no
     `--plan-leg`, and linux-gate.sh has no mode but its legs.
-  THE HARNESS LOG (kb/Work PB3108; DESIGN-test-build-ci.md §3.10): every `dotnet test` step of build-and-test.yml sets
+  THE HARNESS LOG (DESIGN-test-build-ci.md §3.10): every `dotnet test` step of build-and-test.yml sets
     WISEOWL_COBOL_HARNESS_LOG to ITS HOST'S OWN log in its own `--results-directory`, `<assembly>.observations.log`
     (buildgraph.observation_log, the name the gate's run directory uses; its assembly is the build target whose project
     the step tests), and its job uploads that file (the directory, or the file by name) through
     ./.github/actions/upload-results, so a CI retry or non-observation can be read after the run (on a hosted runner the
     temp directory's file was gone with the runner). One log per host, never one per shard: `ci_plan.py handed` reads
-    the Conformance host's own log, and a shared one made the Unit host's own generation of the suite a Conformance red
-    (kb/Work PB5235, the bounce of #1530).
+    the Conformance host's own log, and a shared one would make the Unit host's own generation of the suite a
+    Conformance red
+    (kb/Work PB5235).
 
-⛔ WHY HERE (kb/Work PB4395 item 1): these were two C# classes in the compiler's test assembly (LinuxGateDriftTests,
-CiHarnessLogDriftTests), so a workflow or gate-script edit could only be checked by a build.
+⛔ WHY HERE: these checks are not C# classes in the compiler's test assembly, where a workflow or gate-script edit could
+only be checked by a build.
 """
 from __future__ import annotations
 

@@ -51,7 +51,7 @@ public sealed class WatermarkTests
                 report: false));
     }
 
-    /// <summary>⛔ No <see cref="DataBindResult"/> is made over a binder the group tail has not finished (kb/Work PB2361): the
+    /// <summary>⛔ No <see cref="DataBindResult"/> is made over a binder the group tail has not finished: the
     /// freeze asks the watermark for the tail's TERMINAL phase, so a unit whose passes have not all run is refused, never
     /// handed to a backend.</summary>
     [Fact]

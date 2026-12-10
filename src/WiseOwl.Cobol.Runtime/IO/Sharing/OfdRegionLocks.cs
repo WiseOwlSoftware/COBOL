@@ -9,11 +9,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// ⛔ THE HOST PRIMITIVE UNDER ISO §2023:9.1.15's FILE LOCK WHERE <see cref="FileShare"/> CANNOT CARRY IT — Linux
 /// <b>open-file-description</b> byte-range locks (<c>fcntl</c> <c>F_OFD_SETLK</c> / <c>F_OFD_GETLK</c>, kernel 3.15),
-/// and nothing else (kb/Work PB833). The policy that uses it — WHICH columns a connector publishes and tests — is
+/// and nothing else. The policy that uses it — WHICH columns a connector publishes and tests — is
 /// <see cref="RunUnitFileLock"/>'s, spoken to this host by <see cref="OfdColumnLockHost"/>; this class is only the
 /// host's words for "hold a shared lock on byte N" and "does anybody ELSE hold one on byte N". A host whose process
 /// shape it was not written for (<see cref="Available"/> false: macOS, any other Unix) is served by
-/// <see cref="SidecarColumnLockHost"/> instead (kb/Work PB2484).
+/// <see cref="SidecarColumnLockHost"/> instead.
 /// <para><b>Why these locks and not .NET's.</b> .NET on Unix maps every <see cref="FileShare"/> but
 /// <see cref="FileShare.None"/> onto ONE advisory <c>flock</c> <c>LOCK_SH</c>, which admits another run unit's
 /// writer under every posture but NO OTHER; <c>FileStream.Lock</c> takes a classic <c>F_SETLK</c> lock, which the
@@ -23,9 +23,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// another, and it dies with that descriptor alone. That ownership is also what the test needs, because
 /// <c>F_OFD_GETLK</c> never reports a lock the asking description holds itself, so a connector can publish its
 /// own presence FIRST and then ask whether anybody else is there (<see cref="RunUnitFileLock"/>).</para>
-/// <para><b>Capability is measured, not assumed (kb/Work PB795).</b> Nothing here switches on the platform
+/// <para><b>Capability is measured, not assumed.</b> Nothing here switches on the platform
 /// beyond the ABI constants below, which are a per-host fact asked in ONE place (the
-/// <see cref="HostFile.IsSharingRefusal"/> pattern). Whether the host actually carries the locks is what the
+/// <see cref="HostFaultClassifier.IsSharingRefusal"/> pattern). Whether the host actually carries the locks is what the
 /// first <c>F_OFD_GETLK</c> says: <c>EINVAL</c> (a kernel before 3.15, or a host whose <c>fcntl</c> number 36 is
 /// something else), <c>ENOLCK</c>/<c>EOPNOTSUPP</c> (a filesystem without byte-range locks) and a missing
 /// <c>libc</c> (Windows, where <see cref="FileShare"/> is mandatory and per-access already) all answer
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The constants are the Linux x86-64/arm64 values and <c>struct flock</c> is the 64-bit layout
 /// (<see cref="LibC.Flock"/>); any other process shape (<see cref="HostAbi.IsLinux64"/> false) is
 /// <see cref="RegionLockResult.Unavailable"/> without a call being made. The native calls themselves are
-/// <see cref="LibC"/>'s, declared once for the runtime (kb/Work PB6542).</para>
+/// <see cref="LibC"/>'s, declared once for the runtime.</para>
 /// </summary>
 internal static class OfdRegionLocks
 {
@@ -119,7 +119,7 @@ internal static class OfdRegionLocks
     /// <summary>How many times an <c>ENOLCK</c> answer is asked in all before it stands (<see cref="Classify"/>).</summary>
     private const int LockRecordAttempts = 4;
 
-    /// <summary>⛔ THE ONE CALL OF <c>fcntl</c> AND THE ONE READING OF ITS ANSWER, for every command (kb/Work PB3549): Ok, a
+    /// <summary>⛔ THE ONE CALL OF <c>fcntl</c> AND THE ONE READING OF ITS ANSWER, for every command: Ok, a
     /// conflict (<see cref="RegionLockResult.Held"/>), or a host that cannot carry the lock here
     /// (<see cref="RegionLockResult.Unavailable"/>) — and never a TRANSIENT failure read as either of the last two, because a
     /// caller reads Unavailable as "this host carries no such lock" and the dead-owner probe reads anything but Ok as an owner

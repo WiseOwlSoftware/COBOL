@@ -45,7 +45,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// For a <see cref="FloatEdited"/> receiver, the digit positions of its mask's significand (<c>CobolEdit.FloatMask.SigDigits</c>,
 /// §2023:13.18.40.3 SR15), 0 otherwise. A final-transfer quotient reduced to 34 digits by round-to-odd serves the receiver's
 /// one rounding only while the receiver is at least two digits coarser, so <c>NumericRenderer.FinalTransferSignificandDigits</c> hands this width to
-/// the quotient (<c>CobolDec.DivFinal</c>, <c>CobolExact.DivToOdd</c>), which keeps the significand plus two digits past 32 (kb/Work PB4975).
+/// the quotient (<c>CobolDec.DivFinal</c>, <c>CobolExact.DivToOdd</c>), which keeps the significand plus two digits past 32.
 /// </param>
 /// <param name="Single">
 /// True when the resultant identifier is a BINARY32 item (COMP-1, FLOAT-SHORT): the final transfer of an exact value rounds ONCE into it
@@ -85,8 +85,8 @@ internal readonly record struct ReceiverContext(
     /// <see cref="None"/>'s scale 0 / no capacity, still bearing a receiver.
     /// <para>It is what an ARITHMETIC statement builds for each resultant identifier (<c>ArithmeticEmitter.RcvFor</c>)
     /// and what a CALL or INVOKE argument expression builds for its FORMAL PARAMETER: §2023:14.2.3 GR9/GR10 make the
-    /// crossing "a COMPUTE statement without the ROUNDED phrase" into a record of the formal's description
-    /// (kb/Work PB289), so the expression is evaluated FOR that description — a quotient to the formal's own
+    /// crossing "a COMPUTE statement without the ROUNDED phrase" into a record of the formal's description,
+    /// so the expression is evaluated FOR that description — a quotient to the formal's own
     /// fraction digits, a floating-point formal in binary64 — and never at the receiver-less working scale, which
     /// silently dropped the digits the formal could hold. Two lanes, one rule: before this factory the arithmetic
     /// statement and the argument crossing each derived the context, and the crossing derived none.</para></summary>
@@ -99,7 +99,7 @@ internal readonly record struct ReceiverContext(
             FloatSignificandDigits: pic?.FloatSignificandDigits() ?? 0, Rounded: rounded);
     }
 
-    /// <summary>⛔ THE ONE RULE FOR "THE CONTEXT OF A SET OF RESULTANTS" (kb/Work PB2694): the context a statement with
+    /// <summary>⛔ THE ONE RULE FOR "THE CONTEXT OF A SET OF RESULTANTS": the context a statement with
     /// SEVERAL resultant identifiers renders its once-evaluated operands (or its one initial evaluation) FOR. One
     /// rendered value has to land in every receiver, so the set takes the WIDEST receiver scale (no receiver-visible
     /// digit is lost), the widest INTEGER part (the most constraining float-quantization headroom, PB13), is
@@ -127,12 +127,12 @@ internal readonly record struct ReceiverContext(
     /// <c>Int128</c> lane for a VALUE-SEMANTICS consumer that supplies no scale of its own (an intrinsic argument,
     /// a SET pointer UP/DOWN BY amount, an ALLOCATE character count): 6 fraction digits. (Not a CALL argument: one
     /// no formal can see crosses at its SDIDI's own exponent, <c>CobolArgAdapt.SdidiValue</c>, kb/Work PB3677.) It is the ONLY consumer of the constant.
-    /// <para>⛔ IT IS NOT A NUMVAL RULE, AND CALLING IT ONE HELD A WRONG ANSWER OPEN (kb/Work PB251). Named
+    /// <para>⛔ IT IS NOT A NUMVAL RULE, AND CALLING IT ONE HELD A WRONG ANSWER OPEN. Named
     /// <c>NumvalScaleFloor</c>, it read as though §2023:15.67/§2023:15.68/§2023:15.69 prescribed a 6-digit working scale. They
     /// prescribe no working scale at all: §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value as "the numeric value
     /// represented by argument-1" with no arithmetic-mode qualification, so NUMVAL and NUMVAL-C render on the
     /// SDIDI carrier in every mode and never consult this constant, and neither does NUMVAL-F, whose §2023:15.69.4 RV2
-    /// approximation licence is resolved to r3's exact value (kb/Work PB3839). What remains is an IMPLEMENTOR
+    /// approximation licence is resolved to r3's exact value. What remains is an IMPLEMENTOR
     /// choice for the one landing with no receiver to derive a scale from — the <see cref="WorkingScale"/> CAP
     /// above it is a correctness requirement, this floor is not.</para>
     /// </summary>
@@ -171,7 +171,7 @@ internal readonly record struct ReceiverContext(
     /// receiver's own scale for a legal picture: §2023:13.18.40.3 SR14 caps digit positions at 31, so
     /// 38 − IntegerDigits ≥ 38 − 31 = 7 ≥ Scale whenever IntegerDigits + Scale ≤ 31.
     /// </para>
-    /// <para>⛔ A FLOOR IS A CHOICE AND MUST NEVER BE READ AS A FUNCTION'S RULE (kb/Work PB251): the NUMVAL floor
+    /// <para>⛔ A FLOOR IS A CHOICE AND MUST NEVER BE READ AS A FUNCTION'S RULE: the NUMVAL floor
     /// that used to be listed here was never §2023:15.67's — the family has no working scale at all — and the name
     /// alone kept a truncating native lane looking spec-derived. Every floor passed here is an implementor choice
     /// under §2023:8.8.1.2 / §2023:15.4.1; the cap is the only part the standard forces. (The float family has no floor of its
@@ -261,7 +261,7 @@ internal readonly record struct ReceiverContext(
     /// phrase is not specified, execution is as if ROUNDED MODE IS TRUNCATION had been specified".
     /// </para>
     /// <para>
-    /// ⚠ <c>NUMVAL-F</c> DOES NOT CONSULT THIS DECISION, AND THAT IS NOT DRIFT (kb/Work PB3839). Its value is not a
+    /// ⚠ <c>NUMVAL-F</c> DOES NOT CONSULT THIS DECISION, AND THAT IS NOT DRIFT. Its value is not a
     /// binary64: §2023:15.69.4 RV2 grants native arithmetic "an approximation" and the implementor's determination is r3's
     /// exact value in every mode and channel (<c>IntrinsicCarrierRules.ReturnsExactParse</c>), so a fixed-point
     /// receiver rounds it ONCE at its own scale and a floating-point receiver converts it once, through the SDIDI landing.
@@ -280,7 +280,7 @@ internal readonly record struct ReceiverContext(
     /// to 3.3E-07 (train 1039b review of kb/Work PB1900; golden 2023/pb1900_float_edited_resultant_scale).</summary>
     public bool RoundsAtItsScale => !Receiverless && !IsFloatingPoint;
 
-    /// <summary>⛔ THE ONE PREDICATE "A FINAL TRANSFER INTO THIS RESULTANT LANDS IN A BINARY64 (OR BINARY32) ITEM" (kb/Work PB4730): the
+    /// <summary>⛔ THE ONE PREDICATE "A FINAL TRANSFER INTO THIS RESULTANT LANDS IN A BINARY64 (OR BINARY32) ITEM": the
     /// float receiver that is neither receiver-less nor floating-point EDITED (whose store rounds a significand to the mask,
     /// <see cref="FloatEdited"/>). The exact value a final transfer settles into it lands from its own digits
     /// (<c>FloatResultant.FromExact</c>), not from the 34-digit image the SDIDI would give it.</summary>
@@ -291,7 +291,7 @@ internal readonly record struct ReceiverContext(
 /// The answer <see cref="ReceiverContext.FloatLanding"/> gives: either the value STAYS a binary64
 /// (<see cref="Binary64"/> — a nested intermediate, a float receiver, a receiver-less render) or it is
 /// QUANTIZED into the fixed-point <c>Int128</c> lane at <see cref="Scale"/> with <see cref="Mode"/>.
-/// <para>⛔ IT IS A DECISION AND NOT A SCALE, DELIBERATELY (kb/Work PB653): exactly TWO answers, quantize at a
+/// <para>⛔ IT IS A DECISION AND NOT A SCALE, DELIBERATELY: exactly TWO answers, quantize at a
 /// fixed-point resultant's scale and mode or keep the binary64 (PB3829 removed the third, the clamp to a function's
 /// codomain). While the method returned a bare <c>(scale, mode)</c> pair, "do not quantize at all" had nowhere to
 /// live, so BOTH consumers wrote the receiver-shape half of the rule out again for themselves —

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test for text_layer.py, the text-layer backend of transcribe_pdf.py (kb/Work PB4813). Every page is PLANTED: a
+"""Self-test for text_layer.py, the text-layer backend of transcribe_pdf.py. Every page is PLANTED: a
 Layout built here, word by word, at invented positions; no licensed PDF is opened. With PyMuPDF installed, the reader is
 tested too, on a small PDF this test writes itself; without it (CI's self-test jobs install none) that case says so.
 Run: python scripts/spec/test_text_layer.py   (every gate and CI run it through scripts/self_tests.py.)
@@ -90,7 +90,7 @@ def main() -> int:
           and "17" in cover.markdown)
 
     # A minus sign set as an em dash in another face, its em-wide box over the words beside it (2014 page 336, measured:
-    # the dash 9 pt wide at y 675.5, the "1." after it starting 2 pt inside the dash's box at y 674.9; PB5268 review R1-1).
+    # the dash 9 pt wide at y 675.5, the "1." after it starting 2 pt inside the dash's box at y 674.9).
     # The planted words end at x 244.8.
     formula = words("printable item is integer-1 + printable-size", 56.7, 675) + [
         L.Span("—", "TimesNewRomanPSMT", 9.0, 247.3, 675.5, 256.3, 684.5), L.Span("1.", "Univers", 9.0, 254.3, 674.9, 261.8, 683.9)]
@@ -102,7 +102,7 @@ def main() -> int:
           [r.text for r in stray] == ["×"])
 
     # A dash list with no blank line between items, the first running to the right edge (2014 page 412, §2014:13.18.52.2
-    # SR1: three items at y 242, 253, 264, each a dash at x 74.7 and its first word at x 92.7; PB5268 review R1-2).
+    # SR1: three items at y 242, 253, 264, each a dash at x 74.7 and its first word at x 92.7).
     def item(y: float, rest: list[L.Span]) -> list[L.Span]:
         return [L.Span("—", "Univers", 9.0, 74.7, y, 83.7, y + 9.0)] + rest
     listed = L.convert(page(item(242, full_row(92.7, 242)), item(253, words("a numeric report group", 92.7, 253)),
@@ -188,7 +188,7 @@ def main() -> int:
     p = page(*[words(f"Left{i} 1", 56.7, 100 + 11 * i) for i in range(4)], *[words(f"Right{i} 2", 322.7, 100 + 11 * i) for i in range(4)])
     md = L.convert(p, 862, no_stamp).markdown
     check("a two-column page is read column by column", md.index("Left3") < md.index("Right0"))
-    # Folio 170 of 2002: one column, its words leaving the middle clear by a 1.7 pt word gap (kb/Work PB4813).
+    # Folio 170 of 2002: one column, its words leaving the middle clear by a 1.7 pt word gap.
     p = page(*[words(f"Lead{i}", 56.7, 100 + 11 * i) for i in range(4)], *[words(f"Tail{i}", 307.5, 100 + 11 * i) for i in range(4)])
     p = L.Layout(p.width, p.height, tuple(dataclasses.replace(s, x1=305.8) if s.text.startswith("Lead") else s for s in p.spans),
                  p.tables, p.images, p.strokes)

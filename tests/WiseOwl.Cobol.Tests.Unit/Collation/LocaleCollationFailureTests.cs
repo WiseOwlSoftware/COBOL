@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// ⛔ THE FAILURE CONTRACT OF LOCALE-COLLATION RESOLUTION (kb/Work PB2773), one test per throw site. Every data problem
+/// ⛔ THE FAILURE CONTRACT OF LOCALE-COLLATION RESOLUTION, one test per throw site. Every data problem
 /// on the resolution path — a malformed site CLDR file (a negated UnicodeSet, broken XML), a malformed or stale site
 /// <c>.tailor</c>, a collation the builder cannot number — is ONE type, <see cref="LocaleCollationException"/>, naming
 /// its file; a problem with one RULE (a circular <c>[import]</c>, a <c>[before n]</c> with nothing before it) is listed
@@ -66,7 +66,7 @@ public sealed class LocaleCollationFailureTests
         Assert.False(LocaleCollationResolver.TryGetOrderingTable("qaa", out _));
     }
 
-    /// <summary>⛔ THE PARSER'S ONE CONTRACT IS <see cref="FormatException"/> (kb/Work PB6426): every malformed value a site
+    /// <summary>⛔ THE PARSER'S ONE CONTRACT IS <see cref="FormatException"/>: every malformed value a site
     /// file can hold — an escape past U+10FFFF or naming a surrogate, a hexadecimal escape too long for any code point, a
     /// starred range across the surrogates, a lone surrogate in a JSON string, a JSON property of the wrong kind — is the
     /// resolution failure naming the file. Each used to escape <c>CldrLocaleLoader.ReadFile</c>'s closed catch as an

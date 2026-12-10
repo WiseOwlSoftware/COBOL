@@ -41,7 +41,7 @@ public sealed class InheritedGlobals
     /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="FileNames.InheritFiles"/>). It is still reachable through a record: a
     /// file-section level-1 entry may carry its own GLOBAL clause (SR1b), and the record-name is then visible here.
     /// Read by <c>StatementValidation.ResolveRecordName</c>, to refuse WRITE / REWRITE of such a record by §2023:14.9.51.3 SR21
-    /// / §2023:14.9.35.3 SR3 (kb/Work PB1193), and by the APPLY COMMIT screen (§2023:12.4.6.3.3 SR1).</summary>
+    /// / §2023:14.9.35.3 SR3, and by the APPLY COMMIT screen (§2023:12.4.6.3.3 SR1).</summary>
     public IReadOnlyList<FileModel> ContainerLocalFiles => _containerLocalFiles;
 
     /// <summary>The containers' GLOBAL reports, nearest container first, each with how many containment levels out it

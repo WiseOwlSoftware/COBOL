@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test for shell_location.py — every location change either tool's shell accepts moves the commands after it, and
-nothing else does (kb/Work PB2599).
+nothing else does.
 
 The parser is shared by worktree_rm_allow.py and forbidden_commands.py, so a case
 that resolves to the wrong directory here is a false deny (a build refused in its own worktree), a false allow (a build of
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
         ("a subshell's cd ends at its )", f"(cd {W} && dotnet build) && dotnet test", [wt, main]),
         ("a { } group's cd persists", f"{{ cd {W}; }} && dotnet build", [wt]),
         ("a background cd does not move the shell", f"cd {W} & dotnet build", [main]),
-        # a single `&` backgrounds the WHOLE and-or list, so a `cd` joined to it by `&&` moves only that job (PB3095)
+        # a single `&` backgrounds the WHOLE and-or list, so a `cd` joined to it by `&&` moves only that job
         ("a backgrounded list's cd ends at its &", f"cd {W} && git fetch & dotnet build", [main]),
         ("inside the backgrounded list the cd binds", f"cd {W} && dotnet build & git status", [wt]),
         ("a backgrounded { } group's cd ends at its &", f"{{ cd {W}; }} & dotnet build", [main]),
@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory() as tmp:
         check("bash: an MSYS drive path (PB474)", dirs_of(f"cd {msys} && dotnet build", main, B), [wt])
         check("bash: a /cygdrive path (PB474)", dirs_of(f"cd /cygdrive{msys} && dotnet build", main, B), [wt])
     check("native_path leaves a POSIX path alone", sl.native_path("/tmp/x"), "/tmp/x")
-    # The drive mapping is Windows-only: on Linux `/e` is a real POSIX directory and stays as spelled (kb/Work PB2142).
+    # The drive mapping is Windows-only: on Linux `/e` is a real POSIX directory and stays as spelled.
     if os.name == "nt":
         check("native_path maps a bare drive `/e` to the drive root", sl.native_path("/e"), "E:/")
     else:
@@ -154,7 +154,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("git_dir: Set-Location then commit", commit(f"Set-Location {Wn}; git commit -m x", P), [wt])
     check("git_dir: -c before -C (git_calls walks every global option)", commit(f"git -c a=b -C {W} commit -m x"), [wt])
 
-    # ── the ONE model of a command line every guard rule reads (kb/Work PB3198) ────────────────────────────────────
+    # ── the ONE model of a command line every guard rule reads ────────────────────────────────────
     def exact(name, got, want) -> None:
         global total
         total += 1
@@ -217,12 +217,12 @@ with tempfile.TemporaryDirectory() as tmp:
     check("git_calls: -C applied to the step's cwd", [c.cwd for s in sl.steps(f"cd {W} && git -C sub push", str(main), B)
                                                      for c in sl.git_calls(s)], [wt / "sub"])
 
-    # ── every place a shell takes a command line from is walked (the branch review of PB3198, R1-1 and R1-2) ───────
+    # ── every place a shell takes a command line from is walked ───────
     marked = lambda cmd, shell=B: [(s.text, s.depth) for s in sl.steps(cmd, str(main), shell)]
     exact("a substitution's steps run first, one level down; its own step keeps it as one word",
           marked("x=$(cd /y && git stash) && echo z"),
           [("cd /y", 1), ("git stash", 1), ("x=$(cd /y && git stash)", 0), ("echo z", 0)])
-    # the branch review of PB3198, R2-1: a step's level is how many substitutions enclose it, so a pipe inside one stays
+    # a step's level is how many substitutions enclose it, so a pipe inside one stays
     # on its level and the reader's own substitution is one deeper
     exact("a substitution inside a substitution is one level deeper; a pipe's stages share their level",
           marked("x=$(a | b $(c))"), [("a", 1), ("c", 2), ("b $(c)", 1), ("x=$(a | b $(c))", 0)])
@@ -235,8 +235,8 @@ with tempfile.TemporaryDirectory() as tmp:
           [("echo 'git a'", 1), ("git a", 1)])
     check("a Bash `{ … }` pipeline side is a subshell: its cd ends at the pipe",
           dirs_of(f"{{ cd {W}; dotnet build; }} | cat; dotnet test", main, B), [wt, main])
-    # the branch review of PB3198, R3-1: a group on the READ side of a pipe hands its stdin to its commands, never its
-    # pipeline-side-ness: the cd inside it moves the group's later steps (at c2bdc1b8d each of these ran in main)
+    # a group on the READ side of a pipe hands its stdin to its commands, never its
+    # pipeline-side-ness: the cd inside it moves the group's later steps (each of these must not run in main)
     check("a `( … )` reading a pipe: its cd moves its later steps",
           dirs_of(f"echo y | ( cd {W} && git stash )", main, B, "git"), [wt])
     check("a `( … )` reading a file's pipe, `;`", dirs_of(f"cat f | ( cd {W}; git status )", main, B, "git"), [wt])
@@ -292,7 +292,7 @@ with tempfile.TemporaryDirectory() as tmp:
                                                                    main, P), [None])
     exact("powershell: a here-string is one word, its content", sl.steps("Write-Output @'\nline\n'@", str(main), P)[0].words,
           ("Write-Output", "line"))
-    # kb/Work PB5764: `Step.expands` marks each word the shell expands at run time, in the syntax of the shell that runs
+    # `Step.expands` marks each word the shell expands at run time, in the syntax of the shell that runs
     # it (`Step.shell`), for forbidden_commands.py rule 7
     flags = lambda cmd, shell=B: [(s.shell, s.expands) for s in sl.steps(cmd, str(main), shell)]  # noqa: E731
     exact("bash: a variable unquoted, in double quotes, braced, a substitution, a backquote, arithmetic expand",

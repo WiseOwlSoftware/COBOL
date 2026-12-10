@@ -6,8 +6,8 @@ using Antlr4.Runtime.Atn;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE DISCARD OF A UNIT'S TAIL ENDS AT ITS PERIOD, OR WHERE THE STRUCTURE AROUND THE UNIT RESUMES
-/// (kb/Work PB3843, PB4134, PB4214). The tail of a faulted sentence or entry belongs to the unit up to its separator
+/// <summary>⛔ THE DISCARD OF A UNIT'S TAIL ENDS AT ITS PERIOD, OR WHERE THE STRUCTURE AROUND THE UNIT RESUMES.
+/// The tail of a faulted sentence or entry belongs to the unit up to its separator
 /// period, but a unit may lack its period, and the tokens after it then are not its tail: <c>END PROGRAM A.</c>, the
 /// next program's <c>IDENTIFICATION DIVISION.</c>, <c>END DECLARATIVES.</c>, the next section's header, the next
 /// entry of the same list. Discarded up to the first period they were eaten with the fault's tail, the program was
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// paragraph header, and no layout rule of the parser tells them apart (a missing period before a paragraph header
 /// costs the header, as before). It is a resumption where the unit itself cannot hold the word at all
 /// (<c>PROGRAM-ID.</c> of a nested program).</para>
-/// <para>⛔ THE UNIT'S OWN LIST RESUMES TOO, WHERE THE UNIT BEGINS WITH ONE TOKEN (kb/Work PB4214). The entry that
+/// <para>⛔ THE UNIT'S OWN LIST RESUMES TOO, WHERE THE UNIT BEGINS WITH ONE TOKEN. The entry that
 /// follows a faulted entry without its period is the same list's next element, and was eaten with the tail up to ITS
 /// period, so a true fault in it was lost (<c>01 X PIC X OCCURS "A" TIMES</c> then <c>01 Y PIC 9 VALUE IS.</c> drew two
 /// diagnostics where three are due). A sentence cannot do it: its next sentence begins with a verb the sentence
@@ -62,7 +62,7 @@ internal sealed class UnitTailDiscard
         return null;
     }
 
-    /// <summary>The tokens a resynchronization inside the unit stops at on the unit's own account (kb/Work PB4299):
+    /// <summary>The tokens a resynchronization inside the unit stops at on the unit's own account:
     /// what may follow each rule invocation from the parser's up to the unit itself (the frames of ANTLR's own
     /// recovery set, <see cref="DefaultErrorStrategy.GetErrorRecoverySet"/>, the unit's own list's next element
     /// among them), with <paramref name="added"/>, what the caller put in the set beside the recovery set (a loop's

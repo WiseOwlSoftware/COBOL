@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""sharedfile.py — THE ONE WINDOWS SHARE-RETRY RULE for files several processes read and replace (kb/Work PB2564).
+"""sharedfile.py — THE ONE WINDOWS SHARE-RETRY RULE for files several processes read and replace.
 
 Windows refuses to replace, remove or open a file that another process is opening, reading or replacing at that
 instant, because Python opens files without FILE_SHARE_DELETE: a reader can make a writer's `os.replace` fail with
-WinError 5 and an `unlink` fail with WinError 32 (measured by wave 1037 group P, kb/Work PB2537, on the coordination files).
+WinError 5 and an `unlink` fail with WinError 32, as on the coordination files.
 The refusal lasts milliseconds, so every read, replace and remove of a shared file retries a `PermissionError` briefly,
 and a refusal that outlasts the retries is raised, never swallowed.
 
 The callers: the orchestrator's coordination files (`scripts/orchestrator/coord.py`: `read_json`, `write_json`, the
 short mutex's release) and the gate settings every gate polls each second
-(`scripts/gate_slot.py`, kb/Work PB2514). Both used to carry their own copy of this loop; one module now holds it, and
+(`scripts/gate_slot.py`). One module holds the retry loop for both callers, and
 `--self-test` fails on a second `PermissionError` retry loop around a file operation anywhere under `scripts/`.
 
     python scripts/sharedfile.py --self-test
@@ -57,7 +57,7 @@ def replace_text(path: Path, text: str) -> None:
     """Write `text` to a sibling temp file and rename it over `path`, so a crash never leaves a half-written file and
     a reader sees the old text or the new one. A rename refused past the retries removes the temp file and raises.
     The temp file is named by process AND thread, so two threads of one process replacing the same file never write
-    one temp file (the self-test runner's workers record passes from threads, kb/Work PB2914)."""
+    one temp file (the self-test runner's workers record passes from threads)."""
     tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_text(text, encoding="utf-8", newline="\n")
     try:

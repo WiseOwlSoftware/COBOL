@@ -46,7 +46,7 @@ public static class ObjectCodeText
             var regions = methods[range.Method].Regions;
             foreach (var line in CodeLines(range))
             {
-                // One string per line (kb/Work PB5941): the row is made indented, and cut only when it is wider than the page.
+                // One string per line: the row is made indented, and cut only when it is wider than the page.
                 int indent = InstructionIndent + RegionIndent * line.Depth;
                 if (line.Instruction is { } instruction)
                 {
@@ -76,7 +76,7 @@ public static class ObjectCodeText
     /// <summary>The columns each level of exception-handling nesting indents a line of the object code by.</summary>
     public const int RegionIndent = 2;
 
-    /// <summary>⛔ THE ONE MERGE of a stretch's instructions and its exception-handling lines (kb/Work PB5951), which both renderers print:
+    /// <summary>⛔ THE ONE MERGE of a stretch's instructions and its exception-handling lines, which both renderers print:
     /// each region line before the first instruction at or after its offset (after the last instruction when none is), each line at the
     /// depth the builder gave it (<see cref="ListingRegionMark.Depth"/>), and each instruction at the depth the lines before it leave,
     /// from the stretch's own <see cref="ListingObjectRange.Depth"/>: one deeper after an opening line, the closing line's own depth

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for inventory_ratchet.py: a fabricated reopen and a fabricated GAP rise are RED, the marker excuses
 exactly the rows it names, and the command line over planted commits of a scratch repository is GREEN, RED and excused
-as planted (kb/Work PB5227: it read the real repository, and every gate re-ran it).
+as planted (it read the real repository, and every gate re-ran it).
 Run: python scripts/orchestrator/test_inventory_ratchet.py   (no submodule, no build)."""
 import pathlib
 import subprocess
@@ -70,7 +70,7 @@ check("marker does not excuse others", r.unexcused(["GR-2-1", "SR-1-1"], marks),
 check("glob does not overmatch", r.unexcused(["SR-91-1"], marks), ["SR-91-1"])
 check("multi-id marker", [p for p, _ in r.excuses(["reopens-rows: A-1, B-2 , C-3: reason here"])], ["A-1", "B-2", "C-3"])
 
-# 7. END TO END, the command line over committed inventories, in a scratch repository (kb/Work PB5227). It ran over the
+# 7. END TO END, the command line over committed inventories, in a scratch repository. It ran over the
 #    real repository (HEAD against itself), whose excuse diff and object reads keyed this self-test's PASS on the whole
 #    tree, so every gate re-ran it; and HEAD against itself can only be GREEN. Here each verdict is a planted one.
 import inventory_schema  # noqa: E402  (scripts/spec, on the path through inventory_ratchet)

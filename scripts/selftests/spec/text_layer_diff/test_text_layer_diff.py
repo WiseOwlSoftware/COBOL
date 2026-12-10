@@ -246,7 +246,7 @@ def case_14_the_amended_text_is_the_notes_own_entry_of_the_amendment_page(expect
 
 
 def case_14b_a_change_is_read_in_every_form_the_transcription_sets_it(expect):
-    """kb/Work PB6135 (2026-12-05): the change lists are read from the Markdown's own transcription of their pages, in the
+    """The change lists are read from the Markdown's own transcription of their pages, in the
     three forms it sets a change in (a table row, a paragraph with its page cell in bold, a page cell on lines of its own),
     across a page break, and never past the end of its list."""
     md = ("## Page 831\n\n| <u>Page No.</u> | <u>Change to ANSI X3.23-1985</u> |\n|---|---|\n"
@@ -286,7 +286,7 @@ def case_14b_a_change_is_read_in_every_form_the_transcription_sets_it(expect):
 
 
 def case_15_an_insertion_is_anchored_at_its_place_in_the_entry(expect):
-    """kb/Work PB6144: a Markdown-only run has no printed side to locate it, so its neighbours must stand around it in the
+    """A Markdown-only run has no printed side to locate it, so its neighbours must stand around it in the
     note's entry; and the entry holds no word of the next change's page cell (the round-4 review probes)."""
     notes = _amendments(_note("the file is shut when read it"))
     am, _ = D.with_cited_text({5: notes}, _entries())
@@ -314,7 +314,7 @@ KEY_MD = ("## Page 831\n\n| Page No. | Change |\n|---|---|\n"
 
 
 def case_16_a_note_excuses_only_the_block_it_governs(expect):
-    """kb/Work PB6144 round 1: a note governs the Markdown block it is attached to (the nearest block above it), and a
+    """A note governs the Markdown block it is attached to (the nearest block above it), and a
     difference outside that block is never AMENDMENT-APPLIED, whatever words the entry holds."""
     note = _note("the key is a name at all", instr="Replace the sentence the key is not a name at all.")
 
@@ -348,7 +348,7 @@ def case_16_a_note_excuses_only_the_block_it_governs(expect):
 
 
 def case_17_an_insertion_is_anchored_on_the_entrys_own_run_inside_a_wide_block(expect):
-    """kb/Work PB6204: inside one governed block a neighbour word a side is no place; the insertion needs ANCHOR (three)
+    """Inside one governed block a neighbour word a side is no place; the insertion needs ANCHOR (three)
     words of the entry's own run on each side. The probe is one wide paragraph where `is` and `a` stand around `not` in
     the amended sentence and again in a sentence the Amendment does not touch."""
     note = _note("the key is a name at all", instr="Replace the sentence the key is not a name at all.")
@@ -402,7 +402,7 @@ def _table_classes(pdf, md: str):
 
 
 def case_18_a_table_header_the_layer_reads_in_another_order_is_one_reading(expect):
-    """kb/Work PB6135, PB6209: a header cell that wraps is read line by line across the columns by the layer. The leftover
+    """A header cell that wraps is read line by line across the columns by the layer. The leftover
     words beside the header row must be the same words, as a bag, as the header row's leftover words in the Markdown (a
     necessary condition), and the header's whole reading must hold the printed layout of the Markdown's cells: each cell's
     words in its order, and the cells where the grid puts them (a swap of two cells is a bag the rule once excused)."""
@@ -419,7 +419,7 @@ def case_18_a_table_header_the_layer_reads_in_another_order_is_one_reading(expec
                  "TABLE-HEADER" in _table_classes(_printed("2ND@200", "ELEMENT@10 STD@200 STD@300", body), pipe), False)
     expect.equal("a header word the layer has twice is not a reading",
                  "TABLE-HEADER" in _table_classes(_printed("2ND@200 3RD@300", "ELEMENT@10 STD@200 STD@300 STD@400", body), pipe), False)
-    # PB6209 item 1: the same bag in another layout is no reading of the Markdown's header
+    # The same bag in another layout is no reading of the Markdown's header
     expect.equal("two header cells swapped across the columns (the print's 3RD STD stands left of its 2ND STD)",
                  "TABLE-HEADER" in _table_classes(_printed("3RD@200 2ND@300", "ELEMENT@10 STD@200 STD@300", body), pipe), False)
     expect.equal("two single-word cells swapped on one line",
@@ -442,7 +442,7 @@ def case_18_a_table_header_the_layer_reads_in_another_order_is_one_reading(expec
                  _table_classes(_printed("2ND@200", "ELEMENT@10 STD@200", "3RD@10 STD", "name@10 file@200"), html), ["TABLE-HEADER"])
     expect.equal("a body row between header rows ends the group",
                  _groups("<tr><th>a</th></tr>\n<tr><td>b</td></tr>\n<tr><th>c</th></tr>"), [(3, 3), (5, 5)])
-    # PB6209 item 2: a `<td>` row is a body row; the transcription marks a printed header `<th>` (pp. 612, 617)
+    # A `<td>` row is a body row; the transcription marks a printed header `<th>` (pp. 612, 617)
     expect.equal("a table whose top row is `<td>` has no header", _groups("<table>\n<tr><td>a</td><td>b</td></tr>\n</table>"), [])
     # the grid: a rowspan and a colspan take their places, and a spanning cell stands above the cells it spans
     span = ("<table>\n<tr><th rowspan=\"2\">FIRST</th><th colspan=\"2\">SECOND SYMBOL</th></tr>\n"
@@ -498,7 +498,7 @@ PRINT6 = "omega (3) corner of the file (4) data-name-1 is evaluated twice"
 
 
 def case_19_a_marker_renumbered_is_proven_by_its_whole_series(expect):
-    """kb/Work PB6135, PB6209: the transcription numbers rules (and footnotes) higher than the print after an Amendment's
+    """The transcription numbers rules (and footnotes) higher than the print after an Amendment's
     insertion. A marker hunk is FOOTNOTE-RENUMBERED only when its series proves it, across pages: the Markdown's markers
     consecutive from the series' 1, the print numbering the same text, and the offset rising only across a marker the
     print does not number. The in-page evidence alone (one offset, seen twice on the page) once excused a renumbering that
@@ -587,7 +587,7 @@ def _row(words: str, x0: float, y0: float, size: float = 10.0) -> list:
 
 
 def case_22_a_converted_page_is_read_as_its_converter_read_it(expect):
-    """2002 (kb/Work PB4813): the running header (the edition line and the clause title) and the footer (the folio and the
+    """2002: the running header (the edition line and the clause title) and the footer (the folio and the
     copyright line) are dropped by text_layer.py's own rule, the per-copy stamp with them; the words are read in printed
     rows top to bottom, so a general format the layer streams at the page's end is read at its place; a two-column page
     (the index) is read column by column."""
@@ -632,7 +632,7 @@ def case_23_markdown_markup_is_no_part_of_a_word(expect):
 
 
 def case_24_the_markdown_is_read_as_it_renders(expect):
-    """kb/Work PB6764: an inline tag is no space (`<u>SECTION</u>.` is `SECTION.`, 17+ rows on 2002), an asterisk opens
+    """An inline tag is no space (`<u>SECTION</u>.` is `SECTION.`, 17+ rows on 2002), an asterisk opens
     emphasis only with its closing run (`*&gt;The` is the printed comment `*>The`), a figure is an HTML block where Markdown
     is not read (`>>compiler-instruction` is no block quote there), and an HTML comment renders nothing (1985's blank-page
     notes, p2 to p708)."""
@@ -659,7 +659,7 @@ def case_24_the_markdown_is_read_as_it_renders(expect):
 
 
 def case_25_a_typeset_row_is_read_with_its_touching_punctuation(expect):
-    """kb/Work PB6764: the 2002 layer sets a comma, a colon or `>>` as a span of its own that touches its word (a gap of
+    """The 2002 layer sets a comma, a colon or `>>` as a span of its own that touches its word (a gap of
     0.01 font sizes or less: p21 `technology` `,`, p31 `orientation)` `:`): the row's spans are joined where the page sets
     no space (`text_layer.set_apart` at `PRINTED_GAP`), so the word keeps its punctuation; a missed space of the converter
     (`thatTYPEDEF`, a gap of 0.098) stays a space."""
@@ -685,7 +685,7 @@ def _spelled(p: str, m: str, corpus=CORPUS):
 
 
 def case_26_the_mechanical_spellings_are_each_a_class(expect):
-    """kb/Work PB6764, PB6135: a compatibility ligature (NFKC), a dot leader run into its word or page number, and a
+    """A compatibility ligature (NFKC), a dot leader run into its word or page number, and a
     printed line-end hyphen the Markdown keeps in its own vocabulary are each a class a reader can audit; anything else
     that differs only in punctuation or case stays PUNCT or CASE."""
     expect.equal("a ligature", _spelled("speciﬁed", "specified")[0], "LIGATURE")
@@ -742,7 +742,7 @@ def _verdict(row: dict, verdict: str = "LAYER-ERROR", rows: int = 1, page: int =
 
 
 def case_27_a_readers_verdict_explains_its_rows_by_content(expect):
-    """kb/Work PB6135, PB6764: a verdict is keyed to the row's own words (page and a digest of its text-layer and Markdown
+    """A verdict is keyed to the row's own words (page and a digest of its text-layer and Markdown
     words), never to its index or line, so an edit above it moves nothing; a verdict that matches another number of rows
     than it judged is STALE and reported, never dropped; a repaired Markdown error measured again is reported; a word
     that is no verdict, or an AMENDMENT with no C-number, is fatal."""
@@ -799,7 +799,7 @@ def case_27_a_readers_verdict_explains_its_rows_by_content(expect):
 
 
 def case_28_require_zero_counts_what_a_reader_still_owes(expect):
-    """PB6051's close: every row of an OPEN class (PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED) and every Amendment
+    """Every row of an OPEN class (PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED) and every Amendment
     entry not located is left for a reader; a READ-EXPLAINED row or a rule's class is not."""
     result = {"edition": 1985, "amendment_entries_not_located": 2,
               "pages": {"5": {"counts": {"READ-EXPLAINED": 4, "LEADER": 3, "PUNCT": 1}}, "6": {"counts": {"CASE": 1}}}}

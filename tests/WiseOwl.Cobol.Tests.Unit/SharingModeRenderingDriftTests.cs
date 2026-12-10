@@ -8,8 +8,8 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ A BOUND SHARING MODE BECOMES A RUNTIME <c>FileSharing</c> MEMBER IN ONE SWITCH, <c>SequentialIoEmitter.RuntimeSharing</c>
-/// (kb/Work PB714, PB6343). The file-control registration once spelled its own copy of the switch, and the two copies
+/// <summary>⛔ A BOUND SHARING MODE BECOMES A RUNTIME <c>FileSharing</c> MEMBER IN ONE SWITCH, <c>SequentialIoEmitter.RuntimeSharing</c>.
+/// The file-control registration once spelled its own copy of the switch, and the two copies
 /// disagreed on their default: a <see cref="SharingMode"/> member added later would have registered as the undetermined
 /// implementor default and opened as ALL OTHER, silently. These guards keep the one rendering: the two restricting
 /// modes are written into emitted C# by that switch alone, every named mode renders to its own member, and
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class SharingModeRenderingDriftTests
 {
-    // Emitted text names a runtime type through RuntimeApi.Access (kb/Work PB6373), so a write of a restricting member is
+    // Emitted text names a runtime type through RuntimeApi.Access, so a write of a restricting member is
     // a use of its Access constant; the constant's own declaration in RuntimeApi.cs is not a write.
     private static readonly Regex RestrictingMember = new(@"\bRuntimeApi\.Access\.FileSharing(NoOther|ReadOnly)\b", RegexOptions.Compiled);
 

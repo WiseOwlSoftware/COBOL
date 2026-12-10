@@ -1,11 +1,11 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (lane), driven by a fake -ClaudeExe (testdata/fake-claude.ps1) and a fake -Python
 # (testdata/fake-python.ps1, which records every `landing_driver.py ensure`); no Pester, no real session. Proves: the
-# supervisor ensures the landing driver for as long as it lives, unit or no unit (kb/Work PB3639, PB6580): through a failure
+# supervisor ensures the landing driver for as long as it lives, unit or no unit: through a failure
 # backoff (the same Wait-Until a budget hold sleeps in), on its own -LandLaneSeconds period, never once STOP exists, and
 # never at -LandLaneSeconds 0; and it ticks no lane itself (the driver runs them).
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_lane.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_lane.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
@@ -32,7 +32,7 @@ function Run-Lane([string]$case, [string[]]$extra) {
 # ('STOP during the backoff') and no 9th call starts, so the count is exactly 8. Without the fix the backoff never calls it,
 # STOP never appears and the supervisor runs a second unit after 600 s (-MaxUnits 2 ends the run there, so the regression
 # fails instead of looping on). A driver that died during a budget hold or a backoff is so resumed within one period.
-# The backoff is long enough that only STOP can end it: a fixed time limit must never decide the verdict (kb/Work PB3708). At 30 s it
+# The backoff is long enough that only STOP can end it: a fixed time limit must never decide the verdict. At 30 s it
 # raced the 8th call, one `pwsh` start of the fake python per second, so a host where a call took over about 5 s ran a second unit.
 $env:FAKE_PYTHON_CHECKPOINT_SECONDS = '0'   # the fake's slow first checkpoint (PB2590) would keep the unit, and its calls, alive for 40 s
 $env:FAKE_PYTHON_STOP_AFTER_CALLS = '8'
@@ -42,7 +42,7 @@ Check 'backoff: the driver was ensured until STOP appeared, then never again' $r
 Check 'backoff: only the one unit ran (the 600 s backoff ended on STOP, not on its timer)' $r.runs 1
 Check 'backoff: the wait ended on STOP' ($r.out -match 'STOP during the backoff') $true
 Check 'backoff: a clean stop' $r.code 0
-# THE DRIVER CARRIES THE REVIEW LANE'S ARGUMENTS (kb/Work PB3608, PB6580): its review step runs right after its landing step, so
+# THE DRIVER CARRIES THE REVIEW LANE'S ARGUMENTS: its review step runs right after its landing step, so
 # every call carries the supervisor's cap, its permission mode and the resolved launch of -ClaudeExe.
 Check 'driver: the call carries the cap, the permission mode and the resolved claude launch' ($r.calls[0] -match ' --max-agents 3 ' -and $r.calls[0] -match ' --permission-mode bypassPermissions ' -and $r.calls[0] -match ' --claude=-File ' -and $r.calls[0] -match 'fake-claude\.ps1') $true   # (this fake ps1 sees `--claude=C:\...` split at the colon; the real python gets each piece whole)
 

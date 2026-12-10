@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ A REFUSAL CITES THE RULE OF THE EDITION BEING COMPILED, NOT THE 2023 LOCATOR (kb/Work PB6072). Each program is refused at
+/// <summary>⛔ A REFUSAL CITES THE RULE OF THE EDITION BEING COMPILED, NOT THE 2023 LOCATOR. Each program is refused at
 /// every edition for the same reason, and the message names that edition's clause and syntax-rule number: the RENAMES operand and
 /// window rules (§2002:13.16.43.2, §2014:13.18.45.2, §2023:13.18.45.3) and the RECORD clause's DEPENDING item that is a table element
 /// (§2002:8.4.1.2.2 SR5, §2014:8.4.1.2.2 SR5, §2023:8.4.2.3.3 SR5).</summary>

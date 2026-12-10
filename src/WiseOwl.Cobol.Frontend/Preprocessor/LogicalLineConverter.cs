@@ -34,8 +34,8 @@ public static class LogicalLineConverter
     /// the comment-entry as commentary in the logical conversion, in BOTH reference formats: discard the entry and keep
     /// the paragraph HEADER, written <c>AUTHOR. .</c> (the paragraph's terminating period standing for the entry), so the
     /// parser and the ONE removal gate (<c>VersionConformancePass</c>, COBOL0902 from 2002) see the same paragraph in
-    /// either format (kb/Work PB1494, PB1758) and no comment-entry text reaches the lexer — no embedded-period,
-    /// terminating-period or unclosed-quotation-mark edge cases reach the grammar or the token rules (kb/Work PB3245). In
+    /// either format and no comment-entry text reaches the lexer — no embedded-period,
+    /// terminating-period or unclosed-quotation-mark edge cases reach the grammar or the token rules. In
     /// fixed form the entry is the rest of the header line and its content up to the next Area-A header (COBOL-85); in free
     /// form it is the rest of the header line (GnuCOBOL 3.2's <c>-free</c> reading; docs/CONFORMANCE.md D-CE1).
     /// </summary>
@@ -74,7 +74,7 @@ public static class LogicalLineConverter
         InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
         => NormalizeToFreeFormMapped(sourceText, gates, sourcePath, initial).Text;
 
-    /// <summary>The MAPPED normalizer (kb/Work PB82, PB1801): the free-form text plus, per output line, the physical
+    /// <summary>The MAPPED normalizer: the free-form text plus, per output line, the physical
     /// lines and columns of <paramref name="sourcePath"/> it came from — a fixed-form continuation JOINS lines and the
     /// conversion drops positions 1–7, so without the map every later stage (COPY, the parser, the binder) would name
     /// lines and columns the user cannot find. The string overload is this one's <c>.Text</c>.</summary>
@@ -86,22 +86,22 @@ public static class LogicalLineConverter
     /// the order that lines of source text and library text are obtained"), also reporting the reference format it
     /// read each physical line in (<paramref name="formats"/>).</summary>
     /// <param name="gates">The compilation's reference-format diagnostics — the ONE instance the main source and every
-    /// copybook share (kb/Work PB1640). They are also the conversion's EDITION — whether fixed form reads <c>*&gt;</c> as a
-    /// comment and a <c>&gt;&gt;</c> line as a directive — so there is no conversion without them (kb/Work PB6440).</param>
+    /// copybook share. They are also the conversion's EDITION — whether fixed form reads <c>*&gt;</c> as a
+    /// comment and a <c>&gt;&gt;</c> line as a directive — so there is no conversion without them.</param>
     /// <param name="initialFixed">The format the text starts in: for a compilation group, its
     /// <see cref="InitialReferenceFormat"/> selection (fixed form by default, §2023:7.3.24.3 GR2 — kb/Work PB1362); for
     /// library text, the format in effect for its COPY statement (§2023:7.3.24.3 GR3 — kb/Work PB1067). Null DETECTS it
     /// (<see cref="IsFixedForm"/>) — the documented <see cref="InitialReferenceFormat.Auto"/> extension, and the library
     /// text of a COPY statement read in a detected-free text (<see cref="ReferenceFormatMap.LibraryTextDefaultAt"/>).</param>
     /// <param name="ccvsIndicators">Honor the NIST CCVS column-7 conventions (S/Y debugging lines, P/J/H/E/U excluded
-    /// alternates, any other letter a primary-configuration line) — the <c>--nist</c> dialect only (kb/Work PB1494);
+    /// alternates, any other letter a primary-configuration line) — the <c>--nist</c> dialect only;
     /// otherwise a character that is not a fixed indicator (§2023:6.2.2) is diagnosed.</param>
     /// <param name="implicitOps">The §2023:14.9.28.4 GR14 implicit PUSH ALL / POP ALL written in THIS text, at its physical
-    /// lines (<see cref="ImplicitFormatOps.For"/>) — the format state they save and restore is this walker's
-    /// (kb/Work PB1066). Null or empty for every text without an exception-checking PERFORM that holds a format
+    /// lines (<see cref="ImplicitFormatOps.For"/>) — the format state they save and restore is this walker's.
+    /// Null or empty for every text without an exception-checking PERFORM that holds a format
     /// directive in a handler.</param>
     /// <param name="startsInIdentificationDivision">Whether the text starts in an IDENTIFICATION DIVISION — the only
-    /// division with comment-entry paragraphs (kb/Work PB1494): true for a source text, which begins with one; for library
+    /// division with comment-entry paragraphs: true for a source text, which begins with one; for library
     /// text, whether its COPY statement stands in one (<see cref="DivisionCursor"/>), or null when that is not known — then
     /// a comment-entry candidate is carried, not decided (<see cref="CommentEntryCarrier"/>; kb/Work PB4281).</param>
     /// <param name="pins">The candidates an earlier run of the text stages proved to be program text, which this walker then
@@ -116,13 +116,13 @@ public static class LogicalLineConverter
         CommentEntryPins? pins = null, int inclusion = CommentEntryPins.SourceText, Func<string, string>? paragraphWordAsReplaced = null,
         bool recordsDiscarded = false)
     {
-        // THE line-entry stage (kb/Work PB1800): every line below is read from here — terminators, tabs and (under
+        // THE line-entry stage: every line below is read from here — terminators, tabs and (under
         // --nist) archive markers are settled, so no consumer splits, trims or expands anything itself.
         var lines = PhysicalLines.Read(sourceText, ccvsIndicators).Lines;
 
         // The initial format: the one the caller selected (fixed form by default, §2023:7.3.24.3 GR2) or inherited from the
         // COPY statement (3)), or — only under the documented Auto extension — the one IsFixedForm detects in the text
-        // before the first line that could be a >>SOURCE directive in either reading (kb/Work PB1362).
+        // before the first line that could be a >>SOURCE directive in either reading.
         bool firstFixed = initialFixed ?? IsFixedForm(lines[..FirstSourceDirectiveCandidate(lines)]);
         var (segments, directiveLines) = FormatSegments(lines, firstFixed, gates, sourcePath, implicitOps ?? []);
         // What each physical line is, recorded where the conversion decides it (DESIGN-listing.md section 4.4.1).
@@ -146,7 +146,7 @@ public static class LogicalLineConverter
         // whole-file path already does.
         // A segment boundary at 0-based line i changes the format from the NEXT line: 1-based line i + 2.
         var outLines = new List<string>();
-        var outOrigins = new List<LineOrigin>();   // where each output line came from (kb/Work PB82, PB1801)
+        var outOrigins = new List<LineOrigin>();   // where each output line came from
         bool segFixed = firstFixed;
         bool? inIdentification = startsInIdentificationDivision;   // carried across the text's segments, in either format
         int segStart = 0;
@@ -196,14 +196,14 @@ public static class LogicalLineConverter
     /// <para>Where the edition has compiler directives (<c>HasCompilerDirectives</c>, 2002 on) this stage CONSUMES the
     /// &gt;&gt;SOURCE FORMAT line (it must — the following segment's reference format depends on it), so the line never
     /// reaches the shared directive-recognition point in ConditionalCompilationProcessor, and the operand check
-    /// (COBOL1911) is asked here (kb/Work PB794). Where it has none (--std 85) no directive line is recognized at all
-    /// (kb/Work PB5803): the line stays text and the driver emits the COBOL0900 introduction gate
-    /// (source-format-directive-2002), once, with the operand check (kb/Work PB725). Both are silent when the conversion
+    /// (COBOL1911) is asked here. Where it has none (--std 85) no directive line is recognized at all:
+    /// the line stays text and the driver emits the COBOL0900 introduction gate
+    /// (source-format-directive-2002), once, with the operand check. Both are silent when the conversion
     /// carries no DiagnosticBag.</para>
     /// <para>Recognition is by the directive WORD through the ONE compiler-directive line parse
     /// (<see cref="CompilerDirectiveLine"/>), never by the whole line's shape: the end-anchored regex that preceded it
     /// failed to match a legal <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c>, so the line stayed in the text and the
-    /// following segment was read in the WRONG reference format (kb/Work PB794).</para>
+    /// following segment was read in the WRONG reference format.</para>
     /// </summary>
     private static (List<(int Index, bool Fixed, bool KeepsLine)> Segments, List<int> DirectiveLines) FormatSegments(
         ReadOnlySpan<PhysicalLine> lines, bool initialFixed, ReferenceFormatDiagnostics gates, string file,
@@ -244,7 +244,7 @@ public static class LogicalLineConverter
             }
             // ⛔ COBOL-85 HAS NO COMPILER DIRECTIVE LINES (kb/Work PB5803; §1985:III.2 GRL4.3): a line there that begins `>>` is
             // text-words, so it switches no format and is not discarded here. Where it is a directive the conditional-compilation
-            // loop still gates it (kb/Work PB725); inside COPY/REPLACE pseudo-text it stays the text it is.
+            // loop still gates it; inside COPY/REPLACE pseudo-text it stays the text it is.
             if (!isDirective || !gates.HasCompilerDirectives) continue;
             if (DirectiveStackOp.TryParse(d, i + 1, out var op))
             {
@@ -265,7 +265,7 @@ public static class LogicalLineConverter
         return (segments, directiveLines);
     }
 
-    /// <summary>⛔ ISO §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL (kb/Work PB1066) as BOUNDARIES between physical lines,
+    /// <summary>⛔ ISO §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL as BOUNDARIES between physical lines,
     /// in the order they apply (<paramref name="ops"/> are at this text's PHYSICAL lines and in token order, which nests
     /// each PERFORM's pair — <see cref="ImplicitFormatOps"/>). A reference format is read PER LINE, so an op is a position
     /// between two lines, and the two ops of a pair sit on opposite sides of the lines they bracket:
@@ -279,7 +279,7 @@ public static class LogicalLineConverter
     /// A pair whose POP boundary is not past its PUSH boundary (<c>L &lt;= P</c>: END-PERFORM on the line imperative-
     /// statement-1 ends on) brackets no line, so no directive can lie between — it is dropped whole, which keeps the
     /// remaining boundaries nested. Ties keep token order, so an inner PERFORM's POP precedes an outer one's. The pairs are
-    /// <see cref="ExceptionPerformDirectiveScope.Pairs"/>'s (kb/Work PB6441): <see cref="ImplicitFormatOps.Place"/> hands each file
+    /// <see cref="ExceptionPerformDirectiveScope.Pairs"/>'s: <see cref="ImplicitFormatOps.Place"/> hands each file
     /// only whole pairs of its own, so an op without its partner here is a broken invariant and throws.</summary>
     private static List<(int BeforeLine, DirectiveStackKind Kind)> ImplicitBoundaries(IReadOnlyList<DirectiveStackOp> ops)
     {
@@ -490,7 +490,7 @@ public static class LogicalLineConverter
     /// <para>A paragraph header is "A reserved word, followed by the separator period" (§1985:III), and the Identification
     /// Division's format prints the period of each comment-entry paragraph, which "has the status of a required word"
     /// (§1985:IV.2.1.6): when <paramref name="periodRequired"/> (fixed form, COBOL-85's own reference format) and no separator
-    /// period follows the word, COBOL7166 is reported at the word (kb/Work PB5168) and the header is written as if it had
+    /// period follows the word, COBOL7166 is reported at the word and the header is written as if it had
     /// one, so the parse recovers without a cascade. Free form is the extension of docs/CONFORMANCE.md D-CE1, whose period
     /// is optional.</para></summary>
     internal static string CommentEntryHeader(string programText, TextSite site, string file, ReferenceFormatDiagnostics gates,
@@ -541,7 +541,7 @@ public static class LogicalLineConverter
     /// <list type="bullet">
     /// <item><paramref name="inIdentificationDivision"/>: a comment-entry (docs/CONFORMANCE.md D-CE1). The paragraph HEADER
     /// stays program text — the parser and the one removal gate (<c>VersionConformancePass</c>, COBOL0902 from 2002) must
-    /// see the paragraph in fixed form as they do in free form (kb/Work PB1494, PB1758) — and only the entry is
+    /// see the paragraph in fixed form as they do in free form — and only the entry is
     /// discarded. The entry's end is implied by the next Area-A word (COBOL-85), so the paragraph's terminating period is
     /// written explicitly: <c>AUTHOR. .</c> is the paragraph <c>AUTHOR DOT DOT</c> with no content. No reference-format
     /// diagnostic is asked of text that is commentary.</item>

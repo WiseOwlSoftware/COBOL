@@ -243,7 +243,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         {
             // ExpressionAsWritten: an operator-bearing boolean expression is not identifier-1 of a class partial (§2023:8.8.4.4.2; kb/Work PB4763).
             var written = inPlace = new BoundBoolOperand(boolean) { ExpressionAsWritten = true };
-            int? positions = ConditionBinder.BoolResultLength(boolean);
+            int? positions = BooleanExpressionBinder.BoolResultLength(boolean);
             if (!slot.NeedsIntermediate || positions is not > 0
                 || host.SendingValue.MaterializeBoolean(boolean, positions.Value, "evaluate") is not { } held)
                 return written;
@@ -275,7 +275,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // ExpressionAsWritten follows the written operand: the intermediate stands for it, and an arithmetic or
         // parenthesized subject is not identifier-1 of a class partial (§2023:8.8.4.4.2; kb/Work PB4804, PB4763).
         var intermediate = new BoundFieldOperand(frozen) { ExpressionAsWritten = value.ExpressionAsWritten };
-        host.Cond.RecordIntermediate(intermediate, value);
+        host.Cond.Relation.RecordIntermediate(intermediate, value);
         return intermediate;
     }
 

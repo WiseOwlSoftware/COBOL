@@ -7,7 +7,6 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Symbols;
@@ -24,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// tree is walked, and each name slot's class is read from the label the grammar gives it (step 7a's labels, the element label's PREFIX):
 /// each <c>ref</c> node has EXACTLY one occurrence at its first token's position, each <c>def</c> node's name is an entry of the table,
 /// and a <c>qual</c>, <c>nn</c> or <c>name</c> node has none of its own. A reference rule's head slot is the occurrence of the
-/// label on the transition INTO the rule (R5-2), so it is counted once, there. Every occurrence recorded stands at a <c>ref</c> node: a
+/// label on the transition INTO the rule, so it is counted once, there. Every occurrence recorded stands at a <c>ref</c> node: a
 /// resolve path that reaches a symbol without the table, a double record and a position recorded wrongly are each red, whatever the path.
 /// A slot whose class depends on resolution (a function-name that may be an intrinsic, a RAISING word that may be an exception-name, an
 /// ASSIGN target that may be a device-name; kb/Work PB5925's lead <c>2026-11-18-resolution-dependent-slots</c>) counts only when the word
@@ -91,7 +90,7 @@ public sealed class ReferenceOccurrenceDriftTests
             switch (field.GetValue(context))
             {
                 case ParserRuleContext labelled:
-                    // A reference rule's head is the occurrence of the label on the transition into the rule (R5-2), not its own.
+                    // A reference rule's head is the occurrence of the label on the transition into the rule, not its own.
                     if (prefix == "ref" && ReferenceRules.Contains(rule) && labelled.Start.TokenIndex == context.Start.TokenIndex) break;
                     // A label in a loop holds its last iteration; the earlier ones are the siblings the same ATN state invoked.
                     foreach (var child in context.children.OfType<ParserRuleContext>().Where(c => c.invokingState == labelled.invokingState))
@@ -131,7 +130,7 @@ public sealed class ReferenceOccurrenceDriftTests
         HashSet<string> EntryLines, IReadOnlyList<(SymbolPosition Statement, string Verb, string Operand)> Unpaired, IReadOnlyList<string> Errors)
         Bind(CompilerDriver.Options options)
     {
-        var frontend = CompilerDriver.NewFrontend(options, new Frontend.Pipeline.CompilationInputs(), recordsListing: false);
+        var frontend = CompilerDriver.NewFrontend(options, new Frontend.Common.CompilationInputs(), recordsListing: false);
         var diagnostics = new DiagnosticBag();
         var tree = frontend.Parse(options.SourcePath, diagnostics);
         Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));

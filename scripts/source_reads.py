@@ -1,4 +1,4 @@
-"""source_reads.py — WHAT A BUILD FILE, A COMPILER TEST'S SOURCE OR A SCRIPT READS, STATICALLY (kb/Work PB5398, PB4395, PB4453; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.12): an MSBuild `Exec` and the properties it names, the repository paths a compiler test spells through `TestRepo`, the C# string literals of a test source, a Python script's import closure and the Markdown readers. The static twin of the inotify watch (`inert_watch.py`); the lanes themselves are `lane_classification.py`'s, and the INERT LANE audit that holds the two together is `inert_lane.py check`."""
+"""source_reads.py — WHAT A BUILD FILE, A COMPILER TEST'S SOURCE OR A SCRIPT READS, STATICALLY (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.12): an MSBuild `Exec` and the properties it names, the repository paths a compiler test spells through `TestRepo`, the C# string literals of a test source, a Python script's import closure and the Markdown readers. The static twin of the inotify watch (`inert_watch.py`); the lanes themselves are `lane_classification.py`'s, and the INERT LANE audit that holds the two together is `inert_lane.py check`."""
 from __future__ import annotations
 
 import ast
@@ -8,8 +8,8 @@ import posixpath
 import re
 from collections.abc import Iterable
 from pathlib import Path
-import csharp_lexer  # THE one lexer of a C# source, shared with buildgraph.py (kb/Work PB5230 review R2-1)
-import selftest_layout  # this directory's: where a case file's subject is (kb/Work PB5428)
+import csharp_lexer  # THE one lexer of a C# source, shared with buildgraph.py
+import selftest_layout  # this directory's: where a case file's subject is
 from lane_classification import REPO, listing_glob, under
 
 #: A build step that runs a script: an MSBuild `<Exec Command="…">`, and a property it names.
@@ -109,7 +109,7 @@ def _test_readers(root: Path, paths: list[str], literal: re.Pattern[str]) -> Ite
     (`Directory.EnumerateFiles(TestRepo.Scripts(), "guard*.sh")`, `ENUMERATE_RE`), which reads only the files the pattern
     matches there, or below it with `SearchOption.AllDirectories`. A call with a computed argument names no path
     this scan can know; what such a test reads is the watch's to see (module docstring), and its literal prefix alone
-    would make whole trees code (measured 2026-11-01: 26 classes' computed calls spelled the whole repository)."""
+    would make whole trees code (a test's computed calls can spell the whole repository)."""
     tracked_set = set(paths)
     for rel in paths:
         if not (rel.startswith("tests/") and rel.endswith(".cs")):
@@ -120,7 +120,7 @@ def _test_readers(root: Path, paths: list[str], literal: re.Pattern[str]) -> Ite
             continue
         code = "\n".join(x for x in text.splitlines() if not x.lstrip().startswith("//"))
         # A listing of one directory by a literal pattern reads the files it matches, never the directory's whole tree
-        # (kb/Work PB4395 review R1-1: CorpusManifestTests lists only the top-level scripts/guard*.sh).
+        # (CorpusManifestTests lists only the top-level scripts/guard*.sh).
         listed: set[int] = set()
         for e in ENUMERATE_RE.finditer(code):
             call = TEST_REPO_RE.match(code, e.start("call"))
@@ -133,8 +133,8 @@ def _test_readers(root: Path, paths: list[str], literal: re.Pattern[str]) -> Ite
             prefix = where + "/" if where else ""
             yield from ((p, rel) for p in paths if p.startswith(prefix) and glob.fullmatch(p[len(prefix):]))
             if option is None or option == "SearchOption.TopDirectoryOnly":
-                # The pattern itself: a file the change ADDS that it matches is listed too (kb/Work PB4395 review
-                # R2-1), so a listing pattern entry must cover it (`under`).
+                # The pattern itself: a file the change ADDS that it matches is listed too,
+                # so a listing pattern entry must cover it (`under`).
                 yield prefix + e.group("pattern"), rel
         names = {s.group("name") for s in SCRIPT_NAME_RE.finditer(code)}
         for m in TEST_REPO_RE.finditer(code):
@@ -236,7 +236,7 @@ def _imports(rel: str, text: str, root: Path = REPO) -> tuple[list[tuple[int, st
     `sys.path.append` of it names statically (`static_dir`, over its module-level names). A file that does not parse
     imports nothing this reader can know (the watch sees what it opens).
 
-    A file under a `selftests/` tree has two more facts (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5428): the
+    A file under a `selftests/` tree has two more facts (DESIGN-orchestrator-loop.md section 16.2): the
     runner starts it with `scripts/` on `PYTHONPATH`, so `import selftest_cases` resolves there (that directory is one
     it looks in), and the call `selftest_cases.subject(__file__)` is an import of its subject, `selftest_layout.subject_of`
     (a Python one) in the tree at `root`, whose own sibling imports then resolve as they do when the subject runs."""
@@ -288,7 +288,7 @@ def _module_files(base: str, dotted: list[str], tracked_set: set[str], tracked_d
 
 
 def import_closure(root: Path, seeds: list[tuple[str, str]], tracked_set: set[str]) -> Iterable[tuple[str, str]]:
-    """THE IMPORT CLOSURE (kb/Work PB4395 review R2-1): every tracked Python module a script in `seeds` (path, reader)
+    """THE IMPORT CLOSURE: every tracked Python module a script in `seeds` (path, reader)
     imports, directly or through a module it imports, with its reader (`<reader>, through <importer>`). A module is
     resolved against the importing file's directory and every directory the importing chain put on `sys.path` statically
     (`_imports`: a `sys.path` edit lasts for the process, so an imported module inherits its importer's), and over-reads
@@ -335,7 +335,7 @@ def code_readers(root: Path, paths: list[str], trees: tuple[str, ...]) -> list[t
     every tooling path the build or a compiler test is seen to read: a csproj `Exec`'s script, the script of every
     self-test that reads the built assemblies (`SELF-TEST-NEEDS: build`, scripts/self_tests.py), every path or
     directory a compiler test names through `TestRepo` or spells whole in a string literal, and every Python module one
-    of those scripts IMPORTS, transitively (`import_closure`, kb/Work PB4395 review R2-1: a script outside the tooling
+    of those scripts IMPORTS, transitively (`import_closure`: a script outside the tooling
     trees, conformance-suite/harness/run.py, imports scripts/standard_streams.py). `trees` are the tooling trees
     (TOOLING_UNDER: a directory ends in `/`); a directory read is every tracked path below it."""
     import self_tests  # noqa: PLC0415 — it imports this module; the build marker's one home is its NEEDS_RE
@@ -358,11 +358,11 @@ def code_readers(root: Path, paths: list[str], trees: tuple[str, ...]) -> list[t
     return sorted({(p, r) for p, r in read if any(under(p, t) for t in trees)})
 
 
-#: ⛔ NO COMPILER TEST OPENS A MARKDOWN FILE (owner 2026-11-02, kb/Work PB4453: "There is no compelling reason a compiler
-#: change needs to read an markdown note"). The Markdown names a compiler test may spell, each with why: the ISO text is a
-#: READ entry (`Classification.read`, derived, not listed here), and this is the rest: none since DiagnosticRegistryDriftTests
-#: writes its raw render to the file gen-diagnostics-doc.ps1 names instead of opening docs/DIAGNOSTICS.md (wave 20262031
-#: review R1-2). A new entry carries its why.
+#: ⛔ NO COMPILER TEST OPENS A MARKDOWN FILE (a compiler change has no reason to read a markdown note). The Markdown
+#: names a compiler test may spell, each with why: the ISO text is a
+#: READ entry (`Classification.read`, derived, not listed here), and this is the rest: none, since
+#: DiagnosticRegistryDriftTests writes its raw render to the file gen-diagnostics-doc.ps1 names instead of opening
+#: docs/DIAGNOSTICS.md. A new entry carries its why.
 TESTS_MAY_NAME_MARKDOWN: dict[str, str] = {}
 
 
@@ -384,7 +384,7 @@ def _balanced(code: str, open_at: int) -> str:
 
 
 def markdown_readers(root: Path, paths: list[str], names_allowed: dict[str, str]) -> list[str]:
-    """THE DRIFT TEST THAT NO TEST PROJECT OPENS A MARKDOWN FILE (kb/Work PB4453), static and on every host; the Linux inotify
+    """THE DRIFT TEST THAT NO TEST PROJECT OPENS A MARKDOWN FILE, static and on every host; the Linux inotify
     watch is its dynamic twin. Of every compiler test source (a `.cs` under tests/): a string literal that ends `.md` (a
     `TestRepo.At("README.md")`, a `"*.md"` listing, a `Kinds: [".md"]`) unless its file name is one a test may name
     (`names_allowed`: the ISO text, which is a READ entry, and the gitignored view a test writes); `TestRepo.Docs()` with no

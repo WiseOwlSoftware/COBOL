@@ -426,7 +426,7 @@ internal static class PlaceRenderer
     /// renderer of a root, so the guard's rendering is here with it.</para></summary>
     private static string GuardedRoot(OmittedFormalGuard g, string rootText)
     {
-        string tail = $"{g.Presence}, {nameof(ActivatedElementKind)}.{g.Kind}, \"{g.FormalName}\")";
+        string tail = $"{g.PresenceName}, {nameof(ActivatedElementKind)}.{g.Kind}, \"{g.FormalName}\")";
         return g.PassesCarrier
             ? $"{nameof(OmittedFormal)}.{nameof(OmittedFormal.Carrier)}({rootText}, {tail}"
             : $"{nameof(OmittedFormal)}.{nameof(OmittedFormal.Ref)}(ref {rootText}, {tail}";
@@ -459,7 +459,7 @@ internal static class PlaceRenderer
     /// which is a reference to it, while the value is stored only when the activated program delivers it, inside an
     /// activation whose own checking scope the raise would no longer be in.</summary>
     internal static string OmittedReferenceRaise(OmittedFormalGuard guard) =>
-        $"if ({guard.Presence}) {nameof(OmittedFormal)}.{nameof(OmittedFormal.Raise)}({nameof(ActivatedElementKind)}.{guard.Kind}, \"{guard.FormalName}\");";
+        $"if ({guard.PresenceName}) {nameof(OmittedFormal)}.{nameof(OmittedFormal.Raise)}({nameof(ActivatedElementKind)}.{guard.Kind}, \"{guard.FormalName}\");";
 
     /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
     /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2; kb/Work PB4320). The path renderer's root and the
@@ -473,15 +473,6 @@ internal static class PlaceRenderer
     {
         RootFieldSegment member => RootStorage(member),
         LocalRootSegment local => LocalNames.Of(local.Local),
-    };
-
-    /// <summary>⛔ THE ONE SPELLING OF A <see cref="ContainerAnchor"/> (kb/Work PB1133, PB4320): <paramref name="member"/>
-    /// reached through the chain of containing instances (<see cref="RuntimeApi.OuterChain"/>) or through a containing
-    /// program's class. Every GLOBAL bridge (<c>ProgramEmitter</c>) is spelled here.</summary>
-    internal static string Anchored(ContainerAnchor anchor, string member) => anchor switch
-    {
-        ContainerAnchor.Instance i => RuntimeApi.OuterChain(i.Depth) + member,
-        ContainerAnchor.Static s => $"{s.ClassClrName}.{member}",
     };
 
     // A Tier-B view's 1-based window start = the 0-based typed offset + 1.

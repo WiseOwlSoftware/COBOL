@@ -55,7 +55,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
     public void SuiteTest_IsNoWorseThanItsVerdictAllows(string edition, string id)
     {
         SuiteTest test = SuiteManifest.Manifest.Editions[edition][id];
-        SuiteResult result = JudgedSuite.Of(edition, test).Result;   // once per host: the runner-drift comparison reads the same judgement (kb/Work PB6829)
+        SuiteResult result = JudgedSuite.Of(edition, test).Result;   // once per host: the runner-drift comparison reads the same judgement
         Assert.True(result.Verdict is ConformanceSuiteRunner.Pass or ConformanceSuiteRunner.NotApplicable,
             $"[{edition}/{test.Clause}/{id}] {result.Verdict}: {result.Reason}");
     }
@@ -70,10 +70,10 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
             $"[{edition}/{id}] must be REFUSED by the front end or the binder at --std {edition}; the compile ended "
             + $"{result.Status}: {string.Join("\n", result.Errors)}");
         EditionHarness.AssertHasDiagnostic(result.Errors, refusal.Expect);
-        // ⛔ AND EVERY DIAGNOSTIC THE REFUSAL DREW NAMES ITS FILE AND LINE (kb/Work PB2034): the one net under every
+        // ⛔ AND EVERY DIAGNOSTIC THE REFUSAL DREW NAMES ITS FILE AND LINE: the one net under every
         // producer of a diagnostic that sits outside a cursor-setting walker.
         EditionHarness.AssertEveryDiagnosticPositioned([.. result.Errors, .. result.Warnings], $"[{edition}/{id}]");
-        // ⛔ NO MESSAGE OPENS WITH AN ELIDED STATEMENT (kb/Work PB4160): `CALL … USING BY VALUE` renders as `CALL . USING`,
+        // ⛔ NO MESSAGE OPENS WITH AN ELIDED STATEMENT: `CALL … USING BY VALUE` renders as `CALL . USING`,
         // a statement nobody wrote. Asked of the RENDERED text of every negative golden, so a head that string-building
         // assembled from a label is seen too; DiagnosticOpeningElisionDriftTests asks the same of the source. Warnings
         // ride along: a --permissive Removed(...) or a declined element's accept-inert warning has the same head.
@@ -87,7 +87,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
 }
 
 // ⛔ THE 32 PARTITIONS — each its own xUnit collection. TestPartitionAudit proves they cover both row sources exactly
-// once, each partition its even share; ConformancePartitioningDriftTests keeps the count at its floor (kb/Work PB2527).
+// once, each partition its even share; ConformancePartitioningDriftTests keeps the count at its floor.
 
 /// <summary>Conformance-suite partition 0 of <see cref="ConformanceSuiteTestsBase{TSlot}.Partitions"/>.</summary>
 public sealed class ConformanceSuiteTests_P0 : ConformanceSuiteTestsBase<Slot0>;

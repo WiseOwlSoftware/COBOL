@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_fuzz_triage.py — the self-test of scripts/fuzz_triage.py (kb/Work PB3972; docs/rearchitecture/DESIGN-differential-fuzz.md).
+"""test_fuzz_triage.py — the self-test of scripts/fuzz_triage.py (docs/rearchitecture/DESIGN-differential-fuzz.md).
 
     python scripts/test_fuzz_triage.py          # no build, no git, no network; needs specs/ISO_COBOL_2023.md
 
@@ -363,7 +363,7 @@ def arm_refute_and_filing(root: pathlib.Path, t: ft.Triage) -> None:
         "a refuter citation of a clause that does not exist":
             ({"refute_over": {"citations": [{"clause": "99.99", "text": "x"}]}}, "does not check"),
         "a refutation line with no citations": ({"refute_over": {"citations": []}}, "no `citations`"),
-        # PB3972 review R1-2: the filed record is the REFUTER's copy, so its clauses are checked, not the adjudicator's
+        # The filed record is the REFUTER's copy, so its clauses are checked, not the adjudicator's
         "a corrected copy citing a clause the refuter did not list":
             ({"md": record_md(expected="§2023:14.9.4.4 and §2023:14.9.4.3 say so.")}, "§2023:14.9.4.3"),
         "a refuter citation the corrected copy never names":
@@ -410,7 +410,7 @@ def arm_refute_and_filing(root: pathlib.Path, t: ft.Triage) -> None:
           after.rstrip().endswith("- fuzz-20990202-000000: fz00099") and "- fuzz-20990101-000000: fz00020 fz00021" in after
           and wk.upstream_problems(wk.read_note("PB9101.md", after)[0]) == [])
 
-    # PB3972 review R1-3: one mechanism seen under two signatures in ONE run gives all of both signatures' ids
+    # One mechanism seen under two signatures in ONE run gives all of both signatures' ids
     f5b = ft.Filing(witnesses=[("PB9101", "THEY_REJECT:15.66", ["fz00010", "fz00011"]),
                                ("PB9101", "THEY_FAIL_RUN:15.66", ["fz00020", "fz00011", "fz00030"])])
     ft.write_filing(f5b, work, "2026-10-27", lambda n: [], "fuzz-20990303-000000")
@@ -446,8 +446,8 @@ def arm_helpers() -> None:
     text = "a\n```cobol\nX\n  Y\n```\nb\n~~~\nZ\n~~~\n```\nopen"
     check("HELPERS: the register's fence tracker reads closed backtick and tilde blocks and ignores an unclosed one",
           wk.fenced_block_texts(text) == ["X\n  Y", "Z"], str(wk.fenced_block_texts(text)))
-    # PB3972 review R1-4: a backtick run whose info string holds a backtick opens no fence (CommonMark 0.31 section 4.5);
-    # the tool used to keep its own tracker that disagreed, and now asks work.py's, the one
+    # A backtick run whose info string holds a backtick opens no fence (CommonMark 0.31 section 4.5);
+    # the tool asks work.py's tracker, the one
     odd = "```a`b\n```cobol\nPROG\n```\n"
     check("HELPERS: a backtick info string with a backtick opens no fence, as work.py's tracker reads it",
           wk.fenced_block_texts(odd) == ["PROG"] and wk.fenced_blocks(odd)[1] == [(1, True)], str(wk.fenced_block_texts(odd)))
@@ -511,7 +511,7 @@ def arm_cli(root: pathlib.Path, run: pathlib.Path) -> None:
         rc = ft.main(["render", "--triage", str(t2)])
     check("CLI: render re-renders the briefs", rc == 0)
 
-    # PB3972 review R1-5: verify reports a repro it could not re-run, and goes on to the next
+    # Verify reports a repro it could not re-run, and goes on to the next
     t = ft.load_triage(t2)
     defect = {"signature": "WE_REJECT:x", "count": 1, "verdict": "WISEOWL-DEFECT", "harm": "rejects legal source",
               "rule": "§14.9.4.4", "code_site": "a.cs:1"}
@@ -538,7 +538,7 @@ def arm_cli(root: pathlib.Path, run: pathlib.Path) -> None:
 
 
 def arm_triage_directory(root: pathlib.Path, run: pathlib.Path) -> None:
-    """PB3972 review R1-1: the read-only roles cannot write inside a git tree, and a run directory is inside one."""
+    """The read-only roles cannot write inside a git tree, and a run directory is inside one."""
     coord = root / "coord"
     d = ft.triage_directory(None, run, str(coord))
     check("TRIAGE DIR: the default is <coord>/scratch/fuzz-triage/<run id>, beside the fleet's other files",

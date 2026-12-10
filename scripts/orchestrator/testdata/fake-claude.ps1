@@ -10,7 +10,7 @@
 #              whether the dispatch guard refuses a second fleet launch from this loop unit, then its fleet finishes
 #   steersme   the operator steers the NEXT unit while this one runs (once per coordination dir); hands off naming enqueue
 #   silent     hung at start: emits nothing and sleeps 600 s (the startup watchdog must kill it)
-#   silentshort hung at start for 20 s, then exits 0 (with fake-python.ps1's slow first checkpoint, kb/Work PB2590)
+#   silentshort hung at start for 20 s, then exits 0 (with fake-python.ps1's slow first checkpoint)
 # Every mode records the previous handoff it was given (prev-handoff-seen.json), as a unit reads {PREV_HANDOFF}.
 # Like the real session, a mode that emits `result` then STAYS ALIVE until the supervisor closes stdin (eof.txt records it).
 # Every invocation appends its arguments and its CLAUDE_CONFIG_DIR (the account it runs as) to FAKE_CLAUDE_MARK, so a
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 if ($env:FAKE_CLAUDE_MODE -eq 'bigstart') {
     # The real CLI writes a large `init` event (tools, MCP servers, slash commands) to stdout BEFORE it reads stdin. When
     # that fills the stdout pipe, the child blocks until the supervisor reads; a supervisor still blocked writing a prompt
-    # larger than the stdin pipe buffer deadlocks with it (the 2026-10-05 wave unit: 2 hours, 0 bytes of log).
+    # larger than the stdin pipe buffer deadlocks with it (the unit then sits idle with 0 bytes of log).
     [Console]::Out.WriteLine((@{ type = 'system'; subtype = 'init'; padding = ('x' * 300000) } | ConvertTo-Json -Compress))
     [Console]::Out.Flush()
 }
@@ -38,7 +38,7 @@ if ($env:FAKE_CLAUDE_MODE -eq 'silent') {
 }
 if ($env:FAKE_CLAUDE_MODE -eq 'silentshort') {
     # Hung at start like `silent`, but gone after 20 s: sooner than the slow first checkpoint of fake-python.ps1, so a
-    # supervisor whose event loop waited on that checkpoint would find the unit exited and kill nothing (kb/Work PB2590).
+    # supervisor whose event loop waited on that checkpoint would find the unit exited and kill nothing.
     Start-Sleep -Seconds 20
     exit 0
 }
@@ -58,8 +58,8 @@ function WaitEof {
 function Hand($o) { Set-Content -Path $handoff -Value ($o | ConvertTo-Json -Depth 10) -Encoding utf8 }
 # The ONE wait for the supervisor's STOP-UNIT, shared by every mode that waits for it. A hang guard, never a speed bound:
 # the supervisor writes STOP-UNIT within seconds, but the self-test runner runs this beside 59 others on a shared host,
-# where a 60 s guard expired (train 1037t, 2026-10-08; and again in the softcap mode, which had kept its own 60 s copy,
-# at wave 1043's gate: the guard ran before STOP-UNIT existed and allowed the second launch).
+# where a 60 s guard can expire (in the softcap mode as in the others): a guard that runs before
+# STOP-UNIT exists allows the second launch.
 function WaitStopUnit {
     $deadline = (Get-Date).AddSeconds(600)
     while (-not (Test-Path (Join-Path $coord 'STOP-UNIT')) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
@@ -101,7 +101,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
         Set-Content -Path (Join-Path $coord 'STOP') -Value 'owner'
         WaitStopUnit
         Set-Content -Path (Join-Path $coord 'fleet-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP-loop'))
-        # The wind-down must never create the owner's GLOBAL stop: other sessions' agents obey it (kb/Work PB2483).
+        # The wind-down must never create the owner's GLOBAL stop: other sessions' agents obey it.
         Set-Content -Path (Join-Path $coord 'global-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP'))
         Hand @{ schema_version = 1; unit = 'wave'; outcome = 'split'; summary = 'wound down by STOP'; next_unit = 'resume' }
         Emit @{ type = 'result'; subtype = 'success'; session_id = $sid }

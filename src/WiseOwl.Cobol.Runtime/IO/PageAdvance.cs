@@ -41,7 +41,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     internal long PageCounter { get => _pageCounter; set => _pageCounter = value & CounterMask; }
     private long _pageCounter;
 
-    /// <summary>⛔ THE REGISTERS' CAPACITY, THE RUNTIME'S TWIN OF <c>PicInfo.ReportCounterItem</c> (kb/Work PB1746):
+    /// <summary>⛔ THE REGISTERS' CAPACITY, THE RUNTIME'S TWIN OF <c>PicInfo.ReportCounterItem</c>:
     /// PAGE-COUNTER and LINE-COUNTER are "temporary unsigned integer data items" (§2023:8.4.3.15.4 GR1) of no size or usage
     /// the standard names, so the latitude order (CLAUDE.md rule 1) takes GnuCOBOL's — an unsigned 32-bit binary
     /// integer (<c>CB_USAGE_UNSIGNED_INT</c>, cobc/tree.c <c>build_report</c>), which a page advance past 4,294,967,295
@@ -57,7 +57,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// <summary>⛔ THE ONE PER-PAGE FACT: which kinds of report group have been presented on the current page. INITIATE and
     /// every page feed empty it; <see cref="Presented"/> adds a group's kind once its lines have been placed (a dummy group and
     /// a SUPPRESSed one present nothing and add nothing, §2023:8.4.3.15.4 GR5, §2023:14.9.45.4 GR3). Every placement and
-    /// page rule that asks what the page already holds reads it here (kb/Work PB6778): there is no second flag per
+    /// page rule that asks what the page already holds reads it here: there is no second flag per
     /// question.</summary>
     private PageGroups _onThisPage;
 
@@ -96,8 +96,8 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// other report group has been presented" is its negation (<see cref="DialectBehavior.ReportFootingNextPageAlwaysAdvances"/>).</summary>
     internal bool AnyGroupOnThisPage => _onThisPage != PageGroups.None;
 
-    /// <summary>The page line number the device stands on (null = nothing printed on this page yet). ⛔ NOT 0 for "empty"
-    /// (kb/Work PB5853): line 0 is a real line of a report not divided into pages — INITIATE leaves LINE-COUNTER 0
+    /// <summary>The page line number the device stands on (null = nothing printed on this page yet). ⛔ NOT 0 for "empty":
+    /// line 0 is a real line of a report not divided into pages — INITIATE leaves LINE-COUNTER 0
     /// (§1985:XIII.3.5.6 GR4) and a first LINE PLUS 0 adds zero to it (§1985:XIII.3.10.8 GR4d) — so the empty page
     /// cannot share the value of a line.</summary>
     private long? _physLine;
@@ -137,10 +137,10 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         // the file description entry format for a file with a REPORT clause and its clause list carries no
         // linage-clause at all (only Format 1, sequential, does). The Report Writer owns this file's page model
         // through the RD PAGE clause instead (§2023:13.16 / PAGE-COUNTER + LINE-COUNTER above), so there is nothing
-        // for §2023:13.18.34.4 GR6 to evaluate here (kb/Work PB673).
+        // for §2023:13.18.34.4 GR6 to evaluate here.
         ClaimDevice();
         FlushPendingLine();                       // no line on the NEW page can overprint the old page's last one
-        // ⛔ BEFORE, not AFTER (kb/Work PB1667): the feed carries no record, so the empty image is presented FIRST and
+        // ⛔ BEFORE, not AFTER: the feed carries no record, so the empty image is presented FIRST and
         // the feed ends its (empty) line. An AFTER write would leave the connector standing on an "open" line — a
         // record presented after the feed — and the device is then NOT at the start of the new page's empty line 1,
         // which is what a null `_physLine` tells Print (CobolFile.DeviceOnOpenLine) and what makes a zero
@@ -189,7 +189,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         }
         ClaimDevice();
         FlushPendingLine();
-        // ⛔ A PAGE'S LINE 1 IS WHERE THE PRINT STREAM ALREADY RESTS, NOT ONE ADVANCE BELOW IT (kb/Work PB484).
+        // ⛔ A PAGE'S LINE 1 IS WHERE THE PRINT STREAM ALREADY RESTS, NOT ONE ADVANCE BELOW IT.
         // §2023:13.18.35.4 GR6: "the report's LINE-COUNTER is set equal to that line number and the line is now
         // printed on the page at that vertical location" — line number n IS page line n, and GR7's "Any
         // unoccupied lines on the page result in a blank line" fixes the count of blanks above it. The stream
@@ -201,7 +201,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         // PB5853) rests on the same first physical line as line 1 — the empty-page rest position of the ADVANCING
         // ZERO determination (docs/conformance/4/ADVANCING-ZERO.md) — and every later line travels by its difference
         // from it, so the page's physical shape is the one the relative spacing gives.
-        // ⛔ …BUT ONLY WHILE THE DEVICE IS NOT ON A LINE ALREADY (kb/Work PB1667). The connector owns "the open
+        // ⛔ …BUT ONLY WHILE THE DEVICE IS NOT ON A LINE ALREADY. The connector owns "the open
         // line" (CobolFile.DeviceOnOpenLine); a report file that stays open after a TERMINATE stands on that run's
         // last line, and INITIATE's null _physLine names an empty PAGE MODEL, not an empty device. The new page's
         // line 1 is then the line BELOW it, so the device stands at line 0 and the first line travels `target`
@@ -240,7 +240,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         // holding a character with no byte image in the file coded character set ('91', Annex A.1 item 159; owner
         // decision kb/Work R47), or a medium the host reports full ('34') — "does not take place" (§2023:14.9.51.4
         // GR15), advance included; leaving _physLine behind makes the NEXT line's travel cover the refused line's
-        // slot, so every later line of the page still lands on its own LINE-COUNTER line (kb/Work PB690).
+        // slot, so every later line of the page still lands on its own LINE-COUNTER line.
         if (CobolFile.Status(_fileName) is [ '0', _ ]) _physLine = _pendingLine;
     }
 

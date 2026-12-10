@@ -132,14 +132,14 @@ public static class PointerImage
         lock (s_lock) return s_cellBases.TryGetValue(cell, out var lives) ? lives.Count : (0, 0);
     }
 
-    /// <summary>A data-pointer whose displacement from its cell lies outside the ±2^31 the shape base + displacement can state (kb/Work PB4925): the entry
+    /// <summary>A data-pointer whose displacement from its cell lies outside the ±2^31 the shape base + displacement can state: the entry
     /// its own base names, so its token decodes to exactly it.</summary>
     internal sealed record FarDisplacement(StorageCell Cell, int Generation, long Offset) : ImagedEntry
     {
         internal override bool Ended => Generation != Cell.Generation;
     }
 
-    /// <summary>⛔ AN ENTRY THE RUN UNIT'S TABLE HOLDS STRONGLY (kb/Work PB5928). Every token this codec renders names one of these or the identity of an
+    /// <summary>⛔ AN ENTRY THE RUN UNIT'S TABLE HOLDS STRONGLY. Every token this codec renders names one of these or the identity of an
     /// addressless pointer (<see cref="Identity"/>). A token on a file is the program still holding the reference, so the table must resolve it for as long
     /// as the thing it names lives: held weakly, an entry was collected at the next GC while that thing was alive (nothing else references a record made for
     /// the table, and a saved-locale handle whose only holder is a file token is referenced by nothing at all), and the token read back as a
@@ -192,7 +192,7 @@ public static class PointerImage
         : p.Name!.StartsWith(ForeignName, StringComparison.Ordinal) ? p.Name[ForeignName.Length..]
         : Render(NameBase('F', p.Name));
 
-    /// <summary>The data-pointer VALUE an image stands for — the inverse of <see cref="Of(ManagedPointer?)"/> (kb/Work PB4838).
+    /// <summary>The data-pointer VALUE an image stands for — the inverse of <see cref="Of(ManagedPointer?)"/>.
     /// The zero address is NULL; a token this run unit imaged is the same address again (the same cell life and displacement,
     /// or the same identity); any other eight positions are a <see cref="ForeignAddress"/> that keeps them.</summary>
     [GeneratedCodeCallable]
@@ -255,8 +255,8 @@ public static class PointerImage
         _ => null,
     };
 
-    /// <summary>The storage image of the value a pointer or message-tag MEMBER of a shared storage area keeps in its managed slot
-    /// (kb/Work PB1071, PB4838), or null when the member has none: a class-object member (an object reference has no image
+    /// <summary>The storage image of the value a pointer or message-tag MEMBER of a shared storage area keeps in its managed slot,
+    /// or null when the member has none: a class-object member (an object reference has no image
     /// here, <see cref="OfCarrier"/>). <typeparamref name="T"/> is the member's own carrier type, because a null
     /// data-pointer and a null object reference are both a null reference and only the type says which.</summary>
     public static string? OfSlot<T>(T value) => value switch
@@ -287,7 +287,7 @@ public static class PointerImage
         return b;
     }
 
-    /// <summary>⛔ A FAR POINTER GETS A BASE OF ITS OWN (kb/Work PB4925). <c>SET P UP BY n</c> is unbounded, so a displacement can leave the ±2^31 window in which
+    /// <summary>⛔ A FAR POINTER GETS A BASE OF ITS OWN. <c>SET P UP BY n</c> is unbounded, so a displacement can leave the ±2^31 window in which
     /// base + displacement is unambiguous, and that image is the image of another area's window: decoded, it was a valid pointer to the WRONG storage, a silent
     /// wrong answer. Such a pointer addresses no data storage of its cell (a dereference is EC-BOUND-PTR, §2023:13.18.5.4 GR4: "not a valid address of storage"), so its image needs no address
     /// arithmetic, only identity: one base per (cell life, displacement), so equal pointers image equal (§2023:8.8.4.2.16) and the token decodes to exactly it.</summary>
@@ -303,7 +303,7 @@ public static class PointerImage
     private static long NameBase(char category, string name)
     {
         // §2023:8.3.2.2 — externalized names compare by the Annex C fold, the key ProgramTable's ExternalizedNames.Comparer
-        // compares by (kb/Work PB1965): never the host's ToUpperInvariant, which merges what the fold keeps apart
+        // compares by: never the host's ToUpperInvariant, which merges what the fold keeps apart
         // (final sigma and sigma at 2023) and splits what it merges (the capital sharp s and the sharp s).
         string key = category + CobolNames.UpperFold(name);
         long b;

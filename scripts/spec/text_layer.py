@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""text_layer.py - the TEXT-LAYER backend of transcribe_pdf.py (kb/Work PB4813): one PDF page's own text layer to Markdown.
+"""text_layer.py - the TEXT-LAYER backend of transcribe_pdf.py: one PDF page's own text layer to Markdown.
 
 transcribe_pdf.py is THE converter; this module is its third backend, beside the Message Batches API and the local model,
 for an edition whose PDF carries a true text layer (2002). No model reads the page: the words, their fonts and their
@@ -44,7 +44,7 @@ from typing import Any, Callable, Iterable
 
 import figure_geometry  # noqa: E402  (`strokes`: THE reader of a page's vector drawing)
 from figure_extract import GLYPH_PIECES  # THE Symbol font's delimiter pieces: a row carrying one is a figure's, never prose
-from spec_headings import GENERAL_FORMAT_TITLE  # THE general-format heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_TITLE  # THE general-format heading
 
 #: The printed ligatures the text layer carries as one glyph (2002: "identiﬁer"), and their letters.
 LIGATURES = {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"}
@@ -58,8 +58,7 @@ LABEL = re.compile(r"^(?:\d{1,3}|[a-z]|[ivx]{1,5})[.)]$")
 CAPTION = re.compile(r"^(?:Table|Figure)\s+[A-Z]?\.?\d")
 #: The footer row: a folio, the copyright line, or both on one row in either order (the folio sits outside, so it is left
 #: on an even page and right on an odd one). The copyright line is ISO/IEC's on the standard's own pages and ITIC's on the
-#: INCITS cover page that prints the adoption notice (2002 and 2014 page 2: `ii © ITIC 2014 – All rights reserved`,
-#: kb/Work PB5268).
+#: INCITS cover page that prints the adoption notice (2002 and 2014 page 2: `ii © ITIC 2014 – All rights reserved`).
 _FOLIO = r"(?:\d{1,4}|[ivxlcdm]{1,8})"
 FOOTER = re.compile(rf"^(?:(?P<a>{_FOLIO})\s+)?©\s?(?:ISO/IEC|ITIC)\s+\d{{4}}(?:\s*[-–]\s*All rights reserved)?"
                     rf"(?:\s+(?P<b>{_FOLIO}))?$"
@@ -250,7 +249,7 @@ def escape_pre(text: str) -> str:
 
 #: A dash set as a span of its own. 2014 sets a minus sign inside a formula as an em dash in another face (Times in a
 #: Univers line), whose em-wide box overlaps the words beside it: `integer-1 + printable-size —1.` (§2014:13.18.14.3 GR6b,
-#: PDF page 336), `'—'` (§2014:13.18.52.3 GR6b, page 412; kb/Work PB5268 review R1-1).
+#: PDF page 336), `'—'` (§2014:13.18.52.3 GR6b, page 412).
 LONE_DASH = frozenset("—–−-")
 
 
@@ -280,7 +279,7 @@ def rows_of(spans: Iterable[Span]) -> list[Row]:
 
 def stray_glyphs(rows: list[Row]) -> list[Row]:
     """The rows that hold one glyph and nothing else, set inside the line of another row: a character the page prints in a
-    line that the row grouping put on a line of its own, after the line it belongs to (kb/Work PB5268 review R1-1). A
+    line that the row grouping put on a line of its own, after the line it belongs to. A
     Symbol-font piece of a general format's brace is drawn by the vector arm, not read as text, so it is none."""
     def inside_line(r: Row, o: Row) -> bool:
         c = (r.y0 + r.y1) / 2
@@ -294,7 +293,7 @@ def two_columns(spans: list[Span], width: float) -> bool:
     between them. A span is a word here (`read_layout`), so a single-column page leaves no span crossing the middle
     whenever a word gap falls there: the old test (no span crossing the middle) split 26 single-column 2002 pages, the
     contents and the program-prototype formats of folio 170 among them, whose clear gap at the middle is a word gap of
-    1.7 to 2.5 pt (kb/Work PB4813); the index's gutter is 14 to 111 pt."""
+    1.7 to 2.5 pt; the index's gutter is 14 to 111 pt."""
     mid = width / 2
     left = [s for s in spans if (s.x0 + s.x1) / 2 < mid]
     right = [s for s in spans if (s.x0 + s.x1) / 2 >= mid]
@@ -544,7 +543,7 @@ def convert(layout: Layout, pno: int, stamp: Callable[[str], bool], format_open:
             labelled = len(r.spans) > 1 and LABEL.match(first) and r.spans[1].x0 - r.spans[0].x1 > 0.3 * r.size
             # A dash list's item: the row opens with a dash set apart from its first word, like a label. It is a line of
             # its own (a hard break, as a short-row list is) even when the item above ran to the right edge with no blank
-            # line between (PB5268 review R1-2); a minus sign inside a formula touches its neighbours and is never one.
+            # line between; a minus sign inside a formula touches its neighbours and is never one.
             dash_item = len(r.spans) > 1 and lone_dash(r.spans[0]) and r.spans[1].x0 - r.spans[0].x1 > 0.3 * r.size
             if len(column_starts(r)) > 1:
                 ambiguous.append(f"a single row with column gaps (y {r.y0:.0f})")

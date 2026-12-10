@@ -37,7 +37,7 @@ public static class ArchOracle
     /// diagnostic stream — outcome, compile-time output, errors and warnings, in the order the driver produced them
     /// (the order is observed, not sorted: a refactor that reorders two diagnostics is a difference to explain); and
     /// the SHA-256 of the emitted PROGRAM BYTES (null when no assembly was written): the assembly and the runtime
-    /// configuration beside it, exactly as the backend wrote them, which is what a test runs (kb/Work PB4333). Roslyn
+    /// configuration beside it, exactly as the backend wrote them, which is what a test runs. Roslyn
     /// emits deterministically and no output path enters the bytes, so one program is one digest in any directory; a
     /// program that read the compile clock (WHEN-COMPILED) bakes the time into its bytes and is named
     /// <see cref="ClockProgram"/> instead. <c>TreeHash</c> is the SHA-256 of the emit tree's canonical dump (<c>EmitTreeDump</c>, the
@@ -64,7 +64,7 @@ public static class ArchOracle
     /// <param name="Observe">Compile the case and observe it.</param>
     internal sealed record OracleCase(string Id, string Population, Func<Observation> Compile)
     {
-        /// <summary>Compile the case and observe it, ALWAYS for real (kb/Work PB5862): never a result from the
+        /// <summary>Compile the case and observe it, ALWAYS for real: never a result from the
         /// compiled-program store, whose hit carries no recorded inputs, so an observation never depends on whether
         /// another test host has warmed the store.</summary>
         public Observation Observe()
@@ -91,7 +91,7 @@ public static class ArchOracle
             ConformanceSuiteTestsBase<Slot0>.AllTests, SuiteTestCase),
         new(typeof(ConformanceSuiteTestsBase<>), nameof(ConformanceSuiteTestsBase<Slot0>.AllRefusals),
             ConformanceSuiteTestsBase<Slot0>.AllRefusals, SuiteRefusalCase),
-        // The runner-drift comparison's rows are the suite's in-suite tests, a subset of the rows above (kb/Work PB4325):
+        // The runner-drift comparison's rows are the suite's in-suite tests, a subset of the rows above:
         // the same cases by identity, counted once.
         new(typeof(BothRunnersVerdictDriftTestsBase<>), nameof(BothRunnersVerdictDriftTestsBase<Slot0>.AllTests),
             BothRunnersVerdictDriftTestsBase<Slot0>.AllTests, SuiteTestCase),
@@ -109,7 +109,7 @@ public static class ArchOracle
             VersionMatrixTestsBase<Slot0>.AllObsoleteMatrix, row => MatrixCell(row, permissive: false)),
         new(typeof(VersionMatrixTestsBase<>), nameof(VersionMatrixTestsBase<Slot0>.AllContinuityCells),
             VersionMatrixTestsBase<Slot0>.AllContinuityCells, ContinuityCell),
-        // Partitioned since kb/Work PB2527: one subset spelling of a format's optional words per row (kb/Work PB4146),
+        // Partitioned since kb/Work PB2527: one subset spelling of a format's optional words per row,
         // one case per spelling. Its templates live in the drift-test file; one is derived from a corpus golden.
         new(typeof(OptionalWordSubsetDriftTestsBase<>), nameof(OptionalWordSubsetDriftTestsBase<Slot0>.AllCases),
             OptionalWordSubsetDriftTestsBase<Slot0>.AllCases, OptionalWordSpelling),
@@ -292,7 +292,7 @@ public static class ArchOracle
         if (csharp is not null && r.Inputs.ReadsCompilationTime)
             csharp = WhenCompiledStamp.Replace(csharp, "<when-compiled>");
         // A compilation that read the clock bakes the time into its bytes, so they are no digest of the program: it is
-        // named ClockProgram, repeatably, and the differential never carries it (kb/Work PB4333).
+        // named ClockProgram, repeatably, and the differential never carries it.
         return new(csharp is null ? null : Portable(csharp, scratch), Portable(diagnostics.ToString(), scratch),
             r.Inputs.ReadsCompilationTime && r.Success ? ClockProgram : Ambient(r, scratch) ? AmbientProgram : ProgramDigest(r),
             AbsentOutside(r, scratch), TreeHash(r, scratch), RoslynIlHash(r, scratch), FamiliesUsed(r));
@@ -336,7 +336,7 @@ public static class ArchOracle
         return Sha256(Portable(view, scratch));
     }
 
-    /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Pipeline.CompilationInputs"/> (kb/Work
+    /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Common.CompilationInputs"/> (kb/Work
     /// PB4333; the record the compiled-program cache keys and replays on): true when the compile consulted the environment
     /// (a <c>&gt;&gt;DEFINE … PARAMETER</c>, §2023:7.3.11.4 GR4), the external repository, or the CONTENT of a file
     /// outside its own scratch directory, or found anything a probe asked there (a library text the working directory
@@ -372,7 +372,7 @@ public static class ArchOracle
     /// compile, so it has none, and scripts/gate_differential.py runs every case that names it.</summary>
     internal const string ClockProgram = "clock";
 
-    /// <summary>THE EMITTED PROGRAM'S BYTES as one digest (kb/Work PB4333): the assembly the driver wrote and the runtime
+    /// <summary>THE EMITTED PROGRAM'S BYTES as one digest: the assembly the driver wrote and the runtime
     /// configuration the packager wrote beside it (<c>AssemblyPackager.Package</c>; a library has none). The runtime copy
     /// beside them is not hashed: it is the runtime's build output, an input the differential compares whole. Null when
     /// no assembly was written (a refusal).</summary>

@@ -4,9 +4,8 @@
 ⛔ WHY THIS IS A MODULE AND NOT A COPIED GLOB. There are two citation audits and they own DIFFERENT rules —
 `audit_doc_citations.py` checks a QUOTED FRAGMENT against the clause it is filed under, `audit_code_citations.py`
 checks the CLAUSE NUMBER against the construct the comment is about — but they must look at the SAME files, or a
-citation is covered by one rule and not the other purely by where it happens to live. `audit_doc_citations.py`
-already learned this once the hard way: it scanned only `docs/` until PB3's fabricated "GR7 k3" turned up in
-THIRTEEN places across five source files (DEVLOG 13557/13606). One glob, one place.
+citation is covered by one rule and not the other purely by where it happens to live. An audit that scans only
+`docs/` misses a fabricated "GR7 k3" repeated across five source files. One glob, one place.
 """
 from __future__ import annotations
 
@@ -35,7 +34,7 @@ def repository_files() -> frozenset[pathlib.Path]:
     (each grammar finding reported twice, the copy frozen at the last build, a clean checkout and a built one
     disagreeing about the gate); that was answered with a hand-kept set of build-output directory names. Then
     `kb/Reference/` — gitignored output of `gen-vault-reference.ps1` — rendered weeks before the citation-repair
-    sweep, so battery #42 printed 23 phantom clauses the tracked tree had already shed (kb/Work PB378). The
+    sweep, so battery #42 printed 23 phantom clauses the tracked tree had already shed. The
     directory-name set would have needed a third entry; the ignore rules already knew all three. One mechanism,
     and the next generated tree is excluded the day its `.gitignore` line is written."""
     try:
@@ -63,13 +62,13 @@ def prose_files() -> list[pathlib.Path]:
 
 def code_files() -> list[pathlib.Path]:
     """The compiler's own C#, where a citation can reach a USER rather than a reader — the population
-    `audit_code_citations.py`'s DIAGNOSTIC-STRING checks run over (kb/Work PB838).
+    `audit_code_citations.py`'s DIAGNOSTIC-STRING checks run over.
 
     ⛔ IT IS A NARROWER POPULATION THAN `prose_files()`, ON PURPOSE, AND THE SCOPE IS THE WHOLE CHECK. A
-    citation in a COMMENT sits beside the derivation that justifies it, and this repository once wrote
-    a rule block's clause both ways (`§14.9.39 GR29` and `§14.9.39.4 GR29`; RESOLVE refuses the first, kb/Work
-    PB5318). A citation inside a MESSAGE STRING is all the user gets: it is read alone, in a terminal, by someone looking
-    the rule up. Measured 2026-09-21: "a rule kind with no ordinal" is 2683 sites tree-wide (`SR 1` with a
+    citation in a COMMENT sits beside the derivation that justifies it, and a rule block's clause can be written
+    both ways (`§14.9.39 GR29` and `§14.9.39.4 GR29`; RESOLVE refuses the first). A citation inside a MESSAGE STRING
+    is all the user gets: it is read alone, in a terminal, by someone looking
+    the rule up. "a rule kind with no ordinal" is 2683 sites tree-wide (`SR 1` with a
     space, `SR-14.9.28.3-2` row ids, "the 1561-1563 SR band") and 5 inside message strings. The narrow
     population is the decidable one."""
     return [p for p in sorted(REPO.joinpath("src").rglob("*.cs")) if _keep(p)]
@@ -92,7 +91,7 @@ def declaration_files() -> list[pathlib.Path]:
     return [p for p in out if _keep(p)]
 
 
-#: The repository's TOOLING trees, and the text files in them a citation can stand in (kb/Work PB4911).
+#: The repository's TOOLING trees, and the text files in them a citation can stand in.
 TOOLING = ("scripts/", "tools/", ".github/", ".claude/")
 TOOLING_SUFFIXES = frozenset({".py", ".ps1", ".psm1", ".js", ".mjs", ".sh", ".yml", ".yaml", ".md", ".json", ".cs",
                               ".csproj", ".toml", ".txt"})
@@ -106,15 +105,15 @@ def tooling(rel: str) -> bool:
 def tooling_files() -> list[pathlib.Path]:
     """The scripts, tools, workflows and skills, their string literals included: a citation a script PRINTS reaches a
     published page (`gen_ledger.py`'s conformance ledger) or an agent's brief, so the BARE, PHANTOM and CITATION
-    checks read them (kb/Work PB4911: after the one-time rewrite of kb/Work PB4887 left the tooling's literals, about
-    330 bare citations stood there unrefused). The checks that need a comment convention or a quote do not run here."""
+    checks read them (a bare citation in the tooling's literals would otherwise stand unrefused). The checks that need a
+    comment convention or a quote do not run here."""
     return sorted(p for p in repository_files() if tooling(p.relative_to(REPO).as_posix()) and _keep(p))
 
 
 def inventory_files() -> list[pathlib.Path]:
     """The traceability inventory's store records (one JSON file per adjudicated rule, every held edition's store:
     `tests/version-matrix/inventory/`, `inventory-1985/`), whose notes and derivations cite the rules they were decided
-    on: the population the RESOLVE check reads beside the files that carry prose (kb/Work PB5317). The stores are the
+    on: the population the RESOLVE check reads beside the files that carry prose. The stores are the
     inventory schema's (`inventory_schema.EDITIONS`), so a newly held edition's store is read with no edit here."""
     import inventory_schema  # noqa: PLC0415  (scripts/spec, beside this module)
     stores = tuple(e.store.rstrip("/") + "/" for e in inventory_schema.EDITIONS if e.store)

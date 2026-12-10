@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The canonicalizer of citation designators on planted files (kb/Work PB4976, PB6000, PB6035): each designator with one
+"""The canonicalizer of citation designators on planted files: each designator with one
 canonical form rewritten and what it leaves; the three ways the first run over C# broke 61 cases (a later path level
 written without its space, a label's `)` that also closed the message's parenthesis, a designator completed by an
 interpolation hole), each planted and seen handled; and a message string rewritten only with every expectation that
@@ -55,7 +55,7 @@ def case_00_a_document_line_takes_each_designator_with_one_form(expect):
 
 
 def case_01_a_later_path_level_without_its_space_is_read_whole(expect):
-    # breakage 1 of kb/Work PB6035: `SR12 a)2.` was glued as `SR12a` and its `2.` left attached: `SR12a2.`
+    # `SR12 a)2.` is read whole as a level path, never glued as `SR12a` with its `2.` left attached (`SR12a2.`)
     src = 'class A {\n  string m = "class S is not O (ISO §2023:14.9.39.3 SR12 a)2.)";\n}\n'  # citation-audit: example
     out, _ = _run({"src/A.cs": src})
     expect.equal("the whole path is glued, its number after a dot", out["src/A.cs"].split("\n")[1],
@@ -64,7 +64,7 @@ def case_01_a_later_path_level_without_its_space_is_read_whole(expect):
     expect.equal("the glued form the first run wrote is itself rewritten, and a three-level path read whole",
                  _run({"docs/x.md": doc})[0]["docs/x.md"],
                  "the SET (§2023:14.9.39.3 SR12a.2.) admits it, and §2023:13.18.60.4 GR22d.2.a names it")
-    # the second run of 2026-11-21 read `a)2.,` only to `a)` and wrote `SR12a2.,`: a label before a comma is a level
+    # `a)2.,` is read whole, not only to `a)` (which would write `SR12a2.,`): a label before a comma is a level
     chained = "/// a sender conforms (§2023:14.9.39.3 SR12 a)2., SR8) and a"  # citation-audit: example
     expect.equal("a level before a comma is read, so the rewrite is canonical in its line",
                  _run({"src/C.cs": chained})[0]["src/C.cs"], "/// a sender conforms (§2023:14.9.39.3 SR12a.2, SR8) and a")
@@ -159,7 +159,7 @@ def case_07_a_test_literal_and_a_generated_file_are_not_rewritten_by_themselves(
 
 
 def case_08_a_tail_after_another_clause_is_that_clauses(expect):
-    # the dry run of 2026-11-21 read `3) a)` of §2023:6.1 in a test's message as the `3) a)` of §2023:8.4.6.2.1
+    # a `3) a)` of §2023:6.1 in a test's message is never read as the `3) a)` of §2023:8.4.6.2.1
     scope = {"src/A.cs": 'class A { string m = "hidden (ISO §2023:8.4.6.2.1 3) a))"; }\n',  # citation-audit: example
              "tests/T.cs": 'class T { void F() { Ok("over §2023:6.1 3) a)\'s 255"); Has("§2023:8.4.6.2.1 3) a)"); } }\n'}  # citation-audit: example
     out, _ = _run(scope)

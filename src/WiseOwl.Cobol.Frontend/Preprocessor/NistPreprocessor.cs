@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 ///   XXXXX002     — Sequential file ASSIGN target (SOURCE-COBOL-PROGRAMS)
 ///   XXXXX051     — SPECIAL-NAMES implementor switch name 1
 ///   XXXXX052     — SPECIAL-NAMES implementor switch name 2
-///   XXXXX053     — Implementor's own I-O-CONTROL entry (the obsolete RERUN clause) — DELETED (kb/Work PB829)
+///   XXXXX053     — Implementor's own I-O-CONTROL entry (the obsolete RERUN clause) — DELETED
 ///   XXXXX055     — System printer file name (ASSIGN TO target for PRINT-FILE)
 ///   XXXXX056     — SPECIAL-NAMES display output device implementor-name
 ///   XXXXX057     — SPECIAL-NAMES accept input device implementor-name
@@ -22,20 +22,20 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 ///   XXXXX070     — RECORD DELIMITER clause implementor-name (→ BINARY-SEQUENTIAL)
 ///   XXXXX058     — Control card file ASSIGN target
 ///   XXXXX068     — OBJECT-COMPUTER MEMORY SIZE value (obsolete clause)
-///   XXXXX069     — Implementor's own ADDITIONAL FILE DESCRIPTION clause — DELETED (kb/Work PB829)
+///   XXXXX069     — Implementor's own ADDITIONAL FILE DESCRIPTION clause — DELETED
 ///   XXXXX081     — Non-COBOL characters string value
 ///   XXXXX030-043 — The MCS's symbolic names and passwords of the CM module (kb/Work PB4677; tests/nist/data/mcs.json defines them)
 ///   XXXXX082     — SOURCE-COMPUTER name
 ///   XXXXX083     — OBJECT-COMPUTER name
 ///   XXXXX075-079 — The VALUE OF clause's object (literal-1; kb/Work PB5070)
 ///   XXXXX084     — Implementor-specific label clause value (LABEL RECORDS)
-///   XXXXX086-088 — Implementor's own DATA DESCRIPTION of a file/label identifier item (kb/Work PB487)
+///   XXXXX086-088 — Implementor's own DATA DESCRIPTION of a file/label identifier item
 ///   XXXXX090     — CLASS definition: single character value ("A")
 ///   XXXXX091     — CLASS definition: character range end value ("D")
 /// </summary>
 public static partial class NistPreprocessor
 {
-    // Every pattern is source-generated: nothing is parsed or compiled when the process starts or a program is preprocessed (kb/Work PB6815).
+    // Every pattern is source-generated: nothing is parsed or compiled when the process starts or a program is preprocessed.
     [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX065(?![A-Za-z0-9])")]
     private static partial Regex Xxxxx065();
 
@@ -248,7 +248,7 @@ public static partial class NistPreprocessor
         // XXXXX075-079: the VALUE OF clause's object, "REPLACE WITH VALUE CLAUSE OBJECT" (newcob.val: DB104A, IX302M, ST101A …),
         // after XXXXX074, the implementor-name, which stays a word. The object is data-name-1 or literal-1 (§1985:VII.3.9.2),
         // and a data-name would have to be a Working-Storage item the program does not describe (§1985:VII.3.9.3 SR2), so the
-        // card is a literal (kb/Work PB5070). Labels are not processed, so its value is never compared.
+        // card is a literal. Labels are not processed, so its value is never compared.
         source = Rewrite(source, Xxxxx075To079(), m => "\"" + m.Value + "\"");
 
         // XXXXX086/087/088: the implementor's own DATA DESCRIPTION of a file/label identifier item. The card is
@@ -271,7 +271,7 @@ public static partial class NistPreprocessor
         //   • XXXXX069 — the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
         //     (*OPT G ONLY)" (DB104A, DB202A-204A), and the card sits inside an FD clause list (ST139A:147,
         //     ST147A:170, between BLOCK CONTAINS and RECORD CONTAINS). It is an IMPLEMENTOR'S OWN FILE
-        //     DESCRIPTION CLAUSE, and ISO §2023:13.4.5.2 is a CLOSED list (kb/Work PB829) with no slot for one.
+        //     DESCRIPTION CLAUSE, and ISO §2023:13.4.5.2 is a CLOSED list with no slot for one.
         //   • XXXXX053 — the whole I-O-CONTROL entry of IX302M:30 / RL302M:30 / SQ302M:29, written `XXXXX053.`
         //     with "Message expected for above statement: OBSOLETE" beneath it: the implementor's own RERUN
         //     clause, the obsolete §2023:12.4.6.2 entry removed at COBOL-2002. WiseOwl COBOL supplies none, and an empty
@@ -334,7 +334,7 @@ public static partial class NistPreprocessor
 
     /// <summary>Replace every match of <paramref name="pattern"/> in <paramref name="text"/> by the string
     /// <paramref name="replacement"/> yields (never a template — a <c>$</c> is a character), keeping the origin of every
-    /// character that stays and giving a replacement the position of the text it replaced (kb/Work PB2986).</summary>
+    /// character that stays and giving a replacement the position of the text it replaced.</summary>
     private static MappedText Rewrite(MappedText text, Regex pattern, Func<Match, string> replacement) =>
         RewriteMatches(text, pattern, (w, m) =>
         {

@@ -71,7 +71,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public void EmitProcedureRange(PcRange range, string comment = "", string? lastUsedFlag = null)
     {
         using (_ecEmit.EnterCheckingBaseline())
-            _ctx.Writer.Line(_dispatchState.DispatchCall(range, comment, lastUsedFlag));
+            _ctx.Writer.Line(_dispatchState.DispatchCall(_ctx.Element, range, comment, lastUsedFlag));
     }
 
     /// <summary>Emit a statement list (a paragraph case, an IF branch, or an inline-PERFORM body), suppressing dead
@@ -111,8 +111,8 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         using var arithmetic = s.NativeArithmeticOperation is { } native
             ? _ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         // §1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run.
-        if (_dispatchState.DebugActive && _dispatchState.DebugUseProcedure && s.DebugLine > 0)
-            _ctx.Writer.Line($"__dbgLine = {s.DebugLine}; __dbgRaisedInSection = {(_dispatchState.InDebugSection ? "true" : "false")};");
+        if (_ctx.Element.DebugActive && _ctx.Element.DebugUseProcedure && s.DebugLine > 0)
+            _ctx.Writer.Line($"__dbgLine = {s.DebugLine}; __dbgRaisedInSection = {(_dispatchState.InDebugSection(_ctx.Element) ? "true" : "false")};");
         if (!s.OperandEvaluation || _dispatchState.InOperandEvaluation) return s.Accept(this);
         bool saved = _dispatchState.EnterOperandEvaluation();
         try { return s.Accept(this); }
@@ -148,14 +148,14 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     // ⛔ Every one of these leaves the paragraph body through DispatchState.TransferOut — `__pc = t; goto __xfer;`
     // — and never through a bare `break;`, which C# binds to the innermost lowered container (an inline PERFORM's
     // loop, a DEPENDING switch) rather than to the dispatcher (kb/Work PB405; see EmitterState.cs).
-    public bool Visit(BoundGoTo n) { var w = _ctx.Writer; _dispatchState.EmitDebugCause(w, "Transfer", n.SourceLine); w.Line(_dispatchState.ExplicitTransferOut(n.TargetPc)); return true; }
+    public bool Visit(BoundGoTo n) { var w = _ctx.Writer; _dispatchState.EmitDebugCause(_ctx.Element, w, "Transfer", n.SourceLine); w.Line(_dispatchState.ExplicitTransferOut(n.TargetPc)); return true; }
 
     // EXIT PARAGRAPH (§2023:14.9.14.4 GR6): control passes to "an implicit CONTINUE statement immediately following the
     // last explicit statement of the current paragraph, preceding any return mechanisms for that paragraph" — pc+1,
     // where the dispatcher's at-exit test fires the paragraph's PERFORM/SORT/USE return. GR6's NOTE names those
     // return mechanisms (PERFORM, SORT, USE); an INLINE PERFORM is none of them — it is a loop inside the paragraph —
     // so an enclosing inline PERFORM has no standing to intercept the transfer (kb/Work PB405).
-    public bool Visit(BoundExitParagraph n) { var w = _ctx.Writer; _dispatchState.EmitDebugCause(w, "FallThrough", n.SourceLine); w.Line(_dispatchState.TransferOut(_dispatchState.CurrentPc + 1)); return true; }
+    public bool Visit(BoundExitParagraph n) { var w = _ctx.Writer; _dispatchState.EmitDebugCause(_ctx.Element, w, "FallThrough", n.SourceLine); w.Line(_dispatchState.TransferOut(_dispatchState.CurrentPc + 1)); return true; }
 
     // EXIT SECTION (§2023:14.9.14.4 GR7): transfer to the unnamed empty paragraph after the section's last paragraph
     // (SectionEndPc+1) from ANY paragraph of the section. When the enclosing bounded dispatch was entered with its
@@ -170,7 +170,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundExitSection n)
     {
         var w = _ctx.Writer;
-        _dispatchState.EmitDebugCause(w, "FallThrough", n.SourceLine);
+        _dispatchState.EmitDebugCause(_ctx.Element, w, "FallThrough", n.SourceLine);
         w.Line($"__pc = {n.SectionEndPc + 1};");
         w.Line($"if (__exitPc == {n.SectionEndPc}) return __pc;   // §2023:14.9.14.4 GR7 — the section's PERFORM/SORT/USE return");
         w.Line(_dispatchState.TransferJump());
@@ -264,7 +264,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     {
         // The implicit statements of a multi-operand verb, rendered consecutively — ISO §2023:14.9.20.4 GR3 and its six
         // siblings (see BoundImplicitSeries). There is NOTHING to emit for the boundary itself: the boundary IS
-        // each member's own statement site, which EcBinder.EcWrap gave it by distributing the checked wrapper, and
+        // each member's own statement site, which EcNameSetBinder.EcWrap gave it by distributing the checked wrapper, and
         // a declarative's RESUME … NEXT STATEMENT then falls out of that member's guard into the next member.
         // "Terminates" iff the last member does — a member that transfers control behaves exactly as the separate
         // statement the standard says it is.
@@ -297,7 +297,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         // leave — while the same statement in a NON-last sentence was already correct, being a goto.)
         var w = _ctx.Writer;
         if (_dispatchState.SentenceEndLabel is { } lbl) { w.Line($"goto {lbl};"); return true; }
-        _dispatchState.EmitDebugCause(w, "FallThrough", n.SourceLine);   // to pc+1 (X3.23-1985 "FALL THROUGH", VCR 7.17)
+        _dispatchState.EmitDebugCause(_ctx.Element, w, "FallThrough", n.SourceLine);   // to pc+1 (X3.23-1985 "FALL THROUGH", VCR 7.17)
         w.Line(_dispatchState.TransferOut(_dispatchState.CurrentPc + 1));
         return true;
     }
@@ -350,12 +350,12 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundCorresponding n) { _corresponding.Emit(n); return false; }
 
     // ── Sequential file I/O ──────────────────────────────────────────────────────────────────────────────────
-    public bool Visit(BoundOpen n) { _seqIo.EmitOpen(n); return false; }
-    public bool Visit(BoundClose n) { _seqIo.EmitClose(n); return false; }
-    public bool Visit(BoundUnlock n) { _seqIo.EmitUnlock(n); return false; }
-    public bool Visit(BoundWrite n) { _seqIo.EmitWrite(n); return false; }
-    public bool Visit(BoundRead n) { _seqIo.EmitRead(n); return false; }
-    public bool Visit(BoundRewrite n) { _seqIo.EmitRewrite(n); return false; }
+    public bool Visit(BoundOpen n) { _seqIo.OpenClose.EmitOpen(n); return false; }
+    public bool Visit(BoundClose n) { _seqIo.OpenClose.EmitClose(n); return false; }
+    public bool Visit(BoundUnlock n) { _seqIo.OpenClose.EmitUnlock(n); return false; }
+    public bool Visit(BoundWrite n) { _seqIo.Write.EmitWrite(n); return false; }
+    public bool Visit(BoundRead n) { _seqIo.Read.EmitRead(n); return false; }
+    public bool Visit(BoundRewrite n) { _seqIo.Write.EmitRewrite(n); return false; }
 
     // ── Keyed (relative/indexed) file I/O ────────────────────────────────────────────────────────────────────
     public bool Visit(BoundKeyedRead n) { _keyedIo.EmitRead(n); return false; }

@@ -369,6 +369,10 @@
 14.9.4-CALL/call_by_reference_wide_comp5.cob
 14.9.4-CALL/pb131-as-nested-scope.cob
 14.9.4-CALL/pb132-call-byvalue-implied-class.cob
+14.9.4-CALL/pb971_program_arg_omitted.cob
+14.9.4-CALL/pb165_gr12_forward.cob
+14.9.4-CALL/pb971-arg-omitted-below-2002.cob
+14.8.4@2002-CALL-STATEMENT/pb5623-returning-omitted-formal-2002.cob
 14.9.4-CALL/pb133_arg_mismatch_lenient.cob
 14.9.4-CALL/pb238_call_format2_operands.cob
 14.9.4-CALL/pb3227_contained_own_name_shares_storage.cob

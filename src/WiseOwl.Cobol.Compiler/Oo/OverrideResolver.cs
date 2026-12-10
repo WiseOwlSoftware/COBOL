@@ -89,7 +89,7 @@ internal static class OverrideResolver
             // refuses the only way one can meet a superclass method of its name.
             if (m.PropertySubject is not null) continue;
             using var atMethod = edition.At(sources.Of(m));
-            var baseM = MethodRoster.Of(sym, factory).FindInherited(m.RosterKey);   // the roster key (PB303), over the superclasses in Lineage order
+            var baseM = MethodRoster.Of(sym, factory).FindInherited(m.RosterKey);   // the roster key, over the superclasses in Lineage order
             if (baseM is null)
             {
                 if (m.HasOverride)
@@ -115,7 +115,7 @@ internal static class OverrideResolver
         }
     }
 
-    /// <summary>⛔ ONE C# MEMBER NAME PER METHOD SLOT, NEVER THE NAME OF A TYPE THAT DECLARES IT (kb/Work PB975, PB3342).
+    /// <summary>⛔ ONE C# MEMBER NAME PER METHOD SLOT, NEVER THE NAME OF A TYPE THAT DECLARES IT.
     /// Every method that C# requires to share one member name is one SLOT: an override and the method it overrides
     /// (C# overrides by name; §2023:11.7.3 SR3 pairs them by method resolution signature), and a class's method and every
     /// interface prototype it implements (C# implements implicitly by name; §2023:9.3.11 pairs them by the roster key, the
@@ -129,8 +129,8 @@ internal static class OverrideResolver
     /// element"; §2023:10.5 "A source element is a source unit excluding any contained source units", so a method-name (a
     /// METHOD-ID's own source element) and the object-class-name or interface-name of a definition containing it sit in
     /// different source elements, and an override or an implementation of a method spelled like the class keeps the
-    /// legality of the method it overrides or implements. Before this rule a class's OWN method was renamed alone
-    /// (kb/Work PB975), so an override of an inherited method spelled like the class was refused (COBOL4213, retired)
+    /// legality of the method it overrides or implements. Before this rule a class's OWN method was renamed alone,
+    /// so an override of an inherited method spelled like the class was refused (COBOL4213, retired)
     /// and an implementation of a prototype spelled like the class failed in Roslyn (CS0535).</para>
     /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>), before any procedure binds an INVOKE
     /// (<c>OoBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>

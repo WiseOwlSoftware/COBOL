@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cases of owner.py (kb/Work PB6759): a branch's owning account is read from its report's account field, else a train's
+"""Cases of owner.py: a branch's owning account is read from its report's account field, else a train's
 members, else the dispatch ledger's lane of its wave, else it is UNKNOWN and refused loudly; and the drift test of the
-owner's rule (2026-12-04: each account runs its own branches start to finish): reports and survey rows of TWO accounts are
+owner's rule (each account runs its own branches start to finish): reports and survey rows of TWO accounts are
 planted, and each account's train lane (its member selection), branch survey, landing lane and review lane take only that
 account's own, pass over the other's with a line, and never read an unknown owner as their own. The incident it pins:
 account 2's train lane built `train-20261205T001210Z` from account 1's branch `worktree-wf_37bfdf80-1fa-1`.
@@ -30,7 +30,7 @@ import train  # noqa: E402
 import train_lane  # noqa: E402
 
 OP, MY = "operator", "mythos"
-#: The branch of account 1 (lane `mythos`) that account 2's train lane took on 2026-12-05 00:12:10Z.
+#: The branch of account 1 (lane `mythos`) that account 2's train lane must never take.
 INCIDENT = "worktree-wf_37bfdf80-1fa-1"
 
 
@@ -308,7 +308,7 @@ def case_060_each_accounts_review_lane_reviews_only_its_own(expect):
 
 
 def case_070_the_claim_command_runs_as_a_script(expect):
-    # kb/Work PB6792 review R3-1: `owner.py --claim` died on `import work` (scripts/spec was never on its path) while every
+    # `owner.py --claim` died on `import work` (scripts/spec was never on its path) while every
     # in-process case passed, because the self-test harness puts scripts/spec on sys.path. Run it as the shell does.
     import subprocess  # noqa: PLC0415
     d = scratch_dir("owner-claim-cli-")

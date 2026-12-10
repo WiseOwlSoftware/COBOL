@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The sharing is what makes the 2014 <c>MODE IS</c> introduction gate reach a report clause at all (the pass
 /// fires on RECOGNITION of <c>roundedPhrase</c>, wherever it appears), and it is what stops the next operand
 /// form from being added to one clause and forgotten in the other — this repo's most reproducible defect shape.
-/// The FORM decision likewise lives in ONE descent, <c>SoleOperand</c>'s (kb/Work PB6673): the report section's binder asks
+/// The FORM decision likewise lives in ONE descent, <c>SoleOperand</c>'s: the report section's binder asks
 /// <c>SoleOperand.DataRef</c> and <c>SoleOperand.Primary</c> as every other sole-operand rule does.</para>
 ///
 /// <para>⭐ IT READS THE GRAMMAR, NOT A REMEMBERED SHAPE: the assertions are regexes over
@@ -56,7 +56,7 @@ public sealed class ReportValueOperandDriftTests
     {
         string g = Grammar;
         Assert.Contains("reportValueOperand", RuleBody(g, "reportSourceClause"));
-        // §2023:13.18.54.2's repeated `SUM OF … [UPON …]` group is its own rule (kb/Work PB1295): the RESET phrase and the
+        // §2023:13.18.54.2's repeated `SUM OF … [UPON …]` group is its own rule: the RESET phrase and the
         // rounded-phrase follow the repetition, so the clause rule holds the groups and the group rule holds the operand.
         Assert.Contains("reportSumGroup", RuleBody(g, "reportSumClause"));
         Assert.Contains("reportValueOperand", RuleBody(g, "reportSumGroup"));
@@ -84,7 +84,7 @@ public sealed class ReportValueOperandDriftTests
     }
 
     /// <summary>ISO §2023:13.18.53.3 SR5 / §2023:13.18.54.3 SR1 — which addend/operand FORM was written is one question, and
-    /// "is this arithmetic expression one operand" is one descent, <c>SoleOperand</c>'s (kb/Work PB6673). A copy that walks
+    /// "is this arithmetic expression one operand" is one descent, <c>SoleOperand</c>'s. A copy that walks
     /// the additive, multiplicative and power tiers by hand and asks each for exactly one child is the two-arm dispatch this
     /// repo keeps rediscovering: a new tier or unary form updated in <c>SoleOperand</c> would leave the copy on the stale
     /// tier list. The one exception reads a 1985 subscript's TERMS one at a time (§1985:IV.4.3.8.2.2's

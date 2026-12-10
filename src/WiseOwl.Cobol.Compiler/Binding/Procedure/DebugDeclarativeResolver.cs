@@ -36,7 +36,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     {
         if (pending.Count == 0) return _debugContentsWidth;
         // §1985:XV.3.2.3 SR7 and SR8 relate the operands of EVERY USE FOR DEBUGGING statement of the program, so the first
-        // ALL PROCEDURES operand is found before any operand is recorded (kb/Work PB5081).
+        // ALL PROCEDURES operand is found before any operand is recorded.
         var allProcedures = pending.SelectMany(p => p.Use.useDebugTarget()).FirstOrDefault(t => t.PROCEDURES() is not null);
         foreach (var (section, use) in pending)
         {
@@ -55,9 +55,9 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                 else if (t.ALL() is not null)            // ALL [REFERENCES] [OF] identifier-1 → an all-references data-name target
                 {
                     // ALL, not REFERENCES, marks the arm: REFERENCES and OF are the '85 format's optional words,
-                    // so `ALL W-A` is this operand too and never a procedure-name subject (kb/Work PB4237). The
+                    // so `ALL W-A` is this operand too and never a procedure-name subject. The
                     // message names the operand, so two ALL operands of one USE are two diagnostics (DB201A).
-                    // ⛔ THE OPERAND IS RESOLVED BEFORE IT IS CALLED A DATA ITEM (kb/Work PB4363): identifier-1 is a
+                    // ⛔ THE OPERAND IS RESOLVED BEFORE IT IS CALLED A DATA ITEM: identifier-1 is a
                     // data item, and a word that names a procedure or names nothing is not the legal-but-unmodeled
                     // subject COBOL1571 tells the user about.
                     var adr = t.dataReference();
@@ -81,7 +81,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                 {
                     string nm = DebugOperandAsWritten(dr);
                     // ⛔ THE SAME §2023:8.4.2.2 RESOLUTION AS EVERY OTHER PROCEDURE-NAME REFERENCE, through the same
-                    // method (kb/Work PB466) — USE FOR DEBUGGING ON procedure-name is an explicit reference, so
+                    // method — USE FOR DEBUGGING ON procedure-name is an explicit reference, so
                     // an ambiguous spelling owes the same diagnostic here as it does at GO TO. The referencing
                     // section is THIS declarative section, which is what §2023:8.4.2.2.1 SR6 is measured against.
                     // ⛔ ONE PROCEDURE-NAME IS ONE TRIGGER POINT (§1985:XV.3.2.4 GR3 a: "Immediately before each execution
@@ -136,7 +136,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         return written;
     }
 
-    /// <summary>A USE FOR DEBUGGING operand read as a <c>procedure-name</c> (kb/Work PB4363). The grammar spells the operand as a
+    /// <summary>A USE FOR DEBUGGING operand read as a <c>procedure-name</c>. The grammar spells the operand as a
     /// dataReference because the phrase also admits file-, cd- and data-names; the table reads its procedure-name shapes,
     /// <c>word</c> and <c>word OF section</c> (ISO §2023:14.4.1: "a paragraph-name (that may be qualified) or a section-name"), and
     /// any other suffix (a subscript, a reference modifier, a property) is no procedure-name and identifies nothing
@@ -157,7 +157,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
 
     /// <summary>The register of the REPORT SECTION sum counter the operand names, or null: the item every reference to the counter carries
     /// (<see cref="ReportSumCounterPlace.RegisterItem"/>), which is what the trigger watches. X3.23-1985 USE FOR DEBUGGING syntax rule 9
-    /// admits it by name: "Identifier-1 must not reference any data item defined in the Report Section except sum counters" (kb/Work PB4858).
+    /// admits it by name: "Identifier-1 must not reference any data item defined in the Report Section except sum counters".
     /// A silent probe, like <see cref="NamesDataItem"/>.</summary>
     private DataItem? SumCounterOf(Core.DataReferenceContext operand) =>
         operand.Register() == SpecialRegister.None && operand.cobolWord() is not null
@@ -222,7 +222,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     private void AddDebugSubject(BoundDebugSubject subject) => subjects.Add(subject);
 
     /// <summary>Record the procedure-name subject <paramref name="named"/> (procedure-name-1 of the USE FOR DEBUGGING format), held to
-    /// the three syntax rules that speak of one (kb/Work PB5081): §1985:XV.3.2.3 SR5, "Procedure-names defined within debugging
+    /// the three syntax rules that speak of one: §1985:XV.3.2.3 SR5, "Procedure-names defined within debugging
     /// sections must not appear within USE FOR DEBUGGING statements."; SR8, no procedure-name-1 in a program with ALL PROCEDURES
     /// (<paramref name="allProcedures"/>); and SR6, a procedure-name "may appear in only one USE FOR DEBUGGING statement and may
     /// appear only once in that statement" — the repeat the subject list used to swallow silently. A paragraph is one trigger
@@ -277,7 +277,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// item its qualifiers pick, §2023:8.4.2.2), written without subscripts or a reference modifier (syntax rules 10 and 12: the trigger watches
     /// the item, and DEBUG-SUB-n report which occurrence a statement referenced) and named once (syntax rule 6). A report sum counter is its
     /// register item (syntax rule 9). LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER are special-register data items nothing in the format
-    /// excludes (kb/Work PB4858), runtime-sourced and no place: the target names the register (<see cref="CounterRegisterOf"/>).</summary>
+    /// excludes, runtime-sourced and no place: the target names the register (<see cref="CounterRegisterOf"/>).</summary>
     private void AddDebugDataTarget(Core.DataReferenceContext operand, SectionInfo section, DebugTargetKind kind)
     {
         string written = DebugOperandAsWritten(operand);

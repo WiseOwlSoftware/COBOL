@@ -33,12 +33,12 @@ $ErrorActionPreference = 'Stop'
 $repo   = Split-Path $PSScriptRoot -Parent
 $rrWar  = Join-Path $repo 'tools/rr/rr.war'
 $grmDir = Join-Path $repo 'src/WiseOwl.Cobol.Frontend/Grammar/Core'
-# ⛔ A -Check run writes to its OWN directory. It used to be the FIXED %TEMP%\wiseowl-cobol-grammar-check, shared by
+# ⛔ A -Check run writes to its OWN directory, never a FIXED %TEMP%\wiseowl-cobol-grammar-check shared by
 # every run on the host — and the Unit assembly's GrammarDiagramGeneratorDriftTests runs this script from EVERY
 # worktree's gate, so two concurrent gates raced: one run's opening Remove-Item deleted the directory under the
 # other's WriteAllText ("Could not find a part of the path '…\wiseowl-cobol-grammar-check\CobolOO.md'"), exit 1, and
-# the drift test went red with a message build-local's line filter then dropped. Measured 2026-09-24 (wave 59 H):
-# four concurrent -Check runs, three exited 1 that way. A per-run GUID directory makes the runs independent.
+# the drift test would go red with a message build-local's line filter then drops.
+# A per-run GUID directory makes the runs independent.
 $outDir = if ($Check) { Join-Path ([System.IO.Path]::GetTempPath()) ("wiseowl-cobol-grammar-check-" + [guid]::NewGuid().ToString('N')) }
           else        { Join-Path $repo 'kb/Grammar' }
 
@@ -47,11 +47,11 @@ if (Test-Path $outDir) { Remove-Item -Recurse -Force $outDir }
 New-Item -ItemType Directory -Path $outDir | Out-Null
 
 # ⛔ rr.war takes the EBNF on STDIN ('-') and writes the Markdown to STDOUT (no -out:), so no file passes between
-# this script and java. It used to write <tmp>\ccf-<guid>\<frag>.md with -out: and read it straight back, and a
+# this script and java. Writing <tmp>\ccf-<guid>\<frag>.md with -out: and reading it straight back is avoided, because a
 # freshly written file in %TEMP% is a file ANY process on the host may open (a real-time scanner, an indexer): with
-# write access held by such a process, File.ReadAllText's FileShare.Read open fails with a sharing violation. The
-# 10-attempt, 2.25 s backoff kb/Work PB44 put around the read only narrowed that window; on 2026-11-12 a full gate
-# (witnesses-85m, two test hosts plus other gates' slots) outlasted it on CobolWords.md (kb/Work PB5447). A pipe has
+# write access held by such a process, File.ReadAllText's FileShare.Read open fails with a sharing violation. A
+# retry with backoff around the read only narrows that window; a full gate
+# (two test hosts plus other gates' slots) outlasts it. A pipe has
 # no name another process can open, so the handoff cannot be locked — the failure is excluded, not retried.
 # java's own exit code and stderr are rr's verdict: a nonzero exit fails the run and prints what rr said.
 function Invoke-Rr([string]$frag, [string]$ebnf) {

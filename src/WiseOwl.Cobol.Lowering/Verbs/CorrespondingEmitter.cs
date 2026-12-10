@@ -31,9 +31,9 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
             {
                 foreach (var p in c.Pairs)
                 {
-                    // §1985:VI.6.19.4 GR1/GR2: a COBOL-85 pair identifies the groups afresh, immediately before its move (kb/Work PB5767).
+                    // §1985:VI.6.19.4 GR1/GR2: a COBOL-85 pair identifies the groups afresh, immediately before its move.
                     foreach (var step in c.PairIdentification) statements.EmitStatement(step);
-                    move.Emit(p.Move!);   // BOUND with the pair (kb/Work PB880); never null for CorrVerb.Move
+                    move.Emit(p.Move!);   // BOUND with the pair; never null for CorrVerb.Move
                 }
             });
             return;
@@ -50,7 +50,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
             {
                 // Each pair is ONE implied statement (§2023:14.9.2.4 GR5 / §2023:14.9.44.4 GR5: "separate ADD statements"),
                 // stored through the in-place store an explicit ADD uses, inside its own size-error guard, so a raise
-                // in one pair's evaluation leaves the later pairs to run (kb/Work PB229). ONE rounded-phrase mode for
+                // in one pair's evaluation leaves the later pairs to run. ONE rounded-phrase mode for
                 // every pair (§2023:14.7.4).
                 foreach (var p in c.Pairs)
                     arith.StoreInPlace(new Receiver(p.Target, c.Rounding, c.Rounded), op, num.FieldNum(p.Source), ise);

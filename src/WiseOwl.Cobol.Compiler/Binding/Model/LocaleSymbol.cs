@@ -27,7 +27,7 @@ public sealed record LocaleSymbol(string Name, string External, bool FromLiteral
     /// <summary>Do two symbols carry "the same external identification" (ISO §2023:8.5.3.1 "Additionally", §2023:9.3.8.2.3 GR3
     /// "Additionally", §2023:14.8.2.3.2 "Additionally" a), §2023:14.8.3.3 "Additionally" 1))? The identification AS WRITTEN,
     /// through the ONE rule <see cref="LocaleIdentification.SameExternalIdentification"/>, which the run-time
-    /// universal-dispatch relation asks too (kb/Work PB480). The locale-NAME never enters: two locale-names bound to the
+    /// universal-dispatch relation asks too. The locale-NAME never enters: two locale-names bound to the
     /// same identification match.</summary>
     public bool SameExternalIdentificationAs(LocaleSymbol other) =>
         LocaleIdentification.SameExternalIdentification(External, FromLiteral, other.External, other.FromLiteral);

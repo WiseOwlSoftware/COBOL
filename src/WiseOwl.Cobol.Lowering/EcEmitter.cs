@@ -49,7 +49,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
 
     /// <summary>The selector method the unit's raise sites call (<c>__EcPerform</c> under a Format-3 PERFORM, else <c>__EcDispatch</c> under Format-3 declaratives), or null
     /// when it has neither and the answer is the no-declarative constant: the one choice <see cref="EcDispatchExpr"/> and <see cref="EcDispatchNode"/> state.</summary>
-    private string? Selector => ecState.UnitHasF3Perform ? "__EcPerform" : ecState.UnitHasF3 ? "__EcDispatch" : null;
+    private string? Selector => ctx.Element.UnitHasF3Perform ? "__EcPerform" : ctx.Element.UnitHasF3 ? "__EcDispatch" : null;
 
     private static readonly PrimitiveType SelectorText = new(Primitive.String);
     private static readonly PrimitiveType SelectorResult = new(Primitive.Int32);
@@ -60,7 +60,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// selection) and the RESUME landing the same path needs (<see cref="EmitGatesOrInner"/>). If one were
     /// emitted without the other a <c>RaiseResumeSignal</c> would have no landing site, so the condition is
     /// spelled ONCE here rather than at both (kb/Work PB367b).</summary>
-    public bool UnitHasDispatchFunnel => ecState.UnitHasF3 || ecState.UnitHasF3Perform;
+    public bool UnitHasDispatchFunnel => ctx.Element.UnitHasF3 || ctx.Element.UnitHasF3Perform;
 
     /// <summary>The declarative scope a format 1 SORT registers with itself (<c>CobolSort.RegisterFormat1Sort</c>) for
     /// §2023:14.9.40.4 GR17 (kb/Work PB1177): the emitted <c>__useActive</c> exactly when this scope's <c>__RunUse</c> asks
@@ -69,12 +69,12 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// scope can return having completed not normally (RESUME and the fatal-in-scope mark are EC-model facts, and EXIT
     /// PROGRAM, GOBACK and STOP unwind through the SORT statement's <c>finally</c>, which ends it), so the SORT has no
     /// own action to land — but it still registers, because another element's USE procedure can terminate it.</summary>
-    public string? SortUseScope => ecState.Active && dispatch.DeclCount > 0 ? "__useActive" : null;
+    public string? SortUseScope => ecState.Active && ctx.Element.DeclCount > 0 ? "__useActive" : null;
 
     /// <summary>The <c>__EcObjDispatch</c> invocation (or the no-declarative constant when this unit has no
     /// Format-4 declaratives) — the §2023:14.9.49.4 GR14 exception-OBJECT selector (the EC-OO wave).</summary>
     public string ObjDispatchExpr(string objExpr) =>
-        ecState.UnitHasF4 ? $"__EcObjDispatch({objExpr})" : $"{RuntimeApi.Access.DispatchResultNoHandler}";
+        ctx.Element.UnitHasF4 ? $"__EcObjDispatch({objExpr})" : $"{RuntimeApi.Access.DispatchResultNoHandler}";
 
     // ── The raise-site selection: ONE place for "select, land the RESUME, apply the fatal default" ────────────
 
@@ -127,7 +127,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// default), so an element without the directive emits byte-identical text. Its two callers are the fatal
     /// defaults: <see cref="EmitSelection"/> and the generated <c>__IoCheckEc</c> (the EC-I-O arm, which §2023:14.6.13.1.3
     /// 3) sends on to the same rules).</summary>
-    private string? PropagationReturn(string ecNameExpr) => ecState.Propagation switch
+    private string? PropagationReturn(string ecNameExpr) => ctx.Element.Propagation switch
     {
         null => null,
         { InMethod: true } => $"if ({RuntimeApi.Access.ExceptionStateStageAutomaticPropagation}({ecNameExpr})) throw new MethodReturn();",
@@ -142,7 +142,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// not under PROPAGATE ON; then item 4 (the caller's EC-OO-EXCEPTION conversion) applies.</summary>
     public string? ObjectPropagationReturn(string objExpr)
     {
-        if (ecState.Propagation is not { } p) return null;
+        if (ctx.Element.Propagation is not { } p) return null;
         // "as if a GOBACK statement with the RAISING LAST EXCEPTION phrase" — whose object status stages the object when
         // it is applicable and "EXCEPTION EC-OO-EXCEPTION, instead of LAST EXCEPTION" when no applicable class or
         // interface is specified in the header (the one SetPropagatingLast, item 1's test too).
@@ -155,11 +155,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <summary>⛔ §2023:14.6.13.1.5 EXIT/GOBACK item 1's test, rendered ONCE for items 1 and 3: is <paramref name="objExpr"/>
     /// "a) an object whose class is specified or whose class is a subclass of a class specified in the RAISING phrase of
     /// the procedure division header … or b) an object that implements an interface specified in" it. <c>false</c> when
-    /// the element's header names no class or interface (<see cref="EcState.PdRaisingObjectCsTypes"/>), because then no
+    /// the element's header names no class or interface (<see cref="ElementEmissionScope.PdRaisingObjectCsTypes"/>), because then no
     /// object is applicable (kb/Work PB1121).</summary>
     public string ObjectApplicableTest(string objExpr) =>
-        ecState.PdRaisingObjectCsTypes.Count == 0
-            ? "false" : $"{objExpr} is {string.Join(" or ", ecState.PdRaisingObjectCsTypes)}";
+        ctx.Element.PdRaisingObjectCsTypes.Count == 0
+            ? "false" : $"{objExpr} is {string.Join(" or ", ctx.Element.PdRaisingObjectCsTypes)}";
 
     /// <summary>The standard terminate statement of <see cref="EmitSelection"/>: a <c>CobolFatalException</c>
     /// pre-marked <c>Dispatched</c> (one dispatch per raise — kb/Work PB75 — so an enclosing statement's guard lets
@@ -214,7 +214,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// declarative" and nothing is ever thrown.</para></summary>
     public bool EmitActivationSite(BoundActivationSite site)
     {
-        if (!ecState.Active || !(UnitHasDispatchFunnel || ecState.UnitHasF4))
+        if (!ecState.Active || !(UnitHasDispatchFunnel || ctx.Element.UnitHasF4))
             return statements.EmitStatement(site.Inner);
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
@@ -729,7 +729,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// other procedure (§2023:14.9.49.3 SR4), so a RESUME that SR2 let through statically can still be executed while a
     /// GLOBAL declarative is active — and it must then fall through. The "scope of execution of a global
     /// declarative" is exactly §2023:14.9.18.4 GR6's "within the range of a declarative procedure whose USE statement
-    /// contains the GLOBAL phrase", so the ONE test is <see cref="DispatchState.InGlobalDeclarativeRangeTest"/> (the
+    /// contains the GLOBAL phrase", so the ONE test is <see cref="ElementEmissionScope.InGlobalDeclarativeRangeTest"/> (the
     /// per-program-instance <c>__useActive[global ids]</c>); a unit declaring no GLOBAL declarative emits the
     /// unconditional unwind, byte-identical to before. The RESUME was EXECUTED even when it continues, so the
     /// declaratives of THIS program that are open have not completed normally (§2023:14.6.13.1.2 1: "a RESUME … that is
@@ -746,7 +746,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // The statements that enclose this RESUME in its declarative are abandoned by the unwind, and the after-statement debugging
         // sections they owe run first, on the arm that unwinds (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c, kb/Work PB4857).
         string owed = dispatch.OwedBeforeTransferText();
-        if (dispatch.InGlobalDeclarativeRangeTest is not { } inGlobalRange)
+        if (ctx.Element.InGlobalDeclarativeRangeTest is not { } inGlobalRange)
         {
             ctx.Writer.Line($"{owed}{signal}   // {why}");
             return true;
@@ -1034,7 +1034,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         var warning = b.NewLocal("__w", @int);
         bool f3Dispatch = decls.Any(d => d.EcEntries is not null);
         EmitStmt SelectWarning() =>
-            ecState.UnitHasF3Perform
+            ctx.Element.UnitHasF3Perform
                 ? self is null ? Text("int __w = __EcPerform(__ec!, __f);   // GR17 — a matching WHEN preempts USE; warning is nonfatal")
                     : b.Commented(b.LocalDecl(warning, b.Call(Own("__EcPerform", [str, str]), b.Load(b.ThisAt(self)), Ec(), File())), "GR17 — a matching WHEN preempts USE; warning is nonfatal")
                 : !f3Dispatch ? b.LocalDecl(warning, K(DispatchResult.NoHandler))
@@ -1079,9 +1079,9 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 tiers.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), UseTierEmitter.SelectionScope(b, File(), [select])),
                     "F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)"));
             }
-            if (dispatch.OuterGlobalUse)
+            if (ctx.Element.OuterGlobalUse)
             {
-                if (self is null || dispatch.OuterClass is not { } container)
+                if (self is null || ctx.Element.OuterClass is not { } container)
                     throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
                 var outer = new ModuleType(container);
                 var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false))), File());
@@ -1090,7 +1090,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             }
             return tiers;
         }
-        if (ecState.UnitHasF3Perform)
+        if (ctx.Element.UnitHasF3Perform)
         {
             // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it
             body.Add(b.Do(b.Store(b.LocalAt(selLocal), b.Conditional(En(), b.Call(RuntimeRefs.ExceptionState.RunTopFrame, null, Ec(), File()), K(DispatchResult.NoHandler)))));
@@ -1100,7 +1100,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, Sel()), b.Block(b.Return(Sel()))), "RESUME redirected/suppressed (§2023:14.9.33)"));
         // §2023:14.6.13.1.3 GR3 sends a fatal EC-I-O condition on to "the following rules", so 6)'s automatic propagation
         // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON (kb/Work PB1119).
-        if (ecState.Propagation is { } propagation)
+        if (ctx.Element.Propagation is { } propagation)
         {
             var unhandled = b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), NotVerbRule()), Fatal());
             EmitExpr staged = b.Call(RuntimeRefs.ExceptionState.StageAutomaticPropagation, null, Ec());
@@ -1143,7 +1143,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     }
 
     /// <summary>Generate the exception-checking (Format-3) PERFORM interceptor plumbing (ISO §2023:14.9.28.4 GR17-20) —
-    /// emitted ONLY for a unit that contains an F3 PERFORM (<see cref="EcState.UnitHasF3Perform"/>), so a non-F3
+    /// emitted ONLY for a unit that contains an F3 PERFORM (<see cref="ElementEmissionScope.UnitHasF3Perform"/>), so a non-F3
     /// unit's source is byte-identical. <c>__EcPerform</c> consults the ambient F3-frame stack first (GR17: a
     /// matching WHEN preempts — and ignores — the USE declaratives) and falls to <c>__EcDispatch</c> (or the
     /// no-declarative <c>NoHandler</c>) only when no frame handled the condition. <c>__RunF3</c> composes a WHEN handler
@@ -1173,7 +1173,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     {
         using (w.Block($"{MemberMod(asLocal)}int __EcPerform(string __ec, string __f)"))
         {
-            if (ecState.UnitHasF3)
+            if (ctx.Element.UnitHasF3)
             {
                 w.Line($"int __a = {RuntimeApi.Access.ExceptionStateRunTopFrame}(__ec, __f.Length == 0 ? null : __f);");
                 w.Line($"return __a != {RuntimeApi.Access.DispatchResultNoHandler} ? __a : __EcDispatch(__ec, __f);   // GR17/18 win over USE; else the USE tiers");

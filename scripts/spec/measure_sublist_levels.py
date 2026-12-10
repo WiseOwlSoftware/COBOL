@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure, on the printed PDF, the LEVEL of every catalog sub-list — and record it as data the extractor checks.
 
-WHY A SUB-LIST NEEDS A MEASUREMENT (kb/Work PB55, owner decision 2026-08-08 "THE RULE IS THE UNIT"). A rule
+WHY A SUB-LIST NEEDS A MEASUREMENT. A rule
 block's catalog rows are its TOP-LEVEL numbered rules; a numbered list printed INSIDE a rule — "GR 9 c) 1. 2. 3."
 — is that rule's body, addressed by citation path, never a row. `extract_rule_catalog.py` tells the two apart by
 the transcription's indentation, and the transcription flattened 51 such nested lists onto column 0, where each
@@ -26,7 +26,7 @@ licensed PDF is not available: a sub-list nobody measured, or one measured deepe
     python scripts/spec/measure_sublist_levels.py --write    # record the measurement
     python scripts/spec/measure_sublist_levels.py --edition 2002 [--private <dir>] [--write]
 
-EVERY ISO EDITION, ONE MEASURE (kb/Work PB5456). 2002's first sub-lists are the peer lists of the rule blocks its
+EVERY ISO EDITION, ONE MEASURE. 2002's first sub-lists are the peer lists of the rule blocks its
 disposition campaign admitted. Its catalog rows carry their PDF `page`, so a list's opening is looked for on that page
 and the next; its margin is the typeset layout's (`measure_margin_levels.margins`, the left edge of the `1)` labels by
 page parity) and its body band `measure_margin_levels.BAND_OF`'s, as the margin paragraphs of the same blocks are
@@ -47,7 +47,7 @@ from cite import norm  # noqa: E402  — ONE notion of "the same words" as the c
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one PDF locator, kb/Work PB3208)
+import spec_pdf  # noqa: E402  (scripts/spec: the one PDF locator)
 import inventory_schema  # noqa: E402  (the 2023 catalog: its edition in the schema's `editions.of`, the one home)
 DATA = REPO / "scripts" / "spec" / "data" / "sublist-levels.json"
 

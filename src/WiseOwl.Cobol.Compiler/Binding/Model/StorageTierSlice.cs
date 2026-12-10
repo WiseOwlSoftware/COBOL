@@ -38,7 +38,7 @@ public sealed class StorageTierSlice
     /// legal `01 X BASED.` in a RECURSIVE program outright.</summary>
     public IReadOnlySet<string> StaticBasedBridgeAddrs => _staticBasedBridgeAddrs;
 
-    /// <summary>The ADDRESS-OF cell fields of a RECURSIVE unit's static WORKING-STORAGE (kb/Work PB234): the record's
+    /// <summary>The ADDRESS-OF cell fields of a RECURSIVE unit's static WORKING-STORAGE: the record's
     /// <c>StorageCell</c> — its ONE storage, which <c>ManagedPointer.At</c> aliases — emits STATIC (§2023:13.5.4 GR1: one copy
     /// shared by every activation) and <c>__ResetStatics</c> re-seeds it IN PLACE (§2023:14.6.2.3.2 action 2), where the old routing
     /// REJECTED `ADDRESS OF` a static item outright (COBOL0899 — legal source refused).</summary>
@@ -57,8 +57,8 @@ public sealed class StorageTierSlice
     /// the string backing of an ADDRESS-OF cell on <see cref="StaticAddressableCells"/>, the cell property or backing of a BASED
     /// bridge whose address field is on <see cref="StaticBasedBridgeAddrs"/>); either way it is ONE copy per class (§2023:13.5.4 GR1) and C# reaches it through the CLASS name,
     /// never through an instance (CS0176). A contained program's reference to a container's member asks it, through
-    /// <see cref="AnchorOf"/>, so a container with static working-storage composes with its containees' GLOBAL bridges
-    /// (kb/Work PB1133). A new static channel joins THIS predicate and nothing else.</summary>
+    /// <see cref="AnchorOf"/>, so a container with static working-storage composes with its containees' GLOBAL bridges.
+    /// A new static channel joins THIS predicate and nothing else.</summary>
     public bool IsStaticMember(string csMember) =>
         _staticRootFields.Contains(csMember) || _staticBasedBridgeAddrs.Contains(csMember)
         || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember)
@@ -72,15 +72,14 @@ public sealed class StorageTierSlice
         _addressableBackings.Any(b => b.Backing == csMember && _staticAddressableCells.Contains(b.CellField))
         || _basedBridges.Any(b => (b.Backing == csMember || b.CellProp == csMember) && _staticBasedBridgeAddrs.Contains(b.AddrField));
 
-    /// <summary>⛔ THE ONE ANCHOR OF A CONTAINER MEMBER (kb/Work PB1133): how a program <paramref name="depth"/>
+    /// <summary>⛔ THE ONE ANCHOR OF A CONTAINER MEMBER: how a program <paramref name="depth"/>
     /// containment levels INSIDE the unit this slice belongs to reaches that unit's class member <paramref name="csMember"/> —
-    /// through the chain of containing instances for an instance member, through the unit's CLASS
-    /// (<paramref name="classClrName"/>) for a static one (<see cref="IsStaticMember"/>: ISO §2023:13.5.4 GR1's static data is
-    /// one copy on the class, which no instance names). Every place a contained program reaches into a container's data asks
-    /// here: the GLOBAL bridges (<c>LinkageBinder.GlobalBridgesOf</c>, through <c>InheritStep.Merge</c>). The answer is
-    /// structure, which each backend spells (kb/Work PB4320).</summary>
-    public ContainerAnchor AnchorOf(string classClrName, string csMember, int depth) =>
-        IsStaticMember(csMember) ? new ContainerAnchor.Static(classClrName) : new ContainerAnchor.Instance(depth);
+    /// through the chain of containing instances for an instance member, through the unit's CLASS for a static one
+    /// (<see cref="IsStaticMember"/>: ISO §2023:13.5.4 GR1's static data is one copy on the class, which no instance names).
+    /// Every place a contained program reaches into a container's data asks here: the GLOBAL bridges
+    /// (<c>LinkageBinder.GlobalBridgesOf</c>, through <c>InheritStep.Merge</c>). The answer is structure, which each backend states.</summary>
+    public ContainerAnchor AnchorOf(string csMember, int depth) =>
+        IsStaticMember(csMember) ? new ContainerAnchor.Static(depth) : new ContainerAnchor.Instance(depth);
 
     /// <summary>True when any static channel holds a member: the storage half of the condition for emitting
     /// <c>__ResetStatics</c> (<see cref="DataBindResult.EmitsStaticReset"/> adds the unit-scoped file-registration flag).</summary>
@@ -113,7 +112,7 @@ public sealed class StorageTierSlice
     internal void AddBasedBridge(string backing, string cellProp, string addrField, int width) =>
         _basedBridges.Add((backing, cellProp, addrField, width));
 
-    /// <summary>Record a forced class's per-instance cell. ⛔ THE CLASS NAMES ITS OWN CELL (kb/Work PB231): the field used to
+    /// <summary>Record a forced class's per-instance cell. ⛔ THE CLASS NAMES ITS OWN CELL: the field used to
     /// carry an ad-hoc <c>_cell_{NAME}</c> spelling that only this list knew, so a place builder could not reach the cell to
     /// address the area's MANAGED SLOTS. It is now <see cref="RedefinesClass.BackingCellClrName"/>, the ONE name every cell
     /// surface uses and <c>PlaceBuilder.BuildCellPath</c> resolves.</summary>

@@ -11,8 +11,8 @@
                                                 # (the landing's push; CI's plan, scripts/ci_plan.py, reads them)
     python scripts/buildgraph.py --self-test
 
-THE MODEL (owner 2026-11-10: "This is precisely what the Unix make and Windows MSBuild utilities are for. They rerun only
-what is required due to changes."). A TARGET is a named step with DECLARED INPUTS (path patterns,
+THE MODEL is the one the Unix make and Windows MSBuild utilities implement: rerun only what is required due to
+changes. A TARGET is a named step with DECLARED INPUTS (path patterns,
 scripts/build_targets.json), the FACETS its result depends on (of platform, configuration and toolchain) and the targets
 it DEPENDS on. There are two KINDS:
   * a TEST target (`TestTarget`) is a test assembly; what it records is a PASS (a gated population, EXACT, green);
@@ -33,15 +33,15 @@ shares it: a record made in worktree A is up to date in worktree B at the same c
 red, a partial or an unmeasured run records nothing; a generation that failed, read outside its inputs, wrote an output it
 does not declare or ran while the working tree changed records nothing.
 
-AN INPUT OR AN OUTPUT THAT CANNOT BE RESOLVED IS A FAILURE NAMING IT, never a wider key (owner 2026-11-10: "If it cannot
-be resolved, there is a problem/bug"): a dependency whose output digest is unknown (`Unresolved`), a declared output the
+AN INPUT OR AN OUTPUT THAT CANNOT BE RESOLVED IS A FAILURE NAMING IT, never a wider key (an unresolvable
+input is a problem to fix): a dependency whose output digest is unknown (`Unresolved`), a declared output the
 command did not write or a file it wrote that is not declared, a facet the caller did not give.
 
 A GENERATED TARGET'S RUN IS TRACED (`TRACER`): its command runs under a Python audit hook that records every file it
 opens for reading, every directory it lists and every process it starts. Its bytecode cache is a fresh empty directory
 of its own (`sys.pycache_prefix`), so every Python source it executes is OPENED, whatever loader runs it (an import, or
 `spec_from_file_location` + `exec_module`, which never enters `sys.modules`): a warm `__pycache__` in the worktree is never
-read (kb/Work PB5231 review R1-1, R2-1). At its end it lists the modules it loaded that are not Python sources (a
+read. At its end it lists the modules it loaded that are not Python sources (a
 compiled extension, whose loading raises no open event). A tracked path it opened that its inputs do not match, compiled
 code opened or loaded from inside the repository (no tracked source the key could cover), a tracked directory it listed
 that no input lies in, or any process it started (whose reads no hook sees) refuses the generation by name
@@ -50,7 +50,7 @@ RESIDUE, named: a call that asks whether a path exists or stats it (`Path.exists
 raises no audit event, so no run sees it. The STATIC half covers it, before any run (`static_check`, part of `check`):
 the program's import closure (every import, a lazy one included) lies in its inputs, and every existence or stat call in
 it and its closure probes a path under its inputs, decided from literals and the module's static names; a call that
-cannot be decided is a finding until the target's `judged` map states why its path is an input (review R1-3).
+cannot be decided is a finding until the target's `judged` map states why its path is an input.
 
 THE INPUT PATTERNS are matched by the one matcher of the classification, `lane_classification.under`: `dir/` is every path below
 it; a pattern with `*` or `?` is a listing pattern (within one directory and case-insensitive, as a .NET directory
@@ -58,7 +58,7 @@ listing matches, so a key changes for every file a test's listing reads); anythi
 directory, every path below it. `@build` is the shared build inputs of the targets file;
 `@population-inputs` is every path a compiler test or the build may read (`lane_classification.Classification.is_population_input`).
 An EXCLUSION is a class, `@inert` (no test reads it: the inert lane's watch for the compiler tests, self_tests.py's
-proof for the script self-tests, kb/Work PB6899) or `@tooling-lane` (no compiler
+proof for the script self-tests) or `@tooling-lane` (no compiler
 test or build reads it, proven by the same watch and the INERT LANE audit), or a path pattern: a path a dependency reads
 for the target and the target does not read itself (the conformance suite's generator, for `conformance`).
 
@@ -70,16 +70,16 @@ it is the PROGRAM of a target the assembly depends on, read at that dependency's
 the variable the gate hands the output in (`GeneratedTarget.env`) and the mark its host records when it was handed none
 and generated its own (`GeneratedTarget.own_mark`, which the gate turns RED). There the read is reached through the
 generator and belongs to its target; anywhere else running or reading the program reads every input of the generator,
-none in the assembly's key, and is a finding (review R1-2). A dependent assembly with no such site is a finding. In a target declared narrowly (no `@population-inputs`), a read the audit
+none in the assembly's key, and is a finding. A dependent assembly with no such site is a finding. In a target declared narrowly (no `@population-inputs`), a read the audit
 cannot resolve, a bare repository root that no STATEMENT judgment covers, is a finding too, and a judgment nothing matches is
-stale (kb/Work PB5230 review R1-1; `reads_in`, `_root_use`, `findings_of`). A read is judged at its RESOLVED path (its
+stale (`reads_in`, `_root_use`, `findings_of`). A read is judged at its RESOLVED path (its
 `.` and `..` segments resolved, `_resolved`); one that climbs out of the repository is a finding by name. A read that
 names no tracked path is DROPPED only when it is provably no input: a build output (a `bin` or `obj` segment) or a path
 git ignores (`git check-ignore --no-index`: a cache, a scratch or a generated location); anything else names no file the
-key could cover, a typo, a stale path or a file not yet made, and in a narrow target is a finding (review R2-1).
+key could cover, a typo, a stale path or a file not yet made, and in a narrow target is a finding.
 
-THE ONE-HOME RULE, EXTENDED (review R2-2). A test source reaches the repository only through TestRepo, the one locator
-(kb/Work PB3814's `TestRepoDriftTests`, whose `Anchors` are the base-directory anchors a hand-rolled locator starts from),
+THE ONE-HOME RULE, EXTENDED. A test source reaches the repository only through TestRepo, the one locator
+(`TestRepoDriftTests`, whose `Anchors` are the base-directory anchors a hand-rolled locator starts from),
 and scratch space only through ScratchDirectory (`ScratchDirectoryDriftTests`). In a narrowly declared target the audit
 refuses every statement that reaches the file system another way (`bypasses_in`): one of those ANCHORS (read from the
 rule's own list, `root_anchors`, so an anchor added there is refused here too), `Environment.CurrentDirectory`, an
@@ -117,8 +117,8 @@ from pathlib import Path
 from typing import ClassVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import csharp_lexer  # noqa: E402  — THE one lexer of a C# source, shared with source_reads (kb/Work PB5230 review R2-1)
-import csharp_modifiers  # noqa: E402  — THE C# modifier vocabulary by position (kb/Work PB6170)
+import csharp_lexer  # noqa: E402  — THE one lexer of a C# source, shared with source_reads
+import csharp_modifiers  # noqa: E402  — THE C# modifier vocabulary by position
 import lane_classification  # noqa: E402  — THE classification: what is inert, what is tooling no compiler test reads
 import source_reads
 from standard_streams import ensure_utf8  # noqa: E402
@@ -238,11 +238,11 @@ class Target:
         return any(_matches(directory, p, lane_classification.CLASSIFICATION) or p.startswith(directory) for p in self.inputs)
 
 
-#: THE CLASSES OF A TEST TARGET'S INPUT TO THE PROGRAM DIFFERENTIAL (kb/Work PB4333; DESIGN-test-build-ci.md §3.14.13):
+#: THE CLASSES OF A TEST TARGET'S INPUT TO THE PROGRAM DIFFERENTIAL (DESIGN-test-build-ci.md §3.14.13):
 #: `program` — its effect on a carried case is that case's emitted program bytes and diagnostics, which the oracle's digests
 #: name (the compiler); `case` — its effect is the files a case names, which the case's own digest names (a test's source,
 #: expected output, data, sidecar); `uncarried` — no carried case reads it: only tests of no carried family read it, and
-#: they always run, so it is in no key of the differential (kb/Work PB6938: the NIST corpus, the compiler-neutral runner,
+#: they always run, so it is in no key of the differential (the NIST corpus, the compiler-neutral runner,
 #: the suite's baselines and measurements); `everything` — any other effect: a change runs every case (the runtime, the
 #: harness, the build). A path takes the class of the LONGEST pattern it lies under.
 DIFFERENTIAL_CLASSES = ("program", "case", "uncarried", "everything")
@@ -270,9 +270,9 @@ class TestTarget(Target):
     """A test assembly: what it records is a PASS of its whole population."""
     assembly: str
     project: str
-    #: Its classification for the program differential (kb/Work PB4333), when it has one.
+    #: Its classification for the program differential, when it has one.
     differential: Differential | None = None
-    #: THE GATE'S PREFLIGHT (kb/Work PB5872): its test classes, fully qualified, whose red means a derived or pinned file
+    #: THE GATE'S PREFLIGHT: its test classes, fully qualified, whose red means a derived or pinned file
     #: is stale and which run in seconds; the gate runs them after the build and before the whole population.
     preflight: tuple[str, ...] = ()
     KIND: ClassVar[str] = "test"
@@ -280,7 +280,7 @@ class TestTarget(Target):
 
 @dataclass(frozen=True)
 class PreflightBudget:
-    """WHAT THE PREFLIGHT MAY COST (kb/Work PB5872; the targets file's `preflight.budget`), in the committed WEIGHTS (each
+    """WHAT THE PREFLIGHT MAY COST (the targets file's `preflight.budget`), in the committed WEIGHTS (each
     class's median merge-group seconds, `weights`, written by scripts/shard_weights.py), never in a wall-clock reading:
     one class may weigh at most `class_weight_s` and every declared class together at most `total_weight_s`
     (`preflight_findings`)."""
@@ -306,10 +306,10 @@ def _preflight(name: str, project: str, spec: Mapping | None) -> tuple[str, ...]
 
 def _differential(name: str, inputs: tuple[str, ...], spec: Mapping | None, project: str = "",
                   build: tuple[str, ...] = ()) -> Differential | None:
-    """THE DRIFT RULE OF THE CLASSIFICATION (kb/Work PB4333): every input pattern the target declares is classed, by its
+    """THE DRIFT RULE OF THE CLASSIFICATION: every input pattern the target declares is classed, by its
     own pattern, and every pattern classed lies under a declared input, so an input added to the target and left
-    unclassified, or a class naming a path the target no longer reads, is a GraphError (the BUILD TARGETS audit).
-    And an `uncarried` pattern (kb/Work PB6938) is never code compiled into the test host nor a build input: it may
+    unclassified, or a class naming a path the target does not read, is a GraphError (the BUILD TARGETS audit).
+    And an `uncarried` pattern is never code compiled into the test host nor a build input: it may
     neither lie under nor hold the target's `project` or any `build` input, and it is never a C# source, because such a
     file reaches every case through the one process the carried theories share with it."""
     if spec is None:
@@ -358,7 +358,7 @@ class GeneratedTarget(Target):
     @property
     def own_mark(self) -> str:
         """What a dependent's host records in the harness observation log (tests/_shared/HarnessLog.cs) when it was
-        handed no output and generated its own (kb/Work PB5231 R1-2): a gate whose host log holds it is RED
+        handed no output and generated its own: a gate whose host log holds it is RED
         (gate.py `_check_generated`; CI's `ci_plan.py handed`), and the hand-off site must spell it (`scan`)."""
         return f"{OWN_GENERATION}  {self.name}"
 
@@ -398,7 +398,7 @@ class Graph:
     targets: dict[str, Target]
     facets: tuple[str, ...]
     order: tuple[str, ...]
-    #: What the preflight may cost (kb/Work PB5872); None when no target declares a preflight.
+    #: What the preflight may cost; None when no target declares a preflight.
     preflight_budget: PreflightBudget | None = None
 
     @classmethod
@@ -444,7 +444,7 @@ class Graph:
         return cls(dict(targets), tuple(facets), _topological(targets), preflight_budget)
 
     def preflight(self) -> dict[str, tuple[str, ...]]:
-        """THE GATE'S PREFLIGHT (kb/Work PB5872): each test target's declared classes, by the assembly it runs; a target
+        """THE GATE'S PREFLIGHT: each test target's declared classes, by the assembly it runs; a target
         that declares none is absent."""
         return {t.assembly: t.preflight for t in self.tests().values() if t.preflight}
 
@@ -545,7 +545,7 @@ def load_targets(path: Path = TARGETS_FILE) -> Graph:
 
 
 def preflight_findings(repo: Path, graph: Graph) -> list[str]:
-    """THE PREFLIGHT'S DRIFT RULE (kb/Work PB5872), part of the BUILD TARGETS audit (`check`): every declared class is
+    """THE PREFLIGHT'S DRIFT RULE, part of the BUILD TARGETS audit (`check`): every declared class is
     declared in a C# source of its target's project and is MEASURED in the committed weights file (a class the merge group
     never ran has no measurement to admit it by), no class weighs more than the budget's `class_weight_s` and the declared
     classes weigh no more than its `total_weight_s` together, so a class that takes minutes cannot be declared. Budgets
@@ -666,8 +666,7 @@ class Store:
     @classmethod
     def for_repo(cls, repo: Path) -> "Store":
         """The store in the git common dir of the repository `repo` is a checkout of, as `gate_slot.git_common_dir`
-        reads it (the one reader: the checkout's pointer files, so a Windows worktree resolves under WSL too, kb/Work
-        PB6845 and its review R1-5)."""
+        reads it (the one reader: the checkout's pointer files, so a Windows worktree resolves under WSL too)."""
         from gate_slot import git_common_dir  # noqa: PLC0415  (scripts/, beside this module)
         return cls(git_common_dir(repo) / STORE_DIR)
 
@@ -994,7 +993,7 @@ class Trace:
 
 
 def traced_run(repo: Path, target: GeneratedTarget, out: Path) -> Trace:
-    """Run `target`'s command in `repo` under the TRACER, its output to a file (never a pipe, kb/Work PB5098)."""
+    """Run `target`'s command in `repo` under the TRACER, its output to a file (never a pipe)."""
     with tempfile.TemporaryDirectory(prefix="buildgraph-trace-") as tmp:
         log = Path(tmp) / "trace.json"
         with open(Path(tmp) / "output.txt", "w+", encoding="utf-8", errors="replace", newline="\n") as fh:
@@ -1057,7 +1056,7 @@ def undeclared(target: GeneratedTarget, trace: Trace, repo: Path, tracked: set[s
     return sorted(set(found))
 
 
-#: ⛔ THE CALLS THAT ASK WHETHER A PATH EXISTS, OR STAT IT, AND RAISE NO AUDIT EVENT (kb/Work PB5231 R1-3): the trace
+#: ⛔ THE CALLS THAT ASK WHETHER A PATH EXISTS, OR STAT IT, AND RAISE NO AUDIT EVENT: the trace
 #: cannot see them, so the static check (`static_check`) judges each one in a generated target's sources. A method of a
 #: path (`p.exists()`), or a function of `os` / `os.path` whose first argument is the path.
 PROBE_METHODS = frozenset({"exists", "is_file", "is_dir", "is_symlink", "stat", "lstat"})
@@ -1096,7 +1095,7 @@ def _probes(rel: str, tree: ast.Module) -> list[tuple[int, str, str, ast.expr]]:
 
 
 def static_check(repo: Path, target: GeneratedTarget, tracked: set[str]) -> list[str]:
-    """THE STATIC HALF OF A GENERATED TARGET'S DECLARATION (kb/Work PB5231 R1-1, R1-3), decided before any run:
+    """THE STATIC HALF OF A GENERATED TARGET'S DECLARATION, decided before any run:
       * its program's IMPORT CLOSURE under the repository (`source_reads.import_closure`: every `import` anywhere in a file,
         a lazy one included, resolved against the importer's directory and every directory its chain puts on
         `sys.path`) lies in its inputs; a module outside them is a finding naming the importer chain;
@@ -1255,9 +1254,9 @@ TREE_SCOPE = re.compile(r"\bTreeScope\s+\w+\s*=\s*new(?:\s+TreeScope)?\(\s*Under
 #: The literal head of an interpolated string, up to its first hole: `$"tests/differential/{name}"`.
 INTERPOLATED_HEAD = re.compile(r'(?:\$@?|@\$)"([^"{}\\]*)\{')
 #: A member that IS the repository root under another name (`static string HostRoot => TestRepo.Root;`): each use of it
-#: is judged as a use of `TestRepo.Root` (kb/Work PB5230 R1-5), so an alias cannot hide a read.
+#: is judged as a use of `TestRepo.Root`, so an alias cannot hide a read.
 ROOT_ALIAS = re.compile(r"\bstatic\s+string\s+(\w+)\s*(?:=>|\{\s*get;\s*\}\s*=)\s*TestRepo\.Root\s*;")
-#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from (kb/Work PB6170).
+#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from.
 _TYPE_MODIFIERS = csharp_modifiers.alternation(csharp_modifiers.TYPE)
 #: The top-level type a source declares first: an alias's declaring type.
 FIRST_TYPE = re.compile(r"^(?:" + _TYPE_MODIFIERS + r"\s+)*"
@@ -1324,7 +1323,7 @@ def _leading_literals(args: list[str]) -> tuple[int, list[str]]:
         m = re.fullmatch(r'"([^"{}\\]*)"', a)
         if m is None:
             # An interpolated string (`$"tests/differential/{name}"`) spells the directories before its first hole and
-            # nothing after: its complete leading segments count, and the path stops there (kb/Work PB5230 R1-1).
+            # nothing after: its complete leading segments count, and the path stops there.
             if (i := INTERPOLATED_HEAD.match(a)) is not None:
                 segs += [s for s in i.group(1).rpartition("/")[0].split("/") if s]
             break
@@ -1350,7 +1349,7 @@ def _root_use(text: str, start: int, end: int) -> list[str]:
     read of the literal path that follows it, up to the next hole; a hole preceded by a separator, a hole that is the
     whole string (`$"{TestRepo.Root}"`, which flows wherever it is passed) and a hole with a format are bare roots.
     `Path.Combine(TestRepo.Root, "a", …)` and `Path.Combine([TestRepo.Root, "a", …])` read their literal segments; any
-    other use is a bare root (kb/Work PB5230 review R1-2: a form the audit cannot classify is a read, never text)."""
+    other use is a bare root (a form the audit cannot classify is a read, never text)."""
     where = csharp_lexer.kind_at(text, start)
     if where in ("comment", "string") or ROOT_ALIAS.search(_line_at(text, start)):
         return []   # text, or an alias's declaration: each USE of the alias is judged where it is (`root_aliases`)
@@ -1394,7 +1393,7 @@ def root_aliases(sources: dict[str, str]) -> list[str]:
     return out
 
 
-#: THE ONE-HOME RULE of the repository's locator (kb/Work PB3814): its `Anchors` list names where a hand-rolled locator
+#: THE ONE-HOME RULE of the repository's locator: its `Anchors` list names where a hand-rolled locator
 #: starts from, and `bypasses_in` refuses each of them (`root_anchors`), so the rule's list is the one list.
 ONE_HOME = "tests/WiseOwl.Cobol.Tests.RepoDrift/TestRepoDriftTests.cs"
 
@@ -1409,7 +1408,7 @@ def root_anchors(repo: Path = REPO) -> tuple[str, ...]:
     return anchors
 
 
-#: ⛔ THE FILE-SYSTEM BYPASSES beyond the one-home rule's anchors (kb/Work PB5230 review R2-2): each reaches the file
+#: ⛔ THE FILE-SYSTEM BYPASSES beyond the one-home rule's anchors: each reaches the file
 #: system around TestRepo and ScratchDirectory, so the audit cannot see what it reads. Each is (kind, pattern over a line).
 BYPASSES = (
     ("an assembly's location", re.compile(r"\bAssembly\w*(?:\(\))?\.(?:Location|CodeBase)\b|\.Assembly\.(?:Location|CodeBase)\b")),
@@ -1435,7 +1434,7 @@ RUNS = ("code", "hole")
 
 
 def bypasses_in(text: str, anchors: tuple[str, ...]) -> list[tuple[int, str]]:
-    """Every statement (line) of `text` that reaches the file system around TestRepo and ScratchDirectory (R2-2): one of
+    """Every statement (line) of `text` that reaches the file system around TestRepo and ScratchDirectory: one of
     the one-home rule's `anchors` (`root_anchors`), an assembly's location, the working directory, an environment variable
     read on a line that forms a
     path (a System.IO path call), or a string LITERAL as the first argument of a System.IO path call (a rooted literal is
@@ -1524,7 +1523,7 @@ def reads_in(text: str, top_dirs: list[str], aliases: list[str] | tuple[str, ...
         s = m.group(1)
         interpolated = text[max(0, m.start() - 2):m.start()].endswith("$") or text[max(0, m.start() - 2):m.start()] == "$@"
         if interpolated and "{" in s:
-            # An interpolated string's literal head, up to its first hole, is the directory it reads within (R1-1).
+            # An interpolated string's literal head, up to its first hole, is the directory it reads within.
             head = s.split("{", 1)[0]
             if lit is not None and lit.match(head):
                 found.append((line_of(m.start()), head if head.endswith("/") else head.rpartition("/")[0] + "/"))
@@ -1537,7 +1536,7 @@ def reads_in(text: str, top_dirs: list[str], aliases: list[str] | tuple[str, ...
         # A sweep of the tracked tree reads every path its scope's `Under` prefixes hold (TreeScope.Holds compares
         # ordinally, so "tests" holds tests/ and any sibling spelled "tests…"): a prefix ending in `/` is that directory;
         # any other is the directory that holds its last segment, and a prefix at the top ("tests", "") is the whole tree,
-        # a bare root reference (kb/Work PB5230 review R1-3).
+        # a bare root reference.
         for prefix in re.findall(r'"([^"]*)"', m.group(1)):
             found.append((line_of(m.start()), prefix if prefix.endswith("/")
                           else (prefix.rpartition("/")[0] + "/" if "/" in prefix else "")))
@@ -1545,7 +1544,7 @@ def reads_in(text: str, top_dirs: list[str], aliases: list[str] | tuple[str, ...
 
 
 def _resolved(read: str) -> str:
-    """A read with its `.` and `..` segments resolved (review R2-1: `TestRepo.Src("..", "tests", "d")` reads `tests/d`, which
+    """A read with its `.` and `..` segments resolved (`TestRepo.Src("..", "tests", "d")` reads `tests/d`, which
     is judged there, not dropped as a path no file has). A read that climbs above the repository keeps a leading `../`
     (refused by name in `scan`); one that resolves to the repository itself is a bare root ("")."""
     if not read or not any(s in (".", "..") for s in read.rstrip("/").split("/")):
@@ -1582,7 +1581,7 @@ class Scan:
     spell that the inputs do not cover, as `<file>:<line>: <read>`. `roots`: the bare repository-root references no
     statement judgment covers (`TestRepo.Root` or an alias of it used in a form `_root_use` cannot resolve, `At()` with no
     literal segment, a top-level TreeScope prefix), as `<file>:<line>: <statement>`: a finding in a narrowly declared
-    target (`findings_of`), counted in a broad one (kb/Work PB5230 review R1-1). `through`: each read that is the program
+    target (`findings_of`), counted in a broad one. `through`: each read that is the program
     of a target this one depends on (`<file>:<line>: <read>`), the run a host makes only when no gate handed it the
     dependency's output; it belongs to that target. `handed`: each dependency's environment variable the sources spell
     (`GeneratedTarget.env`). `used`: the hand judgments (`judged` keys) a read or root of these sources matched; a judgment
@@ -1618,7 +1617,7 @@ def scan(repo: Path, target: TestTarget, top_dirs: list[str], tracked: tuple[set
          cls: lane_classification.Classification = lane_classification.CLASSIFICATION,
          dependencies: tuple[GeneratedTarget, ...] = (), *, anchors: tuple[str, ...]) -> Scan:
     """Read `target`'s sources once and return every half of its audit. The tree's top directories and tracked paths
-    are the caller's, computed once for every target (kb/Work PB5218 review R1-1: per-file recomputation cost ~60 s).
+    are the caller's, computed once for every target (per-file recomputation would cost ~60 s).
     `dependencies`: the generated targets it depends on, whose PROGRAM a source may name (a read reached through the
     dependency) and whose ENVIRONMENT VARIABLE its sources must spell. `anchors`: the one-home rule's base-directory
     anchors (`root_anchors`, read once by the caller)."""
@@ -1636,14 +1635,14 @@ def scan(repo: Path, target: TestTarget, top_dirs: list[str], tracked: tuple[set
     aliases = root_aliases(sources)
     for rel, text in sources.items():
         lines = text.split("\n")
-        # THE ONE HAND-OFF SITE of a dependency (kb/Work PB5231 R1-2): the source that names its variable AND the mark it
+        # THE ONE HAND-OFF SITE of a dependency: the source that names its variable AND the mark it
         # records when it had to generate its own (`GeneratedTarget.own_mark`, which the gate turns RED).
         site = {d.name for d in dependencies if f'"{d.env}"' in text and f'"{d.own_mark}"' in text}
         handed |= {d.env for d in dependencies if d.name in site}
         for line, read in reads_in(text, top_dirs, aliases):
             if read == "":
                 # A bare root is judged by hand only STATEMENT by statement: `<file>|<its line, trimmed>`, so a new root
-                # in the same file is never covered by an old judgment (kb/Work PB5230 review R1-1).
+                # in the same file is never covered by an old judgment.
                 key = f"{rel}|{lines[line - 1].strip()}"
                 if key in judged:
                     used.add(key)
@@ -1660,7 +1659,7 @@ def scan(repo: Path, target: TestTarget, top_dirs: list[str], tracked: tuple[set
             if known is None:
                 # ⛔ A read that names no tracked path is DROPPED only when it is provably not an input: a build output (a
                 # `bin` or `obj` segment) or a path git ignores (`ignored`, one `git check-ignore` for the whole scan).
-                # Anything else, a typo, a stale path or a file that does not exist yet, is reported (review R2-1).
+                # Anything else, a typo, a stale path or a file that does not exist yet, is reported.
                 if not _build_output(read):
                     untracked.append((rel, line, read))
                 continue
@@ -1671,13 +1670,13 @@ def scan(repo: Path, target: TestTarget, top_dirs: list[str], tracked: tuple[set
             if read in programs and programs[read].name in site:
                 through.add(f"{rel}:{line}: {read}")
             elif read in programs:
-                # ⛔ Anywhere else, running or reading the dependency's program reads everything it reads (kb/Work PB5231
-                # R1-2: a test running `generate.py --check` reads the inventory), none of it in this target's key.
+                # ⛔ Anywhere else, running or reading the dependency's program reads everything it reads
+                # (a test running `generate.py --check` reads the inventory), none of it in this target's key.
                 bad.add(f"{rel}:{line}: {read} (the program of {programs[read].name}, outside its one hand-off site: "
                         f"this reads every input of {programs[read].name}, and none is in this target's key)")
             elif not target.covers(read, cls):
                 bad.add(f"{rel}:{line}: {read}")
-        # The file system reached around TestRepo and ScratchDirectory (review R2-2), judged statement by statement.
+        # The file system reached around TestRepo and ScratchDirectory, judged statement by statement.
         for line, kind in bypasses_in(text, anchors):
             key = f"{rel}|{lines[line - 1].strip()}"
             if key in judged:
@@ -1758,8 +1757,8 @@ def findings_of(targets: Mapping[str, Target], scans: Mapping[str, Scan]) -> lis
     for name, sc in scans.items():
         findings += [f"{name}: {b}" for b in sc.undeclared]
         # ⛔ A target declared narrowly (no `@population-inputs`) cannot cover a read it cannot resolve: an unresolved
-        # root there is a finding naming its file and line, never a count (owner 2026-11-10: "If it cannot be resolved,
-        # there is a problem/bug"; kb/Work PB5230 review R1-1).
+        # root there is a finding naming its file and line, never a count (an
+        # unresolvable root is a problem to fix).
         if not targets[name].broad:
             findings += [f"{name}: {r}  (an unresolved repository-root read: spell its path, declare its directory with "
                          "TestRepo.Within, or judge the statement by hand with its reason)" for r in sc.roots]
@@ -1836,7 +1835,7 @@ def transport_arms(root: Path, arm) -> None:
     stale = _git(host.path, "push", "--quiet", f"--force-with-lease={STORE_REF}:{first}", "origin",
                  f"{write_records(host.path, {})}:{STORE_REF}", check=False)
     again = publish(host.path, other, "origin", now, say=said.append)
-    # a lost lease INSIDE publish (review R1-3): another publisher lands between this call's read and its push
+    # a lost lease INSIDE publish: another publisher lands between this call's read and its push
     k3, k4 = "3" * 64, "4" * 64
     mine, racer = Store(root / "t-store-mine"), Store(root / "t-store-racer")
     for st, kk in ((mine, k3), (racer, k4)):
@@ -1980,7 +1979,7 @@ def self_test() -> int:
             clean == () and planted_bad == ("tests/C/U.cs:3: tests/version-matrix/inventory/",)
             and "tests/_shared/Helper.cs:1: docs/rearchitecture/x.json" in through_shared, f"{clean} {planted_bad} {through_shared}")
 
-        # a listing pattern matches as the test's .NET listing does: case-insensitive (review R1-2)
+        # a listing pattern matches as the test's .NET listing does: case-insensitive
         guards = test("conformance", "tests/C/", ("scripts/guard*.sh",), ())
         cased = [guards.matches(p) for p in ("scripts/guard-a.sh", "scripts/Guard-legacy.sh", "scripts/guard-x.SH",
                                              "scripts/sub/guard-a.sh", "scripts/other.sh")]
@@ -2322,7 +2321,7 @@ def self_test() -> int:
             "are found", [n for n, _ in vb] == [2] and vr == [(3, "")], f"{vb} {vr}")
         # The lexer's own arms (every literal form, as `kind_at` reports it) are scripts/selftests/csharp_lexer/test_lexer.py.
 
-        # THE PREFLIGHT'S DRIFT RULE (kb/Work PB5872): a planted project, weights file and budget.
+        # THE PREFLIGHT'S DRIFT RULE: a planted project, weights file and budget.
         pre = root / "preflight"
         (pre / "tests" / "N.Tests.P").mkdir(parents=True)
         (pre / "tests" / "N.Tests.P" / "Pins.cs").write_text(

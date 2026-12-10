@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ <c>CobolIntrinsics.InverseTwoPiDigits</c> is the ONE wide datum behind SIN / COS / TAN of an exact argument
-/// (kb/Work PB999, PB1041): the runtime reduces to a quadrant and residue on the Int128 fixed point by reading
+/// ⛔ <c>CobolIntrinsics.InverseTwoPiDigits</c> is the ONE wide datum behind SIN / COS / TAN of an exact argument:
+/// the runtime reduces to a quadrant and residue on the Int128 fixed point by reading
 /// limbs of this digit string (DESIGN §1.2 invariant 2 keeps <c>BigInteger</c> out of the runtime), so a
 /// wrong digit is a wrong sine for every argument whose reduction reads it. The constant is re-derived here
 /// independently — 1/(2π) by Machin's formula over a <c>BigInteger</c> fixed point, a test-only type — and its

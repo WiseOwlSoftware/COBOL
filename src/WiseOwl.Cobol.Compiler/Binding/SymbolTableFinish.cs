@@ -36,7 +36,7 @@ internal static class SymbolTableFinish
         bool names)
     {
         var into = new SymbolTableWriter(entries);
-        // Every data entry's offset is read from its record's one walk (kb/Work PB6686), never walked again per entry.
+        // Every data entry's offset is read from its record's one walk, never walked again per entry.
         var offsets = new RecordOffsets();
         var elements = new List<List<(SymbolPosition At, Action Declare)>>();
         foreach (var unit in units)
@@ -212,7 +212,7 @@ internal static class SymbolTableFinish
 
     /// <summary>The listed .NET type of an index-name's cell (DESIGN-listing.md section 6.6): the <c>long</c> the record struct
     /// and a method declare every INDEXED BY cell as (<c>IndexDeclaration.Cell</c>). It was spelled through a second, test-only
-    /// derivation of the carrier type off <see cref="StorageForm"/>, deleted with it (kb/Work PB3255).</summary>
+    /// derivation of the carrier type off <see cref="StorageForm"/>, deleted with it.</summary>
     private const string IndexCellNativeType = "long";
 
     private static SymbolPosition PositionOf(WiseOwl.Cobol.Editions.DiagnosticCursor at) => new(at.Line, at.Column);

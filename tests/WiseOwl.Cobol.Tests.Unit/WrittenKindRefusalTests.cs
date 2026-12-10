@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE KIND WRITTEN, AGAINST THE KINDS THE PARSE EXPECTS THERE (kb/Work PB3428, PB3861): <c>CobolErrorStrategy</c>
+/// ⛔ THE KIND WRITTEN, AGAINST THE KINDS THE PARSE EXPECTS THERE: <c>CobolErrorStrategy</c>
 /// hint 0i, worded by <c>AdmittedKinds</c>. A context word a text predicate refuses inside a clause it has entered
 /// (MEMORY SIZE's unit, DYNAMIC LENGTH's SHORT and PREFIXED), an operand left out (SEGMENT-LIMIT's integer, MOVE's TO), a
 /// literal of a category the position does not take (SET IX TO "A", whose Format 1 takes a numeric literal or ZERO,
@@ -75,7 +75,7 @@ public sealed class WrittenKindRefusalTests
         + "only a numeric literal or the figurative constant ZERO is expected at this position")]
     [InlineData("call-returning-literal", 2023, Table + "       PROCEDURE DIVISION.\n           CALL \"P\" RETURNING 5.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: no literal is expected at this position")]
-    // ⛔ A RESERVED WORD WHERE AN OPERAND IS DUE (kb/Work PB4301, PB4426): the TIMES of `OCCURS 0 TO TIMES` stands where
+    // ⛔ A RESERVED WORD WHERE AN OPERAND IS DUE: the TIMES of `OCCURS 0 TO TIMES` stands where
     // integer-2 is due (ISO §2023:13.18.38.2), so the element before it is incomplete and the position's own operand is named;
     // the user-defined words are one element (the context words cobolWord also takes are spellings of it). The WHEN of
     // `DISPLAY WHEN OTHER` is the same fault for DISPLAY's operand (§2023:14.9.11.2).
@@ -85,7 +85,7 @@ public sealed class WrittenKindRefusalTests
         "COBOL5506: cannot parse construct near 'TIMES'. The word TIMES is not expected here: expected a user-defined word or an "
         + "integer literal (ISO §2023:5.2.1).")]
     // At COBOL-85 the word the position takes is a constant-name (§2023:13.10.3 SR2: "constant-name-1 may be used anywhere that a
-    // format specifies a literal"), and the constant entry is COBOL-2002's, so only the literal is named (kb/Work PB4435).
+    // format specifies a literal"), and the constant entry is COBOL-2002's, so only the literal is named.
     [InlineData("occurs-to-without-integer-2-85", 85,
         "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-E PIC 9(3).\n       01 W-G.\n"
         + "          05 W-C PIC 9(3) OCCURS 0 TO TIMES DEPENDING ON W-E.\n" + Proc,
@@ -108,7 +108,7 @@ public sealed class WrittenKindRefusalTests
     [InlineData("reserved-word-after-a-whole-argument", 2023,
         Table + "       PROCEDURE DIVISION.\n           MOVE FUNCTION NUMVAL(W-X FROM 1 FOR 4) TO W-N.\n           STOP RUN.\n",
         "COBOL0001: cannot parse construct near 'FROM'")]
-    // ⛔ A VERB SHARED WITH ANOTHER CLAUSE IS NO STATEMENT POSITION (kb/Work PB4201). DISPLAY is a statement's opening word
+    // ⛔ A VERB SHARED WITH ANOTHER CLAUSE IS NO STATEMENT POSITION. DISPLAY is a statement's opening word
     // AND a USAGE keyword, so the one-token overlap made `USAGE 5` an "open" position and left it the bare COBOL0001; the
     // usage keywords the edition has (ISO §2023:13.18.60.2: [USAGE IS] followed by the usage) are named instead, the 2002
     // words (BIT, NATIONAL, OBJECT, ...) from 2002 and the 2014 floating-point words from 2014.
@@ -116,7 +116,7 @@ public sealed class WrittenKindRefusalTests
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: expected BINARY, COMP, COMP-1, COMP-2, COMP-3, "
         + "COMP-4, COMP-5, COMPUTATIONAL, COMPUTATIONAL-1, COMPUTATIONAL-2, COMPUTATIONAL-3, COMPUTATIONAL-4, "
         + "COMPUTATIONAL-5, DISPLAY, INDEX, PACKED-DECIMAL or POINTER (§1985:IV.2.1).")]
-    // ⛔ AN OPTIONAL WORD IS NOT AN ALTERNATIVE (kb/Work PB4225). The IS of [USAGE IS] is not a usage: the word that
+    // ⛔ AN OPTIONAL WORD IS NOT AN ALTERNATIVE. The IS of [USAGE IS] is not a usage: the word that
     // changes nothing about what follows it (ISO §2023:8.3.2.4.3) is left out of the list at every edition.
     [InlineData("usage-literal-2002", 2002, "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X USAGE 5.\n" + Proc,
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: expected BINARY, BINARY-CHAR, BINARY-DOUBLE, "
@@ -135,7 +135,7 @@ public sealed class WrittenKindRefusalTests
         + "COMPUTATIONAL-2, COMPUTATIONAL-3, COMPUTATIONAL-4, COMPUTATIONAL-5, DISPLAY, FLOAT-BINARY-128, FLOAT-BINARY-32, "
         + "FLOAT-BINARY-64, FLOAT-DECIMAL-16, FLOAT-DECIMAL-34, FLOAT-EXTENDED, FLOAT-LONG, FLOAT-SHORT, FUNCTION-POINTER, "
         + "INDEX, MESSAGE-TAG, NATIONAL, OBJECT, PACKED-DECIMAL, POINTER or PROGRAM-POINTER (ISO §2023:5.2.1).")]
-    // ⛔ A LITERAL OR A USER-DEFINED WORD WHERE A STATEMENT MUST BEGIN (kb/Work PB4224). A statement may begin at the
+    // ⛔ A LITERAL OR A USER-DEFINED WORD WHERE A STATEMENT MUST BEGIN. A statement may begin at the
     // position, and a statement begins with the first word of its statement name (ISO §2023:14.5.3.1; Table 12 of §2023:14.5.1), which
     // a literal (a figurative constant included, §2023:8.3.3.1, the `ALL literal-1` format of §2023:8.3.3.6.2 too) or a user-defined
     // word is not. The sentence lists no expected word (review R1-1): a position that follows an operand also takes what
@@ -176,7 +176,7 @@ public sealed class WrittenKindRefusalTests
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral85)]
     [InlineData("user-word-after-then", 2023, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 THEN FOO END-IF.\n           STOP RUN.\n",
         "COBOL5506: unexpected 'FOO'. The word 'FOO' is not expected here: " + AStatementIsNoWord)]
-    // ⛔ A LITERAL WHERE THE NEXT SENTENCE BEGINS (kb/Work PB4425): the period ends the sentence (ISO §2023:14.5.1), so the
+    // ⛔ A LITERAL WHERE THE NEXT SENTENCE BEGINS: the period ends the sentence (ISO §2023:14.5.1), so the
     // next one may begin at the literal, wherever the period stood: after a sentence, an END-IF, a paragraph header, a
     // section header, the division header. The parser itself has left the procedure division by then.
     [InlineData("literal-after-a-sentence", 2023, Table + "       PROCEDURE DIVISION.\n           DISPLAY \"A\". \"B\".\n           STOP RUN.\n",
@@ -188,7 +188,7 @@ public sealed class WrittenKindRefusalTests
     [InlineData("literal-after-end-if", 2023, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 DISPLAY \"A\" END-IF. \"B\".\n           STOP RUN.\n",
         "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral)]
     // The figurative constant begins a sentence that goes on (`SPACES DISPLAY "A".`): written alone with its period,
-    // `SPACES.` is a paragraph header naming a reserved word, COBOL0901 (kb/Work PB4284).
+    // `SPACES.` is a paragraph header naming a reserved word, COBOL0901.
     [InlineData("figurative-after-a-paragraph-header", 2014, Table + "       PROCEDURE DIVISION.\n       P1.\n           SPACES DISPLAY \"A\".\n           STOP RUN.\n",
         "COBOL5506: unexpected 'SPACES'. The word SPACES is not expected here: " + AStatementIsNoLiteral)]
     [InlineData("literal-after-a-section-header", 2002, Table + "       PROCEDURE DIVISION.\n       S1 SECTION.\n       P1.\n           DISPLAY \"A\".\n"
@@ -221,7 +221,7 @@ public sealed class WrittenKindRefusalTests
         + "       H-PARA.\n           DISPLAY \"H\".\n       END DECLARATIVES.\n       MAIN-SECT SECTION.\n       MAIN.\n"
         + "           STOP RUN.\n";
 
-    /// <summary>⛔ THE WORDS NAMED ARE THE ONES THE TARGETED EDITION HAS (kb/Work PB4174). The parse is the superset of
+    /// <summary>⛔ THE WORDS NAMED ARE THE ONES THE TARGETED EDITION HAS. The parse is the superset of
     /// the four editions, so its expected set holds words ISO §2023:8.9 has not reserved at the edition — and §2023:8.3.2.1 SR1
     /// ("Reserved words shall not be used as user-defined words or system-names") makes such a word a user-defined
     /// one there. The 2002 boolean operators B-AND, B-OR and B-XOR, the 2023 shift operators (Annex E.2 3), PROTOTYPE
@@ -239,7 +239,7 @@ public sealed class WrittenKindRefusalTests
         "expected COMMON or INITIAL (§1985:IV.2.1)", "PROTOTYPE")]   // RECURSIVE is in the 2002 list of §2002:8.10, PROTOTYPE a 2002 §2002:8.9 word
     [InlineData("program-id-attribute-2002", 2002, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB4174G IS GLOBAL.\n" + Proc,
         "expected COMMON, INITIAL, PROTOTYPE or RECURSIVE (ISO §2023:5.2.1)", null)]
-    [InlineData("use-85", 85, UseDeclarative, "expected AFTER, BEFORE, DEBUGGING, ERROR, EXCEPTION", "EC, EO")]   // USE [FOR] DEBUGGING: FOR is an optional word (kb/Work PB4919)
+    [InlineData("use-85", 85, UseDeclarative, "expected AFTER, BEFORE, DEBUGGING, ERROR, EXCEPTION", "EC, EO")]   // USE [FOR] DEBUGGING: FOR is an optional word
     [InlineData("use-2002", 2002, UseDeclarative, "expected AFTER, BEFORE, DEBUGGING, EC, EO, ERROR, EXCEPTION", null)]
     // The §2023:8.10 context-sensitive words follow the same rule, from the edition of their first listing
     // (ContextSensitiveWordEntry.Introduced): STANDARD-BINARY and STANDARD-DECIMAL are 2014's, NATIVE and STANDARD 2002's
@@ -307,8 +307,8 @@ public sealed class WrittenKindRefusalTests
     [InlineData("level-number-before-its-fd", 2023, "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n"
         + "       FILE-CONTROL.\n           SELECT F ASSIGN TO \"pb3428u.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n"
         + "       01 W-LOOSE PIC X(5).\n       FD F.\n       01 R PIC X(5).\n" + Proc, "COBOL0001")]
-    // ROUNDED MODE IS is a 2014 phrase, so below 2014 no mode name is a keyword and the position has nothing to name
-    // (kb/Work PB4174): the bare COBOL0001, never the 2014 names sent to a COBOL-85 or 2002 reader.
+    // ROUNDED MODE IS is a 2014 phrase, so below 2014 no mode name is a keyword and the position has nothing to name:
+    // the bare COBOL0001, never the 2014 names sent to a COBOL-85 or 2002 reader.
     [InlineData("rounded-mode-85", 85, RoundedMode, "COBOL0001")]
     [InlineData("rounded-mode-2002", 2002, RoundedMode, "COBOL0001")]
     public void APositionTheArmDoesNotName_KeepsItsDiagnosis(string name, int edition, string body, string code)
@@ -338,7 +338,7 @@ public sealed class WrittenKindRefusalTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ EVERY WHOLE-LITERAL TOKEN HAS ITS §2023:8.3.3.1 CATEGORY (kb/Work PB3861). The refusal names a literal by
+    /// <summary>⛔ EVERY WHOLE-LITERAL TOKEN HAS ITS §2023:8.3.3.1 CATEGORY. The refusal names a literal by
     /// <see cref="LiteralTokens.CategoryOf"/>; a literal token the grammar gains tomorrow (FIRST(residueLiteral) and the
     /// unsigned integer, read from the ATN) is red here until it is named there.</summary>
     [Fact]

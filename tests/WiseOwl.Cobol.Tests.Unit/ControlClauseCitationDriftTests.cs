@@ -82,7 +82,7 @@ public sealed class ControlClauseCitationDriftTests
         Assert.DoesNotContain("violates no CONTROL syntax rule at all", emitter);
         Assert.Contains("§2023:13.18.60.3 SR10", binder);
         Assert.Contains("§2023:8.4.5", binder);
-        // The FLOAT limb is no longer a loud (kb/Work PB1234): no §2023:13.18.16.3 rule excludes a floating-point
+        // The FLOAT limb is no longer a loud: no §2023:13.18.16.3 rule excludes a floating-point
         // data-name-1, so the emitter gives it the prior-control channel GR3/GR4 require — the item's bit pattern
         // on its own carrier. The old loud message must not come back, and the float arm must stay present.
         Assert.DoesNotContain("no prior-control RESTORE channel", emitter);

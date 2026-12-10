@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// split is gone). The pre-existing static facades (<see cref="ProgramRegistry"/>, <see cref="ExceptionState"/>,
 /// <see cref="CobolFile"/>, <see cref="CobolModule"/>, <see cref="ExternalStore"/>) remain the emitted surface
 /// as thin delegators over <see cref="Current"/>, so generated code is byte-stable pre-G8. <b>A new run unit is a
-/// NEW <see cref="RunUnit"/> object, on every path</b> (kb/Work PB1069): the emitted driver's
+/// NEW <see cref="RunUnit"/> object, on every path</b>: the emitted driver's
 /// <c>ProgramRegistry.Reset()</c> is <see cref="Begin"/>, and a host's <see cref="Run"/> constructs one too — so no
 /// member can be forgotten by a hand-written reset list (the switch, locale and report-flow state all were, and
 /// survived into the next run unit a host began in the same process). The §2023:14.6.11 implicit CloseAll and the
@@ -64,10 +64,10 @@ public sealed class RunUnit
     {
         Files.Owing = NoteOwing;
         Messaging = new MessagingPeer(() => MessagingSettings);
-        Exceptions = new ExceptionEngine(Modules);   // the staged-RAISING slot names its activation (kb/Work PB892)
+        Exceptions = new ExceptionEngine(Modules);   // the staged-RAISING slot names its activation
         Programs = new ProgramTable(this);
         Transactions = new TransactionControl(Files, Modules, SortFiles, Exceptions);
-        // ⛔ No setting is read here (kb/Work PB5918): an unreadable one stops the run, and no activation boundary encloses
+        // ⛔ No setting is read here: an unreadable one stops the run, and no activation boundary encloses
         // a constructor, so the stop would escape as a raw CLR exception. CollationRuntime.Initialize runs at the
         // boundaries (ProgramTable.RunOnThisThread, CallFromHost); the other settings are read at their first use.
     }
@@ -144,7 +144,7 @@ public sealed class RunUnit
     /// triggers fire, and the emitted <c>__RunDebug</c> helper reads it at each trigger. Unless a host sets it, its value
     /// is the environment variable <see cref="DebugSwitchVariable"/>, read at its first use in the run unit: <c>OFF</c>
     /// takes the facility away from a program built WITH DEBUGGING MODE, and <c>ON</c>, empty or unset gives it (the
-    /// CCVS posture), so a user of a built program turns it either way with no recompilation (kb/Work PB4997). A value
+    /// CCVS posture), so a user of a built program turns it either way with no recompilation. A value
     /// that is neither stops the run (an input the runtime cannot resolve; kb/Work PB5839's rule for the clock pin).
     /// HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
     [GeneratedCodeCallable]
@@ -199,7 +199,7 @@ public sealed class RunUnit
     /// implementor defines which resources are checked (Annex A.1 item 102; docs/CONFORMANCE.md DOC-A.1-102), and this is
     /// it: the class's type initialization, which the first reference to its factory object triggers, completes. A class
     /// whose type initializer throws is a class whose method cannot be executed, so it is EC-OO-METHOD here — never the
-    /// raw <see cref="TypeInitializationException"/> the CLR would hand an unchecked program (kb/Work PB1422). The CLR
+    /// raw <see cref="TypeInitializationException"/> the CLR would hand an unchecked program. The CLR
     /// remembers the failure, so every later reference to that class raises it again.</para></summary>
     [GeneratedCodeCallable]
     public T FactoryObject<T>() where T : CobolObject, new()
@@ -233,7 +233,7 @@ public sealed class RunUnit
             $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
             + $"({failure.InnerException?.GetType().Name ?? failure.GetType().Name}; ISO §2023:14.9.23.4 GR7b)");
 
-    /// <summary>The static-storage resets this run unit has ADOPTED, in adoption order (kb/Work PB1069). Static data
+    /// <summary>The static-storage resets this run unit has ADOPTED, in adoption order. Static data
     /// — a RECURSIVE program's or a function's WORKING-STORAGE (§2023:13.5.4 GR1) and a class's METHOD WORKING-STORAGE (OO
     /// deep-dive D3) — is a C# static on its generated type, so it is the ONE kind of run-unit state that a new
     /// <see cref="RunUnit"/> object cannot make fresh by construction. The set is keyed by the reset delegate (two
@@ -264,11 +264,11 @@ public sealed class RunUnit
     /// static field refers to it, and everything else the run unit owned is released with this object.
     /// <para>The storage is released even when a close failed: item 2's closes run "even when an error occurs", and
     /// <see cref="IO.FileRegistry.CloseAll"/> rethrows a failure no I-O status describes only after every file is
-    /// closed, so the rest of the epilogue must not hang on it either (kb/Work PB603).</para></summary>
+    /// closed, so the rest of the epilogue must not hang on it either.</para></summary>
     public void Terminate()
     {
         lock (_openRunUnits) _openRunUnits.Remove(this);
-        IoStatusTrace.End(Exceptions);   // the I-O status trace's last event (kb/Work PB6883)
+        IoStatusTrace.End(Exceptions);   // the I-O status trace's last event
         try
         {
             // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user
@@ -303,7 +303,7 @@ public sealed class RunUnit
 
     /// <summary>⛔ Whether this run unit is ending ABNORMALLY (§2023:14.6.12): any exception but STOP RUN's unwind leaving its
     /// outermost boundary — a fatal exception condition, a CALL/CANCEL fatal, or a runtime failure no condition names.
-    /// <see cref="Terminate"/> reads it to choose §2023:9.1.18.5's rollback over its commit (kb/Work PB3337).</summary>
+    /// <see cref="Terminate"/> reads it to choose §2023:9.1.18.5's rollback over its commit.</summary>
     internal bool EndedAbnormally { get; private set; }
 
     /// <summary>The exception FILTER every run-unit boundary runs over the exception leaving it (it never catches: false):
@@ -335,8 +335,8 @@ public sealed class RunUnit
     /// never two).
     /// <para>The host exit code is a 32-bit integer, so the entry boundary CLAMPS the status to that range through the one
     /// saturating narrowing (<see cref="CobolNum.Position32"/>), never wraps it: a bare <c>(int)</c> turned
-    /// <c>STOP RUN WITH ERROR STATUS 4294967296</c> into exit 0 — a NORMAL termination for an ERROR phrase
-    /// (kb/Work PB1178). docs/CONFORMANCE.md item 192 documents the range (and a POSIX host's own low-8-bit
+    /// <c>STOP RUN WITH ERROR STATUS 4294967296</c> into exit 0 — a NORMAL termination for an ERROR phrase.
+    /// docs/CONFORMANCE.md item 192 documents the range (and a POSIX host's own low-8-bit
     /// report).</para></summary>
     public long ExitStatus
     {
@@ -344,7 +344,7 @@ public sealed class RunUnit
         set => _exitStatus = value;
     }
 
-    // ── Process exit (kb/Work PB4946) ────────────────────────────────────────────────────────────────────────
+    // ── Process exit ────────────────────────────────────────────────────────────────────────
 
     /// <summary>The run units that have opened a file and not yet ended. A run unit ends at its own boundary
     /// (<see cref="Run"/>, <see cref="ProgramTable.RunMain"/>, <see cref="EndForHost"/>); the AMBIENT run unit that a host's
@@ -411,7 +411,7 @@ public sealed class RunUnit
     /// ambient one, a NEW ambient run unit in its place, so the host's next activation begins a run unit that inherits
     /// nothing (kb/Work PB1069: a new run unit is a new object) while the host process continues. The termination status
     /// travels in the <see cref="RunUnitEndedException"/> the boundary throws, and the new run unit's own
-    /// <see cref="ExitStatus"/> starts at 0; neither touches the host process's exit code (kb/Work PB3163).</summary>
+    /// <see cref="ExitStatus"/> starts at 0; neither touches the host process's exit code.</summary>
     internal void EndForHost()
     {
         Terminate();
@@ -436,7 +436,7 @@ public sealed class RunUnit
 
     /// <summary>A new run unit that follows <paramref name="prior"/> (null = none): fresh state, the prior's
     /// <see cref="HostConfiguration"/>. Its termination status is its own (0): the previous run unit's STOP RUN status is
-    /// not inherited, and no process-wide cell is touched (kb/Work PB3163).</summary>
+    /// not inherited, and no process-wide cell is touched.</summary>
     private static RunUnit StartAfter(RunUnit? prior, bool serve)
     {
         var ru = new RunUnit();

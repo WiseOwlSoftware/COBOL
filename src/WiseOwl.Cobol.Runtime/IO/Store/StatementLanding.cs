@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE ONE SHAPE OF A TREE A STATEMENT EDITED, WITH THE META ROOT IT SETS (kb/Work PB6611): <see cref="PrimeRoot"/>
+/// <summary>⛔ THE ONE SHAPE OF A TREE A STATEMENT EDITED, WITH THE META ROOT IT SETS: <see cref="PrimeRoot"/>
 /// for the prime (relative: record-number) tree, an alternate key's index for its tree. A changing statement's edit
 /// (<see cref="Edit"/>) and a ROLLBACK's restored trees (<see cref="IRestoringTrees.Edited"/>) both list their trees so,
 /// <see cref="StatementLanding.Flush"/> flushes every such list, and <see cref="PageStatement.SetRoot"/> is the one reader
@@ -72,7 +72,7 @@ internal static class StatementLanding
         return completed == StoreStatus.Ok ? StoreStatus.PermanentError : completed;
     }
 
-    /// <summary>⛔ THE ONE FLUSH OF A STATEMENT'S EDITED TREES (kb/Work PB6611): each of <paramref name="trees"/> flushed into
+    /// <summary>⛔ THE ONE FLUSH OF A STATEMENT'S EDITED TREES: each of <paramref name="trees"/> flushed into
     /// <paramref name="statement"/> in order and its meta root set (<see cref="PageStatement.SetRoot"/>); after the first refused
     /// flush every later tree's pending edit is discarded, and that refusal is the answer. <see cref="Complete"/>, a COMMIT's
     /// retirement or reversal (<c>StorePromotion.Retire</c>) and a ROLLBACK (<c>KeyedStore.RollBack</c>) flush through it.</summary>

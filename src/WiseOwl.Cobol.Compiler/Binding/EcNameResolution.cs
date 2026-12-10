@@ -33,26 +33,26 @@ internal static class EcNameResolution
     /// <para>⛔ <paramref name="level3"/> is the RAISING SITE, not a bool, because the rule it enforces has a
     /// DIFFERENT ordinal in each of the three statements that reach here (EXIT §2023:14.9.14.3 SR3 · GOBACK
     /// §2023:14.9.18.3 SR2 · RAISE §2023:14.9.29.3 SR1) and this one message prints it — see <see cref="EcRaiseSite"/>
-    /// (kb/Work PB388).</para></summary>
+    ///.</para></summary>
     public static bool TryResolve(EditionContext edition, string raw, string where, out EcInfo info,
         EcRaiseSite? level3 = null)
     {
         // The SR2 rule itself (is it a name, does the edition have it) is ExceptionNameRule's — the front end's
         // >>TURN stage asks the same two questions, and an omitted conditional-compilation branch never reaches
-        // this binder (kb/Work PB2740).
+        // this binder.
         if (!ExceptionNameRule.TryGet(raw, where, out info, out var unknown))
         {
             edition.Error(unknown.Descriptor, unknown.Message);
             return false;
         }
         // The EC-LOCALE family (Annex A.4.9 item 1) WAS refused here by name while the locale module was documented
-        // non-support (kb/Work PB100) and is LEGAL again since kb/Work PB64 T1 adopted the module: EC-LOCALE-MISSING,
+        // non-support and is LEGAL again since kb/Work PB64 T1 adopted the module: EC-LOCALE-MISSING,
         // EC-LOCALE-INVALID-PTR and EC-LOCALE-INCOMPATIBLE now have live raise sites (SET LOCALE §2023:14.9.39.4 GR24 / GR21;
         // the IS LOCALE sequence §2023:8.8.4.2.11), so a program can >>TURN them on, name them in a USE declarative, or match
         // them in a WHEN phrase — as EC-ORDER-NOT-SUPPORTED has been since PB101 T7. Refusing a name whose condition
         // this compiler raises would make the condition unobservable.
         // ⚠ THE EC-SCREEN FAMILY IS THE SAME SHAPE IN THE OTHER DIRECTION and is a row of the declined-facility
-        // table Advise reads (kb/Work PB260): Annex A.4.2 is still Not claimed, those four names have no raise site
+        // table Advise reads: Annex A.4.2 is still Not claimed, those four names have no raise site
         // and no reader, and accepting them made a >>TURN or RAISE compile against a facility that does not exist.
         // When the screen module is ever claimed, delete its row exactly as PB64 T1 deleted this one — one rule.
         if (level3 is { } site && info.Level != 3)
@@ -106,7 +106,7 @@ internal static class EcNameResolution
     /// the run unit can never keep. A.4.1 makes the module's exception conditions optional WITH the module, so
     /// declining the module declines its names.</para>
     /// <para>⛔ EC-SCREEN IS A ROW HERE, and that is the whole point of the table shape. The A.4.2 screen
-    /// wave (kb/Work PB260) landed its own predicate for the same job an hour before this one merged —
+    /// wave landed its own predicate for the same job an hour before this one merged —
     /// two mechanisms for "a declined module's exception-names", which is the anti-pattern
     /// (feedback_one_mechanism_per_job). Folded in as one row, carrying its OWN descriptor: the screen
     /// module is refused under COBOL1707 (its statement surface's code, so the negative witnesses keep
@@ -124,7 +124,7 @@ internal static class EcNameResolution
         // RAISING phrase of the procedure division header, the USE statement, the WHEN phrase of PERFORM,
         // RAISE and the TURN directive. Covers the level-2 EC-SCREEN and all four level-3 names. Its
         // descriptor is the SCREEN STATEMENT code (1707), not 1710: the module owns a code per division
-        // surface and this is its procedure surface (kb/Work PB260).
+        // surface and this is its procedure surface.
         new("EC-SCREEN", DiagnosticCatalog.ScreenStatementUnsupported, "the screen handling module",
             "ISO Annex A.4.2 item 10; §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39", "docs/CONFORMANCE.md §4 item 4"),
     ];
@@ -162,8 +162,8 @@ internal static class EcNameResolution
         // directive). Putting it in the resolution
         // funnel is what makes it cover all of them at once — and the header RAISING partition that calls Advise
         // DIRECTLY (RaisingPhrase.Partition — once two arms, kb/Work PB815) is exactly the arm a per-site check would have missed
-        // (feedback_two_arm_dispatch). This is the shape the EC-LOCALE family had while A.4.9 was declined
-        // (kb/Work PB100), removed when PB64 T1 claimed that module and gave its names real raise sites.
+        // (feedback_two_arm_dispatch). This is the shape the EC-LOCALE family had while A.4.9 was declined,
+        // removed when PB64 T1 claimed that module and gave its names real raise sites.
         if (DeclinedModuleOf(info.Name) is { } declined)
         {
             // The row's descriptor decides under this compile's options, by the ONE rule EditionContext.Declined

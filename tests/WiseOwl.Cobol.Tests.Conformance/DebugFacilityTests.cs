@@ -433,7 +433,7 @@ public sealed class DebugFacilityTests
     /// <summary>A word nothing declares, in either operand arm, is the ONE undefined-reference diagnostic
     /// (COBOL1639, ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"),
     /// which says the program is wrong and tells the user to check the spelling. COBOL1571 says the program is
-    /// right and the compiler incomplete, and it was given for both (kb/Work PB4363). A qualifier under which the
+    /// right and the compiler incomplete, and it was given for both. A qualifier under which the
     /// item is not declared is the same refusal with its own text (§2023:8.4.2.2.3 SR1).</summary>
     [Theory]
     [InlineData("ALL NOSUCH", "'NOSUCH' is not defined")]
@@ -463,7 +463,7 @@ public sealed class DebugFacilityTests
         EditionHarness.AssertNoDiagnostic(diags, "COBOL1639");
     }
 
-    /// <summary>The bare operand that IS a data item is the data-name subject: it compiles (kb/Work PB4810), and the section runs after the
+    /// <summary>The bare operand that IS a data item is the data-name subject: it compiles, and the section runs after the
     /// statement that changes the item (X3.23-1985 USE FOR DEBUGGING general rule 6 c).</summary>
     [Fact]
     public void BareOperandNamingADataItem_At85_IsTheDataNameSubject()
@@ -474,7 +474,7 @@ public sealed class DebugFacilityTests
     }
 
     /// <summary>One USE FOR DEBUGGING declarative (line 17) over a program with an input CD, CM-IN, whose record has the data item
-    /// IN-Q, and a data item T: the cd-name rows of the operand-kind matrix (kb/Work PB4713).</summary>
+    /// IN-Q, and a data item T: the cd-name rows of the operand-kind matrix.</summary>
     private static string CdOperandProgram(string operand) => $"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. DBGCDOPERAND.
@@ -540,7 +540,7 @@ public sealed class DebugFacilityTests
         EditionHarness.AssertNoDiagnostic(diags, "is not defined");
     }
 
-    /// <summary>A data item of the CD's record is a data item like any other: ALL REFERENCES OF IN-Q compiles (kb/Work PB4810).</summary>
+    /// <summary>A data item of the CD's record is a data item like any other: ALL REFERENCES OF IN-Q compiles.</summary>
     [Fact]
     public void AllOperandNamingADataItemOfACdRecord_At85_IsTheDataItemSubject()
     {
@@ -552,7 +552,7 @@ public sealed class DebugFacilityTests
     /// report them, X3.23-1985; CCVS DB201A writes <c>ON B-LEVEL-1 B-LEVEL-2 B-LEVEL-3</c> and <c>ALL REFERENCES OF
     /// AB1 OF A1</c> over OCCURS items), so it is the data item the trigger watches and not a reference
     /// the §2023:8.4.2.3.3 SR5 "shall be subscripted" screen (COBOL2270) judges: the operand is classified by its
-    /// declaration, in both arms (kb/Work PB4363, review round 1), and it compiles (kb/Work PB4810).</summary>
+    /// declaration, in both arms (kb/Work PB4363, review round 1), and it compiles.</summary>
     [Theory]
     [InlineData("ELEM")]
     [InlineData("ALL ELEM")]
@@ -869,7 +869,7 @@ public sealed class DebugFacilityTests
         Assert.Equal(["ALLOCATE BP", "  DB1 BP", "SET ADDRESS OF BQ", "  DB2 BQ", "SET P TO ADDRESS OF AX", "  DB3 AX", "END"], lines);
     }
 
-    /// <summary>A Format-2 table SORT names a WHOLE table and its key data-names without the subscripts of the sorted level (kb/Work PB4855):
+    /// <summary>A Format-2 table SORT names a WHOLE table and its key data-names without the subscripts of the sorted level:
     /// each is an operand the statement explicitly references and whose content it changes (X3.23-1985 USE FOR DEBUGGING general rules 5 and
     /// 6 c), and DEBUG-CONTENTS is "the content of the data item referenced" (rule 24 c): every occurrence of the item under the enclosing
     /// occurrence the statement names, in storage order, after the sort. DEBUG-SUB-1 is that enclosing occurrence (rule 14) and DEBUG-SUB-2,

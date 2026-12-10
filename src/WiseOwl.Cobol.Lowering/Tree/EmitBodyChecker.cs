@@ -189,7 +189,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    /// <summary>⛔ B11 (kb/Work PB6914): C# admits as a statement, and as a <c>for</c>'s step, only an assignment, a call, an increment or decrement, an <c>await</c> and an object
+    /// <summary>⛔ B11: C# admits as a statement, and as a <c>for</c>'s step, only an assignment, a call, an increment or decrement, an <c>await</c> and an object
     /// creation (CS0201 otherwise). The tree's nodes that print as one: a <see cref="Store"/>, a <see cref="Call"/> of an ordinary method or a property's setter (a getter prints
     /// as the bare property, an operator as an operator), a <see cref="New"/>, an <see cref="ObjectInit"/>, and an <see cref="UnconvertedExpr"/>, whose text the checker cannot read.
     /// The tree has no increment, decrement or await node.</summary>
@@ -274,7 +274,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(StringSwitch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.String), "a string switch's value");
-        // B7 (kb/Work PB6906, PB6908): the value is no null literal (CS8119: a switch on null has no type); every section has a case label (CS1513); a constant case is a
+        // B7 (kb/Work PB6906): the value is no null literal (CS8119: a switch on null has no type); every section has a case label (CS1513); a constant case is a
         // non-null string (CS0029; the tree's switch is by ordinal equality) and names one section (CS0152); a guard is a bool (CS0029) and no constant expression of C#
         // (ECMA-334 clause 12.23: `true`, `true && true`, `1 == 1`, `"a" == "a"`), since a guard C# folds to true takes every value and it refuses each later case as
         // unreachable (CS8120; review R1-3). Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
@@ -347,7 +347,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             bool isVoid = EmitTypeText.Is(returns, Primitive.Void);
             if (isVoid && n.Value is not null) Report(n, "a return of a void method has a value");
             else if (!isVoid && n.Value is null) Report(n, $"a return of a method returning {T(returns)} has no value");
-            else if (n.Value is { } value) Same(n, TargetValue(value), returns, "the returned value");
+            else if (n.Value is { } value)
+            {
+                Same(n, TargetValue(value), returns, "the returned value");
+                if (returns is ByRefType && RefReturnProblem(value) is { } problem) Report(n, $"B12: {problem}");
+            }
         }
         else if (n.Value is { } lambdaValue)
         {
@@ -1205,6 +1209,29 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     private static string Static(bool isStatic) => isStatic ? "static " : "";
+
+    /// <summary>B12 (kb/Work PB6902): what is wrong with <paramref name="value"/> as the value a by-reference return hands its caller, or null. A by-reference return is
+    /// <c>ref</c> of a place that outlives the call (C#'s ref-safety rules; a managed pointer to a local or an argument is invalid once its method returns): a static field, a field of an object (an instance of a reference type), a field of a struct place that itself outlives the call, an element of
+    /// an array, or the variable a by-reference call of no by-reference argument returns. A local, a parameter, <c>this</c> and a field of a struct's <c>this</c> end with the
+    /// call, so the node set returns none of them (CS8168, CS8166, CS8170); a value that is no <c>ref</c> of a place is no reference at all (CS8156).</summary>
+    private string? RefReturnProblem(EmitExpr value) =>
+        value is AddressOf { Kind: EmitRefKind.Ref, Place: var place } ? Escapes(place) : $"a by-reference return returns a {value.GetType().Name}, which is no ref of a place";
+
+    private string? Escapes(EmitPlace place) => place switch
+    {
+        FieldPlace { Instance: null } => null,
+        FieldPlace { Instance: AddressOf { Place: var outer } } => Escapes(outer),
+        FieldPlace { Instance: { } instance, Field.Name: var name } => instance.Type is ByRefType || EmitDeclarationChecker.IsValueType(_types, instance.Type)
+            ? $"the field '{name}' of a value of {T(instance.Type)} ends with the call" : null,
+        ElementPlace => null,
+        DerefPlace { ByRef: Call call } when !call.Args.Any(a => a is AddressOf) => null,
+        DerefPlace => "a by-reference return returns the variable of a by-reference value other than a call of no by-reference argument",
+        ThisPlace => "a by-reference return returns this, which ends with the call",
+        LocalPlace l => $"a by-reference return returns the local '{l.Local.Name}', which ends with the call",
+        ParamPlace p => $"a by-reference return returns the parameter '{p.Name}', which ends with the call",
+        CapturedPlace c => $"a by-reference return returns the captured variable '{c.Variable.Name}'",
+        _ => $"a by-reference return returns a {place.GetType().Name}",
+    };
 
     private void Same(EmitNode at, EmitType actual, EmitType expected, string what)
     {

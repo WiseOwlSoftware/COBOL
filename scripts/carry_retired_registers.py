@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """carry_retired_registers.py — CARRY A MERGE'S EDITS OF A RETIRED SINGLE-FILE REGISTER INTO ITS PER-ENTRY FILES
-(kb/Work PB4147, PB4148; the finisher's CONFLICT stop, .claude/skills/workstream/templates/finisher-brief.md).
+(the finisher's CONFLICT stop, .claude/skills/workstream/templates/finisher-brief.md).
 
     python scripts/carry_retired_registers.py [--repo DIR]   # in a merge left in progress (`git merge <ref>`)
     python scripts/carry_retired_registers.py --self-test
 
 WHY. Three registers that landings edited are one file per entry now, so two branches never share a file: WiseOwl's
-refusals (`conformance-suite/wiseowl/diagnostics.json` became `conformance-suite/wiseowl/diagnostics/<test id>.json`, PB4147),
-its compile options (`wiseowl/options.json` became `wiseowl/options/<test id>.json`, PB4147) and the traceability inventory (`tests/version-matrix/traceability-inventory.json` became
-`tests/version-matrix/inventory/<rule-id>.json`, PB4148). A branch on one side of that change that edited the single file
+refusals (`conformance-suite/wiseowl/diagnostics.json` became `conformance-suite/wiseowl/diagnostics/<test id>.json`),
+its compile options (`wiseowl/options.json` became `wiseowl/options/<test id>.json`) and the traceability inventory (`tests/version-matrix/traceability-inventory.json` became
+`tests/version-matrix/inventory/<rule-id>.json`). A branch on one side of that change that edited the single file
 meets, at a merge with the other side, a MODIFY/DELETE conflict (git's DU or UD): one side deleted the file and the other
 changed entries in it, which no merge driver sees. Resolving it is mechanical, so this script does it. The entries the
 editing side changed since the merge base are carried into the per-entry files, three-way, entry by entry, and the single
-file takes its deletion. PB4148's own landing met it first (four refusals and six inventory rows main had changed), and
-this script, replayed on that merge, gives the tree its finisher committed.
+file takes its deletion. Replayed on such a merge, it gives the tree a finisher would commit.
 
 THE RULE, for each register whose single file is unmerged with exactly one side still holding it (index stages 1 and 2,
 or 1 and 3): BASE is stage 1 (the merge base's file), EDITED is the stage that still holds it, CURRENT is the per-entry
@@ -44,7 +43,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE / "spec"))
 sys.path.insert(0, str(REPO / "conformance-suite" / "harness"))
-import inventory_schema  # noqa: E402  (each edition's store and the single file that held it before kb/Work PB4148)
+import inventory_schema  # noqa: E402  (each edition's store and the single file that held it before the split)
 import inventory_store  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 from generate import DIAGNOSTICS_DIR, OPTIONS_DIR, load_sidecars, sidecar_path  # noqa: E402
@@ -79,7 +78,7 @@ def _sidecar_writer(registry: pathlib.Path) -> Callable[[pathlib.Path, Entries, 
 
 
 def _rows_of(edition: inventory_schema.Edition) -> Callable[[str], Entries]:
-    """The reader of `edition`'s retired single file: its rows as the store records they are (kb/Work PB4992), a row's
+    """The reader of `edition`'s retired single file: its rows as the store records they are, a row's
     catalog copies and its state not the store's, and a row with no adjudication no record."""
     def rows_of(text: str) -> Entries:
         return {r["rule-id"]: rec for r in json.loads(text)
@@ -208,7 +207,7 @@ def self_test() -> int:
                 inventory.single: json.dumps(rows, indent=1) + NL}
 
     def split(repo: ScratchRepo, ref: dict[str, Any], opts: dict[str, Any], rows: list[dict[str, Any]]) -> None:
-        """The PB4147/PB4148 change: the single files become per-entry directories, written by their own writers."""
+        """The split: the single files become per-entry directories, written by their own writers."""
         repo.write({refusals.single: None, options.single: None, inventory.single: None})
         for reg, entries in ((refusals, _sidecars_of(json.dumps(ref))), (options, opts)):
             (repo.path / reg.directory).mkdir(parents=True)
@@ -254,13 +253,13 @@ def self_test() -> int:
         repo.git("commit", "-q", "--no-edit")
         return repo.git("rev-parse", "HEAD^{tree}").strip()
 
-    # The direction PB4148's own landing met (the branch split, main edited: DU) and the one every branch cut before
-    # the split meets after it lands (the branch edited, main split: UD) give the same tree.
+    # The direction in which the branch split and main edited (DU) and the one in which the branch edited and main
+    # split (UD) give the same tree.
     check(merged("split", edits_head, "DU") == merged("edits", split_head, "UD"), "both directions merge to one tree")
 
     # A refusal both sides changed differently is a real conflict: named, and the single file stays unmerged. The
     # editing side's OTHER entries (t99 added, t02 removed) are still carried, staged and not lost when the finisher
-    # resolves the named key and removes the single file (the review's R1-1 of the first landing).
+    # resolves the named key and removes the single file (not lost).
     repo.git("checkout", "-q", "-b", "split2", split_head)
     repo.write({f"{refusals.directory}/t01.json": json.dumps({"refuse-at": ["2014"], "expect": "COBOL1001"}) + NL})
     repo.commit("the split side rewords t01 too")

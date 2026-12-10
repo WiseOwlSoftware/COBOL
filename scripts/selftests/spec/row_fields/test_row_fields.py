@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The row-field seed of the 2023 inventory on planted rules (DESIGN-conformance-suite.md section 6.1, kb/Work PB4688): the
+"""The row-field seed of the 2023 inventory on planted rules (DESIGN-conformance-suite.md section 6.1): the
 restricting forms, the heading each rule stands under, and what a reviewer's decision overrides."""
 import sys
 
@@ -73,7 +73,7 @@ def case_04_the_seed_is_one_record_per_row_and_a_decision_overrides_it(expect):
 
 
 def case_05_a_rule_with_no_verdict_takes_its_row_fields_alone(expect):
-    """Branch review R1-1 of PB4688: the view refuses a new SR rule until its row fields are decided, so the writer takes a
+    """The view refuses a new SR rule until its row fields are decided, so the writer takes a
     record of the row fields alone on a row with no verdict (what `--batch` writes for it), and the row stays a GAP."""
     import pathlib  # noqa: PLC0415
     import record_verdicts  # noqa: PLC0415  (the writer)
@@ -96,7 +96,7 @@ def case_05_a_rule_with_no_verdict_takes_its_row_fields_alone(expect):
 
 
 def case_06_an_argument_rule_sets_an_exception_where_a_run_time_value_can_violate_it(expect):
-    """kb/Work PB6925: a value, content or length constraint sets EC-ARGUMENT-FUNCTION (§2023:15.3); a class, category or
+    """A value, content or length constraint sets EC-ARGUMENT-FUNCTION (§2023:15.3); a class, category or
     kind-of-operand constraint is checked at compile time."""
     for name, text, words in (
             ("a value bound", "The value of argument-1 shall be greater than zero.",
@@ -121,7 +121,7 @@ def case_06_an_argument_rule_sets_an_exception_where_a_run_time_value_can_violat
 
 
 def case_07_the_decisions_file_and_the_store_are_checked(expect):
-    """kb/Work PB6925: a decision states its `why` and row fields only; `drift` names a stored row the seed and decisions
+    """A decision states its `why` and row fields only; `drift` names a stored row the seed and decisions
     disagree with, and cited words its rule's text does not carry."""
     import json  # noqa: PLC0415
     from scratch_repo import scratch_dir  # noqa: PLC0415

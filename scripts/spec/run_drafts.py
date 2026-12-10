@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""run_drafts.py - THE compiler run of the edition audit's drafts (kb/Work PB4995; DESIGN-spec-conformance-review.md §10.2).
+"""run_drafts.py - THE compiler run of the edition audit's drafts.
 
 The audit's `drafts` pass (audit_batch.py) wrote, for each 1985 rule that is a row of its own, a minimal program and the
 outcome the rule requires: the compiler must REFUSE it, or it must run and DISPLAY the exact lines given. This script asks
@@ -16,7 +16,7 @@ the line of its program that violates the rule and carries a control, the same p
 control must compile and the program must draw a diagnostic AT that line. A refusal for another reason (a diagnostic only on
 other lines) is a MISMATCH, and so is a control the compiler refuses. Every stored draft carries both: the drafts pass's
 answer shape requires them (audit_batch.py `parse_answer`), and a draft stored before it did is withdrawn and drafted again
-(`audit_batch.py withdraw`, kb/Work PB4995), so no draft is judged without them.
+(`audit_batch.py withdraw`), so no draft is judged without them.
 
 A MATCH is a candidate witness of the rule's verdict at that edition, once the draft is checked against the rule text (a
 draft is a model's, so it is never a witness unchecked: the fleet checks it and places it in the conformance suite). A
@@ -65,7 +65,7 @@ def tests_of(root: pathlib.Path, rule_id: str, draft: dict[str, Any]) -> list[di
     a folder of its own, `cases/drafts/<stem>/` of the run's scratch root: the draft's own test first, then its control
     when it has one. An output draft is an accepted test; a refused draft a flagged test at the line it names, with its
     control. The draft's library texts (`files`, audit_batch.py `draft_problem`) lie beside its programs and both tests
-    declare them, so the harness stages them for the program and its control alike (kb/Work PB5067). A draft that is no
+    declare them, so the harness stages them for the program and its control alike. A draft that is no
     draft is refused, naming the rule."""
     why = draft_problem(draft)
     if why:
@@ -126,8 +126,7 @@ def assemblies_digest(directory: pathlib.Path) -> str:
 
 def compiler_identity(cobol: pathlib.Path) -> dict[str, Any]:
     """What the binary WAS BUILT FROM, read from the binary, never from the checkout that holds it: its informational
-    version (`cobol --version`; a Release build's carries `+<commit>`, a Debug build's deliberately none, Directory.Build.props
-    kb/Work PB985, so `commit` is then None) and the digest of its assemblies (`assemblies_digest`). Refused loudly when
+    version (`cobol --version`; a Release build's carries `+<commit>`, a Debug build's deliberately none, Directory.Build.props so `commit` is then None) and the digest of its assemblies (`assemblies_digest`). Refused loudly when
     either cannot be read."""
     try:
         done = subprocess.run([str(cobol), "--version"], capture_output=True, text=True, timeout=120)
@@ -217,7 +216,7 @@ def self_test() -> int:
                   "1985-SR-A.1-7": ("*> STUB run out X", {"outcome": "refused", "line": 1, "control": clean}),
                   "1985-SR-A.1-8": ("*> STUB crash", {"outcome": "output", "output": ["X"]}),
                   # drafts that COPY a library text (the stub's `need`: the compile fails without the file), carried as
-                  # the draft's `files` (kb/Work PB5067): an output draft, and a refusal whose program and control both
+                  # the draft's `files`: an output draft, and a refusal whose program and control both
                   # need a text in a library folder
                   "1985-GR-A.1-9": ("*> STUB need LIB1.cpy\n*> STUB run out COPIED",
                                     {"outcome": "output", "output": ["COPIED"]}),

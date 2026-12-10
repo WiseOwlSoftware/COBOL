@@ -10,13 +10,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.1.3 SR1 ALIGNED subject screen (kb/Work PB487). Placed HERE for the SAME reason as the pass above: SR1 asks whether the entry is "a bit group item or an elementary bit data item", and a group becomes a bit group by §2023:13.16.4 GR1 INHERITANCE, which UsageInheritancePass settles. Nothing later than that — it reads only declared shape, and BitLayout must not lay out an item whose ALIGNED clause was never adjudicated.
+/// The §2023:13.18.1.3 SR1 ALIGNED subject screen. Placed HERE for the SAME reason as the pass above: SR1 asks whether the entry is "a bit group item or an elementary bit data item", and a group becomes a bit group by §2023:13.16.4 GR1 INHERITANCE, which UsageInheritancePass settles. Nothing later than that — it reads only declared shape, and BitLayout must not lay out an item whose ALIGNED clause was never adjudicated.
 /// </para>
 /// <para>
 /// The ALIGNED clause's one syntax rule — <b>ISO §2023:13.18.1.3 SR1</b>: "The ALIGNED clause may be specified only
 /// for a bit group item or an elementary bit data item."
 ///
-/// <para><b>Why this exists at all (kb/Work PB487).</b> ALIGNED is a clause of the §2023:13.16.2 Format-1 general
+/// <para><b>Why this exists at all.</b> ALIGNED is a clause of the §2023:13.16.2 Format-1 general
 /// format and had NO grammar rule anywhere in the frontend. It reached the parser as an <c>IDENTIFIER</c> and was
 /// eaten by the vendor-extension catch-all that used to close the clause list, so
 /// <c>05 B2 PIC 1(4) USAGE BIT ALIGNED.</c> compiled clean, laid out at the SAME bit offset as without the
@@ -87,7 +87,7 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// restating the rule. The words are <see cref="ItemCategory.Face(DataItem)"/>'s — the one reading of a
     /// group's kind (<see cref="ItemCategory.GroupKindsOf"/>: national, strongly-typed, variable-length,
     /// alphanumeric) and of an elementary item's Table 2 category — so this pass keeps no classification of its
-    /// own (kb/Work PB1654). Three hints ride on top because they exist only for this rule: what a plain group
+    /// own. Three hints ride on top because they exist only for this rule: what a plain group
     /// would have to carry to be a bit group item (§2023:13.16.4 GR1), what makes an elementary boolean item a BIT
     /// data item (§2023:13.18.60.4 GR5) — said after the item's category face and never of a usage, because a boolean
     /// item may be described with USAGE DISPLAY or USAGE NATIONAL (§2023:13.18.60.3 SR12) as well as BIT (kb/Work

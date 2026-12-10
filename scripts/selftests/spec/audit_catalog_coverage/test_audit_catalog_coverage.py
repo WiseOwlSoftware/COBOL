@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The catalog coverage audit's two counts on planted rows (kb/Work PB5456, the 2002 mint): a rule block's printed
+"""The catalog coverage audit's two counts on planted rows: a rule block's printed
 ordinals are held to its NUMBERED rows only, a row minted from a unit (its `shape`) being no ordinal; the sentence-for-
 sentence check holds a clause that IS its paragraph rows and no clause that also holds a numbered rule, a table's or an
 item's row; and the body it reads is the units' text, a display and a caption no unit's."""

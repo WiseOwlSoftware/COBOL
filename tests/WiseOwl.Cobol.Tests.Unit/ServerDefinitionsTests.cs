@@ -93,7 +93,7 @@ public sealed class ServerDefinitionsTests : IDisposable
     [InlineData("""{ "servers": [ 3 ] }""")]
     [InlineData("""{ "servers": { } }""")]
     [InlineData("""{ "servers": [ { "name": "S" }, { "name": "s " } ] }""")]                    // one server twice
-    [InlineData("""{ "servers": [ ], "servers": [ ] }""")]                                      // a member twice (kb/Work PB6553)
+    [InlineData("""{ "servers": [ ], "servers": [ ] }""")]                                      // a member twice
     [InlineData("""{ "servers": [ { "name": "S", "name": "T" } ] }""")]
     [InlineData("[ ]")]
     [InlineData("{ not json")]

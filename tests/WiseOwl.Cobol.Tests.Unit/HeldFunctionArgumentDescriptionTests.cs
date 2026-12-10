@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN ARGUMENT THE BINDER HOLDS FOR §2023:8.4.3.2.4 GR2's ORDER KEEPS THE DESCRIPTION THE UNHELD ARGUMENT HAS (kb/Work PB4124).
+/// ⛔ AN ARGUMENT THE BINDER HOLDS FOR §2023:8.4.3.2.4 GR2's ORDER KEEPS THE DESCRIPTION THE UNHELD ARGUMENT HAS.
 /// GR2 "evaluates the arguments individually in the order specified ... from left to right" and says nothing else, so a later
 /// argument that activates a user-defined function makes the binder hold each earlier argument in a compiler temporary
 /// (<c>ArgumentOrder.Window.Settle</c>), and the call must answer what it answers without the activation. The selecting

@@ -77,7 +77,7 @@ public sealed class OoClassTable
     private readonly List<OoInterfaceSymbol> _parameterizedInterfaces = [];
 
     /// <summary>⛔ EVERY CLASS DEFINITION BOUND AS ITSELF — the emitted classes and the unexpanded parameterized ones — the ONE
-    /// enumeration each syntax-rule pass over class definitions reads (kb/Work PB6235, PB6236): the OVERRIDE / FINAL
+    /// enumeration each syntax-rule pass over class definitions reads: the OVERRIDE / FINAL
     /// resolution (<see cref="OverrideResolver.ResolveOverrides"/>) and the post-bind conformance passes (<see cref="OoConformance"/>).
     /// §2023:9.3.12 makes a parameterized definition a skeleton, but each rule of its text still governs it "whether or not
     /// anything expands it" (<c>OoDriver.BindParameterized</c>; kb/Work PB2051), so a pass that walks <see cref="Classes"/> alone
@@ -129,8 +129,8 @@ public sealed class OoClassTable
     /// Never in <see cref="Classes"/>: it has no source, binds nothing and emits nothing.</summary>
     public OoClassSymbol StandardBase { get; } = OoStandardClasses.BuildBase();
 
-    /// <summary>True when <paramref name="name"/> names a PARAMETERIZED class or interface definition of the group
-    /// (kb/Work PB759). Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately NOT in this table
+    /// <summary>True when <paramref name="name"/> names a PARAMETERIZED class or interface definition of the group.
+    /// Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately NOT in this table
     /// — <see cref="OoExpansion"/> puts its EXPANSIONS here instead — so a lookup of its name misses; this is what
     /// lets <see cref="OoNameResolution.Resolve"/> say WHY (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
     /// described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
@@ -159,7 +159,7 @@ public sealed class OoClassTable
     /// PB2401): what the table's own later question about a definition (<see cref="MethodDefinedBy"/>) reads.</summary>
     private readonly SourceMap _sources;
 
-    /// <summary>⛔ THE ONE WRITER OF THE §2023:11.6.3 SR5 PRESENTED-PROTOTYPE CHOICE (kb/Work PB6252). For each method-name an interface
+    /// <summary>⛔ THE ONE WRITER OF THE §2023:11.6.3 SR5 PRESENTED-PROTOTYPE CHOICE. For each method-name an interface
     /// inherits from several interfaces, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
     /// is what the interface presents (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>): <see cref="ObjectClassNames.AllPrototypes"/>
     /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
@@ -200,7 +200,7 @@ public sealed class OoClassTable
         _inheritedPrototypeConflicts ?? throw new InvalidOperationException("the §2023:11.6.3 SR5 choice is read before OoClassTable.ResolveInheritedPrototypes ran");
 
     /// <summary>⛔ THE ONE WRITER OF HOW A SUPER CALL REACHES ITS METHOD: every SUPER reaches the method it selected, and an unqualified
-    /// SUPER the runtime class's (kb/Work PB5580). Asked once, by <c>BinderDriver.Bind</c>, after every method body has bound (the
+    /// SUPER the runtime class's. Asked once, by <c>BinderDriver.Bind</c>, after every method body has bound (the
     /// selections are recorded as the bodies bind), of each class of the compilation as the runtime class:
     /// <list type="bullet">
     /// <item>Each SUPER selection made in a definition its emitted types carry (<see cref="OoClassSymbol.SuperSelections"/>: its

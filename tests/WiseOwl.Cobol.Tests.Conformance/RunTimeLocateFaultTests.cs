@@ -206,7 +206,7 @@ public sealed class RunTimeLocateFaultTests
             Assert.NotEqual(0, exit);
             Assert.Equal("BEFORE", stdout);
             Assert.Contains("EC-PROGRAM-NOT-FOUND", detail, StringComparison.Ordinal);
-            Assert.Contains("repository schema 1", detail, StringComparison.Ordinal);   // RepositoryCompatibility.SchemaSkew's sentence (kb/Work PB6297)
+            Assert.Contains("repository schema 1", detail, StringComparison.Ordinal);   // RepositoryCompatibility.SchemaSkew's sentence
             Assert.Contains("recompile", detail, StringComparison.Ordinal);
         }
         finally { ScratchDirectory.Remove(dir); }

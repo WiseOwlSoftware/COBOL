@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 public enum StoreKind { None, Write, ReadWrite, WriteInPart }
 
 /// <summary>What a store query asks of a statement that names one operand and stores into SELECTED items within it
-/// (MOVE, ADD and SUBTRACT CORRESPONDING; INITIALIZE): the operand the statement WROTE, or the items it actually stores
-/// (kb/Work PB5890). Every other statement stores what it names, and both views agree on it.</summary>
+/// (MOVE, ADD and SUBTRACT CORRESPONDING; INITIALIZE): the operand the statement WROTE, or the items it actually stores.
+/// Every other statement stores what it names, and both views agree on it.</summary>
 internal enum StoreView
 {
     /// <summary>The receiving operand as written: the receiving group of a CORRESPONDING statement, identifier-1 of INITIALIZE.
@@ -57,7 +57,7 @@ internal enum StoreView
 ///   the temp — a temp is a synthesized simple local (and a property subject cannot carry OCCURS, COBOL0842), so
 ///   those arms are <c>None</c> here. The items a file connector stores (the record area, FILE STATUS, RELATIVE KEY,
 ///   DEPENDING ON: <see cref="FileConnectorStore"/>) are data items, and <see cref="StoresInto"/> asks them through
-///   the places its caller passes (kb/Work PB5885).
+///   the places its caller passes.
 /// - <see cref="Place.Item"/> is identity-compared: every Place wrapper (RefMod/alias/view) forwards
 ///   <c>Item</c> to the underlying item, so a windowed write through <c>RefModPlace</c> still classifies.
 /// - The child-statement recursion (<c>Kids</c>) is DEFENSIVELY total over conditional-phrase bodies (SIZE
@@ -103,11 +103,11 @@ public static class BoundStores
     /// would reject a conforming program. The OO property desugar counts them (it must run the SET accessor after
     /// a crossing), which is why the choice is a parameter of the walk and not of the node.</para>
     /// <para>The stores an input-output statement makes through its file connector ARE stores here, though the statement
-    /// names only the file (kb/Work PB5885): <paramref name="connector"/> places them (<see cref="FileConnectorStore"/>) and
+    /// names only the file: <paramref name="connector"/> places them (<see cref="FileConnectorStore"/>) and
     /// each I-O arm says which its verb makes, so a READ alters its record area, the FILE STATUS item, the RELATIVE KEY item
     /// and the DEPENDING ON item as a MOVE to one of them does. The other two queries ask about the operands a statement
     /// writes and pass none.</para>
-    /// <para>It asks the <see cref="StoreView.Storage"/> view (kb/Work PB5890): a CORRESPONDING statement or an INITIALIZE stores
+    /// <para>It asks the <see cref="StoreView.Storage"/> view: a CORRESPONDING statement or an INITIALIZE stores
     /// the items it selects within the operand it names, not the whole operand, so an item of the group it selects none of keeps
     /// its value.</para></summary>
     public static bool StoresInto(BoundStatement s, Func<Place, bool> matches,
@@ -293,9 +293,9 @@ public static class BoundStores
         public StoreKind Visit(BoundStop n) => StoreKind.None;
         public StoreKind Visit(BoundStopLiteral n) => StoreKind.None;
         public StoreKind Visit(BoundDisplay n) => StoreKind.None;
-        // The communication facility's statements read and write the CD's whole area, and RECEIVE keeps the receiving item's unfilled positions (kb/Work PB4677).
+        // The communication facility's statements read and write the CD's whole area, and RECEIVE keeps the receiving item's unfilled positions.
         public StoreKind Visit(BoundCommunicationStatement n) => StoreOrKids(Hit(n.Area) || Hit(n.Into), StoreKind.ReadWrite, n.NoData, n.WithData);
-        // The messaging facility's statements (kb/Work PB4743): SEND Format 1 stores the server tag it RETURNS, RECEIVE reads and may set its tag, stores the message into identifier-1 (keeping the positions a shorter message leaves) and its length.
+        // The messaging facility's statements: SEND Format 1 stores the server tag it RETURNS, RECEIVE reads and may set its tag, stores the message into identifier-1 (keeping the positions a shorter message leaves) and its length.
         public StoreKind Visit(BoundSendToServer n) => StoreOrKids(Hit(n.Returning), StoreKind.Write, n.OnException, n.NotOnException);
         public StoreKind Visit(BoundSendResponse n) => Kids(n.OnException, n.NotOnException);
         public StoreKind Visit(BoundReceiveMessage n) => Hit(n.From) | Hit(n.Into) ? StoreKind.ReadWrite : StoreOrKids(Hit(n.Length), StoreKind.Write, n.OnException, n.NotOnException);
@@ -305,7 +305,7 @@ public static class BoundStores
         public StoreKind Visit(BoundExitSection n) => StoreKind.None;
         public StoreKind Visit(BoundExitPerform n) => StoreKind.None;
         public StoreKind Visit(BoundNop n) => StoreKind.None;
-        public StoreKind Visit(BoundCommitRollback n) => StoreKind.None;   // CONTINUE-equivalent (kb/Work PB137)
+        public StoreKind Visit(BoundCommitRollback n) => StoreKind.None;   // CONTINUE-equivalent
         public StoreKind Visit(BoundContinueAfter n) => StoreKind.None;   // reads its interval expr; stores nothing
         public StoreKind Visit(BoundNextSentence n) => StoreKind.None;
         public StoreKind Visit(BoundOpen n) => StatusHit(n.Files.Select(f => f.File)) ? StoreKind.Write : StoreKind.None;
@@ -336,7 +336,7 @@ public static class BoundStores
             connector is not null
             && (usingFiles.Any(f => ReadHit(f, sequential: true)) || givingFiles.Any(f => ConnectorHit(f, FileConnectorStore.Status, FileConnectorStore.RelativeKey)));
         // The table SORT reads the table and places its occurrences back (ISO/IEC 1989:2023 §2023:14.9.40.4 GR24): data-name-2 and every
-        // key data-name it writes are changed in place (kb/Work PB4855). Its storage is reached through n.Storage, the same table.
+        // key data-name it writes are changed in place. Its storage is reached through n.Storage, the same table.
         public StoreKind Visit(BoundTableSort n)
         {
             bool hit = Hit(n.Written);
@@ -381,7 +381,7 @@ public static class BoundStores
         public StoreKind Visit(BoundPositionValue n) => Hit(n.Temp) ? StoreKind.Write : StoreKind.None;
         // The operand view asks the receiving group the statement wrote; the storage view asks the receiving item of each corresponding pair,
         // the only items the statement stores (§1985:VI.6.19.4 GR1; ADD and SUBTRACT CORRESPONDING store their numeric pairs alike), so an item
-        // of the group with no corresponding item keeps its value (kb/Work PB5890).
+        // of the group with no corresponding item keeps its value.
         public StoreKind Visit(BoundCorresponding n) => StoreOrKids(
             view is StoreView.Operands ? Hit(n.ReceivingGroup) : n.Pairs.Any(p => Hit(p.Target)),
             n.Verb == CorrVerb.Move ? StoreKind.Write : StoreKind.ReadWrite,
@@ -389,7 +389,7 @@ public static class BoundStores
         // The operand view asks identifier-1 as written (INITIALIZE G changes G, which no elementary store of the expansion names; the debug
         // triggers stop there: a group reference does not reference or change its subordinates, X3.23-1985 USE FOR DEBUGGING rule 9). The storage
         // view asks the expansion's stores, which are the items the statement initializes after its category selection, its exclusions and its
-        // default (§1985:VI.6.17.4 GR2 to GR5), so an item of another category than REPLACING names keeps its value (kb/Work PB5890).
+        // default (§1985:VI.6.17.4 GR2 to GR5), so an item of another category than REPLACING names keeps its value.
         public StoreKind Visit(BoundInitialize n) =>
             (view is StoreView.Operands ? Hit(n.Written) : n.Receivers().Any(matches)) ? StoreKind.Write : StoreKind.None;
 
@@ -420,7 +420,7 @@ public static class BoundStores
         // IN PART, though (GR7, below): WriteInPart takes the get method where the class has one.
         // STRING changes "only the portion of the data item referenced by identifier-3 that was referenced during the
         // execution" (§2023:14.9.43.4 GR7), so the item's earlier content outside that portion survives and the receiving
-        // reference is WriteInPart: its get method (if the class has one) supplies that content (kb/Work PB2618).
+        // reference is WriteInPart: its get method (if the class has one) supplies that content.
         public StoreKind Visit(BoundStringStmt n) =>
             Hit(n.Pointer) ? StoreKind.ReadWrite
             : StoreOrKids(Hit(n.Into), StoreKind.WriteInPart, n.OnOverflow, n.NotOnOverflow);
@@ -445,17 +445,17 @@ public static class BoundStores
         // the two arms of one verb may not disagree about which bodies exist (feedback_two_arm_dispatch).
         public StoreKind Visit(BoundWrite n) => StoreOrKids((n.FromMove is not null && Hit(n.Record)) || StatusHit([n.File]),
             StoreKind.ReadWrite, n.AtEop, n.NotAtEop,                  // FROM-move then read as the image
-            n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);          // the --permissive pair (PB691)
+            n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);          // the --permissive pair
         // The INVALID KEY lists are walked on BOTH READ arms. They are §2023:14.9.30.2 Format-2 phrases and the
         // sequential arm reports COBOL1720 for them, but --permissive leaves the bind standing and
         // §2023:14.9.30.4 GR13c then RUNS the NOT INVALID KEY imperative — a store inside it is a real store, and
         // omitting the lists here is the same two-arm disagreement kb/Work PB334 was about.
-        // A READ stores its INTO operand and, through the connector, what ReadHit names: the statement names only the file
-        // (kb/Work PB5885).
+        // A READ stores its INTO operand and, through the connector, what ReadHit names: the statement names only the file.
+        //
         public StoreKind Visit(BoundRead n) => StoreOrKids(IntoHit(n.IntoMove) || ReadHit(n.File, sequential: true), StoreKind.Write,
             n.AtEnd, n.NotAtEnd, n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);
         public StoreKind Visit(BoundRewrite n) => StoreOrKids((n.FromMove is not null && Hit(n.Record)) || StatusHit([n.File]),
-            StoreKind.ReadWrite, n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);   // the --permissive pair (PB691)
+            StoreKind.ReadWrite, n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);   // the --permissive pair
         public StoreKind Visit(BoundKeyedRead n) => StoreOrKids(IntoHit(n.IntoMove) || ReadHit(n.File, sequential: n.Kind != ReadKind.Random), StoreKind.Write,
             n.AtEnd, n.NotAtEnd, n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);
         // A sequential-access WRITE of a relative file moves the number of the record released into the RELATIVE KEY item

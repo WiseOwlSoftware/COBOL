@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""shard_weights.py -- HOW EVENLY THE MERGE GROUP'S SHARDS DIVIDE THE TEST WORK (kb/Work PB4332, step 9 of PB4323; the
+"""shard_weights.py -- HOW EVENLY THE MERGE GROUP'S SHARDS DIVIDE THE TEST WORK (the
 review's R7: "the weights file goes stale ... the nightly report at > 1.5x spread is the regeneration trigger").
 
     python scripts/shard_weights.py report                      # the newest merge-group runs of the last 24 hours, from GitHub
@@ -14,10 +14,10 @@ group's wall time is the slowest shard's. The day's verdict is the WORST spread 
 
     === SHARD SPREAD: 1.31x WITHIN (<= 1.50x) (run 123, Linux: slowest test-results-Linux-unit 410 s, mean 313 s over 4 shards; 3 run(s) in the last 24 h) ===
 
-A spread above THRESHOLD is OVER: the division no longer matches the cost of the work (a class grew, a class was added)
+A spread above THRESHOLD is OVER: the division does not match the cost of the work (a class grows, a class is added)
 and the weights file is regenerated; this command exits 1 so the nightly run is red, and it files nothing itself.
 
-STALE (kb/Work PB5552). Beside the spread the line reports the worst UNWEIGHTED work of the measured (run, OS): the
+STALE. Beside the spread the line reports the worst UNWEIGHTED work of the measured (run, OS): the
 seconds its shards spent in test classes the weights file does not name (each shard's trx read by `class_seconds`, the
 reader `generate` keys the weights by) over the mean shard's class seconds, and the heaviest such class. The deal meets
 those classes blind, at `default_seconds`, after every named class, so a heavy new class lands whole on one shard. Above
@@ -28,7 +28,7 @@ adds, while the spread is shared runners' wall clock, so STALE reddens on the ca
 
 WHEN THE REPORT IS LIVE. OVER names the weights file as the remedy, so the report measures only while the merge group
 shards by that file: `tests/_shared/test-weights.json` exists AND build-and-test.yml names `WISEOWL_COBOL_SHARD` (the
-weighted-shard matrix, PB4328 and PB4329). Before then the shards are the name split's, whose spread no regeneration can
+weighted-shard matrix). Without them the shards are the name split's, whose spread no regeneration can
 change, so the live report is `NOT MEASURED` (exit 0) rather than a daily red nobody can act on. `--from-dir` always
 measures: it is the tool for reading downloaded trx by hand.
 
@@ -37,16 +37,16 @@ runs, so `report` never holds the window at once: it downloads ONE run at a time
 run's shard walls and deletes the directory before the next, and it reads at most MAX_RUNS shard runs, the newest of the
 window. The verdict line says when the cap applied.
 
-WHAT IS MEASURED, AND WHAT IS NOT. The spread is measured only over the population the weights deal (kb/Work PB5468).
+WHAT IS MEASURED, AND WHAT IS NOT. The spread is measured only over the population the weights deal.
 tests/_shared/Gate/TestWeights.cs `TestWeights.Deal` balances the SUM over every assembly the weights file names, in one pass, not each
-assembly alone. Since PB5235 a Windows leg runs only the target assemblies with no published pass at the merged tree's
+assembly alone. A Windows leg runs only the target assemblies with no published pass at the merged tree's
 key, so its shards may run one assembly's share of a deal balanced over three, and that spread is the deal's design,
-which no regeneration changes (the weights of 2026-11-04 deal Windows' Unit share alone at 1.50x, every weight exact).
+which no regeneration changes (a Unit share dealt alone can sit at 1.50x with every weight exact).
 So the OS of a run whose shards together ran fewer than every assembly the weights file names is PARTIAL: it is left
 out, and the verdict line names it. A window that read shard runs and measured no (run, OS), every one partial or of
 one shard, is UNMEASURED (exit 2), however the assemblies were covered across runs, and so is a run whose
-`test-results-*` artifacts hold no trx (review R1-1: a report that measured nothing is never a green). A weights file that names an assembly no shard of the window ran at all is
-UNMEASURED (exit 2): the file deals load to an assembly that no longer runs, which a regeneration repairs, and a report
+`test-results-*` artifacts hold no trx (a report that measured nothing is never a green). A weights file that names an assembly no shard of the window ran at all is
+UNMEASURED (exit 2): the file deals load to an assembly that does not run, which a regeneration repairs, and a report
 that called every run partial would never measure again. A shard's assemblies are the test assembly keys of the classes its
 trx ran (`class_seconds`, the reader `generate` keys the weights by).
 
@@ -56,7 +56,7 @@ the matrix) is not a shard run and is not counted. A window with no shard run is
 landed, so nothing divided. A run whose artifacts cannot be read or downloaded is `UNMEASURED` and exits 2: a report that
 cannot see is never a green. Artifacts live 14 days (.github/actions/upload-results), so `--hours` beyond 336 reads nothing.
 
-THE WEIGHTS FILE (`generate`; kb/Work PB4329). `tests/_shared/test-weights.json` gives every test class the seconds it
+THE WEIGHTS FILE (`generate`). `tests/_shared/test-weights.json` gives every test class the seconds it
 costs a merge-group run: per (run, OS), the sum over every trx of that run's artifacts of the durations of the class's
 results (INV-1's re-run of the NIST classes on Linux included: it runs in the same shard as its class), and per class the
 MEDIAN of those observations. A class's assembly is its trx definition's `codeBase`, keyed as the test framework keys it
@@ -86,15 +86,15 @@ from typing import Callable, Mapping, NamedTuple, TypeVar
 import one_leg_families
 from one_leg_families import Family
 from standard_streams import ensure_utf8  # (scripts/, this file's own directory)
-from test_population import UnreadableTrx, trx_root  # THE one trx reader, which names a file it cannot read (kb/Work PB3661)
+from test_population import UnreadableTrx, trx_root  # THE one trx reader, which names a file it cannot read
 
 #: The spread above which the division is OVER (PIPELINE-REVIEW section 3.1: "above 1.5 times is a kb/Work note").
 THRESHOLD = 1.5
-#: The UNWEIGHTED work above which the weights file is STALE (kb/Work PB5552): the seconds one OS's shards of one run
+#: The UNWEIGHTED work above which the weights file is STALE: the seconds one OS's shards of one run
 #: spent in test classes the file does not name, over the mean shard's class seconds. The deal gives each such class
 #: `default_seconds` whatever it costs and deals them after every named class, so this is the most the deal's
 #: blindness can add to one shard, as a share of a shard. At 0.10 the file is regenerated before that blindness alone
-#: can move the spread by a tenth (the red of 2026-11-14 measured 0.18 to 0.25, a 92 s class dealt at 0.1 s among them).
+#: can move the spread by a tenth (an unweighted 92 s class dealt at 0.1 s is enough).
 UNWEIGHTED_LIMIT = 0.10
 
 #: The artifact prefix every test job's results carry: `test-results-<OS>-<job>`.
@@ -186,7 +186,7 @@ def os_of(shard: str) -> str:
 class Weights(NamedTuple):
     """What a weights file deals: the assemblies it names (the population a spread is measured over) and the (assembly,
     class) pairs it weighs; the deal meets every other class blind, at `default_seconds`. `families` are the one-leg
-    families (tests/_shared/one-leg-families.json, kb/Work PB6592): a class of one runs on its leg only, so it is no work
+    families (tests/_shared/one-leg-families.json): a class of one runs on its leg only, so it is no work
     of the other leg's shards and its weight is its own leg's observations."""
     assemblies: frozenset[str]
     classes: frozenset[tuple[str, str]]
@@ -205,8 +205,8 @@ class Unweighted(NamedTuple):
 def unweighted(shards: Mapping[str, Shard], weighed: frozenset[tuple[str, str]],
                off_leg: Callable[[tuple[str, str]], bool]) -> Unweighted:
     """The work `shards` (one OS of one run) spent in classes `weighed` does not name, over the mean shard's class
-    seconds (UNWEIGHTED_LIMIT, kb/Work PB5552). Shards with no class seconds have no work to weigh: share 0. A class
-    `off_leg` names (a one-leg family of the other leg, kb/Work PB6592) is no work of this OS and counts nowhere."""
+    seconds (UNWEIGHTED_LIMIT). Shards with no class seconds have no work to weigh: share 0. A class
+    `off_leg` names (a one-leg family of the other leg) is no work of this OS and counts nowhere."""
     blind: dict[tuple[str, str], float] = {}
     total = 0.0
     for shard in shards.values():
@@ -227,7 +227,7 @@ def spreads(walls: dict[str, Shard], weights: Weights) -> tuple[list[tuple[float
     slowest shard, mean wall, shard count, the work the deal was blind to); and each OS left out as PARTIAL, spelled
     `<OS> ran <assemblies>`. One shard cannot be unevenly divided, so an OS with one has no spread; an OS that ran a
     subset of the dealt assemblies ran a share of a deal balanced over all of them, whose spread no regeneration
-    changes (kb/Work PB5468)."""
+    changes."""
     dealt = weights.assemblies
     grouped: dict[str, dict[str, Shard]] = {}
     for name, shard in walls.items():
@@ -253,12 +253,12 @@ def verdict(runs: dict[str, dict[str, Shard]], hours: int, weights: Weights, thr
     """The verdict line and exit code for `runs` (run id -> shards) over the population `weights` deals.
     The worst spread of any OS of any run that ran every dealt assembly decides; an OS that ran a subset is PARTIAL,
     left out and named in the line. The worst UNWEIGHTED work of the measured (run, OS) is reported beside it, and above
-    `unweighted_limit` the weights file is STALE (exit 1, kb/Work PB5552): the population has outgrown it, which
+    `unweighted_limit` the weights file is STALE (exit 1): the population has outgrown it, which
     `generate` repairs, and the report says so before the spread crosses the threshold on that blindness. No run is NOT
     MEASURED (exit 0); runs of which no (run, OS) was measured (every one partial or of one shard) are UNMEASURED
     (exit 2): a report that read shards and measured nothing is never a green. `cap` is MAX_RUNS when it limited the
     read: the line then says the newest `cap` runs were read, not the whole window. Raises ValueError when a dealt
-    assembly ran in no shard of the window: the weights file deals load to an assembly that no longer runs, and every
+    assembly ran in no shard of the window: the weights file deals load to an assembly that does not run, and every
     run would otherwise be partial forever."""
     dealt = weights.assemblies
     window = (f"in the last {hours} h" if cap is None or len(runs) < cap
@@ -279,7 +279,7 @@ def verdict(runs: dict[str, dict[str, Shard]], hours: int, weights: Weights, thr
                 "(an inert day divides nothing) ===", 0)
     if not candidates:
         # Shard runs were read and none measured: every (run, OS) was partial or had one shard. A report that read
-        # shards and measured nothing fails loudly (kb/Work PB5468 R1-1), however the assemblies were covered.
+        # shards and measured nothing fails loudly, however the assemblies were covered.
         return (f"=== SHARD SPREAD: UNMEASURED -- {len(runs)} shard run(s) {window}, and no (run, OS) with two or more "
                 f"shards ran every dealt assembly, so no spread was measured{partial_note} ===", 2)
     worst, run_id, (os_name, slowest, mean, count, _) = max(candidates, key=lambda c: c[0])
@@ -363,7 +363,7 @@ def measure_window(hours: int, max_runs: int = MAX_RUNS, gh: Gh = _gh, now: date
 
 def _refuse_shards_without_trx(run_id: str, run_dir: Path, found: object) -> None:
     """A run that uploaded `test-results-*` artifacts and yielded nothing to read ran shards whose times are lost: a
-    ValueError naming it (UNMEASURED), never an inert run quietly left out (kb/Work PB5468 R1-1)."""
+    ValueError naming it (UNMEASURED), never an inert run quietly left out."""
     if not found and any(p.is_dir() and p.name.startswith(ARTIFACT_PREFIX) for p in run_dir.iterdir()):
         raise ValueError(f"run {run_id}: its {ARTIFACT_PREFIX}* artifacts hold no trx, so its shards cannot be measured")
 
@@ -426,7 +426,7 @@ def run_class_seconds(run_dir: Path) -> dict[str, dict[tuple[str, str], float]]:
 def weights(observations: list[tuple[str, dict[tuple[str, str], float]]],
             families: list[Family]) -> dict[tuple[str, str], float]:
     """Each class's MEDIAN over the observations that ran it, rounded to a tenth of a second. An observation is (the OS
-    that ran it, its class seconds); a one-leg family (kb/Work PB6592) is weighed on its own leg's observations only, so
+    that ran it, its class seconds); a one-leg family is weighed on its own leg's observations only, so
     the other leg's (a run before the family left it, or a stray) never moves its weight."""
     seen: dict[tuple[str, str], list[float]] = {}
     for os_name, observation in observations:
@@ -481,7 +481,7 @@ def generate(from_dir: Path | None, out: Path, families: list[Family], runs: int
 
 def weighted_shards_in_force(repo: Path = REPO_ROOT) -> bool:
     """Does the merge group shard by the weights file? True when the weights file exists and build-and-test.yml names the
-    shard variable its test framework reads (PB4328 builds the file and the hook, PB4329 the matrix)."""
+    shard variable its test framework reads."""
     workflow = repo / WORKFLOW_FILE
     return (repo / WEIGHTS_FILE).is_file() and workflow.is_file() and SHARD_ENV in workflow.read_text(encoding="utf-8")
 
@@ -489,7 +489,7 @@ def weighted_shards_in_force(repo: Path = REPO_ROOT) -> bool:
 def report(from_dir: Path | None, hours: int, threshold: float, max_runs: int = MAX_RUNS, gh: Gh = _gh,
            repo: Path = REPO_ROOT, now: datetime.datetime | None = None) -> tuple[str, int]:
     """The verdict line and exit code of the `report` command. `now` is the window's end (the wall clock when None); a
-    caller with planted runs passes the clock they were dated against, or the window leaves them behind (kb/Work PB4353)."""
+    caller with planted runs passes the clock they were dated against, or the window leaves them behind."""
     if from_dir is None and not weighted_shards_in_force(repo):
         return (f"=== SHARD SPREAD: NOT MEASURED -- the merge group does not shard by {WEIGHTS_FILE} yet (PB4328, PB4329): "
                 "its spread is the name split's, which no regeneration changes ===", 0)
@@ -590,9 +590,9 @@ def self_test() -> int:
         check("one shard of an OS has no spread, and a window that read shards and measured none is UNMEASURED",
               (code, "UNMEASURED" in line, "no spread was measured" in line), (2, True, True))
 
-        # THE POPULATION (kb/Work PB5468): the spread is measured over the assemblies the weights deal, never a subset.
-        # Run 43430492045 of 2026-11-13 as it ran: Windows ran Unit alone (the store held Conformance's and
-        # Characterization's passes, PB5235), its shards' walls the deal's Unit share; Linux ran every assembly.
+        # THE POPULATION: the spread is measured over the assemblies the weights deal, never a subset.
+        # A run in which Windows runs Unit alone (the store holds Conformance's and
+        # Characterization's passes), its shards' walls the deal's Unit share; Linux runs every assembly.
         three = Weights(frozenset({"Characterization", "Conformance", "Unit"}), frozenset(), ())
         everything = ("Characterization", "Conformance", "Unit")
         replay = Path(scratch) / "replay"
@@ -633,7 +633,7 @@ def self_test() -> int:
         check("the trx of an assembly the deal gave the shard nothing of names no assembly",
               shard_walls(replay / "e")["test-results-Linux-shard-1"].assemblies, frozenset())
 
-        # STALE (kb/Work PB5552): the population outgrew the weights. Two shards of an even 100 s wall each (spread
+        # STALE: the population outgrew the weights. Two shards of an even 100 s wall each (spread
         # 1.00x); 20 s of their 180 class seconds are a class the file does not name, 0.22 of the mean shard's 90 s.
         # The deal meets that class blind, so the report says so before the spread does, names it and the remedy.
         grown = Path(scratch) / "grown"
@@ -772,12 +772,12 @@ def self_test() -> int:
         check("the live report measures", (code, "OVER" in line), (1, True))
         # The planted runs are dated against the fixed `now`. The arm above is the guard: the wall clock is past every
         # planted run, so a report() that dropped `now` and read the wall clock would find its window empty and answer
-        # NOT MEASURED there (it went red that way at 2026-11-01T09:00Z, kb/Work PB4353). This arm only checks that the
+        # NOT MEASURED there (it went red that way at 2026-11-01T09:00Z). This arm only checks that the
         # window's end follows a clock passed in two days later; on its own it would also pass with that regression.
         line, code = report(None, 24, THRESHOLD, 8, fake_gh, repo, now + datetime.timedelta(days=2))
         check("the live report's window ends at the clock it is given", (code, "NOT MEASURED" in line), (0, True))
 
-        # generate: the weights file (kb/Work PB4329).
+        # generate: the weights file.
         win = "D:\\a\\COBOL\\COBOL\\tests\\WiseOwl.Cobol.Tests.Unit\\bin\\Release\\net11.0\\WiseOwl.Cobol.Tests.Unit.dll"
         lin = "/home/runner/work/COBOL/COBOL/tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/net11.0/WiseOwl.Cobol.Tests.Conformance.dll"
         check("duration_seconds reads hours, minutes, fractions and days",
@@ -801,7 +801,7 @@ def self_test() -> int:
               weights([("Windows", {("U", "A"): 5.0, ("U", "B"): 10.0}), ("Linux", {("U", "A"): 7.0, ("U", "B"): 1.0}),
                        ("Linux", {("U", "A"): 6.04})], []),
               {("U", "A"): 6.0, ("U", "B"): 5.5})
-        # ONE-LEG FAMILIES (kb/Work PB6592): a family is weighed on its own leg's observations only; every other class
+        # ONE-LEG FAMILIES: a family is weighed on its own leg's observations only; every other class
         # on both legs'. A Windows observation of the Linux family (a run before it left Windows) moves nothing.
         linux_family = [Family("U", "N.Fam_P", "Linux")]
         check("weights weighs a one-leg family on its own leg's observations only, every other class on both",

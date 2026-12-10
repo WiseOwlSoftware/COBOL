@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: the real launch path: a DETACHED runner records its attempt, a reused pid, a runner that died after commit (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
-section 16.2, kb/Work PB5434). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
+section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_detached_runner.py"""
 from __future__ import annotations
@@ -49,14 +49,14 @@ def case_000_a_detached_runner_runs_the_attempt_and_records_r(expect):
 
 def case_001_a_live_python_process_whose_command_line_cannot(expect):
 
-    # 10b. PB3113: a pid the OS reused. A live Python process holds the recorded pid but is not the runner (its command
+    # 10b. a pid the OS reused. A live Python process holds the recorded pid but is not the runner (its command
     # line does not name the attempt's record), so the attempt is not RUNNING; the process whose command line does
     # name the record is the runner. Both are real processes, started here and ended in the `finally`.
     c10b = fresh("reused-pid")
     rec10b = {"id": "000001-x", "branch": "w10b", "_path": str(c10b / "attempts" / "000001-x.json")}
     # Each sleeper says `ready` once Python runs, and the check waits for it: Popen returns when execve closes the
     # child's close-on-exec pipe, before Linux has set the new image's argument area, so /proc/<pid>/cmdline can still
-    # read EMPTY (kb/Work PB3973), and an unreadable command line reads as alive: the stranger would look like a runner.
+    # read EMPTY, and an unreadable command line reads as alive: the stranger would look like a runner.
     sleeper = "import time; print('ready', flush=True); time.sleep(600)"
     stranger = subprocess.Popen([sys.executable, "-c", sleeper], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 text=True)
@@ -103,8 +103,8 @@ def case_002_a_runner_that_died_after_committing_is_retried_f(expect):
 
 
 def case_003_a_train_refused_exit_6_releases_its_members(expect):
-    # kb/Work PB6501: a released train that `enqueue.py land` refuses exit 6 (a landing check) is shelved by the runner
-    # that recorded the refusal, so it carries its members no longer; a non-train branch refused exit 6 is left alone.
+    # a released train that `enqueue.py land` refuses exit 6 (a landing check) is shelved by the runner
+    # that recorded the refusal, so it carries no members; a non-train branch refused exit 6 is left alone.
     import json  # noqa: PLC0415
     import train  # noqa: PLC0415
     import reports  # noqa: PLC0415

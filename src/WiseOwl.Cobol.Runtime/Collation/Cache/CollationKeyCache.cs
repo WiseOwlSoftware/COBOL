@@ -40,7 +40,7 @@ public sealed class CollationKeyCache
 
     private readonly ConcurrentDictionary<string, CacheEntry> _map = new(StringComparer.Ordinal);
 
-    /// <summary>The same map looked up by a span of characters (kb/Work PB6552): a consumer that decodes its operand into a
+    /// <summary>The same map looked up by a span of characters: a consumer that decodes its operand into a
     /// buffer (the keyed store's locale key order) finds a cached key with no string.</summary>
     private readonly ConcurrentDictionary<string, CacheEntry>.AlternateLookup<ReadOnlySpan<char>> _byChars;
     private long _hits, _misses, _evictions;
@@ -101,7 +101,7 @@ public sealed class CollationKeyCache
     public CollationKey GetKey(string? text) => Lookup(text ?? "", build: true)!;
 
     /// <summary>The key of <paramref name="text"/>, as <see cref="GetKey(string?)"/>, looked up by its characters: a hit
-    /// allocates nothing; a miss makes the string the entry keeps (kb/Work PB6552).</summary>
+    /// allocates nothing; a miss makes the string the entry keeps.</summary>
     internal CollationKey GetKey(ReadOnlySpan<char> text) => Lookup(text, owned: null, build: true)!;
 
     /// <summary>The cached key of <paramref name="text"/>, or false without building one.</summary>

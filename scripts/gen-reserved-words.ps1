@@ -2,18 +2,18 @@
 # Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 #
 # gen-reserved-words.ps1 — generate the per-edition reserved-word tables (VERSION_TEST_MATRIX_DESIGN
-# "Phase-2 implementation plan" P2.4; derivation REVISED 2026-07-03, DEVLOG 585: the planned hand-authored
-# 1985 delta list was replaced by published per-standard source lists after the API content filter blocked
-# every attempt to move a word list through the conversation stream — 4th occurrence).
+# "Phase-2 implementation plan" P2.4; derivation: no hand-authored
+# 1985 delta list, but published per-standard source lists, since the API content filter blocks
+# every attempt to move a word list through the conversation stream).
 #
 # Inputs:
 #   specs/ISO_COBOL_2023.md                 (in-repo)  — ISO/IEC 1989:2023 §2023:8.9 = THE authoritative 2023 list.
 #   docs/VERSION_CHANGE_REFERENCE.md   (in-repo)  — row 32 = the 16 words newly reserved in 2023 (Annex E.2 item 25).
 #   tests/version-matrix/reserved-words-2002.json (in-repo) — the ISO/IEC 1989:2002 §2002:8.9 list, transcribed from the
-#     2002 post-ballot text (kb/Work PB4297) = THE authoritative 2002 list, with its Annex F.1 item 6 list of the
-#     words 2002 ADDED, which holds the 85 flag to the text (kb/Work PB3957).
+#     2002 post-ballot text = THE authoritative 2002 list, with its Annex F.1 item 6 list of the
+#     words 2002 ADDED, which holds the 85 flag to the text.
 #   tests/version-matrix/words-2009-cd.json (in-repo) — the 2009 committee draft's 8.9 and 8.10 lists, read for
-#     the one 2014 question step 5 states (kb/Work PB4297).
+#     the one 2014 question step 5 states.
 #   GnuCOBOL config/{cobol85,cobol2002,cobol2014}.words (fetched to .cache/, NOT committed) — the per-standard
 #     reserved-word lists curated by the GnuCOBOL project (FSF; the FILES are GPL — only the derived FACTS,
 #     word/edition reservation flags with provenance, enter this repo).
@@ -24,7 +24,7 @@
 #
 # Derivation: flags = set membership per source (85 = the 1985 standard's own §1985:IV.8 list, GnuCOBOL's 85 list its net; 2002 = the 2002 standard's own §2002:8.9 list; 2014 =
 # GnuCOBOL, less the 1985 and draft words neither the 2009 draft nor 2023 reserves; 2023 = the ISO spec itself).
-# CLAUDE.md rule 1: an ISO text outranks GnuCOBOL, whose lists also reserve implementor words (kb/Work PB4297).
+# CLAUDE.md rule 1: an ISO text outranks GnuCOBOL, whose lists also reserve implementor words.
 # Confidence:
 #   high   — sources agree with the expected edge structure (incl. the re-reserved pair, which falls out of
 #            membership mechanically: in 85, out 2002/2014, in 2023 = Annex E.2 item 25).
@@ -47,12 +47,12 @@ if ($LASTEXITCODE -ne 0) { throw 'spec_pdf.py --markdown failed' }
 $vcrPath  = Join-Path $repo 'docs/VERSION_CHANGE_REFERENCE.md'
 $csOut    = Join-Path $repo 'src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs'
 $jsonOut  = Join-Path $repo 'tests/version-matrix/reserved-words.json'
-# The §2023:8.10 CONTEXT-SENSITIVE word table (kb/Work PB250). >>COBOL-WORDS SR3 admits a context-sensitive
+# The §2023:8.10 CONTEXT-SENSITIVE word table. >>COBOL-WORDS SR3 admits a context-sensitive
 # word as literal-1/3/4 and SR4 bars one as literal-2/5/6, so the compiler needs the §2023:8.10 population as
 # well as §2023:8.9's - it had only the words that happen to be lexer tokens, and rejected legal directives
 # naming HEX, CURRENT, LC_ALL, ANUM, BYTE, ACTIVATING, STACK, TOP-LEVEL, UCS-4, UTF-8, UTF-16, ...  The
 # directive is a 2023 introduction (cobol-words-directive-2023), so §2023:8.10's 2023 table is exactly the
-# population its rules speak about; the per-word introduction edition (step 7c, kb/Work PB4174) serves the
+# population its rules speak about; the per-word introduction edition (step 7c) serves the
 # syntax diagnostics that name the words expected, not the directive.
 $ctxCsOut   = Join-Path $repo 'src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs'
 $ctxJsonOut = Join-Path $repo 'tests/version-matrix/context-sensitive-words.json'
@@ -95,7 +95,7 @@ $gc85   = Parse-GcWords $gcFiles['cobol85']
 $gc2002 = Parse-GcWords $gcFiles['cobol2002']
 $gc2014 = Parse-GcWords $gcFiles['cobol2014']
 
-# ---- 1a. The 1985 standard's own list: ANSI X3.23-1985 Section IV, paragraph 8 (kb/Work PB5138) ----
+# ---- 1a. The 1985 standard's own list: ANSI X3.23-1985 Section IV, paragraph 8 ----
 # THE 85 FLAG SOURCE, read from the transcription as the 2023 list is (CLAUDE.md rule 1: the standard's text outranks
 # GnuCOBOL). The list is the table cells between the paragraph's heading and Section V, as amended in place by
 # Amendment 2 (FUNCTION, errata C207). GnuCOBOL's cobol85.words stays as the NET: step 4 refuses any difference between the
@@ -119,7 +119,7 @@ function Read-Ansi85Words([string]$path) {
 }
 $iso1985 = Read-Ansi85Words $spec85Path
 
-# ---- 1b. The 2002 standard's §2002:8.9 list and the 2009 draft's 8.9 / 8.10 lists (kb/Work PB4297) ----
+# ---- 1b. The 2002 standard's §2002:8.9 list and the 2009 draft's 8.9 / 8.10 lists ----
 # Transcribed word lists (words only; each file's _comment names its source and printed pages). GnuCOBOL's
 # cobol2002.words and cobol2014.words also reserve words no ISO text of the edition lists (the 1985 vocabularies
 # 2002 removed - POSITION, PROCEED, WORDS, the DEBUG-n registers - and the draft's ROUNDED-phrase words), and the
@@ -151,14 +151,14 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
 if ($start -lt 0 -or $end -lt 0) { throw "spec §2023:8.9 section not located (start=$start end=$end)" }
 # ONE normalization for a spec word line - the list bullet, the inline-code fence that keeps Markdown from
 # eating '>' and '>>', and the &nbsp; padding of an OCR continuation fragment. Both the STEM line and the
-# CONTINUATION line must go through it (kb/Work PB250).
+# CONTINUATION line must go through it.
 function Normalize-SpecWordLine([string]$line) {
     return ($line -replace '^\s*-\s+', '' -replace '`', '' -replace '&nbsp;', '').Trim()
 }
 $iso2023 = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
 for ($i = $start + 1; $i -lt $end; $i++) {
-    # The list is a real Markdown list now (it rendered as run-on prose as bare lines), and the
-    # special-character words are inline code so Markdown cannot eat them — `>` and `>>` used to VANISH into a
+    # The list is a real Markdown list (bare lines render as run-on prose), and the
+    # special-character words are inline code so Markdown cannot eat them — `>` and `>>` would VANISH into a
     # blockquote. Strip the bullet and the code fence before matching; the word regex below is unchanged.
     $t = Normalize-SpecWordLine $lines[$i]
     if ($t.Length -eq 0) { continue }
@@ -167,7 +167,7 @@ for ($i = $start + 1; $i -lt $end; $i++) {
     $t = $t.Replace([char]0x2013, '-').Replace([char]0x2014, '-').ToUpperInvariant()
     # OCR line-splits: a long word wraps as 'STEM-' + an '&NBSP;&NBSP;FRAGMENT' continuation line
     # (the FLOAT-NOT-A-NUMBER-QUIET/-SIGNALING pair, DEVLOG 585) — join stem + next non-empty line.
-    # ⛔ THE CONTINUATION NEEDS THE SAME NORMALIZATION AS THE STEM (kb/Work PB250). The transcription
+    # ⛔ THE CONTINUATION NEEDS THE SAME NORMALIZATION AS THE STEM. The transcription
     # repair that made the list a real Markdown list also bulleted and code-fenced the CONTINUATION lines
     # ('- `&nbsp;&nbsp;QUIET`'), and this branch stripped only the entity - so the join produced
     # 'FLOAT-NOT-A-NUMBER-- `QUIET`', the word regex dropped it, and a re-run of this generator SILENTLY
@@ -179,13 +179,13 @@ for ($i = $start + 1; $i -lt $end; $i++) {
             $t = $t + $cont; $i = $j; break
         }
     }
-    # ⛔ PAGE IS A §2023:8.9 WORD (kb/Work PB655). This line used to drop PAGE with NOTE — an OCR-era guard against a
-    # running page header, from before the list was a real Markdown list — and so un-reserved PAGE at 2023:
+    # ⛔ PAGE IS A §2023:8.9 WORD. Dropping PAGE with NOTE — an OCR-era guard against a
+    # running page header, for a list that is not a real Markdown list — would un-reserve PAGE at 2023:
     # `- PAGE` sits between PACKED-DECIMAL and PAGE-COUNTER (`cite.py --check 8.9 "PAGE-COUNTER"`), and the
     # 2023 WRITE ADVANCING PAGE / RD PAGE LIMIT formats still spell it. Only the NOTE paragraph marker is excluded.
     if ($t -match '^[A-Z][A-Z0-9-]*[A-Z0-9]$' -and $t -ne 'NOTE') { [void]$iso2023.Add($t) }
 }
-# ⛔ METHOD IS NOT A §2023:8.9 WORD (kb/Work PB2623). An earlier revision added it here as an 'OCR omission (DEVLOG 578)';
+# ⛔ METHOD IS NOT A §2023:8.9 WORD. Adding it here as an 'OCR omission' is wrong:
 # the printed list (PDF page 236, printed page 206) reads MERGE, MESSAGE-TAG, METHOD-ID, MINUS, MODE, MOVE, MULTIPLY -
 # there is nothing to restore, and §2023:8.10 does not list it either. §2023:4.2.8 makes the §2023:8.9 words THE reserved words,
 # so METHOD is a user-defined word at 2023 like every other 2002/2014 word the 2023 list dropped (POSITION, COBOL,
@@ -205,7 +205,7 @@ foreach ($m in [regex]::Matches($Matches[1], '[A-Z][A-Z0-9-]{2,}')) {
 if ($iso2023.Count -lt 400 -or $iso2023.Count -gt 430) { throw "2023 extraction $($iso2023.Count) outside 400..430" }
 if ($iso1985.Count -lt 320 -or $iso1985.Count -gt 380) { throw "§1985:IV.8 extraction $($iso1985.Count) outside 320..380" }
 if ($gc85.Count -lt 320 -or $gc85.Count -gt 380)       { throw "gc85 $($gc85.Count) outside 320..380" }
-# The NET (kb/Work PB5138): the 1985 text and GnuCOBOL's 85 list must hold the same words. A difference is reported, by count
+# The NET: the 1985 text and GnuCOBOL's 85 list must hold the same words. A difference is reported, by count
 # and word, and nothing is emitted: which side is right is a reading of the 1985 text, made before the table changes.
 $only85Text = @($iso1985 | Where-Object { -not $gc85.Contains($_) })
 $onlyGc85   = @($gc85 | Where-Object { -not $iso1985.Contains($_) })
@@ -220,13 +220,13 @@ if ($iso2002.Count -lt 395 -or $iso2002.Count -gt 410)       { throw "2002 §200
 if ($cdReserved.Count -lt 380 -or $cdReserved.Count -gt 400) { throw "2009 draft 8.9 list $($cdReserved.Count) outside 380..400 - $cdPath changed shape" }
 if ($cdContext.Count -lt 70 -or $cdContext.Count -gt 85)     { throw "2009 draft 8.10 list $($cdContext.Count) outside 70..85 - $cdPath changed shape" }
 # GnuCOBOL's 2002 list adds implementor words to the standard's and drops only words 1985 and 2023 both reserve (the
-# curation gap step 5 used to interpolate, kb/Work PB655): a 2002 §2002:8.9 word outside both means a list changed shape.
+# curation gap step 5 interpolates): a 2002 §2002:8.9 word outside both means a list changed shape.
 $p2NotGc = @($iso2002 | Where-Object { -not $gc2002.Contains($_) -and -not ($iso1985.Contains($_) -and $iso2023.Contains($_)) })
 if ($p2NotGc.Count -ne 0) { throw "cross-check failed: $($p2NotGc.Count) 2002 §2002:8.9 word(s) absent from GnuCOBOL's 2002 list and not reserved at 85 and 2023" }
-# The 1985 flag is also held to the 2002 text (kb/Work PB3957): the 2002 standard's Annex F.1 item 6 names every reserved
+# The 1985 flag is also held to the 2002 text: the 2002 standard's Annex F.1 item 6 names every reserved
 # word it ADDED to the previous standard's, so an 8.9 word that item does not name was already reserved at 1985 - and a
 # 1985 list that lacks it is wrong (the check was written when GnuCOBOL's 85 list was the flag's source; the §1985:IV.8
-# list is now, kb/Work PB5138). This is the check that would have caught ORDER, which an earlier revision removed from the
+# list is now). This is the check that would have caught ORDER, which an earlier revision removed from the
 # 85 list on a misreading of a corpus program (ST127A spells SORT's WITH DUPLICATES IN ORDER keyword; no CCVS program
 # declares ORDER), leaving COBOL-85 accepting `01 ORDER PIC 9.` that its own SORT format reserves. One direction
 # only: F.1 also names a word the 85 list holds (LAST), so "added by 2002"
@@ -238,8 +238,8 @@ if ($added2023.Count -ne 16) { throw "VCR row 32 parse yielded $($added2023.Coun
 foreach ($w in $added2023) { if (-not $iso2023.Contains($w)) { throw "Annex-E addition '$w' missing from the 2023 extraction" } }
 # ISO Annex E.2 item 25 is authoritative for ONE edition edge: E.1 lists "the substantive changes between the
 # previous COBOL standard and this" one, so its 16 added words were user-defined at 2014 - and it says NOTHING
-# about 2002 (kb/Work PB656). The 2014 source must therefore agree with it (asserted here, never overridden);
-# the 2002 flag is the 2002 §2002:8.9 list's (kb/Work PB4297), which keeps three of the 16 reserved: the communication
+# about 2002. The 2014 source must therefore agree with it (asserted here, never overridden);
+# the 2002 flag is the 2002 §2002:8.9 list's, which keeps three of the 16 reserved: the communication
 # words SEND, RECEIVE and END-RECEIVE, a facility the 2002 standard keeps as OBSOLETE (removed 2014) - the same
 # facility whose CD/DISABLE/ENABLE/PURGE/... rows read r2002 true from the same list. An
 # earlier revision cleared their r2002 too, on a reading of item 25 that the E.1 scope does not support, and so
@@ -257,7 +257,7 @@ $mediumBuckets = @{ isoOnly = 0; nonMonotone = 0 }
 $reservedNowhere = 0
 $rows = foreach ($w in $all) {
     $f85 = $iso1985.Contains($w); $f02 = $iso2002.Contains($w); $f14 = $gc2014.Contains($w); $f23 = $iso2023.Contains($w)
-    # The 2014 edge (kb/Work PB4297). No 2014 text of record is held, so GnuCOBOL's 2014 list decides, with ONE
+    # The 2014 edge. No 2014 text of record is held, so GnuCOBOL's 2014 list decides, with ONE
     # correction from the 2009 committee draft: a word the draft KNOWS - a 1985 reserved word (its 8.9 is a full
     # list, so it kept or dropped each) or a word of its 8.9 or 8.10 lists - that neither the draft's 8.9 nor the
     # 2023 §2023:8.9 reserves was not reserved by the 2014 standard between them (the 1985 words COBOL, POSITION,
@@ -272,7 +272,7 @@ $rows = foreach ($w in $all) {
     $conf = 'high'; $prov = $null
     if ($added2023.Contains($w)) {
         # ISO Annex E.2 item 25 decides the 2014 edge only (E.1: the changes against the PREVIOUS standard), and
-        # step 4 asserted the 2014 source agrees; every other flag is its own source's (kb/Work PB656).
+        # step 4 asserted the 2014 source agrees; every other flag is its own source's.
         $prov = if ($f85 -and $f02) { '1985/2002-reserved (ANSI 1985 §1985:IV.8; ISO 2002 §2002:8.9: the communication facility, obsolete at 2002), unreserved 2014, re-reserved 2023 (ISO Annex E.2 item 25 = VCR row 32, which speaks of 2014 only)' }
                 elseif ($f85)       { '1985-reserved, unreserved 2002/2014, re-reserved 2023 (ISO Annex E.2 item 25 = VCR row 32)' }
                 else                { 'added 2023 (ISO Annex E.2 item 25 = VCR row 32)' }
@@ -282,10 +282,10 @@ $rows = foreach ($w in $all) {
         # additions are documented in E.2", and E.2 25) lists every word 2023 reserved that was user-defined
         # before (the $added2023 branch above, which already caught the three 1985 RE-reservations). A word
         # absent from that list was therefore NOT user-defined at 2014 — reservation did not flicker, so the
-        # 2014-source absence is a curation gap: interpolate it. kb/Work PB655: this is the REPORTS row, which sat
+        # 2014-source absence is a curation gap: interpolate it. this is the REPORTS row, which sat
         # 'medium' + "(inert)" while the lexer token made it anything but inert — reserved-at-85/2023 but refused
         # as a raw parse error at 2002/2014 by a token no cobolWord admitted. The 2002 §2002:8.9 list holds every such
-        # word (kb/Work PB4297), so only the 2014 flag is interpolated; one it lacked would break the premise.
+        # word, so only the 2014 flag is interpolated; one it lacked would break the premise.
         if (-not $f02) { throw "'$w' is reserved at 85 and 2023 with no Annex-E addition, but the 2002 §2002:8.9 list omits it - decide its edges" }
         $prov = 'continuous since 1985; the 2014 flag INTERPOLATED (85+2002+2023 reserved, Annex E silent ⇒ the 2014 source list has a gap)'
         $f14 = $true
@@ -302,7 +302,7 @@ $rows = foreach ($w in $all) {
     }
     elseif ($f85 -and $f23) { $prov = 'continuous since 1985 (ANSI 1985 §1985:IV.8; GnuCOBOL 2014 list; ISO 2002 and 2023 §2023:8.9)' }
     # A word 1985 reserved and 2023 does not: the label names the LAST edition the sources reserve it at, read from
-    # the same flags it describes (kb/Work PB656: one label said 'removed post-85' for every such word, so 35 rows
+    # the same flags it describes (one label said 'removed post-85' for every such word, so 35 rows
     # still reserved at 2002 - SEGMENT-LIMIT, COBOL, the communication and debug vocabularies - contradicted their
     # own flags). The word's reservation is its own fact: a construct removed at an edition may keep its leading
     # word reserved there (GnuCOBOL 3.2 at -std=cobol2002 refuses the SEGMENT-LIMIT clause AND the word).
@@ -352,7 +352,7 @@ foreach ($r in $rows) {
 [void]$sb.AppendLine('}')
 Set-LfContent -LiteralPath $csOut -Value $sb.ToString()
 
-# ---- 7b. Extract the 2023 §2023:8.10 context-sensitive word list and emit its table (kb/Work PB250) ----
+# ---- 7b. Extract the 2023 §2023:8.10 context-sensitive word list and emit its table ----
 $cstart = -1; $cend = -1
 for ($i = 0; $i -lt $lines.Count; $i++) {
     if ($cstart -lt 0 -and $lines[$i] -match '^#{2,}\s+8\.10\s+Context-sensitive words') { $cstart = $i; continue }
@@ -372,7 +372,7 @@ for ($i = $cstart + 1; $i -lt $cend; $i++) {
 if ($ctxRows.Count -lt 50) { throw "§2023:8.10 extraction returned only $($ctxRows.Count) words - the table shape changed" }
 $ctxSorted = $ctxRows.Keys | Sort-Object
 
-# ---- 7c. The edition each §2023:8.10 word is first a keyword (kb/Work PB4174) ----
+# ---- 7c. The edition each §2023:8.10 word is first a keyword ----
 # §2023:8.10 carries no per-edition flag, and a syntax diagnostic that names the words EXPECTED at a refused token must
 # name only the words the compile edition has (ISO §2023:8.3.2.1 1: a word not reserved at an edition is a user-defined
 # word there). Three sources, in this order of authority:

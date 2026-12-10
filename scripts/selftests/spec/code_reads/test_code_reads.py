@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The code reads of an older edition's rules on planted reads (kb/Work PB5759; DESIGN-spec-conformance-review.md section
+"""The code reads of an older edition's rules on planted reads (DESIGN-spec-conformance-review.md section
 10.6.1): every refusal of the import, each naming the slice, the rule and the field, and nothing written when any slice
 is refused; each outcome of the one outcome function; the work and adjudication writers; the plan; and the audit of a
 stored record (a hand edit, a digest's shape, a contradicted record with no note)."""
@@ -15,7 +15,7 @@ import selftest_cases
 from standard_streams import ensure_utf8
 
 C = selftest_cases.subject(__file__)   # scripts/spec/code_reads.py
-import code_read_landing as L  # noqa: E402  (the landing check, kb/Work PB6056; scripts/spec is on the path `subject` set)
+import code_read_landing as L  # noqa: E402  (the landing check; scripts/spec is on the path `subject` set)
 
 
 def case_00_a_well_formed_read_is_no_problem(expect):
@@ -364,7 +364,7 @@ def case_12_the_plan_leaves_out_a_row_its_own_derivation_closed(expect):
 
 
 def case_13_a_contradicted_read_whose_fix_has_landed_is_owed_a_re_read(expect):
-    """kb/Work PB5854: `fixed_since` and the refusal that makes it total, on planted notes at a pin and in the tree."""
+    """`fixed_since` and the refusal that makes it total, on planted notes at a pin and in the tree."""
     repo, _ = F.tree()   # PB1 open
     repo.commit("a note landed at the pin, and one open", {"kb/Work/PB3.md": F.note("PB3", "landed"),
                                                            "kb/Work/PB4.md": F.note("PB4")})
@@ -412,7 +412,7 @@ def case_13_a_contradicted_read_whose_fix_has_landed_is_owed_a_re_read(expect):
 
 
 def case_14_an_import_resolves_every_location_at_its_pin(expect):
-    """kb/Work PB5863: a read is evidence AT ITS PIN, so the import resolves each `code-location` entry in the tree of the
+    """A read is evidence AT ITS PIN, so the import resolves each `code-location` entry in the tree of the
     pin, by the gate's own rule (`code_location`), and refuses the slice when one does not resolve there."""
     repo, pin = F.tree()
     ctx = F.context(repo.path)
@@ -438,7 +438,7 @@ def case_14_an_import_resolves_every_location_at_its_pin(expect):
 
 
 def case_15_a_read_whose_code_moved_is_owed_a_re_read_never_a_red(expect):
-    """kb/Work PB5863: the tree moving under a read is no failure of the read; `moved_since` lists it in the plan's re-read
+    """The tree moving under a read is no failure of the read; `moved_since` lists it in the plan's re-read
     group, beside a read whose fix landed, each with its reason, and the audit stays green."""
     repo, pin = F.tree()
     ctx = F.context(repo.path)
@@ -499,7 +499,7 @@ def case_17_verify_pins_lists_a_stored_read_that_does_not_resolve_at_its_own_pin
 
 
 def case_18_a_decline_read_is_judged_against_the_verdict_its_row_shares(expect):
-    """kb/Work PB5865: a documented decline carries no defect fields; a DOUBTFUL needs no `corrected`; the outcome is the
+    """A documented decline carries no defect fields; a DOUBTFUL needs no `corrected`; the outcome is the
     one function's, against the verdict the row shares with its chain."""
     repo, pin = F.tree()
     dns = "DOCUMENTED-NON-SUPPORT"
@@ -549,7 +549,7 @@ def _moving_change(carry_reread=False):
 
 
 def case_19_moved_by_names_the_reads_a_change_moved_and_no_other(expect):
-    """kb/Work PB6056: `moved_by` is the change from a base to a head (`moved_since` is the working tree against the pin)."""
+    """`moved_by` is the change from a base to a head (`moved_since` is the working tree against the pin)."""
     repo, ctx, records, base, head = _moving_change()
     with C.pins_open(repo.path) as pins:
         got = C.moved_by(ctx, records, pins.at(head), pins.at(base))
@@ -564,7 +564,7 @@ def case_19_moved_by_names_the_reads_a_change_moved_and_no_other(expect):
 
 
 def case_20_the_landing_check_refuses_a_move_whatever_the_editions_status_on_main(expect):
-    """kb/Work PB6056, decision 2026-11-22: an edition that does NOT read COMPLETE on main is refused too. The base of the
+    """An edition that does NOT read COMPLETE on main is refused too. The base of the
     planted change holds an open note (`F.tree`'s PB1), so its edition is not COMPLETE there, and the move is refused; the
     check has no input of main's status at all, so no status can let a move through."""
     repo, ctx, records, base, head = _moving_change()
@@ -598,7 +598,7 @@ def case_21_the_landing_check_passes_a_carried_reread_and_a_change_that_moves_no
 
 
 def case_22_the_landing_check_reads_the_store_at_the_revision_it_judges(expect):
-    """kb/Work PB6056 branch review R1-2: `stored_reads` reads the store as committed at `--rev`, the revision `moved_by`
+    """`stored_reads` reads the store as committed at `--rev`, the revision `moved_by`
     resolves in, so a dirty working-tree store does not change the verdict, either way."""
     repo, ctx, stale, base, head = _moving_change()
     _, _, carried, _, _ = _moving_change(carry_reread=True)
@@ -633,7 +633,7 @@ NEW_DIGEST = "5c0ffee5ba5e"
 
 def _retexted_change(carry_reread=False):
     """Two confirmed reads made at the commit `base` against the digest `0b2e58f8a250`, and the change that corrects the text of
-    both rules, so the rows' digests are `NEW_DIGEST` at the head (kb/Work PB6090: PR #1953). Returns the repository, the base's
+    both rules, so the rows' digests are `NEW_DIGEST` at the head. Returns the repository, the base's
     and the head's contexts, the store the head holds (the stale records, or with `carry_reread` the change's own re-read, made
     against the new text), and the two commits. The change moves no code."""
     repo, base = F.tree()
@@ -651,7 +651,7 @@ def _retexted_change(carry_reread=False):
 
 
 def case_23_staled_by_names_the_reads_a_changed_rule_text_made_stale_and_no_other(expect):
-    """kb/Work PB6090: a read that decided its row at the base and leaves it owed at the head (the audit's `outcome` and `owed`)."""
+    """A read that decided its row at the base and leaves it owed at the head (the audit's `outcome` and `owed`)."""
     _, base_ctx, head_ctx, stale, _, _ = _retexted_change()
     _, _, _, carried, _, _ = _retexted_change(carry_reread=True)
     expect.equal("both rows' reads went stale: each row, the digest the read covers and the digest of the row now",
@@ -666,7 +666,7 @@ def case_23_staled_by_names_the_reads_a_changed_rule_text_made_stale_and_no_othe
 
 
 def case_24_the_landing_check_refuses_a_changed_rule_text_that_stales_a_read(expect):
-    """kb/Work PB6090: a digest change is refused, naming the rows, both digests and the remedy, whatever main's status."""
+    """A digest change is refused, naming the rows, both digests and the remedy, whatever main's status."""
     repo, base_ctx, head_ctx, stale, base, head = _retexted_change()
     lines = []
     rc = L.check(repo.path, head, base, lines.append, lambda root, rev: [(head_ctx, stale)], lambda y, r, v: base_ctx)
@@ -689,8 +689,8 @@ def case_25_the_landing_check_passes_a_carried_reread_of_the_new_text_and_a_chan
                          lambda y, r, v: base_ctx), 0)
 
 
-#: The binder's code after a change that MOVES `BindEntry` to `Moved.cs` and leaves the call behind (kb/Work PB6212: PB2314 moved
-#: `BindSetCondition` out of `SetBinder.cs`, which still calls it).
+#: The binder's code after a change that MOVES `BindEntry` to `Moved.cs` and leaves the call behind (as when `BindSetCondition` moved
+#: out of `SetBinder.cs`, which still calls it).
 CALL_ONLY = ("namespace WiseOwl.Cobol.Binding;\n// OnlyInAComment\npublic sealed partial class DataBinder\n{\n"
              "    internal void Run() { BindEntry(); }\n}\n")
 MOVED_FILE = "src/WiseOwl.Cobol.Compiler/Binding/Moved.cs"
@@ -698,7 +698,7 @@ MOVED = "namespace WiseOwl.Cobol.Binding;\npublic sealed class Moved\n{\n    int
 
 
 def case_26_a_member_moved_out_of_its_file_whose_caller_stayed_is_a_move(expect):
-    """kb/Work PB6212: `symbol_resolves` finds a CALL of the member in the file it left, so the landing check judged the read
+    """`symbol_resolves` finds a CALL of the member in the file it left, so the landing check judged the read
     unmoved; `location_moved` asks whether the base DECLARED the member there and the head only mentions it."""
     repo, ctx, records, base, _ = _moving_change()
     repo.commit("the change moves the member to another file; the call stays", {F.CODE_FILE: CALL_ONLY, MOVED_FILE: MOVED})
@@ -721,7 +721,7 @@ def case_26_a_member_moved_out_of_its_file_whose_caller_stayed_is_a_move(expect)
 
 
 def case_27_a_location_the_base_only_mentioned_is_never_a_move(expect):
-    """kb/Work PB6212: only an entry the base DECLARED can be moved out of its file. One the base only called (a read may cite
+    """Only an entry the base DECLARED can be moved out of its file. One the base only called (a read may cite
     the file that USES a name) or anchors in a string stays resolved while the file keeps mentioning it, and an entry the base
     did not resolve moved before the change."""
     repo, ctx, records, base, _ = _moving_change()
@@ -740,7 +740,7 @@ def case_27_a_location_the_base_only_mentioned_is_never_a_move(expect):
 
 
 def case_28_a_read_whose_member_left_its_file_is_owed_a_re_read(expect):
-    """kb/Work PB6212 branch review R1-1: `moved_since` (the plan's re-read group, the edition status's count) asks the same
+    """`moved_since` (the plan's re-read group, the edition status's count) asks the same
     question as the landing: an entry the read's OWN pin declared in its file and the tree now only mentions has moved, though
     the call that stayed behind still resolves. Without it the read counted as confirmed with its code gone."""
     repo, ctx, records, base, _ = _moving_change()
@@ -754,7 +754,7 @@ def case_28_a_read_whose_member_left_its_file_is_owed_a_re_read(expect):
     expect.equal("a member declared in its file again is no move", C.moved_since(records[F.GR8], ctx), [])
 
 
-# -- the re-site of a pure move (kb/Work PB6614) -------------------------------------------------------------------------------
+# -- the re-site of a pure move -------------------------------------------------------------------------------
 
 #: The binder's code after a PURE MOVE of `BindEntry` to `Moved.cs`: the member is gone and its text, re-indented, is the other file's.
 GONE = "namespace WiseOwl.Cobol.Binding;\n// OnlyInAComment\npublic sealed partial class DataBinder\n{\n}\n"
@@ -787,7 +787,7 @@ def _landing(repo, ctx, records, head, base, base_records=None):
 
 
 def case_29_a_pure_move_is_resited_without_a_re_read(expect):
-    """kb/Work PB6614: the member moved with its text unchanged (re-indented, a comment and CRLF added): `resite` finds the one
+    """The member moved with its text unchanged (re-indented, a comment and CRLF added): `resite` finds the one
     member with the text the read's pin saw, records the move beside the held parts, and the read stands, moves nothing, and
     passes the landing; before it, the landing refuses and names these rows as the ones a re-site keeps."""
     repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED})
@@ -819,7 +819,7 @@ def case_29_a_pure_move_is_resited_without_a_re_read(expect):
 
 
 def case_30_a_changed_member_or_an_ambiguous_one_is_never_resited(expect):
-    """kb/Work PB6614: one changed token is a re-read; two members with the text is no guess; an explicit --to still must carry the
+    """One changed token is a re-read; two members with the text is no guess; an explicit --to still must carry the
     text; a member that never moved, or a copy, is no re-site."""
     repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_OTHER})
     expect("a member with one changed token is refused by discovery, naming the entry and the reason",
@@ -845,9 +845,9 @@ def case_30_a_changed_member_or_an_ambiguous_one_is_never_resited(expect):
 
 
 def case_31_a_recorded_resite_is_checked_at_its_pin_and_its_move_only_when_recorded(expect):
-    """kb/Work PB6614: the audit and the landing verify every stored re-site at the read's PIN (its shape, its entries, the
+    """The audit and the landing verify every stored re-site at the read's PIN (its shape, its entries, the
     member's digest there); the landing asks the MOVE (the text at the new site, the old site emptied) only of a re-site the change
-    records, one the base's record does not hold. Once landed, the new site is an ordinary location (branch review R1-1)."""
+    records, one the base's record does not hold. Once landed, the new site is an ordinary location."""
     repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED})
     C.store.write(C.resite(ctx, store, F.GR8, base)[0], store)
     records = C.load(ctx, store)
@@ -891,7 +891,7 @@ def case_31_a_recorded_resite_is_checked_at_its_pin_and_its_move_only_when_recor
 
 
 
-# -- the re-site of a grammar rule (kb/Work PB6683) ----------------------------------------------------------------------------
+# -- the re-site of a grammar rule ----------------------------------------------------------------------------
 
 G4_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4"
 G4_MOVED_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4"
@@ -918,7 +918,7 @@ def _g4_resitable(moved_text):
 
 
 def case_32_a_grammar_rule_moved_with_its_text_is_resited(expect):
-    """kb/Work PB6683: a grammar rule is a member with a text of its own, its tokens from its name to its `;`. A rule moved to
+    """A grammar rule is a member with a text of its own, its tokens from its name to its `;`. A rule moved to
     another grammar file, re-wrapped, with a comment and CRLF added, keeps the read (`resite`); one changed token is a re-read;
     the grammar's header, options block and comments are no rule."""
     rules = C.code_location.grammar_declared(G4_PIN + "fragment DIGIT : [0-9] ;\n@members { int x; }\nmode M;\n")
@@ -957,7 +957,7 @@ def case_32_a_grammar_rule_moved_with_its_text_is_resited(expect):
 
 
 def case_33_a_tree_parses_a_grammar_file_once(expect):
-    """kb/Work PB6683 review R1-1: a sweep of a grammar file's rules (`Tree.equal_members`, run by the landing's re-site
+    """A sweep of a grammar file's rules (`Tree.equal_members`, run by the landing's re-site
     offer for every moving entry over every touched grammar file) parses the file ONCE, never once per rule: a structural
     count of `grammar_source.parse` calls, the guard of a quadratic re-parse (one sweep of CobolParserCore.g4 took 1.9 s)."""
     text = "".join(f"r{k} : A{k} B ;\n" for k in range(40)) + "dup : A ;\ndup : B ;\n"
@@ -978,7 +978,7 @@ def case_33_a_tree_parses_a_grammar_file_once(expect):
 
 
 def case_34_a_move_that_widens_access_is_resited_and_any_other_modifier_is_a_change(expect):
-    """kb/Work PB6669: a member moved out of the type it was private to must widen its access to be called from the type it
+    """A member moved out of the type it was private to must widen its access to be called from the type it
     left, so an accessibility modifier (public, private, protected, internal) is no part of the member's text digest; any other
     modifier (`static`) is a token like any other, and the read of a member whose modifier changed is a re-read."""
     widened = MOVED_NESTED.replace("internal void", "private protected void")
@@ -995,10 +995,10 @@ def case_34_a_move_that_widens_access_is_resited_and_any_other_modifier_is_a_cha
 
 
 def case_35_a_partial_clone_reads_the_pins_in_one_fetch_and_a_dead_reader_raises(expect):
-    """kb/Work PB6776, the merge-queue bounce of pull request #2412 (run 47489961478): CI checks out a `filter: blob:none`
-    partial clone, and every read at a pin fetched its absent blob by itself (608 round trips in the ledger's re-read plan),
-    until one failed fetch ended the `git cat-file` mid-audit; the reader took the closed output for "no such file" and the
-    close raised BrokenPipeError over the cause. Now `reread` reads every pin ahead in ONE fetch, counted from git's own
+    """A merge-queue CI checkout is a `filter: blob:none` partial clone: a read at a pin that fetched its absent blob by
+    itself would cost a round trip per read (608 in the ledger's re-read plan), and one failed fetch would end the
+    `git cat-file` mid-audit, the reader taking the closed output for "no such file" and the close raising
+    BrokenPipeError over the cause. So `reread` reads every pin ahead in ONE fetch, counted from git's own
     trace, with the answers of a full clone; and a reader whose git has ended raises GitError, never None."""
     repo, pin = F.tree()
     ctx = F.context(repo.path)
@@ -1029,7 +1029,7 @@ def case_35_a_partial_clone_reads_the_pins_in_one_fetch_and_a_dead_reader_raises
 
     # git ends by itself, as it did in CI: a lazy fetch from a promisor remote that is gone. Never a kill of the process the
     # reader started: on Windows that is Git for Windows' `cmd\git.exe` or `bin\git.exe` launcher, whose child `git.exe`
-    # holds the pipes and goes on answering (the Windows script self-tests of merge-group runs 47522791777 and 47524435566).
+    # holds the pipes and goes on answering (as in the Windows script self-tests of a merge group).
     dead = repo.path.parent / "dead"
     repo.git("clone", "-q", "--no-checkout", "--filter=blob:none", repo.path.as_uri(), str(dead), cwd=repo.path.parent)
     with C.code_location.PinnedTrees(dead) as pins:
@@ -1088,7 +1088,7 @@ def _rename(repo, text, to=RENAMED_FILE):
 
 def case_36_a_member_untouched_in_a_file_the_change_renamed_is_resited(expect):
     """kb/Work PB6832: the change RENAMES the file (git's record) and edits only its namespace line; the member was edited on
-    main after the read's pin, so its text is no longer the pin's and the first move condition fails. The change did not touch
+    main after the read's pin, so its text is not the pin's and the first move condition fails. The change did not touch
     it (its text at the change's base, old path, is its text now, new path), so the read is re-sited: the row is what it was."""
     repo, ctx, store, base = _renamable()
     head = _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", MAIN_ENTRY))

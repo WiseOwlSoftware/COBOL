@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ <b>THE ZERO-LENGTH-LITERAL SUBSTITUTION — ISO §2023:14.9.25.4 GR2, GR3 and GR1's zero-length-ITEM clause</b>
-/// (kb/Work PB425). GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
+/// ⛔ <b>THE ZERO-LENGTH-LITERAL SUBSTITUTION — ISO §2023:14.9.25.4 GR2, GR3 and GR1's zero-length-ITEM clause</b>.
+/// GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
 /// operand is other than a dynamic-length elementary item, literal-1 is treated as if it were the figurative
 /// constant SPACE." GR3 says the same for "a boolean zero-length literal" and the figurative constant ZERO.
 /// GR1: "If identifier-1 is a zero-length item, it is as if literal-1 were specified as a zero-length literal."
@@ -178,7 +178,7 @@ public sealed class ZeroLengthLiteralMoveTests
             DISPLAY "LEN=" FUNCTION LENGTH(D-DYN).
             DISPLAY "NU=[" R-NUM "]".
             """);
-        Assert.Equal("LEN=000000000\nNU=[   ]", Run(src, 2014));   // LENGTH of a run-time-length item: DISPLAY's device form (PB3514)
+        Assert.Equal("LEN=000000000\nNU=[   ]", Run(src, 2014));   // LENGTH of a run-time-length item: DISPLAY's device form
     }
 
     // ── GR1's zero-length-ITEM clause — the runtime half of the same substitution ─────────────────────────────
@@ -284,7 +284,7 @@ public sealed class ZeroLengthLiteralMoveTests
     /// <summary>⛔ The value is the figurative's; the diagnostics are the literal's. §2023:14.9.25.3 SR5 prohibits
     /// "the move of an alphanumeric figurative constant (SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL "literal", or
     /// ALL symbolic-character) to either a numeric item or a numeric-edited item" — a CLOSED LIST of things
-    /// written in the source; for SPACE the prohibition holds at every edition (kb/Work PB3605). A zero-length
+    /// written in the source; for SPACE the prohibition holds at every edition. A zero-length
     /// literal is not on that list, so <c>MOVE "" TO PIC 9(3)</c> compiles and <c>MOVE SPACE TO PIC 9(3)</c>
     /// does not, at 2023 strict as at 2014 (the zero-length literal's introducing edition, VCR row 7.30). Gating
     /// the substituted sender would have turned a wrong answer into a false rejection.</summary>
@@ -318,7 +318,7 @@ public sealed class ZeroLengthLiteralMoveTests
         EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0819");
     }
 
-    // ── GR1 IS ONE STATEMENT WITH GR2/GR3 — for EVERY receiver the rule's set contains (kb/Work PB943) ──────────
+    // ── GR1 IS ONE STATEMENT WITH GR2/GR3 — for EVERY receiver the rule's set contains ──────────
 
     /// <summary>⛔ <b>THE DRIFT TEST FOR THE RECEIVER FILTER.</b> §2023:14.9.25.4 GR1 — "If identifier-1 is a
     /// zero-length item, it is as if literal-1 were specified as a zero-length literal" — makes

@@ -5,26 +5,26 @@
                                              [--last-started ISO] [--repo DIR] [--cluster LEAD ... [--work DIR]]
 
 Prints JSON {unit, reason}. The order (docs/rearchitecture/DESIGN-orchestrator-loop.md section 3.2), first match wins:
-  0. the OPERATOR's steer (steer.ps1, kb/Work PB2596) -> its next_unit; the JSON also carries `"operator": true`, which
+  0. the OPERATOR's steer (steer.ps1) -> its next_unit; the JSON also carries `"operator": true`, which
      tells the supervisor to consume the steer when it starts the unit. It wins over every unit's handoff (a synthesized
      one included) and every check below, because the operator is the one actor that sees the whole machine. The
      campaign rule does not re-decide it either; a `campaign` steer runs the first --cluster lead.
   1. the handoff carries owner_question            -> owner-question
   2. the handoff names next_unit                    -> that unit; a wave-type unit (`wave` or `campaign`) names only a WAVE, and with --cluster the campaign rule below decides
-     its lane (kb/Work PB2522). A handoff's `enqueue` is honored only while rule 5 finds agent work: the landing and
+     its lane. A handoff's `enqueue` is honored only while rule 5 finds agent work: the landing and
      review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 3 to 6
-     and the reason says so (kb/Work PB4180)
+     and the reason says so
   3. the repository is dirty or has unpushed commits -> resume
   4. the last unit failed or ended split, or a branch classified UNLANDED got a commit after the last unit
      started (an agent of a unit that died)          -> resume
   5. AGENT WORK for the enqueue unit                 -> enqueue: the landing lane's survey lists a branch WAITING FOR
      REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to, or a lane attempt STOPPED or ENQUEUED is
      not yet collected (its finisher or reviewer, its leads, its landing record; a survey row STOPPED counts through
-     that attempt, kb/Work PB3125). The landing lane lands every branch WAITING TO LAND itself, beside whatever unit runs
-     (land_lane.py, kb/Work PB3103), so a handoff's DONE branches alone start no enqueue unit, unless the lane has no
+     that attempt). The landing lane lands every branch WAITING TO LAND itself, beside whatever unit runs
+     (land_lane.py), so a handoff's DONE branches alone start no enqueue unit, unless the lane has no
      current survey (it is not ticking: the enqueue unit's step 3 ticks it).
   6. otherwise                                       -> wave
-THE CAMPAIGN RULE (--cluster LEAD, repeatable: the CAMPAIGN lane, kb/Work PB2120) decides every wave-type choice, from
+THE CAMPAIGN RULE (--cluster LEAD, repeatable: the CAMPAIGN lane) decides every wave-type choice, from
 rule 2 or rule 6: `campaign` when a lead's cluster has a ready note and the last wave-type unit was not a campaign, so
 campaign waves alternate with fix-lane waves; the ready leads take turns, least recently run first, and the JSON names
 the one chosen in `cluster`. A wave-type choice then carries `campaign` (run | between | waiting | landed | unknown, the
@@ -33,8 +33,8 @@ carries `campaigns` ({lead: ready | waiting | landed | unknown}: the supervisor 
 records the map in units.jsonl) and `starved` (the leads whose ready note has waited through more than one wave-type
 unit since their own last campaign wave, measured from that record). Without --cluster the output is the fix lane's,
 byte for byte.
-(No unit reads the quota meter: budget.py anchors on the status line's cached rate_limits, kb/Work PB4505, and the
-usage page is never opened, kb/Work PB4749. A stale ledger page is NOT a reason for a unit either: a headless unit cannot publish, so the supervisor announces an owed
+(No unit reads the quota meter: budget.py anchors on the status line's cached rate_limits, and the
+usage page is never opened. A stale ledger page is NOT a reason for a unit either: a headless unit cannot publish, so the supervisor announces an owed
 publish through ledger_state.py and the attended session publishes.)
 """
 from __future__ import annotations
@@ -79,8 +79,8 @@ def fresh_unlanded(repo: pathlib.Path, since: dt.datetime) -> list[str]:
             fresh.append(name)
     if not fresh:
         return []
-    # the repository it listed, never prune_worktrees' default (kb/Work PB2590: a supervisor under test reads a scratch
-    # one); ONE graph for every fresh branch, never a merge-base per branch (kb/Work PB3582)
+    # the repository it listed, never prune_worktrees' default (a supervisor under test reads a scratch
+    # one); ONE graph for every fresh branch, never a merge-base per branch
     names, graph = prune_worktrees.main_names(repo), prune_worktrees.branch_graph(fresh, repo)
     return [b for b in fresh if prune_worktrees.classify(b, names, graph, repo)[0] == "UNLANDED"]
 
@@ -130,7 +130,7 @@ def started_at(rec: dict) -> dt.datetime | None:
 
 def starved(lanes: dict[str, dict], history: list[dict], now: dt.datetime) -> list[dict]:
     """The leads whose ready note has waited through MORE THAN ONE wave-type unit since their own last campaign wave
-    (kb/Work PB2522: PB2151 waited almost nine hours through eight units, three of them waves, and nothing said so).
+    (a lead can wait hours through many units, and nothing would say so).
     Measured from the per-choice lane state the supervisor records in units.jsonl (`campaigns`): the walk back from
     the newest unit stops at the lead's
     own campaign unit or at a line that did not record the lead ready, so a gap in the record under-reports, never
@@ -156,12 +156,12 @@ def starved(lanes: dict[str, dict], history: list[dict], now: dt.datetime) -> li
 
 
 def enqueue_chains(history: list[dict]) -> list[dict]:
-    """The drift measure of kb/Work PB4180: every run of two or more consecutive `enqueue` units in units.jsonl, oldest
+    """The drift measure of every run of two or more consecutive `enqueue` units in units.jsonl, oldest
     first, each {units, started_at, hours (the units' own durations summed), reasons}. A `meter` line between two is
-    invisible (the retired read-only unit, kb/Work PB4749, whose lines the history still holds: it was no part of the
+    invisible (the retired read-only unit, whose lines the history still holds: it was no part of the
     work chain), any other unit ends the run. A chain is the
-    footprint of a handoff that named `enqueue` for work the lanes own; the choice above no longer starts one, so a
-    chain that starts after the fix is a regression."""
+    footprint of a handoff that named `enqueue` for work the lanes own; the choice above does not start one, so a
+    chain that starts is a regression."""
     chains: list[list[dict]] = []
     run: list[dict] = []
     for rec in [*history, {"unit": None}]:
@@ -187,7 +187,7 @@ def lane_why(lead: str, lane: dict) -> str:
         f"{n['id']} waits on {', '.join(n['waiting_on'])}" for n in lane["notes"][:4]) + ")"
 
 
-#: THE OPERATOR'S CAMPAIGN-ONLY STEER (kb/Work PB6570): while `<coord>/campaign-only.json` exists, every wave-type choice
+#: THE OPERATOR'S CAMPAIGN-ONLY STEER: while `<coord>/campaign-only.json` exists, every wave-type choice
 #: is the campaign's, never the fix lane's: no fix-lane wave runs between campaign waves, and a campaign with no ready
 #: note IDLES (the landing and review lanes still tick) instead of starting other work. An owner priority order freezes
 #: all other work; the alternation gave the campaign every other wave. `steer.ps1 -CampaignOnly <reason>` writes it and
@@ -213,9 +213,9 @@ def campaign_only(cdir: pathlib.Path) -> dict | None:
 def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: str | None,
                     only: dict | None = None) -> dict[str, str]:
     """The campaign rule: the lane a wave-type unit runs. `named_reason` is the handoff's reason when the last handoff
-    named the wave, else None; the alternation is the supervisor's rule, not the model's (kb/Work PB2522), so the
+    named the wave, else None; the alternation is the supervisor's rule, not the model's, so the
     handoff's reason is kept in the log and decides nothing. With the operator's campaign-only steer (`only`), no
-    fix-lane wave runs: campaign waves follow one another, and with no ready lead the loop idles (kb/Work PB6570)."""
+    fix-lane wave runs: campaign waves follow one another, and with no ready lead the loop idles."""
     named = "" if named_reason is None else f"named by the last handoff: {named_reason}; "
     states = [lane["state"] for lane in lanes.values()]
     ready = [lead for lead, lane in lanes.items() if lane["state"] == "ready"]
@@ -244,11 +244,11 @@ def base_choice(h: dict, cdir: pathlib.Path, repo: pathlib.Path, last_failed: bo
                 last_started: dt.datetime | None) -> dict[str, str]:
     """Rules 2 to 6: the unit, before the campaign rule decides the lane of a wave-type one.
 
-    A handoff's `enqueue` is a REQUEST, not an order (kb/Work PB4180): `enqueue` is the one unit whose work the lanes
+    A handoff's `enqueue` is a REQUEST, not an order: `enqueue` is the one unit whose work the lanes
     own (the landing lane lands and the review lane reviews, beside whatever unit runs), so rule 2 honors the name only
     while `enqueue_work` (rule 5's one reader) finds work no lane owns. Otherwise the choice falls through to rules 3
-    to 6 and says so: a handoff that names `enqueue` to wait for a merge no longer chains one enqueue unit after
-    another while the waves and campaigns wait (28 chains, 75 units, 49.6 hours, 2026-10-01 to 2026-10-30)."""
+    to 6 and says so: a handoff that names `enqueue` to wait for a merge does not chain one enqueue unit after
+    another while the waves and campaigns wait."""
     named = h.get("next_unit")
     if named and named != "enqueue":
         return {"unit": named, "reason": "named by the last handoff: " + h.get("next_unit_reason", "")}
@@ -280,13 +280,13 @@ def after_handoff(h: dict, repo: pathlib.Path, last_failed: bool, last_started: 
 
 def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
     """Rule 5: an `enqueue` unit only for what its agents (or its clerk and records) must do — the landing lane lands
-    the branches WAITING TO LAND itself (land_lane.agent_work, kb/Work PB3103), and the review lane reviews the branches
+    the branches WAITING TO LAND itself (land_lane.agent_work), and the review lane reviews the branches
     WAITING FOR REVIEW and finishes the CONFLICT stops (review_lane.agent_work: only its holds, or its own work while it
-    is not ticking, reach the unit, kb/Work PB3608). DONE branches in a handoff start one
+    is not ticking, reach the unit). DONE branches in a handoff start one
     only while the lane has no survey younger than land_lane.SURVEY_MAX_AGE_MIN: the lane is not ticking, and the
     enqueue unit's step 3 ticks it."""
     import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset: only rule 5 needs them)
-    import review_lane  # noqa: PLC0415  (and the review lane's holds: what its agents could not do, kb/Work PB3608)
+    import review_lane  # noqa: PLC0415  (and the review lane's holds: what its agents could not do)
     work = land_lane.agent_work(cdir)
     reasons = [*work.reasons, *review_lane.agent_work(cdir)]
     if reasons:
@@ -317,7 +317,7 @@ def choose(handoff: dict | None, cdir: pathlib.Path, repo: pathlib.Path, now: dt
     only = campaign_only(cdir)
     if not clusters:
         if only is not None and choice["unit"] in WAVE_TYPES and not choice.get("operator"):
-            # kb/Work PB6570: the steer froze the fix lane and no campaign lane runs (none named, or each landed): idle,
+            # the steer froze the fix lane and no campaign lane runs (none named, or each landed): idle,
             # and say how to end it, rather than start the work the owner froze.
             return {"unit": "idle", "reason": f"campaign only ({only['reason']}) and no campaign lane runs: end it with "
                                               "steer.ps1 -EndCampaignOnly, or restart the loop with -Cluster"}

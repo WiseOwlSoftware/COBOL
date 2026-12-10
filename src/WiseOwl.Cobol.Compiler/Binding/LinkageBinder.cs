@@ -76,7 +76,7 @@ public sealed record CallExternalBacking(string BackingClrName, string CellClrNa
     /// <summary>What this source element says of the external record, the run time's own descriptor of it
     /// (<see cref="ExternalRecordDescription.Of"/>, kb/Work PB5996): the registration renders it and the group's agreement rule
     /// compares it.</summary>
-    public ExternalDescriptor Descriptor => ExternalRecordDescription.Of(this);
+    public ExternalRecordDescriptor Descriptor => ExternalRecordDescription.Of(this);
 }
 
 /// <summary>The kind of thing an EXTERNAL entry externalizes (ISO §2023:8.3.2.2 list item 2: "data-names, file-names, and
@@ -284,9 +284,10 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         if (g.Class is { Tier: RedefinesTier.StringCanonical } cls)
         {
-            yield return new(cls.BackingClrName, CallBridgeKind.Backing, null);
+            // the root rides the backing and the cell, so the emitter reads the class's form (cell-backed or not, its cell a field or computed) off the model, not the name
+            yield return new(cls.BackingClrName, CallBridgeKind.Backing, g);
             if (cls.IsCellBacked)
-                yield return new(cls.BackingCellClrName, CallBridgeKind.Cell, null);
+                yield return new(cls.BackingCellClrName, CallBridgeKind.Cell, g);
             // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too.
             if (cls.BasedPointerField is { } addr)
                 yield return new(addr, CallBridgeKind.Address, null,
@@ -314,12 +315,12 @@ internal sealed class LinkageBinder(DataBinder data)
                 foreach (var idx in IndexDeclaration.Under(anchor))
                     yield return new(idx.Cell, CallBridgeKind.Index, null);
             if (anchor.OmittedGuard is { } ag && !ReferenceEquals(anchor, g))
-                yield return new(ag.Presence, CallBridgeKind.Presence, anchor);
+                yield return new(ag.PresenceName, CallBridgeKind.Presence, anchor);
         }
         // A GLOBAL FORMAL PARAMETER of the container: its guarded references in the contained program read the
         // container's presence member under the same Uid-keyed name (kb/Work PB971).
         if (g.OmittedGuard is { } og)
-            yield return new(og.Presence, CallBridgeKind.Presence, g);
+            yield return new(og.PresenceName, CallBridgeKind.Presence, g);
         foreach (var idx in IndexDeclaration.Under(g))
             yield return new(idx.Cell, CallBridgeKind.Index, null);
     }
@@ -520,7 +521,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // describers is EC-band work (§2023:14.8.4) — ExternalStore.Describe.
         // ⛔ THE WHOLE AREA, BOTH HALVES (kb/Work PB1026; determination D-FRA). The CHARACTER half — every record
         // with a window, already one implicit-redefinition class (LinkImplicitRecordArea) — is ONE cell keyed
-        // "FD::<name>", re-based through its anchor. Each OUT-OF-LINE record (FileModel.IsOutOfLineRecord — a
+        // "FD::<name>", re-based through its anchor. Each OUT-OF-LINE record (RecordLayout.IsOutOfLineRecord — a
         // dynamic-length record, a variable-length group, a pointer-class record) is not part of that class, so it
         // gets a cell of its OWN, keyed "FD::<name>#<k>" by its ordinal k among the file's out-of-line records in
         // declaration order: the key a describer can compute from its own FD (GR5 externalizes the FILE name, never
@@ -532,7 +533,7 @@ internal sealed class LinkageBinder(DataBinder data)
             if (file is { IsExternal: true, ExternalName: not null } && file.Records.Count > 0)
             {
                 if (file.CharacterAnchor is { } anchor) CallMakeExternal(anchor, file.ExternalAreaName(anchor));
-                foreach (var record in file.Records.Where(FileModel.IsOutOfLineRecord))
+                foreach (var record in file.Records.Where(RecordLayout.IsOutOfLineRecord))
                     CallMakeExternal(record, file.ExternalAreaName(record));
             }
 

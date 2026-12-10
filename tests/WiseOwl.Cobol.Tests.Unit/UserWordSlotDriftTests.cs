@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A NAME SLOT IS <c>cobolWord</c>, NEVER A BARE <c>IDENTIFIER</c> (kb/Work PB2721, PB2732) — the converse of
+/// ⛔ A NAME SLOT IS <c>cobolWord</c>, NEVER A BARE <c>IDENTIFIER</c> — the converse of
 /// <see cref="FormatWordDriftTests"/>' "a keyword slot may not borrow cobolWord".
 /// <para>A user-defined word is DECLARED through <c>cobolWord</c> (<c>dataName</c>, <c>programName</c>, the SELECT
 /// file-name), and ISO §2023:8.3.2.1 SR3 lets a §2023:8.10 context-sensitive word be one outside its construct. Many such words

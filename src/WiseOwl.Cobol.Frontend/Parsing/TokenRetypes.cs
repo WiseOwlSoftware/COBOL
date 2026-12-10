@@ -35,7 +35,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
     /// <summary>Prime <paramref name="lexer"/> BEFORE any tokenization with this compile's decisions about words, which
     /// the lexer must take before any parser predicate runs:
     /// <list type="bullet">
-    /// <item>the <c>&gt;&gt;COBOL-WORDS</c> retype (kb/Work PB1372): the lexer retypes each synonym to its keyword and
+    /// <item>the <c>&gt;&gt;COBOL-WORDS</c> retype: the lexer retypes each synonym to its keyword and
     /// each de-reserved keyword to <c>IDENTIFIER</c> AS IT EMITS THE TOKEN, so every decision it takes from a keyword
     /// (PIC's mode switch, the FUNCTION argument region, the SUBSCRIPT trigger) reads the word the directive made of
     /// it — a de-reserved keyword is a data-name, so its '(' opens a SUBSCRIPT;</item>
@@ -47,7 +47,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
     /// (<see cref="FreedReservedWords"/>, the §2023:8.9 gate), so the SAME decision serves the lexer, the parser's
     /// <c>userWordHere</c> gate and the funnel; <see cref="LexesDifferentlyFrom"/> tells the frontend when a parse
     /// found a declaration that changes which '(' open a SUBSCRIPT, and the text is lexed again.</item>
-    /// <item>the edition's Annex C (kb/Work PB1402): every word is emitted in <paramref name="edition"/>'s spelling
+    /// <item>the edition's Annex C: every word is emitted in <paramref name="edition"/>'s spelling
     /// (<c>CobolNames.EditionSpelling</c>), so the ONE word comparer answers as that edition's case mapping does.</item>
     /// </list></summary>
     public void PrimeLexer(CobolLexer lexer, EditionInfo edition)
@@ -59,8 +59,8 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
 
     /// <summary>True when <paramref name="other"/>'s decisions prime the lexer differently from this one's at
     /// <paramref name="edition"/> — the declared words of a parse (<see cref="FreedReservedWords"/>) include one whose
-    /// '(' the lexer refused as a subscript trigger. The frontend then lexes and parses the text again with them
-    /// (kb/Work PB1669); a program that declares no reserved word — nearly every program — never does.</summary>
+    /// '(' the lexer refused as a subscript trigger. The frontend then lexes and parses the text again with them;
+    /// a program that declares no reserved word — nearly every program — never does.</summary>
     public bool LexesDifferentlyFrom(TokenRetypes other, EditionInfo edition) =>
         !ReservedNonDataNames(edition, FreedReservedWords).SetEquals(ReservedNonDataNames(edition, other.FreedReservedWords));
 
@@ -70,7 +70,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
     /// opens a keyword-omitted function call's argument capture (§2023:8.4.3.2.3 SR2) whatever the word's reservation, and
     /// the set of such tokens is read off the GENERATED parser's <c>intrinsicKeywordName</c> rule — the keyword-token arm
     /// of <c>functionName</c>, whose other arm (<c>cobolWord</c>, a function-prototype-name) names no intrinsic function
-    /// (kb/Work PB2721) — never listed here.</summary>
+    /// — never listed here.</summary>
     private static IReadOnlySet<int> ReservedNonDataNames(EditionInfo edition, IReadOnlySet<string> declared)
     {
         var reserved = s_reservedNonDataNames.GetOrAdd(edition.Year, static year =>

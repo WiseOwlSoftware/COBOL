@@ -2,10 +2,10 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (stop), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: stop.ps1, a second instance refused, the hard and soft context caps (the soft cap never stops a
-# running fleet and a loop unit cannot launch one after STOP-UNIT, kb/Work PB2597) and a subagent's context, the time
+# running fleet and a loop unit cannot launch one after STOP-UNIT) and a subagent's context, the time
 # soft cap and the progress line (kb/Work PB3638), an owner question.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_stop.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_stop.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
@@ -44,13 +44,13 @@ $r = Run-Orch 'stale' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeco
     param($c) Set-Content -Path (Join-Path $c 'orchestrate.lock') -Value (@{ pid = [int]::MaxValue - 3; started_at = 'long ago' } | ConvertTo-Json -Compress) }
 Check 'stale lock taken over' $r.runs 1
 # ...and so is a lock whose PID is alive but now names a process that started AFTER the lock was written: Windows reuses
-# an exited supervisor's id (kb/Work PB6564; on 2026-11-30 a bash held the dead loop's PID 34788 and the restart refused)
+# an exited supervisor's id (an unrelated bash can hold the dead loop's PID, and the restart must not refuse)
 $r = Run-Orch 'reused' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0') {
     param($c) Set-Content -Path (Join-Path $c 'orchestrate.lock') -Value (@{ pid = $PID; started_at = (Get-Process -Id $PID).StartTime.AddDays(-30).ToString('o') } | ConvertTo-Json -Compress) }
 Check 'reused-PID lock taken over' $r.runs 1
-# ...and the holder test reads started_at the same under every culture (kb/Work PB6564 review R1-1): ConvertFrom-Json
-# makes the ISO text a DateTime, and a round trip through the current culture's text read 2026-12-01 as 12 January
-# (en-GB) or failed to parse at all (de-DE). Each lock is read as the readers read it (ConvertFrom-Json) and as a string.
+# ...and the holder test reads started_at the same under every culture: ConvertFrom-Json
+# makes the ISO text a DateTime, and a round trip through the current culture's text would read the first of December as 12 January
+# (en-GB) or fail to parse at all (de-DE). Each lock is read as the readers read it (ConvertFrom-Json) and as a string.
 Import-Module (Join-Path $PSScriptRoot 'LoopLock.psm1') -Force
 $born = [DateTimeOffset](Get-Process -Id $PID).StartTime
 $saved = [Globalization.CultureInfo]::CurrentCulture
@@ -73,7 +73,7 @@ Check 'cap: past the hard cap the fleet stop is sent too' "$($r.units[0].wind_do
 Check 'cap: not killed' $r.units[0].killed $false
 Check 'cap: handoff split' $r.units[0].handoff_outcome 'split'
 
-# 7c. THE SOFT CAP NEVER THROWS A FLEET AWAY (kb/Work PB2597): past -MaxContextTokens with a Workflow running, the unit gets
+# 7c. THE SOFT CAP NEVER THROWS A FLEET AWAY: past -MaxContextTokens with a Workflow running, the unit gets
 # STOP-UNIT only: no fleet stop (its fleet finishes), no kill; and the dispatch guard refuses a SECOND fleet launch from this
 # loop unit (the supervisor marks the session with COBOL_LOOP_UNIT; wave 1038 launched eight implementers after the signal)
 $r = Run-Orch 'softcap' 'softcap' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0', '-MaxContextTokens', '1000', '-HardContextTokens', '100000')

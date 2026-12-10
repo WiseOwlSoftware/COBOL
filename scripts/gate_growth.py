@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""gate_growth.py -- THE GROWTH TRIGGER OF PB4323 SECTION 3.4: IS THE WHOLE-POPULATION GATE OUTGROWING ITS BUDGET?
-(kb/Work PB4333, step 10 of PB4323; docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.13).
+"""gate_growth.py -- THE GROWTH TRIGGER: IS THE WHOLE-POPULATION GATE OUTGROWING ITS BUDGET?
+(step 10 of docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.13).
 
     python scripts/gate_growth.py status           # the verdict line and the carried line (session-probe prints both); exit 1 only when FIRED
     python scripts/gate_growth.py show             # every recorded sample, oldest first, then every differential sample
     python scripts/gate_growth.py --self-test
 
-WHY A TRIGGER. The gate runs the WHOLE population (owner decision 1 of PB4323), and Conformance grew 94 % in 27 days
-(10,503 to 20,406 cases), so the gate grows with it: the owner's "drift back to more delay" built in. The design answers
+WHY A TRIGGER. The gate runs the WHOLE population (the owner's decision), and Conformance grows with the suite, so the
+gate grows with it: the owner's "drift back to more delay" built in. The design answers
 with a trigger, not a hope (PIPELINE-REVIEW.md section 3.4): the one selection the evidence supports, the emitted-program
 differential (a case whose program bytes, runtime and harness inputs are byte-identical to main's cannot be affected),
 is built when EITHER
 
   time        the weekly median of the code lane's test phase (`timings.tests_s`: the seconds from the first test host's
               start to the last one's end) exceeds TIME_LIMIT_S = 6 minutes, or
-  population  Conformance exceeds POPULATION_FACTOR = 1.5 times its 20,406 cases of 2026-10-31 (30,609).
+  population  Conformance exceeds POPULATION_FACTOR = 1.5 times its 20,406 reference cases (30,609).
 
 Until one fires nothing is built. This tool is what makes "fires" a reading instead of a recollection.
 
@@ -33,15 +33,15 @@ THE READING (`evaluate`), over the samples of the trailing WINDOW_DAYS:
   WITHIN        a complete window, both under their limits;
   PARTIAL       the window is not yet a week: the samples span fewer than WINDOW_DAYS days, or number fewer than
                 MIN_SAMPLES. The median is shown, never judged: one heavy afternoon of a dozen concurrent gates is not
-                a week (the first reading, 2026-11-01, was 7.7 min over 16 gates in a single day);
+                a week (a reading over 16 gates in a single day reads 7.7 min);
   NOT MEASURED  no sample in the window.
-FIRED names the levers still open, never the differential (PB4333 built it and PB6938 widened it; kb/Work PB6941): read
+FIRED names the levers still open, never the differential (it is built): read
 the PROGRAM DIFFERENTIAL line `status` prints next, then carry more cases (the families no digest covers) or move fewer
 gates' keys (a runtime change keeps the key `everything`).
 
-THE CARRIED FRACTION (kb/Work PB6938). The differential that the trigger built carries only from a pass recorded at the
-same HARNESS KEY, so a key that stops recurring makes it carry nothing while every gate still looks healthy (it carried 0
-cases in 29 of 35 gates before PB6938). Every gate whose differential made a selection therefore writes one more file,
+THE CARRIED FRACTION. The differential that the trigger built carries only from a pass recorded at the
+same HARNESS KEY, so a key that stops recurring makes it carry nothing while every gate still looks healthy (it can
+carry 0 cases in most gates). Every gate whose differential made a selection therefore writes one more file,
 `<git common dir>/cobol-gate-growth/differential/<stamp>-<worktree>-<run>.json`: its harness key (12 characters),
 whether a pass set stood there, the cases it carried and the cases of the carried families that had a digest (what it
 could have carried). `status` prints a second line over the same window, a reading never judged:
@@ -76,14 +76,14 @@ WINDOW_DAYS = 7
 #: Fewer samples than this are a few gates' luck, not a median.
 MIN_SAMPLES = 10
 #: "...or the population exceeds 1.5 times today's": today's Conformance population is the review's basis, 20,406 cases
-#: (PB4323: 10,503 to 20,406 in 27 days), so the limit is 30,609 (the review's "about 30,000").
+#: (10,503 to 20,406 in 27 days), so the limit is 30,609 (the review's "about 30,000").
 POPULATION_BASIS = 20406
 POPULATION_FACTOR = 1.5
 POPULATION_LIMIT = int(POPULATION_BASIS * POPULATION_FACTOR)
 #: A sample is kept this long (twice the window, so a pause in landing never empties the window it is judged over).
 RETAIN_DAYS = 2 * WINDOW_DAYS
-#: What FIRED tells the reader to do next. The program differential of PB4333 is built (it is the thing whose carried
-#: fraction the next status line reports), so the text names the levers still open and no landed work (PB6941).
+#: What FIRED tells the reader to do next. The program differential is built (it is the thing whose carried
+#: fraction the next status line reports), so the text names the levers still open.
 NEXT_STEP = ("the program differential is built (kb/Work PB4333, PB6938): read the PROGRAM DIFFERENTIAL line of "
              "`python scripts/gate_growth.py status` for what it carries, then raise it: put the cases of a family no "
              "digest covers under a digest, or keep fewer gates' harness keys moving (a runtime change keeps the key "
@@ -94,7 +94,7 @@ _RUN_STAMP = re.compile(r"(\d{8}T\d{6}Z)")
 #: The same stamp leading a sample file's name (`Sample.filename`).
 _NAME_STAMP = re.compile(r"^(\d{8}T\d{6}Z)-")
 VERDICT_PREFIX = "=== GATE GROWTH: "
-#: The differential samples (kb/Work PB6938), under the growth directory, and their line.
+#: The differential samples, under the growth directory, and their line.
 DIFFERENTIAL_DIR = "differential"
 CARRIED_PREFIX = "=== PROGRAM DIFFERENTIAL: "
 
@@ -118,7 +118,7 @@ class Sample:
 
 @dataclass(frozen=True)
 class Carried:
-    """One gate's program differential (kb/Work PB6938): what it could carry and what it did."""
+    """One gate's program differential: what it could carry and what it did."""
     stamp: dt.datetime
     run: str
     worktree: str
@@ -336,7 +336,7 @@ def self_test() -> int:
         expect("a sample older than RETAIN_DAYS goes when a newer one is written",
                [s.run for s in samples(d)], ["000009-20261125T000000Z"])
         # A file the writer cannot parse (another SCHEMA, a corrupt one) never stops a gate recording its sample, and an
-        # old one is still pruned by its name (R1-1 of the PB4333 review: the prune used to read every file in the store).
+        # old one is still pruned by its name (the prune does not read every file in the store).
         other_schema = d / "20261120T000000Z-wt-000001-20261120T000000Z.json"
         other_schema.write_text('{"schema": 2}\n', encoding="utf-8", newline="\n")
         (d / "20260101T000000Z-wt-old-20260101T000000Z.json").write_text("{not json", encoding="utf-8", newline="\n")
@@ -353,7 +353,7 @@ def self_test() -> int:
         expect("show lists the sample, the verdict and the carried line, exit 0",
                (report("show", d, now, said.append), len(said), "000009-20261125T000000Z" in said[0],
                 said[-1].startswith(CARRIED_PREFIX + "NOT MEASURED")), (0, 3, True, True))
-        # THE CARRIED FRACTION (kb/Work PB6938): one file per run, pruned like the growth samples, and the line counts
+        # THE CARRIED FRACTION: one file per run, pruned like the growth samples, and the line counts
         # the carried cases against the carriable ones, the gates that carried none and the distinct harness keys.
         late = dt.datetime(2026, 11, 25, 12, 0, tzinfo=dt.timezone.utc)
         record_differential(d, Path("000001-20261101T000000Z"), "wt1", "a" * 64, False, 0, 100)

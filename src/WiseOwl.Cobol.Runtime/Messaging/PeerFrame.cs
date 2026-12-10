@@ -13,7 +13,7 @@ internal sealed record MessageBody(string Image, RecordExtents? Extents, Message
     /// <summary>A body of no slots and no extent table.</summary>
     internal static MessageBody Of(string image) => new(image, null, []);
 
-    /// <summary>⛔ THE ONE CONSTRUCTION OF A BODY THAT CARRIES SLOTS (kb/Work PB4957): a slot stands for the positions that hold its token, so a slot whose token
+    /// <summary>⛔ THE ONE CONSTRUCTION OF A BODY THAT CARRIES SLOTS: a slot stands for the positions that hold its token, so a slot whose token
     /// the image does not hold stands for nothing the receiver gets - a tag of an occurrence past an OCCURS DEPENDING ON count the current-extent image leaves out,
     /// or one a cut to the receiver's capacity removed (<see cref="Truncated"/>) - and it is dropped here rather than carried.</summary>
     internal static MessageBody Carrying(string image, RecordExtents? extents, MessageSlot[] slots) =>

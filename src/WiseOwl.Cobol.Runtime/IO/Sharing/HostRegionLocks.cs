@@ -19,7 +19,7 @@ internal enum RegionLockResult
 
 /// <summary>
 /// ⛔ A CONNECTOR'S ENDPOINT ON THE HOST'S REGION LOCKS — the one primitive by which a run unit tells ANOTHER run unit
-/// about a record lock (ISO §2023:9.1.16) or claims a keyed store for the length of one statement (kb/Work PB2660, PB2936).
+/// about a record lock (ISO §2023:9.1.16) or claims a keyed store for the length of one statement.
 /// A region is one "byte" of the map in <see cref="HostRegionLocks"/>; the endpoint says "hold byte N" (exclusively, or
 /// shared, waiting or not), "does anybody ELSE hold byte N" and "give byte N back", and gives everything it holds back
 /// when it is disposed. The policy that uses it — which bytes, when — is <see cref="KeyedConnector"/>'s (the store
@@ -67,7 +67,7 @@ internal abstract class RegionLocks(bool writable) : IDisposable
     internal abstract void Release(long offset);
 
     /// <summary>Give back everything this endpoint holds, explicitly — never left to the close of the handle, which the
-    /// endpoint's owner closes only after this (kb/Work PB3549). Idempotent. The connector's handle is not the endpoint's
+    /// endpoint's owner closes only after this. Idempotent. The connector's handle is not the endpoint's
     /// to close.</summary>
     public abstract void Dispose();
 }
@@ -84,8 +84,8 @@ internal interface IRegionLockHost
 }
 
 /// <summary>
-/// ⛔ THE MAP OF EVERY BYTE A RUN UNIT PUBLISHES ABOUT A PHYSICAL FILE, AND THE CHOICE OF HOST THAT CARRIES THEM
-/// (kb/Work PB2660, PB2936). The endpoint is <see cref="RegionLocks"/>; this class is the byte map
+/// ⛔ THE MAP OF EVERY BYTE A RUN UNIT PUBLISHES ABOUT A PHYSICAL FILE, AND THE CHOICE OF HOST THAT CARRIES THEM.
+/// The endpoint is <see cref="RegionLocks"/>; this class is the byte map
 /// (<see cref="StoreMutexByte"/>, <see cref="LockPresenceByte"/>, <see cref="RecordLockByte"/>) and the one choice of
 /// host, made once from facts of the process:
 /// <list type="bullet">
@@ -113,7 +113,7 @@ internal static class HostRegionLocks
     /// <summary>⭐ The keyed store's cross-run-unit MUTEX: held exclusively by a connector for the length of ONE
     /// statement on a store another run unit may write, and for every load and persist of the store, so no run
     /// unit reads a store another is half-way through rewriting and a statement's lock check, operation and lock
-    /// action are one step to every other run unit (kb/Work PB2660).</summary>
+    /// action are one step to every other run unit.</summary>
     internal const long StoreMutexByte = RegionBase + 0x100;
 
     /// <summary>Take the store mutex through <paramref name="endpoint"/>, waiting for another run unit's statement: exclusive
@@ -144,7 +144,7 @@ internal static class HostRegionLocks
     /// that has published at least one record lock, for as long as it holds one. A run unit that wants to know
     /// whether ANY other run unit may hold a record lock asks this one byte (<see cref="RegionLocks.HeldByAnother"/>)
     /// before it pays for a record identity and a record byte — so the common case, a shared file nobody has locked
-    /// anything in, costs one host question per statement (kb/Work PB2660).</summary>
+    /// anything in, costs one host question per statement.</summary>
     internal const long LockPresenceByte = RegionBase + 0x101;
 
     /// <summary>⭐ A SEQUENTIAL file's ENTRY MUTEX (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4; kb/Work PB3340): held
@@ -259,7 +259,7 @@ internal static class HostRegionLocks
     /// <summary>⛔ THE ONE CHOICE OF HOST, made once: the per-handle expression where the process shape carries it
     /// (Windows; Linux with open-file-description locks, <see cref="OfdRegionLocks.Available"/>), otherwise the lock
     /// files of <see cref="SidecarRegionLocks"/>. A host is a fact of the process, so the platform question is asked HERE
-    /// and never at a call site (kb/Work PB795).</summary>
+    /// and never at a call site.</summary>
     internal static IRegionLockHost HostOfThisProcess { get; } =
         OperatingSystem.IsWindows() || OfdRegionLocks.Available ? HandleRegionLocks.Host : SidecarRegionLocks.Host;
 

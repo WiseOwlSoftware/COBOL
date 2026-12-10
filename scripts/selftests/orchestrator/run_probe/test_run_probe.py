@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of run_probe.py (kb/Work PB5764; MANDATORY-PRACTICES P17): every refusal runs nothing, each run is a NEW
+"""Cases of run_probe.py (MANDATORY-PRACTICES P17): every refusal runs nothing, each run is a NEW
 directory that keeps what the earlier run wrote, and MATCH, DIFFERS and the timeout read as the docstring says.
 
 The compiler is this Python interpreter (`--exe sys.executable`) and each "program" is a Python script with a `.cob`
@@ -133,7 +133,7 @@ def case_030_with_files_compile_only_and_extra_arguments(expect):
 
 def case_032_stdin_feeds_the_program_a_declared_file_and_is_closed_otherwise(expect):
     """A test's declared standard input (DESIGN-conformance-suite.md section 3.1) reaches the program with `--stdin`; without it the
-    program reads end of file at once (kb/Work PB6842)."""
+    program reads end of file at once."""
     d = scratch_dir("run-probe-stdin-")
     prog = _plant(d, "prog.cob", "import sys\nprint('read', repr(sys.stdin.read()))\n")
     given = _plant(d, "in.txt", "ABC\n")
@@ -146,7 +146,7 @@ def case_032_stdin_feeds_the_program_a_declared_file_and_is_closed_otherwise(exp
 
 
 def case_035_a_with_place_stages_a_library_directory(expect):
-    """kb/Work PB6016: `--with <place>=<file>` puts the file at that relative place under the run directory, so a probe
+    """`--with <place>=<file>` puts the file at that relative place under the run directory, so a probe
     of `COPY text-name OF library-name` can supply its library; a place outside the run directory is refused."""
     d = scratch_dir("run-probe-place-")
     prog = _plant(d, "prog.cob", COUNTER)

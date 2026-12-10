@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// program runs under sees it; the default is the run unit's L2 user default; and CollationRuntime's initialization /
 /// warm-up report what they did.
 /// </summary>
-[Collection("process-globals")]   // was "site-tailoring-directory"; widened (kb/Work PB126) — clears the
+[Collection("process-globals")]   // was "site-tailoring-directory"; widened — clears the
                                   // process-global locale/collation caches and identity-asserts ResolveLocale(...).Table.
 public sealed class LocaleManagerTests
 {
@@ -43,7 +43,7 @@ public sealed class LocaleManagerTests
         var kh = LocaleManager.GetLocale("en-u-kh-true");                 // a key the engine does not implement
         Assert.Single(kh.Unsupported, u => u.Contains("hiraganaQ"));      // once, not once for the tag and once for the builder
         Assert.False(kh.IsTailored);
-        var kn = LocaleManager.GetLocale("en-u-kn-true");                 // numericOrdering is implemented (kb/Work PB107)
+        var kn = LocaleManager.GetLocale("en-u-kn-true");                 // numericOrdering is implemented
         Assert.Empty(kn.Unsupported);
         Assert.True(kn.Options.NumericOrdering);
         Assert.False(kn.IsTailored);                                      // the root TABLE, read with the setting
@@ -60,7 +60,7 @@ public sealed class LocaleManagerTests
     public void CollationRuntime_Initializes_AndWarmsUp()
     {
         var status = CollationRuntime.Warmup("es-ES");
-        Assert.True(CollationRuntime.IsInitialized);   // Warmup initializes first, as every activation boundary does (kb/Work PB5918)
+        Assert.True(CollationRuntime.IsInitialized);   // Warmup initializes first, as every activation boundary does
         Assert.True(status.Warmed);
         Assert.True(status.DefaultLocaleResolved);
         Assert.Null(status.Warning);

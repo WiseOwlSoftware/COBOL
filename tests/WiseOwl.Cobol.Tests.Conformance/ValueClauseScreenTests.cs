@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE VALUE-CLAUSE SYNTAX RULES THAT WERE SKIPPED PER FORMAT (kb/Work PB515, PB550, PB551, PB586) — one
+/// ⛔ THE VALUE-CLAUSE SYNTAX RULES THAT WERE SKIPPED PER FORMAT — one
 /// family, four rules, each asked by the ONE screen its question belongs to, over every format the rule names:
 /// <list type="bullet">
 ///   <item>§2023:13.16.3 SR10 — "The VALUE clause shall not be specified for data items of class index, message-tag,
@@ -62,7 +62,7 @@ public sealed class ValueClauseScreenTests
         }
     }
 
-    // ── §2023:13.16.3 SR10 — class index (PB515) ─────────────────────────────────────────────────────────────────
+    // ── §2023:13.16.3 SR10 — class index ─────────────────────────────────────────────────────────────────
 
     [Fact]
     public void IndexItem_WithValue_IsRejected_WrittenAndInherited()
@@ -77,7 +77,7 @@ public sealed class ValueClauseScreenTests
     public void IndexItem_WithoutValue_Compiles() =>
         Accepts(Prog("VCS515D", "01 G USAGE INDEX.\n   05 A.\n   05 B.\n77 I USAGE INDEX."));
 
-    // ── §2023:13.18.63.3 SR12 / SR16 — REDEFINES (PB550) ─────────────────────────────────────────────────────────
+    // ── §2023:13.18.63.3 SR12 / SR16 — REDEFINES ─────────────────────────────────────────────────────────
 
     [Fact]
     public void Value_InOrUnderARedefiningEntry_IsRejected_AtEveryEdition()
@@ -110,7 +110,7 @@ public sealed class ValueClauseScreenTests
         Accepts(Prog("VCS550G",
             "01 R.\n   05 A PIC X(4) VALUE \"AAAA\".\n   05 B REDEFINES A PIC X(4).\n      88 BZ VALUE \"ZZZZ\".\n   05 C PIC X VALUE \"C\"."));
 
-    // ── §2023:13.18.63.3 SR25 — CONSTANT RECORD (PB551) ──────────────────────────────────────────────────────────
+    // ── §2023:13.18.63.3 SR25 — CONSTANT RECORD ──────────────────────────────────────────────────────────
 
     [Fact]
     public void ConditionName_UnderAConstantRecord_IsRejected()
@@ -126,7 +126,7 @@ public sealed class ValueClauseScreenTests
     public void ConstantRecord_Format1Content_Compiles() =>
         Accepts(Prog("VCS551C", "01 CR CONSTANT RECORD.\n   05 X PIC 9 VALUE 7.\n   05 Y PIC X(2) VALUE \"AB\"."), WithConstantRecord);
 
-    // ── §2023:13.18.63.3 SR2 / SR3 — ALL FORMATS: format 3 (PB586) ───────────────────────────────────────────────
+    // ── §2023:13.18.63.3 SR2 / SR3 — ALL FORMATS: format 3 ───────────────────────────────────────────────
 
     [Fact]
     public void Level88Literal_OutsideTheConditionalVariablesRange_IsRejected()

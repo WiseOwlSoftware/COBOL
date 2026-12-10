@@ -46,7 +46,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             {
                 // The CANONICAL word decides the category (GR2/GR4); a de-reserved word resolves to null and
                 // is not a category at all (GR3) - the diagnostic below then names it, as it should. A category
-                // is a keyword: a word written with an extended letter is none (kb/Work PB4240).
+                // is a keyword: a word written with an extended letter is none.
                 string w = ctx.CobolWords.Resolve(words[i].GetText()) ?? "";
                 LocaleCategorySet cat = w switch
                 {
@@ -113,7 +113,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
                     + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{toTextWritten}' is {(probe.Item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group")}");
             }
             if (host.Expr.ResolveSending(to) is var toAnswer && toAnswer.Place is not { } place)
-                return toAnswer.Refusal(ctx.Edition);   // the resolver's answer (kb/Work PB1030)
+                return toAnswer.Refusal(ctx.Edition);   // the resolver's answer
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, place);
         }
         // Neither: the ONE undeclared-locale-name diagnostic, with this site named (SR26).
@@ -131,7 +131,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
     internal BoundStatement BindSaveLocale(Core.SetLocaleStatementContext sl)
     {
         bool userDefault = ctx.CobolWords.Is(sl.formatWord(1).GetText(), "USER-DEFAULT");
-        var target = sl.setReceivingIdentifier().dataReference();   // a data reference: BindSet refused any other form (kb/Work PB1551)
+        var target = sl.setReceivingIdentifier().dataReference();   // a data reference: BindSet refused any other form
         if (host.Expr.ResolveReceiving(target) is not { } place || place.Item.Pic?.Category is not PicCategory.Pointer)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"SET {WrittenSource.Of(target)} TO LOCALE {(userDefault ? "USER-DEFAULT" : "LC_ALL")}: identifier-11 shall "

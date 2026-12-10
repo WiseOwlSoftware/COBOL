@@ -7,14 +7,14 @@
   checkpoints, commits its WIP and returns SPLIT, the unit writes a handoff naming every branch, and the next start runs
   the `resume` unit); no unit running means the loop ends at once; a hold or a backoff is interrupted within a minute.
   Only a unit that ignores the wind-down for -GraceMinutes is killed, and that loses only uncheckpointed agent work.
-  Another session's agents are NOT stopped: their dispatch names their own fleet stop (kb/Work PB2483).
+  Another session's agents are NOT stopped: their dispatch names their own fleet stop.
   -Global also creates the owner's GLOBAL stop, scratch\STOP, which every agent of every session obeys (a quota kill is
   imminent, the machine must go down); use it only when every session's work must wind down.
   -Clear removes STOP, STOP-UNIT and the loop's fleet stop so the loop (or the logon start, which honours STOP) can run;
   -Clear -Global also removes the global stop (the loop will not start while it exists).
   -Status prints what is running, which stops are pending, the operator's pending steer (steer.ps1 names the next
   unit; a stop never clears it) and whether a ledger publish is owed, read in -RepoDir (default: the checkout this
-  script lives in, as orchestrate.ps1 -RepoDir; the self-tests name a scratch one, kb/Work PB5227).
+  script lives in, as orchestrate.ps1 -RepoDir; the self-tests name a scratch one).
 #>
 [CmdletBinding()]
 param(

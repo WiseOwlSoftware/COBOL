@@ -2,75 +2,64 @@
  "rule-id": "1985-GR-VII.3.7.4-4",
  "rule-digest": "8ac1046e9182",
  "read": {
-  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
-  "slice": "1985-cx01",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-003",
   "sources": {
-   "reader": "3c14e073de6a1fd5c94d35f87b34d352b1a9b15e7dcfe4d6c5324f4ec87a6410",
-   "refuter": "524ab9d5f9bc5ae86c9d1f8d82197895a76ab96e2ca1443c1c0b2877854ab66f"
+   "reader": "256ed453c0675e96ffe35aeca67940a6a700ab8ef1a60837d5b19c966bdf222b",
+   "refuter": "d977e0c4ef9686c9b8597084c011c25a0a41406ef980193dcbb68b7dad5f4f35"
   },
   "imported": {
-   "reader": "5e17d34f3ba1d364baebcb26d7d086391ea921fe334a8f3379db1641c6e6c03f",
-   "refuter": "aa640f72e1095907eabeda92f3cf698b69e6b2ca1223c9e546e93c08f6f71bd0"
+   "reader": "7b2bfec43fa2bfae9cf2a65530b77ed3b14089ad6f5b264abff5b0d36cf4ae09",
+   "refuter": "7112ecc708c80588e403c48a9d60513941e578d4f92640a6aacbf3fa5c4f09e6"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.7.4-4",
   "verdict": "CONFORMS",
-  "requirement": "Integer-3 / data-name-3 must give the number of top-margin lines of each logical page, zero allowed.",
-  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#Begin; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EmitTopMarginIfPending; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage",
+  "requirement": "Integer-3 or the value of data-name-3 gives the number of top-margin lines of each logical page, physically on the medium, and the value may be zero.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageArg; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#Begin; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EmitTopMarginIfPending",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
-    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen: before 2002 an OPEN OUTPUT whose LINAGE values break the value rules answers 90 and the file is not opened; from 2002 it is opened with the page broken",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen (2002): below it a value-rule violation at OPEN OUTPUT refuses the OPEN ('90') via SequentialConnector.RefuseOpenForLinage; from 2002 the OPEN succeeds into a broken page",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral",
-    "switches": "the dialect level picks the citation of the zero/sign message (IntegerOperandRules.ZeroMessage); the nonzero/zero-allowed slot table is the same",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage",
-    "switches": "LinageClauseRules CitationAt / Edition.Cite pick the citation text only",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+    "switches": "passes DialectLevel to the connector, which the open arm above reads",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep -n Edition|DialectBehavior|IsActive|Version over LinageControl.cs, LinagePage.cs, SequentialConnector.cs (Linage members), SequentialIoEmitter.cs#LinageArg/LinageOpExpr, FileControlBinder.FileSection.cs#BindLinageClause, FileControlBinder.Resolve.cs#ResolveLinage, IntegerOperandPass.cs, FileRegistry.cs; the runtime page model consults no edition; the grammar rule linageClause is ungated",
-  "behaviour-differs-by-edition": "yes: only a run-time value-rule violation at OPEN OUTPUT differs (1985 refuses the OPEN with 90; 2002+ opens with the page broken); the page geometry and re-evaluation are the same code",
-  "witnesses-cover": "part: no conformance-suite witness at 1985 is listed; the probes cover literal and data-name forms",
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior|CobolVersion in LinageControl.cs (none), SequentialConnector.cs, FileRegistry.cs, FileRegistrationEmitter.cs and BindLinageClause; the page model, margins and travel consult no edition",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: l1/pb523/pb526 _85 witnesses cover integer and zero margins; not a data-name-3 operand or a top margin changed between pages",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/lin1.cob",
-    "printed": "LINAGE 4 FOOTING 3 TOP 2 BOTTOM 3: 3 blank lines then REC01..REC03 (LC2..4, EOP at LC3 and LC4), 5 blank lines, REC04 at line 12 LC1 (EOP), REC05 LC2, REC06 LC3 EOP",
-    "expected": "9-line logical page: 2 top + 4 body + 3 bottom; footing area [3,4] inclusive; same geometry on page 2"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/lin2.cob",
-    "printed": "data-name operands, OPEN body3 foot3 top0 bot0; mid-page change ignored on page 1; overflow WRITE re-reads (body2 foot2 top1 bot2): page 2 = blank top line, A3 LC1 EOP, B1 LC2 EOP; ADVANCING PAGE skips old bottom 2 lines then page 3 top 0",
-    "expected": "values at OPEN for page 1; values at overflow / ADVANCING PAGE for the next page"
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lin1.cob",
+    "printed": "P2 MAP ..1...23..456",
+    "expected": "data-name top margin of 1/2 lines, then 0 after the values change at page overflow (GR7 b)"
    },
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/lin3.cob",
-    "printed": "page 1 (foot 6 at OPEN) R01..R04 LC2..5 NEOP though LF set to 2 mid-page; AFTER ADVANCING PAGE reads body3 foot2 top2 bot1: PG on line 9 LC1, R05 LC2 EOP, R06 LC3 EOP; overflow skips bottom 1 then top 2: R07 line 15 LC1",
-    "expected": "GR7b/GR8: values read at ADVANCING PAGE and at overflow apply to the next page only"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lin4.cob",
+    "printed": "P2 EOP -P-E-E / P2 MAP records at physical lines 3,15,16,26,27,37",
+    "expected": "WRITE AFTER ADVANCING PAGE with TOP raised to 9 (largest PIC 9) and BOTTOM to 0: old bottom 2 lines, then 9-line top margins"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/r1.cob..r10.cob",
-    "printed": "LINAGE 0 -> COBOL2386; FOOTING AT 0 -> COBOL2386; FOOTING 5 > LINAGE 4 -> COBOL2025 SR3; signed data-name -> COBOL2025 SR1; data-name footing 0 or 5>4 or body 0 at run -> OPEN 90, WRITE 48, CLOSE 42; TOP/BOTTOM data-names 0 -> 00; LINAGE 4 TOP 0 BOTTOM 0 -> 00; BOTTOM before TOP -> COBOL1970",
-    "expected": "zero allowed only for TOP/BOTTOM; integer-1, integer-2 > 0; integer-2 <= integer-1"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lindg-2LINESLINESATTOP0LIN.cob",
+    "printed": "OPEN 00 / WRITE 00",
+    "expected": "LINES AT TOP 0 is legal (the value may be zero)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.3.7.4 GR4",
-    "check": "OK  §1985:VII.3.7.4 GR4  the text is in GR4 (The value may be zero.)"
+    "check": "OK  §1985:VII.3.7.4 GR4  (║3.7.4 General Rules║)  the text is in GR4"
    }
   ],
-  "notes": "Top margin is materialized before the first body line of each page (lin1 2 lines, lin3 page 2 two lines read at ADVANCING PAGE, lin0/r6 zero); never written on.",
+  "notes": "The top margin is written as blank lines on the medium (EmitTopMarginIfPending, lazily at the first presentation on the page); zero is no lines. Nothing in the margin path consults the edition.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -83,9 +72,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.7.4-4",
   "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "ft1 TOP 1 literal: 1 margin line before body line 1 on both pages; ro1 re-OPEN OUTPUT with LT=2 -> 2 lines; BEFORE ADVANCING PAGE with LT=1 -> 1 line; overflow with LT=0 -> none; us1 PACKED-DECIMAL top 2 -> 2 lines both pages. Probes: E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-refuter/src/*.cob, runs under E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-refuter/runs/ (--std 85, pinned d833c043c1).",
-  "edition-sites-missed": [],
-  "corrected": ""
+  "classes": "c,d,f",
+  "evidence": "rl1.cob P1 --std 85: LINAGE 3 LINES TOP DN3 BOTTOM DN4 with DN3=2/DN4=1 at OPEN OUTPUT then changed to 5/3 before the first WRITE: page 1 top margin is 2 lines (records L4,L5), page 1 bottom 1 line, page 2 top margin 5 lines (record 3 on L12) - the OPEN-time values govern page 1 and the overflow-time values page 2 (GR7a/b). rl1 P2: integer TOP 2 BOTTOM 1 with WRITE BEFORE ADVANCING 1/2/1 then AFTER 2: A L3, B L4, C L6, overflow, D L12 (top margin of page 2 placed before the AFTER travel). cite.py: OK §1985:VII.3.7.4 GR7.",
+  "edition-sites-missed": []
  }
 }

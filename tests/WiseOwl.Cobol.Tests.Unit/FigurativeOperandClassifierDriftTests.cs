@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE RULE, ONE PLACE — the §2023:8.3.3.6.2 figurative-operand form (kb/Work PB461). The word <c>ALL</c> is an
+/// ⛔ ONE RULE, ONE PLACE — the §2023:8.3.3.6.2 figurative-operand form. The word <c>ALL</c> is an
 /// OPTIONAL word in Formats 1–5 (the printed diagrams underline <c>ZERO</c>/<c>SPACE</c>/… but not <c>ALL</c>)
 /// and a REQUIRED one in Format 6 (<c>ALL literal-1</c>), and the parse tree's <c>GetText()</c> glues the two
 /// words — so <c>ALL SPACES</c> reaches the emitters spelled <c>ALLSPACES</c> and <c>ALL "*"</c> as
@@ -117,8 +117,8 @@ public sealed class FigurativeOperandClassifierDriftTests
     /// the Formats 1-5 constants — each with its reason. This is the OTHER half of a private reading, and the
     /// half the ALL-strip fact above cannot see: <c>InitializeBinder.InitializeFigurativeKind</c> carried no
     /// <c>StartsWith("ALL"…)</c> of its own beyond the sanctioned one, yet it was a SIXTH word map, and it
-    /// DISAGREED — it sent <c>NULL</c> to a pointer-class <c>'N'</c> where the shared map sends it to <c>'L'</c>
-    /// (kb/Work PB933). The two facts together are what "one reading" means.</summary>
+    /// DISAGREED — it sent <c>NULL</c> to a pointer-class <c>'N'</c> where the shared map sends it to <c>'L'</c>.
+    /// The two facts together are what "one reading" means.</summary>
     private static readonly Dictionary<string, string> SanctionedWordMaps = new(StringComparer.OrdinalIgnoreCase)
     {
         ["FigurativeConstants.cs"] = "THE vocabulary — FigurativeConstants.KindOf, which every other reader asks",

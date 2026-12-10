@@ -1,5 +1,4 @@
-"""conformance_source.py — the ONE reader of the conformance statement (kb/Work PB5395, PB5429, PB5430;
-DESIGN-orchestrator-loop.md §16.8).
+"""conformance_source.py — the ONE reader of the conformance statement (DESIGN-orchestrator-loop.md §16.8).
 
 Every script that needs a register, a section, a row or a determination of the conformance statement reads it HERE, and no
 other module opens the document's storage or keeps a parser of its tables: `load(root)` renders the sources under
@@ -11,16 +10,16 @@ THE READER KNOWS THE DOCUMENT'S SECTIONS BY NUMBER (`## 7. …`, `### 3.2 …`),
 reworded, and a number is the key every citation of the document already uses. A section runs from its heading to the next
 heading of the same or a shallower level, so section 3 holds its subsections 3.1 to 3.13 and section 3.2 does not.
 
-THE DOCUMENT HAS ONE REGULAR SHAPE (step B1, kb/Work PB5429), the one the cut into one file per entry renders back: each
+THE DOCUMENT HAS ONE REGULAR SHAPE (step B1), the one the cut into one file per entry renders back: each
 section is of a kind (`KINDS`), its own text is a preamble, its keyed entries in natural key order, a table's row bodies
 under `#### <key>`, and an epilogue after `EPILOGUE_MARKER`; `render_section` is the one layout. `check` (`--check`, run
 by the DOC AUDITS in `docchecks/register.py`) refuses every departure from it, so the document stays in the shape the cut
 needs whoever edits it.
 
 NOTHING IN HERE MAY BE IMPORTED BY A MODULE THE COMPILER'S TESTS RUN. `inventory_schema.py` and `generate.py` are in a compiler
-test's import closure (kb/Work PB4992) and read the registers' EXTRACT (`tests/version-matrix/conformance-register.json`,
-`inventory_schema.register_extract`), which `docchecks/register.py` writes from this reader; a Markdown file is inert
-(kb/Work PB4453), so a reader of the document must not reach a compiler test.
+test's import closure and read the registers' EXTRACT (`tests/version-matrix/conformance-register.json`,
+`inventory_schema.register_extract`), which `docchecks/register.py` writes from this reader; a Markdown file is inert,
+so a reader of the document must not reach a compiler test.
 """
 from __future__ import annotations
 
@@ -34,7 +33,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # scripts/spec, f
 from inventory_schema import DerivationRow  # noqa: E402  (the §8 row's shape, which the registers' extract shares)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-#: THE document's SOURCES, relative to a repository root (step B2, kb/Work PB5430): one directory per section, named by its
+#: THE document's SOURCES, relative to a repository root (step B2): one directory per section, named by its
 #: number, each holding `index.md` (frontmatter `heading:`, and `columns:` for a table; its body the section's preamble), an
 #: optional `epilogue.md`, and one file per entry named by the entry's key; `head.md` is the text before section 1.
 SOURCE_REL = "docs/conformance"
@@ -62,7 +61,7 @@ _SEPARATOR = set("-: ")
 #: A numbered, bold-titled facility of section 4: `1. **Message control system …**`.
 _FACILITY = re.compile(r"^[0-9]+\.\s+\*\*(.+?)\*\*", re.MULTILINE)
 
-# ── the document's regular shape (step B1, kb/Work PB5429) ──────────────────────────────────────────────────────────
+# ── the document's regular shape (step B1) ──────────────────────────────────────────────────────────
 #
 # Every section is one of four kinds, and its text after the heading is: a PREAMBLE (prose), then the section's ENTRIES,
 # then — for a table section — the BODIES of the rows that have extended prose, each under `#### <key>`, then an optional
@@ -90,7 +89,7 @@ def _conformance_1985(root: pathlib.Path) -> tuple[str, tuple[str, ...]]:
     return conformance_1985.render(root)
 
 
-#: THE COMPUTED PARTS OF THE DOCUMENT (kb/Work PB4997): a section whose index names one of these in its frontmatter
+#: THE COMPUTED PARTS OF THE DOCUMENT: a section whose index names one of these in its frontmatter
 #: (`generated: "<name>"`) has the text its generator computes appended to its preamble in the rendered whole
 #: (`read_sources(computed=True)`: the view, the package's copy, `problems`), and the generator's findings are the
 #: sources' findings, so `--check` fails when what the section claims and the rows it is computed from disagree. A
@@ -141,7 +140,7 @@ class Shape(NamedTuple):
 class Section7Row(NamedTuple):
     """One data row of the §7 Annex A.1 register, by cell."""
 
-    key: str            #: the row's UNIQUE key — the inventory rule-id it discharges, `DOC-A.1-<n>`, plus a letter on an item's further determinations (`DOC-A.1-92b`, kb/Work PB3840)
+    key: str            #: the row's UNIQUE key — the inventory rule-id it discharges, `DOC-A.1-<n>`, plus a letter on an item's further determinations (`DOC-A.1-92b`)
     element: str        #: the A.1 element the row claims to be about
     determination: str  #: WHAT WE DO — the determination itself
     pinned: str         #: the spec-derived test-ref(s) that pin it, or '—'
@@ -230,13 +229,13 @@ class Conformance:
 
     def shape(self, number: str) -> Shape:
         """Section `number`'s own text classified by its kind (`KINDS`): preamble, entries, row bodies, epilogue, and a
-        finding for every line that fits none of them (kb/Work PB5429)."""
+        finding for every line that fits none of them."""
         section = self.own_section(number)
         return _classify(number, KINDS.get(number, PROSE), section.body.split("\n"), section.line + 1)
 
     def keys(self) -> frozenset[str]:
         """Every key the document holds, each an anchor a citation may name (`CONFORMANCE.md#DOC-A.1-56`): the entries and
-        the row bodies of every section (kb/Work PB5430, the CITATIONS audit's conformance arm)."""
+        the row bodies of every section (the CITATIONS audit's conformance arm)."""
         shapes = [self.shape(number) for number in self.numbers()]
         return frozenset(e.key for s in shapes for e in (*s.entries, *s.bodies))
 
@@ -250,7 +249,7 @@ class Conformance:
         """Every data row of section `number`'s table as `(1-based line in the document, cells)`, in document order.
 
         The line is for a reader that meets the document LINE BY LINE and must know which lines are register rows — the
-        Phase-B dossier tags a citing line with its row key (kb/Work PB3209). The table's FIRST row is its header, and a
+        Phase-B dossier tags a citing line with its row key. The table's FIRST row is its header, and a
         separator row or a row of one cell is no data row. A body that does not carry the section has no rows of it: the
         same answer the C# reader gives, because both are driven against FABRICATED bodies carrying one section at a time;
         a section lost from the live document is caught by the POPULATION assertions its gates make, never by a parser
@@ -299,7 +298,7 @@ class Conformance:
     def a1_determinations(self) -> dict[str, str]:
         """`{row key -> determination cell}` for the §7 register.
 
-        A row key is UNIQUE (kb/Work PB3840): an item with SEVERAL determinations (A.1-92 has two) keys the first by the
+        A row key is UNIQUE: an item with SEVERAL determinations (A.1-92 has two) keys the first by the
         item's inventory rule-id — the one its obligation and its inventory row anchor on — and each further one by that id
         plus a letter (`DOC-A.1-92b`). A repeated key raises: a lookup that silently kept one of two rows is how ten code
         sites came to cite a determination they could not name. `audit_annex_a1.py` reports the same defect as a finding.
@@ -508,7 +507,7 @@ def render(conformance: Conformance, shapes: dict[str, Shape] | None = None) -> 
 
 
 def check(conformance: Conformance) -> list[str]:
-    """Every way the document departs from the regular shape the renderer writes (kb/Work PB5429): a heading the reader
+    """Every way the document departs from the regular shape the renderer writes: a heading the reader
     does not list, an unkeyed entry, a key used twice, entries out of order, text after a section's entries outside its
     row bodies and its epilogue. [] when it is regular."""
     findings: list[str] = []
@@ -570,7 +569,7 @@ def parse(text: str) -> Conformance:
     return Conformance(text)
 
 
-# ── the sources: one directory per section, one file per entry (step B2, kb/Work PB5430) ───────────────────────────
+# ── the sources: one directory per section, one file per entry (step B2) ───────────────────────────
 
 def frontmatter(text: str, where: str) -> tuple[dict, str]:
     """A source file's frontmatter and body. The frontmatter is the lines between a first line `---` and the next `---`,
@@ -726,7 +725,7 @@ def load(root: pathlib.Path = REPO) -> Conformance:
     """The conformance statement of the repository at `root`, rendered from its sources once, for a READER: a generated
     section is its frame alone. The computed text holds no register row, determination or key a reader asks for, and it
     is computed from the inventory view, whose state rule reads the registers: a reader that computed it would pay for the
-    view on every load and could reach the view computed from the document (kb/Work PB4997). A source out of shape is a
+    view on every load and could reach the view computed from the document. A source out of shape is a
     SystemExit naming it: no reader works from a document it could only partly read."""
     text, findings = read_sources(root, computed=False)
     if findings:

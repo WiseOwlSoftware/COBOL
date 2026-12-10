@@ -68,7 +68,7 @@ public sealed class OccursDynamicGuardTests
     }
 
     /// <summary>⛔ A **FORMAT 1** VALUE ON AN ELEMENTARY DYNAMIC-CAPACITY ENTRY IS CONFORMING SOURCE, and the
-    /// §2023:13.18.63.4 GR16 capacity derivation does not reach it (kb/Work PB500). GR16 is a FORMAT 2 general rule
+    /// §2023:13.18.63.4 GR16 capacity derivation does not reach it. GR16 is a FORMAT 2 general rule
     /// (band GR11–GR16) and §2023:13.18.63.3 SR22 — the rule that keeps GR16b from having no operand — is a FORMAT 2
     /// syntax rule (band SR16–SR23); §2023:13.18.63 imports rules across bands ONLY into the later band (GR11, GR17,
     /// GR21, GR24), never back into FORMAT 1. So the capacity is the ordinary §2023:14.6.2.3.2 item-6 / §2023:13.18.38.4
@@ -133,7 +133,7 @@ public sealed class OccursDynamicGuardTests
     }
 
     /// <summary>§2023:8.5.1.9.1 SR3 holds on EVERY route a description reaches a file record by, not only the one
-    /// written in place (kb/Work PB1604): a dynamic-capacity table arriving through a TYPE clause (whole record or
+    /// written in place: a dynamic-capacity table arriving through a TYPE clause (whole record or
     /// a subordinate group), through SAME AS, or written in a SORT-MERGE file description is refused with
     /// COBOL1526. This is what makes the record-sizing walks (<c>RecordLayout.MaxDynamicExtent</c> /
     /// <c>MinRecordSize</c>, <c>FileKeyMatching.KeyWindowOf</c>) correct in having no dynamic-capacity-table arm:

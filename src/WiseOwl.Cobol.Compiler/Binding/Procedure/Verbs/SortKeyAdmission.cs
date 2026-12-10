@@ -17,7 +17,7 @@ internal enum SortKeyRules
     Merge,
 }
 
-/// <summary>⛔ THE ONE KEY-ADMISSIBILITY PREDICATE of the sort-merge verbs (kb/Work PB1173, PB1052): which data items
+/// <summary>⛔ THE ONE KEY-ADMISSIBILITY PREDICATE of the sort-merge verbs: which data items
 /// may be a KEY, asked of the DATA DESCRIPTION alone, by the three statements that name keys. The rule is printed
 /// three times — §2023:14.9.40.3 SR6 (SORT Format 1), §2023:14.9.40.3 SR14 (Format 2) and §2023:14.9.24.3 SR4 (MERGE) — and each
 /// copy lists the same four shapes in slightly different words, so the statements used to enforce whichever one
@@ -34,7 +34,7 @@ internal enum SortKeyRules
 ///     BETWEEN the key and data-name-2 — is asked of the walk to data-name-2 (<c>SortBinder.KeyUnderInnerOccurs</c>).</item>
 ///   <item><b>Class</b> — SR6 c) / SR4 c): "Key data items shall not be of the class boolean, message-tag, object, or
 ///     pointer"; SR14 c): "boolean, object, or pointer" — and the table form refuses a message-tag key too, on §2023:8.8.4.2.14's
-///     equality-only comparison (kb/Work PB4740). The class is the OPERAND's (<see cref="DataItem.OperandPic"/>,
+///     equality-only comparison. The class is the OPERAND's (<see cref="DataItem.OperandPic"/>,
 ///     the ONE operand-category reader), so a bit GROUP is the boolean operand §2023:13.18.29.4 GR1b makes it.</item>
 ///   <item><b>Shape</b> — SR6 d) / SR4 d): a variable-length group, an occurs-depending-on data item, a
 ///     dynamic-length elementary item, or an item subordinate to a dynamic-capacity table; SR14 d): a variable-length
@@ -47,7 +47,7 @@ internal static class SortKeyAdmission
     /// <summary>The syntax rule that prints the key rules of <paramref name="rules"/>, as a diagnostic cites it
     /// ("ISO §2023:14.9.40.3 SR6"; the lettered sub-rule follows) — the ONE place the statement-to-clause map is written,
     /// read by this predicate and by <c>SortMergePhraseBinder.SortAddFileKeys</c>'s own key screens (record membership, OCCURS
-    /// position), so a MERGE key refusal never quotes SORT's clause (kb/Work PB2512).</summary>
+    /// position), so a MERGE key refusal never quotes SORT's clause.</summary>
     public static string Clause(SortKeyRules rules, EditionInfo edition) => rules switch
     {
         SortKeyRules.FileSort => edition.Cite("§1985:XI.4.4.3 SR4", "ISO §2023:14.9.40.3 SR6"),

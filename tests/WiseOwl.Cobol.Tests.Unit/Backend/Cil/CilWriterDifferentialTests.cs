@@ -131,7 +131,7 @@ public sealed class CilWriterDifferentialTests
 
     /// <summary>The PDB holds one MethodDebugInformation row per MethodDef of the assembly, whether or not any method has a sequence
     /// point (Portable PDB format, MethodDebugInformation table: "the table has exactly the same number of rows as the MethodDef
-    /// table"), so a reader reads every method's points. A module with no point anywhere is the case (PB6875): Mono.Cecil wrote no
+    /// table"), so a reader reads every method's points. A module with no point anywhere is the case: Mono.Cecil wrote no
     /// row for it and System.Reflection.Metadata threw "Read out of bounds" in GetSequencePoints.</summary>
     [Theory]
     [MemberData(nameof(FixturesByWriter))]
@@ -192,7 +192,7 @@ public sealed class CilWriterDifferentialTests
     }
 
     /// <summary>
-    /// PIN (kb/Work PB6835): Mono.Cecil 0.11.6's own max-stack computation counts a call to a method whose return is
+    /// PIN: Mono.Cecil 0.11.6's own max-stack computation counts a call to a method whose return is
     /// <c>modreq(IsExternalInit) void</c> as pushing a value, so it states one more than ECMA-335 III.1.7.4 gives; the
     /// Cecil writer therefore states the seam's value over Cecil's. The body below is the seam's 4 (three constants over
     /// the object the setter left), which Cecil counts as 5. A Cecil release that fixes the count turns this test red:

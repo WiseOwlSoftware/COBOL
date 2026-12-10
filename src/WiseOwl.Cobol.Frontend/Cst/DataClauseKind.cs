@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// validation-clauses, value-clause. Level-number and entry-name are not <c>dataDescriptionClause</c>
 /// alternatives (they are separate elements of <c>dataDescriptionEntry</c>) and so have no bit here; every other
 /// slot does, plus <see cref="Unrecognized"/> for the error production that replaced the vendor catch-all
-/// (kb/Work PB487).</para>
+///.</para>
 ///
 /// <para>⛔ <b>Do not add a member without adding its row to <see cref="DataClauseKinds.ByContextType"/></b> —
 /// and do not add a <c>dataDescriptionClause</c> alternative without adding both. <c>DataClauseKindDriftTests</c>
@@ -192,7 +192,7 @@ public static class DataClauseKinds
     /// copy (<c>to.Pic ??= from.Pic</c>): the subject of either clause can own none of the clauses that copy
     /// carries. SR12 was enforced and SR14 was not, so a TYPE subject's own illegal PICTURE / USAGE /
     /// REDEFINES silently DISCARDED the type's declared description — a wrong answer, not mere acceptance
-    /// (kb/Work PB513).</para></summary>
+    ///.</para></summary>
     public const DataClauseKind TypeCoPermitted =
         DataClauseKind.Based | DataClauseKind.ConstantRecord | DataClauseKind.External
         | DataClauseKind.Global | DataClauseKind.Occurs | DataClauseKind.Property
@@ -202,8 +202,8 @@ public static class DataClauseKinds
     /// declaration (§2023:13.18.58), BASED a storage template (§2023:13.18.5), PROPERTY an object property (§2023:13.18.42). They are
     /// the clauses a REFERENCE to the entry depends on (<c>TYPE x</c> needs the TYPEDEF, <c>ALLOCATE x</c> and
     /// <c>SET ADDRESS OF x</c> the BASED), so the recovery from a §2023:13.16.3 SR12 / SR14 refusal keeps them even where the
-    /// rule names them as refused: dropping one would cascade a new false diagnostic onto every reference to the entry
-    /// (kb/Work PB4602). The recovery drops the DESCRIPTION clauses, which are what the referenced description replaces.</summary>
+    /// rule names them as refused: dropping one would cascade a new false diagnostic onto every reference to the entry.
+    /// The recovery drops the DESCRIPTION clauses, which are what the referenced description replaces.</summary>
     public const DataClauseKind EntryRoleClauses =
         DataClauseKind.Typedef | DataClauseKind.Based | DataClauseKind.Property;
 
@@ -218,7 +218,7 @@ public static class DataClauseKinds
     /// <summary>§2023:13.16.3 SR17: "If the ANY LENGTH clause is specified, the only other clauses permitted are
     /// level-number, entry-name, PICTURE, USAGE, and VALUE." SR18 says the same of DYNAMIC LENGTH, so ONE
     /// constant serves both rules — they are the same set, and writing it twice is how the two drifted apart
-    /// before (kb/Work PB487).
+    /// before.
     /// <para>⛔ CO-permitted, so neither length clause is in it: the subject's OWN bit is OR-ed in at the check
     /// site, which is exactly what makes <c>ANY LENGTH DYNAMIC LENGTH</c> on one entry a violation of BOTH rules
     /// rather than of neither.</para>

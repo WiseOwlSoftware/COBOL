@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A RESERVED WORD IN A CLOSED GENERAL FORMAT IS REFUSED BY NAME (kb/Work PB2533). Every closed format ends its
+/// ⛔ A RESERVED WORD IN A CLOSED GENERAL FORMAT IS REFUSED BY NAME. Every closed format ends its
 /// alternative list in the error production (<c>unrecognizedClause</c>, or <c>unrecognizedDataClause</c> in the data
 /// division), which <c>ClosedFormatPass</c> refuses naming the format (COBOL1941 / 1970 / 1971) — but the production
 /// never begins at a reserved word, so one the format does not print (<c>SD SF GLOBAL.</c>) never entered it and drew
@@ -35,7 +35,7 @@ public sealed class ClosedFormatReservedWordTests
 
     public static TheoryData<string, string, string, string> ReservedWordResidue() => new()
     {
-        // ⛔ A FOREIGN RUN A RESERVED WORD ENDS IS REFUSED BY ITS OPENING WORD (kb/Work PB4301): the misspelled clause
+        // ⛔ A FOREIGN RUN A RESERVED WORD ENDS IS REFUSED BY ITS OPENING WORD: the misspelled clause
         // keyword is the fault, not the clause word after it that the run happened to meet.
         { "select-misspelled-assign", Head + "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SF ASIGN TO \"f.dat\".\n"
             + "       DATA DIVISION.\n       FILE SECTION.\n       FD SF.\n       01 R PIC X.\n" + Proc,
@@ -76,8 +76,8 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1970", "'GLOBAL' is not a clause of the SPECIAL-NAMES paragraph" },
         // §2023:12.3.6.2 — the OBJECT-COMPUTER paragraph. A reserved word right after its header (`OBJECT-COMPUTER. GLOBAL.`)
         // stands where computer-name-1 does and is no system-name (§2023:8.3.2.1 SR1; §1985:III.2), so it is the computer-name
-        // refusal COBOL7654, not a closed-list refusal (kb/Work PB5985): EditionCitationTests.ReservedWordAsComputerName_IsNoSystemName.
-        // §2023:12.3.5.2 / §2023:12.3.6.2 AFTER the computer-name (kb/Work PB3370): XYZ could be the name or an unrecognized
+        // refusal COBOL7654, not a closed-list refusal: EditionCitationTests.ReservedWordAsComputerName_IsNoSystemName.
+        // §2023:12.3.5.2 / §2023:12.3.6.2 AFTER the computer-name: XYZ could be the name or an unrecognized
         // configuration paragraph, both readings fail at GLOBAL, and the error-time prediction used to take the
         // configuration section's (a bare COBOL0307). The paragraphs' superset-parsed second period makes the name win.
         { "source-computer-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ GLOBAL.\n" + Proc,
@@ -86,7 +86,7 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1970", "'GLOBAL' is not a clause of the OBJECT-COMPUTER paragraph" },
         // ... and after an unrecognized word run, where no list loop of the format's own is left to Sync: the residue
         // continues inside the production (CobolErrorStrategy reads the parser's own call of it). The word refused is the
-        // run's OPENING, WIBBLE, as ClosedFormatPass quotes it, never the GLOBAL that ended the run (kb/Work PB4301).
+        // run's OPENING, WIBBLE, as ClosedFormatPass quotes it, never the GLOBAL that ended the run.
         { "source-computer-after-residue", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ WIBBLE GLOBAL.\n" + Proc,
           "COBOL1970", "'WIBBLE' is not a clause of the SOURCE-COMPUTER paragraph" },
         // §2023:12.3.2 — the configuration section's PARAGRAPH list.
@@ -99,7 +99,7 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1971", "'GLOBAL' is not a paragraph of the IDENTIFICATION DIVISION" },
         { "identification-after-residue", Head + "       WIBBLE GLOBAL.\n" + Proc,
           "COBOL1971", "'WIBBLE' is not a paragraph of the IDENTIFICATION DIVISION" },
-        // A FIGURATIVE CONSTANT after the computer-name is a reserved word too (kb/Work PB3373): the word run's tail used
+        // A FIGURATIVE CONSTANT after the computer-name is a reserved word too: the word run's tail used
         // to be the whole `literal` rule, which read `XYZ ZERO` as one run and XYZ as the clause.
         { "object-computer-figurative-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ ZERO.\n" + Proc,
           "COBOL1970", "'ZERO' is not a clause of the OBJECT-COMPUTER paragraph" },
@@ -107,7 +107,7 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1970", "'ZERO' is not a clause of the SOURCE-COMPUTER paragraph" },
     };
 
-    /// <summary>⛔ A LITERAL IN A CLOSED GENERAL FORMAT IS REFUSED BY NAME, IN ITS OWN FORMAT (kb/Work PB3373). The
+    /// <summary>⛔ A LITERAL IN A CLOSED GENERAL FORMAT IS REFUSED BY NAME, IN ITS OWN FORMAT. The
     /// error production opens at a one-token or sign-led literal as it does at a word, so the literal is the run
     /// ClosedFormatPass quotes; after a computer-name the name's reading wins, where the run used to be readable only
     /// as XYZ's (the note's repro: <c>SOURCE-COMPUTER. XYZ "LIT".</c> reported XYZ as a CONFIGURATION SECTION
@@ -129,8 +129,8 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1970", "'B\"1\"' is not a clause of the SPECIAL-NAMES paragraph" },
         { "configuration-section", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       \"LIT\".\n" + Proc,
           "COBOL1971", "'\"LIT\"' is not a paragraph of the CONFIGURATION SECTION" },
-        // ... but a run right after a SOURCE-COMPUTER paragraph that wrote no name IS the name, written as what is none
-        // (kb/Work PB5920): the paragraph's own rule ends at the period, so the grammar meets the run as the next
+        // ... but a run right after a SOURCE-COMPUTER paragraph that wrote no name IS the name, written as what is none:
+        // the paragraph's own rule ends at the period, so the grammar meets the run as the next
         // configuration paragraph. A paragraph that wrote its name keeps the configuration section's refusal.
         { "source-computer-literal-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. \"LIT\".\n" + Proc,
           "COBOL7654", "'\"LIT\"' is written where the SOURCE-COMPUTER paragraph's computer-name-1 stands" },
@@ -171,7 +171,7 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1941", "'FOO' is not a clause of the data description entry for 'W-X'" },
         { "data-entry-concatenation-in-run", Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X FOO \"A\" & \"B\".\n" + Proc,
           "COBOL1941", "'FOO' is not a clause of the data description entry for 'W-X'" },
-        // The data division's run holds no item that begins with an unsigned integer (kb/Work PB3390), so the run FOO
+        // The data division's run holds no item that begins with an unsigned integer, so the run FOO
         // ends at `1,5`; the comma decimal is one character-string and never a level-number, so the parse layer
         // refuses the run rather than guess a missing period, by the word that OPENED it, FOO (kb/Work PB4301:
         // ClosedFormatPass quotes the same word), not the literal that ended it.
@@ -187,7 +187,7 @@ public sealed class ClosedFormatReservedWordTests
         { "sd-leading-comma-in-run", Head + CommaMode + "       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SF ASSIGN TO \"f.dat\".\n"
             + "       DATA DIVISION.\n       FILE SECTION.\n       SD SF RECORD 80 FOO ,5.\n       01 R PIC X.\n" + Proc,
           "COBOL1970", "'FOO' is not a clause of the sort-merge file description entry for 'SF'" },
-        // THE UNSIGNED INTEGER AND THE COMMA DECIMALS outside the data division (kb/Work PB3390): no level-number follows
+        // THE UNSIGNED INTEGER AND THE COMMA DECIMALS outside the data division: no level-number follows
         // these lists, so the run opens and continues at them, and the computer-name keeps its reading.
         { "source-computer-integer-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ 12.\n" + Proc,
           "COBOL1970", "'12' is not a clause of the SOURCE-COMPUTER paragraph" },
@@ -264,11 +264,11 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains(sentence, errors[0]);
         // A closed format's own sentence, except where the run stands in a computer-name slot, whose sentence says what the slot holds.
         Assert.Contains(code == "COBOL7654" ? "it is no system-name" : "is a closed list", errors[0]);
-        // The "a data-name is expected here" guess yields to the structural refusal (kb/Work PB3373).
+        // The "a data-name is expected here" guess yields to the structural refusal.
         Assert.DoesNotContain("data-name is expected", errors[0]);
     }
 
-    /// <summary>⛔ A WORD REFUSED BY A TEXT-PREDICATED CLAUSE IS REFUSED BY NAME, IN ITS OWN FORMAT (kb/Work PB3391). The
+    /// <summary>⛔ A WORD REFUSED BY A TEXT-PREDICATED CLAUSE IS REFUSED BY NAME, IN ITS OWN FORMAT. The
     /// error production opens at a word, but where a clause of the same list is recognized by the TEXT of its word
     /// (SEGMENT-LIMIT, MEMORY SIZE, CLASSIFICATION, the SPECIAL-NAMES LOCALE clause, PICTURE's LOCALE phrase) and the
     /// run cannot continue at the reserved word that clause takes next (IS, SIZE), the predicated clause is the
@@ -318,7 +318,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("is a closed list", errors[0]);
     }
 
-    /// <summary>The data division's sibling (kb/Work PB3391): PICTURE's LOCALE phrase is text-predicated, so after
+    /// <summary>The data division's sibling: PICTURE's LOCALE phrase is text-predicated, so after
     /// <c>PIC X</c> a word followed by SIZE leaves the phrase the sole survivor. The word is refused in the data
     /// description entry's format, and the recovery stops at the entry's period: the NEXT entry's error is still
     /// reported, in its own entry.</summary>
@@ -335,7 +335,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("'BLOCK' is not a clause of the data description entry for 'W-Y'", errors[1]);
     }
 
-    /// <summary>The recovery after a refused word consumes its run, never the next paragraph (kb/Work PB3391): the
+    /// <summary>The recovery after a refused word consumes its run, never the next paragraph: the
     /// SPECIAL-NAMES paragraph after <c>OBJECT-COMPUTER. XYZ FOO IS 12.</c> is still parsed, and its own error is
     /// still reported in its own format.</summary>
     [Fact]
@@ -400,8 +400,8 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("period may be missing", errors[0]);
     }
 
-    /// <summary>After a foreign word (kb/Work PB3390) the level-number is never the one run <c>FOO 05 W-Y</c>, which read
-    /// W-Y's PICTURE as W-X's second (COBOL2423); the missing period is reported, and so is the run (kb/Work PB4301):
+    /// <summary>After a foreign word the level-number is never the one run <c>FOO 05 W-Y</c>, which read
+    /// W-Y's PICTURE as W-X's second (COBOL2423); the missing period is reported, and so is the run:
     /// FOO is no clause whichever way the period goes, and <c>ClosedFormatPass</c>, which would name it, never runs once
     /// the unit has a parse error. One case per list a level-number follows; the run's refusal comes first, at its word.</summary>
     [Theory]
@@ -459,8 +459,8 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("error COBOL3408: SOURCE-COMPUTER paragraph: it ends after 'XYZ' without a separator period", errors[0]);
     }
 
-    /// <summary>A stray token right before a superset-parsed period is deleted as it would be before a required one
-    /// (kb/Work PB3370): the paragraph keeps its period, and the error in the NEXT paragraph is still reported rather
+    /// <summary>A stray token right before a superset-parsed period is deleted as it would be before a required one:
+    /// the paragraph keeps its period, and the error in the NEXT paragraph is still reported rather
     /// than swallowed by a recovery several divisions up. The stray ')' draws the bare "unexpected ')'": a period is
     /// written right after it, and none written before it would let it follow, so the guess "A period may be missing"
     /// (COBOL0307) it drew while a period merely being expected sufficed is gone (kb/Work PB3832, review R2-1).</summary>
@@ -539,7 +539,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL1970"));
     }
 
-    /// <summary>⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE (kb/Work PB4604). ISO §2023:13.16.3 SR4
+    /// <summary>⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE. ISO §2023:13.16.3 SR4
     /// puts the entry-name directly after the level-number, so the first word of <c>01 MOVE PIC X.</c> is read as the
     /// name and as the first clause, and a word that is no clause is §2023:8.3.2.1 SR1's violation. It used to draw COBOL1941
     /// "'MOVE' is not a clause of the data description entry". Every level-number of the one entry rule, a verb, a
@@ -570,7 +570,7 @@ public sealed class ClosedFormatReservedWordTests
         }
     }
 
-    /// <summary>⛔ THE RESERVED-WORD SENTENCE NAMES BOTH KINDS OF WORD AND CITES THE EDITION'S OWN RULE (kb/Work PB6072). The rule bars a
+    /// <summary>⛔ THE RESERVED-WORD SENTENCE NAMES BOTH KINDS OF WORD AND CITES THE EDITION'S OWN RULE. The rule bars a
     /// reserved word from being "user-defined words or system-names" (§2023:8.3.2.1 SR1, §2002:8.3.1.1, §2014:8.3.1.1,
     /// §1985:IV.4.2.2.1.3), and the one sentence is reported at a system-name slot as at a user-defined-word one; the 2002 and 2014
     /// refusals cite their own clause, not the 2023 one.</summary>
@@ -588,7 +588,7 @@ public sealed class ClosedFormatReservedWordTests
     }
 
     /// <summary>The word AFTER a name or after a clause is a clause position only, so the closed-format refusal stands
-    /// there (kb/Work PB4604): the name slot is closed by what is written before the word.</summary>
+    /// there: the name slot is closed by what is written before the word.</summary>
     [Theory]
     [InlineData("01 W-A PIC X MOVE.", "'MOVE' is not a clause of the data description entry for 'W-A'")]
     [InlineData("01 W-A MOVE.", "'MOVE' is not a clause of the data description entry for 'W-A'")]
@@ -609,7 +609,7 @@ public sealed class ClosedFormatReservedWordTests
     /// <summary>⛔ A WORD THAT BEGINS WHAT FOLLOWS THE ENTRY IS A MISSING PERIOD, NOT A RESERVED WORD WRITTEN AS ITS NAME (kb/Work
     /// PB4646). ISO §2023:13.16.2 ends the entry with a separator period; <c>01</c> with its period forgotten and the next
     /// section's header on the next line draws COBOL0307 at the header word, as it did before the entry-name slot named
-    /// reserved words (PB4604). The word AND the one after it must begin something the grammar lets follow the entry:
+    /// reserved words. The word AND the one after it must begin something the grammar lets follow the entry:
     /// <c>LINKAGE PIC X.</c> is not a header, so the reserved word is a name written and keeps COBOL0901.</summary>
     [Theory]
     [InlineData("01\n       LINKAGE SECTION.", "COBOL0307: unexpected 'LINKAGE'. A period may be missing")]
@@ -627,7 +627,7 @@ public sealed class ClosedFormatReservedWordTests
         }
     }
 
-    /// <summary>⛔ A HEADER WRITTEN AFTER A LEVEL-NUMBER IS NEVER A NAME AND A CLAUSE (kb/Work PB4706). SECTION and DIVISION
+    /// <summary>⛔ A HEADER WRITTEN AFTER A LEVEL-NUMBER IS NEVER A NAME AND A CLAUSE. SECTION and DIVISION
     /// close a header, and no format follows a data-name with either. Where a period lets the header follow, the fault is
     /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from the header it used to swallow:
     /// the second-report rows prove the recovery resumes in the procedure division. Where none does, the report is the plain
@@ -665,7 +665,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("error " + diagnostic, errors[0]);
     }
 
-    /// <summary>⛔ A FOREIGN RUN THAT A HEADER ENDS IS STILL NAMED (kb/Work PB4770, PB4301): the run begins BEFORE the header's
+    /// <summary>⛔ A FOREIGN RUN THAT A HEADER ENDS IS STILL NAMED: the run begins BEFORE the header's
     /// opening word, so the header's own name is not what the run is made of; only a run that IS the header's name
     /// (<c>PIC X MAIN SECTION.</c>, above) is a structure fault.</summary>
     [Theory]
@@ -696,7 +696,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("error " + second, errors[1]);
     }
 
-    /// <summary>The header's words at the other slots that take a data-name (kb/Work PB4706): the report group and constant
+    /// <summary>The header's words at the other slots that take a data-name: the report group and constant
     /// entries of the report and screen sections, whose PROCEDURE alternative cascaded through the lost header.</summary>
     [Theory]
     [InlineData("SCREEN SECTION.\n       01")]
@@ -730,7 +730,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.DoesNotContain("COBOL5506", errors[0]);
     }
 
-    /// <summary>⛔ A SECTION'S ENTRY LOOP NAMES NO ENTRY AFTER A HEADER'S FIRST WORD (kb/Work PB4818). The report section's loop
+    /// <summary>⛔ A SECTION'S ENTRY LOOP NAMES NO ENTRY AFTER A HEADER'S FIRST WORD. The report section's loop
     /// chooses between its two entry kinds before the level-number, where adaptive prediction reads
     /// <c>noHeaderWrittenHere</c> as true, so it took a gated word as the name and died at SECTION. Each line is the report the
     /// same words draw in the working-storage section where §2023:8.9 reserves the word and §2023:13.2.1 lets the header follow, the
@@ -754,7 +754,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains(diagnostic, errors[0]);
     }
 
-    /// <summary>The legal readings the header rule leaves alone (kb/Work PB4706): a word that only STARTS like a header, a word
+    /// <summary>The legal readings the header rule leaves alone: a word that only STARTS like a header, a word
     /// §2023:8.9 leaves free as an entry-name, and a gated word as an unnamed clause. NC205A's <c>77 PROCEDURE</c>, continued on its
     /// next line, is one word (the 1985 word continuation, which COBOL-2023 removed), not the reserved word.</summary>
     [Theory]

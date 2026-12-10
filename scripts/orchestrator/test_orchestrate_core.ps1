@@ -3,8 +3,8 @@
 # Self-test for orchestrate.ps1 (core), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: the dry run, one recorded unit, a missing handoff, the STOP file before any unit, a quick done unit,
 # a finished unit's handoff.json archived (never taken for a hand-written orphan), and no unit started with --chrome.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_core.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_core.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
@@ -17,7 +17,7 @@ Check 'dry run started nothing' $r.runs 0
 Check 'dry run says what it would do' ($r.out -match "would run unit 'wave'") $true
 Check 'dry run names the model' ($r.out -match '--model opus') $true
 
-# 1b. the meter a supervisor under test reads is its fixture HOME's, never the developer's (kb/Work PB5155): a fresh
+# 1b. the meter a supervisor under test reads is its fixture HOME's, never the developer's: a fresh
 #     reading planted there is the one its budget line reports
 $meter = Join-Path $FxHome '.claude/rate-limits.json'
 Set-Content -Path $meter -Encoding utf8 -Value (@{ measured_at = (Get-Date).ToUniversalTime().ToString('o')
@@ -30,9 +30,9 @@ Remove-Item $meter
 $r = Run-Orch 'one' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0')
 Check 'one unit exit' $r.code 0
 Check 'one unit ran once' $r.runs 1
-# kb/Work PB5155: the supervisor under test reads no real account's live meter (it runs in the fixture HOME), so its budget
+# The supervisor under test reads no real account's live meter (it runs in the fixture HOME), so its budget
 # line says no reading anchors the week. With the developer's real meter in reach this is false whenever that reading is
-# fresh, and over the allowance the case used to wait for tomorrow.
+# fresh, and over the allowance the case would wait for tomorrow.
 Check 'one unit: no live meter reading is in reach' ($r.out -match 'no account1 reading anchors this week') $true
 Check 'units.jsonl line' $r.units.Count 1
 Check 'handoff outcome recorded' $r.units[0].handoff_outcome 'done'
@@ -67,7 +67,7 @@ $r = Run-Orch 'archived' 'good' @('-Unit', 'wave', '-MaxUnits', '2', '-FastFailS
 Check 'the wave''s handoff names resume and resume runs' (($r.units | ForEach-Object { $_.unit }) -join ' ') 'wave resume'
 Check 'no handoff.json is left to be taken for an orphan' ((Test-Path (Join-Path $r.coord 'handoff.json')) -or ($r.out -match 'no unit of this run wrote')) $false
 Check 'the unit''s handoff is archived beside its log' @(Get-ChildItem (Join-Path $r.coord 'logs') -Filter '*wave.handoff.json').Count 1
-# 6. no unit reads the quota meter through Claude in Chrome (kb/Work PB4749: the status line's cached rate_limits are the meter)
+# 6. no unit reads the quota meter through Claude in Chrome (the status line's cached rate_limits are the meter)
 Check 'no unit was started with --chrome' ((Get-Content (Join-Path $r.coord 'fake-invocations.txt') -Raw) -match '--chrome') $false
 
 Complete-OrchTest 'core'

@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE BINDER WALKS A TEXT'S PARSE TREE A BOUNDED NUMBER OF TIMES (kb/Work PB6816). Each walk of the generated visitor costs a
+/// ⛔ THE BINDER WALKS A TEXT'S PARSE TREE A BOUNDED NUMBER OF TIMES. Each walk of the generated visitor costs a
 /// generic-virtual <c>Accept</c>, a base <c>VisitXxx</c> virtual and the diagnostic cursor's push and pop per rule node; the binder
 /// made seven or more per text, one per raw-tree screen. The independent screens now share two fused walks (<c>FusedRuleWalk</c>:
 /// pre-bind and post-bind), and this guard pins the count so a new screen joins a walk instead of starting another:

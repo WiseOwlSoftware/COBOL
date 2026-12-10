@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A TEST HOST TIES THE CHILDREN IT STARTS TO ITS OWN LIFETIME (kb/Work PB5057, PB6117). The two
+/// ⛔ THE ONE PLACE A TEST HOST TIES THE CHILDREN IT STARTS TO ITS OWN LIFETIME. The two
 /// child-process instruments, <see cref="ProcessObserver"/> and <see cref="LiveProcess"/>, call <see cref="BindHost"/>
 /// BEFORE they start a process, so the process is born bound.
 /// <para>WHY. The only kill of a program child used to be the budget kill inside <see cref="ProcessObserver.Observe"/>
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// in the job. A host already in a job (the gate's slot holder puts its whole tree in one, <c>scripts/process_job.py</c>;
 /// a terminal or the test runner may too) nests this job inside it, which Windows 8 and later allow; a host whose outer
 /// job refuses fails loudly, naming the error.</para>
-/// <para>⛔ NOT AFTER THE START (kb/Work PB6117). The binding used to assign each child to the job after
+/// <para>⛔ NOT AFTER THE START. The binding used to assign each child to the job after
 /// <c>Process.Start</c> returned, on the belief that no child could act before it. A child can: once a node process has
 /// spawned its first child (libuv puts that child in a kill-on-close job of its own), Windows refuses to assign the node
 /// process to another job with <c>ERROR_ACCESS_DENIED</c>, the error of a job that is neither empty nor in the hierarchy
@@ -54,7 +54,7 @@ internal static class HostBoundChildren
     }
 
     /// <summary>Put this host in its kill-on-close job, once, so the child it is about to start is born in it. Call it
-    /// BEFORE <c>Process.Start</c>: after the start is too late (kb/Work PB6117).</summary>
+    /// BEFORE <c>Process.Start</c>: after the start is too late.</summary>
     public static void BindHost() => _ = HostJob.Value;
 
     /// <summary>The host's job, joined by this read if it was not yet; null on a host that is not Windows. The drift
@@ -107,8 +107,8 @@ internal sealed class KillOnCloseJob : IDisposable
 
     /// <summary>Put <paramref name="process"/>, already running, in the job: the drift test's way to put a stand-in
     /// child in a job of its own, never an instrument's (they use <see cref="HostBoundChildren.BindHost"/>). It is sound
-    /// only for a process that joins no job of its own before the call, which is why no instrument binds this way
-    /// (kb/Work PB6117). A process that has already exited needs no binding; any other refusal fails loudly.</summary>
+    /// only for a process that joins no job of its own before the call, which is why no instrument binds this way.
+    /// A process that has already exited needs no binding; any other refusal fails loudly.</summary>
     public void Assign(Process process)
     {
         ObjectDisposedException.ThrowIf(_handle == IntPtr.Zero, this);

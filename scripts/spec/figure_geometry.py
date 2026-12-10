@@ -39,10 +39,10 @@ render the page. What the tool is authoritative about is the BARS — and those 
     python scripts/spec/figure_geometry.py --all --json out.json
     python scripts/spec/figure_geometry.py 196 --edition 1985   # another edition (default 2023)
 
-EDITIONS (kb/Work PB4815). `spec_pdf.EDITIONS` records, per edition, whether its general formats are VECTOR strokes (2002,
+EDITIONS. `spec_pdf.EDITIONS` records, per edition, whether its general formats are VECTOR strokes (2002,
 2023: measured here) or RASTER pixels (1985, a scan). `page_classifier(edition)` returns the page -> stems function of the
 edition's arm; the raster arm is `figure_raster.classify_page`, whose page is the scan measured by
-`figure_raster.measure_figures` (PB4817, PB4849). This command line reads vector pages only: a scan's page needs the
+`figure_raster.measure_figures`. This command line reads vector pages only: a scan's page needs the
 converted figures' words to be measured against, and `render_figure.py --edition 1985` is the command that has them.
 """
 from __future__ import annotations
@@ -55,7 +55,7 @@ from typing import NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 # Geometry thresholds, in PDF points. Deliberately loose: the figures are typeset at one size throughout.
 MIN_VERT_H = 10.0     # a delimiter stem is at least this tall
@@ -88,7 +88,7 @@ def strokes(page) -> list[Stroke]:
 
     A DRAWING PATH IS NOT A STROKE. 2023 fills one rectangle per path, so a path's bounding box was the stroke; 2002
     strokes LINES and puts many in one path (MULTIPLY Format 1, folio 482: one path of 17 lines holds its underlines
-    and both feet and stems of its brackets), whose bounding box is no stroke at all (kb/Work PB4813). So each item
+    and both feet and stems of its brackets), whose bounding box is no stroke at all. So each item
     of a path is measured: a rectangle as itself, a line as its two end points widened by the path's stroke width."""
     out = []
     for path in page.get_drawings():
@@ -113,7 +113,7 @@ def _load(page):
         if r.height >= MIN_VERT_H and r.width <= MAX_VERT_W:
             verts.append(r)
         # A rule as short as a foot (FOOT_MIN) is a horizontal: 2002's bracket feet are 2.7 pt (folio 482), under the
-        # 3 pt that every 2023 foot exceeds, so a floor of MAX_HORZ_H read each 2002 bracket as a bare bar (PB4813).
+        # 3 pt that every 2023 foot exceeds, so a floor of MAX_HORZ_H read each 2002 bracket as a bare bar.
         elif r.width >= FOOT_MIN and r.width > r.height and r.height <= MAX_HORZ_H:
             horzs.append(r)
     return verts, horzs
@@ -122,10 +122,10 @@ def _load(page):
 def _foot_side(v, horzs):
     """Which way this stem's feet turn: 'L' for an opening '[', 'R' for a closing ']', None for a bare bar.
 
-    A bracket's feet turn INWARD, so their direction states the bracket's hand outright. This used to return
-    only yes/no and callers recovered the hand from which side of the enclosure's midpoint the stem sat on —
+    A bracket's feet turn INWARD, so their direction states the bracket's hand outright. A yes/no answer would force
+    callers to infer the hand from which side of the enclosure's midpoint the stem sits on —
     which is wrong whenever an enclosure is measured on its own, because a single stem is never left of its
-    own midpoint and so always drew as a CLOSING bracket. Measuring the feet removes the inference.
+    own midpoint and so would always draw as a CLOSING bracket. Measuring the feet removes the inference.
     """
     votes = []
     vmid = (v.x0 + v.x1) / 2
@@ -139,8 +139,8 @@ def _foot_side(v, horzs):
         # folio 503 the bracket's foot ends at 243.43 and the bar starts at 244.60, 1.17 pt away. Comparing the
         # near end with the stem's edge within TOL was not enough either: SEND's bars (folio 726) stand 0.70 pt
         # clear of the bracket's foot, whose end then fell within TOL of the bar's FAR edge (0.47 pt of stroke
-        # further), so both bars drew as brackets turned the wrong way — `[ ]  ON EXCEPTION …  [ ]` (kb/Work
-        # PB3530). A real foot's anchored end lies INSIDE its stem's stroke; a neighbour's foot never reaches it.
+        # further), so both bars drew as brackets turned the wrong way — `[ ]  ON EXCEPTION …  [ ]`.
+        # A real foot's anchored end lies INSIDE its stem's stroke; a neighbour's foot never reaches it.
         if v.x0 - STROKE_EPS <= h.x0 <= v.x1 + STROKE_EPS and h.x1 > v.x1:
             votes.append("L")                         # foot turns right: an opening bracket
         elif v.x0 - STROKE_EPS <= h.x1 <= v.x1 + STROKE_EPS and h.x0 < v.x0:
@@ -164,7 +164,7 @@ def classify_page(page):
 def page_classifier(edition: int):
     """The page -> delimiter stems function of `edition`'s measuring arm (spec_pdf.geometry): `classify_page` over a
     PyMuPDF page's vector strokes, or `figure_raster.classify_page` over a `figure_raster.RasterPage`, the scan measured
-    by `figure_raster.measure_figures` (PB4817, PB4849). `figure_extract.page_extractor` is the same dispatch for the
+    by `figure_raster.measure_figures`. `figure_extract.page_extractor` is the same dispatch for the
     words, so a caller takes both from one edition and hands them the same page."""
     arm = spec_pdf.geometry(edition)
     if arm == "vector":

@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ISO §2023:14.9.37.4 — WHERE THE SEARCH STATEMENT LEAVES ITS SEARCH INDEX, per FORMAT.
-/// <para>The standard writes the scan twice and the two texts disagree, which is the whole subject of this class
-/// (kb/Work PB447). Format 1, GR4: "the search index is incremented by one occurrence number. The process is then
+/// <para>The standard writes the scan twice and the two texts disagree, which is the whole subject of this class.
+/// Format 1, GR4: "the search index is incremented by one occurrence number. The process is then
 /// repeated using the new index setting <b>unless</b> the new value for the search index corresponds to a table
 /// element outside the permissible range of occurrence values" — the new value is FORMED and then judged, so an
 /// unsuccessful serial search ends one past the table, and the rule says so in as many words. Format 2, GR9: "At

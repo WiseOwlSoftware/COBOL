@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// item, it is treated as though it had instead been separately specified for each of the subordinate elementary items
 /// for which this clause is permitted." — and the COBOL-2023 edition gate that comes with it (§2023:E.3.2 item 6).
 ///
-/// <para><b>Why the flag is copied down (kb/Work PB539).</b> The clause changes no offset here (the one-byte natural
+/// <para><b>Why the flag is copied down.</b> The clause changes no offset here (the one-byte natural
 /// boundary, docs/CONFORMANCE.md DOC-A.1-195/197), so the LAYOUT half of GR1 holds by itself. The rules that ask
 /// whether an elementary item is "described with" the clause do not: the §2023:8.5.3.1 type-equivalence comparison
 /// (<see cref="StrongTypeModel"/>) compares each pair of corresponding elementary items' SYNCHRONIZED clauses, and with

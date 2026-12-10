@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The keyword argument of FUNCTION MODULE-NAME (ISO §2023:15.65.2), the ONE type both ends name (kb/Work PB2742): the binder binds
+/// The keyword argument of FUNCTION MODULE-NAME (ISO §2023:15.65.2), the ONE type both ends name: the binder binds
 /// the written keyword to it once (<c>IntrinsicBinder.BindModuleName</c>), the bound node carries it, the emitted call names the
 /// member, and <see cref="ModuleStack.Name"/> switches on it. Before this type the keyword crossed as a bare int 0..4 that the binder
 /// encoded and the runtime decoded with a single-space default arm, so a reordered switch on one side compiled and answered another

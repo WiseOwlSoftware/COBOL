@@ -856,7 +856,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             if (mandatory)
             {
                 var writer = Assert.ThrowsAny<IOException>(() => new FileStream(host, FileMode.Open, FileAccess.Write, FileShare.ReadWrite).Dispose());
-                Assert.True(HostFile.IsSharingRefusal(writer));
+                Assert.True(HostFaultClassifier.IsSharingRefusal(writer));
                 b.OpenStatic("B", FileOpenMode.Input);
                 Assert.Equal("00", b.Status("B"));
                 b.Close("B");
@@ -893,7 +893,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     /// §2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:9.1.16, <i>"While
     /// locked by a given file connector, a record is not accessible to another file connector in the same or a different run
     /// unit"</i>): run unit A, under commit control, changes a record, is CLOSEd and re-OPENed INPUT, so it holds the writable
-    /// handle its transaction owes writes through (kb/Work PB3482). Run unit B, under commit control and SHARING WITH READ ONLY,
+    /// handle its transaction owes writes through. Run unit B, under commit control and SHARING WITH READ ONLY,
     /// OPENs I-O beside it (a normal open, Table 19; the host's share mode refuses it, so the OPEN is made again with the share
     /// mode that admits an INPUT opener's owed writes, <c>FileLockPosture.WhenOwedWritesAreAdmitted</c>), READs one record (its
     /// record lock), REWRITEs another (its transaction) and is CLOSEd, keeping a writable handle, its Table 19 column, the record
@@ -1413,7 +1413,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
 }
 
 /// <summary>The rows of 2.2.2.14: the verbs that replace or remove a keyed file, and its creation, ride the run unit's
-/// journal (kb/Work PB3492, PB4325).</summary>
+/// journal.</summary>
 [Trait("Host", "ReFS")]
 public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHarness
 {
@@ -1895,7 +1895,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
 
     /// <summary>The same decision where the file a connector's CLOSE kept is not there at the re-OPEN (kb/Work PB3493's sibling arms,
     /// the absent OPTIONAL file of §2023:14.9.27.4 GR13 on INPUT and of GR17 on I-O): what the CLOSE kept belonged to a file that was
-    /// removed outside the run unit, so the OPEN ('05') retires it (kb/Work PB3576) instead of attaching beside it, and a later OPEN of the file made
+    /// removed outside the run unit, so the OPEN ('05') retires it instead of attaching beside it, and a later OPEN of the file made
     /// anew by another run unit reads THAT file's records, never the removed file's from the kept store. On I-O the OPEN creates
     /// the file (GR17) and the CLOSE keeps the file lock its opening established (§2023:9.1.15), so another run unit's OPEN OUTPUT is
     /// '61' until the COMMIT removes it. A host that keeps a file
@@ -2143,7 +2143,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
     }
 }
 
-/// <summary>The rows of a file REPLACED outside the run unit, and the sibling witnesses after them (kb/Work PB3533, PB4325).</summary>
+/// <summary>The rows of a file REPLACED outside the run unit, and the sibling witnesses after them.</summary>
 [Trait("Host", "ReFS")]
 public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRuntimeHarness
 {
@@ -3523,7 +3523,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
 
     /// <summary>A program that runs <paramref name="body"/> as the run unit's main program and as a CALLed one: the stand-in
     /// for a compiled program, so the boundaries of <see cref="ProgramTable"/> are reached without the compiler's half of the
-    /// facility (kb/Work PB3338).</summary>
+    /// facility.</summary>
     private sealed class BodyProgram(Action body) : ICobolProgram
     {
         public void Call(CobolArg[] args, CobolArg? returning) => body();
@@ -3643,7 +3643,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>The same ceilings for REWRITE WITH LOCK (kb/Work PB6547): the exemption of the commit posture is stated once
+    /// <summary>The same ceilings for REWRITE WITH LOCK: the exemption of the commit posture is stated once
     /// (<see cref="PhysicalFileTable.PreflightNewLock"/>), so a REWRITE WITH LOCK of a record the connector had not locked asks
     /// it as READ WITH LOCK and the grant do. Before PB6547 the REWRITE's ceiling gate carried no exemption, and the 16th such
     /// REWRITE answered '54' (§2023:12.4.5.9.4 GR7's connector maximum) where the grant at its completion would have locked it.</summary>

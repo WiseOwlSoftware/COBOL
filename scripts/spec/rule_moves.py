@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE MOVES AND SPLITS OF ADJUDICATED ROWS (kb/Work PB5449 item 6; decision PB5448 points 4 and 7).
+"""THE MOVES AND SPLITS OF ADJUDICATED ROWS.
 
 A store record is keyed by its rule id and holds the digest of the text it was decided against (kb/Work PB698). Two
 mechanical changes of the catalog move text under an id without changing what any rule says, and each has ONE
@@ -16,7 +16,7 @@ operation here, applied by the one writer of a store (`record_verdicts.py`) as a
     page prints at the block's margin leaves the numbered rule whose text held it (point 7). The split checks that the
     record was decided against `old-text` and that `old-text` is the parent's text now with the `carved` pieces
     inserted whole, in order (`carved_from`: a piece is a run of carved lines, so a paragraph a display interrupts, which
-    the parent keeps, is two pieces, and a carved row holds one or more consecutive pieces; kb/Work PB5452). A carved row (`rows`) INHERITS NOTHING: it must have no record, and gets none. The parent
+    the parent keeps, is two pieces, and a carved row holds one or more consecutive pieces). A carved row (`rows`) INHERITS NOTHING: it must have no record, and gets none. The parent
     keeps its record only through its RECHECK (the three questions of section 10.3 asked of the remaining text, and
     its refuter: `outcome` UPHELD, `refuter`, `attempt`, `date`, and the `digest` of the text it read): an upheld
     recheck re-stamps the parent's digest and marks its notes; any other outcome withdraws the record, and the parent
@@ -44,7 +44,7 @@ from inventory_view import rule_digest  # noqa: E402  (THE digest a store record
 
 MOVE_FROM = "move-from"
 SPLIT = "split"
-#: The fields of a split, and of its parent's recheck record (kb/Work PB5374's refuter-record form).
+#: The fields of a split, and of its parent's recheck record.
 SPLIT_FIELDS = ("old-text", "carved", "rows", "recheck")
 RECHECK_FIELDS = ("outcome", "refuter", "attempt", "date", "digest")
 UPHELD = "UPHELD"
@@ -56,7 +56,7 @@ RECHECK_MARK = "split-recheck:"
 
 #: Where an edition's applied moves and splits are kept, tracked: a move or a split is an operation on the store whose
 #: batch file is otherwise gone once applied. The WITNESS LOSS audit reads a split here to tell a parent whose record a
-#: split withdrew (kb/Work PB5452) from a hand edit, and the read records follow a move from here (`recorded_moves`).
+#: split withdrew from a hand edit, and the read records follow a move from here (`recorded_moves`).
 MOVES_DIR = "docs/rearchitecture/spec-moves-{year}"
 #: A move's field in its tracked copy: the read records (slice names) that read its OLD id when the move was applied. A
 #: read record is sealed by its digests (`lineage_reads.digest_errors`), so it is never re-keyed in place; these slices,
@@ -64,7 +64,7 @@ MOVES_DIR = "docs/rearchitecture/spec-moves-{year}"
 #: whatever rule holds that id then).
 READS = "reads"
 #: A tracked copy's field: its place (1, 2, ...) in the order the edition's batches were applied, which is the order a
-#: read record follows their moves in (`recorded_moves`; train-1985-b review R1-1). The writer assigns it (`tracked_copies`).
+#: read record follows their moves in (`recorded_moves`; train-1985-b. The writer assigns it (`tracked_copies`).
 APPLIED = "applied"
 
 Record = dict[str, Any]
@@ -91,7 +91,7 @@ def explains(split: Record, was: str | None, now: str | None) -> bool:
 
 def tracked_copies(batches: list[tuple[pathlib.Path, list[Record]]], year: int, repo: pathlib.Path,
                    reads_of: Callable[[str], list[str]]) -> tuple[dict[pathlib.Path, str], list[str]]:
-    """The TRACKED COPY of each applied batch that holds a move or a split (kb/Work PB6002, PB6020):
+    """The TRACKED COPY of each applied batch that holds a move or a split:
     `MOVES_DIR/<the batch file's name>`, holding the batch's moves and splits (`{"batch", "applied", "records"}`, `APPLIED` its place in the order of application), each move with
     the read records that read its old id now (`READS`, from `reads_of`). The WITNESS LOSS audit reads a split there to
     tell a parent a split withdrew from a hand edit (`audit_witness_loss.recorded_splits`), and the read records follow
@@ -132,7 +132,7 @@ def tracked_copies(batches: list[tuple[pathlib.Path, list[Record]]], year: int, 
 
 def recorded_moves(year: int, repo: pathlib.Path) -> list[list[tuple[str, str, frozenset[str]]]]:
     """The moves of the edition's tracked copies (`MOVES_DIR`), one list per batch in the order the batches were APPLIED
-    (each copy's `APPLIED`; never the files' name order, train-1985-b review R1-1: a later batch that moves B -> C, named so
+    (each copy's `APPLIED`; never the files' name order, train-1985-b: a later batch that moves B -> C, named so
     that it sorts first, would be followed before the batch that moved A -> B, and a slice that read A would end at the gone
     id B), each move `(old id, new id, the slices that read the old id when it was applied)`. A batch's moves are
     SIMULTANEOUS (a renumbering moves p4 to p3 and p5 to p4 at once), so a reader applies each batch's as one renaming,
@@ -189,7 +189,7 @@ def _same_words(a: str, b: str) -> bool:
 def carved_from(old: str, new: str, carved: list[str]) -> bool:
     """Is `old` the words of `new` with the `carved` pieces inserted whole, in order? A margin paragraph usually ends its
     rule's text, but the displays among and after its lines stay in the rule (§1985:VI.6.3.4's figures, §1985:VI.6.4.6's
-    code; kb/Work PB5452), so a piece may come from the middle."""
+    code), so a piece may come from the middle."""
     o, n = (norm(t.replace("\\", "")).split() for t in (old, new))
     i = j = 0
     for c in (norm(p.replace("\\", "")).split() for p in carved):

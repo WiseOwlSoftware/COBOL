@@ -86,7 +86,7 @@ class Leg:
 
 #: ⛔ THE ONE STATEMENT OF WHAT EACH MERGE-GROUP LEG RUNS. The workflow's shard jobs read the configuration and the
 #: target set from `plan`'s outputs (`ci_wiring` holds them to it). Windows runs Debug, the local gate's configuration,
-#: so a pass the owner's machine recorded at the merged tree stands for it (owner 2026-11-10); Linux runs Release and
+#: so a pass the owner's machine recorded at the merged tree stands for it; Linux runs Release and
 #: accepts no record: it is the merge group's own proof of Linux, of Release, of the inert watch and of INV-1-strong.
 CI_LEGS = {
     "linux": Leg("linux", "linux", "Release", "Linux", False,
@@ -309,7 +309,7 @@ def ci_wiring(repo: Path) -> list[str]:
 # ── the plan step ────────────────────────────────────────────────────────────────────────────────────────────────
 
 def read_records(repo: Path, remote: str, say=print) -> tuple[buildgraph.Published, str]:
-    """THE STORE REF, READ LOUDLY (kb/Work PB5235 review R1-2): the records, and one line saying what was read. Every
+    """THE STORE REF, READ LOUDLY: the records, and one line saying what was read. Every
     case in which the plan can accept nothing is a named `::warning::` in the job log, and every target then runs: the
     remote has no ref; the remote or the ref cannot be read; the ref names no commit (a blob, a tree); the commit holds no
     record. Each entry the commit holds that is no pass (`Published.refused`) is named too."""
@@ -441,8 +441,7 @@ def handed_main(repo: Path, targets: str, generated: Path, digests: str, results
     its generation wrote (`digests`), and THAT assembly's own harness observation log in the shard's results directory
     (`buildgraph.observation_log(results, asm)`) does not record that its host generated its own
     (`GeneratedTarget.recorded_own`). Another host's log is never read: the Unit host generates the suite it reads
-    without depending on it, and one log shared by the shard's hosts turned that into a Conformance red (the bounce of
-    #1530, runs 43130044782 and 43132487649). Each failure is a named `::error::`; exit 1 when any."""
+    without depending on it, and one log shared by the shard's hosts turns that into a Conformance red. Each failure is a named `::error::`; exit 1 when any."""
     graph = graph if graph is not None else _graph(repo)
     made: dict[str, str] = json.loads(digests or "{}")
     by_asm = graph.by_assembly()
@@ -636,7 +635,7 @@ def self_test() -> int:
             "listing its generated outputs' directories and an independent one nothing",
             listed == [("tests/C", {"WISEOWL_COBOL_GATE_SUITE": str(gen_root.resolve() / "suite")}), ("tests/U", {})]
             and (l_dir / "Conformance.list.txt").is_file() and (l_dir / "Unit.list.txt").is_file(), str(listed))
-        # the store ref, read loudly (review R1-2): each way it can hold nothing acceptable is a named warning
+        # the store ref, read loudly: each way it can hold nothing acceptable is a named warning
         host = ScratchRepo.init(root / "ref-host")
         host.commit("base", {"a.txt": "a\n"})
         remote = host.origin(root / "ref-remote.git")

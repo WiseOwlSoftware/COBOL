@@ -45,13 +45,13 @@ CASES = [
     ("git rm -r /elsewhere/src/X", str(WT), False),                                  # a POSIX-absolute path outside
     ("cd /elsewhere && git rm -r src/X", str(WT), False),                            # cd to a POSIX-absolute path outside
     ("cd .. && git rm -r src/X", str(WT), False),                                    # cd out of the worktree
-    # every location change the shared parser reads (kb/Work PB2599), and only joined by `&&`
+    # every location change the shared parser reads, and only joined by `&&`
     (f"pushd {WT.as_posix()} && git rm -r src/X", MAIN, True),
     (f'cd "{WT.as_posix()}" && git rm -r src/X', MAIN, True),                         # quoted
     (f"cd {WT.as_posix()}; git rm -r src/X", MAIN, False),                            # `;`: a failed cd removes in main
     (f"ls && cd {WT.as_posix()} && git rm -r src/X", MAIN, False),                    # more than the one prefix
     (f"(cd {WT.as_posix()} && git rm -r src/X)", MAIN, False),                        # a subshell is never covered
-    (f"echo y | ( cd {WT.as_posix()} && git rm -r src/X )", MAIN, False),             # nor one reading a pipe (R3-1)
+    (f"echo y | ( cd {WT.as_posix()} && git rm -r src/X )", MAIN, False),             # nor one reading a pipe
     (f"bash -c 'git rm -r src/X'", str(WT), False),                                  # nor a -c payload
     ("cd $WT && git rm -r src/X", MAIN, False),                                      # a target the line does not determine
     ("git rm -r", str(WT), False),                                                   # no path
@@ -62,7 +62,7 @@ CASES = [
     (f"git rm -r src/X >{REPO.as_posix()}/src/a.cs", str(WT), False),                # a redirect truncates outside
     ("git rm -r src/X 2>/e/COBOL/kb/Work/PB1.md", str(WT), False),
     ("git rm -r <(ls) src/X", str(WT), False),                                       # process substitution
-    # argv is the shared parser's words (kb/Work PB3198: one model of the command line, no second splitter)
+    # argv is the shared parser's words (one model of the command line, no second splitter)
     ('git rm -r "src/a b"', str(WT), True),                                          # a quoted path with a space
     (f'git rm -r "{str(WT).replace("/", BS)}{BS}src{BS}X"', str(WT), True),          # a quoted backslash path inside
     ("git rm -r src/X <<'EOF'\nx\nEOF", str(WT), False),                             # a heredoc feeds the call

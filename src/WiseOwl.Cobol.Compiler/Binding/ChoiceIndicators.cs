@@ -39,10 +39,10 @@ internal static class ChoiceIndicators
     /// <param name="alternative">The alternative as the figure names it ("the RAISING phrase").</param>
     /// <param name="clause">The clause whose general format this is ("14.9.18.2"), so the message cites the
     /// FIGURE as well as §2023:5.2.6.4.</param>
-    /// <param name="construct">REQUIRED, never defaulted (kb/Work PB6881): the construct-catalogue row the edition gate reports the
+    /// <param name="construct">REQUIRED, never defaulted: the construct-catalogue row the edition gate reports the
     /// alternative under; <c>null</c>, written at the call, where the alternative is in force at every edition. See the count overload
     /// for why a repeat of a construct the edition refuses is not also reported here.</param>
-    /// <param name="clause1985">REQUIRED, never defaulted (kb/Work PB6444): the 1985 locator of the same general format
+    /// <param name="clause1985">REQUIRED, never defaulted: the 1985 locator of the same general format
     /// ("X.3.1.2") where COBOL-85 has one; <c>null</c>, written at the call, where the alternative begins later. COBOL-85 then
     /// has no clause to cite and the message names §2023's, printed with its own standard (<see cref="EditionInfo.Designated"/>),
     /// never a 1985 locator composed from the later clause number, which no 1985 text holds.</param>
@@ -71,7 +71,7 @@ internal static class ChoiceIndicators
     /// <param name="statement">The construct as the user wrote it, for the message.</param>
     /// <param name="alternative">The alternative as the figure names it.</param>
     /// <param name="format">The general format as the message names it ("ISO §2023:14.9.18.2").</param>
-    /// <param name="construct">⛔ The construct-catalogue row the edition gate reports the alternative under (kb/Work PB6881), or
+    /// <param name="construct">⛔ The construct-catalogue row the edition gate reports the alternative under, or
     /// <c>null</c> where the alternative is in force at every edition. A construct the gate REFUSES with an error at the edition in
     /// force (<see cref="ConstructRegistry.GateErrorCodeAt"/>, the gate's own reading) is the gate's one report: a repetition rule is
     /// not also applied to a phrase the edition lacks, so the program draws one error per construct, not the gate's and a COBOL2104
@@ -87,7 +87,7 @@ internal static class ChoiceIndicators
                     ChoiceOnceSentence));
     }
 
-    /// <summary>⛔ THE ONE READER of the FOR ALPHANUMERIC / FOR NATIONAL choice pair (kb/Work PB1075). Five general
+    /// <summary>⛔ THE ONE READER of the FOR ALPHANUMERIC / FOR NATIONAL choice pair. Five general
     /// formats print <c>{ | FOR ALPHANUMERIC IS x-1 | FOR NATIONAL IS x-2 | }</c> — a brace with choice indicators —
     /// as the alternative to a positional <c>IS x-1 [x-2]</c> form: the PROGRAM COLLATING SEQUENCE and CHARACTER
     /// CLASSIFICATION clauses (§2023:12.3.6.2), the file control entry's file-level COLLATING SEQUENCE clause
