@@ -944,9 +944,9 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             return text.Close();
         }
         var body = new List<EmitStmt>();
-        EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClrNames,
+        EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClasses,
             "GR14 a) — object-class-name-1 entries, in the order the USE statements are specified", b, obj, Run, body);
-        EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames,
+        EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames.Select(n => new ClassRef(n)).ToList(),
             "GR14 b) — \"all of the USE statements in the source element are analyzed again\": the interface-name-1 entries", b, obj, Run, body);
         body.Add(b.Commented(b.Return(b.Constant(@int, DispatchResult.NoHandler)), "no qualifying declarative (GR14 b) tail → 14.6.13.1.5)"));
         var block = b.Block([.. body]);
@@ -965,17 +965,18 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// the pass structure and the per-alternative census stay one decision each. A pass with no entries emits
     /// NOTHING — not even its banner — so a unit whose Format-4 declaratives are all class entries carries no
     /// interface-pass scaffolding at all (MEASURED: its whole selector is the GR14 a) banner, one <c>is</c>
-    /// test and the tail). Each entry's test is one type pattern per census type, joined by <c>or</c> (rule B13); the types are the object
-    /// classes and interfaces the module declares as text (<see cref="EmitModule.OoTypes"/>). <paramref name="run"/> returns declarative <c>i</c>'s selection, the
+    /// test and the tail). Each entry's test is one type pattern per census class, joined by <c>or</c> (rule B13), each typed by
+    /// <see cref="CarrierTypes.OfClass"/>: the object classes and interfaces the module declares as text (<see cref="EmitModule.OoTypes"/>), and the standard
+    /// class BASE's halves, which are the runtime's types (kb/Work PB6909 review R1-1). <paramref name="run"/> returns declarative <c>i</c>'s selection, the
     /// <c>return __RunUse(…);</c> of the selector's placement.</summary>
-    private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<string>?> census, string banner,
+    private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<ClassRef>?> census, string banner,
         EmitBuilder b, EmitType obj, Func<int, EmitStmt> run, List<EmitStmt> body)
     {
         bool any = false;
         for (int i = 0; i < decls.Count; i++)
         {
-            if (decls[i].Eo is not { } eo || census(eo) is not { } csTypes) continue;
-            EmitPattern pattern = csTypes.Select(t => (EmitPattern)b.TypePattern(new ModuleType(t))).Aggregate(b.OrPattern);
+            if (decls[i].Eo is not { } eo || census(eo) is not { } classes) continue;
+            EmitPattern pattern = classes.Select(c => (EmitPattern)b.TypePattern(CarrierTypes.OfClass(c))).Aggregate(b.OrPattern);
             EmitStmt test = b.If(b.IsPattern(b.Load(b.ParamAt(0, "__obj", obj)), pattern), b.Block(run(i)));
             body.Add(any ? test : b.Commented(test, banner, CommentPlacement.OwnLine));
             any = true;
