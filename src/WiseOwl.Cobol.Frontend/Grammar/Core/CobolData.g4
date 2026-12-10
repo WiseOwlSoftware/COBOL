@@ -528,7 +528,7 @@ typedefClause
 // SAME; the I-O-CONTROL sameArea rule is a different context).
 // Expansion rides the ONE TYPEDEF clone machinery (TypeExpansion.ExpandSameAs → CloneItem; data-model D17).
 sameAsClause
-    : SAME AS dataReference   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
+    : SAME AS refDataReference1=dataReference   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
     ;
 
 // PIC Clause — PIC/PICTURE triggers PICMODE in the lexer, which emits a single PIC_STRING token after the one
