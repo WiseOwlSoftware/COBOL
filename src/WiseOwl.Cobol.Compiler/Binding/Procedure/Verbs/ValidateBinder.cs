@@ -124,8 +124,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 var tokens = ParseTreeWalk.SelfAndDescendants(part).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
                 for (int i = 0; i < tokens.Count; i++)
                 {
-                    if (!SubscriptBinder.IsNameToken(tokens[i])) continue;
-                    var written = WrittenQualifiedName.Of(tokens, i, SubscriptBinder.IsNameToken, out int last);
+                    if (!WrittenListReader.IsNameToken(tokens[i])) continue;
+                    var written = WrittenQualifiedName.Of(tokens, i, WrittenListReader.IsNameToken, out int last);
                     if (names.DataItemNamed(written) is { } named) yield return (named.CobolName ?? "FILLER", named);
                     else if (names.ResolveIndexName(written, tokens[i]) is { Outcome: IndexRefOutcome.Resolved, Decl: { } index })
                         yield return (index.Name, index.Table);
