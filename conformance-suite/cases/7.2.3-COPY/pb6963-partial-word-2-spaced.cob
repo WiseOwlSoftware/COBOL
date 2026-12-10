@@ -16,20 +16,24 @@
       *> replaced by partial-word-2". Only pseudo-text-2 places its
       *> separator space (the companion case
       *> pb6963-pseudo-text-2-separator-space-2002).
-      *> EXPECTED OUTPUT, DERIVED:
+      *> EXPECTED OUTPUT, DERIVED. The library moves into AA-NAME,
+      *> BB-CODE and DD-ZAP, the program into EE-TWO and CC-QQ; each
+      *> name exists only as replaced, so a split word fails the
+      *> compile and an unreplaced one names no data item:
       *>   COPY LEADING == AA- == BY == XX- ==    AA-NAME -> XX-NAME
       *>   COPY TRAILING == -CODE == BY == -ID == BB-CODE -> BB-ID
       *>   COPY TRAILING == -ZAP == BY == ==      DD-ZAP  -> DD
-      *>   REPLACE LEADING == EE- == BY == XX- == EE-NAME -> XX-NAME
-      *>   REPLACE TRAILING == -QQ == BY == -ID == BB-QQ  -> BB-ID
-      *> with XX-NAME = "HELLO", BB-ID = "BID", DD = "DD".
+      *>   REPLACE LEADING == EE- == BY == XX- == EE-TWO  -> XX-TWO
+      *>   REPLACE TRAILING == -QQ == BY == -ID == CC-QQ  -> CC-ID
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6963S3.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  XX-NAME  PIC X(5) VALUE "HELLO".
-       01  BB-ID    PIC X(3) VALUE "BID".
-       01  DD       PIC XX   VALUE "DD".
+       01  XX-NAME  PIC X(5) VALUE SPACES.
+       01  BB-ID    PIC X(3) VALUE SPACES.
+       01  DD       PIC XX   VALUE SPACES.
+       01  XX-TWO   PIC X(5) VALUE SPACES.
+       01  CC-ID    PIC X(3) VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COPY PB6963L3 REPLACING LEADING == AA- == BY == XX- ==
@@ -37,6 +41,11 @@
                                    TRAILING == -ZAP == BY == ==.
            REPLACE LEADING == EE- == BY == XX- ==
                    TRAILING == -QQ == BY == -ID ==.
-           DISPLAY "<" EE-NAME ">".
-           DISPLAY "<" BB-QQ ">".
+           MOVE "WORLD" TO EE-TWO.
+           MOVE "CID" TO CC-QQ.
+           DISPLAY "[" XX-NAME "]".
+           DISPLAY "[" BB-ID "]".
+           DISPLAY "[" DD "]".
+           DISPLAY "<" XX-TWO ">".
+           DISPLAY "<" CC-ID ">".
            STOP RUN.
