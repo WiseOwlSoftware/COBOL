@@ -48,14 +48,14 @@ cost the orchestrator a hand-written groups.json; this computes it.
    whose predicted turns one implementer holds (clusters.notes_cap: model_rules.json `wave.turns_per_group` +
    `wave.turns_per_note` per note, under `wave.turn_budget_fraction` of the implementer's turn cap; kb/Work PB4396,
    which retired the 4-note `wave.max_notes_per_group`).
-4. ONE STEP PER FILE (kb/Work PB4396, owner 2026-11-01: "One step per file"): a later group whose claim meets an
-   earlier one's on ANY file both claim, the primary file or a secondary one (the whole file, or a shared member:
-   `collision`), is that group's WORK, absorbed into it (a finisher's notes, branches and instruction included), so one
-   implementer builds, gates, and gets reviewed and landed once over the file; a group meeting several groups of the
-   wave unites them only through a shared MEMBER. MULTIPLE EDITORS PER FILE (kb/Work PB4452, owner 2026-11-02): past
-   the group size, work that shares only FILES with the family joins the first group with room or runs BESIDE it as a
-   group of its own, never waiting a wave; only work on a member a group already edits (`hold`) is that group's
-   OVERFLOW: its notes wait, the group's dispatch records them (groups.json `overflow`, the dispatch ledger), the
+4. ONE MEETING RULE, ONE PREFERENCE (kb/Work PB6985): a later group whose claim shares a MEMBER with an earlier
+   one's (`hold`) is that group's WORK, absorbed into it (a finisher's notes, branches and instruction included), so one
+   implementer builds, gates, and gets reviewed and landed once over the member; a group meeting several groups of the
+   wave unites them. ONE STEP PER FILE (kb/Work PB4396, owner 2026-11-01) is a PACKING PREFERENCE (the fix lane's
+   clusters.pack_by_cost, then the partition): a group that shares only a FILE with placed groups (or claims a file
+   whole, an unknown claim that meets nothing) joins the first of them with room, or runs BESIDE them as a group of its
+   own, never waiting a wave (MULTIPLE EDITORS PER FILE, kb/Work PB4452, owner 2026-11-02). Past the group size, work
+   on a member a group already edits is that group's OVERFLOW: its notes wait, the group's dispatch records them (groups.json `overflow`, the dispatch ledger), the
    branch survey holds its branch until the next wave plans them ONTO it (prune_worktrees.chain_links), and the chain
    lands ONCE, with its last link. Different members of one file merge (git's three-way merge; a finisher repairs a
    real conflict). This replaces the
@@ -107,7 +107,7 @@ cost the orchestrator a hand-written groups.json; this computes it.
 --cluster LEAD plans a CAMPAIGN wave instead (design section 9.1, kb/Work PB2120): the notes are work.py's
 cluster_order() of LEAD (every open note whose `cluster` names it, whatever its harm flags), clustered on the sites
 they DECLARE (their site blocks, under model_rules.json `campaign` roots), one blocked_by depth at a time; a note waiting on
-another planned note is planned WITH it when their claims meet (one step per file: the combination answers the
+another planned note is planned WITH it when their claims share a member (`hold`: the combination answers the
 blocked_by, kb/Work PB4396), and so is one whose blocker rides on a finished branch it continues; otherwise it runs after
 it as a dependency successor (`after:`); everything else above is the same mechanism.
 A campaign's STANDING REQUIREMENTS are the bullets of the `## Standing requirements` section of
@@ -129,9 +129,8 @@ file. Only if the changes overlap will work be needed"), and make_dispatch_specs
 dispatch ledger, so a group the planner plans is a group that renders. A shared FILE never holds, and neither does a
 file either side claims whole. The same rule governs two groups of ONE
 wave (check_practices.py), where an oversize union is split BY MEMBER, and the landing check; git's merge at landing is
-the authority on a conflict, and a finisher repairs a real one. Two claims MEET by `collision`
-(a file either claims whole, or a member of one that matches a member of the other) to GROUP: within a wave and against a FINISHED branch, where meeting on a file is
-what makes one step (kb/Work PB4396). Two groups on DIFFERENT MEMBERS of one file run side by side, and git's three-way
+the authority on a conflict, and a finisher repairs a real one. The same `hold` decides GROUPING: within a wave, and
+against a FINISHED branch, which a group continues only when it shares a member with it (kb/Work PB6985). Two groups on DIFFERENT MEMBERS of one file run side by side, and git's three-way
 merge combines their branches (the owner: "Developers do this all the time"). A note's declared set (declared_sets, the one computation, on one explicit IndexPolicy, kb/Work PB3203) is its
 STRUCTURED sites only, read by ONE reader (work.note_sites): the paths of its Code site / Site / Sites blocks with the
 members they name (`path#Member`, `path (`member`, ...)`), plus every file scripts/arch/member_index.py computes as a
@@ -153,9 +152,9 @@ continuation lands it (prune_worktrees.chain_links). AN EMPTY SET HOLDS NOTHING 
 PB3670, superseding PB3263's subsystem rule): a group none of whose notes declares a site block and with no primary
 file located, or a dispatch the ledger recorded with no files, meets nothing, in flight and within the wave; the plan
 table and its spec name it UNPARTITIONED, and its implementer adds the notes' `**Sites:**` paragraphs in its first
-checkpoint (from its first edit its worktree's actual diff is in flight like any other). Within a wave a group joins one whose claim
-it MEETS on ANY file they both claim (collision, kb/Work PB3696, PB4396) while that one has room; past that it runs
-beside as a group of its own unless the two edit one member (hold: overflow), kb/Work PB4452. A finisher's set includes the
+checkpoint (from its first edit its worktree's actual diff is in flight like any other). Within a wave a group joins one
+whose claim shares a MEMBER with its own (hold) while that one has room, and is its overflow past that; sharing only a
+FILE, it joins the first such group with room (a preference, kb/Work PB4396) or runs beside it (kb/Work PB4452, PB6985). A finisher's set includes the
 files and units of the branch it continues. A branch ANOTHER group of the same wave continues is planned work, never a
 hold: the group that meets it is that group's work (kb/Work PB4396), so two SPLIT branches sharing a file are
 finished by one finisher instead of each waiting on the other forever. Both rules read an in-flight branch as
@@ -214,7 +213,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 # held by scripts/script_layering.py):
 from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
-                      branch_replays, classify_inflight, collision, declared_sets, git_branch_classifier,
+                      branch_replays, classify_inflight, declared_sets, git_branch_classifier,
                       hold, inflight_file_sets, inflight_units, landing_view, lands_through, local_branches,
                       survey_states, unlanded_branch_notes, waits)
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, cluster_claim,  # noqa: E402
@@ -408,7 +407,7 @@ def plan_held(s: PlanState) -> None:
         if s.stamped(r, cls) and r.branch in s.owned:
             # THE BRANCH IS BEING FINISHED: the survey reads it IN FLIGHT by its own lifecycle (a live
             # agent's worktree, its dispatch out, or a touch inside --min-age, which is how a resumed branch whose tip
-            # moved past the reviewed head reads). A finisher's own branch is exempt from the file-set collision (it
+            # moved past the reviewed head reads). A finisher's own branch is exempt from the partition (it
             # CONTINUES the branch), so only this arm can see that the continued branch has a live owner; a second
             # finisher would redo the first one's fix and leave two branches for one note. A branch IN FLIGHT only as
             # a carrier's content is NOT owned (prune_worktrees.owned): its findings go unanswered unless planned.
@@ -745,19 +744,19 @@ def collision_wait(hits: Sequence[tuple[str, str]]) -> str:
 def plan_partition(s: PlanState) -> None:
     """THE PARTITION AND THE LETTERS: each group, in placement order, waits on ACTIVE running work whose member its claim
     shares (inflight.waits: a finisher's unit; a fresh note was decided before it was grouped, without_held), is
-    planned ONTO the FINISHED work it meets (a continuation of that branch), waits for an unplanned blocker, or is
-    placed. ONE STEP PER FILE (kb/Work PB4396, owner 2026-11-01): a group whose claim meets a placed group's is that
-    group's work, absorbed into it while the two fit one implementer's turns (clusters.notes_cap). Past that
-    (MULTIPLE EDITORS PER FILE, kb/Work PB4452): work on a member the group edits (`hold`) is the group's OVERFLOW, which a
-    later wave plans onto its branch; work sharing only files joins the first group on them with room, or runs beside
-    them as a group of its own. Only a DEPENDENCY makes a successor (`after:`), on the same files or not. Then the letters, models and costs, in placement order. Only the placed groups
-    remain in `groups`."""
+    planned ONTO the FINISHED work it shares a member with (a continuation of that branch), waits for an unplanned
+    blocker, or is placed. Two groups MEET only by `hold` (a shared member; kb/Work PB4452, PB6517, PB6985): a group
+    meeting a placed group is that group's work, absorbed into it while the two fit one implementer's turns
+    (clusters.notes_cap), and its OVERFLOW past that, which a later wave plans onto its branch. ONE STEP PER FILE
+    (kb/Work PB4396) is a PACKING PREFERENCE: a group that meets none but shares a FILE with a placed group joins the
+    first such group with room, and otherwise runs beside it as a group of its own; a shared file never makes it wait.
+    Only a DEPENDENCY makes a successor (`after:`), on the same files or not. Then the letters, models and costs, in
+    placement order. Only the placed groups remain in `groups`."""
     waiting, collided, busy, deps = s.waiting, s.collided, s.busy, s.deps
     # A successor chain is linear (A, A2, A3: each merges the one before it), so a group that must follow another joins
-    # the TAIL of that one's chain. A meeting is a claim MEETING another placed group's (collision, on ANY file both
-    # claim: a whole file, or a member of it; kb/Work PB3670, PB3696 - the in-flight check below asks the same question):
-    # two groups on DIFFERENT MEMBERS of one file, and on nothing else, run side by side, and git's merge combines their
-    # branches. The claim, never the primary file alone.
+    # the TAIL of that one's chain. A meeting is a claim sharing a MEMBER with another placed group's (hold; the in-flight
+    # check below asks the same question): two groups on DIFFERENT MEMBERS of one file, or on a file either claims
+    # whole, run side by side, and git's merge combines their branches. The claim, never the primary file alone.
     pred_of: dict[int, Group] = {}           # id(dependency successor) -> the group it follows
     chain_of: dict[int, int] = {}            # id(group) -> id(its chain's head)
     tail: dict[int, Group] = {}              # id(chain head) -> the chain's last group
@@ -773,12 +772,12 @@ def plan_partition(s: PlanState) -> None:
     def decided(x: Group) -> bool:
         return id(x) in chain_of or id(x) in into
     # A group whose set is EMPTY (no note declares a site block, and no primary file was located) holds nothing and is
-    # held by nothing (collision, kb/Work PB3670): it is planned like any other, named UNPARTITIONED, and its
+    # held by nothing (hold, kb/Work PB3670): it is planned like any other, named UNPARTITIONED, and its
     # implementer gives its notes their `**Sites:**` paragraphs in its first checkpoint.
     # ⛔ A BRANCH THIS WAVE FINISHES IS PLANNED WORK, NOT UNDECIDED WORK. Two SPLIT branches whose file
     # sets meet were each a DECISION owner (read RUNNING) in the other's finisher's partition check, so neither finisher
     # was ever planned. A group meeting a branch that ANOTHER group of this wave continues is not held by it: it is that
-    # group's work (one step per file, PB4396), absorbed into it once the group is placed.
+    # group's work, absorbed into it once the group is placed.
     # ⛔ ...AND A BRANCH IS READ AS THE BRANCH ITS WORK LANDS THROUGH. A branch a finished one contains
     # (s.carrier: a SPLIT predecessor its review finisher merged) reads IN FLIGHT in the survey and lands only with its
     # carrier, so it is that carrier's work, whatever its own name. Keyed on the exact branch, the exemption missed it:
@@ -808,13 +807,13 @@ def plan_partition(s: PlanState) -> None:
             if lands_through(x, s.carrier, s.replay) in g.continues:
                 g.take(x.claim)
         mine = g.claim
-        family = [x for x in placed if collision(mine, x.claim)]
+        family = [x for x in placed if hold(mine, x.claim)]
         family += [x for x in must_join.pop(id(g), []) if decided(x)]   # R1-1, above
         if busy:   # THE PARTITION, one rule for both lanes (kb/Work PB2807, PB3670; classify_inflight)
             met = {o: x for o, x in busy.items()                            # never the group's own work: the branch
                    if lands_through(x, s.carrier, s.replay) not in g.continues   # its pred continues (or one it carries,
                    and not x.notes & set(g.notes)                             # PB4352), or a dispatch of its own notes
-                   and collision(mine, x.claim)}                              # (the hold decided those)
+                   and hold(mine, x.claim)}                                   # (the hold decided those)
             # a branch another group of this wave finishes, or one that lands through it: that group's work
             # (PB3528, PB4396, above)
             planned = {o: finisher_of[b] for o, x in met.items() if (b := lands_through(x, s.carrier, s.replay)) in finisher_of}
@@ -844,7 +843,7 @@ def plan_partition(s: PlanState) -> None:
                 for x in met.values():
                     if x.finished and x.branch in done:
                         g.take(x.claim)
-                family += [x for x in placed if collision(g.claim, x.claim)]
+                family += [x for x in placed if hold(g.claim, x.claim)]
         family = distinct(resolve(x) for x in family)
         dep_links: list[Group] = []
         if deps:
@@ -858,22 +857,20 @@ def plan_partition(s: PlanState) -> None:
                     waiting[i] = f"blocker {', '.join(unplanned)} is not planned in this wave"
                 continue
             dep_links = distinct(group_of[b] for b in g.blocked_by if b in group_of)
-        if family:
-            # MULTIPLE EDITORS PER FILE (kb/Work PB4452, owner 2026-11-02). A group joins the ONE placed group it shares
-            # a member with (hold: same-member work is one step, its overflow when full); sharing members with several,
-            # it may fuse them (below). Sharing only FILES, it joins the first such group with room (one step per file
-            # while one implementer holds it, PB4396), and when none has room it runs BESIDE them as a group of its
-            # own, never as overflow that waits a wave: different members of one file merge (git's three-way merge; a
-            # finisher repairs a real conflict).
-            holders = [t for t in family if hold(g.claim, t.claim)]
+        # MULTIPLE EDITORS PER FILE (kb/Work PB4452, PB6985): the family is the placed work it shares a MEMBER with (hold:
+        # one step, its overflow when full; sharing members with several, it may fuse them, below). Meeting none, ONE STEP
+        # PER FILE is a PREFERENCE (kb/Work PB4396): it joins the first placed group it shares a FILE with that has room,
+        # and otherwise runs BESIDE them as a group of its own, never as overflow that waits a wave: different members of
+        # one file merge (git's three-way merge; a finisher repairs a real conflict).
+        if not family:
             # a group with room in ANOTHER dependency chain is no home (review w20261832a R2-2): joining it would make
             # the group wait a wave on the chain check below, where running beside costs nothing
             needs = {id(resolve(group_of[b])) for i in g.notes for b in (deps or {}).get(i, []) if b in group_of}
-            roomy = [t for t in family if not t.overflow and len(t.notes) + len(g.notes) <= s.cap
-                     and (needs == {id(t)} if needs else id(t) not in pred_of)]
-            family = holders if holders else roomy[:1]
+            family = [t for t in placed if g.claim.files & t.claim.files and not t.overflow
+                      and len(t.notes) + len(g.notes) <= s.cap
+                      and (needs == {id(t)} if needs else id(t) not in pred_of)][:1]
         if family:
-            # ONE STEP PER FILE (kb/Work PB4396): the work of one file family is one group, sized by turns.
+            # the work it shares with the family is one group, sized by turns (kb/Work PB4396)
             head = family[0]
             if spill := next((t for t in family if t.overflow), None):
                 # the family already overflowed: what ranks after its overflow follows it (the rank order holds)
@@ -955,14 +952,14 @@ def distinct(groups: Any) -> list[Group]:
 
 
 def overflow_wait(g: Group, s: PlanState, fate: str) -> str:
-    """Why a note of group `g`'s OVERFLOW waits (kb/Work PB4396): it shares the group's files, and the two do not fit one
-    implementer's turns, or the campaign's measured group size; `fate` says what this wave does with `g` ('' while
-    it is planned)."""
+    """Why a note of group `g`'s OVERFLOW waits (kb/Work PB4396): it shares a member with the group (hold), and the two
+    do not fit one implementer's turns, or the campaign's measured group size; `fate` says what this wave does with `g`
+    ('' while it is planned)."""
     n = len(g.notes) + len(g.overflow)
     over = (f"over the {s.group_size[0]} notes a group holds, because {s.group_size[1]}" if s.group_size else
             f"predicted at {predicted_turns(n, s.rules):.0f} turns, over the {turn_budget(s.rules):.0f} one implementer "
             f"holds (clusters.notes_cap: {notes_cap(s.rules)} notes)")
-    return (f"one step per file (kb/Work PB4396): it shares {g.file or 'its files'} with group {g.letter}, and "
+    return (f"one step per member (kb/Work PB4396, PB6985): it shares a member with group {g.letter}, and "
             f"together they are {n} notes, {over}; "
             + (fate or f"the next wave plans it ONTO group {g.letter}'s branch, which lands once, with the chain's "
                        f"last link"))
@@ -1043,7 +1040,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     A CAMPAIGN (`--cluster`, kb/Work PB2120) passes `deps`, {note: its open blockers}, and clusters that carry the
     owner's `tier` (ranked first, kb/Work PB3423; lift_tiers keeps a blocker's cluster from ranking after its
     dependent's) and a `depth` (their place in the blocked_by topology, ranked next). A group whose notes have blockers
-    is planned WITH the group that holds them when their claims meet (one step per file, kb/Work PB4396: the combination
+    is planned WITH the group that holds them when their claims share a member (hold, kb/Work PB4396: the combination
     answers it), and so is one whose blockers ride on a finished branch it continues; otherwise it runs AFTER that
     group: it joins the tail of that group's DEPENDENCY chain (`after:`), because a successor merges its predecessor's
     branch once that predecessor's result is in (wf_rolling_wave.js `nextEligible`), and each link the landing driver
@@ -1056,12 +1053,13 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     Both lanes pass `busy`, {in-flight owner: InFlight} from classify_inflight (kb/Work PB2807: the fix lane once
     passed none, so a fix-lane group was planned on a file another session's running group held): a group whose claim
     HOLDS against RUNNING work (hold: a member of its claim matches a member of the work's, kb/Work PB3670, PB4452) waits,
-    the hold named, and so does every group that would follow it; a group whose claim meets only FINISHED branches is planned ONTO them, their
+    the hold named, and so does every group that would follow it; a group whose claim shares a member only with FINISHED
+    branches is planned ONTO them, their
     continuation (continuation_pred: merge each first, no `after:`; `Group.continues` records them, kb/Work PB4396). An
     EMPTY set meets nothing: such a group runs beside everything, named UNPARTITIONED. Within the wave a
-    group whose claim meets a placed group's on any file both claim (collision) is absorbed into the first such group
-    with room (clusters.notes_cap, kb/Work PB4396); past that it is the `overflow` only of a group it shares a MEMBER with
-    (hold), and otherwise a group of its own beside them (multiple editors per file, kb/Work PB4452). The group's own work never
+    group whose claim shares a MEMBER with a placed group's (hold) is absorbed into it with room (clusters.notes_cap,
+    kb/Work PB4396) and is its `overflow` past that; a group sharing only a FILE joins the first such group with room (a
+    preference) and otherwise runs beside them (multiple editors per file, kb/Work PB4452, PB6985). The group's own work never
     collides: a branch its pred already continues (`Group.continues`), or a dispatch of its own notes. Without `deps` and `busy` nothing here changes the fix lane's plan (check 8 of the plan_wave cases holds it
     to a golden).
 
