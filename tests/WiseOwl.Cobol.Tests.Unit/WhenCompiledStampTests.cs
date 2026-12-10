@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// contains this function." The defect was a process-static <c>Lazy</c>: in a long-lived compiler process
 /// (this very battery) every compilation after the first inherited the FIRST one's timestamp. The stamp is
 /// now captured once per <c>ProgramEmitter</c> (one compilation) through the injectable
-/// <c>IntrinsicBinder.CompileClock</c> seam — these tests inject two different clocks into two successive
+/// <c>CompilationInputs.CompileClock</c> seam — these tests inject two different clocks into two successive
 /// in-process compilations and read the BAKED constant out of each generated source.</para>
 /// <para>§2023:15.99.3 RV3's object-code half, decided explicitly (deterministic PE): the generated object code
 /// provides no compilation date and time, so r3's "if provided" condition is not engaged — and identical
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// GR2/GR3 source whose clock the COMPILER reads, so its leap-second pin lives here, through the same seam; the
 /// three run-time sources are pinned by <c>LeapSecondReportedSecondsPinTests</c> in the Conformance assembly.</para>
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: IntrinsicBinder.CompileClock is a PROCESS-global static this
+[Collection("process-globals")]   // kb/Work PB126: CompilationInputs.CompileClock is a PROCESS-global static this
                                   // class sets-and-restores. It was the only mutator until the D-D determination
                                   // added a second (CurrentDateOffsetDeterminationTests) — and the two then raced
                                   // immediately: this class's per-compilation assertion read the OTHER class's
@@ -59,10 +59,10 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
         string srcPath = Path.Combine(TempDir, programId + ".cob");
         string source = WcSource.Replace("{0}", programId);
         File.WriteAllText(srcPath, directiveLine.Length == 0 ? source : directiveLine + "\n" + source);
-        var prior = IntrinsicBinder.CompileClock;
+        var prior = CompilationInputs.CompileClock;
         try
         {
-            IntrinsicBinder.CompileClock = () => clock;
+            CompilationInputs.CompileClock = () => clock;
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), SourceFormat: format), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.NotNull(result.GeneratedCsPath);
@@ -70,7 +70,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
         }
         finally
         {
-            IntrinsicBinder.CompileClock = prior;
+            CompilationInputs.CompileClock = prior;
         }
     }
 

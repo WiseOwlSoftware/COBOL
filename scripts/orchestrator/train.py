@@ -87,7 +87,7 @@ import pathlib
 import re
 import subprocess
 import sys
-from typing import Callable, Iterable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -176,6 +176,42 @@ def select_train(ready: Sequence[Ready], n: int) -> tuple[list[Ready], dict[str,
    `build` merges each member and drops only one whose merge really conflicts. One past `n` waits for
     room."""
     return list(ready[:n]), {r.branch: f"past the train size {n}: the next train" for r in ready[n:]}
+
+
+#: The trees whose change is documents and the register alone: a branch whose diff stays inside them carries no code risk
+#: and rides a batch (`train_due`).
+DOCS_ONLY_TREES = ("kb/", "DEVLOG/", "docs/")
+
+
+def docs_only(paths: Sequence[str]) -> bool:
+    """True when `paths` (a branch's changed files) is not empty and every one lies in a `DOCS_ONLY_TREES` tree."""
+    return bool(paths) and all(p.startswith(DOCS_ONLY_TREES) for p in paths)
+
+
+def branch_docs_only(ready: Ready) -> bool:
+    """Whether the READY branch's diff against origin/main is docs and kb only (`docs_only`)."""
+    return docs_only(_changed_since("origin/main", ready.tip))
+
+
+def train_due(ready: Sequence[Ready], n: int, oldest_min: float, rules: Mapping[str, Any],
+              is_docs_only: Callable[[Ready], bool]) -> str | None:
+    """THE ONE RULE OF WHEN A TRAIN IS BUILT -> why it is due now, or None (it waits). Every train costs one whole-population
+    gate however many branches it carries, so a train is built when it pays for that gate:
+      * `n` READY branches (the measured train size) fill it;
+      * two or more READY branches form a train, docs-only branches among them: they ride one landing with the rest;
+      * ONE READY branch goes only after it has waited `train.lone_wait_min` (`train.docs_lone_wait_min` when its diff is
+        docs and kb only: it carries no code risk and has more to gain from a batch), so a lone branch never waits forever."""
+    if len(ready) >= n:
+        return f"{len(ready)} READY branch(es) fill N={n}"
+    if len(ready) >= 2:
+        return f"{len(ready)} READY branches form a train"
+    if not ready:
+        return None
+    docs = is_docs_only(ready[0])
+    bound = float(rules["docs_lone_wait_min" if docs else "lone_wait_min"])
+    if oldest_min >= bound:
+        return f"the one READY branch has waited {oldest_min:.0f} min ({'docs-only, train.docs_lone_wait_min' if docs else 'train.lone_wait_min'} {bound:.0f})"
+    return None
 
 
 def bisect_next(state: dict, green: bool | None) -> dict:

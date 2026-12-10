@@ -7,7 +7,6 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Symbols;
@@ -131,7 +130,7 @@ public sealed class ReferenceOccurrenceDriftTests
         HashSet<string> EntryLines, IReadOnlyList<(SymbolPosition Statement, string Verb, string Operand)> Unpaired, IReadOnlyList<string> Errors)
         Bind(CompilerDriver.Options options)
     {
-        var frontend = CompilerDriver.NewFrontend(options, new Frontend.Pipeline.CompilationInputs(), recordsListing: false);
+        var frontend = CompilerDriver.NewFrontend(options, new Frontend.Common.CompilationInputs(), recordsListing: false);
         var diagnostics = new DiagnosticBag();
         var tree = frontend.Parse(options.SourcePath, diagnostics);
         Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));

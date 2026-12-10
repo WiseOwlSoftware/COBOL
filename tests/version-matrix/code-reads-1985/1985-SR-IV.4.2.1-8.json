@@ -2,38 +2,61 @@
  "rule-id": "1985-SR-IV.4.2.1-8",
  "rule-digest": "a916e5de54c6",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-205",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-001",
   "sources": {
-   "reader": "1ffa4dd02533b45bf6a816da55ed3989ef16e382a03adf8924fd8064cb6f49af",
-   "refuter": "5cc0ff15703deefc81eafaf93b6fbe5aa936a05baa1edaea549e45f9856d51ca"
+   "reader": "c10e1936f3b66ef92f8a407ce69462eec7b0c4b4c3cf45c47c71e5c6129a1f3b",
+   "refuter": "2381b3951fe3cb6dfd548f66500df08265f51effda4f5e48543601cf731e37f6"
   },
   "imported": {
-   "reader": "b905835c7ea890c857a54ba96113f1ab08f4d6a6e76c9f1dba43732a7840cccc",
-   "refuter": "e3c42f61cb6139847fd42cf11b9486d5f7ccf299e2b0e2afb7efa5d4629bc912"
+   "reader": "6cd948fa4d7e110ecdf99e06c1d9d4d53d0f48e30063c69c187ac59790ecc983",
+   "refuter": "330d1a1224795173627d66b67084fd9cc0f27128b2d3d1e709ab097cea812db7"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.2.1-8",
   "verdict": "CONFORMS",
-  "requirement": "At 85 a space may optionally precede every separator (comma, semicolon, period, parentheses, colon, opening quotation mark, closing pseudo-text delimiter) without changing the program's meaning, except where reference format rules govern (continuation), before a closing quotation mark (where the space is part of the nonnumeric literal), and before an opening pseudo-text delimiter (where the space is required).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FNARG_SEPARATOR; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#PIC_STRING; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|Version|Year|dialect in SeparatorRule.cs (its summary states it is edition-invariant; only the Editions namespace import), PictureSeparatorPeriodRule.cs (none), CobolLexer.g4 WS/DOT/FNARG_SEPARATOR/LPAREN/RPAREN/PIC_STRING rules (the lexer's only edition read is _caseMappingEdition, word case folding, not separators) and CopyProcessor.cs#ReadOperand (none).",
+  "requirement": "At --std 85 a separator space may optionally precede every separator (comma, semicolon, period, parentheses, colon, closing pseudo-text delimiter) and either spelling is accepted with the same meaning, except that a space before a closing quotation mark is literal content (b) and the space before an opening pseudo-text delimiter is required (c).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TryNext",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations",
+    "switches": "citation text only (edition.Cite §1985:IV.4.2.1 SR2/SR3 vs §2023:8.3.5); the separator checks themselves are edition-invariant",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#OperandScreen",
+    "switches": "citation text of COBOL2573 only",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "CobolLexer.g4 WS rule ([ \\n]+ -> skip) carries no predicate; grep edition|Edition|Version in CobolLexer.g4 shows recognition comments only; SeparatorRule's remarks state edition-invariance",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f03_01 and 1985-SR-IV_4_2_1-8 cover a space before comma, semicolon, period, parentheses and the closing quotation mark; not exercised there: a space before the colon of a reference modifier, before a closing pseudo-text delimiter, before the period of headers and data entries, before the separator after a PICTURE string, and the reference-format exception (a continued literal and a continued word)",
+  "witnesses-cover": "part: g85_f03_01 covers a space before comma, semicolon, period, parentheses and the closing-quote content case; not covered: the colon of a reference modifier, a space before the closing pseudo-text delimiter, before the period of headers and data entries, and (c) the required space",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr8.cob",
-    "printed": "BCD / XYZ / 042 / 7 / 07 / GT / [B ] / [YZ          PQ] / CONT (MATCH)",
-    "expected": "spaces before every separator are inert: W-STR ( 2 : 3 ), REPLACE == XX1 == BY == W-A == ., PIC X(3) , VALUE, PIC 9(3) ; VALUE, T ( I ), FUNCTION LENGTH ( W-STR ), IF ( ... ), headers ending ' .'; a space before the closing quote is literal content; a continued literal keeps the spaces up to margin R and a continued word DIS/-PLAY joins (reference format exception a)"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s8ok.cob",
+    "printed": "BCD / BCDE / ABWABC (AAA ( 2 : 3 ), AAA ( N : ), AAA ( 1 : N ) , BBB ( N : 1 ) ; YY1)",
+    "expected": "reference modification with spaces before ':' and ')' works as unspaced"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s8ok.cob",
+    "printed": "[R] / -0005 / QQQ / [A ] B / COND / P2, exit 0 (space before every period of headers, entries and sentences, before ';', ',', ')', closing ==)",
+    "expected": "all accepted, same meaning"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s8ok.cob",
+    "printed": "\"[A ]\" keeps its trailing space",
+    "expected": "(b) the space before the closing quotation mark is part of the literal"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6open.cob",
-    "printed": "error COBOL2573: REPLACE statement: the opening == follows 'E' with no space",
-    "expected": "exception c: the space before an opening pseudo-text delimiter is required"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6glue1.cob",
+    "printed": "COBOL2573 the opening == follows 'Y' with no space",
+    "expected": "(c) the preceding space is required"
    }
   ],
   "citations": [
@@ -42,7 +65,7 @@
     "check": "OK  §1985:IV.4.2.1 SR8  (4.2.1 Separators)  the text is in SR8"
    }
   ],
-  "notes": "The lexer skips WS and the comma/semicolon-plus-space separator outside list regions, so a preceding space never changes a token; literals keep their spaces; ReadOperand enforces exception c. No edition is consulted on this path. A first sr8 run (sr8-001) differed only because the probe's own line overran column 72; the corrected probe matched.",
+  "notes": "The lexer skips the separator space (WS), so a space before any separator never changes the token run; literal content keeps its spaces, and the COPY/REPLACE operand reader requires the space before an opening ==. Every probed form behaves as the rule says at 85.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -55,8 +78,8 @@
  "refuter": {
   "rule-id": "1985-SR-IV.4.2.1-8",
   "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "s89.cob at --std 85 (runs s89-002): a space before every period of headers, entries and sentences (PROGRAM-ID . S89SUB ., END PROGRAM S89 .), before commas and semicolons in a two-subscript reference TC ( 2 , 3 ), in an 88 VALUE 1 , 3 ; 5 ., in CALL USING W , K and PROCEDURE DIVISION USING LW , LK, in FUNCTION MAX ( 3 , 9 ; 4 ), before ':' and ')' in W ( 2 : 3 ) and W( K :1 ): every separator line printed as expected (74 / BCDDEA / 09 / ODD / XYZDEF). The one differing line is the DISPLAY of N PIC S9V9 SIGN LEADING SEPARATE (printed -0.5 for a 3-character item), a DISPLAY conversion question (§1985:VI.6.10.4 GR1, implementor-defined), not a separator. cite.py: 'OK  §1985:IV.4.2.1 SR8  (4.2.1 Separators)  the text is in SR8'.",
+  "classes": "b,c,d",
+  "evidence": "'OK  §1985:IV.4.2.1 SR8 ... The separator space may optionally immediately precede all separators except' (a reference format, b closing quote, c opening == where the space is required: 'OK  §1985:IV.4.2.1 SR6 ... An opening pseudo-text delimiter must be immediately preceded by a space'). Refuter probes at --std 85 beyond the reader's: r8a (space before every period of IDENTIFICATION/ENVIRONMENT headers, the four obsolete comment-entry paragraphs AUTHOR . / INSTALLATION . / DATE-WRITTEN . / SECURITY ., SOURCE-/OBJECT-COMPUTER, SPECIAL-NAMES DECIMAL-POINT IS COMMA ., SELECT, FD, DECLARATIVES . / USE ... . / END DECLARATIVES ., END PROGRAM R8A ., subscript then reference modifier T-ELT ( N ) ( 2 : 1 ), FUNCTION UPPER-CASE ( \"ab\" )) ran, exit 0, printed Y / 4 / AB / 1,5 (only COBOL0903 obsolete warnings). r8b: COPY CPYR REPLACING ==XX1== BY ==YY1== , ==XX2 == BY ==YY2 == ; XX3 BY YY3 . and REPLACE ... , ...; ... . / REPLACE OFF . printed ABCDEFGHI twice. Class c (opening == needs a space; the comma/semicolon spelling is no substitute): r8c1 '==YY1==,==AA2==', r8c3 '==YY1==;==AA2==', r8c2 'BY==YY1==', r8c4 'REPLACE==AA1==' each refused COBOL2573 citing §1985:IV.4.2.1 SR6. Converse: r8d PIC X(3 ) refused COBOL0001 (a PICTURE parenthesis is not a separator, so SR8 grants no space there). No spelling with a separator space changed meaning.",
   "edition-sites-missed": [],
   "corrected": ""
  }

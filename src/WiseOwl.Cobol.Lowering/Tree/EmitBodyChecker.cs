@@ -347,7 +347,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             bool isVoid = EmitTypeText.Is(returns, Primitive.Void);
             if (isVoid && n.Value is not null) Report(n, "a return of a void method has a value");
             else if (!isVoid && n.Value is null) Report(n, $"a return of a method returning {T(returns)} has no value");
-            else if (n.Value is { } value) Same(n, TargetValue(value), returns, "the returned value");
+            else if (n.Value is { } value)
+            {
+                Same(n, TargetValue(value), returns, "the returned value");
+                if (returns is ByRefType && RefReturnProblem(value) is { } problem) Report(n, $"B12: {problem}");
+            }
         }
         else if (n.Value is { } lambdaValue)
         {
@@ -1205,6 +1209,29 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     private static string Static(bool isStatic) => isStatic ? "static " : "";
+
+    /// <summary>B12 (kb/Work PB6902): what is wrong with <paramref name="value"/> as the value a by-reference return hands its caller, or null. A by-reference return is
+    /// <c>ref</c> of a place that outlives the call (C#'s ref-safety rules; a managed pointer to a local or an argument is invalid once its method returns): a static field, a field of an object (an instance of a reference type), a field of a struct place that itself outlives the call, an element of
+    /// an array, or the variable a by-reference call of no by-reference argument returns. A local, a parameter, <c>this</c> and a field of a struct's <c>this</c> end with the
+    /// call, so the node set returns none of them (CS8168, CS8166, CS8170); a value that is no <c>ref</c> of a place is no reference at all (CS8156).</summary>
+    private string? RefReturnProblem(EmitExpr value) =>
+        value is AddressOf { Kind: EmitRefKind.Ref, Place: var place } ? Escapes(place) : $"a by-reference return returns a {value.GetType().Name}, which is no ref of a place";
+
+    private string? Escapes(EmitPlace place) => place switch
+    {
+        FieldPlace { Instance: null } => null,
+        FieldPlace { Instance: AddressOf { Place: var outer } } => Escapes(outer),
+        FieldPlace { Instance: { } instance, Field.Name: var name } => instance.Type is ByRefType || EmitDeclarationChecker.IsValueType(_types, instance.Type)
+            ? $"the field '{name}' of a value of {T(instance.Type)} ends with the call" : null,
+        ElementPlace => null,
+        DerefPlace { ByRef: Call call } when !call.Args.Any(a => a is AddressOf) => null,
+        DerefPlace => "a by-reference return returns the variable of a by-reference value other than a call of no by-reference argument",
+        ThisPlace => "a by-reference return returns this, which ends with the call",
+        LocalPlace l => $"a by-reference return returns the local '{l.Local.Name}', which ends with the call",
+        ParamPlace p => $"a by-reference return returns the parameter '{p.Name}', which ends with the call",
+        CapturedPlace c => $"a by-reference return returns the captured variable '{c.Variable.Name}'",
+        _ => $"a by-reference return returns a {place.GetType().Name}",
+    };
 
     private void Same(EmitNode at, EmitType actual, EmitType expected, string what)
     {
