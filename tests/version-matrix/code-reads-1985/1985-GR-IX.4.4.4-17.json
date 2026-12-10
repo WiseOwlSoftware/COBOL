@@ -2,20 +2,41 @@
  "rule-id": "1985-GR-IX.4.4.4-17",
  "rule-digest": "055addc9002f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-095",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-012",
   "sources": {
-   "reader": "9a2ce2b731564d79fdb18fed5634bd5b41a2329f4f9a6f0d1eaeafa5176eaa61",
-   "refuter": "c1b6810ed6330f619b4728026e7f448015f803896c57f72d4a002cb599b888ab"
+   "reader": "034a7428aa255762efec3210b446aa740b0dce675ac10f9ac6c9d000a80e24eb",
+   "refuter": "d657ce9dfe8ba75c81299b5ce8485a75db628a30e22e3901944f9560522aa97c"
   },
   "imported": {
-   "reader": "ff510200f52624c0b75549aba4398715a7c021d51cd670dc3f31eab77aa133f6",
-   "refuter": "5358f550b49cf20092bc3f46ac50a1d5982c6aa03a945134c52402d5f42e88fc"
+   "reader": "6378e2e2057dcb33db4303bfcdef8c64bd90815c907afe0589c592a460abb6b2",
+   "refuter": "44d6efd40adf73af50cd14eb31426dc070fda85e43c8a3accc37055e9e316bcf"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-IX.4.4.4-17",
   "verdict": "CONFORMS",
-  "edition-search": "grep -n 'Edition|DialectLevel|IsActive' in SequentialIoBinder.BindOpen and SequentialIoEmitter.EmitOpen: ctx.Edition appears only as the diagnostic sink of BoundRejected; the split into a BoundImplicitSeries of one BoundOpen per file-name is edition-free (the runtime sharing sites of the other OPEN rules lie below each single OPEN)",
+  "requirement": "At 85, an OPEN naming several files (in one or several mode groups) must execute as separate OPEN statements, one per file-name in source order, each with its own mode, status and USE procedure.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
+  "edition-consulted": [],
+  "edition-search": "BindOpen and EmitOpen grep'd for Edition|CobolVersion|Dialect|IsActive: none; the split into a BoundImplicitSeries of single-file BoundOpen is unconditional",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f19_04 shows the first failing file's USE ending the run; a USE that returns (so the next implicit OPEN runs) and the same file twice in one statement were not exercised",
+  "probes": [
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-012/src/p3multi.cob",
+    "printed": "USE NX 35 NY=99; USE NY 35 NX=35; INPUT NX NY 35 35; OUTPUT NA SQ 00 00 (indexed + sequential); OPEN I-O NA INPUT NA SQ -> USE NA 41, statuses 41 00, then REWRITE IN I-O 00",
+    "expected": "NX opened (and its USE run) before NY; the second OPEN of NA, as a separate statement, finds it open (41) while NA stays in I-O mode"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IX.4.4.4 GR17",
+    "check": "OK  §1985:IX.4.4.4 GR17  the text is in GR17  (cite.py --check \"§1985:IX.4.4.4 GR17\" \"the same as if a separate OPEN statement had been written for each file-name\")"
+   }
+  ],
+  "notes": "BindOpen produces one BoundOpen per file-name in source order and EmitOpen stores status and runs the USE hook per file, so a returning USE procedure resumes at the next file's OPEN. Mixed organizations in one OPEN (IX.4.4.3 SR2) work.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -23,42 +44,14 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "rule-id": "1985-GR-IX.4.4.4-17",
-  "requirement": "At --std 85 an OPEN naming several files (in one or several mode groups, of any organizations) behaves as one OPEN per file-name in source order, each with its own group's mode, status and USE procedure, and a failure of one does not prevent the later ones.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-  "edition-consulted": [],
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f19_04 covers two mode groups of indexed files and the order of two failing files; mixed organizations and continuation past a failed file with a USE that returns are not exercised",
-  "probes": [
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-095/src/p17.cob",
-    "printed": "USE-X 00 35 99 99; USE-Y 00 35 35 99; AFTER 00 35 35 00; WRITES 00 00; USE-Y 00 00 35 00; AFTER2 00 00 35 00",
-    "expected": "files opened left to right: Q (sequential) before X, X's USE runs before Y is attempted (Y still 99), Z (relative) still opened after both failures; the second OPEN mixes INPUT/OUTPUT/INPUT/I-O groups, each file in its own mode"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:IX.4.4.4 GR17",
-    "check": "OK  §1985:IX.4.4.4 GR17  (4.4.4 General Rules)  the text is in GR17"
-   }
-  ],
-  "notes": "BindOpen returns BoundImplicitSeries.Of one BoundOpen per file-name in source order, and EmitOpen emits for each its open, status store and USE hook. Probed with mixed organizations and a USE that returns: order and per-file modes are as the rule says."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-IX.4.4.4-17",
   "refutation": "UPHELD",
   "classes": "b,e",
-  "evidence": "Probe r17.cob (class b, the same file-name twice in one OPEN, in one mode group and across two): OPEN OUTPUT F G F gave F 41 (third open of an open file), G 00, and the later WRITE on F 00 (the first open stood); OPEN INPUT F I-O F G gave F 41 from its I-O and kept INPUT mode (WRITE 48), G opened I-O 00. These are the results of separate OPENs in source order. cite.py: OK §1985:IX.4.4.4 GR17 'as if a separate OPEN statement had been written for each file-name'.",
+  "evidence": "r2use.cob (runs/r2use-001) with mode USE procedures (ON INPUT, ON I-O, ON OUTPUT) instead of the reader's file-name USE: OPEN INPUT NX I-O NY OUTPUT NZ -> USE-INPUT for NX (NY still 99), USE-IO for NY, NZ 00; OPEN I-O NZ NX INPUT NZ -> NZ 41, NX 35 via USE-IO, NZ 41 again; each file-name processed in source order with its own mode and status as separate OPENs. One reading left open: for OPEN I-O of NZ already open in OUTPUT mode the compiler ran the OUTPUT-mode USE; §1985:IX.4.8.4 GR5d also names a file 'in the process of being opened in the I-O mode'. That is the USE rule's applicability (both procedures arguably qualify), not GR17's separate-statement equivalence, and does not overturn this case. cite.py: OK §1985:IX.4.4.4 GR17 'in the same order as specified in the OPEN statement'; OK §1985:IX.4.8.4 GR5d 'or in the process of being opened in the I-O mode'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
-  }
- ]
+ }
 }

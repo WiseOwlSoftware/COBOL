@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// objects "shall be valid operands for comparison to the corresponding operand in the set of selection
 /// subjects in accordance with 8.8.4.2, Simple relation conditions."</para>
 /// <para>The §2023:8.8.4.2.2 Format 3 band (message-tag / object / pointer operands) used to be written inside
-/// <c>ConditionBinder.BindComparison</c>'s relation arm — ONE caller of the
+/// <c>RelationConditionBinder.BindComparison</c>'s relation arm — ONE caller of the
 /// <c>StatementValidation.CheckRelationalOperands</c> checkpoint — so it screened the pair written as an IF and
 /// said nothing about the identical pair written as an EVALUATE selection object, an EVALUATE range, a SEARCH
 /// WHEN condition or a PERFORM UNTIL condition. Measured before the move: <c>EVALUATE WS-P WHEN WS-X</c>

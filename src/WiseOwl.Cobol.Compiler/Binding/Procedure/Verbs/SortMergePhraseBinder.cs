@@ -28,7 +28,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// from the bind position's own <see cref="EnclosingContext.InDeclarative"/>; it holds at every edition (Annex
     /// E.2 item 20 changed only the SORT/MERGE-procedure half of MERGE's rule, at 2023). The statement is reported
     /// and the bind continues, so one compile reports every violation it can see. The other two regions are the
-    /// exception-checking PERFORM's (<c>EcBinder.CheckCrossStatementBans</c>, parse-tree) and the sort-merge
+    /// exception-checking PERFORM's (<c>ExceptionPerformBinder.CheckCrossStatementBans</c>, parse-tree) and the sort-merge
     /// procedures' (<c>VersionConformancePass.GateSortMergeProcedures</c>, over the bound paragraphs).</summary>
     internal void ScreenDeclarativePlacement(bool merge)
     {

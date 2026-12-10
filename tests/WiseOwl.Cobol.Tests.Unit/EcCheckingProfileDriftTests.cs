@@ -52,7 +52,7 @@ public sealed class EcCheckingProfileDriftTests
     }
 
     /// <summary>(2) Every activating node carries the profile and round-trips it, so the one stamping site
-    /// (<c>EcBinder.EcWrap</c>, the exit every statement funnels through) can reach a new one through the
+    /// (<c>EcNameSetBinder.EcWrap</c>, the exit every statement funnels through) can reach a new one through the
     /// interface alone.</summary>
     [Fact]
     public void EveryActivatingStatement_RoundTripsItsProfile()
