@@ -2508,7 +2508,11 @@ internal static class RuntimeApi
     /// <para><paramref name="depth"/> is the containment distance to the DECLARING program (0 = this one): a GLOBAL
     /// report (ISO §2023:13.18.27.4 GR2; kb/Work PB369) is one engine, owned by the program that declares it and reached
     /// from a contained program through the <c>__outer</c> chain.</para></summary>
-    public static string ReportEngine(int reportIndex, int depth = 0) => $"{OuterChain(depth)}__RPT_{reportIndex}";
+    public static string ReportEngine(int reportIndex, int depth = 0) => OuterChain(depth) + ReportEngineField(reportIndex);
+
+    /// <summary>The name of the engine field of the report at <paramref name="reportIndex"/>, a member of its declaring program's class: <see cref="ReportEngine"/>'s, and
+    /// the name <c>PlaceTree.ReportEngine</c> gives the field a tree reads.</summary>
+    public static string ReportEngineField(int reportIndex) => $"__RPT_{reportIndex}";
 
     /// <summary>Ask the engine of the report at <paramref name="reportIndex"/> whether sum counter
     /// <paramref name="counterId"/> may be moved to its printable item — false (and EC-REPORT-SUM-SIZE raised) while
