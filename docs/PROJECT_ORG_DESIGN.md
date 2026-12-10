@@ -49,8 +49,9 @@ src/WiseOwl.Cobol.Frontend/
   Generated/       CobolLexer.cs, CobolParserCore.cs, *Visitor.cs  (build output; git-ignored or tracked per current policy)
   Parsing/         CobolParserCoreBase.cs, CobolErrorListener.cs, CobolErrorStrategy.cs, ZeroTokenRewriter.cs
   Preprocessor/    LogicalLineConverter.cs, FixedFormConverter.cs, FreeFormConverter.cs, LogicalLineBuilder.cs,
-                   ConditionalCompilationProcessor.cs, CopyProcessor.cs, NistPreprocessor.cs
-  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, CompileOutputLine.cs
+                   ConditionalCompilationProcessor.cs, CopyProcessor.cs (with CopyTextLocator.cs, ReplacingOperandReader.cs,
+                   ReplacingMatcher.cs, ReplaceStatementProcessor.cs, StatementCursor.cs), NistPreprocessor.cs
+  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, CompileOutputLine.cs, SourceTextFindings.cs
   Common/          SourceLocation.cs, SourceLineMap.cs, TextSpan.cs, CobolLiteral.cs, NumericLiteral.cs, CobolWordRule.cs,
                    CompilerDirectiveWords.cs
   ANTLR4/          antlr-4.13.2-complete.jar

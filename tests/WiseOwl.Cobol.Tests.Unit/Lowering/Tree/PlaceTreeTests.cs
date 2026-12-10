@@ -106,7 +106,24 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, profileOwners), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, profileOwners, new HashSet<string>()), b, new CSharpExprPrinter("P"), scope);
+    }
+
+    /// <summary>⛔ A CONTAINED PROGRAM'S GLOBAL BRIDGE IS A BY-REFERENCE PROPERTY, NEVER A FIELD (kb/Work PB6902; §2023:13.18.27.4 GR2: the storage stays the container's): a member
+    /// the unit's class bridges is the variable its getter returns, so the checker sees the property the class declares, and it prints as the member's name, as a field does.</summary>
+    [Fact]
+    public void ABridgedMember_IsTheVariableItsGetterReturns_AndAnOwnMemberIsAField()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Set);
+        var tree = new PlaceTree(b, "P", None, None, NoProfiles, new HashSet<string> { "_IX_2" });
+        var bridged = Assert.IsType<DerefPlace>(tree.IndexCellPlace("_IX_2"));
+        var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(bridged.ByRef).Target);
+        Assert.Equal(("get__IX_2", MethodRole.Getter, false), (getter.Name, getter.Role, getter.IsStatic));
+        Assert.Equal(new ByRefType(new PrimitiveType(Primitive.Int64), EmitRefKind.Ref), getter.ReturnType);
+        Assert.IsType<FieldPlace>(tree.IndexCellPlace("_IX_3"));
+        var printer = new CSharpExprPrinter("P");
+        Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace("_IX_3"))));
     }
 
     /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872, PB6886): the unit's own class, or for a GLOBAL item of a containing program

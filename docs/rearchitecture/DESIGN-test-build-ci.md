@@ -877,7 +877,7 @@ program — a green verdict about code that no longer exists — so the key is e
 **`CompilationInputs` — the compiler states its own inputs.** The one structural change to the product: every
 AMBIENT read a compilation makes — the source and copybook reads, every copybook-search probe (including the ones
 that found nothing — an absent answer is an input), the NIST default-library probe, a directive's environment
-variable, the WHEN-COMPILED clock — goes through `src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs`, which
+variable, the WHEN-COMPILED clock — goes through `src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs`, which
 performs the read AND records it; `CompilerDriver.Result.Inputs` carries the record and `Result.OutputFiles` every
 file the compile wrote (the backend and the packager report their own writes). That is the dependency list any
 incremental build needs (the `gcc -MD` shape), not a test-only affordance; the cache re-derives nothing. The
@@ -2562,6 +2562,11 @@ one-file-per-entry DEVLOG stand.
    entry or a `kb/Work/*.md` note (`prune_worktrees.register_path`). What can be wrong with such a commit is audited
    mechanically at every landing and in CI's `audits` job (`devlog.py check`, `work.py check` and, through it,
    `work_inventory.py`).
+   After a FINDINGS stamp the rule is narrower (kb/Work PB6976): a register-only commit there is the finisher's answer
+   whenever the branch's own work is a note, so the only register-only commit it covers is the landing's DEVLOG number
+   stamp (`prune_worktrees.stamp_only`: numbered entries, with the pending entry each replaces). A note commit after
+   FINDINGS makes the branch WAITING FOR REVIEW, a diff-only re-review. Without that, the stamp kept covering the
+   answered tip and the review lane handed the same findings to another finisher.
 3. **Enqueue** (`scripts/orchestrator/enqueue.py land <branch>` — a SCRIPT, deterministic, no agent, started by the loop's
    landing lane the moment the branch is WAITING TO LAND; DESIGN-orchestrator-loop.md 4.9): fetch; the review stamp (step 2,
    exit 11); the branch's LAND LOCK (`<git dir>/cobol-land.lock`; a second `land` of the branch is exit 13, never a red); then

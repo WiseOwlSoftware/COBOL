@@ -2,51 +2,69 @@
  "rule-id": "1985-SR-XII.3.3-4",
  "rule-digest": "b75423703e1c",
  "read": {
-  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
-  "slice": "1985-241",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-002",
   "sources": {
-   "reader": "9db4f7c5d7dbf72cbfa3267006cfee1667d681ae12b6baa6dc9435216c71154b",
-   "refuter": "598865e6a2fcfa17a6c309c2a98c4298fe124dce14875e03b821d751dcc6daad"
+   "reader": "0aa808fb2c4b6ddef3c535fa03dfb78f1b372c416365f63e33c58a2168890160",
+   "refuter": "559558b6739d16235e0b35f786ab30059910d3d3be0584a19c4e7ca94b445770"
   },
   "imported": {
-   "reader": "af8bf0235d57908bfbb1ea1bf6f9afd46691a85720827e00dffa10f5b2140fca",
-   "refuter": "93fb1c94004d9f305be0be6b28d2be30fad2fa5f49d33fed610aead209b85cfb"
+   "reader": "a59d75c893013888c71eadaaee39abb583b598f6ff42c28d1194cb97a8678682",
+   "refuter": "25730c8a88befed2b9b4bff2a34153afb0d32932aceaec72cd0b268ef4bb97df"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XII.3.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a REPLACE (and the COPY REPLACING twin) pseudo-text-2 may hold zero text words (empty, spaces only, or only a comment line: the matched text is deleted), one text word, or several; all must be accepted and substituted.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements",
-  "edition-consulted": [],
-  "edition-search": "ScreenOperandPair places no word-count limit on a Whole-kind pseudo-text-2 (only the partial-word arm, a 2002+ phrase gated by ConstructRegistry, limits partial-word-2); ApplyReplacements takes the edition only for the result-text rules (ForbiddenIn) and the debugging-line handling, not for the operand's word count. Grepped edition/Year/DialectLevel in those members.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb1353_replacing_operands_legal exercises COPY REPLACING; REPLACE with empty, blank, comment-only, one-word and multi-word pseudo-text-2 at --std 85 probed here",
+  "requirement": "At COBOL-85 pseudo-text-2 of a REPLACE statement may hold no text word (empty, spaces only, a comment line only), one, or several text words, including a lone separator comma, and the matched text is replaced by exactly that content.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ForbiddenIn",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+    "switches": "no count check on a whole-word pseudo-text-2 at any edition; MaxTextWordLength (322 at 85) through TextWordTooLong; TextWordsAreCobolCharacters below 2014",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ForbiddenIn",
+    "switches": "HasCompilerDirectives: the comment and directive arms of the produced-text rule exist only from 2002; at 85 only COPY/REPLACE in produced text are barred",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+    "switches": "ReplacedTextIsLaidOutInFixedForm: replacement text laid out by reference format at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: zero, one or more text words are allowed in pseudo-text-2 at every edition",
+  "witnesses-cover": "part: pb1353_replacing_operands_legal is a COPY REPLACING case; REPLACE with empty, spaces-only, comma-only and comment-only pseudo-text-2 is not exercised",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_pt2.cob",
-    "printed": "0010 / 0010 / 0010 / 0020 / 0015 (exit 0)",
-    "expected": "DROP-ME, BLANKS-ME, CMT-ME deleted (WS-A=0010 three times); ONE-WORD -> WS-B (0020); MANY-WORDS -> ADD 5 TO WS-A GIVING WS-B, so WS-B=0015"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr4a.cob",
+    "printed": "AB CD AAA-BBB EF GH (EXIT 0, MATCH)",
+    "expected": "==XX1 XX2== BY ==== deletes, ==YY1== BY ==   == deletes, ==ZZ1== BY ==WS-A \"-\" WS-B== inserts three words, ==QQ1== BY ==,== inserts a separator comma, ==RR1== BY a comment-only pseudo-text-2 inserts no text word"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/copy_pt2.cob",
-    "printed": "XY / AB (exit 0)",
-    "expected": "COPY REPLACING ==GONE-WORD== BY ==== deletes the word (XY); a two-literal pseudo-text-2 displays AB"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3e.cob",
+    "printed": "AAA LIT BBB AAA BBB (EXIT 0, MATCH)",
+    "expected": "single-word, literal and multi-word pseudo-text-2"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3g.cob",
+    "printed": "error COBOL0900 LEADING requires COBOL-2002",
+    "expected": "the 2002 partial-word phrase (whose partial-word-2 has its own zero-or-one rule) refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XII.3.3 SR4",
     "check": "OK  §1985:XII.3.3 SR4  (║3.3 Syntax Rules║)  the text is in SR4"
-   },
-   {
-    "cite": "§1985:XII.2.3 SR4",
-    "check": "OK  §1985:XII.2.3 SR4  (2.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "A permissive rule: every form it admits compiles and substitutes correctly at --std 85, through the same edition-blind path as 2023.",
+  "notes": "SR4 is permissive, so its refusal half is empty; what is checked is that no form of zero, one or many text words is refused and each replaces correctly. ScreenOperandPair limits only partial-word-2 (a 2002 phrase gated at 85), never a whole-word pseudo-text-2. Classes a, b (beyond the absence of a refusal), e and f do not apply.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -59,9 +77,11 @@
  "refuter": {
   "rule-id": "1985-SR-XII.3.3-4",
   "refutation": "UPHELD",
-  "classes": "a,c,d",
-  "evidence": "rep_pt2sep.cob at --std 85: pseudo-text-2 of only a separator comma and of only a semicolon (SR7 limits only pseudo-text-1) were accepted and substituted (ADD 1 TO WS-A, WS-B printed 0011 and 0021). A nonnumeric literal in pseudo-text-2 continued onto a continuation line (SR5) gave 'ABCDEFGHIJ- ' in X(12), correct because the literal runs to margin R. A pseudo-text-2 holding a debugging line was accepted. Every form SR4 admits compiles. LEAD, under another rule and not this verdict: with no WITH DEBUGGING MODE, the DISPLAY that REPLACE inserts from a D line in pseudo-text-2 EXECUTES. rep_dbg_ctl.cob printed VIA-REPLACE / END, while a direct D line in the same program stays a comment. The COPY twin copy_dbg_ctl.cob (COPY DBGLIB REPLACING ==DBG-ONE== BY ==<D line DISPLAY>==) correctly prints only END. The REPLACE path drops the debugging-line status of pseudo-text-2 text, against §1985:XII.3.4 GR7/GR8 read with the COPY GR9 placement, and kb/Work PB5382 (landed) claims both twins. At --std 2023 the D line itself is refused (COBOL0902). cite.py: OK  §1985:XII.3.3 SR4  (║3.3 Syntax Rules║)  the text is in SR4; OK  §1985:XII.3.4 GR7  (║3.4 General Rules║)  the text is in GR7.",
-  "edition-sites-missed": [],
+  "classes": "c,d",
+  "evidence": "s5 pseudo-text-2 ==.== inserts a separator period (A / B); s8 ==;== inserts a separator (AB); s1 pseudo-text-2 literal \"A==B\" inserted (A==B); u3 COPY REPLACING pseudo-text-2 ==*>== at 85 is a text word then replaced by REPLACE (S=OLD); s6 pseudo-text-2 'WS-A *> NOTE' at 85 inserted as text words and the resultant program refused (COBOL0900 floating comment needs 2002) - correct, the inserted text is not a comment at 85. No zero/one/many form refused. cite.py: OK §1985:XII.3.3 SR4.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ReadsComments: ReferenceFormatDiagnostics.FixedFormReadsFloatingComments (ConstructRegistry FloatingCommentIndicator2002) decides whether *> in fixed form is a comment or an ordinary text word inside pseudo-text and library text"
+  ],
   "corrected": ""
  }
 }
