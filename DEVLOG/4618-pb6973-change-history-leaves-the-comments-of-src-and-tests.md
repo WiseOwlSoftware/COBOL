@@ -1,4 +1,4 @@
-## PB6973: change history leaves the comments of src/ and tests/
+## Entry 4618 — 2026-12-10 05:51 PST — PB6973: change history leaves the comments of src/ and tests/
 
 The third PB6973 landing, Fable tooling review change 7. Thirty-six Sonnet slices rewrote the history in the comments of 1,849
 files under src/ and tests/ (dates, wave and run ids, past-tense narration, ids of defect and analysis notes) into present-tense
@@ -15,3 +15,4 @@ The scanner's past-tense pattern no longer fires inside a 5-word run that a tran
 spec_pdf.markdown), so no later pass is pushed to edit a quotation. Removing note ids that preceded citations exposed 13
 non-canonical designators (`GR3 a)`, `r2`, `7)`) to the CITATIONS audit; each is now written in the form it names.
 listing-v1.schema.json is regenerated, because its descriptions come from the listing contract's doc comments.
+
