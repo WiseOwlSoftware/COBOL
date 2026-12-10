@@ -766,10 +766,9 @@ def _self_test() -> int:
             child.kill()
             child.wait()
         # A DESCENDANT THAT IS NO MEMBER OF THE WATCHED JOB (the java.exe gen-grammar-diagrams.ps1 starts with
-        # CREATE_BREAKAWAY_FROM_JOB) is reached by its parent link. Breakaway is refused under an enclosing job that
-        # forbids it (every ProcessJob, so the gate's runner), so the arm makes the same shape another way that runs
-        # everywhere: the parent joins a fresh job AFTER starting its child, and job membership is inherited only at a
-        # process's creation. One sweep of an Unthrottler watching that job alone must reach the child; the members
+        # CREATE_BREAKAWAY_FROM_JOB) is reached by its parent link. Whether a breakaway is granted depends on the jobs
+        # that enclose the caller, so the arm makes the same shape in a way that depends on none of them: the parent
+        # joins a fresh job AFTER starting its child, and job membership is inherited only at a process's creation. One sweep of an Unthrottler watching that job alone must reach the child; the members
         # alone (`_job_pids`) would miss it.
         with tempfile.TemporaryDirectory(prefix="process-job-walk-") as d:
             script = os.path.join(d, "parent.py")
