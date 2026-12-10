@@ -1120,7 +1120,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// three capture with <see cref="KeyReference"/> and apply their own operand rules (kb/Work PB205).</para>
     /// </summary>
     /// <param name="subscriptRule">The clause's OWN rule about a subscript on this operand, in the edition in force
-    /// (<see cref="OperandSubscriptRule(string, string)"/>; empty where the edition's text has none beyond the data-name-n rule
+    /// (<see cref="OperandSubscriptRule(string, string, string, string)"/>; empty where the edition's text has none beyond the data-name-n rule
     /// the screen states itself): the operands differ in whether they may lie under an OCCURS at all, so no one sentence is
     /// true of all of them (kb/Work PB1281, PB2041).</param>
     internal WrittenDataName ClauseDataName(Core.DataReferenceContext dref, string clauseFace, string subscriptRule)
@@ -1186,24 +1186,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <c>LINAGE IS T-LINES (2) LINES</c> dropped the subscript and crashed the same way (kb/Work PB489). The
     /// key clauses' own silent drop of a subscript or ref-mod (kb/Work PB205) is the same sentence and ends
     /// here too. The screen is <see cref="ScreenDataNameShape"/>, and each caller states its own clause's rule about a subscript
-    /// (<see cref="OperandSubscriptRule(string, string)"/>, kb/Work PB2041).</para></summary>
-    internal string OperandSubscriptRule(string y1985, string y2023) => OperandSubscriptRule(Edition.Edition, y1985, y2023);
+    /// (<see cref="OperandSubscriptRule(string, string, string, string)"/>, kb/Work PB2041).</para></summary>
+    internal string OperandSubscriptRule(string y1985, string y2002, string y2014, string y2023) =>
+        OperandSubscriptRule(Edition.Edition, y1985, y2002, y2014, y2023);
 
-    /// <summary>⛔ A CLAUSE OPERAND'S OWN SUBSCRIPT RULE, IN THE EDITION IN FORCE (kb/Work PB2041): <paramref name="y1985"/> at
-    /// COBOL-85 (empty where the 1985 text has no sentence of the clause's own, the data-name rule of §1985:III.2 p69 that the
-    /// screen states being the whole of it) and <paramref name="y2023"/>, quoted with its rule, at COBOL-2023 (empty where the
-    /// 2023 clause has none, the data-name-n operand rule of §2023:5.2.4 the screen states being the whole of it). The operands differ in
-    /// whether they may lie under an OCCURS at all: a file clause's may not (§2023:12.4.5.8.3 SR1), an OCCURS KEY data-name-2
-    /// does by definition and is only not WRITTEN subscripted (§2023:13.18.38.3 SR2), so the one fixed sentence the screen once
-    /// closed with was false for some (kb/Work PB1281). ⚠ At COBOL-2002 and COBOL-2014 the message prints
-    /// <see cref="NotSubjectToOccurs"/>: those editions' own rules for each clause are owed to their reads (kb/Work PB6038),
-    /// and no 2023 rule is printed at them.</summary>
-    internal static string OperandSubscriptRule(EditionInfo edition, string y1985, string y2023) =>
-        edition.Cite(y1985, y2023, y2002: NotSubjectToOccurs, y2014: NotSubjectToOccurs);
-
-    /// <summary>The subscript sentence the 2002 and 2014 arms of <see cref="OperandSubscriptRule(EditionInfo, string, string)"/>
-    /// print; the 2023 rule of the SORT / MERGE file keys is its own words (§2023:14.9.40.3 SR6b, §2023:14.9.24.3 SR4b)).</summary>
-    internal const string NotSubjectToOccurs = "the operand shall not be subject to any OCCURS clauses";
+    /// <summary>⛔ A CLAUSE OPERAND'S OWN SUBSCRIPT RULE, IN THE EDITION IN FORCE (kb/Work PB2041, PB6038): each edition's argument is the
+    /// clause's own sentence on a subscript quoted with its rule, or empty where that edition's clause has none beyond the
+    /// data-name-n operand rule the screen states itself. The operands differ in whether they may lie under an OCCURS at all: a
+    /// file clause's may not (§2023:12.4.5.8.3 SR1), an OCCURS KEY data-name-2 does by definition and is only not WRITTEN subscripted
+    /// (§2023:13.18.38.3 SR2), so no one sentence is true of all of them (kb/Work PB1281). Each edition states ITS rule, never
+    /// another edition's: the 2002 and 2014 sentences differ from the 2023 ones in words and in which clauses refuse at all
+    /// (kb/Work PB6984's per-clause table).</summary>
+    internal static string OperandSubscriptRule(EditionInfo edition, string y1985, string y2002, string y2014, string y2023) =>
+        edition.Cite(y1985, y2023, y2002: y2002, y2014: y2014);
 
     /// <summary>The ONE data-name-n screen, static over the <see cref="EditionContext"/>
     /// so a PROCEDURE-DIVISION operand written where a general format prints <i>data-name-n</i> is refused by
@@ -1291,10 +1286,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // quoted was the pre-Amendment wording of §1985:III.2 p124, and it defines the other term.
                     "; a data-name in a general format \"represents a word which must not be reference-modified, subscripted, "
                         + "or qualified unless specifically permitted by the rules of the format\" (§1985:III.2 p69)",
-                    // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
                     ", a user-defined word \"including qualification and subscripting if needed\" (ISO §2023:5.2.4) whose "
                         + "subscripting the clause's own rule restricts",
-                    y2002: "",
+                    // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
+                    y2002: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2002:5.1.3) whose "
+                        + "subscription the clause's own rule restricts",
                     y2014: ", whose subscripting each clause's own rule restricts (ISO §2014:E.2 item 25, \"Restrictions for "
                         + "Qualification and Subscripting of data-name-n\")")
                 + (subscriptRule.Length > 0 ? ", and " + subscriptRule : ""));
@@ -1738,9 +1734,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // data-name-2 / data-name-3 through the ONE screened data-name-n capture: §2023:13.18.45.3 SR7 — "Data-name-2 and
         // data-name-3 shall not be subscripted" — which the bare-word capture used to satisfy by dropping the
         // subscript in silence (kb/Work PB978's sweep).
-        var fromOperand = ClauseDataName(rc.dataReference(0), $"'{name}' RENAMES", OperandSubscriptRule("", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2023:13.18.45.3 SR7)"));
+        var fromOperand = ClauseDataName(rc.dataReference(0), $"'{name}' RENAMES", OperandSubscriptRule("", "\"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause\" (ISO §2002:13.16.43.2 SR3)", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2014:13.18.45.2 SR7)", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2023:13.18.45.3 SR7)"));
         WrittenDataName? thruOperand = thru && rc.dataReference().Length > 1
-            ? ClauseDataName(rc.dataReference(1), $"'{name}' RENAMES … THRU", OperandSubscriptRule("", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2023:13.18.45.3 SR7)"))
+            ? ClauseDataName(rc.dataReference(1), $"'{name}' RENAMES … THRU", OperandSubscriptRule("", "\"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause\" (ISO §2002:13.16.43.2 SR3)", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2014:13.18.45.2 SR7)", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2023:13.18.45.3 SR7)"))
             : null;
         var item = new DataItem
         {

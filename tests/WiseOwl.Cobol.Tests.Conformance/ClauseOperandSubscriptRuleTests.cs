@@ -62,6 +62,24 @@ public sealed class ClauseOperandSubscriptRuleTests
         "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)")]
     [InlineData(2023, "", "\n    LINAGE IS TN(1) LINES", "", "LINAGE clause operand 'TN(1)'",
         "shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)")]
+    // COBOL-2002 and COBOL-2014 state their OWN rule for each clause (kb/Work PB6038), never the 2023 one nor a fixed sentence.
+    [InlineData(2002, "", "", "01 TK.\n    05 E OCCURS 3 ASCENDING KEY K(1) INDEXED BY I.\n        10 K PIC X.",
+        "OCCURS KEY IS 'K(1)'", "\"Data-name-2 shall be specified without the subscripting normally required\" (ISO §2002:13.16.36.2 SR5)")]
+    [InlineData(2014, "", "", "01 TK.\n    05 E OCCURS 3 ASCENDING KEY K(1) INDEXED BY I.\n        10 K PIC X.",
+        "OCCURS KEY IS 'K(1)'", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)")]
+    [InlineData(2014, "", "", "01 TD.\n    05 E PIC X OCCURS 1 TO 3 DEPENDING ON TN(1).",
+        "OCCURS DEPENDING ON 'TN(1)'", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)")]
+    [InlineData(2002, "", "", "66 X1 RENAMES TS(1).", "RENAMES 'TS(1)'",
+        "\"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause\" (ISO §2002:13.16.43.2 SR3)")]
+    [InlineData(2014, "", "", "66 X1 RENAMES TS(1).", "RENAMES 'TS(1)'",
+        "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2014:13.18.45.2 SR7)")]
+    [InlineData(2014, "\n    FILE STATUS IS TS(1)", "", "", "FILE STATUS 'TS(1)'",
+        "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)")]
+    [InlineData(2014, "", "\n    LINAGE IS TN(1) LINES", "", "LINAGE clause operand 'TN(1)'",
+        "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)")]
+    // COBOL-2002 admits the LINAGE subscript (its rule says only "may be qualified"); until it is read the refusal says so.
+    [InlineData(2002, "", "\n    LINAGE IS TN(1) LINES", "", "LINAGE clause operand 'TN(1)'",
+        "(ISO §2002:13.16.32.2 SR1) — the clause's own rule refuses no subscript")]
     public void SubscriptedOperand_IsRefusedByItsClausesOwnRule(int std, string fc, string fd, string ws, string face, string rule)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program(fc, fd, ws), std);
@@ -70,13 +88,15 @@ public sealed class ClauseOperandSubscriptRuleTests
         Assert.True(refusal is not null, $"[{face} @ {std}] no COBOL2024 naming the operand: {string.Join(" | ", errors)}");
         Assert.Contains("is written with a subscript", refusal);
         Assert.Contains(rule, refusal);
-        // The old closing sentence stands only where it is the clause's own words, and never the pre-Amendment Identifier quote.
-        if (!rule.Contains("subject to any OCCURS clauses", StringComparison.Ordinal)) Assert.DoesNotContain(Fixed, refusal);
+        // The fixed closing sentence is gone at every edition, and so is the pre-Amendment Identifier quote.
+        Assert.DoesNotContain(Fixed, refusal);
         Assert.DoesNotContain("syntactically correct combination of a data-name", refusal);
         if (std == 85)
         {
             Assert.Contains(DataName85, refusal);
             Assert.DoesNotContain("ISO §2023", refusal);
         }
+        else if (std != 2023)
+            Assert.DoesNotContain("§2023", refusal);
     }
 }
