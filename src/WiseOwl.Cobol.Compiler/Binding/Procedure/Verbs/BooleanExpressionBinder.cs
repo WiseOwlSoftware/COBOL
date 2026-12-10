@@ -105,7 +105,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // The predefined NULL is no boolean operand and a boolean expression is no §2023:8.4.3.10.3 SR1 context: the ONE
         // SR1 refusal (COBOL2576), through the literal mapping that owns it (kb/Work PB1427).
         if (nn?.predefinedNull() is not null && host.Expr.NonNumericLiteralOperand(nn) is BoundOperandError nullErr)
-            return BoundBoolError.Carry(nullErr.Feature, nullErr.IsUnbuilt);
+            return BoundFailure.Carry<BoundBoolError>(nullErr.Feature, nullErr.IsUnbuilt);
         if (nn?.figurativeConstant() is { } fig)
         {
             if (fig.zeroWord() is not null) return new BoundBoolAll("0");   // figurative ZERO — boolean zeros by context (§2023:8.3.3.6.4 GR4)
@@ -119,7 +119,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"'{ConcatFolder.Spelling(fig)}' is not a valid boolean operand — the only figurative "
                 + "constants a boolean expression admits are ZERO (ZEROS, ZEROES) and ALL literal where the literal is a "
                 + "boolean literal (ISO §2023:8.8.2)");
-            return BoundBoolError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a boolean expression "
+            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a boolean expression "
                 + "(ISO §2023:8.8.2)");
         }
         // A sole data reference or sole function reference — through the enclosing parentheses, as the routing
@@ -128,7 +128,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"'{WrittenSource.Of(vo)}' is not a valid boolean operand — a boolean "
             + "expression admits boolean items, boolean literals, and the figurative ZERO / ALL B\"…\" only "
             + "(ISO §2023:8.8.2)");
-        return BoundBoolError.Refused(ctx.Edition, $"boolean operand '{WrittenSource.Of(vo)}'");
+        return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"boolean operand '{WrittenSource.Of(vo)}'");
     }
 
     /// <summary>The ONE binding of a boolean operand that is a SOLE identifier — a data reference to a
@@ -168,7 +168,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(dref)}' in a boolean expression is "
                 + (alias is null ? "not a boolean data item" : $"{alias.Described}, not a boolean literal")
                 + " (ISO §2023:8.8.2 — boolean operands only)");
-            return BoundBoolError.Refused(ctx.Edition, alias is null ? $"non-boolean operand '{WrittenSource.Of(dref)}'"
+            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, alias is null ? $"non-boolean operand '{WrittenSource.Of(dref)}'"
                 : $"non-boolean literal alias '{WrittenSource.Of(dref)}'");
         }
         // A sole FUNCTION reference whose result is class boolean — §2023:8.8.2's "an identifier referencing a boolean
@@ -184,10 +184,10 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // exactly as a declared one is (kb/Work PB1419 — the refusal that kept this channel from half-wiring).
             if (bound is BoundNumRef { Place: var resultTemp } && resultTemp.Item.OperandPic?.Category is PicCategory.Boolean)
                 return new BoundBoolRef(resultTemp);
-            if (bound is BoundExprError err) return BoundBoolError.Carry(err.Feature, err.IsUnbuilt);   // already loud
+            if (bound is BoundExprError err) return BoundFailure.Carry<BoundBoolError>(err.Feature, err.IsUnbuilt);   // already loud
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(fc)}' in a boolean expression is not a "
                 + "boolean function — its result is not class boolean (ISO §2023:8.8.2 — boolean operands only)");
-            return BoundBoolError.Refused(ctx.Edition, $"non-boolean function operand '{WrittenSource.Of(fc)}'");
+            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean function operand '{WrittenSource.Of(fc)}'");
         }
         return null;
     }
@@ -350,7 +350,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // Defensive: a B-op-free bare operand (the predicate should have excluded it) unwraps to the normal
         // sole-operand resolution.
         var vo = ActivationArguments.UnwrapBareBool(be[0]);
-        return cond.BindSoleOperandCondition(vo, () => vo is not null ? cond.Relation.ComparisonOperandOf(vo) : BoundOperandError.Refused(ctx.Edition, "operand"), carry);
+        return cond.BindSoleOperandCondition(vo, () => vo is not null ? cond.Relation.ComparisonOperandOf(vo) : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "operand"), carry);
     }
 
     /// <summary>Bind a boolean-expression RELATION operand: a real boolean expression (contains a B-op) →
