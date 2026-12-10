@@ -621,6 +621,8 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              "owner": r.owner, "foreign": r.foreign, "own_state": r.own_state,
              "report": str(r.report.path) if r.report else None,
              "findings_file": prune_worktrees.lane_findings_file(r, cdir),
+             # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it
+             "finisher": prune_worktrees.finisher_answers(r),
              # GitHub cannot create the pull request's merge commit (DIRTY), or the queue's simulation finds its head
              # conflicting with an entry ahead of it (foreseen): a CONFLICT finisher's, as an exit 4 is
              "conflicts": bool(prs and r.name in prs and prs[r.name].conflicts) or bool(r.foreseen),

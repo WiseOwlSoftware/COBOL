@@ -4,8 +4,8 @@
 .DESCRIPTION
   Default: create the STOP file in the coordination directory. A running unit is wound down gracefully by the supervisor
   (STOP-UNIT plus the LOOP's own fleet stop, scratch\STOP-loop: every implementer and lander the loop dispatched
-  checkpoints, commits its WIP and returns SPLIT, the unit writes a handoff naming every branch, and the next start runs
-  the `resume` unit); no unit running means the loop ends at once; a hold or a backoff is interrupted within a minute.
+  checkpoints, commits its WIP and returns SPLIT, the unit writes a handoff naming every branch, and at the next start
+  the planner continues each SPLIT branch as a finisher); no unit running means the loop ends at once; a hold or a backoff is interrupted within a minute.
   Only a unit that ignores the wind-down for -GraceMinutes is killed, and that loses only uncheckpointed agent work.
   Another session's agents are NOT stopped: their dispatch names their own fleet stop.
   -Global also creates the owner's GLOBAL stop, scratch\STOP, which every agent of every session obeys (a quota kill is
