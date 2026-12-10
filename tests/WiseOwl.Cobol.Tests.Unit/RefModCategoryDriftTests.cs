@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>
 /// It is implemented ONCE: a class-of-place answer that returns alphanumeric unconditionally, or a partial map that
-/// preserves national and boolean but flattens a national-usage numeric item, is wrong. A citation of "ISO §8.4.2.4"
-/// names a clause that does not exist (CLAUDE.md rule 1's inherited-citation failure), and the scan below refuses it.
+/// preserves national and boolean but flattens a national-usage numeric item, is wrong.
+/// "ISO §8.4.2.4" names a clause that does not exist (CLAUDE.md rule 1's inherited-citation failure); the scan below refuses it.
 /// </para>
 /// <para>
 /// These are table-driven over the rule itself rather than through a compiled program on purpose: the effect is

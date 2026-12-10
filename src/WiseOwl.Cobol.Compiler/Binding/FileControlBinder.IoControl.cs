@@ -34,7 +34,7 @@ public sealed partial class FileControlBinder
     /// <see cref="ScreenMultipleFileClause"/> has resolved its file list, and so is the
     /// X3.23-1985 RERUN clause (deleted by ISO 2002, 0902-gated ≥2002 by the version-conformance pass, VCR Table 7 row 7.15):
     /// its integer-1 RECORDS form is the one form provided, recorded on the file by <see cref="ScreenRerunClauses"/> for the
-    /// connector to write (§1985:VII.2.12.4 GR2 d), after it has asked the clause's format and its five syntax
+    /// connector to write (§1985:VII.2.12.4 GR2d, after it has asked the clause's format and its five syntax
     /// rules, after the whole paragraph because SR4 and SR5 compare its clauses —
     /// both skip SAME's screens through a <c>continue</c> below by design. The APPLY COMMIT clause (§2023:12.4.6.3) is the one
     /// other arm that is not a no-op here: <see cref="BindApplyCommitClause"/>.
