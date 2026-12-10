@@ -44,11 +44,20 @@ internal sealed record CompileState(int Edition, bool Permissive, SignEncoding S
 /// own words to these identities wherever it is made, and its key holds the record of what each names (§2023:10.5).</summary>
 internal sealed record ResolutionRecord(string Word, bool IsInterface, string Identity);
 
+/// <summary>A definition a module carries so that another compilation can bind it again (DESIGN-external-repository §10.5; docs/OO_DESIGN.md,
+/// "A copy of an imported class"): its source after text manipulation, the resolution of each class-specifier and interface-specifier of its
+/// own REPOSITORY paragraph, and the <see cref="CompileState"/> it was compiled under. The re-binding compilation reads the source under that
+/// state and binds the definition's own words to those resolutions, never to its own options or words, so the definition means there what it
+/// meant where it was written. A skeleton carries one (<see cref="SkeletonRecord.Definition"/>), so that it can be expanded.</summary>
+/// <param name="Source">The on-channel token text from <c>CLASS-ID</c> / <c>INTERFACE-ID</c> to the end marker (<c>SkeletonText</c>).</param>
+/// <param name="Resolutions">The class-specifiers and interface-specifiers of the definition's own REPOSITORY paragraph that are not
+/// formals, each with the identity it stood for.</param>
+/// <param name="State">The compile-time inputs that change what <paramref name="Source"/> means.</param>
+internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRecord> Resolutions, CompileState State);
+
 /// <summary>What a parameterized class or interface publishes (§2023:5.2 "ParameterizedClass / ParameterizedInterface"; §2023:6.1): its
-/// formals with the kind each is declared as, its source after text manipulation, its specifier resolutions and the
-/// <see cref="CompileState"/> it was compiled under.</summary>
-internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, string Source,
-    RecordList<ResolutionRecord> Resolutions, CompileState State);
+/// formals with the kind each is declared as, and its <see cref="CarriedDefinition"/>.</summary>
+internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, CarriedDefinition Definition);
 
 /// <summary>What an expansion publishes beside its class record (§2023:5.2 "Expansion"; §2023:10.5): the definition it expands and the
 /// actuals, all by externalized name, the <see cref="Key"/> that says what it MEANS, and whether it is the only unit of an
