@@ -15,3 +15,11 @@ R1-2). A door's runs are no family's and hold no flip (PB6906 decision 9), so th
 PB6954 dropped. PB6976 records the defect. It stays `half`, because the implementer's report contract has not yet been
 changed to make a "blocked, not started" outcome set `blocked_by`.
 `work.py check`: 5970 work items, all well-formed.
+
+The round-1 answer was itself a notes-only commit, and the review lane then dispatched two more finishers at the answered
+head instead of re-reviewing it. The survey's coverage rule (`prune_worktrees.mechanical`) counts every register-only commit
+as covered by the head before it. That is right after a CLEAN stamp. After a FINDINGS stamp it is wrong, because a note
+commit there is the answer. Now, after FINDINGS, the only register-only commit the rule covers is the landing's DEVLOG number
+stamp (`stamp_only`), so a note commit makes the branch WAITING FOR REVIEW. The self-test's `findings-noted` row pins this.
+With the rule change taken out, that row reads DECISION and the self-test goes RED (2). The design doc's coverage paragraph
+(DESIGN-test-build-ci.md, REGISTER-ONLY commits) says the same.
