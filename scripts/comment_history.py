@@ -60,8 +60,12 @@ def spec_text() -> str:
     return _norm(" ".join(p.read_text(encoding="utf-8") for p in SPECS))
 
 
-def quotes_the_standard(line: str, m: re.Match) -> bool:
-    """The match sits inside a run of QUOTE_WORDS or more words that a standard prints verbatim."""
+def quotes_the_standard(line: str, m: re.Match, quoted: bool) -> bool:
+    """The match sits inside a quotation (`quoted`: inside quotation marks, which may open on an earlier line of the same
+    comment) and inside a run of QUOTE_WORDS or more words that a standard prints verbatim. Both are required: a run
+    the standard happens to contain, written outside quotation marks, is the comment's own sentence."""
+    if not quoted:
+        return False
     words = [w for w in line.split() if not COMMENT_MARKER.match(w)]
     at = len([w for w in line[:m.start()].split() if not COMMENT_MARKER.match(w)])
     span = len(m.group(0).split())
@@ -70,6 +74,10 @@ def quotes_the_standard(line: str, m: re.Match) -> bool:
         if hi <= len(words) and (run := _norm(" ".join(words[lo:hi]))) and run in spec_text():
             return True
     return False
+
+
+#: the marks that open and close a quotation in a comment: the straight double quote and the curly pair
+QUOTE_MARKS = re.compile('["\u201c\u201d]')
 
 
 @functools.cache
@@ -135,10 +143,17 @@ def violations(path: pathlib.Path) -> list[tuple[int, str, str]]:
     except (UnicodeDecodeError, OSError):
         return []
     found = []
+    open_quote, last = False, None
     for n, line in comment_lines(path, text):
+        if last is None or n != last + 1:
+            open_quote = False  # a quotation does not run across code or a blank line
+        last = n
         for what, rx in PATTERNS:
-            if (m := rx.search(line)) and not (what == PAST and quotes_the_standard(line, m)):
-                found.append((n, what, m.group(0)))
+            for m in rx.finditer(line):
+                quoted = open_quote ^ (len(QUOTE_MARKS.findall(line[:m.start()])) % 2 == 1)
+                if not (what == PAST and quotes_the_standard(line, m, quoted)):
+                    found.append((n, what, m.group(0)))
+        open_quote ^= len(QUOTE_MARKS.findall(line)) % 2 == 1
         for m in NOTE_ID.finditer(line):
             kind = note_kind(f"PB{m.group(1)}")
             if kind not in RULE_KINDS:
