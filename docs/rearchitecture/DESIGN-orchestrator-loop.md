@@ -1410,7 +1410,10 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
 10. **A note that failed is examined before it is retried** (kb/Work PB6983; the owner, 2026-12-09: "one failure should
    be diagnosed before retrying"). A note's FAILED ATTEMPTS (`groups.failed_attempts`) are the reports that name it,
    as the lead or as a rider of the group, over every report (an abandoned branch's included), less those whose work
-   still goes on (the branch IN FLIGHT by its own lifecycle, `owned`, or its gate running). The planner asks only about a
+   is still on its way to main (`going_on`: the branch IN FLIGHT by its own lifecycle, `owned`; its gate running; or
+   a finished or READY report on a branch neither landed nor abandoned, which awaits its train, review or landing, so
+   a review finisher answering FINDINGS continues the attempt). A SPLIT, NOT STARTED or gate-ended report stopped
+   short: its finisher is a retry. The planner asks only about a
    note still open, so a report whose branch landed counts too: it landed a half and left the rest. When they reach
    `wave.examine_after_failed_attempts` (1) and exceed the attempts the note's newest EXAMINATION answered, the note is
    planned in no arm: `plan_held` decides it over the leads before any arm runs (`examine_wait`), a fresh cluster, a
