@@ -21,8 +21,26 @@ public readonly record struct WrittenDataName(string Name, IReadOnlyList<string>
     /// <summary>An unqualified data-name.</summary>
     public WrittenDataName(string name) : this(name, []) { }
 
-    /// <summary>The operand as a diagnostic quotes it: <c>K OF G OF R</c>.</summary>
-    public string Written => Qualifiers.Count == 0 ? Name : Name + " OF " + string.Join(" OF ", Qualifiers);
+    /// <summary><see cref="Name"/> as the programmer wrote it (<see cref="Name"/> is the lexer's edition spelling, the one comparer's
+    /// key, which stands a character the edition does not fold for a private-use one), or null where the two are one
+    /// (<c>CobolWordRule.WrittenSpelling</c>, kb/Work PB6176).</summary>
+    public string? NameAsWritten { get; init; }
+
+    /// <summary><see cref="Qualifiers"/> as the programmer wrote them, in the same order, or null where they are written as spelled.</summary>
+    public IReadOnlyList<string>? QualifiersAsWritten { get; init; }
+
+    /// <summary>The data-name as a diagnostic quotes it: the word the programmer wrote.</summary>
+    public string SpelledName => NameAsWritten ?? Name;
+
+    /// <summary>The operand as a diagnostic quotes it: <c>K OF G OF R</c>, each word as the programmer wrote it.</summary>
+    public string Written
+    {
+        get
+        {
+            var quals = QualifiersAsWritten ?? Qualifiers;
+            return quals.Count == 0 ? SpelledName : SpelledName + " OF " + string.Join(" OF ", quals);
+        }
+    }
 
     /// <summary>Where the operand is written: the resultant line (1-based) of its first token, 0 for an operand no source wrote (a
     /// published entry read back from a repository, a refused operand's text, a key a SOURCE phrase names). Listing step 7b records the

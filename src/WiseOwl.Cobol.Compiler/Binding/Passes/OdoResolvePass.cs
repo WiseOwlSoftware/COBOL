@@ -148,7 +148,7 @@ internal sealed class OdoResolvePass : IBindPass
                 if (nonData is { DeclarationRefused: true }) continue;
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectUndefined, $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}': data-name-1 "
                     + (nonData is { } declared
-                        ? $"'{writtenDep}' {declared.DeclaredAs(writtenDep, depName, binder.Edition.Edition)} ({binder.Edition.Edition.Quoted()})"
+                        ? $"'{writtenDep}' {declared.DeclaredAs(writtenDep, dependingOperand.SpelledName, binder.Edition.Edition)} ({binder.Edition.Edition.Quoted()})"
                         : dependingOperand.Qualifiers.Count > 0
                         ? "is not defined under the given qualifiers ("
                           + binder.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2.1", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")
@@ -182,7 +182,7 @@ internal sealed class OdoResolvePass : IBindPass
             // SR17: data-name-1 shall describe an integer — §2023:5.5 SR2b.2), so a trailing-P PIC 99P is one (an index
             // item is NOT an integer data item).
             if (notInteger && !DeclarationFact(dep))
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectNotInteger, $"OCCURS DEPENDING ON '{depName}' on '{subject}': data-name-1 "
+                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectNotInteger, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': data-name-1 "
                     + $"shall describe an integer ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR17")})" + via);
 
             // SR18 / SR21: data-name-1 must share the table record's SCOPE and RESIDENCE attributes,
@@ -202,7 +202,7 @@ internal sealed class OdoResolvePass : IBindPass
             // DataItem.SubscriptArity (a walk written nowhere else: SubscriptAdmissionDriftTests); the fault involves
             // data-name-1 and the innermost table that makes it subscripted.
             if (subscripted && !DeclarationFact(dep, dep.SubscriptLevels()[^1]))
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectSubscripted, $"OCCURS DEPENDING ON '{depName}' on '{subject}': "
+                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectSubscripted, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': "
                     + "data-name-1 shall not be subscripted ("
                     + binder.Edition.Edition.CiteRule(
                         "§1985:VI.5.8.3 SR2: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2",
@@ -260,7 +260,7 @@ internal sealed class OdoResolvePass : IBindPass
             // first byte position defined by the data description entry containing the OCCURS clause and the last
             // byte position defined by the record description entry containing that OCCURS clause."
             if (inTableRange && !DeclarationFact(dep))
-                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectInTableRange, $"OCCURS DEPENDING ON '{depName}' on '{subject}': "
+                binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectInTableRange, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': "
                     + "data-name-1 shall not occupy a byte position within the range from the table's first byte "
                     + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR20")})"
                     + (ReferenceEquals(dep.Root, item.Root) ? ""

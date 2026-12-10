@@ -87,7 +87,7 @@ public sealed partial class FileControlBinder
                         "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
                 continue;
             }
-            var file = new FileModel { CobolName = name, SelectName = name, HasSelect = true, Optional = grp.OPTIONAL() is not null };
+            var file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(grp.fileName(), name), HasSelect = true, Optional = grp.OPTIONAL() is not null };
             // The entry's OWN position: §2023:12.4.5.1's required members and §2023:12.4.5.2 SR10 are violated by the
             // ABSENCE of a clause, so there is nothing else to point at.
             file.EntryAt = Edition.Cursor;

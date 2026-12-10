@@ -68,7 +68,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     internal void EnterDataItem(DataItem item)
     {
         if (item.IsTypedef && entries.EntryOf(item).IsSet) return;
-        entries.Enter(NameClass.Data, item.CobolName ?? "FILLER", NameKeys.PositionOf(item.ReferenceSite.DeclaredAt), item);
+        entries.Enter(NameClass.Data, item.CobolName ?? "FILLER", NameKeys.PositionOf(item.ReferenceSite.DeclaredAt), item, item.WrittenName);
     }
 
     /// <summary>The entry of the data-name or the condition-name a reference identified, the ONE candidate of its set

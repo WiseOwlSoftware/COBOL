@@ -31,6 +31,9 @@ public sealed class CommunicationDescription(string name, CommunicationFormat fo
 {
     public string Name => name;
 
+    /// <summary><see cref="Name"/> as the declaring token wrote it, which a listing prints; null when the word is written as it is spelled.</summary>
+    public string? WrittenName { get; init; }
+
     /// <summary>The CD's name in the run unit, its source element's registry key before it (<c>BinderDriver</c>, as a file connector's): two programs may declare one cd-name.</summary>
     public string Key { get => field ?? name; internal set; }
 

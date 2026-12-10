@@ -126,11 +126,11 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         // A counter register (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER) is a keyword token, and its cobolWord() is the QUALIFIER:
         // X3.23-1985 USE FOR DEBUGGING GR13 (§1985:XV.3.2.4) names the word and all its qualifiers separated by IN or OF.
         if (operand.GetChild(0) is Antlr4.Runtime.Tree.ITerminalNode keyword)
-            return operand.cobolWord() is { } file ? $"{keyword.GetText()} {operand.GetChild(1).GetText()} {file.GetText()}" : keyword.GetText();
-        string written = operand.cobolWord()?.GetText() ?? operand.GetText();
+            return operand.cobolWord() is { } file ? $"{keyword.GetText()} {operand.GetChild(1).GetText()} {ProcedureNameShape.WordAsWritten(file)}" : keyword.GetText();
+        string written = operand.cobolWord() is { } word ? ProcedureNameShape.WordAsWritten(word) : operand.GetText();
         foreach (var suffix in operand.dataReferenceSuffix())
             if (suffix.qualification() is { } q)
-                written += " " + q.GetChild(0).GetText() + " " + q.cobolWord().GetText();
+                written += " " + q.GetChild(0).GetText() + " " + ProcedureNameShape.WordAsWritten(q.cobolWord());
         return written;
     }
 

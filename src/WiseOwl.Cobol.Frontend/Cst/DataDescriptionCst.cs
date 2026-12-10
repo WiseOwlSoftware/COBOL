@@ -84,6 +84,17 @@ public static class DataDescriptionCst
         return quals;
     }
 
+    /// <summary>The SAME AS clause's words (the target, then its qualifiers) AS THE PROGRAMMER WROTE THEM, one per word of
+    /// <see cref="SameAsTargetName"/> and <see cref="SameAsQualifiers"/> in that order (<see cref="Common.CobolWordRule.WrittenSpelling"/>).</summary>
+    public static IReadOnlyList<string> SameAsWordsWritten(this Core.DataDescriptionClauseContext ctx)
+    {
+        var words = ctx.sameAsClause()?.cobolWord();
+        if (words is null) return [];
+        var written = new string[words.Length];
+        for (int i = 0; i < words.Length; i++) written[i] = Common.CobolWordRule.WrittenSpelling(words[i], words[i].GetText());
+        return written;
+    }
+
     /// <summary>The REDEFINES clause's operand as WRITTEN — the whole <c>dataReference</c>, or null. ⛔ Never its
     /// text: <c>GetText()</c> glues <c>A OF G</c> into the one word <c>AOFG</c>, which resolved to an unrelated item
     /// of that name. The binder screens the shape (§2023:13.18.44.3 SR5/SR6) and resolves the base
@@ -109,6 +120,17 @@ public static class DataDescriptionCst
         if (words is null) return [];
         var names = new string[words.Length];
         for (int i = 0; i < words.Length; i++) names[i] = words[i].GetText();
+        return names;
+    }
+
+    /// <summary>The OCCURS INDEXED BY index-names AS THE PROGRAMMER WROTE THEM, one per <see cref="IndexNames"/> name in the same order
+    /// (<see cref="Common.CobolWordRule.WrittenSpelling"/>): the spelling a listing prints.</summary>
+    public static IReadOnlyList<string> IndexNamesWritten(this Core.DataDescriptionClauseContext ctx)
+    {
+        var words = ctx.occursClause()?.indexNameList()?.cobolWord();
+        if (words is null) return [];
+        var names = new string[words.Length];
+        for (int i = 0; i < words.Length; i++) names[i] = Common.CobolWordRule.WrittenSpelling(words[i], words[i].GetText());
         return names;
     }
 }

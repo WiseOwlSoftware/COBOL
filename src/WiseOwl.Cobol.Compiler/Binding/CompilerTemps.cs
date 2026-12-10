@@ -167,6 +167,7 @@ internal sealed class CompilerTemps(DataBinder data)
             Level = src.Level,
             DeclaredAt = src.DeclaredAt,
             CobolName = src.CobolName,
+            WrittenName = src.WrittenName,
             ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings
             Occurs = table is { } t ? t.Occurs : src.Occurs,
             OccursSpec = table is { } u ? u.Spec : src.OccursSpec is { } os ? DataBinder.CloneOccursSpec(os) : null,
