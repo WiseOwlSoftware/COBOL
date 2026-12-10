@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.41.3-14",
+ "rule-digest": "d956a629e464",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReleaseStatement",
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5760-release-resume-ends-sort",
+ "notes": "§2002:13.16.41.3 GR14b: a RELEASE of 9 bytes to an SD varying 2 to 5 sets EC-SORT-MERGE-RELEASE and the RELEASE is unsuccessful; the declarative D-R runs (DECL EC-SORT-MERGE-RELEASE). It ends in RESUME, so by §2002:14.5.12.1.1 it does not complete normally and §2002:14.8.36.3 GR16 terminates the SORT: END follows. --std 2002 run matched (kb/Work PB5760, re-verdicted: the note's expectation left out GR16)."
+}

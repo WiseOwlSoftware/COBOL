@@ -3036,7 +3036,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // fixed-point NOTE table shows for `$**,**9.99`); r1 is a WELL-FORMEDNESS condition on the entry — its
         // extreme shall pass an IN-ARITHMETIC-RANGE test, i.e. lie within the intermediate data item's range for the
         // arithmetic mode in effect (§2023:8.8.4.4.4 GR3l): binary64 under NATIVE, decimal128 under STANDARD-DECIMAL.
-        if (edited && pic.IsFloatEdited)
+        // The screen is COBOL-2014's rule: COBOL-2002 has no IN-ARITHMETIC-RANGE test and returns the extreme with no condition on
+        // the entry (DialectBehavior.AlgebraicArgumentInArithmeticRange, kb/Work PB6399).
+        if (edited && pic.IsFloatEdited && DialectBehaviors.IsActive(DialectBehavior.AlgebraicArgumentInArithmeticRange, ctx.Edition.Edition.Year))
         {
             var fm = WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma);
             int intDigits = fm.SigDigits - fm.SigScale;
@@ -3051,7 +3053,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: argument-1's picture "
                     + $"{pic.EditMask} describes values as far from zero as 1E+{farthestExp} and as near as 1E{closestExp}, "
                     + $"outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} intermediate's range — the entry "
-                    + "shall be such that its extreme passes an IN-ARITHMETIC-RANGE test (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.43.4 RV1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.58.4 RV1") + "; §2023:8.8.4.4.4 GR3l)");
+                    + "shall be such that its extreme passes an IN-ARITHMETIC-RANGE test (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.43.4 RV1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.58.4 RV1") + "; "
+                    + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l") + ")");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} floating-point edited argument");
             }
         }
