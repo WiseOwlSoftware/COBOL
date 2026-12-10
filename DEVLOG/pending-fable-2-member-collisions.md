@@ -17,7 +17,11 @@ either side names, so an unknown claim never erases known ones.
 
 **Group size.** At the coordinator's request the pack cap is sized from measurement: `turns_by_group_size.py` over 678
 reports gives a SPLIT rate of 15% for groups of 1 to 3 notes and 44% for 4 to 5; wave 20262435 group B (16 notes) split
-with half its notes unstarted. `wave.pack_notes_cap` goes from 8 to 3 and now bounds fix_clusters' clusters too.
+with half its notes unstarted. `wave.pack_notes_cap` goes from 8 to 3 and now bounds fix_clusters' clusters and the
+planner's join by a shared file too. Review finding R1-1 caught that join first using the group size (11 notes) instead,
+so pack_by_cost's groups of 3 were joined back into one of 4; `plan(pack_cap=)` now carries the pack cap into the join,
+test_planner case 167 pins groups of 3 and 1, and case 169b checks over generated clusters that no group joined only by a
+shared file exceeds the pack cap.
 
 **Watch.** `landing_measure.py summary` prints conflicts per 100 landings; `train.record_built` records the members
 dropped on a merge conflict (`conflicted`). Revert PB6985 if the rate doubles.

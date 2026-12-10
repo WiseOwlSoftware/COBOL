@@ -53,7 +53,8 @@ cost the orchestrator a hand-written groups.json; this computes it.
    implementer builds, gates, and gets reviewed and landed once over the member; a group meeting several groups of the
    wave unites them. ONE STEP PER FILE (kb/Work PB4396, owner 2026-11-01) is a PACKING PREFERENCE (the fix lane's
    clusters.pack_by_cost, then the partition): a group that shares only a FILE with placed groups (or claims a file
-   whole, an unknown claim that meets nothing) joins the first of them with room, or runs BESIDE them as a group of its
+   whole, an unknown claim that meets nothing) joins the first of them with room within the fix lane's pack cap
+   (`wave.pack_notes_cap`; the campaign lane, its group size), or runs BESIDE them as a group of its
    own, never waiting a wave (MULTIPLE EDITORS PER FILE, kb/Work PB4452, owner 2026-11-02). Past the group size, work
    on a member a group already edits is that group's OVERFLOW: its notes wait, the group's dispatch records them (groups.json `overflow`, the dispatch ledger), the
    branch survey holds its branch until the next wave plans them ONTO it (prune_worktrees.chain_links), and the chain
@@ -154,7 +155,7 @@ file located, or a dispatch the ledger recorded with no files, meets nothing, in
 table and its spec name it UNPARTITIONED, and its implementer adds the notes' `**Sites:**` paragraphs in its first
 checkpoint (from its first edit its worktree's actual diff is in flight like any other). Within a wave a group joins one
 whose claim shares a MEMBER with its own (hold) while that one has room, and is its overflow past that; sharing only a
-FILE, it joins the first such group with room (a preference, kb/Work PB4396) or runs beside it (kb/Work PB4452, PB6985). A finisher's set includes the
+FILE, it joins the first such group with room within the pack cap (a preference, kb/Work PB4396) or runs beside it (kb/Work PB4452, PB6985). A finisher's set includes the
 files and units of the branch it continues. A branch ANOTHER group of the same wave continues is planned work, never a
 hold: the group that meets it is that group's work (kb/Work PB4396), so two SPLIT branches sharing a file are
 finished by one finisher instead of each waiting on the other forever. Both rules read an in-flight branch as
@@ -274,9 +275,13 @@ class PlanState:
     # {branch: why}: the branches another account owns, or whose owner cannot be read (prune_worktrees.foreign_rows,
     # kb/Work PB6759): each account finishes its own, so no finisher is planned over one
     foreign: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    # the fix lane's pack cap (measured_params.pack_cap, kb/Work PB6985): the most notes a group formed by SHARING A FILE
+    # holds; None (the campaign lane) joins by file within the group size
+    pack_cap: int | None = None
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
+    join_cap: int = 0
     open_ids: set[str] = dataclasses.field(default_factory=set)
     note_file: dict[str, str] = dataclasses.field(default_factory=dict)
     note_claim: dict[str, Claim] = dataclasses.field(default_factory=dict)
@@ -304,6 +309,9 @@ class PlanState:
         self.live = [r for r in self.reports if not (r.branch and r.branch in self.abandoned)]
         # the notes one implementer holds (kb/Work PB4396), or fewer where a campaign's groups always ran over
         self.cap = self.group_size[0] if self.group_size else notes_cap(self.rules)
+        # sharing a file is a packing preference, so it joins only within the pack cap; sharing a member (absorb, overflow)
+        # is one step and holds up to the group size
+        self.join_cap = min(self.pack_cap, self.cap) if self.pack_cap else self.cap
         every = self.clusters + self.half_clusters
         self.open_ids = {n["id"] for c in every for n in c["notes"] if n["id"] in self.notes}
         self.note_file = {n["id"]: c["file"] for c in every for n in c["notes"]}
@@ -749,7 +757,8 @@ def plan_partition(s: PlanState) -> None:
     meeting a placed group is that group's work, absorbed into it while the two fit one implementer's turns
     (clusters.notes_cap), and its OVERFLOW past that, which a later wave plans onto its branch. ONE STEP PER FILE
     (kb/Work PB4396) is a PACKING PREFERENCE: a group that meets none but shares a FILE with a placed group joins the
-    first such group with room, and otherwise runs beside it as a group of its own; a shared file never makes it wait.
+    first such group with room within the pack cap (s.join_cap), and otherwise runs beside it as a group of its own; a
+    shared file never makes it wait.
     Only a DEPENDENCY makes a successor (`after:`), on the same files or not. Then the letters, models and costs, in
     placement order. Only the placed groups remain in `groups`."""
     waiting, collided, busy, deps = s.waiting, s.collided, s.busy, s.deps
@@ -859,7 +868,8 @@ def plan_partition(s: PlanState) -> None:
             dep_links = distinct(group_of[b] for b in g.blocked_by if b in group_of)
         # MULTIPLE EDITORS PER FILE (kb/Work PB4452, PB6985): the family is the placed work it shares a MEMBER with (hold:
         # one step, its overflow when full; sharing members with several, it may fuse them, below). Meeting none, ONE STEP
-        # PER FILE is a PREFERENCE (kb/Work PB4396): it joins the first placed group it shares a FILE with that has room,
+        # PER FILE is a PREFERENCE (kb/Work PB4396): it joins the first placed group it shares a FILE with that has room
+        # within the pack cap (s.join_cap: a file-only join never grows a group past what pack_by_cost would pack),
         # and otherwise runs BESIDE them as a group of its own, never as overflow that waits a wave: different members of
         # one file merge (git's three-way merge; a finisher repairs a real conflict).
         if not family:
@@ -867,7 +877,7 @@ def plan_partition(s: PlanState) -> None:
             # the group wait a wave on the chain check below, where running beside costs nothing
             needs = {id(resolve(group_of[b])) for i in g.notes for b in (deps or {}).get(i, []) if b in group_of}
             family = [t for t in placed if g.claim.files & t.claim.files and not t.overflow
-                      and len(t.notes) + len(g.notes) <= s.cap
+                      and len(t.notes) + len(g.notes) <= s.join_cap
                       and (needs == {id(t)} if needs else id(t) not in pred_of)][:1]
         if family:
             # the work it shares with the family is one group, sized by turns (kb/Work PB4396)
@@ -1036,7 +1046,8 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          abandoned: set[str] | None = None, tiers: dict[str, int | None] | None = None,
          answered: Callable[[Report], str | None] | None = None,
          group_size: tuple[int, str] | None = None,
-         lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None) -> dict[str, Any]:
+         lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None,
+         pack_cap: int | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes, kb/Work PB4951).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -1062,8 +1073,8 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     continuation (continuation_pred: merge each first, no `after:`; `Group.continues` records them, kb/Work PB4396). An
     EMPTY set meets nothing: such a group runs beside everything, named UNPARTITIONED. Within the wave a
     group whose claim shares a MEMBER with a placed group's (hold) is absorbed into it with room (clusters.notes_cap,
-    kb/Work PB4396) and is its `overflow` past that; a group sharing only a FILE joins the first such group with room (a
-    preference) and otherwise runs beside them (multiple editors per file, kb/Work PB4452, PB6985). The group's own work never
+    kb/Work PB4396) and is its `overflow` past that; a group sharing only a FILE joins the first such group with room
+    within `pack_cap`, the fix lane's pack cap (a preference; the campaign lane passes none and joins within its group size) and otherwise runs beside them (multiple editors per file, kb/Work PB4452, PB6985). The group's own work never
     collides: a branch its pred already continues (`Group.continues`), or a dispatch of its own notes. Without `deps` and `busy` nothing here changes the fix lane's plan (check 8 of the plan_wave cases holds it
     to a golden).
 
@@ -1100,7 +1111,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size, frozenset(lane_findings), dict(foreign or {}))
+                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), pack_cap)
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1251,6 +1262,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         return run_fix_clusters(status, made / f"clusters-{status}.json", cap)["clusters"]
 
     deps, waiting, campaign, tiers, group_size = None, {}, "", {}, None
+    pack: int | None = None   # the fix lane's pack cap; the campaign lane builds its own groups
     # THE declared set of a note, one index policy for every plan: THE index of this tree
     declared = declared_sets(REPO, IndexPolicy.of(cdir, regenerate=not a.no_index_regenerate,
                                                         record_dir=made / "member-index" if a.dry_run else None))
@@ -1355,7 +1367,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              held=held_by_dispatch(cdir, reports, terminal, owner_mod.mine(cdir)), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
-             lane_findings=lane_findings, foreign=foreign)
+             lane_findings=lane_findings, foreign=foreign, pack_cap=pack)
     waiting.update(p["waiting"])
     waiting.update({i: collision_wait(hits) for i, hits in parked.items()})
     p["collided"].update({i: [hit for _, hit in hits] for i, hits in parked.items()})

@@ -1343,7 +1343,8 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    asks too) is that group's WORK, absorbed into it (`Group.absorb`: its notes, claim, pred and continued branches; a
    finisher's makes it a finisher), and a group meeting several groups of the wave unites them, while the result fits
    the group size. A group sharing only a FILE with placed groups (or claiming a file whole) joins the first of them
-   with room, by preference, or runs BESIDE them as a group of its own (kb/Work PB4452, owner 2026-11-02); it never
+   with room within the fix lane's pack cap (`wave.pack_notes_cap`, section 17.3; the campaign lane, which packs no
+   groups, joins within its group size), by preference, or runs BESIDE them as a group of its own (kb/Work PB4452, owner 2026-11-02); it never
    waits for them. Past the group size only one sharing a MEMBER is the group's **overflow**
    (`Group.overflow`): its notes wait, named, and the next wave plans them ONTO the branch the group leaves (item 1's
    continuation). `check_practices.py` (O2) refuses two groups of a groups file that edit the same member, with no
@@ -2853,7 +2854,9 @@ MEMBER (`inflight.hold`) are one unit, transitively, never split (`clusters.memb
 claimed whole (an unknown claim), joins nothing; (2) the packing, a PREFERENCE: each unit joins the first group it fits
 that shares a FILE with it, else the first it fits of the same `area`, while the group holds at most `wave.pack_notes_cap`
 notes and `wave.pack_files_cap` files; a unit over the cap is a group of its own. The same cap bounds fix_clusters'
-clusters (`clusters.run_fix_clusters`) and is never above `clusters.notes_cap`. Its seed, 3, is the measured knee of the
+clusters (`clusters.run_fix_clusters`) and the planner's join by a shared file (`plan(pack_cap=)`, `PlanState.join_cap`:
+a group formed only by sharing a file never grows past it; only a shared member grows a group to `clusters.notes_cap`),
+and it is never above `clusters.notes_cap`. Its seed, 3, is the measured knee of the
 SPLIT rate by group size (`model_rules.json` `wave.pack_source`: 15% of groups of 1 to 3 notes split, 44% of 4 to 5, most
 of 8 and more; an unfinished note is a failed attempt the planner holds for examination, kb/Work PB6983).
 `landing_measure.py summary` prints conflicts per 100 landings (`conflicts_per_100`: train members dropped on a merge

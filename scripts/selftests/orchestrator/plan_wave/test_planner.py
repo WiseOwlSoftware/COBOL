@@ -3007,12 +3007,17 @@ def case_166_hold_only_a_shared_member_meets(expect):
 def case_167_in_a_wave_two_groups_on_different_member(expect):
     mw = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), on_members(F_BIND, ["Binder.Sync"], "PB9"),
                          on_members(F_BIND, ["Sync"], "PB10"), cl(F_BIND, "PB11")],
-                 [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
-    expect.equal("in a wave groups on DIFFERENT MEMBERS of one primary file pack into one group while it has room (one step "
-          "per file, a preference); one on the same member is that group's work; one on the whole file (an unknown claim) "
-          "meets nothing and joins by the same preference (kb/Work PB4396, PB6985)",
+                 [], [], lambda b: "ABSENT", {}, RULES, budget_points=100, pack_cap=3)
+    expect.equal("in a wave groups on DIFFERENT MEMBERS of one primary file pack into one group while it has room within the "
+          "fix lane's pack cap (one step per file, a preference), not the group size; one on the whole file (an unknown "
+          "claim) meets nothing and, the group full at the pack cap, runs beside it (kb/Work PB4396, PB6985)",
           ([(g.letter, g.after, g.notes) for g in mw["groups"]], mw["waiting"]),
-          ([("A", "", ["PB5", "PB9", "PB10", "PB11"])], {}))
+          ([("A", "", ["PB5", "PB9", "PB10"]), ("B", "", ["PB11"])], {}))
+    mn = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), on_members(F_BIND, ["Binder.Sync"], "PB9"),
+                         on_members(F_BIND, ["Sync"], "PB10"), cl(F_BIND, "PB11")],
+                 [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
+    expect.equal("... and with no pack cap (the campaign lane) the file join holds up to the group size",
+          [(g.letter, g.after, g.notes) for g in mn["groups"]], [("A", "", ["PB5", "PB9", "PB10", "PB11"])])
     mc = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5", "PB6"), on_members(F_BIND, ["Binder.Sync"], "PB9", "PB10"),
                          cl(F_BIND, "PB11")],
                  [], [], lambda b: "ABSENT", {}, rules_capped(RULES, 3), budget_points=100)
@@ -3122,6 +3127,41 @@ def case_169a_over_generated_clusters_only_a_shared_member_joins_or_holds(expect
                  bad[:3], [])
     expect("the generator exercised overflow and the shared-file preference", overflowed > 20 and joined_by_file > 20,
            f"{overflowed} notes waiting on a shared member, {joined_by_file} groups joined by a shared file only")
+
+
+def case_169b_no_group_formed_only_by_a_shared_file_exceeds_the_pack_cap(expect):
+    # THE PACK CAP BOUNDS THE FILE JOIN (kb/Work PB6985): over clusters generated at random, fed to the planner raw or
+    # through pack_by_cost, a group of several clusters that share no member pairwise (every join a shared file) holds at
+    # most the pack cap; only a shared member (absorb, overflow) grows a group to the group size, and one cluster over the
+    # cap is never split (a cluster is one unit)
+    import random  # noqa: PLC0415
+    rng = random.Random(69852)
+    files, members = [F_BIND, F_EMIT], ["T.A", "T.B", "U.A", "T"]
+    bad: list[str] = []
+    at_cap = 0
+    for trial in range(150):
+        pool, clusters = {}, []
+        for k in range(rng.randint(2, 8)):
+            ids = [f"PB{9000 + 10 * k + j}" for j in range(rng.randint(1, 2))]
+            pool.update({i: Note(i, "open", "", i, [], "", 1) for i in ids})
+            fs = rng.sample(files, rng.randint(1, 2))
+            ms = {f: rng.sample(members, 1) for f in fs if rng.random() > 0.3}
+            clusters.append({"file": fs[0], "harm": 1, "files": fs, "members": ms,
+                             "notes": [{"id": i, "area": "", "harm": 1, "title": ""} for i in ids]})
+        pack = rng.randint(1, 4)
+        given = clusters_mod.pack_by_cost(clusters, pack, 12) if trial % 2 else clusters
+        got = pw.plan({**notes, **pool}, given, [], [], lambda b: "ABSENT", {}, RULES, budget_points=1000, max_groups=100,
+                      pack_cap=pack)
+        owner = {n["id"]: c for c in clusters for n in c["notes"]}
+        for g in got["groups"]:
+            parts = list({id(owner[i]): owner[i] for i in g.notes}.values())
+            if len(parts) > 1 and len(clusters_mod.member_units(parts)) == len(parts):
+                at_cap += len(g.notes) == pack
+                if len(g.notes) > pack:
+                    bad.append(f"trial {trial}: group {g.letter} of {len(g.notes)} notes, joined by shared files only, "
+                               f"is over the pack cap {pack}")
+    expect.equal("no group formed only by sharing a file exceeds the pack cap", bad[:3], [])
+    expect("the generator filled file-joined groups to the pack cap", at_cap > 20, f"{at_cap} file-joined groups at the cap")
 
 
 def case_170_a_hold_s_plan_records_what_it_shared_the(expect):
@@ -3422,7 +3462,7 @@ def case_186_pb3803_a_policy_with_a_record_dir_regene(expect):
     member_index.current = lambda repo, cache, regen, recorder=None: (cache, regen, recorder(repo, cache) if recorder else None)
     member_index.record = lambda repo, out_dir=None: out_dir
     member_index.note_file_set = lambda text, repo, index, drifted: (DECL_CALLS.append(index()),
-                                                                      {"files": [], "members": {}, "sited": True})[1]
+                                                                      {"files": [], "members": {}})[1]
     try:
         declared_sets(DRY, IndexPolicy.of(DRY / "coord", record_dir=DRY / "made" / "member-index"))("a note")
         declared_sets(DRY, IndexPolicy.of(DRY / "coord"))("a note")
