@@ -271,15 +271,27 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     }
 
     /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> constructor call.</summary>
-    private string RenderPlan(RecordPlanModel plan, bool national) =>
-        $"new {nameof(RecordPlan)}({plan.Width}, " + string.Join(", ", plan.Steps.Select(RenderStep)) + ")" + (national ? " { National = true }" : "");
+    private string RenderPlan(RecordPlanModel plan, bool national)
+    {
+        var initializers = new List<string>();
+        if (national) initializers.Add("National = true");
+        // The data item an OCCURS DEPENDING ON table depends on, outside the record: a WRITE reads its value (§2002:13.16.36.3 GR7, GR9).
+        if (plan.OutsideCount is { } count && places.Of(count) is { } place)
+            initializers.Add($"{nameof(RecordPlan.OutsideCount)} = () => {RuntimeApi.HostInt32(PlaceRenderer.CountRead(place))}");
+        return $"new {nameof(RecordPlan)}({plan.Width}, " + string.Join(", ", plan.Steps.Select(RenderStep)) + ")"
+            + (initializers.Count > 0 ? " { " + string.Join(", ", initializers) + " }" : "");
+    }
 
     private string RenderStep(PlanStep step)
     {
         string profile = step.Pic is { } pic && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float
             ? $", {EmitHole.Text(NumProfileTree.Of(step.Pic!, ctx.SignEncoding))}" : "";
         string bits = step.Bits is { } b ? $"{(profile.Length == 0 ? ", default" : "")}, Bits: new int[] {{ {string.Join(", ", b)} }}" : "";
-        return $"new {nameof(RecordStep)}({nameof(RecordStepKind)}.{step.Kind}, {step.Offset}, {step.Length}{profile}{bits})";
+        string guard = step.Guard is { } g
+            ? $"{(profile.Length == 0 && bits.Length == 0 ? ", default" : "")}, Guard: new {nameof(RecordGuard)}({g.CountOffset}, {g.CountLength}, "
+                + $"{(g.CountPic is { } countPic ? EmitHole.Text(NumProfileTree.Of(countPic, ctx.SignEncoding)) : "default")}, {g.Min}, {g.Max}, {g.Occurrence})"
+            : "";
+        return $"new {nameof(RecordStep)}({nameof(RecordStepKind)}.{step.Kind}, {step.Offset}, {step.Length}{profile}{bits}{guard})";
     }
 
     /// <summary>§2023:13.18.13.4 GR2's on-medium coded character set, told to the connector: the GR7 c / GR7 i
