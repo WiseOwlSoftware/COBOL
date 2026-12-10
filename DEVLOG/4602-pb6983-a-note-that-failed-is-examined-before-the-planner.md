@@ -1,4 +1,4 @@
-## PB6983: a note that failed is examined before the planner retries it
+## Entry 4602 — 2026-12-09 18:53 PST — PB6983: a note that failed is examined before the planner retries it
 
 The owner (2026-12-09): "You should never be retrying something 8 times before deciding something is wrong", then "one
 failure should be diagnosed before retrying. Why wait for two?" PB6712 had been planned eight times before it landed:
@@ -30,3 +30,4 @@ Sonnet by default, no longer Opus by its attempt count.
 
 **Docs.** `DESIGN-orchestrator-loop.md` section 9 items 5 and 10, `plan_wave.py`'s module docstring, `model_rules.json`
 (`routing._why`, `wave.examine_after_failed_attempts` and its source) and MANDATORY-PRACTICES P1.
+
