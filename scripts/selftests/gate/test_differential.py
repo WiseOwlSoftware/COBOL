@@ -81,7 +81,7 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
     first, h1, ran1 = gate()
     store = gate_differential.CaseStore(d / "store" / gate_differential.CASE_DIR)
     sets = sorted(store.dir.glob("*.txt"))
-    expect("with no pass set at the harness key the whole Conformance population runs, the capture runs BESIDE the hosts, "
+    expect("with no pass set at the harness key the whole Conformance population runs after its capture, "
            "and the pass the gate records leaves the five carried-family digests at that key",
            first.verdict == "GREEN" and ran1 == sorted(h1.POPULATION["Conformance"]) and h1.captures == 1
            and first.differential.get("stands") is False and first.differential.get("carried") == 0
