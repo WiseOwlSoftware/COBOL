@@ -2,56 +2,89 @@
  "rule-id": "1985-GR-XIII.4.8.4-1",
  "rule-digest": "0af3d17d273e",
  "read": {
-  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
-  "slice": "1985-pe1",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-015",
   "sources": {
-   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
-   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
+   "reader": "d7346682adcf26acc2e5ce6ffb810e7abd214168c3acaf4b87c9e3a1c662c975",
+   "refuter": "910fc79b487aebeaee77931166e1dfaf25b205cc58c6b71a0f3bc353a19bbf49"
   },
   "imported": {
-   "reader": "a31a094eb712b967fafefdbb254cd0dae703989b5ff93a71a465c8afe2470502",
-   "refuter": "70f2b813066ee932e7836205cfc04b837bdca9547bd704e62fef06f8c546f06e"
+   "reader": "61f4d1765485380cf4ffab53fc5a048205b3a978bfb0b16a4f80a4c9e79ad9fa",
+   "refuter": "0a4402090ac60ce7f80cbb55a8267e8e1a24fe46bd962f12d259837cbb476b04"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.8.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At 85, an I-O exception on a report file invokes a qualifying declarative only from the separately compiled program containing the failing statement (a containing or contained program may have declaratives); a separately compiled program with no qualifying declarative runs none, even when another program of the run unit has one for the same (even EXTERNAL) file.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#ChainHasGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-    "switches": "DialectLevel >= 2002 adds the SORT GR17 ProgramReturn exit filter to the EC-free __RunUse; a 1985 group takes the plain try/finally arm. It does not change which declarative is selected",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
-    "switches": "only the edition citation text of the duplicate-open-mode diagnostic (EditionCite §1985:VII.4.6.3 SR6 / §2023:14.9.49.3 SR7); binding of file-name, mode and GLOBAL is edition-free",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior over UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs (ChainHasGlobalUse, EmitRunGlobalUse), UseStatementBinder.cs, ProcedureTableBuilder.cs and the FileConnector mode views: the selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344); the two hits listed do not change selection",
+  "requirement": "At 1985 a USE AFTER STANDARD EXCEPTION declarative may stand in a containing or a contained program; it is invoked for a qualifying condition raised by a statement of its own program, a declarative of another separately compiled program in the run unit (caller or callee) is never invoked for it, and where no qualifying declarative exists (with X.5.5.4 GR1 for nested programs: own program first, then only GLOBAL ones outward) none is executed.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#UseMachinery; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ChainHasGlobalUse; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|CobolVersion|Dialect|Construct|IsCobol85 over UseStatementBinder.cs, UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs: the only edition reads are ctx.Edition.Edition.Cite/CiteFrom2002 choosing the citation text of SR diagnostics (not this GR's behaviour); UseTierEmitter's remarks record the selection tiers as edition-invariant (kb/Work PB344). Each program class carries its own __IoCheck over its own declaratives, and the outward walk (__RunGlobalUse) examines GLOBAL declaratives only; nothing crosses a separately compiled program.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf10_14 covers a report-file declarative of the program; the probe adds a separately compiled program's report file",
+  "witnesses-cover": "part: g85_bf10_14 covers only the positive half (each of containing, contained and separately compiled program invokes its own declarative); not the negative half (a containing program's non-GLOBAL declarative or another separately compiled program's declarative is not invoked; no qualifying declarative -> none) nor the OUTPUT/EXTEND open-mode forms on a report file",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u4.cob",
-    "printed": "RWMAIN: OPEN OUTPUT report file PFL twice: RWMAIN-USE-PFL 41 (file-name tier); QF twice: RWMAIN-USE-OUTPUT 41; separately compiled SEP3 OPEN OUTPUT its report file twice: STATUS 41, no declarative",
-    "expected": "a report file's exception selects only declaratives of its own separately compiled program"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-015/g85_bf10_14.cob",
+    "printed": "EXPECT: MATCH (MAIN-DECL 10 / INNER-DECL 10 / SEP-DECL 10, each followed by RESUMED)",
+    "expected": "each program's own declarative runs for its own statement (GR1)"
+   },
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-015/p2b.cob",
+    "printed": "INNER READ O001DATA / INNER RESUMED 41 / OUTER AFTER CALL 00 (no OUTER-DECL)",
+    "expected": "containing program's non-GLOBAL USE ON a GLOBAL file is not invoked for a contained program's OPEN refused 41; no qualifying declarative, none executed"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-015/p2nest.cob",
+    "printed": "error COBOL6826 at both READs: no AT END and no applicable USE (§1985:VII.4.4.3 SR2)",
+    "expected": "the container's non-GLOBAL declarative is not applicable in the contained program, so a READ there needs AT END"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-015/p2g.cob",
+    "printed": "OUTER-DECL 41 twice, INNER RESUMED 41",
+    "expected": "USE GLOBAL (1985 level-2 form) in the container is selected per X.5.5.4 GR1b"
+   },
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-015/p3sep.cob",
+    "printed": "SUB EF 41 / SUB SO 41 / MAIN AFTER CALL / MAIN-OUTPUT-DECL / MAIN OWN 41 DONE",
+    "expected": "the caller's USE ON EXTERNAL file EF and USE ON OUTPUT are not invoked for the separately compiled callee's 41s, but USE ON OUTPUT runs for the caller's own"
+   },
+   {
+    "class": "d,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-015/p4rw.cob",
+    "printed": "INNER-OUTPUT-DECL / INNER AFTER OUTPUT 41 / INNER-EXTEND-DECL / INNER AFTER EXTEND 41 / INNER2 NO DECL 41 / OUTER END",
+    "expected": "report file in contained programs: own OUTPUT and EXTEND declaratives run, the container's non-GLOBAL OUTPUT/EXTEND declaratives never; the declarative-less sibling runs none"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-015/p5ec.cob",
+    "printed": "error COBOL0877 USE AFTER EXCEPTION CONDITION requires COBOL-2002; COBOL0878 EC-I-O introduced by 2002",
+    "expected": "the later edition's Format-3 USE is refused at 1985"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.4.8.4 GR1",
     "check": "OK  §1985:XIII.4.8.4 GR1  (4.8.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:X.5.5.4 GR1",
+    "check": "OK  §1985:X.5.5.4 GR1  (║5.5.4 General Rules║)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:XIII.4.8.4 GR5",
+    "check": "OK  §1985:XIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "A report file's OPEN is a sequential OPEN and reaches the same __IoCheck. u4: RWMAIN's file-name and OUTPUT procedures run for its own report files' 41; SEP3's report file 41 runs nothing.",
+  "notes": "Selection is per program class: __IoCheck runs only the unit's own declaratives, then walks outward through __RunGlobalUse over GLOBAL ones only; a separately compiled program is a separate class with no link to the caller's declaratives. Probes covered contained/containing, separately compiled caller/callee, EXTERNAL file, GLOBAL file, OUTPUT and EXTEND phrases on a report file; all matched the text. Class a (variable length) and f (numeric bounds) do not apply to this selection rule. p2b gives the same output at --std 2023.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "p2b.cob at --std 2023: same output (no OUTER-DECL)",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -60,46 +93,10 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.8.4-1",
   "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q3.cob (run q3-003): contained RWI re-OPENs report file PFL -> container's GLOBAL USE ON PFL runs (41); re-OPEN of QFL -> no declarative (container's OUTPUT USE is not GLOBAL), status 41; same failure in RWO itself -> RWO-NONGLOBAL-OUTPUT. Reader's u4 covers the separately compiled SEP3. cite: OK  §1985:XIII.4.8.4 GR1.",
+  "classes": "b,c,e",
+  "evidence": "Probes at --std 85 under refute-c0a4-015/runs, aimed at the directions the reader did not try. r2ext-001: callee R2SUB has USE ON EXTERNAL EF and USE ON EXTEND; after return the caller's own OPEN OUTPUT/EXTEND EF 41s run no declarative (prints SUB-EF-DECL once, then MAIN AFTER 41 41 / MAIN AFTER EXT 41 41). r1inner-002: a contained program's USE GLOBAL ON GF and ON EXTEND is not invoked for the container's own 41s (GLOBAL reaches inward only). r4deep-001: three levels deep, A1's 41 skips A's non-GLOBAL OUTPUT decl and takes Outer's GLOBAL OUTPUT; A1's EXTEND 41 takes A's GLOBAL EXTEND; sibling B gets none from A's GLOBAL and none from Outer's (OUTPUT only), per X.5.5.4 GR1a-c. r6ext35-001: report file OPEN EXTEND on a missing file in a contained program gives status 35 and runs the inner USE ON RPT, not the container's non-GLOBAL USE ON EXTEND. r5obj-001: the 2002 USE AFTER EXCEPTION OBJECT is refused at 85 (COBOL0876). Re-read the edition sites: UseStatementBinder's only edition reads choose citation text; UseTierEmitter has no edition switch. cite.py: OK §1985:XIII.4.8.4 GR1; OK §1985:X.5.5.4 GR1; OK §1985:XIII.4.8.4 GR4.",
   "edition-sites-missed": [],
-  "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
-   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
-   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
-   "digest": "0f3261114490417d6f15c4dfeda0d49b55c19a5ffbea9d1319c0602422a1cbd6"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
-   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
-   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#ChainHasGlobalUse",
-   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ChainHasGlobalUse",
-   "digest": "63f86c1e10ce93fd78365b6e00a6ccf1fcaf5c46f651a2943c649a5b1d4c00a7"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse",
-   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse",
-   "digest": "2771b03cbbbdbe2fbf440f1eea3c26ef0f34359f530d9c046b5929ec6c4aa8e9"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc",
-   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
-   "digest": "59c07b9ed88f7f4f7f3e040b42abbee2ce68a35bdb7694b15867b4f223eee33f"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "digest": "5865e0ef51e699d409dbdb544f2e5b7cd6a6f55813c45c55d418f23ec5d81351"
-  }
- ]
+  "corrected": "",
+  "note": "r3gr4-001 shows that in a contained program, its own USE ON OUTPUT is chosen over the container's USE GLOBAL ON GF, which names the file. That fits X.5.5.4 GR1a if GR4 (and GR5b's 'another USE statement') is read as limited to one Procedure Division, as SR3 and SR6 are. Read across the nesting instead, the GLOBAL declarative would win. That is a question for GR4 and GR5, not for GR1's separately-compiled-program boundary."
+ }
 }

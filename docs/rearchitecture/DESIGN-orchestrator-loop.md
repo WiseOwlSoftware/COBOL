@@ -1258,7 +1258,7 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    repaired by a conflict finisher (MANDATORY-PRACTICES L12). Every dispatched wave appends its measurement to
    `<coord>/partition-measure.jsonl` (`dispatch_ledger.partition_record`: the same-file pairs run side by side, the notes a
    collision held and why, and WHAT each hold shared as data, `collided_on`, the files and `file#member`s
-   `collision_hits` found, so no reader parses a reason's prose: kb/Work PB3695), and `plan_wave.py --partition-summary` prints it per day, beside `landing_measure.py`'s
+   `inflight.waits` found, so no reader parses a reason's prose: kb/Work PB3695), and `plan_wave.py --partition-summary` prints it per day, beside `landing_measure.py`'s
    bounce causes for the conflicts. The plan_wave cases (former section 12) pin each arm.
 2. **Finishers first.** (a) A note whose newest report (by write time, then wave number, `reports.report_order`, kb/Work PB3625; header lines only) says `SPLIT` or
    `NOT STARTED`, whatever its branch's state (a `land` unit lands only `DONE` branches, so an unlanded `SPLIT` branch
@@ -1546,6 +1546,27 @@ its own, then the chain `A2` PB2110, `A3` PB2112, `A4` PB2113 (Opus, the lexer `
 (its primary file is PB2120's, another chain); `--cluster PB1754` plans PB2115, PB2116, PB2117 and PB2119 after PB2115
 (`A2`) for 0.94 points, and holds PB2118 for the owner's Mythos approval. A live run also excludes the notes whose
 branches await landing (wave 1025's), exactly as the fix lane does.
+
+### 9.2 What waits: one rule, one function (kb/Work PB4452, PB6517, PB6971; the tooling review of 2026-12-09)
+
+A shared FILE never holds work; only a shared MEMBER does. `inflight.waits(claim, running, note)` is the only producer of a
+collision wait: the hits (`owner [state]`, `file#member`) of every ACTIVE in-flight owner whose claim shares a member with `claim`,
+or None. It is asked of one note's own claim (`clusters.collision_set` of the note's primary file and its declared claim), never of
+a group of notes, and every decision about what waits reads the one view of running work, `inflight.landing_view`.
+
+- **A note is decided before any grouping.** `clusters.without_held` removes the notes that wait from the population; a cluster
+  that loses notes is rebuilt from the notes it keeps. `pack_by_cost` and `_split_by_member` take only the free notes, so no group
+  can carry a waiting note or park a free one. The planner records each parked note with its hits (`waiting`, `collided`).
+- **An unknown claim waits for nothing.** A note with no site block claims its primary file whole, and a whole file never
+  meets a member (`hold`): git merges what no member says conflicts, and a real conflict at landing is the conflict finisher's.
+- **A hold expires with its holder's activity.** An owner is active while it runs: an agent works its branch, a dispatch has no report, another account owns it. A branch the survey reads DECISION (a SPLIT report's, a review
+  finding's, an idle one) or BOUNCED (`inflight.IDLE_STATES`), and finished work (a report covers its tip), holds nothing; a group
+  that meets finished work continues it.
+- **A finisher's unit is one claim.** The branch a finisher continues is one work (its notes are never split), so the unit waits
+  on `waits(its claim)`, the claim including the branch's own diff; owners it continues are not holders.
+- **The property.** `scripts/selftests/orchestrator/inflight/test_waits.py` draws random claims and running work and checks, against
+  an oracle written from the rule: every parked note's own claim meets its holder at a member, no free note is parked, and no group
+  packed from the free notes waits.
 
 ## 10. What is built and what is not
 
@@ -2087,7 +2108,7 @@ subject's directory as case functions with its directory's batch (§16.10).
 | Module | The job it owns | What it holds (moved from `plan_wave.py` unless marked) |
 |---|---|---|
 | `reports.py` | THE fleet-report reader: a report file's name, status line, header fields, review stamp, branch and gate run; the one finished predicate and the one order; the notes a report answers | `STATUS_WORD`, `GATE_RUN`, `BRANCH`, `BRANCH_FIELD`, `REVIEW_LINE`, `WORKTREE`, `sha_field`, `HEAD`, `BASE`, `header_sha`, `REVIEW`, `FINISH_STATUSES`, `Review`, `parse_review`, `Report` (with `finished`, `gate_state`), `same_commit`, `header_lines`, `status_line`, `parse_report`, `report_order`, `load_reports`, `ledger_slug`, `answers`, `answered_notes`; and from `prune_worktrees.py` its second copy of the reader: the survey's report record `IndexedReport` (was `Report`), `report_index`, `newest_report` with its matching rule `BRANCH_MENTION` (was `BRANCH_FIELD`), and `age_minutes` (one reader, PB3077's one stamp definition) |
-| `inflight.py` | What is in flight and whether a claim meets it: worktrees, unlanded branches, the ledger's open groups, the units a diff touches, the local branches as the planner reads them, the meeting rule | `IndexPolicy`, `Claim`, `declared_sets`, `computed_file_set`, `collision_set`, `unit_meet`, `collision`, `hold`, `collision_hits`, `InFlight`, `CONTINUED_STATES`, `GONE_STATES`, `classify_inflight`, `inflight_units`, `split_patch`, `_DIFF_FILE`, `PATHSPEC_CHARS`, `inflight_file_sets`, `work_names`, `changed_files`, `_still_differs`, `_names`, `PB`, `LANDED_CLASSES`, `local_branches`, `git_branch_classifier`, `branch_carrier`, `branch_replays`, `unlanded_branch_notes` |
+| `inflight.py` | What is in flight and whether a claim meets it: worktrees, unlanded branches, the ledger's open groups, the units a diff touches, the local branches as the planner reads them, the meeting rule | `IndexPolicy`, `Claim`, `declared_sets`, `computed_file_set`, `collision_set`, `unit_meet`, `collision`, `hold`, `waits`, `InFlight`, `CONTINUED_STATES`, `IDLE_STATES`, `GONE_STATES`, `classify_inflight`, `lands_through`, `landing_view`, `inflight_units`, `split_patch`, `_DIFF_FILE`, `PATHSPEC_CHARS`, `inflight_file_sets`, `work_names`, `changed_files`, `_still_differs`, `_names`, `PB`, `LANDED_CLASSES`, `local_branches`, `git_branch_classifier`, `branch_carrier`, `branch_replays`, `unlanded_branch_notes` |
 | `clusters.py` | The plannable population: the notes (main's, a report branch's own, those a branch closes), the fix-lane clusters, the campaign view, tiers, a cluster's claim | `Note`, `note_of`, `load_notes`, `harm_weights`, `branch_lead_notes`, `closed_by_branch`, `add_closed_notes`, `BRANCH_NOTE_FILE`, `ready_notes_view`, `run_fix_clusters`, `declare_fix_lane`, `load_fix_clusters`, `FIX_CLUSTERS`, `campaign_clusters`, `lift_tiers`, `cluster_claim`, `set_claim` |
 | `groups.py` | A group: its shape, letter sequence, model, cost, predecessor instruction, requirements and rendering to `groups.json` | `Group`, `group_of_cluster`, `letters`, `attempts`, `choose_model`, `group_cost`, `landing_cost`, `replay_clause`, `half_clause`, `branch_resume`, `finisher_pred`, `continuation_pred`, `shared_rule` with the rules it declares (`RESUME_RULE`, `UNLANDED_RULE`, `LANDED_RULE`, `HALF_RULE`, `FINDINGS_ANSWER`, `DRAIN_CLAUSE`), `join_preds`, `Group.absorb`, `Group.join`, `Group.close_pred`, `title_of`, `REQUIREMENTS_HEADING`, `campaign_requirements`, `requirements_text`, `group_requirements`, `unpartitioned`, `sites_text`, `body_of`, `as_group_json` (new, kb/Work PB4419: the pred join) |
 | `once_rule.py` | THE once rule (kb/Work PB3777, PB4419): a spec states each sentence once; the sentence, the test `check_practices.py` holds a rendered spec to, and the repair a joined pred uses (an undeclared sentence stated twice is stated once) | `SENTENCE_MIN`, `sentences`, `repeated_sentences`, `without_repeats` |
@@ -2808,8 +2829,8 @@ union of whole-file claims is one group the planner's own overflow (`notes_cap`)
 `area` merge while they hold at most `wave.pack_notes_cap` notes and `wave.pack_files_cap` files (never more notes than
 `clusters.notes_cap`: the turn prediction is the diff estimate). The cap is measured like N: `landing_measure.py group`
 records each returned group's tokens by size (`group-fixes.jsonl`), and `measured_params.pack_cap` follows the size with
-the lowest median tokens per fix (one more tried when the cap in force is the best). The packing runs after the in-flight work is read, and a union running work holds is never packed beside a free one (`pack_by_cost(held=)`, review R1-3). Running work holds a group by
-`inflight.hold` (a shared member, never a shared file: kb/Work PB6517), and `make_dispatch_specs.py` refuses a group whose notes or members are in a running ledger entry
+the lowest median tokens per fix (one more tried when the cap in force is the best). The packing takes only the notes that wait for nothing: `clusters.without_held` cut the others first (section 9.2), so no group it returns holds a note. Running work holds a note by
+`inflight.hold` (a shared member, never a shared file), and `make_dispatch_specs.py` refuses a group whose notes or members are in a running ledger entry
 (`dispatch_ledger.in_flight_overlaps`; an entry a report answered is finished work the group continues; an entry older than
 `dispatch_ledger.STALE_DAYS` = 7 is pruned first).
 

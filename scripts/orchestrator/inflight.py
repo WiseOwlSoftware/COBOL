@@ -425,14 +425,6 @@ def hold(mine: Claim, theirs: Claim) -> str | None:
     return None
 
 
-def collision_hits(mine: Claim, busy: Mapping[str, Claim],
-                   rule: Callable[[Claim, Claim], str | None] = collision) -> list[tuple[str, str]]:
-    """The in-flight owners a group meets, each with what they share, as (owner, hit), by one meeting rule (`collision`,
-    or `hold` for the owners that hold a group): `mine` is the group's claim, `busy` each owner's. `hit` is a file or
-    `file#member`, never prose."""
-    return [(owner, hit) for owner, theirs in sorted(busy.items()) if (hit := rule(mine, theirs))]
-
-
 @dataclasses.dataclass
 class InFlight:
     """One owner of in-flight work as the planner's partition reads it (classify_inflight): the files
@@ -441,7 +433,7 @@ class InFlight:
     its branch (a worktree's or an unlanded branch's), the notes it works on (a dispatch's notes; a branch's newest
     report's ids and its commit subjects' ids), its lifecycle state (the branch survey's, or the dispatch's), and the
     FINISHED report that names its branch when it is finished work. A group whose claim meets a finished owner
-    CONTINUES it; one whose claim HOLDS against any other owner waits (hold)."""
+    CONTINUES it; a note or finisher whose claim shares a member with an ACTIVE owner waits (`waits`)."""
     files: set[str]
     branch: str | None = None
     notes: set[str] = dataclasses.field(default_factory=set)
@@ -453,12 +445,25 @@ class InFlight:
     def claim(self) -> Claim:
         return Claim.of(self.files, self.members)
 
+    @property
+    def active(self) -> bool:
+        """Whether this owner's work can hold anything: it is not finished work (a group meeting that is its
+        continuation) and its branch's state is not one of nobody's (IDLE_STATES)."""
+        return self.finished is None and self.state not in IDLE_STATES
+
 
 #: The planner's name for a CLEAN link of a one-file chain that the survey holds IN FLIGHT only until a later wave plans
 #: its pending overflow onto it (prune_worktrees.chain_links, Row.overflow; kb/Work PB4396): nobody works on it, and
 #: the overflow's group is its continuation. Read as running, the group would wait for the link and the link for the
 #: group, every wave.
 OVERFLOW_HELD = "IN FLIGHT (ITS OVERFLOW CONTINUES IT)"
+
+#: The branch survey's lifecycle states (prune_worktrees.lifecycle, MANDATORY-PRACTICES O10) of work NOBODY IS DOING: a
+#: DECISION branch (a SPLIT report's, a finding's, an idle or unreported one: it reads IN FLIGHT only while a live agent
+#: holds it or it was touched within `--min-age`) and a BOUNCED one (the queue removed it; a finisher works on it next). A
+#: hold expires with its holder's activity: such a branch holds no member (`waits`), and the conflict finisher repairs
+#: a real conflict at landing, or the landing's merge combines the edits.
+IDLE_STATES = ("DECISION", "BOUNCED")
 
 #: The branch survey's lifecycle states (prune_worktrees.lifecycle, MANDATORY-PRACTICES O10) of FINISHED work: a
 #: finished report covers the tip and nobody is working on it, so a group on its files continues it (merges it first).
@@ -487,11 +492,11 @@ def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports:
       - one the survey reads LANDED is dropped (its work is on main);
       - a dispatch-ledger group a report answers never reaches it (inflight_file_sets drops it at source 3, the one
         rule the landing check shares), so every dispatch owner here is DISPATCHED, NO REPORT YET;
-      - everything else is RUNNING, and a group meeting it waits: a dispatch with no report yet, a branch IN FLIGHT
-        (locked by a live agent, touched within the survey's --min-age, a dispatch's or an in-flight branch's), one
-        STOPPED or BOUNCED at its landing (its finisher works on it next), one undecided (DECISION: unlanded work no
-        session has decided, MANDATORY-PRACTICES O10; the collision names it, so the operator decides it), or a
-        detached worktree or owner the survey does not name;
+      - everything else is RUNNING, and a note whose claim shares a member with it waits (`waits`): a dispatch with no
+        report yet, a branch IN FLIGHT (locked by a live agent, touched within the survey's --min-age, a dispatch's or an
+        in-flight branch's), one STOPPED at its landing, or a detached worktree or owner the survey does not name; a
+        DECISION branch (unlanded work no session has decided, MANDATORY-PRACTICES O10) or a BOUNCED one (its finisher works
+        on it next) is in the set but IDLE (IDLE_STATES): nobody works on it, so it holds nothing;
     `branch_notes` ({branch: the note ids its commit subjects name}, unlanded_branch_notes) and each branch's newest
     report's `notes` (answered_notes, plus what an unlanded branch closes, add_closed_notes) are the branch's notes:
     plan() never defers a group for work on its OWN notes. A dispatch's `members` are the member claims its ledger
@@ -517,6 +522,41 @@ def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports:
         done = rep if state in CONTINUED_STATES and rep and rep.finished else None
         out[owner] = InFlight(set(files), branch, notes, done, state)
     return out
+
+
+def waits(claim: Claim, running: Mapping[str, InFlight], note: str = "") -> list[tuple[str, str]] | None:
+    """THE ONE PRODUCER OF A COLLISION WAIT (the owner's rule, kb/Work PB4452, PB6517, restated 2026-12-09: a shared FILE
+    never holds work, only a shared MEMBER does): the (owner, `file#member`) hits of every ACTIVE in-flight owner that
+    holds `claim` (`hold`), or None when it waits for nothing. `claim` is ONE note's own claim (the planner decides each
+    note before it groups any, plan_wave.plan_main), or a finisher's unit, the branch it continues being one work. An
+    UNKNOWN claim holds nothing: a note with no site block claims its primary file whole, and `hold` never meets a
+    whole file. An owner is skipped when it is not active (`InFlight.active`) or works `note` itself (a note is never held
+    by its own work). Nothing else decides that work waits for work that is running."""
+    hits = [(f"{o} [{x.state}]", hit) for o, x in sorted(running.items())
+            if x.active and not (note and note in x.notes) and (hit := hold(claim, x.claim))]
+    return hits or None
+
+
+def lands_through(x: InFlight, carrier: Callable[[str], str | None] | None,
+                  replay: Callable[[str], Any] | None) -> str | None:
+    """The branch whose landing takes `x`'s work to main: its carrier when a finished branch contains it, or the branch
+    that replays EVERY commit of it (branch_replays, kb/Work PB3170, PB6955)."""
+    if not x.branch:
+        return x.branch
+    if carrier and (by := carrier(x.branch)):
+        return by
+    rp = replay(x.branch) if replay else None
+    return rp.carrier if rp and rp.carrier else x.branch
+
+
+def landing_view(busy: Mapping[str, InFlight], carrier: Callable[[str], str | None] | None,
+                 replay: Callable[[str], Any] | None) -> dict[str, InFlight]:
+    """The in-flight work as the planner reads it, ONE view for every decision (a note's wait, a group's meetings): each
+    owner is the owner its work LANDS THROUGH (`lands_through`; kb/Work PB4352, PB6955), so a chain link a train merged
+    reads as the link, never as running work of its own that held the link's overflow every wave."""
+    by_branch = {x.branch: x for x in busy.values() if x.branch}
+    return {o: by_branch.get(t, x) if (t := lands_through(x, carrier, replay)) != x.branch else x
+            for o, x in busy.items()}
 
 
 _DIFF_FILE = re.compile(r"^diff --git a/(?:.+) b/(.+)$", re.M)

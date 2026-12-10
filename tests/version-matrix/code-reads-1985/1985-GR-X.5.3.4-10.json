@@ -2,50 +2,38 @@
  "rule-id": "1985-GR-X.5.3.4-10",
  "rule-digest": "d73658bdbba6",
  "read": {
-  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
-  "slice": "1985-pb6849-a",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-013",
   "sources": {
-   "reader": "77cff5dd34ac2d6304e80f26b22be292da44a411db003115a66af50ae6efc6d5",
-   "refuter": "9dbb2ee5af718d63105415421025e3de6db940b8952a5353fdf9725f87eb6340"
+   "reader": "6010badb754625eb97527b22f1e933e9cc523b7775a207c8aa5b08ef0a793ae4",
+   "refuter": "c47a4aa4199b7800bedc1f294b2b6c010133cf7289ccfb1e9d51933e15d1df22"
   },
   "imported": {
-   "reader": "ed055a6c4e6708336b667c5efcf2fbdb67de359251a0f887b6b781d223f55420",
-   "refuter": "7f13e1db7a7900c2656183370436f57f0755c9af2396352799ec50aa102c540e"
+   "reader": "48ab6c336e09724f2fc285e583c12755ee083ab8236f349c468d8198c0de896c",
+   "refuter": "ab7173c10cc9a308483935eb5772982ff026b4493a8b3bbf94794f1190eb6a11"
   }
  },
  "reader": {
   "rule-id": "1985-GR-X.5.3.4-10",
   "verdict": "CONFORMS",
-  "requirement": "At 1985, during an explicit CANCEL, and during an implicit one (a contained program cancelled with its container, GR4; the EXIT PROGRAM of an INITIAL program, X.5.4.4 GR3), an implicit CLOSE without optional phrases must be executed for each file in the open mode that is associated with an internal file connector of the cancelled program (never an EXTERNAL file, never a file not open), updating its I-O status as a CLOSE does, and no USE procedure (error or debugging) associated with those files is executed.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#InstanceForClose; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitCloseStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCancel",
+  "requirement": "An explicit CANCEL, and an implicit one (a contained program of a cancelled program, the EXIT PROGRAM of an INITIAL program), executes a plain CLOSE for every file of every organization still in an open mode whose file connector is internal to the cancelled program, updating its I-O status, leaving EXTERNAL connectors and closed files alone, and executing no USE procedure.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#InstanceForClose; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCancel",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCancel",
-    "switches": "DialectBehavior.CancelRefusesEveryActiveProgram (GR5's active-program test, passed to ProgramTable.Cancel; at 85 the active MAIN program is GR8's no-action case) and the SR citation text; neither touches the implicit CLOSE",
+    "switches": "DialectBehavior.CancelRefusesEveryActiveProgram (from 2002), passed to ProgramTable.Cancel: which active programs GR5 refuses to cancel (at 85 only a called program that has not exited; the main program is GR8's no-action case); the implicit CLOSE itself is unaffected",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep -i edition|Dialect|Year over ProgramTable.CancelNode, ProgramClassEmitter's CloseFiles block and SequentialIoEmitter.EmitImplicitClose/EmitCloseStatement: none; the implicit CLOSE is the same emitted CloseFiles at every edition",
-  "behaviour-differs-by-edition": "no for the implicit CLOSE; only GR5's active-program refusal differs (2002 refuses any active program)",
-  "witnesses-cover": "part: pb5847 and g85_f02_08 cover sequential files, the status store, a not-open file and a contained program; not an EXTERNAL file (must stay open), an INITIAL program's return, an indexed I-O file, an implicit close whose data a later reader must see, or USE FOR DEBUGGING procedures not executed",
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior over ProgramTable.cs, ProgramClassEmitter.cs (CloseFiles), OpenCloseEmitter.cs: the CloseFiles member, EmitImplicitClose and CancelNode's close consult no edition; the only edition switch on the path is GR5's active-program refusal.",
+  "behaviour-differs-by-edition": "no for the implicit CLOSE; the GR5 active-program precondition differs (85 lets the active main program be named, no action)",
+  "witnesses-cover": "part: witnesses use sequential files only; indexed and relative files, OPEN I-O and EXTEND modes, an EXTERNAL connector, an INITIAL program's implicit CANCEL and the no-USE-procedure clause are not exercised",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/cncl.cob",
-    "printed": "1 AFTER CALL GST=ZZ; 2 AFTER CANCEL GST=00; 3 MAIN OPEN MF=00, REC AAAA, REC BBBB, 4 RECORDS=2; 5 RECALL (OPEN OUTPUT 00); 6 AFTER CANCEL CNX GST=ZZ; 7 MAIN WRITE EXTERNAL XF=00; 8 MAIN CLOSE XF=00; CNI (IS INITIAL, indexed I-O) OPEN=00 both calls, 9/10 GST=00; 11 MAIN OPEN MI=00; 12 MAIN READ MI=00; CNE OPEN=35, 13 after CANCEL GST=35; 14 second CANCEL GST=35",
-    "expected": "the open sequential file closed with status 00 stored and its records readable; an EXTERNAL file left open (main WRITE 00); an INITIAL program's EXIT PROGRAM closes its indexed file; a file whose OPEN failed is not in the open mode, so no implicit CLOSE and the 35 stands; a second CANCEL is no action (GR8)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/cncld2.cob",
-    "printed": "DEBUG SF (after OPEN only); 1 AFTER CALL GST=ZZ; 2 AFTER CANCEL GST=00 with no DEBUG line; DEBUG IF1 (OPEN); 3 AFTER INITIAL EXIT GST=00 with no DEBUG line",
-    "expected": "USE FOR DEBUGGING ON file-name fires for the explicit OPEN but not for the implicit CLOSE of the CANCEL or of the INITIAL program's return (GR10 last sentence)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/cncld2.cob",
-    "printed": "the 1985-only debugging module (WITH DEBUGGING MODE, USE FOR DEBUGGING ON file-name) compiles at 85 with COBOL0903 obsolete warnings and its procedures stay silent through the implicit CLOSE",
-    "expected": "a form only 1985 has, covered by GR10's 'Any USE procedures ... are not executed'"
+    "class": "e,b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-013/p4-cancel.cob",
+    "printed": "BEFORE 23 00 00 / AFTER  00 00 00 USE 0 / EXT WRITE 00 / EXT CLOSE 00 / RECALL 23 00 00 / CANCEL2 00 00 00 / OPEN-INIT 00 / INIT1 00 / OPEN-INIT 00 / INIT2 00",
+    "expected": "indexed (I-O), relative (OUTPUT), sequential (EXTEND) files closed by CANCEL with status 00 stored over the prior 23; no USE procedure ran; EXTERNAL file still open (WRITE 00, CLOSE 00); re-CALL's OPENs succeed (not 41); second CANCEL is no action; INITIAL program's EXIT PROGRAM closes its file so the re-CALL's OPEN is 00 not 41"
    }
   ],
   "citations": [
@@ -58,15 +46,15 @@
     "check": "OK  §1985:X.5.3.4 GR4  (║5.3.4 General Rules║)  the text is in GR4"
    },
    {
-    "cite": "§1985:X.5.4.4 GR3",
-    "check": "OK  §1985:X.5.4.4 GR3  (5.4.4 General Rules)  the text is in GR3"
+    "cite": "§1985:X.5.3.4 GR7",
+    "check": "OK  §1985:X.5.3.4 GR7  (║5.3.4 General Rules║)  the text is in GR7"
    },
    {
-    "cite": "§1985:VII.4.2.4 GR4",
-    "check": "OK  §1985:VII.4.2.4 GR4  (4.2.4 General Rules)  the text is in GR4"
+    "cite": "§1985:X.5.3.4 GR8",
+    "check": "OK  §1985:X.5.3.4 GR8  (║5.3.4 General Rules║)  the text is in GR8"
    }
   ],
-  "notes": "ProgramTable.CancelNode cancels contained programs in reverse order and then calls the emitted CloseFiles, which runs EmitImplicitClose for each non-EXTERNAL, non-SD file that is open: the one CLOSE sequence with the status store and no USE hook. Every probed form matched; a failing implicit CLOSE (which could reach an error USE procedure) cannot be provoked because a CLOSE without optional phrases of an open file has no 1985 error status other than a host failure, so the error-USE half was witnessed through the debugging USE procedure instead.",
+  "notes": "CloseFiles is emitted per program over its declared non-EXTERNAL, non-SD files, each an EmitImplicitClose guarded by FileIsOpen and calling the one CLOSE sequence with useProcedures null, so no USE procedure can run; CancelNode cascades to contained programs in reverse order and EndInitialActivation does the same for an INITIAL program's return. The USE-not-executed half was verified by reading (a failing implicit CLOSE could not be forced on this host); the USE count stayed 0 across the CANCEL.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -80,7 +68,7 @@
   "rule-id": "1985-GR-X.5.3.4-10",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Forms the reader did not try, at --std 85 (refute-1985-pb6849-a/runs/rcn-001..003, rcn2-001): (1) an INITIAL program's EXIT PROGRAM (implicit CANCEL, §1985:X.5.4.4 GR3) cancels the program CONTAINED in it (GR4), whose open OUTPUT file is closed: status 00 stored, main then reads its record YYYY; (2) CANCEL of a contained program that opened its container's GLOBAL file does NOT close it (the connector is the container's, not the cancelled program's): the container's WRITE after the CANCEL gives 00; then main's CANCEL of the container closes it (GST moved ZZ before, 00 after; both records WWWW AAAA readable); (3) an OPTIONAL INPUT file not present, open with status 05 (in the open mode), is implicitly closed by CANCEL (05 -> 00) and the program's USE AFTER STANDARD ERROR procedure on that file does not run; re-CALL reopens with 05 (initial state). No 1985 CLOSE without optional phrases of an open file yields an error status, so a USE ERROR procedure cannot be provoked; the 'not executed' half is witnessed by the reader's debugging USE probe and by (3). cite.py: OK §1985:X.5.3.4 GR10 (in GR10); OK §1985:X.5.3.4 GR4 (in GR4); OK §1985:X.5.4.4 GR3 (in GR3).",
+  "evidence": "Probe E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-013/r2a-cancelrw.cob (run r2a-cancelrw-004): CANCEL of a separately compiled program holding an open report file (INITIATEd, GENERATEd, no TERMINATE), an open LINAGE file, and a contained program's open file: statuses 00 after CANCEL, re-CALL's OPENs 00 (not 41), the report line and the nested record were flushed and read back. r2b-initnest.cob (run r2b-initnest-001): EXIT PROGRAM of an INITIAL program implicitly cancels its contained program, whose open file is closed (second-call OPEN 00, WORKING-STORAGE re-initialized, QC=1). cite.py: OK §1985:X.5.3.4 GR10 'an implicit CLOSE statement without any optional phrases is executed for each file in the open mode'; OK GR4 'all programs contained within the program referenced by the CANCEL statement are also cancelled'; OK GR7 'execution of an EXIT PROGRAM statement in a called program that possesses the initial attribute'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

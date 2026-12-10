@@ -272,11 +272,11 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             .Any(s => s.receivingIdentifier().dataReference() is { } r
                 && ctx.Refs.Probe(r) is { Item.OperandPic.Category: PicCategory.Boolean });
         // The sole right-hand operand is classified and bound by the ONE reader the boolean expression's own leaf
-        // uses (ConditionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand: a category-boolean data reference, a
+        // uses (BooleanExpressionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand: a category-boolean data reference, a
         // boolean constant-name or a boolean function-identifier, each through enclosing parentheses, §2023:8.8.2; kb/Work
         // PB3565). This arm used to read an unparenthesized data reference only, so `COMPUTE B8 = FUNCTION
         // BOOLEAN-OF-INTEGER(5, 8)`, `COMPUTE B8 = (C8)` and `COMPUTE B8 = BOOLEAN-CONSTANT` were refused.
-        bool rhsBoolean = host.Cond.IsSoleBooleanOperand(expr);
+        bool rhsBoolean = host.Cond.Boolean.IsSoleBooleanOperand(expr);
         // ⛔ ONLY WHERE FORMAT 2 IS PRINTED (kb/Work PB6868): below COBOL-2002 there is no boolean COMPUTE to re-route to,
         // and a boolean receiver or operand (boolean data, a boolean function, each refused where written as a 2002
         // construct) stays in the one format the edition prints, whose own rules refuse it (§1985:VI.6.2.1 p2's numeric
@@ -285,7 +285,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         {
             // Not a sole identifier (`COMPUTE B = N + 1`): the PB68 sweep's sixth site (kb/Work PB157) — this arm
             // built the error NODE without the DIAGNOSTIC, so the statement compiled clean and threw at run time.
-            var rerouted = host.Cond.BindSoleBooleanOperand(expr) ?? RefuseNonBooleanComputeOperand(expr);
+            var rerouted = host.Cond.Boolean.BindSoleBooleanOperand(expr) ?? RefuseNonBooleanComputeOperand(expr);
             return BuildComputeBoolean(compute, rerouted);
         }
         var rhs = host.Expr.BindExpr(expr);
@@ -368,7 +368,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     + "neither a sole value operand nor a boolean operator the edition refuses: the grammar's booleanFactor "
                     + "has an alternative ComputeFormats.SoleValueOperand does not know (kb/Work PB6868)");
         }
-        var rhs = host.Cond.BindBoolExpr(boolExpr);
+        var rhs = host.Cond.Boolean.BindBoolExpr(boolExpr);
         // SR3 (§2023:14.9.8 :26575): the expression shall not consist solely of THE FIGURATIVE CONSTANT ALL
         // LITERAL — Format 6, the only construction that sets BoundBoolAll.IsAllLiteral. Figurative ZERO —
         // bare or `ALL ZERO`, whose ALL is Format 1's OPTIONAL word (§2023:8.3.3.6.2) — is a DISJOINT §2023:8.8.2

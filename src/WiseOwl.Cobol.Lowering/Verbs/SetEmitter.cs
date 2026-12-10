@@ -308,7 +308,8 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // (SetSizeCall) — the GR37 sign test and the toward-zero truncation read the value in its own domain, so a
         // fractional negative in (−1,0) still raises and 2.99999999999999999 truncates to 2, where a binary64 image
         // is 3.0 (kb/Work PB464). Mirrors the CONTINUE AFTER interval render (StatementEmitter.ContinueAfterCall,
-        // kb/Work PB1529); the emitter narrows nothing.
+        // kb/Work PB1529); the emitter narrows nothing. An amount on the scaled lane is emit-tree nodes (kb/Work PB6874).
+        if (SetNodes.TrySize(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
         var x = num.Render(s.Amount, ReceiverContext.None);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target,
             SetSizeCall(x, PlaceRenderer.Read(s.Target), s.MaxSize.ToString())));
@@ -471,7 +472,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             // ALIASED numeric variable (StoreAsImage) handed a `long` to a `string` field — `SET PK-SEVEN TO
             // TRUE` over `05 PK PIC 9(4) COMP-3` under a REDEFINES failed the whole compilation with CS1503.
             // Every one of the five is a branch InitializerFrom already had, because the VALUE clause needs it.
-            // WHICH ARM DID I FIX? The STORE. The TEST arm (ConditionRenderer.StringMembershipOperand and the numeric
+            // WHICH ARM DID I FIX? The STORE. The TEST arm (MembershipRenderer.StringMembershipOperand and the numeric
             // membership relation) already called this recipe's shared pieces, which is why a SET-then-IF
             // round-trip returned FALSE; both arms now read §2023:13.18.63's rules from the same code.</para>
             string rhs = Data.ValueImageOf(parent.Item, low);
