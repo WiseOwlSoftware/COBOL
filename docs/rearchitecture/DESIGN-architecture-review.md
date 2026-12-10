@@ -3020,7 +3020,7 @@ is COMPUTED, never listed (PB2118 Draft 8; the seventh refuter, J2, found PB2296
 naming a file that does not exist, and Draft 7's "the brief computes callers with the rewriter's dry run and
 `where.py`" was no mechanism: `where.py` maps spec clauses to files, and the brief is rendered after the check). It is
 the union of its notes' DECLARED sets plus the group's primary file (`inflight.collision_set`, the fix lane's groups
-and a campaign's alike; the primary file is claimed whole unless every note declares a site block and one names it),
+and a campaign's alike; the primary file adds the file and never a member),
 and it is a set of MEMBERS, not only of files (kb/Work PB3670, the owner's top priority of 2026-10-24: "I do not
 understand why we cannot update separate regions of code in a single source file from different groups such that a
 merge conflict doesn't occur"): a `inflight.Claim` holds each file and the members claimed in it (a C# member, a
@@ -3081,8 +3081,8 @@ committed record plus a text re-scan of every file changed since it. For PB2296 
 (Draft 8: 66; Draft 9's 73 counted prose sites), and holds every one of `DataBinder.Options`'s six users the refuter
 found outside it (`SetBinder.cs`, `InitialStateBackground.cs`, `PhysicalModel.cs`, `ConditionRenderer.cs`,
 `IntrinsicRenderer.cs`, `NumericRenderer.cs`); PB2249's holds the code-generation files that write the runtime signals
-as text. The dispatcher, `scripts/orchestrator/plan_wave.py` (`collision`, the meeting rule of grouping, and `hold`, the
-rule of a hold; for EVERY plan, the fix lane's too since kb/Work PB2807), checks it against the in-flight work,
+as text. The dispatcher, `scripts/orchestrator/plan_wave.py` (`hold`, the one meeting rule of grouping and of a hold, kb/Work
+PB6985; for EVERY plan, the fix lane's too since kb/Work PB2807), checks it against the in-flight work,
 read from sources a branch classification cannot drop (`inflight_file_sets`): every worktree's changed files, committed
 or not, and every unlanded branch's, each counted only while it still differs from `origin/main`, plus every group of
 the dispatch ledger (`<coord>/inflight-groups.json`, read through `coord.ledger_groups`) whose notes are still
@@ -3098,7 +3098,7 @@ owner through the branch survey's lifecycle state (`inflight.classify_inflight`)
 LAND or ENQUEUED is finished, and a group meeting it is planned as its CONTINUATION (its pred merges that branch
 first, no `after:`); a dispatched group with no report, and a branch IN FLIGHT, STOPPED, BOUNCED or undecided
 (DECISION) is running, and a group HOLDING against it waits, the hold named; a group's own work (the branch its pred
-continues, a dispatch or branch on its own notes) never collides. A group is HELD by running work only where a member of one matches a member of the other (`inflight.hold`, kb/Work PB4452; the owner, 2026-11-02: "Non overlapping edits to the same file typically will merge without conflict"), with the hold named as `file#member`: a file both only SHARE, or that either side claims WHOLE (no member list: a caller the member index found, a site named whole, a diff the unit reader could not read), holds nothing, and no open note reserves a file. Two claims MEET (`inflight.collision`: a file either claims whole, or a member of one that matches a member of the other, `inflight.unit_meet`, `source_units.match`; no file is exempt, kb/Work PB5110) to GROUP: within a wave, and against a FINISHED branch, where meeting on the file is what makes one step (kb/Work PB4396). Two groups on different members of one file run side by side, and git's three-way merge combines their branches. An in-flight worktree's or branch's members are the
+continues, a dispatch or branch on its own notes) never collides. A group is HELD by running work only where a member of one matches a member of the other (`inflight.hold`, kb/Work PB4452; the owner, 2026-11-02: "Non overlapping edits to the same file typically will merge without conflict"), with the hold named as `file#member`: a file both only SHARE, or that either side claims WHOLE (no member list: a caller the member index found, a site named whole, a diff the unit reader could not read), holds nothing, and no open note reserves a file. The same rule GROUPS work (kb/Work PB6985): within a wave, and against a FINISHED branch, two claims are one step only on a shared member; sharing a file is a packing preference (`clusters.pack_by_cost`). Two groups on different members of one file run side by side, and git's three-way merge combines their branches. An in-flight worktree's or branch's members are the
 units its ACTUAL diff touches in each file another claim shares (`inflight.inflight_units`, batched git reads); a
 ledger group's are the members it recorded. An EMPTY set meets NOTHING (kb/Work PB3670, superseding PB3263's "an
 unknown set meets its subsystem"): the group is named UNPARTITIONED and holds nothing, and its implementer adds the

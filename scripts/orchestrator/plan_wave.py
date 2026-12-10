@@ -1230,10 +1230,10 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     # coordination directory, which a dry run only reads. A real run records them in `cdir`.
     made = pathlib.Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="plan-wave-dry-"))) if a.dry_run else cdir
 
-    def fix_clusters(status: str, given: str | None) -> list[dict[str, Any]]:
+    def fix_clusters(status: str, given: str | None, cap: int) -> list[dict[str, Any]]:
         if given:
             return fold_unsited(json.loads(pathlib.Path(given).read_text(encoding="utf-8")), notes)["clusters"]
-        return run_fix_clusters(status, made / f"clusters-{status}.json", rules)["clusters"]
+        return run_fix_clusters(status, made / f"clusters-{status}.json", cap)["clusters"]
 
     deps, waiting, campaign, tiers, group_size = None, {}, "", {}, None
     # THE declared set of a note, one index policy for every plan: THE index of this tree
@@ -1262,13 +1262,15 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         a.authorization += (f"; this wave runs the campaign lane for the kb/Work cluster {a.cluster} that the "
                             f"orchestrator was started with (orchestrate.ps1 -Cluster, kb/Work PB2120)")
     else:
-        clusters = fix_clusters("open", a.clusters_json)
-        half_clusters = fix_clusters("half", a.half_clusters_json)
-        by_note = declare_fix_lane(clusters + half_clusters, declared, REPO / "kb" / "Work")
-        # GROUPING BY COST (kb/Work PB6357 item 2): the packing runs below, once the in-flight work is read and the notes
-        # that wait have left the population (without_held)
+        # THE GROUP SIZE OF THE FIX LANE (kb/Work PB6357 item 2, PB6985): the pack cap bounds fix_clusters' clusters and
+        # the packing alike, so no group starts past what its implementer finishes (model_rules.json `wave.pack_source`)
         pack, pack_why = measured_params.pack_cap(rules["wave"], measured_params.read(cdir / measured_params.GROUP_FILE),
                                                   notes_cap(rules))
+        clusters = fix_clusters("open", a.clusters_json, pack)
+        half_clusters = fix_clusters("half", a.half_clusters_json, pack)
+        by_note = declare_fix_lane(clusters + half_clusters, declared, REPO / "kb" / "Work")
+        # the packing runs below, once the in-flight work is read and the notes that wait have left the population
+        # (without_held)
     reports_dir = pathlib.Path(a.reports) if a.reports else coord.reports_dir(a.coord)
     reports = load_reports(reports_dir, cdir)
     if a.no_branches:

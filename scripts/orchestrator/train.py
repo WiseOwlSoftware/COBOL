@@ -697,12 +697,18 @@ def record_outcome(cdir: pathlib.Path, train_id: str, outcome: str, bisect_gates
                                         own_gates=own)
 
 
+#: The reason a member dropped because its merge conflicted begins with this (_merge_members), which record_built counts
+#: as the train's `conflicted` (landing_measure.conflicts_per_100, kb/Work PB6985).
+CONFLICT_DROP = "its merge conflicts"
+
+
 def record_built(cdir: pathlib.Path, train_id: str, n: int, merged: Sequence[Ready], dropped: dict[str, str]) -> None:
     """The train's record as it is built (landing_measure's train file: the N in force, its size, fixes, members and the
     dropped); its gate patches the outcome (`record`)."""
     import landing_measure  # noqa: PLC0415  (writes the record; imported only where a record is written)
     landing_measure.record_train(cdir, train_id, n_cap=n, size=len(merged), fixes=fixes_of(merged, cdir),
-                                 members=[m.branch for m in merged], dropped=sorted(dropped))
+                                 members=[m.branch for m in merged], dropped=sorted(dropped),
+                                 conflicted=sorted(b for b, why in dropped.items() if why.startswith(CONFLICT_DROP)))
 
 
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
@@ -765,7 +771,7 @@ def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Pa
         rc, out = git("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.branch, cwd=worktree)
         if rc:
             git("merge", "--abort", cwd=worktree)
-            dropped[m.branch] = (f"its merge conflicts ({out.splitlines()[0] if out else 'no detail'}): a finisher merges "
+            dropped[m.branch] = (f"{CONFLICT_DROP} ({out.splitlines()[0] if out else 'no detail'}): a finisher merges "
                                  "main and resolves it, then the next train")
             conflict(m, dropped[m.branch])
         else:

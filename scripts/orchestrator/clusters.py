@@ -97,7 +97,7 @@ def notes_cap(rules: Mapping[str, Any]) -> int:
     """THE GROUP SIZE (kb/Work PB4396, owner 2026-11-01 "One step per file"): the most notes one implementer holds, the
     largest n whose predicted_turns fit the turn_budget, and never fewer than one (a note is never split). Every reader
     of a group's size asks this: the planner's group formation and overflow (plan_wave.py), the cluster size handed to
-    fix_clusters.py (run_fix_clusters) and a campaign's clusters (campaign_clusters)."""
+    fix_clusters.py (run_fix_clusters, through the pack cap it bounds) and a campaign's clusters (campaign_clusters)."""
     w = rules["wave"]
     return max(1, int((turn_budget(rules) - w["turns_per_group"]) // w["turns_per_note"]))
 
@@ -247,14 +247,15 @@ def fold_unsited(raw: Mapping[str, Any], notes: Mapping[str, Note]) -> dict[str,
     return {"clusters": [*raw.get("clusters", []), *singles]}
 
 
-def run_fix_clusters(status: str, out: pathlib.Path, rules: dict[str, Any]) -> dict[str, Any]:
+def run_fix_clusters(status: str, out: pathlib.Path, cap: int) -> dict[str, Any]:
     """The fix lane's groups: fix_clusters.py --json over the fix lane's population (work.fixable, kb/Work PB4951) of the
-    notes that wait on nothing (ready_notes_view), at the planner's group size (notes_cap), written to `out`, and returned
-    with every unsited note a group of its own (fold_unsited). The ONE call of fix_clusters.py."""
+    notes that wait on nothing (ready_notes_view), at most `cap` notes a cluster (the fix lane's pack cap,
+    measured_params.pack_cap, never above notes_cap), written to `out`, and returned with every unsited note a group of
+    its own (fold_unsited). The ONE call of fix_clusters.py."""
     if not FIX_CLUSTERS.exists():
         raise SystemExit(f"⛔ {FIX_CLUSTERS} is missing: run `git submodule update --init tools/claude-skills`")
     view = ready_notes_view(status, out.with_name(f"{out.stem}-notes"))
-    subprocess.run([sys.executable, str(FIX_CLUSTERS), "--notes", str(view), "--max", str(notes_cap(rules)),
+    subprocess.run([sys.executable, str(FIX_CLUSTERS), "--notes", str(view), "--max", str(cap),
                     "--open-status", status, "--json", str(out)], cwd=REPO, check=True, capture_output=True)
     return fold_unsited(json.loads(out.read_text(encoding="utf-8")), load_notes(view, harm_weights()))
 
