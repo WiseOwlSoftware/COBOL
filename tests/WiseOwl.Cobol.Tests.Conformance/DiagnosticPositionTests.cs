@@ -142,6 +142,46 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("pb4406.cob(12,12): error"));   // the statement's own first token
     }
 
+    /// <summary>kb/Work PB6599: a floating-point literal refused for its FORM (§2023:8.3.3.3.3 SR3, an exponent of more than four
+    /// digits) is refused once. Its value is not judged again, neither against the decimal128 range of an expression operand
+    /// (<c>ExpressionBinder.CheckLiteral</c>) nor against the binary64 range of a FLOAT-LONG item's VALUE (§2023:13.18.63.3 SR2,
+    /// <c>ValueLiteralScreen</c>), so each written literal draws exactly one COBOL1661. A literal of the admitted form whose value
+    /// lies outside those ranges still draws its range refusal.</summary>
+    [Fact]
+    public void ALiteralRefusedForItsForm_IsRefusedOnce()
+    {
+        Write("pb6599.cob",
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB6599.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+            + "       01 X PIC 9(5).\n       01 F USAGE FLOAT-LONG VALUE 1.5E99999999999.\n       01 G USAGE FLOAT-LONG VALUE 1.5E+999.\n"
+            + "       PROCEDURE DIVISION.\n           MOVE 1.5E99999999999 TO X.\n           COMPUTE X = X + 2.5E+9000.\n           STOP RUN.\n");
+        var (ok, lines) = Compile("pb6599.cob");
+        Assert.False(ok);
+        Assert.Single(lines, d => d.Contains("pb6599.cob(6,") && d.Contains("COBOL1661"));    // form only
+        Assert.Single(lines, d => d.Contains("pb6599.cob(9,") && d.Contains("COBOL1661"));    // form only
+        Assert.Single(lines, d => d.Contains("pb6599.cob(7,") && d.Contains("COBOL1661") && d.Contains("binary64"));   // admitted form, VALUE range
+        Assert.Single(lines, d => d.Contains("pb6599.cob(10,") && d.Contains("COBOL1661") && d.Contains("decimal128"));   // admitted form, operand range
+    }
+
+    /// <summary>kb/Work PB6715: the FLAG-14 data-description detectors read the description a TYPE clause stands for, "as though
+    /// the data description identified by type-name-1 had been coded in place of the TYPE clause" (§2023:13.18.57.4 GR1). An item
+    /// typed by a numeric-edited typedef with VALUE ZERO is flagged VALUE-ZERO (§2023:7.3.15.4 GR4 l) like its written twin, and
+    /// neither it nor an item typed by PIC X(3) has "no specified length", so neither is flagged VALUE-FIG-CON-LENGTH (GR4 k).</summary>
+    [Fact]
+    public void FlagFourteen_ReadsTheDescriptionATypeClauseStandsFor()
+    {
+        Write("pb6715.cob",
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB6715.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+            + "       >>FLAG-14 VALUE-ZERO ON\n       >>FLAG-14 VALUE-FIG-CON-LENGTH ON\n"
+            + "       01 NE-T TYPEDEF PIC ZZ9.99.\n       01 X-T TYPEDEF PIC X(3).\n       01 W.\n"
+            + "          05 A TYPE NE-T VALUE ZERO.\n          05 B PIC ZZ9.99 VALUE ZERO.\n          05 C TYPE X-T VALUE SPACE.\n"
+            + "       PROCEDURE DIVISION.\n           DISPLAY A B C.\n           STOP RUN.\n");
+        var (ok, lines) = Compile("pb6715.cob");
+        Assert.True(ok, string.Join("\n", lines));
+        Assert.Single(lines, d => d.Contains("pb6715.cob(10,") && d.Contains("VALUE-ZERO"));
+        Assert.Single(lines, d => d.Contains("pb6715.cob(11,") && d.Contains("VALUE-ZERO"));
+        Assert.DoesNotContain(lines, d => d.Contains("VALUE-FIG-CON-LENGTH"));
+    }
+
     /// <summary>kb/Work PB4485: the 2002 Annex F.2 item 108 gate (qualified-index-name-2002) and item 16 gate
     /// (class-condition-alphabet-name-2002) report at the WRITTEN WORD they gate — the qualified index-name, the
     /// alphabet-name — never at the SEARCH / SET / PERFORM / IF statement they sit in, which carries several operands
