@@ -11,6 +11,12 @@ git's clean merge of its parents (`clean_merges_of_main_work`, over `git_merge.i
 names trains. A merge with a hand resolution, or one whose parent is a commit not on main, fails the test and stays
 UNLANDED or CHECK. The LANDED rules in the module docstring say so.
 
+Such a train has two merge bases with origin/main, its base and the member, and `classify()` measured the branch's
+added files and declared names with `git diff origin/main...<branch>`, which takes one of them by commit time. The
+merge queue's runners took the member (the fixture's commits fell in one second) and bounced the first landing. The
+added files and names are now the union over every merge base (`merge_bases`), and the fixture dates the train's base
+before its members, so a local run reads the same base the runners did.
+
 Self-test: a train branch merging a member that then lands separately (its pending entry renamed on main) reads LANDED;
 two merges with a hand resolution (an edit to an existing file, an added file) stay DECISION. The self-test verdict
 counts moved with the seven new rows. `python scripts/prune_worktrees.py --self-test` is GREEN, and on the real
