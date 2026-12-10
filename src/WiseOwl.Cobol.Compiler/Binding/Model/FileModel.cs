@@ -285,6 +285,10 @@ public sealed class FileModel
     /// <c>#N</c> — are an emit-side namespace).</summary>
     public string SelectName { get; init; } = "";
 
+    /// <summary><see cref="SelectName"/> as the declaring token wrote it, which a listing prints (<see cref="SelectName"/> is the lexer's
+    /// edition spelling, the one comparer's key); null when the word is written as it is spelled.</summary>
+    public string? WrittenName { get; init; }
+
     /// <summary>The ASSIGN clause's TO-phrase target text — literal-1's decoded value or device-name-1 (ISO
     /// §2023:12.4.5.3 GR3a; resolved to a host path at run time by <c>CobolFile.ResolveHostPath</c>. ⛔ NEVER DEFAULTED
     /// TO THE FILE-NAME: an entry with no ASSIGN clause is refused (<see cref="AssignWritten"/>, §2023:12.4.5.1 prints the

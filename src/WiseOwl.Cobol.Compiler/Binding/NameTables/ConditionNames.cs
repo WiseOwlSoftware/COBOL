@@ -32,7 +32,7 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
     /// level-number, or, for a copy a TYPE or SAME AS clause made, on the line of the entry that wrote the clause.</summary>
     internal void EnterConditionName(Condition88 cond) =>
         entries.Enter(NameClass.Condition, cond.Name,
-            NameKeys.PositionOf(cond.ClonedFrom is null ? cond.DeclaredAt : cond.Parent.ReferenceSite.DeclaredAt), cond);
+            NameKeys.PositionOf(cond.ClonedFrom is null ? cond.DeclaredAt : cond.Parent.ReferenceSite.DeclaredAt), cond, cond.WrittenName);
 
     /// <summary>Resolve a level-88 CONDITION-name in <paramref name="scope"/>: the method overlay first, else the
     /// unit's global multimap (the same §2023:8.4.6.2.1 rule-3a precedence the data-name lookup applies). A method-local
