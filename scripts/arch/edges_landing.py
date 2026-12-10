@@ -21,6 +21,11 @@ owns falls). The remedy, on the branch: record a census at the committed head (`
 ratchet, and set each named row's `uses` to the census's count (the census observer names the count; the ratchet never
 raises one).
 
+WHAT IT DOES NOT SEE. It judges the walked `pairs` only. A census `uses` can grow while they do not: a use only the
+census sees (an inferred `var`, a const, a typeof), or a pair the walk already lists that the source starts to use
+where the census counts it (PB6902's `ObjectComputerEmit -> AlphabetDef`). Only a census measures that, and this check
+runs none, so such a growth still surfaces at the next change that records a census (kb/Work PB6991, `half`).
+
 ONE REVISION FOR BOTH. Both files are read as committed (`git show <rev>:<path>`), never from a working tree.
 """
 from __future__ import annotations

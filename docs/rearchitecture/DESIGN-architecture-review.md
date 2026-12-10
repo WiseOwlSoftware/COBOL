@@ -1034,7 +1034,10 @@ product assemblies, not a source scan and not an MSBuild workspace, so it costs 
   the merged head's own tree) refuses a change whose tolerated rows gain pairs, or which adds one, while the file's
   `census` key is unchanged. A rename keeps the pair count and passes; a fall passes (the ratchet's). The remedy, on the
   branch: record a census at the committed head, run the ratchet, and set each named row's `uses` to the census's count,
-  which the census observer names; the ratchet never raises one.
+  which the census observer names; the ratchet never raises one. The check judges the walked pairs only: a census
+  `uses` that grows while the pairs do not (a use only the census sees, such as a const or a `typeof`, or a listed pair
+  the source starts to use where the census counts it) touches no edges file, and only a census measures it, so it
+  still surfaces at the next change that records one (kb/Work PB6991 stays `half` for that remainder).
 - It is seen failing once, on a planted edge, before it lands (`brent-tools:architecture-audit` Phase 3), through
   self-tests that feed the checker a synthetic edge set: a planted edge, a planted pair inside a tolerated row (growth),
   a pair with no remover, a census-only row with no remover, an unplaced namespace, a dead allowance, a vanished pair, a
