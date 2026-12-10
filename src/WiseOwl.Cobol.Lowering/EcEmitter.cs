@@ -936,11 +936,18 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         using var shell = b.Family(EmitFamily.ProgramShell);
         var obj = new PrimitiveType(Primitive.Object);
         var @int = new PrimitiveType(Primitive.Int32);
+        EmitStmt Run(int i)
+        {
+            if (self is not null) return b.Return(dispatch.RunUseNode(b, self, i, decls[i].Range, returnsAction: true));
+            var text = w.OpenStatements();
+            w.Line($"return {dispatch.RunUseCall(i, decls[i].Range)};");
+            return text.Close();
+        }
         var body = new List<EmitStmt>();
         EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClrNames,
-            "GR14 a) — object-class-name-1 entries, in the order the USE statements are specified", b, self, obj, body, w);
+            "GR14 a) — object-class-name-1 entries, in the order the USE statements are specified", b, obj, Run, body);
         EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames,
-            "GR14 b) — \"all of the USE statements in the source element are analyzed again\": the interface-name-1 entries", b, self, obj, body, w);
+            "GR14 b) — \"all of the USE statements in the source element are analyzed again\": the interface-name-1 entries", b, obj, Run, body);
         body.Add(b.Commented(b.Return(b.Constant(@int, DispatchResult.NoHandler)), "no qualifying declarative (GR14 b) tail → 14.6.13.1.5)"));
         var block = b.Block([.. body]);
         if (self is not null)
@@ -959,24 +966,17 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// NOTHING — not even its banner — so a unit whose Format-4 declaratives are all class entries carries no
     /// interface-pass scaffolding at all (MEASURED: its whole selector is the GR14 a) banner, one <c>is</c>
     /// test and the tail). Each entry's test is one type pattern per census type, joined by <c>or</c> (rule B13); the types are the object
-    /// classes and interfaces the module declares as text (<see cref="EmitModule.OoTypes"/>).</summary>
-    private void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<string>?> census, string banner,
-        EmitBuilder b, ModuleType? self, EmitType obj, List<EmitStmt> body, CodeWriter w)
+    /// classes and interfaces the module declares as text (<see cref="EmitModule.OoTypes"/>). <paramref name="run"/> returns declarative <c>i</c>'s selection, the
+    /// <c>return __RunUse(…);</c> of the selector's placement.</summary>
+    private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<string>?> census, string banner,
+        EmitBuilder b, EmitType obj, Func<int, EmitStmt> run, List<EmitStmt> body)
     {
         bool any = false;
         for (int i = 0; i < decls.Count; i++)
         {
             if (decls[i].Eo is not { } eo || census(eo) is not { } csTypes) continue;
-            EmitStmt run;
-            if (self is null)
-            {
-                var text = w.OpenStatements();
-                w.Line($"return {dispatch.RunUseCall(i, decls[i].Range)};");
-                run = text.Close();
-            }
-            else run = b.Return(dispatch.RunUseNode(b, self, i, decls[i].Range, returnsAction: true));
             EmitPattern pattern = csTypes.Select(t => (EmitPattern)b.TypePattern(new ModuleType(t))).Aggregate(b.OrPattern);
-            EmitStmt test = b.If(b.IsPattern(b.Load(b.ParamAt(0, "__obj", obj)), pattern), b.Block(run));
+            EmitStmt test = b.If(b.IsPattern(b.Load(b.ParamAt(0, "__obj", obj)), pattern), b.Block(run(i)));
             body.Add(any ? test : b.Commented(test, banner, CommentPlacement.OwnLine));
             any = true;
         }
