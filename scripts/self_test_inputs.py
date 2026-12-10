@@ -26,8 +26,22 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            non-comment lines MENTION (a token naming a tracked file or directory relative to the repository root, to the
            mentioning file's directory or to a directory above it, as `Join-Path $PSScriptRoot 'stop.ps1'` does; a
            directory only as a bare word with no `/` and no `.` beside the mentioning file, so `kb/Work` in a message
-           string never pulls in the register), followed through the PowerShell and bash scripts it reaches (a Python
-           script it runs is traced when it runs);
+           string never pulls in the register; variable NAMES are dropped first, `_without_names`, so
+           `"$ROOT/scripts/x.sh"` mentions `scripts/x.sh` and `local arch` names no directory), followed through the PowerShell and bash scripts it reaches (a Python script it
+           runs is traced when it runs) — except a script it READS AS TEXT;
+  READ AS TEXT  a script that a PowerShell or bash script only reads as data (`awk … scripts/guard-fast.sh` to check
+           its shape) or names in a message is an input as ITSELF, its content, and its own mentions are not followed:
+           it is not run, so what it would read is not read. Following it would key the NIST guard's self-test
+           (scripts/guard-verify.sh) on all of scripts/selftests through the guard script it greps, and re-run that
+           long self-test on every branch that edits any self-test. Whether a mention is run or read is DECLARED, never guessed — `# SELF-TEST-TEXT:
+           <script> …` on a header line of the mentioning script (`Deriver.text_only`) — and the declaration is CHECKED
+           against that script's code each time the inputs are derived: it must name a tracked PowerShell or bash
+           script the code mentions, and every simple command that mentions it (a logical line split at pipes,
+           separators, groupings and command substitutions, `_segments`) must be a TEXT_COMMANDS command (awk, grep,
+           sed, cat, echo, Get-Content, Select-String …) holding it as an operand, with no `system(`, `getline` or sed
+           `e` that could run a command. A sourced, executed, assigned or invoked mention fails the derivation (the
+           runner records no PASS), so the rule can only narrow a key where the code proves nothing is run. An
+           undeclared mention stays followed: a missed re-run is a silent wrong GREEN, a wide key only a slow gate;
   GIT      a `git` child a traced process runs inside the repository reads what `git_reads` says, by the DECLARED
            GRAMMAR of its subcommand (GIT_GRAMMAR: its options, which of them take a value, what its arguments are):
            nothing for git's configuration (`config`'s read modes, `remote get-url <name>`) or a location query
@@ -99,7 +113,27 @@ RUNNER = ("scripts/self_tests.py", "scripts/self_test_inputs.py", "scripts/self_
 #: Scripts whose own reads the tracer cannot see: their mentions are followed (`Deriver.static`).
 UNTRACED_SCRIPTS = (".ps1", ".psm1", ".sh")
 READS_RE = re.compile(r"^#\s*SELF-TEST-READS:\s*(\S.*?)\s*$", re.MULTILINE)
+#: `# SELF-TEST-TEXT: <script> …` on a header line of a PowerShell or bash script: the scripts it reads as text or
+#: names in a message, and never runs.
+TEXT_RE = re.compile(r"^#\s*SELF-TEST-TEXT:\s*(\S.*?)\s*$", re.MULTILINE)
 TOKEN_RE = re.compile(r"[\w.\-/\\]+")
+#: A variable reference (`$ROOT`, `${X:-`, `$env`, `$PSScriptRoot`): dropped before tokens are taken, so
+#: `"$ROOT/scripts/x.sh"` mentions `scripts/x.sh` rather than the unresolvable `ROOT/scripts/x.sh`.
+VAR_RE = re.compile(r"\$\{?[A-Za-z_]\w*(?::?[-=+?])?")
+#: The target of an assignment (`arch=x64`, `x+=1`, `--flag=value`), and a bash declaration of variables.
+ASSIGNED_RE = re.compile(r"\b[A-Za-z_]\w*(?=\+?=[^=])")
+DECLARATION_RE = re.compile(r"\s*(?:local|declare|typeset|readonly|export)\s")
+#: The commands a SELF-TEST-TEXT script may stand as an operand of: each reads a file as data, or prints its name as
+#: words, and runs none.
+TEXT_COMMANDS = frozenset({"awk", "gawk", "grep", "egrep", "fgrep", "sed", "cat", "head", "tail", "wc", "diff", "cmp",
+                           "comm", "sort", "cut", "sha256sum", "echo", "printf", "Get-Content", "gc", "Select-String",
+                           "sls", "Get-FileHash", "Write-Host", "Write-Output"})
+#: Words that precede a command without being one (`if grep -q …`).
+SHELL_PREFIXES = frozenset({"if", "then", "else", "elif", "do", "while", "until", "!", "time"})
+#: What lets a reader run a command after all — awk's `system(` or a `getline` from a command, a lone `e` in a sed
+#: command (its execute command or flag; `-e` matches too, refused rather than parsed): a segment holding one is never
+#: a text read.
+READER_RUNS_RE = re.compile(r"system\s*\(|getline|\bsed\b[^|;]*\be\b")
 #: The environment the tracer reads: where its records go, and the repository whose reads it records.
 TRACE_ENV = "COBOL_SELF_TEST_TRACE"
 TRACE_ROOT_ENV = "COBOL_SELF_TEST_TRACE_ROOT"
@@ -448,10 +482,84 @@ def _code(line: str) -> str:
     return line
 
 
+def _without_names(code: str) -> str:
+    """A code line without the variable NAMES it holds, which are words and never paths: its variable references
+    (VAR_RE), the target of an assignment (`arch=x64`, `--flag=`), and every word of a bash declaration
+    (`local os arch ext`) but its assigned values."""
+    code = VAR_RE.sub(" ", code)
+    if DECLARATION_RE.match(code):
+        code = " ".join(re.findall(r"=(\S*)", code))
+    return ASSIGNED_RE.sub(" ", code)
+
+
 def _script_tokens(text: str) -> set[str]:
-    """The tokens of a PowerShell or bash script's CODE: block comments (`<# … #>`) and line comments dropped."""
+    """The tokens of a PowerShell or bash script's CODE: block comments (`<# … #>`), line comments and variable
+    names (`_without_names`) dropped."""
     text = PS_BLOCK_COMMENT_RE.sub("", text)
-    return {t for line in text.splitlines() for t in TOKEN_RE.findall(_code(line))}
+    return {t for line in text.splitlines() for t in TOKEN_RE.findall(_without_names(_code(line)))}
+
+
+def _logical_lines(text: str) -> list[tuple[int, str]]:
+    """(first line number, code) of each logical line of a PowerShell or bash script: comments dropped as
+    `_script_tokens` drops them, a line ending in `\\` (bash) or a backtick (PowerShell) joined to the next."""
+    text = PS_BLOCK_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    out: list[tuple[int, str]] = []
+    pending, start = "", 0
+    for n, line in enumerate(text.splitlines(), 1):
+        code = _code(line).rstrip()
+        if not pending:
+            start = n
+        if code.endswith(("\\", "`")):
+            pending += code[:-1] + " "
+            continue
+        out.append((start, pending + code))
+        pending = ""
+    if pending:
+        out.append((start, pending))
+    return out
+
+
+def _segments(line: str) -> list[str]:
+    """The simple commands of one logical line: split at `|`, `;`, `&&`, `||`, `&`, parentheses and braces outside
+    quotes, and at a command substitution (`$(`, a backtick) anywhere but inside single quotes — so the command a
+    double-quoted `"$(bash x.sh)"` runs is a segment of its own."""
+    segs, cur, quote, i = [], [], None, 0
+    while i < len(line):
+        c = line[i]
+        if quote == "'":
+            cur.append(c)
+            if c == "'":
+                quote = None
+        elif c == "`" or line.startswith("$(", i):
+            segs.append("".join(cur))
+            cur = []
+            i += 2 if c == "$" else 1
+            continue
+        elif quote == '"':
+            cur.append(c)
+            if c == '"':
+                quote = None
+        elif c in "'\"":
+            quote = c
+            cur.append(c)
+        elif c in "|;&(){}":
+            segs.append("".join(cur))
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    segs.append("".join(cur))
+    return [s for s in (s.strip() for s in segs) if s]
+
+
+def _command_word(segment: str) -> str:
+    """The command a simple command runs: its first word past SHELL_PREFIXES and `NAME=value` assignments."""
+    for word in segment.split():
+        w = word.strip("'\"")
+        if w in SHELL_PREFIXES or re.fullmatch(r"[A-Za-z_]\w*=\S*", word):
+            continue
+        return w
+    return ""
 
 
 class Deriver:
@@ -460,6 +568,7 @@ class Deriver:
     def __init__(self, tree: Tree, header_lines: int):
         self.tree, self.header_lines = tree, header_lines
         self._mentions: dict[str, tuple[set[str], set[str]]] = {}
+        self._text_only: dict[str, set[str]] = {}
 
     def resolve(self, token: str, here: str, declared: bool = False) -> tuple[set[str], set[str]]:
         """The tracked files and directories one token names (module docstring, STATIC). A MENTIONED directory counts
@@ -503,9 +612,49 @@ class Deriver:
             self._mentions[rel] = (files, dirs)
         return self._mentions[rel]
 
+    def text_only(self, rel: str) -> set[str]:
+        """The scripts PowerShell or bash script `rel` declares it reads as text and never runs (`# SELF-TEST-TEXT:` on
+        a header line), each CHECKED against its code (module docstring, READ AS TEXT): a ValueError unless the declaration
+        names a tracked PowerShell or bash script that `rel` mentions, and every simple command of `rel` that mentions
+        it is a TEXT_COMMANDS command holding it as an operand. A declaration the code does not bear out fails the
+        derivation: a mention that may RUN the script is never a text read."""
+        if rel in self._text_only:
+            return self._text_only[rel]
+        try:
+            text = (self.tree.repo / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            text = ""
+        declared: set[str] = set()
+        for token in (p for m in TEXT_RE.finditer("\n".join(text.splitlines()[:self.header_lines]))
+                      for p in m.group(1).split()):
+            files, _ = self.resolve(token, "")
+            if len(files) != 1 or not next(iter(files)).endswith(UNTRACED_SCRIPTS):
+                raise ValueError(f"{rel}: `SELF-TEST-TEXT: {token}` names no tracked PowerShell or bash script")
+            declared |= files
+        stale = declared - self.mentions(rel)[0]
+        if stale:
+            raise ValueError(f"{rel}: `SELF-TEST-TEXT` names {', '.join(sorted(stale))}, which its code never mentions")
+        here = posixpath.dirname(rel)
+        for n, line in _logical_lines(text) if declared else ():
+            for seg in _segments(line):
+                words = seg.split()
+                command = _command_word(seg)
+                at = next(i for i, w in enumerate(words) if w.strip("'\"") == command) if command else len(words)
+                for i, word in enumerate(words):
+                    hit = {f for t in TOKEN_RE.findall(VAR_RE.sub(" ", word))
+                           for f in self.resolve(t, here)[0]} & declared
+                    if hit and (i <= at or command not in TEXT_COMMANDS or READER_RUNS_RE.search(seg)):
+                        raise ValueError(
+                            f"{rel}:{n}: `SELF-TEST-TEXT` declares {', '.join(sorted(hit))} read as text, but this "
+                            f"line may run it (`{seg.strip()[:80]}`): only an operand of a command in TEXT_COMMANDS "
+                            f"(scripts/self_test_inputs.py) is a text read")
+        self._text_only[rel] = declared
+        return declared
+
     def closure(self, test: str) -> set[str]:
         """Every tracked file `static` reaches, a static directory's files included: what a script self-test may RUN
-        that no Python tracer sees (the clock proof uses it to find the clock reads of the scripts it runs)."""
+        that no Python tracer sees, with the scripts it reads as text (the clock proof uses it to find the clock reads of
+        the scripts it runs)."""
         files, dirs = self.static(test)
         return files.union(*(self.tree.under(d) for d in dirs))
 
@@ -524,10 +673,11 @@ class Deriver:
         if test.endswith(UNTRACED_SCRIPTS):
             queue, seen = [test], {test}
             while queue:
-                f, d = self.mentions(queue.pop())
+                script = queue.pop()
+                f, d = self.mentions(script)
                 files |= f
                 dirs |= d
-                for p in f - seen:
+                for p in f - seen - self.text_only(script):
                     seen.add(p)
                     if p.endswith(UNTRACED_SCRIPTS):
                         queue.append(p)
@@ -1058,6 +1208,24 @@ def self_test() -> int:
             "scripts/o/nspkg/sub.py": "",   # a namespace package: no __init__
             "docs/ignored.md": "x\n",
             "kb/Work/n.md": "x\n",
+            # READ AS TEXT: b.sh mentions the directory `fixtures`; read_a.sh only reads b.sh, run_a.sh runs it
+            "scripts/t/b.sh": "ls fixtures\n",
+            "scripts/t/fixtures/x.txt": "x\n",
+            "scripts/t/read_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\nif grep -q x \"$ROOT/scripts/t/b.sh\"; "
+                                   "then echo 'see scripts/t/b.sh'; fi\nawk '/x/ { print FILENAME }' \\\n"
+                                   "    scripts/t/b.sh > \"$d/out.txt\" 2>&1\n",
+            "scripts/t/run_a.sh": "#!/bin/bash\nbash \"$ROOT/scripts/t/b.sh\"\n",
+            "scripts/t/both_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ngrep x scripts/t/b.sh\n"
+                                   ". scripts/t/c.sh\n",
+            "scripts/t/c.sh": ". scripts/t/b.sh\n",
+            "scripts/t/names.sh": "#!/bin/bash\nlocal os fixtures ext\nfixtures=x64\necho \"${fixtures/a/b}\"\n",
+            "scripts/t/sourced_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ngrep x scripts/t/b.sh\n"
+                                     ". \"$ROOT/scripts/t/b.sh\"\n",
+            "scripts/t/subst_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ngrep x \"$(bash scripts/t/b.sh)\"\n",
+            "scripts/t/assign_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\nf=scripts/t/b.sh\n",
+            "scripts/t/awk_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\nawk '{ system($0) }' scripts/t/b.sh\n",
+            "scripts/t/stale_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\necho hi\n",
+            "scripts/t/data_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/fixtures/x.txt\ncat scripts/t/fixtures/x.txt\n",
         }
         for rel, text in planted.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1081,6 +1249,30 @@ def self_test() -> int:
         except ValueError as e:
             check("arm: a declared read that names nothing tracked is an error, never an empty set",
                   "no/such/path" in str(e), True)
+        files, dirs = deriver.static("scripts/t/read_a.sh")
+        check("arm: READ AS TEXT - a script a self-test only reads (grep, awk over a continued line) or names in a "
+              "message is an input as itself, and the directory IT mentions is not",
+              (sorted(files), sorted(dirs)), (["scripts/t/b.sh", "scripts/t/read_a.sh"], []))
+        check("arm: READ AS TEXT - a script a self-test RUNS (`bash \"$ROOT/...\"`, a variable-led path) contributes "
+              "what it mentions", deriver.static("scripts/t/run_a.sh"),
+              ({"scripts/t/b.sh", "scripts/t/run_a.sh"}, {"scripts/t/fixtures"}))
+        check("arm: a variable NAME is never a mentioned directory - declared, assigned or referenced",
+              deriver.static("scripts/t/names.sh"), ({"scripts/t/names.sh"}, set()))
+        check("arm: READ AS TEXT - a script read here but run through another script it runs is followed",
+              deriver.static("scripts/t/both_a.sh")[1], {"scripts/t/fixtures"})
+        for name, planted_test, says in (("sourced", "scripts/t/sourced_a.sh", "sourced_a.sh:4"),
+                                         ("run in a command substitution inside quotes", "scripts/t/subst_a.sh",
+                                          "subst_a.sh:3"),
+                                         ("assigned", "scripts/t/assign_a.sh", "assign_a.sh:3"),
+                                         ("read by an awk that can run a command", "scripts/t/awk_a.sh", "awk_a.sh:3"),
+                                         ("never mentioned", "scripts/t/stale_a.sh", "never mentions"),
+                                         ("not a script", "scripts/t/data_a.sh", "no tracked PowerShell or bash")):
+            try:
+                got = Deriver(tree, 5).static(planted_test)
+            except ValueError as e:
+                got = says in str(e) or str(e)
+            check(f"arm: READ AS TEXT - a declaration whose script is {name} fails the derivation, never narrows it",
+                  got, True)
         check("arm: a compiled module counts as its source, and a path inside a submodule as its gitlink",
               (tree.owner("scripts/o/__pycache__/runner.cpython-314.pyc"), tree.owner("tools/sub/skills/x.py")),
               ("scripts/o/runner.py", "tools/sub"))

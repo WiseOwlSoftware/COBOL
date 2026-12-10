@@ -1336,7 +1336,16 @@ the content of everything it read, in ONE store shared by every checkout of the 
   exactly, an `__init__` file as the file system finds it;
 - **static** — what no audit hook sees: the self-test's own file, the runner itself (`self_tests.py`, `self_test_inputs.py`),
   `# SELF-TEST-READS: <path> …` header declarations, and for a PowerShell or bash self-test the closure over the files its
-  CODE mentions (comments dropped);
+  CODE mentions (comments and variable names dropped: `"$ROOT/scripts/x.sh"` mentions `scripts/x.sh`, `local arch`
+  names no directory), followed through every PowerShell or bash script it may RUN. A script it only READS AS TEXT (an
+  operand of awk, grep, sed, cat, echo, Get-Content …) or names in a message is an input as itself, and its own mentions
+  are not followed: what it would read is not read. Which mentions are text is DECLARED by the mentioning script,
+  `# SELF-TEST-TEXT: <script> …` on a header line, and CHECKED against its code every time the inputs are derived
+  (`Deriver.text_only`): a declared script that is sourced, executed, assigned or invoked, or read by a command that
+  can run one (`system(`, `getline`, sed's `e`), fails the derivation, so the runner records no PASS. An undeclared
+  mention stays followed: a key too wide costs a re-run, a key too narrow a wrong GREEN. `scripts/guard-verify.sh`
+  declares `scripts/guard-fast.sh`, which it greps for a process substitution, and so is not keyed on
+  `scripts/selftests`, which only guard-fast.sh runs;
 - **git** — a `git` command a traced process runs inside the repository reads what `git_reads` says, by the DECLARED
   GRAMMAR of its subcommand (`GIT_GRAMMAR`: its options, which of them take a value, what its arguments are; declared:
   `ls-files`, `rev-parse`, `log`, `grep`, `config`'s READ modes and `remote get-url <name>`): nothing for git's
