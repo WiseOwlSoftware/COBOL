@@ -8,6 +8,9 @@ wave and run numbers, review round ids, past-tense phrasing, and ids of defect o
     python scripts/comment_history.py scan [PATH ...]        every violation, file:line: what (exit 1 when any)
     python scripts/comment_history.py count [PATH ...]       violations per file, worst first
     python scripts/comment_history.py same REF [PATH ...]    each changed file differs from REF in comments only (exit 1 if not)
+    python scripts/comment_history.py added [--rev REV] [--base BASE] [PATH ...]
+                                                             the violations on the comment lines REV adds or changes since its
+                                                             merge-base with BASE (defaults HEAD, origin/main); exit 1 when any
     python scripts/comment_history.py strip [PATH ...]       remove parenthetical id lists from comments, comment-only
 
 PATHs default to scripts/, src/ and tests/. Files: .py, .cs, .ps1, .psm1, .js, .sh."""
@@ -137,12 +140,14 @@ def comment_lines(path: pathlib.Path, text: str) -> list[tuple[int, str]]:
     return out
 
 
-def violations(path: pathlib.Path) -> list[tuple[int, str, str]]:
-    """(line, what, the matched text) of every history mark in the file's comments."""
-    try:
-        text = path.read_text(encoding="utf-8")
-    except (UnicodeDecodeError, OSError):
-        return []
+def violations(path: pathlib.Path, text: str | None = None) -> list[tuple[int, str, str]]:
+    """(line, what, the matched text) of every history mark in the file's comments; `text` is the file's content when it
+    is not the working copy's (a committed revision)."""
+    if text is None:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            return []
     found = []
     open_quote, last = False, None
     for n, line in comment_lines(path, text):
@@ -319,10 +324,73 @@ def strip(paths: list[str]) -> int:
     return 0
 
 
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
+SKIPPED_PARTS = ("bin", "obj", "node_modules", "__pycache__")
+
+
+def _git(*args: str) -> bytes:
+    done = subprocess.run(["git", *args], cwd=REPO, capture_output=True)
+    if done.returncode != 0:
+        raise SystemExit(f"comment_history: git {' '.join(args)} failed: {done.stderr.decode('utf-8', 'replace').strip()}")
+    return done.stdout
+
+
+def added_lines(base: str, rev: str, paths: list[str]) -> dict[str, set[int]]:
+    """The line numbers, at REV, that REV adds or changes since its merge-base with BASE, per file (a deleted file has none)."""
+    fork = _git("merge-base", base, rev).decode().strip()
+    diff = _git("diff", "-U0", "--no-renames", "--diff-filter=AM", fork, rev, "--", *(paths or DEFAULT_ROOTS)).decode(
+        "utf-8", "replace")
+    out: dict[str, set[int]] = {}
+    for block in re.split(r"^diff --git ", diff, flags=re.M)[1:]:
+        head = re.search(r"^\+\+\+ b/(.+)$", block, re.M)
+        if head is None:
+            continue
+        name = head.group(1).rstrip("\r")
+        for m in HUNK.finditer(block):
+            start, count = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
+            out.setdefault(name, set()).update(range(start, start + count))
+    return out
+
+
+def added(base: str, rev: str, paths: list[str]) -> int:
+    """THE LANDING RATCHET (kb/Work PB6973): a history mark on a comment line the change adds or changes is a violation; a
+    mark on a line it leaves alone is not, so a file that already carries marks is no blocker. The text judged is REV's
+    committed text, never the working copy. A comment the change moves or rewords is an added line, so it is judged
+    afresh."""
+    bad = checked = 0
+    for name, lines in sorted(added_lines(base, rev, paths).items()):
+        p = REPO / name
+        if p.suffix not in SUFFIXES or any(part in SKIPPED_PARTS for part in p.parts):
+            continue
+        text = _git("show", f"{rev}:{name}").decode("utf-8", "replace")
+        if GENERATED_MARK.search("\n".join(text.split("\n")[:5])) or p.name.endswith((".g.cs", ".Designer.cs")) \
+                or ".generated." in p.name:
+            continue
+        checked += 1
+        for n, what, hit in violations(p, text):
+            if n in lines:
+                print(f"{name}:{n}: {what}: {hit}")
+                bad += 1
+    print(f"=== COMMENT HISTORY ADDED: {'GREEN' if not bad else 'RED'} — {bad} mark(s) on lines {rev} adds or changes in "
+          f"{checked} file(s) since its merge-base with {base} (kb/Work PB6973) ===")
+    return 1 if bad else 0
+
+
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("scan", "count", "same", "strip"):
+    if not argv or argv[0] not in ("scan", "count", "same", "strip", "added"):
         print(__doc__); return 2
     cmd, rest = argv[0], argv[1:]
+    if cmd == "added":
+        opts = {"--rev": "HEAD", "--base": "origin/main"}
+        paths: list[str] = []
+        while rest:
+            if rest[0] in opts and len(rest) > 1:
+                opts[rest[0]], rest = rest[1], rest[2:]
+            elif rest[0].startswith("--"):
+                print(__doc__); return 2
+            else:
+                paths, rest = [*paths, rest[0]], rest[1:]
+        return added(opts["--base"], opts["--rev"], paths)
     if cmd == "same":
         return same(rest[0], rest[1:])
     if cmd == "strip":

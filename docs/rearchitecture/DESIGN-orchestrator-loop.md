@@ -2961,7 +2961,7 @@ them, and the audits run again. A red no member's path explains (main's own, a p
 its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
 inputs changed since its newest PASS and its traceback, none of which says which member broke it (branch review R1-1 of the
 PB6401 train). The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the
-gate's base; PB6401's addendum from PB6501 item 4), so READY and the pre-check see what `enqueue.py land` would refuse. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
+gate's base; PB6401's addendum from PB6501 item 4), and so are the edges and comment-history checks (`EDGES LANDING`, `COMMENT HISTORY ADDED`), so READY and the pre-check see what `enqueue.py land` would refuse. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
 HEAD (the build's head stays as `built`) and lists the commits made on the train after its build: a report whose HEAD is the
 build's while fixes sit on the train describes no commit of the tip, and the survey held such trains IN FLIGHT, unseen by the
 review lane (trains 20261129T010941Z and 20261129T013226Z).
