@@ -73,7 +73,7 @@ public sealed partial class SpecialNamesBinder
         string name = cd.cobolWord(0).GetText();
         _host.Words.DeclareUserWord(name, UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel
         bool national = ForPhraseIsNational(cd.specialNamesForPhrase(), cd.misplacedSpecialNamesForPhrase());
-        // The IN phrase (ISO §2023:12.3.7.4 GR12 a): a NUMERIC literal is the ordinal of a character
+        // The IN phrase (ISO §2023:12.3.7.4 GR12a: a NUMERIC literal is the ordinal of a character
         // within the character set referenced by alphabet-name-4 — not the native set. SR17 d (a LOCALE alphabet)
         // and an undeclared name refuse through the ONE resolver; the clause then binds no class (its references
         // stay loud) rather than silently reverting to native ordinals.

@@ -510,7 +510,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         // §2023:15.3 + §2023:14.6.13.1.6 — EC-ARGUMENT-FUNCTION is FATAL under enabled checking: the run terminates.
         var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program("01 R PIC X(10).",
             ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION BASECONVERT(\"  FF\", 16, 10) TO R.\n    DISPLAY R."));
-        Assert.False(ok, "a leading space in argument-1 violates §2023:15.12.3 r2 and must be fatal under checking");
+        Assert.False(ok, "a leading space in argument-1 violates §2023:15.12.3 AR2 and must be fatal under checking");
         Assert.Contains("EC-ARGUMENT-FUNCTION", detail);
     }
 

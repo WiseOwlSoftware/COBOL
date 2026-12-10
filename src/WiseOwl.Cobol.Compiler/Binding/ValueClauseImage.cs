@@ -31,7 +31,7 @@ internal static class ValueClauseImage
     /// (<c>ConditionValueRecipeDriftTests</c> names every reader).</remarks>
     internal static string? EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)
     {
-        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the DESCRIBING unit's mode (§2023:12.3.7.4 GR14 b)
+        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the DESCRIBING unit's mode (§2023:12.3.7.4 GR14b
         // A format-2 (LOCALE) item has NO compile-time image (the locale is runtime data) — the callers carry
         // their own runtime arm (<c>CobolLocaleEdit</c>, composed at run time); returning null here keeps the EditMask derefs
         // below unreachable for it.
