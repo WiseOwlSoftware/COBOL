@@ -730,7 +730,7 @@ public enum DialectBehavior
     /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
     /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
     /// time, so below 2014 the statement is accepted and binds as that named raise (kb/Work PB5716). The consumer is
-    /// <c>EcBinder.RaisingObjectMismatch</c>.</summary>
+    /// <c>RaisingBinder.RaisingObjectMismatch</c>.</summary>
     ActiveClassRaisingAgreesOnFactory = 79,
     /// <summary>ISO/IEC 1989:2014 §2014:14.9.35.3 GR2a.1 and GR4a — SET of an index-name to an occurrence number, or UP / DOWN BY,
     /// outside the table. From 2014 the only range is the implementor index range of §2014:13.18.38.3 GR2 (EC-RANGE-INDEX), and
