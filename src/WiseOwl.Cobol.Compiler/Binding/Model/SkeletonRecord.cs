@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ EVERY COMPILE-TIME INPUT THAT CHANGES WHAT A SKELETON'S SOURCE MEANS (ISO §2023:9.3.12: an expansion "is treated in all
+/// ⛔ EVERY COMPILE-TIME INPUT THAT CHANGES WHAT A CARRIED DEFINITION'S SOURCE MEANS (<see cref="CarriedDefinition"/>; ISO §2023:9.3.12: an expansion "is treated in all
 /// respects the same as if it were a class that is not a parameterized class"; DESIGN-external-repository §6.1, §10.5).
 /// A parameterized definition published to the external repository is expanded by a compilation that was not the one
 /// it was written for, so the expansion is made under THIS state, not the expanding compilation's: the importer re-lexes the

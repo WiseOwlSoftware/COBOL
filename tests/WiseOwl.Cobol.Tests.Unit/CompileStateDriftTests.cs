@@ -150,7 +150,7 @@ public sealed class CompileStateDriftTests
     }
 
     /// <summary>A class definition's own ENVIRONMENT DIVISION is part of its carried text, not of its <see cref="CompileState"/>
-    /// (review amendment R4 a, kb/Work PB6969): its SPECIAL-NAMES (DECIMAL-POINT IS COMMA, CURRENCY SIGN) and REPOSITORY paragraphs are
+    /// (docs/OO_DESIGN.md, "A copy of an imported class", amendment R4 a): its SPECIAL-NAMES (DECIMAL-POINT IS COMMA, CURRENCY SIGN) and REPOSITORY paragraphs are
     /// on-channel tokens of the definition, so the text <c>SkeletonText</c> takes from a class that is not parameterized, re-parsed
     /// alone under the recorded edition, is the tree the defining group read, the comma-decimal literal and the currency PICTURE
     /// included.</summary>
