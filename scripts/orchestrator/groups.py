@@ -31,12 +31,12 @@ if TYPE_CHECKING:
     from prune_worktrees import Replay  # noqa: E402  (a type only: the survey's replay record, finisher_pred's input)
 
 def continuation_pred(reps: list[Report], shared: dict[str, list[str]]) -> str:
-    """The pred of a group planned ONTO finished branches whose files it meets (PB4396, one step per
-    file): merge each first (finisher_pred's merge rule: never a rebase, never a cherry-pick), so the work on those files
+    """The pred of a group planned ONTO finished branches it shares a member with (inflight.hold; kb/Work PB4396, PB6985):
+    merge each first (finisher_pred's merge rule: never a rebase, never a cherry-pick), so the work on those files
     is one line of history, orient from each report, and land ONCE: the dispatch ledger records the branches the group
     continues, and the branch survey holds each of them IN FLIGHT until the continuation lands it
     (prune_worktrees.chain_links). `shared` is {branch: the files the group shares}."""
-    return ("CONTINUATION (one step per file, kb/Work PB4396; the file-set partition, PB2807): " + "; ".join(
+    return ("CONTINUATION (one step per member, kb/Work PB4396, PB6985; the partition, PB2807): " + "; ".join(
         f"{r.slug} ({r.lead}) finished on branch {r.branch} (worktree {r.worktree or 'removed'}, head {r.head or '?'}), "
         f"which changes {', '.join(shared.get(r.branch or '', [])[:3])}" for r in reps)
         + ". Your work is planned ONTO those branches: before touching code, merge each of them into yours with `git merge <branch>` (never a rebase, never a cherry-pick), "
@@ -63,7 +63,7 @@ class Group:
     members: dict[str, list[str]] = dataclasses.field(default_factory=dict)   # {file: the members it changes there}
     tier: int | None = None        # campaign: the lowest tier of the clusters it holds (the placement order, PB3638)
     link: int = 0                  # its place in its DEPENDENCY chain: 0 heads it (wave.links_per_chain, PB3638)
-    overflow: list[str] = dataclasses.field(default_factory=list)   # the notes of its file family it cannot hold: a
+    overflow: list[str] = dataclasses.field(default_factory=list)   # the notes sharing its members it cannot hold: a
     #   later wave plans them ONTO its branch, and the chain lands once, with its last link (kb/Work PB4396)
     joins: dict[str, tuple[Report, list[str]]] = dataclasses.field(default_factory=dict)   # {branch: (its finished
     #   report, the files it shares with the group)}: the finished branches the group is planned ONTO. The planner
@@ -78,7 +78,7 @@ class Group:
             self.continues.append(branch)
 
     def absorb(self, other: "Group") -> None:
-        """Take `other`'s work into this group (kb/Work PB4396, one step per file): its notes after this group's, its
+        """Take `other`'s work into this group (kb/Work PB4396): its notes after this group's, its
         claim, its instruction (join_preds), the branches it continues and joins and its tier; a finisher's work makes
         this a finisher."""
         self.notes += [i for i in other.notes if i not in self.notes]
@@ -421,7 +421,7 @@ def body_of(g: Group, notes: dict[str, Note], requirements: Mapping[str, Sequenc
              "no note's `**Sites:**` paragraph names, add it to the paragraph of the note it serves in the same "
              "change, so a successor, a finisher and the next plan partition on what you really changed.")
     if g.overflow:
-        tail += (f" ⛔ OVERFLOW CHAIN (one step per file, kb/Work PB4396): {', '.join(g.overflow)} share these files "
+        tail += (f" ⛔ OVERFLOW CHAIN (one step per member, kb/Work PB4396, PB6985): {', '.join(g.overflow)} share members you edit "
                  f"but do not fit one implementer's turns with these notes; a later wave plans them ONTO your branch, "
                  f"and the chain lands ONCE, with its last link (the branch survey holds yours IN FLIGHT until then, "
                  f"even reviewed CLEAN). Write your report's \"For the next implementer\" section for that link.")
