@@ -158,7 +158,7 @@ public static class MoveClassifier
     ///
     /// <para>⛔ <b>AND THE GROUP-SHAPED ITEMS TOO, BECAUSE GR1 CHANGES THE MOVE'S KIND</b>.
     /// §2023:8.5.4's items 1, 2, 5 and 7 make a GROUP a zero-length item, and this arm does not exclude them on the
-    /// grounds that they "send through §2023:14.9.25.4 GR4's group move" — but that is the defect, not the reason:
+    /// grounds that they "send through §2023:14.9.25.4 GR4's group move", because that ground does not hold:
     /// GR1's substitution replaces identifier-1 with a zero-length LITERAL, and GR4's first sentence — "Any move
     /// in which the sending operand is either a literal or an elementary item and the receiving item is an
     /// elementary item is an elementary move" — then makes the statement an ELEMENTARY move. The KIND changes,

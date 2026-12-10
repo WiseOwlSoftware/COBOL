@@ -64,7 +64,7 @@ public static class EcFunctions
         if (name is null || !ExceptionCatalog.IsIoName(name)) return "00";          // r1a
         if (ExceptionState.LastFile is not { } file) return NoFileConnector;         // r1b — RAISE-originated
         // r1c — "the file-name exactly as specified in the SELECT clause": the connector's registered SelectName
-        // (a "::" strip of the registry KEY would upper-case an EXTERNAL name and lose an OBJECT
+        // (a "::" strip of the registry KEY would upper-case an EXTERNAL name and keep an OBJECT
         // file's per-instance "#N" suffix).
         return (ExceptionState.LastIoStatus ?? "  ") + IO.CobolFile.SelectNameOf(file);   // r1c
     }
