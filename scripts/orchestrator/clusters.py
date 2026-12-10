@@ -1,9 +1,9 @@
-"""THE PLANNABLE POPULATION (kb/Work PB3728; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): the work
+"""THE PLANNABLE POPULATION (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): the work
 notes (Note, note_of, load_notes, the harm weights), the lead notes that exist only on a report's own branch
-(branch_lead_notes, kb/Work PB3150, PB3699), the notes an unlanded branch closes (closed_by_branch, add_closed_notes,
-kb/Work PB3473), the fix lane's clusters (fix_clusters.py over the notes that wait on nothing: run_fix_clusters,
-declare_fix_lane), a campaign's clusters on the sites its notes declare (campaign_clusters, kb/Work PB2120, PB3242) and
-the tiers that order them (lift_tiers, kb/Work PB3423), a cluster's claim (cluster_claim, set_claim), and the size of
+(branch_lead_notes), the notes an unlanded branch closes (closed_by_branch, add_closed_notes),
+the fix lane's clusters (fix_clusters.py over the notes that wait on nothing: run_fix_clusters,
+declare_fix_lane), a campaign's clusters on the sites its notes declare (campaign_clusters) and
+the tiers that order them (lift_tiers), a cluster's claim (cluster_claim, set_claim), and the size of
 a group, the notes whose predicted turns one implementer holds (predicted_turns, turn_budget, notes_cap; kb/Work PB4396).
 
 Its readers: the wave planner (plan_wave.py), the branch survey's train order (prune_worktrees.note_rank: harm_weights) and
@@ -46,7 +46,7 @@ class Note:
     body: str
     harm: int = 0
     frontier_model: str = ""  # `frontier_model:`, the frontier model its work runs on under the owner's per-dispatch
-                              # approval (MANDATORY-PRACTICES P1; the planner holds it, kb/Work PB3941); "" for none
+                              # approval (MANDATORY-PRACTICES P1; the planner holds it); "" for none
     examined_attempts: int = 0  # the failed attempts its newest written diagnosis answered (examination, kb/Work PB6983)
     retry_model: str = ""       # the model that diagnosis names for the retry; "" leaves the routing's own choice
 
@@ -74,27 +74,26 @@ def examination(texts: Iterable[str]) -> tuple[int, str]:
 def harm_weights() -> dict[str, int]:
     """Each harm flag's weight, from `.agent-fleet.json` `harm` (`wrong_answer=16,crashes=8,...`, in work.HARM_FLAGS' order, each weight below the one before: work.py's self-test
     holds the file to it): the one reading, used
-    by the planner's ranks and by the branch survey's train order (prune_worktrees.py note_rank, kb/Work PB2981)."""
+    by the planner's ranks and by the branch survey's train order (prune_worktrees.py note_rank)."""
     fleet = json.loads((REPO / ".agent-fleet.json").read_text(encoding="utf-8"))
     return {k: int(v) for k, v in (p.split("=") for p in fleet["harm"].split(","))}
 
 
 def predicted_turns(n_notes: int, rules: Mapping[str, Any]) -> float:
     """The turns an implementer is predicted to spend on a group of `n_notes` notes: model_rules.json's fit,
-    `wave.turns_per_group` + `wave.turns_per_note` x n (turns_by_group_size.py's least-squares line; kb/Work PB4396,
-    PB3718)."""
+    `wave.turns_per_group` + `wave.turns_per_note` x n (turns_by_group_size.py's least-squares line)."""
     w = rules["wave"]
     return w["turns_per_group"] + w["turns_per_note"] * n_notes
 
 
 def turn_budget(rules: Mapping[str, Any]) -> float:
     """The turns one group may be predicted at: `wave.turn_budget_fraction` of the implementer's turn cap, whose one home
-    is its agent definition's maxTurns (coord.agent_turn_cap, kb/Work PB3701); the rest is the margin (kb/Work PB4396)."""
+    is its agent definition's maxTurns (coord.agent_turn_cap); the rest is the margin."""
     return rules["wave"]["turn_budget_fraction"] * coord.agent_turn_cap("cobol-implementer")
 
 
 def notes_cap(rules: Mapping[str, Any]) -> int:
-    """THE GROUP SIZE (kb/Work PB4396, owner 2026-11-01 "One step per file"): the most notes one implementer holds, the
+    """THE GROUP SIZE (the owner's rule "One step per file"): the most notes one implementer holds, the
     largest n whose predicted_turns fit the turn_budget, and never fewer than one (a note is never split). Every reader
     of a group's size asks this: the planner's group formation and overflow (plan_wave.py), the cluster size handed to
     fix_clusters.py (run_fix_clusters, through the pack cap it bounds) and a campaign's clusters (campaign_clusters)."""
@@ -151,8 +150,8 @@ def closed_by_branch(branch: str, git: Callable[..., Any]) -> list[str]:
     """The notes a branch CLOSES: every `kb/Work/PB*.md` it changed since it left origin/main whose version ON THE BRANCH
     has a terminal status (work.TERMINAL_STATUSES). The register rule is that a fix flips its note's status in the commit
     that lands it, so this is the mechanical record of what the work finished: a group's implementer routinely closes a
-    note beyond the ones it was dispatched with (`PB3383 (+ PB925)`), and neither the report's file name nor the dispatch
-    ledger names it (kb/Work PB3473, branch review R1-1)."""
+    note beyond the ones it was dispatched with (`PBnnn (+ PBmmm)`), and neither the report's file name nor the dispatch
+    ledger names it."""
     out = []
     for path in sorted(changed_files(git, f"origin/main...{branch}", "--", "kb/Work")):
         if not (m := BRANCH_NOTE_FILE.fullmatch(path)):
@@ -169,15 +168,15 @@ def add_closed_notes(reports: list[Report], classify: Callable[[str], str], git:
     (closed_by_branch), so a DONE branch waiting to land holds every note it finished in `awaiting landing`, not only
     its lead and its dispatch group's (answered_notes), and a SPLIT or FINDINGS branch's finisher, which takes that
     branch's work, is planned for them too: left out, each would be planned again as a fresh cluster group that redoes
-    the work the finisher cherry-picks (branch review R2-1). With answered_notes, the only readers of "the notes a
+    the work the finisher cherry-picks. With answered_notes, the only readers of "the notes a
     report answers".
 
     A note that a CONTAINED branch closes belongs to that branch, never to the branch that carries it. A same-file
     successor merges its predecessor's head, so the predecessor's terminal flip is in the successor's diff from main
     too. When the note was credited to the successor's report (the newest), that report superseded the predecessor's
     FINDINGS report. The planner then read the note as `awaiting landing` with the successor and never planned the
-    predecessor's review finisher, while the survey held the successor for those same findings. Wave 1143 planned
-    nothing that way (PB3489 behind fix-pb3504, kb/Work PB3508). The contained branch's own report decides the note,
+    predecessor's review finisher, while the survey held the successor for those same findings. The planner plans
+    nothing that way. The contained branch's own report decides the note,
     as plan()'s carrier rule already says (`branch_carrier`). `is_ancestor` is the local branches' graph's
     (local_branches), never a `merge-base` per pair."""
     unlanded = list(dict.fromkeys(r.branch for r in reports if r.branch and classify(r.branch) not in LANDED_CLASSES))
@@ -190,11 +189,11 @@ def add_closed_notes(reports: list[Report], classify: Callable[[str], str], git:
 
 
 def ready_notes_view(status: str, view: pathlib.Path, work_dir: pathlib.Path | None = None) -> pathlib.Path:
-    """The fix lane's population: the notes of `status` that wait on nothing (work.waiting_on, kb/Work PB3389) and that
-    the fix lane works (work.fixable: a harm flag set and not `process_only`, whatever the `kind`, kb/Work PB4951),
+    """The fix lane's population: the notes of `status` that wait on nothing (work.waiting_on) and that
+    the fix lane works (work.fixable: a harm flag set and not `process_only`, whatever the `kind`),
     copied into the empty directory `view` for fix_clusters.py to read. Both are derived, never stored, so the
     population is the register's own answer, the one `next` lists, and the public script filters nothing itself. A
-    ready prerequisite of a harmed note (work.inherited_harm, kb/Work PB4769) is copied with the harm it owes written
+    ready prerequisite of a harmed note (work.inherited_harm) is copied with the harm it owes written
     into the copy's frontmatter and `process_only: false`, so it ranks as that note does; the register's own file is
     never edited."""
     work_dir = work_dir or work.WORK
@@ -222,7 +221,7 @@ def owing(text: str, flags: list[str]) -> str:
     lines = head.split("\n")
     for key, value in [*((f, "true") for f in flags), ("process_only", "false")]:
         hit = [n for n, ln in enumerate(lines) if ln.startswith(f"{key}:")]
-        for n in hit:  # every line of a repeated key: the frontmatter reader keeps the last (review R1-2)
+        for n in hit:  # every line of a repeated key: the frontmatter reader keeps the last
             lines[n] = f"{key}: {value}"
         if not hit:
             lines.append(f"{key}: {value}")
@@ -233,7 +232,7 @@ def fold_unsited(raw: Mapping[str, Any], notes: Mapping[str, Note]) -> dict[str,
     """fix_clusters.py's output with every UNSITED note made a group of its own, the rule the campaign
     lane already follows (campaign_clusters: "a note declaring no site file is a group of its own"). fix_clusters
     resolves a site only against .agent-fleet.json's `src` and `ext` and lists the rest under `unsited`; the planner
-    read `clusters` alone, so a ready defect sited in a data file (PB3600 on tests/version-matrix/constructs/, PB3957
+    read `clusters` alone, so a ready defect sited in a data file (a note on tests/version-matrix/constructs/
     on reserved-words.json) was planned by no wave while the ledger counted it as a group. The group's collision set is
     its note's DECLARED set (declare_fix_lane), so its partition is the same as any cluster's. Returns `clusters` only:
     no reader sees an `unsited` list it could drop."""
@@ -248,7 +247,7 @@ def fold_unsited(raw: Mapping[str, Any], notes: Mapping[str, Note]) -> dict[str,
 
 
 def run_fix_clusters(status: str, out: pathlib.Path, cap: int) -> dict[str, Any]:
-    """The fix lane's groups: fix_clusters.py --json over the fix lane's population (work.fixable, kb/Work PB4951) of the
+    """The fix lane's groups: fix_clusters.py --json over the fix lane's population (work.fixable) of the
     notes that wait on nothing (ready_notes_view), at most `cap` notes a cluster (the fix lane's pack cap,
     measured_params.pack_cap, never above notes_cap), written to `out`, and returned with every unsited note a group of
     its own (fold_unsited). The ONE call of fix_clusters.py."""
@@ -279,7 +278,7 @@ def _merged(parts: list[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def member_units(clusters: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
-    """THE ONE HARD RULE OF GROUPING (the owner's rule, kb/Work PB6517: only a shared MEMBER makes two pieces of work
+    """THE ONE HARD RULE OF GROUPING (the owner's rule: only a shared MEMBER makes two pieces of work
     one): the clusters, in order, joined into MEMBER UNITS, transitively: a cluster whose claim meets a unit's
     (inflight.hold, a member of one matching a member of the other) joins it, and one that meets several fuses them, at
     the place of the first. A shared FILE, or a file either claim names whole (an unknown claim), joins nothing."""
@@ -296,8 +295,8 @@ def member_units(clusters: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
 
 
 def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: int) -> list[dict[str, Any]]:
-    """THE FIX LANE'S GROUPING BY COST (kb/Work PB6357 item 2, owner correction 2026-11-28: "whatever best gets the work
-    done at lowest cost"; kb/Work/PB6357/2026-11-28-grouping-by-cost.md, PB6985). The clusters are the planner's units
+    """THE FIX LANE'S GROUPING BY COST (kb/Work PB6357 item 2, the owner's rule: "whatever best gets the work
+    done at lowest cost"; the grouping-by-cost note under kb/Work/PB6357/). The clusters are the planner's units
     after declare_fix_lane (each carries its DECLARED claim, `files` and `members`) and without_held (running work
     holds none of their notes). Two steps:
       1. THE RULE: the member units (member_units): clusters that share a member are one unit, never split, so no two
@@ -353,8 +352,7 @@ def declare_fix_lane(clusters: list[dict[str, Any]], declared: Callable[[str], C
 
 def without_held(clusters: list[dict[str, Any]], by_note: Mapping[str, Claim], running: Mapping[str, InFlight]
                  ) -> tuple[list[dict[str, Any]], dict[str, list[tuple[str, str]]]]:
-    """THE POPULATION CUT, before any grouping (the owner's rule: a shared FILE never holds work, only a shared MEMBER;
-    kb/Work PB4452, PB6517, PB6971): `(clusters of the notes that wait for nothing, {parked note: inflight.waits})`.
+    """THE POPULATION CUT, before any grouping (the owner's rule: a shared FILE never holds work, only a shared MEMBER): `(clusters of the notes that wait for nothing, {parked note: inflight.waits})`.
     Each note is asked on its OWN claim (collision_set of its primary file and its own declared claim, `by_note`) against
     the running work, so no grouping step downstream can park a note, as none sees one that waits. A cluster that loses
     notes is rebuilt from the notes it keeps (its claim, its harm); one that loses all is dropped."""
@@ -407,16 +405,16 @@ def campaign_clusters(view: dict[str, Any], notes: dict[str, Note], texts: dict[
     `view` is work.cluster_order(): every open note of the cluster in tier, then blocked_by order, each with its
     effective tier. A note is PLANNABLE when it is ready, or when every note it waits on is plannable (then plan() runs
     it after them, `deps`); every other note is
-    `waiting`, with the reason. Plannable notes are clustered on their DECLARED sites (kb/Work PB3242: the files of
+    `waiting`, with the reason. Plannable notes are clustered on their DECLARED sites (the files of
     their site blocks, work.note_sites, each at fix_clusters' path weight, through fix_clusters' `cluster`), never on
     what their prose mentions (57 of PB1754's 63 ready notes DISCUSS plan_wave.py and landing_check.py, and the prose
     scan planned zero groups), one topological depth at a time so a cluster never mixes a blocker with what it blocks;
     a note declaring no site file is a group of its own, ordered by its blocked_by chain. A cluster's `files`, the set
     the partition checks, is collision_set: its notes' declared sets (`declared(text)`, declared_sets: the sites plus
-    the member index's callers of what each note moves or changes; PB2118 Draft 8, J2), which never steer the
+    the member index's callers of what each note moves or changes; the J2 draft rule), which never steer the
     clustering itself, plus its primary file. The clusters holding one dependent's blockers merge when they share a
     depth and fit the cap, so the dependent can follow one successor chain. `texts` is {note: its file text}. `cap` is
-    the group size, notes_cap's unless the campaign's measured pace lowered it (group_sizes.campaign_cap, kb/Work PB4944)."""
+    the group size, notes_cap's unless the campaign's measured pace lowered it (group_sizes.campaign_cap)."""
     cap = cap or notes_cap(rules)
     plannable: dict[str, dict] = {}
     waiting: dict[str, str] = {}
@@ -447,8 +445,7 @@ def campaign_clusters(view: dict[str, Any], notes: dict[str, Note], texts: dict[
             out[key] += cl
     deps = {nid: list(r["waiting_on"]) for nid, r in plannable.items() if r["waiting_on"]}
     # A successor follows ONE chain, so a note whose blockers fell into two clusters of one depth would wait a whole
-    # wave. Merge those clusters while they fit the cap: wave 1025 was planned so by hand (PB2108 + PB2109 in one
-    # group, PB2110 after it).
+    # wave. Merge those clusters while they fit the cap, so the blockers share one group and the dependent follows it.
     for nid in deps:  # topological order
         holders = [c for c in out["open"] if any(n["id"] in deps[nid] for n in c["notes"])]
         if len(holders) < 2 or len({c["depth"] for c in holders}) > 1 or sum(len(c["notes"]) for c in holders) > cap:

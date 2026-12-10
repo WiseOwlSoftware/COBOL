@@ -38,7 +38,7 @@ internal static class CarrierTypes
 
     /// <summary>⛔ THE tree type of the class <paramref name="cls"/> names: an object reference's (<see cref="Of"/>) and a type test's (the exception-object selector's,
     /// kb/Work PB6909) alike. The universal object reference is the runtime root every class derives from (D-U1), never a type of the module; the standard class BASE
-    /// and its factory are the runtime's types too (§2023:16.1; kb/Work PB6947), a group's own class of that name a module type.</summary>
+    /// and its factory are the runtime's types too (§2023:16.1), a group's own class of that name a module type.</summary>
     public static EmitType OfClass(ClassRef cls) => cls.Standard switch
     {
         StandardClass.Base => RuntimeRefs.Types.BASE,

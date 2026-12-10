@@ -796,7 +796,7 @@ def unreviewed_since(reviewed: str, tip: str, *, repo=REPO, base: str = git_batc
 def review_holds(rv: Review, tip: str | None, *, repo=REPO, graph: Ancestry | None = None) -> bool:
     """A review stamp at an OLDER head still holds at `tip`: every commit since its head is mechanical
     (unreviewed_since == []: main merged in cleanly, the DEVLOG stamp, a notes-only commit after a CLEAN stamp; after a
-    FINDINGS stamp a notes-only commit answers the findings, kb/Work PB6976). False when it names the tip itself."""
+    FINDINGS stamp a notes-only commit answers the findings). False when it names the tip itself."""
     return bool(tip) and not rv.covers(tip) and unreviewed_since(rv.sha, tip, repo=repo, graph=graph,
                                                                  findings=rv.verdict == 'FINDINGS') == []
 
@@ -2084,7 +2084,7 @@ def self_test() -> int:
         fstamped_at = scratch.git('rev-parse', 'findings-stamped')
         scratch.git('switch', '-q', 'findings-stamped')
         commit('DEVLOG/0043-the-findings.md', '## Entry 43 — 2026-10-11 21:00 PDT — findings\n\nWhy.\n', 'DEVLOG 43: stamp')
-        # kb/Work PB6976: a FINDINGS stamp, then a notes-only commit answering it (a branch whose fix is a note): the
+        # A FINDINGS stamp, then a notes-only commit answering it (a branch whose fix is a note): the
         # answer is unreviewed work, WAITING FOR REVIEW, never the same findings handed to another finisher
         fnoted_at = scratch.git('rev-parse', 'findings-noted')
         scratch.git('switch', '-q', 'findings-noted')

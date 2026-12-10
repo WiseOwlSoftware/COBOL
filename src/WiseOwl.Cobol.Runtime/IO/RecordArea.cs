@@ -207,7 +207,7 @@ internal sealed class RecordArea
         !IsVarying && extents?.Layout is { } layout && layout.ToFixedForm(image, extents) is var form
         && !ReferenceEquals(form, image) ? (form, null) : (image, extents);
 
-    /// <summary>⛔ THE RECORD AREA PAST THE PROGRAM'S STORAGE (kb/Work PB6070, review R1-1): the record a REWRITE replaces,
+    /// <summary>⛔ THE RECORD AREA PAST THE PROGRAM'S STORAGE: the record a REWRITE replaces,
     /// at the length the statement names, with its positions past the sent <paramref name="image"/> taken from
     /// <see cref="CurrentRecord"/>. §2023:13.18.43.4 GR2 makes the RECORD clause the size of the records in the record area,
     /// and §2023:13.18.43.3 SR4 lets every record description be narrower than integer-3, so a record the READ delivered whole up to
