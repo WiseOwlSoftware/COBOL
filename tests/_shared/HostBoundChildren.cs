@@ -107,8 +107,8 @@ internal sealed class KillOnCloseJob : IDisposable
 
     /// <summary>Put <paramref name="process"/>, already running, in the job: the drift test's way to put a stand-in
     /// child in a job of its own, never an instrument's (they use <see cref="HostBoundChildren.BindHost"/>). It is sound
-    /// only for a process that joins no job of its own before the call, which is why no instrument binds this way
-    ///. A process that has already exited needs no binding; any other refusal fails loudly.</summary>
+    /// only for a process that joins no job of its own before the call, which is why no instrument binds this way.
+    /// A process that has already exited needs no binding; any other refusal fails loudly.</summary>
     public void Assign(Process process)
     {
         ObjectDisposedException.ThrowIf(_handle == IntPtr.Zero, this);

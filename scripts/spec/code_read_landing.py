@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE LANDING CHECK OF THE CODE READS (kb/Work PB6056, PB6090; DESIGN-spec-conformance-review.md section 10.6.1;
+"""THE LANDING CHECK OF THE CODE READS (DESIGN-spec-conformance-review.md section 10.6.1;
 DESIGN-test-build-ci.md section 3.17.2): a landing may not move the code a stored code read names, nor change the rule text
 a stored code read covers.
 
@@ -9,21 +9,21 @@ a stored code read covers.
 Exit 0 passes; exit 1 refuses, naming the rows and the remedy; any other exit is "could not run", never a pass.
 
 WHY. A code read is evidence at its pin, and a read whose code moved is owed a RE-READ
-(`code_reads.moved_since`, kb/Work PB5863): the gate's CODE READS audit prints it as information and is never red for it,
+(`code_reads.moved_since`): the gate's CODE READS audit prints it as information and is never red for it,
 because the tree moves and a read is not wrong for being old. But `edition_status.py` counts the same row as a term of its
 CODE READS part, so a landing that deletes or renames a member a read names re-opens the edition with every check green,
-and nothing told the lane that landed it (PB2635, 5 rows; PR #1946, 2 rows, on 2026-11-22). The audit audits one tree and
+and nothing tells the lane that landed it. The audit audits one tree and
 cannot know what main reads; the landing knows both trees, so the rule is here.
 
 THE RULE. The change from `--base` (origin/main) to `--rev` (the merged head) is refused when it moves a member a stored
-read of an older edition names (`code_reads.moved_by`: an entry that resolves in the base and no longer resolves at the
-head), WHATEVER that edition's status on main (kb/Work PB6056, decision 2026-11-22: a pass for an edition that does not
-read COMPLETE on main let un-resolved pins accumulate silently while the edition was open for unrelated reasons). A change
+read of an older edition names (`code_reads.moved_by`: an entry that resolves in the base and stops resolving at the
+head), WHATEVER that edition's status on main (a pass for an edition that does not
+read COMPLETE on main would let un-resolved pins accumulate silently while the edition is open for unrelated reasons). A change
 that carries the re-read (`code_reads.py import --replace`, whose record names members that resolve at the head) passes;
 so does a member moved that no read names. The refusal's remedy is the re-read of the named rows on the branch
 (`code_reads.py plan --edition YEAR`, a reader and a refuter, `import --replace`).
 
-ONE REVISION FOR BOTH (kb/Work PB6056 branch review R1-2). The store, the rows and the schema the reads are judged with are
+ONE REVISION FOR BOTH. The store, the rows and the schema the reads are judged with are
 read as committed at `--rev`, the same revision `moved_by` resolves the locations in, never from a working tree: an
 uncommitted edit of the store cannot change the verdict.
 
@@ -92,7 +92,7 @@ def context_at(year: int, root: pathlib.Path, rev: str) -> code_reads.Context:
 def stored_reads(root: pathlib.Path, rev: str, schema: inventory_schema.Schema | None = None,
                  context: ContextAt = context_at) -> Iterator[tuple[code_reads.Context, Records]]:
     """Every older held edition whose store holds a record at `rev`, with its context and those records, all as committed
-    at `rev` (`code_read_store.load_at`; never the working tree, R1-2). `schema` defaults to the commit's own."""
+    at `rev` (`code_read_store.load_at`; never the working tree). `schema` defaults to the commit's own."""
     tree = inventory_schema.Tree(root, rev)
     schema = schema or inventory_schema.load_schema(tree)
     for ed in schema.all_editions:
@@ -156,7 +156,6 @@ def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = 
         renamed = code_reads.renamed_paths(root, base, rev)
         change = code_reads.Change(before, renamed, code_reads.DeclaredRenames(root, base, rev, before, head, renamed))
         # The re-sites main already holds landed with their move proven; only the ones this change records are asked it again
-        # (kb/Work PB6614 review R1-1).
         base_records = {c.ed.year: r for c, r in reads(root, base)}
         for ctx, records in reads(root, rev):
             moved = code_reads.moved_by(ctx, records, head, before)

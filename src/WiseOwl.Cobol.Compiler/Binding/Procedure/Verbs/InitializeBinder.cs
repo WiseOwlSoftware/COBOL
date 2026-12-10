@@ -803,8 +803,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// same result as the initial value of the data item as produced by the application of the VALUE clause</i>"):
     /// the raw VALUE text decodes to the figurative / ALL-literal / string / numeric operand the MOVE path already
     /// renders, so TO VALUE re-produces the program-start state through MOVE semantics.
-    /// <para>⛔ THE §2023:8.3.3.6.2 FORM IS READ BY <c>FigurativeConstants.Classify</c> AND NOWHERE ELSE
-    ///. GR6a3 does not merely permit that — it REQUIRES it: the sending operand is defined
+    /// <para>⛔ THE §2023:8.3.3.6.2 FORM IS READ BY <c>FigurativeConstants.Classify</c> AND NOWHERE ELSE.
+    /// GR6a3 does not merely permit that — it REQUIRES it: the sending operand is defined
     /// as the one that reproduces "the initial value … as produced by the application of the VALUE clause", and
     /// that initial value is composed from the SAME text by <c>ValueInitializer</c> through THAT classifier, so a
     /// second word map here is a sender that fails to reproduce the very thing it is defined as reproducing. This

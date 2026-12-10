@@ -285,8 +285,8 @@ public sealed class CarrierLandingFormTests
 
     /// <summary>Every fixed-point numeric store in the compiler funnels through the ONE landing
     /// (<c>NumericRenderer.StoreArgs</c> → <c>CobolNum.Store</c>/<c>TryStore</c>/<c>StoreU</c>/<c>TryStoreU</c>),
-    /// so fixing the landing fixes the arithmetic store, the MOVE and the INVOKE BY CONTENT expression at once
-    ///. A site that spelled its own <c>CobolNum.Store</c> would be a second copy of the
+    /// so fixing the landing fixes the arithmetic store, the MOVE and the INVOKE BY CONTENT expression at once.
+    /// A site that spelled its own <c>CobolNum.Store</c> would be a second copy of the
     /// determination — the shape PB639 had to repair in four places because the EDITED landing was a second copy.
     /// </summary>
     [Fact]
@@ -349,8 +349,8 @@ public sealed class CarrierLandingFormTests
     /// <summary>The quantizer renders that reach the runtime with a working scale carry the ONE
     /// <c>CheckedFlag</c> — <c>FromDouble</c> and native <c>**</c>. A site that renders <c>FromDouble(...)</c> without
     /// it lands a no-phrase store on the sentinel again.
-    /// <para>⛔ THE NUMVAL FAMILY IS NOT ON THIS LIST, AND THE SECOND HALF ASSERTS IT DOES NOT COME BACK
-    ///. §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value of NUMVAL and NUMVAL-C with no
+    /// <para>⛔ THE NUMVAL FAMILY IS NOT ON THIS LIST, AND THE SECOND HALF ASSERTS IT DOES NOT COME BACK.
+    /// §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value of NUMVAL and NUMVAL-C with no
     /// arithmetic-mode qualification, and NUMVAL-F's §2023:15.69.4 RV2 approximation is resolved to r3's exact value, so
     /// all three render on the SDIDI carrier in every mode and have no working scale to land at, which is a
     /// STRONGER statement than carrying the flag, because there is no landing left to get wrong.</para></summary>

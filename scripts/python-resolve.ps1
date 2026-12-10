@@ -1,5 +1,5 @@
-# ⛔ THE ONE PYTHON INTERPRETER a PowerShell gate entry runs: the pwsh twin of scripts/python-resolve.sh (kb/Work PB1637,
-# PB3197). Dot-sourced, never run: `. (Join-Path $PSScriptRoot 'python-resolve.ps1')`, then `& $PY script.py …`.
+# ⛔ THE ONE PYTHON INTERPRETER a PowerShell gate entry runs: the pwsh twin of scripts/python-resolve.sh.
+# Dot-sourced, never run: `. (Join-Path $PSScriptRoot 'python-resolve.ps1')`, then `& $PY script.py …`.
 #
 # WHY A TWIN. The probe runs before any Python can, so it is written in the shell that starts the gate, once per shell:
 # this file and python-resolve.sh probe the SAME candidates in the SAME order with the SAME floor probe, and

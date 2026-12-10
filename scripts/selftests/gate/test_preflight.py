@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE GATE'S PREFLIGHT on a planted machine (kb/Work PB5872; DESIGN-test-build-ci.md section 3.14.15): a red one ends the
+"""THE GATE'S PREFLIGHT on a planted machine (DESIGN-test-build-ci.md section 3.14.15): a red one ends the
 gate before the population starts, a green one leaves the population to run less its cases with no case run twice, a
 declared class that runs no case is red, and the audits and the inert and tooling lanes are unchanged (no preflight)."""
 import json

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The units of unnumbered text on planted text (kb/Work PB5449, decision PB5448 point 1): the segmentation (a ".)"
+"""The units of unnumbered text on planted text (decision PB5448 point 1): the segmentation (a ".)"
 ending, a colon unit's dash list and closing tail, numbered prose items and a held list, a NOTE and a general format,
 the lowercase and continuation-word joins, the three table kinds), the key (digest and order), the dispositions'
 regeneration and every refusal of their audit, and the 42 blank-line joins of the 2023 text kept as data; and the three
-defects kb/Work PB5998 fixed: a numbered list printed one item per line and two lists in one clause, a table continued
-across pages, and 1985's folio pointer ("See page VI-13, <title>."); and (kb/Work PB5449 item 3, 2002) the one reading
+shapes of text it reads whole: a numbered list printed one item per line and two lists in one clause, a table continued
+across pages, and 1985's folio pointer ("See page VI-13, <title>."); and the one reading
 of a rule block's paragraphs every edition's reader shares: its lead-ins, its paragraphs after a rule keyed across the
 clause, and the margin paragraphs numbered on after the clause's own."""
 import hashlib
@@ -15,7 +15,7 @@ import selftest_cases
 from standard_streams import ensure_utf8
 
 U = selftest_cases.subject(__file__)   # scripts/spec/text_units.py
-#: The 2023 text's sentences broken across a plain blank line (kb/Work PB479's design review, `tails.py`).
+#: The 2023 text's sentences broken across a plain blank line (`tails.py`).
 JOINS = U.REPO / "scripts" / "spec" / "data" / "paragraph-joins-2023.json"
 
 
@@ -177,7 +177,7 @@ def case_07_the_dispositions_are_regenerated_and_audited(expect):
     moved = {"9.9": _seg("A new first paragraph.\n\nThe record is locked.\n\nThe lock is released at CLOSE.")}
     expect("a decided unit whose label moved is refused", any("moved to p2" in f for f in U.audit(moved, decided, label,
                                                                                                   kinds)))
-    # THE MOVE BATCH (kb/Work PB5449 item 6): read before the relabel, a decided ROW's old and new id; a pending unit
+    # THE MOVE BATCH: read before the relabel, a decided ROW's old and new id; a pending unit
     # that moved has no row and no record, so it moves nothing.
     expect.equal("a moved decided row is a move; a moved pending unit is none",
                  U.moves(moved, decided, lambda k, c, lab: f"{k}-{c}-{lab}"), [("GR-9.9-p1", "GR-9.9-p2")])
@@ -324,7 +324,7 @@ def case_09b_an_upheld_record_upholds_one_disposition(expect):
 
 
 def case_10_a_numbered_list_printed_one_item_per_line(expect):
-    # kb/Work PB5998 1: §1985:IV.4.2.2.1.1 prints its two lists one item per line (the 1985 PDF, page 152), with no blank
+    # §1985:IV.4.2.2.1.1 prints its two lists one item per line (the 1985 PDF, page 152), with no blank
     # line between items; each item is a unit, and the clause's second list is told from its first.
     u = _seg("The types of user-defined words are:\n\n1. alphabet-name\n2. cd-name\n3. class-name\n\n"
              "The user-defined words are grouped into the following disjoint sets:\n\n1. alphabet-names\n2. cd-names\n\n"
@@ -350,7 +350,7 @@ def case_10_a_numbered_list_printed_one_item_per_line(expect):
 
 
 def case_11_a_table_continued_across_pages_numbers_its_rows_on(expect):
-    # kb/Work PB5998 2: §1989:A.2.4's Table 1 prints on three pages, each repeating its header, its caption below it.
+    # §1989:A.2.4's Table 1 prints on three pages, each repeating its header, its caption below it.
     head = "| FUNCTION-NAME | ARGUMENTS | TYPE |\n|---|---|---|\n"
     u = _seg("Table 1 summarizes the functions.\n\n" + head + "| ACOS | N1 | N |\n| ASIN | N1 | N |\n\n"
              "Table 1: Table of Functions\n\n" + head + "| COS | N1 | N |\n| LOG | N1 | N |\n\n"
@@ -373,7 +373,7 @@ def case_11_a_table_continued_across_pages_numbers_its_rows_on(expect):
 
 
 def case_11b_a_continued_caption_is_read_once(expect):
-    # kb/Work PB6022 review R2-1: cite.py#_resolve_table reads every "(Continued)" part of a table as that table, so the
+    # cite.py#_resolve_table reads every "(Continued)" part of a table as that table, so the
     # mark has one reading, beside the caption's (`caption_number`).
     expect.equal("the 1985, the boxed and the 2002 continued captions, the first parts and a sentence that names one",
                  [U.continued_caption(x) for x in ("Table 1: Table of Functions (Continued)",
@@ -385,7 +385,7 @@ def case_11b_a_continued_caption_is_read_once(expect):
 
 
 def case_12_a_1985_folio_pointer_is_a_cross_reference(expect):
-    # kb/Work PB5998 3: the 1985 text points by folio; the pointer resolves when the page prints the title it gives.
+    # The 1985 text points by folio; the pointer resolves when the page prints the title it gives.
     label, kinds = str, (lambda clause: {"SR", "GR"})
 
     def refused(text: str) -> list:
@@ -436,7 +436,7 @@ def case_12_a_1985_folio_pointer_is_a_cross_reference(expect):
 
 
 def case_13_a_sentence_broken_inside_a_parenthesis_joins(expect):
-    # kb/Work PB5998: §1985:VI.4.5.4 rule (3) breaks across pages 246 and 247 inside its parenthesis.
+    # §1985:VI.4.5.4 rule (3) breaks across pages 246 and 247 inside its parenthesis.
     u = _seg("the status of that switch may be altered by a SET statement (see page VI-127,\n\nThe SET Statement). The "
              "implementor defines which external switches can be referenced.\n\nA new paragraph.")
     expect.equal("an unclosed parenthesis joins the next candidate, whatever it opens with", [x.label for x in u],
@@ -447,7 +447,7 @@ def case_13_a_sentence_broken_inside_a_parenthesis_joins(expect):
 
 
 def case_14_a_list_is_held_by_its_marker_not_by_its_clause(expect):
-    # kb/Work PB6001 defect 1: §1985:IV.4.2.2.1.3 (page 154) holds a `(n)` list its not-rules block disposes, then a
+    # §1985:IV.4.2.2.1.3 (page 154) holds a `(n)` list its not-rules block disposes, then a
     # second list printed `1.` one item per line, which no block holds.
     import re  # noqa: PLC0415
     paren = re.compile(r"^\\?\(\d+\\?\)\s")
@@ -465,7 +465,7 @@ def case_14_a_list_is_held_by_its_marker_not_by_its_clause(expect):
 
 
 def case_15_an_html_table_is_a_table_and_a_caption_below_numbers_it(expect):
-    # kb/Work PB6001 defect 2: §1985:XIII.3.10.7 holds its Table 2 as an HTML <table>, captioned below it.
+    # §1985:XIII.3.10.7 holds its Table 2 as an HTML <table>, captioned below it.
     html = ("Table 2 shown below points to the rules.\n\n<table>\n<tr>\n<td>Sequence</td>\n<td>Rule</td>\n</tr>\n"
             "<tr><td>A R</td><td>1</td></tr>\n<tr><td>R</td><td>2</td></tr>\n</table>\n\n"
             "Table 2: Page Heading Group Presentation Rules Table\n\n\\* A note after the table.")
@@ -484,7 +484,7 @@ def case_15_an_html_table_is_a_table_and_a_caption_below_numbers_it(expect):
 
 
 def case_16_a_record_is_keyed_by_clause_digest_and_order_never_by_label(expect):
-    # kb/Work PB6001: a repair before a unit (an HTML table that becomes a table unit) moves its label, not its words.
+    # A repair before a unit (an HTML table that becomes a table unit) moves its label, not its words.
     label, kinds = str, (lambda clause: {"SR", "GR"})
     before = {"9.9": _seg("A first paragraph.\n\nSee 8.4.6, Scope of names.")}
     records = [dict(r, unit="p2") for r in _upheld(before, disposition="not-a-rule/cross-reference") if r["unit"] == "p2"]
@@ -501,7 +501,7 @@ def case_16_a_record_is_keyed_by_clause_digest_and_order_never_by_label(expect):
 
 
 def case_17_one_reading_of_the_displays(expect):
-    # kb/Work PB6001 (wave 20262132 group a): the measure and the 1985 spans read a display as `segment` does, so a
+    # The measure and the 1985 spans read a display as `segment` does, so a
     # fenced code line is no unit text anywhere; a <pre> or a fence closes on </pre> or a bare fence, a table on </table>.
     text = ["Prose one.", "```", "CODE LINE", "```", "After two.", '<pre style="x">', "FORMAT", "</pre>", "<pre>one</pre>",
             "<table>", "<tr><td>c</td></tr>", "</table>", "End three."]
@@ -512,7 +512,7 @@ def case_17_one_reading_of_the_displays(expect):
 
 
 def case_18_one_reading_of_a_rule_blocks_paragraphs(expect):
-    # kb/Work PB5449 item 3, 2002: the ISO reader and the 1985 reader hand their rules' lines to the same functions.
+    # The ISO reader and the 1985 reader hand their rules' lines to the same functions.
     rules = [("GR1", [(10, "When compared."), (11, ""), (12, "   with no rounding."), (13, ""),
                       (14, "The same words again."), (15, ""), (16, "a) an item stays the paragraph's.")]),
              ("GR2", [(20, "When moved."), (21, ""), (22, "The same words again."), (23, ""),
@@ -537,7 +537,7 @@ def case_18_one_reading_of_a_rule_blocks_paragraphs(expect):
 
 
 def case_19_the_carve_takes_only_a_decided_margin_paragraph(expect):
-    # kb/Work PB5456: the one carve of every edition. Two margin paragraphs after a rule and a lead-in; only the margin
+    # The one carve of every edition. Two margin paragraphs after a rule and a lead-in; only the margin
     # paragraph whose disposition is not pending gives its lines, each read on the span the reader gives.
     rules = [("GR1", [(10, "When compared."), (11, ""), (12, "First margin words."), (13, "and its second line.")]),
              ("GR2", [(20, "When moved."), (21, ""), (22, "Second margin words.")])]
@@ -557,7 +557,7 @@ def case_19_the_carve_takes_only_a_decided_margin_paragraph(expect):
 
 
 def case_20_the_printed_page_shapes_the_units(expect):
-    # kb/Work PB5456's segmentation repairs: each shape the 2002 text prints, read by its one mechanism.
+    # The segmentation repairs: each shape the 2002 text prints, read by its one mechanism.
     head = "**Table 1 — Lock modes**\n\n| Statement | Mode | Effect |\n|---|---|---|\n| OPEN | single | locks |\n"
     part = "\n| WRITE | single | locks |\n| UNLOCK | manual | frees all |"
     empty = head + "\n| | | |\n|---|---|---|" + part
@@ -602,7 +602,7 @@ def case_20_the_printed_page_shapes_the_units(expect):
 
 
 def case_21_a_key_says_the_units_symbols(expect):
-    """kb/Work PB6830: `cite.norm` keeps words only, so a row of symbols was keyed da39a3ee5e6b (the empty string's
+    """`cite.norm` keeps words only, so a row of symbols was keyed da39a3ee5e6b (the empty string's
     digest) and two rows that differ by a symbol or a letter's case shared one key."""
     empty = "da39a3ee5e6b"
     sym = U.segment(list(enumerate(["| Symbol | A | B |", "|---|---|---|", "| + |  |  |", "| - | x |  |", "| . | x | x |"],
@@ -627,7 +627,7 @@ def case_21_a_key_says_the_units_symbols(expect):
 
 
 def case_22_a_note_after_a_table_is_a_unit_of_its_own(expect):
-    """kb/Work PB6831: a NOTE after a table stayed in no unit (a table row takes none). It is a paragraph, labelled after
+    """A NOTE after a table stayed in no unit (a table row takes none). It is a paragraph, labelled after
     every other paragraph so that no existing label shifts."""
     text = ("The rule applies.\n\n| Color | Value |\n|---|---|\n| red | 1 |\n\nNOTE The colors above are a guide.\n"
             "It runs on.\n\nAnother rule applies.")

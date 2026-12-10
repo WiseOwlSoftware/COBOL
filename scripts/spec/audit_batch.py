@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""audit_batch.py - THE Message Batches arm of the edition audit (kb/Work PB4886; DESIGN-spec-conformance-review.md §10).
+"""audit_batch.py - THE Message Batches arm of the edition audit (DESIGN-spec-conformance-review.md §10).
 
 The 1985 audit is the 2023 audit run with an edition parameter. Its independent JUDGMENTS go to a model through the Message
 Batches API in eight passes. The first five are DETECTIONS; the last three DECIDE each rule's change record against the next
@@ -62,8 +62,8 @@ A ninth pass serves the 1985 transcription, not the change records:
                                                                                    # a run checking a batch's decisions:
                                                                                    # then plan its recheck and refute
     python scripts/spec/audit_batch.py import-reads --edition 2002 --reads DIR [--asked DIR] [--record DIR] --state NEW
-                                                                                   # a run from a fleet's reads (kb/Work
-                                                                                   # PB5597): the tracked read records,
+                                                                                   # a run from a fleet's reads:
+                                                                                   # the tracked read records,
                                                                                    # its map and verify passes; no model
     python scripts/spec/audit_batch.py results --state DIR                       # DIR/results.json: each rule's disposition
     python scripts/spec/audit_batch.py misprint-leads --state DIR                 # DIR/misprint-leads.json: each misprint
@@ -74,10 +74,10 @@ A ninth pass serves the 1985 transcription, not the change records:
                                                                                    # no adjudication outranks
                                                                                    # (any older edition; a record for a
                                                                                    # pair lineage_screen.py flags answers
-                                                                                   # each flag, kb/Work PB5589; a KEPT
+                                                                                   # each flag; a KEPT
                                                                                    # one has a witness at its own
                                                                                    # edition; each failing record is
-                                                                                   # refused alone, PB5597)
+                                                                                   # refused alone)
     python scripts/spec/audit_batch.py own-verdict-batch --edition 2002 --state DIR --out FILE
                                                                                    # an imported run's own verdicts from
                                                                                    # pointers (a rule with no candidate
@@ -128,8 +128,8 @@ import sys
 from typing import Any, Callable, Iterable, NamedTuple
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import citation  # noqa: E402  (THE citation format and the 1985 regions, kb/Work PB4887)
-import spec_pdf  # noqa: E402  (the one edition table, kb/Work PB4815)
+import citation  # noqa: E402  (THE citation format and the 1985 regions)
+import spec_pdf  # noqa: E402  (the one edition table)
 import verify_publishable  # noqa: E402  (the stamp shapes)
 from extract_rule_catalog import catalog_path  # noqa: E402  (each held edition's catalog: the schema's `editions.of`)
 from inventory_schema import ChangeRecord, Edition, edition, load_schema  # noqa: E402  (each edition and its change record)
@@ -158,12 +158,12 @@ UNDECIDED = "OPEN"
 
 
 def change_kinds() -> ChangeRecord:
-    """The change record's shape, the schema's `next` (read when asked: the schema loads lazily, kb/Work PB4993)."""
+    """The change record's shape, the schema's `next` (read when asked: the schema loads lazily)."""
     return load_schema().next
 
 #: The preamble of every pass. Its box sentence names the transcription's OWN level-2 markup (spec_pdf.BOX_SIDE for prose,
-#: FIGURE-STYLE.md rule 9's double lines for a general format; TRANSCRIPTION-STATE.md "The 1985 transcription", kb/Work
-#: PB4850), so a reader sees in the quoted text the level-2 box the standard prints (§1985:I.1.3).
+#: FIGURE-STYLE.md rule 9's double lines for a general format; TRANSCRIPTION-STATE.md "The 1985 transcription"),
+#: so a reader sees in the quoted text the level-2 box the standard prints (§1985:I.1.3).
 COMMON = f"""You are one independent reader in a conformance audit of a COBOL compiler. Judge from the standards' text below
 only; do not rely on memory of other editions or implementations. Text between two {spec_pdf.BOX_SIDE} marks in 1985 text, and a
 general format drawn in double lines (╔═╗ ║ ╚═╝), is printed inside a box: a specification unique to level 2 of its module.
@@ -302,13 +302,13 @@ rule prints them", "intended": "the words the sense requires", "context": "the 1
 printed, at most 120 characters"}], "reason": "at most 200 characters"}; "misprints" is empty exactly when CLEAN.""",
 }
 #: The output tokens of one reply, for the estimate before a canary has measured them (thinking included).
-#: The recheck's is its canary's measured mean (22,300 over 20 replies on state-route, kb/Work PB4995).
+#: The recheck's is its canary's measured mean (22,300 over 20 replies on state-route).
 EST_OUTPUT_TOKENS = {"route": 1200, "map": 1500, "verify": 1500, "claims": 1200, "drafts": 2500, "adjudicate": 2500,
                      "refute": 2000, "recheck": 22000, "misprints": 1200}
 EFFORT = {"route": "high", "map": "medium", "verify": "high", "claims": "medium", "drafts": "medium", "adjudicate": "high",
           "refute": "high", "recheck": "max", "misprints": "medium"}
 #: The most output tokens one reply may spend, thinking included: the recheck thinks at the highest effort over whole
-#: clauses, and a reply cut off at the limit is no answer (4 of its canary's 20 replies stopped at 32,000, kb/Work PB4995).
+#: clauses, and a reply cut off at the limit is no answer.
 MAX_OUTPUT_TOKENS = {**dict.fromkeys(EFFORT, 8000), "recheck": 64000}
 ROUTED = "ROUTED"
 #: The most 2023 clauses one route answer may name: a 1985 clause spread over more than this is no single feature.
@@ -334,7 +334,7 @@ CHECKS = ("refute", "recheck")
 
 def checker(kind: Any) -> str:
     """The pass that checks a decided adjudication of `kind` (a `ChangeRecord` kind): the recheck when it names rules of
-    the next edition (KEPT, CHANGED: kb/Work PB5008 found the refuter upheld every one of the 8 wrong ones it sampled),
+    the next edition (KEPT, CHANGED: the refuter upholds wrong ones of these),
     the refuter when it names none (REMOVED). Read from the kind's own `to` flag, the schema's: no kind is spelled."""
     return "recheck" if kind.to else "refute"
 
@@ -342,7 +342,7 @@ def checker(kind: Any) -> str:
 def upholds(pass_name: str, decided: dict[str, Any], answer: dict[str, Any]) -> bool:
     """Does check `pass_name`'s answer uphold the adjudication `decided`? The refuter's when it found nothing; the recheck's
     when the record it found is the same record: the same kind into the same 2023 rules (a rule it adds is one the
-    decision omits, kb/Work PB5008's commonest error)."""
+    decision omits: the commonest error)."""
     if pass_name == "refute":
         return answer["verdict"] == "UPHELD"
     return answer["verdict"] == decided["verdict"] and set(answer["rules_2023"]) == set(decided["rules_2023"])
@@ -413,8 +413,8 @@ def custom_id(pass_name: str, item_id: str) -> str:
 
 def write_plan(p: Pass, items: list[dict[str, Any]]) -> int:
     """Write the pass's items once. A plan that exists is kept when it is the same, GROWN when the new plan keeps every
-    planned item unchanged and adds others (the drafts of the rules the adjudication made CHANGED or REMOVED, kb/Work
-    PB4995), and refused otherwise: a run's answers belong to its items, so no planned item may change or go."""
+    planned item unchanged and adds others (the drafts of the rules the adjudication made CHANGED or REMOVED),
+    and refused otherwise: a run's answers belong to its items, so no planned item may change or go."""
     planned = {custom_id(p.name, it["id"]): it for it in items}
     if len(planned) != len(items):
         raise SystemExit(f"{TOOL}: the {p.name} plan names an item twice")
@@ -589,7 +589,7 @@ def plan_map(catalog: pathlib.Path, catalog_2023: pathlib.Path, k: int, state: p
     rules, rules_2023 = load_catalogs(catalog, catalog_2023)
     by_id = {r["id"]: r for r in rules_2023}
     routed = routes(state)
-    # The routes must be THESE catalogs' (review R1-1): a rule whose clause the route pass never saw would be planned
+    # The routes must be THESE catalogs': a rule whose clause the route pass never saw would be planned
     # without its strongest signal, and a routed clause the 2023 catalog lacks would name no rule.
     if unseen := sorted({clause_key_1985(r) for r in rules} - set(routed)):
         raise SystemExit(f"{TOOL}: {len(unseen)} 1985 clause(s) of this catalog have no route item (e.g. {unseen[0]}): "
@@ -706,7 +706,7 @@ def dispositions(state: pathlib.Path) -> dict[str, dict[str, Any]]:
 
     A rule's `change` is its DECIDED change record against 2023: KEPT for CARRIES, and for a DISPUTED or
     OWN-ROW rule the adjudicate pass's answer once the check its kind takes (`checker`: the recheck for KEPT and CHANGED,
-    the refuter for REMOVED, kb/Work PB5008) UPHELD it and no other check that answered disputes it. A DISPUTED or OWN-ROW
+    the refuter for REMOVED) UPHELD it and no other check that answered disputes it. A DISPUTED or OWN-ROW
     rule whose adjudication is OPEN, or that a check disputes, is `contested` (a fleet adjudicator decides it); one whose
     check has not answered yet has neither. Each check's verdict is the row's under the check's name."""
     m = Pass(state, "map")
@@ -752,8 +752,8 @@ def change_records(ed: Edition, disp: dict[str, dict[str, Any]], source: str,
     record of `disp` (each rule's `change`: for an audit run, the chained kind, KEPT, for a CARRIES rule, and the
     adjudicate pass's decision once its check upheld it) as record_verdicts records of `ed`'s change record
     (the schema's `next`): into the 2023 rules it names, its reason only when it states one (one stored form,
-    lineage.next_errors), the run as its source, or a seeded decision's own (kb/Work PB4993, PB4995;
-    DESIGN-spec-conformance-review.md section 10.2). A contested or unadjudicated rule is the fleet's, and not in it; nor
+    lineage.next_errors), the run as its source, or a seeded decision's own
+    (DESIGN-spec-conformance-review.md section 10.2). A contested or unadjudicated rule is the fleet's, and not in it; nor
     is a rule whose record in the store (`held`, by rule id) another source decided: a fleet adjudication outranks the
     audit's detection, so re-running the batch never reverts one."""
     held = held or {}
@@ -776,10 +776,10 @@ def final_dispositions(state: pathlib.Path) -> dict[str, dict[str, Any]]:
 def plan_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
     """Each rule that may hold a verdict of its own at its edition: an OWN-ROW rule, and a rule any recording pass's
     answer (the adjudication's, the recheck's) reads as anything but the chained kind: CHANGED, REMOVED, or OPEN, which
-    the fleet decides (a DISPUTED SAME can be any; kb/Work PB4995). Read from the ANSWERS, never from the upheld
+    the fleet decides (a DISPUTED SAME can be any). Read from the ANSWERS, never from the upheld
     `change`: answers are only ever added, so the set only grows, and the plan planned again after the adjudication, the
     recheck or a later check grows by the new ones (`write_plan`) and never loses a planned draft because a check now
-    withholds or disputes its decision (review w20261935a R1-1)."""
+    withholds or disputes its decision."""
     disp = final_dispositions(state)
     items = Pass(state, "map").items()
     chained = change_kinds().chained.name
@@ -888,7 +888,7 @@ def rules_1985_block(rules: list[dict[str, Any]]) -> str:
 
 
 def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
-    """A request's text in its three cache layers (Anthropic's notice of 2026-11-08), most shared first:
+    """A request's text in its three cache layers, most shared first:
     (what every request of the pass shares: its cached `system`; what a GROUP of requests shares: a cached first user
     block, or "" where the pass has no group; what is the item's own). The route pass's every request shares the list of
     every 2023 clause; a map request shares its clause's candidates with the other rules of that clause and kind."""
@@ -942,7 +942,7 @@ def stamp_shapes() -> list[re.Pattern[str]]:
 
 def shared_groups(pass_name: str, items: Iterable[dict[str, Any]]) -> set[str]:
     """The group blocks (`prompt_parts`' middle layer) at least CACHE_MIN_SHARERS of the pass's items share: the ones
-    worth caching. A clause whose rules are fewer than that sends its block uncached (review w20261922c R1-3)."""
+    worth caching. A clause whose rules are fewer than that sends its block uncached."""
     counts = collections.Counter(prompt_parts(pass_name, it)[1] for it in items)
     return {g for g, n in counts.items() if g and n >= CACHE_MIN_SHARERS}
 
@@ -998,9 +998,9 @@ def draft_problem(draft: Any) -> str:
 def parse_answer(pass_name: str, item: dict[str, Any], text: str) -> tuple[dict[str, Any] | None, str]:
     """The reply as the pass's answer, or None and why it is not one. The answer is the ONE JSON value that starts at the
     reply's first `{`, read to its own end (`raw_decode`), so a fence, prose or a stray brace after it is never part of it:
-    cutting at the reply's LAST `}` failed a complete answer that a model followed with an extra `}` (PB4995's drafts). A
-    reply that opens a second object after it (a self-correction) holds two answers, and neither is taken (review
-    w20261932a R1-1)."""
+    cutting at the reply's LAST `}` fails a complete answer that a model followed with an extra `}`. A
+    reply that opens a second object after it (a self-correction) holds two answers, and neither is taken.
+    """
     body = re.sub(r"\A\s*```[a-z]*\s*|\s*```\s*\Z", "", text)
     try:
         obj, end = json.JSONDecoder().raw_decode(body, body.index("{"))
@@ -1114,8 +1114,8 @@ def collect(p: Pass, st: dict[str, Any], client: Any) -> None:
 
 def withdraw(p: Pass) -> list[str]:
     """Withdraw each stored answer that the pass's answer shape (`parse_answer`) now refuses, and return their custom ids.
-    An answer stored before the shape asked for more (a refused draft's violating line and control, review w20261931a
-    R1-1) is one no reader that trusts the shape can judge. Its file moves to `raw/` as `<custom id>.withdrawn[-n].json`,
+    An answer stored before the shape asked for more (a refused draft's violating line and control)
+    is one no reader that trusts the shape can judge. Its file moves to `raw/` as `<custom id>.withdrawn[-n].json`,
     the record of what was answered, and its item is unanswered again, so `retry` asks for it under the current prompt.
    The shape stays the one rule of what an answer is: no reader carries an arm for an older one."""
     items = p.items()
@@ -1145,7 +1145,7 @@ def per_request_usd(p: Pass, st: dict[str, Any], sample: Iterable[str]) -> tuple
     chosen = list(sample)[:50] or list(items)[:50]
     if not chosen:
         return 0.0, "nothing to estimate"
-    # Priced as the batch caches it (review w20261922c R1-4): a cached layer is written by the first request of the
+    # Priced as the batch caches it: a cached layer is written by the first request of the
     # sample that sends it and read by the rest; an uncached one is input every time.
     groups, seen, total = shared_groups(p.name, items.values()), set(), 0.0
     for c in chosen:
@@ -1176,7 +1176,7 @@ def guard(p: Pass, st: dict[str, Any], todo: list[str], max_usd: float) -> None:
 
 
 def seed(state: pathlib.Path, upstream: pathlib.Path, decisions: pathlib.Path, inherit: list[str]) -> int:
-    """Start the run `state` to check a record_verdicts batch's decisions (kb/Work PB4995: the fleet's decisions of the
+    """Start the run `state` to check a record_verdicts batch's decisions (the fleet's decisions of the
     contested records, checked again before they stand). It reads the passes `inherit` names from `upstream`, and its
     own adjudicate pass is the upstream items of the decided rules, each ANSWERED by its record (the kind, the 2023 rules,
     the reason, and the record's source): its recheck and refute passes then plan from them as from any adjudication,
@@ -1221,17 +1221,17 @@ def canary_proven(p: Pass, st: dict[str, Any]) -> bool:
 
 def change_batch(a: argparse.Namespace) -> int:
     """`change-batch`: an audit run's decided change records of the older edition `--edition` as one record_verdicts batch.
-    A record follows only from a decision of a read (kb/Work PB5589: two blind samples proved a script cannot decide that
+    A record follows only from a decision of a read (a script cannot decide that
     two editions' identical words state one requirement), so the command without `--state` is refused by name. A record for
     a pair the edition's lineage screen flags (lineage_screen.py) stands only when its decision answers each flag by the
     trigger's name for the flag's detail (`next.answers`), and, at EVERY older edition (kb/Work PB5675), a KEPT record
     only when it passes the whole test of a new KEPT record (`lineage_reads.kept_witnesses`: the pairing's targets, each
-    with a conformance-suite witness that runs at the record's OWN edition, of the kind the rule needs; owner
-    2026-11-14: "2002 spec covers 2002 rules", 2026-11-15: "the same argument ... applies equally to the 1985 rules").
+    with a conformance-suite witness that runs at the record's OWN edition, of the kind the rule needs; each edition's
+    spec covers that edition's rules, and the same argument applies equally to the 1985 rules).
     The cases found are written as the row's own `test-ref`, its witness. At 1985 the pairing is empty, so every KEPT
     record is refused there: 1985 is the earliest edition, and its rows are recorded with their own verdicts.
-    Each record that fails either is REFUSED ALONE, never the batch (kb/Work PB5597, branch
-    review R2-4 of PB5589): it is left out, listed with every reason in `<out>.refused.json`, and the rest are written."""
+    Each record that fails either is REFUSED ALONE, never the batch: it is left out, listed with every reason in
+    `<out>.refused.json`, and the rest are written."""
     if not a.state:
         raise SystemExit(f"{TOOL}: change-batch --edition {a.edition} needs --state, the audit run whose decisions it "
                          "writes: a change record follows only from a read decision, never from a screen or a pairing")
@@ -1279,7 +1279,7 @@ def change_batch(a: argparse.Namespace) -> int:
 
 
 def own_verdict_batch(a: argparse.Namespace) -> int:
-    """`own-verdict-batch` (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): an IMPORTED run's own verdicts
+    """`own-verdict-batch` (DESIGN-spec-conformance-review.md section 10.6): an IMPORTED run's own verdicts
     from pointers as one record_verdicts batch of the older edition `--edition`. A SAME its refuter upheld, for a rule no
     candidate pair pairs, is never KEPT (`lineage_reads.decide`'s `own-verdict-from-pointer`): its row is recorded with
     its OWN verdict, the pointers' one verdict, once every pointer has a witness at the edition of the kind the rule
@@ -1445,8 +1445,8 @@ def import_reads(year: int, reads: pathlib.Path, asked: pathlib.Path | None, rec
     if ed.next_held is None:
         raise SystemExit(f"{TOOL}: import-reads --edition {year}: the newest held edition has no change records")
     by_rule = {r["id"]: r for r in ed.rules()}
-    # an earlier import's record reading a rule the catalog no longer holds (a relabel with no recorded move, kb/Work
-    # PB6022) is refused BEFORE anything is written; the new slices' own reads `import_records` refuses itself
+    # an earlier import's record reading a rule the catalog does not hold (a relabel with no recorded move)
+    # is refused BEFORE anything is written; the new slices' own reads `import_records` refuses itself
     if unknown := lineage_reads.unknown_rule_errors(year, set(by_rule), lineage_reads.load(year, record)):
         raise SystemExit(f"{TOOL}: {len(unknown)} read(s) of {record} cannot be imported over; nothing is written:\n  "
                          + "\n  ".join(unknown))
@@ -1465,7 +1465,7 @@ def import_reads(year: int, reads: pathlib.Path, asked: pathlib.Path | None, rec
     decided = {d.rule_id: d for d in decisions}
     for s, r in reads:
         # A DOUBTFUL read, and a SAME for a rule the pairing does not pair (its `to` a pointer: the work item
-        # own-verdict-from-pointer, review R1-2), leave the rule OPEN: no change record can follow from them.
+        # own-verdict-from-pointer), leave the rule OPEN: no change record can follow from them.
         if r.verdict == "DOUBTFUL" or decided[r.rule_id].work == lineage_reads.OWN_VERDICT_FROM_POINTER:
             continue
         answer = {"verdict": SAME if r.verdict == SAME else DIFFERS, "rules_2023": list(r.to), "reason": r.reason,

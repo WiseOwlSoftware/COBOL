@@ -52,8 +52,8 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     /// <summary>The register half of §2023:13.18.38.3 SR30's duplicate (<see cref="SymbolTable.DuplicatesCapacityRegister"/>, which
     /// asks the data-name half first): whether the register of another written entry of <paramref name="table"/>'s source element
     /// (this element's, or the method's when the table is a method's) carries <paramref name="name"/>. A container's GLOBAL register
-    /// is defined in ANOTHER source element, and a TYPE or SAME AS copy of the same written entry reproduces the one register
-    ///. Asked while the registers are still being minted, so it reads them with no watermark gate.</summary>
+    /// is defined in ANOTHER source element, and a TYPE or SAME AS copy of the same written entry reproduces the one register.
+    /// Asked while the registers are still being minted, so it reads them with no watermark gate.</summary>
     internal bool DuplicatesRegister(OoMethodDataScope? method, string name, DataItem table)
     {
         var registers = method is null ? _capacityRegisters : tiers.Find(method)?.CapacityRegisters;

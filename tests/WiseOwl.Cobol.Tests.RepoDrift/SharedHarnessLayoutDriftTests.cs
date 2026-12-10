@@ -9,8 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE LINKED SHARED HARNESS (<c>tests/_shared/</c>) KEEPS DESIGN-architecture-review.md section 8.2 RULES 1-3
-///.
+/// ⛔ THE LINKED SHARED HARNESS (<c>tests/_shared/</c>) KEEPS DESIGN-architecture-review.md section 8.2 RULES 1-3.
+///
 ///
 /// <para><b>Why it needs its own rule.</b> <c>tests/Directory.Build.props</c> links every file of the folder into every
 /// test project, so rule 1's "project root namespace plus folder" names a different namespace for each project that

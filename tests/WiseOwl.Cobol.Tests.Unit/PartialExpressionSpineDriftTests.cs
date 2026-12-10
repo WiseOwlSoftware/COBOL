@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PARTIAL EXPRESSION IS A CONDITION WITH ITS LEFTMOST OPERAND MISSING — NOT A SECOND CONDITION LANGUAGE
-///.
+/// ⛔ A PARTIAL EXPRESSION IS A CONDITION WITH ITS LEFTMOST OPERAND MISSING — NOT A SECOND CONDITION LANGUAGE.
+///
 ///
 /// <para><b>ISO §2023:14.9.13.3 SR5</b> defines partial-expression-1 by its LEFT EDGE alone: "A selection object is a
 /// partial-expression if the leftmost portion of the selection object is a relational operator, a class condition

@@ -460,8 +460,8 @@ public sealed class PerformFormat3IoConflictAndSortTests
     /// <summary>'37' on OPEN OUTPUT over a PRESENT file this process may not write (§2023:14.9.27.4 GR3: "If the file
     /// associated with file-name-1 is present and insufficient authority exists to open the file ..."; §2023:9.1.13.6 item
     /// 6 a) 1.: "the EXTEND or OUTPUT phrase is specified but the file will not support write operations", and 6 b):
-    /// "insufficient authority exists to access the file"). The host's ability to refuse is MEASURED, not assumed
-    ///: a process that bypasses file permissions (a root Linux user) has nothing to assert, and that
+    /// "insufficient authority exists to access the file"). The host's ability to refuse is MEASURED, not assumed:
+    /// a process that bypasses file permissions (a root Linux user) has nothing to assert, and that
     /// is recorded, never silent.</summary>
     private static bool MakeUnwritable(string path)
     {

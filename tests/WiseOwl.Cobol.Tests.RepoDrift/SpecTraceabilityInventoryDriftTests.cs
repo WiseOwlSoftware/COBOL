@@ -1391,8 +1391,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// <c>state</c> is DERIVED from the verdict and its evidence, by two engines that read one schema, and stored nowhere
-    ///: every rule's state as this engine computes it is the state the Python view computes, and the two
+    /// <c>state</c> is DERIVED from the verdict and its evidence, by two engines that read one schema, and stored nowhere:
+    /// every rule's state as this engine computes it is the state the Python view computes, and the two
     /// views hold the same rules. This is the test that makes the burn-down honest: an evaluator that drifted from its
     /// twin, or a join that lost a rule, turns it red instead of quietly moving the GAP count.
     /// </summary>

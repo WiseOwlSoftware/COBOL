@@ -21,13 +21,13 @@ each names the path prefixes that trigger it, the back end it runs and what it s
 THE PER-PROGRAM RUN IS NOT BUILT YET, AND SAYS SO (kb/Work PB6855's decision, owner package P3): lowering each program
 of the population, deciding its admission and printing the admitted ones under the lane's printer needs the IL printer
 over the emit tree, which PB6838 P3 builds (today an explicit cecil or srm lowers from the bound tree and never consults
-`Admission`). So when a family reaches a lane's floor, the static zero no longer holds and this module answers RED,
+`Admission`). So when a family reaches a lane's floor, the static zero does not hold and this module answers RED,
 naming P3: the gate fails loudly instead of reporting a selection it did not make. The change that FLIPS a status meets
 it: an `admitted` lane is triggered by its printer's paths and also by a change of the families at or above its floor,
 the facts at the change's base against the measured tree's (`decide`), so the flipping branch's own gate is RED, never
-the next unrelated printer change's (kb/Work PB6855 review R2-1). A flip whose facts were not regenerated is the Unit
+the next unrelated printer change's. A flip whose facts were not regenerated is the Unit
 preflight's red (DocumentedFactsDriftTests) first. The `auto` lane's oracle half, the `.g.cs`, emit-tree and IL hashes of
-every compile in the PB2116 oracle, landed with PB6856 (TreeHash and RoslynIlHash).
+every compile in the oracle, is checked by TreeHash and RoslynIlHash.
 
 `decide` is pure (the self-test plants every case); `decide_at` reads the repository's declaration and facts.
 """
@@ -129,8 +129,8 @@ def decide(changed: list[str] | None, lanes: list[Lane], statuses: dict[str, str
     (`changed` None: the change could not be listed, so every lane), and an `admitted` lane ALSO by a change of the family
     statuses that moves its admitted set: `base_statuses` (the facts at the change's base; None: unknown, so every
     admitted lane) against `statuses` (the measured tree's). A status flip is a Lowering change, so without the second
-    trigger it would meet only the auto lane and land GREEN, and the next unrelated printer change would meet the RED
-    (kb/Work PB6855 review R2-1): the change that moves a floor meets the lane itself."""
+    trigger it would meet only the auto lane and land GREEN, and the next unrelated printer change would meet the RED:
+    the change that moves a floor meets the lane itself."""
     decision = Decision()
     for lane in lanes:
         hits = [p for p in changed if p.startswith(lane.paths)] if changed is not None else None

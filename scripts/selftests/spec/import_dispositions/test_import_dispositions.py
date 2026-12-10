@@ -166,7 +166,7 @@ def case_05_the_blocks_take_their_records(expect):
 
 def case_06_an_earlier_imports_entries_stand(expect):
     # A later campaign (85w) disposes only the units still pending: every other unit keeps the entry an earlier import
-    # wrote, and a pending unit no slice holds is still refused (kb/Work PB5452, the 85w import).
+    # wrote, and a pending unit no slice holds is still refused.
     tree = copy.deepcopy(TREE)
     tree["§1985:IV.2"].append(("p3", "fff", 0))
     tree["§1985:IV.2"].append(("p4", "ggg", 0))
@@ -204,7 +204,7 @@ def case_07_a_restates_is_verified_against_the_catalog_and_this_import(expect):
 
 
 def case_07b_an_iso_edition_imports_by_its_bare_clause_and_its_own_ids(expect):
-    # kb/Work PB5456: 2002's manifest keys a clause by its bare number and its mint spells a unit's row with the ISO
+    # 2002's manifest keys a clause by its bare number and its mint spells a unit's row with the ISO
     # edition's `rule_id` (`2002-GR-8.8.1.3.1.3-p2`); the import decides by the same rules, one function for every edition.
     import extract_rule_catalog as E  # noqa: PLC0415
     ed = E.ISO[2002]
@@ -250,7 +250,7 @@ def case_08_a_committed_record_states_the_disposition_it_upheld(expect):
 
 
 def case_09_a_real_2002_block_record_is_written(expect):
-    # kb/Work PB5456 (b): two real 2002 block records copied unchanged into fixtures.BLOCKS_2002, 02u-10's not-rules
+    # Two real 2002 block records copied unchanged into fixtures.BLOCKS_2002, 02u-10's not-rules
     # §2002:8.5.1.2.1 with its UPHELD refuter record and 02u-01's rules §2002:6 with its items map, written through the
     # one block-disposition writer against the 2002 scan's block key.
     fx = F.BLOCKS_2002
@@ -273,7 +273,7 @@ def case_09_a_real_2002_block_record_is_written(expect):
 
 
 def case_10_a_restates_may_name_an_item_of_a_rules_block(expect):
-    # kb/Work PB5456: 2002's 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides
+    # 2002's 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides
     # `rules`; an item past the scan's ordinals, an item the kind map does not type and a row of a several-list block
     # (whose sub-list lengths the scan does not measure) are not ids the block mints.
     import extract_rule_catalog as E  # noqa: PLC0415
@@ -303,7 +303,7 @@ def case_10_a_restates_may_name_an_item_of_a_rules_block(expect):
 
 
 def case_11_an_entry_a_rules_block_absorbs_leaves_only_by_a_skip(expect):
-    # kb/Work PB5456, the 2002 mint's second pass: §2002:8.8.2 Table 5, decided row by row while its block was pending,
+    # §2002:8.8.2 Table 5, decided row by row while its block is pending,
     # is printed in rule 5 of the block the same import admits, so the tree has no unit of it. Its entry leaves the
     # manifest when a --skip key names it, and an entry no unit has and no skip names fails the write loudly.
     listed = [{"unit": "p1", "digest": "aaa"}, {"unit": "T5.1", "digest": "ttt"}, {"unit": "p2", "digest": "bbb"}]

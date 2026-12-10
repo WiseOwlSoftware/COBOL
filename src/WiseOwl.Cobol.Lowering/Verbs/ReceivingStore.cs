@@ -163,8 +163,8 @@ internal static class ReceivingStore
     /// half of <see cref="StorageArea"/> for every carrier that is not a native numeric cell: the representation decode
     /// of <see cref="DecodedStorage"/>, and for a BOOLEAN item the conversion of those decoded characters to boolean
     /// positions ('1' to one, every other character to zero — determination D-B5, kb/Work PB3666, PB3697). Asked by
-    /// <see cref="StorageArea"/> and by <c>MovedRecordBuilder.GroupRecord</c>, whose receiving record exists only as a value
-    ///, so a group move decodes its receiver one way whether the receiver is a place or a record, and a
+    /// <see cref="StorageArea"/> and by <c>MovedRecordBuilder.GroupRecord</c>, whose receiving record exists only as a value,
+    /// so a group move decodes its receiver one way whether the receiver is a place or a record, and a
     /// READ or RETURN into an elementary record area that no other description shares (§2023:14.9.30.4 GR13c); §2023:14.9.34.4
     /// GR3; <see cref="FileModel.AreaHasOneDescription"/>) rides the same store. A shared area (an EXTERNAL file's
     /// run-unit area too, §2023:13.18.22.4 GR4b) and an APPLY COMMIT restore
@@ -217,8 +217,8 @@ internal static class ReceivingStore
     /// rather than over a MOVE — ACCEPT format 1 (§2023:14.9.1.4 GR3/GR4: "the same size as the receiving data item"),
     /// and UNSTRING's examined size (<see cref="ExaminationSize"/>, which is this less a separate sign's position).
     /// ⛔ ACCEPT used to size its device window from the DECLARED width, so an ANY LENGTH receiver — whose PICTURE
-    /// is one symbol (§2023:13.18.2.3 SR1) — took ONE character of the record whatever argument it was bound to
-    ///, the same defect UNSTRING carried until PB979.
+    /// is one symbol (§2023:13.18.2.3 SR1) — took ONE character of the record whatever argument it was bound to,
+    /// the same defect UNSTRING carried until PB979.
     /// <list type="bullet">
     /// <item>a reference-modified receiver — §2023:8.4.3.3.4 GR6's unique data item, the evaluated slice's length;</item>
     /// <item>an occurs-depending group whose data-name-1 lies outside it — its CURRENT extent in characters

@@ -46,8 +46,8 @@ internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, Reg
     /// beside a READ ONLY writer would otherwise meet a half-written path. Only SHARING WITH NO OTHER runs without the mutex.</summary>
     internal bool Coherent => FileLockPosture.AdmitsAnotherRunUnit(Share);
 
-    /// <summary>Give the handle up: the region endpoint first, every byte it holds unlocked while the handle is still open
-    ///, then the handle, closed whatever the endpoint's disposal throws.</summary>
+    /// <summary>Give the handle up: the region endpoint first, every byte it holds unlocked while the handle is still open,
+    /// then the handle, closed whatever the endpoint's disposal throws.</summary>
     internal void Close()
     {
         try { Regions.Dispose(); }

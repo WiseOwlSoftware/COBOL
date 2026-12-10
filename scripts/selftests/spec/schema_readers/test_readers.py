@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The inventory schema's one reader (DESIGN-architecture-review §8.2 rule 7, kb/Work PB6098): a planted source for each
+"""The inventory schema's one reader (DESIGN-architecture-review §8.2 rule 7): a planted source for each
 finding (a path to the schema file, a second parse, a hand split on a separator), each prose shape the rule leaves alone,
 the one reader's own calls, and the rule over this tree."""
 import sys

@@ -26,8 +26,8 @@ using Core = CobolParserCore;
 ///
 /// <para><b>Both directions, and from two independent sources.</b> The GRAMMAR facts read the generated parser's ATN
 /// and require that the word run's pieces are called from the error production's two forms and nowhere else — a new
-/// catch-all cannot be built from them under a new name — and that each list writes the form its follow set calls for
-///. The REFLECTION facts read the generated parser and require that every context type able to hold
+/// catch-all cannot be built from them under a new name — and that each list writes the form its follow set calls for.
+/// The REFLECTION facts read the generated parser and require that every context type able to hold
 /// the error production has a <see cref="ClosedFormats"/> row, and that every row names a context type the grammar
 /// still produces — a new closed format cannot parse into silence, and a stale row (a dead lookup, which this
 /// repository has learned is never contradicted) cannot linger.</para>

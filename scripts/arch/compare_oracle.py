@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""compare_oracle.py — the behavior-neutrality comparison every restructuring wave runs (kb/Work PB2116;
-docs/rearchitecture/DESIGN-architecture-review.md §4).
+"""compare_oracle.py — the behavior-neutrality comparison every restructuring wave runs
+(docs/rearchitecture/DESIGN-architecture-review.md §4).
 
 Compares two oracle captures CASE BY CASE, never by totals: every case whose emitted C# or diagnostic stream
 differs is printed with its id (which names the program, or construct, and the edition), and so is every case one
@@ -16,7 +16,7 @@ A committed baseline could describe only the tree it was recorded on, and GitHub
 request on a tree no branch ever recorded (its group is built on every group queued ahead of it): two input-changing
 landings queued together left two baselines, or one behind the other's inputs, and bounced.
 
-THE PARSE KIND (--parse; kb/Work PB2350; DESIGN-architecture-review.md §4.2, §4 item 3) compares the token streams
+THE PARSE KIND (--parse; DESIGN-architecture-review.md §4.2, §4 item 3) compares the token streams
 and parse-tree shapes of the same population instead: the oracle of every grammar and lexer wave, which shows its
 IDENTICAL line (`=== PARSE-ORACLE: ...`) or explains every listed case. A base older than the parse kind has no
 `capture_oracle.py --parse`, and its capture fails (exit 2, never a verdict).
@@ -94,7 +94,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 DIFF_LINES_PER_CASE = 80
 MAIN = "refs/remotes/origin/main"
 # A RoslynIlHash that proves something: a SHA-256 of the decoded IL. A null (no assembly written) or any other value is no
-# evidence, and --presentation never accepts a C# change on it (kb/Work PB6856, review R1-1).
+# evidence, and --presentation never accepts a C# change on it.
 IL_HASH = re.compile(r"[0-9a-f]{64}")
 
 #: Per kind: the verdict line's name, and the observations of a manifest's row, each its label and blob suffix (None: the manifest holds

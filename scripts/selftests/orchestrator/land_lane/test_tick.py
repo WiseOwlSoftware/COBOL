@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: the tick: planted surveys, the attempts' lifecycle, the stops, the lock, the lane's view (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
-section 16.2, kb/Work PB5434). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
+section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_tick.py"""
 from __future__ import annotations
@@ -79,8 +79,8 @@ def case_003_the_survey_s_rows_map_to_the_tick_s_dicts_a_repo(expect):
     global planted, prune_worktrees
 
     # 1b. the real mapping from the survey's rows (the Fake above stands in for it): a row's report reaches the
-    # review lane as its file's PATH, which it stats and reads (kb/Work PB4055: the mapping read a field the
-    # survey's report lacked, and every tick on main crashed)
+    # review lane as its file's PATH, which it stats and reads (a field the
+    # survey's report lacks would crash every tick on main)
     import prune_worktrees  # noqa: PLC0415  (scripts/: it imports this module back, lazily)
     from reports import IndexedReport  # noqa: PLC0415
     rep_path = root / "reports" / "w1a-PB1-report.md"
@@ -115,7 +115,7 @@ def case_005_and_a_queued_head_the_queue_s_simulation_finds_c(expect):
 
 
 def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
-    # PB6578: the survey row carries `findings_file` only for a DECISION whose review FINDINGS stamp covers its tip, with a
+    # The survey row carries `findings_file` only for a DECISION whose review FINDINGS stamp covers its tip, with a
     # worktree and a report, and a verdict a review finisher can still answer (not the capped round): the one rule the planner
     # (plan_wave `lane_findings`) and the review lane both read
     import json  # noqa: PLC0415
@@ -146,7 +146,7 @@ def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
     expect("the survey row names the findings file of a DECISION whose FINDINGS stamp covers its tip; the capped round (the "
            "next wave's finisher's) and a row with no worktree name none",
            got == {"f1": str(fp1), "f3": None, "f2": None}, str(got))
-    # PB6578 review R1-1: a FINDINGS hold of the review lane at the tip (its finishers ended twice with the head unchanged)
+    # A FINDINGS hold of the review lane at the tip (its finishers ended twice with the head unchanged)
     # hands the branch back to the planner: the row names no findings file, so the lane starts none and plan_wave plans it;
     # a hold at an older head, or a review/conflict hold, does not
     holds = fdir / coord.REVIEW_LANE_DIR / coord.REVIEW_LANE_HOLDS
@@ -161,10 +161,9 @@ def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
 
 
 def case_005c_pb6580_a_wave_s_findings_file_is_the_lane_s_to_answer(expect):
-    # PB6580: no rolling wave reviews or answers findings of its own any more (wf_rolling_wave.js hands each READY or DONE
+    # No rolling wave reviews or answers findings of its own any more (wf_rolling_wave.js hands each READY or DONE
     # branch to the landing driver), so a FINDINGS stamp whose file is a wave's `review-w<wave>-<letter>.jsonl` (an older
     # wave's) is the review lane's like any other: the row names its findings file, and no agent of the wave is asked.
-    # Replaces PB6578 review R1-1's WAVE arm (prune_worktrees.wave_answers), deleted with the in-wave review.
     import review_findings  # noqa: PLC0415
     from reports import IndexedReport, Review  # noqa: PLC0415
     wdir = root / "pb6580-wave-file"
@@ -188,7 +187,7 @@ def case_005c_pb6580_a_wave_s_findings_file_is_the_lane_s_to_answer(expect):
 def case_006_exit_5_is_never_relaunched_at_the_same_head(expect):
 
     # 2. exit 5 (MERGE NOT COMPLETED, BRANCH-CARRIED) is never relaunched at the same head; a new head (a finisher's commit) is eligible.
-    f.rows[0] = row("w1a", "DECISION", "a2")                  # enqueue merged main in: the survey no longer lists it
+    f.rows[0] = row("w1a", "DECISION", "a2")                  # enqueue merged main in: the survey does not list it
     finish(c, "w1a", 5, "MERGE NOT COMPLETED, BRANCH-CARRIED (before the queue) on a2", end_head="a2")
     f.live.discard(40001)
     f.rows[0] = row("w1a", "WAITING TO LAND", "a2")           # even listed again at that head
@@ -224,7 +223,7 @@ def case_010_a_new_head_is_eligible_again(expect):
 def case_011_exit_3_is_a_stop_never_retried_at_the_same_head(expect):
 
     # 3. exit 3 (the landing check's STOP: a never-carried path or a duplicate public-API symbol; an edit meeting
-    #    another branch's no longer stops, kb/Work PB4452 first ready lands): only a new commit clears it, so it is a
+    #    another branch's does not stop, and the first ready one lands): only a new commit clears it, so it is a
     #    STOP, the enqueue unit's (a finisher), never retried at the same head.
     c3 = fresh("check-stop")
     f3 = Fake([row("w2a", "WAITING TO LAND", "h1")])
@@ -241,7 +240,7 @@ def case_011_exit_3_is_a_stop_never_retried_at_the_same_head(expect):
 def case_012_exit_12_while_the_gate_lock_is_held_not_relaunch(expect):
     global c3b, f3b
 
-    # 3b. exit 12 (GATE BUSY: another gate held the worktree's gate lock, kb/Work PB3527): never the enqueue unit's
+    # 3b. exit 12 (GATE BUSY: another gate held the worktree's gate lock): never the enqueue unit's
     #     and never a red; retried at the same head once the lock is free.
     c3b = fresh("busy")
     f3b = Fake([row("w2b", "WAITING TO LAND", "g1")])
@@ -286,7 +285,7 @@ def case_015_exit_12_for_a_gate_that_is_still_running_the_lan(expect):
     owed_run = gate_wt / gate_runs.RUN_ROOT / "000005-20261024T225004Z"
     owed_run.mkdir(parents=True)
     # The implementer's gate holds the worktree's gate lock until it has written its verdict. Its gate.pid names THIS
-    # process, which stays alive afterwards: a process id says nothing about the gate (review R1-1: Windows reuses a
+    # process, which stays alive afterwards: a process id says nothing about the gate (Windows reuses a
     # dead gate's), so the lane relaunches the moment the lock is free, whatever that pid file still names.
     gate_runs.write_pid(owed_run, os.getpid())
     gate_held = ExclusiveLock.try_take(gate_host.Host(gate_wt).lock_path(),
@@ -554,8 +553,8 @@ def case_028_an_attempt_file_that_is_not_a_record_is_said_by(expect):
 
 
 def case_029_conflict_brief_a_queued_branch_whose_head_confli(expect):
-    # ... and a QUEUED pull request whose head conflicts with an entry queued ahead of it (the survey's `foreseen`,
-    #     kb/Work PB3723): origin/main merges clean, the entry ahead does not, so the brief is against that entry's
+    # ... and a QUEUED pull request whose head conflicts with an entry queued ahead of it (the survey's `foreseen`):
+    #     origin/main merges clean, the entry ahead does not, so the brief is against that entry's
     #     head, saying it is queued ahead and how its head is brought in
     qbr = ScratchRepo.init(root / "wt-queue")
     qbr.commit("base", {"scripts/q.py": "q = 0\n"})
@@ -584,7 +583,7 @@ def case_029_conflict_brief_a_queued_branch_whose_head_confli(expect):
 
 
 def case_030_a_survey_is_read_only_by_the_account_that_wrote_it(expect):
-    """kb/Work PB6956: the coordination directory is shared by both accounts and each row's state is judged FOR the
+    """The coordination directory is shared by both accounts and each row's state is judged FOR the
     account that surveyed, so a survey written under one lane is invisible under the other (its review lane never acts
     on the other account's view of its own branches as OTHER ACCOUNT)."""
     c = fresh("survey-per-lane")

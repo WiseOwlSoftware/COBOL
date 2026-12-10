@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """selftest_layout.py — THE CASE LAYOUT RULE: where a script's tests live, and what a tests directory may hold
-(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2; kb/Work PB5428, PB3726).
+(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2).
 
 `scripts/self_tests.py` calls `check_repo` first on every run: this module has no entry point of its own, and imports no
 runner (scratch_repo.py and inert_lane.py import it for the path rule, and a runner import would put the whole runner in

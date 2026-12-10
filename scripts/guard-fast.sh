@@ -5,7 +5,7 @@
 # and the battery run it; `JOBS=1` runs it serially.
 #
 # ⛔ ONE GUARD. A serial twin, scripts/guard.sh, ran the same population in ONE shared directory, in a
-# hand-written order (its NIST_TESTS block, kb/Work PB925), so each program met whatever files every program before it
+# hand-written order (its NIST_TESTS block), so each program met whatever files every program before it
 # had left; scripts/guard-verify.sh diffed the two guards' verdicts as an "equivalence proof". Once the keyed-store
 # engine's writable OPEN wrote its fence, IX115A read the tf024.txt IX110A and IX114A had left there and
 # went red in the serial guard alone. The serial arm and that proof are retired: the population is DERIVED from the
@@ -26,8 +26,8 @@
 # ⛔ READ THE AUDIT LINE, NOT THE MATCH COUNT. "353 MATCH" is a number a human compares against memory, which is
 # exactly how a run at 352 once passed as green.
 #
-# ⛔ AND READ WHICH COMPILER IT DROVE. Until 2026-09-06 this leg hard-coded the legacy byte engine's CLI, so its
-# headline MATCH count was a statement about the oracle (kb/Work/PB750). It drives `cobol` (src/WiseOwl.Cobol.Cli),
+# ⛔ AND READ WHICH COMPILER IT DROVE. A leg that hard-coded another engine's CLI would make its
+# headline MATCH count a statement about the oracle. It drives `cobol` (src/WiseOwl.Cobol.Cli),
 # refuses to start unless the resolved binary really references `WiseOwl.Cobol.Compiler`, and NAMES the compiler in
 # every summary line: `=== NIST (cobol): ... ===`.
 set -u
@@ -46,7 +46,7 @@ JOBS="${JOBS:-$(nproc)}"
 # Five runs on ONE unchanged tree gave five different answers, and the cause is CONTENTION at -P$(nproc) — every
 # affected program compiled and ran clean serially. The obvious response, halving the fan-out, is the WRONG one:
 # it slows every run to protect against something that is now DETECTED rather than mis-scored. With the evidence
-# rules in guard-run-group.sh in place, contention can no longer corrupt a verdict — it can only LOSE one, and a
+# rules in guard-run-group.sh in place, contention cannot corrupt a verdict — it can only LOSE one, and a
 # lost observation is re-taken (step 3b below) at full serial isolation. Cost is proportional to the damage
 # instead of paid up front on every run.
 # Set CJOBS/RJOBS to throttle deliberately on a small machine; the default is every core.
@@ -61,8 +61,8 @@ trap gf_cleanup EXIT
 T0=$(date +%s); el() { echo "[+$(( $(date +%s) - T0 ))s] $*"; }
 
 # ⛔ THE GUARD'S OWN INSTRUMENTS FIRST, every run. The population reader, the verdict audit and
-# the evidence-rule witnesses each carry a self-test that proves its checks can FAIL, and until 2026-10-04 no gate
-# ran any of them, so a change to how corpus.tsv is read reached CI unexercised. Seconds, no compiler, no corpus.
+# the evidence-rule witnesses each carry a self-test that proves its checks can FAIL, so a change to how corpus.tsv
+# is read cannot reach CI unexercised. Seconds, no compiler, no corpus.
 el "=== Guard instruments' self-tests (population reader, verdict audit, evidence-rule witnesses) ==="
 SELF_RC=0
 for selftest in "scripts/guard-population.sh --self-test" "scripts/guard-nist-audit.sh --self-test" \
@@ -77,7 +77,7 @@ done
 el "=== Building ($GUARD_COMPILER CLI) ==="
 dotnet build "$GUARD_CLI_PROJECT" -v quiet
 
-# ⛔ THE IDENTITY WATCHDOG, AFTER THE BUILD AND BEFORE ANY MEASUREMENT (kb/Work/PB750). A gate that cannot say
+# ⛔ THE IDENTITY WATCHDOG, AFTER THE BUILD AND BEFORE ANY MEASUREMENT. A gate that cannot say
 # which compiler it drove is not a gate; a gate that drives the wrong one is worse, because it is green.
 guard_assert_compiler_identity "$CLI" || exit 1
 
@@ -114,36 +114,35 @@ mkdir -p "$OUT"
 # Clear stale compiled output first so a compile FAILURE leaves NO .dll -> the run reports COMPILE FAILED instead
 # of silently running a previous run's binary (a stale-dll false green).
 # ⚠ `*.g.cs` is a greenfield artefact and must be cleaned with everything else: `cobol` writes the generated
-# C# next to each output assembly, where a stale copy would mislead a post-mortem. (`*.cbattr` used to be swept
-# here too — the fixed-file-attribute catalog sidecar. It no longer exists: owner decision 2026-09-07,
-# kb/Work PB802, put a keyed file's §2023:9.1.6 attributes in the store's own header, so nothing outlives the data
-# file the `*.txt` sweep removes.)
+# C# next to each output assembly, where a stale copy would mislead a post-mortem. (No `*.cbattr` sidecar needs
+# sweeping: owner decision, kb/Work PB802, puts a keyed file's §2023:9.1.6 attributes in the store's own header, so
+# nothing outlives the data file the `*.txt` sweep removes.)
 rm -f "$OUT"/*.dll "$OUT"/*.runtimeconfig.json "$OUT"/*.txt "$OUT"/*.compile.log "$OUT"/*.compile.rc \
       "$OUT"/*.g.cs
 cp "$GUARD_RUNTIME_DLL" "$OUT/"
 
 # (1) Parallel compile — fully independent (distinct .dll/.runtimeconfig.json per test, no shared run state).
-# ⛔ THE DIAGNOSTICS ARE KEPT (plan §11 A12b). They used to go to /dev/null and the verdict was inferred from
-# whether a .dll existed, so a transient and a genuine syntax error reported IDENTICALLY and the one thing that
-# would have settled it was thrown away. Each compile now records its own log and its own exit status; the
+# ⛔ THE DIAGNOSTICS ARE KEPT. Sent to /dev/null, the verdict would be inferred from
+# whether a .dll existed, so a transient and a genuine syntax error would report IDENTICALLY and the one thing that
+# would settle it would be thrown away. Each compile records its own log and its own exit status; the
 # program runner reads both, and refuses to call a compile FAILED without evidence.
 export GUARD_CLI_DLL="$CLI"
 xargs -P"$CJOBS" -a "$COMPILE" -I {} bash "$ROOT/scripts/guard-compile.sh" {} "tests/nist/programs/{}.cob" "$OUT"
 
 # (2) EVERY PROGRAM IS ITS OWN JOB. Its runner (guard-run-group.sh) gives it a clean directory and runs its declared
-# predecessors there first, so a chain needs no grouping and no order. The jobs used to be
-# the connected components of the chain graph, each run serially in one directory, and before that six whole suites;
-# both were the coupling's over-approximations, and the longest group was every run's floor (an IX chain of nine
-# programs walked one at a time while the other cores idled). The declared graph is proven complete by the GREENFIELD
+# predecessors there first, so a chain needs no grouping and no order. Jobs that were
+# the connected components of the chain graph, each run serially in one directory, would over-approximate the coupling,
+# and the longest group would be every run's floor (an IX chain of nine
+# programs walked one at a time while the other cores idle). The declared graph is proven complete by the GREENFIELD
 # leg, `NistDifferentialTests`, which runs every program by the same rule. A MISSING predecessor edge still shows as a
 # consumer DIFF, never a false green, and the audit in step (3c) names it against the manifest.
 # (3) Run them in parallel.
-# ⛔ THE RUNNER'S STDERR IS KEPT. It used to go to /dev/null, which is how a runner could die outright and take its
-# programs' verdict lines with it in total silence — the mechanism behind the SQ135A false green.
+# ⛔ THE RUNNER'S STDERR IS KEPT. Sent to /dev/null, a runner could die outright and take its
+# programs' verdict lines with it in total silence.
 RESULTS="$TMP/gf_results.txt"
 GROUPERR="$TMP/gf_group_stderr.txt"
-# ⛔ A NON-MATCH'S EVIDENCE OUTLIVES ITS RUN (kb/Work/PB473 item 4). Every program's work dir is a mktemp its runner's
-# own EXIT trap deletes, so battery #43's one red had nothing left to examine and attributing it took hours.
+# ⛔ A NON-MATCH'S EVIDENCE OUTLIVES ITS RUN. Every program's work dir is a mktemp its runner's
+# own EXIT trap deletes, so a red would have nothing left to examine.
 # Run-scoped, and written to ONLY when a program scores something other than MATCH.
 GUARD_FORENSICS="${GUARD_FORENSICS:-$TMP/gf_forensics}"
 export GUARD_FORENSICS
@@ -164,14 +163,14 @@ fi
 # predecessor whose compile was lost left its consumers to run without it), with no other work in flight, which is
 # the quietest machine this run can offer. Anything still unobserved after that stays a NO-VERDICT and the audit
 # fails on it.
-# ⛔ A PROGRAM WITH NO LINE AT ALL IS LOST TOO (battery-8, 2026-08-18): SQ201M's single-program group emitted
-# neither a verdict nor a byte of stderr, the audit reported missing=1 — and this step never re-observed it,
-# because it re-ran only the programs that had SAID "NO-VERDICT". The population minus the observed programs is
+# ⛔ A PROGRAM WITH NO LINE AT ALL IS LOST TOO: a single-program group can emit
+# neither a verdict nor a byte of stderr, so the audit reports missing=1 — and a step that re-ran
+# only the programs that had SAID "NO-VERDICT" would never re-observe it. The population minus the observed programs is
 # the other half of "lost", and it is re-taken by the same serial mechanism (a clean serial re-run is what a
 # lost result needs; the audit still fails on anything unobserved after that).
 # ⚠ NO PROCESS SUBSTITUTION HERE. `comm -23 "$POP" <(…)` reads one side through /dev/fd/N, and a short delivery
-# there would silently shrink the "lost" set — the same plumbing that manufactured battery #43's false
-# regression (kb/Work/PB473). Both sides are real files whose writes have completed.
+# there would silently shrink the "lost" set — the same plumbing that can manufacture a false
+# regression. Both sides are real files whose writes have completed.
 REPORTED="$TMP/gf_reported.txt"
 sed 's/:.*//' "$RESULTS" | sort -u > "$REPORTED"
 LOST=$( { grep -E "NO-VERDICT" "$RESULTS" | sed 's/:.*//'; comm -23 "$POP" "$REPORTED"; } | sort -u | tr '\n' ' ')
@@ -207,8 +206,8 @@ fi
 NIST_FAILS=$(grep -cE "REGRESSION!" "$RESULTS" || true); NIST_FAILS=${NIST_FAILS:-0}
 NIST_MATCH=$(grep -cE ": MATCH" "$RESULTS" || true); NIST_MATCH=${NIST_MATCH:-0}
 NIST_TERM=$(grep -cE ": TERMINATES " "$RESULTS" || true); NIST_TERM=${NIST_TERM:-0}
-# ⛔ THE LINE NAMES THE COMPILER (kb/Work/PB750). "NIST: 353 MATCH" was quoted in plan §9 battery records as
-# evidence about WiseOwl COBOL for months while it measured the legacy oracle; a verdict that does not say what it
+# ⛔ THE LINE NAMES THE COMPILER. "NIST: 353 MATCH" quoted as
+# evidence about WiseOwl COBOL would be wrong if it measured another oracle; a verdict that does not say what it
 # measured is a verdict a reader will attribute to whatever they were thinking about.
 echo "=== NIST (${GUARD_COMPILER}): ${NIST_MATCH} MATCH, ${NIST_TERM} TERMINATES (declared), ${NIST_FAILS} REGRESSION(S) ==="
 

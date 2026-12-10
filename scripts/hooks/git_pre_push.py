@@ -3,9 +3,9 @@
 
 WHY. The bought PDFs stamp every page with the purchaser's name and the download date, and the repository is public.
 `scripts/spec/verify_publishable.py` `check_tree` holds the TREE to its `tree_shapes()`, but only inside the gate, and a
-branch is pushed at every checkpoint (CLAUDE.md rule 7), gated or not. On 2026-11-23 a branch pushed a commit whose
-OCR text carried the stamp; the gate went RED on it afterwards and the branch was force-pushed clean, but GitHub still
-serves the commit by its SHA (the first incident, kb/Work PB4814, took a history rewrite and a GitHub Support purge).
+branch is pushed at every checkpoint (CLAUDE.md rule 7), gated or not. A branch that pushed a commit whose
+OCR text carries the stamp stays served by its SHA on GitHub even after a force-push (only a history rewrite and a
+GitHub Support purge remove it).
 So the check runs where the publication happens, on the push, over what the push publishes: every file a commit not yet
 on the remote adds or changes, read whole at that commit, those commits' messages, and the messages of the annotated
 tags the push sends, each read by the gate's own matcher (`verify_publishable.text_stamp_hits`, never a copy).
@@ -108,7 +108,7 @@ def scan(repo: pathlib.Path, sources: list[str], remote: str | None = "origin") 
     in such a commit's message, and in the message of an annotated tag the push publishes (`_tag_objects`). A changed
     file is read WHOLE at that commit, as the gate reads it, so a shape that crosses a line break, or that an added line
     completes against an unchanged one, is found. One finding per shape, file and commit, naming them and never the
-    matched text. [] when none; None when git cannot be read or does not answer (GitDidNotAnswer, kb/Work PB6780). A
+    matched text. [] when none; None when git cannot be read or does not answer (GitDidNotAnswer). A
     merge commit is read against its first parent, so what a merge adds is read too."""
     try:
         return _scan(repo, sources, remote)

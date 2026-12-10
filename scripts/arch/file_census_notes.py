@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""file_census_notes.py — files the architecture census's findings as kb/Work notes (kb/Work PB2119, the Delete program).
+"""file_census_notes.py — files the architecture census's findings as kb/Work notes (the Delete program).
 
-    python scripts/arch/file_census_notes.py <findings.json> --ids PB2155-PB2214[,PB2215-PB2274] [--targets T.json]
+    python scripts/arch/file_census_notes.py <findings.json> --ids <first>-<last>[,<first>-<last>] [--targets T.json]
                                              [--rerender] [--dry-run] [--notes-dir DIR]
-    python scripts/arch/file_census_notes.py --r2 <batch dir>/collected.json [--ids PBa-PBb] [--dry-run]
+    python scripts/arch/file_census_notes.py --r2 <batch dir>/collected.json [--ids <first>-<last>] [--dry-run]
     python scripts/arch/file_census_notes.py --self-test
 
-R2 (kb/Work PB2560; DESIGN-architecture-review §3 R2): `--r2` files each upheld MECHANISM of a COMPLETE review batch
+R2 (DESIGN-architecture-review §3 R2): `--r2` files each upheld MECHANISM of a COMPLETE review batch
 (decided by scripts/arch/r2_collect.py `mechanisms` from the upheld findings; findings of one wave kind on mostly the
-same members that say the same thing are one mechanism, whichever finder found them (a shared site or type is not one:
-kb/Work PB3259), and a mechanism an earlier batch filed takes the new ids on its existing note by the same test — the
-w1034 refuter's C3) as one note of cluster PB1754 — `kind: analysis` for a
-restructuring finding, `kind: defect` for a defect the fleet hands the fix lane — with its sites as backticked paths
+same members that say the same thing are one mechanism, whichever finder found them (a shared site or type is not one),
+and a mechanism an earlier batch filed takes the new ids on its existing note by the same test) as one note of
+cluster PB1754 — `kind: analysis` for a restructuring finding, `kind: defect` for a defect the fleet hands the fix lane — with its sites as backticked paths
 each followed by its members in code spans (`site_line`: the form `work.py note_sites` reads, so it, `fix_clusters.py`
-and the planner resolve them: kb/Work PB4080), its members as the `**Moves or changes:**`
+and the planner resolve them), its members as the `**Moves or changes:**`
 line (the member index computes the wave's callers from it), its census findings as `census_refs:` (never
 `census_ids:`, which is the census filer's own key), and its finding id on `r2_ids:` (the idempotence key). Ids come
 from `scripts/orchestrator/alloc.py` unless --ids is given. A note naming a path the committed tree lacks is refused.
@@ -26,12 +25,11 @@ One note = one mechanism a single Delete / Unify / Move / Extract wave can take.
   folder-namespace    one note per disagreement
   multi-type-file /
   misnamed-file       one note per (kind, folder): DESIGN-architecture-review §8.2 rules 2 and 3, computed by the census
-                      (rule 6, kb/Work PB2351); a split or rename inside one folder keeps every namespace, so the folder
+                      (rule 6); a split or rename inside one folder keeps every namespace, so the folder
                       is one Move wave. Filed ONLY with --targets, because the design record's `claims` say which
-                      files a designed wave already covers (BoundTree.cs's family split, PB2393/PB2394): without them
+                      files a designed wave already covers (BoundTree.cs's family split): without them
                       a claimed file would be filed twice, so the run reports them `layout-needs-targets` instead.
-  god-class           filed ONLY with --targets, the design record of DESIGN-architecture-review §8.3 (R1, kb/Work
-                      PB2118), kept in the repository at docs/rearchitecture/evidence/arch-census/targets/<sha>.json
+  god-class           filed ONLY with --targets, the design record of DESIGN-architecture-review §8.3 (R1), kept in the repository at docs/rearchitecture/evidence/arch-census/targets/<sha>.json
                       beside the census record it refines; a god-class finding with no record there is refused,
                       never guessed. A record with `steps` is a designed extraction ORDER: the finding's note is
                       step 1 and every later step is its own note (one note = one wave, because plan_wave.py groups
@@ -42,7 +40,7 @@ One note = one mechanism a single Delete / Unify / Move / Extract wave can take.
                       A record's `removes` (or a step's) names the DESIGN-architecture-review §8.1 tolerated rows that note removes. A step's
                       `moves` names what it moves or changes (`Ns.Type.Member`, or a type): the note renders it as
                       its `**Moves or changes:**` line, from which scripts/arch/member_index.py computes the callers
-                      the wave edits (PB2118 Draft 8, J2); a step without it falls back to every type its Sites
+                      the wave edits; a step without it falls back to every type its Sites
                       declare. Every path a step's `files` or a designed record's `sites` names must exist (or be
                       marked `(new)`), or nothing is filed.
 The --targets file also carries `designed` records: waves §8 designs that no census finding names (each tolerated
@@ -59,8 +57,8 @@ Targets file (schema 2):
                  "order_text": "...", "blocked_by": [...], "note": "...", "model": "...", "claims": [{"file": "...", "kinds": [...]}]}]}
   A blocked_by entry is a note id (PBnnnn, Rnn), a step reference (`R0-nnnn` = step 1, `R0-nnnn#k`, `R0-nnnn#last`)
   or a designed key; references resolve to note ids when the notes are rendered. A designed record's `claims` names
-  (file, finding kinds) it already covers (BoundTree.cs's family split claims the DESIGN-architecture-review §8.2 rule 2-3 findings that kb/Work
-  PB2351 makes the census report); a finding of a claimed kind on a claimed file is skipped (`claimed-by-design`).
+  (file, finding kinds) it already covers (BoundTree.cs's family split claims the DESIGN-architecture-review §8.2 rule 2-3 findings that
+  the census reports); a finding of a claimed kind on a claimed file is skipped (`claimed-by-design`).
 
 Never filed: test-only-family / test-only-type ("only tests use it" is a judgment, reported as NEEDS-OPUS), and
 god-class without --targets. Unknown kinds are reported, never guessed.
@@ -123,7 +121,7 @@ NOT_FILED = {"god-class": "decomposition targets come from R1 (kb/Work PB2118): 
              "claimed-by-design": "a designed record of the --targets file already covers this finding's file",
              "layout-needs-targets": "a the design's §8.2 rule 2-3 finding is filed only against the design record's claims: pass "
                                      "--targets"}
-# DESIGN-architecture-review §8.2 rules 2-3 (the census's per-type columns, rule 6; kb/Work PB2351): the finding kinds a
+# DESIGN-architecture-review §8.2 rules 2-3 (the census's per-type columns, rule 6): the finding kinds a
 # designed record's `claims` name, and the model each routes to.
 LAYOUT_KINDS = {"multi-type-file": "Sonnet (a rewriter-driven move of each type outside the file's family, R69 §4); a "
                                    "type it judges a member of the type beside it (the design's §8.2 rule 2's companion) returns "
@@ -163,8 +161,8 @@ def parse_ranges(spec):
 
 
 def note_status(text):
-    """A note's `status`, as the register reads it: `work.parse_frontmatter`, quotes stripped (kb/Work PB3196: a raw
-    `status:` line prefix kept `"open"` quoted, so --rerender skipped a note work.py calls open). None for a file that
+    """A note's `status`, as the register reads it: `work.parse_frontmatter`, quotes stripped (a raw
+    `status:` line prefix would keep `"open"` quoted, so --rerender would skip a note work.py calls open). None for a file that
     is not a note or states no status."""
     fm = work.parse_frontmatter(text)
     return fm.get("status") if fm else None
@@ -484,13 +482,13 @@ def render_step(rid, k, nid, finding, design, record_path, short_sha):
 
 def step_files_line(files):
     """The structured line naming the files ONE STEP edits (work.STEP_FILES_LABEL, which work.note_sites reads as a site
-    block, so a step file outside the census finding's Sites is in the note's declared set: kb/Work PB3242 R1-1)."""
+    block, so a step file outside the census finding's Sites is in the note's declared set)."""
     return ("**%s** (the Sites above are the census finding's, the whole class): " % work.STEP_FILES_LABEL
             + ", ".join(whole_span(x, x, "the step extracts members out of this file") for x in files) + ".")
 
 
 def file_set_lines(moves):
-    """The note's computed file set (PB2118 Draft 8, J2): its `Moves or changes` names, when the record gives them,
+    """The note's computed file set (design record, step 2): its `Moves or changes` names, when the record gives them,
     and the sentence that says the callers are computed, never listed."""
     out = []
     if moves:
@@ -634,7 +632,7 @@ def file_notes(findings_path, id_pool, notes_dir, dry_run, targets=None, rerende
     return written, skipped, id_pool[len(groups) + len(new_keys):], sorted(rewritten)
 
 
-# ── R2: the review fleet's upheld findings (kb/Work PB2560; DESIGN-architecture-review §3 R2; the R2 review's B5) ──
+# ── R2: the review fleet's upheld findings (DESIGN-architecture-review §3 R2; the R2 review's B5) ──
 R2_PREFIX = {"extract": "Extract:", "unify": "Unify:", "move-and-rename": "Move/rename:", "data-ize": "Data-ize:",
              "delete": "Delete:", "modernize": "Modernize:", work.FIX_LANE_WAVE: "Defect:"}
 R2_MODEL = {"extract": EXTRACT_MODEL, "unify": EXTRACT_MODEL, "data-ize": EXTRACT_MODEL,
@@ -668,7 +666,7 @@ tags: [wiseowl-cobol, work, {kind}, r2]
 def scan_r2(notes_dir):
     """-> {note id: what an R2 note says of its mechanism} — its `r2_ids:` (the idempotence key), `r2_members:`, the
     wave kind and the sites, read back from the text `render_r2` writes (the self-test round-trips it), and its status.
-    One mechanism, one note across batches too (the w1034 refuter's C3)."""
+    One mechanism, one note across batches too."""
     out = {}
     for name in sorted(os.listdir(notes_dir)):
         if not name.endswith(".md"):
@@ -696,7 +694,7 @@ def scan_r2(notes_dir):
             elif line.startswith("- `") and "`" in line[3:]:
                 note["sites"].append(line[3:line.index("`", 3)])
         # (pin, id): a finding's id is numbered within its shard, so the next pin's review reuses it for another
-        # finding (the notes branch's review R1-1: batch 4c's ten ids met cd85e4901 notes and were dropped unfiled)
+        # finding, so the filed key is the pair, never the bare id
         note["pinned"] = {(also.get(i, own.group(1) if own else "")[:9], i) for i in note["ids"]}
         out[name[:-3]] = note
     return out
@@ -704,7 +702,7 @@ def scan_r2(notes_dir):
 
 def r2_merge(group):
     """One mechanism's upheld records (the primary first) -> the record its ONE note renders: the primary's prose,
-    and every id, file, site, member, census row, harm and checked clause of the group (the w1034 refuter's C3)."""
+    and every id, file, site, member, census row, harm and checked clause of the group."""
     m = dict(group[0])
 
     def union(key):
@@ -727,7 +725,7 @@ WHOLE_FILE_REASON = "the R2 finder named the file without a member"
 
 def whole_site(span: str, path: str, why: str) -> str:
     """One site bullet that claims the file whole: a code file says why (`(whole: why)`, the one form `work.py check`
-    accepts for a code file named without members: work.SITES_RULE, kb/Work PB3797); any other file is named bare."""
+    accepts for a code file named without members: work.SITES_RULE); any other file is named bare."""
     return "- " + whole_span(span, path, why)
 
 
@@ -765,7 +763,7 @@ R2_DESIGN_DOC = "DESIGN-architecture-review"
 _BARE_SECTION = re.compile(r"(?<![\w:./-])§(\d+(?:\.\d+)*+)(?![\w:]|\.\w)")
 #: What may stand just left of a bare `§N` this filer qualifies: nothing, punctuation, or a plain lower-case word
 #: ("row of §8.3"). A document's name there (`R69 §4`, `PROMPT.md §4`, `DESIGN-architecture-review §8.3`) owns the  # citation-audit: example
-#: number, and the number is left as written (the notes branch's review R1-2).
+#: number, and the number is left as written.
 _PLAIN_LEFT = re.compile(r"(?:(?:^|[\s(\[])[A-Za-z][a-z]*|^|[(\[,;:\"'`—–.*_])\s*$")
 
 
@@ -778,7 +776,7 @@ def design_sections(root):
     """The section numbers DESIGN-architecture-review.md heads in the tree at `root` (`## 8.`, `### 8.3 ...` ->
     {"8", "8.3"}). The filer reads the repository it files against (`file_r2`'s `path_root`); the self-test plants its
     own document, because it runs as a compiler test (RepoDrift's ArchReviewFleetDriftTests) and no compiler test opens
-    a Markdown file (kb/Work PB4453; the inert watch holds it)."""
+    a Markdown file (the inert watch holds it)."""
     path = design_doc(root)
     heads = re.findall(r"^#+\s+(\d+(?:\.\d+)*)\.?\s", path.read_text(encoding="utf-8"), re.M)
     return frozenset(heads)
@@ -786,8 +784,8 @@ def design_sections(root):
 
 def qualify_design_refs(text, sections):
     """Name the document of every bare `§N` in an R2 note's text that heads a section of DESIGN-architecture-review
-    and has no document named just left of it: `§8.3` -> `DESIGN-architecture-review §8.3` (kb/Work PB6517's notes
-    branch: batch 4c's eight notes carried 13 bare `§8.x`, which the CITATIONS audit reads as the standard's clauses).
+    and has no document named just left of it: `§8.3` -> `DESIGN-architecture-review §8.3` (a bare
+    `§8.x` in a note is read by the CITATIONS audit as one of the standard's clauses).
     A bare number that is no section of that document is left as written, so the audit still judges it."""
     def one(m):
         left = text[max(0, m.start() - 40):m.start()]
@@ -896,7 +894,7 @@ def alloc_ids(n):
 
 def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=None):
     """-> (written, skipped {reason: [finding ids]}, unused ids). One note per MECHANISM of the batch's upheld
-    findings (r2_collect.py's `mechanisms`, the w1034 refuter's C3), carrying every id; a mechanism an earlier batch
+    findings (r2_collect.py's `mechanisms`), carrying every id; a mechanism an earlier batch
     already filed gets its new ids added to that note instead of a second note; a batch that is not COMPLETE is
     refused (an unverified duplicate upheld later would otherwise become a second note); a note naming a path the
     committed tree lacks is refused."""
@@ -913,7 +911,7 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
     notes = scan_r2(notes_dir)
     pin9 = rep["pin"][:9]
     filed = {i: nid for nid, n in notes.items() for (p, i) in n["pinned"] if p == pin9}
-    # a note that names no pin (its title carries no `(R2 <pair> at <pin>)`: PB6139-PB6141) may hold this pin's finding:
+    # a note that names no pin (its title carries no `(R2 <pair> at <pin>)`) may hold this pin's finding:
     # it is read as filed, never filed twice, and named in its own skip reason so a person confirms it is this finding
     unpinned = {i: nid for nid, n in notes.items() for (p, i) in n["pinned"] if not p}
     filed = {**{i: nid for i, nid in unpinned.items() if i not in filed}, **filed}
@@ -1072,7 +1070,7 @@ def self_test_r2():
         assert back["wave_kind"] == "extract" and back["members"] == ["N.T.F"] and "src/T.cs:10-90" in back["sites"], back
         w2, s2, _ = file_r2(cp, ["PB9104", "PB9105"], nd, False, tmp, areas)
         assert not w2 and sorted(s2["already-filed"]) == sorted([rec(1)["id"], dup["id"], d["id"]]), (w2, s2)
-        # the notes branch's review R1-1: an id is numbered within its shard, so a review at ANOTHER pin reuses it for
+        # an id is numbered within its shard, so a review at ANOTHER pin reuses it for
         # another finding; the id filed at the first pin never hides it (the filed key is (pin, id))
         repinned = rec(1, sites=["src/T.cs:200-210 (N.T.Other)"], members=["N.T.Other"], rule="another rule",
                        target="another target", title="another mechanism")
@@ -1081,7 +1079,7 @@ def self_test_r2():
                            refuted=[], leads=[]), fh)
         w_rp, s_rp, _ = file_r2(cp, ["PB9199"], nd, True, tmp, areas)   # dry run: the note is not written
         assert [x[0] for x in w_rp] == ["PB9199"] and "already-filed" not in s_rp, (w_rp, s_rp)
-        # a note whose title names no pin holds the id as filed at EVERY pin, under its own skip reason (review R2-3)
+        # a note whose title names no pin holds the id as filed at EVERY pin, under its own skip reason
         with open(os.path.join(nd, "PB9198.md"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write('---\ntitle: "PB9198 — Unify: an old note"\nid: PB9198\nstatus: open\n---\n\nr2_ids: %s\n' % repinned["id"])
         w_up, s_up, _ = file_r2(cp, ["PB9197"], nd, True, tmp, areas)
@@ -1111,7 +1109,7 @@ def self_test_r2():
         w4, s4, _ = file_r2(cp, ["PB9107"], nd, False, tmp, areas)
         assert not w4 and list(s4) == ["same mechanism as a landed note (confirm its landing fixed this finding, else file it)"] \
             and list(s4.values()) == [["%s -> PB9101" % last["id"]]], s4
-        # PB3259: a landed note of ANOTHER mechanism (it shares one member and a site, its rule and target differ) never
+        # a landed note of ANOTHER mechanism (it shares one member and a site, its rule and target differ) never
         # absorbs a finding: the finding is filed as a note of its own
         other = rec(5, id="s7--code--f1#5", pair="s7--code", sites=["src/T.cs:55-58 (N.T.F)"],
                     members=["N.T.F", "N.T.Cache.Dispose", "N.T.Cache.Evict"], rule="a cache is disposed on every path",
@@ -1120,7 +1118,7 @@ def self_test_r2():
             json.dump(dict(batch, upheld=[other], mechanisms=[mech(other["id"])], refuted=[], leads=[]), fh)
         w5, s5, _ = file_r2(cp, ["PB9108"], nd, False, tmp, areas)
         assert [x[0] for x in w5] == ["PB9108"] and list(s5) == [], (w5, s5)
-        # PB4080: the note the writer emits reads back through work.py's site reader with its members, and a symbol that
+        # the note the writer emits reads back through work.py's site reader with its members, and a symbol that
         # names no member (or a code file with none) claims the file whole WITH its reason, the one form the register accepts
         with open(os.path.join(nd, "PB9108.md"), encoding="utf-8") as fh:
             read_back = work.note_sites(fh.read(), roots=("src",))
@@ -1246,7 +1244,7 @@ def self_test():
         assert 'blocked_by: ["PB9006", "PB9101"]' in read("PB9007")
         t1 = read("PB9008")
         assert 'blocked_by: ["PB9004", "R69"]' in t1 and "`N.A → N.B` 2" in t1 and "Move/rename:" in t1, t1
-        assert 'blocked_by: ["PB9007"]' in read("PB9009")   # R0-9004#last
+        assert 'blocked_by: ["PB9007"]' in read("PB9009")   # the id of the last finding
         # a second run files nothing, and --rerender rewrites only a note whose record changed
         w4, s4, _, r4 = file_notes(fp, ["PB9011"], nd, False, gt, rerender=True, path_root=tmp)
         assert not w4 and not r4 and len(s4["already-filed"]) == 5, (w4, s4, r4)
@@ -1267,7 +1265,7 @@ def self_test():
             raise AssertionError("an unresolved reference rendered")
         except SystemExit as e:
             assert "T-missing" in str(e), e
-        # PB4080's sweep: no census note the writer renders names a code file bare (work.py check refuses it as a
+        # no census note the writer renders names a code file bare (work.py check refuses it as a
         # whole-file claim); a designed note's sites are the targets file's own spans, authored, not rendered
         for name in sorted(os.listdir(nd)):
             if "\ndesign_keys: T-" in read(name[:-3]):

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """THE PYTHON TWIN of the gate's resolver of a `code-location` (`SpecTraceabilityInventoryDriftTests.SymbolResolves` and
-`UnresolvedCodeLocations`, kb/Work PB762, PB3278): does `path#Symbol` name something that is in that file's CODE?
+`UnresolvedCodeLocations`): does `path#Symbol` name something that is in that file's CODE?
 
     python scripts/spec/code_location.py --parity FIXTURE        # each planted case's answer, as JSON (the C# gate compares)
     python scripts/spec/code_location.py --digests LISTFILE      # each listed C# file's declared names and code words, digested
     python scripts/spec/code_location.py --symbols FILE...       # the same, in full (to read a disagreement the gate names)
 
-WHY A TWIN (kb/Work PB5863, 2026-11-16). A code read (`code_reads.py`) is evidence at its PIN: its `code-location` entries
+WHY A TWIN. A code read (`code_reads.py`) is evidence at its PIN: its `code-location` entries
 are checked ONCE, by the importer, against the tree at the commit the code was read at (`git cat-file` of `<pin>:<path>`),
 and a read whose code has since MOVED is owed a re-read (`code_reads.moved_since`), never a red. Both questions are asked
 in Python, at import and in `plan`, so the predicate the C# gate holds the inventory's rows to is written here a second
@@ -46,8 +46,8 @@ from typing import Callable, Iterable
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import grammar_source  # noqa: E402  (THE grammar reader: a rule's declaration and text, kb/Work PB3204, PB6683)
-import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
+import grammar_source  # noqa: E402  (THE grammar reader: a rule's declaration and text)
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 import git_batch  # noqa: E402  (scripts/: one git process for many objects; a partial clone's blobs in one fetch)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -63,10 +63,10 @@ explicit extern false finally fixed for foreach goto if implicit in interface in
 out override params private protected public readonly ref return sealed sizeof stackalloc static struct switch this throw
 true try typeof unchecked unsafe using virtual volatile while""".split())
 #: The modifiers a declaration in a type's body may open with, a nested type's included (and `ref`/`readonly`/`scoped`,
-#: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py, kb/Work PB6170).
+#: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py).
 MODIFIERS = csharp_modifiers.DECLARATION
 LOCAL_MODIFIERS = csharp_modifiers.LOCAL_FUNCTION
-#: The accessibility modifiers: no part of a member's text digest (`CSharpSymbols.member_digest`, kb/Work PB6669).
+#: The accessibility modifiers: no part of a member's text digest (`CSharpSymbols.member_digest`).
 ACCESS = csharp_modifiers.ACCESS
 #: The contextual words of a pattern: `(1, true) or (3, true) => ...` in a switch expression is an arm, never a local function.
 PATTERN_WORDS = frozenset(("and", "or", "not", "when"))
@@ -427,7 +427,7 @@ class _Declarations:
         #: asks, `CSharpSymbols.declares`; never a scope path, so no location resolves to one).
         self.parameter_names: set[str] = set()
         #: Every name declared, each as its full scope path in declaration order, and the token span [start, end) of each
-        #: member's declaration and body by its dotted path (the text a RE-SITE compares, kb/Work PB6614).
+        #: member's declaration and body by its dotted path (the text a RE-SITE compares).
         self.declared: list[tuple[str, ...]] = []
         self.spans: dict[str, set[tuple[int, int]]] = {}
         self.match: dict[int, int] = {}
@@ -785,7 +785,7 @@ class CSharpSymbols:
         return [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
 
     def member_digest(self, symbol: str) -> str | None:
-        """THE DIGEST OF A MEMBER'S TEXT (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
+        """THE DIGEST OF A MEMBER'S TEXT (DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
         every span the declared name `symbol` has in this file (overloads and partial parts alike, the outermost span of each),
         declaration and body, attributes included, as the lexer reads them: comments, white space, indentation and line endings
         are no token, so they cannot change it. Nor can an ACCESSIBILITY modifier (`ACCESS`: public, private, protected and
@@ -827,7 +827,7 @@ def grammar_rule_digest(text: str, rule: str) -> str | None:
 def grammar_rule_digests(rules: list["grammar_source.Rule"]) -> dict[str, str | None]:
     """Every rule name of a parsed grammar file (`grammar_declared`) mapped to its text's digest (`grammar_rule_digest`), None
     for a name declared more than once. One parse serves every rule of the file: `Tree` keeps it per path, so a sweep over a
-    file's rules (`Tree.equal_members`) is linear in the file, not quadratic (kb/Work PB6683 review R1-1)."""
+    file's rules (`Tree.equal_members`) is linear in the file, not quadratic."""
     counts = collections.Counter(r.name for r in rules)
     return {r.name: hashlib.sha256(" ".join(grammar_source.rule_tokens(r)).encode("utf-8")).hexdigest()
             if counts[r.name] == 1 else None for r in rules}
@@ -907,7 +907,7 @@ class Tree:
 
     def member_digest(self, path: str, symbol: str) -> str | None:
         """The digest of the text of the member `symbol` declared in `path`: a C# member (`CSharpSymbols.member_digest`) or a
-        grammar rule (`grammar_rule_digest`, kb/Work PB6683). None when the file is absent, is of another kind, or declares no
+        grammar rule (`grammar_rule_digest`). None when the file is absent, is of another kind, or declares no
         such name: only a declaration has a text of its own."""
         suffix = pathlib.PurePosixPath(path).suffix.lower()
         if suffix not in (".cs", ".g4") or self.text(path) is None:
@@ -1051,8 +1051,8 @@ class PinnedTrees:
     def read_ahead(self, wanted: Iterable[tuple[str, str]]) -> None:
         """Read every `(pin, path)` a caller is about to ask for, the blobs of all the pins in ONE `git_batch.blobs`.
        CI checks out a `filter: blob:none` partial clone, and a `PinnedTree` read fetches each absent
-        blob by itself, one round trip per blob: the ledger's re-read plan read 608 blobs that way, and one failed fetch
-        ended the reader mid-audit (merge-group run 47489961478). Read ahead, the absent blobs come in one request
+        blob by itself, one round trip per blob: a plan over hundreds of pins reads hundreds of blobs that way, and one
+        failed fetch ends the reader mid-audit. Read ahead, the absent blobs come in one request
         (`git_batch.fetch_missing`) and the reads after it touch no network. A pin that is no commit is left to the
         caller's own `is_commit` refusal."""
         paths: dict[str, list[str]] = {}
@@ -1094,8 +1094,8 @@ def location_moved(location: str, head: Tree, base: Tree, pattern: re.Pattern[st
     """Why the change from `base` to `head` MOVED the code `location` names, or None. The code moved
     when the entry resolved in `base` and does not resolve in `head`, or when `base` DECLARES the symbol in that file and
     `head` only mentions it there (`Tree.symbol_declared`): the member moved to another file and the file it left still calls it,
-    which the resolving predicate alone reads as unmoved (PB2314 moved `BindSetCondition` out of `SetBinder.cs`, whose call
-    stayed). An entry `base` did not resolve, or resolved only as a mention (a call site, an anchor string), moved before or
+    which the resolving predicate alone reads as unmoved (a member that moves out of `SetBinder.cs` while its call
+    stays). An entry `base` did not resolve, or resolved only as a mention (a call site, an anchor string), moved before or
     never named a declaration, so it is not this change's."""
     if location_problem(location, base, pattern, kinds) is not None:
         return None

@@ -47,8 +47,8 @@ public sealed class BindPipelineTests
         Assert.True(link < Array.IndexOf(names, "ResolveRedefines"), "the link precedes the REDEFINES entry rules");
     }
 
-    /// <summary>The storage passes after <see cref="PassPhase.FilesResolved"/> are ordered by declared edges, never by list position
-    ///: the pointer pass asks the EXTERNAL backings and GLOBAL roots the linkage pass makes, the static routing reads
+    /// <summary>The storage passes after <see cref="PassPhase.FilesResolved"/> are ordered by declared edges, never by list position:
+    /// the pointer pass asks the EXTERNAL backings and GLOBAL roots the linkage pass makes, the static routing reads
     /// the bridges and cells the pointer pass claims, and the group tail starts only once the per-unit prefix's last milestone is
     /// produced.</summary>
     [Fact]

@@ -96,8 +96,8 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// other report group has been presented" is its negation (<see cref="DialectBehavior.ReportFootingNextPageAlwaysAdvances"/>).</summary>
     internal bool AnyGroupOnThisPage => _onThisPage != PageGroups.None;
 
-    /// <summary>The page line number the device stands on (null = nothing printed on this page yet). ⛔ NOT 0 for "empty"
-    ///: line 0 is a real line of a report not divided into pages — INITIATE leaves LINE-COUNTER 0
+    /// <summary>The page line number the device stands on (null = nothing printed on this page yet). ⛔ NOT 0 for "empty":
+    /// line 0 is a real line of a report not divided into pages — INITIATE leaves LINE-COUNTER 0
     /// (§1985:XIII.3.5.6 GR4) and a first LINE PLUS 0 adds zero to it (§1985:XIII.3.10.8 GR4d) — so the empty page
     /// cannot share the value of a line.</summary>
     private long? _physLine;

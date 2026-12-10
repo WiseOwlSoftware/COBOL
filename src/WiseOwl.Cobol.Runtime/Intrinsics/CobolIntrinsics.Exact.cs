@@ -33,8 +33,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// (kb/Work PB62, then PB252). The rule is now structural and lives in ONE place — the compiler's
 /// <c>IntrinsicCarrierRules.CrossAligningFunctions</c>: <b>every function whose native arm cross-aligns (MOD · REM · SUM ·
 /// RANGE · MEDIAN · MIDRANGE) routes to its <c>…Dec</c> body under a standard mode</b>, so §2023:15.4.1 r1 is satisfied by the
-/// SDIDI and not by a bound on this carrier; MEAN, whose quotient is inexact, takes <c>MeanDec</c> in every mode
-///. Under NATIVE arithmetic these bodies keep the exact-Int128 lane unless the aligned arguments may
+/// SDIDI and not by a bound on this carrier; MEAN, whose quotient is inexact, takes <c>MeanDec</c> in every mode.
+/// Under NATIVE arithmetic these bodies keep the exact-Int128 lane unless the aligned arguments may
 /// leave it (<c>IntrinsicCarrierRules.AlignmentMayLeaveCarrier</c>, kb/Work PB621), and reaching the D1 boundary is the
 /// §2023:14.7.5 SIZE ERROR condition, never a wrap (see <c>SizeEscape</c>).</para>
 /// <para>The ONE recorded residue: a result whose exact form exceeds 34 significant digits (FACTORIAL of 31–33)
@@ -489,8 +489,8 @@ public static partial class CobolIntrinsics
 
     /// <summary>NUMVAL-F's value as the ONE correctly rounded binary64 of the scan's exact (significand, scale): the text
     /// of an ACCEPT device transfer into a binary64 receiver (<see cref="IO.AcceptSource.DeviceFloat"/>), where the record
-    /// IS the NUMVAL-F argument format and no function-reference lands it. ⛔ THE FUNCTION REFERENCE DOES NOT USE IT
-    ///: <c>FUNCTION NUMVAL-F</c> returns <see cref="NumvalFDec"/>'s exact value in every channel, and a
+    /// IS the NUMVAL-F argument format and no function-reference lands it. ⛔ THE FUNCTION REFERENCE DOES NOT USE IT:
+    /// <c>FUNCTION NUMVAL-F</c> returns <see cref="NumvalFDec"/>'s exact value in every channel, and a
     /// COMP-2 receiver converts that exact value once, so the binary64 here and the one the receiver stores are the
     /// same number. The conversion is <see cref="CobolFloat.ScaledToDouble"/>, the ONE correctly rounded scaled→binary64
     /// conversion (as <see cref="NumvalFSingle"/> is <see cref="CobolFloat.ScaledToSingle"/>; kb/Work PB2658) — never a
@@ -668,8 +668,8 @@ public static partial class CobolIntrinsics
                 continue;
             }
             // §2023:15.68.3 AR4a: a grouping separator is `digit [ , digit ] ...` - admitted only as ", digit", never
-            // doubled and never ahead of the decimal separator, a space, a sign or the end of the text
-            //. Grouping only BEFORE the decimal separator (§2023:15.68.4 RV2).
+            // doubled and never ahead of the decimal separator, a space, a sign or the end of the text.
+            // Grouping only BEFORE the decimal separator (§2023:15.68.4 RV2).
             if (allowGroup && c == group && !sawDot && anyDigit && !pendingGroup) { pendingGroup = true; continue; }
             if (pendingGroup) break;
             if (c == dec && !sawDot) { sawDot = true; frac = 0; continue; }

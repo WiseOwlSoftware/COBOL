@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>NESTING is flattened by the emitted composer, because §2023:8.5.1.12 is stated over relative byte positions
 /// and is blind to the declaration tree: a nested variable-length group contributes its own fixed run and its
 /// own dynamic components inline, and <see cref="Slice"/> hands it back exactly that window on the way in.</para>
-/// <para>⛔ ONE SHAPE IS NOT FLATTENED — A DYNAMIC-CAPACITY TABLE WHOSE ELEMENTS ARE THEMSELVES VARIABLE-LENGTH GROUPS
-///. Its occurrence count is a run-time quantity and each occurrence holds components of its own, so
+/// <para>⛔ ONE SHAPE IS NOT FLATTENED — A DYNAMIC-CAPACITY TABLE WHOSE ELEMENTS ARE THEMSELVES VARIABLE-LENGTH GROUPS.
+/// Its occurrence count is a run-time quantity and each occurrence holds components of its own, so
 /// splicing the occurrences' components into this list would make the ordinal of every LATER component depend on the
 /// table's current capacity, and the positional correspondence the ordinal list rests on would be lost. The table is
 /// ONE component, and its occurrences' own carriers ride beside it in its <see cref="VarComponent.Elements"/>: §2023:14.6.9.2 moves it

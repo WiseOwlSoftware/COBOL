@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""owner.py — THE OWNING ACCOUNT OF A BRANCH (kb/Work PB6759; docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1).
+"""owner.py — THE OWNING ACCOUNT OF A BRANCH (docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1).
 
     python scripts/orchestrator/owner.py                       # this process's account lane
     python scripts/orchestrator/owner.py <report file> ...     # the owner of each report's branch, and how it was read
     python scripts/orchestrator/owner.py --claim PB#### [...] --reason "<why>"   # claim open notes for this account
-    python scripts/orchestrator/owner.py --claims              # every live claim (`claim`, kb/Work PB6792)
+    python scripts/orchestrator/owner.py --claims              # every live claim (`claim`)
 
-THE RULE (owner 2026-12-04: "Why can't both sessions do their orthogonal work start to finish rather than handing it back
-and forth"). Each account plans, implements, finishes, reviews and lands ITS OWN branches. Two accounts share one machine,
+THE RULE (both sessions do their orthogonal work start to finish rather than handing it back
+and forth). Each account plans, implements, finishes, reviews and lands ITS OWN branches. Two accounts share one machine,
 one coordination directory and one repository, so every lane of the loop (the review lane, the train lane, the landing
-lane) and the planner must know whose a branch is. Until this module they did not: account 2's train lane built
-`train-20261205T001210Z` from account 1's branch `worktree-wf_37bfdf80-1fa-1` one second after account 1 built its own
-train of it, and its pending report replaced account 1's (kb/Work PB6759 addendum 2026-12-05).
+lane) and the planner must know whose a branch is. Without that, two accounts could each build a train of one
+branch, and the later train's pending report would replace the earlier one's.
 
-AN ACCOUNT is named by its mailbox lane (`mailbox.account_lane`, the one rule of which lane a process belongs to, kb/Work
-PB4190, PB6094): `operator` (account 2, the config dir `operator-session.json` names) or `mythos` (account 1).
+AN ACCOUNT is named by its mailbox lane (`mailbox.account_lane`, the one rule of which lane a process belongs to):
+`operator` (account 2, the config dir `operator-session.json` names) or `mythos` (account 1).
 
 THE OWNER of a branch is read from its newest fix-lane report, in this order (`Accounts.owner`):
   1. the report's ACCOUNT field (`**account:** `<lane>``, reports.ACCOUNT_FIELD). make_dispatch_specs.py renders the
@@ -31,7 +30,7 @@ A field that names no account lane, members of two accounts, or a wave both lane
 WHAT THE READERS DO WITH IT. The branch survey (prune_worktrees.live_survey) carries each row's owner; a row whose owner is
 another account reads OTHER ACCOUNT, and one whose owner cannot be read reads OWNER UNKNOWN, in place of every state
 someone of this account would act on (READY, WAITING FOR REVIEW, WAITING TO LAND, STOPPED, BOUNCED, DECISION: the state
-it reads for its owner stays on the row). The planner treats both as in flight (no finisher over them, kb/Work PB6059);
+it reads for its owner stays on the row). The planner treats both as in flight (no finisher over them);
 the review lane, the train lane (train.ready_branches) and the landing lane (land_lane.candidates) take no such branch and
 say each one they pass over once per tick. enqueue.py reads no owner: the owner's own hand landing is
 never blocked, and the solo refusal counts only this account's READY branches.
@@ -47,7 +46,7 @@ from typing import Any, Callable, Iterable, Mapping
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent / "spec"))   # work: the register `claim` reads (kb/Work PB6792 review R3-1)
+sys.path.insert(0, str(HERE.parent / "spec"))   # work: the register `claim` reads
 import coord  # noqa: E402
 import mailbox  # noqa: E402  (account_lane: THE lane of the account a process runs under; PARTIES: the lanes)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -149,7 +148,7 @@ class Accounts:
 def passed_over(rows: Iterable[Mapping[str, Any]], acted: Iterable[str], lane: str) -> list[str]:
     """One line for each surveyed row (land_lane.row_dicts) that `lane` would act on for its owner (its `own_state` in
     `acted`) and passes over because another account owns it or its owner cannot be read: what a tick says, once
-    per tick (kb/Work PB6757: no row is passed over without a line)."""
+    per tick (no row is passed over without a line)."""
     acted = set(acted)
     return [f"{lane}: {r['name']}: passed over, {r['state']} ({r.get('own_state')} for its owner): {r.get('why')}"
             for r in rows if r.get("state") in FOREIGN_STATES and r.get("own_state") in acted]
@@ -162,7 +161,7 @@ def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, 
     account's planner holds those notes (dispatch_ledger.held_by_dispatch) and its renderer refuses a group on them
     (in_flight_overlaps), while the claimant's own plan and render pass it by (is_own_claim). The claim ends as a
     dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release <wave>c`), or stale after
-    dispatch_ledger.STALE_DAYS. A mailed claim reaches no planner: account 2's loop dispatched PB6789 eighteen minutes
+    dispatch_ledger.STALE_DAYS. A mailed claim reaches no planner: a loop dispatches a claimed note, even
     after acknowledging one. `status` is each note's status, None for a note that does not exist."""
     import dispatch_ledger  # noqa: PLC0415
     import work  # noqa: PLC0415
@@ -173,7 +172,7 @@ def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, 
     # `reports` as the planner reads them: a dispatch its report answered holds nothing there, so it refuses no claim
     held = dispatch_ledger.held_by_dispatch(cdir, list(reports or []), terminal, lane)
     taken = [f"{i} (held by {held[i]})" for i in ids if i in held]
-    if taken:   # two accounts claiming one note would each hold it from the other until STALE_DAYS (its review R1-3)
+    if taken:   # two accounts claiming one note would each hold it from the other until STALE_DAYS
         raise ValueError(f"already held, so not claimed: {'; '.join(taken)}")
     if not reason.strip():
         raise ValueError("a claim names its reason (--reason): the other account's planner prints it")
@@ -185,7 +184,7 @@ def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, 
 
 def release_selector(entry: Mapping[str, Any]) -> str:
     """What `plan_wave.py --release` takes for a ledger entry: `<wave><letter>` (dispatch_ledger.release_dispatch; the
-    `w`-prefixed slug matches nothing, the claim's review R1-2)."""
+    `w`-prefixed slug matches nothing)."""
     return f"{entry['wave']}{str(entry['letter']).lower()}"
 
 

@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ISO §2023:15.3 type 6 — "An arithmetic expression that will always result in an integer value or an integer data item
-/// shall be specified" — judged on the expression's VALUE when its non-integral part is a literal constant
-///. <c>IntrinsicArgumentRules.CollectAdditive</c> used to accumulate data items only, so a literal's
+/// shall be specified" — judged on the expression's VALUE when its non-integral part is a literal constant.
+/// <c>IntrinsicArgumentRules.CollectAdditive</c> used to accumulate data items only, so a literal's
 /// fraction never entered the integrality net: <c>FUNCTION CHAR(1.5 + 1)</c> (= 2.5) compiled clean while the bare
 /// <c>CHAR(1.5)</c> was refused. Each row is an argument operand and whether the screen must refuse it; the admitted
 /// rows pin what the screen shows integral (the constant is a SUM — <c>1.5 + 0.5</c> is 2 — and a product by a literal

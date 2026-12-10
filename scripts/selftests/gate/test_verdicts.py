@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The gate's population verdicts on a planted machine (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
+"""The gate's population verdicts on a planted machine (DESIGN-orchestrator-loop.md section 16.2)."""
 import json
 from collections import Counter
 from test_population import (GATED_ASSEMBLIES, LINUX_GATE_RESULTS, Population, PopulationError,  # noqa: E402
@@ -106,7 +106,7 @@ def case_07_red_host_makes_gate_red_exit_1(expect):
 
 
 def case_08_host_exhaustion_is_not_run_naming_the_resource(expect):
-    """kb/Work PB5697: each PRIMARY signature, as run 000004-20261115T203340Z recorded it, beside a secondary symptom."""
+    """each PRIMARY signature, as a recorded host-exhaustion run shows it, beside a secondary symptom."""
     from gate_verdict import read_verdict
     root, sink, gate, said = fixtures.world()
     for tag, resource in (("pagefile-quota", "commit limit"), ("commitment-limit", "commit limit"), ("out-of-memory", "memory")):
@@ -125,7 +125,7 @@ def case_08_host_exhaustion_is_not_run_naming_the_resource(expect):
 
 
 def case_08a_a_starved_non_observation_alone_is_not_run_naming_processor_time(expect):
-    """kb/Work PB6643: a gate whose only red is a harness non-observation on a saturated host measured nothing about the
+    """a gate whose only red is a harness non-observation on a saturated host measured nothing about the
     change: NOT RUN [host-exhausted] naming processor time, so the train lane blames no member on it."""
     root, sink, gate, said = fixtures.world()
     o, _ = gate("x-starved", plant={"starved-alone"})

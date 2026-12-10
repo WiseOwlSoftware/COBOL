@@ -5,8 +5,8 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ARITHMETIC OPERATOR <c>**</c> ON THE BINARY64 CARRIER, AND THE ONE §2023:8.8.1.2 RULE-6 SCREEN EVERY CARRIER'S POWER ASKS
-///. Exponentiation is an operator of arithmetic-expression evaluation, not an intrinsic function, so it lives in the
+/// ⛔ THE ARITHMETIC OPERATOR <c>**</c> ON THE BINARY64 CARRIER, AND THE ONE §2023:8.8.1.2 RULE-6 SCREEN EVERY CARRIER'S POWER ASKS.
+/// Exponentiation is an operator of arithmetic-expression evaluation, not an intrinsic function, so it lives in the
 /// value library beside the other carriers' powers (<see cref="CobolDec.Pow"/>, <see cref="CobolExact.Pow"/>,
 /// <see cref="CobolExact.PowReal"/>), and each of them screens rule 6 through <see cref="ScreenRule6"/>.
 /// </summary>
@@ -106,8 +106,8 @@ public static class CobolPower
     public static double Binary64Checked(double b, CobolExact exponent, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, exponent), b, exponent.AsBinary64(), taken);
 
-    /// <summary>The §2023:14.7.5 case 5 range of a binary64 power <paramref name="r"/> of <paramref name="b"/> and <paramref name="e"/>
-    ///, for both checked entries.</summary>
+    /// <summary>The §2023:14.7.5 case 5 range of a binary64 power <paramref name="r"/> of <paramref name="b"/> and <paramref name="e"/>,
+    /// for both checked entries.</summary>
     private static double InExponentiationRange(double r, double b, double e, SizeChecks taken) =>
         double.IsFinite(b) && double.IsFinite(e) ? CobolFloat.InBinary64Range(r, nonzero: b != 0, "exponentiation", taken) : r;
 }

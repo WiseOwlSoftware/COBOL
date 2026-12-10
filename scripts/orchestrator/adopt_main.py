@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""THE ONE ROUTINE THAT BRINGS THE LOOP'S MAIN CHECKOUT UP TO DATE (kb/Work PB2699; DESIGN-orchestrator-loop.md section 4.10).
+"""THE ONE ROUTINE THAT BRINGS THE LOOP'S MAIN CHECKOUT UP TO DATE (DESIGN-orchestrator-loop.md section 4.10).
 
   adopt_main.py adopt   [--repo R] [--coord C] [--gh EXE] [--json]   fetch origin/main; fast-forward the checkout to it
   adopt_main.py require [--repo R] [--coord C]                       exit 2 when the checkout is behind the adopted commit
 
 Everything the loop plans from (the register `kb/Work`, DEVLOG, `src/`, the planners and the unit prompts) is read from
 ONE checkout, and a landing is pushed from a worktree, so that checkout falls one landing further behind origin/main
-with every merge for as long as the loop runs: wave 1042 planned against a register seven commits old, wave 1079 ran a
-planner that predated the planner on main. The owner (2026-10-24 ~10:58 PDT, kb/Work PB2699): "fix the loop so it picks
-up landed changes itself. We should adopt efficiency improvements as soon as they are available and stable".
+with every merge for as long as the loop runs: a wave would plan against a register commits old or run a
+planner older than the planner on main, so the loop picks up landed changes itself and adopts efficiency
+improvements as soon as they are available and stable.
 
 `adopt` is called by the supervisor (orchestrate.ps1) BETWEEN units, when no unit runs and no landing-lane tick runs
 either, and by autostart.ps1 before the supervisor starts. It fetches origin's main into its own ref,
@@ -57,8 +57,8 @@ BRANCH = "main"
 #: Where `adopt` fetches origin's main TO: a ref only this routine writes. Every worktree of the repository
 #: shares refs/remotes/origin/main, and the landing lane's survey, every landing, finisher and session fetch into it; two
 #: fetches that update it at once fail one of them ("cannot lock ref 'refs/remotes/origin/main': is at X but expected Y"),
-#: and an adoption that lost that race kept the last adopted commit for a whole unit (CI merge-group runs 40918334805 and
-#: 40987962746: the supervisor's self-test, whose lane tick fetched beside the adoption). `--refmap=` turns off git's
+#: and an adoption that loses that race keeps the last adopted commit for a whole unit (the supervisor's self-test, whose lane
+#: tick fetches beside the adoption). `--refmap=` turns off git's
 #: opportunistic update of the remote-tracking ref and `--no-write-fetch-head` leaves FETCH_HEAD alone, so this fetch
 #: locks nothing another git process writes.
 FETCH_REF = f"refs/adopt-main/{BRANCH}"

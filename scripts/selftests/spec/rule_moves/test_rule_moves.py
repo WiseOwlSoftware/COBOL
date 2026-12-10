@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The move and the split of an adjudicated row on planted data (kb/Work PB5449 item 6, decision PB5448 points 4 and 7):
+"""The move and the split of an adjudicated row on planted data (decision PB5448 points 4 and 7):
 a chain of moves carries each record once and only with its text; a split checks the old text against the parent's text
 and the carved paragraphs, writes no record for a carved row, and keeps the parent's record only through an upheld
 recheck; the older edition's change records follow (a move renames, a split re-stamps, a quoting reason goes STALE);
@@ -169,7 +169,7 @@ def case_05_the_older_change_records_follow(expect):
 
 
 def case_05b_an_already_stale_older_record_is_never_re_stamped(expect):
-    # Review R1-1 (round 1, kb/Work PB5449): a change record whose digest names an EARLIER text of the parent than the
+    # A change record whose digest names an EARLIER text of the parent than the
     # split's old text was stale before the split; re-stamping it would make it fresh without anyone reading it again.
     store = _store()
     ops = [_split()]
@@ -188,9 +188,9 @@ def case_06_the_move_batch_names_only_recorded_ids(expect):
 
 
 def case_07_an_applied_move_or_split_batch_leaves_its_tracked_copy(expect):
-    """kb/Work PB6002, PB6020: the writer copies each applied batch that holds a move or a split to MOVES_DIR in the
-    same operation (until 2026-11-21 a split's copy existed only by a hand copy, and a move left none, so the read
-    records could not follow it); each move carries the slices that read its old id; a batch with neither leaves none, a
+    """The writer copies each applied batch that holds a move or a split to MOVES_DIR in the
+    same operation (so the read
+    records can follow it); each move carries the slices that read its old id; a batch with neither leaves none, a
     batch applied from its own tracked file is its copy, and another batch's file of the same name is refused."""
     repo = scratch_dir("rule-moves-split-copy")
     split = {"rule-id": "GR-9.9.4-2", "split": {"old-text": OLD_PARENT, "carved": [], "rows": ["GR-9.9.4-p9"],
@@ -227,10 +227,10 @@ def case_07_an_applied_move_or_split_batch_leaves_its_tracked_copy(expect):
                                                                       lambda rid: [])[1]))
 
 def case_08_the_moves_are_followed_in_the_order_the_batches_were_applied(expect):
-    """train-1985-b review R1-1: two chained batches whose file names sort OPPOSITE to their application (`z-first.json`
+    """Two chained batches whose file names sort OPPOSITE to their application (`z-first.json`
     moves A -> B and is applied first, `a-second.json` moves B -> C after it). The copies carry their place in the
-    application order, and recorded_moves returns them in it, so a reader follows A -> B, then B -> C; before, the name
-    order put B -> C first. A copy with no place, or two at one place, cannot be ordered and raises."""
+    application order, and recorded_moves returns them in it, so a reader follows A -> B, then B -> C; the name
+    order would put B -> C first. A copy with no place, or two at one place, cannot be ordered and raises."""
     repo = scratch_dir("rule-moves-applied-order")
     scratch = repo / "scratch"
     scratch.mkdir()

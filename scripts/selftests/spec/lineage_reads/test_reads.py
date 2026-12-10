@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The read records of an older edition's rules on planted reads (kb/Work PB5597; DESIGN-spec-conformance-review.md
+"""The read records of an older edition's rules on planted reads (DESIGN-spec-conformance-review.md
 section 10.6): the one normalization and its loud refusals, what a read becomes (a kept record only from a SAME its
 refuter upheld, every screen flag answered for its detail, the pairing's targets, a witness at the row's own edition of
 the kind the rule needs; a work item for every other verdict), the import's durable records, the audit of stored
@@ -324,7 +324,7 @@ def case_05d_a_rule_that_withholds_a_property_is_witnessed_by_a_refusal(expect):
 
 
 def case_05e_a_general_format_is_witnessed_by_an_accepted_case(expect):
-    """kb/Work PB5740: a general format GRANTS forms, so the repository's evidence table names no FMT as a diagnosed
+    """A general format GRANTS forms, so the repository's evidence table names no FMT as a diagnosed
     kind: a refusal of a malformed form witnesses no FMT row, and the audit holds an FMT KEPT row whose every witness is
     a refusal to `only a diagnosis`, unless the row's own references hold a case accepted at the edition."""
     t = R.EvidenceTable.load()
@@ -402,7 +402,7 @@ def _stored(rid, to, src="audit-1985/state-route", **kw):
 
 
 def case_06b_the_stored_kept_rows_are_planned_proven_and_written(expect):
-    """kb/Work PB5730: an edition whose KEPT records are STORED (1985: no read records) has a widening path, through the
+    """An edition whose KEPT records are STORED (1985: no read records) has a widening path, through the
     one population (`unwitnessed`) and the one classifier (`widen_plan`)."""
     e85 = R.edition(1985)
     d = scratch_dir("lineage-reads-stored")
@@ -436,7 +436,7 @@ def case_06b_the_stored_kept_rows_are_planned_proven_and_written(expect):
 
 
 def case_06c_stored_and_read_rows_share_the_one_classifier(expect):
-    """kb/Work PB5730: the stored and the read population are ONE population; a rule planned as either is classified
+    """The stored and the read population are ONE population; a rule planned as either is classified
     identically (this fails the day either source gets a planner of its own)."""
     rid, t = "2002-GR-1", "GR-1"
     w = R.Witnesses({"cases/X/a": R.CaseInfo("cases/X/a", R.REPO, ("2023",), (), (), (t,), None, ("2023",))},
@@ -459,7 +459,7 @@ def case_06c_stored_and_read_rows_share_the_one_classifier(expect):
 
 
 def case_06d_an_edition_with_no_reads_plans_without_a_state(expect):
-    """kb/Work PB5730: `--state` is needed only where read records exist, and its absence there is said plainly."""
+    """`--state` is needed only where read records exist, and its absence there is said plainly."""
     d = scratch_dir("lineage-reads-nostate")
     expect.equal("an edition with no read records plans from its stored rows alone, without --state",
                  R.widen_reads(1985, None, d / "none"), [])
@@ -555,9 +555,9 @@ def case_07_the_widening_proves_first_and_writes_last(expect):
 
 
 def case_07b_a_refusal_drawn_only_with_a_diagnosis_the_case_does_not_expect_is_not_widened(expect):
-    """Review R1-1 of records-2002-reads-2: message-tag-refused-strong-group-ordering expects COBOL1535 and draws it at
+    """message-tag-refused-strong-group-ordering expects COBOL1535 and draws it at
     2002, but 2002 also refuses it with the COBOL0900 introduction gate (USAGE MESSAGE-TAG is new in 2023) and COBOL1567
-    (a 33-character word); its 2002 refusal witnessed no 2002 rule, and the widening wrote it."""
+    (a 33-character word); its 2002 refusal witnesses no 2002 rule, so the widening does not write it."""
     d = scratch_dir("lineage-reads-refusal-diagnoses")
     out = {"2023": "  p.cob(24,12): error COBOL1535: ordering\n  p.cob(9,1): warning COBOL0400: a warning\n",
            "2002": "  p.cob(24,12): error COBOL1535: ordering\n  p.cob(14,20): error COBOL1567: 33 characters\n"
@@ -594,7 +594,7 @@ def case_07b_a_refusal_drawn_only_with_a_diagnosis_the_case_does_not_expect_is_n
            R.refused_at(gate, "2002", d / "cobol", d / "scratch-4", run) is None)
 
 
-#: The child a KILL is planted in (review R2-1): it plants the widening in argv[1] and dies (os._exit, no cleanup can
+#: The child a KILL is planted in: it plants the widening in argv[1] and dies (os._exit, no cleanup can
 #: run) at the point argv[2] names: while run.py proves (`prove`) or after the first proven case is written (`write`).
 KILLED_CHILD = r"""
 import json, os, pathlib, sys, types
@@ -850,9 +850,9 @@ def case_13_a_witness_at_an_edition_is_text_in_a_format_it_defines(expect):
 
 
 def case_14_a_read_speaks_of_its_own_edition_and_no_other(expect):
-    """kb/Work PB5453: `compiler-at-<year>` and `licence-<year>` are read at the record's OWN edition. Until 2026-11-21 only
-    `compiler-at-2002` was read, so a 1985 read's `compiler-at-1985` was dropped and a row proven correct imported
-    `undecided`; a key that names another edition, or none, is refused by slice and rule."""
+    """`compiler-at-<year>` and `licence-<year>` are read at the record's OWN edition, so a 1985 read's
+    `compiler-at-1985` is kept and a row proven correct is not imported `undecided`; a key that names another edition,
+    or none, is refused by slice and rule."""
     ed85 = R.edition(1985)
     rid = "1985-GR-IV.4.1-p2"
     s = R.normal_slice("s-01", F.record("s-01", [
@@ -889,7 +889,7 @@ def case_14_a_read_speaks_of_its_own_edition_and_no_other(expect):
 def case_15_a_derivation_a_read_proposes_has_a_route(expect):
     """kb/Work PB5453: a DIFFERENT read that proposes a derivation (section 1.1) becomes the work item `derivation` once its
     derivation refuter UPHELD it (a mechanical arm needs none), and `derivation_record` gives its store record and its
-    section 8 register row; until 2026-11-21 it landed `undecided` and nothing wrote the row."""
+    section 8 register row, so it never lands `undecided` with no row written."""
     ed85 = R.edition(1985)
     cite = "§1985:IV.2.1.1 p1"
     ids = {k: f"1985-SR-IV.2.1.{n}-p1" for n, k in enumerate(("upheld", "unrefuted", "mechanical", "overturned",
@@ -1062,11 +1062,12 @@ def case_16_a_second_read_supersedes_the_first_and_the_refuter_brief_shapes_are_
 
 
 def case_17_a_read_record_follows_a_recorded_move_of_its_rule(expect):
-    """kb/Work PB6020: a regeneration renumbers p4 to p3 and p5 to p4 (one batch, simultaneous) after slice r-01 read
+    """A regeneration renumbers p4 to p3 and p5 to p4 (one batch, simultaneous) after slice r-01 read
     both, r-02 re-read the old p4, and a later slice r-03 re-reads the new p4 (r-01's old p5). A read record is sealed
     by its digests, so `load` reads r-01's and r-02's reads under the new ids through the recorded move, which names
-    them, BEFORE the second reads are resolved; r-03, which the move does not name, keeps its id. Before PB6020 a move left no record the reads could follow, and
-    `audit_batch.py import-reads` refused every later import of the edition ("read rule(s) ... are no rule of the
+    them, BEFORE the second reads are resolved; r-03, which the move does not name, keeps its id.
+    Without the recorded move no record would let the reads follow it, and
+    `audit_batch.py import-reads` would refuse every later import of the edition ("read rule(s) ... are no rule of the
     catalog")."""
     d = scratch_dir("lineage-reads-moves")
     p4, p5, p3 = "2002-GR-1.1.3-p4", "2002-GR-1.1.3-p5", "2002-GR-1.1.3-p3"
@@ -1089,10 +1090,10 @@ def case_17_a_read_record_follows_a_recorded_move_of_its_rule(expect):
 
 
 def case_18_a_read_of_a_rule_no_catalog_holds_and_no_move_maps_is_refused(expect):
-    """kb/Work PB6022: a relabel (p5 to p4) leaves a sealed read record naming the old id. With the move recorded the
+    """A relabel (p5 to p4) leaves a sealed read record naming the old id. With the move recorded the
     read follows it and nothing is refused; with no move, the gate's audit (`unknown_rule_errors`, run by `check` and by
-    `audit_batch.py import-reads` before it writes) names the slice and the id. Before PB6022 only the import tested it,
-    after writing, and `lineage_reads.py --check` stayed GREEN over the orphan."""
+    `audit_batch.py import-reads` before it writes) names the slice and the id. Testing it only in the import,
+    after writing, would leave `lineage_reads.py --check` GREEN over the orphan."""
     d = scratch_dir("lineage-reads-orphans")
     p4, p5 = "2002-GR-1.1.3-p4", "2002-GR-1.1.3-p5"
     (d / "r-01.json").write_text(json.dumps(F.record("r-01", [F.read(p5)], [F.refute(p5)])), encoding="utf-8",

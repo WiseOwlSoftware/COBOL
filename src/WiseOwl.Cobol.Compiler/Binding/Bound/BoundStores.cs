@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 public enum StoreKind { None, Write, ReadWrite, WriteInPart }
 
 /// <summary>What a store query asks of a statement that names one operand and stores into SELECTED items within it
-/// (MOVE, ADD and SUBTRACT CORRESPONDING; INITIALIZE): the operand the statement WROTE, or the items it actually stores
-///. Every other statement stores what it names, and both views agree on it.</summary>
+/// (MOVE, ADD and SUBTRACT CORRESPONDING; INITIALIZE): the operand the statement WROTE, or the items it actually stores.
+/// Every other statement stores what it names, and both views agree on it.</summary>
 internal enum StoreView
 {
     /// <summary>The receiving operand as written: the receiving group of a CORRESPONDING statement, identifier-1 of INITIALIZE.
@@ -450,8 +450,8 @@ public static class BoundStores
         // sequential arm reports COBOL1720 for them, but --permissive leaves the bind standing and
         // §2023:14.9.30.4 GR13c then RUNS the NOT INVALID KEY imperative — a store inside it is a real store, and
         // omitting the lists here is the same two-arm disagreement kb/Work PB334 was about.
-        // A READ stores its INTO operand and, through the connector, what ReadHit names: the statement names only the file
-        //.
+        // A READ stores its INTO operand and, through the connector, what ReadHit names: the statement names only the file.
+        //
         public StoreKind Visit(BoundRead n) => StoreOrKids(IntoHit(n.IntoMove) || ReadHit(n.File, sequential: true), StoreKind.Write,
             n.AtEnd, n.NotAtEnd, n.InvalidKey?.Invalid, n.InvalidKey?.NotInvalid);
         public StoreKind Visit(BoundRewrite n) => StoreOrKids((n.FromMove is not null && Hit(n.Record)) || StatusHit([n.File]),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The conformance document's SOURCES on planted trees (DESIGN-orchestrator-loop.md section 16.8 step B2, kb/Work PB5430):
+"""The conformance document's SOURCES on planted trees (DESIGN-orchestrator-loop.md section 16.8 step B2):
 a directory per section and a file per entry render the one document `render_section` lays out, and each source out of
 shape — a key that is not its file's name, a row whose cells are not its columns, a malformed frontmatter, a stray file,
 an entry file in a prose section, two blocks of one order — is a finding naming the file."""
@@ -12,7 +12,7 @@ from standard_streams import ensure_utf8
 
 cs = selftest_cases.subject(__file__)   # scripts/spec/conformance_source.py
 
-#: A computed section of a planted tree (`cs.GENERATORS`, kb/Work PB4997): its text follows the frame, and a finding it
+#: A computed section of a planted tree (`cs.GENERATORS`): its text follows the frame, and a finding it
 #: returns is a finding of the sources. `PLANTED_FINDINGS` is what the next render reports.
 PLANTED_FINDINGS: list[str] = []
 cs.GENERATORS["planted"] = lambda root: ("the computed part", tuple(PLANTED_FINDINGS))

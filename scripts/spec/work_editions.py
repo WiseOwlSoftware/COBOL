@@ -5,16 +5,16 @@
     python scripts/spec/work.py backfill-editions [--write]          # seed the field on every non-terminal note lacking it
     python scripts/spec/work.py set-editions --from <file.json> [--write]   # a recorded judgment: the field and its reason
 
-⭐ WHAT THE FIELD MEANS (the controller's ruling of wave 20262131, written once here as `MEANING` and quoted by every
+⭐ WHAT THE FIELD MEANS (the controller's ruling, written once here as `MEANING` and quoted by every
 refusal). `editions:` lists the editions whose COMPLETION the note blocks: a defect names the `--std` values at which
 the wrong behaviour occurs (a 2002-only defect is `[2002]` even if its text cites the 1985 fix beside it); a tooling,
 analysis or decision note names the editions whose inventory, catalog, reads or status it must change before that
 edition can be called complete; `[]` is a note no edition's completion waits on. `edition_status.py` part 3 reads the
 field and nothing else (`work.declared_editions`, the one reader), and so does the completion ledger.
 
-⛔ WHY A DECLARED FIELD. Part 3 used to decide "touches" by regular expressions over the note's text. It counted a note
-that mentions an edition in passing, which buried the notes that block it, and missed a note about an edition that
-never spells it (kb/Work PB5995; CLAUDE.md rule 5).
+⛔ WHY A DECLARED FIELD. Deciding "touches" by regular expressions over the note's text counts a note
+that mentions an edition in passing, which buries the notes that block it, and misses a note about an edition that
+never spells it (CLAUDE.md rule 5).
 
 THE CHECK (`problems`, run by `work.py check`):
   - a non-terminal note without the field is refused, with `MEANING` and the command that seeds it;
@@ -25,7 +25,7 @@ THE CHECK (`problems`, run by `work.py check`):
     value the frontmatter declares: a narrowing is a recorded judgment with a reason, never a hand edit.
 
 THE SEED (`seed`): what `backfill-editions` writes, and what a tool that files a note writes when its author states
-nothing (`seeded`). It is today's text match (`SEED_PATTERNS`, the table `edition_status.py` used to measure with)
+nothing (`seeded`). It is a text match (`SEED_PATTERNS`)
 united with the editions the text cites, so a seeded note always passes the drift rule, and over-counting is the safe
 direction: a reader and a refuter narrow it afterwards through `set-editions`. The seed is no measure: nothing reads
 it but the two writers.
@@ -52,8 +52,9 @@ MEANING = ("`editions:` lists the editions whose COMPLETION the note blocks: a d
            "catalog, reads or status it must change before that edition can be called complete; `[]` is a note no "
            "edition's completion waits on (kb/Work PB5995)")
 
-#: THE SEED's text match, one row per edition (formerly `edition_status.EDITION_PATTERNS`, the measure itself). A year
-#: not inside a longer word (`PB2014` is a note id) names 1985, 2002 and 2014; 2023's year is the standard's own number
+#: THE SEED's text match, one row per edition. A year
+#: not inside a longer word (a note id's digits are no year) names 1985, 2002 and 2014; 2023's year is the standard's
+#: own number
 #: in nearly every note, so 2023 is named only by a citation, a `--std` spelling or a 2023 rule id. 1985 is also named
 #: by its amendments' citations and the standard's number (`X3.23`).
 SEED_PATTERNS: dict[int, tuple[str, ...]] = {
@@ -241,8 +242,8 @@ def addendum_path(work_dir: pathlib.Path, nid: str, day: str) -> pathlib.Path:
 
     THE NAME ORDERS THE JUDGMENTS: a note's addenda fold in name order (`work.read_addenda`), and `recorded` takes the
     last judgment the folded body holds, so a later judgment of the same day must sort after every earlier one. A
-    `-editions-2.md` sorted BEFORE `-editions.md` (`-` is below `.`), so a second narrowing read as the first one's value
-    and the register refused the note it had just narrowed (wave 20262132 group c); a digit sorts after `.`, and two
+    `-editions-2.md` would sort BEFORE `-editions.md` (`-` is below `.`), so a second narrowing would read as the first
+    one's value and the register would refuse the note just narrowed; a digit sorts after `.`, and two
     digits keep the suffixed ones in order."""
     d = work_dir / nid
     p, n = d / f"{day}-editions.md", 2

@@ -103,8 +103,8 @@ public static class CobolIndex
     public static bool TryAmountReal(double v, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);
 
-    /// <summary>The STANDARD-DECIMAL lane of <see cref="TryAmount(System.Int128,int,SetAmountRule,string,out long)"/>
-    ///: the amount arrived as an SDIDI value and the integrality test runs on its own exponent.</summary>
+    /// <summary>The STANDARD-DECIMAL lane of <see cref="TryAmount(System.Int128,int,SetAmountRule,string,out long)"/>:
+    /// the amount arrived as an SDIDI value and the integrality test runs on its own exponent.</summary>
     [GeneratedCodeCallable]
     public static bool TryAmountDec(CobolDec v, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);

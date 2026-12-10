@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""transcribe_pdf.py - THE converter of a COBOL standard's PDF to Markdown (kb/Work PB4816; PB4812 and PB4813 run it).
+"""transcribe_pdf.py - THE converter of a COBOL standard's PDF to Markdown (the text-layer and scan backends run it).
 
 One restartable, edition-aware tool replaces the five scripts of the 2023 conversion (convert_pdf, fix_pages, retry_failed,
 build_links, validate_doc), which had a retired checkout's paths, a retired model and one synchronous call per page.
@@ -26,7 +26,7 @@ errors (`CLIENT_RETRIES`). A run that already exists (state.json, local.json, pa
 holds is ever resubmitted, and `status`, `check` and `assemble` call no API.
 
 THE KEY is read from the file `--api-key-file`: the key of the account `--api-account` names when the file holds one
-labeled key per account (api_key.read_api_key, kb/Work PB4916). It goes to the SDK client only and is never printed, logged
+labeled key per account (api_key.read_api_key). It goes to the SDK client only and is never printed, logged
 or written to state. Each batch record names the account that created it (`api_account`): a batch belongs to that
 account, so while one is uncollected a later command takes its account and refuses another (api_key.read_run_key), and
 once all are collected a run may bill another account (message_batches.BatchRun.load_key); `status` prints each
@@ -87,12 +87,12 @@ import urllib.request
 from typing import Any, Callable, Iterable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import spec_pdf  # noqa: E402  (the one edition table, kb/Work PB4815)
-import text_layer  # noqa: E402  (the text-layer backend, kb/Work PB4813)
+import spec_pdf  # noqa: E402  (the one edition table)
+import text_layer  # noqa: E402  (the text-layer backend)
 import verify_publishable  # noqa: E402  (the stamp shapes of each edition)
 from message_batches import DEFAULT_MODEL, BatchRun, make_client, reply_text, usd, write_atomic  # noqa: E402  (THE batch state)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/
-from api_key import ACCOUNT_HELP  # noqa: E402  (THE help text of --api-account, kb/Work PB4916)
+from api_key import ACCOUNT_HELP  # noqa: E402  (THE help text of --api-account)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: Measured on the 1985 pilot: input tokens of one page image (2,576 px long edge, grayscale PNG), and the mean output.
@@ -177,7 +177,7 @@ PARTS: dict[int, list[tuple[int, str]]] = {
 }
 
 #: A model that declined or summarised instead of transcribing says so: a first-person declining of the task (the 2002
-#: canary's "I can't transcribe this page verbatim ...", kb/Work PB4917), or a sentence naming a summary or an omission in
+#: canary's "I can't transcribe this page verbatim ..."), or a sentence naming a summary or an omission in
 #: place of the text. A standard never speaks in the first person, so "I" followed by a declining verb is never its text;
 #: a bare "In summary" is the standard's own prose (1985 page 93, 2023's Annex D) and is not a shape.
 REFUSAL = re.compile(
@@ -489,7 +489,7 @@ def text_pages(run: Run, pdf: pathlib.Path, pages: list[int], replace: bool,
                read: Callable[[Any, int], text_layer.Layout] = text_layer.read_layout,
                opener: Callable[[pathlib.Path], Any] = open_pdf,
                drawer: Callable[[Any, int, tuple[float, float], int], list[str] | None] = draw_figure) -> list[int]:
-    """Convert named pages from the PDF's own text layer (text_layer.py; kb/Work PB4813), in page order. A page whose text
+    """Convert named pages from the PDF's own text layer (text_layer.py), in page order. A page whose text
     layer holds nothing to write (an image page), or whose stamp cannot be dropped, is recorded in local.json as failed and
     returned; each written page's provenance records the backend, its general formats awaiting the vector arm, what the text
     layer left ambiguous, and its folio. A General format clause open at the end of a page carries to the next: the first
@@ -683,7 +683,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = m
         out = pathlib.Path(a.out) if a.out else spec_pdf.markdown(a.edition)
         if not a.out and out.exists():
             # Once assembled, the transcription is the reconciled text (its Preface, its decided figures, its repairs
-            # against the rendered page: kb/Work PB4849, PB4850), which the raw pages do not carry. Re-assembling over
+            # against the rendered page), which the raw pages do not carry. Re-assembling over
             # it would discard all of that, so a re-assembly goes to a file of its own, to be compared with it.
             print(f"assemble: {out} exists and is the reconciled transcription; write the assembly elsewhere with --out")
             print("=== TRANSCRIBE ASSEMBLE: REFUSED ===")

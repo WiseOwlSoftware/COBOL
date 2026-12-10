@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """group_sizes.py — THE history of how long the loop's groups ran, and the group size a campaign's history allows
-(kb/Work PB4944, item 2 of its proposal: "the planner's sizing reads it (a campaign whose groups always run over is
+(item 2 of its proposal: "the planner's sizing reads it (a campaign whose groups always run over is
 split smaller)").
 
 WHY. The planner sizes a group by TURNS (clusters.notes_cap: the notes whose predicted turns fit three quarters of the
-implementer's cap; kb/Work PB4396), and the owner sizes a unit by TIME ("no wave may take hours; one chain link per
-wave, hand off at ~60 min", 2026-10-23; a campaign's own `running_limit_min:`, 2026-11-07). The two disagree on work
-whose turns are cheap and whose minutes are not: the 1985 audit's implementers ran 60 to 150 minutes on groups the turn
+implementer's cap), and a unit is sized by TIME ("no wave may take hours; one chain link per
+wave, hand off at ~60 min"; a campaign's own `running_limit_min:`). The two disagree on work
+whose turns are cheap and whose minutes are not: an audit's implementers can run 60 to 150 minutes on groups the turn
 fit called small. The PROGRESS line counts such a group OVER-SIZE (progress.py), but a count on one tick is forgotten by
 the next unit, so nothing told the planner. This file is the memory: what each group was seen to take, and the cap the
 planner derives from it.
@@ -28,7 +28,7 @@ were ALL over-size, with at least `MIN_SAMPLES` of them, is held to the notes it
 A campaign one of whose recent groups fitted keeps the turn cap: the rule acts on a campaign whose groups ALWAYS run
 over, the owner's wording, and one fast group says the size is not the cause. A group still RUNNING is read by neither
 test: it has not fitted (its run is not over, and the planner plans while dispatches run), and its minutes so far are
-not its pace (kb/Work PB4944 review R1-1: a group five minutes old suppressed the cap of a campaign whose every finished
+not its pace (a group five minutes old suppressed the cap of a campaign whose every finished
 group ran over). The fix lane keeps the turn cap (its
 limit is always the owner's 60 minutes, and its groups are many campaigns' notes, not one pace).
 
@@ -122,7 +122,7 @@ def self_test() -> int:
     check(read(cdir)["w1a"]["running"] is False and campaign_cap(cdir, "PB10", 4) == (4, None),
           "a group a tick did not see running is finished, and a group still running is read by neither test "
           f"(one finished group says nothing yet): {read(cdir)}")
-    # the next group of the campaign was dispatched five minutes ago (kb/Work PB4944 review R1-1): it has not fitted
+    # the next group of the campaign was dispatched five minutes ago: it has not fitted
     record(cdir, [run("w4y", 2, 5, False)], now - 500)
     cap, why = campaign_cap(cdir, "PB10", 4)
     # finished paces per note: w1a 25, w2a 65, w3a 66.7 -> median 65; 60 // 65 = 0 -> never fewer than one note

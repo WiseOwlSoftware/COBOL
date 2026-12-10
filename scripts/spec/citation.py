@@ -2,12 +2,12 @@
 """THE ONE CITATION FORMAT FOR EVERY EDITION OF THE COBOL STANDARD, AND ITS ONE PARSER.
 
 This docstring is the format's specification, and `cite.resolve` is the one checker of a citation's every part against
-its edition's transcription and rule catalog (the rule list, ordinal, sub-item path and quotation; kb/Work PB5317), which
+its edition's transcription and rule catalog (the rule list, ordinal, sub-item path and quotation), which
 `validate` below (the locator alone) is one step of. Every reader of a citation (`cite.py`, `audit_code_citations.py`,
 `audit_doc_citations.py`, `fuzz_triage.py`, `work.py`, `where.py`, `phase_b_batch.py`, `docchecks/vcr.py`) parses
 through this module and writes no citation regex of its own.
 
-THE FORMAT (owner 2026-11-06; the edition is MANDATORY):
+THE FORMAT (the edition is MANDATORY):
 
     §<edition>:<locator>[ <rule>]
 
@@ -36,7 +36,7 @@ THE FORMAT (owner 2026-11-06; the edition is MANDATORY):
   (`$"ISO §2023:{clause}"`, the way the compiler composes a diagnostic) and a regex group (`@"§2023:([0-9.]+)"`, the
   way a test reads citations) are templates, not citations.
 - **A `§1985:` citation names the standard as amended, and an amendment's own text is cited by its own token**.
- The transcription applies both amendments in place in the base text (kb/Work PB5045, each change
+ The transcription applies both amendments in place in the base text (each change
   marked), so `§1985:VI.5.3.2` names the amended rule wherever an amendment changed it; the 1985 universe ends at the
   first `# AMENDMENT` heading, and what only an amendment prints (Amendment 1's Section A and its pages, Amendment 2's
   pages) is `§1989:` or `§1993:`, never a `§1985:` page (`§1985:p.B-16` named Amendment 2's page and validated). (citation-audit: example)
@@ -44,8 +44,7 @@ THE FORMAT (owner 2026-11-06; the edition is MANDATORY):
   a 1985 locator always carries its section, and a paragraph the section does not have is refused even when another
   section has it.
 
-A BARE `§N` IS NO CITATION (kb/Work PB4887 phase 2: the tree's 94,513 bare citations of the 2023 standard were
-rewritten once into the edition form, and the transition that read the bare form as 2023 is gone). `parse` refuses a
+A BARE `§N` IS NO CITATION: a bare citation is never read as 2023. `parse` refuses a
 bare `§13.18.35.4 GR1`, naming the edition it lacks; `scan` does not read one unless asked (`bare=True`), which only
 the BARE refusal does: `audit_code_citations.py` refuses a bare `§N` that `bare_standard` classifies as a citation
 of the 2023 standard, and leaves a document's own section ("plan §0", "DESIGN-locale-facility §4.4.3") alone. The audit reads the
@@ -85,7 +84,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import spec_pdf  # noqa: E402  (scripts/spec: the one table of transcription files, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one table of transcription files)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -125,20 +124,20 @@ RULE_KINDS = ("SR", "GR", "AR", "RV")
 NUMBERED_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?(\d+)")
 #: The rule designator, after one space. Its glued sub-item path is `[a-z0-9.]` ending in a letter or digit, so a
 #: sentence's full stop is never part of it.
-#: A rule of a RESTARTED NUMBERED LIST inside its block names its list: `GRL2.1` is rule 1 of the block's second list
-#:, where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
+#: A rule of a RESTARTED NUMBERED LIST inside its block names its list: `GRL2.1` is rule 1 of the block's second list,
+#: where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
 #: §2); `rule_designator` is the one writer of the citation form.
 SUBLIST_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?L(\d+)\.(\d+)")
 #: ⛔ THE ONE GRAMMAR OF A TABLE'S PRINTED NUMBER: a body table's `12`, an annex table's `A.1` (§2002:A.1.2.4's caption
-#: "Table A.1 — Communication status key conditions"; kb/Work PB5456). The caption reader (`text_units.CAPTION`), the
+#: "Table A.1 — Communication status key conditions"). The caption reader (`text_units.CAPTION`), the
 #: segmentation's unit labels (`T12.2`, `TA.1.3`), the checker's `Table n` and this parser all read it here, so a table
 #: its annex numbers is never a paragraph to one reader and a table to another.
 TABLE_NUMBER = r"(?:[A-Z]\.)?\d+"
-#: A UNIT OF UNNUMBERED TEXT (kb/Work PB5449, decision PB5448 point 5) is cited by its own designator: a margin paragraph
+#: A UNIT OF UNNUMBERED TEXT (decision PB5448 point 5) is cited by its own designator: a margin paragraph
 #: `p<n>` (`§2023:8.4.2.1 p3`), a body row of a table `Table <t> row <r>` (`§2023:14.5.1 Table 12 row 2`, written before
 #: `Table <t>`, the whole table, so a scan takes the longer form).
 UNIT_RULE = rf"p\d+|Table {TABLE_NUMBER} row \d+"
-#: A NUMBERED ITEM OF A LIST THE CLAUSE PRINTS that no rule designator names (kb/Work PB5449 item 4): `item <n>`, the
+#: A NUMBERED ITEM OF A LIST THE CLAUSE PRINTS that no rule designator names: `item <n>`, the
 #: item of a later list `item L<m>.<n>` (as `GRL2.1` names a restarted rule list; decision PB5448's `L<m>.<n>` labels),
 #: then the glued sub-item path of the numbered rule's grammar (`item 3c`, `item L2.3c`, `item 4d.2`). It names an
 #: item the catalog holds as no rule: an appendix's list's (`§1985:C.2 item 48`), an item unit with no row (the
@@ -151,8 +150,8 @@ ITEM_DESIGNATOR = r"item (?:L(?P<ilist>\d+)\.)?(?P<item>\d+)(?P<ipath>(?:\.?(?:[
 #: (`GR6c`, `GR6d.2`, `GR3a1`, `GRL2.4d.1`). A path that opens with a number takes its `.` (`GR6.1`, never `GR61`;
 #: `cite.render_path`). The parser here (`RULE`), the checker's reading of its parts (`cite.DESIGNATOR`) and the writer
 #: of a suggestion (`cite.RuleBook.where`: a designator and `render_path`) are this one pattern, so a designator the
-#: checker suggests is one the parser reads: they disagreed until PB5446 (`GRL2.4d.1` was suggested and refused, the
-#: parser taking a sub-item path only after a plain ordinal). Its groups are named for `cite.DESIGNATOR`; `RULE` embeds
+#: checker suggests is one the parser reads (a parser taking a sub-item path only after a plain ordinal would refuse a
+#: suggested `GRL2.4d.1`). Its groups are named for `cite.DESIGNATOR`; `RULE` embeds
 #: it unnamed (`_unnamed`), being itself embedded in larger patterns.
 NUMBERED_DESIGNATOR = (rf"(?P<kind>{'|'.join(RULE_KINDS)}) ?(?:L(?P<list>\d+)\.(?P<lord>\d+)|(?P<n>\d+))"
                        r"(?P<path>(?:\.?(?:[a-z]|\d+))*)")
@@ -181,11 +180,11 @@ _SCAN = re.compile(PATTERN + r"(?: (?P<rule>" + RULE + r"))?")
 #: a rule's items are lettered (`b)`), theirs numbered (`2.`, the tree also writes `2)`), theirs lettered (`b.`); so a
 #: path opens with a letter, and a label of the same kind as the one before it is a SIBLING (`a) b)`: items a and b),
 #: never a level, as a number right after a rule (`37) 39)`) is another rule. A level after the first is read with or
-#: without its space (`SR12 a)2.`, `GR22 d)2.a.`, kb/Work PB6035): read only with the space, the canonicalizer glued
-#: `SR12 a)` and left the `2.` attached, writing `SR12a2.`.
+#: without its space (`SR12 a)2.`, `GR22 d)2.a.`): read only with the space, the canonicalizer would glue
+#: `SR12 a)` and leave the `2.` attached, writing `SR12a2.`.
 SPACED_PATH = re.compile(r" [a-z]\)(?: ?\d{1,2}(?:\)|\.(?=[\s),;:a-z]|$))(?: ?[a-z](?:\)|\.(?=[\s),;:]|$)))?)?")
 #: A designator whose sub-item path glues a number straight after a letter (`SR12a2`, `GR22d2.a`): `cite.render_path`
-#: writes a `.` before every level after the first (`SR12a.2`), so this spelling is not canonical (kb/Work PB6035 (d)).
+#: writes a `.` before every level after the first (`SR12a.2`), so this spelling is not canonical.
 GLUED_NUMBER = re.compile(rf"(?P<base>(?:{'|'.join(RULE_KINDS)})(?:L\d+\.)?\d+)(?P<path>[a-z]\d.*)\Z")
 #: What, right after a spaced path or a bare rule label, makes the spelling a LIST rather than one designator: another
 #: label of the same shape (`a) b)`, `37) 39)`) or a range or conjunction of them (`a)/c)`, `a)-c)`, `3) and 5)`).
@@ -193,7 +192,7 @@ _LISTED = re.compile(r"(?: (?:and|or|to|through) |\s?[/,–-]\s?| )\(?(?:[a-z]|\
                      r"|,? (?:and|or|to|through) \d|\s?[/–-]\s?\d|, \d{1,2}(?:[,;)]| (?:and|or)\b)")
 #: A rule or list item named in words, or by a bare printed label, after a citation that names no rule: `rule 2`,
 #: `rules 3`, `<x> phrase rule 1`, `item 1`, `item (1)`, a bare `1)`; or the abbreviation `r<n>` with its glued
-#: sub-item path (`r3d`, `r4b.2`: kb/Work PB4976's `§2023:11.9.11.2 r3d`, some 3,300 sites the audit did not read). (citation-audit: example)
+#: sub-item path (`r3d`, `r4b.2`, as in `§2023:11.9.11.2 r3d`). (citation-audit: example)
 LOOSE_RULE = re.compile(r" (?:items? \(?(?P<item>\d+)\)?|(?:[A-Za-z-]+ phrase )?rules? (?P<word>\d+)|(?P<label>\d{1,2})\)"
                         r"|r(?P<abbr>\d+)(?P<abbrpath>(?:\.?(?:[a-z]|\d+))*))(?![\w.])")
 #: An item designator (ITEM_DESIGNATOR), its parts named.
@@ -280,8 +279,7 @@ def _rule(raw: str | None) -> str | None:
     """The rule designator in its canonical spelling (`GR 1` -> `GR1`), or CitationError. A sub-list designator
     (`GRL2.1`) is read in every edition: the ISO catalogs restart a numbered list inside a block too (§2023:9.3.6
     restarts its list for the method resolution steps, the first of them §2023:9.3.6 GRL2.1), and `cite.resolve` checks
-    the list and the ordinal it names against the catalog (kb/Work PB5317; until then an ISO citation refused the form
-    because the checker read only the ordinal)."""
+    the list and the ordinal it names against the catalog."""
     if raw is None:
         return None
     raw = raw.strip()
@@ -295,7 +293,7 @@ def _rule(raw: str | None) -> str | None:
 
 def rule_designator(kind: str, n: int, sublist: int = 1) -> str:
     """The designator of rule `n` of a block's `sublist`-th numbered list: `GR1` in the first list, `GRL2.1` in the
-    second (kb/Work PB4969: a citation names ONE rule, and the first list's `GR1` must not also name the second's)."""
+    second (a citation names ONE rule, and the first list's `GR1` must not also name the second's)."""
     return f"{kind}{n}" if sublist == 1 else f"{kind}L{sublist}.{n}"
 
 
@@ -363,8 +361,8 @@ _CHAIN = re.compile(r"\s*(?:[/,;&–—-]|\band\b|\bor\b)\s*(?P<rule>(?:SR|GR|AR
 def chain(text: str, c: Citation) -> Iterator[Citation]:
     """The citations a rule chain after `c` writes in the one breath: `§2023:14.9.25.4 GR6/GR7` cites GR6 and (of the
     same clause) GR7. `scan` reads the first designator; a later one of the SAME kind is a citation of the same clause,
-    and a citation audit that read only the first left every other number of a chain unchecked (kb/Work PB5318: the
-    ordinal family that read them was retired once `cite.resolve` became the one reader). A designator of ANOTHER kind
+    and a citation audit that read only the first would leave every other number of a chain unchecked, so
+    `cite.resolve` is the one reader of them. A designator of ANOTHER kind
     (`SR17 / GR3`) lives in another subclause of the statement, so it is not attributed to this clause."""
     if c.error or c.bare or c.edition is None or not c.rule or (kind := NUMBERED_RULE.match(c.rule)) is None:
         return
@@ -408,7 +406,7 @@ ISO_HEADING = re.compile(r"^#{2,6}\s+([0-9]+(?:\.[0-9]+)*|[A-Z](?:\.[0-9]+)+)(?:
 #: An annex's TITLE heading (`## Annex A`, `### Annex A (normative) Communications facility`): the region of the annex
 #: itself, cited by its letter (`§2002:A`).
 ANNEX_TITLE = re.compile(r"^#{1,6}\s+Annex\s+([A-Z])\b(?:\s+(.*?))?\s*$")
-#: The 1985 transcription (kb/Work PB4816; reconciled against the page, PB4850) marks a section with a `SECTION <roman>:` heading,
+#: The 1985 transcription marks a section with a `SECTION <roman>:` heading,
 #: an appendix with `APPENDIX <letter>:`, a paragraph with a numbered heading (`### 5.3.2 General Format`, `## 1. <u>…`)
 #: or, where the transcription did not head it, a line opening with the number and a capitalised title, and the end of
 #: each printed page with its folio alone on a line (`VI-20`).
@@ -417,7 +415,7 @@ ANNEX_TITLE = re.compile(r"^#{1,6}\s+Annex\s+([A-Z])\b(?:\s+(.*?))?\s*$")
 #: are Amendment 1's front matter and its Addendum 1, whose numbered paragraphs (`8. INTRINSIC FUNCTION FACILITY`) are
 #: no paragraph of Section XVIII, the Index.
 #: The markup that may open a 1985 heading or paragraph line: an underline, bold, and the side of a level-2 box (`║`,
-#: the Preface's notation note; kb/Work PB4850). None of it is part of the number the line carries.
+#: the Preface's notation note). None of it is part of the number the line carries.
 MARK_85 = rf"(?:<u>|\*\*|{spec_pdf.BOX_SIDE})*"
 SECTION_85 = re.compile(rf"^#{{1,2}}\s+{MARK_85}SECTION ([IVX]+|[A-Z]):")
 AMENDMENT_85 = re.compile(r"^#\s+AMENDMENT \d+:")
@@ -464,7 +462,7 @@ def regions_1985(lines: list[str], start: int = 0, end: int | None = None, secti
     section (its region nests nothing: `VI.5.3` ends where `VI.5.3.1` begins, the clause-region convention of the ISO
     transcription); a section or an appendix runs to the next one; a printed page runs from the page break above its
     folio to the folio. A page the scan prints twice (SCAN_REPEAT_85) is no region: the first copy is the one cited. A
-    reconstruction of printed pages the scan lacks (cite.RECONSTRUCTED, kb/Work PB4952) is read as text: its headings
+    reconstruction of printed pages the scan lacks (cite.RECONSTRUCTED) is read as text: its headings
     open their regions, and `cite.py --check` marks a quotation it finds there."""
     end = len(lines) if end is None else end
     out = []
@@ -601,13 +599,12 @@ def validate(c: Citation, repo: pathlib.Path = spec_pdf.REPO) -> str | None:
 #: "`docs/VERSION_CHANGE_REFERENCE.md` (§4.2)", a Markdown file named just before). This screen says "the `§` just right
 #: of a document's name is that document's section". Other EDITIONS of COBOL are not in it: they carry their own edition
 #: token (`§1985:VI.5.3.2`), and a free-text "COBOL-85 §4.3.3" names its edition beside a number that is no citation.
-#: ⛔ THE NAME IS A WHOLE NAME AND IT STANDS RIGHT AGAINST THE `§` (kb/Work PB4887 review R1-1). The first screen matched
-#: its names as case-blind SUBSTRINGS anywhere in the 45 characters left of the `§`, so "the EVALUATE statement
+#: ⛔ THE NAME IS A WHOLE NAME AND IT STANDS RIGHT AGAINST THE `§`. A screen that matches
+#: its names as case-blind SUBSTRINGS anywhere in the 45 characters left of the `§` takes "the EVALUATE statement
 #: (§14.9.13)", "evaluated per §8.8.1.5", "statement designated archaic | §F.1", "ReadRandom … owns the §9.1.13" and "a (citation-audit: example)
-#: capacity of its own (§8.5.1.9.2)" were all a document's section. That screen called 2,658 bare citations a (citation-audit: example)
-#: document's own section; this one agrees on 1,400 of them, so about 1,258 were genuine citations of the standard
-#: that the one-time rewrite would have left bare and the BARE refusal would never have seen (review R2-1: 2,658 is
-#: the old screen's total, not its genuine part). Now a name is a whole token (a Markdown
+#: capacity of its own (§8.5.1.9.2)" would all pass as a document's section. (citation-audit: example)
+#: Such a screen leaves genuine citations of the standard bare, never seen by the BARE refusal. A name is a whole token
+#: (a Markdown
 #: file, a design document's identifier, one of the repository's named documents, or a prose "the design's"), and
 #: between it and the `§` stand only punctuation, a possessive, the word "section", or the earlier members of a list of
 #: its sections ("DESIGN-x §4.6, §4.7"). The standard's own transcription is not a document of the repository: "in (citation-audit: example)
@@ -757,7 +754,7 @@ A-1
 
 
 def self_test() -> int:
-    """Every edition, every locator shape and each rejection, planted (kb/Work PB4887 item 5)."""
+    """Every edition, every locator shape and each rejection, planted."""
     def raises(text: str, needle: str) -> bool:
         try:
             parse(text)
@@ -807,7 +804,7 @@ def self_test() -> int:
         ("parses an annex table and its row (TABLE_NUMBER, kb/Work PB5456)",
          parse("§2002:A.1.2.4 Table A.1").rule == "Table A.1"  # citation-audit: example
          and parse("§2002:A.1.2.4 Table A.1 row 3").rule == "Table A.1 row 3"),  # citation-audit: example
-        # kb/Work PB5449 item 4: a list item, of a later list, with its glued sub-item path; scanned in prose, its
+        # A list item, of a later list, with its glued sub-item path; scanned in prose, its
         # path stops at a word, and a spelling outside the grammar is a loose designator naming the item.
         ("parses the item designator, its later list and its glued path",
          parse("§1985:C.2 item 48").rule == "item 48" and parse("§1985:III.2 item L4.3").rule == "item L4.3"  # citation-audit: example
@@ -821,7 +818,7 @@ def self_test() -> int:
          and lz.item and lz.ordinal == 3 and lz.path == ("c",) and not lz.listed
          and (lp := loose_designator(t2 := "§1985:C.2 items 60 and 61", next(scan(t2)))) is not None and lp.listed  # citation-audit: example
          and (ls := loose_designator(t3 := "§1985:C.2 item 48 b) x", next(scan(t3)))) is not None and ls.path == ("b",)),  # citation-audit: example
-        # kb/Work PB6035 (a), (d): a spaced path's later level written without its space is still read, and a glued
+        # A spaced path's later level written without its space is still read, and a glued
         # number straight after a letter is loose, its path the levels it names
         ("a path level written without its space is read whole, and a number glued to a letter is loose",
          (la := loose_designator(t4 := "(ISO §2023:14.9.39.3 SR12 a)2.)", next(scan(t4)))) is not None  # citation-audit: example
@@ -911,10 +908,10 @@ def self_test() -> int:
              "DESIGN-external-repository §4.5, §11.2", "`docs/rearchitecture/DESIGN-message-control.md` (§7.2",
              "CONDITIONS_EXCEPTIONS_DESIGN §14.9.29", "the design's §5.5", "(design §5.2; dim", "ADR §4.2",
              "per `DESIGN.md` §14.4", "DESIGN §3.3 / §14.1", "the interceptor (§9.1-B)",
-             # review round 2 R1-1: the SSOT is DESIGN.md, and an XML-doc <c> may wrap the document's name
+             # the SSOT is DESIGN.md, and an XML-doc <c> may wrap the document's name
              "[canonical: SSOT §14.1]", "(see SSOT §5.1/§14.6)", "<c>PHASE-13-c5-perform-format3-DESIGN.md</c> §9.2",
              "the P11 doc §3.2 places", "per the scout brief §4.1", "(PLAN-bindtime-gating-migration §4.1 task", "Written as design §8.1–§8.7 of",
-             # kb/Work PB4911: an interpolated document name, and another standard named in prose
+             # An interpolated document name, and another standard named in prose
              'f"{BINDER_DESIGN} §3.6 does not name"', "the Unicode Standard (§4.6, \"Numeric Value\")"))),
         ("bare_standard reads a document's name ending the line above (kb/Work PB4911)",
          not _bare_in("# §8.3 the gate's slot", prev="# the gate's design, DESIGN-test-build-ci.md")  # citation-audit: example
@@ -967,16 +964,16 @@ def _real_1985_heads() -> list[tuple[str, bool]]:
              " (kb/Work PB4886 review R1-1)", not orphans)]
 
 
-#: The comment that opens a PDF page the scan prints twice (PDF pages 527-528 repeat 525-526, folios X-11 and X-12;
-#: kb/Work PB4850): the transcription keeps both copies, as the scan has them, and a reader of the text cites the first,
+#: The comment that opens a PDF page the scan prints twice (PDF pages 527-528 repeat 525-526, folios X-11 and X-12):
+#: the transcription keeps both copies, as the scan has them, and a reader of the text cites the first,
 #: so the rule catalog reads no rule from the repeat.
 SCAN_REPEAT_85 = re.compile(r"^<!-- PDF page (\d+) repeats PDF page (\d+)\b")
 
 
 def _orphan_paragraphs_85(regs) -> list[str]:
     """The paragraph regions (`VI.5.3.1`, never a page) whose parent paragraph (`VI.5.3`) is no region: a heading the
-    transcription left as plain text, so the parent's text falls into its preceding sibling (kb/Work PB4886 review
-    R1-1, `2. FILES` and the boxed `3. THE REPLACE STATEMENT`). A paragraph whose parent heading is on a printed page the
+    transcription left as plain text, so the parent's text falls into its preceding sibling (
+    `2. FILES` and the boxed `3. THE REPLACE STATEMENT`). A paragraph whose parent heading is on a printed page the
     scan lacks has its parent too: the reconstruction of that page carries the heading."""
     known = {loc for loc, _t, _s, _e in regs}
     return sorted({loc for loc, _t, _s, _e in regs

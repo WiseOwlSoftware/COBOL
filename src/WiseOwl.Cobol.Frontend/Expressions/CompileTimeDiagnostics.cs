@@ -25,8 +25,8 @@ public enum CtDiagCode
     DirectiveRule,
 
     /// <summary>A compilation-variable-name that is a compiler-directive word (§2023:8.12; §2023:7.3.8.4.3 SR1, §2023:7.3.11.3 SR1) —
-    /// raised by the defined-condition evaluation, which only a directive's constant-conditional-expression reaches
-    ///; the frontend routes it to COBOL2650.</summary>
+    /// raised by the defined-condition evaluation, which only a directive's constant-conditional-expression reaches;
+    /// the frontend routes it to COBOL2650.</summary>
     DirectiveWordAsName,
 }
 

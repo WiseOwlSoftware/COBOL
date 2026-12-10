@@ -18,7 +18,7 @@
   Idempotent: a re-run repairs what is missing and changes nothing else. Run it while no session of that account is
   running (Claude Code rewrites .claude.json as it runs, and a concurrent write could be lost; a re-run repairs that).
 
-  CLAUDE IN CHROME under a second account (measured 2026-10-07): the native messaging host Chrome starts is
+  CLAUDE IN CHROME under a second account: the native messaging host Chrome starts is
   ~\.claude\chrome\chrome-native-host.bat, which runs `claude.exe --chrome-native-host` with no config dir, and the
   bridge it serves is the named pipe \\.\pipe\claude-mcp-browser-bridge-<Windows user name>: keyed by the WINDOWS USER,
   not by the Claude account or config dir. So one pairing serves a session of either account once its .claude.json has

@@ -2,15 +2,17 @@
 """Page-by-page word diff of an edition's PDF text layer against its Markdown transcription (kb/Work PB6135): 1985
 (specs/ANSI_COBOL_1985.md) and 2002 (specs/ISO_COBOL_2002.md), one row each of `RUNS`, the per-edition table.
 
-WHY. PB6051 (1985 Markdown accuracy) closed on "a full reading pass finds nothing", and each full agent pass found a new
-handful on pages earlier passes had passed. A reader misses at random; a script does not. The 1985 PDF carries a text layer
+WHY. A full reading pass that "finds nothing" does not prove the 1985 Markdown accurate: each further full agent pass
+finds a
+new handful on pages earlier passes had passed. A reader misses at random; a script does not. The 1985 PDF carries a
+text layer
 on all 976 pages. It is OCR text with its own errors (`file-name-l` for `file-name-1`, `lS` for `IS`), so a difference may be
 the layer's damage or the transcription's. The 2002 PDF carries a true (typeset, not OCR) text layer on all 882 pages, the
 layer its Markdown was converted from (text_layer.py); it is read as that converter read it, its running header and
 footer dropped by the converter's own rule (`Run.converted`). This script aligns the words of each page's text layer with the words of that
 page's slice of the Markdown (`## Page N` to the next) and classifies every residual difference.
 
-THE TOLERANCE IS ASYMMETRIC (review R1-1, R1-2). The alignment key of a word is only its letters and digits, lower case: no
+THE TOLERANCE IS ASYMMETRIC. The alignment key of a word is only its letters and digits, lower case: no
 OCR confusion is folded away at that level, so `file-name-l` against `file-name-1` is a difference to explain. A difference
 is OCR-NOISE only when the PDF word is the garbled side and the Markdown word is the well-formed reading:
 
@@ -45,14 +47,14 @@ never noise: they are UNEXPLAINED.
               read line by line across the columns, `2ND 3RD ELEMENT STD STD` for `ELEMENT | 2ND STD | 3RD STD`): the
               words left over beside the header row's place are the same words, as a bag, as the header row's words left
               over in the Markdown (`table_header_groups`, kb/Work PB6135), and the header's whole reading holds the
-              printed layout of the Markdown's cells (`header_layout_holds`, kb/Work PB6209): each layer word placed in
+              printed layout of the Markdown's cells (`header_layout_holds`): each layer word placed in
               one cell of the header's grid (rowspan and colspan counted), each cell's words in its order as the page reads
               them, and every two cells where the grid puts them on the page (left of, or above, by each word's printed
               box). A swap of two cells is the same bag and no reading. A `<td>` row is no header: the transcription marks
               a printed header `<th>`;
   FOOTNOTE-RENUMBERED  a marker (`(3)`, `8.`) the transcription numbers higher than the print, with the words either
-              side of it equal on the print and the Markdown, whose whole series proves it (`proven_renumberings`, kb/Work
-              PB6209): the Markdown's line-leading markers of its shape consecutive from the series' 1 across every page,
+              side of it equal on the print and the Markdown, whose whole series proves it (`proven_renumberings`): the
+              Markdown's line-leading markers of its shape consecutive from the series' 1 across every page,
               the print numbering the same text (its next words), and the offset rising only across a marker the print
               does not number (an Amendment inserted a footnote or a rule before it, so every later one moves). In-page
               evidence alone is none of it: a renumbering wrong on the page after the insertion reads the same there;
@@ -112,7 +114,7 @@ LAYER DIFF <edition> audit) when one of them changed since the JSON was written,
     python scripts/spec/text_layer_diff.py --edition 1985 --arbitrate    # the committed result: measure, then the second reading
     python scripts/spec/text_layer_diff.py --edition 2002 --pages 30-40  # a range, printed only
     python scripts/spec/text_layer_diff.py --edition 2002 --check        # the gate: the JSON is current; prints the verdict
-    python scripts/spec/text_layer_diff.py --edition 1985 --check --require-zero   # PB6051's close: nothing left for a reader
+    python scripts/spec/text_layer_diff.py --edition 1985 --check --require-zero   # the close: nothing left for a reader
 """
 from __future__ import annotations
 
@@ -152,7 +154,7 @@ class Run:
     """One edition's measurement. Its PDF and Markdown are spec_pdf.EDITIONS' (the one table of the files); a transcription
     that keeps its pages opens PDF page N with `## Page N` (spec_pdf.PAGE_HEADING), so page N of the one is page N of the
     other in every edition here. The rest is this row:
-      converted  the Markdown was converted from this text layer by text_layer.py (2002, kb/Work PB4813), so the page is
+      converted  the Markdown was converted from this text layer by text_layer.py (2002), so the page is
                  read as that converter read it (`converted_words`: its words, its rows top to bottom, a two-column page
                  column by column, the running header and the footer dropped by its rule, which the Markdown never
                  holds); False reads the layer's words in their stream order, every word kept (1985: an OCR layer of a
@@ -630,7 +632,7 @@ def _cell(raw: str) -> str:
 def amendment_entries(text: str, lists: tuple[range, ...]) -> list[AmendmentEntry]:
     """Every change of the Amendments' change lists (`Run.amendments`, the PDF pages they are printed on), read from the
     Markdown's own transcription of those pages, which this diff checks against their print like every other page (kb/Work
-    PB6135, decision 2026-12-05). A change opens at its page cell, a table row's first cell or a paragraph's bold lead
+    PB6135). A change opens at its page cell, a table row's first cell or a paragraph's bold lead
     (`PAGE_CELL`), and runs to the next change's page cell, across a page break when it does (the definitions that page 838
     opens run on through page 839; the diagram `shown on the next page of this addendum` is page 833). The list's furniture
     (`FURNITURE`) is no word of a change. The words are the diff's own reading of the page (`words_of_markdown`)."""
@@ -714,8 +716,8 @@ ANCHOR = 3  # words on each side of a gap that must stand around it in the amend
 def _stands_between(hunk: list[str], texts: list[list[str]], before: list[str], after: list[str]) -> bool:
     """The page's ANCHOR words on each side of the hunk stand consecutively around it in one text: `before`, the hunk's
     words, `after`. With an empty hunk this is a drop (the words around the gap are consecutive); with a Markdown-only hunk
-    it is an insertion anchored at its place. One neighbour a side is no place inside a block of tens of lines (kb/Work
-    PB6204: `is` and `a` stand around `not` wherever the block says `is a`), so the anchor is the Amendment entry's own
+    it is an insertion anchored at its place. One neighbour a side is no place inside a block of tens of lines (`is` and
+    `a` stand around `not` wherever the block says `is a`), so the anchor is the Amendment entry's own
     printed run, ANCHOR words a side. A side with fewer words on the page (its edge) or in the text (the hunk flush with
     the entry's edge) is never anchored: the row stays open for the page review."""
     if len(before) < ANCHOR or len(after) < ANCHOR:
@@ -1012,7 +1014,7 @@ NUMBERED_TEXT = 3
 
 def proven_renumberings(md: dict[int, list[tuple[str, bool, int]]], pdf: dict[int, list[str]]) -> dict[int, tuple[int, int]]:
     """Markdown line of a rule or footnote marker -> (its number, the number the print gives the text it numbers), for each
-    marker whose higher number the whole series proves is a renumbering (kb/Work PB6209: the evidence runs across pages,
+    marker whose higher number the whole series proves is a renumbering (the evidence runs across pages,
     not within one).
 
     A marker is the first word of a Markdown line outside a figure, of the shape `(n)` or `n.` (`_marker`). The markers of a
@@ -1137,7 +1139,7 @@ PITCH = (4.0, 9.0)
 def table_indents(text: str) -> dict[int, dict[int, tuple[int, int]]]:
     """page -> Markdown line -> (its table, its indent), for each body row of a pipe table that sets its hierarchy by
     indent: a table any body row of which opens its first cell with `&nbsp;` (the transcription's one printed column;
-    the summary-of-elements and summary-of-differences tables, kb/Work PB6051). The header row (the one the separator row
+    the summary-of-elements and summary-of-differences tables). The header row (the one the separator row
     follows) and a row whose first cell holds no word are none of it. A table's id is its first line."""
     out: dict[int, dict[int, tuple[int, int]]] = {}
     lines = text.splitlines()
@@ -1323,7 +1325,7 @@ def explain_spelling(p: str, m: str, lex: Lexicon | None) -> tuple[str, str] | N
 
 def kept_hyphen(q: str, lex: Lexicon) -> bool:
     """A line-end hyphen (`JOIN` in `q`) the Markdown keeps is the printed hyphen, not a soft one, when a soft hyphen cannot
-    stand there (kb/Work PB6764: the 2002 PUNCT/CASE page review's TOOL rows):
+    stand there (the TOOL rows of the 2002 PUNCT/CASE review):
       * a digit on either side of it: a typesetter hyphenates a word of letters only, so `0250-` `02A8,` (a code-point
         range) and `data-name-` `1` keep their hyphen;
       * the Markdown spells the hyphenated word at least twice and more often than the joined word (`file-name-1` 248
@@ -1631,7 +1633,7 @@ def arbitrate_rows(rows: list[dict], tess_text: str) -> None:
 # ---------------------------------------------------------------- the readers' verdicts (kb/Work PB6135)
 
 #: The classes a reader's verdict may explain: the rows no rule of this script explains and `--arbitrate` leaves open (every
-#: `OPEN` class: the punctuation and case rows were read page by page too, kb/Work PB6135, PB6764).
+#: `OPEN` class: the punctuation and case rows were read page by page too, kb/Work PB6135).
 READ_CLASSES = ("PUNCT", "CASE", "LIKELY-ERROR", "UNEXPLAINED", "UNCOVERED", "INDENT")
 #: The verdicts that explain a row: the print agrees with the Markdown and the difference is the layer's or the reading's.
 EXPLAINING = {
@@ -1749,7 +1751,7 @@ def class_totals(result: dict) -> dict[str, int]:
 def left_for_a_reader(result: dict) -> int:
     """What a result leaves for a reader: every row of an `OPEN` class and every Amendment entry a note names that was not
     located (its rows have nothing to be checked against). The one count `--require-zero` and the SUITE 85 line's
-    transcription term (conformance-suite/harness/suite_status.py, kb/Work PB6791) read."""
+    transcription term (conformance-suite/harness/suite_status.py) read."""
     totals = class_totals(result)
     return sum(totals[c] for c in OPEN) + result.get("amendment_entries_not_located", 0)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The gate's planted worlds (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432): `world()` is a scratch directory and
+"""The gate's planted worlds (DESIGN-orchestrator-loop.md section 16.2): `world()` is a scratch directory and
 the helpers a case runs a `gate.Gate` over a `gate_fake_host.FakeHost` with (`gate(name, **fake)` runs one gate in its own
 directory of the world and clears the console sink; `said(text)` asks the sink), and `audit_shape_arms`, the ONE SHAPE audit on a planted tree. No case lives here."""
 from __future__ import annotations
@@ -19,7 +19,7 @@ from gate_audits import audit_shape
 
 def world():
     """(root, sink, gate, said): a scratch directory of this case's own, the console lines of the last gate run in it, and the helpers."""
-    isolate()  # ⛔ hermetic: the cases make git repositories (scratch_repo.isolate, kb/Work PB1719)
+    isolate()  # ⛔ hermetic: the cases make git repositories (scratch_repo.isolate)
     root = scratch_dir("gate-legs-selftest-")
     sink: list[str] = []
 

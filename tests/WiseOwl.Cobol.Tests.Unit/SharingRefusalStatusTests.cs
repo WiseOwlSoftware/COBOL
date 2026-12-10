@@ -100,8 +100,8 @@ public sealed class SharingRefusalStatusTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>The host classification itself, on a refusal MEASURED on this host rather than predicted for it
-    ///: an outside handle's open against an exclusive one is a sharing refusal, and a missing
+    /// <summary>The host classification itself, on a refusal MEASURED on this host rather than predicted for it:
+    /// an outside handle's open against an exclusive one is a sharing refusal, and a missing
     /// directory is not.</summary>
     [Fact]
     public void TheHostsOwnSharingRefusal_IsClassifiedAsOne()

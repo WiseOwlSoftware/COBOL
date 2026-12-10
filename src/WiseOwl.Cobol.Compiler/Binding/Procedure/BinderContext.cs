@@ -110,8 +110,8 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// VARYING / TEST PERFORM ranges recorded while the unit binds, answered once its procedures are bound.</summary>
     public UntilExitPlacement UntilExit { get; } = new();
 
-    /// <summary>The PERFORM, SORT and MERGE ranges whose named procedures' span breaks a COBOL-85 segmentation restriction
-    ///, recorded while the unit binds and decided over the bound procedures by
+    /// <summary>The PERFORM, SORT and MERGE ranges whose named procedures' span breaks a COBOL-85 segmentation restriction,
+    /// recorded while the unit binds and decided over the bound procedures by
     /// <see cref="Segmentation.ReportProcedures"/>.</summary>
     public List<Segmentation.PendingRange> SegmentedRanges { get; } = [];
 

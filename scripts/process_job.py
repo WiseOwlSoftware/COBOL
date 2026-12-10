@@ -6,14 +6,14 @@
         rc = job.wait(timeout_s)        # subprocess.TimeoutExpired past it
         job.kill()                      # the root AND every process it started, orphaned or not
         job.alive()                     # the pids still in the tree once the root has exited
-        job.cpu_seconds()               # the CPU seconds the whole tree has used (the gate's hang watchdog, kb/Work PB6487)
+        job.cpu_seconds()               # the CPU seconds the whole tree has used (the gate's hang watchdog)
     bind_current()                      # Windows: this process joins a kill-on-close job (gate_slot's tree)
     python scripts/process_job.py --self-test
 
-⛔ WHY. On Windows a kill reaches one process: `subprocess.run(timeout=)` killed a self-test's `pwsh` and nothing it
-had started, so on 2026-11-09 21 `orchestrate.ps1` test supervisors ran on for an hour after their gates, and on
-2026-11-10 one held the runner's stdout pipe, so `subprocess.run`'s post-kill `communicate()` (no timeout on Windows)
-waited on it and the gate's HANG detector itself hung 87 minutes (run 000001 of fix-same-file-hold). `taskkill /T` walks
+⛔ WHY. On Windows a kill reaches one process: `subprocess.run(timeout=)` kills a self-test's `pwsh` and nothing it
+has started, so `orchestrate.ps1` test supervisors run on after their gates, and one that holds the runner's stdout pipe
+makes `subprocess.run`'s post-kill `communicate()` (no timeout on Windows) wait on it, so the gate's HANG detector itself
+hangs. `taskkill /T` walks
 the tree by PARENT id, so it cannot reach a grandchild whose parent has already exited.
 
 THE MECHANISM.
@@ -24,7 +24,7 @@ THE MECHANISM.
     gate_slot's own job works.
   * POSIX: the root leads a new session (`start_new_session`); `kill` is `killpg(SIGKILL)` and `alive` probes the group.
   * Both: `kill` returns only once EVERY member is gone, so the caller may then delete the files the tree held
-    (kb/Work PB5500; `ProcessJob.kill`); a member that outlives the bound fails it loudly, naming the pid.
+    (`ProcessJob.kill`); a member that outlives the bound fails it loudly, naming the pid.
 Callers give the child FILES, never pipes, for its output: a pipe an orphan still holds blocks its reader, a file never
 does."""
 from __future__ import annotations
@@ -143,7 +143,7 @@ def bind_current() -> None:
 def bound_peak_bytes() -> int | None:
     """Windows: the PEAK COMMIT of the job `bind_current` bound this process into (PeakJobMemoryUsed: the most private
     memory its processes, nested jobs' included, held at once since the bind), in bytes: a gate slot holder's whole tree,
-    what kb/Work PB5697's admission threshold is measured from. None when this process bound no job (POSIX, or no slot
+    what the admission threshold is measured from. None when this process bound no job (POSIX, or no slot
     was taken)."""
     if not IS_WINDOWS or _CURRENT_JOB is None:
         return None
@@ -227,7 +227,7 @@ class ProcessJob:
 
     def cpu_seconds(self) -> float | None:
         """The CPU seconds (user and kernel) the WHOLE tree has used since it started, every member's, the exited ones'
-        included (kb/Work PB6487: what the gate's hang watchdog reads, `gate_watchdog`). Windows: the job's accounting
+        included (what the gate's hang watchdog reads, `gate_watchdog`). Windows: the job's accounting
         (JobObjectBasicAccountingInformation, which counts every process ever in the job). Linux: the live members'
         utime and stime and their reaped children's (/proc/<pid>/stat fields 14 to 17), so a member that exited and was
         reaped by another member still counts; one reaped by a process outside the group does not, so the reading can
@@ -397,7 +397,7 @@ def _self_test() -> int:
     with tempfile.TemporaryDirectory(prefix="process-job-") as d:
         pidfile = os.path.join(d, "grandchild.pid")
         # The root starts a grandchild that sleeps, writes its pid, and EXITS at once: the grandchild is an orphan,
-        # the shape taskkill /T cannot reach and the one that hung the runner on 2026-11-10.
+        # the shape taskkill /T cannot reach and the one that hangs the runner.
         sleeper = [sys.executable, "-c", "import time; time.sleep(600)"]
         root_code = ("import subprocess, sys; p = subprocess.Popen(" + repr(sleeper) + ", stdin=subprocess.DEVNULL); "
                      f"open({pidfile!r}, 'w').write(str(p.pid))")
@@ -420,9 +420,8 @@ def _self_test() -> int:
                         os.waitpid(grand, 0)   # reap it now that the case is checked (ours only as its subreaper)
 
         # A root still running past its wait is TimeoutExpired, and the block's end kills it and its child. The
-        # grandchild inherited out2.txt as its stdout, so the file is free only once the WHOLE tree is gone: before
-        # kb/Work PB5500 kill() returned when the root was reaped and the grandchild could still hold the file
-        # (merge group 43558438384: WinError 32 deleting out2.txt; 16 of 50 on a loaded host).
+        # grandchild inherited out2.txt as its stdout, so the file is free only once the WHOLE tree is gone: a kill
+        # that returns when the root is reaped lets the grandchild still hold the file (WinError 32 deleting out2.txt).
         out2 = os.path.join(d, "out2.txt")
         hold, pidfile2 = orphan_tree(d, "held")
         with open(out2, "w", encoding="utf-8", newline="\n") as out:
@@ -448,8 +447,8 @@ def _self_test() -> int:
             os.waitpid(grand, 0)
 
         # kill() returns only once every member is gone, and fails LOUDLY naming one the kill did not end. The tree's
-        # kill primitive is stubbed to end the root alone, so the grandchild survives it: the pre-PB5500 kill()
-        # returned normally here, the root being reaped.
+        # kill primitive is stubbed to end the root alone, so the grandchild survives it: a kill()
+        # that ignored the grandchild would return normally here, the root being reaped.
         tree, pidfile3 = orphan_tree(d, "survivor")
         with open(os.path.join(d, "out3.txt"), "w", encoding="utf-8", newline="\n") as out:
             job = ProcessJob.start(tree, stdout=out, stderr=out, stdin=subprocess.DEVNULL)
