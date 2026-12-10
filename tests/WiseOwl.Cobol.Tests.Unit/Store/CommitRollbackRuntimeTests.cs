@@ -856,7 +856,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             if (mandatory)
             {
                 var writer = Assert.ThrowsAny<IOException>(() => new FileStream(host, FileMode.Open, FileAccess.Write, FileShare.ReadWrite).Dispose());
-                Assert.True(HostFile.IsSharingRefusal(writer));
+                Assert.True(HostFaultClassifier.IsSharingRefusal(writer));
                 b.OpenStatic("B", FileOpenMode.Input);
                 Assert.Equal("00", b.Status("B"));
                 b.Close("B");

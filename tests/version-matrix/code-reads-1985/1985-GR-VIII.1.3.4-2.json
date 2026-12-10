@@ -78,6 +78,16 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#AtEnd",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
+   "digest": "b71594bf4fc2d9f9e1f917e605094b6787145ba3a97ea0cb4c93ecaf158a68e6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RelativeKeyOverflow",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RelativeKeyOverflow",
+   "digest": "6a3687509d8a822a994139243a3005909eabca0a4133d40fce6cca5a34f3d57a"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#AtEnd",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#AtEnd",
    "digest": "e82c1b361be4c9afc8e2a1a265611fce7066bcad11d60a44f58a26f9392145c2"

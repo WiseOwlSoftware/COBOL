@@ -85,6 +85,21 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#Success",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#Success",
+   "digest": "09f17924c71e6281f22514c06ce47cb78a89edbb072fa25fb65e15cb38bc9299"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#OptionalFileNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+   "digest": "24dda8498c579a143c39e9168b64fa839a2d974f7f633f45d82ccdb3bd3178c5"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#PhraseOnNonReelMedium",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PhraseOnNonReelMedium",
+   "digest": "5dd1a5ffb167c7ab049a9194c065e9c53158b089c23f3cabaa23ab8a64738f22"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
    "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
    "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"

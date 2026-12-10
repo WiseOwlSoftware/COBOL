@@ -67,7 +67,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
         if (previous is not null) return new Request(previous.Handle!, previous);
         SafeFileHandle handle;
         try { handle = HostFile.OpenColumnHolder(hostPath); }
-        catch (IOException e) when (HostFile.IsSharingRefusal(e))
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e))
         {
             failure = RunUnitFileLock.Outcome.Refused;
             return null;
