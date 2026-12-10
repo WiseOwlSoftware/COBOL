@@ -344,8 +344,8 @@ public sealed class RegionLocksDriftTests
         finally { SidecarLockFiles.PauseObserver.Value = null; }
     }
 
-    /// <summary>⛔ PUBLICATION SURVIVES A SIBLING'S CLOSE THAT IS CAUGHT HALF WAY THROUGH REMOVING THE LOCK DIRECTORY
-    ///: a sibling's CLOSE (<see cref="SidecarLockFiles.RetireDirectory"/>) removes the empty
+    /// <summary>⛔ PUBLICATION SURVIVES A SIBLING'S CLOSE THAT IS CAUGHT HALF WAY THROUGH REMOVING THE LOCK DIRECTORY:
+    /// a sibling's CLOSE (<see cref="SidecarLockFiles.RetireDirectory"/>) removes the empty
     /// directory and its next publication makes it again, so a publication meets a directory that is gone, about to be, or
     /// MID-<c>rmdir</c>: on Linux, for as long as the remover is off the CPU, the name still answers <c>stat</c> while
     /// every creation inside it is <c>ENOENT</c>. Each publication must still end published: <c>null</c> is a host that

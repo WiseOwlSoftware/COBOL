@@ -29,8 +29,8 @@ internal readonly record struct PropertyReceiver(InvokeForm Form, Place? Receive
     OoInterfaceSymbol? Interface, bool Factory, DataItem? Described = null, OoClassSymbol? SuperFrom = null);
 
 /// <summary>
-/// ⛔ <b>§2023:8.4.3.1.2 FORMAT 7 — <c>property-name-1 OF identifier-3</c> — RESOLVED BY THE ORDINARY IDENTIFIER RESOLVER</b>
-///. §2023:8.4.3.1.3 SR1 makes identifier-3 "any of the formats for an identifier", and §2023:8.4.3.1.4
+/// ⛔ <b>§2023:8.4.3.1.2 FORMAT 7 — <c>property-name-1 OF identifier-3</c> — RESOLVED BY THE ORDINARY IDENTIFIER RESOLVER</b>.
+/// §2023:8.4.3.1.3 SR1 makes identifier-3 "any of the formats for an identifier", and §2023:8.4.3.1.4
 /// GR1 fixes the order the components apply in: a) a qualified data name with its subscripts and the predefined object
 /// references, c) an object-view, d) "OF for object properties applies the property-name on the left to the identifier on
 /// the right", g) a reference modifier last. A property reference is therefore a qualifier chain whose head word is the

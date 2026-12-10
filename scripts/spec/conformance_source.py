@@ -1,5 +1,4 @@
-"""conformance_source.py — the ONE reader of the conformance statement (kb/Work PB5395, PB5429, PB5430;
-DESIGN-orchestrator-loop.md §16.8).
+"""conformance_source.py — the ONE reader of the conformance statement (DESIGN-orchestrator-loop.md §16.8).
 
 Every script that needs a register, a section, a row or a determination of the conformance statement reads it HERE, and no
 other module opens the document's storage or keeps a parser of its tables: `load(root)` renders the sources under
@@ -11,7 +10,7 @@ THE READER KNOWS THE DOCUMENT'S SECTIONS BY NUMBER (`## 7. …`, `### 3.2 …`),
 reworded, and a number is the key every citation of the document already uses. A section runs from its heading to the next
 heading of the same or a shallower level, so section 3 holds its subsections 3.1 to 3.13 and section 3.2 does not.
 
-THE DOCUMENT HAS ONE REGULAR SHAPE (step B1, kb/Work PB5429), the one the cut into one file per entry renders back: each
+THE DOCUMENT HAS ONE REGULAR SHAPE (step B1), the one the cut into one file per entry renders back: each
 section is of a kind (`KINDS`), its own text is a preamble, its keyed entries in natural key order, a table's row bodies
 under `#### <key>`, and an epilogue after `EPILOGUE_MARKER`; `render_section` is the one layout. `check` (`--check`, run
 by the DOC AUDITS in `docchecks/register.py`) refuses every departure from it, so the document stays in the shape the cut
@@ -34,7 +33,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # scripts/spec, f
 from inventory_schema import DerivationRow  # noqa: E402  (the §8 row's shape, which the registers' extract shares)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-#: THE document's SOURCES, relative to a repository root (step B2, kb/Work PB5430): one directory per section, named by its
+#: THE document's SOURCES, relative to a repository root (step B2): one directory per section, named by its
 #: number, each holding `index.md` (frontmatter `heading:`, and `columns:` for a table; its body the section's preamble), an
 #: optional `epilogue.md`, and one file per entry named by the entry's key; `head.md` is the text before section 1.
 SOURCE_REL = "docs/conformance"
@@ -62,7 +61,7 @@ _SEPARATOR = set("-: ")
 #: A numbered, bold-titled facility of section 4: `1. **Message control system …**`.
 _FACILITY = re.compile(r"^[0-9]+\.\s+\*\*(.+?)\*\*", re.MULTILINE)
 
-# ── the document's regular shape (step B1, kb/Work PB5429) ──────────────────────────────────────────────────────────
+# ── the document's regular shape (step B1) ──────────────────────────────────────────────────────────
 #
 # Every section is one of four kinds, and its text after the heading is: a PREAMBLE (prose), then the section's ENTRIES,
 # then — for a table section — the BODIES of the rows that have extended prose, each under `#### <key>`, then an optional
@@ -141,7 +140,7 @@ class Shape(NamedTuple):
 class Section7Row(NamedTuple):
     """One data row of the §7 Annex A.1 register, by cell."""
 
-    key: str            #: the row's UNIQUE key — the inventory rule-id it discharges, `DOC-A.1-<n>`, plus a letter on an item's further determinations (`DOC-A.1-92b`, kb/Work PB3840)
+    key: str            #: the row's UNIQUE key — the inventory rule-id it discharges, `DOC-A.1-<n>`, plus a letter on an item's further determinations (`DOC-A.1-92b`)
     element: str        #: the A.1 element the row claims to be about
     determination: str  #: WHAT WE DO — the determination itself
     pinned: str         #: the spec-derived test-ref(s) that pin it, or '—'
@@ -236,7 +235,7 @@ class Conformance:
 
     def keys(self) -> frozenset[str]:
         """Every key the document holds, each an anchor a citation may name (`CONFORMANCE.md#DOC-A.1-56`): the entries and
-        the row bodies of every section (kb/Work PB5430, the CITATIONS audit's conformance arm)."""
+        the row bodies of every section (the CITATIONS audit's conformance arm)."""
         shapes = [self.shape(number) for number in self.numbers()]
         return frozenset(e.key for s in shapes for e in (*s.entries, *s.bodies))
 
@@ -570,7 +569,7 @@ def parse(text: str) -> Conformance:
     return Conformance(text)
 
 
-# ── the sources: one directory per section, one file per entry (step B2, kb/Work PB5430) ───────────────────────────
+# ── the sources: one directory per section, one file per entry (step B2) ───────────────────────────
 
 def frontmatter(text: str, where: str) -> tuple[dict, str]:
     """A source file's frontmatter and body. The frontmatter is the lines between a first line `---` and the next `---`,

@@ -177,8 +177,8 @@ public sealed class TurnState
     public bool Enabled(string level3, FileModel? file, int statementLine) =>
         Fold(level3, file, statementLine) is { On: true };
 
-    /// <summary>⛔ THE ACTIVATED ELEMENT'S HALF OF AN "ENABLED IN BOTH" GATE — asked at its PROCEDURE DIVISION HEADER
-    ///. The parameter-conformance conditions §2023:14.9.4.4 GR3d (EC-PROGRAM-ARG-MISMATCH) and
+    /// <summary>⛔ THE ACTIVATED ELEMENT'S HALF OF AN "ENABLED IN BOTH" GATE — asked at its PROCEDURE DIVISION HEADER.
+    /// The parameter-conformance conditions §2023:14.9.4.4 GR3d (EC-PROGRAM-ARG-MISMATCH) and
     /// §2023:14.9.23.4 GR7c (EC-OO-UNIVERSAL) are set "if checking for it is enabled in both the activated program
     /// [method] and activating runtime element", and a TURN reaches the activated side through its header: §2023:7.3.25.4
     /// GR6 / GR8 enable or disable checking "for the procedure division statements and procedure division headers

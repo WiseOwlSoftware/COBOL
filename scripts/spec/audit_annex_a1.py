@@ -83,8 +83,8 @@ def corresponds(element: str, entry: dict, register: dict[int, dict] | None = No
     number into a landed golden's comment.
 
     So the row must fit the item it is filed under **at least as well as it fits every other A.1 item**. No
-    tuned constant: the misfiling scored 2 against item 209 and 3 against each of 205/208/210/211/215, which
-    is the finding. Measured 2026-09-03 over all 47 §7 rows — every correctly filed row is a best (or tied)
+    tuned constant: a misfiled row scoring 2 against its item 209 and 3 against each of 205/208/210/211/215 is
+    the finding. Every correctly filed row is a best (or tied)
     match for its own item, so the rule adds no noise, and it generalizes: any future determination whose
     prose fits some other A.1 element better than its own number is flagged without an edit here.
     """
@@ -103,7 +103,7 @@ def load_register() -> dict[int, dict]:
 
 
 #: A §7 row key: the inventory rule-id of the A.1 item the row discharges (`DOC-A.1-92`), or — for a SECOND
-#: determination of the same item — that id plus one lowercase letter (`DOC-A.1-92b`, kb/Work PB3840). A row key
+#: determination of the same item — that id plus one lowercase letter (`DOC-A.1-92b`). A row key
 #: is UNIQUE: a code comment that cites a determination names exactly one row. Group 1 is the item number, group 2
 #: the determination letter ('' for the item's first determination, the one its inventory row anchors on).
 ITEM_KEY_RX = re.compile(r'^DOC-A\.1-(\d+)([a-z]?)$')
@@ -129,15 +129,15 @@ def unreachable_items() -> dict[int, str]:
     while the FORMAT clause is claimed, and it is not.
 
     ⛔ AND THE LIST IS NOT WRITTEN HERE. It is DERIVED from the `derived-verdicts` selectors in
-    `inventory-schema.json` — the same predicate the batch generator and the C# drift test read. The failure
-    this prevents was measured on 2026-09-02: the A.4 derived landing stamps DOC-A.1-84, -85, -173 and -86
-    DOCUMENTED-NON-SUPPORT in the traceability inventory, while this script's REMAINING counter — which
-    CONFORMANCE.md §7 names as the count's owner — went on counting them open. One item, two registers, two
+    `inventory-schema.json` — the same predicate the batch generator and the C# drift test read. A list written
+    here drifts from the inventory: the A.4 derived landing stamps DOC-A.1-84, -85, -173 and -86
+    DOCUMENTED-NON-SUPPORT in the traceability inventory, and this script's REMAINING counter — which
+    CONFORMANCE.md §7 names as the count's owner — would go on counting them open. One item, two registers, two
     answers, which is exactly the harm CLAUDE.md rule 8 exists to stop. Deriving it means the next declined
     module is handled with no edit here at all.
 
-    ⛔ AND A DECLINED ITEM §7 DOES DOCUMENT IS NOT WITHDRAWN (PB280 Q1, 2026-09-02). The verdict alone stopped
-    being the discriminator the moment DOCUMENTED-NON-SUPPORT acquired its second DOC-row ground: an item that
+    ⛔ AND A DECLINED ITEM §7 DOES DOCUMENT IS NOT WITHDRAWN. The verdict alone is not
+    the discriminator, because DOCUMENTED-NON-SUPPORT has a second DOC-row ground: an item that
     is OPTIONAL and NOT PROVIDED carries a §7 determination *stating the non-provision*, which is a discharged
     obligation, not a withdrawn one. Counting it here would remove it from the denominator while it stayed in
     the numerator — REMAINING would fall by two for no work done — and would print "⊘ CANNOT ARISE" about an
@@ -174,8 +174,8 @@ SELF_TEST_HEADER = ('## 7. Annex A.1\n\n| A.1 item | Element | Our determination
                     '|---|---|---|---|\n')
 
 #: A fabricated §8 DERIVATION register carrying one row keyed for A.1 item 2 — the second legitimate home a
-#: `DOC-A.1-<n>` token acquired on 2026-09-03 (kb/Work PB386). The heading is read from the SCHEMA so renaming
-#: the section cannot leave this fixture silently testing a section that no longer exists.
+#: `DOC-A.1-<n>` token has. The heading is read from the SCHEMA so renaming
+#: the section cannot leave this fixture silently testing a section that does not exist.
 DERIVATION_SELF_TEST_ROWS = (
     '\n' + load_schema().derivation.heading + '\n\n'
     '| Rule | Arm | Names | The derivation | Signed |\n|---|---|---|---|---|\n'
@@ -204,8 +204,8 @@ def self_test() -> int:
          '| DOC-A.1-87 | **Maximum digit positions in the decimal fraction of the seconds subfield**, '
          '§2023:15.3.3.2 | det | — |',
          'do not correspond'),
-        # ⛔ THE MISFILING THAT SHIPPED, replayed verbatim (landed under item 209 until 2026-09-03). It shares
-        # TWO words with its own item — `usage`, `representation` — so the old absolute "≥ 2 shared words"
+        # ⛔ THE MISFILING CASE, a row filed under item 209 and replayed verbatim. It shares
+        # TWO words with its own item — `usage`, `representation` — so an absolute "≥ 2 shared words"
         # threshold printed `ok` for it. It shares THREE with items 205/208/210/211/215, and that is the
         # finding: a row must fit its own item at least as well as it fits any other.
         ('a SIBLING-FAMILY misfiling (2 shared words, another item fits better) is caught',
@@ -216,7 +216,7 @@ def self_test() -> int:
          '| DOC-A.1-999 | Something, §2023:14.9.1 | det | — |', 'not an A.1 item number'),
         ('an unnumbered row is caught',
          '| — (§2023:15.4.1) | Something voluntary | det | — |', 'carry no A.1 item number'),
-        # ⚙ THE KEY FORM ITSELF. A bare number was the key until 2026-09-02 and is no longer a row key at all:
+        # ⚙ THE KEY FORM ITSELF. A bare number is not a row key at all:
         # it cannot be an anchor (`#7` matched the digit 7 anywhere in the file), so a row still spelling it
         # discharges nothing and must be reported rather than silently skipped.
         ('the OLD bare-number key form is caught',
@@ -231,9 +231,9 @@ def self_test() -> int:
         # precisely what survives the row it shadows being deleted.
         ('a DOC-A.1 token DUPLICATING an item that does have a row is caught',
          good + '\n\nSee DOC-A.1-2 for the ACCEPT case.', 'appears 2×'),
-        # ⚙ AND THE WIDENING (kb/Work PB386, 2026-09-03). §8 keys an owner-signed DERIVATION by `DRV-` plus the
+        # ⚙ AND THE WIDENING. §8 keys an owner-signed DERIVATION by `DRV-` plus the
         # inventory rule-id, so a `DOC-A.1-<n>` token now has TWO legitimate homes. The pair below is what
-        # proves the widening did not blunt the check: the same §8 row that must be ACCEPTED is present in both
+        # proves the widening does not blunt the check: the same §8 row that must be ACCEPTED is present in both
         # cases, and the prose mention beside it is still caught.
         # ⛔ A ROW KEY IS UNIQUE. The repeated key is the exact shape that shipped as DOC-A.1-92
         # twice; the lettered key is the legitimate way to file a second determination, and it needs the item's row.
@@ -321,7 +321,7 @@ def self_test() -> int:
         else:
             print(f'  SELF-TEST FAILED: {name} -> {got}')
             rc = 1
-    # review R3-1: the `Pinned by` resolution check, proven able to fail for each of its reasons.
+    # The `Pinned by` resolution check, proven able to fail for each of its reasons.
     pin_resolution_cases = [
         ('a pin naming a real xUnit method resolves',
          {70: ['unit:CarrierLandingFormTests.Store_PastTheCarrier_KeepsTheLowOrderDigits']}, None),
@@ -364,7 +364,7 @@ def self_test() -> int:
              [f for f in sweep_source_citations(register, {2: 'x', 999: 'y'}, pathlib.Path(td))
               if 'item 2' in f], None),
         ]
-        # kb/Work PB3840 — a lettered determination cited in code must be a real row key.
+        # A lettered determination cited in code must be a real row key.
         lettered = pathlib.Path(td) / 'lettered'
         (lettered / 'src').mkdir(parents=True)
         (lettered / 'src' / 'Y.cs').write_text('// the floating arm (DOC-A.1-92b)\n', encoding='utf-8', newline='\n')
@@ -452,10 +452,10 @@ def evaluate(register: dict[int, dict], text: str) -> tuple[list[str], dict[int,
     # item 50's own row key put the same token in the set. A set cannot see a DUPLICATE, and the duplicate is
     # exactly the shape that survives the row it shadows being deleted.
     #
-    # ⚙ AND IT HAD TO LEARN THE SECOND REGISTER (kb/Work PB386, 2026-09-03). §8 keys an owner-signed DERIVATION
+    # ⚙ AND IT MUST KNOW THE SECOND REGISTER. §8 keys an owner-signed DERIVATION
     # by the inventory rule-id it closes, so `DRV-DOC-A.1-19` is a second, LEGITIMATE occurrence of the item-19
     # token. The invariant is therefore stated over BOTH registers — a row key here or a row key there — which
-    # keeps it exactly as sharp against the thing it was written for: a PROSE mention, which is a key of neither.
+    # keeps it exactly as sharp against the thing it is written for: a PROSE mention, which is a key of neither.
     # ⚙ AND A §8 ROW'S `Names` CELL ON AN ARM WHOSE CHECK IS `register-key` (kb/Work PB5831,
     # `unfalsifiable-under-determination`): the cell IS the key of the determination the derivation rests on, alone, and the
     # arm's check refuses it unless that key is a register row, so the occurrence names a row that exists; a prose
@@ -494,8 +494,8 @@ CITATION_RX = re.compile(r'(?:implementor item|A\.1 item)\s+(\d+)')
 
 
 def orphan_verdicts(inventory: list[dict], filed: set[int], withdrawn: set[int]) -> list[str]:
-    """Every A.1 item the INVENTORY records a verdict for has a §7 row filed for it (kb/Work PB4453: this was the Unit test
-    AnnexA1RegisterDriftTests.EveryVerdictedDocRow_HasItsRegisterDetermination, which ran this audit to read the register).
+    """Every A.1 item the INVENTORY records a verdict for has a §7 row filed for it (the Unit test
+    AnnexA1RegisterDriftTests.EveryVerdictedDocRow_HasItsRegisterDetermination runs this audit to read the register).
     The two artifacts are the same claim from opposite ends: a DOC row's whole evidence is its determination, so a verdict
     recorded against an item the register does not document would be a claim with nothing behind it.
 
@@ -583,7 +583,7 @@ def check_pins(pinned: dict[int, list[str]], inventory: list[dict], schema) -> l
     optional or processor-dependent feature is not implemented" — §7 must carry no row for it, and demanding one
     would make the register claim a determination the standard does not ask for. Such a row still owes its
     WITNESS test; that obligation lives in `Schema.state_for`, not here. Asking `anchor_for` instead of
-    `anchor_obliged` was the same defect as kb/Work PB315's third arm: this check reported three withdrawn items
+    `anchor_obliged` would report three withdrawn items
     as findings on a correct batch.
 
     ⛔ THE SKIP IS THE REGISTER'S CALL, NOT THE VERDICT'S (PB280 Q1). A DOCUMENTED-NON-SUPPORT row for an
@@ -604,11 +604,11 @@ def check_pins(pinned: dict[int, list[str]], inventory: list[dict], schema) -> l
         n = int(m.group(1))
         refs = [r for r in schema.split(row.get('test-ref', '') or '', schema.test_ref_sep)
                 if schema.is_spec_derived(r)]
-        # ⚙ WIDENED FROM "has a spec-derived test-ref" TO "CLOSES" (kb/Work PB386, 2026-09-03). A row may now
+        # ⚙ KEYED ON "CLOSES", not "has a spec-derived test-ref". A row may
         # close on an owner-signed DERIVATION instead of a test, and the claim this check exists to hold — that a
         # DOC row's evidence and its determination are ONE artifact — is about the closure, not about the form of
-        # the evidence. Keyed on the test-ref alone, a derivation-closed item would have been dropped from the
-        # check at the exact moment it started moving the burn-down.
+        # the evidence. Keyed on the test-ref alone, a derivation-closed item would drop out of the
+        # check at the exact moment it starts moving the burn-down.
         derived = schema.derivation_stands(row)
         if not refs and not derived:
             continue
@@ -628,12 +628,12 @@ def check_pins(pinned: dict[int, list[str]], inventory: list[dict], schema) -> l
 def check_pin_resolution(pinned: dict[int, list[str]], schema, root: pathlib.Path) -> list[str]:
     """Every test-ref a §7 `Pinned by` cell names RESOLVES on disk, by the same rule the inventory's refs obey.
 
-    ⛔ WHY THIS IS ITS OWN CHECK (review R3-1 of kb/Work PB3018's branch, 2026-10-12). `check_pins` holds the
+    ⛔ WHY THIS IS ITS OWN CHECK. `check_pins` holds the
     INVENTORY's refs to be a subset of what §7 names, and the C# `UnresolvedTestRefs` resolves the INVENTORY's
-    refs; neither reads a ref that only §7 carries. A test renamed by a landing (PB3019 renamed
-    `ToScaled_PastTheCarrier_RaisesChecked_SaturatesIntermediate_...`) therefore left DOC-A.1-70's `Pinned by`
-    naming a method that no longer existed, and a reader following the determination to its evidence found
-    nothing; no gate saw it. The determination's own evidence column is held to the inventory's standard: a
+    refs; neither reads a ref that only §7 carries. A test renamed by a landing (such as
+    `ToScaled_PastTheCarrier_RaisesChecked_SaturatesIntermediate_...`) would leave DOC-A.1-70's `Pinned by`
+    naming a method that does not exist, and a reader following the determination to its evidence would find
+    nothing; no other gate sees it. The determination's own evidence column is held to the inventory's standard: a
     path-template form must name an existing file, an xUnit form a `<Class>.cs` under its test directory that
     declares `<Method>(`.
     """
@@ -864,7 +864,7 @@ def main(argv: list[str]) -> int:
     # kb/Work R23 — source comments claiming "implementor item N" must be discharged by a real §7 row.
     src_findings = sweep_source_citations(register, numbered, ROOT / 'src')
     findings.extend(src_findings)
-    # kb/Work PB3840 — a lettered determination cited in code or a doc must be a real row.
+    # A lettered determination cited in code or a doc must be a real row.
     findings.extend(sweep_lettered_citations({r.key for r in rows}, ROOT))
     # The determination and its evidence are ONE artifact: §7's `Pinned by` cell and the inventory row's own
     # spec-derived test-ref must agree. Read from the one view, imported lazily so the register
@@ -874,14 +874,14 @@ def main(argv: list[str]) -> int:
     inventory_rows = inventory()
     findings.extend(check_pins(pinned, inventory_rows, load_schema()))
     findings.extend(check_pin_resolution(pinned, load_schema(), ROOT))
-    # kb/Work PB4453 — population before verdict (the register loaded, §7 filed something), then the orphan check.
+    # Population before verdict (the register loaded, §7 filed something), then the orphan check.
     if len(register) <= 200:
         findings.append(f'the A.1 catalog parsed {len(register)} items: the register did not load')
     if not numbered:
         findings.append('the audit filed ZERO §7 determinations, so "no findings" is a statement about nothing: the §7 table '
                         'or its parser is what changed')
     findings.extend(orphan_verdicts(inventory_rows, set(numbered), set(unreachable)))
-    # kb/Work PB593 — no Annex A.1 element is grounded on §2023:4.2.7, which its own first sentence scopes to Annex A.4.
+    # No Annex A.1 element is grounded on §2023:4.2.7, which its own first sentence scopes to Annex A.4.
     findings.extend(sweep_inherited_grounds(text, inventory_rows, raw_schema()))
 
     print('\n=== docs/CONFORMANCE.md §7 ROWS ===')

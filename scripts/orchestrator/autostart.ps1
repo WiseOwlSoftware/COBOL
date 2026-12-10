@@ -45,7 +45,7 @@ if (Test-Path $Questions) {
     return
 }
 
-# Bring the checkout up to date by the ONE routine that does it (adopt_main.py, kb/Work PB2699): origin/main once CI's run on
+# Bring the checkout up to date by the ONE routine that does it (adopt_main.py): origin/main once CI's run on
 # it has succeeded, only when nothing tracked but the always-dirty settings file is modified (never stash, never reset).
 # The supervisor runs the same routine between its units, so a landing after this start is adopted too.
 $Adopt = Join-Path (Join-Path $RepoDir 'scripts') 'orchestrator/adopt_main.py'

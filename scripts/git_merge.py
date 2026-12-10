@@ -3,7 +3,7 @@
 
     python scripts/git_merge.py --self-test
 
-⛔ NO CUSTOM MERGE DRIVER, ANYWHERE (owner, 2026-11-10: "I continue to fail to understand why we need our custom merge drivers.
+⛔ NO CUSTOM MERGE DRIVER, ANYWHERE (owner: "I continue to fail to understand why we need our custom merge drivers.
 Multiple developers submit changed files all the time. Sometimes those changes affect common files. Git merges them when
 there's no conflict and raises a merge error to be resolved when there is a conflict. No custom merge drivers are required.
 This seems a far better design."). This module replaced `merge_drivers.py`, whose drivers merged four shared
@@ -34,7 +34,7 @@ from typing import NamedTuple
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import abi_pin  # noqa: E402  (the Failure a refused merge is classified by, gate_verdict.NOT_RUN_CAUSES, kb/Work PB3673)
+import abi_pin  # noqa: E402  (the Failure a refused merge is classified by, gate_verdict.NOT_RUN_CAUSES)
 from standard_streams import ensure_utf8  # noqa: E402
 
 NL = chr(10)
@@ -150,8 +150,8 @@ def foresee_queue(repo: pathlib.Path | str, base: str, entries: list[tuple[str, 
 
 def merged_tree(repo: pathlib.Path | str, parents: list[str]) -> str | None:
     """The tree of git's own merge of `parents` (`git merge-tree --write-tree`), computed without touching the worktree or
-    the index; None when it does not merge clean or git cannot say. THE ONE DEFINITION OF A CLEAN MERGE'S TREE (kb/Work
-    PB3713): the review's coverage rule (`is_clean_merge`) and the branch survey's LANDED proof
+    the index; None when it does not merge clean or git cannot say. THE ONE DEFINITION OF A CLEAN MERGE'S TREE : the
+    review's coverage rule (`is_clean_merge`) and the branch survey's LANDED proof
     (prune_worktrees.merges_to_main_unchanged) both read it, so the survey and the landing agree on what merges clean."""
     return probe(repo, parents)[0]
 

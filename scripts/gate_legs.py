@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_legs.py - THE TEST POPULATIONS A GATE RUNS (kb/Work PB5411, PB4328, PB5099; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.5,
+"""gate_legs.py - THE TEST POPULATIONS A GATE RUNS (kb/Work PB5099; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.5,
 step 2): the plan of the retry, the listings, the classes that run first, the hosts and their heartbeat, the population check and the walls
 and concurrency the record reports. `Legs` is built over the `Generations` it hands the hosts, and never calls back into `Gate`."""
 from __future__ import annotations
@@ -148,7 +148,7 @@ class Legs:
     def first(self, out: Outcome, run: Path, previous: Path | None) -> Path | None:
         """THE CLASSES THAT RUN FIRST: every test class with a red case in this worktree's previous run
         (`previous`: the run `Gate.previous_run` found), its newest hand-run Linux gate (`LINUX_GATE_RESULTS`) or the merge-group run that bounced its
-        pull request (`CI_BOUNCE_RESULTS`, fetched first, kb/Work PB3644) — every source test_population.TRX_WRITERS
+        pull request (`CI_BOUNCE_RESULTS`, fetched first) — every source test_population.TRX_WRITERS
         names — written to
         `<run>/first-classes.txt` for the hosts' orderer (FIRST_CLASSES); None when there is none. A source it cannot read is named on the console and kept in the run directory, and the
         gate goes on: this orders the run, it never selects it."""
@@ -191,10 +191,10 @@ class Legs:
         """The planned assemblies CONCURRENTLY, one host each, each printed through the one leg report
         (scripts/test_leg_report.py) in a fixed order whatever order they finished in. `plan` (`plan`, kb/Work PB5099,
         PB5218) names each assembly that runs: None for its whole population, a retry file for its cases not yet passed,
-        or a DEFERRED plan (kb/Work PB4333: the program differential's capture), called in that host's own thread once
+        or a DEFERRED plan (the program differential's capture), called in that host's own thread once
         the others have started, which returns one of those or NO_HOST; an assembly it does not name (up to date, or every
         case carried) starts no host. `prefix`: the hosts' file names in the run directory are `<prefix><assembly>`
-        (PREFLIGHT_PREFIX for the preflight's, kb/Work PB5872). Returns each host's run, in that fixed order; none when a
+        (PREFLIGHT_PREFIX for the preflight's). Returns each host's run, in that fixed order; none when a
         RED audit stopped them (`_audits`)."""
         asms = [a for a in GATED_ASSEMBLIES if a in plan]
 
@@ -262,7 +262,7 @@ class Legs:
         return runs
 
     def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None) -> list[str]:
-        """THE PREFLIGHT (kb/Work PB5872; owner 2026-11-16: "why ... are we waiting for a known red to appear, then handle
+        """THE PREFLIGHT (owner: "why ... are we waiting for a known red to appear, then handle
         the error?"): for each assembly of `todo` that declares preflight classes (scripts/build_targets.json,
         `Host.preflight`), one host, all CONCURRENTLY, each running exactly its declared classes (its retry file names each
         as `<class>.` and the truncation mark, so the host's one retry hook selects them without a listing). Returns the
@@ -272,7 +272,7 @@ class Legs:
         its hosts leaves the caller to see it (`hosts_live.stopped_any`). An assembly an earlier run of this worktree
         passed cases of at its key (`carry`, a RETRY, kb/Work PB5099) has no preflight host: that run ran its preflight,
         and the retry runs only what it did not pass; unless a host of it was red with no red case to explain it
-        (`carry.red_hosts`, review R1-1): that assembly runs whole again, its preflight first."""
+        (`carry.red_hosts`): that assembly runs whole again, its preflight first."""
         declared = {asm: classes for asm, classes in self.host.preflight().items()
                     if asm in todo and not (carry is not None and carry.passed.get(asm) and asm not in carry.red_hosts)}
         if not declared:
@@ -288,7 +288,7 @@ class Legs:
             return []
         reds: list[str] = []
         # its hosts' runs, each with its file stem, so a later carry reads a red one exactly as a population host's
-        # (`PassCarry.carry`'s red hosts, `red_explained`; review R1-1)
+        # (`PassCarry.carry`'s red hosts, `red_explained`)
         record: dict = {"classes": {a: list(c) for a, c in declared.items()}, "cases": {},
                         "hosts_s": {r.asm: r.wall_s for r in runs}, "red": [],
                         "runs": [{**vars(r), "name": f"{PREFLIGHT_PREFIX}{r.asm}"} for r in runs]}
@@ -309,7 +309,7 @@ class Legs:
     def check_populations(self, out: Outcome, listings: dict[str, Counter], run: Path, carry: Carry | None,
                           todo: list[str]) -> None:
         """Ran equals discovered, by name, per assembly of `todo` (scripts/test_population.py `check`): its trx and its
-        preflight's (kb/Work PB5872: the union, so a case both ran is RAN TWICE) against its listing, with the passes
+        preflight's (the union, so a case both ran is RAN TWICE) against its listing, with the passes
         `carry` brings (a RETRY, kb/Work PB5099: an assembly it ran nothing in has no trx and is all carried). A host that
         ran and wrote no trx is UNMEASURED, a RED. A target up to date is not checked here: its pass was proven exact when
         it was recorded."""
@@ -332,7 +332,7 @@ class Legs:
     @staticmethod
     def assembly_walls(out: Outcome) -> dict[str, float]:
         """Per assembly, the seconds its host ran: what explains a slow test phase, the one the growth
-        trigger of kb/Work/PB4323.md §3.4 judges (`Gate._record_growth`, scripts/gate_growth.py), with `_concurrency`."""
+        trigger judges (`Gate._record_growth`, scripts/gate_growth.py), with `_concurrency`."""
         return {r.asm: r.wall_s for r in out.runs}
 
     @staticmethod

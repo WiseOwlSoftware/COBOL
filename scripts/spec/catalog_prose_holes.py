@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""THE CATALOG'S PROSE HOLES: the normative text of an edition's transcription that no catalog row holds (kb/Work PB5924
-step 1, PB479's measure). The rule catalog takes the NUMBERED rules of a clause; normative text a paragraph states
+"""THE CATALOG'S PROSE HOLES: the normative text of an edition's transcription that no catalog row holds.
+The rule catalog takes the NUMBERED rules of a clause; normative text a paragraph states
 outside a numbered rule has no row, so it is outside the inventory's GAP count. This tool measures that hole, so that
 "the catalog holds every rule of the edition" is a computed answer.
 
     python scripts/spec/catalog_prose_holes.py --edition {1985,2002} [--json] [--list N] [--classes]
 
-ONE MEASURE, ONE TABLE OF READERS (`READERS`, kb/Work PB6775). What differs between editions is how the transcription
+ONE MEASURE, ONE TABLE OF READERS (`READERS`). What differs between editions is how the transcription
 is walked into paragraphs and where the catalog and the manifest are: a `Reader` per edition, the shape
 text_layer_diff.py's `RUNS` has. Everything else (the prose a paragraph prints, the row test, the covers, the floor,
 the lead, the counts) is the one code below. An edition with no row (2014, 2023) raises `NotMeasured`, and a caller
 must show that rather than a zero (an input the tool cannot resolve fails loudly).
   - 1985: the paragraphs `rule_catalog_1985.parse` walks (`Catalog.paragraphs`): ONE walk of the 1985 transcription,
     shared with the catalog, so a paragraph's locator is the catalog's own (`<section or appendix>.<paragraph number>`)
-    and a change to that walk reaches both (kb/Work PB5924 review R1-3). The units are `extract_rule_catalog.units_1985`.
+    and a change to that walk reaches both. The units are `extract_rule_catalog.units_1985`.
   - 2002: the clauses `citation.iso_regions` walks, each body read by `extract_rule_catalog.iso_body`, the reading the
     ISO units (`iso_units`) take, so the measure and the segmentation agree on a clause's text. A clause's locator is its
     number, the catalog rows' `section`. The units are the ISO reader's (`extract_rule_catalog.manifest_units`).
 `holes` refuses (SystemExit) when a committed catalog row's locator is no paragraph of the walk: the two have drifted.
 
-THE NORMATIVE REGION (kb/Work PB479, "Phase A, continued" of docs/rearchitecture/DESIGN-spec-conformance-review.md):
+THE NORMATIVE REGION (docs/rearchitecture/DESIGN-spec-conformance-review.md, "Phase A, continued"):
   - 1985: Sections IV, VI to XVI and Amendment 1's Section A. Outside it: the front matter, Section I (introduction),
     Section II (concepts, explanatory: the counterpart of 2023's informative Annex D), Section III (glossary), Section V
     (the composite language skeleton), Section XVII (its appendices restate the body), Section XVIII (index) and the
-    amendments' change tables (applied in place in the transcription, kb/Work PB5045).
+    amendments' change tables (applied in place in the transcription).
   - 2002: the region whose unnumbered text holds units (decision PB5448, `IsoEdition.normative`): clause 6 on and the
     normative Annexes A to D. Outside it: the front matter, clauses 1 to 5 (scope, references, terms, the description
     of the standard and its conventions: the frame, which enters by direct citation) and the informative Annexes E to H.
@@ -35,7 +35,7 @@ transcriptions write a printed paragraph as one line), in the normative region, 
 longer than `MIN_SENTENCE` characters, normalised (markup, escapes and box sides dropped, whitespace collapsed, case
 folded), is a substring of no row AT OR UNDER the paragraph's locator (a top-level paragraph, whose locator has no dot:
 of no row at that locator). Any verb or none: the verb criterion finds about a third of the unnumbered obligations
-(PB479's sample), so it is never the count. A leading rule ordinal (`(n)`, `a.`, `1)`, `1\\)`, `a\\)`) or bullet is
+(on a sample), so it is never the count. A leading rule ordinal (`(n)`, `a.`, `1)`, `1\\)`, `a\\)`) or bullet is
 dropped. A line that is no prose is a named class (`NO_PROSE`, counted in `Holes.excluded`), as the segmentation reads it
 (text_units.segment): a blank line, a heading, a table in either markup (`|`, an HTML `<table>`), a display (`<pre>`
 blocks and ``` fences, the ONE reading text_units.display_mask: code the segmentation makes no unit of is no hole), an
@@ -62,7 +62,7 @@ REPORTED BESIDE THE COUNT, never instead of it:
     (`NORMATIVE`) and lie in no row at or under the locator: a labelled floor inside the count;
   - THE ROWLESS PARAGRAPHS (`Holes.rowless`): the numbered paragraphs with prose and no row at or under their locator;
   - THE ELSEWHERE LEAD (`Holes.elsewhere`): an uncovered printed paragraph whose every sentence is in SOME row of another
-    clause (a restatement, or a row filed under the wrong locator): counted, and named as a lead (review R1-4);
+    clause (a restatement, or a row filed under the wrong locator): counted, and named as a lead;
   - WHY EACH IS COUNTED (`Holes.by_why`, printed while the count is not zero) and, under `--classes`, every paragraph and
     line the measure leaves out, by class (`Holes.excluded`).
 """
@@ -361,9 +361,9 @@ def walk_iso(year: int) -> Callable[[list[str], list[dict], pathlib.Path], Walk]
     """THE walk of the ISO transcription of `year` (extract_rule_catalog.ISO[year]): every clause of `citation.iso_regions`,
     its body read by `extract_rule_catalog.iso_body` (its no-text lines counted by class), and what covers its lines,
     read by `extract_rule_catalog.manifest_units`: the units the catalog's extraction segments (the ISO reader's
-    extraction of the text, its margin paragraphs after a rule included, kb/Work PB5449 item 3) and the declared
+    extraction of the text, its margin paragraphs after a rule included) and the declared
     `not-rules` blocks whose record stands (text_units.block_refusal, keyed as the manifest and its records key a clause,
-    its bare number, and held to the block key the content-keyed scan reads now, kb/Work PB5456)."""
+    its bare number, and held to the block key the content-keyed scan reads)."""
     def walk(lines: list[str], rows: list[dict], root: pathlib.Path) -> Walk:
         ed = extract_rule_catalog.ISO[year]
         raw = manifest(year, root)

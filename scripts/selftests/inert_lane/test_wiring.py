@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The wiring of the real tree (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5397; kb/Work PB2878, PB4326, PB4395, PB4409): CI's workflow, the gate and the self-test runner decide the lanes through the one classification and carry no path list of their own, read from the real tree's scripts and workflow."""
+"""The wiring of the real tree (DESIGN-orchestrator-loop.md section 16.2): CI's workflow, the gate and the self-test runner decide the lanes through the one classification and carry no path list of their own, read from the real tree's scripts and workflow."""
 import re
 import sys
 from pathlib import Path
@@ -16,7 +16,7 @@ def _wiring(root: Path) -> list[str]:
     """⛔ ONE CLASSIFICATION DECIDES THE LANES, AND EVERY LINUX TEST RUN PROVES IT: the
     WIRING a refactor of a workflow step or a gate script would silently drop, read from the real tree's scripts and
     workflow (all tooling). A `dotnet test` step that loses its watch stops proving the classification, and a runner that
-    grows its own path list stops agreeing with the others (the CI invariant, kb/Work PB1957). Returns the findings."""
+    grows its own path list stops agreeing with the others (the CI invariant). Returns the findings."""
     import ci_workflow  # noqa: PLC0415
 
     def text(rel: str) -> str:
@@ -82,7 +82,7 @@ def _wiring(root: Path) -> list[str]:
          "(`reads_tooling`, PB4409)")
     need('print(f"reads_tooling={' in text("scripts/inert_lane.py"),
          "inert_lane.py classify no longer prints the `reads_tooling=` line CI's `changes` job reads")
-    # The tooling flag is PROVED against what every self-test read (PB4326 R1-1), before its PASS is recorded; the one
+    # The tooling flag is PROVED against what every self-test read before its PASS is recorded; the one
     # exemption is a DECLARED population, held to the trace.
     for want in ("import lane_classification", "classification: lane_classification.Classification = lane_classification.CLASSIFICATION",
                  "self.classification.unclassified_reads(", "if not test.population:",

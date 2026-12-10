@@ -445,8 +445,8 @@ public closed class CobolParserCoreBase : Parser
 
     /// <summary>The reservation-gated words this parse matched in a user-defined-word slot (the generated
     /// <c>reservedGatedWord</c> rule's action, <see cref="gatedDeclaration"/>) that this compile ADMITS as user-defined
-    /// words (<see cref="userWordHere"/>) — the input of the token-level §2023:8.9 gate, <see cref="ReservationGateRewriter"/>
-    ///. Upper-case, canonical spelling. Cleared by <see cref="Reset"/>, so each parse pass reports its own.</summary>
+    /// words (<see cref="userWordHere"/>) — the input of the token-level §2023:8.9 gate, <see cref="ReservationGateRewriter"/>.
+    /// Upper-case, canonical spelling. Cleared by <see cref="Reset"/>, so each parse pass reports its own.</summary>
     internal IReadOnlyCollection<string> FreeGatedDeclarations => (IReadOnlyCollection<string>?)_freeGatedDeclarations ?? [];
 
     private HashSet<string>? _freeGatedDeclarations;
@@ -734,8 +734,8 @@ public closed class CobolParserCoreBase : Parser
     internal DFA[]? LastReadingDfa { get; private set; }
 
     /// <summary>The interpreter of a <see cref="Reading"/>: bailing on the first error, silent, and predicting through the one
-    /// warm <see cref="ProbeDfa"/> in place of the empty private DFA <see cref="ParserInterpreter"/>'s constructor allocates
-    ///. The simulator is replaced here because <see cref="Recognizer{TSymbol,TATNInterpreter}.Interpreter"/> is protected.</summary>
+    /// warm <see cref="ProbeDfa"/> in place of the empty private DFA <see cref="ParserInterpreter"/>'s constructor allocates.
+    /// The simulator is replaced here because <see cref="Recognizer{TSymbol,TATNInterpreter}.Interpreter"/> is protected.</summary>
     private sealed class ReadingInterpreter : ParserInterpreter
     {
         public ReadingInterpreter(CobolParserCoreBase grammar, ITokenStream input)

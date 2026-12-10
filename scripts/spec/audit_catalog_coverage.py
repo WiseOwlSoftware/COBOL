@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Audit the rule catalog's COVERAGE of the transcription, clause by clause (fix-queue PB689).
+"""Audit the rule catalog's COVERAGE of the transcription, clause by clause.
 
 `extract_rule_catalog.py` builds THE DENOMINATOR of the P14 traceability inventory. Its completeness critics all
 ask "did every rule-block heading yield SOMETHING?" — a block that yields 16 of its 42 rules passes every one of
-them, because 16 is not zero. PB689 is exactly that shape: `specs/ISO_COBOL_2023.md` rendered the in-clause group label
-`SEQUENTIAL FILES` as `## SEQUENTIAL FILES` inside §2023:14.9.51.4's general rules, the extractor's block scan closes a
-block at ANY heading, and GR17–GR42 of the WRITE statement — twenty-six normative rules, GR23's '71' among them —
-never reached the catalog. The published GAP was therefore computed against a denominator that was silently short.
+them, because 16 is not zero. Take a transcription that renders the in-clause group label
+`SEQUENTIAL FILES` as `## SEQUENTIAL FILES` inside §2023:14.9.51.4's general rules: the extractor's block scan closes a
+block at ANY heading, so GR17–GR42 of the WRITE statement — twenty-six normative rules, GR23's '71' among them —
+never reach the catalog, and the published GAP is computed against a denominator that is silently short.
 
 This audit is the missing critic, and it is keyed on COUNTS rather than on emptiness:
 
@@ -23,7 +23,7 @@ Usage:
     python scripts/spec/audit_catalog_coverage.py --held --check   # every held ISO edition: the gate's CATALOG COVERAGE
     python scripts/spec/audit_catalog_coverage.py --json      # machine-readable, for the drift test
 
-EDITION-DRIVEN (kb/Work PB5256, branch review R1-7): an ISO edition's clause headings, its furniture and its page markers
+EDITION-DRIVEN: an ISO edition's clause headings, its furniture and its page markers
 are its own (`IsoEdition`), and `--held` reads every edition the inventory schema holds that the ISO reader reads (1985
 is read by rule_catalog_1985.py, whose completeness checks are its own). Where an unreconciled edition's catalog records a
 finding at a clause (an ordinal no list explains, a nested tail at column 0), the difference that finding explains is
@@ -51,7 +51,7 @@ from extract_rule_catalog import (  # noqa: E402
 import citation  # noqa: E402  (an ISO transcription's clause regions, the units' reading)
 import inventory_schema  # noqa: E402  (the held editions: the schema's `editions.of`)
 import spec_pdf  # noqa: E402  (the one edition option)
-import text_units  # noqa: E402  (the dispositions of the units of unnumbered text, kb/Work PB5449)
+import text_units  # noqa: E402  (the dispositions of the units of unnumbered text)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -162,9 +162,9 @@ def main() -> int:
 
 def numbered_rows(rules: list[dict]) -> dict[str, list[dict]]:
     """The NUMBERED rows of each clause, one per printed ordinal: no format, no implementor-defined item, and no row
-    minted from a unit of unnumbered text (it carries its unit's `shape`: a paragraph, a table row, a prose item). Since
-    an edition's mint, a rule block's margin paragraphs and lead-ins are rows beside its numbered rules (kb/Work PB5456,
-    the 2002 mint); each is held to its unit by extract_rule_catalog.py's dispositions audit and to the printed page by
+    minted from a unit of unnumbered text (it carries its unit's `shape`: a paragraph, a table row, a prose item).
+    A rule block's margin paragraphs and lead-ins are rows beside its numbered rules; each is
+    held to its unit by extract_rule_catalog.py's dispositions audit and to the printed page by
     catalog_prose_holes, never counted against the block's ordinals."""
     held: dict[str, list[dict]] = {}
     for r in rules:
@@ -205,9 +205,9 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
             if info.get("disposition") == "rules":
                 admitted[sec] = info["kind"]
 
-    # The clauses ADMITTED as paragraph rows: every unit of the clause's unnumbered text disposed as a row kind (kb/Work
-    # PB5449: `paragraph-blocks` holds the disposition of every unit of the normative region, most of them pending, so
-    # holding a key no longer means admitted). A clause some of whose units are rows and others not is held unit by unit
+    # The clauses ADMITTED as paragraph rows: every unit of the clause's unnumbered text disposed as a row kind
+    # (`paragraph-blocks` holds the disposition of every unit of the normative region, most of them pending, so
+    # holding a key does not mean admitted). A clause some of whose units are rows and others not is held unit by unit
     # by extract_rule_catalog.py's dispositions audit, never sentence for sentence against its whole body.
     prose_blocks: set[str] = set()
     if EDITION.unharvested.exists():
@@ -231,8 +231,8 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
         if kind_of(title) is None and sec not in admitted:
             continue
         if sec in prose_blocks:
-            # A typed block whose rule is printed unnumbered is admitted as paragraph rows (kb/Work PB5332,
-            # §2002:8.8.4.1.5.2): it has no ordinal to count, and the prose check below holds its rows to its text.
+            # A typed block whose rule is printed unnumbered is admitted as paragraph rows
+            # (§2002:8.8.4.1.5.2): it has no ordinal to count, and the prose check below holds its rows to its text.
             continue
         printed = printed_ordinals(body)
         rows = held.get(sec, [])
@@ -252,11 +252,11 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
         })
     mismatches.sort(key=lambda m: -(m["printed_count"] - m["catalog_rows"]))
 
-    # ⛔ A PROSE CLAUSE ADMITTED AS PARAGRAPH ROWS HOLDS THE CLAUSE, SENTENCE FOR SENTENCE (kb/Work PB284 part 3).
+    # ⛔ A PROSE CLAUSE ADMITTED AS PARAGRAPH ROWS HOLDS THE CLAUSE, SENTENCE FOR SENTENCE.
     # No ordinal counts here, so the invariant is the stronger one: the rows' text, in order, IS the clause's body
     # (furniture and displays removed: a general format or code is no unit text, `text_units.display_mask`) — a
     # sentence that fell between two paragraphs, a list item that opened a row of its own or a page-break tail dropped
-    # from the clause shows as a difference, and so does a row the clause no longer has. It holds the clauses that ARE
+    # from the clause shows as a difference, and so does a row the clause does not have. It holds the clauses that ARE
     # their paragraph rows: every unit disposed a row kind, every row a paragraph, no numbered rule. A clause whose
     # rows are also numbered rules, tables or items, or some of whose units are `restates` or `not-a-rule`, is held unit
     # by unit (extract_rule_catalog.py's dispositions audit) and paragraph by paragraph against the printed page

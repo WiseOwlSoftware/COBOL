@@ -102,8 +102,8 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// image and bit lanes compose the same occurrences once.</summary>
     private static IReadOnlyList<OccurrenceRun> OccurrenceRunsOf(DataItem item, bool useValues, Subscripts subs, int occ) =>
         useValues ? TableValueRuns.Of(item, subs, occ) : OccurrenceRunEmit.Uniform(occ);
-    /// <summary>⛔ THE SEED OF A SHARED-STORAGE BACKING ROOTED AT A MEMBER OF A GROUP THAT CARRIES A VALUE
-    ///: the backing's storage is <paramref name="over"/> — the positions of the enclosing group's
+    /// <summary>⛔ THE SEED OF A SHARED-STORAGE BACKING ROOTED AT A MEMBER OF A GROUP THAT CARRIES A VALUE:
+    /// the backing's storage is <paramref name="over"/> — the positions of the enclosing group's
     /// §2023:13.18.63.4 GR5 area that lie over <paramref name="canonical"/>, handed down by the one positional walk
     /// (<see cref="FieldInitializer.ComposedInit"/>) — and never the canonical's own description, which carries no
     /// VALUE (§2023:13.18.63.3 SR13 bars one below a group VALUE). Seeding it from that description is what lost
@@ -279,8 +279,8 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             // ⛔ The UNIT is not restated here. It used to be an exclusion keyed on GROUP-USAGE BIT — a
             // predicate NARROWER than the fact it protects — and then, once the exclusion moved into the area
             // rule, a refusal. Neither is here now: GroupValueSlicer.AreaOf answers with the area AND its unit,
-            // so this lane cannot disagree with the record-struct lane about what a bit group's area is
-            //.
+            // so this lane cannot disagree with the record-struct lane about what a bit group's area is.
+            //
             if (useValues && recipe is SeedRecipe.InitialState && GroupValueSlicer.AreaOf(item, ctx, subs) is { } area)
                 return AreaImageOf(b, item, area);
 
@@ -336,8 +336,8 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         // PICTURE-less float shapes, Length 0).
         if (pic.Category is PicCategory.Numeric && pic.IsFloat)
             return vals.NoValueSeed(b, item, pic, recipe) ?? SeedNodes.FormatImageFloat(ctx, b, SeedNodes.FloatLiteral(b, "0", pic.IsSingle), item, pic.IsSingle);
-        // ⛔ THE TIER-B IMAGE ARM'S NO-VALUE SEED — §2023:14.6.2.3.2 action 1's BACKGROUND on the image axis
-        //. This was the arm PB151 could not reach: the ALLOCATE fix landed with its fill decoder
+        // ⛔ THE TIER-B IMAGE ARM'S NO-VALUE SEED — §2023:14.6.2.3.2 action 1's BACKGROUND on the image axis.
+        // This was the arm PB151 could not reach: the ALLOCATE fix landed with its fill decoder
         // PRIVATE to PtrEmitter, so this fall-through went on hardcoding ' ' / '0' with no way to consult the
         // OPTIONS model. It now asks the SAME choke point the native-field arm asks (InitialStateBackground),
         // one call apart, and a drift test asserts the two agree for every category × usage. The baselines below

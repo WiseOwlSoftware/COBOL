@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-POPULATION: tree — THE WALK BOUNDARY arm reads every tracked MSBuild file (git ls-files): a C# project added anywhere is checked
-"""census.py — the architecture review's R0 census (kb/Work PB2115; docs/rearchitecture/DESIGN-architecture-review.md §3 R0).
+"""census.py — the architecture review's R0 census (docs/rearchitecture/DESIGN-architecture-review.md §3 R0).
 
 Opinions come after measurements. This is the measuring instrument: it records, at one commit, what the product code
 IS — so R1 designs the target from numbers, and every R3 wave and Delete wave starts from a measured
@@ -9,7 +9,7 @@ site instead of a remembered one.
 What it measures (the facts come from a Roslyn semantic model, never from grep):
   * per type, every partial included: lines, members, fields, nested types, fan-in, fan-out, and whether each
     partial's folder agrees with its namespace;
-  * per type, the layout of DESIGN-architecture-review §8.2 rules 2-3 (rule 6; kb/Work PB2351): the files it is
+  * per type, the layout of DESIGN-architecture-review §8.2 rules 2-3 (rule 6): the files it is
     declared in, the public top-level types each of them declares, and whether one is named for it (`file_layouts`,
     the one statement of the family rule);
   * per project, the dependency graph (declared project references), and the namespace-to-namespace graph measured
@@ -62,7 +62,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
-import work  # noqa: E402 — the register's one frontmatter reader and DONE vocabulary (note_is_open, kb/Work PB3196)
+import work  # noqa: E402 — the register's one frontmatter reader and DONE vocabulary (note_is_open)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -90,7 +90,7 @@ FROZEN_BANNER = (
 #              scaffolds and drift tests are measured, its own size is not;
 # There is no third, excluded role: a project left out of the walk still USES product members, and
 # its uses kept them alive (census 79a4b6c58 counted 141 DiagnosticDescriptors members used whose only callers were the
-# legacy engine, PB2194). A project that is neither census nor reader is refused, so nothing is ever measured short.
+# legacy engine). A project that is neither census nor reader is refused, so nothing is ever measured short.
 CENSUS_PREFIX = "WiseOwl.Cobol."
 # The assembly generated programs call: Backend/AssemblyPackager.cs copies WiseOwl.Cobol.Runtime.dll beside every compiled
 # program, and the emitter writes calls to it as TEXT, so its members are reached by names inside string literals.
@@ -105,8 +105,8 @@ RESPONSIBILITY_MIN_METHODS = 3  # a method-name subject names a responsibility w
 # A reader is any tracked text file but the artifact itself. Two kinds of mention are NOT a caller or a reader:
 HISTORY = ("DEVLOG/",)                         # the history narrative, one file per entry (CLAUDE.md rule 6)
 # Census records list every artifact they measure. A tracked path is always `/`-separated, so the prefix is the POSIX
-# form: `str(RECORD_DIR)` is backslashed on Windows, matched nothing, and counted a record as a LIVE reader of every
-# artifact it found dead (kb/Work PB2234's sweep).
+# form: `str(RECORD_DIR)` is backslashed on Windows, matches nothing, and would count a record as a LIVE reader of every
+# artifact it found dead.
 GENERATED_READERS = (RECORD_DIR.as_posix() + "/",)
 REGISTER = "kb/"                               # a kb/Work mention counts only while its note is open
 # Files read by a tool or a person BY CONVENTION, never by name (git, MSBuild, dotnet, GitHub, the harness):
@@ -172,8 +172,8 @@ def scope_of(projects: list[tuple[str, str]]) -> dict[str, list[str]]:
 # ── THE WALK BOUNDARY ─────────────────────────────────────────────────────────────────────────
 # The census and the member index walk the solution's projects, and nothing else. A C# compilation outside them that
 # binds a solution type is a consumer the walk cannot see: a rename wave edits every file the index lists, every gate
-# stays green, and the consumer breaks far from the change (tools/impact/ImpactTestFramework.cs derived
-# GateTestFramework through ImpactRecording.targets until kb/Work PB4328 deleted it). C# is compiled only through an
+# stays green, and the consumer breaks far from the change (tools/impact/ImpactTestFramework.cs could derive
+# GateTestFramework through ImpactRecording.targets). C# is compiled only through an
 # MSBuild project, so the tree may hold no such compilation: every tracked C# project is a solution project, the host,
 # or frozen evidence (never built); the host references no project (it reads the solution through MSBuildWorkspace);
 # and every `<Compile Include>` of a tracked MSBuild file names sources under the walked roots. A path the rule cannot
@@ -825,8 +825,8 @@ def build_solution(tree: Path, logs: Path) -> None:
     """Build what the host's workspace loads: WiseOwl.Cobol.sln at Debug, then the product's analyzer at the configuration
     its reference pins (src/Directory.Build.props, SetConfiguration). A Debug solution build builds the analyzer at
     Debug, but the workspace resolves the reference at the pinned one, and the host REFUSES an unresolved analyzer
-    reference (LoadedSolution.LoadAsync; kb/Work PB2744: before that refusal every census since PB4950 round 10 died in
-    SymbolFinder). The ONE build step of every host run, the census's and the member index's alike."""
+    reference (LoadedSolution.LoadAsync): a workspace with one would die in
+    SymbolFinder. The ONE build step of every host run, the census's and the member index's alike."""
     run_logged(["dotnet", "build", "WiseOwl.Cobol.sln", "-c", "Debug", "-v", "quiet"], tree, logs / "build.log")
     analyzer, configuration = analyzer_reference(tree)
     run_logged(["dotnet", "build", analyzer, "-c", configuration, "-v", "quiet"], tree, logs / "analyzer-build.log")
@@ -850,7 +850,7 @@ def measure(commit: str, work: Path, out_dir: Path) -> Path:
         run_logged(["dotnet", "build", str(REPO / HOST), "-c", "Release", "-o", str(host), "-v", "quiet"], REPO,
                    logs / "host-build.log")
         print(f"census: built in {time.time() - t0:.0f}s", flush=True)
-        # The host's rule fixtures (kb/Work PB2744, tools/ArchCensus/RuleFixtures.cs): a rule that stopped matching its
+        # The host's rule fixtures (tools/ArchCensus/RuleFixtures.cs): a rule that stopped matching its
         # planted members fails the run here, before it measures anything.
         run_logged(["dotnet", str(host / "ArchCensus.dll"), "--self-test"], REPO, logs / "host-self-test.log")
         scope_file = work / "scope.json"
@@ -986,7 +986,7 @@ def self_test() -> int:
     arm("responsibilities name the partial concerns, the shared method subjects and the main dependencies",
         r == {"concerns": ["Reports"], "subjects": ["Report (3)"], "depends": ["WiseOwl.Cobol.B", "WiseOwl.Cobol.A"]}, str(r))
 
-    # THE LAYOUT RULES (DESIGN-architecture-review §8.2 rules 2-3, computed per rule 6; kb/Work PB2351).
+    # THE LAYOUT RULES (DESIGN-architecture-review §8.2 rules 2-3, computed per rule 6).
     def ty(tid: str, *files: str, access: str = "public", bases: tuple[str, ...] = (), closed: bool = False,
            generated: bool = False) -> dict:
         return {"id": tid, "accessibility": access, "bases": list(bases), "closed": closed, "generated": generated,
@@ -1098,7 +1098,7 @@ def self_test() -> int:
         analyzer_reference(REPO) == ("src/WiseOwl.Cobol.Analyzers/WiseOwl.Cobol.Analyzers.csproj", "Release"),
         failure_of(lambda: analyzer_reference(REPO)))
     # Every script that runs the host builds through build_solution, so no host run (the member index's too) loads a
-    # workspace without the analyzer at its pinned configuration (kb/Work PB2744, review R1-1).
+    # workspace without the analyzer at its pinned configuration.
     solution_build = '"build", ' + '"WiseOwl.Cobol.sln"'  # split, so this line is not itself a match
     arch = {p.name: p.read_text(encoding="utf-8") for p in sorted(Path(__file__).resolve().parent.glob("*.py"))}
     runners = [n for n, text in arch.items() if "ArchCensus.dll" in text]

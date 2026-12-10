@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <see cref="IsEmpty"/>; nothing decodes the pair arithmetically.
 /// </summary>
 /// <remarks>
-/// <para>⛔ <b>EMPTINESS CANNOT BE DERIVED FROM THE PAIR, AND THAT IS THE WHOLE REASON THIS TYPE EXISTS</b>
-///. A section with ZERO paragraphs is legal COBOL (§2023:14.4.2 — "a section header followed by zero,
+/// <para>⛔ <b>EMPTINESS CANNOT BE DERIVED FROM THE PAIR, AND THAT IS THE WHOLE REASON THIS TYPE EXISTS</b>.
+/// A section with ZERO paragraphs is legal COBOL (§2023:14.4.2 — "a section header followed by zero,
 /// one, or more successive paragraphs"), and it resolves to <c>(s, s−1)</c>. An INVERTED THRU range —
 /// procedure-name-2 physically PRECEDING procedure-name-1, reached by a GO TO, which §2023:14.9.28.4 GR6 explicitly
 /// permits ("There is no necessary relationship between procedure-name-1 and procedure-name-2") and NIST NC102A

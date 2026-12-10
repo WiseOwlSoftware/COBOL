@@ -55,7 +55,7 @@ from typing import NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 # Geometry thresholds, in PDF points. Deliberately loose: the figures are typeset at one size throughout.
 MIN_VERT_H = 10.0     # a delimiter stem is at least this tall
@@ -122,10 +122,10 @@ def _load(page):
 def _foot_side(v, horzs):
     """Which way this stem's feet turn: 'L' for an opening '[', 'R' for a closing ']', None for a bare bar.
 
-    A bracket's feet turn INWARD, so their direction states the bracket's hand outright. This used to return
-    only yes/no and callers recovered the hand from which side of the enclosure's midpoint the stem sat on —
+    A bracket's feet turn INWARD, so their direction states the bracket's hand outright. A yes/no answer would force
+    callers to infer the hand from which side of the enclosure's midpoint the stem sits on —
     which is wrong whenever an enclosure is measured on its own, because a single stem is never left of its
-    own midpoint and so always drew as a CLOSING bracket. Measuring the feet removes the inference.
+    own midpoint and so would always draw as a CLOSING bracket. Measuring the feet removes the inference.
     """
     votes = []
     vmid = (v.x0 + v.x1) / 2
@@ -139,8 +139,8 @@ def _foot_side(v, horzs):
         # folio 503 the bracket's foot ends at 243.43 and the bar starts at 244.60, 1.17 pt away. Comparing the
         # near end with the stem's edge within TOL was not enough either: SEND's bars (folio 726) stand 0.70 pt
         # clear of the bracket's foot, whose end then fell within TOL of the bar's FAR edge (0.47 pt of stroke
-        # further), so both bars drew as brackets turned the wrong way — `[ ]  ON EXCEPTION …  [ ]` (kb/Work
-        # PB3530). A real foot's anchored end lies INSIDE its stem's stroke; a neighbour's foot never reaches it.
+        # further), so both bars drew as brackets turned the wrong way — `[ ]  ON EXCEPTION …  [ ]`.
+        # A real foot's anchored end lies INSIDE its stem's stroke; a neighbour's foot never reaches it.
         if v.x0 - STROKE_EPS <= h.x0 <= v.x1 + STROKE_EPS and h.x1 > v.x1:
             votes.append("L")                         # foot turns right: an opening bracket
         elif v.x0 - STROKE_EPS <= h.x1 <= v.x1 + STROKE_EPS and h.x0 < v.x0:

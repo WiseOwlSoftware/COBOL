@@ -29,7 +29,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 KEY = "sk-planted-secret-key"
-#: kb/Work PB4916: the second account's key of a planted labeled pair (invented labels; no sign-in in a tracked file).
+#: The second account's key of a planted labeled pair (invented labels; no sign-in in a tracked file).
 KEY2 = "sk-planted-second-account-key"
 #: A planted stamp line, built from pieces: the repository's own stamp audit would refuse the whole shape in this file.
 STAMP = "Copyright by the publisher. store order " + chr(35) + " X_" + "9999999. Downloaded today"

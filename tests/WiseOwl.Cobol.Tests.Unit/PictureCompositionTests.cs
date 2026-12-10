@@ -146,8 +146,8 @@ public sealed class PictureCompositionTests
             d => d.Contains("COBOL1934") || d.Contains("COBOL1935") || d.Contains("COBOL0808"));
 
     /// <summary>
-    /// SR24 and SR25, each SECOND sentence — the EXTENDED (FOR-phrase) editing sign control symbols as a SET
-    ///. Neither is askable while validating ONE phrase: SR24 bounds the COUNT ("either one or
+    /// SR24 and SR25, each SECOND sentence — the EXTENDED (FOR-phrase) editing sign control symbols as a SET.
+    /// Neither is askable while validating ONE phrase: SR24 bounds the COUNT ("either one or
     /// two"), SR25 fixes the phrase ORDER against the symbol order ("the first occurrence of the EDITING phrase
     /// shall be for the leftmost symbol in character-string-1 and the second occurrence … for the rightmost").
     /// </summary>

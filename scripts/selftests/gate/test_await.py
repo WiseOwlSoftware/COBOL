@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""`--await` and a detached gate's follower (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
+"""`--await` and a detached gate's follower (DESIGN-orchestrator-loop.md section 16.2)."""
 import datetime as dt
 import json
 import os

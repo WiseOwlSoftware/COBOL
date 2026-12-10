@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The lanes' classification (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5397; kb/Work PB2878, PB4326, PB4395, PB4409, PB4453): inert, read, tooling and code paths, the lane of a change, the two flags, the proof of the flag, the watch's coverage of a path and of a listing, and the real classification's entries. Pure: planted classifications and paths, no file."""
+"""The lanes' classification (DESIGN-orchestrator-loop.md section 16.2): inert, read, tooling and code paths, the lane of a change, the two flags, the proof of the flag, the watch's coverage of a path and of a listing, and the real classification's entries. Pure: planted classifications and paths, no file."""
 import sys
 
 import lane_classification
@@ -234,9 +234,8 @@ def case_24_every_category_is_kept_in_key_order(expect):
 
 
 def case_25_a_path_a_self_test_reads_is_never_inert(expect):
-    # kb/Work PB6899: pb6885-lean-default changed .claude/skills/workstream/SKILL.md and kb/ and DEVLOG/ files; the gate
-    # called all five inert (the Markdown entry), ran no self-test, and the merge group (run 47944097130) was RED on
-    # plan_wave's test_planner.py, which reads SKILL.md and holds it under check_practices' size cap.
+    # a change to .claude/skills/workstream/SKILL.md and kb/ and DEVLOG/ files must not be called inert (the Markdown
+    # entry) while a self-test reads SKILL.md: plan_wave's test_planner.py holds it under check_practices' size cap.
     expect.equal("that change (a skill, a brief, a note, its finding, a DEVLOG entry) is the tooling lane: the self-tests run",
                  [(lane.name, lane.tooling, lane.reads_tooling) for lane in (real.classify(
                      [".claude/skills/workstream/SKILL.md", ".claude/skills/workstream/templates/dispatch-lean-conversion.md",

@@ -97,8 +97,8 @@ public static class LogicalLineConverter
     /// alternates, any other letter a primary-configuration line) — the <c>--nist</c> dialect only;
     /// otherwise a character that is not a fixed indicator (§2023:6.2.2) is diagnosed.</param>
     /// <param name="implicitOps">The §2023:14.9.28.4 GR14 implicit PUSH ALL / POP ALL written in THIS text, at its physical
-    /// lines (<see cref="ImplicitFormatOps.For"/>) — the format state they save and restore is this walker's
-    ///. Null or empty for every text without an exception-checking PERFORM that holds a format
+    /// lines (<see cref="ImplicitFormatOps.For"/>) — the format state they save and restore is this walker's.
+    /// Null or empty for every text without an exception-checking PERFORM that holds a format
     /// directive in a handler.</param>
     /// <param name="startsInIdentificationDivision">Whether the text starts in an IDENTIFICATION DIVISION — the only
     /// division with comment-entry paragraphs: true for a source text, which begins with one; for library
@@ -196,8 +196,8 @@ public static class LogicalLineConverter
     /// <para>Where the edition has compiler directives (<c>HasCompilerDirectives</c>, 2002 on) this stage CONSUMES the
     /// &gt;&gt;SOURCE FORMAT line (it must — the following segment's reference format depends on it), so the line never
     /// reaches the shared directive-recognition point in ConditionalCompilationProcessor, and the operand check
-    /// (COBOL1911) is asked here. Where it has none (--std 85) no directive line is recognized at all
-    ///: the line stays text and the driver emits the COBOL0900 introduction gate
+    /// (COBOL1911) is asked here. Where it has none (--std 85) no directive line is recognized at all:
+    /// the line stays text and the driver emits the COBOL0900 introduction gate
     /// (source-format-directive-2002), once, with the operand check. Both are silent when the conversion
     /// carries no DiagnosticBag.</para>
     /// <para>Recognition is by the directive WORD through the ONE compiler-directive line parse

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The audits-only run (`gate.py --audits-only`, kb/Work PB6401; DESIGN-orchestrator-loop.md section 17.7): THE DRIFT TEST that it
+"""The audits-only run (`gate.py --audits-only`; DESIGN-orchestrator-loop.md section 17.7): THE DRIFT TEST that it
 runs the gate's audit set, as the gate runs it. Both are planted over one FakeHost world and must hand `Host.audits` the same lane
 tooling flag and the same change scope; over the real Host the command list it counts is `Host.audit_commands`, which is
 gate_audits.AUDITS (less TOOLING_ONLY when the change touches no tooling), never a copy; and its verdict line is GREEN or RED with

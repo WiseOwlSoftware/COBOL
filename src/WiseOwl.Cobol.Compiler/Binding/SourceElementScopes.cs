@@ -24,8 +24,8 @@ using Core = CobolParserCore;
 internal sealed class SourceElementScopes
 {
     /// <summary>Make the group's tier: <paramref name="edition"/> is where the one rule this tier reports at a reference
-    /// (<see cref="RecordReferenceUse"/>) is reported, and its year is the spelling the REPOSITORY AS literals are read in
-    ///; <paramref name="variables"/> is the group's &gt;&gt;DEFINE timeline, what a FROM constant-name written as an
+    /// (<see cref="RecordReferenceUse"/>) is reported, and its year is the spelling the REPOSITORY AS literals are read in;
+    /// <paramref name="variables"/> is the group's &gt;&gt;DEFINE timeline, what a FROM constant-name written as an
     /// AS phrase's operand stands for before any DATA DIVISION binds (<c>PreBindConstants.Identify</c>; kb/Work PB2588).</summary>
     internal SourceElementScopes(EditionContext edition, DirectiveTimeline<CompilationVariableEvent> variables)
     {

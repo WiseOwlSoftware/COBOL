@@ -329,8 +329,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
 
     /// <summary>Emit a variable-length group's <c>AsVarImage()</c> / <c>FromVarImage()</c> — the boundary codec
     /// §2023:14.8.2.2 and §2023:14.8.3.2 need, the exact analogue of <c>AsImage</c>/<c>FromImage</c> for a group that has
-    /// no fixed record window. Gated on <see cref="DataItem.CurrentExtentImageCapable"/>, THE ONE capability
-    ///: a group whose extent DISPLAY can compose is a group whose extent a crossing can carry,
+    /// no fixed record window. Gated on <see cref="DataItem.CurrentExtentImageCapable"/>, THE ONE capability:
+    /// a group whose extent DISPLAY can compose is a group whose extent a crossing can carry,
     /// and giving the crossing its own gate would be the second copy this repo's two-arm rule forbids.
     /// <para>The fixed members ride exactly the <see cref="AsImageOf"/> / <see cref="EmitMemberFromImage"/>
     /// member-image law the record codec uses — the ONE recipe, no second spelling — at offsets computed with
@@ -492,8 +492,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                         dynAt++;
                         break;
                     case VarPartKind.DynGroupTable:
-                        // The same pair over the occurrences' own carriers, each stored by the element's own FromVarImage
-                        //.
+                        // The same pair over the occurrences' own carriers, each stored by the element's own FromVarImage.
+                        //
                         w.Line(RuntimeApi.VarGroupStoreGroupTableComponent("__v", dynAt, p.Field.Name,
                             "(__e, __x) => { __e.FromVarImage(__x, __storage); return __e; }") + ";");
                         dynAt++;
@@ -559,11 +559,11 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// the ceil(n / 8) characters, a NATIVE numeric element decodes through its
     /// byte-form lane (a float through the distinctly-named IEEE lane), a string-carried element passes
     /// through. The seed occurrence is handed in so a group element keeps the arrays its initializer
-    /// allocated. <c>sending: false</c> for the same reason the two <c>FromImage</c> sites below use it
-    ///: this is the RECEIVING side of a group decode — the program-visible sending
+    /// allocated. <c>sending: false</c> for the same reason the two <c>FromImage</c> sites below use it:
+    /// this is the RECEIVING side of a group decode — the program-visible sending
     /// reference was the write that produced the image, not this redistribution of it into members.
-    /// <para>A group element that holds message tags distributes through its <c>FromImage</c>, whose tags decode their token positions
-    ///; a RECEIVE resolves a token of the sending run unit against the message's slots afterwards.</para></summary>
+    /// <para>A group element that holds message tags distributes through its <c>FromImage</c>, whose tags decode their token positions;
+    /// a RECEIVE resolves a token of the sending run unit against the message's slots afterwards.</para></summary>
     private static string TableElementFromImage(DataItem d)
     {
         // A NATIONAL element's image is its UTF-16BE byte pairs (DynElementImage): decode them back to its characters first,

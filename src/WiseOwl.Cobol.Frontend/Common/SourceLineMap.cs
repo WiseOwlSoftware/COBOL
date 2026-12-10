@@ -333,8 +333,8 @@ public sealed class OriginWriter
         }
     }
 
-    /// <summary>Append <paramref name="written"/>, text written ELSEWHERE that this stage places at <paramref name="at"/>
-    ///: every piece originates at <paramref name="at"/>, as <see cref="Append"/>'s text does, and each
+    /// <summary>Append <paramref name="written"/>, text written ELSEWHERE that this stage places at <paramref name="at"/>:
+    /// every piece originates at <paramref name="at"/>, as <see cref="Append"/>'s text does, and each
     /// character is laid out where <paramref name="written"/> holds it (<see cref="OriginSpan.Layout"/>) — the words of a
     /// pseudo-text-2 a replacement places, which keep the areas they were written in (§1985:XII.2.4 GR9).</summary>
     public void AppendLaidOut(MappedText written, LineOrigin at)

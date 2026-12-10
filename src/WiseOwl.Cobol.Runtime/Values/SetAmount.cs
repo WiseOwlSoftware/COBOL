@@ -31,8 +31,8 @@ public enum SetAmountLanding
 /// operand is unchanged) and only the exception-condition NAME differing. kb/Work PB459 wrote the test once for
 /// the three INDEX formats inside <see cref="CobolIndex"/>; the data-pointer format (GR19) kept its own copy in
 /// <see cref="CobolPtr"/>, and that copy had a MAGNITUDE guard folded into it — so <c>SET P UP BY</c> an integral
-/// 1.0E19 set EC-SIZE-ADDRESS, a condition whose antecedent is false, and aborted the run unit on legal COBOL
-///. The test is therefore hoisted out of both: the integrality DECISION lives here and is
+/// 1.0E19 set EC-SIZE-ADDRESS, a condition whose antecedent is false, and aborted the run unit on legal COBOL.
+/// The test is therefore hoisted out of both: the integrality DECISION lives here and is
 /// carrier-neutral, and each format maps the outcome to its own condition next to its own range rule.</para>
 ///
 /// <para><b>It raises nothing.</b> A raise needs the format's exception-condition name, and naming one here
@@ -59,8 +59,8 @@ public static class SetAmount
     /// 100), and its VALUE is <paramref name="scaled"/> × 10^−<paramref name="scale"/>: "the symbol 'P' specifies
     /// the location of an assumed decimal point when that point is not within the number that appears in the data
     /// item" (ISO §2023:13.18.40.4 GR14). Handing back the stored digits moved <c>SET IX UP BY</c> such an item by 1,
-    /// not 100, and fed the same wrong count to SET pointer UP BY, SET capacity and START … WITH LENGTH
-    ///. That widening is the one way an exact amount can be an integer too large for the
+    /// not 100, and fed the same wrong count to SET pointer UP BY, SET capacity and START … WITH LENGTH.
+    /// That widening is the one way an exact amount can be an integer too large for the
     /// <see cref="Int128"/> carrier, so it is the one way this lane answers
     /// <see cref="SetAmountLanding.BeyondCarrier"/> — decided before the multiply by the shared
     /// <see cref="CobolNum.WideningFits"/>, so the product can never wrap.</para></summary>

@@ -1,16 +1,16 @@
-"""WHAT IS IN FLIGHT, AND WHETHER A CLAIM MEETS IT (kb/Work PB3728; docs/rearchitecture/DESIGN-orchestrator-loop.md
-section 16.3; the partition of section 9, kb/Work PB2807, PB3670): the in-flight work's file sets (inflight_file_sets:
+"""WHAT IS IN FLIGHT, AND WHETHER A CLAIM MEETS IT(docs/rearchitecture/DESIGN-orchestrator-loop.md
+section 16.3; the partition of section 9): the in-flight work's file sets (inflight_file_sets:
 every worktree's and unlanded branch's changed files, committed or not, and every dispatch-ledger group no report
 answers), the units an owner's actual diff touches in a shared file (inflight_units), the planner's reading of that
 set by the branch survey's lifecycle states (classify_inflight), the local branches and their classification as the planner reads them (local_branches,
 git_branch_classifier, branch_carrier, branch_replays, unlanded_branch_notes), and the ONE meeting rule of two declared
 sets (Claim, declared_sets, computed_file_set, collision_set, collision: two claims meet only on a file either claims
 whole, or on a member of one that matches a member of the other) and the narrower rule of a HOLD (hold: running work
-holds a group only where a member of one matches a member of the other, kb/Work PB4452).
+holds a group only where a member of one matches a member of the other).
 
 Its readers: the wave planner (plan_wave.py), the landing check's guarantee (landing_check.py), the spec renderer
 (make_dispatch_specs.py: the declared set of a group it records), check_practices.py (two groups of one wave that
-edit one member are refused: `hold`, kb/Work PB4452) and the branch survey's in-flight slugs (prune_worktrees.in_flight_slugs); the member
+edit one member are refused: `hold`) and the branch survey's in-flight slugs (prune_worktrees.in_flight_slugs); the member
 index (scripts/arch/member_index.py) computes the declared sets declared_sets reads. In the import DAG of section 16.10
 (scripts/script_layering.py) it imports
 reports and, lazily, the branch survey's git facts (prune_worktrees: classify, main_names, branch_graph, replay_view,
@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))
 sys.path.insert(0, str(HERE.parent / "arch"))
 import coord  # noqa: E402
-import git_batch  # noqa: E402  (scripts/: the batched git reads, one process for many objects, kb/Work PB3582)
+import git_batch  # noqa: E402  (scripts/: the batched git reads, one process for many objects)
 import source_units  # noqa: E402  (scripts/arch/: the units of a file, the units a diff touches, the name match)
 import work  # noqa: E402  (scripts/spec/: note_text, THE reader of a note's whole body, its addenda included, kb/Work PB5110)
 from reports import Report, answers, ledger_slug  # noqa: E402  (the report reader: "a dispatch returned")
@@ -77,16 +77,16 @@ def git_branch_classifier(local: set[str], graph: "git_batch.Ancestry") -> Calla
 def branch_carrier(reports: list[Report], classify: Callable[[str], str],
                    is_ancestor: Callable[[str, str], bool]) -> Callable[[str], str | None]:
     """branch -> the branch of a FINISHED report (Report.finished), not on main, that contains it (`is_ancestor`: the
-    local branches' graph, git_batch.Ancestry.is_ancestor, never a `merge-base` per pair, kb/Work PB3582), or None.
+    local branches' graph, git_batch.Ancestry.is_ancestor, never a `merge-base` per pair), or None.
     Unfinished work that a finished branch merged lands WITH that branch: a SPLIT predecessor's branch carries no clean
     stamp at its tip, so it never lands alone (prune_worktrees.contained: an unreviewed checkpoint lands through the
-    branch that carries it, kb/Work PB3381). Only a finished predecessor reviewed CLEAN lands on its own, and this reads
-    finished branches only as carriers. Wave 1074's group A split on `…-e99-1`, A2 merged it into `…-e99-4`, and a
-    finisher that cherry-picked `…-e99-1` onto main again would redo work `…-e99-4` already carries.
+    branch that carries it). Only a finished predecessor reviewed CLEAN lands on its own, and this reads
+    finished branches only as carriers. Group A of a wave splits on `…-e99-1`, A2 merged it into `…-e99-4`, and a
+    finisher that cherry-picks `…-e99-1` onto main again would redo work `…-e99-4` already carries.
     A branch whose work is on main (LANDED_CLASSES: a tip on origin/main, which a live agent's worktree holds before its
     first commit) carries no work to anyone, so it has no carrier: asked of git, an on-base tip is an ancestor of EVERY
-    finished branch that merged main, and the partition read the live agent's files as the work of whichever of them was
-    newest, then exempted that branch's finisher from them (kb/Work PB4352, branch review R1-1)."""
+    finished branch that merged main, and the partition would read the live agent's files as the work of whichever of them was
+    newest, then exempt that branch's finisher from them."""
     done = list(dict.fromkeys(r.branch for r in reversed(reports) if r.branch and r.finished))
     cache: dict[str, str | None] = {}
 
@@ -104,8 +104,8 @@ def branch_replays(reports: list[Report], classify: Callable[[str], str], unland
     rule did not read. THE ONE RULE for "this branch's work is carried elsewhere": `branch_carrier`
     sees only a DONE branch that CONTAINS another, but the planner's own FINISH-FIRST pred tells every SPLIT successor
     to CHERRY-PICK its predecessor (never merge it), so the successor holds the predecessor's work as other commits and
-    is no descendant of it: wave 1079 planned PB3127 from `…-28e-2`, whose four commits `…-3a0-2` (another SPLIT
-    report's branch, planned in the same wave) replayed. A branch carries work when it is unlanded and has a report of
+    is no descendant of it: e.g. a branch planned from `…-28e-2`, whose four commits `…-3a0-2` (another SPLIT
+    report's branch, planned in the same wave) replay. A branch carries work when it is unlanded and has a report of
     ANY status; a branch recorded ABANDONED carries nothing, and is no source either. `rank` is the position of the
     branch's newest report in `reports` (oldest first), so of two branches that hold the same work the later report's
     carries it."""
@@ -120,7 +120,7 @@ def unlanded_branch_notes(local: set[str], graph: "git_batch.Ancestry") -> dict[
     the branch declares is missing from main) is unlanded work until someone reads it: wave 1017's group B branch,
     which only edited existing files, classified CHECK, and its WIP would have been planned over from main.
     Unfiltered: plan() keeps the ids among its LEADS, the open notes and the unseen FINDINGS leads alike, because only
-    plan() knows the latter (kb/Work PB3150 review R2-1)."""
+    plan() knows the latter."""
     import prune_worktrees  # noqa: PLC0415
     names = prune_worktrees.main_names()
     out = {}
@@ -138,10 +138,10 @@ def work_names(paths: Iterable[str]) -> set[str]:
 
 
 def range_names(git: Callable[..., Any], *revs: str, cwd: Any = None) -> set[str]:
-    """THE ONE QUESTION `git diff --name-only --no-renames <revs>` asks, every path it lists, NEVER_WORK ones too (kb/Work
-    PB3791). A moved file counts at BOTH paths: git's default rename detection lists only the NEW path, so the old one
-    (the path a declared set and every other branch name) dropped out and an R3 `git mv` of an undeclared file passed
-    (PB2118 Draft 10, the ninth refuter's K1). A caller that needs the paths no landing carries (the landing check's
+    """THE ONE QUESTION `git diff --name-only --no-renames <revs>` asks, every path it lists, NEVER_WORK ones too.
+    A moved file counts at BOTH paths: git's default rename detection lists only the NEW path, so the old one
+    (the path a declared set and every other branch name) would drop out and an R3 `git mv` of an undeclared file would pass.
+    A caller that needs the paths no landing carries (the landing check's
     arm 0) reads this set; one that needs the work (changed_files) filters it, so a range is asked about once."""
     out = git("diff", "--name-only", "--no-renames", *revs, **({} if cwd is None else {"cwd": cwd})).stdout
     return {s.strip() for s in out.splitlines() if s.strip()}
@@ -157,7 +157,7 @@ def _still_differs(git: Callable[..., Any], repo: Any, revs: Sequence[str]) -> l
     """[(the files each commit of `revs` changed since it left origin/main AND that still differ from origin/main, that
     merge base)]: a branch landed by content (squash, cherry-pick) drops out; one whose edits are not on main stays,
     however it classifies. One `merge-base` per commit and ONE `git diff-tree --stdin` for every (since-the-merge-base,
-    against main) pair (git_batch.diff_names, kb/Work PB3582), never two `git diff`s per worktree and branch. No
+    against main) pair (git_batch.diff_names), never two `git diff`s per worktree and branch. No
     origin/main, or no merge base, reads empty (base ''), as the two diffs did when they failed. The base is where
     inflight_units reads the units each change touches from."""
     main = git("rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}", cwd=repo).stdout.strip()
@@ -182,19 +182,19 @@ def inflight_file_sets(*, git: Callable[..., Any] | None = None, repo: pathlib.P
                        with_git: bool = True, meta: dict[str, dict] | None = None,
                        reports: Sequence[Report] = ()) -> dict[str, set[str]]:
     """{in-flight owner: the files it changes}: THE in-flight file set of the partition (module doc), read from
-    sources that cannot miss started work, never from a branch classification (PB2118 Draft 7):
+    sources that cannot miss started work, never from a branch classification:
       1. every worktree but this checkout: `_still_differs(HEAD)` plus its uncommitted and untracked files (an agent's
          first edits precede its first commit);
       2. every local branch with no worktree whose tip is not on origin/main: `_still_differs(branch)`;
       3. every group in the dispatch ledger (<coord>/inflight-groups.json, read through coord.ledger_groups) with a note that
          is not terminal and that no report in `reports` ANSWERS (`answers`: a report whose slug is the group's,
          `w<wave><letter>`, written at or after the dispatch: its agent returned, so its work is its branch's, which sources 1-2 read by their actual diff, and a SPLIT
-         group's unstarted residue holds no file; kb/Work PB2795): the files the group was planned on, which exist
+         group's unstarted residue holds no file): the files the group was planned on, which exist
          before the agent has a worktree or a commit. The planner, the landing check and the survey's in-flight slugs
          all pass their reports, so the three read one rule. Its writers are structured: the planner's record of a planned wave and the spec
          renderer's record of every group it renders (record_dispatch, through make_dispatch_specs.py), each with the
          group's exact file set and member claims; a group recorded with none is an owner with an EMPTY set, which
-         meets nothing (collision, kb/Work PB3670), never dropped. An attended dispatch made without a rendered group (a direct Agent call) is in flight
+         meets nothing (collision), never dropped. An attended dispatch made without a rendered group (a direct Agent call) is in flight
          from its worktree's first edit (sources 1-2), and the landing check is the guarantee behind it.
     `git` has prune_worktrees.git's shape (*args, cwd=); `terminal(note_id)` says whether a note is landed or retired.
     `meta`, when given, receives per owner what the planner (classify_inflight) and the landing check
@@ -220,7 +220,7 @@ def inflight_file_sets(*, git: Callable[..., Any] | None = None, repo: pathlib.P
                 trees.append((path, br.group(1) if br else None, head.group(1) if head else ""))
 
         def uncommitted(t: tuple[str, str | None, str]) -> set[str]:
-            """Its uncommitted and untracked files from ONE `git status` (kb/Work PB3582: it was a `diff HEAD` and an
+            """Its uncommitted and untracked files from ONE `git status` (it was a `diff HEAD` and an
             `ls-files --others`), without the optional index write, which would race the agent working there."""
             out = git("--no-optional-locks", "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all",
                       cwd=t[0]).stdout
@@ -258,7 +258,7 @@ def inflight_file_sets(*, git: Callable[..., Any] | None = None, repo: pathlib.P
         if (terminal is not None and all(terminal(i) for i in g.get("notes", []))) or any(answers(r, g) for r in reports):
             continue
         # A group recorded with NO files is in flight all the same, with its notes (its own notes are never held twice:
-        # plan() reads them), and its EMPTY set meets nothing (collision, kb/Work PB3670); a recorded group's `members`
+        # plan() reads them), and its EMPTY set meets nothing (collision); a recorded group's `members`
         # are the members it claims in its files (a file with none is claimed whole)
         owner = f"dispatched {ledger_slug(g)} ({', '.join(g.get('notes', [])[:3])})"
         out[owner] = {f.replace(chr(92), "/") for f in g.get("files", [])}
@@ -273,9 +273,9 @@ class IndexPolicy:
     """WHICH member index a declared file set is computed on: THE index of the tree (member_index.current: a committed
     or cached record whose treeKey is the tree's, else one regenerated into `cache_dir`, else, with `regenerate` off, a
     refusal). One policy for every reader, passed explicitly: the planner's admission and the landing
-    check's guarantee are the same quantity, and the landing check's copy once read the newest COMMITTED index, which
-    cannot see a file or type a landing added (PB2118 Draft 9, the eighth refuter's K1 (3)). Regenerating costs a
-    solution build plus the census host (110 s measured on a cold worktree, 2026-10-16), paid at most once per tree.
+    check's guarantee are the same quantity, and a copy that read the newest COMMITTED index would
+    miss a file or type a landing added. Regenerating costs a
+    solution build plus the census host (110 s measured on a cold worktree), paid at most once per tree.
     `record_dir` is where a regeneration is written INSTEAD of `cache_dir` (the cache is then only read): a dry run, which
     writes nothing to the coordination directory, regenerates into its own temporary one."""
     cache_dir: pathlib.Path
@@ -290,7 +290,7 @@ class IndexPolicy:
 
 @dataclasses.dataclass(frozen=True)
 class Claim:
-    """A DECLARED SET as the partition reads it (DESIGN-architecture-review §8.7; kb/Work PB3670): the `files` a group,
+    """A DECLARED SET as the partition reads it (DESIGN-architecture-review §8.7): the `files` a group,
     a note or an in-flight owner changes and, per file, the `members` it changes there (scripts/arch/source_units.py's
     units: a C# member, a Python function, a Markdown section); a file with no `members` entry is claimed WHOLE. `sited`
     is False when a note behind it declares no site block (work.NoteSites.declared): its set is only what the planner
@@ -320,8 +320,8 @@ class Claim:
 
 
 def declared_sets(repo: pathlib.Path, policy: IndexPolicy) -> Callable[[str], Claim]:
-    """THE declared set of a note, as a function of its text (DESIGN-architecture-review §8.7; kb/Work PB3242,
-    PB3203, PB3670): its STRUCTURED sites (work.note_sites, the one reader), the members they name in a file, and every
+    """THE declared set of a note, as a function of its text (DESIGN-architecture-review §8.7):
+    its STRUCTURED sites (work.note_sites, the one reader), the members they name in a file, and every
     caller the member index finds of the names it moves or changes (member_index.note_file_set), on the index `policy`
     names. The index and the drifted files are read once, and only when a note needs them (a note that names what it
     moves or changes, or a restructuring note): a fix-lane plan whose notes declare only sites never builds one. A
@@ -384,15 +384,15 @@ def unit_meet(f: str, mine: Claim, theirs: Claim) -> str | None:
 
 
 def collision(mine: Claim, theirs: Claim) -> str | None:
-    """THE meeting rule of the partition (kb/Work PB2118 question 5, PB3670), or None when the two never meet: the
+    """THE meeting rule of the partition (question 5), or None when the two never meet: the
     label of what they share, the first shared file (by name) on which they meet (unit_meet: a member of it, or the
     whole file). Two claims that meet are ONE step while one implementer holds them (kb/Work PB4396): within a wave the
     planner absorbs a group into the first one it meets with room (plan_wave.plan_partition), and past that only a
     shared MEMBER (`hold`) makes it overflow, otherwise it runs beside; against FINISHED work it is
     planned onto that branch, and RUNNING work holds it only by `hold`. Two groups on DIFFERENT MEMBERS of one file never
     meet: git's three-way merge combines them, and the
-    landing's merge conflict, when one still happens, is repaired then (the owner, 2026-10-24: "Developers do this all
-    the time"). An EMPTY set meets NOTHING (kb/Work PB3670, superseding PB3263's "unknown meets its subsystem"): a group
+    landing's merge conflict, when one still happens, is repaired then (developers do this all
+    the time). An EMPTY set meets NOTHING: a group
     none of whose notes declares a site block, or a dispatch the ledger recorded with no files, holds nothing and is
     held by nothing; the plan and its spec name it UNPARTITIONED (unpartitioned), its implementer adds the `**Sites:**`
     paragraph in its first checkpoint, and from its first edit its worktree's actual diff is in flight like any other.
@@ -404,18 +404,17 @@ def collision(mine: Claim, theirs: Claim) -> str | None:
 
 
 def hold(mine: Claim, theirs: Claim) -> str | None:
-    """THE rule of a HOLD (kb/Work PB4452, owner 2026-11-02: "Non overlapping edits to the same file typically will
-    merge without conflict"), or None: the label (`file#member`) of the first shared file on which a member of `mine`
+    """THE rule of a HOLD(edits to different members of one file typically
+    merge without conflict), or None: the label (`file#member`) of the first shared file on which a member of `mine`
     matches a member of `theirs`. A shared FILE never holds work, and neither does a file either side claims WHOLE (no
     member list: an index-found caller, a site named whole, a file the diff reader could not read); only two edits to
     the same member do. Running work holds a group by this rule, and so does check_practices.py O2 (two groups of
     one wave may not edit one member); `collision` stays the rule of ABSORBING a group into one with room and of JOINING
     a finished branch (kb/Work PB4396), where meeting on the file is what makes one step. Git's merge at landing is the authority on a conflict this rule cannot foresee (a finisher
     repairs a real one). The dispatch ledger's render check (dispatch_ledger.in_flight_overlaps) reads the same rule, so
-    a group the planner plans is a group that renders. kb/Work PB6517 deleted the file-level hold PB6357 item 2 had
-    put back for running work: it held 113 notes behind two branches through Directory.Build.props, the owner's
-    standing rule (2026-11-02, PB4452, PB5109; again 2026-11-30: "the merge process should handle multiple
-    independent changes to the same file. Only if the changes overlap will work be needed") is the member rule. A
+    a group the planner plans is a group that renders. A file-level hold for running work is not part of the rule: it held 113 notes
+    behind two branches through Directory.Build.props, but independent changes to one file merge and only overlapping
+    changes need work: the member rule is the rule. A
     PROSE unit (source_units.is_prose: a Markdown section, a whole table or chapter) never holds: two edits in one
     section are mostly independent rows or paragraphs, and a real conflict is the landing's finisher's."""
     for f in sorted(mine.files & theirs.files):
@@ -428,8 +427,8 @@ def hold(mine: Claim, theirs: Claim) -> str | None:
 
 @dataclasses.dataclass
 class InFlight:
-    """One owner of in-flight work as the planner's partition reads it (classify_inflight, kb/Work PB2807): the files
-    it changes and the members it changes in them (`members`, kb/Work PB3670: a dispatch's recorded member claims, or
+    """One owner of in-flight work as the planner's partition reads it (classify_inflight): the files
+    it changes and the members it changes in them (`members`: a dispatch's recorded member claims, or
     the units a worktree's or branch's actual diff touches, inflight_units; a file with no entry is changed WHOLE),
     its branch (a worktree's or an unlanded branch's), the notes it works on (a dispatch's notes; a branch's newest
     report's ids and its commit subjects' ids), its lifecycle state (the branch survey's, or the dispatch's), and the
@@ -456,7 +455,7 @@ class InFlight:
 #: The planner's name for a CLEAN link of a one-file chain that the survey holds IN FLIGHT only until a later wave plans
 #: its pending overflow onto it (prune_worktrees.chain_links, Row.overflow; kb/Work PB4396): nobody works on it, and
 #: the overflow's group is its continuation. Read as running, the group would wait for the link and the link for the
-#: group, every wave (review R1-2).
+#: group, every wave.
 OVERFLOW_HELD = "IN FLIGHT (ITS OVERFLOW CONTINUES IT)"
 
 #: The branch survey's lifecycle states (prune_worktrees.lifecycle, MANDATORY-PRACTICES O10) of work NOBODY IS DOING: a
@@ -501,7 +500,7 @@ def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports:
     `branch_notes` ({branch: the note ids its commit subjects name}, unlanded_branch_notes) and each branch's newest
     report's `notes` (answered_notes, plus what an unlanded branch closes, add_closed_notes) are the branch's notes:
     plan() never defers a group for work on its OWN notes. A dispatch's `members` are the member claims its ledger
-    entry recorded; a worktree's or branch's are read from its actual diff afterwards (inflight_units, kb/Work PB3670),
+    entry recorded; a worktree's or branch's are read from its actual diff afterwards (inflight_units),
     and until then every file is changed whole."""
     by_branch: dict[str, Report] = {}
     for r in reports:   # oldest first: the last write is the newest
@@ -571,7 +570,7 @@ PATHSPEC_CHARS = 20000
 def bounded_pathspec(files: Iterable[str]) -> list[str]:
     """`files` sorted as a pathspec for one git command line, or [] (the whole diff: the caller keeps the files it
     wants, shared_hunks) when they would pass PATHSPEC_CHARS. THE one rule of both diff arms of inflight_units, the
-    committed and the uncommitted (kb/Work PB3786: a worktree in the middle of a merge holds every file main changed as
+    committed and the uncommitted (a worktree in the middle of a merge holds every file main changed as
     uncommitted, 3,331 paths, and the unbounded arm died with WinError 206)."""
     spec = sorted(set(files))
     return spec if sum(len(f) + 1 for f in spec) <= PATHSPEC_CHARS else []
@@ -597,7 +596,7 @@ def inflight_units(busy: Mapping[str, InFlight], meta: Mapping[str, dict], claim
     with another claim, in place: `members[f]` for each such file whose versions the unit reader reads
     (scripts/arch/source_units.py `touched`: both sides of every hunk), and no entry (the whole file) for one added,
     deleted, untracked or unreadable. A file no other owner and no candidate group (`claims`) holds can meet nothing,
-    so it is never read. The reads are batched (`git_batch.py --self-test`, kb/Work PB3582): ONE `git diff-tree --stdin -p -U0`
+    so it is never read. The reads are batched (`git_batch.py --self-test`): ONE `git diff-tree --stdin -p -U0`
     over every (tip, merge base) pair, ONE `git cat-file --batch-check` and ONE `git cat-file --batch` for every version
     read, and one `git diff -U0 HEAD` per worktree with an uncommitted shared file (the one `git status` per worktree
     inflight_file_sets already runs is the same question kind). A git failure leaves every file whole, and under the

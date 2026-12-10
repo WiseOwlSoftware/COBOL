@@ -274,8 +274,8 @@ public static class MoveTable16
     /// binary-char, binary-short, binary-long, or binary-double, identifier-2 shall reference a numeric or
     /// numeric-edited item."</i> §2023:14.9.25.3 SR10 defers to it explicitly — <i>"for all other cases not described
     /// in Syntax rules 8 and 9"</i> — so it is asked BEFORE <see cref="MoveValidity.Table16Refusal"/>, never instead of it.
-    /// <para>⛔ THIS IS THE HOME, AND THE <see cref="ShapeRefusal(BoundOperand, Table16Operand)"/> ENTRY CALLS IT
-    ///. Two askers reach it: <c>MoveBinder</c> / <c>InitializeBinder</c> through the bound-operand
+    /// <para>⛔ THIS IS THE HOME, AND THE <see cref="ShapeRefusal(BoundOperand, Table16Operand)"/> ENTRY CALLS IT.
+    /// Two askers reach it: <c>MoveBinder</c> / <c>InitializeBinder</c> through the bound-operand
     /// entry, and <c>CorrespondingBinder</c>'s §2023:14.7.6 rule-2 filter through <see cref="DataItemRefusal"/>, which
     /// has data items and no bound operands at all. A new item-keyed rule goes HERE and both get it; putting one
     /// in the bound-operand entry instead is the two-arm split that made <c>MOVE CORRESPONDING</c> pair a
@@ -480,8 +480,8 @@ public static class MoveTable16
     /// <summary>
     /// ⭐ ISO §2023:14.9.25.3 SR1 ITSELF — <i>"The class of identifier-1 or identifier-2 shall not be index,
     /// message-tag, object, or pointer"</i> — asked of ONE operand's class, whichever position it occupies.
-    /// <para>⛔ THE EXCLUDED SET IS THE RULE'S WHOLE LIST, NOT THE ONE MEMBER THAT HAPPENED TO BE REACHABLE
-    ///. This test was <c>is not CobolClass.Index</c>, excused by a comment asserting that
+    /// <para>⛔ THE EXCLUDED SET IS THE RULE'S WHOLE LIST, NOT THE ONE MEMBER THAT HAPPENED TO BE REACHABLE.
+    /// This test was <c>is not CobolClass.Index</c>, excused by a comment asserting that
     /// "message-tag/object/pointer classes cannot reach a bound MOVE yet (their usages are compile-gated
     /// skeletons)". <c>PicInfo</c> contradicted that premise in its own XML docs — <c>Usage.Pointer</c> "LIVE
     /// (Phase-4b increment 1)", <c>Usage.ProgramPointer</c> "LIVE (P10 Step 7)", <c>Usage.ObjectReference</c>

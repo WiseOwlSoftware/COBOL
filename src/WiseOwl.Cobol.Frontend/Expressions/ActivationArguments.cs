@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE PARSE-TREE REDUCTIONS OF AN OPERAND THE <c>{boolExprAhead()}?</c>-GATED <c>booleanExpression</c> MAY HOLD
-///: the activation argument of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (<see cref="Reduce"/>) and the bare
+/// <summary>⛔ THE PARSE-TREE REDUCTIONS OF AN OPERAND THE <c>{boolExprAhead()}?</c>-GATED <c>booleanExpression</c> MAY HOLD:
+/// the activation argument of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (<see cref="Reduce"/>) and the bare
 /// operand a condition re-binds (<see cref="UnwrapBareBool"/>). They read parse contexts, resolve nothing and report
 /// nothing, so they live beside <see cref="SoleOperand"/> in the layer the parse trees are defined in, not in the
 /// condition binder that once hosted them; CALL, INVOKE, the storage-claim scan and the condition binder ask them.</summary>

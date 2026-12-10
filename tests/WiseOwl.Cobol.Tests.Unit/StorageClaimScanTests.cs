@@ -16,8 +16,8 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE STORAGE-CLAIM OPERANDS OF A COMPILATION ARE FOUND BY ONE WALK OF ITS PARSE TREE AND SLICED PER SOURCE ELEMENT
-///. A container asks which <c>ADDRESS OF</c> heads and which BY REFERENCE operands every program it
+/// ⛔ THE STORAGE-CLAIM OPERANDS OF A COMPILATION ARE FOUND BY ONE WALK OF ITS PARSE TREE AND SLICED PER SOURCE ELEMENT.
+/// A container asks which <c>ADDRESS OF</c> heads and which BY REFERENCE operands every program it
 /// contains takes (ISO §2023:13.18.27.4 GR2: a contained program references a GLOBAL name "without describing it again", so the
 /// storage it names is the container's), and the question used to be a fresh recursive walk of each contained subtree from
 /// every container above it — N(N+1)/2 program walks for a chain of N, each charging a node its depth in MoveNext calls

@@ -351,8 +351,8 @@ public sealed class StorageCell
     /// builds. A group that holds an OCCURS DEPENDING table (<paramref name="tail"/>, kb/Work PB244) has it cut to
     /// <paramref name="count"/> occurrences: the table is the run's trailing storage (§2023:13.18.38.3 SR22), and the
     /// activation boundary passes the table's maximum count (§2023:14.8.2.2); the other helpers below take the same pair.
-    /// <paramref name="elems"/> is each table component's element shape when its elements are variable-length groups
-    ///: that component is carried nested, as its occurrences' own carriers. <paramref name="byReference"/>
+    /// <paramref name="elems"/> is each table component's element shape when its elements are variable-length groups:
+    /// that component is carried nested, as its occurrences' own carriers. <paramref name="byReference"/>
     /// marks the carrier of a BY REFERENCE crossing, which states each table's creation of an element
     /// (<see cref="VarComponent.Created"/>, kb/Work PB2690) at every level; every other reader takes a value.</summary>
     [GeneratedCodeCallable]

@@ -12,9 +12,8 @@ aggregates and points at the inventory for the full list. Deliberately NOT an ex
 rule for enumerating drift-prone items applies here too.
 
 `kb/Conformance/` is a RENDERED VIEW (kb/Work PB3026; scripts/rendered_views.py): gitignored, never committed, rendered
-on demand. It went stale once because it was a file someone had to remember to regenerate (2026-08-04: five of twelve
-clause notes wrong, §15 saying **533 GAP where the live number was 481**, the dashboard under-reporting real progress
-by 52 rows while still read as current). The fix is not a staleness check on a copy: nothing is promised about a copy,
+on demand. A copy would go stale because it is a file someone has to remember to regenerate. The rule is not a
+staleness check on a copy: nothing is promised about a copy,
 so the session probe RENDERS the view at every session start, and `--check` only proves the inventory still produces
 one (the verdict-evidence invariant, DESIGN-test-build-ci.md §3.10: a view that is absent is not stale).
 
@@ -30,7 +29,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
-import inventory_view  # noqa: E402  (the one view of the inventory, kb/Work PB4992)
+import inventory_view  # noqa: E402  (the one view of the inventory)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 

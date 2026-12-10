@@ -46,8 +46,8 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// §2023:13.18.54.4 GR5 — "If a data-name immediately follows the level number in the entry containing the SUM clause, the
     /// data-name is the name of the sum counter, not the name of the associated printable item"). The counter is IMPLICITLY
     /// defined by its entry and is in no data-name table; GR12 ("It is permissible for procedure division statements to alter the
-    /// content of sum counters") is exercised through <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
-    ///.
+    /// content of sum counters") is exercised through <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>.
+    ///
     /// <para>⛔ A LIST PER NAME, NOT ONE ENTRY. GR1 gives every ENTRY its own counter and nothing makes two
     /// entries' data-names distinct: §2023:8.4.2.2.1's uniqueness requirement bites on a REFERENCE, not on a declaration nobody
     /// names. A duplicated name is legal to DECLARE and, unless a report-name qualifier resolves it, diagnosed where it is
@@ -314,8 +314,8 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     internal (bool SumCounter, int Depth)? NearestEntryDeclaration(string name, IReadOnlyList<string> qualifiers) =>
         EntriesNamed(name, qualifiers) is [var (entryReport, entry), ..] ? (entry.IsSumCounter, reports.Depth(entryReport)) : null;
 
-    /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN NAME AMONG THE REPORT SECTION'S ENTRIES, for the references §2023:13.8.6.2.3 bars
-    ///: every named entry of every report this source element can name — its own and the GLOBAL ones of its
+    /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN NAME AMONG THE REPORT SECTION'S ENTRIES, for the references §2023:13.8.6.2.3 bars:
+    /// every named entry of every report this source element can name — its own and the GLOBAL ones of its
     /// containers (<see cref="ReportScope.Visible"/>, ISO §2023:13.18.27.4 GR1/GR2) — that the written <paramref name="qualifiers"/>
     /// reach through the ONE §2023:8.4.2.2.3 SR4 qualifier walk (<see cref="QualifierChains.QualifierWalk"/>, the report-name last,
     /// §2023:8.4.2.2.2 Format 1's file-report-qualifier), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3).

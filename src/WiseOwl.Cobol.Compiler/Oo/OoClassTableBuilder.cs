@@ -61,8 +61,8 @@ internal static class OoClassTableBuilder
         {
             if (phrase is null) return declared;
             using var _ = edition.At(phrase);
-            // No DATA DIVISION is bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the parse tree
-            //: a METHOD-ID's from its own and its object's or factory's entries (§2023:11.7.4 GR5).
+            // No DATA DIVISION is bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the parse tree:
+            // a METHOD-ID's from its own and its object's or factory's entries (§2023:11.7.4 GR5).
             return ExternalizedName.Screen(phrase, k => PreBindConstants.Identify(k, variables), edition,
                        DiagnosticCatalog.ExternalizedNameLiteral,
                        $"{kind} '{declared}' AS {ExternalizedName.Written(phrase)}", "literal-1", rule,

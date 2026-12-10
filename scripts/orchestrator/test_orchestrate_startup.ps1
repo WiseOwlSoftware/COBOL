@@ -2,8 +2,8 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (startup), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: no pipe deadlock on a large prompt, the startup watchdog.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_startup.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_startup.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
@@ -11,7 +11,7 @@ $Here = $PSScriptRoot
 
 # 4j. NO PIPE DEADLOCK: the real CLI writes a large `init` event before it reads stdin, and the wave prompt is larger than the
 # stdin pipe buffer. A supervisor that writes the prompt synchronously before reading stdout deadlocks with it (the
-# 2026-10-05 wave unit sat two hours with a 0-byte log). The fake writes 300 KB first; the unit must still finish, and the run
+# unit then sits idle with a 0-byte log). The fake writes 300 KB first; the unit must still finish, and the run
 # is bounded so a regression FAILS instead of hanging the suite.
 $bigDir = Join-Path $Root 'bigstart'
 New-Item -ItemType Directory -Force -Path $bigDir | Out-Null
@@ -35,8 +35,8 @@ Check 'and counted as failed' $r.units[0].failed $true
 Check 'and its handoff is synthesized' ($r.units[0].handoff_outcome -like 'synthesized*') $true
 Check 'the watchdog says so' ($r.out -match 'hung at start') $true
 # Bounded by the property itself (the fake sleeps 600 s and exits 0; a supervisor that waited for it would record >= 600),
-# never by host speed: a 60 s bound failed under the gate's parallel SELF-TESTS phase with the Linux gate running
-# beside it (train 1037t, 2026-10-08), and passed alone. The kill itself is the `killed` check above.
+# never by host speed: a 60 s bound fails under the gate's parallel SELF-TESTS phase with the Linux gate running
+# beside it, and passes alone. The kill itself is the `killed` check above.
 Check 'the supervisor did not wait out the 600 s the unit would have slept' ($r.units[0].duration_s -lt 600) $true
 
 # 4k'. THE WATCHDOG NEVER WAITS ON A CHECKPOINT. The first checkpoint write takes 40 s (fake-python.ps1:

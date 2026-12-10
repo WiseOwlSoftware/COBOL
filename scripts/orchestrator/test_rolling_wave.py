@@ -221,7 +221,7 @@ def main() -> int:
                f"{scratch1}\\w9b\\" in impl_b, f"{scratch1}\\w9b\\" in impl_a),
               (True, True, False))
 
-        # EVERY WORKFLOW TEMPLATE PARSES (review R1-1). Expected from the runtime's contract (the HARNESS above): a template is the
+        # EVERY WORKFLOW TEMPLATE PARSES. Expected from the runtime's contract (the HARNESS above): a template is the
         # body of an async function of `args`, `agent`, `parallel`, `log` and `phase`, its `export const meta` read as a constant,
         # so `node --check` of that wrapper must exit 0. A reworded string literal once carried an unescaped apostrophe that no
         # audit saw (wf_lane1_draft.js on 26361636d), and every dispatch of that workflow failed before any agent ran.
@@ -271,7 +271,7 @@ def main() -> int:
         one = solo[:1]
         gate_args = {"gate_await_wait_s": 0, "gate_await_windows": 2}
         gate_run("green", "GREEN")
-        # the form an agent returns (review R1-1 of wave 1152): the run RELATIVE to its worktree, read from elsewhere
+        # the form an agent returns: the run RELATIVE to its worktree, read from elsewhere
         r = run(tmp, "gate-green", {"args": args(one, **gate_args), "agents": {
             "impl-A-PB1": [{**pending("bA", "a1", "green"), "worktree": str(runs)}]}})
         ev, res = r["events"], {x["letter"]: x for x in r["out"]["results"]}
@@ -293,7 +293,7 @@ def main() -> int:
               and [x["branch"] for x in r["out"]["handed"]] == ["bA3"] and (r["wake"] or {}).get("why") == "w9 A DONE bA3",
               (ev, gp))
         # a gate that RUNS and never writes a verdict: a run of a real worktree whose gate lock is held, its label naming the
-        # run (what Gate.run writes); the reader asks that lock, never the pid file (review R1-1 of wave 20261104)
+        # run (what Gate.run writes); the reader asks that lock, never the pid file
         from scratch_repo import ScratchRepo  # noqa: PLC0415  (scripts/: the one scratch fixture)
         stuck_wt = ScratchRepo.init(tmp / "stuck-wt").path
         stuck_dir = stuck_wt / gate_runs.RUN_ROOT / "stuck"

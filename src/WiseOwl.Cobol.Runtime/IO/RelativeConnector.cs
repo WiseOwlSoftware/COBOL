@@ -372,8 +372,8 @@ public sealed class RelativeConnector : KeyedConnector
     /// file. Subsequent records released have relative record numbers that are ascending ordinal numbers.
     /// If the physical file is shared and the open mode is extend, the record numbers are not necessarily
     /// consecutive. Otherwise, they are consecutive."</i>
-    /// <para>ONE expression answers all four sentences, which is why there is no captured base any more
-    ///. The tree's LAST key is the highest RRN existing in the physical file AT THIS MOMENT,
+    /// <para>ONE expression answers all four sentences, which is why there is no captured base any more.
+    /// The tree's LAST key is the highest RRN existing in the physical file AT THIS MOMENT,
     /// so OPEN OUTPUT (which empties the store) yields 1, OPEN EXTEND yields highest+1, an unshared file
     /// yields consecutive numbers because nothing else releases between two of this connector's writes, and
     /// a SHARED file yields the non-consecutive-but-ascending sequence the rule's own last two sentences

@@ -10,22 +10,21 @@
 #
 # So the legs are grouped by what they WRITE, not by how long they take:
 #   PHASE -½ the external GnuCOBOL corpus     — fetched when absent by the gate driver's own rule
-#                                               (scripts/external_corpus.py, kb/Work PB2611): phase 1's Unit and
+#                                               (scripts/external_corpus.py): phase 1's Unit and
 #                                               phase 3 both measure it
 #   PHASE 0  build the solution ONCE         — every --no-build leg below depends on it (a stale test-bin
 #                                               compiler DLL hides regressions: plan §0 "Mechanics")
 #   PHASE 1  Conformance ∥ Unit ∥ Characterization — three independent --no-build assemblies, fully concurrent.
 #            Wall-clock becomes the POLE (Conformance), not the SUM. Each is population-checked afterwards:
-#            its trx must hold every discovered case exactly once (scripts/test_population.py, kb/Work PB1718).
+#            its trx must hold every discovered case exactly once (scripts/test_population.py).
 #   PHASE 2  guard-fast                       — REBUILDS the `cobol` CLI, whose closure includes
 #                                               WiseOwl.Cobol.Frontend and the whole greenfield compiler. Must not
 #                                               overlap phase 1. It first proves its verdicts still MEAN what
 #                                               they say (its self-tests, scripts/guard-verify.sh's evidence-rule
-#                                               witnesses among them: DESIGN-test-build-ci.md §3.10 corollary 3, kb/Work/PB473).
-#                                               ⛔ SINCE kb/Work/PB750 THIS LEG MEASURES WiseOwl COBOL. It used to
-#                                               drive the legacy byte engine's CLI, so `guard NIST: 353 MATCH`
-#                                               was a statement about the oracle and battery #58's NC215A wrong
-#                                               answer was invisible to it. The summary line NAMES the
+#                                               witnesses among them: DESIGN-test-build-ci.md §3.10 corollary 3).
+#                                               ⛔ THIS LEG MEASURES WiseOwl COBOL, never a legacy byte engine's
+#                                               CLI: `guard NIST: 353 MATCH` is a statement about the compiler
+#                                               under test, not about an oracle. The summary line NAMES the
 #                                               compiler: read `guard NIST (cobol): …`.
 #   PHASE 3  GnuCOBOL differential            — drives cobol.exe; CPU-saturating, so it is not overlapped with
 #                                               the guard (both would just split cores, and contention is the
@@ -37,10 +36,10 @@
 # Usage:  bash scripts/battery.sh [outdir]        # everything
 #         SKIP_GUARD=1 SKIP_DIFF=1 bash scripts/battery.sh    # the greenfield legs only
 #         SKIP_TESTS=1 SKIP_GUARD=1 bash scripts/battery.sh    # the differential alone: the nightly's `differential` job
-#                                                         # (.github/workflows/nightly.yml, kb/Work PB4332), on Windows: PHASE 3
+#                                                         # (.github/workflows/nightly.yml), on Windows: PHASE 3
 #                                                         # drives the `cobol.exe` apphost, and the committed baseline was measured there
 set -u
-# ⛔ THE BATTERY RUNS COLD (kb/Work PB985; DESIGN-test-build-ci §3.12): the Conformance runner's compiled-program
+# ⛔ THE BATTERY RUNS COLD (DESIGN-test-build-ci §3.12): the Conformance runner's compiled-program
 # cache is for RE-GATES after a test-only fix; the comprehensive gate recompiles every program from scratch, so
 # it is never the cache that is being measured. `WISEOWL_COBOL_COMPILE_CACHE=on bash scripts/battery.sh` overrides.
 export WISEOWL_COBOL_COMPILE_CACHE="${WISEOWL_COBOL_COMPILE_CACHE:-off}"
@@ -56,7 +55,7 @@ note() { echo "$1" | tee -a "$SUMMARY"; }
 # that can see a WRONG CLAUSE NUMBER — the defect CLAUDE.md rule 1 exists for, which no test can ever fail on
 # (`// MOVE (§2023:14.9.24)` compiles perfectly; §2023:14.9.24 is MERGE). Baseline is ZERO findings for ALL THREE; each
 # has a `--self-test` proving its checks still fail on a real defect (every gate runs those through
-# scripts/self_tests.py, kb/Work PB2563). The first two need `specs/ISO_COBOL_2023.md`,
+# scripts/self_tests.py). The first two need `specs/ISO_COBOL_2023.md`,
 # which is TRACKED here, and REFUSE when it is absent, so a green is never green-by-absence; the third reads only
 # the tree it checks against and asserts its own population instead. The same four also gate CI's `audits` job
 # on every push.
@@ -76,11 +75,11 @@ DOCCIT=$?
 note "$(printf '%-16s %s' 'doc citations:' "$(grep -E '^⛔ [0-9]+ MISFILED' "$OUT/citations.log" | tail -1)")"
 [ "$DOCCIT" -eq 0 ] || { note "doc citations:   ⛔ misfiled — see $OUT/citations.log"; RC=1; }
 
-# ⛔ AND A THIRD, in the same leg for the same reason (kb/Work PB785). The two above check a citation of the
+# ⛔ AND A THIRD, in the same leg for the same reason (DESIGN-test-build-ci.md). The two above check a citation of the
 # STANDARD; this one checks a FROZEN evidence file's citation of the TREE — `docs/rearchitecture/evidence/*.json`
 # is an agent's recorded output, never edited to stay current (both audits above skip the directory by name), so
-# a claim the tree has since refuted cannot be repaired and must carry a `superseded_by` marker instead. One of
-# those files told PB712's implementer that a refuted grammar "must NOT be re-implemented". No submodule needed.
+# a claim the tree has since refuted cannot be repaired and must carry a `superseded_by` marker instead (a
+# stale frozen claim that a refuted grammar "must NOT be re-implemented" would mislead an implementer). No submodule needed.
 "$PY" scripts/spec/audit_evidence_supersession.py --check >> "$OUT/citations.log" 2>&1
 EVSUP=$?
 note "$(printf '%-16s %s' 'evidence:' "$(grep -E '^⛔ [0-9]+ UNMARKED' "$OUT/citations.log" | tail -1)")"
@@ -163,7 +162,7 @@ note "BUILD: ok"
 
 if [ "${SKIP_TESTS:-0}" != "1" ]; then
     el "=== PHASE 1: Conformance ∥ Unit ∥ RepoDrift ∥ Characterization (independent --no-build assemblies) ==="
-    # ⛔ SCRUBBED (kb/Work PB1718; DESIGN-test-build-ci §3.14.3): every run goes through `test_population.py
+    # ⛔ SCRUBBED (DESIGN-test-build-ci §3.14.3): every run goes through `test_population.py
     # scrubbed`, which drops the gate's leg handshake (WISEOWL_COBOL_GATE_*) and the MSBuild properties that filter a run
     # from the environment (VSTest*, RunSettingsFilePath) — a stray one would make this whole-assembly run a PART.
     # Every leg writes a TRX: at --verbosity quiet the console log carries only the verdict line,
@@ -184,12 +183,12 @@ if [ "${SKIP_TESTS:-0}" != "1" ]; then
     wait $P_UNIT; RC_UNIT=$?
     wait $P_DRIFT; RC_DRIFT=$?
     wait $P_CHAR; RC_CHAR=$?
-    # ⛔ A `Passed!` LINE IS NOT A POPULATION (kb/Work PB1718; DESIGN-test-build-ci §3.14.4). This phase used to accept
-    # any verdict line with exit 0, so a run that executed a THIRD of its assembly — a stray filter, a leg handshake
-    # left in the environment — read GREEN. Each assembly is now listed (`--list-tests`, scrubbed) and its trx's test
+    # ⛔ A `Passed!` LINE IS NOT A POPULATION (DESIGN-test-build-ci §3.14.4). This phase does not accept
+    # any verdict line with exit 0, because a run that executed a THIRD of its assembly — a stray filter, a leg handshake
+    # left in the environment — would read GREEN. Each assembly is listed (`--list-tests`, scrubbed) and its trx's test
     # definitions must equal that listing as a multiset: every discovered case ran exactly once. It is the ONE tool
     # CI's shard guard uses too (and the gate driver, DESIGN-test-build-ci.md §3.14.4); its `--self-test` fires every arm
-    # (scripts/self_test_arms.py holds the arms it must declare; kb/Work PB4395).
+    # (scripts/self_test_arms.py holds the arms it must declare).
     for leg in conformance unit repo-drift characterization; do
         case "$leg" in conformance) asm=Conformance ;; unit) asm=Unit ;; repo-drift) asm=RepoDrift ;;
             characterization) asm=Characterization ;; esac
@@ -204,7 +203,7 @@ if [ "${SKIP_TESTS:-0}" != "1" ]; then
         [ "$PRC" -eq 0 ] || RC=1
     done
     [ "$RC_CONF" -eq 0 ] && [ "$RC_UNIT" -eq 0 ] && [ "$RC_DRIFT" -eq 0 ] && [ "$RC_CHAR" -eq 0 ] || RC=1
-    # The five slowest tests of the four legs (DESIGN-test-build-ci §3.14.5, kb/Work PB1716), so the next long
+    # The five slowest tests of the four legs (DESIGN-test-build-ci §3.14.5), so the next long
     # pole is seen when it appears. A REPORT, never a wall-clock assertion: it never touches RC.
     note "slowest tests:"
     "$PY" scripts/profile-test-parallelism.py --slowest 5 \
@@ -214,8 +213,8 @@ fi
 if [ "${SKIP_GUARD:-0}" != "1" ]; then
     # ⛔ THE INSTRUMENT IS PROVED BEFORE IT IS BELIEVED (DESIGN-test-build-ci.md §3.10 corollary 3): guard-fast.sh runs its own self-tests
     # first (scripts/guard-verify.sh's evidence-rule witnesses and the compiler-identity watchdog among them) and is
-    # not ALL GREEN unless they are. Battery #43 spent a whole run — and hours of attribution — on a
-    # `DIFF — REGRESSION!` that meant "the harness could not compare" (kb/Work/PB473).
+    # not ALL GREEN unless they are. A `DIFF — REGRESSION!` that
+    # meant "the harness could not compare" would cost a whole run and hours of attribution.
     el "=== PHASE 2: guard-fast (rebuilds — never overlapped with phase 1) ==="
     bash scripts/guard-fast.sh > "$OUT/guard.log" 2>&1
     # ⛔ THE COMPILER IS PART OF THE VERDICT: the pattern requires the `(cobol)` tag, so a guard that

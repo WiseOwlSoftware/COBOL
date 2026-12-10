@@ -217,8 +217,8 @@ public sealed class CobolIntrinsicsDecTests
     }
 
     /// <summary>The drift half for this family: on the shared fixed-point domain the three SDIDI projections
-    /// are digit-identical, and there is no second (scaled-<c>Int128</c>) projection left to disagree with
-    ///: the arithmetic modes read ONE scan and cannot disagree about a conforming argument's
+    /// are digit-identical, and there is no second (scaled-<c>Int128</c>) projection left to disagree with:
+    /// the arithmetic modes read ONE scan and cannot disagree about a conforming argument's
     /// value.</summary>
     [Theory]
     [InlineData("12.5")]

@@ -182,7 +182,7 @@ def finding_kind(it: dict) -> str:
 
 def unrecorded_runs(history: dict, items: list[dict]) -> list[tuple[dict, str]]:
     """(run, note id) for every finding whose `source` names a fuzz run the history holds no night for (an aborted or
-    shortened run, kb/Work PB4010) and no night already lists: the testing found it, so the page counts it. Such a run has
+    shortened run) and no night already lists: the testing found it, so the page counts it. Such a run has
     no record, so it is found by the name the harness gives a run (`RUN_ID`), which states its date."""
     recorded = {n["run_id"] for n in history["nights"]}
     listed = {d for n in history["nights"] for d in n["defects"]}
@@ -627,7 +627,7 @@ def write_markdown(ctx: dict, artifact: str | None, root: pathlib.Path | None = 
     return out
 
 
-# ── keeping the Artifact and FUZZ-LEDGER.md in sync (owner 2026-10-28, kb/Work PB4010) ──────────────────────────────
+# ── keeping the Artifact and FUZZ-LEDGER.md in sync ──────────────────────────────
 # The two are ONE rendering: `write_ledger` draws both from one context and stamps both with the same LEDGER VERSION, a
 # digest of the content alone (the Markdown and its charts drawn with an empty stamp), so it names what the page shows,
 # never when it was drawn. The Artifact is published from main's FUZZ-LEDGER.md only: `mark-published` refuses a page
@@ -681,7 +681,7 @@ def default_page(coord_override: str | None = None) -> pathlib.Path:
 def resolve_main(repo: pathlib.Path = REPO) -> str | None:
     """The ONE commit id origin/main names right now, or None when there is no origin/main. Every read of main in one
     `status` (the key, the archive, the ledger text) goes by this id, never by the name: a fetch that lands between two
-    reads by name would pair one main's key with another main's content (kb/Work PB5939 review R1-2)."""
+    reads by name would pair one main's key with another main's content."""
     out = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "-q", f"{MAIN_REF}^{{commit}}"],
                          capture_output=True, text=True, encoding="utf-8")
     return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
@@ -755,7 +755,7 @@ def verify() -> dict:
 
 
 #: What `main_verdict` extracts from origin/main: everything the render reads, code included, so no working-tree file of
-#: the checkout running `status` (an edit, an untracked note, a stale script) reaches the answer (reviews R3-1 to R6-2).
+#: the checkout running `status` (an edit, an untracked note, a stale script) reaches the answer.
 MAIN_EXTRACT = ("scripts", "kb/Work", "conformance-suite/fuzz-history.json", "FUZZ-LEDGER.md")
 
 

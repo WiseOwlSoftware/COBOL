@@ -123,8 +123,8 @@ public static class ItemCategory
     /// </summary>
     public static GroupKinds GroupKindsOf(DataItem item)
     {
-        // ⛔ A level-66 THROUGH alias IS A GROUP ITEM, and it is the one group item with no subordinates
-        //. §2023:13.18.45.4 GR2: "When the THROUGH phrase is specified, data-name-1 defines an
+        // ⛔ A level-66 THROUGH alias IS A GROUP ITEM, and it is the one group item with no subordinates.
+        // §2023:13.18.45.4 GR2: "When the THROUGH phrase is specified, data-name-1 defines an
         // alphanumeric group item that includes all elementary items starting with data-name-2 …" — so the
         // answer is a CATEGORY fact, not the STRUCTURAL `IsGroupEntry` below (the entry rides Renames66 and carries
         // a composed alphanumeric PICTURE for its carrier). It is ALWAYS the alphanumeric kind: §2023:13.18.45.3

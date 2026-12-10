@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The gate's runs on disk and its locks: a second gate, the verdict reader, the key of a tree, re-derivation (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
+"""The gate's runs on disk and its locks: a second gate, the verdict reader, the key of a tree, re-derivation (DESIGN-orchestrator-loop.md section 16.2)."""
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 import concurrent.futures
 import datetime as dt
@@ -66,7 +66,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         first == "held" and o.verdict == BUSY and o.exit_code == EXIT_BUSY and f"pid {holder.pid}" in o.line
         and host2.slots_taken == 0 and not (d / "runs").exists()
         and read_verdict(o.line[len(VERDICT):]) == BUSY_READING, o.line)
-    old = "LEG 1 ONLY (batched gating, PB2515)"   # the line of a record a gate before PB4328 wrote
+    old = "LEG 1 ONLY (batched gating, PB2515)"   # the line of a record an older gate wrote
     expect("the one verdict reader: GREEN and an older gate's LEG 1 ONLY: GREEN pass; RED, RED/INCOMPLETE, LEG 1 ONLY: "
         "RED and BUILD FAILED are RED; NOT RUN (this driver's and a hand-run Linux gate's) is NOT RUN with its cause's class, never RED "
         "(kb/Work PB3526), and one naming no known cause is UNCLASSIFIED, BRANCH; a Linux gate's GREEN (legs ...) "
@@ -295,7 +295,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     rec_old = read_record(older_run)
     (older_run / VERDICT_FILE).write_text(json.dumps({**rec_old, "schema": SCHEMA_WHOLE - 1, "leg1_only": True}),
                                           encoding="utf-8", newline="\n")
-    remove_tree(d / "store")   # a gate before PB5218 recorded nothing in the store
+    remove_tree(d / "store")   # an older gate recorded nothing in the store
     after_old, ho = regate(d)
     expect("a GREEN a gate before PB4328 wrote (record schema below SCHEMA_WHOLE: it may be LEG 1 ONLY) never answers a "
         "re-gate of the same tree: the whole population runs",
@@ -315,8 +315,8 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         f"{after_edit.line} | {rebased.line}")
     d = root / "moved-inert"
     d.mkdir()
-    # The tree moves WHILE the gate runs by a path only Unit reads (kb/Work PB4333: a plan file committed mid-gate moved
-    # golden-2002-8's tree, and run 000002 recorded no pass, so the next gate re-ran every target).
+    # The tree moves WHILE the gate runs by a path only Unit reads (a plan file committed mid-gate moves
+    # a golden's tree, so the run records no pass and the next gate re-runs every target).
     moved, hm = regate(d, trees=["tree-1", "tree-moved"],
                        keys={"tree-moved": {"Conformance": "tree-1", "Characterization": "tree-1", "RepoDrift": "tree-1"}})
     next_gate, hn = regate(d, trees=["tree-moved"],

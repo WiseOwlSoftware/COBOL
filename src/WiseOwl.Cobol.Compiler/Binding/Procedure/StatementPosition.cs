@@ -10,16 +10,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE SEQUENCE AXIS OF A PLACEMENT RULE — where a statement stands among the statements written beside it
-///. <see cref="EnclosingContext"/> answers "what is this statement INSIDE?" (source element,
+/// ⛔ THE SEQUENCE AXIS OF A PLACEMENT RULE — where a statement stands among the statements written beside it.
+/// <see cref="EnclosingContext"/> answers "what is this statement INSIDE?" (source element,
 /// PERFORM, WHEN phrase, declarative); it cannot answer the question a second family of rules asks: which
 /// SEQUENCE of statements is this one in, and where? ISO states three rules over that axis — §2023:14.9.14.3 SR1
 /// (a bare EXIT is a sentence by itself, the only sentence in its paragraph), §2023:14.9.17.3 SR2 (a Format 1 GO TO is
 /// the last statement of its consecutive sequence of imperative statements) and §2023:14.9.42.3 SR1 (STOP is the last
 /// statement of its block) — and each was accepted silently, because the binder had no place to ask.
 ///
-/// <para><b>A sequence of statements and a consecutive sequence of IMPERATIVE statements are different things</b>
-///. §2023:14.5.1: "Any statement with a conditional phrase that is not terminated by its explicit scope
+/// <para><b>A sequence of statements and a consecutive sequence of IMPERATIVE statements are different things</b>.
+/// §2023:14.5.1: "Any statement with a conditional phrase that is not terminated by its explicit scope
 /// terminator is a conditional statement", so a sentence or phrase may end in a conditional statement (an IF or an
 /// EVALUATE without its END-, an ADD with ON SIZE ERROR and no END-ADD), and that statement is not part of the
 /// imperative run before it. §2023:14.9.17.3 SR2 is stated over the imperative run, so its predicate is

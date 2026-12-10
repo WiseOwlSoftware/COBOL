@@ -8,12 +8,12 @@ words and stems measured from one printed figure (folio and band named on the ca
 and compares the drawing with the one verified against the printed page. A layout change that moves any of these
 figures fails here without the PDF; `sweep_figures.py --check` remains the whole-standard net where the PDF is.
 
-THE SHAPES (FIGURE-STYLE.md, "Layout rules, for the generator"; kb/Work PB3530):
+THE SHAPES (FIGURE-STYLE.md, "Layout rules, for the generator"):
   SIBLING_BRACE_BESIDE_A_TALLER_ONE          — §2023:13.18.35.2 Format 1: `LINE NUMBER IS` / `LINES ARE` are alternatives
                                                of the three-way brace beside a taller one, never labels to snap.
   HELD_WORD_CLUSTERED_ACROSS_ITS_HOOK        — `FOR ALPHANUMERIC` clusters with `CODE-SET` onto a row whose average
                                                lies above its own brace's hook; the WHOLE row moves inside, so
-                                               `CODE-SET` stays on the point row it labels (review R1-1).
+                                               `CODE-SET` stays on the point row it labels.
   NEXT_LINE_BESIDE_A_TALLER_BRACE            — `THROUGH`, 3.9 pt below `identifier-3` and within the row width, is
                                                the next printed line: the step ends the row (LINE_GAP).
   NEXT_LINE_AT_THE_NARROWEST_GAP             — the `…` 3.6 pt below `object-class-name-1`, the narrowest step
@@ -25,14 +25,14 @@ THE SHAPES (FIGURE-STYLE.md, "Layout rules, for the generator"; kb/Work PB3530):
   CHOICE_BARS_BESIDE_A_TALLER_BRACE          — WRITE's `{ | BEFORE / AFTER | }` bars stop at the last row they hold.
   LABEL_ON_ITS_OWN_POINT_ROW                 — ACCEPT Format 3's `LINE NUMBER` stays on its own brace's point row.
   ONE_ROW_BOXES                              — a 1985 level-2 box one row tall is `║ … ║`, in its own column beside
-                                               the typed bracket it encloses (FIGURE-STYLE.md rule 9; kb/Work PB4849).
+                                               the typed bracket it encloses (FIGURE-STYLE.md rule 9).
   BOX_AROUND_A_BRACE_GROUP                   — a box several rows tall is `╔ ║ ╚` / `╗ ║ ╝`, holding every row
                                                of the brace it encloses.
   TWO_ROW_BOX_ADDS_NO_ROW                    — a box two printed lines tall is no group: no spacer row between them.
   CONTINUATION_KEEPS_ITS_INDENT              — §2002:13.3.5.1: `[ DEPENDING ON data-name-1 ]` continues `IS VARYING …`
                                                4 characters in; drawn flush it read as a fourth alternative.
   LINE_REJOINED_BESIDE_A_BRACKET             — §2002:14.8.43.1: `file-name-1`, 1.4 pt below `UNLOCK`, stays on its
-                                               line rather than a row of its own under it (rejoin_lines, PB5332).
+                                               line rather than a row of its own under it (rejoin_lines).
   ELLIPSIS_REJOINED_TO_ITS_LINE              — §2002:A.1.1: the outer bracket's `…` stays level with the line it
                                                repeats, not lifted to the inner bracket's first alternative.
 """
@@ -516,7 +516,7 @@ FIGURES = {
             '                                     └   ╰ OMITTED                 ╯     ┘',
         ],
     ),
-    # 1985 PDF page 389 (VII-15, I-O-CONTROL), band y 295-340, measured from the scan (figure_raster; kb/Work PB4849)
+    # 1985 PDF page 389 (VII-15, I-O-CONTROL), band y 295-340, measured from the scan (figure_raster)
     'ONE_ROW_BOXES': (
         [
             ('[', 91.3, 93.6, 302.4, False),
@@ -594,7 +594,7 @@ FIGURES = {
         ],
     ),
     # PLANTED: a level-2 box exactly two printed lines tall around plain words. A box is no group (FIGURE-STYLE.md
-    # rule 9), so the two-row spacer that a two-row bracket earns is not inserted (kb/Work PB4849 review R1-1).
+    # rule 9), so the two-row spacer that a two-row bracket earns is not inserted (FIGURE-STYLE.md rule 9).
     'TWO_ROW_BOX_ADDS_NO_ROW': (
         [
             ('MOVE', 72.0, 100.0, 300.0, True),
@@ -755,7 +755,7 @@ def unit_failures():
     got = sorted((xo, xc) for xo, xc, *_ in R.enclosures(siblings, []))
     if got != [(0, 30), (40, 70)]:
         fails.append(f"enclosures: sibling braces paired as {got}, want [(0, 30), (40, 70)]")
-    # A brace's two pieces are one shape (kb/Work PB4849, 1985 PDF pages 407, 426, 559, 602): measured a row apart,
+    # A brace's two pieces are one shape (1985 PDF pages 407, 426, 559, 602): measured a row apart,
     # they get one span and one point row, the labelled one; a sibling pair keeps its own; an agreeing pair keeps its point.
     def span(x, r0, r1, side, mids):
         t, m, b = ("ì", "í", "î") if side == "L" else ("ü", "ý", "þ")
@@ -792,7 +792,7 @@ def unit_failures():
         fails.append(f"enclosures: nested braces paired as (x, family, low) {got}, want [(0, brace, 60), (10, brace, 45)]")
 
     # A row keeps its words together: a held word below its hook moves the WHOLE row inside, and the word beside
-    # the enclosure goes with it (review R1-1: `CODE-SET` was torn off the row of `FOR ALPHANUMERIC`).
+    # the enclosure goes with it (`CODE-SET` is not torn off the row of `FOR ALPHANUMERIC`).
     words = [{"text": "beside", "x0": 0, "y0": 100.0}, {"text": "held", "x0": 30, "y0": 103.9}]
     encl = [R.Enclosure(20, 60, 103.0, None, (None, None), "brace", 120.0)]
     rowof = R.place_rows(R.cluster([100.0, 103.9], 4.0), words, encl)
@@ -829,7 +829,7 @@ def unit_failures():
         fails.append(f"GLYPH_PIECES: a brace of Adobe private-use pieces drew as {adobe}")
 
     # A fused hook is re-measured against the raw run NEAREST in y: OCCURS Formats 1, 2 and 4 print `}KEY` at one x
-    # (2014 PDF page 370), and the first run gave Format 2's `KEY` Format 1's height (kb/Work PB5331, claim p370-1).
+    # (2014 PDF page 370), so Format 2's `KEY` must not take Format 1's height.
     class RawPage:
         def __init__(self, runs):
             self.runs = runs
@@ -870,7 +870,7 @@ class _Page:
 
 
 def pb5332_failures():
-    """The figure mechanisms kb/Work PB5332 fixed, each on planted input (no PDF is read)."""
+    """The figure mechanisms of the 2002/2014 integration, each on planted input (no PDF is read)."""
     import figure_extract
     import figure_geometry
     from spec_headings import INTRODUCES_FORMAT

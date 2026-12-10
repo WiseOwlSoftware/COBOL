@@ -92,24 +92,24 @@ transcription.write_text("# SECTION I: X\n", encoding="utf-8", newline="\n")
 land("the 1985 transcription")
 check("a commit to the 1985 transcription makes it owed", run("owed")["state"], "owed")
 run("mark-published")
-# ... and the fix lane's population is no longer on the page (the 2023-only WHAT REMAINS block was removed)
+# ... and the fix lane's population is not on the page (the 2023-only WHAT REMAINS block is gone)
 (REPO / ".agent-fleet.json").write_text('{"kind": "defect"}', encoding="utf-8", newline="\n")
 land("the fix lane's population")
 check("a commit to .agent-fleet.json no longer makes it owed", run("owed")["state"], "current")
-# the held architecture review's evidence is no longer on the page: its folders are not inputs
+# the held architecture review's evidence is not on the page: its folders are not inputs
 (REPO / "docs" / "rearchitecture" / "evidence" / "arch-census").mkdir(parents=True)
 (REPO / "docs" / "rearchitecture" / "evidence" / "arch-census" / "x.json").write_text("{}", encoding="utf-8", newline="\n")
 land("a census record")
 check("a census record no longer makes it owed", run("owed")["state"], "current")
 
-# kb/Work PB2987: a landing pushed from ANOTHER clone (a lander's worktree) while the checkout stays behind
+# A landing pushed from ANOTHER clone (a lander's worktree) while the checkout stays behind
 lander = ScratchRepo.clone(ORIGIN, LANDER)
 (LANDER / "kb" / "Work" / "PB2.md").write_text("landed elsewhere", encoding="utf-8", newline="\n")
 land("a train landed from a lander's worktree", at=lander)
 shared = scratch.git("rev-parse", "origin/main").strip()
 s = run("owed")
 check("a landing pushed from another clone is owed (main's stamp, fetched)", s["state"], "owed")
-# kb/Work PB6580: the fetch writes only its own ref, so it never races the landing driver's lane ticks on the shared one
+# The fetch writes only its own ref, so it never races the landing driver's lane ticks on the shared one
 check("the fetch leaves the shared remote-tracking ref alone and reads its own",
       (scratch.git("rev-parse", "origin/main").strip() == shared, s["main_ref"]), (True, "refs/ledger-state/origin/main"))
 check("the stale checkout is named", (s["checkout_current"], s["checkout_stamp"] == s["published_stamp"]), (False, True))

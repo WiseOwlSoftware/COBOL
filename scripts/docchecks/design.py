@@ -23,7 +23,7 @@ ROUTES_PATH = "tests/doc-facts/untyped-host-routes.json"
 RUNTIME_API = "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"
 DATA_MODEL = "docs/DATA_MODEL_DESIGN.md"
 BINDER_DESIGN = "docs/rearchitecture/DESIGN-binder-bound-tree.md"
-#: kb/Work PB3697: which stores convert a boolean item's characters (determination D-B5, PB3666) and which content no
+#: Which stores convert a boolean item's characters (determination D-B5) and which content no
 #: store can reach (§2023:14.6.13.2 GR1) is ONE text, carried word for word by these three places. A fourth bypass is added to
 #: all three or to none.
 BOOLEAN_STORE_DETERMINATION = (

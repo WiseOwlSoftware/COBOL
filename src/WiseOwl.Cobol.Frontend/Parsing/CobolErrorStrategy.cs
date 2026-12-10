@@ -620,8 +620,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         var input = (ITokenStream)recognizer.InputStream;
         // The terminator of a statement the recovery left is that statement's own: the statement is complete with it, as
-        // if its rule had matched it, so the error condition ends and the parse goes on with the token after it
-        //. Resynchronizing on from there swallowed a stray terminator written directly after it.
+        // if its rule had matched it, so the error condition ends and the parse goes on with the token after it.
+        // Resynchronizing on from there swallowed a stray terminator written directly after it.
         if (input.LT(1).TokenIndex == _ledger.SuppressedTerminator)
         {
             _ledger.ForgetSuppressedTerminator();
@@ -825,8 +825,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                && atn.NextTokens(atn.ruleToStopState[recognizer.Context.RuleIndex], recognizer.Context).Contains(current.Type);
     }
 
-    /// <summary>⛔ A RESERVED WORD IS REFUSED WHERE THE CLOSED FORMAT'S LIST STANDS, NOT WHERE THE PARSE GIVES UP
-    ///. ANTLR synchronizes at every subrule and loop iteration, and at a clause list that may END
+    /// <summary>⛔ A RESERVED WORD IS REFUSED WHERE THE CLOSED FORMAT'S LIST STANDS, NOT WHERE THE PARSE GIVES UP.
+    /// ANTLR synchronizes at every subrule and loop iteration, and at a clause list that may END
     /// (<c>dataDescriptionClause*</c>, <c>sortMergeDescriptionClause+</c>, a paragraph's entry loop) the base
     /// <see cref="DefaultErrorStrategy.Sync"/> lets a token it cannot place pass, because the rule's follow might take
     /// it: the list is exited, and the error surfaces later at the entry's period (<c>SD SF RECORD 80 EXTERNAL.</c>) or
@@ -1144,8 +1144,8 @@ internal static class ParseErrorDiagnoses
     // reverse-signature recogniser is gone (residue migration complete, DESIGN-version-conformance-pipeline.md).
     // ⛔ The word is reserved for that extension (ISO §2023:4.2.10 GR3, docs/CONFORMANCE.md D-RW1), so it surfaces here as a
     // vendor statement AND as a user-defined word the program tried to declare or name (`01 JSON`, `MOVE A TO JSON`, a
-    // >>COBOL-WORDS synonym `JS` of it): the sentence says which reservation refuses it, and the synonym as written
-    //.
+    // >>COBOL-WORDS synonym `JS` of it): the sentence says which reservation refuses it, and the synonym as written.
+    //
     private static void ExtensionReservedWord(Fault fault, List<DiagnosticHint> hints)
     {
         var recognizer = fault.Recognizer;
@@ -1215,8 +1215,8 @@ internal static class ParseErrorDiagnoses
             // A body that is present says the phrase is misplaced only where no parse can take the phrase here: when the
             // construct the prediction closed takes it, and its parse dies later (`WHEN OTHER IF LENGTH OF X`), the
             // phrase is in place and the fault is where that parse dies (kb/Work PB3832; OffendingPosition.Carried).
-            // ⛔ And only where the construct the phrase stands in makes it a repeat or puts it before every WHEN group
-            //: after a WHEN group and before any WHEN OTHER the phrase is in its place, and the fault is
+            // ⛔ And only where the construct the phrase stands in makes it a repeat or puts it before every WHEN group:
+            // after a WHEN group and before any WHEN OTHER the phrase is in its place, and the fault is
             // before it: a statement missing its operand (`WHEN A = 2 DISPLAY WHEN OTHER …`), or the WHEN group's own
             // statement. A parse that took the WHEN as the group's next selection phrase and died at the OTHER (`WHEN 1
             // WHEN OTHER …`) did so because the group has no statement yet, its required imperative-statement-1.
@@ -1685,8 +1685,8 @@ internal static class ParseErrorDiagnoses
         bool refusedWord = predictionFailedAt && token.Type == CobolLexer.IDENTIFIER;
         if (!(refusedWord || CobolKeywordTokens.IsReservedWord(token) || IsLiteral(token)))
             return null;
-        // ⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE, NOT A CLAUSE IT DOES NOT PRINT
-        //: `01 MOVE PIC X.` writes MOVE where §2023:13.16.3 SR4 puts the entry-name, so the fault is §2023:8.3.2.1
+        // ⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE, NOT A CLAUSE IT DOES NOT PRINT:
+        // `01 MOVE PIC X.` writes MOVE where §2023:13.16.3 SR4 puts the entry-name, so the fault is §2023:8.3.2.1
         // 1)'s (the reserved-word report, or the extension word's own hint) and "not a clause of the data description
         // entry" would send the reader to the wrong rule.
         if (!refusedWord && at.EntryNameIsDue && recognizer is CobolParserCoreBase parser && parser.ReservedAsAName(token)) return null;
@@ -1703,8 +1703,8 @@ internal static class ParseErrorDiagnoses
         // parse error never reaches) would name it. The missing period is then the report's second reading, the recovery's.
         if (at.ResidueRun is { } run && ClosedFormats.Of(run.Parent?.GetType()) is { } runFormat && !at.RunIsTheHeadersName(run))
             return new Residue(runFormat, run.RuleIndex);
-        // ⛔ A SECTION OR DIVISION HEADER WRITTEN WHERE A CLAUSE LIST STANDS IS A STRUCTURE FAULT, WHATEVER ITS FIRST WORD
-        //: "'SECTION' is not a clause ... for 'MAIN'" reads the header's two words as a name and a clause.
+        // ⛔ A SECTION OR DIVISION HEADER WRITTEN WHERE A CLAUSE LIST STANDS IS A STRUCTURE FAULT, WHATEVER ITS FIRST WORD:
+        // "'SECTION' is not a clause ... for 'MAIN'" reads the header's two words as a name and a clause.
         // A foreign run that BEGINS BEFORE the header's opening word is named above all the same: the header
         // merely ended it, and PB4301 refuses a run whatever ended it.
         if (at.WritesAHeader) return null;

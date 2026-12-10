@@ -131,8 +131,8 @@ public static class AcceptSource
 
     /// <summary>The Format 1 device transfer into a FLOATING-POINT receiver (COMP-1 / COMP-2 / FLOAT-*) — the
     /// ISO §2023:14.9.1.4 GR1 conversion ("Any conversion of data required between the device and the data item
-    /// referenced by identifier-1 is defined by the implementor"), documented as CONFORMANCE.md §7 DOC-A.1-1
-    ///. A float item has no character positions to size a window by (§2023:13.16.3 SR8 — the PICTURE clause
+    /// referenced by identifier-1 is defined by the implementor"), documented as CONFORMANCE.md §7 DOC-A.1-1.
+    /// A float item has no character positions to size a window by (§2023:13.16.3 SR8 — the PICTURE clause
     /// shall not be specified for a float-short / float-long / float-extended item), so the transfer is EXACTLY ONE record (GR2 — DOC-A.1-5, <see cref="RecordSize"/>), and its
     /// characters are read as the INVERSE of the DISPLAY conversion (DOC-A.1-56 — the invariant-culture
     /// shortest-round-trip image), which is the §2023:15.69 NUMVAL-F argument format: optional sign, digits with an

@@ -282,8 +282,8 @@ public sealed class SendingValueOnceDriftTests
         Assert.Equal("SAME", stdout.Replace("\r\n", "\n").TrimEnd('\n'));
     }
 
-    /// <summary>⛔ THE INTERMEDIATE MUST BE ABLE TO HOLD WHAT IT IS THERE TO PRESERVE, IN EVERY ALPHABET
-    ///. §2023:14.9.25.4 GR1's equivalence is a RESULT equivalence — <c>MOVE a (b) TO temp / MOVE temp
+    /// <summary>⛔ THE INTERMEDIATE MUST BE ABLE TO HOLD WHAT IT IS THERE TO PRESERVE, IN EVERY ALPHABET.
+    /// §2023:14.9.25.4 GR1's equivalence is a RESULT equivalence — <c>MOVE a (b) TO temp / MOVE temp
     /// TO b</c> owes what <c>MOVE a (b) TO b</c> owes — so the one-receiver form (no intermediate) and the
     /// two-receiver form (an intermediate) must agree for EVERY usage a reference-modified sender can have. The
     /// capacity is counted in §2023:8.4.3.3.4 GR5a)'s positions ("If the usage of identifier-1 is bit, positions used

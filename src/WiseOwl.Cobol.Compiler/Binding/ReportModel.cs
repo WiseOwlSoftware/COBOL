@@ -622,8 +622,8 @@ public sealed record ReportRepetitionGuard(ReportOccursSpec Spec, int Ordinal);
 /// under it, so a group entry's counter exists and a subordinate entry can name it (§2023:13.18.64.3 SR2: "This
 /// definition of data-name-1 may be referenced only within the current entry or a subordinate entry"; SR3 lets a
 /// subordinate entry's FROM and BY name it too). One instance is made per WRITTEN entry per enclosing repetition,
-/// because GR3's "first occurrence" restarts with every occurrence of an enclosing repeating entry
-///: its occurrences are the repetitions of the declaring entry within ONE enclosing occurrence.
+/// because GR3's "first occurrence" restarts with every occurrence of an enclosing repeating entry:
+/// its occurrences are the repetitions of the declaring entry within ONE enclosing occurrence.
 /// <para>The counter name, the FROM/BY expressions as captured parse contexts (bound to <see cref="From"/>/
 /// <see cref="By"/> in the procedure phase through the ONE expression binder, with <see cref="Enclosing"/> and
 /// <see cref="Group"/> in scope; null = the GR3 default 1).</para></summary>

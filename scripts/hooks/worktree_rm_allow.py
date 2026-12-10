@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""PreToolUse (Bash | PowerShell): GRANT `git rm -r` inside a git worktree under `.claude/worktrees/` (owner decision
-2026-10-07, kb/Work PB2142: "A scoped permission rule allows git rm -r under .claude/worktrees/").
+"""PreToolUse (Bash | PowerShell): GRANT `git rm -r` inside a git worktree under `.claude/worktrees/` (the permission rule
+: "A scoped permission rule allows git rm -r under .claude/worktrees/").
 
 REGISTERED ONLY FOR A CALL THAT RUNS `git … rm` (`.claude/settings.json`: `"if": "Bash(git *rm *)"` and
 `"PowerShell(git *rm *)"`; the harness checks each subcommand of a compound line against it, and runs the hook anyway
@@ -15,7 +15,7 @@ unscoped command and wrongly for a worktree branch, where every removal is one c
 returns `permissionDecision: allow` — which the harness honours ahead of the classifier — ONLY when all of these hold:
 
   1. the call is ONE `git rm` command: an optional location change joined by `&&` (`cd <dir> &&`, `pushd <dir> &&`,
-     PowerShell `Set-Location <dir> &&`; read by the shared parser `shell_location.py`, kb/Work PB2599), then
+     PowerShell `Set-Location <dir> &&`; read by the shared parser `shell_location.py`), then
      `git [-C <dir>] rm <options> <paths>`, and nothing else (no `;`, `&&`, `||`, `|` after it, no subshell or `-c`
      payload: an allow covers the whole tool call, so a chain is never allowed here; `;` after a location change is
      refused too, because a failed change would leave the removal running in the original directory), and with no
@@ -36,7 +36,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import shell_location  # noqa: E402  (the one parser of a command's location changes, kb/Work PB2599)
+import shell_location  # noqa: E402  (the one parser of a command's location changes)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -69,7 +69,7 @@ def decide(command: str, cwd: str, shell: str = shell_location.BASH) -> str | No
         return None
     steps = shell_location.steps(command, _norm(cwd), shell)
     # exactly one top-level command, or one location change `&&` the git command; `is_absolute` answers for EITHER
-    # platform (on Linux `E:/elsewhere` read as relative and a `-C` target outside the worktree was allowed, 2026-10-07)
+    # platform (on Linux `E:/elsewhere` read as relative and a `-C` target outside the worktree would be allowed)
     if any(s.depth for s in steps) or not steps or steps[-1].sep:
         return None
     if len(steps) == 2 and steps[0].location and steps[0].sep == "&&":
@@ -82,7 +82,7 @@ def decide(command: str, cwd: str, shell: str = shell_location.BASH) -> str | No
     # reads before git sees its argv, and an allow covers the whole call: none is ever covered (train 1039b review).
     if step.cwd is None or step.heredocs or any(ch in step.text for ch in ("$", "`", "<", ">")):
         return None
-    # git's argv is the shared parser's words of the step (kb/Work PB3198: one model of the command line, never a second
+    # git's argv is the shared parser's words of the step (one model of the command line, never a second
     # splitter): quotes removed as the shell removes them, so the paths judged are the paths git receives.
     # Its git invocation is `git_calls`' reading (the same one every guard rule reads): the step must BE that call, and
     # its only global options `-C <dir>` (any other, `-c`, `--git-dir`, `--work-tree`, changes what `rm` acts on).

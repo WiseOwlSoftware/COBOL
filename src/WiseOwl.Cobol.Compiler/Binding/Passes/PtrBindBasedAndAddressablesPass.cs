@@ -39,8 +39,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     {
         foreach (var root in binder.State.Forest.Roots.Where(r => r.IsBased))
         {
-            // A rejected class keeps its RejectReason — and the rejection is a BIND-TIME diagnostic now
-            //: the bare continue left BasedPointerField null and every ALLOCATE/ADDRESS
+            // A rejected class keeps its RejectReason — and the rejection is a BIND-TIME diagnostic now:
+            // the bare continue left BasedPointerField null and every ALLOCATE/ADDRESS
             // reference crashed at RUN time on a program that compiled clean, while the EXTERNAL twin
             // (CallMakeExternal) always diagnosed the identical failure at bind — the two-arm shape. What the
             // shared byte cell still cannot carry is a national or pointer-class leaf; every numeric byte form

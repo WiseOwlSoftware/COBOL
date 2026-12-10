@@ -2,10 +2,10 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (ledger), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: the owed ledger publish is announced and posted to the running account's mailbox once per stamp, and a
-# landing pushed from ANOTHER clone while the supervisor's checkout stays behind is announced (kb/Work PB2987: the stamp
+# landing pushed from ANOTHER clone while the supervisor's checkout stays behind is announced (the stamp
 # is main's, fetched). The repository is a scratch clone of a scratch bare origin, never this machine's real one.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_ledger.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_ledger.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
@@ -30,7 +30,7 @@ G clone -q $Origin $Lander
 # (and says nothing once the current stamp is marked published)
 $r = Run-Orch 'ledgerowed' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0', '-RepoDir', $LedgerRepo)
 Check 'an owed ledger publish is announced after a unit' ($r.out -match 'LEDGER PUBLISH OWED') $true
-# ... and posted to the mailbox of the account running the loop (kb/Work PB2482, PB6094: `send --to account`), as a
+# ... and posted to the mailbox of the account running the loop (`send --to account`), as a
 # well-formed `publish` from the loop, and nothing in the other lane's inbox
 $lane = & python -c "import sys, pathlib; sys.path[:0] = [sys.argv[1], sys.argv[2]]; import mailbox; print(mailbox.account_lane(pathlib.Path(sys.argv[3])))" (Split-Path (Split-Path $Orch)) (Split-Path $Orch) $r.coord
 $other = if ($lane -eq 'operator') { 'mythos' } else { 'operator' }
@@ -46,11 +46,11 @@ Check 'a second owed unit adds no second message for the same stamp' @(Get-Child
 $r = Run-Orch 'ledgercurrent' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0', '-RepoDir', $LedgerRepo) {
     param($c) & python (Join-Path (Split-Path $Orch) 'ledger_state.py') mark-published --repo $LedgerRepo --coord $c --url 'https://claude.ai/artifact/test' | Out-Null }
 Check 'a published ledger is not announced again' ($r.out -match 'LEDGER PUBLISH OWED') $false
-# kb/Work PB2987: train 1056 landed from a lander's worktree, the supervisor's checkout stayed behind, and no publish was
+# A landing from a lander's worktree leaves the supervisor's checkout behind, and no publish would be
 # announced. A landing pushed from another clone is owed at the next unit, and the line names the stale checkout.
 Land $Lander 'kb/Work/PB2.md' (Note 'PB2' 'landed elsewhere')
-# kb/Work PB4046 review R3-1: a fetch that fails (here a held lock on the ref ledger_state.py fetches into, its own since
-# kb/Work PB6580, so only another ledger check could hold it) reads main's stamp from the stale ref, "current" although a
+# A fetch that fails (here a held lock on the ref ledger_state.py fetches into, its own,
+# so only another ledger check could hold it) reads main's stamp from the stale ref, "current" although a
 # landing is owed: the supervisor says the failed fetch, never a silent "current".
 $lock = Join-Path $LedgerRepo '.git/refs/ledger-state/origin/main.lock'
 New-Item -ItemType Directory -Force -Path (Split-Path $lock) | Out-Null

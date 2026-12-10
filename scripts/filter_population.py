@@ -5,14 +5,13 @@
 `test_leg_report.py` already refuses a leg that prints no `Passed!`/`Failed!` verdict line — the guard added
 after the `--filter "~X|~Y"` lesson (a term without a property matches NOTHING and exits 0). That guard is
 WHOLE-FILTER: it fires only when EVERY term is dead. One dead term OR'd among live ones still selects the
-others, still prints a verdict line, and is never named. PB691's gate ran
+others, still prints a verdict line, and is never named. A gate that runs
 
     FullyQualifiedName~CorpusManifest|FullyQualifiedName~SpecTraceabilityInventory
 
-against the Conformance assembly on every run and reported `Passed! … 1640` every time; the test with that name
-is `SpecTraceabilityInventoryDriftTests`, which lives in Unit — the assembly that gate ran UNFILTERED. Its
-implementer, its finisher and everyone who copied that filter forward believed the inventory drift test had gone
-through the gate's filter. Nothing had.
+against the Conformance assembly reports `Passed! … 1640` every time; the test with that name
+is `SpecTraceabilityInventoryDriftTests`, which lives in Unit — the assembly that gate runs UNFILTERED. Anyone who
+copies that filter forward believes the inventory drift test goes through the gate's filter. Nothing does.
 
 A gate filter is a CLAIM about which tests ran, so the population assertion belongs per (term, assembly), not
 per invocation: `feedback_verdict_evidence_invariant` ("a run must assert its population") and
@@ -24,9 +23,9 @@ TWO OUTCOMES, because the two failures do different harm and a guard that cries 
   DEAD  the name matches nothing in ANY assembly the invocation runs — a typo or a renamed test. The subject
         the filter claims to cover was never tested by anything. ⛔ The gate does not run.
   INERT the name matches no test in the FILTERED assembly but does match in one the invocation runs WITHOUT
-        the filter, so the term selected nothing and could not have. This is PB691 exactly. Those tests DID
+        the filter, so the term selected nothing and could not have. Those tests DID
         run, so the gate proceeds — but the term is named, and the caller stamps the verdict line, because
-        the harm in PB691 was a verdict line that read clean while a false claim travelled with it.
+        the harm is a verdict line that read clean while a false claim travelled with it.
 
 ⛔ VSTEST OWNS ITS OWN FILTER LANGUAGE AND THIS SCRIPT DOES NOT RE-IMPLEMENT IT. Each term is handed back to
 `dotnet test --list-tests --filter <term>` and vstest answers. Modelling the terms in Python against the
@@ -65,14 +64,13 @@ a failed discovery with a build, because a caller that believes it built must he
   exit 3  ⛔ INERT FILTER TERM(S) — the caller may run the gate and must stamp its verdict line
 
 `--self-test` proves every arm FIRES before the guard is trusted (`feedback_prove_the_watchdog_fails`): the live
-arm, the dead arm, the mixed `live|dead` filter that is PB708 itself (the shape the whole-filter guard passes),
+arm, the dead arm, the mixed `live|dead` filter that is the one-dead-term case (the shape the whole-filter guard passes),
 the dead-negative arm, the INERT arm built from a name that really is Unit-only, and the exit-2 arm that must
 not masquerade as a finding. Every name it uses is DERIVED from what the assemblies discover, so the self-test
 cannot rot into asserting against a term that stopped existing. Its offline cases feed `check` vstest's failure
 shapes through the one discovery seam (`Runner`), so each refusal is proven without a build. A discovery that
 observed nothing (either derivation listing, or a case vstest answered against its own listing) is `SELF-TEST
-CANNOT RUN`, exit 2, naming the project and vstest's answer: never DEAD, never "every class also exists"
-(kb/Work PB6602).
+CANNOT RUN`, exit 2, naming the project and vstest's answer: never DEAD, never "every class also exists".
 """
 
 from __future__ import annotations
@@ -399,7 +397,7 @@ def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
     try:
         here = classes_of(filtered, allow_build, run)
         # The INERT arm needs a class that really is in the UNFILTERED assembly and really is not in the filtered
-        # one — PB691's shape, derived rather than hand-named.
+        # one — the inert shape, derived rather than hand-named.
         there = classes_of(unfiltered, allow_build, run)
     except DiscoveryFailed as e:
         print(f"⚠ SELF-TEST CANNOT RUN — {e}")
@@ -412,7 +410,7 @@ def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
     cases = [
         ("a live term is silent", f"{fq}~{live}", [filtered], [unfiltered], RC_OK, ""),
         ("a dead term is named", f"{fq}~{ghost}", [filtered], [unfiltered], RC_DEAD, DEAD),
-        # ⛔ THE PB708 CASE: one dead term OR'd among live ones. The whole-filter NO-VERDICT-LINE guard passes
+        # ⛔ THE ONE-DEAD-TERM CASE: one dead term OR'd among live ones. The whole-filter NO-VERDICT-LINE guard passes
         # this filter — it selects the live term's tests and prints `Passed!`.
         ("a dead term OR'd among live ones is named", f"{fq}~{live}|{fq}~{ghost}",
          [filtered], [unfiltered], RC_DEAD, DEAD),
@@ -424,7 +422,7 @@ def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
          ["tests/WiseOwl.Cobol.Tests.NoSuchProject_PB708"], [], RC_ERROR, ""),
     ]
     if elsewhere:
-        # ⛔ PB691 ITSELF: a term whose tests live only in the assembly this invocation runs unfiltered.
+        # ⛔ THE INERT CASE: a term whose tests live only in the assembly this invocation runs unfiltered.
         cases.insert(4, (f"a term only in {assembly_name(unfiltered)} is named INERT",
                          f"{fq}~{live}|{fq}~{elsewhere}", [filtered], [unfiltered], RC_INERT, INERT))
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""toolchain.py — THE READER OF THE ONE TOOLCHAIN MANIFEST, toolchain.env (kb/Work PB4007; DESIGN-test-build-ci.md §1.4).
+"""toolchain.py — THE READER OF THE ONE TOOLCHAIN MANIFEST, toolchain.env (DESIGN-test-build-ci.md §1.4).
 
     python scripts/toolchain.py versions                 # every tool and the version the manifest names
     python scripts/toolchain.py check --scope ci|image|gate|host  # does each tool on PATH report the manifest's version?
@@ -8,15 +8,15 @@
     python scripts/toolchain.py ci-installs              # the tools setup-toolchain installs with install-tool.sh
     python scripts/toolchain.py --self-test
 
-The owner, 2026-10-28: "CI tooling should match local tooling versions - always", then "CI and local should always be
+The owner's rule: "CI tooling should match local tooling versions - always", then "CI and local should always be
 using the latest version". `check` is the IDENTICAL half: CI's setup-toolchain action runs it with `--scope ci` after it
 installs, the gate runs it with `--scope gate` before anything else and stops NOT RUN [toolchain] on a mismatch, and the
 SessionStart readiness check prints its `--scope host` comparison. `latest` is the LATEST half: the scheduled workflow
 the nightly workflow (nightly.yml, job `latest`) runs it every day, and a manifest behind a publisher is a red run naming the tool, never silence.
 
 A tool's version is what the tool itself reports when it runs (`dotnet --version`, `java -version`, ...), never what an
-installer or a package source claims: WSL's git stayed on 2.55 for days while its apt source existed but was disabled,
-and apt said nothing.
+installer or a package source claims: a git can stay on an old version while its apt source exists but is disabled,
+and apt says nothing.
 
 TOOLS below is the ONE table of the tools: the manifest names exactly its keys and OTHER_KEYS; CI's setup-toolchain
 installs exactly the rows that run in CI and come from scripts/install-tool.sh (`ci-installs`); install-tool.sh's
@@ -27,7 +27,7 @@ one row here, one manifest line and, for an install-tool row, one `tool_spec` ar
 git is the runner image's in CI. actions/checkout runs it before any repository file exists, and no publisher ships a
 Linux git of a chosen version (the Ubuntu image lacks the zlib and libcurl headers a source build needs), so CI cannot
 install it from the manifest. The manifest names each image's git (GIT_LINUX_VERSION, GIT_WINDOWS_VERSION), `latest`
-reads it from the image's newest release (image_release, the one source of an image's git: kb/Work PB5458), the
+reads it from the image's newest release (image_release, the one source of an image's git), the
 manifest follows that release either way (`latest` says AHEAD for a git newer than it and `bump` sets it back,
 Newest.state), and each host installs that release. A CI job reports an image whose git moved as a warning, never a failure: GitHub rolls each
 image on its own schedule, and a hard failure there would stop every landing until a bump, or, with the two images on
@@ -171,8 +171,8 @@ def _jdk(fetch: Callable[[str], str], manifest: dict[str, str]) -> Release:
 
 #: The runner images' repository. It publishes each image as a release tagged `<image>/<version>` (`ubuntu26/20261111.196`,
 #: the `Image Release:` line a job's log prints) when GitHub starts rolling the image out, a prerelease until the rollout
-#: completes, and moves the readme under images/ on `main` only once it has: on 2026-11-12 the nightly ran on
-#: ubuntu26/20261111.196 (git 2.56.1) while `main`'s readme still described 20261101.186 (git 2.56.0), so the readme on
+#: completes, and moves the readme under images/ on `main` only once it has: a job can run on
+#: ubuntu26/20261111.196 (git 2.56.1) while `main`'s readme still describes 20261101.186 (git 2.56.0), so the readme on
 #: `main` is not the image a job runs on.
 RUNNER_IMAGES = "actions/runner-images"
 #: The `- Git 2.56.1` line of an image's readme (Git for Windows' `- Git 2.56.0.windows.4` read as 2.56.0).
@@ -374,7 +374,7 @@ def bump_advice(found: Expected | None) -> str:
             "bump's host update (winget on the Windows dev box, scripts/wsl/setup-wsl.sh in WSL), the operator's to make")
 
 
-#: How long a tool's version command may take to answer before the probe records that it did not (kb/Work PB5616: the
+#: How long a tool's version command may take to answer before the probe records that it did not (the
 #: limit is recorded with the outcome, never raised or retried on a guess).
 PROBE_LIMIT_S = 60
 
@@ -465,8 +465,8 @@ def held(scope: str, system: str = platform.system()) -> list[Tool]:
 def _image_moved(tool: Tool, got: str, want: str, manifest: dict[str, str],
                  fetch: Callable[[str], str]) -> tuple[str, str | None]:
     """(state, the clause the check line adds) for an image's own tool reporting `got` where the manifest names `want`,
-    in the image scope. The manifest's duty is to name the git of the image's newest release (review R1-1, Mythos
-    session 2026-11-13), so: MISMATCH when that release carries `got` too (the manifest is behind it), red, and `bump`
+    in the image scope. The manifest's duty is to name the git of the image's newest release, so: MISMATCH when that
+    release carries `got` too (the manifest is behind it), red, and `bump`
     clears it; ROLLOUT, a warning, only when the manifest names that release's git and the job ran on another image
     (GitHub rolling an image out, either side of it), which no change of the manifest can follow; MISMATCH, naming all
     three gits, when the job ran on another image and the manifest is off the release too, behind or ahead of it;
@@ -577,8 +577,8 @@ def check(scope: str, manifest: dict[str, str] | None = None,
     scope, or differs only because the job ran on an image other than its newest release) and the installer lists
     exactly TOOLS' install-tool rows; else RED naming each, exit 1 when anything is absent, of another version or an
     installer problem, EXIT_UNREAD when the only failures are versions the host could not read just now. The gate
-    scope with no `manifest` given holds the host to the manifest the change's merged tree carries (`expected`, kb/Work
-    PB5459), and its refusal is `bump_advice`, never an install; every other scope reads this tree's toolchain.env."""
+    scope with no `manifest` given holds the host to the manifest the change's merged tree carries (`expected`), and its
+    refusal is `bump_advice`, never an install; every other scope reads this tree's toolchain.env."""
     try:
         merged = expected() if manifest is None and scope == "gate" else None
     except (OSError, ValueError) as e:
@@ -625,8 +625,8 @@ class Newest:
     @property
     def state(self) -> str:
         """THE ONE DECISION `latest` and `bump` share: UNREAD (no newest release read), BEHIND (the manifest is older
-        than it), AHEAD (an image's own tool newer than the image's newest release: no release carries it, kb/Work
-        PB5458 review R2-1) or LATEST. A tool the image carries FOLLOWS that release either way, so the manifest must
+        than it), AHEAD (an image's own tool newer than the image's newest release: no release carries it) or LATEST. A
+        tool the image carries FOLLOWS that release either way, so the manifest must
         equal it; an installable tool never moves backward (a manifest ahead of its publisher fails loudly at install)."""
         if self.error is not None or self.new is None:
             return "UNREAD"
@@ -742,7 +742,7 @@ def self_test() -> int:
         except ValueError:
             expect(f"{what} is refused", True)
 
-    # The version each tool reports, from the outputs measured on the hosts on 2026-10-28.
+    # The version each tool reports, from the outputs measured on the hosts.
     outputs = {"dotnet": "10.0.403\n", "java": 'java version "27.0.1" 2026-10-20\nJava(TM) SE Runtime Environment\n',
                "pwsh": "PowerShell 7.6.9\n", "git": "git version 2.56.0.windows.3\n",
                "gh": "gh version 2.103.3 (2026-10-26)\nhttps://github.com/cli/cli/releases/tag/v2.103.3\n",
@@ -769,7 +769,7 @@ def self_test() -> int:
            code == 1 and "jdk 27.0.1 (toolchain.env 27.0.2)" in report
            and "gh absent (not on PATH) (toolchain.env 2.103.3)" in report and "MISMATCH jdk 27.0.1" in report)
 
-    # kb/Work PB5616: each thing a probe can do is its own fact, and only "not on PATH" is "absent". A probe that did not
+    # Each thing a probe can do is its own fact, and only "not on PATH" is "absent". A probe that did not
     # answer, could not start, or answered no version still fails the check (an unresolved version never passes), under
     # its own name and with its own exit code, and never with the advice to install the tool.
     outcomes = {"timeout": (TimedOut(PROBE_LIMIT_S), f"dotnet-sdk did not answer within {PROBE_LIMIT_S} s"),
@@ -800,7 +800,7 @@ def self_test() -> int:
            and "A worker installs nothing and edits no toolchain.env" in report
            and f"dotnet-sdk did not answer within {PROBE_LIMIT_S} s (toolchain.env 10.0.403): {UNREAD_ADVICE}" in report)
 
-    # kb/Work PB5459: the gate measures under the manifest the change's MERGED tree carries. A change that does not
+    # The gate measures under the manifest the change's MERGED tree carries. A change that does not
     # move the block carries origin/main's (so a worktree cut before a bump is not refused once the bump has landed, and
     # needs no merge of main first); a change that moves it is a bump and carries its own; with no merge base the
     # tree's own, saying why; an origin/main that cannot be read is an error, never a guess.
@@ -840,8 +840,8 @@ def self_test() -> int:
            and f"measures under {stale.source}. A worker installs nothing" in bump_advice(stale))
 
     # The real probe (_run), its process start planted: each outcome of subprocess.run becomes its own Probe, and a
-    # `dotnet --version` that times out is reported as that, never as an SDK that is absent (the 2026-11-15 08:38Z
-    # NOT RUN [toolchain] that called an installed SDK absent; run 000004-20261115T083827Z).
+    # `dotnet --version` that times out is reported as that, never as an SDK that is absent (an installed SDK is not
+    # "NOT RUN [toolchain]").
     def planted(which, outcome):
         real_which, real_run = shutil.which, subprocess.run
 
@@ -902,7 +902,7 @@ def self_test() -> int:
            image_tag_prefix("ubuntu-26.04") == "ubuntu26" and image_tag_prefix("windows-2025-vs2026") == "win25-vs2026"
            and image_tag_prefix("ubuntu-24.04") == "ubuntu24" and unknown_refused)
 
-    # The publishers' answers, in the shapes measured on 2026-10-28.
+    # The publishers' answers, in the shapes measured on the hosts.
     answers = {
         "releases-index.json": json.dumps({"releases-index": [
             {"channel-version": "11.0", "latest-sdk": "11.0.100-rc.3.26522.148", "support-phase": "go-live"},
@@ -914,7 +914,7 @@ def self_test() -> int:
             {"jdkDetails": {"jdkVersion": "25", "latestReleaseVersion": "25.0.5.0.3"}},
             {"jdkDetails": {"jdkVersion": "8-perf", "latestReleaseVersion": "8.0.471.0.1"}},
             {"jdkDetails": {"jdkVersion": "27", "latestReleaseVersion": "27.0.1.0.3"}}]}),
-        # actions/runner-images on 2026-11-12: the Ubuntu 26.04 image 20261111.196 rolls out as a
+        # actions/runner-images: the Ubuntu 26.04 image 20261111.196 rolls out as a
         # prerelease carrying git 2.56.1 while the readme on `main` still describes 20261101.186 and its git 2.56.0; the
         # newest Windows 2025 VS2026 image is a full release; a draft and the other images' tags are never the image's.
         "repos/actions/runner-images/releases": json.dumps([
@@ -1002,7 +1002,7 @@ def self_test() -> int:
     code, report = check("image", {**fixed, "GIT_LINUX_VERSION": "2.56.1"}, on_image("2.56.2"), "Linux", installer, fetch)
     expect("the image scope warns, GREEN, on an image newer than every published release",
            code == 0 and "ROLLOUT  git-linux 2.56.2" in report and "a newer image than" in report)
-    # The manifest's duty is the newest release's git: off it, a job on another image is red too (review R1-1).
+    # The manifest's duty is the newest release's git: off it, a job on another image is red too.
     code, report = check("image", {**fixed, "GIT_LINUX_VERSION": "2.57.0"}, on_image("2.56.0"), "Linux", installer, fetch)
     expect("the image scope is RED when the manifest is ahead of every release, mid-rollout",
            code == 1 and "MISMATCH git-linux 2.56.0" in report and "toolchain.env names 2.57.0" in report

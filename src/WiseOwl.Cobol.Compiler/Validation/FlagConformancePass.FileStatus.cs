@@ -36,8 +36,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>, kb/Work PB6388), and is the
 /// reference exactly when that item IS (reference identity) some visible file's FILE STATUS item, or the
 /// condition-name's conditional variable is. A same-named item of another program, or of another group, is not.</para>
-/// <para>The value tested for is the operand literal's VALUE, decoded once by <see cref="CobolLiteral.Decode"/>
-///: <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>.</para>
+/// <para>The value tested for is the operand literal's VALUE, decoded once by <see cref="CobolLiteral.Decode"/>:
+/// <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>.</para>
 /// </summary>
 internal sealed partial class FlagConformancePass
 {

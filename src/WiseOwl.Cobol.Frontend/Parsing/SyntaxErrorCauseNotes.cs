@@ -50,15 +50,15 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// compilation group": <c>DISPLAY "X"</c> is a user-defined word and a literal, not a statement, and the bare COBOL0001
     /// at the literal said nothing of the directive that made it so. The withdrawn word stands at the offending token or
     /// right before it (the statement it would begin failed at its first operand), the evidence the margin-R note reads
-    /// too; <see cref="CobolWordsMap.RemovedBy"/> names the directive, as COBOL5776 does for an intrinsic function name
-    ///. Reported once per directive, as a warning beside the error, at the directive.</summary>
+    /// too; <see cref="CobolWordsMap.RemovedBy"/> names the directive, as COBOL5776 does for an intrinsic function name.
+    /// Reported once per directive, as a warning beside the error, at the directive.</summary>
     private void NoteWithdrawnWord(IRecognizer? recognizer, IToken offending, SourceLocation errorAt)
     {
         if (recognizer is not CobolParserCoreBase { CobolWords: { IsEmpty: false } words }) return;
         foreach (var token in (ReadOnlySpan<IToken?>)[offending, PreviousToken(recognizer, offending)])
         {
-            // The word the SOURCE wrote: a synonym of a word the lexer has a token for carries its original's text
-            //, and SHOW is no withdrawn DISPLAY.
+            // The word the SOURCE wrote: a synonym of a word the lexer has a token for carries its original's text,
+            // and SHOW is no withdrawn DISPLAY.
             if (token is null || WrittenSource.Of(token) is not { } written || words.RemovedBy(written) is not { } op) continue;
             if (!_noted.Add(op)) return;
             string word = CobolKeywords.Spelling(written);
