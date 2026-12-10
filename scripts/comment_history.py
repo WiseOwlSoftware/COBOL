@@ -38,6 +38,36 @@ PATTERNS = (
     ("past tense of the code", re.compile(r"\b(?:used to|no longer|until PB\d+|before PB\d+|since PB\d+)\b", re.I)),
 )
 NOTE_ID = re.compile(r"\bPB(\d{2,5})\b")
+PAST = "past tense of the code"
+#: the standards' own text: a comment that quotes it keeps its words verbatim, so its past tense is never history
+SPECS = ("specs/ANSI_COBOL_1985.md", "specs/ISO_COBOL_2002.md", "specs/ISO_COBOL_2014.md", "specs/ISO_COBOL_2023.md")
+QUOTE_WORDS = 5
+COMMENT_MARKER = re.compile(r"^(?:#:?|///?|/\*+|\*/?)$")
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[\"“”'’`]", "", s)).strip().lower()
+
+
+@functools.cache
+def spec_text() -> str:
+    """Every edition's transcription, normalized for a verbatim search; a missing one stops the scan."""
+    missing = [p for p in SPECS if not (REPO / p).is_file()]
+    if missing:
+        raise SystemExit("comment_history: no spec transcription at " + ", ".join(missing))
+    return _norm(" ".join((REPO / p).read_text(encoding="utf-8") for p in SPECS))
+
+
+def quotes_the_standard(line: str, m: re.Match) -> bool:
+    """The match sits inside a run of QUOTE_WORDS or more words that a standard prints verbatim."""
+    words = [w for w in line.split() if not COMMENT_MARKER.match(w)]
+    at = len([w for w in line[:m.start()].split() if not COMMENT_MARKER.match(w)])
+    span = len(m.group(0).split())
+    for lo in range(max(0, at + span - QUOTE_WORDS), at + 1):
+        hi = lo + QUOTE_WORDS
+        if hi <= len(words) and (run := _norm(" ".join(words[lo:hi]))) and run in spec_text():
+            return True
+    return False
 
 
 @functools.cache
@@ -105,7 +135,7 @@ def violations(path: pathlib.Path) -> list[tuple[int, str, str]]:
     found = []
     for n, line in comment_lines(path, text):
         for what, rx in PATTERNS:
-            if m := rx.search(line):
+            if (m := rx.search(line)) and not (what == PAST and quotes_the_standard(line, m)):
                 found.append((n, what, m.group(0)))
         for m in NOTE_ID.finditer(line):
             kind = note_kind(f"PB{m.group(1)}")

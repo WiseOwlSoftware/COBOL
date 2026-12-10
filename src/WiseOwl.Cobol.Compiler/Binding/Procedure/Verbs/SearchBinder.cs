@@ -69,8 +69,8 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ THE ACCESS PATH OF A DYNAMIC-CAPACITY TABLE'S INSTANCE, FOR THE SCAN BOUND AND THE EC-FLOW-SEARCH
     /// BRACKET (ISO §2023:8.5.1.9.1, §2023:14.9.39.4 GR31) — null for every other table, whose bound is a number
     /// the declaration holds. The enclosing occurrences are identifier-1's own subscripts when it wrote them, else the
-    /// ones the WHEN phrases wrote (§2023:14.9.37.4 GR1: the subscript that determines the occurrence of each
-    /// superordinate table to search is specified by the user in the WHEN phrases); a table in no other table needs
+    /// ones the WHEN phrases wrote (§2023:14.9.37.4 GR1: "The subscript that is used to determine the occurrence of each
+    /// superordinate table to search is specified by the user in the WHEN phrases"); a table in no other table needs
     /// none. A nested table no phrase subscripts has no occurrence to bound the scan, which is reported
     /// (<see cref="StatementValidation.SearchNestedDynamicWithoutOccurrence"/>) rather than guessed.</summary>
     private bool DynamicTablePath(Core.DataReferenceContext dref, string verb, DataItem table,
