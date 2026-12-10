@@ -312,14 +312,21 @@ internal sealed class ProgramClassEmitter
     /// kb/Work PB1009, PB4320, PB6902): a property of the contained program's class over the declaring program's member of the same name, reached through the bridge's anchor.
     /// Every member but a cell is aliased by reference, <c>private ref T X =&gt; ref anchor.X;</c>, so a store through the bridge stores the container's storage; a cell is a
     /// <c>StorageCell</c> object, aliased by value, <c>private StorageCell X =&gt; anchor.X;</c>, since an EXTERNAL or BASED item's cell is computed on every read. The declaring
-    /// program's member is a field or a property as the backing renderers declare it (<see cref="OoEmitter.DeclaresAsProperty"/>): a field is aliased by its address, a by-reference
+    /// program's member is a field or a property as the backing renderers declare it (<see cref="OoEmitter.BackingIsProperty"/>, <see cref="OoEmitter.CellIsProperty"/>): a field is
+    /// aliased by its address, a by-reference
     /// property by the variable its getter returns, a cell property by its value.</summary>
     private static PropertyDecl GlobalBridge(BoundUnit unit, CallBridge bridge, EmitBuilder b)
     {
         var (container, declaring, receiver) = Anchored(unit, bridge, b);
         string name = bridge.MemberClrName;
         bool isStatic = receiver is null;
-        bool property = OoEmitter.DeclaresAsProperty(container.Data, name);
+        // the container's member is a field, or a property where the backing renderers declare one
+        bool property = bridge.Kind switch
+        {
+            CallBridgeKind.Backing => OoEmitter.BackingIsProperty(bridge.Item!.Class!),
+            CallBridgeKind.Cell => OoEmitter.CellIsProperty(container.Data, bridge.Item!.Class!),
+            _ => false,
+        };
         if (bridge.Kind == CallBridgeKind.Cell)
         {
             var cell = RuntimeRefs.Types.StorageCell;
@@ -338,7 +345,8 @@ internal sealed class ProgramClassEmitter
             // from its DataItem)
             CallBridgeKind.Carrier => new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [ActivatedFormalEmitter.FormalCarrierTreeType(bridge.Formal!, ActivationCrossing.Of(bridge.Formal!.Item))]),
             CallBridgeKind.Field => bridge.Item!.FieldTreeType(),
-            _ => throw new InvalidOperationException($"the GLOBAL bridge '{name}' is of kind {bridge.Kind}, which no member form aliases"),
+            // a partial function over the open CallBridgeKind: a presence is GlobalPresence's and a cell is aliased by value above
+            _ => throw new InvalidOperationException($"the GLOBAL bridge '{name}' is of kind {bridge.Kind}, which no member form aliases by reference"),
         };
         var byRef = new ByRefType(type, EmitRefKind.Ref);
         EmitPlace target = property
@@ -351,29 +359,28 @@ internal sealed class ProgramClassEmitter
     /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/> (kb/Work PB1133, PB4320): the program that declares <paramref name="bridge"/>'s member, its
     /// class, and the receiver its instance member is read through, the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), or null for a
     /// static member, which is reached through its class (a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
-    private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b)
+    private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b) => bridge.Anchor switch
     {
+        ContainerAnchor.Instance { Depth: var depth } => OutTo(unit, bridge, depth, b),
+        ContainerAnchor.Static { Depth: var depth } => OutTo(unit, bridge, depth, null),
+    };
+
+    /// <summary>The containing program <paramref name="depth"/> levels out of <paramref name="unit"/> (1, the directly containing one), its class, and, when <paramref name="b"/>
+    /// builds it (an instance member), its instance, read through each class's <c>__outer</c> field in turn; a static member has no receiver.</summary>
+    private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) OutTo(BoundUnit unit, CallBridge bridge, int depth, EmitBuilder? b)
+    {
+        if (depth <= 0) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}': a bridge names a containing program's member");
         var type = new ModuleType(QualifiedClassName(unit));
-        switch (bridge.Anchor)
+        EmitExpr? receiver = b?.Load(b.ThisAt(type));
+        var at = unit;
+        for (int level = 0; level < depth; level++)
         {
-            case ContainerAnchor.Instance { Depth: > 0 } instance:
-                EmitExpr receiver = b.Load(b.ThisAt(type));
-                var at = unit;
-                for (int depth = 0; depth < instance.Depth; depth++)
-                {
-                    at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {instance.Depth} levels out of '{unit.Name}'");
-                    var outer = new ModuleType(QualifiedClassName(at));
-                    receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, "__outer", outer, false)));
-                    type = outer;
-                }
-                return (at, type, receiver);
-            case ContainerAnchor.Static { ClassClrName: var className }:
-                for (var container = unit.Parent; container is not null; container = container.Parent)
-                    if (container.ClassName == className) return (container, new ModuleType(QualifiedClassName(container)), null);
-                throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored to the class {className}, which contains no '{unit.Name}'");
-            default:
-                throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {bridge.Anchor}, which names no containing program");
+            at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
+            var outer = new ModuleType(QualifiedClassName(at));
+            if (b is not null) receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, "__outer", outer, false)));
+            type = outer;
         }
+        return (at, type, receiver);
     }
 
     /// <summary>An AREA formal's carrier, the class's implicit data-address pointer (kb/Work PB2087): static on a static channel exactly as <c>OoEmitter.EmitPointerBackings</c>
