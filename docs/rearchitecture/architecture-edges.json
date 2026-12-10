@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "82e9f7a6aa052515483bc4f761ee24b2f4d0e28d",
+  "census": "be04adfc4079cfcde4a355c0d9f002b2a5ef0c7e",
   "layers": [
     {
       "id": "listing",
@@ -2241,50 +2241,6 @@
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Lowering",
-      "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
-      "uses": 1,
-      "walkUses": 0,
-      "removedBy": [
-        "PB2406"
-      ],
-      "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; ExternalConditions (Model) to the model, IntrinsicBinder.CompileClock read at bind time)",
-      "pairs": []
-    },
-    {
-      "from": "WiseOwl.Cobol.Lowering.Roslyn",
-      "to": "WiseOwl.Cobol.Compiler.Binding.Procedure",
-      "uses": 2,
-      "walkUses": 0,
-      "removedBy": [
-        "PB2406"
-      ],
-      "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; ExternalConditions (Model) to the model, IntrinsicBinder.CompileClock read at bind time)",
-      "pairs": []
-    },
-    {
-      "from": "WiseOwl.Cobol.Lowering",
-      "to": "WiseOwl.Cobol.Frontend.Pipeline",
-      "uses": 2,
-      "walkUses": 0,
-      "removedBy": [
-        "PB2407"
-      ],
-      "plan": "PB2407 (move: CompilationInputs with the InputProbe and EnvironmentRead it names, Pipeline/CompilationInputs.cs, to frontend.common)",
-      "pairs": []
-    },
-    {
-      "from": "WiseOwl.Cobol.Backend.CSharp",
-      "to": "WiseOwl.Cobol.Frontend.Pipeline",
-      "uses": 1,
-      "walkUses": 0,
-      "removedBy": [
-        "PB2407"
-      ],
-      "plan": "PB2407 (move: CompilationInputs with the InputProbe and EnvironmentRead it names, Pipeline/CompilationInputs.cs, to frontend.common)",
-      "pairs": []
-    },
-    {
       "from": "WiseOwl.Cobol.Lowering.Emit",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 25,
@@ -2472,28 +2428,6 @@
           ]
         }
       ]
-    },
-    {
-      "from": "WiseOwl.Cobol.Frontend.Preprocessor",
-      "to": "WiseOwl.Cobol.Frontend.Pipeline",
-      "uses": 3,
-      "walkUses": 0,
-      "removedBy": [
-        "PB2407"
-      ],
-      "plan": "PB2407 (the same move)",
-      "pairs": []
-    },
-    {
-      "from": "WiseOwl.Cobol.Compiler.Backend",
-      "to": "WiseOwl.Cobol.Frontend.Pipeline",
-      "uses": 1,
-      "walkUses": 0,
-      "removedBy": [
-        "PB2407"
-      ],
-      "plan": "PB2407 (move: CompilationInputs to frontend.common). PB6832 (the back-end split) moved BackendOptions from the emitter into the compiler's contract (Backend/BackendOptions.cs), re-keying its CompilationInputs read from the C# back end's row to this one",
-      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.Backend.Cil.Lowering",
