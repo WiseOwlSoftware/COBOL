@@ -15,7 +15,13 @@ internal sealed class _PRG_CHAR_CALL : ICobolProgram
     private bool __asCalled;
     internal static readonly NumProfile _P_0 = new NumProfile { Digits = 4, FractionDigits = 0, Signed = false, SignKind = NumericSign.TrailingOverpunch, Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned, StorageLength = 0 };
     private readonly StorageCell _scell_WS_ARG = new StorageCell { Ref = CobolString.Store(CobolNum.FormatImage(55UL, _P_0), 4) };   // ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11; Phase-4b inc 2)
-    private ref string _redef_WS_ARG => ref _scell_WS_ARG.Ref;
+    private ref string _redef_WS_ARG
+    {
+        get
+        {
+            return ref _scell_WS_ARG.Ref;
+        }
+    }
 
     public void Call(CobolArg[] __args, CobolArg? __ret)
     {
