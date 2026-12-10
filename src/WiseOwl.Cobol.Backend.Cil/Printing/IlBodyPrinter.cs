@@ -1076,6 +1076,13 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case DerefPlace d:
                 Emit(d.ByRef);
                 return;
+            case ValuePlace v:
+                // the temporary C# makes for a struct value whose member is accessed (kb/Work PB6907): the value, stored and addressed
+                Emit(v.Value);
+                var temporary = _il.DeclareLocal(_refs.Type(v.Type));
+                _il.Emit(IlOp.Stloc, temporary);
+                _il.Emit(IlOp.Ldloca, temporary);
+                return;
             default:
                 throw new IlModelException($"the IL printer takes the address of no {place.GetType().Name}");
         }

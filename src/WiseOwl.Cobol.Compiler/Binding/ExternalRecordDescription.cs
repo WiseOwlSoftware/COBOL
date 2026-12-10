@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// (<see cref="ExternalRecordDescriptor.Disagreement"/>) both checks ask (kb/Work PB6605). Two checks read it:
 /// the compile-time agreement of the descriptions in one compilation group (<see cref="ExternalRecordDescriptionRules"/>,
 /// COBOL7735) and the run-time registration each describer makes at its activation entry
-/// (<see cref="CallExternalBacking.Descriptor"/>, rendered by <c>OoEmitter.EmitExternalDescribes</c> and compared by
+/// (<see cref="CallExternalBacking.Descriptor"/>, rendered by <c>OoEmitter.ExternalDescribes</c> and compared by
 /// <c>ExternalTable.Describe</c>, EC-EXTERNAL-FORMAT-CONFLICT), so "the same description" means one thing at compile time and at
 /// run time.
 /// <para>The facts are the rule's: the records "must define the same number of standard data format characters"

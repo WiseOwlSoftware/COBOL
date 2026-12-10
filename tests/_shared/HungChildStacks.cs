@@ -37,8 +37,11 @@ internal static class HungChildStacks
 
     /// <summary>Write the stacks of process <paramref name="id"/> and its descendants to a file beside the observation log
     /// and return the line that names it: the file, the count of threads, and the top frames of the first few threads. The
-    /// <paramref name="reader"/> reads one process's stacks; it is a parameter so a test steps a failure with no process.</summary>
-    internal static string Capture(int id, Func<int, ProcessStacks>? reader = null)
+    /// <paramref name="reader"/> reads one process's stacks; it is a parameter so a test steps a failure with no process.
+    /// <paramref name="budgetMs"/> bounds the whole capture (<see cref="CaptureBudgetMs"/> for the observer, which kills the child
+    /// either way); a test that asserts what the capture READ passes <see cref="Timeout.Infinite"/>, because on a loaded host the
+    /// attach alone can outlast any fixed span, and that test's assertion is on the stacks, never the time.</summary>
+    internal static string Capture(int id, Func<int, ProcessStacks>? reader = null, int budgetMs = CaptureBudgetMs)
     {
         Func<int, ProcessStacks> read = reader ?? ReadManagedStacks;
         try
@@ -60,12 +63,12 @@ internal static class HungChildStacks
                 finally { done.Set(); }
             }) { IsBackground = true, Name = "hung-child stacks" };
             worker.Start();
-            bool finished = done.Wait(CaptureBudgetMs);
+            bool finished = done.Wait(budgetMs);
             ProcessStacks[] taken;
             lock (stacks) taken = [.. stacks];
             string file = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(HarnessLog.Path))!,
                 string.Create(CultureInfo.InvariantCulture, $"hung-stacks-{id}-{Environment.TickCount64}.txt"));
-            File.WriteAllText(file, Render(taken, finished));
+            File.WriteAllText(file, Render(taken, finished, budgetMs));
             return Summarize(file, taken, finished);
         }
         catch (Exception e)
@@ -75,7 +78,7 @@ internal static class HungChildStacks
     }
 
     /// <summary>The stack file's text: one block per process, one per thread, innermost frame first.</summary>
-    internal static string Render(IReadOnlyList<ProcessStacks> processes, bool finished)
+    internal static string Render(IReadOnlyList<ProcessStacks> processes, bool finished, int budgetMs = CaptureBudgetMs)
     {
         var text = new StringBuilder();
         foreach (ProcessStacks p in processes)
@@ -87,7 +90,7 @@ internal static class HungChildStacks
                 foreach (string frame in t.Frames) text.Append("    ").AppendLine(frame);
             }
         }
-        if (!finished) text.Append("(the capture ran out of its ").Append(CaptureBudgetMs).AppendLine(" ms; later processes are missing)");
+        if (!finished) text.Append("(the capture ran out of its ").Append(budgetMs).AppendLine(" ms; later processes are missing)");
         return text.Length <= MaxFileChars ? text.ToString() : text.ToString(0, MaxFileChars) + "\n(cut at the file's size limit)\n";
     }
 

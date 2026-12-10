@@ -56,6 +56,7 @@ internal static class EmitDeclarationChecker
         new("B11", "an expression statement or a for's step is no assignment, call, increment, decrement, await or object creation (a load, a getter call, an operator, a conversion)", "CS0201", "none: IL discards or leaves a value on the stack; only the C# statement grammar refuses it"),
         new("B12", "a by-reference return (a get-only property of a ByRefType) returns no ref of a place, or a place that ends with the call: a local, a parameter, this, a field of a value that is no object, or the variable of a by-reference value other than a call of no by-reference argument", "CS8156, CS8168, CS8166, CS8170, CS8157", "none: the CLI does not verify a returned managed pointer; a pointer to a local or argument is invalid after the return"),
         new("B13", "a type pattern tests a value of no reference type (a value type, a generic parameter, a by-ref, or a module type the module does not declare), or tests for a type that is no reference type an object can be an instance of (a value type, a static class, void, a nullable annotation)", "CS8121, CS8116", "III.4.6 (isinst tests an object reference against a class or interface)"),
+        new("B14", "the temporary that holds a value (a ValuePlace) is used other than by its read-only address: it is loaded, stored to, or taken by ref or out", "CS0131, CS1510", "none: IL spills the value to a local of its own, whose writes no reader sees"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -111,7 +112,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
