@@ -8,3 +8,10 @@ TimedOut twice at 360000 ms. Every NIST stack the harness took has the run-unit 
 `SidecarLockFiles.LockFileHolder.Rename`, called from `SequentialConnector.Write` through `CobolFile.WriteShared`, the frame
 the 2026-12-08 sighting on kb/Work PB4398 caught live. Stacks: `TestResults/build-local/000001-20261210T094126Z/hung-stacks-*.txt`
 in that worktree (`hung-stacks-212016-104550305.txt` is SQ217A's first attempt). The gate held slot 2 of 3.
+
+The re-gate at head 3259a8584b (run `000002-20261210T111900Z`, after the waiting slot queue of 41 min) fixed the branch's own two reds and
+went RED on SQ214A and SQ224A alone, each TimedOut twice at 120000 ms with 1.4-3.4 s of processor time; AnalyzerBuildsOnce passed.
+Of the 17 stack files that run took, every one taken of a NIST program (SQ205A, IC114A, SQ214A twice, SQ116A, SQ224A twice, SQ217A;
+SQ205A, IC114A, SQ116A and SQ217A then passed on their retry) has the run-unit thread inside `SidecarLockFiles.LockFileHolder.Rename`,
+eight of eight. The same five NIST programs and SQ224A pass alone on that build (`dotnet test --no-build` filtered to them, 30/30 with
+the branch's goldens, 5 s). The hang is the rename of a sidecar lock file (kb/Work PB4398), not a starved processor.
