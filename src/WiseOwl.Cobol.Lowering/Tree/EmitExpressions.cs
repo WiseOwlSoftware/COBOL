@@ -356,7 +356,8 @@ public sealed record StringConcat(ImmutableArray<EmitExpr> Parts) : EmitExpr
 }
 
 /// <summary>A pattern a <see cref="SwitchExpr"/> arm or an <see cref="IsPattern"/> tests its subject against (C# 9 patterns): a constant, a relational bound and the conjunction of
-/// two (the forms an occurrence-run table needs), and a property pattern (the published record's, kb/Work PB6912).</summary>
+/// two (the forms an occurrence-run table needs), a property pattern (the published record's, kb/Work PB6912), and a type pattern and the disjunction of two (the exception-object
+/// selector's, kb/Work PB6909).</summary>
 [EmitNode]
 public abstract record EmitPattern : EmitNode;
 
@@ -368,6 +369,14 @@ public sealed record RelationalPattern(BinaryOp Op, Constant Bound) : EmitPatter
 
 /// <summary>Both patterns hold (<c>&gt;= 3 and &lt;= 5 =&gt;</c>).</summary>
 public sealed record AndPattern(EmitPattern Left, EmitPattern Right) : EmitPattern;
+
+/// <summary><c>T</c> (kb/Work PB6909: the exception-object selector's <c>__obj is A or __FACTORY_A</c>): the subject, a reference, is a non-null instance of <paramref name="Tested"/>,
+/// a reference type, or of a type derived from it or implementing it; the CLI's <c>isinst</c>. Rule B13.</summary>
+public sealed record TypePattern(EmitType Tested) : EmitPattern;
+
+/// <summary>Either pattern holds (<c>A or B</c>), tried left to right. C# binds <c>and</c> tighter than <c>or</c>, so the C# printer parenthesizes one that stands as an operand of an
+/// <see cref="AndPattern"/>.</summary>
+public sealed record OrPattern(EmitPattern Left, EmitPattern Right) : EmitPattern;
 
 /// <summary><c>{ P: pattern, … }</c> (kb/Work PB6912 step 3: the published record's <c>{ Length: n }</c>): the subject is not null and each property of it, read through its
 /// getter, matches its pattern; with no subpattern, <c>{ }</c>, it tests only that the subject is not null. The subject is a reference.</summary>
