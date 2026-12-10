@@ -234,9 +234,11 @@ internal sealed partial class OoBinder
                 + "reference NULL shall not be specified (ISO §2023:8.4.3.4.3 SR2)");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through NULL");
         }
-        if (term?.dataReference() is { } dr0 && ctx.Refs.Probe(dr0) is not null
-            && host.Expr.ResolveSending(dr0).Place is { } r0   // a non-place answer is bound (and answered) below
-            && RefuseUniversalInlineReceiver(r0, WrittenSource.Of(dr0)) is { } refusedFirst)
+        // The universal half asks the diagnostic-free PROBE's item, never a committing resolution: identifier-1 is
+        // resolved ONCE, by the receiver dispatch below, so a function-bearing subscript registers one pre-op and
+        // is evaluated once (§2023:14.6.4; kb/Work PB221 probe to discriminate, resolve to commit; PB6378).
+        if (term?.dataReference() is { } dr0 && ctx.Refs.Probe(dr0) is { } probed
+            && RefuseUniversalInlineReceiver(probed.Item, WrittenSource.Of(dr0)) is { } refusedFirst)
             return refusedFirst;
 
         // §2023:8.4.3.1.3 SR1 recursion: each segment invokes on the temporary the previous one produced. A
@@ -257,7 +259,7 @@ internal sealed partial class OoBinder
             // defined recursively (§2023:8.4.3.1.3 SR1), so `A1 :: "UNIV"` IS identifier-1 of `… :: "GETNAME"`, and a
             // universal temp there is the same excluded receiver (kb/Work PB1429 — it fell into the universal
             // dynamic path, which never sets an implicit returning place, and ended in COBOL2362).
-            if (chained is { } recv && RefuseUniversalInlineReceiver(recv, written) is { } refusedChained)
+            if (chained is { } recv && RefuseUniversalInlineReceiver(recv.Item, written) is { } refusedChained)
                 return refusedChained;
             string receiverText = written;
             written += " " + WrittenSource.Of(seg);
@@ -430,9 +432,9 @@ internal sealed partial class OoBinder
     /// object reference NULL nor a universal object reference shall be specified" — asked of ONE receiver, the
     /// written first one or a chained segment's temporary alike (kb/Work PB1429), so the two can never disagree.
     /// Null when the receiver is not a universal object reference; otherwise the reported refusal.</summary>
-    private BoundExpr? RefuseUniversalInlineReceiver(Place receiver, string written)
+    private BoundExpr? RefuseUniversalInlineReceiver(DataItem receiver, string written)
     {
-        if (receiver.Item.Pic is not { Category: PicCategory.ObjectReference } pic
+        if (receiver.Pic is not { Category: PicCategory.ObjectReference } pic
             || !(pic.ObjectRef ?? ObjectRefDescriptor.Universal).IsUniversal)
             return null;
         ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
