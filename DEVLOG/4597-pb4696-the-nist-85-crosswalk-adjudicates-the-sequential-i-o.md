@@ -1,4 +1,4 @@
-## PB4696: the NIST-85 crosswalk adjudicates the Sequential I-O module's 484 units
+## Entry 4597 — 2026-12-09 16:56 PST — PB4696: the NIST-85 crosswalk adjudicates the Sequential I-O module's 484 units
 
 Stage 4, tenth step of the NIST-85 crosswalk (design §6.3, kb/Work PB4696). The re-probe on main b34f044b7d printed
 `=== CROSSWALK 85: 5376 of 6685 ISO-language units owed (6896 units in 459 programs: mapped 2571, ambiguous 2285, unmapped 1823,
@@ -31,3 +31,4 @@ unmapped 1414, excluded 233` and `5358 of 6669` owed. `--build` kept 2,166 adjud
 verbatim with 0 conflicts, and `--check` was GREEN. 3,624 units remain open: NC 2,400, IX 517, SG 345, DB 219, IC 92 and OB 51.
 
 No code changed. The landing re-verdicts no inventory row, so PB4696 stays open.
+
