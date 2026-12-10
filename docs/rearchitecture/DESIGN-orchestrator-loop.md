@@ -1412,8 +1412,9 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    as the lead or as a rider of the group, over every report (an abandoned branch's included), less those whose work
    is still on its way to main (`going_on`: the branch IN FLIGHT by its own lifecycle, `owned`; its gate running; or
    a finished or READY report on a branch neither landed nor abandoned, which awaits its train, review or landing, so
-   a review finisher answering FINDINGS continues the attempt). A SPLIT, NOT STARTED or gate-ended report stopped
-   short: its finisher is a retry. The planner asks only about a
+   a review finisher answering FINDINGS continues the attempt). A SPLIT or gate-ended report stopped short: its
+   finisher is a retry. A NOT STARTED report (`progress.answer_orphans`, a dispatch whose runner died before it began)
+   attempted nothing and is no attempt (`reports.NEVER_STARTED`). The planner asks only about a
    note still open, so a report whose branch landed counts too: it landed a half and left the rest. When they reach
    `wave.examine_after_failed_attempts` (1) and exceed the attempts the note's newest EXAMINATION answered, the note is
    planned in no arm: `plan_held` decides it over the leads before any arm runs (`examine_wait`), a fresh cluster, a

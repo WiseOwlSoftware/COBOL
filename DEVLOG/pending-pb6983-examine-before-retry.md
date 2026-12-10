@@ -9,7 +9,8 @@ that only re-probed it, then the finish. The planner counted a note's reports on
 **The rule (kb/Work PB6983, a decision).** `groups.failed_attempts` counts the reports naming a note, as lead or rider,
 that ended without landing its remaining work: a landed half counts, and a report still on its way to main
 (`going_on`: IN FLIGHT, a gate running, or finished on an unlanded branch awaiting its train, review or landing) does
-not, so a review finisher answering FINDINGS is no retry. At `wave.examine_after_failed_attempts` (1) a note whose failed attempts exceed its newest
+not, so a review finisher answering FINDINGS is no retry; nor is a NOT STARTED report (`progress.answer_orphans`:
+a dispatch whose runner died before it began attempted nothing). At `wave.examine_after_failed_attempts` (1) a note whose failed attempts exceed its newest
 examination is planned in no arm. The one place is `plan_held`'s `examine_wait`, over the leads every arm plans from:
 fresh clusters, half notes, finishers and riders, unlanded-branch notes and absorbed groups all read `taken`, and a
 branch unit carrying a stopped note waits whole. The examination is a plain line `examined_attempts: N` (optionally

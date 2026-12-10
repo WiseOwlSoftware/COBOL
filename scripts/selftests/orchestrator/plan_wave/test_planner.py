@@ -4360,6 +4360,26 @@ def case_239_pb6983_an_examination_readmits_and_the_next_failure_stops_it_again(
                  (False, True))
 
 
+
+def case_240_pb6983_a_never_started_dispatch_is_no_failed_attempt(expect):
+    # The orphan answer (progress.answer_orphans, kb/Work PB5097) writes a NOT STARTED report for a queued dispatch whose
+    # runner died before it began: no worktree, branch or work. It attempted nothing, so its notes go straight back to the
+    # planner, never to the examination hold. The report is the writer's own, read by the reader every planner uses.
+    import progress   # noqa: PLC0415
+    cdir = scratch_dir("plan-wave-orphan-")
+    written = progress.answer_orphans(cdir, {"orphans": [{"slug": "w9999g", "notes": ["PB6", "PB7"], "wave": "9999"}]})
+    orphan = next(r for r in load_reports(coord.reports_dir(str(cdir))) if r.slug == "w9999g")
+    expect.equal("PB6983: the orphan answer is a NOT STARTED report on no branch, naming its notes",
+                 (written, orphan.status, orphan.branch, "PB6" in orphan.notes), (["w9999g"], "NOT STARTED", "none", True))
+    expect.equal("PB6983: a never-started report is no failed attempt, a SPLIT one is",
+                 (failed_attempts("PB6", [orphan], lambda _r: False),
+                  failed_attempts("PB6", [dataclasses.replace(orphan, status="SPLIT")], lambda _r: False)), (0, 1))
+    pe = pw.plan(notes, CLUSTERS, HALF, reports + [orphan], lambda b: CLASS.get(b, "ABSENT"), UNLANDED, _examine_rules(),
+                 budget_points=100)
+    expect.equal("PB6983: the orphaned dispatch's lead is planned again, waiting for no examination",
+                 ("PB6" in {i for g in pe["groups"] for i in g.notes}, pe["waiting"].get("PB6", "").startswith(pw.EXAMINE_WAIT)),
+                 (True, False))
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
