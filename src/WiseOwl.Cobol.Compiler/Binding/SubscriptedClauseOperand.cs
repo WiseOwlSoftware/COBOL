@@ -83,4 +83,22 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// §2023:13.18.43.3 SR6), which refuses no subscript.</summary>
     public static readonly SubscriptedClauseOperand RecordDependingOn = new(
         new(true, "§2002:13.16.41.2 SR5"), new(true, "§2014:13.18.43.2 SR5"), new(true, "§2023:13.18.43.3 SR6"));
+
+    /// <summary>LINAGE data-name-1 through data-name-4: "Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified and
+    /// shall reference elementary unsigned numeric integer data items." (§2002:13.16.32.2 SR1); "Data-name-1, data-name-2,
+    /// data-name-3, and data-name-4 shall not be subscripted." (§2014:13.18.34.2 SR1); "... shall not be subject to any OCCURS
+    /// clauses." (§2023:13.18.34.3 SR1).</summary>
+    public static readonly SubscriptedClauseOperand Linage = new(
+        new(true, "§2002:13.16.32.2 SR1"), new(false, "§2014:13.18.34.2 SR1"), new(false, "§2023:13.18.34.3 SR1"));
+
+    /// <summary>The OCCURS clause's DEPENDING ON data-name-1, in the data division's Format 2 and the report writer's Format 3:
+    /// "Data-name-1 and data-name-2 may be qualified." (§2002:13.16.36.2 SR2); "Data-name-1 and data-name-2 shall not be
+    /// subscripted." (§2014:13.18.38.2 SR2, §2023:13.18.38.3 SR2).</summary>
+    public static readonly SubscriptedClauseOperand OccursDependingOn = new(
+        new(true, "§2002:13.16.36.2 SR2"), new(false, "§2014:13.18.38.2 SR2"), new(false, "§2023:13.18.38.3 SR2"));
+
+    /// <summary>PADDING CHARACTER data-name-1: "Data-name-1 may be qualified." (§2002:12.3.4.10.2 SR2). COBOL-2014 deleted the
+    /// clause (§2014:E.2 item 19) and COBOL-2023 does not have it, so neither cell admits anything.</summary>
+    public static readonly SubscriptedClauseOperand PaddingCharacter = new(
+        new(true, "§2002:12.3.4.10.2 SR2"), new(false, "§2014:E.2 item 19"), new(false, "§2014:E.2 item 19"));
 }

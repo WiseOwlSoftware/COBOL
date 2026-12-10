@@ -491,9 +491,10 @@ public sealed partial class FileControlBinder
                 return new LinageOperand(
                     _host.IntegerOperands.ConstantOperandValue(d!, "LINAGE clause operand") ?? IntegerOperandConstants.RecoveredIntegerOperand, null) { At = Edition.Cursor };
             }
-            var name = _host.ClauseDataName(d!, "LINAGE clause operand", _host.OperandSubscriptRule("", "\"Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified and shall reference elementary unsigned numeric integer data items.\" (ISO §2002:13.16.32.2 SR1) — the clause's own rule refuses no subscript, and WiseOwl COBOL does not yet read one on this operand", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
+            var (name, subscripts) = _host.ClauseDataNameSubscripted(d!, "LINAGE clause operand", SubscriptedClauseOperand.Linage,
+                _host.OperandSubscriptRule("", "", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
             using var _ = Edition.At(d!);
-            return new LinageOperand(null, name) { At = Edition.Cursor };
+            return new LinageOperand(null, name) { Subscripts = subscripts, At = Edition.Cursor };
         }
         file.Linage = new LinageInfo(
             Operand(lc.dataReference(), lc.integerLiteral()),
