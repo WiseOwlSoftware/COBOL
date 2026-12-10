@@ -40,8 +40,7 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            separators, groupings and command substitutions, `_segments`) must be a TEXT_COMMANDS command (awk, grep,
            sed, cat, echo, Get-Content, Select-String …) holding it as an operand, with no `system(`, `getline` or sed
            `e` that could run a command. A sourced, executed, assigned or invoked mention fails the derivation (the
-           runner records no PASS), so the rule can only narrow a key where the code proves nothing is run, and a
-           script that starts to run what it once read is followed again or refused. An undeclared mention stays
+           runner records no PASS), so the rule can only narrow a key where the code proves nothing is run. An undeclared mention stays
            followed: a missed re-run is a silent wrong GREEN, a wide key only a slow gate;
   GIT      a `git` child a traced process runs inside the repository reads what `git_reads` says, by the DECLARED
            GRAMMAR of its subcommand (GIT_GRAMMAR: its options, which of them take a value, what its arguments are):
@@ -617,8 +616,8 @@ class Deriver:
         """The scripts PowerShell or bash script `rel` declares it reads as text and never runs (`# SELF-TEST-TEXT:` on
         a header line), each CHECKED against its code (module docstring, READ AS TEXT): a ValueError unless the declaration
         names a tracked PowerShell or bash script that `rel` mentions, and every simple command of `rel` that mentions
-        it is a TEXT_COMMANDS command holding it as an operand. A declaration the code no longer bears out fails the
-        derivation, so a script that starts to RUN what it once read is followed again."""
+        it is a TEXT_COMMANDS command holding it as an operand. A declaration the code does not bear out fails the
+        derivation: a mention that may RUN the script is never a text read."""
         if rel in self._text_only:
             return self._text_only[rel]
         try:
