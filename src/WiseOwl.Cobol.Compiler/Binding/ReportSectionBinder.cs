@@ -2037,7 +2037,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         Editions.DiagnosticCursor dAt = default;
         if (depending is not null)
         {
-            dn = _d.ClauseDataName(depending, $"{where}: OCCURS DEPENDING ON", _d.OperandSubscriptRule("", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+            dn = _d.ClauseDataName(depending, $"{where}: OCCURS DEPENDING ON", _d.OperandSubscriptRule("", "\"Data-name-1 and data-name-2 may be qualified.\" (ISO §2002:13.16.36.2 SR2) — the clause's own rule refuses no subscript, and WiseOwl COBOL does not yet read one on this operand", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
             using var _at = Edition.At(depending);
             dAt = Edition.Cursor;
         }

@@ -48,7 +48,7 @@
     "check": "OK  §1985:VI.5.8.3 SR4  (5.8.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "The grammar admits a dataReference so the binder can name the fault; ClauseDataName refuses any subscript and registers the operand so no cascade follows. Lead, not a conformance failure: the refusal's closing sentence is ScreenClauseOperandShape's fixed DataBinder.NotSubjectToOccurs ('the operand shall not be subject to any OCCURS clauses'), which is false for an OCCURS KEY operand, always subject to the table's OCCURS (the PB1281 caller-states-its-own-rule pattern, not applied to this caller); no kb/Work note names it.",
+  "notes": "The grammar admits a dataReference so the binder can name the fault; ClauseDataName refuses any subscript and registers the operand so no cascade follows. Lead, not a conformance failure: the refusal's closing sentence is the caller's own rule per edition (DataBinder.OperandSubscriptRule, kb/Work PB1281, PB2041, PB6038).",
   "seeded": true,
   "harm": "",
   "cause": "",
