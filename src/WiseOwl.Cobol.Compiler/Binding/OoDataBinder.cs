@@ -20,15 +20,15 @@ using WiseOwl.Cobol.Runtime;
 internal sealed record OoUnitRole(string? OwnerClassName);
 
 /// <summary>
-/// The OO half of the data binder (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2360, step 10 of the
+/// The OO half of the data binder (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 10 of the
 /// <see cref="DataBinder"/> extract; OO deep-dive D6): a class unit's METHOD data — each method's LINKAGE SECTION (→ typed C#
 /// parameters via capturable locals) and LOCAL-STORAGE SECTION (→ C# locals, re-initialized each activation, §2023:8.6.4) — its PD-header
 /// formals, the PROPERTY clauses' accessors, the <c>USAGE OBJECT REFERENCE</c> adjudication, and the per-method name scopes
 /// (<see cref="OoMethodDataScope"/>). A method has NO WORKING-STORAGE at any edition: §2023:13.5.3 SR1 allows it "only in a factory
-/// definition or an instance definition, but not in a method definition", so one is refused (COBOL1519; kb/Work PB1308, decision
+/// definition or an instance definition, but not in a method definition", so one is refused (COBOL1519; decision
 /// R62) and its entries bind as LOCAL-STORAGE for recovery only. Items bind into the CLASS's one forest (so USAGE/SIGN inheritance,
 /// object-reference resolution, profiles, and struct types all apply unchanged) but their NAMES join the method's own scope as they
-/// are declared (<see cref="DataBinder.NameScopeOf"/>; kb/Work PB3192).
+/// are declared (<see cref="DataBinder.NameScopeOf"/>).
 /// <para>One per <see cref="DataBinder"/> (<see cref="DataBinder.Oo"/>), holding the OO state of that binder's forest
 /// and asking the binder for the entry binding it shares with every other element kind.</para>
 /// </summary>
@@ -54,12 +54,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// <c>USAGE OBJECT REFERENCE ACTIVE-CLASS</c> resolves to: §2023:13.18.60.4 GR22e makes the referenced object
     /// "of the same class as the object that was used to invoke the method in which this data description entry
     /// is specified", and §2023:13.18.60.3 SR16 guarantees such a containing class exists wherever the phrase is
-    /// legal. kb/Work PB389.</summary>
+    /// legal.</summary>
     private string? OwnerClassName => _role?.OwnerClassName;
 
     /// <summary>Every METHOD whose data this binder bound, in bind order — the roster whose procedure divisions
     /// the data-pointer pre-scan walks (a class unit's synthetic program carries no procedure division of its
-    /// own; kb/Work PB956).</summary>
+    /// own).</summary>
     internal IReadOnlyList<OoMethodSymbol> BoundMethods => _boundMethods;
     private readonly List<OoMethodSymbol> _boundMethods = [];
 
@@ -77,7 +77,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     public HashSet<DataItem> MethodScopedRoots { get; } = [];
 
     /// <summary>Method root (01/77) or method TYPE DECLARATION → its owning method symbol (M2-OO-1h), recorded when the
-    /// method's entry opens it (<see cref="BindingMethod"/>; kb/Work PB3192). The name registrations read it
+    /// method's entry opens it (<see cref="BindingMethod"/>). The name registrations read it
     /// (<see cref="DataBinder.NameScopeOf"/>), and the post-build passes (OdoResolve, ResolveRedefines, ExpandTypes), which run with
     /// <see cref="ProcedureBindState.ActiveMethodScope"/> null, resolve a method item's data-name-1 / REDEFINES target / type-name through
     /// its OWNING method's scope (§2023:11.7.4 GR5), keyed off the item's root, never the class globals.</summary>
@@ -103,7 +103,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// <summary>⛔ THE OPTIONS MODEL THE DATA ENTRIES NOW BINDING ARE GOVERNED BY (ISO §2023:11.9.4 GR1: the clauses of an OPTIONS
     /// paragraph "apply to the source element in which they are specified", and a method is a source element of its own, so
     /// its own paragraph overrides its class's for the method's whole source element, its LOCAL-STORAGE and LINKAGE entries
-    /// included; kb/Work PB4464): the model of the method whose data division is being bound
+    /// included): the model of the method whose data division is being bound
     /// (<see cref="BindingMethod"/>, folded over the class's by <see cref="BindMethodData"/>), else the unit's own. THE one
     /// answer every OPTIONS fact an entry's description reads comes from (<see cref="DataBinder.BindEntry"/>: the
     /// FLOAT-BINARY endianness a standard binary floating-point item without an endianness-phrase takes, §2023:11.9.8.3 SR2/SR3);
@@ -135,8 +135,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// null at program, object, factory and interface level. ⛔ THE ONE ANSWER every "which element am I in" lookup reads:
     /// a method's data division is part of the method's source element, so a reference its entries make
     /// (a constant's <c>LENGTH OF</c> operand, a TYPE clause's type-name) is answered from the method first (§2023:11.7.4 GR5)
-    /// exactly as one its statements make — <see cref="DataBinder.ActiveScope"/> used to read only the statement half, so the
-    /// method's own data-names were invisible to its own data division.</summary>
+    /// exactly as one its statements make — <see cref="DataBinder.ActiveScope"/> reads the method half too, so the
+    /// method's own data-names are visible to its own data division.</summary>
     internal OoMethodDataScope? CurrentMethodScope => data.Procedure.ActiveMethodScope.Current ?? BindingMethodScope;
 
     /// <summary>Whether the method a reference is made in (<see cref="CurrentMethodScope"/>) declares <paramref name="word"/>
@@ -144,7 +144,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// (<see cref="MethodTiers.Declares(OoMethodDataScope, string)"/>) — the NEAREST tier a reference made in that method can reach, so such a declaration hides every constant-name and
     /// symbolic-character of the spelling the class's binder holds (ISO §2023:8.4.6.2.1 GR3a) "If the name is declared in
     /// source element B, the item in source element B is the referenced item"; §2023:8.4.6.1 "even when it is a different
-    /// type of user-defined word"; kb/Work PB3154 review R1-1). Asked by the two literal-alias lookups,
+    /// type of user-defined word"). Asked by the two literal-alias lookups,
     /// <c>SymbolTable.Identify</c>'s constant arm and <c>SpecialNamesBinder.SymbolicOf</c>; always false outside a method.</summary>
     internal bool ActiveMethodDeclares(string word) => CurrentMethodScope is { } method && data.Symbols.MethodTiers.Declares(method, word);
 
@@ -153,7 +153,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// the factory singleton class beside the factory data) and the C# member names of the methods emitted into it.
     /// A data root spelled like one of them takes a distinct field name (<c>PQ_2</c>) instead of a member named like
     /// its enclosing type (CS0542) or a second member <c>PQ</c> (CS0102). The COBOL is legal: the METHOD-ID's
-    /// method-name belongs to the method's own source element (§2023:8.4.6.5, §2023:10.5; kb/Work PB2921) and the CLASS-ID's
+    /// method-name belongs to the method's own source element (§2023:8.4.6.5, §2023:10.5) and the CLASS-ID's
     /// object-class-name to the class definition's, and §2023:8.3.2.2 bars one word as two types only
     /// within one source element. The data root is private, so its C# name is free to move; the type's and the
     /// methods' are their contract.</summary>
@@ -183,7 +183,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// <para>Three verdicts live here and nowhere else — COBOL0813 (the name is neither a class nor an
     /// interface of the compilation group), COBOL1925 (FACTORY/ONLY on the interface-name alternative) and
     /// COBOL1924 (§2023:13.18.60.3 SR16, ACTIVE-CLASS outside a factory definition, an instance definition, or the
-    /// linkage or local-storage section of a method definition). kb/Work PB389.</para>
+    /// linkage or local-storage section of a method definition).</para>
     /// </summary>
     internal ObjectRefDescriptor BindObjectRefDescriptor(
         Core.ObjectReferenceUsageContext? oru, string entryWhere, EntrySection section)
@@ -226,7 +226,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 return ObjectRefDescriptor.Universal;
             }
             var active = ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
-            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false };   // kb/Work PB5580
+            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false };
         }
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
@@ -240,7 +240,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     }
 
     /// <summary>⛔ THE ONE READING OF A WRITTEN <c>[FACTORY OF] class-or-interface-name [ONLY]</c> DESCRIPTION — the
-    /// <c>USAGE OBJECT REFERENCE</c> clause (§2023:13.18.60.2) and the object-view's AS phrase (§2023:8.4.3.5.2, kb/Work PB1425)
+    /// <c>USAGE OBJECT REFERENCE</c> clause (§2023:13.18.60.2) and the object-view's AS phrase (§2023:8.4.3.5.2)
     /// print the same three axes over one word that may name a class or an interface, so both ask this: the name
     /// resolves through the one funnel in the REFERRING source element's scope (§2023:8.4.6.4), and FACTORY OF / ONLY on an
     /// interface is refused by the asking format's own rule (<paramref name="interfacePhrase"/>). An unresolved name
@@ -258,7 +258,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // an interface-name or an object-class-name, so the funnel is asked for `Either`.
         // ⛔ The set is the REFERRING SOURCE ELEMENT's (§2023:8.4.6.4), NOT the compilation group's: this site
         // called `OoClasses.Find`/`FindInterface` directly and so accepted a class the source element may not
-        // reference (kb/Work PB365 — the same widened set as the USE Format-4 arm; §2023:13.18.60 states no
+        // reference (the same widened set as the USE Format-4 arm; §2023:13.18.60 states no
         // REPOSITORY rule of its own, so §2023:8.4.6.4 IS the rule). Resolving the name HERE, through the one
         // funnel, is what makes that scope travel with the descriptor: `oru` is the reference site the
         // ancestor walk starts from.
@@ -292,7 +292,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 resolved.Interface.Origin is OoSymbolOrigin.Imported ? resolved.Interface.ClrName : null);
         // ⛔ The descriptor carries the RESOLVED definition's name, not the word written: a REPOSITORY specifier's
         // `AS literal-1` makes the local word (BOXY) name the class whose externalized name is the literal
-        // (§2023:12.3.8.4 GR2, kb/Work PB974), and every downstream reader of the descriptor looks the class up by
+        // (§2023:12.3.8.4 GR2), and every downstream reader of the descriptor looks the class up by
         // this name in the group's table. It also carries the class's IDENTITY — its externalized name — and, for a
         // class imported from another assembly, its full CLR name (DESIGN-external-repository §6.4, §10.1).
         var cls = resolved.Class!;
@@ -326,7 +326,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         {
             // The METHOD-ID's word belongs to the METHOD's source element (§2023:8.4.6.5: "The method-name of a method is
             // declared in the METHOD-ID paragraph"), not its class's, so a METHOD-ID spelled like its CLASS-ID is legal
-            // (§2023:8.4.6.1; kb/Work PB2921): a method-name, or for a GET/SET PROPERTY method the property-name it names.
+            // (§2023:8.4.6.1): a method-name, or for a GET/SET PROPERTY method the property-name it names.
             // The accessors a PROPERTY clause synthesizes carry no METHOD-ID and never come here.
             using (Edition.At(definition))
                 data.Words.DeclareUserWord(m.PropertyName ?? m.Name,
@@ -338,21 +338,21 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // §2023:10.6.1's method skeleton prints [options-paragraph]: fold it over the class
             // channel's model per §2023:11.9.4 GR1; the roster swaps it in around this method's body bind. Bound inside the
             // method's scope, after its constant entries are declared: the INITIALIZE clause's literal-1 may be one of
-            // its constant-names, or one of its object's (§2023:13.10.3 SR2, §2023:8.4.6.2.2; kb/Work PB780).
+            // its constant-names, or one of its object's (§2023:13.10.3 SR2, §2023:8.4.6.2.2).
             if (definition.optionsParagraph() is { } mo)
                 m.MethodOptions = OptionsBinder.BindParagraph(mo, Edition, Options, data.Symbols);
             if (dd is not null)
             {
                 // The sections a method definition may not carry — FILE, WORKING-STORAGE, REPORT, SCREEN (§2023:13.4.3,
                 // §2023:13.5.3, §2023:13.8.3, §2023:13.9.3 SR1) — are judged once, at EVERY edition, by the one DATA-division placement
-                // table (kb/Work PB1251, PB1308 decision R62). A method's own data division is LOCAL-STORAGE (§2023:13.6.3) and
+                // table (decision R62). A method's own data division is LOCAL-STORAGE (§2023:13.6.3) and
                 // LINKAGE (§2023:13.7.3), both bound below. The same screen refuses every GLOBAL clause written in the method
-                // (§2023:13.18.27.3 SR4, COBOL1520 — a method prototype of an interface included; kb/Work PB1045).
+                // (§2023:13.18.27.3 SR4, COBOL1520 — a method prototype of an interface included).
                 OoDefinitionRules.Screen(OoDefinition.Method, where, dd, Edition);
                 if (dd.workingStorageSection() is { } ws)
                 {
                     // §2023:13.5.3 SR1 refused this section above (OoDefinitionRules, at EVERY edition — 2002, 2014 and 2023
-                    // alike, kb/Work PB1308 decision R62; never an edition gate, never relaxed by --permissive). The
+                    // alike, decision R62; never an edition gate, never relaxed by --permissive). The
                     // entries are still bound — in their own (working-storage) section, so every section rule keeps
                     // answering — into the method's local roots: recovery only (the compile has failed), so the method
                     // body's references to these names do not draw a cascade of "not defined" errors that would bury the
@@ -367,22 +367,21 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             }
         }
 
-        // Each root is the method's since it was opened (RootOwner, AttachToHierarchy; kb/Work PB3192), and its names
+        // Each root is the method's since it was opened (RootOwner, AttachToHierarchy), and its names
         // joined the method's scope as they were declared.
         foreach (var root in m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots))
             MethodScopedRoots.Add(root);
         // M2-OO-1h step 4: a method table's index cell is a per-activation method local (emitted in OoEmitMethod).
         // LINKAGE + LOCAL-STORAGE roots are LOCALS of the emitted method (their struct types and numeric profiles still
         // emit at class level) — never instance fields — so each root's storage is named by its local's identity, never by
-        // a CLR name (ISO §2023:8.6.4; kb/Work PB4416): every access path to it starts at that local (PlaceBuilder.AddRoot).
+        // a CLR name (ISO §2023:8.6.4): every access path to it starts at that local (PlaceBuilder.AddRoot).
         foreach (var root in m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots))
         {
             root.ActivationLocal = new MethodDataLocal(root);
             data.Linkage.SuppressRootField(root.ClrName);
         }
 
-        // The PD header (§2023:14.2.2, §2023:14.2.3 GR4): the ONE header binding every arm calls (ProcedureHeaderBinder, kb/Work
-        // PB3213). A BY VALUE formal is recorded (OoFormal.ByValue): the activator hands it a detached value and the method
+        // The PD header (§2023:14.2.2, §2023:14.2.3 GR4): the ONE header binding every arm calls (ProcedureHeaderBinder). A BY VALUE formal is recorded (OoFormal.ByValue): the activator hands it a detached value and the method
         // never copies it back. The OPTIONAL phrase CARRIES: the method ABI pairs every formal
         // with its omitted-presence parameter (OoFormal.OmittedFlag). The formals whose ADDRESS OF the body takes are AREA
         // formals.
@@ -393,8 +392,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         foreach (var f in header.Formals)
         {
             // ⛔ A RESIDENT formal's every reference reads and writes its argument's storage through the method-local
-            // carrier (ISO §2023:14.2.3 GR8; kb/Work PB2087): every place built over it starts at the carrier's local root
-            // (PlaceBuilder.AddRoot; kb/Work PB4320, PB4380), and no local of its own is declared — the method's linkage
+            // carrier (ISO §2023:14.2.3 GR8): every place built over it starts at the carrier's local root
+            // (PlaceBuilder.AddRoot), and no local of its own is declared — the method's linkage
             // roots were all suppressed above.
             var formal = new OoFormal(f.Item, f.Position, m.Binding!.FormalName(f.Item, f.Position), f.Optional, f.ByValue,
                 f.CarrierResident);
@@ -409,7 +408,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         data.Linkage.SealLinkageRules(m.Binding!.LinkageRoots, m.Binding!.Formals.Select(f => f.Item).ToList(),
             m.Binding!.Returning, function: false);
         // The method's PD-header RAISING phrase (§2023:14.2.1): the ONE partition every header arm calls
-        // (RaisingPhrase — kb/Work PB815/PB814; D-EO8), so the method arm and the program arm cannot disagree.
+        // (RaisingPhrase; D-EO8), so the method arm and the program arm cannot disagree.
         m.Raising.AddRange(RaisingPhrase.Partition(pd?.raisingClause(), OoClasses, Edition,
             $"{where}: METHOD-ID RAISING"));
         // A GROUP formal/RETURNING item crosses the boundary as its character image (§2023:14.2.3 GR8) and so must be
@@ -473,9 +472,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// GR1/GR2) because the descriptions are identical by construction. WITH NO GET/SET suppresses the accessor; an
     /// explicit GET/SET PROPERTY method of the subject's name (already on the roster) is §2023:11.7.3 SR5, asked here as its
     /// own rule (COBOL2790), and the clause then defines nothing.
-    /// <para>⛔ THE SUBJECT IS THE ITEM THAT CARRIES THE CLAUSE (<see cref="DataItem.Property"/>, kb/Work PB1273).
-    /// This used to walk the PARSE entries and find each subject by FIRST NAME MATCH over the whole forest, so with
-    /// two same-named items the accessor bound whichever came first in tree order — a wrong answer, and the one
+    /// <para>⛔ THE SUBJECT IS THE ITEM THAT CARRIES THE CLAUSE (<see cref="DataItem.Property"/>).
+    /// Walking the PARSE entries and finding each subject by FIRST NAME MATCH over the whole forest would be wrong: with
+    /// two same-named items the accessor would bind whichever came first in tree order — a wrong answer, and the one
     /// SR3 exists to prevent. The §2023:13.18.42.3 screens asked here are the ones that need the finished object name
     /// space and ancestry: SR2 (subject to an OCCURS clause, by ancestry too), SR3's qualification half, SR5
     /// (CONSTANT RECORD requires WITH NO SET) and SR6 (no ACTIVE-CLASS object reference). SR1 is <c>BindEntry</c>'s;
@@ -535,8 +534,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // §2023:11.7.3 SR5 — "If property-name-1 is specified as a data-name in the working-storage section of the
             // containing object definition, the PROPERTY clause shall not be specified in the data description entry of
             // that data-name": ANY explicit GET or SET PROPERTY method of this name, whatever the clause's WITH NO GET /
-            // WITH NO SET says (kb/Work PB1503 — the rule used to be a by-product of an accessor-name COLLISION, so the
-            // NO GET + explicit GET pair, which synthesizes no colliding accessor, compiled). The clause then defines no
+            // WITH NO SET says (the rule is not a by-product of an accessor-name COLLISION: the
+            // NO GET + explicit GET pair, which synthesizes no colliding accessor, is refused too). The clause then defines no
             // accessor: the explicit method keeps the property.
             if (ObjectClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
                     subjName) is var explicitAccessor and not '\0')

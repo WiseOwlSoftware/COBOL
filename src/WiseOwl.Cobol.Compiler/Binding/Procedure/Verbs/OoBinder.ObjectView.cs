@@ -37,7 +37,7 @@ internal sealed partial class OoBinder
         // The INTRODUCTION gate fires on RECOGNITION in the VersionConformancePass parse arm (VisitObjectView).
         var term = ov.objectReferenceTerm();
         string written = WrittenSource.Of(term);
-        if (term.selfAndSuper() is { } viewSelf && UnreservedPredefinedObjectRefusal(viewSelf) is { } unreserved)   // kb/Work PB4153
+        if (term.selfAndSuper() is { } viewSelf && UnreservedPredefinedObjectRefusal(viewSelf) is { } unreserved)
             return unreserved;
 
         // §2023:8.4.3.5.3 SR1: "Identifier-1 shall be of class object; the predefined object references SUPER and NULL shall
@@ -55,7 +55,7 @@ internal sealed partial class OoBinder
             if (!host.InMethod || host.OoCurrentClass is null)
             {
                 // The shared §2023:8.4.3.8.3 SR1 refusal reports, at the SELF word; the expression channel carries it on.
-                using var atWord = ctx.Edition.At(term);   // kb/Work PB4652
+                using var atWord = ctx.Edition.At(term);
                 _ = RefusePredefinedObjectOutsideMethod($"the object-view '{WrittenSource.Of(ov)}': SELF");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of SELF outside a method");
             }

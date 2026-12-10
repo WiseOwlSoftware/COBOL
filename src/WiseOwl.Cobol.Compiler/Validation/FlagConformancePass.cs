@@ -31,23 +31,23 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <see cref="FlagEvent"/>s (<see cref="FlagDirectiveProcessor"/> collects on the FINAL text). It reuses the
 /// generated ANTLR base visitor (the same traversal mechanism the <see cref="VersionConformancePass"/> parse arm uses).
 /// Syntactic options decide from the parse node directly; options needing a resolved fact read what the procedure binder
-/// resolved the node to (<see cref="ResolvedOperands"/>, kb/Work PB6388), never a name. Design SSOT:
+/// resolved the node to (<see cref="ResolvedOperands"/>), never a name. Design SSOT:
 /// <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>
 internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // the cursor follows the walk
 {
     private readonly FlagState _flag;
     private readonly IDiagnosticSink _sink;
-    // ⛔ THE PASS RESOLVES NOTHING (kb/Work PB6388; before it, PB3288: it knows no name set either). Every detector that
+    // ⛔ THE PASS RESOLVES NOTHING (it knows no name set either). Every detector that
     // needs a model fact — the FILE a WRITE targets (m WRITE-END-OF-PAGE: LINAGE), the REPORT a TERMINATE names (FLAG-02 f:
     // VARYING), the data item and the condition-name a FLAG-14 e/f test references (I-O-STATUS-04/07: a FILE STATUS item,
     // a level-88 on one), the operands of d MOVE-TO-SAME-NAME and the receivers of e RANGE-EXCEPTION-FOR-INDEX — reads
     // what the PROCEDURE BINDER resolved that operand node to, in the name scope it stands in (§2023:8.4.2.2.1,
     // §2023:8.4.6.2.1, a method's own names first §2023:11.7.4 GR5): DataBindState.ResolvedOperands, keyed by parse node.
     // It then reads the ROLE off the resolved object: the FileModel's Linage, the ReportModel's HasVarying, a DataItem
-    // that IS (reference identity) some visible file's FileStatusItem. The pass used to rebuild the binder's unit, method,
-    // OPTIONS and declarative scopes and resolve every operand a second time, and each scope rule it missed was a landed
-    // defect of its own (kb/Work PB5932); a scope rule the binder learns is now this pass's the day it lands.
+    // that IS (reference identity) some visible file's FileStatusItem. The pass builds no unit, method,
+    // OPTIONS or declarative scope of its own and resolves no operand a second time; a scope rule the binder learns is
+    // this pass's the day it lands.
     private readonly ResolvedOperands _resolved;
     // The procedure state of the source element whose text the walk is in (the binder's record of it: its files, its
     // configuration, the OPTIONS paragraph in effect for its body and its own USE declaratives), entered as the walk enters
@@ -68,7 +68,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private SourceElement? _currentElement;
     private readonly IReadOnlySet<object> _activationSites;
     /// <summary>The item each data description entry bound to (null for none), the binders' own record of it: the description a
-    /// TYPE clause stands for is the item's, never the clauses written on the entry (§2023:13.18.57.4 GR1, kb/Work PB6715).</summary>
+    /// TYPE clause stands for is the item's, never the clauses written on the entry (§2023:13.18.57.4 GR1).</summary>
     private readonly Func<CobolParserCore.DataDescriptionEntryContext, DataItem?> _itemOf;
 
     /// <summary>One source element's own line span (its contained source units' text is inside it but not part of it —
@@ -255,8 +255,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <summary><see cref="Flag"/> for a construct that is NOT a parse node of the walk — a compiler directive (the
     /// <c>&gt;&gt;TURN</c> of FLAG-02 b), known only by its resultant-text line: the warning is positioned AT that line
     /// (column 0, the directive's own start — the form <c>TurnState.Build</c> positions its directive diagnostics
-    /// in). Without a position the warning carried no location and two identical unlocated warnings collapsed into one
-    ///.</summary>
+    /// in). Without a position the warning carries no location and two identical unlocated warnings collapse into one.</summary>
     private void FlagAtLine(FlagOption option, int line, string where)
     {
         using var _ = _sink.At(line, 0);
@@ -312,7 +311,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     // ── FLAG-14 i REF-MOD-ZERO-LENGTH (§2023:7.3.15.4 GR4 i; E.2 item 23) — a reference modification flagged ONLY when
     //    the >>REF-MOD-ZERO-LENGTH directive is UNSPECIFIED (neither explicit ON nor OFF) at the site AND
     //    EC-BOUND-REF-MOD checking is on there (a zero-length result would then raise the exception). Every ref-mod
-    //    is ONE parse node, `refModSpec` (kb/Work PB2113 retired the second, a SUBSCRIPT-mode group with a colon).
+    //    is ONE parse node, `refModSpec`.
     //    GR4 i flags "a reference modification of a data-item" — the reference modification of a FUNCTION's result
     //    (`FUNCTION UPPER-CASE (X) (1:2)`, or the keyword-omitted form) is not one. ──
     public override object? VisitRefModSpec(CobolParserCore.RefModSpecContext ctx)
@@ -526,8 +525,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
                 ? (s, [r]) : (null, []);
         }
         var send = ctx.sendingOperand()?.dataReference();
-        // A receiver that is no data reference (SELF, NULL, a view, an address-identifier) was refused at bind (kb/Work
-        // PB1551) and shares no data description entry with anything.
+        // A receiver that is no data reference (SELF, NULL, a view, an address-identifier) was refused at bind and shares no data description entry with anything.
         IReadOnlyList<CobolParserCore.DataReferenceContext> recvs = ctx.moveReceivingPhrase()?.receivingIdentifier()
             .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToList() ?? [];
         return (send, recvs);
@@ -540,7 +538,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// is not the DDE's), or (2) the DDE includes a subordinate OCCURS…DEPENDING clause whose DEPENDING item is
     /// subordinate to it (§2023:13.18.38 — a group moved to itself whose length depends on a count inside the moved region;
     /// a property of the entry, which a reference modification does not change).
-    /// <para>⛔ NATIONAL-EDITED IS DELIBERATELY ABSENT, and it is not the PB492 oversight it looks like: §2023:7.3.14.4
+    /// <para>⛔ NATIONAL-EDITED IS DELIBERATELY ABSENT, and it is not an oversight: §2023:7.3.14.4
     /// GR4 d) 1. names "category alphanumeric-edited" and stops, while §2023:14.9.25.4 GR6b.1 — the rule about the
     /// same overlap — names "alphanumeric-edited or national-edited". The FLAG is narrower than the undefined
     /// behaviour it flags, in the printed standard, so this reads <see cref="PicInfo.EditMask"/> beside the
@@ -572,8 +570,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         return base.VisitChildren(ctx);
     }
 
-    /// <summary>The data-reference receivers of a SET (a non-receivable identifier form was refused at bind, kb/Work
-    /// PB1551, and is no index-name).</summary>
+    /// <summary>The data-reference receivers of a SET (a non-receivable identifier form was refused at bind, and is no index-name).</summary>
     private static CobolParserCore.DataReferenceContext[] SetReceiverReferences(
         CobolParserCore.SetReceivingIdentifierContext[] receivers) =>
         receivers.Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToArray();

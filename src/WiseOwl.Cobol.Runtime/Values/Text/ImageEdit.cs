@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// that changes some positions of an n-character image yields a new image; every splice kernel of the carrier (a
 /// reference-modified store, an image window, a national or bit window, a boolean shift, INSPECT REPLACING and CONVERTING)
 /// edits through this one working copy. The copy is a POOLED buffer, so the edit allocates exactly the one n-character
-/// result <see cref="ToImage"/> returns; the kernels used to allocate a <c>char[n]</c> copy (<c>ToCharArray</c>) and then a
-/// second n-character string from it on every call.
+/// result <see cref="ToImage"/> returns; a <c>char[n]</c> copy (<c>ToCharArray</c>) followed by a
+/// second n-character string would cost two allocations on every call.
 /// <para><see cref="Buffer"/> is the working copy: positions <c>[0, Length)</c> hold the image and the kernel writes them in
 /// place (a kernel whose engine reports through a callback, INSPECT's match cycle, captures the array). <see cref="ToImage"/>
 /// ends the edit and returns the buffer to the pool, so it is called once; an edit abandoned by an exception leaves its buffer

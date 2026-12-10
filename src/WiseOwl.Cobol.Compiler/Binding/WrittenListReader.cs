@@ -11,11 +11,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>THE READER OF A WRITTEN LIST, AS THE PARSE GIVES IT</b> (DESIGN-architecture-review §8.3 (4), kb/Work PB6290). A
+/// ⛔ <b>THE READER OF A WRITTEN LIST, AS THE PARSE GIVES IT</b> (DESIGN-architecture-review §8.3 (4)). A
 /// subscript list and the argument list of either function-identifier form separate their items by a space alike
 /// (§2023:8.3.5 SR1), so one reader serves both: the leaf-token walk of a parse node, the name-token test, the segmenter of
-/// a subscript list (<see cref="SegmentsOf"/>) and the one declaration-informed cut (<see cref="GiveAwayClosingList"/>,
-/// kb/Work PB136, PB5781) that decides whether the '(' after a name is that name's or begins the next item. It is a parse
+/// a subscript list (<see cref="SegmentsOf"/>) and the one declaration-informed cut (<see cref="GiveAwayClosingList"/>) that decides whether the '(' after a name is that name's or begins the next item. It is a parse
 /// utility that holds no binding state: the subscript binder, the reference-modification binder, the intrinsic argument
 /// lists, the CONSTANT entries, the report writer and the SEARCH ALL rules call it by this name.
 /// </summary>
@@ -157,7 +156,7 @@ internal static class WrittenListReader
                         if (q.subscriptPart() is [var qsp, ..]) sp = qsp;
                     }
                     if (sp is null) continue;
-                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name (kb/Work PB1455's sweep): the qualifiers
+                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name: the qualifiers
                     // written before it
                     if (cannotBeSubscripted(new WrittenQualifiedName(head, qualifiers ?? (IReadOnlyList<IToken>)[]))) (cuts ??= []).Add(sp);
                     return;   // the first list decides; what follows it is that list's own reading

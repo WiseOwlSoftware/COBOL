@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Printing;
 
 /// <summary>
-/// ⛔ ONE METHOD BODY OF THE EMIT TREE, PRINTED AS IL (kb/Work PB6939; the plan's sections 2.1 to 2.3; DESIGN-emit-tree.md section 2). The tree states structured control,
+/// ⛔ ONE METHOD BODY OF THE EMIT TREE, PRINTED AS IL (the plan's sections 2.1 to 2.3; DESIGN-emit-tree.md section 2). The tree states structured control,
 /// typed values, places and exact members; this class lowers them privately to the seam's instructions (<see cref="IlBodyBuilder"/>, which chooses every short form,
 /// sizes the branches and types the stack). It makes no code-generation decision of its own: every one is the tree's, so the IL and the C# printers cannot disagree about
 /// one. The rules it carries are the CLI's and C#'s for the same tree:
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Printing;
 /// sequence point for it.</item>
 /// <item><b>An identity conversion of a float or a double narrows</b>: C# compiles <c>(double)x</c> of a <c>double</c> to <c>conv.r8</c> (and <c>(float)</c> to
 /// <c>conv.r4</c>), which drops the extra precision the CLI lets an intermediate hold (ECMA-335 I.12.1.3); every other identity is no instruction.</item>
-/// <item><b>Sequence points come from <see cref="StatementScope"/></b> (the plan's section 2.2; kb/Work PB6877's decision): a scope's first instruction is the statement's point;
+/// <item><b>Sequence points come from <see cref="StatementScope"/></b> (the plan's section 2.2): a scope's first instruction is the statement's point;
 /// code after a nested scope inside an enclosing one resumes the enclosing statement's point; code outside every scope that follows code inside one (the dispatcher's
 /// fall-through and its tests) starts at a hidden point, so a debugger never attributes scaffolding to the statement before it.</item>
 /// <item>A <see cref="Goto"/> or <see cref="Return"/> that leaves a <see cref="Try"/> is a <c>leave</c> (ECMA-335 III.3.46); a return from inside one stores its value and leaves to
@@ -747,7 +747,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         switch (n.Kind)
         {
             case ConversionKind.Identity:
-                // C#'s explicit cast of a float or a double narrows an intermediate the CLI may hold at a higher precision (kb/Work PB6918; ECMA-335 I.12.1.3).
+                // C#'s explicit cast of a float or a double narrows an intermediate the CLI may hold at a higher precision (ECMA-335 I.12.1.3).
                 if (EmitTypeText.Is(n.To, Primitive.Single)) _il.Emit(IlOp.Conv_R4);
                 else if (EmitTypeText.Is(n.To, Primitive.Double)) _il.Emit(IlOp.Conv_R8);
                 break;

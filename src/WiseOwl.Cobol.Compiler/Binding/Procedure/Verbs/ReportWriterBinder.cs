@@ -48,7 +48,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     {
         // A condition is bound once per written clause, except that a condition naming a VARYING counter binds once per
         // DECLARING occurrence of that counter: a replayed entry (OCCURS, §2023:13.18.38 Format 3) declares a counter of its own
-        // per repetition, and the condition must read the one its field's repetition owns (§2023:13.18.64.4 GR3; kb/Work PB5624).
+        // per repetition, and the condition must read the one its field's repetition owns (§2023:13.18.64.4 GR3).
         var memo = new Dictionary<(Core.ConditionContext, string), BoundCondition>();   // parse contexts compare by reference
         var entry = host.Window.Mark;
         BoundCondition Bind(Core.ConditionContext c)
@@ -77,7 +77,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             }
             BindRolledValues(reports);   // after EVERY report's operands are bound: SR4 g) lets a total roll up another report's entry
             // ⛔ NOTHING MAY BE LEFT FOR THE FIRST STATEMENT TO HOIST: a clause operand bound outside a window would leave
-            // its steps on the statement-scoped lists, and that was the PB4517 wrong answer. Loud at compile time.
+            // its steps on the statement-scoped lists, and that is a wrong answer. Loud at compile time.
             if (host.Window.Mark != entry)
                 throw new InvalidOperationException("report clause binding left operand-evaluation steps or property operations "
                     + "outside a per-evaluation window (kb/Work PB4517)");
@@ -154,14 +154,14 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         foreach (var s in r.Sums)
         {
             BindPresentWhen(s.PresentWhenCtxs, s.PresentWhen, s.PresentCounters, Bind);
-            // SUM addends (§2023:13.18.54.3 SR5 — kb/Work PB482). An addend written as identifier-1 is an
+            // SUM addends (§2023:13.18.54.3 SR5). An addend written as identifier-1 is an
             // ORDINARY IDENTIFIER (§2023:8.4.3.1.2 Format 2, qualified-data-name-with-subscripts), so its VALUE
             // is bound HERE, through the same `BindExpr` a procedure-division reference takes — which is
             // what makes `SUM WS-CELL(2)`, `SUM WS-CELL(IX)` and `SUM WS-CELL(IX + 1)` resolve at all: a
             // subscript may be an arithmetic expression or an index-name, and neither has a value at data
             // bind. A REJECTED addend is skipped: its rule has already been named, and re-binding it would
             // report the same words twice under a second clause.
-            // ⛔ THE CLAUSE IS ONE OPERATION OF NATIVE OR STANDARD ARITHMETIC (§2002:8.8.1.3 names "the SUM clause"; kb/Work PB6730): decided
+            // ⛔ THE CLAUSE IS ONE OPERATION OF NATIVE OR STANDARD ARITHMETIC (§2002:8.8.1.3 names "the SUM clause"): decided
             // over every addend, the rolled ones' source operands included, before any binds, so the addends bind and the emitter's
             // addition renders under the one arithmetic.
             var addends = s.Terms.SelectMany(t => t.Addends).Where(a => !a.Rejected).ToList();
@@ -231,14 +231,13 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     private static int LevelOf(Core.ReportGroupEntryContext e) => e.levelNumber().Value() ?? 0;
 
     /// <summary>Bind the SOURCE operands of one report entry, each ONCE (an operand an earlier pass bound is left alone —
-    /// a printable entry's field binds them first, a rolled total's unprintable entry here; kb/Work PB1294).
+    /// a printable entry's field binds them first, a rolled total's unprintable entry here).
     /// <para>A SOURCE identifier-1 is §2023:13.18.53.4 GR1's implicit MOVE sender: bound through the ONE operand binder a
     /// MOVE's sending operand takes, which is what knows a subscript, a reference modification, a counter of this or
-    /// another report, a sum counter of the current report, a VARYING counter and a constant-name (kb/Work PB1292 ×
-    /// PB1306 × PB1316 × PB1456).</para>
+    /// another report, a sum counter of the current report, a VARYING counter and a constant-name.</para>
     /// <para>A SOURCE operand written as arithmetic-expression-1, or as identifier-1 under the clause's ROUNDED phrase
     /// (§2023:13.18.53.3 SR5) — §2023:13.18.53.4 GR2's implicit COMPUTE — binds through the same <c>BindExpr</c> a
-    /// procedure-division reference takes (the kb/Work PB482 argument: a subscript may be an index-name or an
+    /// procedure-division reference takes (a subscript may be an index-name or an
     /// expression and has no value at data bind), and the ROUNDED phrase resolves through the ONE §2023:14.7.4
     /// rounding-mode reader.</para>
     /// <para><paramref name="printable"/> is the entry's printable item — the implicit MOVE's receiving operand
@@ -341,7 +340,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         // imports ("conforms to the rules for sending items in the MOVE statements", §1985:XIII.3.18.3 SR2 → §1985:VI.6.19.3 SR4),
         // not §1985:VI.5.14.3 SR5, which limits Procedure Division statements and so does not reach a Report Section clause;
         // from 2002 the data-division clause is an explicit reference no list of contexts names
-        // (§2023:13.18.60.3 SR10 with §2023:8.4.5; kb/Work PB5188).
+        // (§2023:13.18.60.3 SR10 with §2023:8.4.5).
         if (MoveTable16.SenderClassRefusal(operand, ctx.Edition.Edition, procedureDivisionStatement: false) is { } classRefusal)
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: the implicit MOVE of {ImplicitMoveRule()} "
@@ -364,7 +363,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     private string SourceMoveRule() =>
         ctx.Edition.Edition.Cite("§1985:XIII.3.18.3 SR2", "§2023:13.18.53.3 SR2", "§2002:13.16.51.2 SR2", "§2014:13.18.53.2 SR2");
 
-    /// <summary>⛔ THE VALUE EACH ROLLED ADDITION ADDS (ISO §2023:13.18.54.4 GR6; kb/Work PB1294) — bound once every
+    /// <summary>⛔ THE VALUE EACH ROLLED ADDITION ADDS (ISO §2023:13.18.54.4 GR6) — bound once every
     /// report's own clauses are, because a rolled total may name an entry of ANOTHER report (§2023:13.18.54.3 SR4g).
     /// "If data-name-1 specifies an item whose entry contains a SUM clause, the value added is that of the
     /// corresponding sum counter. … If data-name-1 specifies an item whose entry has a SOURCE or VALUE clause, the
@@ -449,8 +448,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     public BoundStatement BindInitiate(Core.InitiateStatementContext stmt) =>
         BindReportNameSeries(ReportNameVerb.Initiate, stmt.reportName(), static (_, r) => new BoundInitiate([r]));
 
-    /// <summary>⛔ THE ONE BINDING OF A <c>report-name-1 …</c> STATEMENT (INITIATE §2023:14.9.21, TERMINATE §2023:14.9.46; kb/Work
-    /// PB2158, census R0-0056): the USE BEFORE REPORTING placement guard (<see cref="RejectInBeforeReporting"/>), then per written
+    /// <summary>⛔ THE ONE BINDING OF A <c>report-name-1 …</c> STATEMENT (INITIATE §2023:14.9.21, TERMINATE §2023:14.9.46):
+    /// the USE BEFORE REPORTING placement guard (<see cref="RejectInBeforeReporting"/>), then per written
     /// report-name in order its SR1 ("shall be defined by a report description entry"), the contained program's file rule
     /// (<see cref="RejectContainedReportFile"/>) and <paramref name="bindOne"/>'s statement, all members of one
     /// <see cref="BoundImplicitSeries"/> (§2023:14.9.21.4 GR5, §2023:14.9.46.4 GR4: a separate statement per report-name, each a
@@ -514,7 +513,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             return Presenting(new BoundGenerate(summary, null, detailGroups is [{ Name: not null } only] ? only : null));
         }
         // SR1's data-name form, through the ONE funnel: it owns the qualified spelling ("It may be qualified by
-        // a report-name") AND the §2023:8.4.2.2.3 SR1 ambiguity this loop used to resolve by writing order.
+        // a report-name") AND the §2023:8.4.2.2.3 SR1 ambiguity, which a loop over the written order would resolve wrongly.
         string where = $"GENERATE {name}{(qualifier is null ? "" : $" OF {qualifier}")}";
         var match = ReportGroupResolution.Resolve(ctx.Data, operand, where, out var report, out var group, NameReach.Visible);
         // Ambiguous is already refused (COBOL1920): stop there, bind nothing on a guessed group.
@@ -553,7 +552,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         BindReportNameSeries(ReportNameVerb.Terminate, stmt.reportName(), static (binder, r) => binder.Presenting(new BoundTerminate([r])));
 
     /// <summary>A GENERATE or TERMINATE — the two statements that present report groups — is the statement a report
-    /// clause's operand-evaluation steps run inside (kb/Work PB4517; see <see cref="BindReportGroupClauses"/>), so it
+    /// clause's operand-evaluation steps run inside (see <see cref="BindReportGroupClauses"/>), so it
     /// counts as having evaluated such steps when ANY report it can reach carries them (a GENERATE of one report runs
     /// the SUM UPON additions and the rolled totals of another, §2023:13.18.54.4 GR6/GR7). The count is what makes
     /// <c>StatementBinder.BindStatement</c> give the statement its <see cref="BoundActivationSite"/>: ISO §2023:14.9.33.4 GR2
@@ -576,9 +575,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     public BoundStatement BindSuppress(Core.SuppressStatementContext stmt)
     {
         // The containing declarative comes from the ONE bind-position probe — SUPPRESS's
-        // §2023:14.9.45.3 SR1 is a placement rule like §2023:14.9.14.3 SR2 and §2023:14.9.33.3 SR1/SR2, and each of them used to
-        // walk ctx.Table.Declaratives itself. Ranges are disjoint, so "the declarative containing the cursor,
-        // if it is a USE BEFORE REPORTING one" is the same set as the old "first declarative that has a report
+        // §2023:14.9.45.3 SR1 is a placement rule like §2023:14.9.14.3 SR2 and §2023:14.9.33.3 SR1/SR2, and each of them asks it
+        // rather than walking ctx.Table.Declaratives. Ranges are disjoint, so "the declarative containing the cursor,
+        // if it is a USE BEFORE REPORTING one" is the same set as "the first declarative that has a report
         // group AND contains the cursor".
         if (ctx.Enclosing.Declarative?.ReportGroup is not { } group)
         {
@@ -612,7 +611,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             : null;
 
     /// <summary>The rule a report-driving verb restates for a containing program's report, in each edition that has it
-    /// (<see cref="RejectContainedReportFile"/>; kb/Work PB5080, PB5139). The 1985 statements have none, so a 1985 compilation
+    /// (<see cref="RejectContainedReportFile"/>). The 1985 statements have none, so a 1985 compilation
     /// never asks for one; every citation was checked with <c>cite.py --check</c> against its edition's text.</summary>
     private sealed record ContainedReportRule(string Y2002, string Y2014, string Y2023)
     {
@@ -653,7 +652,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// statement makes through a file connector without naming the item is a store too: a READ into the record area that
     /// holds the control data item, a FILE STATUS, RELATIVE KEY or DEPENDING ON item. A statement that stores
     /// into SELECTED items of the group it names (MOVE, ADD and SUBTRACT CORRESPONDING; INITIALIZE) is asked for those items, not
-    /// for the group (<see cref="StoreView.Storage"/>, kb/Work PB5890): INITIALIZE G REPLACING NUMERIC DATA leaves an alphanumeric
+    /// for the group (<see cref="StoreView.Storage"/>): INITIALIZE G REPLACING NUMERIC DATA leaves an alphanumeric
     /// control data item of G unaltered, as a CORRESPONDING statement leaves one with no corresponding item. A CALL BY REFERENCE
     /// is not refused: whether the called program alters the argument is not known from this source element.
     /// "Any control data item" is literal — the control data items of every report of the source element, not only the report whose group the procedure names.</para></summary>
@@ -703,8 +702,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         var report = ctx.Data.State.Reports.Visible.FirstOrDefault(r => r.Groups.Contains(group));
         if (report is null) return false;
         // The rule is about the data-name the statement REFERENCES, under any decoration, so it asks Place.NamedItem: Place.Item
-        // read a reference to the alias RX, itself the control data item, as one to the item RX renames, and Place.DenotedItem
-        // (null for a reference-modified slice) let DISPLAY WS-KEY (1:1) escape the rule (kb/Work PB5801, review R1-1).
+        // would read a reference to the alias RX, itself the control data item, as one to the item RX renames, and Place.DenotedItem
+        // (null for a reference-modified slice) would let DISPLAY WS-KEY (1:1) escape the rule.
         foreach (var place in BoundReferences.Of(core).Places)
             if (place.NamedItem is var item && ReportGroupRules.ControlDataReferenceOf(report, group.Kind, item) is { } hit)
             {

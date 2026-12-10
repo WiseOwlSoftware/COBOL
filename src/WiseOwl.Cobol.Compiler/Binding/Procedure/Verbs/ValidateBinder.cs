@@ -23,7 +23,7 @@ using Core = CobolParserCore;
 /// the class condition the standard's own class tests define (§2023:8.8.4.4.4 GR3 n), b), e)), bound here as a <see cref="BoundClassCondition"/> so the
 /// emitter renders the one condition renderer's answer. A table below identifier-1 is a loop over its occurrences (GR7 b); a part of the operand whose storage a cursor cannot reach is refused by
 /// name (COBOL7363): a validation covering part of the operand would call a record valid that the standard calls invalid.</para>
-/// <para>Stage two (GR6 b, kb/Work PB5577 S2): an element whose entry wrote a DESTINATION clause (§2002:13.16.17) moves its content, or the default value
+/// <para>Stage two (GR6 b): an element whose entry wrote a DESTINATION clause (§2002:13.16.17) moves its content, or the default value
 /// stage one established for it (§2002:13.16.16), to each identifier-1 of the clause. The clauses' operands are written in the data division and
 /// resolved here, in the procedure phase: <see cref="ScreenClauses"/> asks every entry's syntax rules once, before any statement binds, and each
 /// VALIDATE statement then binds the moves its operand's elements make.</para>
@@ -34,7 +34,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// statement's stage two under the failed compile.</summary>
     private readonly HashSet<DataItem> _refusedClauses = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>⛔ THE ONE SCREEN OF THE DEFAULT AND DESTINATION CLAUSES (§2002:13.16.16.2, §2002:13.16.17.2; kb/Work PB5577), asked of every entry of
+    /// <summary>⛔ THE ONE SCREEN OF THE DEFAULT AND DESTINATION CLAUSES (§2002:13.16.16.2, §2002:13.16.17.2), asked of every entry of
     /// the unit that wrote one, whether or not a VALIDATE statement reaches it: a syntax rule is about the entry, not about the statement that runs it.
     /// The MOVE validity each clause defines (DEFAULT SR2, DESTINATION SR1) is the MOVE statement's own screen, framed as the clause's implicit move
     /// (<see cref="MoveBinder.ScreenImplicitMove"/>); DEFAULT SR1 and DESTINATION SR3 are COBOL9097. DESTINATION SR2 (no VALIDATE-STATUS clause in
@@ -45,12 +45,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             int errors = ctx.Edition.ErrorsRecorded;
             var mark = host.Window.Mark;
-            // An entry's clause operands name what the source element that declares it sees (kb/Work PB5577 review R1-1): a method's entry its
+            // An entry's clause operands name what the source element that declares it sees: a method's entry its
             // method's items, an object's entry the object's, whichever method's statement later asks (each stage two enters the same scope).
             ClauseOperands? bound;
             using (ctx.Data.EnterScopeOf(clauses.Item)) bound = ScreenEntry(clauses);
             // A screen evaluates nothing: what its resolutions staged is each statement's own to bind, so operands that staged an
-            // evaluation are no operands another program can move through (kb/Work PB5577 review R2-1).
+            // evaluation are no operands another program can move through.
             bool perEvaluation = host.Window.DrainPerEvaluation(mark) is not null;
             if (ctx.Edition.ErrorsRecorded != errors) _refusedClauses.Add(clauses.Item);
             // A GLOBAL entry's operands, bound here in the scope of the element that declares it, for the programs it contains
@@ -148,7 +148,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The operands of <paramref name="clauses"/> for one VALIDATE statement. For this element's own entry they are resolved here,
     /// in the scope of the source element that declares the entry (each statement's own resolution). For a container's entry they are the
-    /// operands the container bound in its own scope (<see cref="ValidationClauseBindings"/>, kb/Work PB5577 review R2-1): the clause's words
+    /// operands the container bound in its own scope (<see cref="ValidationClauseBindings"/>): the clause's words
     /// name what the container sees, a local item of the container or one this program re-declares, and are never resolved here. Null when
     /// the operands are refused (reported here) or were reported by their resolution.</summary>
     private ClauseOperands? OperandsOf(ValidationClauses clauses, ValidationClauseBindings? container, Operand operand)
@@ -195,7 +195,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         if (d.literal() is { } lit) return host.Expr.LiteralOperand(lit);
         if (IsNone(d)) return null;
-        // A constant-name or symbolic-character stands where literal-1 does (§2023:13.10.3 SR2; kb/Work PB780), asked FIRST as every procedure
+        // A constant-name or symbolic-character stands where literal-1 does (§2023:13.10.3 SR2), asked FIRST as every procedure
         // operand asks it (ExpressionBinder.ClassifyBareReference).
         if (host.Expr.LiteralAliasOf(d.dataReference()) is { } alias) return host.Expr.AliasOperand(alias);
         return host.Expr.ResolveSending(d.dataReference()).PlaceOrReported(ctx.Edition) is { } p ? new BoundFieldOperand(p) : null;
@@ -317,7 +317,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Add the element at <paramref name="place"/> with its stage-one test <paramref name="format"/> (null when every content suits it) and,
-    /// when its entry wrote a DESTINATION clause, its stage two (§2002:14.8.46.3 GR6 b; kb/Work PB5577). An element with neither takes no stage and is
+    /// when its entry wrote a DESTINATION clause, its stage two (§2002:14.8.46.3 GR6b). An element with neither takes no stage and is
     /// left out. False when the element is one this stage does not build or breaks GR9 or GR10 (reported).</summary>
     private bool AddElement(List<ValidateStep> steps, Place place, BoundCondition? format, Operand operand)
     {
@@ -341,7 +341,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             // GR9: stage two never changes the operand it distributes. "The data item referenced by identifier-1", as subscripted, against the
             // data item the clause specifies, as subscripted: refused only where the overlap is certain at compile time (two occurrences of
-            // one table are disjoint; kb/Work PB5577 review R1-2).
+            // one table are disjoint).
             if (StorageExtent.CertainlyOverlap(receiver, operand.Place))
             {
                 ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,

@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ <b>REFERENCE MODIFICATION</b> (ISO §2023:8.4.3.3, DESIGN-architecture-review §8.3 (4), kb/Work PB2373): "Reference modification
+/// ⛔ <b>REFERENCE MODIFICATION</b> (ISO §2023:8.4.3.3, DESIGN-architecture-review §8.3 (4)): "Reference modification
 /// defines a unique data item by specifying an identifier, a leftmost position, and a length" (§2023:8.4.3.3.1). The rules a written
 /// <c>(start:length)</c> is held to and the view it builds: the SR1 identifier exclusions (<see cref="RefModExclusion"/>), the SR3
 /// count (<see cref="ScreenRefModCount"/>), the SR4 literal range screens (<see cref="LiteralRefModRangeViolation"/>,
@@ -32,7 +32,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// modifiers an inline invocation or a function result carries);
     /// ONE screen for every entry that reads a reference-modified identifier — <see cref="Resolve"/>,
     /// <see cref="ResolveForAddressOf"/>, a function result and an inline method invocation
-    /// (<see cref="RefModOf"/>; kb/Work PB6304). <paramref name="writtenAt"/> is the node the report is keyed by. False having reported.</summary>
+    /// (<see cref="RefModOf"/>). <paramref name="writtenAt"/> is the node the report is keyed by. False having reported.</summary>
     internal bool ScreenRefModCount(int count, object writtenAt, string name)
     {
         if (count <= 1) return true;
@@ -44,11 +44,10 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>⛔ THE ONE ADMISSION OF A REFERENCE MODIFIER, from the written reference to the screened
-    /// <see cref="RefModSpec"/> (kb/Work PB1407 extracted it from <see cref="Resolve"/> so ADDRESS OF reads the same
-    /// rules): §2023:8.4.3.3.3 SR1 — WHAT identifier-1 MAY BE (kb/Work PB70; a bind-time rejection, COBOL1647, never
-    /// the run-time NotImplemented a sending ref-mod used to reach nor the silent drop a receiving one fell into),
-    /// the spec read off whichever carrier the lexer chose, and the LITERAL out-of-range screen (kb/Work PB1707
-    /// part 1, R60 — refused while checking is off, compiled with a warning while it is on, the run-time raise then
+    /// <see cref="RefModSpec"/> (the one admission <see cref="Resolve"/> and ADDRESS OF both read): §2023:8.4.3.3.3 SR1 — WHAT identifier-1 MAY BE (a bind-time rejection, COBOL1647, never
+    /// a run-time NotImplemented nor a silent drop),
+    /// the spec read off whichever carrier the lexer chose, and the LITERAL out-of-range screen (R60 —
+    /// refused while checking is off, compiled with a warning while it is on, the run-time raise then
     /// being what the program asked for). <paramref name="described"/> is identifier-1's DESCRIPTION: the item its
     /// place stands for, not the name as written — for a no-THROUGH RENAMES alias that is data-name-2, whose
     /// attributes §2023:13.18.45.4 GR1 makes data-name-1's own. Null having reported, with the answer in
@@ -129,15 +128,15 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             // as its UNPACKED boolean string, never as AsImage()'s ceil(m/8) packed characters — the units the
             // boolean channel already counts (ConditionBinder's widths read OperandPic.Length, which is
             // ExtentBits) and the units RefModPlace.Category already reports.
-            // ⛔ A NATIONAL GROUP TAKES ITS OWN NATIONAL POSITIONS, THE SAME WAY. It used to
-            // keep GroupImagePlace on the premise that "a national leaf contributes ImageWidth = Length
+            // ⛔ A NATIONAL GROUP TAKES ITS OWN NATIONAL POSITIONS, THE SAME WAY. It does not
+            // wrap as GroupImagePlace, whose premise is that "a national leaf contributes ImageWidth = Length
             // character positions, never byte-doubled, so its AsImage() IS its national-position string". That
-            // premise died when AsImage() became the BYTE image so a national leaf could ride a file record:
+            // premise does not hold, because AsImage() is the BYTE image so a national leaf can ride a file record:
             // §2023:13.18.60.4 GR8 leaves the size of a national character to the implementor and D-N1 pins TWO
             // bytes, UTF-16BE. §2023:8.4.3.3.4 GR5a's "otherwise, positions used in evaluation are character
             // positions" means the item's OWN characters, so a national group wraps as its AsNat() string.
-            // ⛔ A TIER-B WINDOW NEEDS NO WRAP IN EITHER UNIT, and for the BIT one that is now a derived fact
-            // rather than an untested omission (kb/Work PB203 closing PB173's open "RELATED" question): a
+            // ⛔ A TIER-B WINDOW NEEDS NO WRAP IN EITHER UNIT, and for the BIT one that is a derived fact
+            // rather than an untested omission: a
             // RedefViewPlace over a bit member reads its BOOLEAN CARRIER — CobolBits.ReadWindow over the class
             // backing — so the RefModPlace built below slices §2023:8.4.3.3.4 GR5a's bit positions structurally,
             // exactly as BitImagePlace's AsBits() does for a struct-stored bit group. Measured: with
@@ -163,7 +162,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             if (item.Pic is not { IsCharacterFormNumeric: true }) return null;   // THE ONE character-form predicate
             // P5.7: the bind-time wrap decision reads the COLLECTED early facts (same mid-bind timing the
             // deleted flag had — MarkRefModStoreImage records the SAME item during this statement's bind).
-            // (A view over engine state has no cell to be image-backed: Place.OwnsStorageCell, kb/Work PB1943.)
+            // (A view over engine state has no cell to be image-backed: Place.OwnsStorageCell.)
             if ((!inner.OwnsStorageCell || !data.IsImageBackedEarly(item)) && inner is not RedefViewPlace)
                 inner = new NumericImagePlace(inner);
         }
@@ -203,13 +202,13 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// 8); a group that is neither strongly typed nor variable-length (bullet 9; §2023:8.5.1.12 — a variable-length group
     /// has a dynamic-length item or a dynamic-capacity table subordinate to it). Everything else — a numeric item of
     /// BINARY / PACKED / COMP-5 / float usage, an index item, a pointer, an object reference — is excluded. Bit and
-    /// national GROUPS are "treated as elementary" by SR1's last sentence, and GROUP-USAGE IS modelled — kb/Work
-    /// PB79 landed 2026-08-18 (DEVLOG 1317): <c>AsIfPic</c> / <c>OperandPic</c> / <c>IsAsIfElementary</c> carry the
+    /// national GROUPS are "treated as elementary" by SR1's last sentence, and GROUP-USAGE IS modelled:
+    /// <c>AsIfPic</c> / <c>OperandPic</c> / <c>IsAsIfElementary</c> carry the
     /// as-if description, so this predicate's group bullet admits them for the right reason. Their SUBSTRATE then
     /// differs by usage: a bit group wraps as a <c>BitImagePlace</c> over its unpacked boolean string, because
     /// §2023:8.4.3.3.4 GR5a evaluates a bit item's positions as BIT positions, and a national group
     /// wraps as a <c>NatImagePlace</c> over its <c>AsNat()</c> national-position string — §2023:13.18.29.4 GR2b's as-if
-    /// PICTURE N(m) counts national positions, which since kb/Work PB327 are no longer the same string as the
+    /// PICTURE N(m) counts national positions, which are not the same string as the
     /// group's byte image.</summary>
     internal static string? RefModExclusion(DataItem item, EditionInfo edition)
     {
@@ -239,7 +238,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         };
     }
 
-    /// <summary>⛔ THE ONE COMPILE-TIME RANGE SCREEN of a reference modification (kb/Work PB1707 part 1; owner decision
+    /// <summary>⛔ THE ONE COMPILE-TIME RANGE SCREEN of a reference modification (owner decision
     /// R60) — the bind-time half of <c>CobolString.RefModOutOfRange</c>, written for LITERAL positions. ISO §2023:8.4.3.3.4
     /// 5) b): leftmost-position is a position of the item, 1 through its size; 5) c): a specified length is a positive
     /// nonzero integer (zero only under REF-MOD-ZERO-LENGTH, §2023:7.3.23) and "The sum of leftmost-position and length
@@ -249,8 +248,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// "offset of '%s' out of bounds" / "length of '%s' out of bounds") refuses it, so the caller reports
     /// <see cref="DiagnosticCatalog.RefModLiteralOutOfRange"/> there and the warning twin where checking is on.
     /// <para>The screen judges a reference against <paramref name="size"/>, the positions of identifier-1: a data item's
-    /// <see cref="FixedPositionCount"/>, or a function result's static width (<c>IntrinsicBinder.ResultRefMod</c>, kb/Work
-    /// PB6351), each null where only the run time knows it. <paramref name="start"/> /
+    /// <see cref="FixedPositionCount"/>, or a function result's static width (<c>IntrinsicBinder.ResultRefMod</c>),
+    /// each null where only the run time knows it. <paramref name="start"/> /
     /// <paramref name="length"/> are null for a position that is not an integer literal; a bound is judged only when
     /// it is known, so <c>X(1:N)</c> is never screened and <c>X(7:N)</c> is refused on its start alone. A length
     /// literal that exceeds the whole item is refused whatever the start, because no start in 1..size can make it fit.
@@ -328,11 +327,10 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     // ── The ONE reference-modification reader (ISO §2023:8.4.3.3.2) ───────────────────────────────────────────────
     // A ref-mod reaches the binder as ONE parse node, `refModPart : (LPAREN | FNARG_LPAREN | REF_LPAREN) refModSpec
     // (RPAREN | FNARG_RPAREN | REF_RPAREN)` — three paren flavours because the lexer types the paren before it can see
-    // the colon: REF_LPAREN straight after a data name (kb/Work PB2113 — this was a second carrier, a SUBSCRIPT-mode
-    // token group with a depth-0 colon, until the mode was removed), FNARG_LPAREN straight after a ZERO-ARGUMENT
-    // function name (§2023:8.4.3.2.3 SR6's catalog precondition; PB48) and LPAREN after a ')'. Internal because the
-    // intrinsic binder reads the SAME node for a ref-modified FUNCTION RESULT (§2023:8.4.3.3.3 SR2, fix-queue PB8) — a
-    // second copy of this reader there is exactly the one-rule-two-places defect PB4 was.
+    // the colon: REF_LPAREN straight after a data name, FNARG_LPAREN straight after a ZERO-ARGUMENT
+    // function name (§2023:8.4.3.2.3 SR6's catalog precondition) and LPAREN after a ')'. Internal because the
+    // intrinsic binder reads the SAME node for a ref-modified FUNCTION RESULT (§2023:8.4.3.3.3 SR2) — a
+    // second copy of this reader there is exactly the one-rule-two-places defect.
 
     /// <summary>Read a <c>refModPart</c>. Null when a start/length expression uses a form the segment renderer does not
     /// handle, so the caller fails loud rather than emitting a wrong slice — or on an OMITTED leftmost-position, which
@@ -425,7 +423,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// and its twins), so its whole text is the value or the read fails; an omitted length — §2023:8.4.3.3.2's bracketed
     /// form — is the only omission permitted.
     /// ⛔ Read through THE ONE integer-literal reader, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(string, out int, out bool)"/>:
-    /// an int.TryParse sent an 11-digit literal to the "not an integer literal" branch, a false
+    /// an int.TryParse would send an 11-digit literal to the "not an integer literal" branch, a false
     /// sentence; the reader answers "integer literal, beyond the host range" (<c>Beyond</c>) instead.</summary>
     private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(Core.RefModPartContext rmp)
     {

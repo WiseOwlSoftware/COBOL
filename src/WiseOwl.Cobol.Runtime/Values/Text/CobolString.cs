@@ -34,7 +34,7 @@ public static class CobolString
         return value.Length > width ? value[..width] : value.PadRight(width, pad);
     }
 
-    /// <summary>The character image <paramref name="s"/> repeated <paramref name="n"/> times — used to seed a
+    /// <summary>The character image <paramref name="s"/> repeated <paramref name="n"/> times — it seeds a
     /// Tier-B REDEFINES backing over a fixed-OCCURS entry, where every occurrence takes the VALUE (ISO §2023:13.18.63
     /// GR9). n ≤ 1 returns the image unchanged.</summary>
     [GeneratedCodeCallable]
@@ -86,7 +86,7 @@ public static class CobolString
     /// length near the top of its type (a saturated one included) and wraps to a negative sum that passes the test.
     /// <paramref name="leftmost"/> is already within 1..size when it is evaluated, so the rewritten
     /// form cannot overflow. The operands are the positions' <c>long</c> (<see cref="Occurrence.Value"/>, saturated, so
-    /// out of range stays out of range): the test never narrows to <c>int</c>, because the narrowing is what used to
+    /// out of range stays out of range): the test never narrows to <c>int</c>, because a narrowing would
     /// leave the violation's detail naming 2147483647 for a position the program computed as 10^20.</summary>
     private static bool RefModOutOfRange(long leftmost, long length, int size, bool omitted, bool allowZeroLength) =>
         leftmost < 1 || leftmost > size
@@ -94,9 +94,9 @@ public static class CobolString
         || (length > 0 && length > size - leftmost + 1);
 
     /// <summary>⛔ THE ONE EC-BOUND-REF-MOD RAISE of the range-checked reference modification — the read
-    /// (<see cref="RefMod"/>), the write (<see cref="SpliceInto"/>) and the address (<see cref="RefModStartOffset"/>) were
-    /// three copies of this message. The detail names the positions the program holds (<see cref="Occurrence.ToString"/>:
-    /// the exact value even past <c>long</c>, kb/Work PB2938), <paramref name="what"/> being the kind of area they fall
+    /// (<see cref="RefMod"/>), the write (<see cref="SpliceInto"/>) and the address (<see cref="RefModStartOffset"/>) all
+    /// raise through it. The detail names the positions the program holds (<see cref="Occurrence.ToString"/>:
+    /// the exact value even past <c>long</c>), <paramref name="what"/> being the kind of area they fall
     /// outside ("item" or "receiver"). Returns normally only where checking is off AND the run unit survives — it does
     /// not: <see cref="ExceptionState.RefModViolation"/> never returns (kb/Work R60).</summary>
     private static void RefModViolation(Occurrence leftmost, Occurrence length, bool omitted, int size, string what) =>
@@ -110,7 +110,7 @@ public static class CobolString
     /// omitted "to the end" form). ⛔ A VIOLATION NEVER RETURNS A SLICE: an out-of-range leftmost/length or a
     /// zero-length result raises the fatal EC-BOUND-REF-MOD when checking is enabled (§2023:14.6.13.1.1; §2023:8.4.3.3.4,
     /// spec :7089) and TERMINATES the run unit when it is not — the owner's loud-abort rule for an outcome the
-    /// standard names no answer for (kb/Work PB1707 part 2, R60), one rule for the read and the write
+    /// standard names no answer for (R60), one rule for the read and the write
     /// (<see cref="SpliceInto"/>) through <see cref="RefModOutOfRange"/>. So past the range test the slice always
     /// lies wholly inside <paramref name="s"/>: there is nothing to clamp and nothing to pad.
     /// </summary>
@@ -133,7 +133,7 @@ public static class CobolString
 
     /// <summary>The ZERO-BASED offset of a reference modifier's leftmost position, for an operand that needs the POSITION
     /// and not the slice — <c>ADDRESS OF identifier-1(leftmost:length)</c>, whose address is that of the unique data item's
-    /// first position (ISO §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5; kb/Work PB1407). ⛔ The range test is THE ONE
+    /// first position (ISO §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5). ⛔ The range test is THE ONE
     /// <see cref="RefModOutOfRange"/> the read and the write spend, with the same outcome — the fatal EC-BOUND-REF-MOD
     /// when checking is enabled, the run unit's termination when it is not — so an address cannot be taken from a
     /// reference modifier that a read of the same reference would refuse. <paramref name="size"/> is identifier-1's
@@ -159,7 +159,7 @@ public static class CobolString
     /// <para><paramref name="repeat"/> makes <paramref name="slice"/> a FIGURATIVE SEED — one fill character, or
     /// the literal of <c>ALL literal-1</c> — repeated character by character over every position of the slice, the
     /// §2023:8.3.3.6.4 GR2 sizing against the reference-modified item (§2023:8.4.3.3.4 GR5 makes it a data item whose length
-    /// is known only here, at run time — kb/Work PB1655). It is <see cref="FigToWidth"/>'s rule applied in place,
+    /// is known only here, at run time). It is <see cref="FigToWidth"/>'s rule applied in place,
     /// so a figurative stored into a slice and one sized against a fixed receiver cannot answer differently.</para>
     /// </summary>
     [GeneratedCodeCallable]
@@ -187,8 +187,7 @@ public static class CobolString
         return edit.ToImage();
     }
 
-    /// <summary>⛔ A WINDOW THE COMPILER CHOSE, NOT A REFERENCE MODIFICATION THE PROGRAM WROTE (kb/Work PB1707,
-    /// R60). <see cref="RefMod"/> and <see cref="SpliceInto"/> are ISO §2023:8.4.3.3's reference modification: a range
+    /// <summary>⛔ A WINDOW THE COMPILER CHOSE, NOT A REFERENCE MODIFICATION THE PROGRAM WROTE (R60). <see cref="RefMod"/> and <see cref="SpliceInto"/> are ISO §2023:8.4.3.3's reference modification: a range
     /// violation there is EC-BOUND-REF-MOD and, with checking off, the end of the run unit. The runtime also slices
     /// character images at positions the COMPILER computes — a REDEFINES view over its class backing, an
     /// occurs-depending group's current extent, the prefix an INVOKE/CALL boundary splices back, the current record

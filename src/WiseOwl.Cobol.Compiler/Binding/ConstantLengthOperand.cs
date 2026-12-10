@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
 /// <summary>THE LENGTH OF / BYTE-LENGTH OF OPERAND OF A CONSTANT ENTRY (ISO §2023:13.10.4 GR5/GR6, §2023:13.10.3 SR3/SR4/SR10/SR11/SR12;
-/// kb/Work PB6446, one job of the constant-entry binder): the operand read, its subscripts screened, the item found wherever it
+/// one job of the constant-entry binder): the operand read, its subscripts screened, the item found wherever it
 /// is described (later in the section, in a record not yet bound, in the REPORT SECTION) and measured as described. The entry's
 /// declaration, order and cycles are <see cref="ConstantEntryBinder"/>'s, which constructs this reader. It reads the data
 /// binder's description-demand machinery (the records bound ahead, the open descriptions, the description completed ahead),
@@ -42,7 +42,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// <see cref="SubscriptBinder.ScreenSubscriptArity"/>; SR10 no ANY LENGTH operand; SR12 no
     /// dynamic-length elementary item or variable-length group operand, through
     /// <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>. The operand may be described AFTER
-    /// the entry (kb/Work PB1231 — §2023:13.10.3 SR4 forbids only a length that depends on the constant): see
+    /// the entry (§2023:13.10.3 SR4 forbids only a length that depends on the constant): see
     /// <see cref="LengthOperandItem"/>.</summary>
     /// <param name="bytes">True for BYTE-LENGTH OF data-name-1 (GR5), false for LENGTH OF data-name-2 (GR6).</param>
     /// <param name="demanded">False when the section walk reached the entry; true when a reference needs its value.</param>
@@ -58,10 +58,9 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         string phrase = bytes ? "BYTE-LENGTH OF" : "LENGTH OF";
         string operand = bytes ? "data-name-1" : "data-name-2";
         string written = WrittenSource.Of(dref);
-        // ⛔ THE ONE DECOMPOSITION (ReferenceResolver.ReadWritten, kb/Work PB443/PB1016). This walked the suffix
-        // list itself and looked only at a suffix's OWN subscript part, so a subscript hung off a qualification
-        // (`CELL OF ROWX (3 2)`) was neither SR3-checked nor counted, and a separately parsed refModPart was
-        // dropped unread.
+        // ⛔ THE ONE DECOMPOSITION (ReferenceResolver.ReadWritten). Walking the suffix
+        // list here and looking only at a suffix's OWN subscript part would leave a subscript hung off a qualification
+        // (`CELL OF ROWX (3 2)`) neither SR3-checked nor counted, and a separately parsed refModPart dropped unread.
         var w = ReferenceResolver.ReadWritten(dref);
         if (w.IsReferenceModified)
         {
@@ -83,11 +82,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // changes the length — every occurrence has the same description — so the tokens are only validated.)
             // A subscript is an integer position, and SR2 lets an INTEGER constant-name stand "anywhere that a format
             // specifies a literal of the class and category of constant-name-1" — GR1/GR3 make it that integer
-            // literal — so `LENGTH OF E (KI)` with `01 KI CONSTANT AS 2` is a literal subscript (kb/Work PB1232; the
+            // literal — so `LENGTH OF E (KI)` with `01 KI CONSTANT AS 2` is a literal subscript (the
             // procedure-division twin is PositionBinder.ResolveSubscriptName's constant arm).
             // §2002:13.9.2 has no such rule (SR3 says only "Data-name-1 and data-name-2 may be qualified"): at 2002 the subscripts
             // are ordinary ones (§2002:8.4.1.2.2), read below by the one subscript reading, and the FORM screen does not apply
-            // (kb/Work PB5709; DialectBehavior.ConstantLengthSubscriptsAreLiterals).
+            // (DialectBehavior.ConstantLengthSubscriptsAreLiterals).
             var toks = new List<Antlr4.Runtime.IToken>();
             WrittenListReader.CollectLeafTokens(sub, toks);
             // GROUPING-PAREN-ONLY beside the list's own REF_ parens: a nested paren inside the list is a group (no
@@ -122,8 +121,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // A Reported answer has its diagnostic. A Deferred one is a position this data-division resolver has no statement to
             // evaluate (a function-identifier, a decimal literal, a non-integer constant-name): §2002:8.4.1.2.2 writes the
             // subscript as an arithmetic expression with no literal rule, GR1b makes a non-integer value a RUN-TIME condition,
-            // and the length never depends on the value (§2002:13.9.3 GR5/GR6), so it is accepted and only its count was read
-            // (kb/Work PB5709, review R1-1).
+            // and the length never depends on the value (§2002:13.9.3 GR5/GR6), so it is accepted and only its count is read.
             if (unread.Outcome is not RefOutcome.Deferred) return null;
             // Every written name must still answer: an undefined one is reported here, inside a function argument too (nothing binds
             // a constant entry's subscript again, so no later pass would see it), and a constant-name must be numeric (§2002:8.8.1:
@@ -208,9 +206,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return null;
         }
         // §2023:13.10.3 SR12 — "Data-name-1 and data-name-2 shall not be dynamic-length elementary items or
-        // variable-length groups", through the ONE screen of that pair. This asked a private
-        // dynamic-capacity-TABLE walk, so a group made variable-length by a DYNAMIC LENGTH leaf passed and LENGTH
-        // OF yielded its fixed part, while a DYNAMIC LENGTH operand itself fell to the GR6 "not computable" arm.
+        // variable-length groups", through the ONE screen of that pair, so a group made variable-length by a DYNAMIC LENGTH leaf and a DYNAMIC LENGTH operand itself are both
+        // refused here, never measured as a fixed part or left to the GR6 "not computable" arm.
         if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item) is { } variableShape)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' "
@@ -219,7 +216,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return null;
         }
         // §2023:13.10.4 GR6 — "determined as specified in the LENGTH intrinsic function": THE §2023:15.50.4 RV1/r2/r3 fold, the
-        // one FUNCTION LENGTH takes (kb/Work PB1213; it used to read DataItem.ImageWidth, a drifted second copy).
+        // one FUNCTION LENGTH takes (not DataItem.ImageWidth, a drifted second copy).
         // §2023:13.10.4 GR5 — "determined as specified in the BYTE-LENGTH intrinsic function": DataItem.ByteWidth, the one
         // FUNCTION BYTE-LENGTH folds a fixed item to (IntrinsicBinder.BindLengthFold in bytes).
         // In 64 bits: a constant entry binds while the data division does, before the size limit screens the item it measures, so
@@ -240,8 +237,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
 
     /// <summary>One paren of a constant entry's subscript list as <c>BindConstantLength</c> reads it: the function whose
     /// argument list it opens (null for a reference-subscript list), whether the paren is the frame's own (a grouping paren
-    /// takes its enclosing frame's meaning and counts no separators), and the ordinal of the argument being read
-    ///.</summary>
+    /// takes its enclosing frame's meaning and counts no separators), and the ordinal of the argument being read.</summary>
     private readonly record struct SubscriptFrame(string? Function, bool Own, int Argument = 0, bool TopLevel = false)
     {
         public SubscriptFrame NextArgument() => this with { Argument = Argument + 1 };
@@ -268,7 +264,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// <item>described later, value demanded now → its record is bound now, out of source order
     /// (<see cref="DescriptionDemand.BindLaterRecords"/>; the records keep their source order in the forest), then measured; or, when
     /// its record is the one being described, its own entry and subordinates are
-    /// (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>, kb/Work PB1941; the walk attaches them at their position).</item>
+    /// (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>; the walk attaches them at their position).</item>
     /// <item>being described by the entry whose own description demanded the constant → the SR4 cycle.</item>
     /// </list></summary>
     private DataItem? LengthOperandItem(
@@ -310,8 +306,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 + "shall not be dependent, directly or indirectly, upon the value of constant-name-1)");
             return null;
         }
-        // Still described later: its entry is subordinate to an entry that has no item to measure it under (kb/Work
-        // PB1941). The entry being described has one while its OCCURS bounds bind (BindTableBounds); before that, only a
+        // Still described later: its entry is subordinate to an entry that has no item to measure it under.
+        // The entry being described has one while its OCCURS bounds bind (BindTableBounds); before that, only a
         // PICTURE, VALUE or DYNAMIC LENGTH clause reads a constant, and none of them may describe a group (§2023:13.18.40.3
         // SR1, §2023:13.18.63.3 SR13, §2023:13.18.19.3 SR1) — or the ancestor's own entry was refused. That entry's diagnostic
         // names the rule; this one says why the constant has no value.
@@ -339,7 +335,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// printable item's description (§2023:15.50 / §2023:15.14 over its PICTURE). A report entry is not a <see cref="DataItem"/>
     /// <see cref="NameResolution.DataItemNamed"/> sees; the symbol table resolves it (<see cref="NameClass.ReportEntry"/>), and more than
     /// one candidate is §2023:8.4.2.2.3 SR1's ambiguity. The item's description is read from its entry
-    /// (<see cref="DataBinder.DescribeReportItem"/>, kb/Work PB1941), never from the report walk, so it is measured the same
+    /// (<see cref="DataBinder.DescribeReportItem"/>), never from the report walk, so it is measured the same
     /// wherever the constant is evaluated — before the REPORT SECTION binds, or in a group, or an entry, that the walk
     /// has not finished.</summary>
     private DataItem? ReportLengthOperand(
@@ -387,7 +383,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     }
 
     /// <summary>Whether every subscript of a LENGTH OF / BYTE-LENGTH OF operand shall be a literal: §2014:13.10.2 SR3 and
-    /// §2023:13.10.3 SR3 say so, §2002:13.9.2 SR3 does not (kb/Work PB5709; <see cref="DialectBehavior.ConstantLengthSubscriptsAreLiterals"/>).</summary>
+    /// §2023:13.10.3 SR3 say so, §2002:13.9.2 SR3 does not (<see cref="DialectBehavior.ConstantLengthSubscriptsAreLiterals"/>).</summary>
     private bool LiteralSubscriptsRequired =>
         DialectBehaviors.IsActive(DialectBehavior.ConstantLengthSubscriptsAreLiterals, owner.Edition.DialectLevel);
 }

@@ -5,8 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>What the reference resolver answered for one written data reference — exactly one of three things
-///.</summary>
+/// <summary>What the reference resolver answered for one written data reference — exactly one of three things.</summary>
 public enum RefOutcome
 {
     /// <summary>The reference denotes storage: <see cref="RefResolution.Place"/> is set.</summary>
@@ -48,13 +47,12 @@ public static class DeferredShapes
     };
 }
 
-/// <summary>⛔ THE REFERENCE RESOLVER'S ANSWER, CLOSED. The resolver used to answer
-/// <c>Place?</c>, and a null meant one of three incompatible things — the name identifies nothing (reported), the
+/// <summary>⛔ THE REFERENCE RESOLVER'S ANSWER, CLOSED. A bare <c>Place?</c> answer would leave a null meaning one of three incompatible things — the name identifies nothing (reported), the
 /// source is otherwise wrong (sometimes reported), or the shape is legal and not built (never reported) — so every
-/// caller guessed, and they guessed differently: one site reported its own "unresolvable" error on top of the
-/// resolver's COBOL1639, another bound a run-time <c>NotImplemented</c> for an ILLEGAL subscript
-/// (<c>DISPLAY E("A")</c> compiled with a warning and aborted the run unit), and the statement funnel told the
-/// cases apart only by whether the statement happened to draw an error. The answer is now one of
+/// caller would guess, and guess differently: report its own "unresolvable" error on top of the
+/// resolver's COBOL1639, bind a run-time <c>NotImplemented</c> for an ILLEGAL subscript
+/// (<c>DISPLAY E("A")</c> would compile with a warning and abort the run unit), or tell the
+/// cases apart only by whether the statement happened to draw an error. The answer is one of
 /// <see cref="RefOutcome"/>'s three, a caller's refusal node is chosen FROM it (<see cref="Refusal"/>,
 /// <see cref="OperandError"/>, <see cref="ExprError"/>, <see cref="BoolError"/>), and a silent null is
 /// unrepresentable: a Reported answer is checked by the refusal ledger, a Deferred one is on the unbuilt

@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ THE C# PRINTER'S EXPRESSIONS AND PLACES (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). It prints a node as the text the emitters wrote before the node existed (the
-/// PB2116 oracle holds it byte-identical), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
+/// ⛔ THE C# PRINTER'S EXPRESSIONS AND PLACES (kb/Work PB6838; DESIGN-emit-tree.md section 2.3). It prints a node as the text the emitters wrote before the node existed (the
+/// byte-identity oracle holds it), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
 /// precedence rule below.
 /// <para><b>Precedence.</b> An operand of an operator, a conversion or a member access is parenthesized unless it is an atom (a constant, a place, a call, a construction); an
 /// argument, an initializer, a hole in text that is primary and a statement's own expression is not. A conversion prints <c>(T)(operand)</c>, which is how every emitter

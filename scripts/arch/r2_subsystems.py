@@ -374,7 +374,7 @@ def main():
         write_design()
         print("=== R2 SUBSYSTEMS: design block rewritten ===")
         return 0
-    if a.check:   # the partition reads the tree's paths only, never a blob (the module docstring, kb/Work PB2882)
+    if a.check:   # the partition reads the tree's paths only, never a blob (the module docstring)
         files, _ = domain(tree_blobs(a.commit))
         sets, holes, overlaps = partition(files)
         for k, v in sets.items():

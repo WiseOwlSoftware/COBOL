@@ -118,7 +118,7 @@ if IS_WINDOWS:
     _THROTTLE_EXECUTION_SPEED = 0x1
     _PROCESS_SET_INFORMATION = 0x0200
     _JOB_OBJECT_LIMIT_BREAKAWAY_OK = 0x00000800
-    _ERROR_INVALID_PARAMETER = 87   # OpenProcess of a pid that no longer names a process
+    _ERROR_INVALID_PARAMETER = 87   # OpenProcess of a pid that names no process
     _k32.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
     _k32.SetProcessInformation.restype = wintypes.BOOL
     _k32.GetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]

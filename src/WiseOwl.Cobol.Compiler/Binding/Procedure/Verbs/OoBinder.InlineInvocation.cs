@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// where no passing phrase exists to say so; an INVOKE spells the mode itself.</param>
 /// <param name="Address">The operand is an ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier Format 9) — §2023:14.9.23.3 SR9
 /// names it for identifier-3 and SR19 makes it a SENDING operand.</param>
-/// <param name="Self">The operand is the predefined object reference SELF (§2023:8.4.3.8; kb/Work PB1137) — identifier-5
+/// <param name="Self">The operand is the predefined object reference SELF (§2023:8.4.3.8) — identifier-5
 /// of the INVOKE statement, identifier-2 of the inline form — never a receiving operand.</param>
 internal readonly record struct InvocationArg(
     bool ByValueWritten,
@@ -46,7 +46,7 @@ internal readonly record struct InvocationArg(
     /// has no BY phrase to say it is BY CONTENT, so — like the inline form's bare argument —
     /// it is marked <c>Expression</c>: §2023:14.9.23.3 SR9 cannot make it BY REFERENCE and §2023:14.9.23.4 GR6a 2 implies
     /// BY CONTENT. Written with a phrase, the phrase says so and <c>Expression</c> stays false.
-    /// <para>⛔ EACH ARGUMENT IS READ ALONE: AN INVOKE BY PHRASE IS NOT TRANSITIVE (kb/Work PB5465, re-verdicted not a defect).
+    /// <para>⛔ EACH ARGUMENT IS READ ALONE: AN INVOKE BY PHRASE IS NOT TRANSITIVE (adjudicated not a defect).
     /// The printed §2023:14.9.23.2 figure puts the ellipsis outside the BY REFERENCE / BY CONTENT / BY VALUE brace with no
     /// inner one, so each repetition is <c>[BY phrase] operand</c>, and an argument written without a phrase takes its
     /// mode from its formal (§2023:14.9.23.3 SR14, §2023:14.9.23.4 GR6): in <c>USING BY CONTENT G N</c>, N goes BY
@@ -62,14 +62,14 @@ internal readonly record struct InvocationArg(
         var arith = a.arithmeticExpression() ?? operand?.arithmeticExpression();
         var literal = a.literal() ?? operand?.literal();
         var address = a.addressIdentifier() ?? operand?.addressIdentifier();
-        // ⛔ A KEYWORD-LESS IDENTIFIER ARRIVES INSIDE AN EXPRESSION NODE (kb/Work PB1135, decision R59): the grammar has no
+        // ⛔ A KEYWORD-LESS IDENTIFIER ARRIVES INSIDE AN EXPRESSION NODE (decision R59): the grammar has no
         // bare `dataReference` arm, so that `USING N + 1` is one expression — the sole-identifier reduction (ISO
         // §2023:14.9.4.4 GR8's INVOKE twin) happens HERE, once, for every consumer of the argument (the typed path and the
         // universal path alike), and it is what `Ref` has always meant.
         // A BY REFERENCE receivingIdentifier that is no data reference never gets here: OoBindInvoke refuses it first.
         var reference = a.receivingIdentifier()?.dataReference() ?? (keywordLess ? SoleOperand.DataRef(arith) : null);
         // SELF is identifier-5 under BY CONTENT, BY VALUE or no phrase, and it arrives as the sole
-        // primary of the expression arm (the identifier tier, kb/Work PB1425) — recovered here, once, like `Ref`.
+        // primary of the expression arm (the identifier tier) — recovered here, once, like `Ref`.
         bool self = IsSoleSelf(arith);
         return new(
             a.VALUE() is not null, a.REFERENCE() is not null, a.CONTENT() is not null, Omitted: a.OMITTED() is not null,
@@ -165,7 +165,7 @@ internal sealed class InvocationSite
             // `PreviousIsFunctionName()` holds — the token two back is `FUNCTION` (ISO §2023:8.4.3.2.3 SR6). Here
             // the two tokens before the paren are always `COLONCOLON literal-1` (the §2023:8.4.3.4.2 general format
             // admits nothing else between the operator and the argument list — a constant-name spelling literal-1
-            // is one word token too, kb/Work PB780), so the predicate is
+            // is one word token too), so the predicate is
             // structurally false and only the plain token can appear. Handling FNARG_LPAREN as well would be a
             // second reading of SR6 at a site SR6 does not reach.
             ArgsWritten = seg.LPAREN() is not null,
@@ -205,8 +205,7 @@ internal sealed class InvocationSite
 /// RECEIVING rule admits either — <c>InlineMethodInvocationOperandDriftTests</c> keeps that true of the .g4. But
 /// four of those rules are MIXED-ROLE: the arithmetic TO / FROM / BY / INTO operand is a receiver in Format 1 and
 /// a sender in Format 2, so there the rule is a BIND-time check — the ONE
-/// <c>ArithmeticOperandRole</c> classification every arithmetic verb's Format-1 screen asks (kb/Work PB1142;
-/// pinned by <c>ArithmeticOperandRoleDriftTests</c>). This binder still never has to re-derive it.</para>
+/// <c>ArithmeticOperandRole</c> classification every arithmetic verb's Format-1 screen asks (pinned by <c>ArithmeticOperandRoleDriftTests</c>). This binder still never has to re-derive it.</para>
 /// </summary>
 internal sealed partial class OoBinder
 {
@@ -236,13 +235,13 @@ internal sealed partial class OoBinder
         }
         // The universal half asks the diagnostic-free PROBE's item, never a committing resolution: identifier-1 is
         // resolved ONCE, by the receiver dispatch below, so a function-bearing subscript registers one pre-op and
-        // is evaluated once (§2023:14.6.4; kb/Work PB221 probe to discriminate, resolve to commit; PB6378).
+        // is evaluated once (§2023:14.6.4; probe to discriminate, resolve to commit).
         if (term?.dataReference() is { } dr0 && ctx.Refs.Probe(dr0) is { } probed
             && RefuseUniversalInlineReceiver(probed.Item, WrittenSource.Of(dr0)) is { } refusedFirst)
             return refusedFirst;
 
         // §2023:8.4.3.1.3 SR1 recursion: each segment invokes on the temporary the previous one produced. A
-        // function-identifier identifier-1 (`FUNCTION FOBJ (1) :: "M"`, kb/Work PB1425) is bound once, here, and its
+        // function-identifier identifier-1 (`FUNCTION FOBJ (1) :: "M"`) is bound once, here, and its
         // temporary is the first segment's receiver exactly as a chained segment's is — so SR2's universal half below
         // asks it too, and it never reaches the receiver dispatch a second time.
         Place? chained = null;
@@ -257,13 +256,13 @@ internal sealed partial class OoBinder
         {
             // §2023:8.4.3.4.3 SR2 binds EVERY segment's identifier-1, not only the written first one: identifier is
             // defined recursively (§2023:8.4.3.1.3 SR1), so `A1 :: "UNIV"` IS identifier-1 of `… :: "GETNAME"`, and a
-            // universal temp there is the same excluded receiver (kb/Work PB1429 — it fell into the universal
-            // dynamic path, which never sets an implicit returning place, and ended in COBOL2362).
+            // universal temp there is the same excluded receiver: the universal
+            // dynamic path never sets an implicit returning place and would end in COBOL2362.
             if (chained is { } recv && RefuseUniversalInlineReceiver(recv.Item, written) is { } refusedChained)
                 return refusedChained;
             string receiverText = written;
             written += " " + WrittenSource.Of(seg);
-            // literal-1 as written, or spelled by a constant-name (§2023:13.10.3 SR2; kb/Work PB780) — a word that names no
+            // literal-1 as written, or spelled by a constant-name (§2023:13.10.3 SR2) — a word that names no
             // literal-alias is no literal at all, and takes the same refusal.
             string? segmentMethod = seg.cobolWord() is { } methodWord
                 ? host.Expr.LiteralAliasOf(methodWord) is { } alias ? OoMethodNameOf(alias) : null
@@ -309,7 +308,7 @@ internal sealed partial class OoBinder
     // ── THE DIAGNOSTIC-FREE PROBE OF THE METHODS AN INVOCATION ACTIVATES ─────────────────────
 
     /// <summary>⛔ THE METHODS AN INLINE METHOD INVOCATION ACTIVATES, SELECTED WITHOUT BINDING OR REPORTING ANYTHING, so a
-    /// statement-level question may ask it (<c>StatementBinder.NamesGatedMessageTag</c>, kb/Work PB4868, PB4893) as
+    /// statement-level question may ask it (<c>StatementBinder.NamesGatedMessageTag</c>) as
     /// <see cref="IntrinsicBinder.SignatureOf(Core.FunctionCallContext)"/> answers it for a function. One method per segment,
     /// in order: each segment's identifier-1 is the previous segment's temporary (§2023:8.4.3.1.3 SR1), whose description is
     /// the RETURNING item of the method that segment invoked (§2023:8.4.3.4.4 GR1b), and the first segment's is the written

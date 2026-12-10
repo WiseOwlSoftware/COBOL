@@ -6,9 +6,9 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB982, PB6310 — a condition error node reaches a successful compile only if its refusal forgot the
+/// <summary>A condition error node reaches a successful compile only if its refusal forgot the
 /// diagnostic, and the emitter lowers it to a run-time <c>NotImplemented</c> throw: <c>IF WS-X</c> over a PIC X item
-/// compiled clean and aborted the run unit. Every bound error node now carries the ONE failure payload
+/// would compile clean and abort the run unit. Every bound error node carries the ONE failure payload
 /// (<see cref="BoundFailure"/>), whose private constructor is reached only through its factories (a refusal on the
 /// ledger, an unbuilt shape, or a failure already on the ledger carried from another channel), and
 /// <see cref="BoundConditionError"/>'s own constructor is private, so its factories are the only way to make one. This
@@ -57,8 +57,8 @@ public sealed class ConditionErrorConstructionDriftTests
         }
     }
 
-    /// <summary>The scan's failure branch, fired once (feedback_green_gates_arent_evidence): the exact pre-PB982
-    /// return in <c>BindSoleOperandCondition</c> must be reported.</summary>
+    /// <summary>The scan's failure branch, fired once (feedback_green_gates_arent_evidence): the exact
+    /// unreported return in <c>BindSoleOperandCondition</c> must be reported.</summary>
     [Fact]
     public void TheScan_ActuallyFails_OnThePb982Return()
     {
