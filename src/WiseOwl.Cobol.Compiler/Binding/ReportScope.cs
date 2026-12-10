@@ -8,7 +8,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// The report description entries ONE source element can name, and what a reference to them asks (docs/rearchitecture/
-/// DESIGN-architecture-review.md §8.3 (1), kb/Work PB2357, step 7 of the <see cref="DataBinder"/> extract): the facts
+/// DESIGN-architecture-review.md §8.3 (1), step 7 of the <see cref="DataBinder"/> extract): the facts
 /// <see cref="ReportSectionBinder"/> produces, read by every later phase — the post-build resolvers, the procedure
 /// division's name resolution, the storage passes and the emitters. <see cref="ReportSectionBinder"/> is the only writer
 /// (through <see cref="SymbolTable"/>, which keys the report-names, the sum counters and the report entries: every lookup of a
@@ -23,8 +23,8 @@ public sealed class ReportScope
     private readonly List<ReportModel> _declared = [];
 
     /// <summary>⛔ THE REPORTS A PROCEDURE DIVISION REFERENCE CAN NAME — this unit's own report description
-    /// entries, then the GLOBAL ones of its containers, nearest container first (ISO §2023:13.18.27.4 GR1/GR2; kb/Work
-    /// PB369). Every NAME resolution (a report-name, a report group, a sum counter, a LINE-/PAGE-COUNTER
+    /// entries, then the GLOBAL ones of its containers, nearest container first (ISO §2023:13.18.27.4 GR1/GR2).
+    /// Every NAME resolution (a report-name, a report group, a sum counter, a LINE-/PAGE-COUNTER
     /// qualifier, a USE BEFORE REPORTING operand) reads THIS set of reports, through the symbol table; <see cref="Declared"/> stays the list of reports
     /// this unit DECLARES — the ones it constructs, owns the storage of, and validates. A container's report is
     /// never re-declared here: the entry is the container's own <see cref="ReportModel"/>, reached at run time
@@ -74,7 +74,7 @@ public sealed class ReportScope
     }
 
     /// <summary>The §2023:13.15.3 SR16 scan (<c>ReportSectionBinder.CheckConditionOperands</c>) refused this PRESENT WHEN
-    /// condition and named its rule; the procedure phase does not bind it (one verdict per refusal, kb/Work PB4226).</summary>
+    /// condition and named its rule; the procedure phase does not bind it (one verdict per refusal).</summary>
     internal bool PresentWhenRefused(Core.ConditionContext cond) => _refusedPresentWhen.Contains(cond);
     internal void RefusePresentWhen(Core.ConditionContext cond) => _refusedPresentWhen.Add(cond);
     private readonly HashSet<Core.ConditionContext> _refusedPresentWhen = new(ReferenceEqualityComparer.Instance);

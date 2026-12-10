@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Formats 14 and 16, a dynamic table's capacity and a dynamic-capacity item's size (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to (kb/Work
-/// PB2314; DESIGN-architecture-review §8.3, R0-0019). <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// <summary>The SET Formats 14 and 16, a dynamic table's capacity and a dynamic-capacity item's size (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
+/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host, SetFormatSelection fmt)
 {
     /// <summary>SET Format 14 (ISO §2023:14.9.39.2; OCCURS DYNAMIC, data-model D9) — <c>SET data-name-2
@@ -20,10 +20,10 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
     /// list, so the only receiver rules left are SR29 and the format's CARDINALITY: <c>SET data-name-2</c> is printed
     /// WITHOUT an ellipsis, so the register is the sole receiver. ⛔ BOTH ARE ASKED OF THE WHOLE LIST BEFORE ANY
     /// RECEIVER IS READ: the selection picks this format as the nearest row for a list holding a
-    /// register in ANY position, so a leading non-register used to be read as "the register could not be
+    /// register in ANY position, so a leading non-register must not be read as "the register could not be
     /// addressed" — a not-implemented warning and a run-unit abort for source the standard refuses — while the
-    /// same operands in the other order drew the cardinality error. The verdict is the list's, never its order's.
-    /// <para>⛔ THE LITERAL ALTERNATIVE IS SCREENED HERE (§2023:14.9.39.3 SR30; kb/Work PB458). Only the
+    /// same operands in the other order draw the cardinality error. The verdict is the list's, never its order's.
+    /// <para>⛔ THE LITERAL ALTERNATIVE IS SCREENED HERE (§2023:14.9.39.3 SR30). Only the
     /// arithmetic-expression alternative is left to §2023:14.9.39.4 GR29/GR30's run-time condition and clamp; integer-1
     /// is a SYNTAX rule and its violation is a refusal. SR30's capacity bounds are conditioned on the SET's own
     /// TO alternative — UP BY / DOWN BY write a DELTA, which "not less than the minimum capacity" cannot be
@@ -46,14 +46,14 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
             throw new InvalidOperationException(
                 $"SET Format 14 was selected for '{WrittenSource.Of(targets[0])}', which is not a CAPACITY register (kb/Work PB3225)");
         // The target NAMES a register but breaks one of its reference rules (§2023:13.18.38.3 SR30/SR31, §2023:8.4.2.2.3 SR4,
-        // §2023:8.4.3.3.3 SR1; kb/Work PB457). This is still SET Format 14 — SetFormatSelection chose the format from the
+        // §2023:8.4.3.3.3 SR1). This is still SET Format 14 — SetFormatSelection chose the format from the
         // receiving list, and a CAPACITY register is what this receiver IS — so the format is CONSUMED here and the
         // reference's own rule is stated by the ONE screen that owns it (Refs.Resolve → CapacityPlaceOf). Nothing is
         // stacked on top of that diagnostic: the receiver is implemented; the reference is illegal.
         // ⚠ ResolveSending, deliberately: the receiving chokepoint REFUSES a CAPACITY register (COBOL1523 —
         // "except in a SET statement Format 14"), and this IS Format 14; the call exists only for the resolver's
         // own reference diagnostic.
-        // An AMBIGUOUS register (§2023:8.4.2.2.3 SR1; kb/Work PB2988) is the same screen's: refused, or under --permissive
+        // An AMBIGUOUS register (§2023:8.4.2.2.3 SR1) is the same screen's: refused, or under --permissive
         // warned and resolved to the first declared register, whose place the resolver then hands back.
         CapacityRegisterPlace place;
         if (cap.Fault is not ReferenceResolver.CapacityRefFault.None || cap.Place is null)
@@ -90,12 +90,12 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
 
     /// <summary>⛔ BOTH ARMS OF FORMAT 16 ARE ONE BIND. <c>[ SIZE OF ]</c> is a bracket, so
     /// <c>SET SIZE OF D TO n</c> and <c>SET D TO n</c> are the SAME format with the same rules — and the
-    /// SIZE-OF-absent arm used to be a separate peek that refused to resolve anything carrying a
-    /// <c>dataReferenceSuffix</c>. That test was aimed at subscripts, but a suffix ALSO carries QUALIFICATION,
+    /// SIZE-OF-absent arm is not a separate peek that refuses to resolve anything carrying a
+    /// <c>dataReferenceSuffix</c>. Such a test is aimed at subscripts, but a suffix ALSO carries QUALIFICATION,
     /// so <c>SET D OF G TO 2</c> — legal source (§2023:8.4.2.2.3 SR2: "a name may be qualified even though it does
     /// not need qualification"; §2023:13.16.3 SR18 leaves an OCCURS clause impossible here, so the subscript half had
-    /// nothing legal to exclude) — fell into the Format-1 numeric store and died at run time. The ONE receiver
-    /// resolution is <see cref="ExpressionBinder.ResolveReceiving"/>, the same one the explicit arm always used;
+    /// nothing legal to exclude) — would fall into the Format-1 numeric store and die at run time. The ONE receiver
+    /// resolution is <see cref="ExpressionBinder.ResolveReceiving"/>, the same one the explicit arm uses;
     /// the format is selected before either arm is entered, so no peek is needed to keep a speculative resolve
     /// off the OO property hook.</summary>
     internal BoundStatement BindSetSize(IReadOnlyList<Core.DataReferenceContext> targets,

@@ -44,7 +44,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <remarks>Print the lowered module as C# (<see cref="CSharpPrinter"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
-    /// (<see cref="Neutral"/>; kb/Work PB4272). The module was lowered once by <see cref="TreePrinterBackend.Emit"/> or by the composite that chose this printer.</remarks>
+    /// (<see cref="Neutral"/>). The module was lowered once by <see cref="TreePrinterBackend.Emit"/> or by the composite that chose this printer.</remarks>
     internal override BackendArtifact Print(EmitModule module, Binding.Model.BoundCompilation program, BackendOptions options)
     {
         string csharp;
@@ -97,7 +97,7 @@ public sealed class RoslynBackend : TreePrinterBackend
         string? documentRoot = null)
         => CSharpPrinter.Print(Lowerer.Lower(program, assemblyName, inputs), documentRoot);
 
-    /// <summary>Roslyn's diagnostics as the seam's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s (kb/Work PB4272; DESIGN-listing.md section 6.3: one diagnostic record for every phase), each rendering the
+    /// <summary>Roslyn's diagnostics as the seam's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s (DESIGN-listing.md section 6.3: one diagnostic record for every phase), each rendering the
     /// line Roslyn's own <see cref="Diagnostic.ToString"/> renders (its <c>DiagnosticFormatter</c>): the mapped source
     /// position when the diagnostic lies in a file, else none, and the message in the current UI culture.
     /// <c>RoslynFreeSeamDriftTests</c> pins the two texts equal for a diagnostic in no mapped file. A position a line directive maps to a
@@ -236,7 +236,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <summary>
     /// The reference set: the framework's REFERENCE assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
     /// the targeting pack the compiler deploys, so the emitted assembly references <c>System.Runtime</c> and a .NET
-    /// host project can build against it; kb/Work PB4047) and the WiseOwl COBOL runtime the program is deployed with.
+    /// host project can build against it) and the WiseOwl COBOL runtime the program is deployed with.
     /// CACHED for the process lifetime — both are stable per process, and building the set does ~160
     /// <see cref="MetadataReference.CreateFromFile(string)"/> calls; the in-process test battery compiles thousands
     /// of times per run (rearchitecture P0 step 2).

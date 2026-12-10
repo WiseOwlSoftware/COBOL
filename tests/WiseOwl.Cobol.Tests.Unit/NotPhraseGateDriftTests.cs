@@ -7,14 +7,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ EVERY I-O NOT PHRASE IS RENDERED THROUGH THE ONE GATED RENDERER, GIVEN THE STATEMENT'S OWN HOOK
-/// (kb/Work PB3237, PB1120). §2023:14.6.13.1.4 2)/3): once a WHEN phrase or a USE declarative has handled the nonfatal
+/// §2023:14.6.13.1.4 2)/3): once a WHEN phrase or a USE declarative has handled the nonfatal
 /// condition a SUCCESSFUL I-O statement raised (EC-I-O-WARNING on a '0x' status), "the imperative-statement in [the
 /// NOT] phrase is not executed". The statement's hook answers that as <c>UseHookResult.NotPhraseGate</c>, and the
 /// phrase's body is emitted only by <c>SequentialIoEmitter.EmitNotPhrase</c> (a lone NOT phrase),
 /// <c>EmitPhrasePair</c> (the phrase / NOT-phrase pair) or <c>EmitInvalid</c> (the INVALID KEY pair) — each takes the
 /// <c>UseHookResult</c> WHOLE, never its gate string, so a caller cannot pass <c>null</c> or leave a default and a
-/// dropped hook does not compile. PB1120 gated the INVALID KEY, AT END and END-OF-PAGE arms by hand and left DELETE
-/// FILE's NOT ON EXCEPTION on <c>Successful(status)</c> alone. These guards close what the type system leaves open:
+/// dropped hook does not compile. Gating the INVALID KEY, AT END and END-OF-PAGE arms by hand while leaving DELETE
+/// FILE's NOT ON EXCEPTION on <c>Successful(status)</c> alone would skip the gate. These guards close what the type system leaves open:
 /// a NOT phrase read that bypasses the renderers, a renderer call that passes anything but the statement's
 /// <c>hook</c> variable, and a <c>UseHookResult</c> built anywhere but <c>EmitUseHook</c> (a hand-made
 /// <c>new UseHookResult(false, null)</c> or <c>default</c> is the dropped hook again, spelled to compile). The

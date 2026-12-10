@@ -37,7 +37,7 @@ internal enum RelationComparabilityBreach
 /// never of a local category switch — the lattice already reports an index data item as class INDEX rather than
 /// its storage category, an index-name as class INDEX, a numeric-edited item as class alphanumeric, and a
 /// figurative constant as the SET of classes its context may choose (§2023:8.3.3.6.4 GR1/GR4). An EMPTY set is "not
-/// statically decidable" (an operand whose binding already failed — kb/Work PB960) and fails OPEN, as every screen
+/// statically decidable" (an operand whose binding already failed) and fails OPEN, as every screen
 /// over the lattice does.</para></summary>
 internal static class RelationComparability
 {
@@ -69,7 +69,7 @@ internal static class RelationComparability
     /// (<see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/> — "An integer literal is a fixed-point numeric
     /// literal that contains no decimal point", §2023:8.3.3.3.2; <see cref="PicInfo.IsIntegerDescription"/> for an item);
     /// the USAGE conjunct is this rule's own. An arithmetic expression is none of the admitted forms.
-    /// <para>⛔ A NUMERIC, INTEGER OR INDEX FUNCTION-IDENTIFIER IS NO SUCH OPERAND (kb/Work PB3691; owner 2026-10-25,
+    /// <para>⛔ A NUMERIC, INTEGER OR INDEX FUNCTION-IDENTIFIER IS NO SUCH OPERAND (
     /// docs/CONFORMANCE.md D-FNUSE). It is not "an integer literal" (§2023:8.4.3.2.1: it "references the unique data item
     /// that results from the evaluation of a function" — a data item, the FOLDED <c>FUNCTION LENGTH</c> literal
     /// included), and it is not an integer data item "of usage display or national", because §2023:15.2 4), 5) and 6) state
@@ -91,10 +91,10 @@ internal static class RelationComparability
         BoundFieldOperand { Place.Item: { IsGroup: false, Pic: { Usage: Usage.Display or Usage.National } } } =>
             IntrinsicResultType.IsIntegerOperand(o),
         // A COUNTER REGISTER is an unsigned integer data item (§2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and LINE-COUNTER
-        // "in any context where an integer data item may appear", and this is one — kb/Work PB1153), but only the
+        // "in any context where an integer data item may appear", and this is one), but only the
         // one whose implicit description is usage display qualifies HERE: LINAGE-COUNTER's PIC 9(d) is, LINE- /
         // PAGE-COUNTER's 32-bit binary integer is not (docs/CONFORMANCE.md, "the counter registers' declared
-        // description"; kb/Work PB1746), so their comparison with an alphanumeric operand is this rule's breach.
+        // description"), so their comparison with an alphanumeric operand is this rule's breach.
         BoundComputedOperand { Expr: var register } => AlgebraicRanges.CounterRegisterIsUsageDisplay(register) is true,
         _ => false,
     };
@@ -107,9 +107,9 @@ internal static class RelationComparability
     /// <para>⛔ A NUMERIC OR INTEGER FUNCTION-IDENTIFIER IS ROW 2'S "NUMERIC DATA ITEM", FOLDED OR NOT.
     /// §2023:8.4.3.2.1: "A function-identifier references the unique data item that results from the evaluation of a
     /// function", and §2023:15.2 items 4 and 5 give that item class and category numeric — the item §2023:8.5.2.12 items 6–7
-    /// call category numeric. The screen used to admit the function the compiler happened to FOLD (a
-    /// <c>FUNCTION LENGTH</c> of a fixed item reaches here as a literal-shaped operand) and refuse the one it did not
-    /// (<c>FUNCTION ABS(3)</c>), so one rule drew two answers by what the optimizer could compute. The fold keeps its
+    /// call category numeric. The screen does not admit only the function the compiler happens to FOLD (a
+    /// <c>FUNCTION LENGTH</c> of a fixed item reaches here as a literal-shaped operand) and refuse the one it does not
+    /// (<c>FUNCTION ABS(3)</c>), so one rule would draw two answers by what the optimizer can compute. The fold keeps its
     /// origin (<see cref="BoundNumericLiteral.FunctionValue"/>) and BOTH are the data item the function references.
     /// An ARITHMETIC EXPRESSION is none of row 2's forms (a data item or a literal), and stays refused. A COUNTER
     /// REGISTER references "a temporary unsigned integer data item of class and category numeric" (§2023:8.4.3.14.4 GR1;

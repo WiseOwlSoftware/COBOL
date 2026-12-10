@@ -368,7 +368,7 @@ public sealed record IlAttributeEnum(IlNamedType EnumType, IlPrimitive Underlyin
 public sealed record IlAttributeArray(IlAttributeValue Element, ImmutableArray<IlAttributeValue> Elements) : IlAttributeValue;
 
 /// <summary>
-/// A MODULE THAT PASSED <see cref="IlModuleValidator"/> AND NO LONGER CHANGES (kb/Work PB6834): the one thing a writer
+/// A MODULE THAT PASSED <see cref="IlModuleValidator"/> AND IS NEVER CHANGED AGAIN (kb/Work PB6834): the one thing a writer
 /// (<see cref="IIlWriter"/>) accepts, made only by <see cref="IlModule.Finish"/>. It states the module read-only; the
 /// types, fields and methods it lists refuse every change, so what a writer reads is what was checked. A writer that
 /// needs to intern does so in its own tables.

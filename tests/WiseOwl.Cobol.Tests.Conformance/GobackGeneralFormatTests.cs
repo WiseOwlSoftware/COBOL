@@ -135,13 +135,13 @@ public sealed class GobackGeneralFormatTests
         EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0001");
     }
 
-    /// <summary>⛔ FACT 3'S THIRD SITE, AND THE ARM PB407's REPAIR DID NOT REACH. §2023:14.9.38.2
+    /// <summary>The SEND arm of the optional EXCEPTION after LAST. §2023:14.9.38.2
     /// Format 2 prints the same <c>RAISING { EXCEPTION exception-name-1 | LAST EXCEPTION }</c> brace, measured
     /// on canonical PDF page 756 / printed folio 726 with LAST underlined and the following EXCEPTION not — a
-    /// THIRD page carrying the typesetting. <c>messagingSendStatement</c> spells that brace INLINE (it has two
+    /// third page carrying the typesetting. <c>messagingSendStatement</c> spells that brace INLINE (it has two
     /// alternatives where <c>raisingPhrase</c> has three: SEND's format prints no identifier-1 arm), so
-    /// relaxing the shared rule left this one requiring the word, and <c>SEND … RAISING LAST</c> was
-    /// <c>COBOL0001: missing token before '.'</c> — measured on this tree before the fix.
+    /// the relaxation of the shared rule does not reach it; it needs its own optional EXCEPTION, or <c>SEND … RAISING LAST</c>
+    /// is <c>COBOL0001: missing token before '.'</c>.
     /// <para>The contract here is that the program COMPILES with no diagnostic at all: the asynchronous messaging
     /// facility is provided, so a SEND naming the optional word is a legal statement, not a decline.</para></summary>
     [Theory]
@@ -204,9 +204,9 @@ public sealed class GobackGeneralFormatTests
 
         """;
 
-    /// <summary>kb/Work PB6881 — a repeated alternative COBOL-85 LACKS is the edition gate's to refuse, and the gate's refusal is
-    /// the program's one error: §2023:5.2.6.4's "only once" rule is not also applied to a phrase the edition does not have (it drew
-    /// a COBOL2104 citing a later standard beside the gate's COBOL0885). RECURSIVE begins in 2002; §1985:X.3.1.2 prints only
+    /// <summary>A repeated alternative COBOL-85 LACKS is the edition gate's to refuse, and the gate's refusal is
+    /// the program's one error: §2023:5.2.6.4's "only once" rule is not also applied to a phrase the edition does not have (that
+    /// would add a COBOL2104 citing a later standard beside the gate's COBOL0885). RECURSIVE begins in 2002; §1985:X.3.1.2 prints only
     /// COMMON and INITIAL.</summary>
     [Fact]
     public void ARepeatedRecursiveAttribute_At85_DrawsTheEditionGatesErrorAlone()
@@ -216,7 +216,7 @@ public sealed class GobackGeneralFormatTests
         Assert.Contains("COBOL0885", Assert.Single(errors));
     }
 
-    /// <summary>kb/Work PB6444 — an alternative COBOL-85 HAS keeps the repetition rule at 85, and its message cites the 1985
+    /// <summary>An alternative COBOL-85 HAS keeps the repetition rule at 85, and its message cites the 1985
     /// clause (§1985:X.3.1.2 prints INITIAL in choice indicators), never the §2023 one.</summary>
     [Fact]
     public void ARepeatedInitialAttribute_At85_CitesTheClauseOfItsOwnEdition()
@@ -226,7 +226,7 @@ public sealed class GobackGeneralFormatTests
         Assert.DoesNotContain("§2023:11.10.2", message);
     }
 
-    /// <summary>kb/Work PB6881 — the status phrase begins in 2023 (§2023:14.9.18.2), so at --std 85 a repeated status phrase is
+    /// <summary>The status phrase begins in 2023 (§2023:14.9.18.2), so at --std 85 a repeated status phrase is
     /// refused by its edition gate alone (one COBOL0900), with no COBOL2104. GOBACK itself begins in 2002, so the statement's own
     /// gate (COBOL0880) is the program's one other error.</summary>
     [Fact]

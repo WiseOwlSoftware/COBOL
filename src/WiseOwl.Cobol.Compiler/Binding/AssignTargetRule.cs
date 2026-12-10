@@ -18,8 +18,7 @@ using WiseOwl.Cobol.Runtime;
 /// <para><b>What the standard leaves open.</b> SR5: "The meaning and rules for the allowable specification of
 /// device-name-1 and the value of literal-1 are defined by the implementor." The general format admits a LIST,
 /// and SR5 is the only rule that says which lists are allowable and what one means — so a list the determination
-/// does not allow is refused BY NAME, here, citing SR5 and the determination. It used to be refused by the
-/// grammar, whose one-operand <c>assignTarget</c> answered the second operand with COBOL0308 "a data-name is
+/// does not allow is refused BY NAME, here, citing SR5 and the determination. The grammar's one-operand <c>assignTarget</c> answered the second operand with COBOL0308 "a data-name is
 /// expected here" — a parse error for a general format the standard prints.</para>
 /// <para><b>The determination</b> (CLAUDE.md rule 1's precedence: ISO leaves it to the implementor → follow
 /// GnuCOBOL, whose documented form is a device word followed by ONE file name, e.g. <c>ASSIGN TO DISK
@@ -77,7 +76,7 @@ internal static class AssignTargetRule
 
     /// <summary>Whether an operand is a LITERAL for the two-operand message. The grammar parses the token NULL as the predefined NULL at every edition
     /// (<see cref="Text"/>), so a nonnumeric-literal context holding it is no literal: it is the reserved identifier from COBOL-2002 and the word
-    /// implementor-name-1 at COBOL-85, where §1985:IV.4.2.2.1 leaves it free (§1985:VII.2.3.3 SR3; kb/Work PB5802, PB6074).</summary>
+    /// implementor-name-1 at COBOL-85, where §1985:IV.4.2.2.1 leaves it free (§1985:VII.2.3.3 SR3).</summary>
     private static bool IsLiteral(Core.AssignTargetContext t) =>
         t.numericLiteral() is not null || t.nonNumericLiteral() is { } nn && nn.predefinedNull() is null;
 

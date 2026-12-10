@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Printing;
 
 /// <summary>
-/// ⛔ HOW THE IL PRINTER NAMES A TYPE OR A MEMBER (kb/Work PB6939; the plan's section 2.1 "Members by exact identity"; DESIGN-backend-abstraction section 3.6): an emit-tree
+/// ⛔ HOW THE IL PRINTER NAMES A TYPE OR A MEMBER (the plan's section 2.1 "Members by exact identity"; DESIGN-backend-abstraction section 3.6): an emit-tree
 /// <see cref="EmitType"/>, <see cref="MethodTarget"/>, <see cref="CtorRef"/> or <see cref="FieldRef"/> becomes the seam's reference.
 /// <list type="bullet">
 /// <item>A type or member this module declares (<see cref="ModuleType"/>) is the definition <see cref="IlPrinter"/> made from its <see cref="TypeDecl"/>.</item>

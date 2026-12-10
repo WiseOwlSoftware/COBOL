@@ -10,8 +10,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ <b>ISO §2023:13.16.3 SR9 — the VALUE-implied PICTURE</b> (kb/Work PB504; the <c>ALL literal-1</c> length is
-/// kb/Work PB831; the figurative admission is the kb/Work PB828 adjudication).
+/// ⛔ <b>ISO §2023:13.16.3 SR9 — the VALUE-implied PICTURE</b> (the <c>ALL literal-1</c> length is
+/// §2023:8.3.3.6.4 GR3c; the figurative admission is the kb/Work PB828 adjudication).
 ///
 /// <para><b>Every program here REFERENCES the item and COMPILES FOR REAL.</b> That is not incidental: the two
 /// tests that stood green over this construct before — <c>FlagDirectiveTests</c>' two
@@ -39,8 +39,8 @@ public sealed class ImpliedPictureTests : WiseOwlCobolTestBase
     // ── SR9's three arms, each measured through the VALUE that comes back and the item's length ──────────────
 
     /// <summary>SR9 a) — "if the literal is alphanumeric, 'PICTURE X(length)'", the length being the literal's
-    /// own (§2023:8.3.3.2). Before kb/Work PB504 this program was REJECTED by the §2023:13.16.3 SR8 closing guard, and
-    /// before kb/Work PB487 the reference leaked a raw Roslyn <c>CS0103</c> to the user.</summary>
+    /// own (§2023:8.3.3.2). The §2023:13.16.3 SR8 closing guard does not reject this program, and
+    /// the reference does not leak a raw Roslyn <c>CS0103</c> to the user.</summary>
     [Fact]
     public void Sr9a_AlphanumericLiteral_ImpliesPictureXOfTheLiteralLength()
     {
@@ -110,12 +110,12 @@ public sealed class ImpliedPictureTests : WiseOwlCobolTestBase
         Assert.Equal("[ ]1\r\n[ ]1\r\n[0]1", stdout);
     }
 
-    /// <summary>⛔ kb/Work PB831, the SILENT WRONG ANSWER this rule's absence produced. §2023:8.3.3.6.4 GR3c — "The
+    /// <summary>⛔ The SILENT WRONG ANSWER this rule's absence produced. §2023:8.3.3.6.4 GR3c — "The
     /// length of the string is the length of literal-1" — is the rule for a figurative constant whose CONTEXT
     /// does not specify a length, which is exactly a PICTURE-less item; GR2, which repeats the string to the
     /// receiver's size, governs a SIZED receiver and was applied here by mistake. <c>01 G VALUE ALL "AB".</c>
-    /// therefore implies <c>X(2)</c> and holds "AB"; it used to bind as the one-character recovery item and
-    /// print "A", with no diagnostic of any kind.</summary>
+    /// therefore implies <c>X(2)</c> and holds "AB"; it must not bind as the one-character recovery item and
+    /// print "A" with no diagnostic of any kind.</summary>
     [Fact]
     public void Sr9_AllLiteral_TakesLiteral1sLength()
     {
@@ -208,8 +208,8 @@ public sealed class ImpliedPictureTests : WiseOwlCobolTestBase
     /// <summary>SR9's own exclusion — "an alphanumeric, boolean, or national literal THAT IS NOT A ZERO-LENGTH
     /// LITERAL" — plus the three spellings outside its three categories: a numeric literal, the class-pointer
     /// figurative NULL, and an entry with no VALUE clause at all. Each falls to §2023:13.16.3 SR8.
-    /// <para>⛔ This is the boundary the former carve-out blurred: the SR8 guard used to skip ANY figurative
-    /// VALUE, which silently admitted <c>ALL ""</c> as well.</para></summary>
+    /// <para>⛔ This is the boundary a carve-out would blur: an SR8 guard that skips ANY figurative
+    /// VALUE silently admits <c>ALL ""</c> as well.</para></summary>
     [Theory]
     [InlineData("SR9ZL", "       01 A VALUE \"\".\n")]
     [InlineData("SR9ZLA", "       01 A VALUE ALL \"\".\n")]

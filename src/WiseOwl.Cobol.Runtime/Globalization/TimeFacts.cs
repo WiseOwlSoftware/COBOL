@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>
 /// The ONE LC_TIME model (ISO/IEC 1989:2023 §2023:8.2.1 — LC_TIME through ISO/IEC 9945:2009 clause 7; DESIGN-locale-facility
-/// §4.7/§8; kb/Work PB2764): the resolved snapshot of one locale's date and time formatting, and THE renderer of
+/// §4.7/§8): the resolved snapshot of one locale's date and time formatting, and THE renderer of
 /// <c>d_fmt</c> and <c>t_fmt</c>, so that every LC_TIME string a COBOL result carries — the patterns, the date and time
 /// separators, the AM/PM designators, the era, the day and month names, the decimal separator of a seconds fraction —
 /// has passed through <see cref="LocaleFacts.NormalizeLocaleText"/> exactly once, here, before it is concatenated

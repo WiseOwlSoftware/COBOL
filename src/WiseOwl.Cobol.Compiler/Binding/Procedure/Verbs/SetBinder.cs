@@ -15,15 +15,15 @@ using Core = CobolParserCore;
 /// last-exception, 15 content, and the ENTRY / ADDRESS OF / SIZE OF phrases); the formats that SHARE a token
 /// shape — 1, 2, 5, 7, 8, 9, 10, 14, 16 — are selected SEMANTICALLY, and that selection is
 /// <see cref="SetFormatSelection"/>'s alone.
-/// <para>⛔ THE CHAIN OF PER-FORMAT PEEKS IS GONE (kb/Work PB449 + PB456). Each candidate format used to try in
+/// <para>⛔ THERE IS NO CHAIN OF PER-FORMAT PEEKS. A chain that tried each candidate format in
 /// contract order — the F10 pointer peek first, then the F14 CAPACITY-register peek, then the F5 object
-/// re-route — and each read <c>receivers[0]</c> (and, for the TO direction, the sender) and returned null
-/// otherwise. Three consequences, all measured: the same operands gave different verdicts in different orders,
-/// a receiving list no printed format admits fell through to Format 1/2 arithmetic, and a re-route that
-/// declined left NOTHING behind it. Now the format is decided once, from the whole receiving list, and each
+/// re-route — with each reading <c>receivers[0]</c> (and, for the TO direction, the sender) and returning null
+/// otherwise has three consequences: the same operands give different verdicts in different orders,
+/// a receiving list no printed format admits falls through to Format 1/2 arithmetic, and a re-route that
+/// declines leaves NOTHING behind it. The format is decided once, from the whole receiving list, and each
 /// format's own binder is reached having already been chosen — so what those binders screen is the RULE
 /// (SR8/SR17/SR20/SR21/SR23), uniformly over every operand.</para>
-/// <para>⛔ THIS TYPE SELECTS; EACH FORMAT FAMILY'S BINDER BINDS (kb/Work PB2314; DESIGN-architecture-review §8.3, R0-0019):
+/// <para>⛔ THIS TYPE SELECTS; EACH FORMAT FAMILY'S BINDER BINDS (DESIGN-architecture-review §8.3):
 /// <see cref="SetContentBinder"/> (Format 15), <see cref="SetLocaleBinder"/> (11, 12), <see cref="SetPointerBinder"/> (7, 8, 9, 17),
 /// <see cref="SetAddressBinder"/> (the ENTRY, ADDRESS OF FUNCTION and ADDRESS OF PROGRAM senders), <see cref="SetIndexBinder"/>
 /// (1, 2), <see cref="SetCapacityBinder"/> (14, 16) and <see cref="SetConditionBinder"/> (4). Switches go via the .AlterSwitches
@@ -31,17 +31,17 @@ using Core = CobolParserCore;
 /// declared here.</para></summary>
 internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>⛔ THE ONE FORMAT SELECTOR (kb/Work PB449 + PB456). Every shape-sharing SET format is chosen
+    /// <summary>⛔ THE ONE FORMAT SELECTOR. Every shape-sharing SET format is chosen
     /// HERE, from the WHOLE receiving list, before any format's own binder runs — see
     /// <see cref="SetFormatSelection"/> for why a per-format peek at <c>receivers[0]</c> could not work.</summary>
     private readonly SetFormatSelection _fmt = new(ctx, host);
 
-    /// <summary>⛔ THE ONE CLASSIFIER OF A `SET … TO` SENDER (kb/Work PB1399 + PB1929): a data reference, a
+    /// <summary>⛔ THE ONE CLASSIFIER OF A `SET … TO` SENDER: a data reference, a
     /// function-identifier, an inline method invocation, or none of them — read once, so every format asks its own
     /// syntax rule of the same <see cref="SetSender"/>.</summary>
     private readonly SetSenders _senders = new(host);
 
-    // ⛔ ONE BINDER PER SET FORMAT FAMILY (kb/Work PB2314; DESIGN-architecture-review §8.3, R0-0019): this type selects the
+    // ⛔ ONE BINDER PER SET FORMAT FAMILY (DESIGN-architecture-review §8.3): this type selects the
     // format and each family's binder binds it. SetBinderFamilyDriftTests keeps the dispatch the only thing bound here.
     private SetContentBinder? _content;
     /// <summary>The binder of Format 15.</summary>
@@ -99,15 +99,14 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         // `setReceivingIdentifier`, and setToStatement's `setToReceiver`) so each is refused by its OWN rule at the
         // receiving chokepoint — once, here, before a format is selected from a list that holds a non-reference.
         if (RefuseNonReceivable(set) is { } nonReceivable) return nonReceivable;
-        // F11 set-locale / F12 save-locale (§2023:14.9.39; Annex A.4.9 item 9) — IMPLEMENTED since kb/Work PB64 T1 (it
-        // used to be refused by name with COBOL1518 — kb/Work PB92 before that: "'LOCALE' is not defined").
+        // F11 set-locale / F12 save-locale (§2023:14.9.39; Annex A.4.9 item 9) — IMPLEMENTED.
         if (set.setLocaleStatement() is { } sl)
         {
             bool save = sl.setLocaleSource() is null;   // F12 has no Format-11 TO operand (the grammar splits the two formats)
             return save ? Locale.BindSaveLocale(sl) : Locale.BindSetLocale(sl);
         }
-        // F6 attribute (§2023:14.9.39; Annex A.4.2 item 24) — DECLINED: the screen module. It had NO grammar
-        // alternative at all before kb/Work PB260, so `SET SG ATTRIBUTE HIGHLIGHT ON` was a generic COBOL0001
+        // F6 attribute (§2023:14.9.39; Annex A.4.2 item 24) — DECLINED: the screen module. The statement has a grammar
+        // alternative, so `SET SG ATTRIBUTE HIGHLIGHT ON` is not a generic COBOL0001
         // parse error pointing at ATTRIBUTE rather than a named refusal naming the facility.
         if (set.setScreenAttributeStatement() is { } sat)
         {
@@ -115,7 +114,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Reported(ctx.Edition);
         }
         if (set.setLastExceptionStatement() is not null) return host.Ec.BindSetLastException();   // F13 (ISO §2023:14.9.39; 2002+)
-        if (set.setContentStatement() is { } sc) return Content.BindSetContent(sc);   // F15 numeric-content (2014; kb/Work PB452)
+        if (set.setContentStatement() is { } sc) return Content.BindSetContent(sc);   // F15 numeric-content (2014)
         if (set.setEntryStatement() is { } se) return Address.BindSetEntry(se);   // F9 + §2023:8.4.3.13 ENTRY sender (P10 Step 7)
         if (set.setSizeStatement() is { } ss)
             return Capacity.BindSetSize(ss.setReceivingIdentifier().dataReference(), ss.arithmeticExpression(), explicitSizeOf: true);   // F16 explicit SIZE OF (2023)
@@ -146,15 +145,15 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary><c>SET receivers… TO NULL</c> — the predefinedNull arm of <c>setToSender</c>, which no other arm
     /// derives. NULL is the sender of Formats 5, 7, 8, 9 and 17 at once, so the format is SELECTED from
-    /// the whole receiving list (§2023:14.9.39.2; kb/Work PB449) and the chosen format's own syntax rule then refuses any
-    /// operand it does not admit — SR17 (Format 7), SR20 (Format 8), SR21 (Format 9), SR8 (Format 5). This used to
-    /// sniff <c>dataReference(0)</c> alone, which made <c>SET P1 X TO NULL</c> and <c>SET X P1 TO NULL</c> two different
+    /// the whole receiving list (§2023:14.9.39.2) and the chosen format's own syntax rule then refuses any
+    /// operand it does not admit — SR17 (Format 7), SR20 (Format 8), SR21 (Format 9), SR8 (Format 5). It does not
+    /// sniff <c>dataReference(0)</c> alone, which would make <c>SET P1 X TO NULL</c> and <c>SET X P1 TO NULL</c> two different
     /// verdicts. ⛔ WITHOUT THE FUNCTION-POINTER ARM a declarable function-pointer falls through into the OO Format-5
-    /// bind and, through BindSetTo, into the Format-1 arithmetic store — the silent wrong answer PB817 filed as "the
+    /// bind and, through BindSetTo, into the Format-1 arithmetic store — the silent wrong answer, "the
     /// other end, which a fixer will otherwise miss".</summary>
     private BoundStatement BindSetToNull(Core.DataReferenceContext[] recvs, Core.PredefinedNullContext toNull)
     {
-        // ⛔ SET IS AN SR1 CONTEXT, SO IT ASKS THE EDITION TOO (kb/Work PB1673, review w20261769b R1-2). The predefined
+        // ⛔ SET IS AN SR1 CONTEXT, SO IT ASKS THE EDITION TOO. The predefined
         // NULL exists only where §2023:8.9 reserves the word (COBOL 2002 on); at COBOL-85 an undeclared NULL token names
         // nothing declared, the §2023:8.4.2.1 undefined reference every other NULL position draws there
         // (ExpressionBinder.NullAdmittingOperand, PredefinedNullRule.Report) — never the object-reference SET's SR8
@@ -166,7 +165,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         }
         return SetFormatSelection.Select(_fmt.KindsOf(recvs), SetDirections.To, out _) switch
         {
-            // Formats 7, 9, 8 and 17. ⛔ F17 IS THE SECOND ARM OF THE SAME DISPATCH (kb/Work PB453; feedback_two_arm_dispatch):
+            // Formats 7, 9, 8 and 17. ⛔ F17 IS THE SECOND ARM OF THE SAME DISPATCH (feedback_two_arm_dispatch):
             // `SET MT TO NULL` arrives HERE rather than through BindSetTo, and it was this arm that produced the §2023:14.9.39.3 SR8
             // object-reference diagnostic the note measured.
             SetFormat pointer when SetPointerBinder.Binds(pointer) => Pointer.BindTo(pointer, recvs, null, toNull, amount: null),
@@ -178,12 +177,12 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary><c>SET receivers… TO value</c>, the arithmeticExpression arm of <c>setToSender</c>. ⛔ THE FORMAT IS
-    /// SELECTED ONCE, FROM EVERY RECEIVING OPERAND (§2023:14.9.39.2; <see cref="SetFormatSelection"/>, kb/Work PB449 +
-    /// PB456). Formats 1, 5, 7, 8, 9, 14 and 16 all reach this grammar rule, and each of their receiving braces is
+    /// SELECTED ONCE, FROM EVERY RECEIVING OPERAND (§2023:14.9.39.2; <see cref="SetFormatSelection"/>).
+    /// Formats 1, 5, 7, 8, 9, 14 and 16 all reach this grammar rule, and each of their receiving braces is
     /// written <c>{ … } …</c>, so the whole list decides — never <c>receivers[0]</c>, and never the SENDER.
-    /// <para>The sender used to be half the sniff, and that is what let <c>SET U TO 5</c> escape every rule:
-    /// the Format-5 re-route's precondition was "the sender is exactly one bare data reference", a literal is
-    /// not one, so the re-route declined and an object reference landed in the Format-1 arithmetic store. Now
+    /// <para>The sender is not half the sniff: that is what would let <c>SET U TO 5</c> escape every rule:
+    /// the Format-5 re-route's precondition would be "the sender is exactly one bare data reference", a literal is
+    /// not one, so the re-route decline and an object reference land in the Format-1 arithmetic store. Instead
     /// the receivers select Format 5 whatever the sender looks like, and SR9 refuses the literal by name.</para></summary>
     private BoundStatement BindSetTo(Core.DataReferenceContext[] recvs, Core.ArithmeticExpressionContext amount)
     {
@@ -207,19 +206,19 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         }
         // The sender AS AN IDENTIFIER of any of §2023:8.4.3.1.2's formats (§2023:14.9.39.2's identifier-2/-4/-6/-8/-13
         // positions) — a data reference, a function-identifier or an inline method invocation; null of all three
-        // for a literal or an expression, which each format's own syntax rule then refuses (kb/Work PB1399/PB1929).
+        // for a literal or an expression, which each format's own syntax rule then refuses.
         var sender = _senders.Classify(amount);
         if (SetSenders.IsRefused(sender)) return BoundRejected.Reported(ctx.Edition);
         // ⛔ SelectForTo, not Select: the receiving list decides, EXCEPT against Format 1's `identifier-1`
         // catch-all brace, where a sender of class object or of category data-/program-/function-pointer is
         // admissible in no Format-1 sending position (§2023:8.8.1.1 / §2023:14.9.39.3 SR2) and names exactly one other
-        // format. `SET N4 TO U` is that statement: Format 1's brace admits N4, so the sender used to reach the
+        // format. `SET N4 TO U` is that statement: Format 1's brace admits N4, so the sender would reach the
         // ARITHMETIC screen (COBOL0844, "'U' is not a numeric operand") while the rule the program broke was
-        // §2023:14.9.39.3 SR8. It now selects Format 5 and SR8 refuses N4 by name.
+        // §2023:14.9.39.3 SR8. It selects Format 5 and SR8 refuses N4 by name.
         switch (_fmt.SelectForTo(kinds, sender, out _))
         {
             // Formats 7, 9, 8 and 17 (the receivers select F17, or a message-tag SENDER over Format 1's catch-all brace).
-            // SELF / SUPER senders arrive here too (the expression tier carries them, kb/Work PB1425), by name.
+            // SELF / SUPER senders arrive here too (the expression tier carries them), by name.
             case SetFormat pointer when SetPointerBinder.Binds(pointer):
                 return Pointer.BindTo(pointer, recvs, sender, toNull: null, amount);
             case SetFormat.F5:

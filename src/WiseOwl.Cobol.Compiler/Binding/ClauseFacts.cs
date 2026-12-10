@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal readonly record struct ConditionAssociation(string Name, DataItem? Variable, DiagnosticCursor At);
 
 /// <summary>The DEFAULT and DESTINATION clauses one data description entry wrote (§2002:13.16.16, §2002:13.16.17; the VALIDATE facility's
-/// stage two, docs/rearchitecture/DESIGN-validate-facility.md section 6 S2, kb/Work PB5577), captured at bind time as written: their operands are
+/// stage two, docs/rearchitecture/DESIGN-validate-facility.md section 6 S2), captured at bind time as written: their operands are
 /// identifiers and literals the PROCEDURE phase resolves (<c>ValidateBinder.ScreenClauses</c>, before any statement binds), as a report SOURCE
 /// clause's are. <paramref name="Default"/> or <paramref name="Destination"/> is null when the entry did not write that clause.</summary>
 internal sealed record ValidationClauses(DataItem Item, CobolParserCore.ValidateDefaultClauseContext? Default,
@@ -20,7 +20,7 @@ internal sealed record ValidationClauses(DataItem Item, CobolParserCore.Validate
 
 /// <summary>
 /// What the declaration walk recorded about the CLAUSES an entry's own source wrote, for the passes that screen them after the
-/// forest is built (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296 M6): a value slice of
+/// forest is built (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): a value slice of
 /// <see cref="DataBindState"/> whose one writer is the data binder's entry walk (<c>BindEntries</c>, the clause-operand
 /// capture), and which the screening passes only read (the §2023:8.4.2.2.1 SR4 lapsed type-declaration members it once held
 /// are the symbol table's, <c>TypeNames.IndexLapsedTypeMembers</c>). Each fact is a question the post-forest passes cannot re-derive from the tree they hold: the

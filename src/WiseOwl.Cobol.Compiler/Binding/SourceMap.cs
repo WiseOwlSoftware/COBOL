@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE PARSE CONTEXT OF EACH SOURCE ELEMENT, HELD BY THE BINDER (kb/Work PB2398, PB2401; DESIGN-backend-abstraction §1.1,
+/// ⛔ THE PARSE CONTEXT OF EACH SOURCE ELEMENT, HELD BY THE BINDER (DESIGN-backend-abstraction §1.1,
 /// §1.3 L6; DESIGN-architecture-review §8.1). The bound compilation is the backend's whole input and carries no parse
 /// context, and neither does a symbol of the class table, so the definition a <see cref="BoundUnit"/>, a class, an interface
 /// or a method was built from lives here, on the bind session, read only by the binders and the bind-time validation passes:

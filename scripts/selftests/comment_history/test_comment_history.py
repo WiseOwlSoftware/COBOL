@@ -81,6 +81,16 @@ def case_070_strip(expect):
                  "x = 1  # the value.\n# leads a line\n# a sentence ends here.\n# next\n")
 
 
+def case_080_a_missing_path_is_refused(expect):
+    # a path list written with CRLF names "file.cs\r": scanning it as zero marks would be a false GREEN
+    refused = False
+    try:
+        ch.files(["src/no-such-file.cs\r"])
+    except SystemExit as e:
+        refused = "no such path" in str(e)
+    expect.equal("a path that names nothing stops the scan", refused, True)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -22,11 +22,11 @@ using Xunit.Sdk;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GATE'S TEST-ASSEMBLY HALF (kb/Work PB1708, PB4328, PB4329; DESIGN-test-build-ci.md §3.14.3–3.14.4): the test
+/// ⛔ THE GATE'S TEST-ASSEMBLY HALF (DESIGN-test-build-ci.md §3.14.3–3.14.4): the test
 /// orderer (tests/_shared/Gate/GateOrderer.cs <c>GateOrderer</c>) only orders, its output checked to be a permutation; CI's shard
 /// variable, weights file and deal; this assembly names GateTestFramework; and no discovered case carries the repository
 /// root. What the gate's SCRIPTS must hold (the population check's arms, the scrubbed <c>dotnet test</c> callers, the trx
-/// writers and readers, the one shape) is their own self-tests' and audits' (kb/Work PB4395: a compiler test reading a
+/// writers and readers, the one shape) is their own self-tests' and audits' (a compiler test reading a
 /// script made every change to it a compiler change).
 /// </summary>
 /// <remarks>
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The arms are numbered as in section 3.14.4: (2) the orderer, (4) the links, (5) no repository root in a name. Arm
 /// (4)'s and (5)'s per-assembly halves also run in the Conformance, RepoDrift and Characterization assemblies (their own
 /// GateLegDriftTests), because each audits the assembly it runs in. Arm (4) over the tree (every test project links
-/// tests/_shared/Gate/) reads every test project, so it is the RepoDrift assembly's (kb/Work PB5230).
+/// tests/_shared/Gate/) reads every test project, so it is the RepoDrift assembly's.
 /// </para>
 /// </remarks>
 public sealed class GateLegDriftTests
@@ -237,7 +237,7 @@ public sealed class GateLegDriftTests
         }
     }
 
-    // ── One-leg families (kb/Work PB6591): the family is dealt to no shard of the other leg ──────────────
+    // ── One-leg families: the family is dealt to no shard of the other leg ──────────────
 
     private const string FamilyStem = "Fam.Drift_P";
 
@@ -374,7 +374,7 @@ public sealed class GateLegDriftTests
         Assert.Contains(OneLegFamilies.HostLeg(), OneLegFamilies.Legs);
     }
 
-    // ── The retry hook (kb/Work PB5099): a re-gate of a measured tree runs only the cases the file names ───────────
+    // ── The retry hook: a re-gate of a measured tree runs only the cases the file names ───────────
 
     /// <summary>The retry file is unset or empty (no narrowing), read whole-line and exact (a name keeps its spaces and
     /// every character), skipping only empty lines; a missing file or one naming no case is refused, never read as "run
@@ -414,8 +414,7 @@ public sealed class GateLegDriftTests
     }
 
     /// <summary>A retry written from the LISTING names a long theory row by its listed form, cut short and ended with
-    /// <see cref="GateOnly.Truncation"/>, where the host's case keeps its whole display name (kb/Work PB4333: run
-    /// 000004-20261116T085419Z listed a 474-character row in 447, and the eight such rows it named never ran). The listed
+    /// <see cref="GateOnly.Truncation"/>, where the host's case keeps its whole display name (a 474-character row listed in 447 characters never ran). The listed
     /// form names every case its stem begins; a row whose own argument is cut short (<c>"ab"···)</c>) is named exactly,
     /// and a stem names no case it does not begin.</summary>
     [Fact]
@@ -475,7 +474,7 @@ public sealed class GateLegDriftTests
         TestWeights weights = TestWeights.Embedded();
         Assert.True(weights.Tenths.Count > 500, $"the weights name {weights.Tenths.Count} classes: the file did not load");
         // Which assemblies the weights must name is the targets file's to say (scripts/build_targets.json); RepoDrift's
-        // GateLegDriftTests holds the two equal (kb/Work PB5230 review R1-4). This arm deals whatever the file names.
+        // GateLegDriftTests holds the two equal. This arm deals whatever the file names.
         string[] assemblies = [.. weights.Tenths.Keys.Select(k => k.Assembly).Distinct().Order(StringComparer.Ordinal)];
         Assert.Contains(typeof(GateLegDriftTests).Assembly.GetName().Name!["WiseOwl.Cobol.Tests.".Length..], assemblies);
         OneLegFamilies families = OneLegFamilies.Embedded();
@@ -551,7 +550,7 @@ public sealed class GateLegDriftTests
     public void ThisTestHost_IsConfiguredForServerGc() =>
         GateLegAudit.AssertTestHostConfiguredForServerGc(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>This assembly's test host checks the emit tree of every compile (kb/Work PB6848).</summary>
+    /// <summary>This assembly's test host checks the emit tree of every compile.</summary>
     [Fact]
     public void ThisTestHost_ChecksTheEmitTree() =>
         GateLegAudit.AssertTestHostChecksTheEmitTree(typeof(GateLegDriftTests).Assembly);
@@ -563,8 +562,8 @@ public sealed class GateLegDriftTests
 
     /// <summary>The audit's witness, on EVERY host for EVERY root shape: a Windows root and a POSIX
     /// root, both matched as text on either OS, and <c>host</c>, this run's own <see cref="TestRepo.Root"/> — the
-    /// form that is real where the test runs. It first planted only a Windows root, so on Linux it proved nothing
-    /// and went red in CI (run 36533008383) while every Windows gate was green. The host root is resolved inside
+    /// form that is real where the test runs. A Windows-only root would prove nothing on Linux
+    /// and fail in CI while every Windows gate was green. The host root is resolved inside
     /// the test: as an argument it would put the root in this case's own name, which arm (5) forbids.</summary>
     [Theory]
     [InlineData("windows")]

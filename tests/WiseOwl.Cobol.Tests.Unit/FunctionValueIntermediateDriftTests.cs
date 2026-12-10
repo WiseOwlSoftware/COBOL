@@ -107,12 +107,12 @@ public sealed class FunctionValueIntermediateDriftTests : WiseOwlCobolTestBase
         @"FormatFloatStore\(CobolDec\.FromApproximation\(\(double\)\(__sendval\d+_MOVE\)\)", RegexOptions.Compiled);
 
     /// <summary>⛔ AN EXACT VALUE WHOSE EVERY RECEIVER IS FLOATING-POINT IS HELD IN THE RECEIVERS' OWN BINARY FORMAT, AND A
-    /// BINARY32 SET NEVER ON A BINARY64 (kb/Work PB3268, review R2-1). ISO §2023:14.6.8.3 GR2 converts the value to a
+    /// BINARY32 SET NEVER ON A BINARY64. ISO §2023:14.6.8.3 GR2 converts the value to a
     /// binary32 receiver "in a manner consistent with the specifications of ISO/IEC 60559" — one rounding; a binary64
     /// intermediate narrowed into a binary32 receiver is two. A binary32 receiver beside a binary64 one,
     /// and a floating-point receiver beside a fixed-point one, have no float format that converts once for both and no
     /// fixed-point window that holds the float receiver's range, so those sets are held on the 36-digit decimal
-    /// floating-point item (a <c>string</c> field; kb/Work PB3268 review round 3, R1-1 and R1-2: a 12-integer-digit
+    /// floating-point item (a <c>string</c> field: a 12-integer-digit
     /// window cut a FLOAT-LONG beside a PIC S9(3)V99, and an S9(21)V9(17) item stored 1.234E-21 as 0). A set of
     /// fixed-point receivers keeps its fixed-point item. A float-family function's value IS a binary64 and is held on
     /// one whatever its receivers.</summary>
@@ -142,7 +142,7 @@ public sealed class FunctionValueIntermediateDriftTests : WiseOwlCobolTestBase
     {
         // FunctionValuePic is the NOMINAL §2023:15.4 returned-value item whose extremes IN-ARITHMETIC-RANGE reads. FUNCTION LENGTH and
         // BYTE-LENGTH do NOT read it: they measure the temporary DISPLAY shows, FunctionValueField, so the
-        // IntrinsicBinder is no longer a reader. A statement's intermediate is SendingValueTemp.IntermediatePic's.
+        // IntrinsicBinder is not a reader. A statement's intermediate is SendingValueTemp.IntermediatePic's.
         var allowed = new[]
         {
             Path.Combine("Binding", "Procedure", "SendingValueTemp.cs"),

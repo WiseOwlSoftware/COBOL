@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The edition gate on the §2023:12.3.7 SPECIAL-NAMES <c>LOCALE</c> clause (fix-queue PB25).
+/// The edition gate on the §2023:12.3.7 SPECIAL-NAMES <c>LOCALE</c> clause.
 ///
 /// <para>The clause is an <b>§2023:A.4.9 item 10</b> optional-locale element, so at 2002+ it must PARSE and be
 /// DIAGNOSED as documented non-support (COBOL1518) rather than fail as a parse error — non-support is
@@ -43,8 +43,7 @@ public sealed class SpecialNamesLocaleEditionTests
         finally { FileHarness.TryDelete(path); }
     }
 
-    /// <summary>At 2002+ the clause PARSES (and since kb/Work PB64 T1 the binder DECLARES the locale-name; before, it
-    /// drew the cited COBOL1518). A parse error here would mean no diagnostic ever got the chance to speak.</summary>
+    /// <summary>At 2002+ the clause PARSES and the binder DECLARES the locale-name. A parse error here would mean no diagnostic ever got the chance to speak.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
@@ -104,9 +103,9 @@ public sealed class SpecialNamesLocaleEditionTests
     }
 
     /// <summary>
-    /// ⛔ THE CLAUSE'S OWN KEYWORD IS NOT A USER-DEFINED WORD (fix-queue PB27). <c>LOCALE</c> is not a lexer
+    /// ⛔ THE CLAUSE'S OWN KEYWORD IS NOT A USER-DEFINED WORD. <c>LOCALE</c> is not a lexer
     /// token, so §2023:12.3.7's <c>localeClause</c> matches the clause KEYWORD through <c>cobolWord</c> — and the §2023:8.9
-    /// funnel was reading it as a user-defined word, printing <i>"'LOCALE' is a reserved word … and cannot be
+    /// funnel must not read it as a user-defined word and print <i>"'LOCALE' is a reserved word … and cannot be
     /// used as a user-defined word"</i> beside the correct COBOL1518 about a program that uses it as no such
     /// thing. A true diagnostic and a false one, together.
     /// <para>⚠ WHY A NEGATIVE FIXTURE COULD NOT CATCH THIS, and why the assertion below is a NOT: a negative
@@ -117,7 +116,7 @@ public sealed class SpecialNamesLocaleEditionTests
     [Fact]
     public void TheLocaleKeyword_IsNotFunneledAsAUserDefinedWord()
     {
-        // Since kb/Work PB64 T1 the clause DECLARES the locale-name (no COBOL1518 any more): the program compiles
+        // The clause DECLARES the locale-name (no COBOL1518): the program compiles
         // clean — and still nothing is said about the clause's own keyword.
         var errors = CompileErrors("           LOCALE FR IS \"fr_FR\".\n");
         Assert.Empty(errors);
@@ -133,6 +132,6 @@ public sealed class SpecialNamesLocaleEditionTests
     {
         var errors = CompileErrors("           LOCALE LOCALE IS \"fr_FR\".\n");
         Assert.Contains(errors, e => e.Contains("COBOL0901") && e.Contains("LOCALE"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));   // the clause itself is implemented (PB64 T1)
+        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));   // the clause itself is implemented
     }
 }

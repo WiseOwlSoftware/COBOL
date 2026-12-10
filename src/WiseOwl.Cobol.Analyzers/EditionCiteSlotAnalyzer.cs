@@ -8,8 +8,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ A CITATION WRITTEN FOR AN EDITION IS THE ONE <c>EditionInfo.Cite</c> CHOOSES AT THAT EDITION (WOCA0004; kb/Work PB5922
-/// review round 1, R1-1). <c>Cite(y1985, later, y2002, y2014)</c> gives COBOL-2002 <c>y2002 ?? later</c> and COBOL-2014
+/// <summary>⛔ A CITATION WRITTEN FOR AN EDITION IS THE ONE <c>EditionInfo.Cite</c> CHOOSES AT THAT EDITION (WOCA0004). <c>Cite(y1985, later, y2002, y2014)</c> gives COBOL-2002 <c>y2002 ?? later</c> and COBOL-2014
 /// <c>y2014 ?? y2002 ?? later</c>, so a COBOL-2002 rule passed only as <c>y1985</c> (the first edition that states it, for a construct
 /// COBOL-85 lacks) is printed at <c>--std 85</c> and never at <c>--std 2002</c>, where the 2023 rule prints instead: eleven calls of one
 /// change did so, and the 2002 net could not see it (a code held open by the sweep, or a message that also names a §2002 rule). The

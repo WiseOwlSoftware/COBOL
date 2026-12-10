@@ -75,7 +75,7 @@ public sealed class ReportModel
     /// COBOL2710) and of the line the engine places printable items in (§2023:13.18.14.4 GR5, EC-REPORT-PAGE-WIDTH).
     /// Independent of <see cref="Paged"/>: a PAGE clause may give the width alone. Null when the edition gives a report no page
     /// width (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.ReportPageWidth"/>: ANSI X3.23-1985, whose line is bounded only by the
-    /// report file's record, §1985:XIII.3.2.4 GR2; kb/Work PB6024): no column rule measures against it then.</summary>
+    /// report file's record, §1985:XIII.3.2.4 GR2): no column rule measures against it then.</summary>
     public int? PageWidth { get; set; }
 
     /// <summary>The page width the run-time engine is constructed with: <see cref="PageWidth"/>, or
@@ -175,7 +175,7 @@ public sealed class ReportModel
 
     /// <summary>This report's PAGE-COUNTER AS A DATA ITEM (ISO §2023:8.4.3.15.4 GR1 — "temporary unsigned integer
     /// data items of class and category numeric, which are maintained for each report"): the implicitly-defined
-    /// register a procedure division RECEIVING reference resolves to (§2023:8.4.3.15.3 SR1, kb/Work PB429). Off
+    /// register a procedure division RECEIVING reference resolves to (§2023:8.4.3.15.3 SR1). Off
     /// ByName/Roots like the SUM counter's register and the OCCURS DYNAMIC CAPACITY register — its value IS the
     /// engine's, so it allocates no storage. LINE-COUNTER has no such register: SR3 bars it from the receiving
     /// side, and the sending side of both counters is <c>BoundReportCounterRef</c>.</summary>
@@ -262,7 +262,7 @@ public sealed class ReportCodeModel
     public string? Literal { get; init; }
 
     /// <summary>identifier-1 AS WRITTEN — base word, qualifiers, subscripts and reference modification (§2023:13.18.12.2) —
-    /// the SOURCE clause's own written-reference form (kb/Work PB1129 × PB1292); null for literal-1. The BASE item it
+    /// the SOURCE clause's own written-reference form; null for literal-1. The BASE item it
     /// names is <see cref="Item"/> (the data-phase SR2 screen's subject) and the value the engine reads is
     /// <see cref="Value"/> (procedure phase, the ONE sending-operand resolution).</summary>
     public Core.DataReferenceContext? Reference { get; init; }
@@ -296,7 +296,7 @@ public sealed class ReportControlModel
 
     /// <summary>The place the report engine saves and compares as this operand's prior control value (ISO §2023:13.18.16.4 GR3:
     /// "the same data description as the corresponding data item"): the item's place, or - for a reference-modified operand -
-    /// the §2023:8.4.3.3.4 GR5 slice of it. Filled once binding is done (<c>PlaceTablePass</c>, kb/Work PB2375); null for FINAL and
+    /// the §2023:8.4.3.3.4 GR5 slice of it. Filled once binding is done (<c>PlaceTablePass</c>); null for FINAL and
     /// for an operand that resolves to no place.</summary>
     public Place? Place { get; set; }
 
@@ -331,7 +331,7 @@ public sealed class ReportControlModel
 /// §2023:8.4.3.3.2's omitted, bracketed length (the slice then runs to the rightmost position, §2023:8.4.3.3.4 GR5c).</param>
 /// <param name="Subscripts">The integer-literal subscripts written on the operand, in written order (outermost table level
 /// first); empty when none. COBOL-2002 admits them (§2002:5.1.3, §2002:13.16.15.2 SR3 "may be qualified" with the operand's
-/// subscription), 2014 and later refuse them (§2014:13.18.16.2 SR3; kb/Work PB5602), so a non-empty list is a 2002 operand.</param>
+/// subscription), 2014 and later refuse them (§2014:13.18.16.2 SR3), so a non-empty list is a 2002 operand.</param>
 /// <param name="SubscriptRefused">A subscript was written and refused at capture (not an integer literal): the operand is
 /// recorded without it, and the post-build subscript screens stay silent so the refusal is the one verdict.</param>
 public sealed record ReportControlRef(
@@ -410,7 +410,7 @@ public enum ReportLineKindModel { Absolute, Relative, Step }
 
 /// <summary>The runtime's names for the model's report kinds, which the emitter writes by name
 /// (<c>ReportWriterEmitter</c>: <c>ReportGroupKind.{kind}</c>, <c>ReportLineKind.{kind}</c>), for the one line placement the
-/// binder's screens share with the engine (<see cref="WiseOwl.Cobol.Runtime.IO.ReportLinePlacement"/>, kb/Work PB1003).</summary>
+/// binder's screens share with the engine (<see cref="WiseOwl.Cobol.Runtime.IO.ReportLinePlacement"/>).</summary>
 internal static class ReportKindsOfRuntime
 {
     public static WiseOwl.Cobol.Runtime.IO.ReportGroupKind ToRuntime(this ReportGroupKindModel kind) => kind switch
@@ -585,7 +585,7 @@ public sealed record ReportOccursSpec(
     /// <summary>True for the repetitions a MULTIPLE LINE clause stands for (§2023:13.18.35.4 GR9: "functionally equivalent to" a
     /// simple OCCURS clause), false for those an OCCURS clause writes. A rule about "an OCCURS clause" (§2023:13.18.38.3
     /// SR10; §2002:13.16.36.2 SR9) reads only the written ones, because a repeating entry is "either" an OCCURS clause "or" a
-    /// LINE or COLUMN clause with more than one operand (§2002:13.13.3 GR3; kb/Work PB5651).</summary>
+    /// LINE or COLUMN clause with more than one operand (§2002:13.13.3 GR3).</summary>
     public bool FromMultipleLine { get; init; }
 
     /// <summary>Where data-name-1 was written — its post-build resolution reports there.</summary>
@@ -638,7 +638,7 @@ public sealed class ReportVaryingModel
     /// <summary>The compilation-unique identity of the counter, the ordinal of its compose-local <see cref="Local"/>.</summary>
     public required int Uid { get; init; }
 
-    /// <summary>The compose-local holding the counter, by its identity (<see cref="MethodLocal"/>, kb/Work PB4321): the
+    /// <summary>The compose-local holding the counter, by its identity (<see cref="MethodLocal"/>): the
     /// local a reference to this counter reads (<see cref="BoundReportVaryingRef.Counter"/>), named by the backend that
     /// declares it.</summary>
     public MethodLocal Local => new StatementLocal(StatementLocalRole.ReportVaryingCounter, Uid);
@@ -685,8 +685,8 @@ public sealed class ReportFieldModel
     /// written, so they report once per pair of entries and skip two placements of the same one.</summary>
     public CobolParserCore.ReportGroupEntryContext? Entry { get; init; }
 
-    /// <summary>⛔ THE VALUE / SOURCE OPERAND LIST — ONE ENTRY PER WRITTEN OPERAND, NEVER A SCALAR (kb/Work
-    /// PB506). ISO §2023:13.18.63.2 format 4 is <c>{ literal-1 } …</c> and §2023:13.18.53.2 is
+    /// <summary>⛔ THE VALUE / SOURCE OPERAND LIST — ONE ENTRY PER WRITTEN OPERAND, NEVER A SCALAR.
+    /// ISO §2023:13.18.63.2 format 4 is <c>{ literal-1 } …</c> and §2023:13.18.53.2 is
     /// <c>{ identifier-1 / arithmetic-expression-1 } …</c>: BOTH clauses take an operand LIST, and the standard
     /// then writes the same two rules twice — §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 (a multi-operand clause
     /// requires a repeating entry and an operand count that matches its repetitions) and §2023:13.18.63.4 GR23 /
@@ -765,14 +765,13 @@ public sealed record FieldValueSource(string Raw) : ReportFieldSource;
 /// — which is §2023:13.18.53.4 GR1's "sending operand of an implicit MOVE statement" said as code. That one binder is the
 /// only place that knows every shape an identifier-1 can have: a subscript, a reference-modification, a LINE-COUNTER
 /// or PAGE-COUNTER of this or another report (§2023:8.4.2.2.3 SR9/SR10), a sum counter of the current report (§2023:13.18.53.3
-/// SR4), a VARYING counter in scope (§2023:13.18.64.3 SR2) and a constant-name (§2023:13.10.3 SR2). (kb/Work PB1292 × PB1306 ×
-/// PB1316 × PB1456 — before it the identifier arm captured name + qualifiers at data bind and looked the name up in
-/// ordinary storage, so each of those shapes was a separate staged refusal of legal source.)
+/// SR4), a VARYING counter in scope (§2023:13.18.64.3 SR2) and a constant-name (§2023:13.10.3 SR2).
+/// (The identifier arm does not capture name + qualifiers at data bind and look the name up in ordinary storage: each of those shapes would then be a separate staged refusal of legal source.)
 /// <para><see cref="Ref"/> is the identifier as written: a <c>dataReference</c>, or a function-identifier, inline method
 /// invocation, object-view or SELF / SUPER written as the whole operand (<c>SoleOperand.TemporaryIdentifier</c>). Each is an
 /// identifier (§2023:8.4.3.1.2), so each is identifier-1 and never arithmetic-expression-1: §2023:15.2 lets a function "be
 /// used anywhere a sending data item of that class and category may be specified", and §1985:IV.4.3.8.3.3 SR3 admits an
-/// alphanumeric function wherever an identifier is (kb/Work PB5240: `SOURCE FUNCTION UPPER-CASE(T)` was refused as an
+/// alphanumeric function wherever an identifier is (`SOURCE FUNCTION UPPER-CASE(T)` was refused as an
 /// arithmetic expression at every edition).</para>
 /// <para><see cref="Value"/> is null until that bind; a screen that already named its rule sets
 /// <see cref="Rejected"/>, so the rejected words are never bound or reported twice (the
@@ -791,9 +790,9 @@ public sealed record FieldReferenceSource(Antlr4.Runtime.ParserRuleContext Ref, 
 /// ROUNDED phrase, it is considered to be an arithmetic-expression." Its rule is §2023:13.18.53.4 GR2:
 /// "Arithmetic-expression-1 specifies the operand of an implicit COMPUTE statement that is executed implicitly
 /// whenever the associated item is printed. If the ROUNDED phrase is specified, the implicit COMPUTE statement
-/// has the corresponding ROUNDED phrase." (kb/Work PB852.)
+/// has the corresponding ROUNDED phrase."
 /// <para>The operand is kept as its PARSE TREE and bound in the PROCEDURE phase through the ONE expression
-/// binder — the same route the SUM addend takes since kb/Work PB482, and for the same reason: a subscript may
+/// binder — the same route the SUM addend takes, and for the same reason: a subscript may
 /// be an index-name or an expression and has no value at data bind.</para></summary>
 public sealed record FieldComputeSource(Core.ReportValueOperandContext Ctx, string Written) : ReportFieldSource
 {
@@ -825,9 +824,9 @@ public sealed record FieldSumSource(int CounterId) : ReportFieldSource;
 /// procedure phase. <see cref="Ctx"/> is bound there through the ONE expression binder into <see cref="Value"/>;
 /// <see cref="Operand"/> (the written data-name and its qualifiers) answers the DATA-phase question (which arm of SR4/SR5 this is)
 /// and <see cref="Item"/> is what that lookup found.
-/// <para>⛔ Before kb/Work PB482 the addend was captured by <c>KeyReference</c> — base word + qualifiers, with
-/// the subscript and the reference modification dropped on the floor — so <c>SUM WS-CELL(2)</c> compiled and
-/// then ABORTED at run time in the addend delegate, and <c>SUM WS-TXT(1:2)</c> silently summed the whole
+/// <para>⛔ The addend is not captured by <c>KeyReference</c> — base word + qualifiers, with
+/// the subscript and the reference modification dropped on the floor — that would let <c>SUM WS-CELL(2)</c> compile and
+/// then ABORT at run time in the addend delegate, and <c>SUM WS-TXT(1:2)</c> silently sum the whole
 /// item.</para></summary>
 public sealed class ReportSumAddend
 {
@@ -860,7 +859,7 @@ public sealed class ReportSumAddend
     /// qualification are resolved by the ONE machinery. Null when a screen already rejected the operand.</summary>
     public BoundExpr? Value { get; set; }
 
-    /// <summary>⛔ THIS ADDEND IS DATA-NAME-1 — A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4, kb/Work PB1294): the name of an
+    /// <summary>⛔ THIS ADDEND IS DATA-NAME-1 — A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4): the name of an
     /// entry in the report section, whose value §2023:13.18.54.4 GR6 adds when ITS group is processed (GR7 a)/b)) rather
     /// than when a GENERATE is executed, so it has no <see cref="Value"/> of its own to bind and the emitter's
     /// GENERATE-driven addition leaves it out. Set by the one resolution (<c>ResolveSumAddend</c>).</summary>
@@ -923,7 +922,7 @@ public sealed record ReportDetailRef
 /// of the SOURCE or VALUE clause" — so the entry is the unit a rolled total is resolved against, whether it prints
 /// (a COLUMN clause) or not (§2023:13.18.53.4 GR3: "the SOURCE clause causes no action, except where the entry is referred
 /// to by means of a SUM clause").
-/// <para>Its REPETITION geometry is the one a sum counter always had (<see cref="ReportSumFamily"/>, kb/Work PB1271):
+/// <para>Its REPETITION geometry is the one a sum counter always had (<see cref="ReportSumFamily"/>):
 /// §2023:13.15.4 GR3's three vehicles — an OCCURS clause, a multiple LINE clause (§2023:13.18.35.4 GR9) and a multiple COLUMN
 /// clause (§2023:13.18.14.4 GR12) — are all OCCURS levels, so an entry's occurrences form a table of
 /// <see cref="Extents"/>, outermost level first. §2023:13.18.54.4 GR8 maps an addend's occurrences onto a counter's by
@@ -1142,9 +1141,9 @@ public sealed class ReportSumModel
     /// ISO §2023:13.18.54.4 GR1: "Each entry containing a SUM clause establishes an independent sum counter and size
     /// error indicator", and a repeating entry establishes one per occurrence (<see cref="ReportSumFamily"/>). This
     /// is the occurrence's id within its report description — <see cref="ReportSumFamily.IdAt"/>, the index of this
-    /// model in <see cref="ReportModel.Sums"/> and, at run time, of its counter in the engine's list. It used to be
-    /// the entry's data-name, which made two entries that legally share a data-name share ONE counter: the second
-    /// registration overwrote the first and both printable faces rendered the second total.</summary>
+    /// model in <see cref="ReportModel.Sums"/> and, at run time, of its counter in the engine's list. It is not
+    /// the entry's data-name, which would make two entries that legally share a data-name share ONE counter: the second
+    /// registration would overwrite the first and both printable faces render the second total.</summary>
     public required int Id { get; init; }
 
     /// <summary>The SUM ENTRY this counter is an occurrence of — its name, its register, its scale and its
@@ -1179,7 +1178,7 @@ public sealed class ReportSumModel
     /// <summary>The group whose processing end resets the counter when no RESET phrase is given (GR2).</summary>
     public required ReportGroupModel PrintedIn { get; init; }
 
-    /// <summary>The arithmetic the SUM clause is one operation of under ARITHMETIC IS STANDARD (§2002:8.8.1.3 "the SUM clause"; kb/Work PB6730):
+    /// <summary>The arithmetic the SUM clause is one operation of under ARITHMETIC IS STANDARD (§2002:8.8.1.3 "the SUM clause"):
     /// true when an addend has an operand of a native usage, so every addition into the counter is native arithmetic; false when none has;
     /// null when the arithmetic is not STANDARD. Decided once in the procedure phase (<c>ReportWriterBinder</c>), read by the emitter's addition.</summary>
     public bool? NativeArithmetic { get; set; }

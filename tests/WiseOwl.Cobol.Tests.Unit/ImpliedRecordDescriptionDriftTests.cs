@@ -21,10 +21,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// group item of the maximum size established by the RECORD clause", and
 /// <c>FileControlBinder.MaterializeImpliedRecord</c> makes that entry real at bind time
 /// (<c>FILES_DESIGN</c> D17).
-/// <para>kb/Work PB345: before it, <see cref="FileModel.AreaRecord"/> answered null for such an FD and FIVE
-/// consumers each carried their own null arm — registration on the sequential emitter (which served REPORT files
+/// <para>The area record is never null for such an FD; a null <see cref="FileModel.AreaRecord"/> would leave FIVE
+/// consumers each carrying their own null arm — registration on the sequential emitter (which served REPORT files
 /// only), registration on the keyed emitter (which returned outright), the READ record-area store and the
-/// implicit INTO move. Both organizations therefore produced NO file connector and the first I-O verb aborted the
+/// implicit INTO move. Both organizations would then produce NO file connector and the first I-O verb would abort the
 /// run unit. These tests are the ratchet on the repair: the FIRST pins that the area exists, is a GROUP and is
 /// the RECORD clause's width on both organizations; the SECOND pins that the record-less decision stays in ONE
 /// place, so a future emitter cannot quietly grow a second null arm.</para>
@@ -65,10 +65,9 @@ public sealed class ImpliedRecordDescriptionDriftTests
         Assert.Equal("OREC", file.AreaRecord!.CobolName);
     }
 
-    /// <summary>⛔ THE RECORD-LESS ARM IS ASKED IN EXACTLY ONE PLACE. It used to be asked twice — once in
-    /// <c>FileRegistrationEmitter.EmitFileRegistration</c> and once in <c>KeyedIoEmitter.EmitRegistration</c> — and
-    /// answered differently, which is the whole of kb/Work PB345 (feedback_two_arm_dispatch: the most reproducible
-    /// defect shape in this repo is a two-arm dispatch with one arm fixed). The decision now lives above the
+    /// <summary>⛔ THE RECORD-LESS ARM IS ASKED IN EXACTLY ONE PLACE. It is never asked twice — once in
+    /// <c>FileRegistrationEmitter.EmitFileRegistration</c> and once in <c>KeyedIoEmitter.EmitRegistration</c> — which would answer differently (feedback_two_arm_dispatch: the most reproducible
+    /// defect shape in this repo is a two-arm dispatch with one arm fixed). The decision lives above the
     /// organization split in the sequential emitter's single loop; the keyed emitter must not re-acquire one.</summary>
     [Fact]
     public void KeyedRegistration_HasNoRecordLessArmOfItsOwn()

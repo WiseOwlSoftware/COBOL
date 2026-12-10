@@ -5,13 +5,13 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The state procedure binding keeps that is no fact at all (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1);
-/// kb/Work PB2296), in the three shapes the data pipeline has no word for. It is not part of <see cref="DataBindState"/>:
+/// The state procedure binding keeps that is no fact at all (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)),
+/// in the three shapes the data pipeline has no word for. It is not part of <see cref="DataBindState"/>:
 /// a value slice is frozen when its phase ends and a fact set only grows, and each of these changes and changes back
 /// while ONE phase, ProcedureBound, walks the statements in order.
 /// <list type="bullet">
 /// <item>A SCOPED OVERRIDE (<see cref="Scoped{T}"/>): <see cref="Options"/>, the unit's OPTIONS model, which a method's
-/// own OPTIONS paragraph overrides for that method's sentences (ISO §2023:11.9.4 GR1; kb/Work PB135).</item>
+/// own OPTIONS paragraph overrides for that method's sentences (ISO §2023:11.9.4 GR1).</item>
 /// <item>An ORDERED DRAIN QUEUE (<see cref="DrainQueue{T}"/>): <see cref="PendingPreOps"/> and
 /// <see cref="PropertyOps"/>, statement-scoped — a statement marks the queue when it starts binding and takes only the
 /// entries registered after its mark, so a reference in an IF condition belongs to the IF, not to an arm that binds
@@ -50,7 +50,7 @@ internal sealed class ProcedureBindState
     ///   <item>a function-bearing subscript or reference-modifier segment's §2023:15.4 temporary store
     ///         (<c>StatementBinder.BindPositionTemporary</c>);</item>
     ///   <item>a function argument's held value and its object-property GETs, placed at the argument's position by
-    ///         <c>ArgumentOrder</c> (§2023:8.4.3.2.4 GR2; kb/Work PB1423, PB1932).</item>
+    ///         <c>ArgumentOrder</c> (§2023:8.4.3.2.4 GR2).</item>
     /// </list>
     /// <para>⛔ ONE QUEUE, NOT TWO, AND THAT IS A CORRECTNESS REQUIREMENT rather than tidiness: the two kinds INTERLEAVE. A
     /// function subscript inside a user-function argument — <c>FUNCTION F(W-E(FUNCTION INTEGER(3)))</c> — registers the
@@ -77,7 +77,7 @@ internal sealed class ProcedureBindState
 
     /// <summary>How many OPERAND-EVALUATION steps (<see cref="Bound.BoundStatement.OperandEvaluation"/> — a function
     /// reference, an inline method invocation, an object-property accessor, a §2023:15.4 function-bearing subscript's temporary
-    /// store; kb/Work PB892, PB1432) the statement now binding has drained so far — the test
+    /// store) the statement now binding has drained so far — the test
     /// <c>StatementBinder.BindStatement</c> uses to wrap that statement in its <c>BoundActivationSite</c>. Entered at zero
     /// around each statement, so a nested statement's activations count toward the nested statement only (§2023:14.9.33.4 GR2
     /// a) 3.: "the lowest level statement, not the containing statement").</summary>

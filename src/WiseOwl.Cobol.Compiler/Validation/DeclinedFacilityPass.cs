@@ -55,12 +55,12 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     private static readonly HashSet<string> Connectives =
         new(CobolNames.Comparer) { "IS", "ARE" };
 
-    /// <summary>The screen for the fused post-bind walk of every text of the group (an expansion's text read from the repository too, kb/Work
-    /// PB4483, PB6816), or null below COBOL-2002.</summary>
+    /// <summary>The screen for the fused post-bind walk of every text of the group (an expansion's text read from the repository too),
+    /// or null below COBOL-2002.</summary>
     public static DeclinedFacilityPass? For(EditionContext edition)
     {
         // Below COBOL-2002 the facility does not exist, so there is nothing to decline. Its syntax still parses there
-        // (the union grammar, kb/Work PB5007) and VersionConformancePass's parse arms (VisitValidationClause,
+        // (the union grammar) and VersionConformancePass's parse arms (VisitValidationClause,
         // VisitValidateValidPhrase) refuse it with COBOL0900 naming COBOL-2002; telling a COBOL-85 program that this
         // implementation declines an optional element of an edition it does not target would be a second, wrong
         // answer to the same clause. The edge is the registry row's, so the gate and this skip cannot disagree.
@@ -69,7 +69,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
 
     /// <summary>The handlers of the fused post-bind walk. The PROCEDURE DIVISION handler prunes: every declined construct this pass refuses is a DATA
     /// DIVISION clause, so the procedure body — much the largest part of a real compilation unit — cannot contain
-    /// one. The VALIDATE STATEMENT (§2023:14.9.50; kb/Work PB5577) and MCS SEND/RECEIVE are implemented and bind to nodes
+    /// one. The VALIDATE STATEMENT (§2023:14.9.50) and MCS SEND/RECEIVE are implemented and bind to nodes
     /// of their own (<c>ValidateBinder</c>, <c>MessagingBinder</c>), so no statement is declined.
     /// <para>⚠ VERIFIED AGAINST THE GRAMMAR, not assumed, because the skip would be a SILENT hole if any data
     /// division hung below a procedure division. It does not: <c>nestedProgram*</c> is a SIBLING of
@@ -98,17 +98,17 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// <summary>True when <paramref name="node"/> IS a construct refused whole: its context type is one of
     /// <see cref="DeclinedConstructRoots"/> and it is not a validation clause whose stage is built (<see cref="IsBuilt"/>).
     /// ⛔ THE ONE ANSWER to "is this syntax a construct refused whole?", for any other pass that must not diagnose inside
-    /// one. The §2023:8.9 funnel's walk (<c>VersionConformancePass.ParseArm.VisitChildren</c>; kb/Work PB764, PB6819) asks it
+    /// one. The §2023:8.9 funnel's walk (<c>VersionConformancePass.ParseArm.VisitChildren</c>) asks it
     /// of each node it would descend into and does not enter one, so no word inside reaches the funnel; a caller handed a
     /// word from outside a walk asks <see cref="EnclosingDeclinedConstruct"/>. There is no syntax of OURS inside a declined
     /// A.4 construct to diagnose: §2023:4.2.7 makes the element one an implementation "may, but need not, implement", and
     /// A.4.1 admits its syntax "only when support … is claimed" — so one diagnostic per declined construct (the handler
     /// below, which does not descend) is the whole posture. The §2023:13.18.62.2 ON group's FORMAT / CONTENT / RELATION
-    /// were the sharpest case: the funnel printed "'FORMAT' is a reserved word … cannot be used as a user-defined word"
+    /// are the sharpest case: a funnel that descended would print "'FORMAT' is a reserved word … cannot be used as a user-defined word"
     /// beside COBOL1708, a false statement next to the true one.
     /// <para>⛔ NOT §2023:4.2.6: that clause's "not required to diagnose syntax errors within this unsupported syntax"
-    /// is written of Annex A.3 PROCESSOR-DEPENDENT elements, and these rules are Annex A.4 optional ones (kb/Work
-    /// PB709).</para></summary>
+    /// is written of Annex A.3 PROCESSOR-DEPENDENT elements, and these rules are Annex A.4 optional ones.
+    /// </para></summary>
     internal static bool IsDeclined(Antlr4.Runtime.Tree.IParseTree node) =>
         DeclinedConstructRoots.Contains(node.GetType()) && !(node is CobolParserCore.ValidationClauseContext v && IsBuilt(v));
 
@@ -132,8 +132,8 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// <summary>The §2023:13.16.2 "validation-clauses" group of the DECLINED A.4.14 VALIDATE facility: CLASS
     /// (§2023:13.18.11), DEFAULT (§2023:13.18.17), DESTINATION (§2023:13.18.18), INVALID (§2023:13.18.31), PRESENT WHEN format 2
     /// (§2023:13.18.41), VARYING's validation leg (§2023:13.18.64) and VALIDATE-STATUS / VAL-STATUS (§2023:13.18.62).
-    /// <para>⚠ CLASS is the one the annex does not list. It joins the group by owner decision (kb/Work PB375,
-    /// 2026-09-02) on §2023:13.16.2's own ground — the printed Format-1 validation-clauses block opens with
+    /// <para>⚠ CLASS is the one the annex does not list. It joins the group by owner decision
+    /// on §2023:13.16.2's own ground — the printed Format-1 validation-clauses block opens with
     /// <c>[ class-clause ]</c> and maps it to "13.18.11, CLASS clause" — and because §2023:13.18.11.1 gives the
     /// clause no content outside the module. It needed no arm here, which is the derived namer working.</para>
     /// <para>⚠ PRESENT WHEN and VARYING are SHARED with report writer, which IS supported (Annex A.4.11 items 14
@@ -145,7 +145,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// not.</para></summary>
     private bool OnValidationClause(CobolParserCore.ValidationClauseContext ctx)
     {
-        if (IsBuilt(ctx)) return false;   // DEFAULT and DESTINATION bind (ValidateBinder; kb/Work PB5577)
+        if (IsBuilt(ctx)) return false;   // DEFAULT and DESTINATION bind (ValidateBinder)
         _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
             $"the {ClauseName(ctx)} clause of the §2023:13.16.2 validation-clauses group");
         return false;   // nothing below a declined A.4 clause is diagnosed (§2023:4.2.7 / A.4.1: the element's

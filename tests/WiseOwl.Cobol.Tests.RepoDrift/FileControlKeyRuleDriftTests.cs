@@ -22,8 +22,8 @@ public sealed class FileControlKeyRuleDriftTests
 
     /// <summary>⭐ THE "NEXT RULE IS A ROW" CLAMP, in both directions.
     /// <list type="bullet">
-    /// <item>A rule the inventory says is screened HERE must have a row — otherwise it is enforced somewhere else,
-    /// which is the shape PB699 was.</item>
+    /// <item>A rule the inventory says is screened HERE must have a row — otherwise it is enforced somewhere
+    /// else and escapes the inventory.</item>
     /// <item>A row's rule-id must be a REAL inventory rule-id, and if that row has already been credited to a
     /// code-location, that location must be this file — a row claiming an id the inventory files against a
     /// different site is a claim on the burn-down the code does not back.</item>

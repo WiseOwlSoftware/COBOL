@@ -100,7 +100,7 @@ public sealed class GroupKindDriftTests
 
     /// <summary>The ONE-READER pin: <c>IsAlphanumericGroup</c> — the spelling every §2023:13.18.29.4 GR3 rule asks —
     /// must BE the reader's alphanumeric flag, not a fourth hand-written conjunction beside it. That duplication
-    /// is what kb/Work PB337 measured once already, in this same file.</summary>
+    /// is the drift this file guards against.</summary>
     [Fact]
     public void IsAlphanumericGroupIsTheReadersAlphanumericFlag()
     {

@@ -54,7 +54,7 @@ public class BASE : CobolObject
     /// <summary>FactoryObject's body under its SUPER target name (the compiler's <c>NamingConvention.SuperTargetName</c> of BASE and
     /// <see cref="__FactoryObject"/>), NON-virtual: a SUPER that selects BASE's FactoryObject where a class's derivation reaches an
     /// override of it first (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this, as it runs any published class's target
-    /// (kb/Work PB5580; DESIGN-external-repository §6.2, the SUPER contract).</summary>
+    /// (DESIGN-external-repository §6.2, the SUPER contract).</summary>
     [GeneratedCodeCallable]
     public CobolObject? __SUPER_4_BASE___FactoryObject() => __FactoryOfClass;
 
@@ -115,7 +115,7 @@ public class __FACTORY_BASE : CobolObject
     /// class-name, FACTORY OF, SELF/SUPER and universal forms), and the emitted delivery narrows the result to the
     /// receiving item's type — a cast the binder's §2023:14.8.3.3 conformance check has already proved safe.
     /// <para>VIRTUAL, because §2023:16.2 does not declare New FINAL: a BASE subclass may write <c>METHOD-ID. NEW
-    /// OVERRIDE.</c> (§2023:11.7.3 SR3; kb/Work PB1582), whose emitted member overrides this one, and <c>INVOKE SUPER
+    /// OVERRIDE.</c> (§2023:11.7.3 SR3), whose emitted member overrides this one, and <c>INVOKE SUPER
     /// "NEW"</c> inside it reaches this body (a base call through its class's SUPER entry). Its result type is the universal object type
     /// because that is how §2023:16.2's returning item — <c>object reference active-class</c> — crosses the method ABI
     /// (an ACTIVE-CLASS item crosses as the universal type, OoEmitter.OoFormalCrossingType), so a COBOL override's
@@ -125,7 +125,7 @@ public class __FACTORY_BASE : CobolObject
 
     /// <summary>New's body under its SUPER target name (the compiler's <c>NamingConvention.SuperTargetName</c> of BASE and
     /// <see cref="__New"/>), NON-virtual: a SUPER that selects BASE's New where a class's derivation reaches a NEW OVERRIDE first
-    /// (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this (kb/Work PB5580; DESIGN-external-repository §6.2, the SUPER
+    /// (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this (DESIGN-external-repository §6.2, the SUPER
     /// contract).</summary>
     [GeneratedCodeCallable]
     public CobolObject? __SUPER_4_BASE___New()
@@ -165,13 +165,13 @@ public class __FACTORY_BASE : CobolObject
 /// "The number of invocation parameters shall be equal"), without a RETURNING item (rule 1: "if there is a returning item
 /// in the invoked method …"), or whose RETURNING item a SET cannot receive the method's returning item into (rule 6) does
 /// not match: the search goes on up the chain and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6), exactly as for a
-/// method written in COBOL — it used to raise EC-OO-UNIVERSAL, which §2023:14.9.23.4 GR7c reserves for a BOUND method.
+/// method written in COBOL; EC-OO-UNIVERSAL is not raised, because §2023:14.9.23.4 GR7c reserves it for a BOUND method.
 /// Rule 6 is the §2023:14.9.39.3 table over the two descriptions: an ACTIVE-CLASS sender's class is "the
 /// class containing the data item" (SR12 b) 2.), here the standard class BASE, so New and FactoryObject match a
 /// universal receiving item, one described with BASE (FACTORY OF BASE for FactoryObject) and an ACTIVE-CLASS one of the
 /// same FACTORY presence (SR14 a)). The bound method's conformance is §2023:14.8.3.3 rule 2 b) 4.: invoked through a universal
 /// reference, the ACTIVE-CLASS item is sent as a universal reference, so a typed receiving item raises EC-OO-UNIVERSAL
-/// (<see cref="CobolObject.CheckActiveClassReturning"/>, asked by both methods; kb/Work PB2985) and the caller's delivery
+/// (<see cref="CobolObject.CheckActiveClassReturning"/>, asked by both methods) and the caller's delivery
 /// narrowing (<see cref="CobolObject.NarrowUniversal{T}"/>) is the floor when checking is off.</summary>
 internal static class StandardMethodCrossing
 {

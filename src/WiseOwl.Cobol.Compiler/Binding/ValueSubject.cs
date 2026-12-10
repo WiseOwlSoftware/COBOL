@@ -34,11 +34,11 @@ internal enum ValueSubjectKind
 /// "what size do the SR4/SR5/SR10 size sentences measure this literal against" is decided ONCE PER SUBJECT KIND,
 /// here, and never at a call site.
 ///
-/// <para><b>Why a descriptor rather than the two parameters it replaced.</b> The screen used to take an
-/// <c>int? sizePositions</c> and a <c>bool groupSubject</c>. Those are not two facts; they are one fact — the
-/// subject's kind — spelled twice, and a caller was free to spell a combination the standard does not have. It
-/// did: the three level-88 call sites in <c>BindCondition</c> each computed a size from the CONDITIONAL
-/// VARIABLE's picture and handed it to the screen, so `01 XV PIC X. 88 XC VALUE "cd".` was rejected
+/// <para><b>Why a descriptor rather than two parameters.</b> A pair such as an
+/// <c>int? sizePositions</c> and a <c>bool groupSubject</c> would not be two facts but one fact — the
+/// subject's kind — spelled twice, and a caller would be free to spell a combination the standard does not have: a
+/// level-88 call site in <c>BindCondition</c> that computed a size from the CONDITIONAL
+/// VARIABLE's picture and handed it to the screen would reject `01 XV PIC X. 88 XC VALUE "cd".`
 /// (COBOL1740 / COBOL0898) where the standard makes it a legal, permanently-false condition.
 /// A new subject kind now has to add a factory below and state its size rule with its citation;
 /// it cannot inherit one by accident.</para></summary>
@@ -61,7 +61,7 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// condition-name is sized only below COBOL-2002 (<see cref="ForConditionName"/>), where the rule is
     /// §1985:VI.5.15.3 SR3, "Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the
     /// PICTURE clause"; SR4 of 2023 bounds only "an elementary item" and "an alphanumeric group item", so citing it on
-    /// an 88 would send the reader to a rule that does not reach the entry refused (kb/Work PB5190, review R1-2).</summary>
+    /// an 88 would send the reader to a rule that does not reach the entry refused.</summary>
     public string CharacterSizeRule(EditionInfo edition) => Kind is ValueSubjectKind.ConditionName
         ? "§1985:VI.5.15.3 SR3, the conditional variable's PICTURE"
         : edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR4");
@@ -73,14 +73,14 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// picture symbol 'N', or 'X'" — and §2023:13.18.19.4 GR1 — "The picture symbol determines the class." That one
     /// symbol indicates a CLASS, never a size: the maximum is the LIMIT phrase's, or implementor-defined (GR2),
     /// never the picture's one position. ANY LENGTH (§2023:13.18.2) is the same shape.
-    /// <c>01 UN PIC N DYNAMIC LENGTH VALUE N"SEED".</c> was rejected as exceeding "the item's 1 national
-    /// positions" while its alphanumeric twin was accepted and ran — the [[two_arm_dispatch]] shape, one arm
+    /// <c>01 UN PIC N DYNAMIC LENGTH VALUE N"SEED".</c> would be rejected as exceeding "the item's 1 national
+    /// positions" while its alphanumeric twin is accepted — the [[two_arm_dispatch]] shape, one arm
     /// sized and one not.</para>
     /// <para>⛔ <paramref name="implicitPicture"/> is the same sentence's other word: the bound is the size an
     /// EXPLICIT PICTURE clause indicates, and a §2023:13.16.3 SR9 / §2023:13.15.3 SR14 VALUE-implied PICTURE is not one.
     /// That matters only when the implied clause reaches an entry whose OWN literal differs from the one that
     /// implied it — a TYPE subject over a VALUE-implied template (§2023:13.18.57.4 GR3: "that implicit PICTURE clause
-    /// becomes part of the description of the subject of the entry"; kb/Work PB1300) — and there no syntax rule
+    /// becomes part of the description of the subject of the entry") — and there no syntax rule
     /// sizes the literal (⚠ DETERMINATION, the word "explicit" read as written). Every caller states the
     /// provenance; none defaults it.</para></summary>
     public static ValueSubject ForElementary(PicInfo pic, bool isDynamicLength, bool isAnyLength, bool implicitPicture) =>

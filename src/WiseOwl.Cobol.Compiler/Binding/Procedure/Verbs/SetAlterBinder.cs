@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// COMPLETE procedure table, which it reads through host edges (Paragraphs/ParaSections/CurrentSection —
 /// the §2023:8.4.2.2 in-section-first save/mutate/restore preserved verbatim; the ALTER prepass reads the table
 /// through <c>ctx.Table</c> since the 10t ProcedureTableBuilder hoist). <c>SwitchCondOf</c> keeps the
-/// level-88-first caller contract (a container's switch name yields to the element's own level-88, §2023:8.4.6.1; kb/Work PB3347). The five bound types stayed in
+/// level-88-first caller contract (a container's switch name yields to the element's own level-88, §2023:8.4.6.1). The five bound types live in
 /// <c>Binding/Bound/BoundAlterSwitches.cs</c> — BoundAlter/BoundGoToAlterable are VersionConformancePass
 /// gate anchors.</summary>
 internal sealed class SetAlterBinder(BinderContext ctx)
@@ -97,11 +97,11 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// transfer when no ALTER ever names the paragraph (the legacy's NIST-proven realization of "undefined").</summary>
     public BoundStatement AlterBindBareGoTo(Core.GoToStatementContext g)
     {
-        // ⛔ NO MALFORMED-SHAPE ARM HERE ANY MORE. This method used to open with
+        // ⛔ NO MALFORMED-SHAPE ARM HERE ANY MORE. This method does not open with
         // `if (g.dataReference() is not null) return new BoundUnsupported("GO TO DEPENDING without
         // procedure-names …")` — a shape §2023:14.9.17.2 prints no format for, answered by EMITTING A PROGRAM that
-        // aborts at run time on the loud stage. `goToStatement` now spells one alternative per printed format,
-        // so that shape is a syntax error in the parser and this arm was unreachable code pinning the wrong
+        // aborts at run time on the loud stage. `goToStatement` spells one alternative per printed format,
+        // so that shape is a syntax error in the parser and an arm here would be unreachable code pinning the wrong
         // stage for an illegal source construct.
         // The bare-GO-TO removal gate (BareGotoRemoved2002) fires on RECOGNITION in the VersionConformancePass
         // parse-arm (VisitGoToStatement, GoToFormat.AnsiAlterable — the same classifier this method's caller
@@ -177,10 +177,10 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// SR1 — the condition-name shall be associated with a switch-name in SPECIAL-NAMES), else null. The CALLER
     /// must have tried level-88 resolution FIRST (<see cref="ConditionBinder.ConditionOf"/>): it counts a switch
     /// THIS element declares as a candidate beside the level-88s and refuses the non-unique pair (§2023:8.4.2.2.1 1,
-    /// §2023:8.4.2.2.3 SR1; kb/Work PB3347), and a switch only a CONTAINER declared yields to the level-88 below.
+    /// §2023:8.4.2.2.3 SR1), and a switch only a CONTAINER declared yields to the level-88 below.
     /// <para>A switch-status condition-name a CONTAINING element declares yields to the referring element's own item
     /// of that spelling (§2023:8.4.6.1: "a source element's reference to such a name, even when it is a different type of
-    /// user-defined word, is to the item which that source element describes"; kb/Work PB3153 review w1085d R1-1): a
+    /// user-defined word, is to the item which that source element describes"): a
     /// bare <c>IF SWON</c> over an own <c>01 SWON PIC 1</c> is the §2023:8.8.4.3 simple boolean condition on that item, so
     /// <see cref="ReferenceResolver.DescribesOwnItem"/> is asked before the switch reading records its §2023:8.3.2.2 use.
     /// SET's diagnostic (<see cref="SwitchNameOf"/>) goes through here, so it names no switch for an own item.</para></summary>
@@ -212,19 +212,19 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         SwitchCondOf(dref) is BoundSwitchCondition sw ? sw.ImplementorName : null;
 
     /// <summary>Bind <c>SET {{mnemonic-name-1}… TO {ON|OFF}}…</c> (ISO §2023:14.9.39 Format 3).
-    /// <para>⛔ THE GROUPS ARE READ, NOT RE-DERIVED. The grammar used to write the printed outer
-    /// repetition as an inline <c>SET (dataReference+ TO (ON|OFF))+</c> group, which flattens every phrase into
-    /// one receiver list and one <c>TO()</c> list — so this method reassembled the grouping by
-    /// comparing token indices, a hand-written re-assembly. <c>setSwitchPhrase</c> is now the printed unit, so a phrase IS a node and the loop is the
+    /// <para>⛔ THE GROUPS ARE READ, NOT RE-DERIVED. The grammar does not write the printed outer
+    /// repetition as an inline <c>SET (dataReference+ TO (ON|OFF))+</c> group, which would flatten every phrase into
+    /// one receiver list and one <c>TO()</c> list — so this method would reassemble the grouping by
+    /// comparing token indices, a hand-written re-assembly. <c>setSwitchPhrase</c> is the printed unit, so a phrase IS a node and the loop is the
     /// rule: one group, its receivers, its ON/OFF.</para>
     /// <para>Every receiver must name a settable external switch's mnemonic (SR5) — an unresolvable name fails
     /// loud, never a silent skip.</para>
     /// <para>⛔ THE OPERAND IS LOOKED UP IN THE ONE MNEMONIC REGISTRY and its row's KIND decides.
-    /// This used to read a second, switch-only map (the former <c>SwitchMnemonics</c>) built by a second walk of
+    /// This does not read a second, switch-only map built by a second walk of
     /// the same SPECIAL-NAMES entries, and that second walk is where an Option-2 switch clause (status phrases,
-    /// no mnemonic) once entered the switch-NAME itself as a mnemonic, so <c>SET SWITCH-1 TO ON</c> bound. One
+    /// no mnemonic) could enter the switch-NAME itself as a mnemonic, so <c>SET SWITCH-1 TO ON</c> would bind. One
     /// walk (<see cref="MnemonicRegistry"/>, which also carries the §2023:12.3.4 GR1 inheritance into contained units
-    /// and the OO scopes) now answers every mnemonic question — SET's, WRITE ADVANCING's, ACCEPT/DISPLAY's and the
+    /// and the OO scopes) answers every mnemonic question — SET's, WRITE ADVANCING's, ACCEPT/DISPLAY's and the
     /// condition binder's — so the switch/device/feature distinction is decided in one place.</para></summary>
     public BoundStatement SwitchBindSet(Core.SetSwitchStatementContext sw)
     {
@@ -233,15 +233,15 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         foreach (var phrase in sw.setSwitchPhrase())
         {
             bool on = phrase.ON() is not null;
-            // Each receiver is the mnemonic-name WORD the grammar admits (setSwitchPhrase's `cobolWord+`, kb/Work
-            // PB2499) — a suffix on it is a parse error, never a part of the name read and then dropped here.
+            // Each receiver is the mnemonic-name WORD the grammar admits (setSwitchPhrase's `cobolWord+`)
+            // — a suffix on it is a parse error, never a part of the name read and then dropped here.
             foreach (var word in phrase.cobolWord())
             {
                 string name = word.GetText();
                 if (!ctx.Mnemonics.TryUse(word, out var row) || row.Kind != SystemNameKind.Switch)
                 {
-                    // SR5 is decided here, so it is REPORTED here (kb/Work PB390 — the Format-3 sibling of the
-                    // Format-4 condition-name rule; both used to ship as a run-time "not implemented" abort).
+                    // SR5 is decided here, so it is REPORTED here (the Format-3 sibling of the
+                    // Format-4 condition-name rule; neither ships as a run-time "not implemented" abort).
                     ctx.Validation.RejectStatementOperand($"SET '{name}' TO {(on ? "ON" : "OFF")} — "
                         + ctx.Edition.Edition.Cite(
                             "\"Mnemonic-name-1 must be associated with an external switch, the status of which can be altered\" (§1985:VI.6.23.3 SR5), and ",

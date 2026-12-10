@@ -6,10 +6,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The characters a numeric value with no stated representation sends to a group (kb/Work PB3570, PB3613;
-/// docs/CONFORMANCE.md D-B4): its digits, in order, without the sign or the decimal separator, and the digits of a
+/// The characters a numeric value with no stated representation sends to a group (docs/CONFORMANCE.md D-B4): its digits, in order, without the sign or the decimal separator, and the digits of a
 /// floating-point text's SIGNIFICAND (never its exponent). The rule is the owner's determination for the literal
-/// (2026-10-23), extended to a numeric function's value (§2023:15.2 4)-5, §2023:15.4.1); expected values come from that rule.
+/// and extended to a numeric function's value (§2023:15.2 4)-5, §2023:15.4.1); expected values come from that rule.
 /// </summary>
 public sealed class GroupDigitsTests
 {

@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FLOAT AT A §2023:15.3 TYPE-6 (INTEGER) POSITION MOVES NO CALL ONTO THE FLOAT LANE (kb/Work PB3268, review R2-2).
+/// ⛔ A FLOAT AT A §2023:15.3 TYPE-6 (INTEGER) POSITION MOVES NO CALL ONTO THE FLOAT LANE.
 /// <c>IntrinsicRenderer.RawArg</c> converts a binary64 or fractional operand at an integer position to its integer on the
 /// exact carrier BEFORE the lane predicates ask their question, so <c>COMBINED-DATETIME(F1 12345.678901)</c> with
 /// <c>F1</c> a COMP-2 stays an exact value (§2023:15.17.4 RV1: "argument-1 + (argument-2 / 100000)"). The

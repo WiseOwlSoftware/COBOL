@@ -65,8 +65,8 @@ public sealed partial class SpecialNamesBinder
             def.Table, def.Locale, National: def.IsNational);
 
     /// <summary>⛔ THE EDITION GATE OF THE <c>[ IN alphabet-name-1 ]</c> RANGE PHRASE — a COBOL-2002 addition
-    /// (the construct catalogue <c>range-in-alphabet-2002</c>; the edge is QUOTED in the row from §1985:VI.6.13.4 GR1g, §2002:14.6.7 and §2002:F.2 item 136,
-    /// kb/Work PB1015, PB3965). It sits at the one resolver and not in the parse arm because the phrase is decided by SYMBOL: IN is
+    /// (the construct catalogue <c>range-in-alphabet-2002</c>; the edge is QUOTED in the row from §1985:VI.6.13.4 GR1g, §2002:14.6.7 and §2002:F.2 item 136).
+    /// It sits at the one resolver and not in the parse arm because the phrase is decided by SYMBOL: IN is
     /// an optional word, so `THRU "M" AL` is the phrase only when AL names an alphabet, and an EVALUATE
     /// identifier-4 `IN AL` parses as a qualification until EvaluateBinder peels it. No recognition-time
     /// arm can see those spellings; every spelling reaches here once it IS the phrase. The VALUE clause's
@@ -169,14 +169,14 @@ public sealed partial class SpecialNamesBinder
     /// "specified with the LOCALE phrase" (§2023:12.3.7.3 SR16g / SR17d) — of EITHER class (<c>ALPHABET … IS LOCALE</c>
     /// declares an alphanumeric alphabet-name, <c>ALPHABET … FOR NATIONAL IS LOCALE</c> a national one, both in the symbol table)?
     /// Such an alphabet defines a collating sequence only (§2023:12.3.7.4 GR7, Table 6: the LOCALE row names no coded
-    /// character set), so the ONE question every site that needs a CODED CHARACTER SET asks is this one (kb/Work PB64
-    /// T5 — the class condition's alphabet-name-1 today; the CLASS / SYMBOLIC CHARACTERS <c>IN</c> phrases and CODE-SET
-    /// when they bind, kb/Work PB110). An undeclared name is not a locale alphabet — its own diagnostic is elsewhere.
+    /// character set), so the ONE question every site that needs a CODED CHARACTER SET asks is this one (
+    /// the class condition's alphabet-name-1; the CLASS / SYMBOLIC CHARACTERS <c>IN</c> phrases and CODE-SET
+    /// when they bind). An undeclared name is not a locale alphabet — its own diagnostic is elsewhere.
     /// A predicate, recording no §2023:8.3.2.2 use: a true answer is a refusal at every asker.</summary>
     public bool IsLocaleAlphabet(string alphabetName) => _host.Symbols.Configuration.IsLocaleAlphabet(alphabetName);
 
     /// <summary>⛔ THE ONE resolver of an alphabet-name referenced where a CODED CHARACTER SET is required (ISO
-    /// §2023:12.3.7.4 GR7 Table 6; kb/Work PB110 — the class condition's alphabet-name-1, SYMBOLIC CHARACTERS … IN,
+    /// §2023:12.3.7.4 GR7 Table 6; used by the class condition's alphabet-name-1, SYMBOLIC CHARACTERS … IN,
     /// CLASS … IN, CODE-SET): the set of the named alphabet of either class, with the two refusals every site
     /// shares — a LOCALE alphabet defines a collating sequence only (Table 6's blank row → COBOL1669, citing
     /// <paramref name="rule"/>), and an undeclared name is COBOL0898 naming the site. Null on either refusal.
@@ -225,15 +225,15 @@ public sealed partial class SpecialNamesBinder
         bool national = ForPhraseIsNational(alpha.specialNamesForPhrase(), alpha.misplacedSpecialNamesForPhrase());
         // `IS LOCALE [locale-name-2]` — either branch (§2023:12.3.7.2): Annex A.4.9 item 10 ("LOCALE phrases in the
         // ALPHABET clause"). The grammar recognizes it as its own rule — LOCALE is the phrase's KEYWORD, a formatWord
-        // (kb/Work PB764; PB100 fixed the false "reserved word used as a user-defined word" it used to draw) — at every
+        // (it draws no false "reserved word used as a user-defined word") — at every
         // edition, and below 2002 the ONE construct gate (VersionConformancePass, alphabet-locale-2002) refuses it, so
         // there is nothing to bind there.
         if (def.alphabetLocalePhrase() is { } localePhrase)
         {
             if (Edition.DialectLevel < 2002) return;
             // `IS LOCALE` (no locale-name-2) — the LOCALE-based collating sequence of the locale CURRENT at each use
-            // (§2023:12.3.7.4 GR7e; §2023:12.3.6.4 GR11/GR12): the runtime LocaleCollation over the derived CLDR/UCA engine (kb/Work
-            // PB101 — the T3 arm; determination L5 makes one locale sequence serve both classes). Table 6 row LOCALE: a
+            // (§2023:12.3.7.4 GR7e; §2023:12.3.6.4 GR11/GR12): the runtime LocaleCollation over the derived CLDR/UCA engine (
+            // the T3 arm; determination L5 makes one locale sequence serve both classes). Table 6 row LOCALE: a
             // collating sequence, NOT a coded character set — CODE-SET / SYMBOLIC … IN / CLASS … IN may not name it
             // (§2023:12.3.7.3 SR16g/SR17d); the ONE coded-set resolver (CodedCharacterSetOf) refuses it for all three with
             // COBOL1669, because AlphabetDef.CodedSet is null for this arm.
@@ -323,9 +323,9 @@ public sealed partial class SpecialNamesBinder
     /// besides a code-name are the general format's own keywords (NATIVE, STANDARD-1, STANDARD-2, UCS-4, UTF-8,
     /// UTF-16, LOCALE), which the callers have already consumed, and the figurative constants of a one-operand
     /// literal phrase (§2023:12.3.7.4 GR10).
-    /// <para>⛔ An UNSUPPORTED word was silently REINTERPRETED as the characters of its own spelling until
-    /// kb/Work PB770: <c>ALPHABET A-ASC IS ASCII</c> built an alphabet whose first four positions were A, S, C, I,
-    /// and every downstream reference (PROGRAM COLLATING SEQUENCE, SORT, SYMBOLIC CHARACTERS … IN) read that. A
+    /// <para>⛔ An UNSUPPORTED word is never silently REINTERPRETED as the characters of its own spelling:
+    /// <c>ALPHABET A-ASC IS ASCII</c> would build an alphabet whose first four positions are A, S, C, I,
+    /// and every downstream reference (PROGRAM COLLATING SEQUENCE, SORT, SYMBOLIC CHARACTERS … IN) would read that. A
     /// bare word is not a literal at all (SR14 b2/c2 require an alphanumeric / national literal), so the
     /// literal-phrase reading is not even available to fall back on.</para>
     /// <para>The check is deliberately narrow: it fires only on a definition that is ONE bare word, which is the
@@ -335,7 +335,7 @@ public sealed partial class SpecialNamesBinder
         out ImplementorCodeName? row)
     {
         row = null;
-        // A word the unit declares as a constant-name is literal-1 of a literal phrase (§2023:13.10.3 SR2; kb/Work PB1942) —
+        // A word the unit declares as a constant-name is literal-1 of a literal phrase (§2023:13.10.3 SR2) —
         // ⚠ DETERMINATION: the program's own declaration of the word wins over the implementor's code-name of the same
         // spelling, as it does for the LOCALE clause's external-locale-name-1 (LocaleBind).
         if (def.alphabetEntry() is not [{ ChildCount: 1 } only] || only.GetChild(0) is not Core.CobolWordContext cw
@@ -354,7 +354,7 @@ public sealed partial class SpecialNamesBinder
     /// with those characters having the highest and lowest positions … in the native national collating sequence,
     /// when the NATIONAL phrase is specified, or in the native alphanumeric collating sequence otherwise</i>"; the
     /// remaining figurative words are §2023:8.3.3.6 constants of the clause's class). ONE list for both arms — the
-    /// national arm used to keep its own copy under a different name.</summary>
+    /// national arm keeps no copy of its own under a different name.</summary>
     private static bool IsAlphabetFigurativeWord(string word) => AlphabetFigurative(word) is not null;
 
     /// <summary>⛔ THE ONE literal-phrase alphabet builder (ISO §2023:12.3.7.4 GR7k), for the ALPHANUMERIC arm and the
@@ -368,9 +368,9 @@ public sealed partial class SpecialNamesBinder
     /// SPARSELY: the runtime computes it arithmetically); k5 — THROUGH expands the native run in EITHER direction;
     /// k6 — ALSO members share ONE position, of which literal-1 is the first character defined.
     /// <para>⛔ §2023:12.3.7.3 SR14 a is enforced HERE, in <c>Assign</c>: "<i>A given character shall not be specified
-    /// more than once in that ALPHABET clause.</i>" Both arms used to carry a <c>// diagnostic later</c> comment at
-    /// exactly this line and silently keep the first occurrence (kb/Work PB770 leg a). "First wins" survives as the
-    /// RECOVERY posture so the rest of the program still binds; it is no longer the answer.</para>
+    /// more than once in that ALPHABET clause.</i>" Neither arm carries a <c>// diagnostic later</c> comment at
+    /// exactly this line to silently keep the first occurrence. "First wins" survives as the
+    /// RECOVERY posture so the rest of the program still binds; it is not the answer.</para>
     /// <para>⛔ SR14 b4/c4 — "<i>The number of characters specified shall not exceed the number of characters in the
     /// native … character set</i>" — needs no separate check: SR14 a makes every specified character distinct, and
     /// distinct characters of a set cannot outnumber the set. Enforcing a) enforces it.</para></remarks>
@@ -409,12 +409,12 @@ public sealed partial class SpecialNamesBinder
             bool thru = entry.THRU() is not null || entry.THROUGH() is not null;
             if (thru && entry.ALSO().Length > 0)
             {
-                // ⛔ ONE ENTRY, ONE PHRASE (kb/Work PB790; RENDERED — PDF p321 / folio 291). The literal-phrase
+                // ⛔ ONE ENTRY, ONE PHRASE (RENDERED — PDF p321 / folio 291). The literal-phrase
                 // figure stacks `{THROUGH|THRU} literal-2` and `{ALSO literal-3}…` inside ONE pair of square brackets
                 // with no choice indicators, so §2023:5.2.6.2 admits "one of the alternatives contained within the
                 // brackets" — never both. The grammar parses the union (superset-parse / bind-narrow) so the refusal
-                // can name its rule; it used to reach the k5 branch below, which `continue`d past the ALSO operands
-                // and left them at the GR7 k3 unspecified positions with no diagnostic. There is no merged reading
+                // can name its rule; it does not reach the k5 branch below, which would `continue` past the ALSO operands
+                // and leave them at the GR7 k3 unspecified positions with no diagnostic. There is no merged reading
                 // to recover to — k5 and k6 place operands by incompatible rules — so the entry contributes nothing.
                 Edition.Error(DiagnosticCatalog.AlphabetThroughWithAlso, $"{what}: the entry for {entry.GetChild(0).GetText()} "
                     + "specifies both a THROUGH phrase and an ALSO phrase — the literal-phrase general format offers "
@@ -425,8 +425,8 @@ public sealed partial class SpecialNamesBinder
             var operands = AlphabetOperands(entry, rules);
             if (operands.Count == 0) continue;
             // SR14 b3/c3: "Each … literal, when a THROUGH or ALSO phrase is specified, shall be one character in
-            // length." A multi-character operand used to be silently DROPPED on the alphanumeric arm — the whole
-            // entry vanished from the table with no diagnostic (kb/Work PB770 leg b).
+            // length." A multi-character operand is not silently DROPPED on the alphanumeric arm — the whole
+            // entry would vanish from the table with no diagnostic.
             if ((thru || entry.ALSO().Length > 0) && !OneCharacterOperands(operands, rules, through: thru)) continue;
             if (thru)
             {
@@ -454,7 +454,7 @@ public sealed partial class SpecialNamesBinder
 
         // The sparse arrays and the §2023:12.3.7.4 GR8/GR9 extremes — CollatingTable.Build, the ONE place either is
         // computed, shared with the implementor code-name arm (GR7 i/j) which walks a code page instead of a
-        // clause. This method used to carry its own copy of the extremes rule (kb/Work PB793).
+        // clause. This method carries no copy of its own of the extremes rule.
         return CollatingTable.Build(pos, specOrder, repByPos, next);
     }
 
@@ -470,7 +470,7 @@ public sealed partial class SpecialNamesBinder
         if (def.alphabetEntry() is not [{ } entry]) return null;
         if (entry.THRU() is not null || entry.THROUGH() is not null || entry.ALSO().Length > 0) return null;
         if (entry.ChildCount != 1 || entry.GetChild(0) is not Core.CobolWordContext w) return null;
-        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4; kb/Work PB250): a §2023:8.9/§2023:8.10 word the lexer does not
+        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4): a §2023:8.9/§2023:8.10 word the lexer does not
         // tokenize (UCS-4 / UTF-8 / UTF-16 are §2023:8.10 context-sensitive) is reached ONLY through the map. The
         // CANONICAL name is what is returned, so the downstream Phrase tag never carries a user synonym.
         string? t = cobolWords.Resolve(w.GetText());
@@ -512,7 +512,7 @@ public sealed partial class SpecialNamesBinder
         }
         // A single non-figurative bare word that is not a coded-set name is code-name-2 (§2023:12.3.7.3 SR15 —
         // implementor-defined). Figurative words are literal-phrase operands (GR10). ONE lookup, shared with the
-        // alphanumeric arm since kb/Work PB770 — that arm had no SR15 check at all. ⚠ The table holds no
+        // alphanumeric arm, which has no SR15 check of its own. ⚠ The table holds no
         // code-name-2 row today (kb/Work PB793 decided the ALPHANUMERIC spellings only), so this arm always
         // refuses; it is a LOOKUP and not a refusal so that a national row would bind with no code change.
         switch (AlphabetCodeName(name, def, national: true, out var codeName))
@@ -529,9 +529,9 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>The ALPHABET clause's view of <see cref="LiteralPhraseOperand"/>: the operands of one alphabet
     /// entry (literal-1 and the THROUGH / ALSO operands), each held to §2023:12.3.7.3 SR14 b (ALPHANUMERIC) or SR14 c
-    /// (NATIONAL). Both arms had their own copy until kb/Work PB770, and the alphanumeric copy implemented NONE of
-    /// the rules (<c>feedback_two_arm_dispatch</c>, fifth instance); the CLASS clause had a third copy until kb/Work
-    /// PB976, which is why the decoder is now shared by clause rather than by arm.</summary>
+    /// (NATIONAL). No arm has a copy of its own — a second copy would implement NONE of
+    /// the rules (<c>feedback_two_arm_dispatch</c>); the CLASS clause has no third copy either,
+    /// which is why the decoder is shared by clause rather than by arm.</summary>
     private List<PhraseOperand> AlphabetOperands(Core.AlphabetEntryContext entry, LiteralPhraseRules rules)
     {
         var result = new List<PhraseOperand>();

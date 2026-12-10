@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>
-/// ⛔ THE WARM COMPILE WORKER, <c>cobol serve</c> (kb/Work PB6808; docs/rearchitecture/DESIGN-test-build-ci.md §3.20): ONE .NET process that
+/// ⛔ THE WARM COMPILE WORKER, <c>cobol serve</c> (docs/rearchitecture/DESIGN-test-build-ci.md §3.20): ONE .NET process that
 /// answers many compile requests one after another, so a harness that compiles hundreds of programs pays the process's cold cost (the JIT of
 /// Roslyn, ANTLR and this compiler: 1.8 s of CPU after ReadyToRun, 0.45 s once warm) once instead of once per program.
 /// </summary>

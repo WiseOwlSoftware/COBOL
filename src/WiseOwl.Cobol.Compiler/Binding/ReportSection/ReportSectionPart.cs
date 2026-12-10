@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 /// <summary>
-/// ⛔ THE CONTEXT EVERY INSTANCE PART OF THE REPORT SECTION'S BINDER DERIVES FROM (kb/Work PB6669; DESIGN-architecture-review.md
+/// ⛔ THE CONTEXT EVERY INSTANCE PART OF THE REPORT SECTION'S BINDER DERIVES FROM (DESIGN-architecture-review.md
 /// §8.3 (12)): the data binder that owns the section's binding (<see cref="_d"/>, its shared helpers), the report scope the parts
 /// write (<see cref="_scope"/>), the edition in force and the edition words every concern shares. A member moved into a part keeps
 /// its text, because the part has the same names the binder had (the decomposition's rule: a member moves with its text
@@ -18,7 +18,7 @@ internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
     private protected readonly EditionContext Edition = host.Edition;
 
     /// <summary>What a message of a clause COBOL-2002 introduced (PRESENT WHEN, VARYING) adds below 2002: the clause has no COBOL-85
-    /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate (kb/Work PB4950).</summary>
+    /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate.</summary>
     private protected string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "");
 
     /// <summary>⛔ THE COBOL-85 DIGIT LIMIT OF THE REPORT SECTION'S VERTICAL INTEGERS, ASKED BY EVERY CLAUSE THAT HAS IT:
@@ -35,7 +35,7 @@ internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
 
     /// <summary>The words that tell a COBOL-85 compile that the rule it just broke belongs to a construct COBOL-2002 introduced (a
     /// page width, a multiple COLUMN clause): "; <paramref name="construct"/> is not in COBOL-85, so this rule requires COBOL-2002
-    /// (targeting COBOL-85)", the edition gate's own phrase, and nothing at the editions that have the construct (kb/Work PB4950).</summary>
+    /// (targeting COBOL-85)", the edition gate's own phrase, and nothing at the editions that have the construct.</summary>
     private protected string NotInCobol85(string construct) => Edition.Edition.Cite(
         $"; {construct} is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{Edition.DialectLevel})", "");
 }

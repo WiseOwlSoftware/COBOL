@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// "The evaluation of a function produces a returned value in a temporary elementary data item"; §2023:15.4.1 — "When
 /// native arithmetic is in effect, the characteristics and representation of the returned value are defined by the
 /// implementor"; §2023:14.9.11.4 GR1 — "Any conversion of data required between literal-1 or the data item referenced by
-/// identifier-1 and the device is defined by the implementor"; docs/CONFORMANCE.md DOC-A.1-92, kb/Work PB3514).
+/// identifier-1 and the device is defined by the implementor"; docs/CONFORMANCE.md DOC-A.1-92).
 /// <para>WHAT THE FIELD IS. A function's temporary has a DESCRIPTION - digit positions, fraction digits, a sign - and
 /// DISPLAY shows it exactly as it shows any other numeric item of that description
 /// (<see cref="CobolNum.DisplayDecimal(Int128, in NumProfile, bool)"/>): the decimal point at the scale, a signed
@@ -23,11 +23,11 @@ namespace WiseOwl.Cobol.Runtime;
 ///   <item><b>The description of the value</b> (<see cref="OfValue"/>): every other exact function, and an arithmetic
 ///         expression used as an argument, returns a value whose description is derived from the value alone -
 ///         <see cref="CobolNum.DeviceFunctionText(CobolDec, bool)"/> owns the rule. A value of more than 38 digits on the exact
-///         wide intermediate keeps every digit under the same rule (<see cref="OfWide"/>, kb/Work PB3953).</item>
+///         wide intermediate keeps every digit under the same rule (<see cref="OfWide"/>).</item>
 ///   <item><b>The binary64 image</b> (<see cref="OfFloat"/>): a floating-point value keeps the shortest round-trip image a
-///         floating-point item has (kb/Work PB3505 declined GnuCOBOL's 100-digit float image).</item>
+///         floating-point item has (GnuCOBOL's 100-digit float image is not copied).</item>
 /// </list>
-/// <para>⛔ THE SAME ITEM IS WHAT <c>FUNCTION LENGTH</c> AND <c>FUNCTION BYTE-LENGTH</c> MEASURE (<see cref="Length"/>, <see cref="ByteLength"/>, kb/Work PB3951):
+/// <para>⛔ THE SAME ITEM IS WHAT <c>FUNCTION LENGTH</c> AND <c>FUNCTION BYTE-LENGTH</c> MEASURE (<see cref="Length"/>, <see cref="ByteLength"/>):
 /// a function-identifier "references the unique data item that results from the evaluation of a function" (§2023:8.4.3.2.1), so both
 /// functions measure the temporary by the description above and never a fixed width of the implementation's own. They measure it in
 /// different units: BYTE-LENGTH in bytes (§2023:15.14.4 RV1), LENGTH in national character positions for a usage-national item (§2023:15.50.4 RV2)
@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Runtime;
 public readonly struct FunctionValueField
 {
     /// <summary>What the temporary is: a value the value describes, a copy of an item, a binary64 image, or a value of more than
-    /// 38 digits held EXACTLY, on the wide intermediate or past it (<see cref="OfWide"/>, <see cref="OfExact"/>, kb/Work PB3953, PB4750).</summary>
+    /// 38 digits held EXACTLY, on the wide intermediate or past it (<see cref="OfWide"/>, <see cref="OfExact"/>).</summary>
     private enum Shape : byte { Value, Item, Float, Exact }
 
     /// <summary>The temporary's SDIDI value. For a <see cref="Shape.Exact"/> temporary it is only the round-to-odd IMAGE of
@@ -75,17 +75,17 @@ public readonly struct FunctionValueField
 
     /// <summary>⛔ THE TEMPORARY'S LENGTH IN BYTES - what <c>FUNCTION BYTE-LENGTH</c> of the function call answers (ISO/IEC 1989:2023
     /// §2023:15.14.4 RV1 - "the length of argument-1 in number of bytes"; §2023:8.4.3.2.4 GR1 - "A function-identifier references a temporary data
-    /// item"; docs/CONFORMANCE.md DOC-A.1-92, kb/Work PB3951). <c>FUNCTION LENGTH</c> reads <see cref="Length"/>, which is the same
+    /// item"; docs/CONFORMANCE.md DOC-A.1-92). <c>FUNCTION LENGTH</c> reads <see cref="Length"/>, which is the same
     /// number for every temporary but the copy of a USAGE NATIONAL argument. It is the SAME item DISPLAY shows (<see cref="DeviceText"/>), so the two cannot
     /// disagree: a copy of an argument is the bytes of that argument's item (a packed argument's, a binary one's), an item the value
     /// describes is the 4-byte or 8-byte binary item or the DISPLAY item of its digits (<see cref="CobolNum.ReturnedValueProfile"/>), and a
-    /// binary64 result is the 8-byte floating-point item (the 100-digit image GnuCOBOL gives it is not copied, kb/Work PB3505).</summary>
+    /// binary64 result is the 8-byte floating-point item (the 100-digit image GnuCOBOL gives it is not copied).</summary>
     [GeneratedCodeCallable]
     public long ByteLength => _bytes;
 
     /// <summary>⛔ THE TEMPORARY'S LENGTH IN POSITIONS - what <c>FUNCTION LENGTH</c> of the function call answers (ISO/IEC 1989:2023 §2023:15.50.4 RV2 - a
     /// usage-national item is measured in national character positions; r3 - any other item that is neither national nor boolean in alphanumeric
-    /// character positions; kb/Work PB3951). It differs from <see cref="ByteLength"/> for exactly one temporary, the copy of a USAGE NATIONAL
+    /// character positions). It differs from <see cref="ByteLength"/> for exactly one temporary, the copy of a USAGE NATIONAL
     /// argument (a position is two bytes); the two are stated by the compiler from the argument item's own facts (<see cref="OfItem"/>).</summary>
     [GeneratedCodeCallable]
     public long Length => _positions;
@@ -136,7 +136,7 @@ public readonly struct FunctionValueField
     }
 
     /// <summary>⛔ THE TEMPORARY OF A VALUE CARRIED ON THE EXACT WIDE INTERMEDIATE (<paramref name="value"/> at <paramref name="scale"/>
-    /// fraction digits; kb/Work PB3953, docs/CONFORMANCE.md DOC-A.1-123): an arithmetic expression argument past the
+    /// fraction digits; docs/CONFORMANCE.md DOC-A.1-123): an arithmetic expression argument past the
     /// <see cref="Int128"/> carrier, or an exact function's value over one. GnuCOBOL's temporary is arbitrary-precision, so it holds
     /// every digit: <c>FUNCTION ABS (BIG * BIG * K3)</c> shows the 39-digit product, and MAX, MIN and MEDIAN order such values exactly.
     /// A value that fits <see cref="Int128"/> is exactly an SDIDI of at most 39 digits and is <see cref="OfValue"/>'s; a wider one keeps
@@ -148,7 +148,7 @@ public readonly struct FunctionValueField
         return OfExactForm(CobolExact.FromWide(value, scale));
     }
 
-    /// <summary>⛔ THE TEMPORARY OF AN EXACT NATIVE VALUE, ON THE WIDE FORM OR PAST IT (<see cref="CobolExact"/>, kb/Work PB4575, PB4750:
+    /// <summary>⛔ THE TEMPORARY OF AN EXACT NATIVE VALUE, ON THE WIDE FORM OR PAST IT (<see cref="CobolExact"/>:
     /// an argument expression in which an exact wide intermediate met an SDIDI-carried operand, an arbitrary-precision value of an
     /// expression past the 256-bit form, a selection or mean over such values): <see cref="OfWide"/> for a value on the wide form, the
     /// same temporary over the arbitrary-precision value for one past it - every digit, as GnuCOBOL's arbitrary-precision temporary
@@ -258,7 +258,7 @@ public readonly struct FunctionValueField
     {
         (FunctionValueField low, FunctionValueField high, bool even) = MedianMiddles(arguments);
         if (!even) return low;
-        // ⛔ THE MEAN IS THE ONE VALUE EVERY NATIVE CHANNEL GIVES (§2023:15.61.4 RV2, §2023:15.4.1; kb/Work PB3953, PB4750, PB4826 review R1-2, PB4859),
+        // ⛔ THE MEAN IS THE ONE VALUE EVERY NATIVE CHANNEL GIVES (§2023:15.61.4 RV2, §2023:15.4.1),
         // so DISPLAY shows what COMPUTE stores. When a MIDDLE value is binary64 the function's equivalent expression is evaluated in
         // binary64 (docs/CONFORMANCE.md DOC-A.1-92b), as the renderer's float lane and CobolIntrinsics.MedianExact forms it: the mean
         // of the two middles, each as its double; a binary64 elsewhere in the list is no operand of the mean. Otherwise it is the exact sum
@@ -276,7 +276,7 @@ public readonly struct FunctionValueField
     /// <summary>MEDIAN under a STANDARD arithmetic mode (§2023:15.61.4 RV2): the mean of the two middle values is the arithmetic expression
     /// <c>(A + B) / 2</c> whose every step is an SDIDI (§2023:15.4.1), rounded by the mode's intermediate rounding
     /// (<paramref name="mode"/>) exactly as <c>CobolIntrinsics.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
-    /// (kb/Work PB4827, review R2-1: the exact mean of <see cref="Median"/> showed a 35th digit the standard form cannot hold).</summary>
+    /// (the exact mean of <see cref="Median"/> showed a 35th digit the standard form cannot hold).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField MedianStandard(CobolRounding mode, params FunctionValueField[] arguments)
     {

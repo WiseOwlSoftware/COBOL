@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB2839 — the C# identifier derived from a COBOL word is INJECTIVE (<see cref="DataItem.IdentifierCharacters"/>,
+/// <summary>The C# identifier derived from a COBOL word is INJECTIVE (<see cref="DataItem.IdentifierCharacters"/>,
 /// and through it <see cref="DataItem.Sanitize"/>, <see cref="DataItem.WordIdentifier"/> and
 /// <see cref="CsNames.ModuleNamespaceOf"/>): two different words, or two different assembly names, never give one
 /// identifier. ISO §2023:8.3.2.1 (cite.py OK): a COBOL word's characters are "basic letters, basic digits, extended letters, and
@@ -62,7 +62,7 @@ public sealed class IdentifierInjectivityTests
         }
     }
 
-    /// <summary>kb/Work PB2921 — a C# name synthesized from a word is a PREFIX family of <see cref="NamingConvention"/>,
+    /// <summary>A C# name synthesized from a word is a PREFIX family of <see cref="NamingConvention"/>,
     /// which no word's identifier can spell, because no identifier the mapping gives begins with <c>__</c> (a leading
     /// hyphen or underscore is escaped <c>_u…_</c>, a leading digit gets one <c>_</c>). A SUFFIX family has no such
     /// guarantee: the factory class of <c>X</c> was <c>X__FACTORY</c>, the identifier of the legal class-name
@@ -89,7 +89,7 @@ public sealed class IdentifierInjectivityTests
             ObjectRefDescriptor.ActiveClass(OoStandardClasses.BaseName, factory: true).ClrTypeName);
     }
 
-    /// <summary>kb/Work PB929 (Annex A.1 item 121, docs/CONFORMANCE.md DOC-A.1-121; ISO §2023:11.7.4 GR1a), "the name is
+    /// <summary>Annex A.1 item 121 (docs/CONFORMANCE.md DOC-A.1-121; ISO §2023:11.7.4 GR1a, "the name is
     /// implementor-defined"): the documented accessor name is <c>__GET_&lt;P&gt;</c> / <c>__SET_&lt;P&gt;</c>, <c>&lt;P&gt;</c> the
     /// upper-cased property-name written by <see cref="DataItem.IdentifierCharacters"/>, for EVERY legal property-name. A
     /// name spelled like a C# keyword, or starting with a digit (a user-defined word needs one letter, ISO §2023:8.3.2.2 3)), takes

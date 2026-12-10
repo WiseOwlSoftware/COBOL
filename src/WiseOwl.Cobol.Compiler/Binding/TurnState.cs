@@ -33,7 +33,7 @@ public sealed class TurnState
     /// start. Both synthetics must cover their own line or the same-line statement silently escapes checking
     /// — measured: the one-line form raised nothing while the two-line form raised and caught.
     /// <paramref name="RevokedAt"/> is the line of the <c>&gt;&gt;POP</c> that restored the checking state saved
-    /// before this directive (§2023:7.3.20.4 GR1/GR3; kb/Work PB941) — from that line on the event is as though it had
+    /// before this directive (§2023:7.3.20.4 GR1/GR3) — from that line on the event is as though it had
     /// never been written. <see cref="int.MaxValue"/> for a directive no POP undid, and for every synthetic.
     /// <para>The file an EC-I-O event is scoped to is one of two (§2023:7.3.25.4 GR6, GR8): <paramref name="File"/>, the file-name a
     /// REAL directive writes, or <paramref name="Identified"/>, the file a WHEN phrase's file-name identified, for the GR14 implicit
@@ -69,7 +69,7 @@ public sealed class TurnState
     /// <summary>Build the state from the frontend's directive events. The names in an event are ALREADY resolved:
     /// §2023:7.3.25.3 SR2 (a name shall be one of the §2023:14.6.13.1 names, here or in an edition that has it) is a syntax
     /// rule of the directive, asked by the directive stage for a compiled line and an omitted-branch line alike
-    /// (<c>TurnDirectiveProcessor</c> through <see cref="ExceptionNameRule"/>; kb/Work PB2740), so this fold reports
+    /// (<c>TurnDirectiveProcessor</c> through <see cref="ExceptionNameRule"/>), so this fold reports
     /// no COBOL0711/0878. What it still asks is the policy half of the funnel
     /// (<see cref="EcNameResolution.AdviseResolved"/>): a declined module's names are refused, the width advisory is
     /// raised.</summary>
@@ -82,8 +82,8 @@ public sealed class TurnState
         {
             var ev = timeline[k];
             // Position every diagnostic of this directive at ITS line (the event's resultant-text line, which the
-            // sink maps to the source file and line): the declined-module and width diagnostics of `>>TURN` were
-            // reported with no location at all (kb/Work PB1531's sibling).
+            // sink maps to the source file and line): the declined-module and width diagnostics of `>>TURN` would
+            // otherwise carry no location at all.
             using var _ = edition.At(ev.Line, 0);
             foreach (var (ec, file) in ev.Names)
             {
@@ -106,7 +106,7 @@ public sealed class TurnState
     /// <c>&gt;&gt;TURN OFF</c> inside imp-1 (which overrides it). The "not already enabled" guard means a real
     /// enable BEFORE the PERFORM keeps its own settings (GR22 — no implicit is assumed). This overlay is discarded
     /// after imp-1; imp-2..5 then bind under <see cref="WithAllDisabledFrom"/>, which is GR14's other half — NOT
-    /// against the base state, as this comment used to claim.
+    /// against the base state.
     /// The synthetic is INCLUSIVE (kb/Work R14): imperative-statement-1 can start on the PERFORM's own line
     /// and must bind under the enable — measured, the one-line form silently escaped checking.
     /// (Known edge: WITH LOCATION precedence when a real enable precedes — a refinement for the interceptor
@@ -129,7 +129,7 @@ public sealed class TurnState
     /// imp-2/3/4 (WHEN / OTHER / COMMON) and imp-5 (FINALLY) all execute between those two points, so NO exception
     /// checking is in effect inside them and §2023:14.6.13.1.1 applies — "if checking for an exception that occurs is
     /// not enabled, no exception condition is raised".
-    /// <para>⚠ GR21 is NOT the governing rule here, though the binder used to cite it: it says only that an
+    /// <para>⚠ GR21 is NOT the governing rule here: it says only that an
     /// exception raised in imp-2..5 "will not cause transfer of control to any of these imperative-statements"
     /// — re-entry, not the checking state. GR22 governs what survives AFTER the PERFORM. GR14 controls during.</para>
     /// <para><c>EcAll</c> matches every name in <c>NameMatches</c>/<c>Fold</c>, so the floor shadows every prior
@@ -184,7 +184,7 @@ public sealed class TurnState
     /// GR6 / GR8 enable or disable checking "for the procedure division statements and procedure division headers
     /// that follow in the compilation group". So the fold point is the header's line — NOT the Environment division
     /// line §2023:14.8.4.1 fixes for the EC-EXTERNAL conditions alone (a TURN between the DATA DIVISION and the header
-    /// used to be ignored), and NOT the METHOD-ID line. <paramref name="header"/> is the element's
+    /// is not ignored), and NOT the METHOD-ID line. <paramref name="header"/> is the element's
     /// <c>procedureDivision</c>; <paramref name="absentLine"/> answers for an element that has none.</summary>
     public bool EnabledAtHeader(string level3, Antlr4.Runtime.ParserRuleContext? header, int absentLine) =>
         Enabled(level3, null, header?.Start.Line ?? absentLine);

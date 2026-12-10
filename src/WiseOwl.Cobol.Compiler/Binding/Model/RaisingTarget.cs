@@ -25,9 +25,9 @@ public enum RaisingTargetKind
 }
 
 /// <summary>
-/// ⛔ ONE ELEMENT OF THE RAISING PHRASE, AS A TUPLE (kb/Work PB815/PB814) — kind × name × FACTORY, the axes
-/// §2023:14.2.1 prints. It replaced two parallel string lists (EC names, class names) that could not say FACTORY and
-/// had no interface slot at all, so the rules that CONSUME the phrase had no expressible subject:
+/// ⛔ ONE ELEMENT OF THE RAISING PHRASE, AS A TUPLE — kind × name × FACTORY, the axes
+/// §2023:14.2.1 prints. One tuple per element (not parallel string lists of EC names and class names) because the
+/// rules that CONSUME the phrase need FACTORY and an interface slot as subjects:
 /// §2023:14.9.18.3 SR4 a)/c) and §2023:14.9.14.3 SR5 a)/c) compare "the presence or absence of the FACTORY phrase … in the
 /// data description entry of identifier-1 [and] in the RAISING phrase", and SR4 b)/SR5 b) ask whether an
 /// interface "conform[s] to an interface specified in the RAISING phrase". The same tuple

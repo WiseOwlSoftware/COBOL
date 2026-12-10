@@ -149,9 +149,9 @@ internal static class ScreenFacility
     /// <para>⛔ ONLY THE EXPLICIT LEG. GR1 makes <c>ALL</c> imply LOCAL-STORAGE, SCREEN and WORKING-STORAGE, and
     /// two of those three are supported — so <c>INITIALIZE ALL SECTION TO SPACES</c> is legal source and stays
     /// legal. The standard wrote GR1 and GR3 as separate rules; this refusal follows that split exactly.</para>
-    /// <para>This was the module's SEVENTH source shape and neither kb/Work PB260 nor the A.4.2 selector's
-    /// witness object named it: the clause parsed, <c>OptionsBinder</c> set <c>OptionsSections.Screen</c>, and
-    /// nothing anywhere read the flag.</para></summary>
+    /// <para>This is the module's SEVENTH source shape, and the A.4.2 selector's
+    /// witness object does not name it: the clause parses, <c>OptionsBinder</c> sets <c>OptionsSections.Screen</c>, and
+    /// nothing anywhere reads the flag.</para></summary>
     public static void ReportOptionsInitializeScreen(EditionContext edition, Core.OptionsInitializeSectionContext s)
     {
         using var _ = edition.At(s);
@@ -183,8 +183,8 @@ internal static class ScreenFacility
             + "screen record");
 
     /// <summary>Refuse DISPLAY format 2 (ISO §2023:14.9.11; Annex A.4.2 item 9 — whose printed cross-reference reads
-    /// "(14.9.10)", the DELETE statement, a defect in the standard recorded in kb/Work PB260 and re-derived
-    /// independently by the A.4.2 selector wave; the element is named unambiguously by its text, so the licence
+    /// "(14.9.10)", the DELETE statement, a defect in the standard, re-derived
+    /// independently by the A.4.2 selector; the element is named unambiguously by its text, so the licence
     /// holds and only the number is wrong).</summary>
     public static void ReportDisplayScreen(EditionContext edition, string why) =>
         edition.Declined(DiagnosticCatalog.ScreenStatementUnsupported,
