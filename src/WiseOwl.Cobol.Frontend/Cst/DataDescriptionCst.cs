@@ -71,7 +71,7 @@ public static class DataDescriptionCst
 
     /// <summary>The <c>SAME AS data-name-1</c> operand as WRITTEN (ISO §2023:13.18.49), the whole <c>dataReference</c>, or null:
     /// the binder's one data-name-n capture reads its qualifiers and screens its subscripts (kb/Work PB5658).</summary>
-    public static Core.DataReferenceContext? SameAsTarget(this Core.DataDescriptionClauseContext ctx) => ctx.sameAsClause()?.dataReference();
+    public static Core.DataReferenceContext? SameAsTarget(this Core.DataDescriptionClauseContext ctx) => ctx.sameAsClause()?.refDataReference1;
 
     /// <summary>The REDEFINES clause's operand as WRITTEN — the whole <c>dataReference</c>, or null. ⛔ Never its
     /// text: <c>GetText()</c> glues <c>A OF G</c> into the one word <c>AOFG</c>, which resolved to an unrelated item

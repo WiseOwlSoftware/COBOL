@@ -28,5 +28,8 @@ refusals for an out-of-range literal (COBOL7355), a data-name subscript (COBOL73
 and the SORT table key (COBOL2024). The first runs found two expectations of mine wrong: STEP 2 prints `* * *`, and PADDING
 CHARACTER changes no input-output here (docs/FILES_DESIGN.md), so that golden proves translation only.
 
-**Rows.** None re-verdicted; PB5658 stays open for the SORT table key decision and the SEND / RECEIVE and record-key-name operands
+**Rows.** FMT-13.18.49.2 and 2002-FMT-13.16.47.1 keep CONFORMS with their code-location moved from `SameAsTargetName` to
+`SameAsTarget` and `SubscriptedClauseOperand.SameAs` (record_verdicts batches, the old symbol retired; GAP 0 → 0 and 2553 → 2553).
+The preflight's first run was RED on three drift classes this change owed: the binder member readers list (the moved screen and its
+new readers), the grammar name-slot label (`refDataReference1`) and those two code-locations. PB5658 stays open for the SORT table key decision and the SEND / RECEIVE and record-key-name operands
 (addendum `kb/Work/PB5658/2026-12-10-2002-operands-landed.md`).
