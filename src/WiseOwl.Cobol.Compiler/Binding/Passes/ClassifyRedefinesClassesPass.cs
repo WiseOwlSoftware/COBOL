@@ -351,7 +351,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     }
 
     /// <summary>⛔ THE REPRESENTATION OF THE SHARED CHARACTER POSITIONS. Every name of a REDEFINES class
-    /// can reference that character position (§1985:VI.5.10.4 GR2), so one typed field may serve two
+    /// "can be used to reference that character position" (§1985:VI.5.10.4 GR2), so one typed field may serve two
     /// members only when both read those positions the same way: the same USAGE and byte form, the same digit count, and
     /// the same sign presence and placement (embedded or SEPARATE, LEADING or TRAILING). An unsigned view of a signed
     /// view's storage is NOT NUMERIC while the operational sign is present (§1985:VI.6.3.1.2), a fact only the characters

@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Tests.Conformance.Listing;
 /// The exception-handling regions of the object code (DESIGN-listing.md section 6.9) on a real compilation. The
 /// program's statements compile to each kind the compiler writes: an OPEN's mode scope is a <c>finally</c>; an ADD ON SIZE ERROR's
 /// size check is two protected blocks, one inside the other, each with two <c>catch</c> clauses; and a reference modification under
-/// <c>&gt;&gt;TURN EC-BOUND-REF-MOD CHECKING ON</c> (§2023:7.3.25.1: the directive turns checking for specified exception
-/// conditions on or off) is a <c>filter</c> nested in a <c>finally</c>. The EXPECTED clauses are read here from the assembly with
+/// <c>&gt;&gt;TURN EC-BOUND-REF-MOD CHECKING ON</c> (§2023:7.3.25.1: the directive "is used to turn checking for specified exception
+/// conditions on or off") is a <c>filter</c> nested in a <c>finally</c>. The EXPECTED clauses are read here from the assembly with
 /// <c>System.Reflection.Metadata</c> (each body's <c>ExceptionRegions</c>, ECMA-335 II.25.4.6), and the expected lines' depths from the
 /// blocks' containment (ECMA-335 I.12.4.2.7); nothing is read off a listing to be compared with itself.
 /// </summary>

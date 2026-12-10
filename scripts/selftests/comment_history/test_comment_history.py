@@ -6,6 +6,7 @@ Run: python scripts/self_tests.py --only scripts/selftests/comment_history/test_
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 import scratch_repo
@@ -89,6 +90,15 @@ def case_080_a_missing_path_is_refused(expect):
     except SystemExit as e:
         refused = "no such path" in str(e)
     expect.equal("a path that names nothing stops the scan", refused, True)
+
+
+def case_090_a_quote_of_the_standard_is_not_history(expect):
+    quoted = "    // §2023:13.18.33.1: level numbers 66, 77, and 88 are used to identify special entries"
+    own = "    // this method used to read the entry-bind default"
+    expect.equal("a verbatim run of the standard keeps its past tense",
+                 ch.quotes_the_standard(quoted, re.search(r"used to", quoted)), True)
+    expect.equal("the code's own past tense is still history",
+                 ch.quotes_the_standard(own, re.search(r"used to", own)), False)
 
 
 if __name__ == "__main__":

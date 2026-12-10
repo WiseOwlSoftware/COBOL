@@ -235,8 +235,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "CALL with neither a program identifier or literal nor a "
                 + "program-prototype-name: every CALL format names the program to activate (ISO §2023:14.9.4.2)");
 
-        // §2023:14.9.4.4 GR7: without the NESTED phrase, program-prototype-name-1 determines
-        // the characteristics of the called program. Its externalized name is the program-name whenever
+        // §2023:14.9.4.4 GR7: "If the NESTED phrase is not specified, program-prototype-name-1 is used to determine
+        // the characteristics of the called program." Its externalized name is the program-name whenever
         // identifier-1/literal-1 was not written (GR3 b)), and its signature — when §2023:12.3.8.4 GR10a found the
         // definition in this compilation group — is the ONE callee signature every §2023:14.8.2/§2023:14.8.3 check below
         // reads. A GR10 c) prototype (a separately-compiled program) legally carries none; the locate and the
