@@ -154,7 +154,9 @@ commits are ancestors of main and MERGED decides; the rest stays for the branche
            existing files LANDED, so an unlanded method-body fix would have been deleted.
            Also LANDED when its own merge would change main but its work reached main as OTHER commits (carried()):
            a commit of the retired train applier on origin/main brought in exactly its head (a lander that edits a cluster in
-           the train changes the merge), or every one of its commits is patch-equivalent to one on main (`git cherry`, a
+           the train changes the merge), or every commit it holds beyond main is a merge whose tree is git's clean merge of
+           its parents (clean_merges_of_main_work: a train that merged members, each of which then landed itself, has nothing
+           of its own and no patch for `git cherry` to match), or every one of its commits is patch-equivalent to one on main (`git cherry`, a
            finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which. carried() is
            asked even when an added file is absent from main: a carried commit's file reached main once, and main moved
            it since (the landing's stamp renames every DEVLOG/pending-<slug>.md).
@@ -367,6 +369,17 @@ def train_clusters(base: str, last: str, label: str, repo=REPO) -> dict[str, str
     return found
 
 
+def clean_merges_of_main_work(head: str, graph: Ancestry, repo=REPO) -> bool:
+    """Is every commit `head` holds beyond origin/main a two-parent merge whose tree IS git's clean merge of its parents
+    (git_merge.is_clean_merge, PB5110)? Each parent is then on main or one of those merges, so the branch makes no
+    change of its own: whatever it merged reached main by its own landing, and `git cherry` (which skips merges) can
+    never say so. A train that merged members which later landed themselves is such a branch. A parent that is neither
+    on main nor a merge is a commit of the branch's own (an unlanded member), which is no merge and fails this."""
+    beyond = graph.beyond(head)
+    return bool(beyond) and all(
+        len(graph.parents(c)) == 2 and git_merge.is_clean_merge(repo, graph.parents(c), graph.tree(c)) for c in beyond)
+
+
 def carried(branch, lost, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path | None = None) -> str:
     """How a branch's work reached main as OTHER commits, or '': a landed train took exactly its head
     (train_heads), or every one of its commits is patch-equivalent to a commit on main (`git cherry`: a finisher
@@ -377,6 +390,8 @@ def carried(branch, lost, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path | 
     for took, evidence in train_heads(repo, coord_dir).get(branch, []):
         if head and head.startswith(took):
             return evidence
+    if head and clean_merges_of_main_work(head, graph, repo):
+        return 'every commit beyond main is a merge of work already on main, with no hand resolution (git_merge.is_clean_merge)'
     marks = git('cherry', 'origin/main', branch, cwd=repo)
     signs = [line[:1] for line in marks.stdout.splitlines() if line.strip()]
     if marks.returncode == 0 and signs and set(signs) == {'-'} and not lost:
@@ -2162,6 +2177,35 @@ def self_test() -> int:
         scratch.git('cherry-pick', 'picked-stamped')
         scratch.git('mv', 'DEVLOG/pending-sierra.md', 'DEVLOG/0001-sierra.md')
         scratch.git('commit', '-q', '-m', 'DEVLOG 1: stamp the entry')
+        # A TRAIN BRANCH WHOSE ONLY COMMIT IS A MERGE OF MEMBERS THAT THEN LANDED THEMSELVES. `train-clean`: one merge, git's
+        # own clean merge of main and the member; the member lands on main, which stamps (renames) its pending entry.
+        # `train-hand-edit` and `train-hand-add`: the merge carries a hand resolution main lacks (an edit to an existing
+        # file; an added file), so neither is a merge of work already on main.
+        for member, mfile, mentry in (('tm-member', 'src/TM.cs', 'tm'), ('tm-edit', 'src/TME.cs', 'tme'), ('tm-add', 'src/TMA.cs', 'tma')):
+            scratch.git('switch', '-q', '-c', member, 'main')
+            scratch.write({mfile: f'class {member.replace("-", "")} {{}}\n', f'DEVLOG/pending-{mentry}.md': f'## {mentry}\n\nWhy.\n'})
+            scratch.git('add', mfile, f'DEVLOG/pending-{mentry}.md')
+            scratch.git('commit', '-q', '-m', member)
+        # the train's own first parent is a commit main also holds (the train's base), so neither parent of its merge
+        # contains the other and the merge base is not the member
+        scratch.git('switch', '-q', '-c', 'tm-base', 'main')
+        commit('src/TB.cs', 'class TrainBaseX {}\n', "the train's base")
+        for train, member in (('train-clean', 'tm-member'), ('train-hand-edit', 'tm-edit'), ('train-hand-add', 'tm-add')):
+            scratch.git('switch', '-q', '-c', train, 'tm-base')
+            scratch.git('merge', '-q', '--no-ff', '--no-commit', member)
+            if train == 'train-hand-edit':
+                scratch.write({'src/A.cs': 'class Alpha { int HandResolved() => 4; }\n'})
+                scratch.git('add', 'src/A.cs')
+            elif train == 'train-hand-add':
+                scratch.write({'src/HandOnly.cs': 'class HandOnlyX {}\n'})
+                scratch.git('add', 'src/HandOnly.cs')
+            scratch.git('commit', '-q', '-m', f'Train 1: merge {member}')
+        scratch.git('switch', '-q', 'main')
+        scratch.git('merge', '-q', '--no-ff', '-m', 'Merge pull request #6 from tm-base', 'tm-base')
+        for member, mentry in (('tm-member', 'tm'), ('tm-edit', 'tme'), ('tm-add', 'tma')):
+            scratch.git('merge', '-q', '--no-ff', '-m', f'Merge pull request #7 from {member}', member)
+            scratch.git('mv', f'DEVLOG/pending-{mentry}.md', f'DEVLOG/0002-{mentry}.md')
+            scratch.git('commit', '-q', '-m', f'DEVLOG 2: stamp {mentry}')
         scratch.git('switch', '-q', 'carried-moved')
         commit('src/M.cs', 'class MikeMoved { int AfterTheTrain; }\n', 'a commit after the head the train took')
         # a pushed branch that lands is deleted on origin too; a remote that moved on is kept
@@ -2413,6 +2457,8 @@ def self_test() -> int:
         rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
                                           stale_hours=24, live=live, coord_dir=landed_coord, prs=None, account=None)}
         want = {'merged': 'LANDED', 'merged-own': 'LANDED', 'merged-bare': 'IN FLIGHT', 'merged-ff': 'IN FLIGHT',
+                'tm-base': 'LANDED', 'tm-member': 'LANDED', 'tm-edit': 'LANDED', 'tm-add': 'LANDED', 'train-clean': 'LANDED',
+                'train-hand-edit': 'DECISION', 'train-hand-add': 'DECISION',
                 'landed-content': 'LANDED', 'orphan': 'DECISION', 'done-branch': 'WAITING TO LAND',
                 'split-branch': 'DECISION', 'w9999a-ledger': 'IN FLIGHT', 'fresh': 'IN FLIGHT', 'superseded': 'DECISION',
                 'stale-done': 'DECISION', 'resumed': 'DECISION',
@@ -2802,6 +2848,13 @@ def self_test() -> int:
         check(rows['picked-stamped'].content == 'LANDED' and rows['picked-stamped'].absent == ['DEVLOG/pending-sierra.md'],
               f'a cherry-picked branch whose pending DEVLOG entry the stamp renamed is LANDED (kb/Work PB3318): '
               f'{rows["picked-stamped"].content} {rows["picked-stamped"].absent}')
+        check(rows['train-clean'].content == 'LANDED' and 'merge' in rows['train-clean'].how
+              and rows['train-clean'].absent == ['DEVLOG/pending-tm.md'],
+              f'a train branch whose one commit merges members that landed themselves is LANDED: '
+              f'{rows["train-clean"].content} {rows["train-clean"].how!r} {rows["train-clean"].absent}')
+        check(rows['train-hand-edit'].content == 'UNLANDED' and rows['train-hand-add'].content == 'UNLANDED',
+              f'a train merge with a hand resolution main lacks is never carried: '
+              f'{rows["train-hand-edit"].content} / {rows["train-hand-add"].content}')
         check(rows['picked-lost'].content == 'CHECK' and rows['picked-lost'].lost == ['QuebecLost'],
               f'a cherry-picked branch with a name main lacks stays CHECK: {rows["picked-lost"].lost}')
         # THE PULL-REQUEST STATES (kb/Work PB3023): ONE reader (queue_facts.read); a PR in the queue is
@@ -2984,9 +3037,9 @@ def self_test() -> int:
         check([r['report']['path'] for r in printed['rows']] == ['w1a-PB4-report.md', 'w1a-PB3-report.md']
               and printed['landing_order'] == ['b3', 'b5'],
               f'--json prints each row with its report path as a string (kb/Work PB4055): {printed["rows"][:1]}')
-        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 89 · 27 in flight · 8 waiting for review · '
+        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 96 · 27 in flight · 8 waiting for review · '
                                                       '14 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
-                                                      '0 bounced · 8 landed'),
+                                                      '0 bounced · 13 landed'),
               f'verdict line: {verdict(list(rows.values()))}')
         # the pure rule: a lock with no pid is honoured; a ledger slug matches only at a word boundary
         r0 = dataclasses.replace(rows['orphan'], lock='')
@@ -3026,7 +3079,7 @@ def self_test() -> int:
         n = apply(list(rows.values()), repo=repo, abandon=['orphan', 'split-branch', 'fresh', 'dirty-merged'],
                   work_dir=notes, say=out.append)
         left = set(scratch.git('branch', '--format=%(refname:short)').split())
-        check(n == 8, f'--apply removed {n}, want 8 (6 LANDED + orphan + the origin-only ro-landed): {out}')
+        check(n == 13, f'--apply removed {n}, want 13 (11 LANDED + orphan + the origin-only ro-landed): {out}')
         # a branch of origin whose work is on main is deleted on origin, with no local branch to remove;
         # an unlanded one and one origin moved on past stay, and the merge queue's are no rows at all
         on_origin = set(git('ls-remote', '--heads', 'origin', cwd=repo).stdout.replace('refs/heads/', '').split()[1::2])
