@@ -21,6 +21,20 @@ public sealed class CompilationInputs : IRepositoryInputs
     private readonly List<InputProbe> _probes = [];
     private readonly List<EnvironmentRead> _environment = [];
 
+    /// <summary>The record of a compilation a store of earlier outputs replays instead of running: the files it read, the probes it
+    /// made and the environment variables it consulted, as the first run recorded them and the store verified them. The clock and
+    /// the external repository are no part of it: a compilation that read either is never stored
+    /// (<see cref="ReadsCompilationTime"/>, <see cref="ReadsRepository"/>), so a replayed record has read neither.</summary>
+    public static CompilationInputs Replayed(IEnumerable<string> filesRead, IEnumerable<InputProbe> probes,
+        IEnumerable<EnvironmentRead> environment)
+    {
+        var inputs = new CompilationInputs();
+        inputs._filesRead.AddRange(filesRead);
+        inputs._probes.AddRange(probes);
+        inputs._environment.AddRange(environment);
+        return inputs;
+    }
+
     /// <summary>Every file whose CONTENT the compilation read, as a full path, in read order (the source first,
     /// then each copybook as COPY incorporates it).</summary>
     public IReadOnlyList<string> FilesRead => _filesRead;
