@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 internal enum ProcedurePhase { None, Input, Output }
 
 /// <summary>The per-SD store of one executing SORT/MERGE statement: its records — <see cref="Work"/>, the bounded
-/// external merge sort that keeps release order as the stability anchor ISO §2023:14.9.40.4 GR3 requires (kb/Work PB3339) —
+/// external merge sort that keeps release order as the stability anchor ISO §2023:14.9.40.4 GR3 requires —
 /// and the statement's procedure phase. ⛔ It holds no record collection of its own (<c>SortWorkBoundDriftTests</c>).</summary>
 internal sealed class SortStore(SortMemory memory)
 {
@@ -42,7 +42,7 @@ internal sealed class SortStore(SortMemory memory)
     /// <see cref="CobolSort.Init(string, CobolSort.Key[], CobolCollation?, CobolCollation?)"/> and <see cref="CobolSort.Close"/>, so
     /// "no store" is "no statement executing".</summary>
     public ProcedurePhase Phase;
-    /// <summary>The statement's §2023:14.9.40.4 GR17 registration (kb/Work PB1177) — set by
+    /// <summary>The statement's §2023:14.9.40.4 GR17 registration — set by
     /// <c>CobolSort.RegisterFormat1Sort</c> for EVERY format 1 SORT, null for a MERGE, whose rules (§2023:14.9.24.4) carry no
     /// such sentence. Its presence is what makes the store an ACTIVE FORMAT 1 SORT to <see cref="SortFileTable.ActiveFormat1Sort"/>.</summary>
     public Format1SortRegistration? Format1;
@@ -51,7 +51,7 @@ internal sealed class SortStore(SortMemory memory)
     public bool AtEndReached;
 }
 
-/// <summary>A format 1 SORT statement's §2023:14.9.40.4 GR17 registration (kb/Work PB1177): "If a USE procedure invoked while
+/// <summary>A format 1 SORT statement's §2023:14.9.40.4 GR17 registration: "If a USE procedure invoked while
 /// a format 1 SORT statement is active does not complete normally, the SORT statement is terminated."
 /// <paramref name="UseScope"/> is the declarative scope (the emitted <c>__useActive</c>) of the program instance or method
 /// invocation that executes the statement — null when that scope has no EC-model declaratives — and tells the statement's
@@ -85,7 +85,7 @@ public sealed class SortFileTable
 
     /// <summary>The run unit's sort memory limit and work directory (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK) —
     /// read from the environment ONCE, at the run unit's first SORT or MERGE, so an executing statement's limit cannot
-    /// change under it. Lazy, not read when the run unit is built: an unreadable limit stops the run (kb/Work PB5918), and
+    /// change under it. Lazy, not read when the run unit is built: an unreadable limit stops the run, and
     /// only a statement runs inside the activation boundary that reports the stop. A host (or a test) may set it before
     /// the run unit's first SORT or MERGE.</summary>
     internal SortMemory Memory
@@ -144,7 +144,7 @@ public sealed class SortFileTable
     /// (<paramref name="name"/>) has ended in EXIT PROGRAM or GOBACK — see <see cref="CobolSort.UseProcedureExited"/>.</summary>
     internal void TerminateOnActivationReturn(string name) => _exitTerminated = name;
 
-    /// <summary>⛔ §2023:14.9.40.4 GR17 AT AN ACTIVATION'S RETURN (kb/Work PB1177): when a USE procedure of the returning
+    /// <summary>⛔ §2023:14.9.40.4 GR17 AT AN ACTIVATION'S RETURN: when a USE procedure of the returning
     /// element ended in EXIT PROGRAM or GOBACK — a completion that is not normal (§2023:14.6.13.1.2 GR1) — while a format 1
     /// SORT whose range activated the element was active, that statement is terminated now, in the activator: the
     /// return has done what a return does (the BY REFERENCE copy-out, the RETURNING delivery), and the

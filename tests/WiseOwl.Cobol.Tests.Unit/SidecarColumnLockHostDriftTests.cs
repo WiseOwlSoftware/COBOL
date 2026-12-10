@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A HOST WITHOUT OPEN-FILE-DESCRIPTION LOCKS ARBITRATES A SECOND RUN UNIT BY TABLE 19 TOO (kb/Work PB2484).
+/// ⛔ A HOST WITHOUT OPEN-FILE-DESCRIPTION LOCKS ARBITRATES A SECOND RUN UNIT BY TABLE 19 TOO.
 /// ISO §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent access to a physical file through file
 /// connectors other than this one, to input mode"</i>, and the file lock of §2023:9.1.15 binds <i>"other run units"</i>. On
 /// macOS (and every Unix whose process shape <c>OfdRegionLocks</c> was not written for) the only lock a connector met
@@ -267,7 +267,7 @@ public sealed class SidecarColumnLockHostDriftTests
         }
     }
 
-    /// <summary>⛔ A HOLDER THIS PROCESS CANNOT OBSERVE IS A HOLDER, NEVER A LEFTOVER (kb/Work PB2917). A column file the
+    /// <summary>⛔ A HOLDER THIS PROCESS CANNOT OBSERVE IS A HOLDER, NEVER A LEFTOVER. A column file the
     /// process may not open was read as "nobody holds it" and swept, so another user's live holder was deleted and the OPEN
     /// §2023:9.1.15 requires refused was granted. The entry here is a directory named like a holder file — which no host lets
     /// a file open read, on Windows and on Unix alike — so the test needs no second account: a request row that refuses
@@ -323,7 +323,7 @@ public sealed class SidecarColumnLockHostDriftTests
         finally { Clean(dir); }
     }
 
-    /// <summary>⛔ A USER WHO MAY NOT WRITE THE LOCK DIRECTORY CAN STILL LOOK (kb/Work PB2917): it cannot publish its own
+    /// <summary>⛔ A USER WHO MAY NOT WRITE THE LOCK DIRECTORY CAN STILL LOOK: it cannot publish its own
     /// column, but a live holder it can see still refuses it (§2023:9.1.15 GR2, '61'), and with no conflicting holder its OPEN
     /// has the share mode alone, <see cref="RunUnitFileLock.Outcome.Unavailable"/>. Unix modes only; skipped as root.</summary>
     [Fact]
@@ -357,7 +357,7 @@ public sealed class SidecarColumnLockHostDriftTests
     }
 
     /// <summary>⛔ THE LOCK DIRECTORY AND ITS FILES CARRY THE PERMISSIONS OF THE PHYSICAL FILE'S DIRECTORY, not of the first
-    /// holder's umask (kb/Work PB2917). A directory made at the default umask 022 is 0755 and its owner's alone to write,
+    /// holder's umask. A directory made at the default umask 022 is 0755 and its owner's alone to write,
     /// so a second user of a group-writable shared directory could not publish into it and was granted an OPEN §2023:9.1.15 GR2
     /// requires refused; a file made under a umask of 077 is 0600 and unreadable to that user. Unix modes only.</summary>
     [Fact]
@@ -430,7 +430,7 @@ public sealed class SidecarColumnLockHostDriftTests
             SidecarLockFiles.LockDirectoryOf(Path.Combine(Path.GetTempPath(), "pb2484-case", "other.dat")));
     }
 
-    /// <summary>⛔ THE LOCK DIRECTORY NEVER PASSES THROUGH DELETE-PENDING UNDER ITS OWN NAME (kb/Work PB3109): a directory
+    /// <summary>⛔ THE LOCK DIRECTORY NEVER PASSES THROUGH DELETE-PENDING UNDER ITS OWN NAME: a directory
     /// deleted in place is, for as long as any handle on it is open, listed but "access denied" to every open inside it
     /// and every listing of it. The OPEN that meets it reads that as a lock directory this user may not write (and tests
     /// the others over a listing it could not make) and answers '61' or grants no file lock. The CLOSE renames the empty

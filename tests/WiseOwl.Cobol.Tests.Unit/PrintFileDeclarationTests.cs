@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FILE ONE OF WHOSE WRITES NAMES ADVANCING IS A PRINT FILE FROM ITS OPEN (kb/Work PB5201). §1985:VII.4.7.4 GR16 / §2023:14.9.51.4 GR25: a WRITE
+/// ⛔ A FILE ONE OF WHOSE WRITES NAMES ADVANCING IS A PRINT FILE FROM ITS OPEN. §1985:VII.4.7.4 GR16 / §2023:14.9.51.4 GR25: a WRITE
 /// without the phrase acts as AFTER ADVANCING 1 LINE, so the plain WRITE that runs BEFORE the file's first ADVANCING write is advanced too, whichever
 /// of the program's WRITE statements runs first. The compiler tells the connector at registration (<c>printFile</c>); an EXTERNAL connector the first
 /// describing program registered without it is told by a later describer that has one.

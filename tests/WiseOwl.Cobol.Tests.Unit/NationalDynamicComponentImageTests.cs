@@ -70,7 +70,7 @@ public sealed class NationalDynamicComponentImageTests
     public void AStructuredNationalMemberOfAGroup_CountsItsLengthFieldInPositions_AndTakesItBack()
     {
         // ISO §2023:12.3.7.4 GR18: SHORT PREFIXED is a two-byte length field in CHARACTER POSITIONS (DOC-A.1-205: most
-        // significant byte first), so N"AB" - two positions, four bytes - is framed 00 02 | 00 41 00 42 (kb/Work PB3441).
+        // significant byte first), so N"AB" - two positions, four bytes - is framed 00 02 | 00 41 00 42.
         var shortPrefixed = new CobolDynStructure(2, delimited: false, unit: 2);
         var layout = new CobolContiguousLayout(2, [2], [2], [5L], [shortPrefixed.Code]);
         string image = "KK" + Nat("AB");

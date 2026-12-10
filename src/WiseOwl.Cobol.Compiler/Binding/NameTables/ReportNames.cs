@@ -47,14 +47,14 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// data-name is the name of the sum counter, not the name of the associated printable item"). The counter is IMPLICITLY
     /// defined by its entry and is in no data-name table; GR12 ("It is permissible for procedure division statements to alter the
     /// content of sum counters") is exercised through <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
-    /// (kb/Work PB840).
-    /// <para>⛔ A LIST PER NAME, NOT ONE ENTRY (kb/Work PB882). GR1 gives every ENTRY its own counter and nothing makes two
+    ///.
+    /// <para>⛔ A LIST PER NAME, NOT ONE ENTRY. GR1 gives every ENTRY its own counter and nothing makes two
     /// entries' data-names distinct: §2023:8.4.2.2.1's uniqueness requirement bites on a REFERENCE, not on a declaration nobody
     /// names. A duplicated name is legal to DECLARE and, unless a report-name qualifier resolves it, diagnosed where it is
     /// REFERENCED.</para></summary>
     private readonly Dictionary<CobolName, List<(ReportModel Report, ReportSumFamily Family)>> _sumCounters = [];
 
-    /// <summary>Every named report group description entry of this element, by name, as written in its RD entries (kb/Work PB1226):
+    /// <summary>Every named report group description entry of this element, by name, as written in its RD entries:
     /// a constant entry's length phrase may name one before the report section is bound (§2023:13.10.3 SR11).</summary>
     private readonly Dictionary<CobolName, List<ReportEntryLocation>> _reportEntryLocations = [];
 
@@ -74,9 +74,9 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// Called nearest container first, so a report this element declares — or a nearer container already supplied — hides the
     /// farther one's report-NAME (§2023:8.4.6.2: <see cref="_visibleReports"/> keeps the nearer, which a reference to the report-name
     /// itself names, GR3a), and the report joins the scope all the same: its groups and sum counters are global names of their own
-    /// that GR1 puts in the set (kb/Work PB6277). A nearer declaration of
+    /// that GR1 puts in the set. A nearer declaration of
     /// ANOTHER class hides the report-name once every tier is in place (<see cref="HideShadowedReports"/>).
-    /// <para>⛔ EVERY SUM COUNTER JOINS, whatever this element declares (kb/Work PB5973). The set a reference is resolved over is
+    /// <para>⛔ EVERY SUM COUNTER JOINS, whatever this element declares. The set a reference is resolved over is
     /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
     /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) BEFORE the nearer one is chosen (GR3a). A
     /// counter used to be left out when this element declared a data-name of its spelling, so `TOT OF CFG`, which only the
@@ -103,7 +103,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
 
     /// <summary>The depth of the containing program's GLOBAL report <paramref name="name"/> names when a nearer declaration of the spelling
     /// hides its report-name here (<see cref="HideShadowedReports"/>), or null when no such report is hidden: the question
-    /// <see cref="Declarations.ReportNameHiddenBy"/> asks before it names the hiding declaration (kb/Work PB5976).</summary>
+    /// <see cref="Declarations.ReportNameHiddenBy"/> asks before it names the hiding declaration.</summary>
     internal int? HiddenReportDepth(string name) =>
         _hiddenReportNames.Contains(NameKeys.Key(name)) && _visibleReports.TryGetValue(NameKeys.Key(name), out var report) ? reports.Depth(report) : null;
 
@@ -112,14 +112,14 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     internal IReadOnlyList<(ReportModel Report, ReportSumFamily Family)>? SumCountersOf(CobolName key) => _sumCounters.GetValueOrDefault(key);
 
     /// <summary>Record <paramref name="family"/>'s sum counter under <paramref name="name"/>: a list per name, a duplicated name
-    /// being legal to declare (kb/Work PB882).</summary>
+    /// being legal to declare.</summary>
     internal void DeclareSumCounter(string name, ReportModel report, ReportSumFamily family)
     {
         if (!_sumCounters.TryGetValue(NameKeys.Key(name), out var homonyms)) _sumCounters[NameKeys.Key(name)] = homonyms = [];
         homonyms.Add((report, family));
     }
 
-    /// <summary>Every named report group description entry of one RD entry joins the table (kb/Work PB1226), before any entry of
+    /// <summary>Every named report group description entry of one RD entry joins the table, before any entry of
     /// the data division binds, so a constant's length phrase can name one.</summary>
     internal void DeclareReportEntries(Core.ReportDescriptionEntryContext rd)
     {
@@ -174,7 +174,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         return default;
     }
 
-    /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN REPORT-GROUP REFERENCE (kb/Work PB365): every report group the written head names
+    /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN REPORT-GROUP REFERENCE: every report group the written head names
     /// (a qualified reference restricts the candidate reports to the one its report-name qualifier names, §2023:8.4.2.2.2 Format 1's
     /// file-report-qualifier). <see cref="NameReach.Visible"/> (a procedure division reference) reads every report this element can
     /// name and keeps the nearest declaring source element's candidates (§2023:8.4.6.2.1 GR3, <see cref="ReportScope.NearestInScope{T}"/>);
@@ -239,7 +239,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
             q => CobolNames.Same(q, h.Report.Name))), h => h.Report);
     }
 
-    /// <summary>⛔ THE COBOL-85 READING OF A SUM COUNTER NAMED BY A CLAUSE OF ANOTHER SECTION OF THE DATA DIVISION (kb/Work PB5310):
+    /// <summary>⛔ THE COBOL-85 READING OF A SUM COUNTER NAMED BY A CLAUSE OF ANOTHER SECTION OF THE DATA DIVISION:
     /// §1985:XIII.3.9.3 SR10d — "Data-name-1 may be referenced only if the entry defines a sum counter" — restricts which report entries
     /// a reference may name and says nothing of where it may be written, so at COBOL-85 a sum counter is a data-name of the program
     /// wherever a clause prints one (an OCCURS DEPENDING ON object that "must describe an integer", §1985:VI.5.8.3 SR6, may be one).
@@ -269,7 +269,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         return null;
     }
 
-    /// <summary>The report group description entries a written reference names, as the RD entries write them (kb/Work PB1226): each
+    /// <summary>The report group description entries a written reference names, as the RD entries write them: each
     /// qualifier, in the order written, is a name the entry is subordinate to (§2023:8.4.2.2.3 SR4), the report-name last. A
     /// constant entry's length phrase names a report item so (§2023:13.10.3 SR11) before the report section is bound. Null when none.</summary>
     internal ReportCandidates<ReportEntryLocation>? ReportEntriesWritten(Core.DataReferenceContext dref)
@@ -289,7 +289,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// <summary>⛔ A SUM CLAUSE'S DATA-NAME-1 — A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4; kb/Work PB1294): the entries of this element's
     /// own report sections that carry a value (a SUM, SOURCE or VALUE clause, <see cref="ReportModel.EntryFamilies"/>) the written
     /// reference names, the qualifiers consumed against each entry's own hierarchy and the REPORT-name last (§2023:8.4.2.2.3 SR4,
-    /// §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is (kb/Work PB1454). Null when none; the SUM clause's binder
+    /// §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is. Null when none; the SUM clause's binder
     /// words several (<c>ReportSectionBinder.ScreenRolledAddend</c>).</summary>
     internal ReportCandidates<ReportEntryFamily>? RolledEntriesNamed(Core.DataReferenceContext dref)
     {
@@ -315,7 +315,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         EntriesNamed(name, qualifiers) is [var (entryReport, entry), ..] ? (entry.IsSumCounter, reports.Depth(entryReport)) : null;
 
     /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN NAME AMONG THE REPORT SECTION'S ENTRIES, for the references §2023:13.8.6.2.3 bars
-    /// (kb/Work PB1046): every named entry of every report this source element can name — its own and the GLOBAL ones of its
+    ///: every named entry of every report this source element can name — its own and the GLOBAL ones of its
     /// containers (<see cref="ReportScope.Visible"/>, ISO §2023:13.18.27.4 GR1/GR2) — that the written <paramref name="qualifiers"/>
     /// reach through the ONE §2023:8.4.2.2.3 SR4 qualifier walk (<see cref="QualifierChains.QualifierWalk"/>, the report-name last,
     /// §2023:8.4.2.2.2 Format 1's file-report-qualifier), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3).

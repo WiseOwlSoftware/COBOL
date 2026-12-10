@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The ONE float-data-item → standard-decimal-intermediate conversion (kb/Work PB1606): ISO §2023:8.8.1.5.1 leaves "the
+/// The ONE float-data-item → standard-decimal-intermediate conversion: ISO §2023:8.8.1.5.1 leaves "the
 /// mechanisms for conversion of data items described with a usage of float-short, float-long, or float-extended into
 /// standard-decimal intermediate data items" to the implementor, and §2023:8.8.1.5.2 GR1 rounds an operand value that "cannot
 /// be expressed exactly in an SDIDI" by the INTERMEDIATE ROUNDING rules (cite.py --check, both OK). WiseOwl COBOL's

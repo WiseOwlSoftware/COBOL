@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A TRAILING <c>IN word</c> AFTER AN OPERAND THAT CAN BE AN IDENTIFIER IS DECIDED BY SYMBOL, AND THIS TEST
-/// IS WHY EVERY SUCH PHRASE IS (kb/Work PB843).
+/// IS WHY EVERY SUCH PHRASE IS.
 /// <para><c>IN</c> is also the qualification connective (<c>qualification : (OF | IN) cobolWord</c>), and the
 /// parser's greedy <c>dataReferenceSuffix*</c> loop takes the word as a qualifier before any enclosing rule's
 /// optional <c>(IN cobolWord)?</c> is tried. So over an identifier the enclosing phrase is NEVER parsed as such:
@@ -35,7 +35,7 @@ public sealed class TrailingInPhraseDriftTests
         ["valueRange"] = (Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "WhenPhraseBinder.cs"),
             "BindRangeHigh"),
         // §2023:13.18.63.2 formats 3 and 5 print the SAME `[ IN alphabet-name-1 ]` phrase after the literal list, and a
-        // constant-name (§2023:13.10.3 SR2) is an identifier-ending operand there too (kb/Work PB983).
+        // constant-name (§2023:13.10.3 SR2) is an identifier-ending operand there too.
         ["valueClause"] = (Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"), "RangeAlphabetPhraseOf"),
     };
 
@@ -89,7 +89,7 @@ public sealed class TrailingInPhraseDriftTests
 
     /// <summary>⛔ `IN` IS AN OPTIONAL WORD IN ALL THREE FORMATS THAT PRINT `[ IN alphabet-name-1 ]` — §2023:14.9.13.2's
     /// range-expression and §2023:13.18.63.2 formats 3 and 5 (none underlines it; §2023:5.2.3) — and this pins the two
-    /// places that honour it together (kb/Work PB983): the EVALUATE rule admits the word with IN omitted, where
+    /// places that honour it together: the EVALUATE rule admits the word with IN omitted, where
     /// position alone decides it, and the VALUE clause's binder peels an IN-less LAST operand that names an
     /// alphabet, because there only the symbol can. Either half regressing re-opens the rejection of legal
     /// source on one of the two clauses §2023:14.7.8 governs in one sentence.</summary>

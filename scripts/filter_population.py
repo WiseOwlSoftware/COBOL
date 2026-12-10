@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-NEEDS: build — its --self-test asks vstest (`dotnet test --no-build --list-tests`) what the BUILT Conformance and Unit assemblies discover
-"""filter_population.py — EVERY TERM of a vstest `--filter` must name a real test (kb/Work PB708).
+"""filter_population.py — EVERY TERM of a vstest `--filter` must name a real test.
 
 `test_leg_report.py` already refuses a leg that prints no `Passed!`/`Failed!` verdict line — the guard added
 after the `--filter "~X|~Y"` lesson (a term without a property matches NOTHING and exits 0). That guard is
@@ -47,7 +47,7 @@ Usage (the wave-local gate applies its filter to ONE assembly and runs the other
         --unfiltered tests/WiseOwl.Cobol.Tests.Unit --unfiltered tests/WiseOwl.Cobol.Tests.RepoDrift \
         --unfiltered tests/WiseOwl.Cobol.Tests.Characterization
 
-⛔ `--allow-build` FOR A CALLER THAT HAS NOT BUILT YET (kb/Work PB751). Discovery runs `--no-build` by default,
+⛔ `--allow-build` FOR A CALLER THAT HAS NOT BUILT YET. Discovery runs `--no-build` by default,
 because the gate callers build the solution themselves and re-building per term would multiply the gate's cost.
 A caller whose OWN `dotnet test` does the building — `scripts/gen-diagnostics-doc.ps1`
 does — has nothing built at the moment the guard must run, and would get exit 2 on a clean tree (MEASURED, not
@@ -61,7 +61,7 @@ a failed discovery with a build, because a caller that believes it built must he
   exit 1  ⛔ DEAD FILTER TERM(S) — the caller must not run the gate
   exit 2  the discovery itself failed — an error, never a finding (a MISSING observation is not a negative one):
           a non-zero exit, no listing, a listing of no test, or a zero vstest did not answer `No test matches`,
-          on the filtered side or the unfiltered one, each named with what vstest said (kb/Work PB6602)
+          on the filtered side or the unfiltered one, each named with what vstest said
   exit 3  ⛔ INERT FILTER TERM(S) — the caller may run the gate and must stamp its verdict line
 
 `--self-test` proves every arm FIRES before the guard is trusted (`feedback_prove_the_watchdog_fails`): the live
@@ -85,7 +85,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
-# The listing's shape and the scrub rule are test_population.py's (kb/Work PB1718): ONE parser of a
+# The listing's shape and the scrub rule are test_population.py's: ONE parser of a
 # `--list-tests` output, and ONE statement of which environment variables may narrow a `dotnet test` run.
 from test_population import LISTED_MARK as AVAILABLE, PopulationError, parse_listing, scrubbed_env
 from standard_streams import ensure_utf8
@@ -171,7 +171,7 @@ def run_vstest(cmd: list[str]) -> tuple[int, str]:
 
 
 def memoized(run: Runner) -> Runner:
-    """`run`, answering a command it has already answered from the first answer (kb/Work PB6833). A discovery of the
+    """`run`, answering a command it has already answered from the first answer. A discovery of the
     Conformance assembly lists its 30,000 tests (30 to 45 s at rest, minutes on a loaded gate host), and the self-test
     asks the same question again and again: 22 discoveries, 9 of them distinct. The answer to one command line does not
     change within a run, so each distinct command is asked once; what a case asserts is untouched."""
@@ -191,7 +191,7 @@ def tail(out: str) -> str:
 
 
 class DiscoveryFailed(Exception):
-    """A discovery that observed nothing (kb/Work PB6602): a non-zero exit, no listing, or a listing of no test. A
+    """A discovery that observed nothing: a non-zero exit, no listing, or a listing of no test. A
     MISSING observation, never a negative one: it names the project and keeps what vstest said."""
 
     def __init__(self, project: str, why: str, said: str):
@@ -204,7 +204,7 @@ def discover(project: str, term: str | None, allow_build: bool = False,
     """How many tests does `term` select in `project`? Returns (count, what vstest said). A count of -1 means the
     DISCOVERY failed and nothing at all was observed — never conflated with a term that selected zero.
 
-    ⛔ A ZERO IS AN OBSERVATION ONLY WHEN VSTEST SAYS SO (kb/Work PB6602): at rest an unmatched filter exits 0 and
+    ⛔ A ZERO IS AN OBSERVATION ONLY WHEN VSTEST SAYS SO: at rest an unmatched filter exits 0 and
     prints both the listing mark and `No test matches the given testcase filter`. A non-zero exit (a testhost that
     died or timed out under load), a listing that parses to nothing without that sentence, or a listing that cannot
     be parsed is a failed discovery (-1). Every zero and every failure carries vstest's own output, so a DEAD
@@ -228,7 +228,7 @@ def discover(project: str, term: str | None, allow_build: bool = False,
 
 def listed_names(project: str, allow_build: bool = False, run: Runner = run_vstest) -> list[str]:
     """Every test `project` discovers, as printed — display names, theory arguments and all. Raises DiscoveryFailed
-    when the discovery observed nothing (kb/Work PB6602): an empty list is never an answer, because no assembly this
+    when the discovery observed nothing: an empty list is never an answer, because no assembly this
     script is pointed at holds no test."""
     rc, out = run(discovery_cmd(project, allow_build))
     if rc != 0:
@@ -282,7 +282,7 @@ def check(filter_text: str, filtered: list[str], unfiltered: list[str],
 
         # Nothing in the assemblies the filter steers. Does the name exist in one this invocation runs
         # WITHOUT the filter? That distinguishes a term that lost coverage from one that never had any.
-        # ⛔ A failed discovery here is exit 2 like one on the filtered side (kb/Work PB6602): read as "not here",
+        # ⛔ A failed discovery here is exit 2 like one on the filtered side: read as "not here",
         # it made a missing observation a DEAD verdict.
         elsewhere = []
         for project in unfiltered:
@@ -302,7 +302,7 @@ def check(filter_text: str, filtered: list[str], unfiltered: list[str],
                              f"claim about them is false. Drop the term or filter that assembly too.")
         else:
             # A zero is a verdict about the NAME only in an assembly that lists tests at all: one that discovers
-            # nothing makes every term "dead" (kb/Work PB6602). One discovery, on this path alone.
+            # nothing makes every term "dead". One discovery, on this path alone.
             for project in filtered:
                 try:
                     listed_names(project, allow_build, run)
@@ -343,7 +343,7 @@ def listing(*names: str, rc: int = 0, extra: str = "") -> tuple[int, str]:
 
 
 def offline_cases() -> int:
-    """THE REFUSALS, proven without a build (kb/Work PB6602): each shape of a discovery that observed nothing must be
+    """THE REFUSALS, proven without a build: each shape of a discovery that observed nothing must be
     exit 2 naming the project, never DEAD, INERT or a derived "every class also exists". Returns the failures."""
     fq, live, gone = "FullyQualifiedName", "Ns.Live.Case", "ZzGone"
     no_match = f"{NO_MATCH} `{fq}~{gone}`."
@@ -390,12 +390,12 @@ def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
     """Prove every arm of the guard fires (or stays silent) against the real assemblies. Every name is DERIVED
     from what they discover, so no arm can rot into asserting against a term that stopped existing.
 
-    ⛔ A MISSING OBSERVATION IS `SELF-TEST CANNOT RUN`, exit 2, never a finding (kb/Work PB6602): a derivation listing
+    ⛔ A MISSING OBSERVATION IS `SELF-TEST CANNOT RUN`, exit 2, never a finding: a derivation listing
     on either side that observed nothing, a case answered exit 2 that wanted a verdict, and a term DERIVED from the
     listing that vstest then answered `no match` (vstest contradicting its own listing, seen under host load) each
     name the project and vstest's answer. The guard's own logic is what the cases judge."""
     failures = offline_cases()
-    run = memoized(run_vstest)   # one discovery per distinct command (kb/Work PB6833)
+    run = memoized(run_vstest)   # one discovery per distinct command
     try:
         here = classes_of(filtered, allow_build, run)
         # The INERT arm needs a class that really is in the UNFILTERED assembly and really is not in the filtered

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
-// ⛔ THE OPERAND RULES OF THE OBSOLETE COBOL-85 FILE DESCRIPTION CLAUSES, IN ONE PLACE (kb/Work PB5070). DATA RECORDS
+// ⛔ THE OPERAND RULES OF THE OBSOLETE COBOL-85 FILE DESCRIPTION CLAUSES, IN ONE PLACE. DATA RECORDS
 // (§1985:VII.3.5) and VALUE OF (§1985:VII.3.9) are obsolete elements of X3.23-1985, deleted from COBOL-2002 (the version
 // gates, VersionConformancePass.VisitDataRecordsClause and VisitValueOfClause). Both are documentation or label processing
 // this implementation does not perform, so neither changes the program's I-O; their syntax rules are rules of the source
@@ -57,7 +57,7 @@ public sealed partial class FileControlBinder
             }
     }
 
-    /// <summary>⛔ A VALUE OF literal-1 BY ITS VALUE, never its spelling (kb/Work PB5362): the literal is what implementor-name-1 "is made
+    /// <summary>⛔ A VALUE OF literal-1 BY ITS VALUE, never its spelling: the literal is what implementor-name-1 "is made
     /// equal to" (§1985:VII.3.9.4 GR1), so two entries that write <c>'A'</c> and <c>"A"</c> (or <c>X"41"</c>) give it one value and
     /// are consistent, and <c>1</c>, <c>01</c> and <c>1.0</c> are one numeric value. The key carries the literal's CLASS beside its
     /// value (an alphanumeric <c>"1"</c> is not the numeric <c>1</c>, nor the national <c>N"1"</c>), and a nonnumeric value is
@@ -123,7 +123,7 @@ public sealed partial class FileControlBinder
     /// kb/Work PB5299). SR1 bars "an item described with the USAGE IS INDEX clause", not an index data item: a group whose OWN
     /// entry writes USAGE IS INDEX is described with it too (the clause may be written at a group level and then "applies to
     /// each elementary item in the group", §1985:VI.5.14.4 GR1), so the group's own usage is asked beside an elementary item's
-    /// resolved one, which a subordinate inherits (kb/Work PB5417). A group that merely CONTAINS an index item is not described
+    /// resolved one, which a subordinate inherits. A group that merely CONTAINS an index item is not described
     /// with the clause and is admitted.</summary>
     private void ResolveValueOfDataNames()
     {

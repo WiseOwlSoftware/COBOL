@@ -96,11 +96,11 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             // (SR9), optionally qualified by its report-name (§2023:8.4.2.2.2 Format 1's file-report-qualifier).
             // Resolution is the ONE funnel's: it collects EVERY candidate and diagnoses an ambiguous reference
             // (§2023:8.4.2.2.1 / §2023:8.4.2.2.3 SR1) where this arm used to `return` inside the loop on the first match
-            // and therefore could never observe a second (kb/Work PB365).
+            // and therefore could never observe a second.
             var (head, _) = ReportGroupResolution.Parts(use.reportGroupReference());
             var match = ReportGroupResolution.Resolve(ctx.Data, use.reportGroupReference(),
                 $"declarative section '{sectionName}': USE BEFORE REPORTING", out _, out var group, NameReach.Visible);
-            if (match == ReportGroupResolution.Match.Ambiguous) return null;   // COBOL1920 is reported; no group to record (kb/Work PB5542)
+            if (match == ReportGroupResolution.Match.Ambiguous) return null;   // COBOL1920 is reported; no group to record
             if (match == ReportGroupResolution.Match.None || group is null)
             {
                 ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': USE BEFORE REPORTING "
@@ -112,7 +112,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             // statement, so only the Duplicate verdict is reachable here.
             if (_useReportGroups.Register(group) == ConstructOperand.Duplicate)
             {
-                using var duplicateAt = ctx.Edition.At(use.reportGroupReference());   // the repeating operand (kb/Work PB5090)
+                using var duplicateAt = ctx.Edition.At(use.reportGroupReference());   // the repeating operand
                 ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': report group "
                     + $"'{head}' already has a USE BEFORE REPORTING procedure in this procedure "
                     + $"division ({UseReportingRule})");
@@ -132,7 +132,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             // alternative per statement, so only the Duplicate verdict is reachable here.
             if (_useModes.Register(m) == ConstructOperand.Duplicate)
             {
-                using var duplicateAt = ctx.Edition.At(target);   // the repeating USE statement's operand (kb/Work PB5090)
+                using var duplicateAt = ctx.Edition.At(target);   // the repeating USE statement's operand
                 ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': this open mode already "
                     + $"has a USE procedure in this procedure division ({EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR7", "§1985:VII.4.6.3 SR6").At(ctx.Edition.Edition.Year, FileOrganization.Sequential))})");
             }
@@ -155,7 +155,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
                 case ConstructOperand.Repeated:
                     continue;
                 case ConstructOperand.Duplicate:
-                    using (ctx.Edition.At(fn))   // the file-name that repeats (kb/Work PB5090)
+                    using (ctx.Edition.At(fn))   // the file-name that repeats
                         ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': file '{fname}' "
                             + $"already has a USE procedure in this procedure division ({EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR8", "§1985:VII.4.6.3 SR3", "§1985:VIII.4.8.3 SR3", "§1985:IX.4.8.3 SR3").At(ctx.Edition.Edition.Year, file.Organization))})");
                     continue;   // §2023:14.9.49.4 GR3 recovery — the FIRST declarative keeps the file
@@ -234,12 +234,12 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     // §2023:14.9.14.4 GR7's NOTE names USE among the return mechanisms that sit AFTER the section's last paragraph.
 
     /// <summary>⛔ THE ONE CITATION OF FORMAT 2's SR9 PAIR (identifier-1 shall reference a report group; the same identifier-1 in no second USE BEFORE REPORTING
-    /// statement), in the rule of the edition in force (kb/Work PB6746): §1985:XIII.4.9.3 SR2, §2002:14.8.45.2 SR9, §2014:14.9.45.2 SR9, §2023:14.9.49.3 SR9.</summary>
+    /// statement), in the rule of the edition in force: §1985:XIII.4.9.3 SR2, §2002:14.8.45.2 SR9, §2014:14.9.45.2 SR9, §2023:14.9.49.3 SR9.</summary>
     private string UseReportingRule => EditionInfo.Designated(ctx.Edition.Edition.Cite("§1985:XIII.4.9.3 SR2", "§2023:14.9.49.3 SR9",
         y2002: "§2002:14.8.45.2 SR9", y2014: "§2014:14.9.45.2 SR9"));
 
     /// <summary>The citation of a Format 3 syntax rule (SR13: the file pairs only with an EC-I-O exception-name; SR14: the exception-name/file pair is
-    /// specified once), a 2002-and-later format, whose rule numbers are the same at 2002, 2014 and 2023 (kb/Work PB6746).</summary>
+    /// specified once), a 2002-and-later format, whose rule numbers are the same at 2002, 2014 and 2023.</summary>
     private string UseExceptionNameRule(string rule) => EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002($"§2002:14.8.45.2 {rule}", $"§2023:14.9.49.3 {rule}", y2014: $"§2014:14.9.45.2 {rule}"));
 
     /// <summary>The file a USE statement's written file-name identifies (Format 1's file-name-1 and Format 3's file-name-2 alike), or

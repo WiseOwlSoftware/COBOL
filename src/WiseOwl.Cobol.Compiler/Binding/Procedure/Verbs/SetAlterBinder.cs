@@ -52,10 +52,10 @@ internal sealed class SetAlterBinder(BinderContext ctx)
                     if (entry.procedureName() is not { Length: >= 2 } names) continue;
                     ctx.CurrentSection = ctx.Table.ParaSections[i];
                     // proc-1 names a PARAGRAPH: the resolution says whether the name is a section's, never the shape of
-                    // its range, since a section of one paragraph is one pc too (kb/Work PB5195). The sole-GO-TO shape
+                    // its range, since a section of one paragraph is one pc too. The sole-GO-TO shape
                     // check happens at the ALTER's own bind, where it can fail loud. The QUIET resolution, deliberately:
                     // this is a PRESCAN, and the ALTER's own bind reports the unresolvable name once, through the ONE
-                    // operand resolution (kb/Work PB390).
+                    // operand resolution.
                     if (ctx.Table.ResolveProcedureQuiet(names[0]) is { IsSection: false, Range.IsEmpty: false } t)
                         // Method "P_<name>" → field "_alter_<name>" (D4); COBOL names cannot start with '_',
                         // so the field can never collide with a data item's emitted field.
@@ -97,7 +97,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// transfer when no ALTER ever names the paragraph (the legacy's NIST-proven realization of "undefined").</summary>
     public BoundStatement AlterBindBareGoTo(Core.GoToStatementContext g)
     {
-        // ⛔ NO MALFORMED-SHAPE ARM HERE ANY MORE (kb/Work PB412). This method used to open with
+        // ⛔ NO MALFORMED-SHAPE ARM HERE ANY MORE. This method used to open with
         // `if (g.dataReference() is not null) return new BoundUnsupported("GO TO DEPENDING without
         // procedure-names …")` — a shape §2023:14.9.17.2 prints no format for, answered by EMITTING A PROGRAM that
         // aborts at run time on the loud stage. `goToStatement` now spells one alternative per printed format,
@@ -131,13 +131,13 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             if (entry.procedureName() is not { Length: >= 2 } names)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"ALTER '{WrittenSource.Of(entry)}': each ALTER entry is procedure-name-1 TO "
                     + "[PROCEED TO] procedure-name-2 (X3.23-1985 ALTER statement)");
-            // ⛔ BOTH ALTER OPERANDS ARE procedure-names AND GO THROUGH THE ONE RESOLUTION (kb/Work PB390):
+            // ⛔ BOTH ALTER OPERANDS ARE procedure-names AND GO THROUGH THE ONE RESOLUTION:
             // an unresolvable name is reported at COMPILE time, not staged to a run-time abort blaming a gap in
             // WiseOwl COBOL. proc-1 additionally has to be a PARAGRAPH: "Procedure-name-1 is the name of a paragraph
             // that contains a single sentence consisting of a GO TO statement without the DEPENDING phrase"
             // (§1985:VI.6.7.3 SR1). Whether the name is a section's is the resolution's own answer (IsSection), never
             // the shape of its range: a section that holds one paragraph is one pc as well, and ALTER S7, S7 such a
-            // section, altered its paragraph's GO TO (kb/Work PB5195). A RESOLVED section takes the shape arm below
+            // section, altered its paragraph's GO TO. A RESOLVED section takes the shape arm below
             // rather than the name arm — telling the user "that is a section" beats "unknown procedure".
             if (ctx.Table.ResolveProcedureOperand(names[0], "ALTER") is not { } target) { bad = true; continue; }
             if (target.IsSection || target.Range.IsEmpty || !AlterIsSoleGoToParagraph(target.Range.Start))
@@ -149,7 +149,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
                 bad = true;
                 continue;
             }
-            // §1985:XVI.3.3.1 (kb/Work PB5084): an independent segment's GO TO is altered only from its own segment.
+            // §1985:XVI.3.3.1: an independent segment's GO TO is altered only from its own segment.
             if (!Segmentation.CheckAlter(ctx, target, names[0], ProcedureNameShape.AsWritten(names[0]))) { bad = true; continue; }
             if (ctx.Table.ResolveProcedureOperand(names[1], "ALTER TO PROCEED TO") is not { } dest)
             { bad = true; continue; }
@@ -165,7 +165,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         var sentences = ctx.Table.Paragraphs[pc].Sentences;
         if (sentences.Length != 1) return false;
         var stmts = sentences[0].statement();
-        // The format question goes to the ONE classifier (kb/Work PB412) — never re-derived from the optional
+        // The format question goes to the ONE classifier — never re-derived from the optional
         // children here. Format 1 and the target-less ANSI-85 arm are both alterable; Format 2 is not.
         return stmts.Length == 1 && stmts[0].goToStatement() is { } g
             && GoToFormats.Of(g) is not GoToFormat.Depending;
@@ -193,7 +193,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             && ctx.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: true)?.Symbol is { } sc
             ? new BoundSwitchCondition(sc.ImplementorName, sc.IsOn)
             : null;
-        // ⛔ AT COBOL-85 A DATA ITEM OF THE SWITCH'S TIER IS ONE MORE CANDIDATE (kb/Work PB6497): condition-names, data-names and
+        // ⛔ AT COBOL-85 A DATA ITEM OF THE SWITCH'S TIER IS ONE MORE CANDIDATE: condition-names, data-names and
         // record-names are one disjoint set (§1985:IV.4.2.2.1.1) and a switch's status name takes no qualifier, so a bare reference to a
         // spelling a data item also bears is nonunique (§1985:IV.4.3.8.1 SR1, SRL2.1), the third direction beside ConditionOf's and the
         // data-name lookup's. Reported once per reference (ConditionName rule); the bound switch is still answered, the compile has failed.
@@ -204,7 +204,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     }
 
     /// <summary>The external switch a reference names the ON/OFF STATUS of, else null — asked for the
-    /// DIAGNOSTIC's sake rather than for a bound condition (kb/Work PB390): §2023:14.9.39.3 SR6's discriminating
+    /// DIAGNOSTIC's sake rather than for a bound condition: §2023:14.9.39.3 SR6's discriminating
     /// operand is a condition-name associated with a switch instead of a conditional variable, and a message
     /// can only say so if it can tell the two apart. It goes THROUGH <see cref="SwitchCondOf"/> rather than
     /// re-reading <c>SwitchConditions</c>, so "what is a switch-status condition-name" stays one predicate.</summary>
@@ -212,14 +212,14 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         SwitchCondOf(dref) is BoundSwitchCondition sw ? sw.ImplementorName : null;
 
     /// <summary>Bind <c>SET {{mnemonic-name-1}… TO {ON|OFF}}…</c> (ISO §2023:14.9.39 Format 3).
-    /// <para>⛔ THE GROUPS ARE READ, NOT RE-DERIVED (kb/Work PB450). The grammar used to write the printed outer
+    /// <para>⛔ THE GROUPS ARE READ, NOT RE-DERIVED. The grammar used to write the printed outer
     /// repetition as an inline <c>SET (dataReference+ TO (ON|OFF))+</c> group, which flattens every phrase into
     /// one receiver list and one <c>TO()</c> list — so this method reassembled the grouping by
     /// comparing token indices, a hand-written re-assembly. <c>setSwitchPhrase</c> is now the printed unit, so a phrase IS a node and the loop is the
     /// rule: one group, its receivers, its ON/OFF.</para>
     /// <para>Every receiver must name a settable external switch's mnemonic (SR5) — an unresolvable name fails
     /// loud, never a silent skip.</para>
-    /// <para>⛔ THE OPERAND IS LOOKED UP IN THE ONE MNEMONIC REGISTRY and its row's KIND decides (kb/Work PB454).
+    /// <para>⛔ THE OPERAND IS LOOKED UP IN THE ONE MNEMONIC REGISTRY and its row's KIND decides.
     /// This used to read a second, switch-only map (the former <c>SwitchMnemonics</c>) built by a second walk of
     /// the same SPECIAL-NAMES entries, and that second walk is where an Option-2 switch clause (status phrases,
     /// no mnemonic) once entered the switch-NAME itself as a mnemonic, so <c>SET SWITCH-1 TO ON</c> bound. One

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO INTRINSIC GUARD SPELLS ITS OWN SUBSTITUTED TEXT RESULT (kb/Work PB383, PB470).
+/// ⛔ NO INTRINSIC GUARD SPELLS ITS OWN SUBSTITUTED TEXT RESULT.
 ///
 /// <para><b>The rule.</b> ISO <b>§2023:15.3 AR14</b> — "If the EC-ARGUMENT-FUNCTION exception condition is set to
 /// exist and checking for EC-ARGUMENT-FUNCTION is not enabled, the implementor defines the result of the function
@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>What went wrong, twice.</b> While the raise and its substitute were two separate statements, a guard
 /// could pick its own answer and nobody could see the disagreement. <c>BooleanOfInteger</c> answered the
 /// one-position boolean <c>"0"</c> where its sibling <c>BaseConvert</c> answered the zero-length value for the
-/// SAME determination (PB383); <c>LOCALE-DATE</c>, <c>LOCALE-TIME</c> and <c>LOCALE-TIME-FROM-SECONDS</c>
-/// answered a ZERO-LENGTH value where row DOC-A.1-90's own words give SPACES, at four guards (PB470). Both were
+/// SAME determination; <c>LOCALE-DATE</c>, <c>LOCALE-TIME</c> and <c>LOCALE-TIME-FROM-SECONDS</c>
+/// answered a ZERO-LENGTH value where row DOC-A.1-90's own words give SPACES, at four guards. Both were
 /// wrong answers in a user's program, and both were invisible through a MOVE (§2023:14.6.8.5 space-fills the receiver
 /// from a zero-length sender), so no golden that MOVEd the result could contradict them.</para>
 ///

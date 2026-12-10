@@ -87,11 +87,11 @@ public abstract class CobolCollation
     /// materialized keys built by ONE resolution of the sequence when it <see cref="SupportsKeys"/>, so both keys come
     /// from one collator, else by <see cref="Compare"/>. The order is <see cref="Compare"/>'s either way. Spans, so a
     /// consumer that decodes its operands into a buffer (the keyed store's key order) makes no string for a key the
-    /// sequence's cache holds (kb/Work PB6552).</summary>
+    /// sequence's cache holds.</summary>
     internal virtual int CompareByKeys(ReadOnlySpan<char> left, ReadOnlySpan<char> right) => Compare(left.ToString(), right.ToString());
 
     /// <summary>One operand <paramref name="probe"/> compared against many (a search of an INDEXED file's keys), prepared
-    /// ONCE (kb/Work PB6552): <see cref="CollationProbe.Against"/> is <see cref="CompareByKeys"/> of a value against it,
+    /// ONCE: <see cref="CollationProbe.Against"/> is <see cref="CompareByKeys"/> of a value against it,
     /// with the probe's own work (its key, when the sequence <see cref="SupportsKeys"/>) done here and not per
     /// comparison.</summary>
     internal virtual CollationProbe ProbeOf(ReadOnlySpan<char> probe) => new ComparedProbe(this, probe.ToString());

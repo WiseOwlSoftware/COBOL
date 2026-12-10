@@ -126,7 +126,7 @@ internal static class OoDefinitionRules
     /// <c>globalClause</c> — §2023:13.18.27.3 SR1's closed list: "The GLOBAL clause may be specified only in the following
     /// entries: a) A constant entry. b) A data description entry whose level-number is 1 … c) A screen-description entry
     /// whose level-number is 1. d) A file description entry. e) A report description entry." The grammar spells the clause
-    /// ONCE (kb/Work PB2724) and references it from exactly these entries' rules, so the list a)–e) is the grammar's; b)'s
+    /// ONCE and references it from exactly these entries' rules, so the list a)–e) is the grammar's; b)'s
     /// level and section residence is the clause-placement screen's (<c>ClausePlacementRules</c>, §2023:13.16.3 SR6), and
     /// c)'s entry is refused whole by the screen facility (COBOL1560). <c>OoDefinitionRulesDriftTests</c> holds this list
     /// equal to the rules that reference <c>globalClause</c>, so a new host joins SR4 here.</summary>

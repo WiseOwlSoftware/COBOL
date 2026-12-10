@@ -21,7 +21,7 @@ This script is both of those costs, on the Python side:
     for shape as the register, the catalog and the spec change underneath a determination recorded sessions ago.
     It also asserts its own POPULATION — a run that evaluated nothing would report "no findings" about nothing,
     and a MISSING observation is not a NEGATIVE one (`feedback_verdict_evidence_invariant`).
-  · It reads EVERY held edition's rows (kb/Work PB5374), each against its own edition's catalog, and refuses a §8 row
+  · It reads EVERY held edition's rows, each against its own edition's catalog, and refuses a §8 row
     that no row of any held edition claims: a derivation on a row of an edition the checker did not open would be
     SKIPPED, and a skipped row is a row nobody checked. It checks the `signatures` map itself too
     (`Derivation.signature_findings`: a known signer each, and a decision note for the deciding session's keys).
@@ -123,7 +123,7 @@ def live_findings(schema, views: dict[int, list[dict]]) -> tuple[list[str], list
 
 def unclaimed_register_rows(schema, claimed: list[str]) -> list[str]:
     """Every §8 row no row of a held edition claims: its rule is in no edition this checker opened, or no row names it.
-    Either way it was never checked, and an unchecked determination is refused, never skipped (kb/Work PB5374)."""
+    Either way it was never checked, and an unchecked determination is refused, never skipped."""
     d = schema.derivation
     keys = {d.key_for({"rule-id": rid}) for rid in claimed}
     return [f"{key}: docs/CONFORMANCE.md {d.heading.strip('# ')} carries this row, and no row of a held edition "

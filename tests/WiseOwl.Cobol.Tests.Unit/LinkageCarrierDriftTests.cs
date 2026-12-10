@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Lowering.Verbs;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A LINKAGE FORMAL CROSSES AS A CHARACTER IMAGE ONLY WHEN ITS OWN STORAGE *IS* A C# STRING (kb/Work PB663).
+/// ⛔ A LINKAGE FORMAL CROSSES AS A CHARACTER IMAGE ONLY WHEN ITS OWN STORAGE *IS* A C# STRING.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -149,7 +149,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         Assert.DoesNotMatch(@"ManagedPointer<string> __lnk\d+ ", generated);
     }
 
-    /// <summary>⛔ EVERY CROSSING FORM IS PRODUCED BY THE ONE CLASSIFIER (kb/Work PB6288). <c>CallEmitter.CrossingOf</c>,
+    /// <summary>⛔ EVERY CROSSING FORM IS PRODUCED BY THE ONE CLASSIFIER. <c>CallEmitter.CrossingOf</c>,
     /// <c>ProgramClassEmitter</c>'s formal crossing and <c>HostEntryEmitter.Crossing</c> each decided it over a different input, so a
     /// storage class added to the model reached one and not the others and the two sides of a boundary declared different
     /// carriers (the PB663 CS1503). Outside <see cref="ActivationCrossing"/> a <see cref="CallCrossing"/> member is only

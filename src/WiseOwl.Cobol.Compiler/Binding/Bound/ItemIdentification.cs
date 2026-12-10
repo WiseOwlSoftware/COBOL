@@ -111,7 +111,7 @@ internal static class ItemIdentification
     };
 
     /// <summary>A window's address fragments, and — for a window over a class's own STORAGE CELL — the CELL ITSELF.
-    /// ⛔ THE CELL A CLASS LIVES IN IS A RUN-TIME ADDRESS FRAGMENT TOO (kb/Work PB2087). The root that names it is a
+    /// ⛔ THE CELL A CLASS LIVES IN IS A RUN-TIME ADDRESS FRAGMENT TOO. The root that names it is a
     /// member the activation machinery RE-SEATS: a method's per-activation cell (LOCAL-STORAGE claimed onto a cell) and an
     /// area formal's data-address pointer are instance members saved and re-seeded at every activation of the method
     /// (§2023:8.6.4), and a BASED item's cell follows its pointer. A place that rendered the root at each access therefore
@@ -126,7 +126,7 @@ internal static class ItemIdentification
     /// element (more than a root) keeps its own rendering: its receiving accessor grows the table (§2023:8.5.1.9.3). A cell
     /// rooted at a method LOCAL (<see cref="LocalRootSegment"/>: a cell this hoist already holds, a recreated table's
     /// element cell) is no member any activation re-seats, so it is the statement's own already and is not hoisted again
-    /// (kb/Work PB4380).</summary>
+    ///.</summary>
     private static RedefViewPlace FreezeView(RedefViewPlace v, IIdentificationHoist hoist)
     {
         var frozen = v with
@@ -160,7 +160,7 @@ internal static class ItemIdentification
         return r with { Inner = inner, Start = start, Length = length };
     }
 
-    /// <summary>A cell window's own address fragments (kb/Work PB1042): the cell path — which, inside a
+    /// <summary>A cell window's own address fragments: the cell path — which, inside a
     /// dynamic-capacity table's element, carries that table's subscript — and the component ordinal, which carries a
     /// subscript term per enclosing fixed table.
     /// <para>A <see cref="BitWindow"/>'s offset is not hoisted, because no verb that identifies its operands here can

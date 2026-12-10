@@ -235,7 +235,7 @@ public static class OverlappingMove
     /// <summary>A numeric DISPLAY operand laid in the arena: where its first stored byte is and what its profile says.</summary>
     private readonly record struct Zoned(int At, NumProfile P)
     {
-        /// <summary>The sign's layout (kb/Work PB6556). A binary minus keeps the geometry this lane has always given it (no
+        /// <summary>The sign's layout. A binary minus keeps the geometry this lane has always given it (no
         /// separate character, the sign position last).</summary>
         private ZonedLayout Layout => new(P.SignKind);
         public bool Separate => Layout.AlwaysSeparate;
@@ -247,7 +247,7 @@ public static class OverlappingMove
         public SignEncoding Encoding => P.SignEncoding;
     }
 
-    // ⛔ THE PUNCHED CHARACTERS ARE ZonedSign's (kb/Work PB6248, PB803): this lane reads and writes them through
+    // ⛔ THE PUNCHED CHARACTERS ARE ZonedSign's (kb/Work PB803): this lane reads and writes them through
     // ZonedSign.Table / TryUnpunch, never a copy, and names no convention. What is its own is libcob's handling of what
     // the tables do not settle, and libcob has two algorithms, told apart by the SHAPE of the convention's table:
     //  * a SIGN-IN-ZONE convention (every punched character keeps its digit in its low nibble, each sign one zone): the

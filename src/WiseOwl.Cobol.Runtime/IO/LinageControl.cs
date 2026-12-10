@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one of these and keeps the record I-O, the file position and the §2023:9.1.13 I-O status: this type sets no status. It
 /// reaches the medium only through <see cref="IDevice"/>, the connector's two travel primitives, so a margin line, a
 /// page-fill line and an ADVANCING line stay the same bytes the connector writes for a file with no logical page.
-/// <para>⛔ THE LINAGE FEATURE IS A PHYSICAL PAGE LAYOUT, NOT ONLY A COUNTER (kb/Work PB523). §2023:13.18.34.4 GR1:
+/// <para>⛔ THE LINAGE FEATURE IS A PHYSICAL PAGE LAYOUT, NOT ONLY A COUNTER. §2023:13.18.34.4 GR1:
 /// "The logical page size is the sum of the values referenced by each phrase except the FOOTING phrase" —
 /// so the logical page IS top margin + page body + bottom margin (GR4: integer-3 "specifies the number of
 /// lines in the top margin on the logical page"; GR5 the same for the bottom), and GR8 — "Each logical page
@@ -34,12 +34,12 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// ONE argument serves both operand forms — a literal operand renders a constant, a data-name operand renders
 /// the EXECUTING element's field read (§2023:13.18.34.4 GR6a/GR6b). What this type keeps is the page MODEL most
 /// recently determined, because GR6 says "the value applies to the next logical page"; it keeps no source, or
-/// a shared connector would answer with whichever element/activation installed one last (kb/Work PB673).</para>
+/// a shared connector would answer with whichever element/activation installed one last.</para>
 /// </summary>
 internal sealed class LinageControl(LinageControl.IDevice device)
 {
     /// <summary>The medium a logical page travels: the owning connector's two travel primitives, so the page and the plain
-    /// print stream write the same bytes for a line (kb/Work PB2306).</summary>
+    /// print stream write the same bytes for a line.</summary>
     internal interface IDevice
     {
         /// <summary>Move the device down <paramref name="lines"/> lines (never negative): a margin, a page fill or the
@@ -52,7 +52,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
 
     private int _pageBody;      // page size — the writable page-body line count (GR2)
     private int? _footing;      // footing start (GR3 — footing area = [footing, page size] inclusive); null = the
-                                // FOOTING phrase is absent (GR1), which is NOT the value 0 (kb/Work PB525)
+                                // FOOTING phrase is absent (GR1), which is NOT the value 0
     private int _top, _bottom;  // top/bottom margins (GR4/GR5) — lines OF the logical page (GR1), never written on
 
     /// <summary>⛔ "THIS CONNECTOR HAS A LIVE LOGICAL PAGE", written down ONCE. A page model exists only between
@@ -146,13 +146,13 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// <list type="number">
     /// <item>§2023:13.18.34.4 GR6b 1 — <i>"The page size shall be greater than zero."</i></item>
     /// <item>§2023:13.18.34.4 GR6b 2 — <i>"The footing start shall be greater than zero and not greater than the
-    ///   page size."</i> ⛔ APPLIED EXACTLY WHEN THE FOOTING PHRASE IS SPECIFIED (kb/Work PB525): there is a
+    ///   page size."</i> ⛔ APPLIED EXACTLY WHEN THE FOOTING PHRASE IS SPECIFIED: there is a
     ///   footing start to validate only when there is a FOOTING phrase, and GR1 — <i>"If the FOOTING phrase is
     ///   not specified, no end-of-page condition independent of the page overflow condition exists"</i> — is the
     ///   rule for the absent one. A specified phrase holding 0 is a VIOLATION, not an absence, which is why
     ///   <see cref="LinagePage.Footing"/> is nullable and this test is on the null-ness, never on the value.</item>
     /// </list>
-    /// <para>⛔ A VIOLATION IS AN EXCEPTION CONDITION, NOT A PROCESS KILL (kb/Work PB526). GR6 b) 2 continues:
+    /// <para>⛔ A VIOLATION IS AN EXCEPTION CONDITION, NOT A PROCESS KILL. GR6 b) 2 continues:
     /// <i>"If the value does not conform to these two rules, the EC-I-O-LINAGE exception condition is set to
     /// exist. If execution continues after processing of this exception condition, it continues with the
     /// statement following the WRITE statement; the LINAGE-COUNTER is set to 0 and remains at that value until
@@ -182,7 +182,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// <summary>⛔ THE ONE STATEMENT OF GR6 b)'s TWO VALUE RULES — §2023:13.18.34.4 GR6b 1 "The page size shall be greater than
     /// zero" and GR6 b) 2 "The footing start shall be greater than zero and not greater than the page size" (§2002:13.16.32.3 GR6;
     /// §1985:VII.3.7.4 GR2 "The value must be greater than zero" and GR3 "The value must be greater than zero and not greater than integer-1"). The footing rule applies exactly when the FOOTING phrase is
-    /// specified (kb/Work PB525), so it tests the null-ness of <see cref="LinagePage.Footing"/>, never its value. Asked by
+    /// specified, so it tests the null-ness of <see cref="LinagePage.Footing"/>, never its value. Asked by
     /// <see cref="EvaluateLinage"/> at a page transition and by the connector's <see cref="SequentialConnector.RefuseOpenForLinage"/>
     /// before an OPEN.</summary>
     internal static bool LinageValuesConform(LinagePage page) =>
@@ -194,7 +194,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// does and where the device goes in the SAME sentence. <paramref name="lines"/> &lt; 0 = ADVANCING PAGE.
     /// Rules:
     /// <list type="bullet">
-    /// <item>⛔ ADVANCING PAGE IS A PAGE OVERFLOW (kb/Work PB578). §2023:13.18.34.4 GR7c 1 resets the counter to one
+    /// <item>⛔ ADVANCING PAGE IS A PAGE OVERFLOW. §2023:13.18.34.4 GR7c 1 resets the counter to one
     ///   and says how: <i>"During the resetting of LINAGE-COUNTER to the value one, the value of LINAGE-COUNTER
     ///   is implicitly incremented to exceed the value specified by integer-1 or the data item referenced by
     ///   data-name-1"</i> — the counter passes the page size, which is §2023:14.9.51.4 GR26a)'s trigger (<i>"This
@@ -244,7 +244,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
         // every presentation materializes it first, so the two call sites agree by construction.
         EmitTopMarginIfPending();
         // ADVANCING PAGE (lines < 0) is the page-overflow arm, not one of its own: §2023:13.18.34.4 GR7c 1 increments
-        // the counter "to exceed the value specified by integer-1" while resetting it (kb/Work PB578), which is
+        // the counter "to exceed the value specified by integer-1" while resetting it, which is
         // GR26 a)'s trigger, and GR25 g)'s destination is GR26 a)'s. Otherwise ADVANCING n (n >= 0) or plain
         // WRITE (n = 1): the counter is incremented (GR7c2/c3) and the device travels the same n lines (GR25 a);
         // n = 0 is GR25 c)'s "no repositioning ... is performed").
@@ -273,7 +273,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
             // page size, inclusive"). The overflow arm above already took every counter past the body, so
             // reaching here means counter ≤ page body and the clamp has nothing left to exclude but GR3's own
             // last line. IBM Enterprise COBOL documents the footing condition with no upper clamp likewise.
-            // ⛔ The test is on the PHRASE'S PRESENCE, not on a positive value (kb/Work PB525): a specified
+            // ⛔ The test is on the PHRASE'S PRESENCE, not on a positive value: a specified
             // footing start is in (0, page size] by GR6 b) 2, which Evaluate has already enforced, so a
             // `_footing > 0` guard here would be re-deciding presence from a value — the sentinel collision.
             EndOfPageCondition = Exceptions.ExceptionCatalog.IoEop;   // §2023:14.9.51.4 GR27a — caused by GR26 b)

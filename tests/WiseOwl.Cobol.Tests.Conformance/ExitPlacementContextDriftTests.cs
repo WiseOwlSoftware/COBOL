@@ -55,7 +55,7 @@ public sealed class ExitPlacementContextDriftTests
     // A nested inline PERFORM: the EXIT PERFORM belongs to the INNER one (§2023:14.9.14.4 GR5a) "the most closely
     // preceding, and as yet unterminated, inline PERFORM statement") — either way it is inside one.
     [InlineData("PBEP04", "PERFORM 2 TIMES\n    PERFORM 2 TIMES\n        EXIT PERFORM\n    END-PERFORM\nEND-PERFORM")]
-    // ⛔ EVERY FORMAT-3 ROW BELOW WRITES A BARE `PERFORM` HEAD, AND HAS TO (kb/Work PB431). These rows used to
+    // ⛔ EVERY FORMAT-3 ROW BELOW WRITES A BARE `PERFORM` HEAD, AND HAS TO. These rows used to
     // spell `PERFORM UNTIL W-N > 2 … WHEN EC-SIZE …`, which §2023:14.9.28.2 Format 3 does not print: its head is
     // [ WITH LOCATION ] and nothing else, so an exception-checking PERFORM carries NO loop-control phrase. The
     // until-phrase was incidental scaffolding — these rows measure where EXIT PERFORM and RESUME may be written,

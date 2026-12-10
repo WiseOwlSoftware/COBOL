@@ -47,7 +47,7 @@ internal sealed record NameTableShape(
         "WiseOwl.Cobol.Runtime.CobolNames",
         ["WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolId", "WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName", "WiseOwl.Cobol.Compiler.Binding.NameTables.DataEntryPlace",
             // a repository schema attribute's constructor (a CLR Type and its parameters), keyed by the attribute's CLR simple
-            // name: it carries no symbol and its key is no COBOL name (kb/Work PB6295)
+            // name: it carries no symbol and its key is no COBOL name
             "WiseOwl.Cobol.Compiler.Binding.Model.SchemaConstructor"])
     {
         MadeOnlyByTable = ["WiseOwl.Cobol.Compiler.Binding.NameTables.CobolName", "WiseOwl.Cobol.Compiler.Binding.NameTables.IdentifiedName`1",

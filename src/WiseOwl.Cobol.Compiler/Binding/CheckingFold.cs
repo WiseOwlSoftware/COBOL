@@ -26,7 +26,7 @@ internal static class CheckingFold
             ExternalCheckMask: ExternalMaskAt(turn, divLine),
             // §2023:14.9.4.4 GR3d — folded at the unit's PROCEDURE DIVISION HEADER, never at divLine: the
             // before-Environment-division point is §2023:14.8.4.1's rule for the EC-EXTERNAL conditions ALONE, and §2023:7.3.25.4
-            // GR6 / GR8 scope a TURN to the "procedure division headers that follow" (kb/Work PB1381).
+            // GR6 / GR8 scope a TURN to the "procedure division headers that follow".
             ArgMismatchChecking: turn.EnabledAtHeader("EC-PROGRAM-ARG-MISMATCH", unit.procedureDivision(), int.MaxValue),
             ExternalDescribe: ExternalDescribe(turn),
             OdoReferenceChecking: OdoReferenceChecking(turn),

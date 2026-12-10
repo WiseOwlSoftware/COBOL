@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ <b>ISO §2023:14.9.25.4 GR4's ELEMENTARY-VS-GROUP DECISION — ONE rule over BOTH operands — and its
-/// no-conversion clause</b> (kb/Work PB430). GR4: "Any move in which the sending operand is either a literal or
+/// no-conversion clause</b>. GR4: "Any move in which the sending operand is either a literal or
 /// an elementary item AND the receiving item is an elementary item is an elementary move", and "Any move that is
 /// not an elementary move, and does not reference a variable-length group, is treated exactly as if it were an
 /// alphanumeric to alphanumeric elementary move, except that THERE IS NO CONVERSION OF DATA FROM ONE FORM OF

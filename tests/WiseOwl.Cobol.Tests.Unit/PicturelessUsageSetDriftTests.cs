@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ <see cref="UsageFamilies.IsPictureless"/> AGAINST ITS OWN SOURCE — ISO §2023:13.16.3 SR8, re-read out of
-/// <c>specs/ISO_COBOL_2023.md</c> on every run (kb/Work PB495).
+/// <c>specs/ISO_COBOL_2023.md</c> on every run.
 ///
 /// <para><b>Why the spec and not the compiler.</b> The set drives BOTH arms of the rule — the written-clause
 /// screen in <c>DataBinder.BindEntry</c> and the §2023:13.18.60.4 GR1 inherited screen in

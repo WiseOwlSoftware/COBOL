@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <param name="notFound">The site's citation for the program not located, or null for COBOL-2023's.</param>
 /// <param name="resources">The site's citation for the resources not available, or null for COBOL-2023's.</param>
 /// <param name="recursiveCall">The site's citation for the active program without the RECURSIVE attribute, or null for COBOL-2023's.</param>
-/// <param name="pointerNull">The site's citation for a program-pointer holding NULL, or null for COBOL-2023's (kb/Work PB6782).</param>
+/// <param name="pointerNull">The site's citation for a program-pointer holding NULL, or null for COBOL-2023's.</param>
 internal readonly struct CallSiteRules(string? notFound, string? resources, string? recursiveCall, string? pointerNull = null)
 {
     /// <summary>The rule a CALL whose program cannot be located cites (§2023:14.9.4.4 GR3b by default).</summary>

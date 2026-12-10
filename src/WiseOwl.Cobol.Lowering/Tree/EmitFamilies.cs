@@ -19,7 +19,7 @@ public enum EmitFamilyStatus
     Lowered,
 }
 
-/// <summary>A source file, or one member of one, that a family owns (<see cref="EmitFamilyRow.Sources"/>). A family's ownership is per member (kb/Work PB6954): a file several
+/// <summary>A source file, or one member of one, that a family owns (<see cref="EmitFamilyRow.Sources"/>). A family's ownership is per member: a file several
 /// families share is partitioned by member, and analyzer WOCA0006 judges each raw-text site by the member that holds it (<c>ConvertedFamilyRawTextAnalyzer</c>, whose
 /// <c>Owns</c> is the one statement of what a member source owns; DESIGN-emit-tree.md section 9).</summary>
 /// <param name="File">The path under <c>src/WiseOwl.Cobol.Lowering</c>, with '/' separators.</param>
@@ -185,7 +185,7 @@ public static class EmitFamilies
         S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEmptyEntry"),
     ];
 
-    /// <summary>The members of a file several owners share (kb/Work PB6954) that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
+    /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
     /// a door is (kb/Work PB6906 decision 9: a member that opens the runs of text its unconverted producers write belongs to no family until they convert; <see cref="Doors"/> lists them).</summary>
     private static IEnumerable<FamilySource> M(string file, string type, params string[] members) => members.Select(member => S(file, type + "." + member));
 

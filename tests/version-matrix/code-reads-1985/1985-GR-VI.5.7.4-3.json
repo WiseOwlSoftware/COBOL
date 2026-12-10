@@ -59,5 +59,12 @@
   "evidence": "l1.cob at --std 85 (run refute-1985-106/l1-001): FD with 01 records of 3, 10 and 4 chars (shorter anchor first): MOVE to R2 seen through R1 and R3A/R3B, MOVE to R1 changes only R2's first 3 chars (R2=XYZDEFGHIJ), a second FD's record untouched (Q1=QQQQQQQQQQ); FD EXTERNAL with RECORD IS VARYING ... DEPENDING ON (1985 forms) shares the area among its own 01s (V2=12, V1=ZZ345678) and with another program's differently described 01s of the same external file (SUB W1=ZZ3, V1C=kkk45678); SD with 01s of 2 and 6 chars (SR1=MN, SR2=abOPQR). Read FileControlBinder.FileSection.cs#LinkImplicitRecordArea (called for FD and SD): no edition consult; IsOutOfLineRecord excludes only record kinds absent at 1985. RD exclusion not observable through a data reference. cite.py: OK  §1985:VI.5.7.4 GR3  (5.7.4 General Rules)  the text is in GR3",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsOutOfLineRecord",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsOutOfLineRecord",
+   "digest": "bcec313576bfd2d8f236ae11bf1a46702edf1d2fbf226cd08ad5aa69cb4db497"
+  }
+ ]
 }

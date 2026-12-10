@@ -20,7 +20,7 @@ public sealed class GateLegDriftTests
     public void Arm5_NoDiscoveredCase_CarriesTheRepositoryRoot() =>
         GateLegAudit.AssertNoCaseCarriesTheRoot(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>This assembly's test host is configured for Server GC (kb/Work PB2526).</summary>
+    /// <summary>This assembly's test host is configured for Server GC.</summary>
     [Fact]
     public void ThisTestHost_IsConfiguredForServerGc() =>
         GateLegAudit.AssertTestHostConfiguredForServerGc(typeof(GateLegDriftTests).Assembly);
@@ -30,7 +30,7 @@ public sealed class GateLegDriftTests
     public void ThisTestHost_ChecksTheEmitTree() =>
         GateLegAudit.AssertTestHostChecksTheEmitTree(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>This assembly embeds the weights CI's shards are dealt by (kb/Work PB4329).</summary>
+    /// <summary>This assembly embeds the weights CI's shards are dealt by.</summary>
     [Fact]
     public void ThisAssembly_EmbedsTheShardWeights() =>
         GateLegAudit.AssertEmbedsTheWeights(typeof(GateLegDriftTests).Assembly);

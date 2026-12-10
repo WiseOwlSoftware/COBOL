@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE TRANSFER OF AN ARITHMETIC VALUE INTO A FLOATING-POINT RESULTANT IDENTIFIER (kb/Work PB1196) — the
+/// ⛔ THE ONE TRANSFER OF AN ARITHMETIC VALUE INTO A FLOATING-POINT RESULTANT IDENTIFIER — the
 /// float arm of the arithmetic store, the twin of the fixed-point arm's <c>CobolNum.TryStore</c>/<c>Store</c>.
 /// <para>§2023:14.7.4.3 rules 3–10 speak of "the resultant identifier" with no floating-point exemption, and a binary32
 /// or binary64 resultant cannot represent most values exactly: 0.1 is not a FLOAT-SHORT value, and 16777217 is not
@@ -117,8 +117,8 @@ public static class FloatResultant
     //    arithmetic statement to hang a flag on, compiled when EC-SIZE-TRUNCATION checking is enabled at the
     //    activating statement (§2023:14.7.5 case 3 + no-phrase rule 4; the float twin of CobolNum.StoreOrRaise). Its live
     //    callers are the §2023:14.2.3 GR9/GR10 argument crossings — "a COMPUTE statement without the ROUNDED phrase" into
-    //    a floating-point formal — on the CALL lane (CobolArgAdapt.LandForFormal) and the INVOKE lane
-    //    (kb/Work PB1114). ──
+    //    a floating-point formal — on the CALL lane (CobolArgAdapt.LandForFormal) and the INVOKE lane.
+    //   ──
 
     /// <summary>The raising landing of a binary64 intermediate.</summary>
     [GeneratedCodeCallable]
@@ -162,7 +162,7 @@ public static class FloatResultant
     /// <summary>The unchecked (no-phrase) landing's disposition: the landed value, an overflow included (ISO/IEC 60559's
     /// overflow result for the mode, CONFORMANCE.md DOC-A.1-70), EXCEPT a PROHIBITED value the format cannot represent
     /// exactly, which raises <see cref="CobolSizeError.ProhibitedInexact"/> — §2023:14.7.4.3 GR7 leaves the resultant
-    /// identifier unchanged whether or not checking is enabled (kb/Work PB3990).</summary>
+    /// identifier unchanged whether or not checking is enabled.</summary>
     private static double Unchecked(double landed, Outcome o, CobolRounding mode) =>
         o == Outcome.Rounded && mode == CobolRounding.Prohibited ? throw CobolSizeError.ProhibitedInexact() : landed;
 

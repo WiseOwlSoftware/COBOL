@@ -179,7 +179,7 @@ internal static class SetNodes
         var result = ImmutableArray.CreateBuilder<EmitStmt>();
         if (!toNull && kind != HandleKind.MessageTag && receivers.Count > 1)
         {
-            // The sender is ONE operand outside the printed repetition: evaluated once into a local ahead of every store (kb/Work PB394).
+            // The sender is ONE operand outside the printed repetition: evaluated once into a local ahead of every store.
             var once = b.NewLocal(ctx.SendOnceName(stem), sender.Type);
             result.Add(b.LocalDecl(once, sender));
             foreach (var r in receivers) result.Add(tree.Places.Write(r, b.Load(b.LocalAt(once))));

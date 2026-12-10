@@ -24,7 +24,7 @@ THE RULES (--check):
   4. UNSPLIT    a module whose split has not landed yet (SPLITS: none of the modules its split creates exists) STANDS FOR
                 those modules: its own imports are its split's to check, and an import OF it is allowed wherever an
                 import of the module itself or of any module of its split is. Its split's landing removes the stand-in,
-                and from then on the module is checked like any other (kb/Work PB3731, PB3733, PB3735, PB3737).
+                and from then on the module is checked like any other.
   5. TESTS      an import inside a function named `self_test` or `_self_test` is test code, not a layer: a script's cases
                 move to scripts/selftests/ (section 16.2), which the DAG does not constrain.
   6. PRESENT    a declared module that existed before the restructure (NODES names no step) exists, and a split is
@@ -50,11 +50,11 @@ LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     # (the audits' list first: the verdict's `audit_reasons` and the host both read it; the run store reads the host's lock)
     # (the reuse and generated modules never import each other; the legs are built over the generations; kb/Work PB5411)
     (("gate_audits",), ("gate_verdict", "gate_host"), ("gate_runs",), ("gate_reuse", "gate_generated"), ("gate_legs",), ("gate",)),
-    # scripts/: the lanes' classification, the static reads and the watch built on it, the CLI last (kb/Work PB5398)
+    # scripts/: the lanes' classification, the static reads and the watch built on it, the CLI last
     (("lane_classification",), ("source_reads", "inert_watch"), ("inert_lane",)),
     # the gate decides the change's lane through the classification (`lane_classification.CLASSIFICATION.classify`)
     (("lane_classification",), ("gate_host",), ("gate",)),
-    # the real host waits on its test hosts under the hang watchdog, and the driver words its record (kb/Work PB6487)
+    # the real host waits on its test hosts under the hang watchdog, and the driver words its record
     (("gate_watchdog",), ("gate_host",), ("gate_legs",), ("gate",)),
     # the real host measures a tree without the paths that are never work (`coord.NEVER_WORK`, kb/Work PB5433)
     (("coord",), ("gate_host",)),
@@ -69,7 +69,7 @@ LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     (("review_coverage", "branch_lifecycle", "branch_survey", "prune_worktrees"), ("plan_wave",)),
     # the landing step, its CLI last
     (("coord",), ("landing_verdict",), ("land_checks", "land_tree", "land_evidence", "land_queue"), ("enqueue",)),
-    # the landing lane, its CLI last; the review lane (kb/Work PB3608) is built on its state, its stops and its survey
+    # the landing lane, its CLI last; the review lane is built on its state, its stops and its survey
     (("coord",), ("landing_verdict", "lane_state"), ("conflict_brief", "lane_decide", "lane_watch"), ("lane_status",),
      ("land_lane",), ("review_lane",)),
 )
@@ -330,7 +330,7 @@ def self_test() -> int:
     rc = run_check(REPO)
     _, counts = check(REPO)
     # kb/Work PB4395: until then ScriptLayeringDriftTests, a compiler test, ran --check and held this floor. A net over
-    # nothing is no net: the planner's split (PB3728) put at least its six modules on disk.
+    # nothing is no net: the planner's split put at least its six modules on disk.
     expect(f"--check over this tree, and it checked at least the planner split's six modules ({counts['checked']})",
            rc == 0 and counts["checked"] >= 6, str(counts))
     print(f"=== script_layering self-test: {'FAIL' if fails else 'PASS'} ({len(fails)} failed) ===")

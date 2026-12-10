@@ -79,7 +79,7 @@ public sealed class IdentifierInjectivityTests
     }
 
     /// <summary>The standard class BASE's factory is a runtime type, so the convention and the runtime's class name are
-    /// one contract (kb/Work PB2921): the emitted <c>FACTORY OF BASE</c> type and every BASE-derived factory's base type
+    /// one contract: the emitted <c>FACTORY OF BASE</c> type and every BASE-derived factory's base type
     /// are the name <see cref="NamingConvention.FactoryClassName"/> gives the class-name BASE.</summary>
     [Fact]
     public void TheRuntimeBaseFactory_IsTheConventionsNameForBase()

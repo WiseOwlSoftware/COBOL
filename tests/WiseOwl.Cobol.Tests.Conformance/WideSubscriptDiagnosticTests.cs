@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A SUBSCRIPT (OR OCCURS DEPENDING COUNT) THAT LEFT <c>long</c>'S RANGE IS NAMED BY ITS VALUE (kb/Work PB2695).
+/// ⛔ A SUBSCRIPT (OR OCCURS DEPENDING COUNT) THAT LEFT <c>long</c>'S RANGE IS NAMED BY ITS VALUE.
 /// ISO §2023:8.4.2.3.4 GR2 — "If the value of the subscript is not a positive integer or is less than one or is greater
 /// than the highest permissible occurrence number, the EC-BOUND-SUBSCRIPT exception condition is set to exist" — is
 /// raised whatever the magnitude, and <c>CobolNum.Position</c> SATURATES the occurrence number to <c>long</c> so that

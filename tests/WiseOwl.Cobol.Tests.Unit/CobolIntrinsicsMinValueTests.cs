@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE INT128.MINVALUE MAGNITUDE SITES OF THE EXACT INTRINSIC FAMILY (kb/Work PB2698).
+/// ⛔ THE INT128.MINVALUE MAGNITUDE SITES OF THE EXACT INTRINSIC FAMILY.
 /// <para>A signed 16-byte binary item legally holds −2^127 (DOC-A.1-208), and <c>-Int128.MinValue</c> wraps to
 /// itself, so any "absolute value" written as a negated ternary returns a NEGATIVE number for it. PB2639 and PB2641
 /// made the <c>CobolNum</c>, edit and float-conversion sites total over <see cref="CobolDec.UAbs"/>; this class pins
@@ -95,7 +95,7 @@ public sealed class CobolIntrinsicsMinValueTests
     {
         // 10^34 - 1 is the largest significand the 34-digit cap admits; the SDIDI holds it exactly in either sign, and an
         // unscaled landing at scale 5 (which would leave the Int128 carrier) is the RECEIVER's size condition, never the
-        // function's value (kb/Work PB3839).
+        // function's value.
         Assert.Equal(Int128.Parse(ThirtyFourNines),
             CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, ThirtyFourNines, digitCap: 34).ToUnscaled(0, CobolRounding.Truncation));
         Assert.Equal(-Int128.Parse(ThirtyFourNines),

@@ -63,7 +63,7 @@ internal abstract class ColumnLockProtocol : IColumnLockHost
         catch (NotSupportedException) { return RunUnitFileLock.Outcome.Unavailable; }
     }
 
-    /// <summary>⛔ A REQUEST THAT CANNOT PUBLISH CAN STILL BE REFUSED (kb/Work PB2917, PB3518, PB3632): a holder another run unit
+    /// <summary>⛔ A REQUEST THAT CANNOT PUBLISH CAN STILL BE REFUSED: a holder another run unit
     /// has published and Table 19 refuses this request is a conflict this host SEES, so the request is
     /// <see cref="RunUnitFileLock.Outcome.Refused"/> (§2023:9.1.13.9 GR1 '61', §2023:14.9.27.4 Table 19 <i>Unsuccessful open</i>), and
     /// with none the OPEN has the share mode alone, <see cref="RunUnitFileLock.Outcome.Unavailable"/>: no request is refused for

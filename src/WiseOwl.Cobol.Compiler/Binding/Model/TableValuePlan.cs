@@ -108,7 +108,7 @@ public readonly record struct OccurrenceRun(int First, int Last, int Period)
 /// PHRASES in source order, built ONCE by the binder's <c>ResolveTableValues</c> pass where the complete forest
 /// makes the OCCURS chain knowable.
 ///
-/// <para><b>Why phrases and not an element map (kb/Work PB1722).</b> One phrase can name the whole table — `05 T
+/// <para><b>Why phrases and not an element map.</b> One phrase can name the whole table — `05 T
 /// PIC X OCCURS 10000 VALUE "A" FROM (1 1)` under `03 G OCCURS 10000` is one hundred million elements — so the
 /// plan is O(phrases) and every question is answered from the phrases: <see cref="LiteralAt"/> for one element,
 /// <see cref="TableValueRuns"/> for the runs of occurrences an emitter composes ONCE, and <see cref="RankForm"/>
@@ -119,7 +119,7 @@ public readonly record struct OccurrenceRun(int First, int Last, int Period)
 /// entry's OCCURS chain — no emit context enters it — and the lanes that consume it
 /// (<c>FieldInitializer.FieldInit</c> for the record-struct fields, <c>ImageInitializer.ImageInitOf</c> for the
 /// character-image backings, <c>InitializeBinder.ExpandTableValue</c> for INITIALIZE … TO VALUE) must never
-/// disagree about a table element's value (kb/Work PB505).</para></summary>
+/// disagree about a table element's value.</para></summary>
 public sealed class TableValuePlan
 {
     /// <summary>The subject's OCCURS chain, MOST inclusive first (ISO §2023:13.18.63.3 SR20's order). Never empty —
@@ -254,7 +254,7 @@ public sealed class TableValuePlan
     internal static long SaturatingAdd(long a, long b) => a > long.MaxValue - b ? long.MaxValue : a + b;
 }
 
-/// <summary>⛔ THE RUNS OF OCCURRENCES AN EMITTER COMPOSES ONCE (kb/Work PB1722) — the one answer to "which
+/// <summary>⛔ THE RUNS OF OCCURRENCES AN EMITTER COMPOSES ONCE — the one answer to "which
 /// occurrences of this table level initialize alike", asked by every lane that writes a table's initial content
 /// (the record-struct arrays, the character-image seeds, the dynamic-capacity seed switch). With no table VALUE in
 /// the subtree every occurrence is alike: one run of period 1 (§2023:13.18.63.4 GR9 gives each occurrence the same
@@ -356,7 +356,7 @@ public static class TableValueOdometer
     /// subscript-1 tuple through its subscript-2 tuple (GR14 supplies a missing one) and names exactly the
     /// <see cref="ElementCount"/> elements counted before anything is read. A phrase that names no well-formed run
     /// contributes nothing: the caller has already diagnosed it (SR20/SR21/SR23), and a mis-shaped phrase must not
-    /// silently seed the wrong element. Nothing here is per element (kb/Work PB1722).</summary>
+    /// silently seed the wrong element. Nothing here is per element.</summary>
     public static List<TableValuePhrase> Resolve(IReadOnlyList<TableValueDim> dims, IReadOnlyList<TableValueSpec> specs)
     {
         var phrases = new List<TableValuePhrase>();

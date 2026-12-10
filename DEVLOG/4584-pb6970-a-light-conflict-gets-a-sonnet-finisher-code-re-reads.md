@@ -1,0 +1,4 @@
+## Entry 4584 — 2026-12-09 13:00 PST — PB6970: a light conflict gets a Sonnet finisher; code re-reads run at their agents' own effort
+
+The owner's meter read account 1 at 40 % of its week on day 4, with Opus finishers at 24 % and the Opus re-read pairs at 27 % of a day's usage. The review lane now picks a conflict finisher's model from its conflict: `review_lane.conflict_model` drops the files a tool regenerates (inventory and code-read JSON, architecture edges, the ABI pin, PublicAPI baselines, DEVLOG, kb/Work) from the dry merge's conflicted files and starts the finisher with `--model sonnet` when three or fewer are left; more, or a conflict git cannot list, keeps the role's Opus. The self-test covers the rule and the tick's argv (a mutation to `LIGHT_CONFLICT_MAX = 0` turns it RED). Re-read workflows drop their `effort: 'high'` override and run at the agents' own `medium`. Decision note kb/Work PB6970; DESIGN-orchestrator-loop.md, the conflict finisher.
+

@@ -163,7 +163,7 @@ GLYPH_PIECES = {
     "ö": ("paren", "R", "top"), "÷": ("paren", "R", "ext"), "ø": ("paren", "R", "bot"),
     "ê": (None, None, "ext"),
     # The SAME pieces as Adobe's private-use code points (the Adobe Glyph List names in each comment): a PDF whose
-    # Symbol font maps its glyphs there decodes them so — the 2002 edition does, for every piece (kb/Work PB4813).
+    # Symbol font maps its glyphs there decodes them so — the 2002 edition does, for every piece.
     "\uf8f1": ("brace", "L", "top"), "\uf8f2": ("brace", "L", "mid"), "\uf8f3": ("brace", "L", "bot"),  # braceleft*
     "\uf8fc": ("brace", "R", "top"), "\uf8fd": ("brace", "R", "mid"), "\uf8fe": ("brace", "R", "bot"),  # braceright*
     "\uf8eb": ("paren", "L", "top"), "\uf8ec": ("paren", "L", "ext"), "\uf8ed": ("paren", "L", "bot"),  # parenleft*
@@ -206,7 +206,7 @@ def level_top(own: list[Char], chars: list[Char], y0: float) -> float:
     A word's top is its font's ASCENT above the baseline, and the Symbol face's ascent is the larger: 2002 sets the
     `{`, `}` and `…` of MULTIPLY Format 1's `BY { identifier-2 [ ROUNDED ] } …` (folio 482) 2.0 and 3.4 pt above
     the tops of the words printed level with them (the `…` 1.4 pt raised besides), so the row clustering lifted them
-    onto the line above (PB4813); 2023's ellipsis rises the same way (MULTIPLY Format 1, folio 673). A Symbol word
+    onto the line above; 2023's ellipsis rises the same way (MULTIPLY Format 1, folio 673). A Symbol word
     therefore takes the top of the text-face character whose baseline is nearest its own AT OR BELOW it, within
     BASELINE_TOL: STRING's inner `…` (2023 folio 759) lies 1.7 pt from both `STRING` above it and `DELIMITED` below,
     and is printed level with `DELIMITED`. A delimiter PIECE (GLYPH_PIECES) keeps its own top: a hook or a point

@@ -48,7 +48,7 @@ internal sealed class SortWork : IDisposable
 
     /// <summary>The managed-slot values of the records released with some (<see cref="StoredFrame.Carried"/> indexes
     /// here): a message tag, object reference or pointer has no byte form, so it cannot spill into a run file with its
-    /// record's characters and stays resident, one small array per such record, for the statement's life (kb/Work PB4772).</summary>
+    /// record's characters and stays resident, one small array per such record, for the statement's life.</summary>
     private readonly List<object?[]> _carried = [];
 
     /// <summary>⛔ THE ONE OWNER of every temporary file this statement has created and not yet closed (kb/Work PB3339
@@ -359,7 +359,7 @@ internal sealed class SortWork : IDisposable
 }
 
 /// <summary>One run a <see cref="SortMergeCursor"/> reads: a slice of the in-memory chunk (in an index order, or in
-/// place), or a run file (kb/Work PB3339).</summary>
+/// place), or a run file.</summary>
 internal sealed class SortRun
 {
     private readonly List<StoredFrame>? _records;
@@ -407,7 +407,7 @@ internal sealed class SortRun
     }
 }
 
-/// <summary>⛔ THE ONE MERGE of a SORT/MERGE statement's runs (kb/Work PB3339) — the cascade, the consolidation and the
+/// <summary>⛔ THE ONE MERGE of a SORT/MERGE statement's runs — the cascade, the consolidation and the
 /// return phase all read through it. Each run's head record holds a slot of one <see cref="SortKeyColumns"/>, decoded
 /// once; <see cref="Next"/> takes the lowest head, and a STRICT less-than keeps an equal head from displacing an
 /// earlier run's (§2023:14.9.24.4 GR4a, and §2023:14.9.40.4 GR3 for runs in release order). One run is read straight through,

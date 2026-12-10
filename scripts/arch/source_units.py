@@ -382,7 +382,7 @@ def _enum_entries(toks: list[tuple[str, int]], i: int, end: int, prefix: str,
                   out: list[tuple[str, int, int, bool]]) -> None:
     """Append (name, first line, last line, False) for each entry of the enum body toks[i:end] (`end` is its `}`): an
     entry runs from its first token (an attribute included) through its separating `,`, and is named by its first
-    identifier outside a bracketed group. Each entry is a unit of its own (kb/Work PB6740): two branches that edit
+    identifier outside a bracketed group. Each entry is a unit of its own: two branches that edit
     different entries of one enum (a doc comment here, an entry appended there) merge without conflict, so they must
     not meet; only an edit to the same entry does."""
     while i < end:
@@ -529,7 +529,7 @@ _PS_FUNCTION = re.compile(r"(?i)(?:function|filter)[ \t]+(?:(?:global|script|loc
 
 
 def powershell_units(text: str) -> list[Unit] | None:
-    """A top-level `function`/`filter` (kb/Work PB3797) is a unit named by its name, from its declaration to the closing
+    """A top-level `function`/`filter` is a unit named by its name, from its declaration to the closing
     brace that returns the brace depth to zero, with the comment lines straight above it (its help block: `<# … #>` or
     `#`) as its leading trivia. The reading tracks what a brace may hide in: `#` and `<# … #>` comments, `'…'` and `"…"`
     strings (a doubled quote or a backtick escapes, a string may span lines) and `@'…'@` / `@"…"@` here-strings (closed by

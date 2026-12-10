@@ -3,7 +3,7 @@
 import json
 import sys
 import time
-from detached import kill_tree, pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller (kb/Work PB3536), THE one tree kill (PB4072), THE one liveness probe (PB4008)
+from detached import kill_tree, pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller, THE one tree kill, THE one liveness probe
 from pathlib import Path
 from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, this_platform  # noqa: E402
 from test_population import (GATED_ASSEMBLIES, LINUX_GATE_RESULTS, Population, PopulationError,  # noqa: E402
@@ -80,7 +80,7 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
 
         def audit_commands(self, tooling):
             # The pid is written atomically (a temp file beside the name, then os.replace onto it): QUICK-RED's wait on
-            # the name and this arm's read after the audits stop both see the whole pid (kb/Work PB5131).
+            # the name and this arm's read after the audits stop both see the whole pid.
             slow = ("import pathlib, subprocess, sys; "
                     "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3600)']); "
                     f"t = pathlib.Path({str(self.mark)!r} + '.tmp'); t.write_text(str(p.pid), encoding='utf-8'); "

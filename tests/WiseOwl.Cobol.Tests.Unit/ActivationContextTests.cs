@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION RIDE ON ITS FRAME (kb/Work PB6294). The running activation's selector, edition
+/// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION RIDE ON ITS FRAME. The running activation's selector, edition
 /// answer and the two activator halves are one <see cref="ActivationContext"/> carried by the activation's
 /// <see cref="ModuleStack"/> frame: a boundary pushes it with the frame, a method inherits what it does not install, and the
 /// frame's pop hands back the activator's. These tests pin that record, and the drift test pins that no boundary writes an
@@ -36,7 +36,7 @@ public sealed class ActivationContextTests
         s.Pop();
         Assert.Equal(main, s.Running);
         s.Pop();
-        Assert.Equal(default, s.Running);
+        Assert.Equal(default(ActivationContext) with { IsCobol85 = true }, s.Running);   // the run unit's edition stays (PB6712)
     }
 
     [Fact]
@@ -64,9 +64,28 @@ public sealed class ActivationContextTests
         s.PushMain("MAIN85", recursive: false, new ActivationContext(null, IsCobol85: true, 0, false));
         Assert.True(e.IsCobol85);
         s.Push("SUB23", "SUB23", isNested: false, recursive: false, new ActivationContext(null, IsCobol85: false, 0, false));
-        Assert.False(e.IsCobol85);   // a CALLed element of another edition answers by its own text (kb/Work PB6019)
+        Assert.False(e.IsCobol85);   // a CALLed element of another edition answers by its own text
         s.Pop();
         Assert.True(e.IsCobol85);
+    }
+
+    /// <summary>kb/Work PB6712: the run unit's epilogue (the implicit CLOSE of every open file, §1985:VI.6.24.4 GR2) runs after
+    /// the main frame is popped, outside every activation, so the context there answers by the run unit's edition, its main
+    /// program's: a COBOL-85 run unit cites its own rules to the end, and one whose main is of a later edition does not.</summary>
+    [Theory]
+    [InlineData(true, "§1985:VI.6.24.4 GR2")]
+    [InlineData(false, "ISO §2023:14.6.11 GR2")]
+    public void OutsideEveryActivation_TheRunUnitAnswersByItsMainsEdition(bool mainIsCobol85, string expected)
+    {
+        var s = new ModuleStack();
+        var e = new ExceptionEngine(s);
+        Assert.Equal("ISO §2023:14.6.11 GR2", e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2"));   // before a main activates (a .NET host)
+        s.PushMain("MAIN", recursive: false, new ActivationContext(null, IsCobol85: mainIsCobol85, 0, false));
+        s.Push("SUB", "SUB", isNested: false, recursive: false, new ActivationContext(null, IsCobol85: !mainIsCobol85, 0, false));
+        s.Pop();
+        s.Pop();
+        Assert.Equal(expected, e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2"));
+        Assert.Null(s.Running.Selector);
     }
 
     /// <summary>The writers of the running context in the runtime and the compiler: <c>ModuleStack</c> (its home) and the one

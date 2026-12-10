@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// error by construction. <see cref="SkeletonClasses"/> / <see cref="SkeletonInterfaceData"/> are the unexpanded
 /// PARAMETERIZED definitions' forests (OO deep-dive D12 determination 6): bound for their own rules, never emitted, so
 /// they are deliberately OUTSIDE <see cref="AllBinders"/> (no producing pass runs over them) and are read only by the
-/// edition pass, which gates their data and walks their bound method bodies (kb/Work PB2937).
-/// <para>⛔ <see cref="Texts"/>, NOT <see cref="Tree"/>, IS WHAT A SCREEN OF THE SOURCE TEXT WALKS (kb/Work PB4483). The written tree
+/// edition pass, which gates their data and walks their bound method bodies.
+/// <para>⛔ <see cref="Texts"/>, NOT <see cref="Tree"/>, IS WHAT A SCREEN OF THE SOURCE TEXT WALKS. The written tree
 /// does not hold the text of an expansion of a skeleton read from the repository (it is lexed from the recorded text and parsed
 /// apart, <c>OoExpansion</c>), so a parse-tree screen that walked only <see cref="Tree"/> never asked it: the edition gates of the
 /// parse-tree arm (COBOL0903 for NEXT SENTENCE), the expression-formation, declined-facility and closed-format screens. An expansion in

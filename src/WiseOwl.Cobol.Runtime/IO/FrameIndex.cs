@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// span, O(records) head reads in total — the order of the forward read. The index replaced one offset per record kept
 /// for the life of the OPEN.
 /// <para><b>One walk, one decoder.</b> Every frame is read by <see cref="RecordFraming.ReadStreamFrame"/>, so the index
-/// holds exactly the records a forward READ delivers (kb/Work PB2754). The checkpoints are built FOR FREE by the forward
+/// holds exactly the records a forward READ delivers. The checkpoints are built FOR FREE by the forward
 /// walk the connector already makes (<see cref="Observe"/>), and by one counting walk (<see cref="Extend"/>) for a target
 /// beyond the frames walked so far — OPEN REVERSED's first READ targets the last record of a file nothing has read,
 /// and the same walk measures the REVERSED count.</para>

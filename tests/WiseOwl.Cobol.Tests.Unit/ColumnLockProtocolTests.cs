@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FILE LOCK'S PROTOCOL IS WRITTEN ONCE, OVER A HOST'S PRIMITIVES (kb/Work PB6546). <see cref="ColumnLockProtocol"/> asks a
+/// ⛔ THE FILE LOCK'S PROTOCOL IS WRITTEN ONCE, OVER A HOST'S PRIMITIVES. <see cref="ColumnLockProtocol"/> asks a
 /// host's <see cref="ColumnRequest"/> to publish, then to test the other holders, then to keep or abandon, and maps what each
 /// step answers to the OPEN's outcome — the same for every host, so the rules the Linux, lock-file and Windows hosts each used
 /// to restate are asserted here once, on a scripted request, every arm of the mapping:
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>a request that does not stand gives back exactly what it added, a request that stands gives back nothing of its own
 /// (§2023:14.9.27.4 GR25, "If the execution of the OPEN statement is unsuccessful, the file is not affected");</item>
 /// <item>an exhausted publication is refused by a holder it can see and is otherwise unavailable, an unavailable host is
-/// unavailable without a test, a conflict on the request's own publication is refused (kb/Work PB2917, PB3518, PB3632);</item>
+/// unavailable without a test, a conflict on the request's own publication is refused;</item>
 /// <item>a host failure at any step is <see cref="RunUnitFileLock.Outcome.Unavailable"/>, never an escaping exception.</item>
 /// </list>
 /// The hosts' own drift tests hold each host's primitives to Table 19 with real locks (<see cref="RunUnitFileLockDriftTests"/>,

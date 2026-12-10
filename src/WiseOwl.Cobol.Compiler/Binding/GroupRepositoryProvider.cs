@@ -40,7 +40,7 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
 {
     private readonly List<BoundUnit> _functions = [];
     private readonly List<BoundUnit> _programs = [];
-    private readonly ElementBinders _binders;   // each unit's signature is its binder's linkage facts (kb/Work PB2361)
+    private readonly ElementBinders _binders;   // each unit's signature is its binder's linkage facts
     private readonly FunctionUnitNames _unitNames;   // the group tier's function units by word: the one answer to which carry a word
 
     /// <summary>The group's FUNCTION-ID units (definitions and prototypes — §2023:9.4 puts them in the function namespace)

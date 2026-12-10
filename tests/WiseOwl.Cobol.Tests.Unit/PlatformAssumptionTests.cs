@@ -50,7 +50,7 @@ public sealed class PlatformAssumptionTests : IDisposable
     private readonly string _work = ScratchDirectory.Create("pb4739-");
 
     /// <summary>Where every socket of this class lives, a fresh directory of the socket directory's own shape, because that is the shape the product's budget covers. Never under
-    /// <see cref="_work"/>: a scratch directory's depth depends on the host's user name and process id, and a CI runner's left eight bytes of the limit for a name (kb/Work PB4742).</summary>
+    /// <see cref="_work"/>: a scratch directory's depth depends on the host's user name and process id, and a CI runner's left eight bytes of the limit for a name.</summary>
     private readonly string _sockets = WiseOwl.Cobol.Runtime.Mcs.McsSocketDirectory.Resolve(WiseOwl.Cobol.Runtime.Mcs.McsSocketDirectory.NewRunId()).Path.TrimEnd(Path.DirectorySeparatorChar);
 
     public PlatformAssumptionTests(ITestOutputHelper output)
@@ -307,7 +307,7 @@ public sealed class PlatformAssumptionTests : IDisposable
         var cases = new List<(string Label, string Directory)>();
         if (OperatingSystem.IsWindows())
         {
-            // The directory this host resolves (its temp path, or the fallback when that is too long), and the fallback itself (kb/Work PB4922): a temp path of any length
+            // The directory this host resolves (its temp path, or the fallback when that is too long), and the fallback itself: a temp path of any length
             // leaves the fallback, so the worst-case entry must fit under %ProgramData%\wiseowl-mcs-<u>\<h>\ on every host.
             string programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), user = new('u', 16);
             cases.Add(("this host", WiseOwl.Cobol.Runtime.Mcs.McsSocketDirectory.WindowsDirectory(Path.GetTempPath(), programData, user, hash).Path));

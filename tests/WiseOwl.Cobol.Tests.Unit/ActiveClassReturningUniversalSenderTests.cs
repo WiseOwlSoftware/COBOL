@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN ACTIVE-CLASS RETURNING ITEM DELIVERED THROUGH A UNIVERSAL INVOCATION IS CHECKED AGAINST THE INVOCATION'S DESCRIPTION,
-/// NOT AGAINST THE OBJECT RETURNED (kb/Work PB2985). ISO §2023:14.8.3.3 rule 2 b) 4. describes the sending operand of an
+/// NOT AGAINST THE OBJECT RETURNED. ISO §2023:14.8.3.3 rule 2 b) 4. describes the sending operand of an
 /// ACTIVE-CLASS item's SET by how the method was invoked — "any other object reference": "the sending operand has the same
 /// description as that object reference" — and a universal INVOKE is invoked with a universal reference, so the sender is
 /// universal and §2023:14.9.39.3 SR10 / SR12 / SR14 (closed lists of senders) admit it only into a universal receiving item. Before

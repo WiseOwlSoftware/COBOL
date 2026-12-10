@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <see cref="ReportLinePlacement"/> is the one line-placement arithmetic of a report group (kb/Work PB1003): the run-time
+/// <see cref="ReportLinePlacement"/> is the one line-placement arithmetic of a report group: the run-time
 /// engine (<c>ReportGroupPresentation.FirstLineTarget</c>, <c>SubsequentTarget</c>, <c>ApplyNextGroup</c>) and the binder's
 /// compile-time screens (<c>ReportPageGeometry.MinimumLastLine</c>) both ask it, so this one test pins the rule for both.
 /// Each expected value is the cited rule's, on the page of the PAGE clause <c>PAGE LIMIT 12 HEADING 2 FIRST DETAIL 4
@@ -45,7 +45,7 @@ public sealed class ReportLinePlacementTests
         Assert.Equal(expected, ReportLinePlacement.FirstLine(group, kind, value, value, nextPage, Page, preceding));
 
     /// <summary>§2023:13.18.35.4 GR5c: a report not divided into pages places every relative first line, report heading and
-    /// report footing included, at LINE-COUNTER + integer-2, from zero before the first group (kb/Work PB1247).</summary>
+    /// report footing included, at LINE-COUNTER + integer-2, from zero before the first group.</summary>
     [Theory]
     [InlineData(ReportGroupKind.ReportHeading, null, 1)]
     [InlineData(ReportGroupKind.ReportFooting, 7L, 9)]

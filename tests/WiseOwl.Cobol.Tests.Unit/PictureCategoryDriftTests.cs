@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE TWO CLOSURE PROPERTIES OF <see cref="PictureAnalyzer"/>, MEASURED OVER THE WHOLE FORMAT-1 SYMBOL
-/// ALPHABET RATHER THAN OVER A LIST OF CASES (kb/Work PB535).
+/// ALPHABET RATHER THAN OVER A LIST OF CASES.
 /// <para>Every picture character-string the compiler ACCEPTS shall satisfy both:</para>
 /// <list type="number">
 ///   <item><b>ISO §2023:13.18.40.4 GR3 — it defines a category</b>, and the category the analyzer assigned is the one
@@ -61,7 +61,7 @@ public sealed class PictureCategoryDriftTests
     }
 
     /// <summary>The repeat expansion of a character-string this walk has already ACCEPTED, so ISO §2023:13.18.40.3
-    /// SR6's factor validation (kb/Work PB531) cannot fail here — the assert is the drift guard that says
+    /// SR6's factor validation cannot fail here — the assert is the drift guard that says
     /// so.</summary>
     private static string Expand(string picture)
     {
@@ -179,7 +179,7 @@ public sealed class PictureCategoryDriftTests
             + string.Join(Environment.NewLine, wrong.Take(40)));
     }
 
-    // ── The PICTURE EDITING walk (kb/Work PB3220, PB3219) ────────────────────────────────────────────────────────
+    // ── The PICTURE EDITING walk ────────────────────────────────────────────────────────
     // The two properties above ran with NO EDITING phrase, which is why neither saw that the 'es' widening of GR14
     // read every FOR rule as floating (PIC L999L bound LENGTH 7 for an item that renders 9 characters), nor that
     // SR12 b read a literal period under DECIMAL-POINT IS COMMA. Both are stated here over the ACCEPTED set of a

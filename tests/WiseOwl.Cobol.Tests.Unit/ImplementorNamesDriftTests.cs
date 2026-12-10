@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The implementor system-name table (<see cref="ImplementorNames"/> — ISO §2023:12.3.7.3 SR8, Annex A.1 items
 /// 189/190/191; kb/Work PB862) held against the three things that could drift from it, and the SPECIAL-NAMES entry
-/// shape (kb/Work PB716) held from both sides.
+/// shape held from both sides.
 /// <para>The table is the ONE place the names live; the documentation (docs/CONFORMANCE.md §7) and the COBOL2241
 /// catalog text restate them for a reader and so CAN drift — these tests make a new row that is not documented, or a
 /// documented name that is not a row, RED. The compile probes pin the COMPLEMENT as well as the refusal: every row is
@@ -63,7 +63,7 @@ public sealed class ImplementorNamesDriftTests
 
     /// <summary>⛔ THE DRIFT GATE: the COBOL2241 catalog text names every element of every kind, and each kind's elements are
     /// the facts file's <c>implementorNameElements</c>, which <c>scripts/docchecks/facts.py</c> holds each kind's Annex A.1
-    /// row in docs/CONFORMANCE.md §7 (DOC-A.1-189, -190, -191) to: no compiler test opens a Markdown file (kb/Work PB4453).</summary>
+    /// row in docs/CONFORMANCE.md §7 (DOC-A.1-189, -190, -191) to: no compiler test opens a Markdown file.</summary>
     [Theory]
     [InlineData(SystemNameKind.Device, "DOC-A.1-189")]
     [InlineData(SystemNameKind.Feature, "DOC-A.1-190")]
@@ -150,7 +150,7 @@ public sealed class ImplementorNamesDriftTests
         Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal));
     }
 
-    /// <summary>⛔ ONE WALK FOR MNEMONICS (kb/Work PB454). Every SPECIAL-NAMES mnemonic-name — a switch's for SET as
+    /// <summary>⛔ ONE WALK FOR MNEMONICS. Every SPECIAL-NAMES mnemonic-name — a switch's for SET as
     /// much as a device's or a feature's — is answered by <c>Procedure.MnemonicRegistry</c>, whose value is the
     /// <see cref="ImplementorName"/> row. <c>DataBinder</c> used to keep a second, switch-only mnemonic map built by
     /// a second walk of the same entries, and that walk is where an Option-2 entry entered the switch-NAME itself as

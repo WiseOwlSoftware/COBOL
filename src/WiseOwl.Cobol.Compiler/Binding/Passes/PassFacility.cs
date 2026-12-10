@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
-/// <summary>The facility a bind pass serves (kb/Work PB6817). A pass whose body is a loop over the items, files, reports or
+/// <summary>The facility a bind pass serves. A pass whose body is a loop over the items, files, reports or
 /// communication descriptions that carry one source facility declares that facility, and <see cref="BindPipeline"/> does not
 /// enter it for a unit the facility is absent from: the body would have visited nothing, and entering it costs the JIT of
 /// its whole IL. <see cref="Always"/> is a pass that serves no one facility (its rule holds of every program). A pass is
@@ -42,7 +42,7 @@ public enum PassFacility
     MethodScopedRoots = 1 << 13,
 }
 
-/// <summary>Which <see cref="PassFacility"/> values a unit holds (kb/Work PB6817). The item facts are scanned once, over the
+/// <summary>Which <see cref="PassFacility"/> values a unit holds. The item facts are scanned once, over the
 /// forests the clause passes walk, when the first gated pass asks, which is after ExpandTypes has made every TYPE and SAME AS
 /// copy (a copy's group-ness, and so a group VALUE, exists only once expanded; no later pass adds an item or a clause); the file, report, communication and method-root
 /// facts are O(1) reads of the state as it stands when a pass is about to run.</summary>

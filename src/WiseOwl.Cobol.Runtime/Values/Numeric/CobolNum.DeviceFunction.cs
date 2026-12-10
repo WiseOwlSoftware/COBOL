@@ -59,7 +59,7 @@ public static partial class CobolNum
         return Compose(value.Sign < 0, digits, temporary, commaMode);
     }
 
-    /// <summary>The description of the temporary an EXACT value describes (kb/Work PB4750): the wide value's own digits
+    /// <summary>The description of the temporary an EXACT value describes: the wide value's own digits
     /// under the same rule, on whichever form holds it.</summary>
     internal static NumProfile ReturnedValueProfile(CobolExact value, out string digits, out int storageBytes)
     {

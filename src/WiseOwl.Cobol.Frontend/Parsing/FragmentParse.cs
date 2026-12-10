@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// reference-modifier segment were the others until kb/Work PB2113 and PB2151 made them parse nodes of the main tree,
 /// bound where they were parsed.) Each needs the SAME five steps — lex the text, prime the lexer
 /// for its region, normalize the token stream, parse at an edition, and return null on any syntax error — and
-/// each had its own copy. The first four are now the whole parse's own, <see cref="CobolTokenStream"/> (kb/Work PB2735).
+/// each had its own copy. The first four are now the whole parse's own, <see cref="CobolTokenStream"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -23,13 +23,13 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </para>
 /// <list type="bullet">
 /// <item><b>Subscript / ref-mod</b> — <c>E(ZERO + 1)</c> could not parse, so the D18 route returned null and the
-/// reference ABORTED AT RUN TIME on legal source (PB50). The queue entry blamed a missing arm in
+/// reference ABORTED AT RUN TIME on legal source. The queue entry blamed a missing arm in
 /// the subscript token renderer's switch; PB42 had already widened that switch's <c>default:</c> to route
 /// everything unrenderable here, so the arm was not the cause — this omission was.</item>
 /// <item><b>Keyword-omitted arguments</b> — <c>MIN(ZERO + 5, 2)</c> returned <b>0</b> while
 /// <c>FUNCTION MIN(ZERO + 5, 2)</c> returned 2, because the un-rewritten <c>ZERO</c> ended one argument and
 /// <c>+ 5</c> began another. A SILENT WRONG ANSWER, and §2023:8.4.3.2.3 SR2 makes the two spellings the same reference
-/// (PB54).</item>
+///.</item>
 /// </list>
 /// <para>
 /// ⚠ <paramref name="rewriteZero"/> IS AN EXPLICIT ARGUMENT, NOT A DEFAULT, so a new fragment has to answer the
@@ -51,7 +51,7 @@ public static class FragmentParse
     /// an operand and only the rewrite makes it matchable.</param>
     /// <param name="retypes">The post-lex token decisions of the tree this text came from
     /// (<c>CompilationUnitContext.TokenRetypes</c>) — so the fragment reads every word exactly as the tree does: a
-    /// §2023:8.9 word the program declared where the edition frees it (kb/Work PB655) and a <c>&gt;&gt;COBOL-WORDS</c>
+    /// §2023:8.9 word the program declared where the edition frees it and a <c>&gt;&gt;COBOL-WORDS</c>
     /// synonym or de-reserved word (ISO §2023:7.3.10.4) are the same tokens here as there.</param>
     /// <param name="trailingSeparatorIsError">The fragment is a compiler-directive operand that ends its line (kb/Work
     /// PB5736): the lexer hides a ';' with no space after it (<c>SEMICOLON</c>, so SeparatorRule can see it), and nothing
@@ -81,7 +81,7 @@ public static class FragmentParse
 
     /// <summary>Re-parse an already-LEXED token run through <paramref name="rule"/>, or null on any syntax error —
     /// the entry for a fragment whose SOURCE is a parse-tree slice rather than text: the §2023:12.3.8.4 GR5/GR8
-    /// EXPANSION of a parameterized class or interface (kb/Work PB759), which is the definition's own tokens with
+    /// EXPANSION of a parameterized class or interface, which is the definition's own tokens with
     /// each formal parameter-name replaced by its actual. The tokens were lexed, zero-rewritten and
     /// <c>&gt;&gt;COBOL-WORDS</c>-retyped by the frontend's one pass, so none of those steps repeats here; the
     /// parser still takes <paramref name="words"/> because its TEXT predicates (<c>Word</c>) consult the map.

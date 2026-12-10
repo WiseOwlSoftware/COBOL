@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ordinal set, so a key that is not exactly a row's name (a runtime spelling, a misspelling, a lower-case spelling the
 /// catalog's own lookup would forgive) answers false in silence and drops its function from the SDIDI routing. This holds
 /// every key to its row, and <see cref="KeyOf"/> is the one place a test asks it of a key.
-/// <para>⛔ THE BACKEND'S TABLES KEY ON THE SAME NAME (kb/Work PB2627). The catalog row names no runtime member, so the bound layer's
+/// <para>⛔ THE BACKEND'S TABLES KEY ON THE SAME NAME. The catalog row names no runtime member, so the bound layer's
 /// native-body and selection sets (<c>IntrinsicCarrierRules</c>, moved from <c>FunctionValueLane</c> by kb/Work PB6311, held by <see cref="Sets"/>)
 /// and the Roslyn renderer's function tables (<c>IntrinsicRenderer</c>) and switch arms are
 /// keyed on the function too; <see cref="EveryBackendFunctionKey_IsACatalogFunctionName"/> holds them to the catalog, so a body's
@@ -68,7 +68,7 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
     }
 
     /// <summary>Every function key of the backend's tables, and every string label of a switch on <c>Sig.Name</c> in the renderer
-    /// and the device-text builder, is a catalog function-name spelt as its row spells it (kb/Work PB2627).</summary>
+    /// and the device-text builder, is a catalog function-name spelt as its row spells it.</summary>
     [Fact]
     public void EveryBackendFunctionKey_IsACatalogFunctionName()
     {

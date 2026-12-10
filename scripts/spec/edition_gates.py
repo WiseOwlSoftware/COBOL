@@ -24,7 +24,7 @@ it adds.
 A gate whose cited rules are all KEPT contradicts its chain (the same requirement holds at both editions, yet the gate
 refuses one of them) and is refused; so is a gate that cites no rule of either edition, and one resting on an older rule
 the lineage has not classified yet. A gate whose window lies wholly between two held editions (2002 to 2014 while only
-1985 and 2023 are held) has no edge the lineage spans, and waits for the edition between them (kb/Work PB4813).
+1985 and 2023 are held) has no edge the lineage spans, and waits for the edition between them.
 
 A GATE ON A WORD'S RESERVATION is not a rule's edge. A construct whose every citation names a reserved or context-sensitive
 word list (§2023:8.9, §2023:8.10: `WORD_LISTS`) is a word becoming or ceasing to be reserved, whose edges are the word
@@ -97,7 +97,7 @@ _WORD = re.compile(r"(?<![\w-])[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*[A-Z0-9](?![\w-])")
 #: numbers each format's alternatives, which no note carries yet (the report's lead names it for the registrar).
 FORMAT_ONLY = "the catalog holds the general format as one rule and no SR or GR names this construct (lead R2-1, w20261935 C)"
 #: A construct whose 1985 rules the 1985 mint left without a change record: rows minted open, or parents a split reopened
-#: (kb/Work PB5452). Each closes when kb/Work PB5453 records their change records; the audit refuses the entry then.
+#:. Each closes when kb/Work PB5453 records their change records; the audit refuses the entry then.
 UNCLASSIFIED_AT_MINT = ("its 1985 rules were minted open or reopened by the 1985 mint and have no change record yet "
                         "(kb/Work PB5452; recorded by PB5453)")
 HELD_OPEN: dict[str, str] = {f"constructs/{c}": FORMAT_ONLY for c in (
@@ -106,14 +106,14 @@ HELD_OPEN: dict[str, str] = {f"constructs/{c}": FORMAT_ONLY for c in (
     "computer-name-optional-2002",                           # §2023:12.3.6.2
     "relative-key-clause-alone-2002",                        # §2023:12.4.5.13.2, a clause of its own
     "file-organization-record-sequential-2023",              # the RECORD word; §2023:12.4.5.10.3 GR3 is KEPT
-    "initialize-replacing-category-set-2002",                # the choice indicators of §2023:14.9.20.2 (kb/Work PB5180)
+    "initialize-replacing-category-set-2002",                # the choice indicators of §2023:14.9.20.2
     "inline-perform-after-2002",                             # §2023:14.9.28.2 Format 2
     "set-condition-repeated-2002",                           # §2023:14.9.39.2
     "use-without-procedure-2002", "use-without-after-2002",  # optional words of §2023:14.9.49.2
-    "file-control-entry-optional-2002",                      # the brackets of §2023:12.4.2 and §2023:12.4.4.2 (kb/Work PB5167)
-    "rewrite-record-word-2002",                              # the optional word RECORD of §2023:14.9.35.2 (kb/Work PB5159)
-    "report-code-is-2002",                                   # the optional word IS of §2023:13.18.12.2 (kb/Work PB5242)
-    "write-lock-phrases-before-end-of-page-2014",            # the place of the lock pair in §2023:14.9.51.2 Format 1 (kb/Work PB5620)
+    "file-control-entry-optional-2002",                      # the brackets of §2023:12.4.2 and §2023:12.4.4.2
+    "rewrite-record-word-2002",                              # the optional word RECORD of §2023:14.9.35.2
+    "report-code-is-2002",                                   # the optional word IS of §2023:13.18.12.2
+    "write-lock-phrases-before-end-of-page-2014",            # the place of the lock pair in §2023:14.9.51.2 Format 1
 )} | {f"constructs/{c}": UNCLASSIFIED_AT_MINT for c in (
     "fixed-form-word-continuation-removed-2023",             # §1985:IV.7.2.2's four paragraph rows, minted open
     "segment-numbers-removed-2002",                          # §1985:XVI.3.3.2-2, -3.3-2, -3.4-2, XVI.1.4.3-3, reopened
@@ -276,7 +276,7 @@ def edge_findings(g: Gate, p: Pair, schema: Schema) -> tuple[list[Finding], str 
 
 
 def empty_window(g: Gate, pairs: Iterable[Pair]) -> tuple[list[Finding], str | None]:
-    """AN EMPTY WINDOW (kb/Work PB5036): `introducedIn` equal to `removedIn` (`remarks-removed-85`, [1985, 1985)) claims
+    """AN EMPTY WINDOW: `introducedIn` equal to `removedIn` (`remarks-removed-85`, [1985, 1985)) claims
     the construct is in NO edition, so no pair of held editions spans an edge of it (`edge_findings`) and its claim is
     proven against the held editions' own text instead: its citations must name at least one rule of a held edition (the
     text it says the construct is absent from: "absent from the X3.23-1985 Identification Division general format

@@ -33,7 +33,7 @@ internal static class UnrepeatedElements
     /// COBOL-85 figure the 2023 text does not carry, kb/Work PB2532).</param>
     /// <param name="orderFree">Whether a rule of the format lets its elements be written in any order (§2023:13.14.3 SR2);
     /// false where the figure's printed sequence binds (§2023:5.2.1 — the OPTIONS paragraph, the CONFIGURATION SECTION),
-    /// so the message never grants an order licence the format does not (kb/Work PB1508).</param>
+    /// so the message never grants an order licence the format does not.</param>
     public static void AtMostOnce(EditionContext edition, int count, string where, string element, string format,
         bool orderFree = true)
     {

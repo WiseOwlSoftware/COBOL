@@ -47,7 +47,7 @@ public static class AssemblyPackager
     /// <summary>The directory of the compiler's deployment that holds the framework's reference assemblies.</summary>
     internal const string ReferenceAssemblyDirectoryName = "reference-assemblies";
 
-    /// <summary>The framework REFERENCE assemblies a generated program is compiled against (kb/Work PB4047): the
+    /// <summary>The framework REFERENCE assemblies a generated program is compiled against: the
     /// Microsoft.NETCore.App targeting pack the compiler was built against, which its build lays beside it at
     /// <c>reference-assemblies/</c> (WiseOwl.Cobol.Compiler.csproj). An emitted assembly therefore references
     /// <c>System.Runtime</c> and the other reference identities, as an assembly an ordinary MSBuild project builds
@@ -100,7 +100,7 @@ public static class AssemblyPackager
     }
 
     /// <summary>Put <see cref="RuntimePath"/> next to the compiled program at <paramref name="outputDllPath"/>, as
-    /// <c>WiseOwl.Cobol.Runtime.dll</c>, so it resolves at run time (kb/Work PB6825), and return its path (null when the
+    /// <c>WiseOwl.Cobol.Runtime.dll</c>, so it resolves at run time, and return its path (null when the
     /// program's directory is the compiler's own). A file already there that IS this runtime (<see cref="IsDeployed"/>) is
     /// left alone, writing nothing; any other is replaced by a COPY of the compiler's image, renamed over it.
     /// <para>⛔ Never a hard link (review pb6823-perf R1-2): a link shares its bytes with the compiler's own image, so any

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE VARIABLE-LENGTH ACTIVATION-BOUNDARY DRIFT LOCK (kb/Work PB204).
+/// ⛔ THE VARIABLE-LENGTH ACTIVATION-BOUNDARY DRIFT LOCK.
 /// <para>ISO §2023:14.8.2.2 and §2023:14.8.3.2 ADMIT a variable-length group across a Format-2 CALL / CALL RETURNING /
 /// INVOKE boundary "subject to compatibility as described in 8.5.1.12". What made that admission a rejection
 /// for years was not a missing rule text but a PREDICATE: every boundary screen and emit guard asked
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>THE BOUNDARY SCREENS ASK THE BOUNDARY PREDICATE. The two sites that decide whether a group crossing is
 /// admitted (<c>ActivationDescriptions.Of</c>'s group arms, which describe a group by both halves of the predicate,
 /// and <c>CallEmitter.ArgText</c>'s stage guard) must ask it, and no <c>DataItem</c> comparator beside the relation
-/// may screen a group again (kb/Work PB3101). Reverting either one to <c>IsImageCapable</c> restores
+/// may screen a group again. Reverting either one to <c>IsImageCapable</c> restores
 /// the defect with no test failing anywhere else — the goldens would still pass, because a REJECTION at bind
 /// looks like any other diagnostic to a corpus runner that never compiles the program.</item>
 /// </list>
@@ -63,7 +63,7 @@ public sealed class VariableLengthBoundaryDriftTests
         Assert.Equal(["Binding/Model/DataItem.cs"], definitions);
     }
 
-    /// <summary>⛔ THE ONE-WAY TWIN (kb/Work PB3358). A variable-length group holding a class pointer/object leaf
+    /// <summary>⛔ THE ONE-WAY TWIN. A variable-length group holding a class pointer/object leaf
     /// has the §2023:14.9.11.4 GR7 DISPLAY format (A.1 item 57) but no §2023:8.5.1.12 carrier, because the carrier's receiving
     /// side stores components back and the leaf's placeholder has no inverse. That is
     /// <c>CurrentExtentTransferImageCapable</c>: defined once, beside <c>CurrentExtentImageCapable</c>, over the SAME
@@ -103,7 +103,7 @@ public sealed class VariableLengthBoundaryDriftTests
 
         // The emitters that send a variable-length group's CHARACTERS out - DISPLAY, a function's string argument, the
         // digit decode of a group in a numeric position - read the group through the ONE reader, PlaceRenderer.VarGroupOperandImage,
-        // which asks the transfer capability (kb/Work PB3358, PB3424): no consumer spells its own copy of that gate.
+        // which asks the transfer capability: no consumer spells its own copy of that gate.
         string reader = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         Match body = Regex.Match(reader, @"string\? VarGroupOperandImage\(.*?\n\s*: null;", RegexOptions.Singleline);
         Assert.True(body.Success && CodeOccurrences(body.Value, "CurrentExtentTransferImageCapable") > 0,
@@ -119,7 +119,7 @@ public sealed class VariableLengthBoundaryDriftTests
                 $"{consumer[^1]} must read a variable-length group's characters through PlaceRenderer.VarGroupOperandImage (kb/Work PB3424).");
         }
         string display = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "AcceptDisplayEmitter.cs"));
-        // DISPLAY asks DisplayDeviceText.Of (kb/Work PB3505), whose every operand other than a fixed-point numeric
+        // DISPLAY asks DisplayDeviceText.Of, whose every operand other than a fixed-point numeric
         // item - a group among them - is OperandText.AsTransferString's.
         string device = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Emit", "DisplayDeviceText.cs"));
         Assert.True(CodeOccurrences(display, "DisplayDeviceText.Of(") > 0 && CodeOccurrences(display, "CurrentExtentTransferImageCapable") == 0

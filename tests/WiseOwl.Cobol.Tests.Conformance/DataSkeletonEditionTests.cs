@@ -42,7 +42,7 @@ public sealed class DataSkeletonEditionTests
     /// <para>The last member to leave was the national FORM of ISO §2023:13.18.60.3 SR12 — "An elementary data item
     /// with usage national shall be described with a picture character-string that describes a boolean,
     /// national, national-edited, numeric, or numeric-edited data item" — whose numeric, numeric-edited and
-    /// boolean shapes were refused BY NAME as a "Phase 4a residue" (kb/Work PB646). A GREEN theory row asserted
+    /// boolean shapes were refused BY NAME as a "Phase 4a residue". A GREEN theory row asserted
     /// that refusal, which is how a staged loud reads as a decision
     /// (<c>feedback_green_test_can_hold_a_gap_open</c>); the shapes are asserted to WORK here and in
     /// <c>NationalBooleanDataTests.LiveNationalFormShape_CompilesAtNationalBearingEditions</c>.</para></summary>

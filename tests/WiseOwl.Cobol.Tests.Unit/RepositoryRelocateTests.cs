@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6618 — the provider's re-locate (PB6296): a located repository file replaced before the provider reads it a
+/// kb/Work PB6618 — the provider's re-locate: a located repository file replaced before the provider reads it a
 /// second time is located again, and a replacement that no longer carries the unit is reported as the REPLACED file it is
 /// (REPO-3, COBOL5964), never as a malformed record (REPO-4, COBOL5965). Each test replaces the file between the locator's
 /// read and the provider's <c>Load</c>, as a concurrent build would (DESIGN-external-repository §7.4, §7.5).

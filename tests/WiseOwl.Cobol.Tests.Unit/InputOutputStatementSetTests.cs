@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EACH EDITION'S SET OF INPUT-OUTPUT STATEMENTS IS ITS OWN TEXT'S (kb/Work PB6032). <see cref="InputOutputStatementSet"/> holds one
+/// ⛔ EACH EDITION'S SET OF INPUT-OUTPUT STATEMENTS IS ITS OWN TEXT'S. <see cref="InputOutputStatementSet"/> holds one
 /// value per edition and <see cref="InputOutputStatementForms"/> is the one classification of a statement against it. Two guards:
 /// <list type="number">
 /// <item>The DRIFT guard re-reads each edition's sentence from its transcription on every run and requires the edition's value to be

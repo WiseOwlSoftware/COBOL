@@ -76,7 +76,7 @@ public sealed class TurnState
     public static TurnState Build(IReadOnlyList<TurnEvent>? events, EditionContext edition)
     {
         if (events is null || events.Count == 0) return Empty;
-        var timeline = DirectiveTimeline<TurnEvent>.Of(events);   // the PUSH/POP history (kb/Work PB941)
+        var timeline = DirectiveTimeline<TurnEvent>.Of(events);   // the PUSH/POP history
         var s = new TurnState();
         for (int k = 0; k < timeline.Count; k++)
         {
@@ -178,7 +178,7 @@ public sealed class TurnState
         Fold(level3, file, statementLine) is { On: true };
 
     /// <summary>⛔ THE ACTIVATED ELEMENT'S HALF OF AN "ENABLED IN BOTH" GATE — asked at its PROCEDURE DIVISION HEADER
-    /// (kb/Work PB1381). The parameter-conformance conditions §2023:14.9.4.4 GR3d (EC-PROGRAM-ARG-MISMATCH) and
+    ///. The parameter-conformance conditions §2023:14.9.4.4 GR3d (EC-PROGRAM-ARG-MISMATCH) and
     /// §2023:14.9.23.4 GR7c (EC-OO-UNIVERSAL) are set "if checking for it is enabled in both the activated program
     /// [method] and activating runtime element", and a TURN reaches the activated side through its header: §2023:7.3.25.4
     /// GR6 / GR8 enable or disable checking "for the procedure division statements and procedure division headers
@@ -201,7 +201,7 @@ public sealed class TurnState
         {
             // Events are in line order; GR5 — a directive governs SUCCEEDING statements only. A synthetic
             // Inclusive event (the GR14 implicit enable / handler floor) also governs a statement starting
-            // ON its own line — see the Ev remark (kb/Work R14). A POP-revoked event is skipped (kb/Work PB941).
+            // ON its own line — see the Ev remark (kb/Work R14). A POP-revoked event is skipped.
             if (e.After(statementLine)) break;
             if (e.RevokedFor(statementLine) || !NameMatches(e.Ec, level3)) continue;
             if (!e.AppliesTo(file)) continue;   // a file-scoped event applies only to that file (GR6/GR8)
@@ -213,7 +213,7 @@ public sealed class TurnState
     /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/>?
     /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/> — the
     /// RUNTIME fold (<see cref="EcCheckingProfile"/>, which answers the same question about a name chosen at
-    /// run time) walks the identical rule, and a second copy here is how the two would drift (kb/Work PB408).
+    /// run time) walks the identical rule, and a second copy here is how the two would drift.
     /// </summary>
     private static bool NameMatches(string evName, string level3) =>
         ExceptionCatalog.DirectiveCovers(evName, level3);
@@ -233,7 +233,7 @@ public sealed class TurnState
         foreach (var e in _events)
         {
             if (e.After(statementLine)) break;
-            if (e.File is not null || e.Identified is not null || e.RevokedFor(statementLine)) continue;   // a POP-revoked event is gone (PB941)
+            if (e.File is not null || e.Identified is not null || e.RevokedFor(statementLine)) continue;   // a POP-revoked event is gone
             // Only the LAST event naming a given exception-name can ever be a query's last match, so an earlier
             // one with the same name is dead weight in the emitted literal. Dropping it preserves the fold
             // exactly (the relative order of the surviving, differently-named events is untouched) and bounds

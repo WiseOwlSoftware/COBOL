@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DEFAULT CHANNEL AND A SENTENCE'S EXTENT ARE READ IN ONE PLACE, <see cref="TokenSpan"/> (kb/Work PB6241). Nine
+/// ⛔ THE DEFAULT CHANNEL AND A SENTENCE'S EXTENT ARE READ IN ONE PLACE, <see cref="TokenSpan"/>. Nine
 /// hand walks of the parse layer had three notions of where a sentence ends (before its period, through it, at a period on
 /// any channel); this pins the one reader and its answers.
 /// </summary>

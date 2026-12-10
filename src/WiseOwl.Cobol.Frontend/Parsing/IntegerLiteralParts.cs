@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE READER of an <c>integer-n</c> literal's parts (kb/Work PB6021). The <c>integerLiteral</c> rule parses a sign
+/// <summary>⛔ THE READER of an <c>integer-n</c> literal's parts. The <c>integerLiteral</c> rule parses a sign
 /// written as the literal's leftmost character only so that the one integer-n screen (<c>Validation/IntegerOperandPass</c>)
 /// refuses it by its rule, §2023:5.5 SR1 / §1985:III.2 p142. An extension, not a partial of the generated context, so the
 /// context stays the generated type the architecture census records.</summary>

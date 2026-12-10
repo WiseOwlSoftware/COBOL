@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ BELOW COBOL-2002 A COPY STATEMENT'S TEXT-NAME AND LIBRARY-NAME ARE USER-DEFINED WORDS OF THE PROGRAM (kb/Work PB5482).
+/// ⛔ BELOW COBOL-2002 A COPY STATEMENT'S TEXT-NAME AND LIBRARY-NAME ARE USER-DEFINED WORDS OF THE PROGRAM.
 /// §1985:IV.4.2.2.1.1: "All user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these
 /// disjoint sets", and library-names and text-names are two of the sets, "Within a given source program, but excluding any
 /// contained program". §2002:F.2 (item 135) lifts it: "Text-names and library-names are now system-names, instead of

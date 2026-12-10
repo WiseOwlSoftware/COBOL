@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GENERATED PARSER'S PREDICATED DECISIONS HAVE A CEILING (kb/Work PB6811). ANTLR's LL(1) analysis gives up on a decision
+/// ⛔ THE GENERATED PARSER'S PREDICATED DECISIONS HAVE A CEILING. ANTLR's LL(1) analysis gives up on a decision
 /// as soon as an alternative's lookahead reaches a semantic predicate at its left edge (<c>LL1Analyzer.HIT_PRED</c>), and the
 /// decision is then adaptive: every parse of it runs the full prediction machine. A predicate on the alternatives of a rule many
 /// decisions reach (<c>cobolWord</c> carried one on each of its 68) made about a quarter of the parser's decisions adaptive, a third

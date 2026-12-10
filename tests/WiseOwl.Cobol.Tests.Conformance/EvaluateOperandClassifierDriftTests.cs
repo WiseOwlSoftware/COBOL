@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>EVALUATE W-ON WHEN TRUE</c> was refused as "an identifier … TRUE or FALSE" while
 /// <c>EVALUATE TRUE WHEN W-ON</c> — the same name, the transposed cell — compiled and ran, and the level-88
 /// spelling of the subject worked too, which is what proved it a classifier hole rather than a Table-15 fact
-/// (kb/Work PB400).</para>
+///.</para>
 ///
 /// <para>Each row below is ONE source shape that §2023:14.9.13.4 GR3e gives a truth value, written into BOTH
 /// positions of the same program. The assertion is not "it compiles": it is that the two positions AGREE, and

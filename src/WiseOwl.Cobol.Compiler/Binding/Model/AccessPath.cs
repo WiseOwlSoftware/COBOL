@@ -41,7 +41,7 @@ public closed record AccessSegment
 /// (<see cref="RootFieldSegment"/>) or a local of the generated method named by its identity
 /// (<see cref="LocalRootSegment"/>). The two kinds
 /// share what a root carries whichever storage it names: <paramref name="Guard"/> is non-null when the root is a FORMAL
-/// PARAMETER's storage whose reference can raise its *-ARG-OMITTED condition (kb/Work PB971), and the backend then
+/// PARAMETER's storage whose reference can raise its *-ARG-OMITTED condition, and the backend then
 /// renders the root through the runtime guard. A path step that asks "is this a root" asks this type, so a third kind of
 /// root (kb/Work PB4380 added the second's three residual producers) is answered everywhere at once.</summary>
 public closed record RootSegment : AccessSegment
@@ -54,9 +54,9 @@ public closed record RootSegment : AccessSegment
 
 /// <summary>A root named by an allocated CLR name (DESIGN-backend-abstraction §1.1): a static or instance MEMBER of the
 /// program class — a data item's storage, a Tier-B class's backing or cell, a program's formal carrier.
-/// <paramref name="MemberClrName"/> is never an access expression (kb/Work PB4320) and never the name of a local of the
+/// <paramref name="MemberClrName"/> is never an access expression and never the name of a local of the
 /// generated method: a statement's local, a method's carrier and a METHOD's data root or Tier-B backing are each a
-/// <see cref="LocalRootSegment"/> (kb/Work PB4321, PB4380, PB4416).
+/// <see cref="LocalRootSegment"/>.
 /// A containing program's member is the contained program's own by a GLOBAL bridge of the same name
 /// (<see cref="CallBridge"/>, which carries the <see cref="ContainerAnchor"/> that says how the program reaches it), so a
 /// root never names which program holds it.</summary>
@@ -109,7 +109,7 @@ public sealed record CellBackingSegment : AccessSegment
 /// <summary>⛔ HOW A CONTAINED PROGRAM REACHES A MEMBER OF A CONTAINING PROGRAM. ISO §2023:13.18.27.4 GR2: "A statement in a
 /// program contained directly or indirectly within a program that describes a global name may reference that name
 /// without describing it again" — the storage stays the container's. Decided once per member by
-/// <c>BoundUnit.AnchorOf</c> (kb/Work PB1133) and carried as structure on a GLOBAL bridge
+/// <c>BoundUnit.AnchorOf</c> and carried as structure on a GLOBAL bridge
 /// (<c>CallBridge</c>), so no model string holds the access text (kb/Work PB4320; DESIGN-backend-abstraction §1.3
 /// L7); each backend spells it.</summary>
 public closed record ContainerAnchor
@@ -195,7 +195,7 @@ public sealed record FixedTableSegment : AccessSegment
     public FixedTableSegment(Position oneBasedIndex, DataItem item, OdoReferenceCheck? odo = null) : this(oneBasedIndex, StorageType.OfElement(item), odo) { }
 }
 
-/// <summary>⛔ §2023:13.18.38.4 GR7 AT AN ELEMENT REFERENCE (kb/Work PB1268): "At the time the subject of entry is
+/// <summary>⛔ §2023:13.18.38.4 GR7 AT AN ELEMENT REFERENCE: "At the time the subject of entry is
 /// referenced or any data item subordinate or superordinate to the subject of entry is referenced, the value of the
 /// data item referenced by data-name-1 shall fall within the bounds from integer-1 through integer-2. If the value of
 /// the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist."

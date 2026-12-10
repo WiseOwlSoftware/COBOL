@@ -26,7 +26,7 @@ its CODE:
   - a grammar (`.g4`) file: a whole word of its text with `//` and `/* */` comments removed;
   - any other file: a whole word of its text.
 
-A MOVE IS ASKED SEPARATELY (kb/Work PB6212). `symbol_resolves` accepts a mention, a call site included, because a row may cite
+A MOVE IS ASKED SEPARATELY. `symbol_resolves` accepts a mention, a call site included, because a row may cite
 the file that USES a name or the string literal that anchors it; so it cannot say that a member left the file whose caller stayed.
 `Tree.symbol_declared` is the declaration question and `location_moved` the change's: the landing refuses a read whose entry
 the base DECLARES and the head only mentions.
@@ -791,7 +791,7 @@ class CSharpSymbols:
         are no token, so they cannot change it. Nor can an ACCESSIBILITY modifier (`ACCESS`: public, private, protected and
         internal, reserved words that stand nowhere else): a member moved out of the type it was private to must widen its
         access to be called from the type it left, and access does not change what the member computes, which is what the read
-        judged (kb/Work PB6669). Nothing else can. None when the file declares no such name."""
+        judged. Nothing else can. None when the file declares no such name."""
         spans = self._outermost(symbol)
         if not spans:
             return None
@@ -815,7 +815,7 @@ def csharp_symbols(src: str) -> CSharpSymbols:
                          {k: frozenset(v) for k, v in d.spans.items()}, frozenset(d.parameter_names))
 
 
-# -- a grammar rule's text (kb/Work PB6683) -------------------------------------------------------------------------------------
+# -- a grammar rule's text -------------------------------------------------------------------------------------
 
 def grammar_rule_digest(text: str, rule: str) -> str | None:
     """The SHA-256 of the tokens of the rule `rule` a grammar file's `text` declares (`grammar_source.rule_tokens`: comments
@@ -889,7 +889,7 @@ class Tree:
         return whole_word(symbol).search(declared.code) is not None
 
     def symbol_declared(self, path: str, symbol: str) -> bool:
-        """Is `symbol` DECLARED in `path` (kb/Work PB6212)? `symbol_resolves` accepts any mention in a C# file's code, a call
+        """Is `symbol` DECLARED in `path`? `symbol_resolves` accepts any mention in a C# file's code, a call
         site included, because an inventory row may cite the file that USES a name or the string literal that anchors it; so
         a member that moved while its caller stayed behind still resolves in the file it left. A C# file DECLARES a simple or a
         dotted name when it is a suffix of a declared scope path (`CSharpSymbols.paths`). Any other file has no declaration
@@ -919,7 +919,7 @@ class Tree:
     def equal_members(self, path: str, digest: str) -> list[str]:
         """Every location `path#Symbol` in `path` whose member text digests to `digest`: in a C# file each declared dotted
         path, named by its shortest suffix that digests so (the simple name unless another declaration shares it); in a grammar
-        file each rule it declares once (kb/Work PB6683)."""
+        file each rule it declares once."""
         suffix = pathlib.PurePosixPath(path).suffix.lower()
         if suffix == ".g4" and self.text(path) is not None:
             return [f"{path}#{name}" for name, d in sorted(self.rule_digests(path).items()) if d == digest]
@@ -982,7 +982,7 @@ class PinnedTree(Tree):
         return _decode(data)
 
     def _died(self, spec: str) -> git_batch.GitError:
-        """The error of a `git cat-file` that stopped answering (kb/Work PB6776): an unanswered read is never "no such file".
+        """The error of a `git cat-file` that stopped answering: an unanswered read is never "no such file".
         In a partial clone it fetches an absent blob by itself, and a failed fetch ends it; git's own message is on stderr."""
         assert self._proc is not None
         if self._proc.stdin is not None:
@@ -1049,8 +1049,8 @@ class PinnedTrees:
         return self._trees[pin]
 
     def read_ahead(self, wanted: Iterable[tuple[str, str]]) -> None:
-        """Read every `(pin, path)` a caller is about to ask for, the blobs of all the pins in ONE `git_batch.blobs`
-        (kb/Work PB6776). CI checks out a `filter: blob:none` partial clone, and a `PinnedTree` read fetches each absent
+        """Read every `(pin, path)` a caller is about to ask for, the blobs of all the pins in ONE `git_batch.blobs`.
+       CI checks out a `filter: blob:none` partial clone, and a `PinnedTree` read fetches each absent
         blob by itself, one round trip per blob: the ledger's re-read plan read 608 blobs that way, and one failed fetch
         ended the reader mid-audit (merge-group run 47489961478). Read ahead, the absent blobs come in one request
         (`git_batch.fetch_missing`) and the reads after it touch no network. A pin that is no commit is left to the
@@ -1091,7 +1091,7 @@ def location_problem(location: str, tree: Tree, pattern: re.Pattern[str], kinds:
 
 
 def location_moved(location: str, head: Tree, base: Tree, pattern: re.Pattern[str], kinds: frozenset[str]) -> str | None:
-    """Why the change from `base` to `head` MOVED the code `location` names, or None (kb/Work PB6056, PB6212). The code moved
+    """Why the change from `base` to `head` MOVED the code `location` names, or None. The code moved
     when the entry resolved in `base` and does not resolve in `head`, or when `base` DECLARES the symbol in that file and
     `head` only mentions it there (`Tree.symbol_declared`): the member moved to another file and the file it left still calls it,
     which the resolving predicate alone reads as unmoved (PB2314 moved `BindSetCondition` out of `SetBinder.cs`, whose call

@@ -50,7 +50,7 @@ public sealed record BoundInspectConvert(BoundOperand From, BoundOperand To, Bou
 /// format 3 (<c>DialectBehavior.InspectFormat3LengthIdentifiedOnce</c>, kb/Work PB5119): the REPLACING half reads the length
 /// at its own start, after the TALLYING half's counters were stored; from 2002 the binder pins the length instead.
 /// <para>
-/// ⛔ <see cref="Target"/> IS AN OPERAND, NOT A <c>Place</c> (PB10) — because identifier-1 admits a
+/// ⛔ <see cref="Target"/> IS AN OPERAND, NOT A <c>Place</c> — because identifier-1 admits a
 /// FUNCTION-IDENTIFIER in Format 1. §2023:8.4.3.1.2 Format 1 makes a function-identifier an identifier, and
 /// §2023:8.4.3.2.3 SR1 excludes it only from a RECEIVING operand; §2023:14.9.22.4 GR1/GR7/GR20 make identifier-1 sending
 /// in Format 1 and receiving in Formats 2/3/4. <b>The invariant that keeps this sound is exactly the emitter's

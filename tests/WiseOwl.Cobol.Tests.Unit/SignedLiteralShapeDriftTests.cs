@@ -41,7 +41,7 @@ public sealed class SignedLiteralShapeDriftTests
                 + "false-arity failure). Add the twin, with its OnSignedLiteral action, beside FN_SIGNED_DECIMALLIT.");
     }
 
-    /// <summary>⛔ THE SHAPES THE PARSER ASSEMBLES HAVE A LEXER BODY TOO (kb/Work PB2506). The DECIMAL-POINT IS COMMA
+    /// <summary>⛔ THE SHAPES THE PARSER ASSEMBLES HAVE A LEXER BODY TOO. The DECIMAL-POINT IS COMMA
     /// fixed-point literal has no unsigned token: <c>numericLiteralCore</c> assembles it from contiguous
     /// <c>INTEGERLIT COMMA INTEGERLIT</c> / <c>COMMA INTEGERLIT</c>. Its signed form cannot be assembled the same way,
     /// because in a list region the sign and the integer part are already a <c>SIGNED_INTEGERLIT</c> — and with no
@@ -77,7 +77,7 @@ public sealed class SignedLiteralShapeDriftTests
         }
     }
 
-    /// <summary>⛔ A FLOATING-POINT SIGNIFICAND IS A FIXED-POINT LITERAL, SPELLED ONCE (kb/Work PB2729). §2023:8.3.3.3.3 SR1 forms
+    /// <summary>⛔ A FLOATING-POINT SIGNIFICAND IS A FIXED-POINT LITERAL, SPELLED ONCE. §2023:8.3.3.3.3 SR1 forms
     /// the floating-point literal "from two fixed-point numeric literals separated by the letter 'E'", and §2023:8.3.3.3.2 SR3
     /// keeps a fixed-point literal's decimal point off its rightmost character. FLOAT_BODY used to spell its own wider
     /// significand (<c>[0-9]+ '.' [0-9]*</c>) beside DEC_BODY, so <c>VALUE 3.E2</c> reached the backend as C#

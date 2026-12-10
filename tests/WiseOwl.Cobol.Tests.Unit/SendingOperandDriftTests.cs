@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SENDING OPERAND <c>{identifier-n | literal-n}</c> IS WRITTEN ONCE, AS <c>sendingOperand</c> (kb/Work PB2114).
+/// ⛔ THE SENDING OPERAND <c>{identifier-n | literal-n}</c> IS WRITTEN ONCE, AS <c>sendingOperand</c>.
 ///
 /// <para><b>The defect this exists for.</b> Every general format that writes an operand as <c>identifier-n |
 /// literal-n</c> in a SENDING role admits the same four grammar shapes: a literal, a data reference, a

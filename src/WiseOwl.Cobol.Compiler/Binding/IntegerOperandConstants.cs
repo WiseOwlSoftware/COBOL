@@ -87,7 +87,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
         }
         if (symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k)
         {
-            // THE ONE integer-literal reader (kb/Work PB1579): an integer constant beyond the host range is still an
+            // THE ONE integer-literal reader: an integer constant beyond the host range is still an
             // INTEGER constant-name — a TryParse here refused it as "not an INTEGER constant-name". Substituted for
             // integer-n (§2023:13.10.4 GR1), it meets the limit the written literal meets: IntegerOperandPass screens a
             // LITERAL pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here
@@ -159,7 +159,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                 // The repetition word is a COBOL word as every other reference reads one: the §2023:8.3.2.1 shape
                 // (letters, digits, hyphen, underscore, extended letters; no hyphen or underscore first or last)
                 // holding at least one letter (§2023:8.3.2.2), so MAX_LEN and 2ND-LEN are constant-names and (5) is
-                // an integer repetition this substitution leaves alone (kb/Work PB6450).
+                // an integer repetition this substitution leaves alone.
                 if (!WiseOwl.Cobol.Editions.CobolCharacterRepertoire.IsWordShape(word)
                     || !word.Any(WiseOwl.Cobol.Editions.CobolCharacterRepertoire.IsLetter)) return m.Value;
                 var repetition = new WrittenWord(picture, m.Groups[1].Index, m.Groups[1].Length);

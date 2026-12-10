@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// elements. If another operand is an occurs-depending table, that table shall be treated as a special case of a
 /// dynamic capacity table that has a current capacity equal to the value of the corresponding DEPENDING operand."
 /// Two statements loop a table over it: INITIALIZE (§2023:14.9.20.4 GR8 / GR10 — whose §2023:13.18.38.4 GR8b maximum is its
-/// own arm, layered over this) and the §2023:14.6.9.2 element moves of a variable-length group MOVE (kb/Work PB1144);
+/// own arm, layered over this) and the §2023:14.6.9.2 element moves of a variable-length group MOVE;
 /// a table(ALL) argument (§2023:15.3) and the Format-2 table SORT reach it through
 /// <c>PlaceBuilder.CurrentOccurrenceCount</c>, which only builds the whole-table path from outer index
 /// expressions (it used to be a second copy of this switch).

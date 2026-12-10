@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Common;               // LiteralClass
 using WiseOwl.Cobol.Editions;             // CobolKeywords
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; QuotedLiteral
 using WiseOwl.Cobol.Frontend.Preprocessor;// FlagOption
-using static WiseOwl.Cobol.Compiler.Binding.NativeArithmeticOperations;   // the one operation rule of §2002:8.8.1.3 (kb/Work PB5648)
+using static WiseOwl.Cobol.Compiler.Binding.NativeArithmeticOperations;   // the one operation rule of §2002:8.8.1.3
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 

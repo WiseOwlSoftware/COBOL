@@ -37,7 +37,7 @@ public sealed class SlotImageRoundTripTests
     {
         // kb/Work PB4925: base + displacement names another area's window once the displacement leaves [-2^31, 2^31), so a far pointer takes a base of its
         // own. A + (B's base - A's base) and that + 5 would otherwise decode as B and B + 5. The displacement is read from the two images, never assumed:
-        // bases are process-wide, so a test running in parallel may take bases between A's and B's (kb/Work PB5928).
+        // bases are process-wide, so a test running in parallel may take bases between A's and B's.
         var a = new StorageCell { Ref = "AAAA" };
         var b = new StorageCell { Ref = "BBBB" };
         long baseOfA = AddressOf(PointerImage.Of(ManagedPointer.At(a, 0)));
@@ -300,7 +300,7 @@ public sealed class SlotImageRoundTripTests
     {
         var cell = new StorageCell { Ref = "ABCD" };
         _ = PointerImage.Of(ManagedPointer.At(cell, 0));
-        _ = PointerImage.Of(ManagedPointer.At(cell, 1L << 32));   // a far pointer's entry is held strongly too, and swept once its life ends (kb/Work PB5928, PB5820)
+        _ = PointerImage.Of(ManagedPointer.At(cell, 1L << 32));   // a far pointer's entry is held strongly too, and swept once its life ends
         cell.End(StorageEnd.Freed);
         return new WeakReference(cell);
     }

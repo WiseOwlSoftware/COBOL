@@ -15,7 +15,7 @@ Four independent checks, because a rule set can fail in several opposite directi
      rule does (a `//` inside a string or char literal must not hide a violation, a `//` comment must). `testdata/unparsed/`
      holds one file per rule, named for it, whose violation sits on a line semgrep's grammar cannot read (a C# 12 primary
      constructor): the rule must fire ON a line semgrep itself reports as an unread (`PartialParsing`) span, and a file
-     semgrep now reads in full fails as an obsolete control (kb/Work PB4462, PB4474). A rule that silently stops matching
+     semgrep now reads in full fails as an obsolete control. A rule that silently stops matching
      reports zero findings and looks green -- strictly worse than no rule. This has already happened once: an invented
      `pattern-not-inside` suppression construct disabled two rules while the scan still said "success". The path-scoped
      rules are re-run with their `paths:` filter stripped, since the testdata lives outside src/.
@@ -25,7 +25,7 @@ Four independent checks, because a rule set can fail in several opposite directi
      "Syntax error" removes the file from every rule (a text rule's hit there is dropped too), and a timeout or a rule
      error is a rule that did not run. No count is a measurement while one stands. Every scan runs with no per-file time
      limit (`--timeout 0`), and only a parse failure makes a file "unreadable": a timeout under host load used to read as
-     one, so the check named a different set of files each run (kb/Work PB5977).
+     one, so the check named a different set of files each run.
   3. The greenfield tree's finding count must not EXCEED the recorded baseline. New violations fail the check;
      fixing violations is expected and prints a reminder to lower the baseline.
 
@@ -49,10 +49,10 @@ REPO = HERE.parents[1]
 CONFIG = HERE / "invariants.yml"
 TESTDATA = HERE / "testdata"
 BASELINE = HERE / "baseline.json"
-#: Check 1's second control (PB4462, PB4474): one file per rule, `<rule id>.cs`, each with a violation on a line semgrep's
+#: Check 1's second control: one file per rule, `<rule id>.cs`, each with a violation on a line semgrep's
 #: C# grammar cannot read.
 UNPARSED_DIR = TESTDATA / "unparsed"
-#: The text rules that skip a `//` comment all begin with this prefix (kb/Work PB4474): a character that is no part of a
+#: The text rules that skip a `//` comment all begin with this prefix: a character that is no part of a
 #: literal, a `/` that does not start a comment, or a WHOLE string / verbatim string / char literal, so a `//` inside a
 #: literal is consumed with it and only a comment's `//` stops the match. invariants.yml cannot share it (YAML has no
 #: interpolation), so `prefix_drift` holds each copy to this text. `\x27` is the apostrophe, which a single-quoted YAML
@@ -89,7 +89,7 @@ WHOLE_FILE_UNREADABLE = {
 #: `pattern-either`, a `pattern-not-regex` or a `metavariable-regex` is a combination semgrep evaluates over a parse tree.
 TEXT_RULE_KEYS = frozenset({"id", "languages", "severity", "message", "paths", "pattern-regex", "metadata"})
 
-#: No per-file time limit on any scan (kb/Work PB5977). semgrep's default (`--timeout 5`, seconds per rule per file, at
+#: No per-file time limit on any scan. semgrep's default (`--timeout 5`, seconds per rule per file, at
 #: 14 jobs) is exceeded under gate load by the largest files, and a timed-out file was then read as a file semgrep cannot
 #: read at all: check 2 FAILed on a different set of "unreadable" files each run (RuntimeApi.cs, DataBinder.cs, …) and
 #: PASSed on a rerun. A scan is measured whole or not at all; SCAN_LIMIT_S bounds a hung scan. Every scan goes through
@@ -191,7 +191,7 @@ def rule_regexes(config_text: str) -> dict[str, str]:
     return out
 
 
-#: The rules that do NOT skip a comment or a string literal, each with why (kb/Work PB6913). Every other rule bans CODE, so a
+#: The rules that do NOT skip a comment or a string literal, each with why. Every other rule bans CODE, so a
 #: comment that names the banned thing is no violation: it opens with `(?m)^` + CODE_PREFIX, and check 0 refuses one that does
 #: not (the no-biginteger rule counted two comment lines of Pow10.cs as violations because it had no prefix).
 TEXT_SPAN_RULES = {
@@ -301,7 +301,7 @@ def unreadable_files(cwd: pathlib.Path = REPO, targets: list[str] = GREENFIELD) 
     """(the files under `targets` that semgrep's grammar cannot read at all, the spans it reads only in part), paths as
     semgrep prints them for these targets run from `cwd`. A throwaway AST pattern forces the parse of every file, which no
     text rule does until it has a hit. A forced parse that did not finish (a timeout, any error that is neither a parse
-    failure nor a partial parse) stops the caller with the entries named: it measured nothing (kb/Work PB5977)."""
+    failure nor a partial parse) stops the caller with the entries named: it measured nothing."""
     errors = json.loads(scan(["--pattern", "class $C { ... }", "--lang", "csharp", *targets], cwd).stdout)["errors"]
     return whole_file_failures(errors), classify_errors(errors)[0]
 
@@ -337,7 +337,7 @@ def compare_counts(base: dict[str, int], counts: dict[str, int]) -> tuple[list[s
 
 def strip_paths(config: pathlib.Path, into: pathlib.Path) -> pathlib.Path:
     """Copy the config with every `paths:` block removed, so path-scoped rules can be fire-tested. The copy goes into
-    the caller's own directory `into`, never a fixed name in the machine-wide temp directory (kb/Work PB2922)."""
+    the caller's own directory `into`, never a fixed name in the machine-wide temp directory."""
     out, skipping, skip_indent = [], False, 0
     for line in config.read_text(encoding="utf-8").splitlines():
         stripped = line.strip()

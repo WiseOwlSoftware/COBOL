@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A BIT OR NATIONAL GROUP IS THE SAME OPERAND WHETHER OR NOT IT REDEFINES ANOTHER ITEM (kb/Work PB1653).
+/// ⛔ A BIT OR NATIONAL GROUP IS THE SAME OPERAND WHETHER OR NOT IT REDEFINES ANOTHER ITEM.
 ///
 /// <para>ISO §2023:13.18.29.4 GR1b / GR2 b): "a national group is treated as though it were an elementary data item of
 /// usage national … described with PICTURE N(m)", and a bit group the same with PICTURE 1(m). A group that
@@ -71,7 +71,7 @@ public sealed class GroupViewAliasDriftTests
         Assert.Equal(plain, view);
     }
 
-    /// <summary>⛔ THE STORAGE CHANNEL, the other half of the pair (kb/Work PB1904). A group's STORAGE image — what a
+    /// <summary>⛔ THE STORAGE CHANNEL, the other half of the pair. A group's STORAGE image — what a
     /// file record, a group MOVE or a raw-storage function deposits or reads — is not its VALUE: a bit group's is its m
     /// bits PACKED into ceil(m/8) bytes (§2023:13.18.60.4 GR5, "bits shall be used to represent a boolean data item";
     /// §2023:8.5.1.6.3's placement), a national group's its m positions as 2m UTF-16BE bytes. FUNCTION CONVERT with source

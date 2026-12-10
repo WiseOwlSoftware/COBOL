@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN <c>OPEN</c> HAS ONLY I-O STATUSES AS OUTCOMES — never an escaping exception (kb/Work PB713).
+/// ⛔ AN <c>OPEN</c> HAS ONLY I-O STATUSES AS OUTCOMES — never an escaping exception.
 /// ISO §2023:14.9.27.4 GR1 makes every OPEN <i>"cause the value of the I-O status associated with file-name-1 to be
 /// updated to one of the values in 9.1.13"</i>, §2023:14.9.27.4 GR25 makes an unsuccessful one leave <i>"the file … not
 /// affected"</i>, and §2023:9.1.13.6 GR1 gives the residual host failure its value ('30'). §2023:9.1.15 says which
@@ -51,7 +51,7 @@ public sealed class SharedExtendOpenDriftTests
         /// <summary>A LOCK MODE clause and NO SHARING clause, with the sharing mode given by the OPEN
         /// statement's SHARING WITH ALL OTHER phrase (§2023:14.9.27.4 GR23: the phrase overrides the file control
         /// entry; the LOCK MODE clause is what §2023:14.9.27.3 SR8 requires beside an ALL phrase). The file control
-        /// entry registers a null sharing mode (kb/Work PB322); on its own a LOCK MODE clause is not a sharing
+        /// entry registers a null sharing mode; on its own a LOCK MODE clause is not a sharing
         /// specification, so without the phrase the connector would be NO OTHER while open for output, I-O or
         /// extend and its record locks would be ignored (§2023:9.1.15 GR1).</summary>
         LockModeAndAllOtherPhrase,
@@ -225,9 +225,9 @@ public sealed class SharedExtendOpenDriftTests
     /// <summary>RELATIVE and INDEXED reach the same shared <c>OPEN EXTEND</c> (§2023:14.9.27.3 SR2 admits it for any
     /// organization at sequential access; Table 20 lists WRITE under the extend column for all three). They keep
     /// their records in the keyed store engine's paged store, whose pages travel only through the connector's own
-    /// handle (kb/Work PB771). Its whole-file load and persist, the old store's, were the other two share-mode-assuming
+    /// handle. Its whole-file load and persist, the old store's, were the other two share-mode-assuming
     /// opens in the subsystem (an implicit <see cref="FileShare.Read"/> and an implicit <see cref="FileShare.None"/>, the
-    /// stricter form of the same defect) and are gone with the whole-store model (kb/Work PB3335). They belong here all
+    /// stricter form of the same defect) and are gone with the whole-store model. They belong here all
     /// the same: the matrix has to fail when a LATER change makes a keyed store overlap a held handle, not only when the
     /// reported arm regresses.</summary>
     [Theory]
@@ -318,7 +318,7 @@ public sealed class SharedExtendOpenDriftTests
     /// <remarks>
     /// <c>Console.OpenStandard…</c> is admitted by NAME and by argument shape: it takes no path at all — it
     /// hands back the process's already-open standard handle — so there is no share mode to state and §2023:9.1.15
-    /// has nothing to say about it. <c>StandardStreams.EnsureUtf8</c> (kb/Work PB899, PB3193) wraps those handles in
+    /// has nothing to say about it. <c>StandardStreams.EnsureUtf8</c> wraps those handles in
     /// UTF-8 writers on a host where the <c>Console.OutputEncoding</c> setter is unavailable, and a redirected
     /// standard input in a UTF-8 reader. The allowlist
     /// stays POSITIVE and this entry cannot widen to a path, so the next spelling of a real path open is still
@@ -332,7 +332,7 @@ public sealed class SharedExtendOpenDriftTests
     private const string StreamHome = "FileSupport.cs";
 
     /// <summary>Does this line state the share mode of the stream it constructs — a <c>FileShare</c> literal, or
-    /// the <c>share</c> parameter the caller derived through <c>FileLockPosture</c> (kb/Work PB740)?</summary>
+    /// the <c>share</c> parameter the caller derived through <c>FileLockPosture</c>?</summary>
     private static bool NamesAShareArgument(string line) =>
         line.Contains("FileShare.", StringComparison.Ordinal)
         || Regex.IsMatch(line.Trim(), @"(?:^|[,(])\s*share\s*[,)]");

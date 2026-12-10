@@ -81,7 +81,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         }
     }
 
-    /// <summary>⛔ THE TEXT OF SEND's identifier-1 (kb/Work PB5378). §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
+    /// <summary>⛔ THE TEXT OF SEND's identifier-1. §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
     /// item referenced by identifier-1", and "the size of an elementary data item or a group item is the number of characters in
     /// standard data format of the item" (§1985:IV.4.3.4), so at --std 85 an elementary item and a group are measured, and
     /// transferred, in the same characters: an elementary binary or packed item as its digits (<see cref="OperandText.AsTransferString"/>),
@@ -107,7 +107,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     {
         var w = ctx.Writer;
         // §1985:IV.4.3.8: identifier-1's subscripts and reference modifiers are evaluated once, as the first operation of the statement —
-        // before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified (kb/Work PB5279).
+        // before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified.
         var into = PlaceIdentification.Freeze(n.Into!, PlaceIdentification.Hoister(ctx));
         string receipt = $"__receipt{ctx.Names.NextEc()}";
         w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, RecordAreaImage.Of(into, use: AreaUse.Receiving), n.NoData is not null)};");
@@ -116,7 +116,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         if (into is RefModPlace) w.Line(PlaceRenderer.Write(into, $"{receipt}.Into"));
         else seqIo.EmitImageInto(into, $"{receipt}.Into", storesIntoOwnItem: false);
         // §1985:XV.3.2.4 GR8 b: a cd-name's section runs after a RECEIVE "that does not result in the execution of the NO DATA
-        // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them (kb/Work PB5295).
+        // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them.
         if (n.WithData is null && n.NoData is null) { debug.LandAfterAction(); return; }
         using (w.Block($"if ({receipt}.DataAvailable)"))
         {

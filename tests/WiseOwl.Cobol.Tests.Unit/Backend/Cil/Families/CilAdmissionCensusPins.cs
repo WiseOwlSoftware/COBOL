@@ -357,7 +357,7 @@ internal static class CilAdmissionCensusPins
             "EndLine: Int32",
             "File: String",
             "Line: Int32",
-            "PointEnd: ValueTuple<Int32, Int32>",   // derived from EndLine, EndColumn, Line and Column: the sequence point's end (kb/Work PB6939)
+            "PointEnd: ValueTuple<Int32, Int32>",   // derived from EndLine, EndColumn, Line and Column: the sequence point's end
             "VerbEndColumn: Int32",
         ],
         ["BoundDisplay"] =

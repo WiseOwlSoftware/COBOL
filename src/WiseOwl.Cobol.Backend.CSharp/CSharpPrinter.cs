@@ -44,7 +44,7 @@ internal static class CSharpPrinter
         return writer.ToString();
     }
 
-    /// <summary>⛔ THE FILE'S HEADER (kb/Work PB6939): the generated-code banner; nullable ANNOTATIONS only (kb/Work PB6808: the generated code uses <c>T?</c> and the
+    /// <summary>⛔ THE FILE'S HEADER: the generated-code banner; nullable ANNOTATIONS only (kb/Work PB6808: the generated code uses <c>T?</c> and the
     /// emitted assembly keeps its nullable metadata, but the compiler's nullable WARNING context stays off, as <c>RoslynBackend.Compile</c>'s option intends; a bare
     /// <c>#nullable enable</c> ran Roslyn's whole nullable flow analysis, about 0.3 s of CPU on a cold compile); CS0164 silenced (SEARCH and NEXT SENTENCE write
     /// per-boundary labels, not every one jumped to); every line hidden but a statement's sequence point (DESIGN-listing.md section 6.9); the module's assembly

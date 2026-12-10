@@ -27,7 +27,7 @@ internal static class StorageImage
         : OperandText.AsString(op, num);
 
     /// <summary>⛔ <b>THE SENDING OPERAND OF A NON-ELEMENTARY MOVE — ISO §2023:14.9.25.4 GR4, asked in BOTH
-    /// directions</b> (kb/Work PB430). GR4: "Any move that is not an elementary move, and does not reference a
+    /// directions</b>. GR4: "Any move that is not an elementary move, and does not reference a
     /// variable-length group, is treated exactly as if it were an alphanumeric to alphanumeric elementary move,
     /// EXCEPT THAT THERE IS NO CONVERSION OF DATA FROM ONE FORM OF INTERNAL REPRESENTATION TO ANOTHER." The
     /// operand TEXT (<see cref="OperandText.AsString"/>) is the wrong reader for that clause on an ELEMENTARY sender: it
@@ -49,7 +49,7 @@ internal static class StorageImage
     /// i.e. this same channel plus the rule only that operand has (kb/Work PB327/PB339).</para></summary>
     public static string GroupMoveSender(BoundOperand op, NumericRenderer num, string context) => op switch
     {
-        // A MOVE's sending group is a ONE-WAY transfer (kb/Work PB244): its characters go to the receiver and are
+        // A MOVE's sending group is a ONE-WAY transfer: its characters go to the receiver and are
         // never read back into it, so a strongly-typed group with a class pointer/object leaf sends its storage
         // image - the leaf's 8 positions (a pointer's storage image, kb/Work PB1071) - under §2023:14.9.25.4 GR4.
         BoundFieldOperand f => Of(f.Place, context, transfer: true),
@@ -58,7 +58,7 @@ internal static class StorageImage
         // say what a literal sent to a group stores. Rule 1's precedence for implementor latitude (ISO, then GnuCOBOL) picks
         // GnuCOBOL's, whose literal data is the digits without the sign or the decimal point - the same characters an
         // elementary alphanumeric receiver takes by GR6 a) ("the operational sign is not moved"): MOVE -456 TO G stores 456,
-        // as MOVE -456 TO PIC X(3) does. ⛔ A NUMERIC FUNCTION VALUE IS THE SAME SENDER (kb/Work PB3613): a function value folded
+        // as MOVE -456 TO PIC X(3) does. ⛔ A NUMERIC FUNCTION VALUE IS THE SAME SENDER: a function value folded
         // to a literal (FunctionValue) takes this arm, and its unfolded twin the next, so the answer never depends on whether the
         // compiler could fold the call. §2023:15.2 GR4-GR5 give a numeric or integer function "an operational sign" and no usage, and
         // §2023:15.4.1 leaves a returned value's "characteristics and representation" to the implementor under native arithmetic:
@@ -94,7 +94,7 @@ internal static class StorageImage
 
     /// <summary>The codec of <see cref="RepresentationOfText"/> as a <c>static</c> lambda over the RUN-TIME text of an
     /// already-evaluated value - a national or boolean function, whose cell a CALL reads back rather than evaluating twice
-    /// (<c>CobolArgAdapt.WithValueSending</c>) - or null when the text is the representation (kb/Work PB3587).</summary>
+    /// (<c>CobolArgAdapt.WithValueSending</c>) - or null when the text is the representation.</summary>
     public static string? Converter(BoundOperand op) =>
         RepresentationDiffersFromText(op) ? $"static __t => {RepresentationOfText(op, "__t")}" : null;
 
@@ -102,10 +102,10 @@ internal static class StorageImage
     /// or one character per national position) is NOT its storage image (<see cref="Of"/>'s packed bits or
     /// UTF-16BE pairs): an item of USAGE BIT or USAGE NATIONAL (a bit or national group included, §2023:13.18.29.4 GR1b /
     /// GR2 b)), or a reference-modified slice of one - the usage asked of the ONE static-usage reader. The CALL and INVOKE
-    /// boundaries ask it to send such an argument to a plain-group formal as GR4's unconverted move (kb/Work PB3562).</summary>
+    /// boundaries ask it to send such an argument to a plain-group formal as GR4's unconverted move.</summary>
     public static bool CarrierDiffersFromStorage(Place p) => RepresentationDiffersFromText(new BoundFieldOperand(p));
 
-    /// <summary>⛔ THE ONE TEST OF WHETHER A SENDER'S OPERAND TEXT IS NOT ITS REPRESENTATION (kb/Work PB3562, PB3587): a value
+    /// <summary>⛔ THE ONE TEST OF WHETHER A SENDER'S OPERAND TEXT IS NOT ITS REPRESENTATION: a value
     /// of USAGE NATIONAL or USAGE BIT - an item, a national literal, a national or boolean function - whose operand text
     /// (<see cref="OperandText.AsString"/>) is one character per position where its representation is UTF-16BE pairs or packed bits. Asked
     /// of the ONE static-usage reader, so <see cref="GroupMoveSender"/>'s last arm, the CALL / INVOKE boundary's
@@ -116,7 +116,7 @@ internal static class StorageImage
 
     /// <summary>The group-move representation (<see cref="GroupMoveSender"/>) of a sender whose operand text is not
     /// it (<see cref="RepresentationDiffersFromText"/>), or null when the text IS the representation. The second alphabet a
-    /// CALL argument's <c>MoveSending</c> carries (kb/Work PB3587): an activating element that cannot see the formal sends
+    /// CALL argument's <c>MoveSending</c> carries: an activating element that cannot see the formal sends
     /// its characters for an elementary formal and this image for a plain-group formal, which the activated unit chooses.</summary>
     public static string? IfDiffers(BoundOperand op, NumericRenderer num, string context) =>
         RepresentationDiffersFromText(op) ? GroupMoveSender(op, num, context) : null;
@@ -137,12 +137,12 @@ internal static class StorageImage
     /// <param name="context">Names the operation in the Tier-C loud message — the same parameter
     /// <c>PlaceRenderer.GroupImage</c> carries, so a caller can route through THE ONE storage channel and keep
     /// its own site-specific reason (kb/Work PB178's law, PB327's second caller).</param>
-    /// <param name="transfer">A ONE-WAY transfer consumer (kb/Work PB244) - see <c>PlaceRenderer.GroupImage</c>.</param>
+    /// <param name="transfer">A ONE-WAY transfer consumer - see <c>PlaceRenderer.GroupImage</c>.</param>
     public static string Of(Place p, string context = "raw-storage image (CONVERT ANY) of", bool transfer = false)
     {
         // §2023:8.4.3.3.4 GR6 — a ref-mod view is an elementary item over the underlying item's characters; its
         // storage is the slice's characters (a NATIONAL slice keeps category national, so its bytes are UTF-16BE).
-        // ⛔ A BIT-USAGE SLICE IS THE THIRD CASE, AND IT WAS MISSING (kb/Work PB173). §2023:8.4.3.3.4 GR5a gives a
+        // ⛔ A BIT-USAGE SLICE IS THE THIRD CASE, AND IT WAS MISSING. §2023:8.4.3.3.4 GR5a gives a
         // usage-bit operand BIT positions, and GR6 preserves its class, category and usage — so the slice's
         // '0'/'1' carrier is NOT its storage, exactly as it is not for the whole item three arms below. §2023:15.19.3
         // r7 asks for the item's storage BITS and §2023:15.19.4 RV2 then pads: "If the number of bits in argument-1 is
@@ -155,7 +155,7 @@ internal static class StorageImage
         // coded character set", one character per boolean position, so its carrier IS its storage. That is why
         // the test reads the USAGE and not the category (measured: `PIC 1(8)` without USAGE BIT correctly
         // returns 3131303031303130 sliced and unsliced alike, and must keep doing so).
-        // ⛔ The national arm is keyed on the USAGE, through the ONE unit reader (kb/Work PB546): a slice of a
+        // ⛔ The national arm is keyed on the USAGE, through the ONE unit reader: a slice of a
         // usage-national item of category BOOLEAN keeps category boolean (GR6, PB73) and is still two bytes a
         // position (§2023:8.4.3.3.4 GR3 "as if it were redefined as a data item of class and category national of the
         // same size"), so the category test serialized `BN(1:2)` one byte per position and BYTE-LENGTH said 2.
@@ -173,7 +173,7 @@ internal static class StorageImage
         // the RedefViewPlace window, the OdoGroupPlace §2023:13.18.38.4 GR8 current-extent slice (the arm this site
         // used to spell itself, one line above), the capability guard, and the plain struct image.
         // ⛔ A VARIABLE-LENGTH group a ONE-WAY consumer reads is its CURRENT-extent image - the one DISPLAY shows (A.1 item
-        // 57) - through the ONE reader PlaceRenderer.VarGroupOperandImage (kb/Work PB3424): CONVERT's ANY source
+        // 57) - through the ONE reader PlaceRenderer.VarGroupOperandImage: CONVERT's ANY source
         // (IntrinsicRenderer.StorageArg) under --permissive, where §2023:15.3 AR14 bars the group argument and COBOL1627
         // warns. §2023:8.5.1.11.2 makes a variable-length item behave as though contiguous with its neighbours whenever a
         // procedural operation is applied to a group containing it, so the contiguous current-extent image is the

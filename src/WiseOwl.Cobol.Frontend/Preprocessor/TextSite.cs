@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// WHERE PROGRAM TEXT STANDS in its physical line (kb/Work PB1801): the text a classifier hands the
+/// WHERE PROGRAM TEXT STANDS in its physical line: the text a classifier hands the
 /// <see cref="LogicalLineBuilder"/> — the program-text area of a fixed-form line, a whole free-form line — begins at
 /// index <see cref="Index"/> of the EXPANDED line of physical line <see cref="Line"/>, whose <see cref="Columns"/>
 /// (null when it held neither a tab nor a supplementary-plane character, so an index IS a position) lead back to the

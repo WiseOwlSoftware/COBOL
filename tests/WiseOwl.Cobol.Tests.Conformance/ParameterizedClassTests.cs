@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// an expansion whose actual is itself an expansion — is the golden <c>2002/pb759_parameterized_class</c>. These
 /// cases pin every rejection the syntax and general rules own, the §2023:12.3.8.4 GR1 confinement of the
 /// parameterized name, and the one-report-per-fact rule that keeps a defect in the definition from being
-/// reported once per expansion. They compile at 2002, so each refusal is asked for the 2002 rule it cites (kb/Work PB6118).
+/// reported once per expansion. They compile at 2002, so each refusal is asked for the 2002 rule it cites.
 /// </summary>
 public sealed class ParameterizedClassTests
 {
@@ -255,7 +255,7 @@ public sealed class ParameterizedClassTests
     /// <summary>§2023:12.3.8.4 GR1: "If object-class-name-1 is a class described with the USING phrase,
     /// object-class-name-1 may be specified only in the REPOSITORY paragraph" — a typed reference to the
     /// skeleton itself is refused through the referring construct's own code, naming GR1 at 2023, §2014:12.3.7.3 GR1 at 2014, and at
-    /// 2002, whose text has no such rule, the determination D-PARAMETERIZED-UNEXPANDED (kb/Work PB5676, PB5922).</summary>
+    /// 2002, whose text has no such rule, the determination D-PARAMETERIZED-UNEXPANDED.</summary>
     [Fact]
     public void SkeletonNameOutsideRepository_NamesGr1()
     {

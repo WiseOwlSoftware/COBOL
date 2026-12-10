@@ -52,7 +52,7 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// implied"), so an implied <c>N(length)</c> acquires usage national by the standard's own words.</para>
 ///
 /// <para><b>It runs BEFORE <c>ExpandTypes</c>, over the WRITTEN entries (<c>ConformanceForest</c>), and that is the
-/// other half of the design (kb/Work PB1300).</b> SR9 is a rule about the entry the programmer wrote, and the TYPE
+/// other half of the design.</b> SR9 is a rule about the entry the programmer wrote, and the TYPE
 /// clause then carries its result: §2023:13.18.57.4 GR3 — <i>"When the description of type-name-1 includes an implicit
 /// PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the
 /// subject of the entry."</i> So a TYPEDEF template (<c>01 U TYPEDEF VALUE "ABCD".</c>, or a member
@@ -135,7 +135,7 @@ public sealed partial class DataBinder
         // which repeats the string to the receiver's size, governs the case where "the length of the string IS
         // specified in the rules for the context", i.e. a SIZED receiver. Taking `ALL "AB"` to be length-less
         // gave it the one-character recovery item and stored "A" — a silent wrong answer on legal source.
-        // THE one §2023:8.3.3.6.2 operand classifier (kb/Work PB461). NULL/NULLS is not admitted: it names no
+        // THE one §2023:8.3.3.6.2 operand classifier. NULL/NULLS is not admitted: it names no
         // character class and so implies no picture (§2023:8.3.3.6.4 GR1 speaks of character values).
         var figOp = FigurativeConstants.Classify(raw, includeNull: false);
         if (figOp.AllLiteral is { } literal1) return LiteralImplied(literal1);

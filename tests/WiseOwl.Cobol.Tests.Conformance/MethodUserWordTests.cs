@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// METHOD is a user-defined word at COBOL-2023 and a keyword where a format spells it (kb/Work PB2623). The printed
+/// METHOD is a user-defined word at COBOL-2023 and a keyword where a format spells it. The printed
 /// §2023:8.9 list of ISO/IEC 1989:2023 does not contain METHOD (it names METHOD-ID), so §2023:4.2.8 leaves it free at 2023, while
 /// the END METHOD marker (§2023:10.7.2) and the EXIT METHOD statement (removed at 2023 by Annex E.2 item 1 and
 /// kept under <c>--permissive</c>) still spell it.

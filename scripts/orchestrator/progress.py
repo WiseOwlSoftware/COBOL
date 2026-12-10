@@ -5,7 +5,7 @@ WHY. The owner, 2026-10-24 ~12:15 PDT: "It's stupid to have work running with no
 hours. Other items simply block and also make no progress." The 10:04 campaign unit of that day wrote two milestones
 in two hours, and the operator learned where the tier-1 PB3612 stood only by reading the wave's files. The supervisor
 (`orchestrate.ps1`) now runs this script every `-ProgressSeconds` while a unit runs, in the background like its other
-ticks, says the line in its log, and posts each NEW stall to the mailbox of the lane that dispatched the group (PB4190), once per stalled item (a message
+ticks, says the line in its log, and posts each NEW stall to the mailbox of the lane that dispatched the group, once per stalled item (a message
 per tick would wake the attended session every ten minutes for news it already has).
 
 THE LINE, read from the coordination directory only (no git, no GitHub: it runs every few minutes):
@@ -22,9 +22,9 @@ THE LINE, read from the coordination directory only (no git, no GitHub: it runs 
                 stamp at round 2 or later means round 1 found something): the round-1 FINDINGS rate (kb/Work PB4888 lever 5)
   queue empty   the minutes of the unit's window in which no landing record was enqueued and unmerged (the merge queue
                 sat empty; PB4888 lever 5). A record with no merged stamp counts as in the queue for at most
-                `QUEUE_OPEN_MAX_MIN` after its enqueue, so a closed, never-merged record (kb/Work PB3725) cannot fill the
+                `QUEUE_OPEN_MAX_MIN` after its enqueue, so a closed, never-merged record cannot fill the
                 window forever; a pull request queued longer than that is under-counted
-A QUEUED GROUP IS NOT A STALLED GROUP (kb/Work PB5097). The ledger stamps `at` once for the whole wave, when it is planned,
+A QUEUED GROUP IS NOT A STALLED GROUP. The ledger stamps `at` once for the whole wave, when it is planned,
 and the rolling wave starts a group only when a worker is free (a wave of eight groups at concurrency six starts two of them
 an hour later), so a group's `at` is no clock of its own. A group with no report and no act in the coordination directory
 (`group_activity`: the first thing an implementer does is make its scratch directory, MANDATORY-PRACTICES P16) has not begun:
@@ -32,25 +32,25 @@ it is `queued`, counted apart from `running`, and neither mailed as a STALL nor 
 ORPHANED when its wave has begun (a group of it left an act or a report) and has left none for `ORPHAN_IDLE_MIN` minutes with
 no group running, so its runner is gone and will never start it: `answer_orphans` writes the `NOT STARTED` report that answers
 its dispatch, so the notes it holds return to the planner (an unanswered dispatch holds its notes, `held_by_dispatch`).
-START EVIDENCE, NOT THE LEDGER (kb/Work PB6495). A group's agent is read from its transcript (agent_evidence.group_agents:
+START EVIDENCE, NOT THE LEDGER. A group's agent is read from its transcript (agent_evidence.group_agents:
 every account's subagent transcripts, bound to a group by the dispatch spec name the prompt carries; a Workflow journal
 says how the agent ended), and a transcript's mtime is an act of its group. A group whose newest agent ENDED more than
 `agent_evidence.ENDED_GRACE_MIN` ago with no report is ENDED (wave 20262203's agents died at their first model call and their groups,
 which had made a scratch directory, read `running` and STALLed for two hours); a queued group with no evidence
 `LAUNCH_WINDOW_MIN` after its dispatch, in a wave where nothing runs or moved for that long, is NOT STARTED. Neither is a
 stall: each is mailed ONCE to its dispatching lane with its release command (`post_unstarted`, with --post).
-A GATE IS NEVER SILENT (kb/Work PB5097). A gate in its test phase and a gate waiting in the slot queue write a line to their
+A GATE IS NEVER SILENT. A gate in its test phase and a gate waiting in the slot queue write a line to their
 console log at least every `gate_slot.HEARTBEAT_S`; the gate's output is redirected into the group's scratch directory,
 so the line is an act of the group (`group_activity`). The two heartbeats fit twice in `STALL_IDLE_MIN`.
-TWO SIGNALS, TWO WORDS (kb/Work PB4944). A STALL means a group stopped MOVING: a group RUNNING, or a DONE report awaiting
+TWO SIGNALS, TWO WORDS. A STALL means a group stopped MOVING: a group RUNNING, or a DONE report awaiting
 its review, with no act in the coordination directory for `STALL_IDLE_MIN` minutes (`group_activity`: the group's scratch
 directory, its scratch files and its reports, and for a DONE report the worktree's last act). A gate waiting for a slot or
-running its tests writes a heartbeat line to its log (kb/Work PB5097), so neither is a stall. OVER-SIZE means a group still MOVING that
+running its tests writes a heartbeat line to its log, so neither is a stall. OVER-SIZE means a group still MOVING that
 is past its limit: `RUNNING_LIMIT_MIN` (the owner's unit hand-off, 60 minutes) or its campaign's own `running_limit_min:`
 (work.campaign_running_limit; the owner's decision of 2026-11-07), or a DONE report awaiting its review past
 `REVIEW_LIMIT_MIN` (half the owner's 30-minute dispatch-to-queue bar). Over-size is a finding about the SIZE of the work:
 it is counted in the PROGRESS line, per wave, and never mailed. Only a stall is mailed.
-A DONE REPORT IS NOT YET A RETURN (kb/Work PB4918). The rolling wave starts a branch's review only when its implementer
+A DONE REPORT IS NOT YET A RETURN. The rolling wave starts a branch's review only when its implementer
 RETURNS, and an implementer writes its report, then gates the tip it reports and fills the gate line in at the verdict, so
 the report's mtime can be a whole gate (25 to 60 minutes) before the return. `implementer_activity` reads the report's own
 worktree: a gate holding its lock there means the implementer is still working (the group counts as running, with the
@@ -86,16 +86,16 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 RUNNING_LIMIT_MIN = 60   # the owner, 2026-10-23: "no wave may take hours; one chain link per wave, hand off at ~60 min"
 REVIEW_LIMIT_MIN = 15    # half the owner's 30-minute dispatch-to-queue bar (kb/Work PB3638, landing_measure.BUDGETS)
-STALL_IDLE_MIN = 20      # no act this long is a stall (kb/Work PB4944): at least two gate heartbeats (gate_slot.HEARTBEAT_S, PB5097)
+STALL_IDLE_MIN = 20      # no act this long is a stall: at least two gate heartbeats (gate_slot.HEARTBEAT_S, PB5097)
 ORPHAN_IDLE_MIN = 120    # a begun wave with no running group and no act this long has lost its runner (above the reviewer's 90-minute ceiling)
-LAUNCH_WINDOW_MIN = 30  # a group with no start evidence this long after its dispatch, in a wave with nothing running, is NOT STARTED (PB6495)
+LAUNCH_WINDOW_MIN = 30  # a group with no start evidence this long after its dispatch, in a wave with nothing running, is NOT STARTED
 QUEUE_OPEN_MAX_MIN = 60  # an unmerged landing record counts as in the merge queue this long (queue_empty_minutes)
 ACTIVITY_SCAN_MAX = 5000  # files of one group's scratch directory read for the newest mtime
 REVIEW_ROUND = re.compile(r"-r(?P<n>[0-9]+)$")   # a reviewer id's round: `w7c-review-r2` is round 2
 
 
 def stall_lane(g: dict) -> str:
-    """The inbox a stalled group's message goes to (kb/Work PB4190): the lane that dispatched it
+    """The inbox a stalled group's message goes to: the lane that dispatched it
     (dispatch_ledger.record_dispatch's `lane`), the one that can act on it; a group recorded with no lane goes to the
     operator, the session that runs this loop."""
     return g.get("lane") or "operator"
@@ -103,7 +103,7 @@ def stall_lane(g: dict) -> str:
 
 def implementer_activity(worktree: str | None) -> tuple[bool, float]:
     """(a gate holds the lock of the report's worktree, the mtime of the worktree's last act): what says a DONE report's
-    implementer has NOT returned yet (kb/Work PB4918). The lock is the gate's own (`gate_runs.live_gate`, the one reader of "a
+    implementer has NOT returned yet. The lock is the gate's own (`gate_runs.live_gate`, the one reader of "a
     gate is running here"; the worktree's git directory is read with no git process, as the branch survey does); the last
     act is the newest of its HEAD log and its STATUS.md (the two files an implementer's checkpoint rewrites, as
     `prune_worktrees.survey` reads them). A report naming no worktree, or one that is gone, says (False, 0.0): the clock then
@@ -124,7 +124,7 @@ def implementer_activity(worktree: str | None) -> tuple[bool, float]:
 
 
 def group_activity(cdir: pathlib.Path, g: dict) -> float:
-    """The mtime of a group's newest act in the coordination directory (kb/Work PB4944), or 0.0 when it left none. Three
+    """The mtime of a group's newest act in the coordination directory, or 0.0 when it left none. Three
     places, each at the top of `scratch/` and one directory below it (a campaign wave keeps its groups' scratch under its
     own, `scratch/<wave scratch>/<slug>/`, which is where every Mythos 1985-campaign implementer writes): the group's
     scratch directory and files named for its slug `w<wave><letter>` (the gate log it redirects, its probes and batches,
@@ -144,7 +144,7 @@ def group_activity(cdir: pathlib.Path, g: dict) -> float:
                 walk = [(str(top.parent), [], [top.name])] if top.is_file() else os.walk(top)
                 for root, _dirs, files in walk:
                     if top.is_dir():
-                        try:   # a directory is itself an act: the implementer's first command makes its scratch (R1-1)
+                        try:   # a directory is itself an act: the implementer's first command makes its scratch
                             newest = max(newest, pathlib.Path(root).stat().st_mtime)
                         except OSError:
                             pass
@@ -209,8 +209,8 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
     agents = agent_evidence.group_agents(min(ats), agent_dirs) if ats else {}
     groups: dict[str, int] = {"running": 0, "queued": 0, "not_started": 0, "ended": 0, "clean": 0, "findings": 0,
                               "unreviewed": 0, "other": 0}
-    ended: list[dict] = []     # {slug, wave, letter, notes, lane, agent, how, worktree, gone, minutes}: no report will come (PB6495)
-    queued: list[dict] = []    # {slug, wave, notes, minutes, lane}: dispatched, not begun (PB5097)
+    ended: list[dict] = []     # {slug, wave, letter, notes, lane, agent, how, worktree, gone, minutes}: no report will come
+    queued: list[dict] = []    # {slug, wave, notes, minutes, lane}: dispatched, not begun
     wave_act: dict[str, float] = {}      # a wave's newest act or report: the runner's last sign of life
     wave_running: set[str] = set()       # the waves with a group running or gating
     waiting: list[dict] = []   # {slug, wave, notes, minutes, idle, on, limit, lane}
@@ -242,7 +242,7 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
         if agent is not None:
             acts = max(acts, agent.last_act)   # a model call appends to the transcript: it is an act of the group
         if not mine and agent is not None and agent.ended and not agent_evidence.holds_group(agent, now):
-            # its agent returned or died and wrote no report, and no newer agent took the group: no report will come (PB6495)
+            # its agent returned or died and wrote no report, and no newer agent took the group: no report will come
             groups["ended"] += 1
             wave_act[wave] = max(wave_act.get(wave, 0.0), acts)
             ended.append({"slug": slug, "wave": wave, "letter": str(g["letter"]), "notes": list(g.get("notes", [])),
@@ -297,12 +297,12 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
     by_wave: dict[str, int] = {}
     for w in oversize:
         by_wave[w["wave"]] = by_wave.get(w["wave"], 0) + 1
-    # the running groups as group_sizes.record keeps them (kb/Work PB4944): the planner's memory of a campaign's pace
+    # the running groups as group_sizes.record keeps them: the planner's memory of a campaign's pace
     running = [{**w, "over": any(w is o for o in oversize)} for w in waiting if w["on"] == "running"]
     # a queued group of a begun wave that has stopped moving: its runner is gone (PB5097; `answer_orphans`)
     orphans = [q for q in queued if q["wave"] in wave_act and q["wave"] not in wave_running
                and (now - wave_act[q["wave"]]) / 60 > ORPHAN_IDLE_MIN]
-    # NOT STARTED (kb/Work PB6495): no start evidence (no agent transcript, no act, no report) LAUNCH_WINDOW_MIN after its
+    # NOT STARTED: no start evidence (no agent transcript, no act, no report) LAUNCH_WINDOW_MIN after its
     # dispatch, in a wave where nothing runs and nothing has moved for that long: no runner holds it. A queued group of a
     # wave whose runner is still working (a group running, or an act within the window) stays queued.
     not_started = [q for q in queued if (now - q["dispatched"]) / 60 > LAUNCH_WINDOW_MIN and q["wave"] not in wave_running
@@ -330,7 +330,7 @@ def render(unit: str, p: dict) -> str:
 
 
 def answer_orphans(cdir: pathlib.Path, p: dict, now: float | None = None) -> list[str]:
-    """Answer each ORPHANED queued group's dispatch with a `NOT STARTED` report (kb/Work PB5097) and return the slugs
+    """Answer each ORPHANED queued group's dispatch with a `NOT STARTED` report and return the slugs
     answered. The report is the one `reports.answers` reads (`<reports>/<slug>-<lead note>-report.md`, written now, so at
     or after the group's `at`), and `plan_wave` plans a NOT STARTED report's notes again as finishers; without it the
     unanswered dispatch held its notes from the planner for 22 hours while its runner was dead (wave 20261973 groups G
@@ -399,7 +399,7 @@ def post_stalls(cdir: pathlib.Path, p: dict, unit_line: str, ref: str, now: floa
     return sent
 
 
-UNSTARTED_POSTED = "progress-unstarted.json"   # {subject: when it was posted}, in the coordination directory (PB6495)
+UNSTARTED_POSTED = "progress-unstarted.json"   # {subject: when it was posted}, in the coordination directory
 
 
 def release_command(item: dict) -> str:
@@ -422,7 +422,7 @@ def unstarted_line(item: dict) -> str:
 
 
 def unstarted_items(p: dict, now: float) -> list[dict]:
-    """The groups no report will answer (kb/Work PB6495): NOT STARTED, then ENDED."""
+    """The groups no report will answer: NOT STARTED, then ENDED."""
     return ([{**q, "dispatched_min": (now - q["dispatched"]) / 60} for q in p.get("not_started", [])]
             + list(p.get("ended", [])))
 
@@ -482,7 +482,7 @@ def self_test() -> int:
         {"wave": "9", "letter": "A", "notes": ["PB901"], "files": [], "at": now - 300 * 60},   # SPLIT 150 min ago, the wave's last act
         {"wave": "9", "letter": "B", "notes": ["PB902"], "files": [], "at": now - 300 * 60},   # queued: its wave's runner is gone (orphaned)
         {"wave": "10", "letter": "A", "notes": ["PB1001"], "files": [], "at": now - 1362 * 60},    # a planned wave never launched
-        # wave 11 (kb/Work PB6495): the groups' agents read from their transcripts
+        # wave 11: the groups' agents read from their transcripts
         {"wave": "11", "letter": "A", "notes": ["PB1101"], "files": [], "at": now - 50 * 60},   # made its scratch, agent died, worktree gone
         {"wave": "11", "letter": "B", "notes": ["PB1102"], "files": [], "at": now - 50 * 60},   # its agent died 3 min ago (a retry may follow)
         {"wave": "11", "letter": "C", "notes": ["PB1103"], "files": [], "at": now - 50 * 60},   # its agent works: no scratch yet
@@ -515,7 +515,7 @@ def self_test() -> int:
     for name, body in (("PB710", "cluster: [PB710]" + nl + "running_limit_min: 150"), ("PB711", "cluster: [PB710]")):
         (register / f"{name}.md").write_text(f"---{nl}id: {name}{nl}title: t{nl}{body}{nl}---{nl}", encoding="utf-8", newline=nl)
     import gate_slot  # noqa: PLC0415  (scripts/, on the path through coord)
-    beat = gate_slot.HEARTBEAT_S   # a gate's heartbeat is a line in the log it redirects into its group's scratch (PB5097)
+    beat = gate_slot.HEARTBEAT_S   # a gate's heartbeat is a line in the log it redirects into its group's scratch
     check(2 * beat <= STALL_IDLE_MIN * 60,
           f"two gate heartbeats ({beat:.0f} s each) fit in the stall window ({STALL_IDLE_MIN} min): a live gate is never idle that long")
     for slug, wave_scratch, last_line, written in (

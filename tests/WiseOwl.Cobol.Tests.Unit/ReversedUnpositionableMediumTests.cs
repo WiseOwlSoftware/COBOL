@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ OPEN INPUT … REVERSED IS IGNORED ON A MEDIUM THAT CANNOT BE POSITIONED (kb/Work PB5199). §1985:VII.4.3.4 GR10: "The NO REWIND and
+/// ⛔ OPEN INPUT … REVERSED IS IGNORED ON A MEDIUM THAT CANNOT BE POSITIONED. §1985:VII.4.3.4 GR10: "The NO REWIND and
 /// REVERSED phrases will be ignored if they do not apply to the storage medium on which the file resides." A FIFO cannot deliver its
 /// records in reversed order (§1985:p.XVII-94 item 14), so the file reads forward with status 00, never the permanent error 30 of a
 /// backward READ the stream cannot seek for. A COBOL program cannot make a FIFO, so the case runs here over the fault-injecting medium's
