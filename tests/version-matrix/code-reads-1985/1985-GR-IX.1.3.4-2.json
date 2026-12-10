@@ -73,6 +73,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#AtEnd",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
+   "digest": "b71594bf4fc2d9f9e1f917e605094b6787145ba3a97ea0cb4c93ecaf158a68e6"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
    "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
