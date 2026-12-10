@@ -258,7 +258,7 @@ class Legs:
             if hang is not None:
                 out.hung.append(hang.record())
             runs.append(HostRun(asm, rc, rep.returncode != 0 or hang is not None, round(wall, 1), round(fin, 1),
-                                hang.record() if hang is not None else None))
+                                hang.record() if hang is not None else None, self.host.cpu.get(f"{prefix}{asm}")))
         return runs
 
     def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None) -> list[str]:
