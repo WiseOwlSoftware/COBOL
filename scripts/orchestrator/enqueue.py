@@ -172,7 +172,7 @@ refusing on the landing's own range before a CI run is spent:
                     date, a wave or run number, a review round id, the past tense of the code, the id of a defect or
                     analysis note -- on a comment line the change adds or changes since its merge-base with `--base`
                     refuses it, file:line and what; a mark on a line the change leaves alone is not counted, so the
-                    files that still carry old marks block nothing; kb/Work PB6973) → exit 6
+                    files that still carry old marks block nothing) → exit 6
   coverage.py --edition 85 --check   (the POINTS RECORD of the MERGED head, by that head's own copy: a test accepted at 85
                     with no points record, or a changed one whose record was not re-measured, makes `suite_status.py
                     --edition 85` read ERROR with no gate seeing it; the finisher runs `coverage.py --edition 85
