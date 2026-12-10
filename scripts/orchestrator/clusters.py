@@ -47,6 +47,28 @@ class Note:
     harm: int = 0
     frontier_model: str = ""  # `frontier_model:`, the frontier model its work runs on under the owner's per-dispatch
                               # approval (MANDATORY-PRACTICES P1; the planner holds it, kb/Work PB3941); "" for none
+    examined_attempts: int = 0  # the failed attempts its newest written diagnosis answered (examination, kb/Work PB6983)
+    retry_model: str = ""       # the model that diagnosis names for the retry; "" leaves the routing's own choice
+
+
+#: AN EXAMINATION (kb/Work PB6983): a line, at the start of a line, in the note's text or in one of its addenda (plain
+#: Markdown, work.read_addenda: an addendum carries no frontmatter), naming how many failed attempts the written diagnosis
+#: answered and, optionally, the model the retry runs on. The planner re-admits a note only while its failed attempts are
+#: no more than the examined count (plan_wave.examine_wait).
+EXAMINED_LINE = re.compile(r"^examined_attempts:[ \t]*(\d+)[ \t]*$", re.M)
+RETRY_MODEL_LINE = re.compile(r"^retry_model:[ \t]*(\S+)[ \t]*$", re.M)
+
+
+def examination(texts: Iterable[str]) -> tuple[int, str]:
+    """(the most failed attempts any written diagnosis answered, the retry_model that same text names) over a note's text
+    and its addenda, in name order; a later text wins a tie. (0, "") when no diagnosis was written."""
+    best, model = 0, ""
+    for text in texts:
+        if counts := [int(c) for c in EXAMINED_LINE.findall(text)]:
+            if max(counts) >= best:
+                best = max(counts)
+                model = m.group(1) if (m := RETRY_MODEL_LINE.search(text)) else ""
+    return best, model
 
 
 def harm_weights() -> dict[str, int]:
@@ -96,6 +118,8 @@ def load_notes(work_dir: pathlib.Path, harm_weights: dict[str, int]) -> dict[str
     for p in sorted(work_dir.glob("PB*.md")):
         text = p.read_text(encoding="utf-8", errors="replace")
         if n := note_of(text, p.stem, harm_weights):
+            addenda, _ = work.read_addenda(work_dir, p.name)   # a refused addendum is work.py check's to name
+            n.examined_attempts, n.retry_model = examination([text, *(t for _, t in addenda)])
             notes[n.id] = n
         elif work.NOTE_FILE.match(p.name):   # a damaged note leaves the plan as silently as it left the register
             raise SystemExit(f"⛔ {p.name}: unreadable as a work note — {work.unreadable_why(text)}: no plan is made on a "

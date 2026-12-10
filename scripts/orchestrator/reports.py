@@ -124,7 +124,10 @@ def header_sha(fields: tuple[int, re.Pattern[str], re.Pattern[str]], header: str
 # A header with no parsable stamp, or one naming another head than the branch's tip, is not reviewed.
 REVIEW = re.compile(r"^\**Review:\**\s*(?P<verdict>CLEAN|FINDINGS)\s+(?:(?P<n>\d+)\s+)?(?P<reviewer>[^\s`*]+)\s+"
                     r"(?P<sha>[0-9a-f]{7,40})\b(?:\s+(?P<file>\S+))?", re.M)
-FINISH_STATUSES = {"SPLIT", "NOT STARTED"}
+#: The status of a report answering a dispatch nothing ever ran for (progress.answer_orphans, kb/Work PB5097): no
+#: worktree, branch or work, so it is no attempt at its notes (groups.failed_attempts, kb/Work PB6983).
+NEVER_STARTED = "NOT STARTED"
+FINISH_STATUSES = {"SPLIT", NEVER_STARTED}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -363,6 +366,7 @@ class IndexedReport:
     review: Review | None = None    # the header's branch-review stamp (parse_review, kb/Work PB3027)
     head: str | None = None         # the header's HEAD: the branch tip the report describes (HEAD)
     finished: bool = False          # Report.finished: DONE, or DISCHARGED with a HEAD past its base
+    unfinished: bool = False        # unfinished(Report): its work stopped short, so the planner continues the branch
     wave: int = 0                   # Report.wave: the wave its name carries (owner.py reads the ledger's lane of it)
     account: str | None = None      # Report.account: the header's ACCOUNT field
     members: tuple[str, ...] = ()   # Report.members: a train report's member branches
@@ -378,6 +382,23 @@ class IndexedReport:
         return self.status == "READY"
 
 
+def unfinished(r: Report) -> bool:
+    """A report whose work stopped short: SPLIT or NOT STARTED, or a GATE-PENDING one whose gate is running or ended
+    other than GREEN. The planner continues its branch (plan_wave's finisher arm); the branch survey reads the same
+    answer through IndexedReport.unfinished (planner_continues)."""
+    return r.status in FINISH_STATUSES or r.gate_state in ("RUNNING", "ENDED")
+
+
+def planner_continues(report: IndexedReport | None, open_named: tuple[str, ...]) -> bool:
+    """THE PLANNER CONTINUES THIS BRANCH, so nobody else decides it: the newest report naming it is unfinished and its
+    lead note is still open (plan_wave plans a finisher only for an open lead), or no report names it and its commit
+    subjects name an open note (`open_named`: the WIP of a killed agent, plan_wave's unlanded-branch arm over
+    inflight.unlanded_branch_notes)."""
+    if report is not None:
+        return report.unfinished and not report.lead_terminal
+    return bool(open_named)
+
+
 def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], bool]) -> list[IndexedReport]:
     """Every fix-lane report, oldest first, through load_reports (coord.REPORT_NAME, the status line), never a fork of
     it: a suffixed name is invisible to the survey exactly as it is to the planner. The header (up to
@@ -389,7 +410,7 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
     for r in load_reports(reports_dir):
         header = header_lines(r.path.read_text(encoding='utf-8', errors='replace').splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
-                                 r.review, r.head, r.finished, r.wave, r.account, r.members))
+                                 r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members))
     return out
 
 

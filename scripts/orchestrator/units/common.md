@@ -6,13 +6,13 @@ supervisor starts the next unit after you end.
   overlay, and NOTHING else: never `agent-fleet` (its text is re-read on every turn and the overlay states it in project
   terms), and no dispatched agent loads a skill at all. Read the one reference file the job needs, once: a wave unit
   planning a chain, a successor or a campaign reads `.claude/skills/workstream/references/rolling-wave.md`; the enqueue
-  unit reads `.claude/skills/workstream/references/landing.md`; a resume unit that is unsure how the loop works reads
-  `tools/claude-skills/skills/agent-fleet/references/orchestrator-loop.md`.
+  unit reads `.claude/skills/workstream/references/landing.md`; a decide unit reads none.
 - Before EACH new step, and IMMEDIATELY before any Workflow call or implementer/finisher dispatch, check whether
   {STOP_UNIT} exists. If it does, start no new step and launch no fleet (the dispatch guard refuses it in a loop unit):
   finish the current step, write the handoff and end. With a fleet in flight the current step IS supervising it: never
   end the session; wait for it to return, then hand off naming every unlanded branch, worktree and
-  report (`next_unit: resume` when any is left). Whether the fleet itself stops is the SUPERVISOR's decision: it creates
+  report (`next_unit` null: `next_unit.py` chooses from the branch survey, and the planner continues each SPLIT branch
+  as a finisher). Whether the fleet itself stops is the SUPERVISOR's decision: it creates
   the loop's fleet stop `{FLEET_STOP}` only for STOP or the hard context cap; never create it, nor the owner's global
   `{GLOBAL_STOP}`, yourself (kb/Work PB2597).
 - Frequent handoffs: the supervisor writes `{COORD}\checkpoint.json` (counters, worktrees, background tasks) on its own every

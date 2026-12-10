@@ -23,7 +23,7 @@ using WiseOwl.Cobol.Runtime;
 /// the standard class words and a user-defined class-name, written whole or as a partial expression of EVALUATE. One of the
 /// four parts <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3, kb/Work PB2313).
 /// </summary>
-internal sealed class ClassConditionBinder(BinderContext ctx, ConditionBinder cond)
+internal sealed class ClassConditionBinder(BinderContext ctx)
 {
 
     /// <summary>⛔ THE ONE ISO §2023:8.8.4.4.3 OPERAND SCREEN for a class condition — SR1, which names EVERY
@@ -227,7 +227,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, ConditionBinder co
             ctx.Edition.Error(DiagnosticCatalog.LocaleAlphabetNotACharacterSet, $"class condition '{wordWritten}': "
                 + "alphabet-name-1 shall not reference an alphabet associated with a locale (ISO §2023:8.8.4.4.3 SR2) — "
                 + "an ALPHABET … IS LOCALE defines a collating sequence, not a coded character set (§2023:12.3.7.4 GR7 Table 6)");
-            return cond.Refused($"class condition '{wordWritten}'");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
         }
         // A SPECIAL-NAMES user-defined class (§2023:12.3.7): membership over the expanded character set.
         if (ctx.Symbols.Identify(written, NameClasses.ClassName, report: true)?.Symbol is { } userClass)
@@ -276,6 +276,6 @@ internal sealed class ClassConditionBinder(BinderContext ctx, ConditionBinder co
         ctx.Edition.Error(DiagnosticCatalog.UndefinedReference, $"class condition '{wordWritten}': the word names "
             + "neither an alphabet-name nor a class-name declared in the SPECIAL-NAMES paragraph — the class "
             + $"condition's only user-defined-word alternatives (ISO §2023:8.8.4.4.2; {ctx.Edition.Edition.QuotedDash()})");
-        return cond.Refused($"class condition '{wordWritten}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
     }
 }
