@@ -100,11 +100,11 @@ public sealed class FileCreatedAgainDriftTests
     {
         string connector = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "FileConnector.cs");
         string entered = BodyOf(connector, "private string OpenOnceEntered(FileOpenMode mode, bool ownedWritesAdmitted, out OpenAgain again)");
-        Assert.Contains("catch (IOException e) when (presence is FilePresence.Present && HostFile.IsRemoved(e))", entered, StringComparison.Ordinal);
+        Assert.Contains("catch (IOException e) when (presence is FilePresence.Present && HostFaultClassifier.IsRemoved(e))", entered, StringComparison.Ordinal);
         Assert.Contains("OpenAgain.FileRemovedMeanwhile", entered, StringComparison.Ordinal);
         string sequential = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "SequentialConnector.cs"));
         Assert.Contains("HeldStream(creates ? FileMode.CreateNew : FileMode.Open)", sequential, StringComparison.Ordinal);
-        string support = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "FileSupport.cs");
+        string support = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "HostFile.cs");
         Assert.Contains("mode == FileMode.Append ? FileMode.Open : mode",
             File.ReadAllText(support), StringComparison.Ordinal);
     }

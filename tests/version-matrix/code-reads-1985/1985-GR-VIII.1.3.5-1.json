@@ -84,6 +84,21 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#DuplicateKey",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#DuplicateKey",
+   "digest": "6880ee58e73639b6a020670bf82610e80407d13debf41b2b8234a6d15ddf18e5"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "d485f6a28aeaf830d29ff525559de372c76b945b8b0cf58699b80e09266f1fff"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#BoundaryViolation",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#BoundaryViolation",
+   "digest": "b74771340a25b717ece9813aef8a949748a7e6afb6040a3a9e654843c904151d"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid",
    "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"

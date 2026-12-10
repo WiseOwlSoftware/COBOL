@@ -291,12 +291,12 @@ public sealed class PagedFileBoundaryTests
     [Fact]
     public void The_file_size_limit_is_the_narrower_half_of_the_medium_boundary()
     {
-        Assert.True(HostFile.IsFileSizeLimit(new IOException("too large", unchecked((int)0x800700DF))));
-        Assert.Equal(!OperatingSystem.IsWindows(), HostFile.IsFileSizeLimit(new IOException("errno", 27)));
+        Assert.True(HostFaultClassifier.IsFileSizeLimit(new IOException("too large", unchecked((int)0x800700DF))));
+        Assert.Equal(!OperatingSystem.IsWindows(), HostFaultClassifier.IsFileSizeLimit(new IOException("errno", 27)));
         int quota = OperatingSystem.IsLinux() ? 122 : 69;
         foreach (int hr in new[] { unchecked((int)0x80070027), unchecked((int)0x80070070), unchecked((int)0x8007050F), 28, quota })
-            Assert.False(HostFile.IsFileSizeLimit(new IOException("full", hr)), $"0x{hr:X8}");
+            Assert.False(HostFaultClassifier.IsFileSizeLimit(new IOException("full", hr)), $"0x{hr:X8}");
         foreach (int hr in new[] { unchecked((int)0x800700DF), unchecked((int)0x80070070) })
-            Assert.True(HostFile.IsMediumBoundary(new IOException("boundary", hr)), $"0x{hr:X8}");
+            Assert.True(HostFaultClassifier.IsMediumBoundary(new IOException("boundary", hr)), $"0x{hr:X8}");
     }
 }
