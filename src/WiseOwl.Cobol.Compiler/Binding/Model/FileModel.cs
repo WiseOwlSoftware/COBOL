@@ -314,6 +314,11 @@ public sealed class FileModel
     /// qualification exactly as a RECORD KEY reference can (§2023:8.4.2.2): the operand keeps its qualifiers.</para>
     public WrittenDataName? AssignUsingOperand { get; set; }
 
+    /// <summary>The integer-literal subscripts written on the USING data-name-1, outermost table level first: every edition that
+    /// has the phrase admits them, no rule of the clause refusing a subscript (<see cref="SubscriptedClauseOperand.AssignUsing"/>,
+    /// kb/Work PB6993); empty when none is written. The executing element's assignment reads the occurrence they select.</summary>
+    public IReadOnlyList<int> AssignUsingSubscripts { get; set; } = [];
+
     /// <summary>The resolved ASSIGN … USING data item (set post-build, the <see cref="FileStatusItem"/> pattern);
     /// null when the clause has no USING phrase or the name resolves to nothing.</summary>
     public DataItem? AssignUsingItem { get; set; }
@@ -396,7 +401,7 @@ public sealed class FileModel
 
     /// <summary>The integer-literal subscripts written on the FILE STATUS data-name, outermost table level first — COBOL-2002 only
     /// (§2002:5.1.3: data-name-n "including qualification and subscription if needed"; §2002:12.3.4.7.2 SR1 says only "may be
-    /// qualified"); empty at every other edition, which refuses the subscript.</summary>
+    /// qualified"); empty at every other edition, which refuses the subscript (<see cref="SubscriptedClauseOperand.FileStatus"/>).</summary>
     public IReadOnlyList<int> FileStatusSubscripts { get; set; } = [];
 
     /// <summary>The source position of the FILE STATUS clause's data-name — where its post-build resolution
@@ -683,7 +688,8 @@ public sealed class FileModel
     public VaryingRecordInfo? Varying { get; set; }
 
     /// <summary>The resolved RECORD VARYING … DEPENDING ON data item (set post-build, like
-    /// <see cref="FileStatusItem"/>); null when fixed-length or no DEPENDING phrase.</summary>
+    /// <see cref="FileStatusItem"/>); null when fixed-length or no DEPENDING phrase. The length register is the occurrence
+    /// <see cref="VaryingRecordInfo.DependingSubscripts"/> selects.</summary>
     public DataItem? VaryingDependingItem { get; set; }
 
     /// <summary>The report-names of the FD's REPORT(S) clause (ISO §2023:13.18.46), in written order — a report file
@@ -1201,6 +1207,12 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     /// The RECORD clause is a FILE DESCRIPTION entry clause, so the file control entry's cursor would point at
     /// a different line of the program.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor DependingAt { get; set; }
+
+    /// <summary>The integer-literal subscripts written on the DEPENDING ON data-name, outermost table level first: every edition
+    /// from COBOL-2002 on admits them, no rule of the clause refusing a subscript
+    /// (<see cref="Binding.SubscriptedClauseOperand.RecordDependingOn"/>, kb/Work PB6993); empty when none is written. The length
+    /// register is the occurrence they select.</summary>
+    public IReadOnlyList<int> DependingSubscripts { get; init; } = [];
 }
 
 /// <summary>Which of the three general formats of ISO §2023:13.18.43.2 a RECORD clause was written in. The axis
