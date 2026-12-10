@@ -382,9 +382,13 @@ public abstract class KeyedConnector : FileConnector
     /// start (START <c>A</c>, <see cref="JournalCreation"/>), the creating handle taken and the empty store created
     /// (<see cref="LockCreating"/>, <see cref="Attach"/>), and the Table 19 column published again. A file another run unit made at
     /// the path meanwhile is not this WRITE's to replace: '30' (§2023:9.1.13.6) from the presence probe, or from the creating handle
-    /// (<see cref="FileMode.CreateNew"/>) for one made after it, as for any refusal. An unsuccessful creation leaves the
-    /// connector on no file, the journal withdrawn when the file was not created and otherwise left to item 8's ROLLBACK, which
-    /// removes it. Returns the failing I-O status, or null.</summary>
+    /// (<see cref="FileMode.CreateNew"/>) for one made after it, as for any refusal. A host that refuses the creation for a full
+    /// medium answers '30' too, the status a full medium gives every keyed WRITE: a relative or indexed file's boundary ('24',
+    /// §2023:9.1.13.5 GR4) is the host's largest file size and the format's page count (Annex A.1 item 107,
+    /// <see cref="HostFile.IsFileSizeLimit"/>), not the medium's capacity, which is the SEQUENTIAL file's boundary ('34',
+    /// §2023:9.1.13.6 GR3, item 108) and why <c>SequentialConnector.CreateTheFileAgain</c> answers '34' there (kb/Work PB6585). An
+    /// unsuccessful creation leaves the connector on no file, the journal withdrawn when the file was not created and otherwise
+    /// left to item 8's ROLLBACK, which removes it. Returns the failing I-O status, or null.</summary>
     private string? CreateTheFileAgain()
     {
         string? refused;

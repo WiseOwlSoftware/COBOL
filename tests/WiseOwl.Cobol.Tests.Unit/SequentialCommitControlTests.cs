@@ -243,6 +243,40 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             OkCommit(u);
         });
 
+    /// <summary>⛔ A KEPT HANDLE ON A FILE REMOVED OUTSIDE THE RUN UNIT IS NOT THE NEXT OPEN'S (kb/Work PB6584; the keyed twin is
+    /// <c>KeyedConnector.RetireWhatWasKeptOfAnotherFile</c>): the CLOSE under commit control kept its handle, the file is removed outside
+    /// the run unit and nothing is made in its place, so the re-OPEN OUTPUT is an ordinary OPEN of the absent file: it creates the file at
+    /// the path (§2023:14.9.27.4 GR18) and the records it writes are the path's, never the unlinked file's. On a host that keeps a file
+    /// whose handle is open from removal (Windows without delete sharing) the row has nothing to witness.</summary>
+    [Fact]
+    public void A_reopen_output_of_a_file_removed_outside_the_run_unit_creates_it_at_the_path()
+    {
+        string dir = ScratchDirectory.Create("scc-");
+        string f = Path.Combine(dir, "f.dat");
+        try
+        {
+            var a = new Unit(f, covered: true);
+            Ok(a.Open(FileOpenMode.Output));
+            Ok(a.Write("X1"));
+            Ok(a.Close());
+            try { File.Delete(f); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && OperatingSystem.IsWindows())
+            {
+                a.Reg.CloseAll();
+                return;
+            }
+            Assert.False(File.Exists(f));
+            Ok(a.Open(FileOpenMode.Output));
+            Ok(a.Write("X2"));
+            Ok(a.Close());
+            OkCommit(a);
+            a.Reg.CloseAll();
+            Assert.Equal("X2", Show(State(f)));
+            AssertNoLitter(f);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     /// <summary>The same under SHARING WITH ALL OTHER (kb/Work PB3492 review finding R1-2's sibling sweep): the Table 19 column the
     /// OPEN published — on Windows a handle on the file of its own — leaves the file with it at the ROLLBACK's removal and is
     /// published again when the WRITE creates the file, so another run unit's NO OTHER OPEN is refused ('61') again.</summary>
