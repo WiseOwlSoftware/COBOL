@@ -985,7 +985,7 @@ public sealed class FileModel
         Records.Count > 0 && !Records.Any(RecordLayout.IsVariableLengthRecord)
         && (Varying is { } v ? v.VaryingClause && VaryMax > Records.Max(RecordLayout.MaxRecordSize) : RecordContains > Records.Max(RecordLayout.MaxRecordSize));
 
-    /// <summary>⛔ THE LARGEST RECORD A LINE SEQUENTIAL READ DELIVERS WHOLE (kb/Work PB6070): the bound <see cref="RecordMax"/> gives
+    /// <summary>⛔ THE LARGEST RECORD A LINE SEQUENTIAL READ DELIVERS WHOLE: the bound <see cref="RecordMax"/> gives
     /// the connector's truncation rule (§2023:14.9.30.4 GR15 — a record longer than "the maximum size specified by the record
     /// description entries" is "truncated on the right to the maximum size", the READ '06'), widened to integer-3 of a Format 2
     /// clause that exceeds every description. GR15's descriptions' maximum is read as the record sizes the RECORD clause gives

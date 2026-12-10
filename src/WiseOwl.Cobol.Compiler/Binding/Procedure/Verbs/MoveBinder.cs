@@ -25,18 +25,18 @@ using Core = CobolParserCore;
 /// <param name="Statement">How the statement names itself in a diagnostic — <c>RELEASE … FROM</c>.</param>
 /// <param name="MoveRule">The clause making the phrase an implicit MOVE, plus the clause subjecting
 /// identifier-1/literal-1 to the MOVE statement's own syntax rules; at COBOL-85 the general rule of the verb's I-O module that
-/// makes the FROM phrase a MOVE followed by the verb (kb/Work PB5352).</param>
+/// makes the FROM phrase a MOVE followed by the verb.</param>
 /// <param name="FunctionCategories">The result categories a function-identifier in this position may have, or
 /// <see langword="null"/> where the verb states no such rule.</param>
 /// <param name="FunctionRuleCite">The quoted rule behind <paramref name="FunctionCategories"/>, as the edition being compiled
-/// numbers and words it (kb/Work PB5486): ANSI X3.23a-1989 added the same restriction to each 1985 FROM rule ("If identifier-1
+/// numbers and words it: ANSI X3.23a-1989 added the same restriction to each 1985 FROM rule ("If identifier-1
 /// is a function-identifier, it must reference an alphanumeric function", the first sentence of the syntax rule that also
 /// forbids the record area), so the rule is in force at every edition and only its wording and number change. The category
 /// set needs no edition arm: the national and boolean functions the 2023 sets add do not exist below COBOL-2002 (COBOL1502).</param>
 /// <param name="ZeroLengthLiteralRuleCite">The quoted rule forbidding a zero-length literal-1, or
 /// <see langword="null"/> where the verb states none.</param>
 /// <param name="AreaVerb">The verb's place in <c>RecordAreaRule</c>: identifier-1 shall not be the file's record area
-/// at the editions before COBOL-2014 (kb/Work PB5077, PB5270).</param>
+/// at the editions before COBOL-2014.</param>
 /// <param name="IntrinsicOnlyBefore2014">True where the verb's COBOL-2002 function rule restricts only an INTRINSIC function
 /// ("If identifier-1 references an intrinsic function and the FILE phrase is …", §2002:14.8.33.2 SR8 and SR9) and states no
 /// unconditional function rule beside it: a user-defined function is then a sender the MOVE rules alone judge, until COBOL-2014
@@ -52,7 +52,7 @@ internal sealed record FromPhraseRules(
     bool IntrinsicOnlyBefore2014 = false)
 {
     /// <summary>The <see cref="ImplicitMovePhrase"/> every move of THIS verb's FROM phrase carries at <paramref name="dialectLevel"/>
-    /// for a file of <paramref name="organization"/>, citing the MOVE rule as the edition numbers it (kb/Work PB5352) — the twin of
+    /// for a file of <paramref name="organization"/>, citing the MOVE rule as the edition numbers it — the twin of
     /// <c>IntoPhraseRules.PhraseAt</c>.</summary>
     public ImplicitMovePhrase PhraseAt(int dialectLevel, FileOrganization organization) =>
         new(Statement, MoveRule.At(dialectLevel, organization));
@@ -100,7 +100,7 @@ internal sealed record FromPhraseRules(
 
     /// <summary>WRITE FILE file-name-1 FROM (ISO §2023:14.9.51.3 SR7 - SR10; §2002:14.8.47.2 SR7 - SR10): the FROM operand is the record
     /// itself, so its function class is SR10's set, "an alphanumeric or national function" - SR4's set, which holds without
-    /// the FILE phrase, is the same (kb/Work PB5579).</summary>
+    /// the FILE phrase, is the same.</summary>
     public static readonly FromPhraseRules WriteFile = new(
         "WRITE FILE FROM",
         new("ISO §2023:14.9.51.4 GR8", Iso2002: "ISO §2002:14.8.47.3 GR5", Iso2014: "ISO §2014:14.9.47.3 GR6"),
@@ -115,7 +115,7 @@ internal sealed record FromPhraseRules(
         RecordAreaVerb.Write);
 
     /// <summary>REWRITE FILE file-name-1 FROM (ISO §2023:14.9.35.3 SR7 - SR12; §2002:14.8.33.2 SR7 - SR12): SR8's set, narrower than
-    /// SR9's (which admits a boolean function) because the FILE phrase is written (kb/Work PB5579).</summary>
+    /// SR9's (which admits a boolean function) because the FILE phrase is written.</summary>
     public static readonly FromPhraseRules RewriteFile = new(
         "REWRITE FILE FROM",
         new("ISO §2023:14.9.35.4 GR9", Iso2002: "ISO §2002:14.8.33.3 GR8", Iso2014: "ISO §2014:14.9.33.3 GR8"),
@@ -178,7 +178,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     {
         if (move.CORRESPONDING() is not null || move.CORR() is not null)   // Format 2 — BOTH tokens (§2023:14.9.25.3 SR11)
             return corr.Bind(CorrVerb.Move, move.dataReference(), move.receivingIdentifier(), CobolRounding.Truncation, rounded: false, null);
-        // ⛔ THE MESSAGE NO LONGER NAMES "MOVE CORRESPONDING" (kb/Work PB421). It used to read "MOVE
+        // ⛔ THE MESSAGE NO LONGER NAMES "MOVE CORRESPONDING". It used to read "MOVE
         // CORRESPONDING / unsupported MOVE form", and that was the arm `MOVE <sending> CORRESPONDING id-3 TO
         // id-4` reached — a shape §2023:14.9.25.2 prints no format for, which `moveReceivingPhrase`'s deleted second
         // alternative admitted and this loud stage then answered AT RUN TIME. Format 2 is handled whole at the
@@ -193,14 +193,14 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // Before this, a string-category receiver aborted at RUN time and a numeric one silently computed.
         if (send.dataReference() is { } sdref)
         {
-            using var sendingAt = ctx.Edition.At(sdref);   // the operand's own position, not the statement's (kb/Work PB4383)
+            using var sendingAt = ctx.Edition.At(sdref);   // the operand's own position, not the statement's
             if (host.Expr.ScreenIndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand"))
                 source = BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"MOVE of the index-name '{WrittenSource.Of(sdref)}' (ISO §2023:13.18.38.3 r7)");
         }
         // Identifier-1 is bound; what the receivers register from here on (a function-bearing subscript's temporary,
         // a user-defined function's activation) is THEIR evaluation, which §2023:14.6.4 puts after the sender's. Each receiver
         // is identified immediately before the data is moved to it (§1985:VI.6.19.4 GR2; §2023:14.9.25.4 GR1), so its own
-        // evaluation is its identification bracket, run at its store (kb/Work PB5386), not a pre-op of the statement.
+        // evaluation is its identification bracket, run at its store, not a pre-op of the statement.
         int senderPreOpsEnd = ctx.Data.Procedure.PendingPreOps.Mark();
         List<Place> resolved = [.. targets.receivingIdentifier().Select(host.Expr.ResolveReceivingAtStore).OfType<Place>()];
         return BindMoveOf(source, resolved, senderPreOpsEnd: senderPreOpsEnd);
@@ -222,7 +222,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// <c>RETURN … INTO</c>, <c>WRITE/REWRITE/RELEASE … FROM</c>), which reach it through
     /// <see cref="BindFromPhrase"/> / <see cref="BindIntoPhrase"/>.
     ///
-    /// <para><b>Why it exists (kb/Work PB348).</b> The implicit moves used to be constructed in the EMITTER —
+    /// <para><b>Why it exists.</b> The implicit moves used to be constructed in the EMITTER —
     /// <c>move.Emit(new BoundMove(from, [rl.Record]))</c> — downstream of every screen below AND of the storage
     /// facts the emitter's own output depends on. Two consequences, both measured: <c>RELEASE SRT-REC FROM
     /// WS-NUM</c> (a PIC 9(3) sender into a PIC A(8) record) compiled clean where the identical explicit
@@ -242,8 +242,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     public BoundMove BindMoveOf(BoundOperand source, IReadOnlyList<Place> targets,
                                 ImplicitMovePhrase? implicitOf = null, int? senderPreOpsEnd = null)
     {
-        // ⛔ THE SYNTAX SCREENS RUN UNLESS THE STATEMENT HAS ALREADY ASKED THE SAME QUESTION ITS OWN WAY
-        // (kb/Work PB880). INITIALIZE is the one such statement: §2023:14.9.20.3 SR4 asks the MOVE validity question
+        // ⛔ THE SYNTAX SCREENS RUN UNLESS THE STATEMENT HAS ALREADY ASKED THE SAME QUESTION ITS OWN WAY.
+        // INITIALIZE is the one such statement: §2023:14.9.20.3 SR4 asks the MOVE validity question
         // once per REPLACING CATEGORY (ReplacingPhraseBinder.CheckReplacingMoveValidity, through the same chain), and
         // the §2023:14.9.20.4 GR6a/GR6c senders are valid by construction — so asking it again per receiver would
         // report one error twice. Everything below the screens (the freeze, the storage facts) runs for every
@@ -274,7 +274,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // data is moved to the first of the receiving operands", and the rule's own equivalence writes the
         // required shape out: MOVE a (b) TO b, c (b) ≡ MOVE a (b) TO temp / MOVE temp TO b / MOVE temp to c (b),
         // "where 'temp' is an intermediate result item provided by the implementor". The SENDING value is
-        // frozen into that item HERE (kb/Work PB394) — the receiver side already conforms, since item
+        // frozen into that item HERE — the receiver side already conforms, since item
         // identification for identifier-2 happens immediately before each store (the per-target loop in
         // MoveEmitter is the receiver half of the same rule).
         // ⭐ ONLY when there is more than one receiving operand, and that is a PROOF, not a shortcut: with a
@@ -285,7 +285,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // the sender is evaluated before the receiver is identified, which decides the exception condition a
         // statement failing on both sides raises (§2023:14.9.49.4 GR11). That order is the emitter's to keep — each
         // store renders through PlaceIdentification.SenderFirst, which evaluates the sending value into a local
-        // ahead of the receiver's address when both sides identify at run time (kb/Work PB3261). The one part of the
+        // ahead of the receiver's address when both sides identify at run time. The one part of the
         // order no store can keep is what a receiver evaluates AHEAD of its store. Two arms, one question:
         //   • a PRE-OP — a function-bearing subscript's temporary, a user-defined function's activation — which runs
         //     before the statement does, so `MOVE X (1:L) TO T (FUNCTION SQRT (NEG))` raised the receiver's
@@ -295,8 +295,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         //     temporary, the GET of a part store (ReceiverOpensAtRunTime) — so `MOVE X (1:L) TO P OF
         //     R (I)` raised R's EC-BOUND-SUBSCRIPT first, and `MOVE X (1:L) TO Q OF R (1) (1:2)` ran Q's get method.
         // When a receiver has either and the sender's evaluation can be overtaken, the sender is frozen at N = 1 too,
-        // placed where it finished binding (senderPreOpsEnd), ahead of every pre-op and so of every bracket
-        // (kb/Work PB370).
+        // placed where it finished binding (senderPreOpsEnd), ahead of every pre-op and so of every bracket.
+        //
         // ⭐ AND the SECOND reason to freeze it, the same rule's other sentence: GR1's "If identifier-1 is a
         // zero-length item, it is as if literal-1 were specified as a zero-length literal" makes the sender's
         // LENGTH decide which value is stored, and "the length … is evaluated only once" then forbids reading a
@@ -310,17 +310,17 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if ((targets.Count > 1 || MoveClassifier.NeedsLengthFreeze(source, targets) || receiverEvaluationOvertakesSender)
             && host.SendingValue.Materialize(source, "move", senderPreOpsEnd, SendingValueTemp.ValueUse.MovedTo(targets)) is { } frozen)
             source = new BoundFieldOperand(frozen);
-        // ⛔ §2023:14.6.9.2's element moves are bound HERE, beside the group move they follow (kb/Work PB1144), so every
+        // ⛔ §2023:14.6.9.2's element moves are bound HERE, beside the group move they follow, so every
         // GR9 move — the written MOVE and each implicit phrase move alike — carries them, and each is a MOVE this
         // method screened and storage-marked rather than one the emitter synthesizes.
         var move = new BoundMove(source, targets) { ImplicitOf = implicitOf, ElementMoves = ElementMovesOf(source, targets) };
         // The fill's STORAGE fact is collected off the CONSTRUCTED node, so it is asked of the same per-target
-        // store the emitter renders — including the sender §2023:14.9.25.4 GR2 substitutes (kb/Work PB425).
+        // store the emitter renders — including the sender §2023:14.9.25.4 GR2 substitutes.
         MarkFillImageStorage(move);
         return move;
     }
 
-    // ── ISO §2023:14.6.9.2's element moves of a §2023:14.9.25.4 GR9 group move (kb/Work PB1144) ─────────────────────────
+    // ── ISO §2023:14.6.9.2's element moves of a §2023:14.9.25.4 GR9 group move ─────────────────────────
 
     /// <summary>⛔ THE §2023:14.6.9.2 ELEMENT MOVES OF A VARIABLE-LENGTH GROUP MOVE — "Correspondingly numbered elements
     /// are moved according to the rules of the MOVE statement specified in 14.9.25, MOVE statement" — one
@@ -397,7 +397,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             ? (ElementPlace(cur, table, v), n) : null;
     }
 
-    /// <summary>⛔ DOES IDENTIFYING THIS RECEIVER EVALUATE ANYTHING WHEN ITS ACCESSORS OPEN? (kb/Work PB370). A claimed
+    /// <summary>⛔ DOES IDENTIFYING THIS RECEIVER EVALUATE ANYTHING WHEN ITS ACCESSORS OPEN?. A claimed
     /// object-property receiver (<see cref="ProcedureBindState.ClaimInterleavedReceiver"/>) has its bracket opened just before its store
     /// (<c>ReceiverBracketEmitter.Receive</c>): identifier-3's <see cref="OoPendingPropertyOp.Prelude"/>, its evaluation
     /// into the identified-object temporary, and the GET of a part store (<c>OoBinder.OoWrapPropertyOps</c>, which builds
@@ -440,7 +440,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         (table.IsDynamicTable ? tableCursor.DynamicElement(new PositionLocal(v)) : null)?.ToPlace() ?? tableCursor.Indexed(new PositionLocal(v)).ToPlace();
 
     /// <summary>
-    /// ⛔ THE ONE BINDING OF A <c>{identifier | literal}</c> SENDING OPERAND (kb/Work PB2114) — the grammar's one
+    /// ⛔ THE ONE BINDING OF A <c>{identifier | literal}</c> SENDING OPERAND — the grammar's one
     /// <c>sendingOperand</c> rule, as MOVE's identifier-1 / literal-1 (§2023:14.9.25.2), the FROM phrases of WRITE,
     /// REWRITE and RELEASE (their implicit MOVE, <see cref="BindFromPhrase"/>) and INITIALIZE's REPLACING item
     /// (§2023:14.9.20.3 SR4's "MOVE statement with identifier-2 or literal-1 as the sending item"). A function-identifier
@@ -456,7 +456,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         : send.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
         : BoundFailure.Refused<BoundOperandError>(ctx.Edition, position);
 
-    // ── The … FROM and … INTO phrases (kb/Work PB348) ───────────────────────────────────────────────────────
+    // ── The … FROM and … INTO phrases ───────────────────────────────────────────────────────
 
     /// <summary>The FUNCTION-IDENTIFIER class restriction of a FROM phrase (<see cref="FromPhraseRules.FunctionCategories"/>): a SET per
     /// verb because the rules name different sets — RELEASE §2023:14.9.32.3 SR2 and WRITE §2023:14.9.51.3 SR4 admit "an
@@ -520,7 +520,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // verb's own, asked before the implicit MOVE's, exactly as BindIntoPhrase asks it through CheckIntoReceiver.
         if (source is BoundFieldOperand { Place: var sender })
             ctx.Validation.CheckPhraseOperandIsNotRecordArea(file, sender, rules.AreaVerb, rules.Statement);
-        // §2023:8.4.3.1.2 Format 4 (kb/Work PB428): the per-verb FunctionCategories screen below is deliberately NOT
+        // §2023:8.4.3.1.2 Format 4: the per-verb FunctionCategories screen below is deliberately NOT
         // extended to an inline method invocation. §2023:14.9.51.3 SR4, §2023:14.9.35.3 SR9 and §2023:14.9.32.3 SR2 each restrict
         // "a FUNCTION-IDENTIFIER" by name, and none states a rule for an inline invocation, so what governs it is
         // the phrase's own implicit MOVE, which BindMoveOf applies.
@@ -538,7 +538,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     }
 
     /// <summary>
-    /// ⛔ <b>THE ONE BINDING OF THE FILE PHRASE'S IMPLICIT RECORD</b> (kb/Work PB5579) — <c>WRITE FILE file-name-1 FROM x</c> and
+    /// ⛔ <b>THE ONE BINDING OF THE FILE PHRASE'S IMPLICIT RECORD</b> — <c>WRITE FILE file-name-1 FROM x</c> and
     /// <c>REWRITE FILE file-name-1 FROM x</c>, Annex A.4.13's two items. §2023:14.9.51.4 GR8 and §2023:14.9.35.4 GR9
     /// (§2002:14.8.47.3 GR5, §2002:14.8.33.3 GR8) make the statement "MOVE identifier-1 TO implicit-record-1 / WRITE
     /// implicit-record-1", where implicit-record-1 is "as though … a record description entry subordinate to the file
@@ -623,11 +623,11 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     ///
     /// <para>The SENDER is the record area sliced to its §2023:13.18.43.4 GR16 byte count, and — for a FORMAT 2
     /// <c>RECORD IS VARYING</c> file only — designated an alphanumeric group move by those same rules. That
-    /// choice is <see cref="BoundCurrentRecord"/>'s and was built in ONE place already (kb/Work PB339); it moved
+    /// choice is <see cref="BoundCurrentRecord"/>'s and was built in ONE place already; it moved
     /// here from the emitter with the move it belongs to, because an operand is a bind-time object.</para>
     ///
     /// <para>⛔ The verb's OWN syntax rules for the phrase are applied FIRST — §2023:14.9.30.3 SR1/SR2 for READ and
-    /// §2023:14.9.34.3 SR2/SR3 for RETURN, through <c>StatementValidation.CheckIntoReceiver</c> (kb/Work PB337) —
+    /// §2023:14.9.34.3 SR2/SR3 for RETURN, through <c>StatementValidation.CheckIntoReceiver</c> —
     /// exactly as <see cref="BindFromPhrase"/> applies each FROM verb's own rules before handing the pair to
     /// <see cref="BindMoveOf"/>. They were applied by NO ONE: the operand was resolved and never inspected, so a
     /// strongly-typed group could be filled from an alphanumeric record image, which nothing else in this
@@ -680,11 +680,11 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // These are of the class and category index." — MAX/MIN over index arguments IS one, and its result's
         // storage category (Numeric) made it indistinguishable from a numeric sender here, so
         // MOVE FUNCTION MAX(IX1 IX2) TO 9(n) silently stored an occurrence-number image (GR-15.2-6).
-        // ⛔ BOTH SENDER ARMS NOW ASK ONE READER (kb/Work PB416): MoveTable16.SenderClassRefusal classifies
+        // ⛔ BOTH SENDER ARMS NOW ASK ONE READER: MoveTable16.SenderClassRefusal classifies
         // through IntrinsicArgumentRules.ClassOf — the ONE §2023:8.5.2.1 Table-2 answer — so §2023:14.9.20.3 SR4's
         // hypothetical MOVE (INITIALIZE REPLACING) gets the identical verdict, and the index-NAME sender shape
         // neither hand-written arm matched is covered by construction.
-        // ⛔ AND SO DOES THE RECEIVING ARM (kb/Work PB423). It read `t.Item.Pic is { Usage: Usage.Index }` — one
+        // ⛔ AND SO DOES THE RECEIVING ARM. It read `t.Item.Pic is { Usage: Usage.Index }` — one
         // hand-written USAGE, under a comment claiming "message-tag/object/pointer classes cannot reach a bound
         // MOVE yet (their usages are compile-gated skeletons, W2 track B)". PicInfo's own XML docs called all
         // three usages LIVE, and the measurement agreed: `MOVE P TO Y` over a USAGE POINTER sender printed
@@ -717,7 +717,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// per §2023:14.6.13.2). Flag an eligible elementary numeric-DISPLAY receiver <c>StoreAsImage</c> — the SAME §2023:14.9
     /// MOVE GR4 whole-group image substrate, never a parallel mechanism.
     /// <para>⛔ ELIGIBILITY IS THE NODE'S OWN <see cref="MoveKind"/>, asked of the constructed
-    /// <see cref="BoundMove"/> (kb/Work PB425). It used to be a hand-copy of <see cref="MoveClassifier"/>'s
+    /// <see cref="BoundMove"/>. It used to be a hand-copy of <see cref="MoveClassifier"/>'s
     /// figurative-into-numeric test written out again here — two statements of one rule, and the copy could not
     /// see the GR2/GR3 substitution the classifier applies, so <c>MOVE "" TO PIC 9(3)</c> would have rendered a
     /// space image into an item with no image backing. What remains below is only the STORAGE-shape half the kind
@@ -751,7 +751,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     {
         foreach (var t in targets)
         {
-            // ⛔ THE WHOLE §2023:14.9.25.3 VALIDITY QUESTION, ASKED OF THE ONE CHAIN (kb/Work PB878). This method used
+            // ⛔ THE WHOLE §2023:14.9.25.3 VALIDITY QUESTION, ASKED OF THE ONE CHAIN. This method used
             // to compose ShapeRefusal + Refusal by hand and skip GROUP receivers outright, while SR2 and SR9 were
             // asked by two more screens (StatementValidation.CheckStrongMove / .CheckVariableLengthMove) — four
             // calls to answer one question, which is the shape that let INITIALIZE and INVOKE ask a subset. The
@@ -760,7 +760,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             // ⚠ A GROUP RECEIVER IS ASKED TOO. Table 16 exempts it itself (§2023:14.9.25.4 GR4) and SR2/SR9 are
             // group rules; the one rule the old `continue` hid is SR8, whose letter — "identifier-2 shall
             // reference a numeric or numeric-edited item" — a group item does not satisfy. MOVE CORRESPONDING's
-            // pairing filter already read it that way (kb/Work PB391); the written MOVE now agrees with it.
+            // pairing filter already read it that way; the written MOVE now agrees with it.
             if (MoveTable16.Validity(source, t, MoveTable16.CitationsOf(ctx.Edition.Edition)) is not { } refusal) continue;
             FrameMoveRefusal(refusal, source, Table16Operand.Of(t), t is RefModPlace, t.DescribedItem,
                              t.Item.CobolName, implicitOf);
@@ -768,7 +768,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     }
 
     /// <summary>⛔ THE VALIDITY QUESTION OF AN IMPLICIT MOVE WHOSE RECEIVER IS A POSITION, NOT A DATA ITEM — asked of
-    /// the SAME screens and framed by the SAME code as the written MOVE (kb/Work PB4361). <c>GOBACK RETURNING x</c>
+    /// the SAME screens and framed by the SAME code as the written MOVE. <c>GOBACK RETURNING x</c>
     /// with no header RETURNING item moves <c>x</c> to the run unit's exit status, an elementary integer with no
     /// description entry. The first cut asked only §2023:14.9.25.3 SR1's class half of that MOVE, so a boolean operand
     /// that the header-RETURNING arm refuses (SR10, Table 16: boolean to numeric is "No") compiled clean and
@@ -831,7 +831,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     {
         Table16Operand senderPos = MoveTable16.SenderPosition(source);
         // A numeric function-identifier in ANY of its trees (unfolded, folded, the run-time LENGTH sum): the ONE reader, so a folded and an
-        // unfolded call of one function take one --permissive framing (kb/Work PB6377). A string-class function has no Noninteger row
+        // unfolded call of one function take one --permissive framing. A string-class function has no Noninteger row
         // for the leniency to relax, so it needs no flag.
         bool senderIsFunction = IntrinsicArgumentRules.NumericFunctionResult(source) is not null;
         bool senderIsView = source is BoundFieldOperand { Place: RefModPlace };
@@ -878,9 +878,9 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// <summary>⛔ THE ONE ELIGIBILITY of both image marks above — a figurative fill and a reference-modified store:
     /// a numeric item whose USAGE is a CHARACTER form, DISPLAY or NATIONAL (§2023:13.18.60.4 GR7 / GR8 — an
     /// alphanumeric or a national coded character set represents it), outside a REDEFINES class, never a float. Usage NATIONAL
-    /// was left out of both copies (kb/Work PB442): a pre-2023 <c>MOVE LOW-VALUE TO</c> a <c>PIC 9 USAGE NATIONAL</c>
+    /// was left out of both copies: a pre-2023 <c>MOVE LOW-VALUE TO</c> a <c>PIC 9 USAGE NATIONAL</c>
     /// item reached the emitter's "without image-backed storage" guard and stopped the run unit with
-    /// NotImplementedCobolFeatureException. The mark is the CARRIAGE, not the image form (kb/Work PB646).</summary>
+    /// NotImplementedCobolFeatureException. The mark is the CARRIAGE, not the image form.</summary>
     private static bool IsCharacterImageNumeric(DataItem item) =>
         item is { Class: null, Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display or Usage.National } };
 }

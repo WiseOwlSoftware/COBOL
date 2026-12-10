@@ -43,10 +43,10 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2
             // shall be specified". literal-1 is what the rule excludes, and it excludes it because GR4 makes
             // the implicit statement a SET for exactly these five categories and no literal is a SET sending
-            // operand (§2023:14.9.39). Unreachable until the words became spellable (kb/Work PB415).
+            // operand (§2023:14.9.39). Unreachable until the words became spellable.
             string senderText = WrittenSource.Of(
                 lit ?? send?.dataReference() ?? (Antlr4.Runtime.ParserRuleContext?)send?.functionCall(), "the sending operand");
-            // NULL is identifier-2, not literal-1 (kb/Work PB1427): SR3 is satisfied, and SR4's SET is valid for
+            // NULL is identifier-2, not literal-1: SR3 is satisfied, and SR4's SET is valid for
             // every SET-form category (CheckSetFormCategoryAgreement), so only a real literal takes SR3.
             if (lit is not null && value is not BoundPredefinedNull)
                 ctx.Validation.CheckInitializeReplacingSetCategoryIdentifier(cats, lit.GetText());
@@ -55,7 +55,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // ISO §2023:14.9.20.3 SR4's SECOND paragraph — the MOVE half, for every category-name that is not one
             // of GR4's five SET-form ones. It is asked HERE, over the phrase, because the rule's receiving
             // operand is "an item of the specified category" and not any item identifier-1 happens to
-            // contain: the pair is legal or illegal before a single receiver has been walked (kb/Work PB416).
+            // contain: the pair is legal or illegal before a single receiver has been walked.
             CheckReplacingMoveValidity(cats, value, senderText);
             replacements.Add(new InitializeReplacingItem(cats, value));
         }
@@ -99,21 +99,21 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
     /// <c>InitializeEmitter</c> synthesised its <c>BoundMove</c> directly — so every cell an explicit MOVE
     /// refuses, <c>INITIALIZE … REPLACING</c> accepted and STORED: a <c>PIC A(4)</c> item ended up holding
     /// <c>0000</c>, which no conforming program can produce and a later class-ALPHABETIC test then reads as
-    /// false (kb/Work PB416).</para>
+    /// false.</para>
     /// <para>ONE message per REPLACING item, naming the first offending category — the same posture
     /// §2023:14.9.20.3 SR3's check takes, since one item's category-name may be a SET (§2023:5.2.6.4) and a reader fixing
     /// the phrase fixes it once.</para>
     /// <para>⚠ SR4's ONE EDITION-DEPENDENT MOVE RULE IS NOT ASKED HERE: §2023:14.9.25.3 SR5's figurative→numeric
     /// prohibition has three EDITION rows, which are the post-bind <c>VersionConformancePass</c>'s. The written
     /// REPLACING phrase rides <see cref="BoundInitialize.Replacing"/> and <c>VersionConformancePass.GateInitialize</c>
-    /// asks the same rows <c>GateMove</c> asks, per category (kb/Work PB879) — so <c>INITIALIZE g REPLACING NUMERIC
+    /// asks the same rows <c>GateMove</c> asks, per category — so <c>INITIALIZE g REPLACING NUMERIC
     /// DATA BY HIGH-VALUE</c> is COBOL0902 at 2023 exactly as the explicit MOVE is, without a second, edition-blind
     /// copy of the rule here. SR5's SPACE arm IS asked here, through the chain below: it holds at every edition, so it
-    /// is <c>MoveValidity.FigurativeRefusal</c>'s flat refusal, not an edition row (kb/Work PB3605).</para></summary>
+    /// is <c>MoveValidity.FigurativeRefusal</c>'s flat refusal, not an edition row.</para></summary>
     private void CheckReplacingMoveValidity(InitializeCategorySet cats, BoundOperand value, string senderText)
     {
-        // ⛔ SR4'S SECOND PARAGRAPH IS WHAT THIS METHOD IMPLEMENTS, AND IT SAYS "the OTHER categories"
-        // (kb/Work PB423). The MOVE question is not asked at all for the five categories SR4's FIRST paragraph
+        // ⛔ SR4'S SECOND PARAGRAPH IS WHAT THIS METHOD IMPLEMENTS, AND IT SAYS "the OTHER categories".
+        // The MOVE question is not asked at all for the five categories SR4's FIRST paragraph
         // routes to a SET — data-pointer, function-pointer, message-tag, object-reference and program-pointer —
         // so a REPLACING phrase naming ONLY those has no implicit MOVE to be valid. The per-category loop below
         // already honoured that (Table16Receiver answers null for them); the SR1 CLASS screen did not, because
@@ -136,7 +136,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var cat in InitializeCategories.All)
         {
             if (!cats.Contains(cat) || InitializeCategories.Table16Receiver(cat) is not { } recvPos) continue;
-            // ⛔ THE WHOLE CHAIN, NOT A HAND-PICKED SUBSET (kb/Work PB878). This asked SR8 and SR10 and never
+            // ⛔ THE WHOLE CHAIN, NOT A HAND-PICKED SUBSET. This asked SR8 and SR10 and never
             // SR9, so `INITIALIZE G REPLACING ALPHANUMERIC DATA BY VG` over a variable-length group VG compiled
             // clean and aborted the run unit. The receiving operand of SR4's MOVE is "an item of the specified
             // category" — an ELEMENTARY item with a Table-16 position and no data item, which SR9's reader
@@ -180,7 +180,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
     /// <summary>Decode ONE printed category-name word (ISO §2023:14.9.20.2 "where category-name is:"). Every one of
     /// the thirteen is a required word with one hyphenated spelling, so this is a total token switch — the
     /// two-token <c>ALPHANUMERIC EDITED</c> / <c>NUMERIC EDITED</c> forms the rule used to carry are in no
-    /// edition of the standard and are gone with the EDITED lexer token (kb/Work PB415).</summary>
+    /// edition of the standard and are gone with the EDITED lexer token.</summary>
     private static InitializeCategory InitializeCategoryOf(Core.InitializeCategoryNameContext cat) =>
         cat.ALPHABETIC() is not null ? InitializeCategory.Alphabetic
         : cat.ALPHANUMERIC_EDITED() is not null ? InitializeCategory.AlphanumericEdited

@@ -31,12 +31,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// grammar cannot express it, so the written reference is COUNTED (<see cref="WrittenReference.RefModCount"/>, or the
     /// modifiers an inline invocation or a function result carries);
     /// ONE screen for every entry that reads a reference-modified identifier — <see cref="Resolve"/>,
-    /// <see cref="ResolveForAddressOf"/> (kb/Work PB1407), a function result and an inline method invocation
+    /// <see cref="ResolveForAddressOf"/>, a function result and an inline method invocation
     /// (<see cref="RefModOf"/>; kb/Work PB6304). <paramref name="writtenAt"/> is the node the report is keyed by. False having reported.</summary>
     internal bool ScreenRefModCount(int count, object writtenAt, string name)
     {
         if (count <= 1) return true;
-        if (refs.ReportOnce(writtenAt))   // R30 purity: a probe never diagnoses (kb/Work PB157)
+        if (refs.ReportOnce(writtenAt))   // R30 purity: a probe never diagnoses
             data.Edition.Error(DiagnosticCatalog.RefModOfRefMod,
                 $"'{name}' carries {count} reference modifications; a reference-modified item cannot itself "
                 + $"be reference-modified ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.3 SR3", "§2002:8.4.2.3.2 SR3", "§2014:8.4.2.3.2 SR3")}). Compose the positions into one modifier instead.");
@@ -59,7 +59,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         refusal = null;
         if (RefModExclusion(described, data.Edition.Edition) is { } why)
         {
-            if (refs.ReportOnce(dref))   // R30 purity: a probe never diagnoses (kb/Work PB157)
+            if (refs.ReportOnce(dref))   // R30 purity: a probe never diagnoses
                 data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
                     $"'{WrittenSource.Of(dref)}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
             refusal = RefResolution.Refused(WrittenSource.Of(dref));
@@ -85,12 +85,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>Reference-modify an ALREADY-RESOLVED place — §2023:8.4.3.1.4 GR1g)'s tail ("a reference modifier
     /// applies to the identifier on the left") over an identifier that is not a data-NAME reference. Its one
     /// caller today is the §2023:8.4.3.4 inline method invocation, whose §2023:8.4.3.4.4 GR1c temporary has no
-    /// <c>dataReference</c> context of its own (kb/Work PB428). It is a thin ENTRY, not a second reading: it runs the
+    /// <c>dataReference</c> context of its own. It is a thin ENTRY, not a second reading: it runs the
     /// screens the syntactic path runs, in the same order — the §2023:8.4.3.3.3 SR3 count
     /// (<see cref="ScreenRefModCount"/>, over every modifier WRITTEN, so <c>obj :: "m" (1:5) (2:2)</c> is refused as
     /// <c>W (1:5) (2:2)</c> is), the SR1 exclusion (<see cref="RefModExclusion"/>), the SR4 literal range screen
     /// (<see cref="ScreenRefModLiterals"/>, over the temporary's own description) and the view
-    /// (<see cref="RefModView"/>) — with the same COBOL1647 (kb/Work PB6304).</summary>
+    /// (<see cref="RefModView"/>) — with the same COBOL1647.</summary>
     internal Place? RefModOf(Place inner, IReadOnlyList<Core.RefModPartContext> written, Antlr4.Runtime.ParserRuleContext writtenAt, string what)
     {
         if (!ScreenRefModCount(written.Count, writtenAt, what)) return null;
@@ -104,7 +104,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             ? RefModView(inner.Item, inner, spec) : null;
     }
 
-    /// <summary>⛔ THE ONE REFERENCE-MODIFICATION VIEW BUILDER (kb/Work PB205): the SUBSTRATE wrap that turns an
+    /// <summary>⛔ THE ONE REFERENCE-MODIFICATION VIEW BUILDER: the SUBSTRATE wrap that turns an
     /// item's place into the §2023:8.4.3.3.4 GR5 unique data item, written down once for BOTH the syntactic path
     /// (<see cref="Resolve"/>, where the positions come off the source) and the DATA-DIVISION path
     /// (<see cref="ResolveItemRefMod"/>, where a clause carries integer literals). Before this factoring the wrap
@@ -122,14 +122,14 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         // NATIONAL (SR1 admits it) has no national image channel yet — the loud stage.
         if (item.IsGroup)
         {
-            // ⛔ A BIT GROUP TAKES BIT POSITIONS, NOT CHARACTER POSITIONS (kb/Work PB173). §2023:8.4.3.3.3 SR1's last
+            // ⛔ A BIT GROUP TAKES BIT POSITIONS, NOT CHARACTER POSITIONS. §2023:8.4.3.3.3 SR1's last
             // sentence admits a bit group as identifier-1 "treated as [an] elementary data item", §2023:13.18.29.4
             // GR1b makes that item PICTURE 1(m) of usage bit, and §2023:8.4.3.3.4 GR5a then says in so many words:
             // "If the usage of identifier-1 is bit, positions used in evaluation are bit positions". So it wraps
             // as its UNPACKED boolean string, never as AsImage()'s ceil(m/8) packed characters — the units the
             // boolean channel already counts (ConditionBinder's widths read OperandPic.Length, which is
             // ExtentBits) and the units RefModPlace.Category already reports.
-            // ⛔ A NATIONAL GROUP TAKES ITS OWN NATIONAL POSITIONS, THE SAME WAY (kb/Work PB327). It used to
+            // ⛔ A NATIONAL GROUP TAKES ITS OWN NATIONAL POSITIONS, THE SAME WAY. It used to
             // keep GroupImagePlace on the premise that "a national leaf contributes ImageWidth = Length
             // character positions, never byte-doubled, so its AsImage() IS its national-position string". That
             // premise died when AsImage() became the BYTE image so a national leaf could ride a file record:
@@ -150,7 +150,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         }
         else if (item.Pic?.Category is PicCategory.Numeric)
         {
-            // ⛔ BOTH USAGES §2023:8.4.3.3.3 SR1 ADMITS (kb/Work PB646) — the SAME pair RefModExclusion above already
+            // ⛔ BOTH USAGES §2023:8.4.3.3.3 SR1 ADMITS — the SAME pair RefModExclusion above already
             // names, and this gate named only one of them: the exclusion test admitted `PIC 9(6) USAGE NATIONAL`
             // and then this arm returned null, so the operand fell through to the Tier-C runtime loud
             // ("a COBOL feature that is not yet implemented was reached at run time: reference 'RM(2:3)'"). The
@@ -183,7 +183,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// rightmost position (§2023:8.4.3.3.4 GR5c last sentence). Null return: the item has no place, or §2023:8.4.3.3.3 SR1
     /// does not admit it (the CALLER rejects that at bind with COBOL1647 — this is the backstop).</para>
     /// <para>SR1 and the view read the PLACE's item, as <see cref="Resolve"/> does — a no-THROUGH level-66 alias is
-    /// described by data-name-2 (§2023:13.18.45.4 GR1), never by its own entry (kb/Work PB1380).</para></summary>
+    /// described by data-name-2 (§2023:13.18.45.4 GR1), never by its own entry.</para></summary>
     public Place? ResolveItemRefMod(DataItem item, IReadOnlyList<int> subscripts, int start, int? length, bool allowZeroLength = false) =>
         refs.Places.ResolveOccurrence(item, subscripts) is { } inner
             && RefModExclusion(inner.Item, data.Edition.Edition) is null
@@ -207,7 +207,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// PB79 landed 2026-08-18 (DEVLOG 1317): <c>AsIfPic</c> / <c>OperandPic</c> / <c>IsAsIfElementary</c> carry the
     /// as-if description, so this predicate's group bullet admits them for the right reason. Their SUBSTRATE then
     /// differs by usage: a bit group wraps as a <c>BitImagePlace</c> over its unpacked boolean string, because
-    /// §2023:8.4.3.3.4 GR5a evaluates a bit item's positions as BIT positions (kb/Work PB173), and a national group
+    /// §2023:8.4.3.3.4 GR5a evaluates a bit item's positions as BIT positions, and a national group
     /// wraps as a <c>NatImagePlace</c> over its <c>AsNat()</c> national-position string — §2023:13.18.29.4 GR2b's as-if
     /// PICTURE N(m) counts national positions, which since kb/Work PB327 are no longer the same string as the
     /// group's byte image.</summary>
@@ -289,11 +289,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The decimal-integer LITERAL a rendered position is, or null when it is anything else (a data-name
     /// read, an expression, a narrowing call) — the screen's "is this position known at compile time". A figurative
-    /// ZERO is included: <see cref="BindPosition"/> reads it as <c>PositionConstant(0)</c> (kb/Work PB3960).</summary>
+    /// ZERO is included: <see cref="BindPosition"/> reads it as <c>PositionConstant(0)</c>.</summary>
     private static Int128? LiteralPosition(Position? position) => position switch
     {
         PositionConstant { Value: >= 0 } c => c.Value,
-        PositionWideConstant w when w.Value >= 0 => w.Value,   // past long: the screen names the literal itself (kb/Work PB2938)
+        PositionWideConstant w when w.Value >= 0 => w.Value,   // past long: the screen names the literal itself
         _ => null,
     };
 
@@ -307,12 +307,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// statement exists there for a checking directive to govern, so it reads as not enabled. <paramref name="writtenAt"/> is
     /// the node the report is keyed by and, unless <paramref name="written"/> names it better (a function result's
     /// display), the text the message quotes. Every entry that reference-modifies a described item asks it — the
-    /// syntactic path, an inline method invocation, a user-defined function result (kb/Work PB6304) and an intrinsic function
-    /// result whose width its definition fixes (kb/Work PB6351).</summary>
+    /// syntactic path, an inline method invocation, a user-defined function result and an intrinsic function
+    /// result whose width its definition fixes.</summary>
     internal bool ScreenRefModLiterals(Antlr4.Runtime.ParserRuleContext writtenAt, int? size, RefModSpec spec, int line,
         string? written = null)
     {
-        if (refs.Probing || size is not { } positions) return true;   // R30 purity: a probe never diagnoses (kb/Work PB157)
+        if (refs.Probing || size is not { } positions) return true;   // R30 purity: a probe never diagnoses
         if (LiteralRefModRangeViolation(positions, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
                 spec.Length is null, spec.AllowZeroLength, data.Edition.Edition) is not { } why) return true;
         bool checking = refs.Site?.RefModCheckingAt(line) ?? false;
@@ -337,7 +337,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>Read a <c>refModPart</c>. Null when a start/length expression uses a form the segment renderer does not
     /// handle, so the caller fails loud rather than emitting a wrong slice — or on an OMITTED leftmost-position, which
     /// is reported HERE, in the one reader, so a sending operand, a receiving operand, an ADDRESS OF operand and a
-    /// function result all name §2023:8.4.3.3.2 (kb/Work PB1407, PB1458). The grammar admits the omission
+    /// function result all name §2023:8.4.3.3.2. The grammar admits the omission
     /// (<c>refModSpec : leftmost=functionArgument? COLON …</c>) precisely so that it reaches this report rather than
     /// a raw parse error.</summary>
     internal RefModSpec? ReadRefMod(Core.RefModPartContext rmp)
@@ -345,7 +345,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         var spec = rmp.refModSpec();
         if (spec.leftmost is null)
         {
-            // R30 purity: a probe never diagnoses (kb/Work PB157); one report per written modifier (ReportOnce).
+            // R30 purity: a probe never diagnoses; one report per written modifier (ReportOnce).
             if (refs.ReportOnce(rmp))
                 data.Edition.Error(DiagnosticCatalog.RefModLeftmostPositionOmitted,
                     $"'{WrittenSource.Of(rmp).Trim()}': a reference modifier is written ( leftmost-position : "
@@ -380,7 +380,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         int refMods = 0, subscripts = 0;
         Core.RefModPartContext? first = null;
-        // ⛔ THE SUBSCRIPTS' VALUES ARE READ HERE TOO, in written order (kb/Work PB5602): a clause that admits a
+        // ⛔ THE SUBSCRIPTS' VALUES ARE READ HERE TOO, in written order: a clause that admits a
         // subscripted data-name-n (COBOL-2002, §2002:5.1.3 "including qualification and subscription if needed") fixes the
         // item at compile time, so it reads each subscript as the INTEGER LITERAL it must be — the same lexical reading
         // the reference modification's positions get — and a subscript that is not one (a data-name, an expression, ALL)
@@ -424,8 +424,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>A <c>refModPart</c> as integer literals: each position shall be ONE integer literal (§2023:13.18.16.3 SR4
     /// and its twins), so its whole text is the value or the read fails; an omitted length — §2023:8.4.3.3.2's bracketed
     /// form — is the only omission permitted.
-    /// ⛔ Read through THE ONE integer-literal reader, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(string, out int, out bool)"/>
-    /// (kb/Work PB1579): an int.TryParse sent an 11-digit literal to the "not an integer literal" branch, a false
+    /// ⛔ Read through THE ONE integer-literal reader, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(string, out int, out bool)"/>:
+    /// an int.TryParse sent an 11-digit literal to the "not an integer literal" branch, a false
     /// sentence; the reader answers "integer literal, beyond the host range" (<c>Beyond</c>) instead.</summary>
     private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(Core.RefModPartContext rmp)
     {
@@ -441,13 +441,13 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>True when the position's source is the figurative ZERO (the <c>ZERO_ARITH</c> token the rewriter mints,
     /// whose text is "0"): §2023:13.18.16.3 SR4 and its twins want an INTEGER LITERAL, and ZERO is a figurative constant
-    /// (§2023:8.8.1.1), so <see cref="ReadLiteralPositions"/> must not take its text for the literal <c>0</c> (kb/Work PB3960).</summary>
+    /// (§2023:8.8.1.1), so <see cref="ReadLiteralPositions"/> must not take its text for the literal <c>0</c>.</summary>
     private static bool WritesFigurativeZero(IParseTree position) =>
         WrittenListReader.LeafTokens(position).Exists(t => t.Type == Core.ZERO_ARITH);
 }
 
 /// <summary>What ONE data reference carries after its base word, read lexically by
-/// <see cref="RefModBinder.ReadOperandSuffixes"/> for the DATA-DIVISION clauses (kb/Work PB205).</summary>
+/// <see cref="RefModBinder.ReadOperandSuffixes"/> for the DATA-DIVISION clauses.</summary>
 /// <param name="RefMods">How many reference-modification carriers are written. More than one violates ISO
 /// §2023:8.4.3.3.3 SR3 ("Identifier-1 shall not be a reference-modification format identifier").</param>
 /// <param name="Subscripts">How many subscript carriers are written.</param>
@@ -458,17 +458,17 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 /// <param name="NonLiteral">Exactly one ref-mod is written and a segment of it is NOT an integer literal — the
 /// shape §2023:13.18.16.3 SR4 / §2023:13.18.54.3 SR8 / §2023:13.18.57.3 SR10 each reject.</param>
 /// <param name="BeyondHostLimit">Exactly one ref-mod is written, both segments ARE integer literals, and one of them
-/// lies beyond the host range (kb/Work PB1579). <see cref="Start"/> and <see cref="Length"/> are then null: a
+/// lies beyond the host range. <see cref="Start"/> and <see cref="Length"/> are then null: a
 /// clause that lays the slice out (the CONTROL prior-value copy, §2023:13.18.16.4 GR3) reports COBOL2427 through
 /// <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage"/> rather than allocate a saturated
 /// bound.</param>
-/// <param name="Subscript">The written subscripts' values, read lexically (kb/Work PB5602).</param>
+/// <param name="Subscript">The written subscripts' values, read lexically.</param>
 internal readonly record struct RefModSuffixes(
     int RefMods, int Subscripts, int? Start, int? Length, bool NonLiteral, WrittenSubscripts Subscript,
     bool BeyondHostLimit = false);
 
 /// <summary>The subscripts one data reference writes, in written order, as the integer literals a data-division clause
-/// requires of them (kb/Work PB5602).</summary>
+/// requires of them.</summary>
 /// <param name="Values">The integer-literal subscripts, in written order (every subscript that WAS one).</param>
 /// <param name="NonLiteral">A subscript is written that is not ONE integer literal — a data-name, an arithmetic expression,
 /// ALL, or the figurative ZERO.</param>

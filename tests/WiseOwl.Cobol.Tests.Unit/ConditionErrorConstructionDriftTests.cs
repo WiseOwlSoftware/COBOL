@@ -39,7 +39,7 @@ public sealed class ConditionErrorConstructionDriftTests
             + "condition error node compiles clean and aborts the run unit when reached (kb/Work PB982).");
     }
 
-    /// <summary>⛔ ONE FAILURE PAYLOAD, AND NO CHANNEL CAN MAKE AN ERROR NODE AROUND IT (kb/Work PB6310): every error node and the
+    /// <summary>⛔ ONE FAILURE PAYLOAD, AND NO CHANNEL CAN MAKE AN ERROR NODE AROUND IT: every error node and the
     /// payload itself expose no non-private constructor, and every error node carries the payload and is made only by its four generic
     /// factories (an error node with a public factory of its own is a fifth mechanism).</summary>
     [Fact]

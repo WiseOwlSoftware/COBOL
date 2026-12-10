@@ -20,11 +20,11 @@ using Core = CobolParserCore;
 /// IDENTIFIER? — so the answer is computed where the operand is bound (<see cref="VaryingOperand"/>) and carried
 /// on the bound level (<see cref="VaryingOperandKind"/>). Before this, SR4/SR5/SR6 were absent entirely and the
 /// §2023:14.9.28.4 GR3 guard re-derived the kind in the EMITTER from a bound-node C# type, which is one identifier
-/// SHAPE and not the rule's question (kb/Work PB432, PB439).</para>
+/// SHAPE and not the rule's question.</para>
 /// </summary>
 internal sealed partial class ControlFlowBinder
 {
-    // ── The inline head's cardinality (kb/Work PB431) ───────────────────────────────────────────────────────
+    // ── The inline head's cardinality ───────────────────────────────────────────────────────
 
     /// <summary>§2023:14.9.28.2 Formats 2 and 3, rendered from the printed page 683 / PDF 712: Format 2 is
     /// <c>PERFORM [ times-phrase | until-phrase | varying-phrase ] imperative-statement-1 END-PERFORM</c> — ONE
@@ -76,7 +76,7 @@ internal sealed partial class ControlFlowBinder
         : o.performUntil() is not null ? "until-phrase"
         : "varying-phrase";
 
-    // ── The varying phrase (kb/Work PB432, PB437, PB439) ────────────────────────────────────────────────────
+    // ── The varying phrase ────────────────────────────────────────────────────
 
     /// <summary>Bind a VARYING phrase (ISO §2023:14.9.28, the VARYING phrase of Formats 1 and 2 — §2023:14.9.28.4
     /// GR12/GR13; §2023:14.9.28.2 prints three formats and none of them is "VARYING") into its ordered induction
@@ -99,7 +99,7 @@ internal sealed partial class ControlFlowBinder
         // the directive-free output byte-identical (no check emitted when off).
         bool checkIndexRange = ctx.EcState.Turn.Enabled("EC-RANGE-PERFORM-VARYING", null, v.Start.Line);
         // §1985:VI.6.21.4 GR10d 1 augments the outer variable BEFORE setting the inner one; §2002 and §2023:14.9.28.4
-        // GR13 e) 2 a–c set the inner one first (kb/Work PB5101, PB436).
+        // GR13 e) 2 a–c set the inner one first.
         bool augmentOuterFirst = !DialectBehaviors.IsActive(DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter, ctx.Edition.Edition.Year);
         return new PerformVarying(levels, v.TEST() is not null && v.AFTER() is not null, augmentOuterFirst, checkIndexRange);
     }
@@ -117,7 +117,7 @@ internal sealed partial class ControlFlowBinder
         By,
     }
 
-    /// <summary>⛔ THE EVALUATION WINDOW OF EACH VARYING-PHRASE OPERAND, WRITTEN ONCE (kb/Work PB437). ISO
+    /// <summary>⛔ THE EVALUATION WINDOW OF EACH VARYING-PHRASE OPERAND, WRITTEN ONCE. ISO
     /// §2023:14.9.28.4 GR12 states it as one sentence: "Item identification for identifier-3, identifier-4,
     /// identifier-6, identifier-7, index-name-2, and index-name-4 is done each time the content of the data item
     /// referenced by the identifier or the index referenced by the index-name is used in a SETTING or AUGMENTING
@@ -131,7 +131,7 @@ internal sealed partial class ControlFlowBinder
     /// drift test that re-derives this table from GR12's sentence.</para></summary>
     private static bool IsPerEvaluationWindow(VaryingSlot slot) => slot is not VaryingSlot.FirstFrom;
 
-    /// <summary>⛔ THE BRACE GROUP EACH SLOT PRINTS, WRITTEN ONCE (kb/Work PB5177). §2023:14.9.28.2's varying-phrase prints
+    /// <summary>⛔ THE BRACE GROUP EACH SLOT PRINTS, WRITTEN ONCE. §2023:14.9.28.2's varying-phrase prints
     /// FROM { identifier-3 | index-name-2 | literal-1 } and BY { identifier-4 | literal-2 } (the AFTER phrase's FROM and BY
     /// the same), and §1985:VI.6.21.2 prints the same two braces, so an index-name is an operand of FROM and never of BY at
     /// any edition. A slot × kind question, so a new slot or kind is answered here rather than by a test at one call
@@ -170,7 +170,7 @@ internal sealed partial class ControlFlowBinder
         bool firstLevel)
     {
         // identifier-2 / identifier-5 is augmented — a RECEIVING operand, so an identifier format that is never one
-        // (SELF, NULL, a view, an address-identifier) is refused by its own rule at the chokepoint (kb/Work PB1551).
+        // (SELF, NULL, a view, an address-identifier) is refused by its own rule at the chokepoint.
         if (varied.dataReference() is not { } dref)
         {
             _ = host.Expr.ResolveReceiving(varied);
@@ -211,17 +211,17 @@ internal sealed partial class ControlFlowBinder
         var mark = host.Window.Mark;
         // §2023:14.9.28.3 SR3 is the rule that closes THIS operand list, so a non-numeric literal is sent to it
         // rather than to §2023:8.8.1.1 alone. PERFORM VARYING is a §2023:13.18.38.3 SR7 index-name window (kb/Work R29) but
-        // not on §2023:13.18.60.3 SR10's index-data-item list, and §2023:14.9.28.3 SR2 wants a numeric item (kb/Work PB215).
+        // not on §2023:13.18.60.3 SR10's index-data-item list, and §2023:14.9.28.3 SR2 wants a numeric item.
         BoundExpr e = host.Expr.BindIndexNameWindowOperandExpr(op,
             ctx.Edition.Edition.Cite("\"Each literal represents a numeric literal\" (§1985:VI.6.21.3 SR5)",
                 "\"Each literal shall be numeric\" (ISO §2023:14.9.28.3 SR3)"));
         // GR12's window, applied before anything else can read the operand: an operand whose setting/augmenting
-        // operation repeats carries its function activations to that operation (kb/Work PB437).
+        // operation repeats carries its function activations to that operation.
         if (IsPerEvaluationWindow(slot)) e = host.Window.AttachPerEvaluation(e, mark);
 
-        // As written (kb/Work PB3961): GetText() would spell a ZERO the rewriter made arithmetic as its token text "0".
+        // As written: GetText() would spell a ZERO the rewriter made arithmetic as its token text "0".
         string text = WrittenSource.Of(op);
-        // ⛔ A SOLE FUNCTION-IDENTIFIER IS AN IDENTIFIER WHATEVER TREE THE BINDER LOWERED IT TO (kb/Work PB4831): FUNCTION LENGTH
+        // ⛔ A SOLE FUNCTION-IDENTIFIER IS AN IDENTIFIER WHATEVER TREE THE BINDER LOWERED IT TO: FUNCTION LENGTH
         // of a variable-length group binds to a BoundBinary sum, which the tree-shape Classify below can only read as an
         // arithmetic expression. §2023:8.4.3.1.2 Format 1 makes a function-identifier an identifier (§2023:15.4: it references a temporary
         // data item), so the WRITTEN shape decides, through the one sole-primary reader every sender position asks
@@ -260,7 +260,7 @@ internal sealed partial class ControlFlowBinder
         // The §2023:5.5 SR2 integer test reads the function value through its OPERAND twin, so the LENGTH sum is the integer function
         // value it is (IntrinsicBinder.OperandOf marks it FunctionValue) and not the unmarked BoundBinary of an expression.
         // The per-evaluation carrier (BoundUdfEvaluatedExpr, the GR12 window's function activations) is transparent to the
-        // TYPE as Classify makes it transparent to the KIND: the integer test reads the value the carrier wraps (kb/Work PB4865).
+        // TYPE as Classify makes it transparent to the KIND: the integer test reads the value the carrier wraps.
         var valued = e is BoundUdfEvaluatedExpr carrier ? carrier.Inner : e;
         bool isInteger = functionIdentifier
             ? IntrinsicResultType.IsIntegerOperand(IntrinsicBinder.OperandOf(valued, functionValue: true))
@@ -273,7 +273,7 @@ internal sealed partial class ControlFlowBinder
     /// OF. Only the COMPOSITE shapes are Invalid: an identifier is EVERY §2023:8.4.3.1.2 identifier format — a
     /// (qualified, subscripted, reference-modified) data reference, a function-identifier, a user-function
     /// result, a special register — so a new reference node is an identifier automatically, which is precisely
-    /// what the <c>is BoundNumRef</c> test it replaced could never be (kb/Work PB439). A leading sign is part of
+    /// what the <c>is BoundNumRef</c> test it replaced could never be. A leading sign is part of
     /// the numeric literal (§2023:8.3.3.3.2 SR2), so a negated literal is a literal and a negated identifier is
     /// not an identifier.</para></summary>
     private static (VaryingOperandKind Kind, decimal? Literal) Classify(BoundExpr e) => e switch
@@ -357,7 +357,7 @@ internal sealed partial class ControlFlowBinder
 
         // The 1985 text states each of these rules, in its own words and numbers: SR7 (an index-name in the VARYING or AFTER phrase),
         // SR8 (an index-name in the FROM phrase) and SR9 (the BY literal), so every arm passes its 1985 rule: a diagnostic at
-        // --std 85 cites §1985:VI.6.21.3, never the 2023 clause (kb/Work PB6219, PB4950).
+        // --std 85 cites §1985:VI.6.21.3, never the 2023 clause (kb/Work PB4950).
         void Sr(string operand, string phrase, string rule, string quoted, string rule1985, string quoted1985)
         {
             string later = $"§2023:14.9.28.3 {rule}: \"{quoted}\"";

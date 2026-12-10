@@ -132,7 +132,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The type a static member is reached through. A type nested in another module type (<c>Host.Record</c>) is rooted at the module's namespace
     /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
-    /// class would capture <c>Host</c> and the call would not bind (kb/Work PB6919). The same capture reaches a top-level type's static named from INSIDE a nested type
+    /// class would capture <c>Host</c> and the call would not bind. The same capture reaches a top-level type's static named from INSIDE a nested type
     /// (<see cref="Nested"/>): the nested type's member spelled like the outer class hides it, so that qualifier is rooted too. A type in a type context (a declaration,
     /// <c>new</c>, a cast) finds only types and stays as written.</summary>
     private string StaticQualifier(EmitType declaring) =>

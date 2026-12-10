@@ -22,15 +22,15 @@ using Core = CobolParserCore;
 /// <see cref="TryBindSetUpDown"/> contract (null = fall through to the index path · BoundNop = error
 /// consumed · node = bound) and the non-consuming first-target peek move VERBATIM.
 /// <para>⛔ NO NAME LOOKUP LIVES HERE. Every operand resolves through <see cref="ReferenceResolver"/> — a place
-/// via <c>ExpressionBinder.ResolveSending</c>/<c>ResolveReceiving</c> by its role (kb/Work PB881), a declaration
+/// via <c>ExpressionBinder.ResolveSending</c>/<c>ResolveReceiving</c> by its role, a declaration
 /// via <c>DeclarationOf</c> — so the scoping rules are the resolver's in ONE
 /// place. The raw <c>ctx.Data.ByName</c> lookup <c>PtrResolveBased</c> used to carry (the documented SymbolTable
 /// bypass, moved verbatim by P7 Step 10g and flagged as a behavior-sensitive follow-up) is GONE: it answered a
 /// scoped question from the unit-wide map, so inside a method definition the §2023:14.9.39.3 SR18 / §2023:14.9.3.3 SR1
-/// based-item verdict was wrong in both directions (kb/Work PB467).</para></summary>
+/// based-item verdict was wrong in both directions.</para></summary>
 internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>The one §2023:8.4.3.11.3 operand screen of every data-address-identifier surface (kb/Work PB1407).</summary>
+    /// <summary>The one §2023:8.4.3.11.3 operand screen of every data-address-identifier surface.</summary>
     private readonly AddressOfOperandScreen _addressScreen = new(ctx);
 
     /// <summary>⛔ THE ONE BINDER FOR THE WHOLE PRINTED SET FORMAT 7 (ISO §2023:14.9.39.2; kb/Work PB450).
@@ -46,7 +46,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// written at all, so SR17 and SR18 were unreachable on every one of them.</para>
     /// <para>The sender is bound ONCE, before any receiver is resolved, which is GR12/GR13's "the address
     /// identified by identifier-6" read once — a receiver may name the sender's own item.</para>
-    /// <para>The grammar has ONE <c>setToStatement</c> rule for every <c>SET … TO</c> shape (kb/Work PB4231), and
+    /// <para>The grammar has ONE <c>setToStatement</c> rule for every <c>SET … TO</c> shape, and
     /// SetBinder sends a statement here when it SPELLS the ADDRESS phrase (<c>SetToStatementCst.SpellsAddressPhrase</c>).
     /// Its sender is then the rule's NULL arm, its data-address-identifier arm, or its arithmeticExpression arm, which
     /// SetSenders has classified into <paramref name="arithmeticSender"/> (null for the other two arms).</para></summary>
@@ -158,7 +158,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// statement whose sender is a pointer item or a data-address-identifier. Both directions are asked here
     /// because they are one rule about one (receiver, sender) pair, and a Format-7 statement may now hold
     /// several receivers — a per-statement screen would have answered for operand zero only.
-    /// <para>⛔ ONE SCREEN, EVERY ARM THAT STORES INTO IDENTIFIER-5 (kb/Work PB548). Format 7 reaches the binder
+    /// <para>⛔ ONE SCREEN, EVERY ARM THAT STORES INTO IDENTIFIER-5. Format 7 reaches the binder
     /// by TWO routes: <see cref="BindSetAddress"/> (a setToStatement that spells an <c>ADDRESS OF</c> on either side) and
     /// <c>SetPointerBinder.BindSetPointer</c> (every other setToStatement, re-routed on the
     /// receivers' category — the plain <c>SET p TO q</c>). The second route never asked this question, so an
@@ -166,7 +166,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// type's storage — exactly what §2023:13.18.60.4 GR23's last sentence ("A restricted data-pointer shall contain
     /// only the predefined address NULL or the address of a data item of the specified type") forbids. Both
     /// routes now call THIS method, which words the verdict of <see cref="StrongTypeModel.DataPointerStore"/>, the one predicate
-    /// the argument lane (<see cref="AddressConformanceReason"/>) asks too (kb/Work PB2625). A THIRD route, the implicit SET of
+    /// the argument lane (<see cref="AddressConformanceReason"/>) asks too. A THIRD route, the implicit SET of
     /// INITIALIZE … REPLACING (<c>SetPointerBinder.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4; kb/Work PB3966), asks it too and
     /// names the statement and the subordinate receiver through <paramref name="implicitSet"/> — the one place the
     /// receiver is not an operand the user wrote.</para></summary>
@@ -223,7 +223,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         // "The type of data-name-1" — the SAME derivation §2023:8.4.3.11.4 GR2 spends on "the type of identifier-1", because
         // the address SET ADDRESS OF stores is exactly what ADDRESS OF data-name-1 would yield: a strongly-typed
         // group's type, or, for a restricted pointer, the pointer item's OWN type (the TYPEDEF it was declared with),
-        // never the type its value addresses (kb/Work PB1408).
+        // never the type its value addresses.
         var needed = StrongTypeModel.AddressOfRestriction(based);
         if (needed.IsRestricted && !StrongTypeModel.SameRestriction(needed, senderRestriction))
         {
@@ -264,16 +264,16 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// shapes (a class rejected for a national or pointer-class leaf, an OCCURS-resident anchor, a
     /// carrier-resident LINKAGE formal) and reference-modified operands stage LOUD — never a pointer to the
     /// wrong storage, and the diagnostic INTERPOLATES the class's own RejectReason rather than listing the
-    /// reasons it might have been (kb/Work PB231). A COMP/float/INDEX leaf is NOT un-forcible any more:
-    /// every numeric byte form rides the cell (kb/Work PB164), and neither is a USAGE BIT leaf: the
-    /// §2023:8.5.1.6.3 packing rides it too (kb/Work PB231).
-    /// <para>⛔ THE ONE BINDER FOR EVERY <c>dataAddressIdentifier</c> SURFACE (kb/Work PB239) — the SET Format-7
+    /// reasons it might have been. A COMP/float/INDEX leaf is NOT un-forcible any more:
+    /// every numeric byte form rides the cell, and neither is a USAGE BIT leaf: the
+    /// §2023:8.5.1.6.3 packing rides it too.
+    /// <para>⛔ THE ONE BINDER FOR EVERY <c>dataAddressIdentifier</c> SURFACE — the SET Format-7
     /// sender and the CALL argument (§2023:14.9.4.3 SR3/SR4) both reach it, so the operand rules and the
     /// cell-backing check are stated once.</para></summary>
     internal BoundAddressOf? BindDataAddress(Core.DataAddressIdentifierContext dai) => PtrBindAddressOf(dai.dataReference());
 
     /// <summary>⛔ THE ONE BINDER OF AN <c>addressIdentifier</c> OPERAND — ISO §2023:8.4.3.1.2 identifier FORMAT 9,
-    /// either arm (kb/Work PB1021). The data arm goes through <see cref="BindDataAddress"/> (the cell-backing check,
+    /// either arm. The data arm goes through <see cref="BindDataAddress"/> (the cell-backing check,
     /// §2023:8.4.3.11.3), the program arm through <c>SetAddressBinder.BindProgramAddressOperand</c> (§2023:8.4.3.13.3 SR1–SR3), the
     /// same binders the SET senders use — so every surface that takes the identifier (the CALL argument, the INVOKE
     /// argument, the relation operand) states its operand rules once. <paramref name="site"/> names the surface in
@@ -288,7 +288,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>An address-identifier in a VALUE operand position — a relation operand, an EVALUATE selection
-    /// subject or object, a function argument (kb/Work PB1021, PB1060): the bound operand, or a refused carrier when
+    /// subject or object, a function argument: the bound operand, or a refused carrier when
     /// <see cref="BindAddressIdentifier"/> has already reported, so the position binds on without a second
     /// diagnostic.</summary>
     internal BoundOperand AddressIdentifierOperand(Core.AddressIdentifierContext ai, string site) =>
@@ -296,7 +296,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         ?? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
 
     /// <summary>§2023:14.8.2's verdict for ONE address-identifier ARGUMENT against its formal parameter — the CALL
-    /// argument (kb/Work PB239) and the INVOKE argument (kb/Work PB1021) alike, because §2023:14.9.23.3 SR5c sends
+    /// argument and the INVOKE argument alike, because §2023:14.9.23.3 SR5c sends
     /// INVOKE to the same "14.8.2, Parameters" CALL reads. Both passing regimes reach the same law: BY REFERENCE is
     /// §2023:14.8.2.3.2's class-pointer paragraph — "If either the argument or the formal parameter is of class
     /// pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding
@@ -305,7 +305,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// argument as the sending operand", whose Format 7 / Format 9 rules (§2023:14.9.39.3 SR17/SR19, SR21/SR22) demand
     /// the category and the restriction each constrains. The category is §2023:8.4.3.11.4 GR1 (data-pointer) or §2023:8.4.3.13.4
     /// GR1 (program-pointer); the restriction is §2023:8.4.3.11.4 GR2 (the type of a strongly-typed identifier-1) or
-    /// §2023:8.4.3.13.4 GR3 (program-prototype-name-1). ⛔ THE TWO REGIMES DIFFER FOR A PROGRAM-POINTER (kb/Work PB6342): BY REFERENCE
+    /// §2023:8.4.3.13.4 GR3 (program-prototype-name-1). ⛔ THE TWO REGIMES DIFFER FOR A PROGRAM-POINTER: BY REFERENCE
     /// refuses either side restricted alone, but SR22 constrains only a restricted RECEIVER (the formal), so BY CONTENT / BY VALUE
     /// admit a restricted argument to an unrestricted formal. Both are asked of
     /// <see cref="PrototypeSignatures.ProgramPointerStore"/>, in the regime <paramref name="mode"/> selects. (The data-pointer arm
@@ -338,8 +338,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 return "a program-address-identifier is a data item of category program-pointer ("
                     + edition.CiteRuleFrom2002("§2002:8.4.2.12.3 GR1", "§2023:8.4.3.13.4 GR1", "§2014:8.4.2.13.3 GR1")
                     + $"), so the formal parameter shall be of category program-pointer ({ByReferenceRule(edition)} / {SendingRule(edition)})";
-            // The restriction relation is the ONE program-pointer store predicate, in the regime the passing mode selects
-            // (kb/Work PB6342): BY REFERENCE is symmetric — "If either is a restricted pointer, both shall be restricted"
+            // The restriction relation is the ONE program-pointer store predicate, in the regime the passing mode selects:
+            // BY REFERENCE is symmetric — "If either is a restricted pointer, both shall be restricted"
             // (§2023:14.8.2.3.2 GR4b) — while BY CONTENT and BY VALUE are the SET the standard names (§2023:14.8.2.3.3 GR2),
             // whose SR22 constrains only a RESTRICTED receiver: an unrestricted formal takes a restricted argument.
             string? formalProto = formal.Pic?.RestrictedPrototypeName;
@@ -379,7 +379,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     {
         if (ctx.Refs.ResolveForAddressOf(addrRef) is not { } r)
         {
-            // The resolver's own §2023:8.4.2.3.3 screen already named the rule (kb/Work PB681) — once per reference.
+            // The resolver's own §2023:8.4.2.3.3 screen already named the rule — once per reference.
             if (ctx.Refs.WasDiagnosed(addrRef)) return null;
             ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
                 $"ADDRESS OF '{WrittenSource.Of(addrRef)}': identifier-1 shall reference a data item defined in the file, "
@@ -394,12 +394,12 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         while (root.Parent is { } p) root = p;
         // The CLASS says whether it is cell-backed (RedefinesClass.IsCellBacked — set by the one forcer for all three
         // surfaces), never this unit's own tables: a contained program's ADDRESS OF a GLOBAL name addresses the
-        // CONTAINER's cell, which the container's tables list and this unit's do not (kb/Work PB1009).
+        // CONTAINER's cell, which the container's tables list and this unit's do not.
         bool cellBacked = root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: true };
         if (!cellBacked)
         {
             // ⛔ NAME THE ACTUAL REASON. The cell forcer already recorded WHY it refused — the residue clause
-            // ByteWindowResidueOf produced, carried on the class as its RejectReason (kb/Work PB231) — and
+            // ByteWindowResidueOf produced, carried on the class as its RejectReason — and
             // this site used to print a HAND-WRITTEN LIST of every reason it might have been instead, so the
             // one surface that could not say what was wrong was the one the user reads. Its two siblings
             // (CallMakeExternal, PtrBindBasedAndAddressables) had always interpolated it; this was the third
@@ -454,7 +454,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         if (al.receivingIdentifier() is { } returningId)
         {
             // data-name-2 is a RECEIVING operand: an identifier format that is never one is refused by its own rule at
-            // the chokepoint (kb/Work PB1551).
+            // the chokepoint.
             if ((returningRef = returningId.dataReference()) is null)
             {
                 _ = host.Expr.ResolveReceiving(returningId);
@@ -565,8 +565,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The SET UP/DOWN BY pointer arm (ISO §2023:14.9.39.2 Format 10): every receiving operand shall be of
     /// category data-pointer (§2023:14.9.39.3 SR23). GR19's non-integer-amount rule is a VALUE rule, realized EXACTLY
     /// at runtime (<c>CobolPtr.UpByScaled</c> → EC-SIZE-ADDRESS fatal; 2.0 moves by 2).
-    /// <para>⛔ IT NO LONGER SNIFFS A FORMAT, AND THE SR23 SCREEN NOW COVERS EVERY OPERAND INCLUDING THE FIRST
-    /// (kb/Work PB449). This used to peek <c>drefs[0]</c> and return null for a non-pointer, so the SAME two
+    /// <para>⛔ IT NO LONGER SNIFFS A FORMAT, AND THE SR23 SCREEN NOW COVERS EVERY OPERAND INCLUDING THE FIRST.
+    /// This used to peek <c>drefs[0]</c> and return null for a non-pointer, so the SAME two
     /// operands gave a correct SR23 diagnostic when the pointer was written first and a run-time crash when it
     /// was written second — the format decided by source order, which is a variable in no rule of §2023:14.9.39. The
     /// selection is now <see cref="SetFormatSelection"/>'s, over the whole receiving list, and this method is
@@ -577,7 +577,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// not for P — one statement, one rule, two verdicts.</para></summary>
     public BoundStatement BindSetUpDown(Core.SetIndexStatementContext ud)
     {
-        // Every receiver is a data reference: SetBinder.BindSet refused any other identifier format first (kb/Work PB1551).
+        // Every receiver is a data reference: SetBinder.BindSet refused any other identifier format first.
         var drefs = Array.ConvertAll(ud.setReceivingIdentifier(), r => r.dataReference());
         if (drefs.Length == 0)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET UP BY / DOWN BY with no receiving operand (ISO §2023:14.9.39.2)");
@@ -590,7 +590,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             if (PtrResolvePointer(dref, "a SET UP/DOWN BY receiver mixed with data-pointers (ISO §2023:14.9.39.3 SR23)", receiving: true) is not { } p)
                 return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.39.3 SR24 — "Identifier-9 shall not be a data-pointer restricted to a type described with the
-            // STRONG phrase" (kb/Work PB816). Pointer arithmetic leaves the type's storage, which is exactly what
+            // STRONG phrase". Pointer arithmetic leaves the type's storage, which is exactly what
             // such a restriction exists to prevent (Annex D.9.2.2); asked of EVERY receiver, like SR23 above.
             if (StrongTypeModel.IsRestrictedToStrongType(p.Item))
             {
@@ -606,8 +606,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         return new BoundSetPointerUpDown(targets, amount, ud.DOWN() is not null);
     }
 
-    /// <summary>An INDEX-NAME among Format 10's receiving operands is a CATEGORY error, not an undefined name
-    /// (kb/Work PB388): <c>ctx.Refs.Resolve</c> answers for a DATA ITEM only and would report COBOL1639 on a
+    /// <summary>An INDEX-NAME among Format 10's receiving operands is a CATEGORY error, not an undefined name:
+    /// <c>ctx.Refs.Resolve</c> answers for a DATA ITEM only and would report COBOL1639 on a
     /// name an INDEXED BY phrase legally declares. §2023:13.18.38.3 SR7 closes the list of contexts that may reference
     /// an index-name and SET Format 1/2 is one of them — so the statement is still refused, for the real
     /// reason.</summary>
@@ -623,8 +623,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Resolve a reference that must be a USAGE POINTER item (the 0869 pointer band). A RECEIVING operand
     /// (SET's identifier-5, ALLOCATE RETURNING, FREE's operand, SET UP/DOWN's receiver) resolves through the one
-    /// receiving chokepoint and a sending one through the sending entry — the caller states which (kb/Work PB881).</summary>
-    /// <para>Null means REPORTED (kb/Work PB1030): a reference that did not resolve carries the resolver's or the
+    /// receiving chokepoint and a sending one through the sending entry — the caller states which.</summary>
+    /// <para>Null means REPORTED: a reference that did not resolve carries the resolver's or the
     /// receiving chokepoint's diagnostic, never a second "shall be a USAGE POINTER" one naming the wrong rule.</para>
     private Place? PtrResolvePointer(Core.DataReferenceContext dref, string what, bool receiving)
     {
@@ -637,7 +637,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Resolve a reference that must be a BASED 01/77 item (SR18 / §2023:14.9.3.3 SR1).
-    /// <para>⛔ THE LOOKUP IS THE RESOLVER'S, AND IT IS SCOPE-AWARE (kb/Work PB467). This used to read
+    /// <para>⛔ THE LOOKUP IS THE RESOLVER'S, AND IT IS SCOPE-AWARE. This used to read
     /// <c>ctx.Data.ByName</c> — the UNIT-WIDE multimap, which has no notion of the reference's scope — and the
     /// SR18 verdict then went wrong in BOTH directions inside a method definition: a legal method-local
     /// <c>01 MB BASED</c> was refused, and a method-local NON-based item that legally shadows an object-level

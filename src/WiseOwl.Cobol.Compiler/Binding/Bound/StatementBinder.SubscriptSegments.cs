@@ -45,7 +45,7 @@ public sealed partial class StatementBinder
 {
     /// <summary>The description of the temporary that holds a materialized segment's ORDINAL POSITION — an
     /// integer, because the integrality rule has already been asked by the time anything is stored in it.
-    /// <para>⛔ <b>WHY THE TEST RUNS BEFORE THE STORE, NOT AT THE POSITION READ</b> (kb/Work PB1890). GR1b says a
+    /// <para>⛔ <b>WHY THE TEST RUNS BEFORE THE STORE, NOT AT THE POSITION READ</b>. GR1b says a
     /// subscript whose expression "does not result in an integer" SETS EC-BOUND-SUBSCRIPT, and §2023:8.4.3.3.4 GR5)c)
     /// says the same for a ref-mod position. This temp used to be the §2023:15.4 function-value item (21 integer + 9
     /// fraction digits, TRUNCATION) with the test left to the position read, so a value whose fraction lay past the
@@ -53,7 +53,7 @@ public sealed partial class StatementBinder
     /// <c>F COMP-2 2.0000000001</c> selected occurrence 2 with checking on. No fixed fraction width is exact for an
     /// arbitrary native intermediate, an SDIDI or a binary64, so <see cref="BoundPositionValue"/> asks the question
     /// of the value on its own carrier (docs/CONFORMANCE.md DOC-A.1-124) and stores only the answer.</para>
-    /// <para>38 digits, signed (kb/Work PB2695): the intake (<c>CobolPosition&lt;use&gt;.Value*</c> /
+    /// <para>38 digits, signed: the intake (<c>CobolPosition&lt;use&gt;.Value*</c> /
     /// <c>CobolPosition&lt;use&gt;.Value*</c>) stores the position's EXACT integer, saturating by sign at this item's own
     /// capacity (10^38 − 1) — an out-of-range position must stay out of range, never wrap back into 1..n, so a
     /// saturated value is stored as the capacity and never truncated modulo it. It was 19 digits holding the
@@ -101,7 +101,7 @@ public sealed partial class StatementBinder
         if (value is BoundExprError err)
         {
             // Refused: the expression binder reported it. Unbuilt: an operand of the segment is a deferred shape, so
-            // the REFERENCE is deferred too, not refused (kb/Work PB1030) — the answer tells the resolver so.
+            // the REFERENCE is deferred too, not refused — the answer tells the resolver so.
             return new SegmentValue(null, Unbuilt: err.IsUnbuilt);
         }
 

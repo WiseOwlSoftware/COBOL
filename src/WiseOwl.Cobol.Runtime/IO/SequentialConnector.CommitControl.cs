@@ -57,7 +57,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// the kept one was removed or renamed away outside the run unit) or NONE (the kept one was removed or renamed away and nothing
     /// made in its place), and the OPEN is an ordinary OPEN of the file at the path, or of none (kb/Work PB3533's rule; the keyed
     /// twin, <c>KeyedConnector.RetireWhatWasKeptOfAnotherFile</c>, asks the same two cases). A kept handle adopted on an ABSENT path
-    /// would write the program's records to the unlinked file, where no reader of the path sees them (kb/Work PB6584). Unlike
+    /// would write the program's records to the unlinked file, where no reader of the path sees them. Unlike
     /// the keyed connector's kept state, nothing of the transaction lives in the handle: the journal is the registry's
     /// (<see cref="SequentialTransactions"/>), so there is nothing to retire to it.</remarks>
     private protected override void RetireWhatWasKeptOfAnotherFile(FilePresence presence)

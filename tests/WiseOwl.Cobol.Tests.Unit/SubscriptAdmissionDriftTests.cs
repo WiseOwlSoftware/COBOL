@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ISO §2023:8.4.2.3.3 SR2 HAS TWO HALVES AND THE COMPILER ONLY EVER WROTE DOWN THE FIRST (kb/Work PB877).
+/// ⛔ ISO §2023:8.4.2.3.3 SR2 HAS TWO HALVES AND THE COMPILER ONLY EVER WROTE DOWN THE FIRST.
 /// SR2: "If a subscript is specified, the data description entry describing qualified-data-name-1 or the
 /// conditional variable associated with qualified-condition-name-1 shall contain an OCCURS clause <b>or shall be
 /// subordinate to a data description entry that contains an OCCURS clause</b>." <c>DataItem.IsTable</c> answers
@@ -67,7 +67,7 @@ public sealed class SubscriptAdmissionDriftTests
                 + "a name belongs to that name; writing the test a second time is how PB877 happened.");
     }
 
-    /// <summary>⛔ AN ARGUMENT LIST IS READ BY THE SAME DECLARATION-INFORMED LIST READER AS A SUBSCRIPT LIST (kb/Work PB5781).
+    /// <summary>⛔ AN ARGUMENT LIST IS READ BY THE SAME DECLARATION-INFORMED LIST READER AS A SUBSCRIPT LIST.
     /// An argument list separates its arguments by a space exactly as a subscript list does (§2023:8.3.5 SR1), so the '('
     /// after a name that cannot be subscripted begins the next argument — <c>FUNCTION MIN (A (- B))</c> is two arguments
     /// (§1985:VI.6.2.3 SR4). The subscript arm had the rule since kb/Work PB136 and the argument arms did not: the
@@ -99,7 +99,7 @@ public sealed class SubscriptAdmissionDriftTests
     public void TheSr2Predicate_AsksIsTableElement_NotIsTable()
     {
         string text = ResolverSources.Text;
-        // The predicate takes the WHOLE qualified name (kb/Work PB1455): a '(' after `E OF T` subscripts `E OF T`.
+        // The predicate takes the WHOLE qualified name: a '(' after `E OF T` subscripts `E OF T`.
         var m = Regex.Match(text, @"bool CannotBeSubscripted\(WrittenQualifiedName written\)\s*=>(?<body>[^;]*);");
         Assert.True(m.Success, "SubscriptBinder.CannotBeSubscripted is gone — §2023:8.4.2.3.3 SR2's admission test "
                                + "has no home, and the subscript splitter has no shared rule (kb/Work PB877)");

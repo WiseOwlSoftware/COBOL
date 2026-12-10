@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A DATA REFERENCE IS IDENTIFIED IN ONE PLACE, AND A SUM COUNTER IS COUNTED WITH THE DATA-NAMES OF ITS SPELLING
-/// (kb/Work PB3287, PB3232).
+/// ⛔ A DATA REFERENCE IS IDENTIFIED IN ONE PLACE, AND A SUM COUNTER IS COUNTED WITH THE DATA-NAMES OF ITS SPELLING.
+///
 /// <para><b>PB3287.</b> <c>ReferenceResolver.ResolveForAddressOf</c> re-sequenced the front half of
 /// <c>ResolveImplCore</c> by hand (the ref-mod count, the name lookup, the subscript screen) and dropped two of its
 /// screens: ADDRESS OF a LINKAGE record the procedure division may not reference (ISO §2023:13.7.3 SR4) compiled clean, and
@@ -83,9 +83,9 @@ public sealed class ReferenceIdentificationDriftTests
         Assert.Equal(4,Regex.Matches(Code(ReferenceResolver), @"\bScreenLinkageReference\(").Count);
     }
 
-    /// <summary>⛔ EVERY ENTRY THAT COMMITS A PLACE FOR A WRITTEN REFERENCE ENDS IN THE ONE PLACE TAIL (kb/Work PB6303). §2023:8.4.5 makes
+    /// <summary>⛔ EVERY ENTRY THAT COMMITS A PLACE FOR A WRITTEN REFERENCE ENDS IN THE ONE PLACE TAIL. §2023:8.4.5 makes
     /// an OCCURS DEPENDING ON object an implicit reference of every statement that evaluates the table's extent, and §2023:13.7.3 SR4
-    /// refuses one in a LINKAGE record the procedure division may not reference (kb/Work PB5876). <c>ResolveForItem</c>, the entry of a
+    /// refuses one in a LINKAGE record the procedure division may not reference. <c>ResolveForItem</c>, the entry of a
     /// condition-name's conditional variable, built its place by hand and never asked the screen, so <c>IF W-BLANK</c> and <c>SET W-BLANK TO
     /// TRUE</c> over an ODO group compiled where <c>MOVE W-REC TO X</c> was refused. Both entries build through
     /// <c>ReferenceResolver.WrittenPlace</c>, which links the place and runs <c>ScreenImplicitLinkageReferences</c>; the screen is asked from
@@ -107,7 +107,7 @@ public sealed class ReferenceIdentificationDriftTests
     }
 
     /// <summary>⛔ A NAME LOOKUP THAT REACHES A DATA ITEM FROM THE PROCEDURE DIVISION ASKS THE LINKAGE SCREEN, AND THE SET OF
-    /// FILES THAT LOOK A NAME UP IS CLOSED (kb/Work PB5846). <c>PositionBinder.ResolveSubscriptName</c> resolved a subscript
+    /// FILES THAT LOOK A NAME UP IS CLOSED. <c>PositionBinder.ResolveSubscriptName</c> resolved a subscript
     /// or reference-modification data-name through the unqualified lookup and never reached
     /// <c>ScreenLinkageReference</c>, so a LINKAGE item the procedure division may not reference (§1985:X.5.1 GR4,
     /// §2023:13.7.3 SR4) compiled as <c>T (L2-N)</c> though <c>DISPLAY L2-N</c> was refused. A source file of the binder that
@@ -148,7 +148,7 @@ public sealed class ReferenceIdentificationDriftTests
                 + "as an operand",
         };
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
-        // The report section's binder, every file of it (kb/Work PB6669): data-division clause operands (the report clauses), never a
+        // The report section's binder, every file of it: data-division clause operands (the report clauses), never a
         // procedure-division operand.
         var reportSection = TestRepo.ReportSectionSources().ToHashSet(StringComparer.Ordinal);
         // Every member that answers the data items a written data-name names, wherever a binder file reaches it: the procedure

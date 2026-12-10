@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE BIND-TIME RENDERER NAMES A FIELD AND LETS C# OVERLOAD RESOLUTION SUPPLY THE CONVERSION — SO THE SET OF
-/// CARRIERS IT MAY NAME IS THE RUNTIME METHOD'S OVERLOAD SET, AND NOTHING ELSE (kb/Work PB201, PB1117).
+/// CARRIERS IT MAY NAME IS THE RUNTIME METHOD'S OVERLOAD SET, AND NOTHING ELSE.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -117,7 +117,7 @@ public sealed class PositionCarrierOverloadDriftTests
             + $"CobolPosition.Digits(x) accepts [{string.Join(", ", actual)}].");
     }
 
-    /// <summary>⛔ THE PROFILE-LESS ARITY IS NOT A NUMERIC READ (kb/Work PB1117). A numeric item read without its
+    /// <summary>⛔ THE PROFILE-LESS ARITY IS NOT A NUMERIC READ. A numeric item read without its
     /// profile cannot apply §2023:14.6.13.2 GR2 to a character image and cannot see its sign or scale, which is
     /// exactly how EC-DATA-INCOMPATIBLE became unreachable on the item-identification lane. So the digit decode may
     /// not accept a carrier only a NUMERIC item has (the wide and unsigned-binary tiers), and no profile-less scale
@@ -156,7 +156,7 @@ public sealed class PositionCarrierOverloadDriftTests
         }
     }
 
-    /// <summary>⛔ THE BINDER'S DESCRIPTION TEST AND THE BACKEND'S CARRIER SETS AGREE (kb/Work PB6301). The binder admits a direct
+    /// <summary>⛔ THE BINDER'S DESCRIPTION TEST AND THE BACKEND'S CARRIER SETS AGREE. The binder admits a direct
     /// position read from the item's COBOL description (<see cref="PositionBinder.HasDirectRead"/>); the Roslyn backend reads
     /// the admitted item through the overload set its carrier must be in. Over every category and usage an elementary item
     /// can be described with, at both carrier widths and both signs, and over a group, the two answers are one: an item is

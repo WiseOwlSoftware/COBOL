@@ -167,7 +167,7 @@ internal sealed class TypeReferenceWalk
     /// kb/Work PB6986): the checkout's root is written as <c>/_/</c>, so no build's bits name the directory it was built in.</summary>
     internal const string BuildRoot = "/_/";
 
-    /// <summary>⛔ THE ONE MAP FROM A RECORDED PDB DOCUMENT PATH BACK TO THIS CHECKOUT (kb/Work PB6986): a path under
+    /// <summary>⛔ THE ONE MAP FROM A RECORDED PDB DOCUMENT PATH BACK TO THIS CHECKOUT: a path under
     /// <see cref="BuildRoot"/> is the file at the same place under <see cref="TestRepo.Root"/>; any other path is returned
     /// as it is.</summary>
     internal static string SourceOf(string recorded) =>

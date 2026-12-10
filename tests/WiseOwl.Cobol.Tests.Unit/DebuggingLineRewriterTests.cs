@@ -162,7 +162,7 @@ public sealed class DebuggingLineRewriterTests
         Assert.Equal(3, kept.Line);                       // the line of unit A; unit B's line is a comment
     }
 
-    /// <summary>§1985:VI.7.3 (kb/Work PB5212): "A debugging line is only permitted in the separately compiled program after the
+    /// <summary>§1985:VI.7.3: "A debugging line is only permitted in the separately compiled program after the
     /// OBJECT-COMPUTER paragraph" — the lines that begin before that paragraph's end, or, in a unit with no such paragraph,
     /// before its Data or Procedure Division, are named, with or without the mode.</summary>
     [Theory]

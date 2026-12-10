@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// paragraph header to its <c>END PROGRAM/FUNCTION/CLASS/INTERFACE/METHOD</c> header, nesting as the source nests.
 /// The clause itself is read from the tokens of the unit's SOURCE-COMPUTER paragraph, never from a debugging line
 /// (a mode switch written on a debugging line would decide its own line).</para>
-/// <para><b>A debugging SECTION is a comment by the same switch</b> (kb/Work PB5291). §1985:XV.2.1.3 GR2: without WITH DEBUGGING MODE "any
+/// <para><b>A debugging SECTION is a comment by the same switch</b>. §1985:XV.2.1.3 GR2: without WITH DEBUGGING MODE "any
 /// USE FOR DEBUGGING statements and all associated debugging sections are compiled as if they were comment lines", so a
 /// declarative section whose first sentence is a USE FOR DEBUGGING statement leaves the default channel with the rest of the
 /// unit's comment text — a body line that is not COBOL syntax, which a comment line may hold, never reaches the parser. Asked where
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// with them, since the format admits no empty portion.</para>
 /// <para>A debugging line's tokens are those after its marker on the marker's own line; a fixed continuation line
 /// is joined to its line by the logical conversion (§2023:6.5 GR6), so it is part of the line.</para>
-/// <para><b>A line inside an open PICTURE or subscript region</b> (kb/Work PB1913) is the one shape this pass cannot
+/// <para><b>A line inside an open PICTURE or subscript region</b> is the one shape this pass cannot
 /// settle by moving tokens. The lexer is in PICMODE or SUBSCRIPT there, and which of "source" and "comment" the line's
 /// text is decides whether the text moves the lexer's own mode (a <c>)</c> that closes the subscript, the PICTURE
 /// string that ends PICMODE), so the region modes skip the text and leave a
@@ -317,7 +317,7 @@ public static class DebuggingLineRewriter
     /// <summary>A debugging line that is a comment: its marker and its text tokens leave for the
     /// <see cref="CobolLexer.ABSENT_DEBUG_LINE"/> channel. The MARKER moves too, so a line with no text token (one whose
     /// program-text area is blank) is still found absent in the stream: the stream is where the unit's
-    /// <c>WITH DEBUGGING MODE</c> is decided, and <see cref="AbsentLines"/> reads the decision back (kb/Work PB4412).</summary>
+    /// <c>WITH DEBUGGING MODE</c> is decided, and <see cref="AbsentLines"/> reads the decision back.</summary>
     private static void Hide(IList<IToken> tokens, Extent line)
     {
         for (int i = line.Start; i < line.End; i++)
@@ -327,7 +327,7 @@ public static class DebuggingLineRewriter
 
     /// <summary>The lines strictly between tokens <paramref name="after"/> and <paramref name="before"/> (indices into
     /// <paramref name="tokenStream"/> as <see cref="Rewrite"/> left it) that are debugging lines the unit does not compile:
-    /// comment lines, however little text they hold (kb/Work PB4412). A text stage that omits a line marks the line map
+    /// comment lines, however little text they hold. A text stage that omits a line marks the line map
     /// (<see cref="WiseOwl.Cobol.Frontend.Common.LineOrigin.Omitted"/>); this stage cannot, because whether a debugging line
     /// is source is decided here, on the tokens, after the line map is built. A diagnostic that must not ask of an omitted
     /// line therefore asks of both.</summary>
@@ -361,7 +361,7 @@ public static class DebuggingLineRewriter
 /// the lexer skipped its text, so the caller must blank its carrier and lex again
 /// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), then read again — or <see langword="null"/> when there is none,
 /// which is when the token stream is final.</para>
-/// <para><paramref name="SourceLines"/>: the marker of every other debugging line the stream keeps as SOURCE (kb/Work PB2490): the
+/// <para><paramref name="SourceLines"/>: the marker of every other debugging line the stream keeps as SOURCE: the
 /// lines the caller may still have to diagnose, because a source line is not a comment line and the logical conversion passed it
 /// over as one. They are THIS stream's — the final one's are complete apart from the region lines the caller blanked on the way.</para>
 /// <para><paramref name="MisplacedLines"/>: the lines that stand where no debugging line may (§1985:VI.7.3), in source order.</para>
@@ -370,7 +370,7 @@ public static class DebuggingLineRewriter
 /// (§1985:VI.4.3.4 GR5, §1985:XV.2.1.3 GR2). The lexer skips a floating comment, so no token says what a comment line held; a
 /// reader of the TEXT that must not judge a comment line (the COBOL-85 gate of <c>*&gt;</c>, <c>SurvivingFloatingComments</c>)
 /// asks this set, the one place that decides it.</para>
-/// <para><paramref name="HiddenLines"/>: the marker of every debugging line this pass makes COMMENT (kb/Work PB5990): the lines of a
+/// <para><paramref name="HiddenLines"/>: the marker of every debugging line this pass makes COMMENT: the lines of a
 /// unit without the mode, which the caller reads as source once more to show the program they would form (§1985:VI.7.3, "with or
 /// without"). Region lines are among them; <see cref="DebuggingLineRewriter.WithCarriersBlanked"/> turns any marker into source
 /// text.</para>

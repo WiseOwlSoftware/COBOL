@@ -40,10 +40,10 @@ internal static class WrittenListReader
     /// context-sensitive word that can be user-defined). Whether it names one HERE is the resolver's question.</summary>
     internal static bool IsNameToken(IToken t) => CobolLexer.SubscriptTriggerTokens.Contains(t.Type);
 
-    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE (kb/Work PB2113).
+    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE.
     /// The grammar already split the list — each <c>subscriptItem</c> is one operand, separated by §2023:8.3.5's space or
     /// comma/semicolon-plus-space — so a segment is an item. The one decision the grammar cannot make is
-    /// <see cref="GiveAwayClosingList"/>'s, the declarations' (kb/Work PB136): Annex D.3.5.3's <c>DOG (XCOUNTER (- YCOUNTER))</c>
+    /// <see cref="GiveAwayClosingList"/>'s, the declarations': Annex D.3.5.3's <c>DOG (XCOUNTER (- YCOUNTER))</c>
     /// is two subscripts, <c>DOG (BAKER (I) 3)</c> two with BAKER(I) the first. A list given away makes the item two
     /// segments: the item itself, whose reference is read without the list (<see cref="ReferenceResolver.ReadWritten"/>),
     /// and the list's single item, written in its own parentheses.
@@ -94,7 +94,7 @@ internal static class WrittenListReader
         Unreadable,
     }
 
-    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST ITEM (kb/Work PB136, PB5781): does the '(' after a name, at
+    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST ITEM: does the '(' after a name, at
     /// the item's own level, belong to that name, or does it begin the NEXT item of the list? Every list whose items a
     /// space may separate (§2023:8.3.5 SR1) asks it — a subscript list (<see cref="SegmentsOf"/>), and an argument list of
     /// either function-identifier form (<c>IntrinsicBinder.ArgumentsOf</c>) — because the lexer typed the paren after

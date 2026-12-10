@@ -37,7 +37,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // NOT a receiver — ONE `{identifier-2 | literal-2}` with no ROUNDED).
             if (to is not null) addends.Add(GivingSendingOperand("ADD", "TO", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 2", "§2023:14.9.2.2 Format 2"), to));
             // The braces after the optional word TO make `{identifier-2 | literal-2}` required (§2023:5.2.6.3), so
-            // Format 2 prints two addends at least: `ADD A GIVING D` is no ADD format, never D = A (kb/Work PB5203).
+            // Format 2 prints two addends at least: `ADD A GIVING D` is no ADD format, never D = A.
             if (addends.Count < 2)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ArithmeticFormatOperand,
                     $"ADD with GIVING writes one operand, '{WrittenSource.Of(operands[0])}', before GIVING: Format 2 "
@@ -60,7 +60,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             ctx.Validation.CheckComposite("ADD", addends, recv);
             return new BoundAddTo(addends, recv, sizeErr);
         }
-        // §2023:14.9.2.2 (kb/Work PB134): no ADD format prints operands with BOTH phrases absent — `ADD A B.` is
+        // §2023:14.9.2.2: no ADD format prints operands with BOTH phrases absent — `ADD A B.` is
         // illegal source, and the old BoundUnsupported staged it to a RUNTIME loud.
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ArithmeticFormatOperand,
             "ADD without a TO or GIVING phrase: no ADD format prints operands alone ("
@@ -73,7 +73,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         var minuends = operands.Select(host.Expr.BindArithmeticStatementOperand).ToList();
         var sizeErr = host.BindSizeError(sub.conditionalPhrases());
         if (sub.subtractFromPhrase()?.arithmeticPhraseOperand() is not { } from)
-            // §2023:14.9.44.2 (kb/Work PB134): every SUBTRACT format prints FROM.
+            // §2023:14.9.44.2: every SUBTRACT format prints FROM.
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ArithmeticFormatOperand,
                 "SUBTRACT without a FROM phrase: no SUBTRACT format prints operands alone ("
                 + ctx.Edition.Edition.CiteRule("§1985:VI.6.26.2", "§2023:14.9.44.2") + ")");
@@ -145,7 +145,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             if (quotients.Count != 1)
             {
                 // §2023:14.9.12.2 Formats 4–5 print exactly ONE identifier-3. It is a GENERAL FORMAT fact and
-                // there is no syntax rule to pair with it — §2023:14.9.12.3 has four (kb/Work PB388).
+                // there is no syntax rule to pair with it — §2023:14.9.12.3 has four.
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ArithmeticFormatOperand,
                     $"DIVIDE REMAINDER with {quotients.Count} GIVING receivers: Formats 4–5 print exactly one quotient receiver "
                     + "(" + ctx.Edition.Edition.CiteRule("§1985:VI.6.11.2", "§2023:14.9.12.2") + ")");
@@ -194,13 +194,13 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         return DivideShape();
     }
 
-    /// <summary>The ONE refusal for a DIVIDE the grammar parsed but no DIVIDE format prints (kb/Work PB909) —
+    /// <summary>The ONE refusal for a DIVIDE the grammar parsed but no DIVIDE format prints —
     /// every one of the union parse's defensive arms, so they cannot drift apart.</summary>
     private BoundRejected DivideShape() => BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "DIVIDE: every DIVIDE format prints "
         + "identifier-1 or literal-1 followed by an INTO or a BY phrase (ISO §2023:14.9.12.2)");
 
-    /// <summary>The GIVING half of §2023:14.9.2.2 / §2023:14.9.44.2 / §2023:14.9.26.2 / §2023:14.9.12.2's ONE operand discipline
-    /// (kb/Work PB134, PB2144): in every GIVING format — ADD, SUBTRACT and MULTIPLY Format 2, DIVIDE Formats 2–5 — the
+    /// <summary>The GIVING half of §2023:14.9.2.2 / §2023:14.9.44.2 / §2023:14.9.26.2 / §2023:14.9.12.2's ONE operand discipline:
+    /// in every GIVING format — ADD, SUBTRACT and MULTIPLY Format 2, DIVIDE Formats 2–5 — the
     /// TO / FROM / BY / INTO phrase prints ONE sending `{identifier | literal}` with no ROUNDED; the repetition and the
     /// rounding belong to Format 1's receiver role and to the GIVING receivers. The grammar parses every shape at
     /// every one of these positions (<c>arithmeticPhraseOperand+</c>), so each violation is named here, for all four
@@ -232,7 +232,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The Format-1 half of the same discipline: without GIVING, the TO/FROM/BY/INTO operands are
     /// RECEIVERS — Format 1 prints <c>{identifier-2 [rounded-phrase]}</c> only — so a literal, a
     /// function-identifier (§2023:8.4.3.2.3 SR1) or an inline method invocation (§2023:8.4.3.4.3 SR1) there is illegal.
-    /// ALL FOUR VERBS ask the ONE <see cref="ArithmeticOperandRole"/> classification (kb/Work PB1142): the
+    /// ALL FOUR VERBS ask the ONE <see cref="ArithmeticOperandRole"/> classification: the
     /// hand-enumerated per-verb lists this replaced missed the inline-invocation arm, which dropped the operand
     /// silently (ADD / SUBTRACT / MULTIPLY) or crashed the emitter on an empty receiver list (DIVIDE). Reports
     /// every offending operand, so a MULTIPLY with two bad BY operands names both. False = rejected.</summary>
@@ -264,7 +264,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // the arithmetic alt), so a boolean receiver or a sole boolean-category RHS re-routes to the boolean
         // bind (the "ANTLR alternative-order reality" precedent). A boolean RHS/receiver never reaches the
         // numeric channel.
-        // OperandPic, BOTH probes, over EVERY receiver (kb/Work PB157): a GROUP-USAGE BIT receiver has Pic
+        // OperandPic, BOTH probes, over EVERY receiver: a GROUP-USAGE BIT receiver has Pic
         // null but IS an elementary boolean for these rules (§2023:13.18.29.4 GR1b — OperandPic carries the as-if
         // PICTURE 1(m)), and probing only computeStore(0) let `COMPUTE N B = 1` miss the boolean receiver
         // (the reroute then judged it a pure Format 1).
@@ -277,13 +277,13 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // PB3565). This arm used to read an unparenthesized data reference only, so `COMPUTE B8 = FUNCTION
         // BOOLEAN-OF-INTEGER(5, 8)`, `COMPUTE B8 = (C8)` and `COMPUTE B8 = BOOLEAN-CONSTANT` were refused.
         bool rhsBoolean = host.Cond.Boolean.IsSoleBooleanOperand(expr);
-        // ⛔ ONLY WHERE FORMAT 2 IS PRINTED (kb/Work PB6868): below COBOL-2002 there is no boolean COMPUTE to re-route to,
+        // ⛔ ONLY WHERE FORMAT 2 IS PRINTED: below COBOL-2002 there is no boolean COMPUTE to re-route to,
         // and a boolean receiver or operand (boolean data, a boolean function, each refused where written as a 2002
         // construct) stays in the one format the edition prints, whose own rules refuse it (§1985:VI.6.2.1 p2's numeric
         // operand, §1985:VI.6.8.3 SR1's numeric receiver), never a §2023:14.9.8 Format 2 rule.
         if ((receiverBoolean || rhsBoolean) && ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition))
         {
-            // Not a sole identifier (`COMPUTE B = N + 1`): the PB68 sweep's sixth site (kb/Work PB157) — this arm
+            // Not a sole identifier (`COMPUTE B = N + 1`): the PB68 sweep's sixth site — this arm
             // built the error NODE without the DIAGNOSTIC, so the statement compiled clean and threw at run time.
             var rerouted = host.Cond.Boolean.BindSoleBooleanOperand(expr) ?? RefuseNonBooleanComputeOperand(expr);
             return BuildComputeBoolean(compute, rerouted);
@@ -327,7 +327,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // the one verb whose RHS is a bare `arithmeticExpression`, which is why this is a targeted re-route and
         // not the grammar re-architecture the queue entry proposed.
         if (ComputeFormats.SoleFormat1Literal(boolExpr, ctx.Edition.Edition) is { } sole
-            // OperandPic (kb/Work PB157): a GROUP-USAGE BIT receiver is boolean (§2023:13.18.29.4 GR1b) — raw Pic
+            // OperandPic: a GROUP-USAGE BIT receiver is boolean (§2023:13.18.29.4 GR1b) — raw Pic
             // read it as non-boolean and misrouted `COMPUTE <bit-group> = ZERO` to the arithmetic channel.
             // ⛔ ONLY WHERE FORMAT 2 IS PRINTED (kb/Work PB6868 review R1-1): below COBOL-2002 a boolean receiver selects no
             // boolean format (there is none), so the sole literal is a Format 1 operand whatever the receiver, and the
@@ -339,7 +339,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     || ctx.Refs.Probe(r0) is not { Item.OperandPic.Category: PicCategory.Boolean }))))
         {
             // §2023:8.3.3.6.4 GR4 — "the numeric value '0' … depending on context"; a numeric receiver IS that context.
-            // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 (kb/Work PB6851, PB6868): SoleFormat1Literal then also returns a sole
+            // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2: SoleFormat1Literal then also returns a sole
             // nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`, `= ALL "1"`), whose program breaks §1985:VI.6.2.1's operand
             // rule, not a boolean one; the operand takes the numeric reading every arithmetic operand takes and is refused
             // as a non-numeric arithmetic operand citing 1985.
@@ -350,7 +350,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
         // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, BooleanOperatorGate.Check on the F2
         // booleanExpression); Step 14h.4b.
-        // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 TO BIND (kb/Work PB6868). SoleFormat1Literal took every sole nonnumeric
+        // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 TO BIND. SoleFormat1Literal took every sole nonnumeric
         // literal whatever the receiver; what is left is either a sole arithmetic expression in parentheses (a Format 1
         // right side the parse put in the boolean alternative: bound as Format 1, its operands and receivers asked the
         // 1985 rules) or a right side that writes a boolean operator, a construct the edition lacks. For that one the
@@ -402,7 +402,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // kb/Work PB128: the Format-2 boolean receivers ride the ONE receiving chokepoint (the direct
             // Refs.Resolve bypass skipped the CONSTANT RECORD / CAPACITY / constant-name screens); the
             // ARITHMETIC category screen deliberately does not apply — §2023:14.9.8.3 SR2's boolean-receiver rule
-            // is BuildComputeBoolean's own (kb/Work PB157).
+            // is BuildComputeBoolean's own.
             // Null is REPORTED by the chokepoint (an undefined name, a non-receivable identifier form, a constant): a
             // second "is unresolvable" here contradicted the rule it had just named.
             if (host.Expr.ResolveReceiving(store.receivingIdentifier()) is not { } p) continue;

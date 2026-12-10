@@ -59,7 +59,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         if (cmp.POSITIVE() is not null || cmp.NEGATIVE() is not null || cmp.ZERO() is not null)
         {
             // An address-identifier is class pointer (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1), never the "single
-            // numeric data item … or any form of arithmetic expression" §2023:8.8.4.7.3 SR1 admits (kb/Work PB1021).
+            // numeric data item … or any form of arithmetic expression" §2023:8.8.4.7.3 SR1 admits.
             if (operands[0].addressIdentifier() is { } signAddr)
             {
                 carry.Reset();
@@ -88,10 +88,10 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             carry.SubjectNode = operands[0].valueOperand();
             carry.Op = op;
             BoundOperand right = ComparisonOperand(operands[1]);
-            // §2023:8.8.4.12.3 SR1 is decided HERE, on the relation's operand class, where the carry is seeded (PB1391).
+            // §2023:8.8.4.12.3 SR1 is decided HERE, on the relation's operand class, where the carry is seeded.
             carry.BooleanRelation = BooleanExpressionBinder.IsBooleanClassOperand(subject) || BooleanExpressionBinder.IsBooleanClassOperand(right);
             // ⛔ THE OBJECT-REFERENCE (§2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5) AND DATA-POINTER (§2023:8.8.4.2.16) BANDS USED TO BE
-            // WRITTEN HERE, in the relation arm, ABOVE the checkpoint (kb/Work PB399). They are now in
+            // WRITTEN HERE, in the relation arm, ABOVE the checkpoint. They are now in
             // StatementValidation.CheckRelationalOperands, beside the class-boolean and strongly-typed-group
             // rules of the same §2023:8.8.4.2 band, because a rule about what may be COMPARED belongs to the ONE
             // BoundRelational construction site and not to one of its callers: §2023:14.9.13.3 SR7a makes an EVALUATE
@@ -99,7 +99,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             // written here the bands screened `IF P >= Q` and said nothing about `EVALUATE P WHEN Q THRU R` or
             // `EVALUATE P WHEN X` — the second of which reached the BACKEND and failed as a raw C# CS1503.
             // SEARCH WHEN, PERFORM UNTIL and the abbreviated-relation path had the same hole. The class-boolean band
-            // (COBOL5995) is the checkpoint's too, for a boolean-expression relation as for this one (kb/Work PB6330).
+            // (COBOL5995) is the checkpoint's too, for a boolean-expression relation as for this one.
             return WrittenRelational(subject, op, right);
         }
 
@@ -153,7 +153,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
         // pure-lift discharged); the node is always built (a PURE emission check, no verdict).
         ctx.Validation.CheckRelationalOperands(Written(left), op, Written(right));
-        // ⛔ WHICH COMPARISON THE PAIR IS, asked of the ONE classifier the screens above also ask (kb/Work PB1469):
+        // ⛔ WHICH COMPARISON THE PAIR IS, asked of the ONE classifier the screens above also ask:
         // two same-type strongly-typed groups compare ELEMENT BY ELEMENT (ISO §2023:8.8.4.2.12), which is lowered here
         // to the relations between their elementary items — never the whole-group image a Flat pair compares.
         if (RelationPair.Classify(left, right) is RelationPairShape.StrongElementOrder
@@ -168,7 +168,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         return new BoundRelational(left, op, right);
     }
 
-    /// <summary>The OTHER comparison node's construction, through the SAME checkpoint (kb/Work PB1468). An EVALUATE
+    /// <summary>The OTHER comparison node's construction, through the SAME checkpoint. An EVALUATE
     /// THROUGH range lowers to <see cref="BoundRangeMembership"/> instead of the inclusive
     /// <see cref="CheckedRelational"/> pair when it carries an IN alphabet-name or EC-RANGE-INVALID checking — but it
     /// is still §2023:14.9.13.4 GR4a 5.'s "selection-subject &gt;= left-part AND selection-subject &lt;= right-part", so
@@ -198,11 +198,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// <summary>The operand as written: <paramref name="o"/> itself unless it is a recorded intermediate.</summary>
     internal BoundOperand Written(BoundOperand o) => _writtenOperand.TryGetValue(o, out var w) ? w : o;
 
-    /// <summary>The §2023:8.8.4.2.12 element-order lowering (kb/Work PB1469) — per unit, stateless beyond the context.</summary>
+    /// <summary>The §2023:8.8.4.2.12 element-order lowering — per unit, stateless beyond the context.</summary>
     private readonly StrongGroupComparison _strongGroups = new(ctx);
 
     /// <summary>Bind a comparison operand: a non-numeric literal, a sole data reference, or a numeric expression.</summary>
-    /// <para>⛔ AN ADDRESS-IDENTIFIER IS A RELATION OPERAND (kb/Work PB1021): §2023:8.8.4.2.2 Format 3 prints
+    /// <para>⛔ AN ADDRESS-IDENTIFIER IS A RELATION OPERAND: §2023:8.8.4.2.2 Format 3 prints
     /// identifier-3 / identifier-4, §2023:8.4.3.1.2 identifier FORMAT 9 is an identifier, and §2023:8.4.3.11.4 GR1 /
     /// §2023:8.4.3.13.4 GR1 make it "a unique data item of class pointer" — so it binds through the ONE
     /// address-identifier binder into a <see cref="BoundAddressOperand"/>, and the §2023:8.8.4.2.3 SR5 band
@@ -236,7 +236,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         if (cond.Boolean.EnclosedBooleanOperand(vo) is { } enclosedBoolean) return enclosedBoolean;
         if (vo?.arithmeticExpression() is { } expr)
             return SoleOperand.DataRef(expr) is { } dref ? host.Expr.FieldOperand(dref)
-                // ⛔ THE SOLE-FUNCTION SHORT-CIRCUIT (kb/Work PB172), the fourth member of the family above and
+                // ⛔ THE SOLE-FUNCTION SHORT-CIRCUIT, the fourth member of the family above and
                 // the one whose absence made the §2023:8.8.1.1 intrinsic screen unwidenable. §2023:15.2 gives a function
                 // "the class and category" of its result and says it "may be used anywhere a sending data item
                 // of that class and category may be specified", so a SOLE alphanumeric function is a legal
@@ -247,12 +247,12 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // parentheses" (§2023:8.8.1.1) and the single-child descent gives that for free.
                 : SoleOperand.FunctionCall(expr) is { } sfc
                     ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(sfc), functionValue: true)
-                // Its §2023:8.4.3.1.2 Format-4 twin (kb/Work PB1142): a SOLE inline method invocation "references a
+                // Its §2023:8.4.3.1.2 Format-4 twin: a SOLE inline method invocation "references a
                 // temporary data item with the same class, category, and content as the temp-identifier" (ISO
                 // §2023:8.4.3.4.4 GR1), so an alphanumeric-returning one is a legal relation operand exactly as a sole
                 // alphanumeric function is. The expression spine's §2023:8.8.1.1 screen now reads an invocation's class
                 // too, so the sole form must be short-circuited here for the same reason PB172 gave the function.
-                // An object-view and SELF ride the same reduction (kb/Work PB1425): §2023:8.8.4.2.15, "An operand of class
+                // An object-view and SELF ride the same reduction: §2023:8.8.4.2.15, "An operand of class
                 // object may be compared with another operand of class object" — `IF O = SELF`, `IF U AS C = D`.
                 : SoleOperand.OoIdentifier(expr) is { } soi ? host.Oo.OoIdentifierOperand(soi)
                 // A sole numeric LITERAL stays a literal operand — against an alphanumeric/group operand it
@@ -264,7 +264,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     }
 
     /// <summary>⛔ A COMPOUND RELATION OR EVALUATE OPERAND IS AN ARITHMETIC EXPRESSION, NEVER THE ITEM OR LITERAL IT
-    /// ENCLOSES (kb/Work PB1935). Every sole shape — a data reference, a function-identifier, an OO identifier, a
+    /// ENCLOSES. Every sole shape — a data reference, a function-identifier, an OO identifier, a
     /// numeric literal — has its own arm above; what reaches here carries an operator, a unary sign or enclosing
     /// parentheses, so it is an arithmetic expression (§2023:8.8.1.1, "an arithmetic expression enclosed in
     /// parentheses"), and §2023:8.8.1.2 GR1 makes a parenthesized value "a single operand", not the data item. The bound
@@ -276,7 +276,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// numeric data item of usage display or national"), while it refused <c>A = (C + 0)</c>. Wrapping every shape
     /// as the computed operand it is makes the screen see an arithmetic expression for all of them; against a
     /// numeric operand the comparison is numeric either way, so no conforming value changes. The bind keeps the
-    /// §2023:8.8.1.1 operand screen, so no index-name or index data item is inside it (kb/Work PB2018).</summary>
+    /// §2023:8.8.1.1 operand screen, so no index-name or index data item is inside it.</summary>
     internal BoundOperand CompoundOperand(Core.ArithmeticExpressionContext expr) =>
         host.Expr.BindExpr(expr) switch
         {

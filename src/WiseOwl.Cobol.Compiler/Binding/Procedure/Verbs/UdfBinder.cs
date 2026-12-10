@@ -34,9 +34,9 @@ using Core = CobolParserCore;
 /// (<see cref="OperandEvaluationWindow.AttachPerEvaluation(BoundCondition, OperandEvaluationWindow.PendingMark)"/> — §2023:8.8.4.13 GR2 "if and when the conditions containing them are
 /// evaluated"); every repeatedly-evaluated OPERAND window — a PERFORM VARYING BY operand and an AFTER level's
 /// FROM operand, §2023:14.9.28.4 GR12's "each time … is used in a setting or augmenting operation" — drains its
-/// suffix into the expression twin <see cref="BoundUdfEvaluatedExpr"/> (kb/Work PB437). No window stages
+/// suffix into the expression twin <see cref="BoundUdfEvaluatedExpr"/>. No window stages
 /// loud any more: an EVALUATE selection subject binds once for the statement — a <b>value</b> subject's value
-/// materialized into §2023:14.9.25.4 GR1's intermediate result item (kb/Work PB394), a <b>condition</b> subject's
+/// materialized into §2023:14.9.25.4 GR1's intermediate result item, a <b>condition</b> subject's
 /// TRUTH value into a one-position boolean intermediate (§2023:14.9.13.4 GR3 e, kb/Work PB842 / PB912), and a
 /// partial-expression object splices that one value in rather than re-binding the subject — so the statement
 /// hoist is EXACT for every subject, and the narrowed COBOL1509 residue stage was deleted with its last
@@ -50,7 +50,7 @@ using Core = CobolParserCore;
 /// user functions a reference names are the symbol table's (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, docs/rearchitecture/
 /// DESIGN-listing.md section 6.7.1, step 6b slice 7), handed in as the reference's identified prototype; the statement-scoped mark/drain
 /// suffix protocol over the pending list is <see cref="OperandEvaluationWindow"/>'s, which the host's BindStatement
-/// and BindFlatSequence chokepoints ask (kb/Work PB3223). The line-65 <c>ConstructRegistry.Check</c> stays THE documented bind-time
+/// and BindFlatSequence chokepoints ask. The line-65 <c>ConstructRegistry.Check</c> stays THE documented bind-time
 /// gate exception (fires on RECOGNITION, pre-hoist), moved VERBATIM.</summary>
 internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
 {
@@ -76,7 +76,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             $"FUNCTION {name.ToUpperInvariant()}");
 
         // A specifier whose AS literal-5 was refused (§2023:12.3.8.3 SR2) was reported where it is written and registers no
-        // prototype; the reference is its cascade and adds no COBOL1505 (kb/Work PB4822). Asked BEFORE the table: a refused
+        // prototype; the reference is its cascade and adds no COBOL1505. Asked BEFORE the table: a refused
         // specifier must not let the bare word resolve to a same-named function of the group.
         if (function.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, function.Word))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
@@ -115,7 +115,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         string proto = prototype.Word;
-        if (prototype.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, prototype.Word))   // the same cascade (kb/Work PB4822)
+        if (prototype.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, prototype.Word))   // the same cascade
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (prototype.Signature is not { } fn)
         {
@@ -211,7 +211,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 callArgs.Add(new BoundCallArg(CobolPassMode.Reference, null, null, Omitted: true) { Formal = fn.Formals[i].Item });
                 continue;
             }
-            // ⛔ An argument the operand binder already answered for (kb/Work PB3227): a refusal reported the rule the source
+            // ⛔ An argument the operand binder already answered for: a refusal reported the rule the source
             // breaks (an undefined name, a phrase word, an ALL subscript), and an unbuilt shape is on the ledger the statement
             // funnel announces (COBOL1756). The activation carries that one failure and reports nothing of its own; a second
             // error here named a capability gap where the source was simply wrong.
@@ -222,7 +222,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // formal↔argument pairing exists); the header side's SR2 already restricted the FORMAL. The class is
             // the ONE answer CALL's §2023:14.9.4.3 SR22 screen asks (ParameterConformance.ValueArgumentClass) — this
             // screen used to test the item's CATEGORY, and a USAGE INDEX item (category numeric in the storage
-            // model, class index by §2023:13.18.60.4 GR10) passed it (kb/Work PB1418). Fail-open on an undecidable
+            // model, class index by §2023:13.18.60.4 GR10) passed it. Fail-open on an undecidable
             // class, exactly as the CALL screen does.
             if (formal.ByValue && ParameterConformance.ValueArgumentClass(operand)
                     is { } cls and not (CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer))
@@ -235,7 +235,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             }
             // Every argument FORM §2023:8.4.3.2.3 SR8 names has an arm in UdfArg, so an operand it has no arm for is a bound
             // shape this binder has not learned: WiseOwl COBOL's gap, announced once by the statement funnel (COBOL1756), never
-            // a source diagnostic (kb/Work PB3227).
+            // a source diagnostic.
             if (UdfArg(operand, argCtxs[i], formal) is not { } arg)
                 return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}");
             // §2023:8.4.3.2.3 SR14: with a BY REFERENCE formal and a bit data item argument, the argument "shall be
@@ -266,7 +266,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // model deep-clones its subtree (CompilerTemps.Create's group leg) so the FieldEmitter declares the
         // struct with its AsImage/FromImage codec — the CALL boundary's group crossing form.
         var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name);
-        // A result whose values ride managed slots is delivered into the temporary's AREA (kb/Work PB1940).
+        // A result whose values ride managed slots is delivered into the temporary's AREA.
         ctx.Data.ClaimTemporarySlotCarriedCell(temp, "FUNCTION result temporary");
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
             return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
@@ -308,7 +308,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// any identifier that is not permitted as a receiving operand" ⇒ BY CONTENT: a private-copy cell (the runtime
     /// <c>CobolArgAdapt</c> profile adaptation realizes the §2023:14.2.3 GR9 copy-in conformance to the formal). A
     /// CONSTANT RECORD item is such an identifier (§2023:13.18.15.3 SR2), so the function's stores into its formal no
-    /// longer overwrite the structured constant (kb/Work PB1418). A boolean expression rides the same BY CONTENT
+    /// longer overwrite the structured constant. A boolean expression rides the same BY CONTENT
     /// boolean value channel as CALL's boolean-expression-1 (<see cref="BoundCallArg.ContentBool"/>); a figurative
     /// constant or ALL literal is a literal wherever 'literal' appears in a rule (§2023:8.3.3.6.3 SR1), and its crossing
     /// fills the formal (<c>CallEmitter.ArgText</c>, §2023:8.3.3.6.4 GR2).</item>
@@ -316,7 +316,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// Null = an operand shape no arm has learned (the caller announces it as unbuilt; a refused operand never reaches here).</summary>
     /// <remarks>Every arm records <see cref="BoundCallArg.Formal"/>: §2023:14.2.3 GR9's second branch names "a
     /// function" outright, so a UDF argument's crossing into a numeric formal is the ACTIVATING element's
-    /// COMPUTE (kb/Work PB640), and this binder has always had the formal in hand.</remarks>
+    /// COMPUTE, and this binder has always had the formal in hand.</remarks>
     private BoundCallArg? UdfArg(BoundOperand op, Core.FunctionArgumentContext a, LinkageFormal formal)
     {
         BoundCallArg? arg = op switch
@@ -334,7 +334,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, op),
             // §2023:8.4.3.10.3 SR1a: the predefined NULL "as an argument in … a function-prototype format function
             // activation" — it references no storage-section item, so it crosses BY CONTENT (BY VALUE to a BY VALUE
-            // formal) as the storage-free NULL carrier CallEmitter renders for every lane (kb/Work PB1630, PB1427).
+            // formal) as the storage-free NULL carrier CallEmitter renders for every lane.
             BoundPredefinedNull => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, op),
             // An ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 Format 9; kb/Work PB1060) is "any identifier that is not permitted as
             // a receiving operand" (GR5 b) — a unique pointer item created at the reference — so it crosses BY

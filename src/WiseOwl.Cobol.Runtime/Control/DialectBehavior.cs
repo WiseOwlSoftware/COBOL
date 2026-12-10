@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE NAMED BEHAVIOUR CHANGES BETWEEN ISO COBOL EDITIONS — the BEHAVIOUR twin of
-/// <c>WiseOwl.Cobol.Editions.ConstructRegistry</c> (kb/Work PB344). A registry row there answers "does this edition
+/// <c>WiseOwl.Cobol.Editions.ConstructRegistry</c>. A registry row there answers "does this edition
 /// HAVE this construct?" and produces a diagnostic; a member here answers "which edition's RULE does this
 /// construct obey?" and produces an ANSWER. Both questions arise on every edition-varying feature and they are
 /// NOT the same question: the source of a behaviour change is legal at every edition, so no diagnostic can
@@ -44,7 +44,7 @@ public enum DialectBehavior
     /// have the lowest ordinal position in the collating sequence" (§2002:14.8.26.3 GR12), so only a record whose
     /// key IS that lowest value is made available and the usual outcome is at end (the standard's own NOTE:
     /// "normally get an at end condition for indexed"); from 2023 the at end condition is unconditional. The
-    /// prior text overturned kb/Work PB344's reading of the annex alone (kb/Work PB5639). INDEXED ONLY: the
+    /// prior text overturned kb/Work PB344's reading of the annex alone. INDEXED ONLY: the
     /// relative and sequential sub-rule blocks print rule b) unamended.</summary>
     IndexedReadPreviousAfterOpenAtEnd = 0,
 
@@ -82,7 +82,7 @@ public enum DialectBehavior
     /// satisfied the inner variable is set to its initialization value FIRST and the outer variable is augmented
     /// SECOND. §1985:VI.6.21.4 GR10d 1 (Figure 2 draws the same) has the opposite order: it augments the outer
     /// variable and THEN sets the inner one, so at <c>--std 85</c> an AFTER level whose FROM reads the level to its
-    /// left starts from the augmented value (kb/Work PB5101, PB436). Both editions are QUOTED (VCR row 7.53), the
+    /// left starts from the augmented value. Both editions are QUOTED (VCR row 7.53), the
     /// 2002 text being worded as 2023 is. The consumer is <c>ControlFlowBinder.BindVarying</c>, which sets
     /// <c>PerformVarying.AugmentOuterFirst</c> for the emitter.</summary>
     PerformVaryingInitInnerBeforeAugmentOuter = 3,
@@ -95,7 +95,7 @@ public enum DialectBehavior
     /// report footing (b), and GR13 c) says "All other data item references within report groups and their USE
     /// procedures access the current values that are contained within the data items at the time the report group is
     /// processed" — so at <c>--std 85</c> the page footing, page heading and OR PAGE control headings of a footing's
-    /// page advance, and the TERMINATE page footing, see the CURRENT values (kb/Work PB5128). Both editions are QUOTED
+    /// page advance, and the TERMINATE page footing, see the CURRENT values. Both editions are QUOTED
     /// (VCR row 7.54). The consumer is <c>ReportControlBreaks.WithPageGroupControlValues</c>, over the edition the compilation
     /// baked into the report (<c>CobolReport.Edition</c>).</summary>
     ControlFootingPageGroupsSeePriorControlValues = 4,
@@ -105,7 +105,7 @@ public enum DialectBehavior
     /// NEXT or PREVIOUS phrase). §1985:IX.1.3.4 GRL2.1 names no access mode: "For a READ statement, the key value for
     /// the current key of reference is equal to the value of the same key in the next record within the current key of
     /// reference", so at <c>--std 85</c> a random READ (format 2, a KEY phrase) of an alternate key that has duplicates
-    /// also answers '02' (kb/Work PB5117). The consumer is <c>IndexedConnector.ReadRandom</c>.</summary>
+    /// also answers '02'. The consumer is <c>IndexedConnector.ReadRandom</c>.</summary>
     IndexedDuplicateKeyStatusSequentialOnly = 5,
     /// <summary>ISO/IEC 1989:2023 §2023:14.9.37.4 GR4 — a format 1 SEARCH whose search index, at the start of the execution,
     /// "corresponds to an occurrence number that is negative, zero, or greater than the highest permissible occurrence number"
@@ -127,7 +127,7 @@ public enum DialectBehavior
     /// statement began, whatever the TALLYING half did to the DEPENDING ON object. §1985:VI.6.18.4 GR17 fixes only "Subscripting
     /// associated with any identifier in the format 2 statement"; its length rule (§1985:VI.6.18.4 GR1 with §1985:VI.5.8.4 GR3:
     /// the value of data-name-1 "at the start of the operation") is read at the start of EACH of the two successive
-    /// statements, so at <c>--std 85</c> the REPLACING half takes the length anew (kb/Work PB5119). The consumer is
+    /// statements, so at <c>--std 85</c> the REPLACING half takes the length anew. The consumer is
     /// <c>InspectBinder</c>, which pins the DEPENDING ON object for the statement from 2002 and sets
     /// <c>BoundInspect.ReplacingTakesLengthAnew</c> below it.</summary>
     InspectFormat3LengthIdentifiedOnce = 7,
@@ -186,7 +186,7 @@ public enum DialectBehavior
     /// unsuccessful"; its I-O status 44 item c names the fixed-or-variable-length format of the RECORD clause), whereas
     /// §1985:VII.1.3.5 names only "the RECORD IS VARYING clause", with Format 3's size "completely defined in the
     /// record description entry" (§1985:VII.3.8.4 GR14). So at <c>--std 85</c> a Format 3 range only documents the record
-    /// sizes and no WRITE is refused for it (kb/Work PB5197). The consumer is <c>FileControlBinder.BindRecordClause</c>.</summary>
+    /// sizes and no WRITE is refused for it. The consumer is <c>FileControlBinder.BindRecordClause</c>.</summary>
     RecordContainsRangeBindsRecordSize = 13,
 
     /// <summary>ISO/IEC 1989:2023 §2023:14.9.51.4 GR29b — a random or dynamic WRITE of a relative file whose key item holds
@@ -195,7 +195,7 @@ public enum DialectBehavior
     /// (§2002:14.8.47.3 GR25b) ends that rule after the '22' sentence and knows only the invalid key condition of a write
     /// "beyond the externally defined boundaries of the file", status '24' (§2002:14.8.47.3 GR29b); the 1985 relative-file
     /// status list has no '34' at all and gives '24' for the same attempt (§1985:VIII.1.3.4 GRL2.3c with the invalid key
-    /// condition of §1985:VIII.1.3.5 (kb/Work PB5125). So below 2014 the same test answers '24' and the INVALID KEY phrase
+    /// condition of §1985:VIII.1.3.5. So below 2014 the same test answers '24' and the INVALID KEY phrase
     /// (or the USE procedure) runs; from 2014 it answers '34', the permanent error, and the phrase is skipped. The consumer
     /// is <c>RelativeConnector.Write</c>.</summary>
     RelativeWriteKeyOutOfRangeIsPermanentError = 14,
@@ -207,7 +207,7 @@ public enum DialectBehavior
     /// literal-2 within the content of the data item referenced by identifier-1"), the 2002 text (14.8.21 GR8 b) and
     /// the 2014 text measure the BEFORE portion from the leftmost position whatever the AFTER phrase says, and the
     /// operand participates where the two portions intersect: AYAAXAA with AFTER "X" BEFORE "Y" tallies 0 below 2023,
-    /// 2 from 2023 (kb/Work PB5120). The rewording came with BACKWARD (§2023:E.3.3 item 34), which needs a delimiter
+    /// 2 from 2023. The rewording came with BACKWARD (§2023:E.3.3 item 34), which needs a delimiter
     /// "encountered" in the scan's direction. The consumer is <c>InspectBinder.BindPhrases</c>, which sets
     /// <c>BoundInspect.BeforeFromLeftmost</c> for the emitter and so for <c>CobolInspect.Region</c>.</summary>
     InspectBeforeFromFirstEligiblePosition = 15,
@@ -418,7 +418,7 @@ public enum DialectBehavior
     /// <summary>§2002:13.16.37.2 SR5 — "Integer-1 shall not exceed 9999", and the LINE and NEXT GROUP integers by the page
     /// limit (§2002:13.16.35.2 SR1). COBOL-85 bounds each by its digits: the PAGE clause's integer-1 (§1985:XIII.3.8.3
     /// SR2), the LINE NUMBER clause's (§1985:XIII.3.15.3 SR1) and the NEXT GROUP clause's (§1985:XIII.3.16.3 SR2) "must not
-    /// exceed three significant digits in length", so the bound is 999 (kb/Work PB5252). The consumer is
+    /// exceed three significant digits in length", so the bound is 999. The consumer is
     /// <c>ReportSectionBinder.ExceedsThreeSignificantDigits85</c>.</summary>
     ReportVerticalIntegerLimit = 37,
     /// <summary>§2002:13.16.12.1 prints <c>CODE IS { literal-1 | identifier-1 }</c>: "Literal-1 shall be a alphanumeric
@@ -432,7 +432,7 @@ public enum DialectBehavior
     /// with no restriction on control data. §1985:XIII.3.20.3 SR5: "In control footing, page heading, page footing, and
     /// report footing report groups, SOURCE clauses and associated USE statements must not reference any of the following":
     /// a group containing a control data item, an item subordinate to one, a redefinition or renaming of part of one, and
-    /// in page heading and page footing groups the control data-names (kb/Work PB5079, PB5424). The consumers are
+    /// in page heading and page footing groups the control data-names. The consumers are
     /// <c>ReportSectionBinder.ScreenSourceControlData</c> (the SOURCE half) and
     /// <c>ReportWriterBinder.CheckControlDataReferences</c> (the USE half).</summary>
     ReportControlDataReferences = 39,
@@ -463,7 +463,7 @@ public enum DialectBehavior
     /// DETAIL (§1985:XIII.3.10.6 GR2a); a page heading the same (§1985:XIII.3.8.4 GR1c); a page footing and a report
     /// footing the page limit (§1985:XIII.3.10.9 GR2, §1985:XIII.3.10.10 GR2), and a relative report footing or page
     /// heading is placed from the final LINE-COUNTER setting the preceding group's NEXT GROUP leaves (§1985:XIII.3.10.10
-    /// GR3b, §1985:XIII.3.10.6 GR5) (kb/Work PB5981). The consumers are <c>ReportPageGeometry.RelativeGroupLowerLimit</c>,
+    /// GR3b, §1985:XIII.3.10.6 GR5). The consumers are <c>ReportPageGeometry.RelativeGroupLowerLimit</c>,
     /// <c>ReportPageGeometry.Cobol85FinalLineCounter</c> and <c>ReportPageGeometry.GroupLimits</c>.</summary>
     ReportGroupVerticalLimits = 43,
     /// <summary>§2002:13.16.33.3 GR5 places a relative first line of a page footing: "If the report group is a page
@@ -490,7 +490,7 @@ public enum DialectBehavior
     /// <summary>§2002:13.16.52.3 GR1 derives the sum counter's digits from "the corresponding number of digits, excluding
     /// insertion editing characters, in the PICTURE clause" for every category. §1985:XIII.3.19.4 GR1 c. gives the
     /// alphanumeric and alphanumeric edited counter "the size of that data item, excluding any editing characters, or 18
-    /// characters, whichever is smaller", so an X(20) entry has an 18-digit counter (kb/Work PB5247). The consumer is
+    /// characters, whichever is smaller", so an X(20) entry has an 18-digit counter. The consumer is
     /// <c>ReportSectionBinder.SumCounterDigits</c>.</summary>
     SumCounterAlphanumericCap = 47,
     /// <summary>§2002:13.16.26.3 GR1 — "The GROUP INDICATE clause has the same effect as a PRESENT WHEN clause"
@@ -518,7 +518,7 @@ public enum DialectBehavior
     /// <summary>§2002:13.16.10.2 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1"
     /// (§2023:13.18.10.3 SR1 the same). The 1985 BLOCK CONTAINS clause has no syntax rules (§1985:VII.3.3) and says only
     /// that the two integers "refer to the minimum and maximum size of the physical record, respectively" (§1985:VII.3.3.3
-    /// GR4), so at <c>--std 85</c> equal bounds translate (kb/Work PB5115). The consumer is <c>FileControlBinder</c>'s
+    /// GR4), so at <c>--std 85</c> equal bounds translate. The consumer is <c>FileControlBinder</c>'s
     /// BLOCK CONTAINS binding.</summary>
     BlockContainsRangeOrdered = 52,
     /// <summary>§2002:8.8.4.1.1 — "A relation condition shall contain at least one reference to an operand that is not a
@@ -534,7 +534,7 @@ public enum DialectBehavior
     /// quotient is" signed; from 2002 the subsidiary quotient is signed (§2002:14.8.11.3 GR6, §2023:14.9.12.4 GR6c).
     /// §1985:VI.6.11.4 GR6 forms the remainder from "an intermediate field ... which contains the same number of digits,
     /// the same decimal point location, and the same presence or absence of a sign as the quotient", so <c>DIVIDE -11 BY 3
-    /// GIVING Q REMAINDER R</c> with an unsigned Q gives -20 at <c>--std 85</c> (kb/Work PB5182). The consumer is
+    /// GIVING Q REMAINDER R</c> with an unsigned Q gives -20 at <c>--std 85</c>. The consumer is
     /// <c>ArithmeticEmitter.UnsignedSubsidiary</c>.</summary>
     DivideRemainderSignedSubsidiary = 54,
     /// <summary>§2002:13.16.41.3 GR14b — "If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception
@@ -547,27 +547,27 @@ public enum DialectBehavior
     /// <summary>§2002:F.2 item 67 — "Data-names referenced in a data description entry need not be qualified when they are
     /// defined in the same group as the subject of the entry" (§2023:8.4.2.2.1 SR5 the rule). §1985:IV.4.3.8.1 SR3 excepts
     /// only "the case of redefinition": every other explicitly referenced name must be unique by qualification, so below
-    /// 2002 the whole scope's candidates of an OCCURS DEPENDING ON, KEY or RENAMES operand are counted (kb/Work PB5165).
+    /// 2002 the whole scope's candidates of an OCCURS DEPENDING ON, KEY or RENAMES operand are counted.
     /// The consumer is <c>SymbolTable.ClauseOperandsTakeImplicitQualifiers</c>.</summary>
     EntryClauseImplicitQualifiers = 56,
     /// <summary>From 2002 the INSPECT size rules are general rules whose violation is the run-time EC-RANGE-INSPECT-SIZE
     /// condition (§2002:14.5.12.1.5, "Size of replace items in INSPECT differs"; §2023:14.9.22.4 GR14, GR15 and GR22), so
     /// only literals are asked at compile time. §1985:VI.6.18.3 SR7, SR8 and SR9 state them as syntax rules: the size of
     /// the replacing operand "must be equal to the size of literal-1 or the data item referenced by identifier-3", so at
-    /// <c>--std 85</c> a mis-sized identifier is refused (kb/Work PB5103). The consumer is
+    /// <c>--std 85</c> a mis-sized identifier is refused. The consumer is
     /// <c>StatementValidation.InspectSizeRulesCoverDataItems</c>.</summary>
     InspectSizeRulesAreGeneralRules = 57,
     /// <summary>§2002:8.8.4.1.1 — a group in a relation "shall be treated as an elementary alphanumeric data item", so the
     /// elementary rule applies and a signed numeric operand is compared without its operational sign (§2023:8.8.4.2.5).
     /// §1985:VI.6.3.1.1.2 GR2 moves the numeric operand "to a group item of the same size", a move "exactly as if it were
     /// an alphanumeric to alphanumeric elementary move, except that there is no conversion of data" (§1985:VI.6.19.4 GR3),
-    /// so its own character image, a SEPARATE sign included, is compared (kb/Work PB5106). The consumer is
+    /// so its own character image, a SEPARATE sign included, is compared. The consumer is
     /// <c>ConditionRenderer.DropsOperationalSign</c>.</summary>
     GroupComparisonIsElementaryAlphanumeric = 58,
     /// <summary>§2002:8.8.4.1.1.3 — when native arithmetic is in effect "the comparison proceeds by the rules of native
     /// arithmetic" (§2023:8.8.4.2.4 the same). §1985:VI.6.3.1.1.1 knows only that "a comparison is made with respect to the
     /// algebraic value of the operands", so at <c>--std 85</c> a float operand lifts to its exact value and compares
-    /// decimally (kb/Work PB5835). The consumer is <c>ConditionRenderer</c>'s numeric relation.</summary>
+    /// decimally. The consumer is <c>ConditionRenderer</c>'s numeric relation.</summary>
     NativeArithmeticComparison = 59,
     /// <summary>§2014:12.3.6.2 SR19 — "If literal-7 is an alphanumeric or national literal in hexadecimal format, the
     /// PICTURE SYMBOL phrase shall be present in the CURRENCY SIGN clause", and its NOTE exempts such a literal from the
@@ -576,7 +576,7 @@ public enum DialectBehavior
     /// literal". COBOL-2002 names no hexadecimal form: "Literal-7 shall be an alphanumeric or national literal that is not
     /// a figurative constant" (§2002:12.2.6.2 SR18), and "Literal-8 shall be an alphanumeric literal consisting of a single
     /// character. It shall not be a figurative constant" (§2002:12.2.6.2 SR22), so below 2014 a hexadecimal literal's
-    /// decoded characters are checked like any other's (kb/Work PB5595). The consumers are <c>SpecialNamesBinder</c>'s
+    /// decoded characters are checked like any other's. The consumers are <c>SpecialNamesBinder</c>'s
     /// CURRENCY SIGN binding (the literal-8 screen, the PICTURE SYMBOL requirement and the character exemption).</summary>
     CurrencyHexadecimalLiteralRules = 60,
     /// <summary>§2023:15.32.3 RV1/RV2 — FUNCTION EXCEPTION-STATEMENT returns "63 spaces" or "a 63-character alphanumeric
@@ -684,7 +684,7 @@ public enum DialectBehavior
     /// <summary>§2014:13.16.2 SR17 — "If the ANY LENGTH clause is specified, the only other clauses permitted are level-number,
     /// entry-name, PICTURE, USAGE, and VALUE" (§2023:13.16.3 SR17 the same). COBOL-2002 permits no VALUE: "the only other clauses
     /// permitted are level-number, entry-name, PICTURE, and USAGE" (§2002:13.14.2 SR16), so at <c>--std 2002</c> an ANY LENGTH
-    /// entry with a VALUE clause is refused (kb/Work PB5708). The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
+    /// entry with a VALUE clause is refused. The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
     /// (<c>DataClauseKinds.AnyLengthCoPermitted</c>).</summary>
     AnyLengthAdmitsValue = 74,
     /// <summary>§2014:15.87.2 AR1 — "The argument rules for the TEST-NUMVAL-C function are the same as those specified in 15.63,
@@ -693,7 +693,7 @@ public enum DialectBehavior
     /// own rules and they are narrower: "Argument-1 shall be of class alphanumeric or national" and "Argument-2, if specified,
     /// shall be of the same class as argument-1" (§2002:15.76.2 AR1, AR2), with no rule on argument-2's characters, so at
     /// <c>--std 2002</c> an edited argument-1 (a class alphanumeric item) is legal and a currency string such as "U1" is
-    /// scanned as written (kb/Work PB5721). The consumers are <c>IntrinsicBinder.BindNumvalCFamily</c> (the content screen and
+    /// scanned as written. The consumers are <c>IntrinsicBinder.BindNumvalCFamily</c> (the content screen and
     /// <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>) and the TEST-NUMVAL-C row of <c>IntrinsicArgumentRules</c>.</summary>
     TestNumvalCImportsNumvalCArgumentRules = 75,
     /// <summary>§2014:8.3.1.2.2.2, items 2 and 3 — a floating-point numeric literal's significand "shall be from 1 to 36 digits in
@@ -701,7 +701,7 @@ public enum DialectBehavior
     /// significand's, the same; §2014:E.3 item 20: the
     /// limits "are increased from 31 to 36 ... from 3 to 4"). The 2002 text says "1 through 31 digits" and "a maximum of three
     /// digits" (§2002:8.3.1.2.2.2, items 2, 3), so at <c>--std 2002</c> a 32-to-36-digit significand or a four-digit exponent is
-    /// refused (kb/Work PB5613, PB6039). The consumer is <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, the one funnel of the
+    /// refused. The consumer is <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, the one funnel of the
     /// expression and VALUE paths, through <c>NumericLiteral.CheckFloatingPointForm</c>.</summary>
     FloatingLiteralWideLimits = 76,
     /// <summary>§2023:14.6.13.1.3 GR2 — "If the executed statement is a MERGE or SORT statement, then the rules for those statements apply" —
@@ -721,7 +721,7 @@ public enum DialectBehavior
     /// the method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5),
     /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
     /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
-    /// typed receiver) (kb/Work PB5686). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
+    /// typed receiver). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
     /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
@@ -729,7 +729,7 @@ public enum DialectBehavior
     /// §2023:14.9.18.3 SR4c the same). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
     /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
     /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
-    /// time, so below 2014 the statement is accepted and binds as that named raise (kb/Work PB5716). The consumer is
+    /// time, so below 2014 the statement is accepted and binds as that named raise. The consumer is
     /// <c>RaisingBinder.RaisingObjectMismatch</c>.</summary>
     ActiveClassRaisingAgreesOnFactory = 79,
     /// <summary>ISO/IEC 1989:2014 §2014:14.9.35.3 GR2a.1 and GR4a — SET of an index-name to an occurrence number, or UP / DOWN BY,
@@ -763,7 +763,7 @@ public enum DialectBehavior
     /// in the associated data item" (§1985:IV.4.2.2.2.3), a SIGN SEPARATE position and every position of an edited picture
     /// included, and moves it "as if the sending operand were described as an unsigned numeric integer" (§1985:VI.6.19.4 GR4b),
     /// so the same MOVE holds 121.00 (kb/Work PB5176; VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
-    /// all is the bind-time <c>MoveKind.FillNumber</c> (kb/Work PB6322); the consumer of this row is <c>MoveEmitter.AllLiteralNumber</c>,
+    /// all is the bind-time <c>MoveKind.FillNumber</c>; the consumer of this row is <c>MoveEmitter.AllLiteralNumber</c>,
     /// which renders that number.</summary>
     FillNumberSpansReceiverDigits = 82,
     /// <summary>§2002:14.8.23.3 GR12b — the as-if WRITE of a MERGE GIVING file: "If an exception condition exists as a result
@@ -805,7 +805,7 @@ public enum DialectBehavior
     /// LOWEST-ALGEBRAIC's §2014:15.54.3 RV1 the same for the negative extreme; §2023:15.43.4 RV1, and SMALLEST-ALGEBRAIC is COBOL-2023's). COBOL-2002 has no IN-ARITHMETIC-RANGE
     /// test and no such rule: §2002:15.33.3 RV1 returns "the positive algebraic value of greatest magnitude that may be represented in
     /// argument-1" with no condition on the entry. So at <c>--std 2002</c> a floating-point numeric-edited argument whose extreme lies
-    /// outside the intermediate's range is legal (kb/Work PB6399). The consumer is <c>IntrinsicBinder</c>'s algebraic-range screen
+    /// outside the intermediate's range is legal. The consumer is <c>IntrinsicBinder</c>'s algebraic-range screen
     /// (COBOL1660).</summary>
     AlgebraicArgumentInArithmeticRange = 86,
     /// <summary>§1985:II.2.1.4.1 — at COBOL-85 a Format 1 file has ONE record size ("All input-output operations on the file can
@@ -815,7 +815,7 @@ public enum DialectBehavior
     /// test is met. §2002:13.16.41.3 GR3 sizes every record, in every format, by its description ("The size of a record is
     /// determined by the sum of the number of bytes in all fixed length elementary items"; §2014 and §2023:13.18.43.4 GR3 the same)
     /// and leaves the 1985 sentence to the informative annex (§2002:E.1.1.4.1), so from 2002 §2002:14.8.33.3 GR16 counts the
-    /// description's size and a shorter description is refused '44' (kb/Work PB1168). The Format 1 rule and the REWRITE size test
+    /// description's size and a shorter description is refused '44'. The Format 1 rule and the REWRITE size test
     /// read the same in every edition and are not the edge (determination D-FIXED-REWRITE-SIZE; kb/Work PB6966; VCR row 7.143).
     /// The consumer is <c>WriteEmitter.RewriteLengthArg</c>.</summary>
     FixedFileRewriteCountsFileRecordSize = 87,

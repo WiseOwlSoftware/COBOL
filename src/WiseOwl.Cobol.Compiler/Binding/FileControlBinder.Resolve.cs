@@ -434,7 +434,7 @@ public sealed partial class FileControlBinder
         var item = _host.ResolveClauseOperand(operand, "ASSIGN USING", file.AssignUsingAt, out bool refused,
             clauseRuleReportsAbsence: true);
         if (refused) return;
-        // SR5's table element reference: the occurrence the written subscripts select, or a refusal (kb/Work PB6993).
+        // SR5's table element reference: the occurrence the written subscripts select, or a refusal.
         if (!ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.AssignUsing, file.AssignUsingSubscripts, "ASSIGN USING",
                 operand, file.AssignUsingAt))
             return;

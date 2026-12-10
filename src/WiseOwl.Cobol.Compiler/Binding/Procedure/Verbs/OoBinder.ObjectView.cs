@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>THE §2023:8.4.3.1.2 FORMAT 5 IDENTIFIER — THE OBJECT-VIEW</b> (kb/Work PB1425): <c>identifier-1 AS { [FACTORY OF]
+/// ⛔ <b>THE §2023:8.4.3.1.2 FORMAT 5 IDENTIFIER — THE OBJECT-VIEW</b>: <c>identifier-1 AS { [FACTORY OF]
 /// object-class-name-1 [ONLY] | interface-name-1 | UNIVERSAL }</c>, §2023:8.4.3.5.
 ///
 /// <para><b>What it binds to.</b> §2023:8.4.3.5.4 GR1: "This reference of identifier-1 is treated at compile-time as though
@@ -44,7 +44,7 @@ internal sealed partial class OoBinder
         // not be specified." Both are admitted by the grammar (the P3 superset parse) so they are refused by THIS rule.
         if (term.predefinedNull() is not null || term.selfAndSuper()?.SUPER() is not null)
         {
-            using var atWord = ctx.Edition.At(term);   // the refusal is about the NULL / SUPER word (kb/Work PB4652)
+            using var atWord = ctx.Edition.At(term);   // the refusal is about the NULL / SUPER word
             return RefuseViewSubject(written, $"the predefined object reference {(term.predefinedNull() is not null ? "NULL" : "SUPER")} "
                 + "shall not be specified as identifier-1");
         }

@@ -214,7 +214,7 @@ public static class CobolInspect
         return counts;
     }
 
-    /// <summary>⛔ THE ONE PLACE A LEADING RUN'S ANCHOR OPENS (kb/Work PB1124). §2023:14.9.22.4 GR12b / GR17 c): the first
+    /// <summary>⛔ THE ONE PLACE A LEADING RUN'S ANCHOR OPENS. §2023:14.9.22.4 GR12b / GR17 c): the first
     /// LEADING occurrence must be "at the point where comparison began in the first comparison cycle in which
     /// literal-1 was eligible to participate" — so the anchor is the position of the first CYCLE that falls inside
     /// the operand's region, whichever operand that cycle then matches. Opened lazily inside the operand loop it
@@ -240,7 +240,7 @@ public static class CobolInspect
     /// <para>A FIGURATIVE replacement (<paramref name="figurative"/>[k]) has the size of its pattern (GR14 — "the
     /// size of the figurative constant is equal to the size of literal-1 or the size of the data item referenced by
     /// identifier-3"), so it is filled to the pattern's RUN-TIME size here: the binder cannot know that size for a
-    /// function-identifier or a dynamic-length identifier-3 (kb/Work PB1126).</para>
+    /// function-identifier or a dynamic-length identifier-3.</para>
     /// <para>A pattern/replacement size mismatch (GR14 — only an identifier can produce one; two literals are SR6's
     /// compile-time error) and a CHARACTERS replacement that is not one character (GR15) set EC-RANGE-INSPECT-SIZE,
     /// checked for the whole statement BEFORE the first cycle. With checking enabled the fatal condition ends the
@@ -256,7 +256,7 @@ public static class CobolInspect
     {
         string t = text ?? "";
         CheckReplacingSizes(kinds, patterns, replacements, figurative);
-        var edit = new ImageEdit(t);   // the one copy-on-write edit (kb/Work PB6251): the cycle reads t, the writes go here
+        var edit = new ImageEdit(t);   // the one copy-on-write edit: the cycle reads t, the writes go here
         var chars = edit.Buffer;
 
         var never = new bool[kinds.Length];
@@ -338,7 +338,7 @@ public static class CobolInspect
                 + "§2023:14.9.22.4 GR22 requires equal sizes");
         var (start, end) = Region(t, before, after, backward, beforeFromLeftmost);
         int mapLen = toFigurative ? fromSet.Length : Math.Min(fromSet.Length, toSet.Length);
-        var edit = new ImageEdit(t);   // the one copy-on-write edit (kb/Work PB6251)
+        var edit = new ImageEdit(t);   // the one copy-on-write edit
         var chars = edit.Buffer;
         for (int i = start; i < end; i++)
         {

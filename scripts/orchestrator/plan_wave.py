@@ -155,7 +155,7 @@ file located, or a dispatch the ledger recorded with no files, meets nothing, in
 table and its spec name it UNPARTITIONED, and its implementer adds the notes' `**Sites:**` paragraphs in its first
 checkpoint (from its first edit its worktree's actual diff is in flight like any other). Within a wave a group joins one
 whose claim shares a MEMBER with its own (hold) while that one has room, and is its overflow past that; sharing only a
-FILE, it joins the first such group with room within the pack cap (a preference, kb/Work PB4396) or runs beside it (kb/Work PB4452, PB6985). A finisher's set includes the
+FILE, it joins the first such group with room within the pack cap (a preference, kb/Work PB4396) or runs beside it (kb/Work PB6985). A finisher's set includes the
 files and units of the branch it continues. A branch ANOTHER group of the same wave continues is planned work, never a
 hold: the group that meets it is that group's work (kb/Work PB4396), so two SPLIT branches sharing a file are
 finished by one finisher instead of each waiting on the other forever. Both rules read an in-flight branch as
@@ -860,7 +860,7 @@ def plan_partition(s: PlanState) -> None:
                     waiting[i] = f"blocker {', '.join(unplanned)} is not planned in this wave"
                 continue
             dep_links = distinct(group_of[b] for b in g.blocked_by if b in group_of)
-        # MULTIPLE EDITORS PER FILE (kb/Work PB4452, PB6985): the family is the placed work it shares a MEMBER with (hold:
+        # MULTIPLE EDITORS PER FILE (kb/Work PB6985): the family is the placed work it shares a MEMBER with (hold:
         # one step, its overflow when full; sharing members with several, it may fuse them, below). Meeting none, ONE STEP
         # PER FILE is a PREFERENCE (kb/Work PB4396): it joins the first placed group it shares a FILE with that has room
         # within the pack cap (s.join_cap: a file-only join never grows a group past what pack_by_cost would pack),

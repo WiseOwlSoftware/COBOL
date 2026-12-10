@@ -20,7 +20,7 @@ WHAT.
     subsystem owns is red until the table owns it. The check reads the tree's PATHS only (`git ls-tree`), never a blob:
     counting the lines of every blob of the tree, which the check never used, read about 200 MB per run, and through
     the Linux gate's object alternates on the Windows checkout (`/mnt/e`) that took 16-24 s on a quiet host and past
-    the test harness's 120 s per-process budget twice under a landing gate's load (kb/Work PB2882).
+    the test harness's 120 s per-process budget twice under a landing gate's load.
   * SHARDS — each subsystem's files, sorted by path, packed greedily into shards of at most `--max-lines` physical
     lines (default 6,000), balanced (the fewest shards the cap allows, each about the subsystem's lines divided by
     that count, with 15 % slack); a single file larger than the cap is its own shard. Lines are the blob's physical lines at
