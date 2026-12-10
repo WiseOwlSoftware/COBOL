@@ -1,4 +1,4 @@
-## PB5688: a script a self-test only reads no longer widens its key; the NIST guard self-test is not keyed on scripts/selftests
+## Entry 4641 — 2026-12-10 15:34 PST — PB5688: a script a self-test only reads no longer widens its key; the NIST guard self-test is not keyed on scripts/selftests
 
 **The defect.** `scripts/self_test_inputs.py` keys a bash or PowerShell self-test's PASS on the closure of every script
 its code mentions, as if each were run. `scripts/guard-verify.sh` mentions `scripts/guard-fast.sh` only as an operand of
@@ -39,3 +39,4 @@ concurrency. The hang limit is unchanged.
 run through another script, eleven refused declarations, a declaration that keeps its values and the commands
 after it, variable names); each of the two mechanisms, reverted alone,
 turns its arms RED (7 and 1 FAILED). The design doc (DESIGN-test-build-ci.md §3.14.10) describes the rule.
+
