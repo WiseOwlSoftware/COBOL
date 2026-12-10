@@ -2,49 +2,59 @@
  "rule-id": "1985-SR-XII.2.3-4",
  "rule-digest": "b75423703e1c",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-072",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-001",
   "sources": {
-   "reader": "8faa70c91ba153e9fc27714fcad9447dad30c11e0b562ea1fe2b33095d82bb38",
-   "refuter": "374d4dcf956d6db7060749dc5aef8f8b5af8b3397717b588079502f13202a76d"
+   "reader": "c10e1936f3b66ef92f8a407ce69462eec7b0c4b4c3cf45c47c71e5c6129a1f3b",
+   "refuter": "2381b3951fe3cb6dfd548f66500df08265f51effda4f5e48543601cf731e37f6"
   },
   "imported": {
-   "reader": "e1c7ab20636f62b0603480e4651f5deccb3ff96a0ba39a36d16504d7854de0c5",
-   "refuter": "fbe1f497d13fe63ff7648ba58edc3dd7ab79d698bdd728a58f0d6fe089310a1c"
+   "reader": "341c9b229a7bf56e8828b0019a7761c28f94795df6a865cf44452f0752dd5f39",
+   "refuter": "9bfb045548fb107ddfcfa48b25152adf4aa1725ecfb78cadf8d320a2f670a2bc"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XII.2.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a COPY REPLACING pseudo-text-2 must be accepted with zero text words (empty, spaces only, or only a comment line: the match is deleted), one text word (including a lone separator comma, a text word in 1985), or many text words, and placed into the source as written.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements",
+  "requirement": "At --std 85 a COPY REPLACING ==pseudo-text-2== may hold zero (empty, spaces, comment lines only), one or more text words, including a lone separator comma or semicolon, and each such form is accepted and replaces the matched text.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#OperandScreen.PartialWord",
-    "switches": "partial-word phrase gate (2002 construct)",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+    "switches": "citation only: picks §1985:XII.2.3 SR3 (no element) or SR9 (comma/semicolon only) through OperandScreen.Content's rule1985/quoted1985 and edition.Cite; the refusal condition MatchWords.Count == 0 is the same at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#TryTake",
+    "switches": "TextWordScanner.TryNext(directiveLines: edition.HasCompilerDirectives): at 85 a >> line inside pseudo-text is ordinary text words, from 2002 a DirectiveLine (a space for matching, refused by the directive-line rule)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements",
-    "switches": "EditionInfo.ReplacedTextIsLaidOutInFixedForm: the COBOL-85 layout rules of introduced lines",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#OperandScreen",
+    "switches": "PartialWord: ConstructRegistry.Check ReplacingPartialWord2002 (COBOL0900 at 85 for LEADING/TRAILING)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#OnNonPseudoTextOperand",
+    "switches": "word/identifier/literal operands removed at 2023 (COBOL0902); silent at 85",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "ScreenOperandPair puts no lower bound on pseudo-text-2 for a Whole replacement at any edition (only partial-word-2's upper bound, a 2002 form); read ApplyReplacements' edition parameter",
+  "edition-search": "",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness is a REPLACE statement (==XX4== BY ====); no COPY REPLACING pseudo-text-2 case of zero, comment-only or comma-only text",
+  "witnesses-cover": "part: pb1353_replacing_operands_legal exercises zero and several text words in REPLACE pseudo-text-2 only; no COPY witness, none with comment-only or separator-only pseudo-text-2",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/c4legal.cob",
-    "printed": "[AAA][BBB][CCCC][DDD][EEE] (exit 0)",
-    "expected": "==XDEL== BY ==== and ==YDEL== BY ==  == delete; many-word pseudo-text-2 makes W-C PIC X(4) VALUE \"CCCC\"; comment-only pseudo-text-2 deletes ZDEL; ==,== replaces QDEL"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/c4ok2.cob",
+    "printed": "W6W6 / AC / DX / GH / L",
+    "expected": "==; VALUE \"X\"== BY ==== removes the clause; \"B\" BY ====; \"E\" BY a comment-line-only pseudo-text-2; == , \"F\"== BY ==\"G\" , \"H\"==; \"J\" BY spaces; \"K\" BY ==;=="
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/pb1353_replacing_operands_legal-001",
-    "printed": "[A==B] [ZZ] []; EXPECT: MATCH",
-    "expected": "the shared operand parser accepts empty pseudo-text-2 (REPLACE witness)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/c3word.cob",
+    "printed": "word-2 accepted at 85",
+    "expected": "accepted"
    }
   ],
   "citations": [
@@ -53,7 +63,7 @@
     "check": "OK  §1985:XII.2.3 SR4  (2.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "The one operand parser accepts every arity of pseudo-text-2 for whole replacement and ApplyReplacements inserts it as written; a probe with five pseudo-text-2 forms at --std 85 compiled and printed the derived values. A first variant whose replacement left ',.' glued was correctly refused (comma not followed by a space), which is the program's error, not this rule's.",
+  "notes": "No screen limits the word count of a whole-word pseudo-text-2, and every probed shape compiles and replaces as written. LEAD outside this rule: ReadOperand trims the separator spaces beside the delimiters, yet pseudo-text is 'text words, comment lines, or the separator space' (§1985:III.2), so COPY LIBP REPLACING ==.== BY == \"!\".== over DISPLAY \"A\" \"B\" \"C\". yields \"C\"\"!\" and prints ABC\"! (expected ABC!); same at --std 2023 (c3period.cob; ReplacingOperandReader.cs#ReadOperand contentStart/contentEnd).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -65,10 +75,11 @@
  },
  "refuter": {
   "rule-id": "1985-SR-XII.2.3-4",
-  "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "Q13slash2-001 pseudo-text-2 only a '/' comment line: accepted, match deleted, [AAA]. Q14blank2-001 pseudo-text-2 only a blank line: accepted, [AAA]. Q15per2-001 ==XEND== BY ==.== (a lone separator period as pseudo-text-2): accepted, [FFF]. Q6debug2-001 pseudo-text-2 only a debugging line with WITH DEBUGGING MODE: accepted and placed, [DDD]. No lower bound on pseudo-text-2 at any edition in ScreenOperandPair. cite.py: OK §1985:XII.2.3 SR4.",
+  "refutation": "OVERTURNED",
+  "classes": "b,d",
+  "evidence": "'OK  §1985:XII.2.3 SR4 ... Pseudo-text-2 may contain zero, one, or more text words.' Pseudo-text is 'OK  §1985:III.2 ... A sequence of text words, comment lines, or the separator space ... bounded by, but not including, pseudo-text delimiters', and GR5e ('OK  §1985:XII.2.4 GR5e') places the corresponding pseudo-text-2 into the source program; GR10 ('OK  §1985:XII.2.4 GR10 ... additional spaces may be introduced only between text words where there already exists a space'). Library LIBG.cpy = '           DISPLAY AB(1)C.', data AB='A', C='C', ABC='XYZ'. r41 COPY LIBG REPLACING ==(1)== BY == == (SR4's zero-text-word form, one separator space): expected DISPLAY AB C -> 'AC'; printed XYZ (the space was dropped, AB and C glued into ABC). r42 BY ==== also printed XYZ, so == == and ==== are indistinguishable. r43 BY == \"-\" == (one text word between separator spaces): expected DISPLAY AB \"-\" C -> 'A-C'; refused COBOL2633 '\"-\" begins immediately after B' / 'is immediately followed by C' (§1985:IV.4.2.1 SR5) at LIBG.cpy(1,22): legal source refused. r44 BY ==\"-\"== gives the same refusal, which is right there. Cause: ReplacingOperandReader.cs#ReadOperand strips every separator beside both delimiters (contentStart/contentEnd loops, lines 354-357), so the separator space of pseudo-text-2 never reaches the replacement. Same at --std 2023 (r41 XYZ, r43 COBOL2633 citing ISO §2023:8.3.5 SR5): cause b. No kb/Work note found (grep 'beside the delimiters', 'space-only pseudo-text-2', 'pseudo-text-2' + space). The reader's own LEAD (c3period, ABC\"! for ABC!) is the same defect. Reading contested: IV.4.2.1 SR9 ('OK  §1985:IV.4.2.1 SR9') makes a space after a separator optional, which a defender could read as meaningless; but the III.2 definition counts the separator space as pseudo-text content, and only that reading yields legal text for r43.",
   "edition-sites-missed": [],
-  "corrected": ""
- }
+  "corrected": "Not CONFORMS (wrong-answer and rejects-legal-source, cause b). SR4's zero-text-word form made of a separator space is placed as nothing (r41 printed XYZ for AC), and a pseudo-text-2 whose text word sits between separator spaces loses them, so a legal COPY is refused (r43, COBOL2633). Repro: LIBG.cpy '           DISPLAY AB(1)C.' with COPY LIBG REPLACING ==(1)== BY == ==. at --std 85 prints XYZ; expected AC. Site: src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand."
+ },
+ "work": "PB6963"
 }

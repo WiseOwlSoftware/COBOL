@@ -2,8 +2,8 @@
  "rule-id": "GR-7.2.4.4-5",
  "rule-digest": "94382ff481f0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReplaceStates; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStates; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
  "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1357 (w68x): an active statement stays active until made inactive (ALSO), canceled (a plain format 1, OFF, LAST OFF) or the end of the compilation group - the ReplaceStates transitions are the only writers of the active operands."
+ "notes": "kb/Work PB1357 (w68x): an active statement stays active until made inactive (ALSO), canceled (a plain format 1, OFF, LAST OFF) or the end of the compilation group - the ReplaceStates transitions are the only writers of the active operands. retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location) retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReplaceStates (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location)"
 }

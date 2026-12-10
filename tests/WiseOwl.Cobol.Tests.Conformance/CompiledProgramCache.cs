@@ -14,6 +14,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler.Backend;
 

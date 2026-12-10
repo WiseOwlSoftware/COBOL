@@ -2,98 +2,146 @@
  "rule-id": "1985-SR-IV.4.2.1-6",
  "rule-digest": "76e902004c6b",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-205",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-001",
   "sources": {
-   "reader": "1ffa4dd02533b45bf6a816da55ed3989ef16e382a03adf8924fd8064cb6f49af",
-   "refuter": "5cc0ff15703deefc81eafaf93b6fbe5aa936a05baa1edaea549e45f9856d51ca"
+   "reader": "c10e1936f3b66ef92f8a407ce69462eec7b0c4b4c3cf45c47c71e5c6129a1f3b",
+   "refuter": "2381b3951fe3cb6dfd548f66500df08265f51effda4f5e48543601cf731e37f6"
   },
   "imported": {
-   "reader": "4fc447fed0e4216de4325b3a5aa8efd916c656c8b52a99a7864dd383eb1b4b08",
-   "refuter": "70dac774806ab88417993389daede50e0c477e2455cab8a8da7c598c8fdc813e"
+   "reader": "20b0b56dfdc5168dcfb08705f58beaedf11125fed675ddfc438dfaffac824e6a"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.2.1-6",
-  "verdict": "CONFORMS",
-  "requirement": "At 85 the pseudo-text delimiter == is a separator in COPY REPLACING and REPLACE: an opening == must be immediately preceded by a space and a closing == immediately followed by a space, comma, semicolon or period, else the source is refused; == outside balanced pairs delimiting pseudo-text (an unclosed pseudo-text, a stray == in a statement) is refused; == inside a nonnumeric literal is literal content.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#OperandScreen; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TryNext",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|dialectLevel|CobolVersion in CopyProcessor.cs: the only edition reads are OnNonPseudoTextOperand (the 2023 removal of non-pseudo-text COPY operands), the REPLACE scope and result-layout rules; ReadOperand's two delimiter checks (OperandScreen.Delimiter, COBOL2573), its no-closing-delimiter error and TextWord.TryNext's == recognition read no edition.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f03_01 covers legal placements (closing followed by comma, semicolon, period; opening at the start of a continuation line) and == inside a literal; the refusal half (opening not preceded by a space, closing followed by another character, unbalanced or stray ==) and COPY REPLACING are not exercised",
+  "verdict": "PARTIAL",
+  "requirement": "At --std 85 every opening == must be immediately preceded by a space and every closing == immediately followed by a separator space, comma, semicolon or period (a comma or semicolon being a separator only when a space follows it, SR2), and == may appear only in balanced pairs delimiting the pseudo-text operands of COPY REPLACING and REPLACE; any other placement is refused.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#OperandScreen; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TryNext; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#OperandScreen",
+    "switches": "Delimiter: only the citation text (Edition.Cite picks §1985:IV.4.2.1 SR6 vs §2023:8.3.5 SR6); the adjacency check in ReadOperand is edition-invariant",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#TryTake",
+    "switches": "TextWordScanner.TryNext(directiveLines: edition.HasCompilerDirectives): whether a >> line is a DirectiveLine; == recognition itself does not consult the edition",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#OnNonPseudoTextOperand",
+    "switches": "ConstructRegistry.VerdictAt CopyReplacingNonPseudoTextRemoved2023: word/identifier/literal COPY operands refused only at 2023; this is why the repro compiles at 85/2002 and is refused (for another reason) at 2023",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition|Year|Has(20|Cite over ReplacingOperandReader.cs, TextWord.cs, CopyProcessor.cs, StatementCursor.cs",
+  "behaviour-differs-by-edition": "no: the delimiter adjacency check is the same code at every edition; only the COPY word-operand removal at 2023 masks the defect there",
+  "witnesses-cover": "part: g85_f03_01 covers only accepted placements (space, comma-space, semicolon-space, period after a closing ==); no witness at 85 refuses a glued delimiter, an unbalanced ==, or a closing == followed by a comma/semicolon that is not a separator",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6open.cob",
-    "printed": "error COBOL2573: REPLACE statement: the opening == follows 'E' with no space",
-    "expected": "REPLACE==XX1== refused: an opening delimiter must be immediately preceded by a space"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6ok.cob",
+    "printed": "AAABBBCCCDDD (exit 0)",
+    "expected": "accepted: closing == followed by comma-space, semicolon-space, line end, period"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6close.cob",
-    "printed": "error COBOL2573: REPLACE statement: the closing == is followed by 'B'",
-    "expected": "==XX1==BY refused: closing delimiter must be followed by space, comma, semicolon or period"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6glue1.cob",
+    "printed": "COBOL2573 the opening == follows 'Y' with no space",
+    "expected": "refused: opening delimiter not preceded by a space"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6paren.cob",
-    "printed": "error COBOL2573: the closing == is followed by ')' (plus COBOL1641 for the ')' operand)",
-    "expected": "a right parenthesis is not among the separators SR6 allows after a closing delimiter; refused"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6glue2.cob",
+    "printed": "COBOL2573 the closing == is followed by 'B'",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6unbal.cob",
-    "printed": "error COBOL2449: REPLACE statement: the ==pseudo-text== has no closing delimiter",
-    "expected": "unbalanced delimiter refused"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6glue3.cob",
+    "printed": "COBOL2573 the closing == is followed by '(' (+COBOL1641)",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6stray.cob",
-    "printed": "error COBOL0001: cannot parse construct near '='",
-    "expected": "== outside pseudo-text (IF AAA == \"AAA\") refused"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6comma.cob",
+    "printed": "COBOL2573 the opening == follows ',' with no space",
+    "expected": "refused"
    },
    {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6copy.cob",
-    "printed": "error COBOL2573: COPY statement: the closing == is followed by 'B'",
-    "expected": "the same rule in COPY REPLACING; refused"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6copy1.cob",
+    "printed": "COBOL2573 COPY statement: the closing == is followed by 'B'",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6unbal.cob",
+    "printed": "COBOL0001 cannot parse construct near '=' (IF AAA == \"AAA\")",
+    "expected": "refused: == outside pseudo-text"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6unbal2.cob",
+    "printed": "COBOL2449 the ==pseudo-text== has no closing delimiter",
+    "expected": "refused: unbalanced"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6value.cob",
+    "printed": "COBOL0001 at VALUE ==AAA==",
+    "expected": "refused: == not delimiting pseudo-text"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6ok.cob",
-    "printed": "AAA== (MATCH)",
-    "expected": "DISPLAY XX1 \"==\" after REPLACE: replaced word, == inside a literal untouched"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6copy2.cob",
+    "printed": "== inside the literal \"X==Y\" kept as literal content (VALUE then 4 chars, COBOL1740 from the copied item)",
+    "expected": "an == inside a nonnumeric literal is not a delimiter"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-205/src/sr6copyok.cob",
-    "printed": "AAA (MATCH)",
-    "expected": "COPY SR6LIB REPLACING ==YY1== BY ==AAA== replaces"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6commaw.cob",
+    "printed": "exit 0, ABC: COPY CPYA REPLACING ==XX1== BY ==YY1==,ABC BY DEF. accepted",
+    "expected": "refused: the closing == is followed by a comma not followed by a space, so not a separator comma (SR2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6semiw.cob",
+    "printed": "exit 0, ABC: ==YY1==;ABC accepted",
+    "expected": "refused (same, semicolon)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6perw.cob",
+    "printed": "COBOL1641 (REPLACE ... ==AAA==.DISPLAY refused, by the operand-form rule rather than SR6)",
+    "expected": "refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/s6commaw.cob",
+    "printed": "--std 2002: exit 0 ABC; --std 2023: COBOL0902 (word operand removed)",
+    "expected": "refused at every edition"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.2.1 SR6",
     "check": "OK  §1985:IV.4.2.1 SR6  (4.2.1 Separators)  the text is in SR6"
+   },
+   {
+    "cite": "§1985:IV.4.2.1 SR2",
+    "check": "OK  §1985:IV.4.2.1 SR2  (4.2.1 Separators)  the text is in SR2"
    }
   ],
-  "notes": "ReadOperand checks both placements for every pseudo-text operand of COPY and REPLACE at every edition; the 1985 text and the 2023 one state the same rule. The COBOL2573 message cites §2023:8.3.5 6) even at --std 85, a citation-only blemish, not a behaviour difference.",
+  "notes": "ReadOperand checks the opening == (preceding char must be a separator space) and the closing == (next char must be space/line end or one of , ; .). The closing check accepts ANY comma, semicolon or period without asking whether it is a separator (followed by a space), so a COPY REPLACING whose next operand is a word glued to that comma is accepted: the scanner reads ',ABC' as one character-string and takes it as word-1. Opening-side, unbalanced and glued-word forms are refused (COBOL2573/2449/0001).",
   "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "harm": "under-rejects",
+  "cause": "b",
+  "at-2023": "COBOL0902 (the word operand form is removed at 2023), so the defect is masked there; at --std 2002 it compiles and runs like 85. The faulty check is the same code at every edition.",
+  "repro": "WORKING-STORAGE SECTION. / COPY CPYA REPLACING ==XX1== BY ==YY1==,ABC BY DEF.  with CPYA = 01 XX1 PIC X(3) VALUE \"ABC\".  (file s6commaw.cob)",
+  "expected": "§1985:IV.4.2.1 SR6: \"a closing pseudo-text delimiter must be immediately followed by one of the separators space, comma, semicolon, or period\"; §1985:IV.4.2.1 SR2: comma and semicolon are separators only when \"immediately followed by a space\" -> compile-time refusal",
+  "observed": "exit 0, prints ABC; ',ABC' read as word-1 (same with ';ABC')",
+  "known_note": "none (PB1353, landed, implemented the delimiter check; this glued-comma case is not recorded)"
  },
- "refuter": {
-  "rule-id": "1985-SR-IV.4.2.1-6",
-  "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "At --std 85: p6comma.cob (REPLACE ==XX1== BY ==AAA==,==XX2== ...) refused COBOL2573 'the opening == follows ',' with no space'; p6empty.cob REPLACE ==XX1 OF== BY ====. (empty pseudo-text, closing delimiter with no preceding space, legal by SR8) compiles and prints [AAA] (MATCH); p6semi.cob closing == followed by ';' then a second pair on the next line, MATCH AAAAAA; p6end.cob stray == after REPLACE OFF refused COBOL0001. cite.py: 'OK  §1985:IV.4.2.1 SR6  (4.2.1 Separators)  the text is in SR6' (quote 'Pseudo-text delimiters may appear only in balanced pairs').",
-  "edition-sites-missed": [],
-  "corrected": ""
- }
+ "work": "PB6962"
 }
