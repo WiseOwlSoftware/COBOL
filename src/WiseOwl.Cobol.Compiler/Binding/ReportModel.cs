@@ -577,7 +577,7 @@ public sealed record ReportOccursSpec(
     public DataItem? DependingItem { get; set; }
 
     /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="SubscriptedClauseOperand.OccursDependingOn"/>, kb/Work PB5658); empty when none is written.</summary>
+    /// (<see cref="SubscriptedClauseOperand.OccursDependingOn"/>); empty when none is written.</summary>
     public IReadOnlyList<int> DependingSubscripts { get; init; } = [];
 
     /// <summary>⛔ THE AXIS DECIDES WHICH HALF OF GR10 AND GR12 APPLIES, AND A STEP DISPLACES ON THAT AXIS ONLY.

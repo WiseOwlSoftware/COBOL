@@ -163,7 +163,7 @@ public sealed class SameAsTests
         var (ok, diag) = EditionHarness.Compile(Src, 2023);
         Assert.False(ok, "SAME AS of an item subject to OCCURS must be rejected (ISO §2023:13.18.49.3 SR1)");
         EditionHarness.AssertHasDiagnostic(diag, "COBOL1556");
-        // COBOL-2002 admits a subscripted data-name-1 (§2002:13.16.47.2 SR1, kb/Work PB5658), so F unsubscripted is a table
+        // COBOL-2002 admits a subscripted data-name-1 (§2002:13.16.47.2 SR1), so F unsubscripted is a table
         // element reference without its subscript (§2002:8.4.1.2.2 SR5).
         (ok, diag) = C(Src);
         Assert.False(ok, "an unsubscripted table element as SAME AS data-name-1 must be rejected at 2002 (ISO §2002:8.4.1.2.2 SR5)");

@@ -636,7 +636,7 @@ public sealed class DataItem
     public WrittenDataName? SameAs { get; set; }
 
     /// <summary>The integer-literal subscripts written on <see cref="SameAs"/>, outermost table level first: COBOL-2002 admits
-    /// them (<see cref="SubscriptedClauseOperand.SameAs"/>, kb/Work PB5658), and data-name-1 is then the table element they
+    /// them (<see cref="SubscriptedClauseOperand.SameAs"/>), and data-name-1 is then the table element they
     /// select, whose description every occurrence shares; empty when none is written.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "the pending SAME AS reference's own operand, read and cleared with it by TypeExpansion.ExpandSameAs, so no copy carries one")]

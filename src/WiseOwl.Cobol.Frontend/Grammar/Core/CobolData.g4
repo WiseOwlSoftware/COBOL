@@ -524,7 +524,7 @@ typedefClause
 // data-name-1 is a data-name-n operand, so it is the shared dataReference: QUALIFIED (OF/IN) always, and SUBSCRIPTED where
 // the edition's clause admits it (§2002:13.16.47.2 SR1 says only "may be qualified"; §2014:13.18.49.2 SR1 "shall not be
 // subscripted"), screened by the binder's one data-name-n capture (DataBinder.ClauseDataNameSubscripted,
-// SubscriptedClauseOperand.SameAs; kb/Work PB5658). LL-disjoint from every other dataDescriptionClause (unique leading token
+// SubscriptedClauseOperand.SameAs). LL-disjoint from every other dataDescriptionClause (unique leading token
 // SAME; the I-O-CONTROL sameArea rule is a different context).
 // Expansion rides the ONE TYPEDEF clone machinery (TypeExpansion.ExpandSameAs → CloneItem; data-model D17).
 sameAsClause

@@ -57,7 +57,7 @@ public sealed class OccursSpec
     public WrittenDataName? DependingOperand { get; init; }
 
     /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
-    /// (<see cref="Binding.SubscriptedClauseOperand.OccursDependingOn"/>, kb/Work PB5658), and the table's count is then the
+    /// (<see cref="Binding.SubscriptedClauseOperand.OccursDependingOn"/>), and the table's count is then the
     /// occurrence they select (<see cref="PlaceBuilder.ResolveDepending"/>); empty when none is written.</summary>
     public IReadOnlyList<int> DependingSubscripts { get; set; } = [];
 

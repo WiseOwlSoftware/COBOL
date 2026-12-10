@@ -75,7 +75,7 @@ public sealed class ClauseOperandQualificationSpecTests
 
     /// <summary>A subscript is not part of §2023:8.4.2.2.2 Format 1, and §2023:13.18.34.3 SR1 forecloses the only reason to
     /// write one. The subscript is not discarded silently with the program dying at OPEN. COBOL-2002 admits it
-    /// (§2002:13.16.32.2 SR1, kb/Work PB5658; the golden pb5658_linage_subscripted).</summary>
+    /// (§2002:13.16.32.2 SR1; the golden pb5658_linage_subscripted).</summary>
     [Fact]
     public void LinageOperand_Subscripted_IsRejected()
         => AssertRejects(TableOperandProgram("T-LINES (2)"), "COBOL2024", [85, 2014, 2023]);
