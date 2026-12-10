@@ -23,7 +23,10 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// or a figurative constant whose character is a digit; <c>MoveEmitter.FillNumber</c> decides it once for both paths), the figurative constant ZERO, or an alphanumeric or
 /// national literal or elementary item held in its own carrier, read as an unsigned integer (§2023:14.9.25.4 GR6d.3; kb/Work PB6886). Also GR6c's same-usage copy between two
 /// floating-point items held in their native carriers (<see cref="SameUsageFloat"/>), and a numeric-edited receiver edited by its fixed-point mask (<see cref="Edited"/>) from a
-/// fixed-point literal, ZERO or a native fixed-point item (kb/Work PB6886). Every other numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886
+/// fixed-point literal, ZERO or a native fixed-point item (kb/Work PB6886). A numeric-edited sender held in its own carrier is the value de-editing establishes
+/// (<see cref="DeEdited"/>), and a floating-point sender of another usage than the receiver's, held in its native carrier, is its binary64 value (<see cref="FloatSent"/>),
+/// landed at a fixed-point or edited receiver's scale (<see cref="Landed"/>) or stored into a floating-point one (<see cref="FloatStored"/>; kb/Work PB6886). Every other
+/// numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886
 /// states why for each shape: a refusal is the unconverted path and never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the stored value is evaluated into a
 /// local first, as <see cref="PlaceIdentification.SenderFirst"/> writes it, and otherwise the order is unobservable.</para>
@@ -46,6 +49,14 @@ internal static class NumericMove
     /// currencyString).</summary>
     private const int EditCurrencyParameter = 4, EditRulesParameter = 6;
 
+    private static readonly PrimitiveType Double = new(Primitive.Double);
+    private static readonly MethodRef DeEdit = RuntimeRefs.CobolEdit.DeEdit;
+    private static readonly MethodRef LocaleDeEdit = RuntimeRefs.CobolLocaleEdit.DeEdit;
+
+    /// <summary>The positions of <c>CobolEdit.DeEdit</c>'s <c>currency</c> and <c>edits</c> parameters (image, picture, currency, commaMode, edits, currencyString,
+    /// blankWhenZero).</summary>
+    private const int DeEditCurrencyParameter = 2, DeEditRulesParameter = 4;
+
     /// <summary>The statement that stores <paramref name="sender"/> into <paramref name="target"/>, or false when the MOVE is not this class or a place has no tree.</summary>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
     public static bool TryBuild(EmitContext ctx, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
@@ -63,20 +74,24 @@ internal static class NumericMove
         }
         if (FloatReceiverCarrier(target) is { } floatReceiver)
         {
-            if (FixedPointSender(ctx, b, tree.Places, sender, target.Item) is not { } fixedPoint || FloatOf(b, fixedPoint, sender, floatReceiver) is not { } converted) return false;
+            var converted = FixedPointSender(ctx, b, tree.Places, sender, target.Item) is { } fixedPoint ? FloatOf(b, fixedPoint, sender, floatReceiver)
+                : FloatSent(b, tree.Places, sender, target.Item) is { } real ? FloatStored(b, real.Value, floatReceiver)
+                : null;
+            if (converted is null) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, converted, floatReceiver,
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
         if (IsMaskEditedReceiver(target))
         {
-            if (FixedPointSender(ctx, b, tree.Places, sender, target.Item) is not { } edited) return false;
+            if ((FixedPointSender(ctx, b, tree.Places, sender, target.Item) ?? Landed(b, tree.Places, sender, target.Item)) is not { } edited) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, Edited(b, edited, target.Item), Text,
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
         if (ReceiverCarrier(target) is not { } carrier) return false;
-        if (Sent(ctx, b, tree.Places, sender, target.Item) is not { } value || !tree.Places.TryProfile(target.Item, out var profile)) return false;
+        if ((Sent(ctx, b, tree.Places, sender, target.Item) ?? Landed(b, tree.Places, sender, target.Item)) is not { } value
+            || !tree.Places.TryProfile(target.Item, out var profile)) return false;
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, Stored(b, value, profile, carrier), carrier,
             v => tree.Places.TryWrite(target, v, out var store) ? store : null);
         return statement is not null;
@@ -148,12 +163,12 @@ internal static class NumericMove
 
     /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6) and a floating-point receiver converts (GR6d.4), the scaled value
     /// <c>NumericRenderer.AsNum</c> gives <c>MoveEmitter.ConvertSource</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal,
-    /// the figurative constant ZERO, or a fixed-point numeric item held in its native carrier. Null for every other sender: a fill that sends a number (the text's
-    /// <c>MoveEmitter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a computed or floating-point value, an edited or
-    /// image-stored item, and a place with no tree.</summary>
+    /// the figurative constant ZERO, a fixed-point numeric item held in its native carrier, or a numeric-edited item de-edited (<see cref="DeEdited"/>). Null for every other
+    /// sender: a fill that sends a number (the text's <c>MoveEmitter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a
+    /// computed or floating-point value (<see cref="Landed"/> and <see cref="FloatSent"/> take a floating-point item), an image-stored item, and a place with no tree.</summary>
     private static NumValue? FixedPointSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
         sender is BoundNumericLiteral or BoundFigurative { Kind: 'Z' }
-            or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric }
+            or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric or PicCategory.NumericEdited }
         && MoveEmitter.FillNumber(ctx, sender, target) is null
             ? Sent(ctx, b, places, sender, target)
             : null;
@@ -212,6 +227,9 @@ internal static class NumericMove
                 return new NumValue(b.Constant(Long, 0L), 0);
             case BoundFieldOperand { Place: MemberPlace or DynTablePlace } field when NativeCarrier(field.Place.Item) is not null:
                 return places.TryRead(field.Place, out var read) ? new NumValue(read, field.Place.Item.Pic!.Scale) : null;
+            case BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
+                when field.Place.Item is { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: false } }:
+                return DeEdited(b, places, field.Place);
             case BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } text:
                 return AsUnsignedInteger(b, b.Constant(Text, text.Value));
             case BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
@@ -222,6 +240,61 @@ internal static class NumericMove
             default:
                 return null;
         }
+    }
+
+    /// <summary>⛔ THE DE-EDITING OF A NUMERIC-EDITED SENDER (§2023:14.9.25.4 GR6d.1: "If the category of the sending operand is numeric-edited, the content of the sending
+    /// operand shall be as specified in 14.6.13.2, Incompatible data, and de-editing establishes the operand's numeric value, which may be signed"; the runtime holds the
+    /// §2023:14.6.13.2 GR4 test), <c>NumericRenderer.FieldNum</c>'s de-editing arms as nodes:
+    /// a mask-edited item through <c>CobolEdit.DeEdit</c> with its BLANK WHEN ZERO, DECIMAL-POINT IS COMMA and currency string (the typed facts <see cref="Edited"/> writes), at
+    /// the mask's scale; a LOCALE-edited one through <c>CobolLocaleEdit.DeEdit</c> under its locale, at its picture's scale; both <see cref="PicInfo.ReceiverScale"/>. Null for an
+    /// item with PICTURE EDITING rules (<see cref="IsMaskEditedReceiver"/>'s reason) and for a read that is no string.</summary>
+    private static NumValue? DeEdited(EmitBuilder b, PlaceTree places, Place place)
+    {
+        var item = place.Item;
+        var pic = item.Pic!;
+        if (!places.TryRead(place, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }) return null;
+        if (pic.LocaleEdit is { } locale)
+            return new NumValue(b.Call(LocaleDeEdit, null, image, b.Constant(Text, locale.Picture), b.Constant(Text, locale.Locale.Tag), b.Constant(Bool, item.BlankWhenZero)),
+                pic.ReceiverScale());
+        if (pic.EditMask is not { } mask || pic.EditingRules is { Count: > 0 }) return null;
+        return new NumValue(b.Call(DeEdit, null, image, b.Constant(Text, mask), DefaultOf(b, DeEdit, DeEditCurrencyParameter), b.Constant(Bool, pic.DecimalPointIsComma),
+            b.Constant(DeEdit.ParameterTypes[DeEditRulesParameter], null), b.Constant(Text, pic.CurrencyString), b.Constant(Bool, item.BlankWhenZero)), pic.ReceiverScale());
+    }
+
+    /// <summary>⛔ A FLOATING-POINT SENDER OF ANOTHER USAGE THAN THE RECEIVER'S (§2023:14.9.25.4 GR6d.2, a numeric sending operand; GR6c does not apply): the binary64
+    /// value <c>NumericRenderer.FieldNumCore</c>'s floating-point arm reads, an item held in its native carrier (<c>float</c> or <c>double</c>) read explicitly as <c>double</c>,
+    /// checked by <c>CobolFloat.Sending</c> for a standard floating-point usage (§2023:14.6.13.2 GR3, <see cref="SendingRefRules.FloatChecked"/> of
+    /// <see cref="SendingRef.MoveToNumeric"/>), and whether the item holds an approximation (a function's frozen value, <see cref="DataItem.HoldsApproximation"/>). Null for any
+    /// other sender, for an item stored as its image (the windowed decode), and for a sender of the receiver's own floating-point usage, which is GR6c's copy
+    /// (<see cref="SameUsageFloat"/>) or the text.</summary>
+    private static (EmitExpr Value, bool Approximate)? FloatSent(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
+    {
+        if (sender is not BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
+            || field.Place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { IsFloat: true } pic } item
+            || (target.Pic is { IsFloat: true } receiving && receiving.Usage == pic.Usage)
+            || !places.TryRead(field.Place, out var read) || read.Type is not PrimitiveType { Kind: Primitive.Single or Primitive.Double } carrier) return null;
+        var real = b.Convert(read, Double, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericWiden);
+        return (SendingRef.MoveToNumeric.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real, item.HoldsApproximation);
+    }
+
+    /// <summary>A floating-point sender's value stored into a floating-point receiver of another usage, <c>MoveEmitter.ConvertSource</c>'s floating-point arm for a binary64
+    /// value: a binary64 receiver takes it through the text's explicit identity cast; a binary32 one through <c>CobolFloat.StoreSingleChecked</c>, whose infinite result from a
+    /// finite value is §2023:14.9.25.4 GR6d.4.a's EC-DATA-OVERFLOW.</summary>
+    private static EmitExpr FloatStored(EmitBuilder b, EmitExpr real, PrimitiveType carrier) =>
+        carrier.Kind == Primitive.Single ? b.Call(RuntimeRefs.CobolFloat.StoreSingleChecked, null, real) : b.Convert(real, carrier, ConversionKind.Identity);
+
+    /// <summary>⛔ A FLOATING-POINT SENDER LANDED AT A FIXED-POINT RECEIVER'S SCALE (§2023:14.6.8.2 GR4: the value "is transferred to the receiving digits with zero fill or
+    /// truncation on either end as required"): <c>CobolFloat.ToScaledUnchecked</c> (or <c>ToScaledApproximationUnchecked</c> for an approximation, kb/Work PB4516) at the
+    /// receiver's <see cref="PicInfo.ReceiverScale"/> with truncation, the low-order digits past the carrier kept as a MOVE keeps them (kb/Work PB77), so the store or the edit that
+    /// follows aligns nothing. <c>NumericRenderer.StoreArgs</c>' and <c>EditedLanding</c>'s floating-point arms of an unchecked MOVE, as nodes; null for any sender
+    /// <see cref="FloatSent"/> refuses.</summary>
+    private static NumValue? Landed(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
+    {
+        if (FloatSent(b, places, sender, target) is not var (real, approximate)) return null;
+        int scale = target.Pic!.ReceiverScale();
+        var landed = b.Call(approximate ? RuntimeRefs.CobolFloat.ToScaledApproximationUnchecked : RuntimeRefs.CobolFloat.ToScaledUnchecked, null, real,
+            b.Constant(Int, scale), b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation));
+        return new NumValue(landed, scale);
     }
 
     /// <summary>An alphanumeric or national sender's characters "treated as if it were an unsigned integer of category numeric" over its rightmost 31 positions, checked for
