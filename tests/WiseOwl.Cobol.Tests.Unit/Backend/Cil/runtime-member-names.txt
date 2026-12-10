@@ -864,7 +864,7 @@ CobolString.ThruMember_String_String_String_Char	static [WiseOwl.Cobol.Runtime]W
 CobolString.ThruMember_String_String_String_CobolCollation	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::ThruMember(string,string,string,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolCollation)bool
 CobolString.Window	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Window(string,i4,i4)string
 CobolString.WindowInto	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::WindowInto(string,i4,i4,string,char)string
-CobolStringOps.StringTransfer	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::StringTransfer(string,string,string,i8&,bool&)string
+CobolStringOps.StringTransfer	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::StringTransfer(char[],string,string,i8&,bool&)void
 CobolStringOps.UnstringExtract	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::UnstringExtract(string,string[],i4,i8&,string&,string&,i4&,bool)i4
 CobolStringOps.UnstringSkipRun	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::UnstringSkipRun(string,string[],bool[],i4,i8&)void
 CobolStructureAttribute.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolStructureAttribute::.ctor(i4,string)void
