@@ -100,11 +100,11 @@ public sealed class IntrinsicArgumentDomainDriftTests
     /// rule of the function's <c>15.m.2 Arguments</c> subclause that says "The value of argument-1 shall be …" the same domain, read
     /// from that edition's transcription, never the 2023 rule.</summary>
     [Theory]
-    [InlineData(2002, "ISO_COBOL_2002.md")]
-    [InlineData(2014, "ISO_COBOL_2014.md")]
-    public void EveryDomainRule_CitesTheRuleOfTheEditionInForce(int year, string transcription)
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void EveryDomainRule_CitesTheRuleOfTheEditionInForce(int year)
     {
-        string spec = File.ReadAllText(TestRepo.Specs(transcription)).Replace("\r\n", "\n");
+        string spec = File.ReadAllText(year == 2002 ? TestRepo.Specs("ISO_COBOL_2002.md") : TestRepo.Specs("ISO_COBOL_2014.md")).Replace("\r\n", "\n");
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
         var problems = new List<string>();
         int checkedRows = 0;
