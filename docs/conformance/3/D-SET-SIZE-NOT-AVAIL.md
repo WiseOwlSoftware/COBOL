@@ -2,7 +2,7 @@
   **implemented, not assumed away.** All three of GR37/GR38's outcomes are live and each sets the nonfatal
   EC-STORAGE-NOT-AVAIL under `>>TURN EC-STORAGE-NOT-AVAIL CHECKING ON`: a value that does not evaluate to a
   nonnegative number gives length 0 (GR37: a floating-point NaN is not a number, and −∞ is negative, so both take
-  it — `2023/pb2647_set_size_not_finite`, kb/Work PB2647); a value above the item's §2023:8.5.1.10.1 **maximum size**,
+  it — `2023/pb2647_set_size_not_finite`); a value above the item's §2023:8.5.1.10.1 **maximum size**,
   +∞ included (an infinity is a number in ISO/IEC 60559), is clamped to that
   maximum (GR38 second sentence); and, when the host cannot hand over the storage that expansion needs, **the size
   is not changed** (GR38 third sentence) — an `OutOfMemoryException` at the growth site inside
@@ -12,7 +12,7 @@
   item with none).
   ⚠ **This row used to pin the opposite** — "a dynamic-length elementary item is a managed .NET `System.String`,
   always allocatable within the runtime string limit, so the … branch is unreachable" — and that was a claim about
-  code nobody had checked. It was false in both directions (kb/Work PB463): the item's maximum size was the LIMIT
+  code nobody had checked. It was false in both directions: the item's maximum size was the LIMIT
   phrase with `-1` meaning "no phrase", the clamp SKIPPED that sentinel, and so an item written without a LIMIT had
   no bound at all — a SET SIZE request of 2³²+k silently wrapped to k, and one between `int.MaxValue` and 2³² threw
   a raw `ArgumentOutOfRangeException` out of generated code. The maximum size is now computed by the one producer

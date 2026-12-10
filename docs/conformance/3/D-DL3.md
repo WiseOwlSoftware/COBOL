@@ -1,5 +1,5 @@
 - **D-DL3 — the DYNAMIC LENGTH STRUCTURE clause: the PREFIXED length field bounds the item, the layout is the
-  item's form in the record a file holds, and no physical-structure-name is supported** (kb/Work PB829, PB1094;
+  item's form in the record a file holds, and no physical-structure-name is supported** (kb/Work PB829;
   rows `FMT-12.3.7.2`, `GR-12.3.7.4-19`). §2023:12.3.7.4 GR18
   sizes the PREFIXED length field ("If SIGNED is specified, the length field is a signed binary field"; SHORT the
   shorter one) and GR19 puts a binary-zero delimiter after DELIMITED data. WiseOwl COBOL's length fields are exactly
@@ -8,7 +8,7 @@
   PREFIXED, 32767 for SIGNED SHORT PREFIXED; 4294967295 and 2147483647 exceed the implementor maximum (item 62)
   and bound nothing. "The maximum length associated with dynamic-length-structure-name-1" (§2023:13.18.19.3 SR4) is
   that capacity bounded by the implementor maximum (a DELIMITED-only structure: the implementor maximum); a larger
-  LIMIT is COBOL2258. **The LAYOUT is realized in the record image** (kb/Work PB1094, which refuted this
+  LIMIT is COBOL2258. **The LAYOUT is realized in the record image** (which refuted this
   determination's earlier premise that "no operation gives the item an addressable byte image": a WRITE does).
   §2023:8.5.1.10.3 lets a dynamic-length item sit "within the record they are subordinate to", which is what a record on
   a medium is, and §2023:12.3.7.4 GR18 / GR19 then say what the item looks like there: *"data described with
@@ -67,7 +67,7 @@
   variable and Format 1, relative, SORT USING / GIVING and procedures) and `…_record_size` (the Format 1 fixed form
   and RECORD VARYING … DEPENDING ON). **Two DYNAMIC LENGTH clauses name the same structure when the structures have
   the same DEFINITION** — the PREFIXED phrase, DELIMITED and the physical structure, never the
-  dynamic-length-structure-name (kb/Work PB2103; DESIGN-external-repository §6.4). The rules that ask for "the same …
+  dynamic-length-structure-name (DESIGN-external-repository §6.4). The rules that ask for "the same …
   DYNAMIC LENGTH … clauses" (§2023:8.5.3.1, §2023:9.3.6 3 e), §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3) compare two descriptions that may
   have been compiled in two source elements, and a structure-name is a word of its own element's SPECIAL-NAMES
   paragraph: two separately compiled programs name one layout two ways, and the layout is what the clause makes the

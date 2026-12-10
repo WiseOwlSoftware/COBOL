@@ -1,4 +1,4 @@
-- **D-85-NUMVAL-C-CURRENCY-SPACES — the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85 (kb/Work PB5344).**
+- **D-85-NUMVAL-C-CURRENCY-SPACES — the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85.**
   This entry speaks for COBOL-85 (ANSI X3.23-1985 with Amendment 1, whose functions are cited `§1989:`). The 1989 text makes
   cs "the string of one or more characters specified by argument-2" (`§1989:A.2.30.3 AR1`) and trims nothing, so a `PIC X(3)`
   argument-2 holding `$` is the three-character string `$  `. WiseOwl COBOL removes argument-2's leading and trailing spaces at

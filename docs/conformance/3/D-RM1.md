@@ -1,5 +1,5 @@
 - **D-RM1 — a reference-modified argument passed BY REFERENCE to a method, a prototyped program, a program the NESTED phrase activates or a function**
-  (kb/Work PB2077; decision PB3098, 2026-10-12). §2023:8.4.3.3.4 GR5/GR6 define the unique data item with class, category,
+  (decision PB3098, 2026-10-12). §2023:8.4.3.3.4 GR5/GR6 define the unique data item with class, category,
   usage and no JUSTIFIED clause — and no PICTURE clause; §2023:9.3.6 match rule 3 e) and §2023:14.8.2.3.2 rule 2 require "the
   same … PICTURE … clauses". So BY REFERENCE the slice matches and conforms only to an alphanumeric group formal of no
   more bytes (3 c), §2023:14.8.2.2 SR1), on the typed lane (a compile-time refusal, COBOL0828) and the universal lane
@@ -23,4 +23,4 @@
   formal (it has no PICTURE clause). GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's
   description and ignores the modifier (measured). Witnesses: `conformance:cases/_unassigned/pb480_universal_refmod_evaluated_length`,
   `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes`, `conformance:cases/_unassigned/pb480_universal_any_length_omitted`,
-  `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`; the CALL and function lanes ask the same relation at bind time (kb/Work PB3101): `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation` and the negatives `pb3101-prototype-call-refmod-by-reference`, `pb3101-function-refmod-by-reference`, `pb3101-nested-refmod-into-any-length`.
+  `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`; the CALL and function lanes ask the same relation at bind time: `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation` and the negatives `pb3101-prototype-call-refmod-by-reference`, `pb3101-function-refmod-by-reference`, `pb3101-nested-refmod-into-any-length`.

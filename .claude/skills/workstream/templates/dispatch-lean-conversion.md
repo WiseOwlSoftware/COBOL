@@ -10,8 +10,8 @@ compiler listings carrying a local path). Add a line only for a finding class th
 Goal: convert the code generation for {CONSTRUCT} to emit-tree nodes, with no change in behaviour. The scope is {SCOPE}.
 
 Background: docs/rearchitecture/DESIGN-emit-tree.md explains the tree. The finished conversions are its worked examples:
-kb/Work/PB6871.md with `Verbs/AlphanumericMove.cs`, PB6872.md with `Verbs/NumericMove.cs`, PB6873.md with
-`Verbs/GroupMove.cs`, PB6874.md with `Verbs/SetNodes.cs`. kb/Work/{ID} is your id. Write the note as kind: decision,
+kb/Work/PB6871.md with `Verbs/AlphanumericMove.cs`, kb/Work PB6872.md with `Verbs/NumericMove.cs`, kb/Work PB6873.md with
+`Verbs/GroupMove.cs`, kb/Work PB6874.md with `Verbs/SetNodes.cs`. kb/Work/{ID} is your id. Write the note as kind: decision,
 citing {PLAN_NOTE}.
 
 Work in {WORKTREE} on branch {BRANCH}. Both already exist. Commit and push as you go.

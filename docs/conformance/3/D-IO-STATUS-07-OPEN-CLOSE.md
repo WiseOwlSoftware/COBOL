@@ -1,12 +1,12 @@
 - **D-IO-STATUS-07-OPEN-CLOSE — I-O status '07' restricted to OPEN/CLOSE (§2023:9.1.13.2 GR6; E.2 item 16)**: **VERIFIED AT EVERY EDITION FROM ITS OWN
-  TEXT, THE SAME BEHAVIOUR AT EVERY EDITION** (kb/Work PB1515). *2023:* the '07' setters are exactly the three
+  TEXT, THE SAME BEHAVIOUR AT EVERY EDITION**. *2023:* the '07' setters are exactly the three
   phrases item 6 names on the two statements it names, all reaching `FileStatusCode.PhraseOnNonReelMedium` on a
   non-reel/unit medium: `CLOSE … REEL/UNIT [FOR REMOVAL]` and `CLOSE … WITH NO REWIND` through
   `FileRegistry.CloseByFormat`, and `OPEN … WITH NO REWIND` through `FileRegistry.NoRewindPhraseEffect`. No
   READ/WRITE/START/REWRITE/DELETE path sets it, on any organization, and an unsuccessful OPEN or CLOSE keeps the
   status that made it unsuccessful ('35', '41', '42', '61': `NoRewindPhraseEffect` and `CloseByFormat` test the first
   digit). `IoStatus07SetterDriftTests` holds both facts structurally (the constant is read in those two methods only,
-  and the value is spelled nowhere else). *Before 2023:* the earlier editions' own texts, read (kb/Work PB5321), name the same two setters. 1985:
+  and the value is spelled nowhere else). *Before 2023:* the earlier editions' own texts, read, name the same two setters. 1985:
   "I-O Status = 07. The input-output statement is successfully executed. However, for a CLOSE statement with the NO
   REWIND, REEL/UNIT, or FOR REMOVAL phrase or for an OPEN statement with the NO REWIND phrase, the referenced file is on
   a non-reel/unit medium" (§1985:VII.1.3.5, the sequential module's list; the relative and indexed lists carry no 07).

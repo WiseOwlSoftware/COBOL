@@ -9,7 +9,7 @@
   an alphanumeric operand takes in any numeric context). ⚠ **A consequence worth stating: an all-non-digit
   literal maps to 0**, so `STOP RUN WITH ERROR STATUS "ABEND"` exits 0 — indistinguishable at the process level
   from NORMAL termination. That follows from this determination rather than from the ERROR/NORMAL indication,
-  which GR5's value phrase overrides. ✅ Surveyed 2026-08-31 before being kept (kb/Work PB169): GnuCOBOL 3.2
+  which GR5's value phrase overrides. ✅ Surveyed 2026-08-31 before being kept: GnuCOBOL 3.2
   binds the phrase to ONE integer and hands the operand's value to `cob_stop_run` → `exit(status)`, with 1/0
   substituted only when the operand is ABSENT — no arm anywhere gives a non-numeric operand a distinguished
   exit — and no vendor documentation reachable in the survey does either. This determination is the consensus
@@ -33,7 +33,7 @@
   reaches the process exit code) and delivered to `Environment.ExitCode` ONCE, when the run unit has ended, by the
   boundary that IS the process (`ProgramTable.RunModule`, the generated `Main`'s statement). A run unit embedded in a host
   (the generated host entry `Cobol.<assembly>.<NAME>.Call`, inside or outside `RunUnit.Run`) never writes the host's exit
-  code (kb/Work PB3163; A.1 item 167): a run unit that STOP RUN or a fatal condition ended reaches the host as the
+  code (A.1 item 167): a run unit that STOP RUN or a fatal condition ended reaches the host as the
   `RunUnitEndedException` carrying the status, and the host reads a run unit's status still in progress from
   `RunUnit.ExitStatus`. Two host limits apply on top of the value mapping: the exit code is an `Int32`, so a
   status outside [−2,147,483,648, 2,147,483,647] is **clamped** to the nearer end (`CobolNum.Position32`, the one

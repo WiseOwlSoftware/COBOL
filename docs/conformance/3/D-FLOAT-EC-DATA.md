@@ -13,7 +13,7 @@
   condition is set to exist, and the content of the receiving data item is undefined." Both default OFF
   (byte-identical to a pre-slice build). Goldens `2023/ec_data_not_finite`, `2023/ec_data_overflow`,
   `2023/pb271_float_receiver_overflow`.
-  ⛔ **THAT TEST IS ON THE ALGEBRAIC VALUE, WHICH MEANS IT MUST HOLD THE DECIMAL SENDER** (kb/Work PB271). It
+  ⛔ **THAT TEST IS ON THE ALGEBRAIC VALUE, WHICH MEANS IT MUST HOLD THE DECIMAL SENDER**. It
   used to be inferred from an IEEE cast: a single-precision receiver asked whether a FINITE double had become
   ±Infinity, and a double receiver was a bare cast on the premise that "a double receiver cannot overflow from
   a finite double". Both premises assumed the sender reaching them was a finite double. A STANDARD-DECIMAL

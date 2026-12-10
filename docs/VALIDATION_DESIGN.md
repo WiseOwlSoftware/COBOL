@@ -39,7 +39,7 @@ semantics).
   ALSO fails to bind: the bound node it would have produced is dropped (`BoundUnsupported`/`BoundNop`), but its
   PARSE node is always present. Every parse-arm gate goes through `ParseArm.Check`, which reports a construct once among the FORMAT PHRASES of one
   statement or entry (`ParseArm.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
-  `...Entry` node's own phrases; kb/Work PB6883): a phrase the format allows once, written twice (GOBACK's `(raisingPhrase |
+  `...Entry` node's own phrases): a phrase the format allows once, written twice (GOBACK's `(raisingPhrase |
   statusPhrase)*`, a data description entry's clauses in any order), is one construct whose repetition is the binder's own error
   (`ChoiceIndicators.AtMostOnce`). Every other occurrence (a subscript, a function call, a literal at another site) is independent
   and refused where it stands. The binder is edition-AGNOSTIC (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1) (zero `Check` calls of its own; the one principled
@@ -56,18 +56,18 @@ semantics).
   `DataItem.DeclaredAt` (captured from the cursor when the item is bound; a TYPE / SAME AS copy carries its template
   member's, so a fault of PLACEMENT born at the reference — the file-section ban on a dynamic-capacity table, the OCCURS
   DEPENDING ON placement rules, the seven-subscript limit — is positioned at `DataItem.ReferenceSite`, the entry that wrote
-  the clause, kb/Work PB1629; a fault whose every involved entry lies inside the one copy is the declaration's fact and
+  the clause; a fault whose every involved entry lies inside the one copy is the declaration's fact and
   is reported there only, `DataItem.IsCopiedUnder`), and the two parse-tree passes through
   `Validation/CursorFollowingVisitor` (the cursor follows the walk, restored on exit), and a data REFERENCE is positioned
   at its own first token by `ReferenceResolver.ResolveImpl`, the one chokepoint every verb's operand resolution passes
   through, so an undefined or ambiguous name (COBOL1639) on the continuation line of a long DISPLAY / MOVE / ADD names that
-  line and column and not the statement's first token (kb/Work PB4383; `DISPLAY`'s operand screens position per operand,
+  line and column and not the statement's first token (`DISPLAY`'s operand screens position per operand,
   `AcceptDisplayBinder.BindDisplay`). What the binder reports about an operand AFTER the
   resolution is positioned by the member that reports it, because the resolver's scope has closed: the expression mapping
   (`ExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
   arithmetic resultant's category screen (`ScreenResultant`) and the literal screens each open `At(...)` on the operand,
   so COBOL1637, COBOL0844, COBOL1675 and the receiving bars of a continued statement name the operand's line and column
-  (kb/Work PB4406; `PostResolutionOperandPositionDriftTests` lists the members, `DiagnosticPositionTests` pins the position).
+  (`PostResolutionOperandPositionDriftTests` lists the members, `DiagnosticPositionTests` pins the position).
   A pass that runs AFTER the
   bind, over the BOUND tree (`VersionConformancePass`'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement
   rules, the SET and MOVE statement gates), has no parse tree to read, and a bound node carries no span: the
@@ -79,7 +79,7 @@ semantics).
   `error CODE: message` (a diagnostic about the unit as a whole — never a fabricated line). (2) **The ORIGIN LINE
   MAP**: the cursor is in RESULTANT-text space (the ANTLR token line and column after the reference-format
   conversion, COPY / REPLACE / continuation joins); `EditionContext.LocationOf` maps it to the source file, physical
-  line AND physical column (kb/Work PB1801: the fixed-form program text keeps the columns it was written in) through
+  line AND physical column (the fixed-form program text keeps the columns it was written in) through
   `Frontend.LineMap`, the table the
   preprocessing chain builds (`MappedText`/`OriginWriter` through the normalizer, the CC+COPY driver, REPLACE) —
   the same map the parser listener, the directive stages' diagnostics, `EXCEPTION-LOCATION`'s line identifier and

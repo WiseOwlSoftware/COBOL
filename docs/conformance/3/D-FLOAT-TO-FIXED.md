@@ -1,4 +1,4 @@
-- **D-FLOAT-TO-FIXED — Floating-point value → fixed-point receiver: the conversion manner (§2023:14.6.8.2 GR1/r2/r4; kb/Work PB77,
+- **D-FLOAT-TO-FIXED — Floating-point value → fixed-point receiver: the conversion manner (§2023:14.6.8.2 GR1/r2/r4,
   2026-08-18).** §2023:14.6.8.2 GR2 leaves "the manner in which the value is converted to a fixed-point value" to the
   implementor for a FLOAT-SHORT/-LONG/-EXTENDED sending item, and r1 treats an intermediate or standard-float
   sender "as if it had been converted to a fixed-point value"; WiseOwl COBOL's FLOAT-LONG and FLOAT-BINARY-64 are the
@@ -16,7 +16,7 @@
   EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3) lands ZERO. The CHECKED landing (an
   arithmetic store under ON SIZE ERROR / EC-SIZE checking) RAISES the size error past the carrier
   (`CobolFloat.ToScaled` and the checked `FromDouble` landing throw `CobolSizeError`
-  EC-SIZE-TRUNCATION, item 179, kb/Work PB2967): it used to saturate and leave the receiver's capacity check to
+  EC-SIZE-TRUNCATION, item 179): it used to saturate and leave the receiver's capacity check to
   notice, which a 16-byte COMP-5 receiver cannot — its capacity is the whole carrier, so `COMPUTE R = FUNCTION
   VARIANCE(A, 1)` (about 2.5E+57) stored 2^127 - 1 and took NOT ON SIZE ERROR.
   **Why the exact expansion and not the shortest-round-trip decimal (PB90's option b) — the choice is not free.**

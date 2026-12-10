@@ -6,7 +6,7 @@
   during the execution of a statement, the one that is set to exist is undefined". WiseOwl COBOL raises
   **EC-SORT-MERGE-ACTIVE** when it is enabled — the rule written for exactly that range — and the EC-FLOW-* name only
   when it is not; a RELEASE's record-range test (EC-SORT-MERGE-RELEASE) comes last. **The survey behind (a)**
-  (CLAUDE.md rule 1: ISO, then GnuCOBOL, then IBM / Micro Focus; kb/Work PB1571; measured on `cobc` 3.2.0 and read
+  (CLAUDE.md rule 1: ISO, then GnuCOBOL, then IBM / Micro Focus; measured on `cobc` 3.2.0 and read
   from the pinned 3.2 source, `libcob/fileio.c` and `libcob/exception.def`): **GnuCOBOL** lists all seven EC-SORT-MERGE
   names but raises exactly one, EC-SORT-MERGE-FILE-OPEN (a USING/GIVING file that fails its implicit OPEN with a '4x'
   status); it raises no -ACTIVE, -RELEASE, -RETURN or -SEQUENCE (its source marks the MERGE sequence test a FIXME) and
@@ -45,17 +45,17 @@
   its remaining implicit functions (that determination's (d)), with one rule that names its own closing: §2023:14.9.24.4 GR6 sets
   EC-SORT-MERGE-SEQUENCE to exist and says "all files associated with the MERGE statement are closed". With an OUTPUT
   PROCEDURE the USING files' as-if CLOSE is GR7c's, after the procedure, so the emitted MERGE closes each USING file still open
-  when the -SEQUENCE raise unwinds (no USE procedure for that CLOSE, the I-O status stored, kb/Work PB5763): the program's own
+  when the -SEQUENCE raise unwinds (no USE procedure for that CLOSE, the I-O status stored): the program's own
   CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42' (golden `pb1036_sort_merge_statement_ec` leg G, at 2023;
   `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both legs). Any other termination leaves the USING file as the
   paragraph above says. The implicit USING release's size test (GR12
   b)) cannot fire from source: §2023:14.9.40.3 SR5 refuses, at compile time, a USING file that describes a record larger
-  than the sort file's (kb/Work PB995), so that test is pinned at the unit level
+  than the sort file's, so that test is pinned at the unit level
   (`SortMergeStatementEcTests.ImplicitRelease_TestsTheReadSize`). The same names raised by a RELEASE or RETURN statement keep the general fatal
   disposition (§2023:14.6.13.1.3 GR5/7)), since the executed statement is not a SORT or MERGE. **(c) With checking off**
   nothing is raised (§2023:14.6.13.1.1) and the statement proceeds: an open USING/GIVING file meets its implicit OPEN's
   '41', an out-of-range record is released as shaped (a DEPENDING ON size slices or space-extends the record area as
   the lenient reference modification `(1:size)` would; at COBOL-2002 and later only — COBOL-85's RELEASE is unsuccessful,
   D-SORT-RELEASE-SIZE-85), an out-of-order MERGE input merges in stream order, and a
-  nested SORT/MERGE runs. Every one of those results is "undefined" in its rule. (kb/Work PB1036; golden
+  nested SORT/MERGE runs. Every one of those results is "undefined" in its rule. (golden
   `2002/pb1036_sort_merge_statement_ec`.)

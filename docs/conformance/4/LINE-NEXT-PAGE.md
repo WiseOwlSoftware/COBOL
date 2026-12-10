@@ -22,7 +22,7 @@ order: 22
 > `negative/pb1002-unpaged-next-page` for (2). The mechanism is in
 > `docs/REPORT_WRITER_DESIGN.md` (the LINE NEXT PAGE row).
 >
-> **An edition difference, not a determination (kb/Work PB6778; no latitude used).** A report footing whose first LINE
+> **An edition difference, not a determination (no latitude used).** A report footing whose first LINE
 > clause has NEXT PAGE takes a page advance before it whatever the current page holds only from COBOL-2002
 > (§2023:13.18.35.4 GR5a, "printed beginning on a new page"; §2002:13.16.33.3 GR5a the same). COBOL-85 presents it on
 > the page the report is positioned to when no other report group has been presented on that page

@@ -1,7 +1,7 @@
 - **D-OVL2 — an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order** (kb/Work PB1907,
   PB1910; Annex A.2 item 36; `GR-14.6.10-1`). GnuCOBOL's `libcob` differs from the snapshot of D-OVL1 in five
   families, all because the library prepares or writes the receiver while it is still reading the sender, and the
-  owner chose to follow it (2026-10-01). **(a) A JUSTIFIED RIGHT receiver with a shorter alphanumeric sender:**
+  owner chose to follow it. **(a) A JUSTIFIED RIGHT receiver with a shorter alphanumeric sender:**
   §2023:13.18.32.4 GR2 aligns the data "at the rightmost character position" of a receiver "larger than the sending operand"
   (`cite.py --check 13.18.32.4 "the receiving data item is described with the JUSTIFIED clause and it is larger than
   the sending operand"` → OK, 2)); WiseOwl COBOL writes the leading pad positions (receiver size minus sender size,

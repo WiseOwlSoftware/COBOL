@@ -12,7 +12,7 @@ owner's time spent on work that did not need doing is a defect of the session th
 tier not yet approved), accounts and credentials, anything sent to people outside (ANSI, an upstream report, email),
 publishing or licensing the product, and deleting history or branches others use.
 
-**The quota plan in force (owner 2026-11-11, kb/Work PB5357):** no borrowed days on either account. `python
+**The quota plan in force (owner decision, kb/Work PB5357):** no borrowed days on either account. `python
 scripts/orchestrator/budget.py` at borrow 0 is the line: an account above it starts no worker, fleet or landing until the
 line passes its reading, and each account spends its remainder by the late evening before its own weekly reset. A Mythos
 or Fable dispatch on either account needs the owner's explicit approval for that dispatch.
@@ -50,7 +50,7 @@ Other documents cite these by number. `PROMPT.md` holds the standing doctrine (m
    `kb/Work/<id>/<yyyy-mm-dd>-<slug>.md`, so two branches never edit one file. Do not start another list, tracker or
    "remaining work" section anywhere; the only other registers are generated from the spec or owned by CI.
 
-**Prove your work** (owner 2026-11-10). A claim that something is done, landed, passing or the cause of a failure carries
+**Prove your work** (owner decision). A claim that something is done, landed, passing or the cause of a failure carries
 evidence produced in this session: the command and its verdict line, the merged pull request, the count before and after.
 **Do not redo work whose inputs did not change** (a re-gate at an unchanged tree, a gate on a branch that must merge main
 again first).

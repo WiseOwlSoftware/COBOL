@@ -1,6 +1,6 @@
 # WiseOwl COBOL — ISO/IEC 1989:2023 Conformance Plan (LEDGER — the M2/M3/M4 post-85 feature catalog)
 
-> **⚠ FROZEN HISTORICAL LEDGER (2026-07-19):** rows here are NOT live tracking — the P13 review found several
+> **⚠ FROZEN HISTORICAL LEDGER:** rows here are NOT live tracking — the P13 review found several
 > stale (e.g. 'no named track' rows that ARE now tracked). Live state = the plan §0 + its §8 residue ledger +
 > the review ledger §24. The PHASE-10 doc it cites was absorbed into the plan (Part III record + §8).
 
@@ -45,7 +45,7 @@
   `<name>.cob` + `<name>.out` (expected stdout), **auto-discovered** by `ConformanceTests` and run inside the
   guard. This corpus is the NIST-equivalent for the post-1985 standards (NIST CCVS covers only '85). See
   `tests/conformance/README.md`. It is both conformance evidence and the regression net as features accrue.
-- **⛔ TWO co-equal obligations per catalog item (owner, 2026-06-10):** for EVERY feature here, (1) implement the
+- **⛔ TWO co-equal obligations per catalog item (owner decision):** for EVERY feature here, (1) implement the
   complete per-edition ISO spec behavior, AND (2) emit the correct diagnostic under every `--std` edition that
   lacks the feature (not-yet-introduced or removed) — e.g. an M2/2002 construct compiled `--std 85` must flag.
   Version-gating is driven by `docs/VERSION_CHANGE_REFERENCE.md` (the 130-row edition-change checklist — 2002→2023
@@ -284,7 +284,7 @@ was the **#1 work item of the pre-PIVOT byte-engine era. Do NOT do it now:** the
   - **M2-DATA-3** National (UTF-16) data — CORE COMPLETE (383): `PIC N`/`USAGE NATIONAL`, `N"…"`, MOVE/VALUE/
     INITIALIZE/SPACE/DISPLAY/compare + national↔alpha/numeric conversion. Conformance `national_data`.
     An adversarial review caught + fixed silent corruption in the first slice before commit.
-    **P10 national wave (2026-07-16): FUNCTION DISPLAY-OF (§2023:15.26) + NATIONAL-OF (§2023:15.66) implemented** on the
+    **P10 national wave: FUNCTION DISPLAY-OF (§2023:15.26) + NATIONAL-OF (§2023:15.66) implemented** on the
     greenfield (`CobolIntrinsics.DisplayOf/NationalOf`, riding CONVERT's ONE repertoire translator + the ambient
     EC-DATA-CONVERSION channel). Argument-2 is a one-character SUBSTITUTION character per the 2023 text
     (§2023:15.26.3 AR2 / §2023:15.66.3 AR2 — the format names no CCSID/codeset facility), so BOTH argument forms are fully
@@ -424,7 +424,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   `MoveFigurativeToField`; emit-time category dispatch in `CilDataEmitter`/`CilComparisonEmitter`/`CilEmitter`
   (VALUE). **An adversarial review (3 agents) caught that the first slice silently corrupted national↔alpha
   MOVE, figurative/VALUE/INITIALIZE fill, and comparison — all fixed before commit.** Conformance
-  `conformance-suite/cases/13.18.40-PICTURE/national_data` (13 assertions); NATIONAL-EDITED landed 2026-09-12 (kb/Work PB492, `tests/conformance/{2002,2014,2023}/pb492_national_edited`). **Deferred:** `NX"…"`, full
+  `conformance-suite/cases/13.18.40-PICTURE/national_data` (13 assertions); NATIONAL-EDITED landed 2026-09-12 (`tests/conformance/{2002,2014,2023}/pb492_national_edited`). **Deferred:** `NX"…"`, full
   implementor correspondence + `EC-DATA-CONVERSION` (Latin-1 only), collating-sequence national compare,
   ref-mod ×2 byte adjustment, INSPECT-national.
 - ☑ **M2-DATA-4 — Boolean & bit data (CORE DONE — DEVLOG 386).** `PIC 1(n)` / `USAGE BIT` (one byte/position,
@@ -466,7 +466,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   constants into ONE literal; §2023:8.8.3.3 GR3 makes the result a compile-time literal usable anywhere a literal
   of its class may appear — implemented in the greenfield `src/WiseOwl.Cobol.*` as the `Binding/ConcatFolder.cs`
   fold (NO runtime operator; no emitter leg) — operands include a constant-name and a symbolic-character, and the
-  class is folded pairwise per §2023:8.8.3.3 GR1 (kb/Work PB1406) — with the §2023:8.8.3.2 SRs as `COBOL1540/1541/1545`
+  class is folded pairwise per §2023:8.8.3.3 GR1 — with the §2023:8.8.3.2 SRs as `COBOL1540/1541/1545`
   (a word standing for no literal `COBOL2473`; §2023:12.3.7.3 SR11's symbolic-character operand `COBOL2474`), the
   `concat-operator-2002` VersionConformancePass parse-arm gate (0900 at `--std 85`), the enabled
   `conformance-suite/cases/8.8.3-Concatenation-expressions/literal_concat` golden (+ `concat_below_2002` / `concat_class_mismatch` negatives)
@@ -650,7 +650,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   wave; golden `typedef_same_as`, matrix row `same-as-clause-2002` ACTIVE, SR bands 1555/1556/1557). **EXTERNAL type
   declarations DONE** (P10 Step 16 — §2023:13.18.22.4 GR2/GR3/SR5 = 1558; the 1534 stage lifted; golden `typedef_external`).
   The RESTRICTED data-pointer `USAGE POINTER TO type-name` (ISO §2023:13.18.60.2 general format / Annex D.9.2.2) is LIVE
-  (kb/Work PB153) and a COBOL-2002 construct (plain `TYPE TO` is the TYPE clause's OPTIONAL word, §2023:13.18.57.2 Format 1
+  and a COBOL-2002 construct (plain `TYPE TO` is the TYPE clause's OPTIONAL word, §2023:13.18.57.2 Format 1
   `TYPE [TO] type-name`); it has no matrix row, since the TYPEDEF, TYPE and BASED rows already gate it below 2002
   (kb/Work PB4612 deleted the unwired row `usage-pointer-to-type-2014`).
   Diagnostic band 15xx = 1529–1533, 1535, 1555–1558.
@@ -680,7 +680,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
 - ☑ **M4-2b — `SMALLEST-ALGEBRAIC` + `EXCEPTION-FILE-N` intrinsics — BOTH LANDED.** SMALLEST-ALGEBRAIC (§2023:15.83)
   is a compile-time PICTURE fold (`IntrinsicBind.Fold`, the HIGHEST/LOWEST `BindAlgebraicFold` family;
   `smallest_algebraic` ENABLED). EXCEPTION-FILE-N (§2023:15.29) + EXCEPTION-LOCATION-N (§2023:15.31) landed with the P10
-  Step-11 EC-N wave (2026-07-16) once national data unblocked: `EcFunctions.FileN/LocationN` = the base
+  Step-11 EC-N wave once national data unblocked: `EcFunctions.FileN/LocationN` = the base
   renderings projected through the ONE `NationalOf` repertoire translator, result category National (Table-16
   legality); `exception_file_n` ENABLED + the `exception-file-n-2002` matrix row + the 85-window negative.
   Residue: the 2023 optional file-connector-argument form (base + twin) renders loud — VCR rows 68/69,
@@ -696,7 +696,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
 
 The PROPAGATE compiler directive (automatic propagation of unhandled exception conditions to the activating
 runtime element, §2023:7.3.21 + §2023:14.6.13.1.3 GR6's "as if a GOBACK statement with the RAISING LAST EXCEPTION phrase" rule)
-is implemented (kb/Work PB1119; the mechanism is CONDITIONS_EXCEPTIONS_DESIGN "Automatic propagation", the
+is implemented (the mechanism is CONDITIONS_EXCEPTIONS_DESIGN "Automatic propagation", the
 readings CONFORMANCE.md D-PROP). The deliberate GOBACK/EXIT ... RAISING propagation path it reuses is
 `oo_ec_goback_raising`. Note the spec
 correction recorded with this finding: USE Formats 3/4 carry NO [GLOBAL] phrase (§2023:14.9.49.2) — only the
@@ -706,7 +706,7 @@ implement; PROPAGATE is the only cross-element automatic path.
 ### Recorded deferral — GOBACK status-phrase (2023; §2023:14.9.18.2) → PHASE-13
 
 `GOBACK [WITH {ERROR|NORMAL} STATUS [identifier|literal]]` is a COBOL-2023 addition (the STOP RUN twin is
-LANDED — the `stop-run-status` construct row). As of P9 Step 14 (2026-07-16) the grammar's `gobackStatement`
+LANDED — the `stop-run-status` construct row). As of P9 Step 14 the grammar's `gobackStatement`
 carries no status alternative — DEFERRED to **PHASE-13 (M4 2023 EC remnants + behavior rows)**, where it lands
 with: the grammar alternative (superset parse), a `goback-status-2023` constructs row (introduced 2023 — note
 the asymmetry with `stop-run-status`'s 2002 introduction; derive both edges from the editions), the binder
@@ -757,7 +757,7 @@ A commercial compiler needs more than spec checkboxes. Track these in parallel:
   invocation, conditional compilation, OPTIONS, REPOSITORY); **grow it with every feature** and backfill
   already-landed ones. Future: a per-version "% to spec" dashboard. Negative per-edition tests (a construct
   compiled under an edition that lacks it ⇒ the expected diagnostic) are NOT optional — they are the co-equal
-  second obligation of every feature (owner, 2026-06-10), owned by the version test matrix
+  second obligation of every feature (owner decision), owned by the version test matrix
   (`docs/VERSION_TEST_MATRIX_DESIGN.md` over `docs/VERSION_CHANGE_REFERENCE.md`).
 - **Performance** — parse/compile throughput on large programs; runtime efficiency of the generated C# as compiled
   by Roslyn (the primary backend; a future Cecil/CIL backend behind `CodeGenBackend` gets its own perf track).

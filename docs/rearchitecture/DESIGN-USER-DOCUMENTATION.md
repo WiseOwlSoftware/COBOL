@@ -1,6 +1,6 @@
 # DESIGN — User documentation, publication and distribution
 
-> **Status:** design, owner decisions recorded in `kb/Work/R50.md` (2026-09-26). The work that implements this doc
+> **Status:** design, owner decisions recorded in `kb/Work/R50.md`. The work that implements this doc
 > is tracked ONLY in `kb/Work/` (notes PB1610–PB1614, filed from §7) — this doc never carries a worklist.
 
 ## §1 The obligation
@@ -59,9 +59,9 @@ like any documentation site, nothing to download or install. A version picker sw
   `source-format.md`: reference format (fixed / free / `>>SOURCE`), COPY libraries and search; `run-units.md`: run
   units and STOP RUN under a .NET host (R48); `locale-and-collation.md` (A.4.9); `exceptions.md`; `files.md`: the basics
   of file handling (the *File types* chapter below is the full account). `command-line.md`'s option table is
-  superseded by the generated command-line reference (kb/Work PB1612) when that lands; the page then keeps the
+  superseded by the generated command-line reference when that lands; the page then keeps the
   concepts and links the reference.
-- *File types* (owner 2026-10-17, kb/Work PB3352) — the implementation and support of each file kind, per
+- *File types* (owner decision) — the implementation and support of each file kind, per
   organization: sequential, line sequential, relative, indexed, sort-merge and report files. For each it gives the
   access modes and statements per edition, the on-disk format, the limits (DOC-A.1-107 and the other DOC-A.1 rows),
   foreign files ('39'), the Latin-1 no-CODE-SET rule of R47 and the status codes. It also covers sharing and record
@@ -103,7 +103,7 @@ product what the pages repeat from it: every `--` option of the command line (`P
 descriptors), every relative link and heading, and the compilation of every complete COBOL program in a `cobol` block.
 Where a page states behavior only a run can show, the run is a conformance test that also reads the page: the exit
 status examples of `run-units.md` are `StopGobackExitCodeTests.TheManualsExitStatusExamples_AreWhatTheProgramExitsWith`.
-A page that moves a fact under a generated chapter (PB1611, PB1612) hands its guard to that chapter's drift test in the
+A page that moves a fact under a generated chapter hands its guard to that chapter's drift test in the
 same change; it does not leave a hand-kept table without one.
 
 ## §6 Distribution (proposal until PB1613 lands)
@@ -114,7 +114,7 @@ same change; it does not leave a hand-kept table without one.
 | `WiseOwl.COBOL.Runtime` | the runtime library compiled programs reference | versioned in lockstep with the compiler |
 | `WiseOwl.COBOL.MSBuild` | optional: compile `.cob` items inside a .csproj | mirrors `WiseOwl.Demeanor.MSBuild`; decide in PB1613 |
 
-**The tool ships the ReadyToRun runtime (owner decision 2026-10-07, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
+**The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
 `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll` for every platform of `CobolRuntimeReadyToRunIdentifiers` (`win-x64`,
 `linux-x64`), the same images the gates' programs run. The `cobol` command deploys the one for the platform it runs
@@ -124,7 +124,7 @@ them; which further platforms the package targets (`osx-arm64`, `linux-arm64`, `
 each is one entry in that property. `WiseOwl.COBOL.Runtime`, for programs referenced from a .csproj, is a portable
 library package; a project that publishes with `PublishReadyToRun` precompiles it for its own platform.
 
-License metadata (settled, kb/Work PB3146): `PackageLicenseFile` `LICENSE`, set once in `Directory.Build.props`, which
+License metadata (settled): `PackageLicenseFile` `LICENSE`, set once in `Directory.Build.props`, which
 also packs the repository's `LICENSE` at the root of every package whose project is packable. Not a
 `PackageLicenseExpression`: nuget.org accepts an expression only for an OSI- or FSF-approved license, and the SPDX id
 `BUSL-1.1` would drop the license's parameters (the Additional Use Grant, the Change Date and the Change License).

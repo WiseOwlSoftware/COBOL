@@ -1,5 +1,5 @@
 - **D-85-FORMAT3-KEY-MINIMUM — at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the
-  smaller of integer-4 and the smallest record described (kb/Work PB6770).** This entry speaks for COBOL-85, rows
+  smaller of integer-4 and the smallest record described.** This entry speaks for COBOL-85, rows
   `1985-SR-IX.2.7.3-4` (the prime key) and `1985-SR-IX.2.5.3-5` (an alternate key). A key "must be contained within the
   first x character positions of the record, where x equals the minimum record size specified for the file"
   (`§1985:IX.2.7.3 SR4`). For format 3 (RECORD CONTAINS integer-4 TO integer-5), integer-4 refers to the smallest record,
@@ -10,7 +10,7 @@
   - read by GR14's second sentence, x is the smallest record described.
 
   This compiler takes the smaller of the two, so a key is accepted only when it ends within both, and the WRITE's floor
-  (`FileModel.ReleaseFloor`, kb/Work PB6827) uses the same x. A program whose key reaches past either reading's x is refused
+  (`FileModel.ReleaseFloor`) uses the same x. A program whose key reaches past either reading's x is refused
   with COBOL0863. Neither reading of the text is ever applied to it at run time with a key the record may not hold.
 
   GnuCOBOL decides the same way (CLAUDE.md rule 1: the text leaves the choice, and GnuCOBOL decides). `cobc -std=cobol85`

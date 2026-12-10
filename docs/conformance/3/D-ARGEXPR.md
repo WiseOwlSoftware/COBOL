@@ -1,5 +1,5 @@
 - **D-ARGEXPR — a keyword-less `N + 1` in a CALL, INVOKE or inline-invocation argument list is ONE argument
-  (kb/Work PB1135 / PB130, decision R59).** A USING list is juxtaposition, so `USING N + 1` has two grammatical
+  (decision R59).** A USING list is juxtaposition, so `USING N + 1` has two grammatical
   readings: the ONE arithmetic-expression-1 argument, or the two arguments `N` and a unary `+ 1`. The format answers
   it: CALL Format 2 (§2023:14.9.4.2) and INVOKE (§2023:14.9.23.2) print `arithmetic-expression-1` and `boolean-expression-1`
   under an OPTIONAL `[ BY CONTENT ]`, and CALL SR20 forbids omitting BY CONTENT only "when identifier-4 is an

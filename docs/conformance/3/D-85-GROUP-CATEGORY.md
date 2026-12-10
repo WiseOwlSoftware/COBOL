@@ -1,4 +1,4 @@
-- **D-85-GROUP-CATEGORY — a group item is of the category alphanumeric: the FILE STATUS item at COBOL-85 (kb/Work PB5870).**
+- **D-85-GROUP-CATEGORY — a group item is of the category alphanumeric: the FILE STATUS item at COBOL-85.**
   This entry speaks for COBOL-85. A group item is of the category alphanumeric. Row `1985-SR-VII.2.5.3-2`: the FILE STATUS
   item "must be defined in the Data Division as a two-character data item of the category alphanumeric" (`§1985:VII.2.5.3
   SR2`). The 1985 text gives a group item the class alphanumeric and names no category for it. This compiler accepts a FILE

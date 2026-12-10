@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""comment_history.py - code comments carry no change history (kb/Work PB6973, the owner's rule).
+"""comment_history.py - code comments and docs carry no change history (kb/Work PB6973, the owner's rule; CLAUDE.md rule 6).
 
-A comment or docstring says what the code does now and why: the spec clause, the rule it enforces (with at most a pointer
+A comment, docstring or doc paragraph says what the code does now and why: the spec clause, the rule it enforces (with at most a pointer
 to the decision or adjudication note that sets it) and the failure it guards against, in the present tense. History (dates,
 wave and run numbers, review round ids, past-tense phrasing, and ids of defect or analysis notes) belongs in DEVLOG/ and kb/Work.
 
@@ -13,7 +13,10 @@ wave and run numbers, review round ids, past-tense phrasing, and ids of defect o
                                                              merge-base with BASE (defaults HEAD, origin/main); exit 1 when any
     python scripts/comment_history.py strip [PATH ...]       remove parenthetical id lists from comments, comment-only
 
-PATHs default to scripts/, src/ and tests/. Files: .py, .cs, .ps1, .psm1, .js, .sh."""
+PATHs default to scripts/, src/, tests/ and the prose roots (docs/, PROMPT.md, CLAUDE.md, .claude/skills, .claude/agents). Files: .py,
+.cs, .ps1, .psm1, .js, .sh and .md (every line of a .md file is prose and is scanned; a .md file has no code, so `same` skips it).
+docs/rearchitecture/evidence holds recorded runs, which are history by definition, and is not scanned; DEVLOG/ and kb/Work/ are
+registers, outside every root."""
 from __future__ import annotations
 
 import ast
@@ -32,8 +35,11 @@ import csharp_lexer  # noqa: E402
 import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 from standard_streams import ensure_utf8  # noqa: E402
 
-SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".js", ".sh"}
-DEFAULT_ROOTS = ("scripts", "src", "tests")
+SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".js", ".sh", ".md"}
+PROSE_ROOTS = ("docs", "PROMPT.md", "CLAUDE.md", ".claude/skills", ".claude/agents")
+DEFAULT_ROOTS = ("scripts", "src", "tests", *PROSE_ROOTS)
+#: recorded runs and their findings: dated by nature, never prose that describes the current compiler
+RECORD_DIRS = ("docs/rearchitecture/evidence",)
 RULE_KINDS = {"decision", "adjudication"}
 
 PATTERNS = (
@@ -122,6 +128,8 @@ def comment_lines(path: pathlib.Path, text: str) -> list[tuple[int, str]]:
                 out.append((n, "".join(ch for ch, k in zip(line, span) if k == csharp_lexer.COMMENT)))
             pos += len(line) + 1
         return out
+    if path.suffix == ".md":
+        return list(enumerate(text.split("\n"), 1))
     in_block = False
     for n, line in enumerate(text.split("\n"), 1):
         s = line.strip()
@@ -179,6 +187,12 @@ def generated(p: pathlib.Path) -> bool:
         return bool(GENERATED_MARK.search("".join(fh.readline() for _ in range(5))))
 
 
+def record(p: pathlib.Path) -> bool:
+    """A recorded run (RECORD_DIRS): history by definition, so the rule is not applied to it."""
+    rel = p.relative_to(REPO).as_posix() if p.is_absolute() else p.as_posix()
+    return any(rel == d or rel.startswith(d + "/") for d in RECORD_DIRS)
+
+
 def files(paths: list[str]) -> list[pathlib.Path]:
     roots = [REPO / p for p in (paths or DEFAULT_ROOTS)]
     missing = [str(r) for r in roots if not r.exists()]
@@ -190,7 +204,7 @@ def files(paths: list[str]) -> list[pathlib.Path]:
         cands = [r] if r.is_file() else r.rglob("*")
         out += [p for p in cands if p.is_file() and p.suffix in SUFFIXES
                 and not any(part in ("bin", "obj", "node_modules", "__pycache__") for part in p.parts)
-                and not generated(p)]
+                and not record(p) and not generated(p)]
     return sorted(set(out))
 
 
@@ -248,7 +262,7 @@ def _shell_code(text: str) -> str:
 
 
 #: the files `strip` edits: those whose code `code_only` reads with a real parser or lexer
-STRIP_SUFFIXES = {".py", ".cs", ".ps1", ".psm1"}
+STRIP_SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".md"}
 
 
 def same(ref: str, paths: list[str]) -> int:
@@ -257,7 +271,7 @@ def same(ref: str, paths: list[str]) -> int:
     bad = 0
     for name in changed:
         p = REPO / name
-        if p.suffix not in SUFFIXES:
+        if p.suffix not in SUFFIXES or p.suffix == ".md":
             continue
         if not p.exists():
             print(f"DELETED {name}: a comment sweep deletes no file"); bad += 1; continue
@@ -284,9 +298,40 @@ def _pointer_list(m: re.Match[str]) -> str:
     return f" (kb/Work {rule})" if rule else ""
 
 
+_TOKEN = r"(?:kb/Work )?(?:PB\d{2,5}(?:[/-]\d{2,5})*|R\d+-\d+)"
+_RUN = _TOKEN + r"(?:(?: ?[,;/+·] ?| and | or )(?:and )?" + _TOKEN + r")*"
+#: a prose line's pointer to a note, in the three places a pointer sits: a whole parenthesis, the tail of a parenthesis or
+#: sentence clause after its separator, and the head of a parenthesis before its separator
+DOC_WHOLE = re.compile(r" ?[(\[]{1,3}(?:see |cf\. )?(?P<run>" + _RUN + r")[:.]?[)\]]{1,3}")
+DOC_TAIL = re.compile(r"[,;] ?(?:see |cf\. )?(?P<run>" + _RUN + r")(?=[:.,;)\]]|$)")
+DOC_HEAD = re.compile(r"(?<=\()(?P<run>" + _RUN + r")[,;:] (?=\S)")
+#: an owner decision's date: the decision stays, the date goes
+DOC_OWNER_DATE = re.compile(r"\b(owner(?: decision)?),? \d{4}-\d\d-\d\d\b")
+DOC_DATED_PARENTHESIS = re.compile(r" ?\((?:(?:owner|DEVLOG \d+),? ?)?\d{4}-\d\d-\d\d(?:[/–-]\d\d)*\)")
+
+
+def _doc_run(m: re.Match[str]) -> str:
+    """The run of ids of a pointer: only its rule notes stay (decision or adjudication), the lead of the match kept for them."""
+    rule = [f"PB{i}" for i in re.findall(r"PB(\d{2,5})", m.group("run")) if note_kind(f"PB{i}") in RULE_KINDS]
+    if not rule:
+        return ""
+    lead = m.group(0)[:m.start("run") - m.start(0)]
+    tail = m.group(0)[m.end("run") - m.start(0):]
+    return lead + "kb/Work " + ", ".join(dict.fromkeys(rule)) + tail
+
+
+def doc_pointers(line: str) -> str:
+    """THE PROSE PASS for a .md line: pointers to notes that are not rule notes, and dates of decisions, are removed."""
+    line = DOC_WHOLE.sub(_doc_run, line)
+    line = DOC_TAIL.sub(_doc_run, line)
+    line = DOC_HEAD.sub(_doc_run, line)
+    line = DOC_OWNER_DATE.sub(lambda m: m.group(1) + " decision" if m.group(1) == "owner" else m.group(1), line)
+    return DOC_DATED_PARENTHESIS.sub("", line)
+
+
 def strip(paths: list[str]) -> int:
-    """THE MECHANICAL PASS: remove every parenthetical pointer list from comment lines (`_pointer_list`). A file whose
-    result is not comment-only (`code_only` differs) is left as it was and named."""
+    """THE MECHANICAL PASS: remove every parenthetical pointer list from comment lines (`_pointer_list`); a .md file's
+    prose also takes `doc_pointers`. A file whose result is not comment-only (`code_only` differs) is left as it was and named."""
     changed = refused = 0
     for p in files(paths):
         if p.suffix not in STRIP_SUFFIXES:
@@ -297,6 +342,8 @@ def strip(paths: list[str]) -> int:
             continue
         lines = text.split("\n")
         new = [POINTER_LIST.sub(_pointer_list, l) if n in marks else l for n, l in enumerate(lines, 1)]
+        if p.suffix == ".md":
+            new = [doc_pointers(l) for l in new]
         for k in range(1, len(new)):   # a list that opened a line strands its sentence's punctuation: join it upward
             if new[k] != lines[k] and k in marks and (m := STRANDED.match(new[k])) and new[k - 1].strip():
                 new[k - 1] = new[k - 1].rstrip() + m.group("p")
@@ -311,7 +358,7 @@ def strip(paths: list[str]) -> int:
             continue
         out = "\n".join(new)
         try:
-            ok = code_only(p, text) == code_only(p, out)
+            ok = p.suffix == ".md" or code_only(p, text) == code_only(p, out)
         except SyntaxError:
             ok = False
         if not ok:
@@ -360,7 +407,7 @@ def added(base: str, rev: str, paths: list[str]) -> int:
     bad = checked = 0
     for name, lines in sorted(added_lines(base, rev, paths).items()):
         p = REPO / name
-        if p.suffix not in SUFFIXES or any(part in SKIPPED_PARTS for part in p.parts):
+        if p.suffix not in SUFFIXES or any(part in SKIPPED_PARTS for part in p.parts) or record(p):
             continue
         text = _git("show", f"{rev}:{name}").decode("utf-8", "replace")
         if GENERATED_MARK.search("\n".join(text.split("\n")[:5])) or p.name.endswith((".g.cs", ".Designer.cs")) \

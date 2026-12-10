@@ -63,7 +63,7 @@ derivation of its own. The derivation stands in for the row's own-edition WITNES
   names this edition), so for a chained row refusal 2 below reads **"its chain is not closed"**, under the same
   code `verdict-does-not-resolve`;
 - it is **never inherited**. A derivation on the rule a row carries into closes that rule at its own edition and
-  does not close the older row: the older rule is judged by its own edition's text (owner 2026-11-14: "2002 spec
+  does not close the older row: the older rule is judged by its own edition's text (owner decision: "2002 spec
   covers 2002 rules"), and an arm can be true at one edition only (Annex A.2 lists the 2023 text, and what this
   implementation reaches differs by `--std`). A target closed on a derivation is a pointer to where an argument may be
   found, as a target's cases are a pointer to candidate witnesses.
@@ -107,7 +107,7 @@ described:
 4. an `undefined-A.2` arm naming an item that **does not resolve to this row**;
 5. a **missing or unknown signature**: the `Signed` cell must be a key of the schema's `signatures` map, one
    key per dated decision that signed rows (`owner: 2026-09-03`, PB386 and the rows signed under it through
-   2026-09-25; `owner: 2026-10-08`, the PB1636 batch; `claude: 2026-11-12`, PB5373). A new batch signing adds its key
+   2026-09-25; `owner: 2026-10-08`, the PB1636 batch; `claude: 2026-11-12`, kb/Work PB5373). A new batch signing adds its key
    in the change that writes its rows, so the cell records WHEN its argument was read;
 6. a `derivation` field that is not the anchor **COMPUTED** from the row's own rule-id, or for which
    `docs/CONFORMANCE.md` §8 carries **no row**;
@@ -176,7 +176,7 @@ definitions; **Annex A** required-documented-behavior; **Annex E** edition delta
 rule = `(rule-id, §-anchor, subject, kind, edition-applicability, text)`. The complete rule set is the coverage
 **DENOMINATOR** — the thing the audits never enumerated. The standard also states rules OUTSIDE its numbered lists, as
 prose paragraphs and tables; the unit for those is the printed paragraph or table unit, decided in "Phase A, continued"
-of section 3 of this document (kb/Work PB479, decision PB5448).
+of section 3 of this document (decision PB5448).
 
 ## 3. The three phases
 
@@ -185,7 +185,7 @@ Extract EVERY normative rule from `specs/ISO_COBOL_2023.md` into a structured, m
 are numbered under "Syntax rules" / "General rules" headings per section, so extraction is tractable (parse by
 §-section). **Output:** `docs/rearchitecture/spec-rule-catalog.json` — one entry per rule:
 `{ id, section, subject, kind: SR|GR|format|concept|intrinsic|doc-behavior, editions, text }`.
-**THE RULE IS THE UNIT** (owner decision 2026-08-08, landed by kb/Work PB55): one entry per TOP-LEVEL numbered rule
+**THE RULE IS THE UNIT** (owner decision, landed by kb/Work PB55): one entry per TOP-LEVEL numbered rule
 of a rule block; every sub-item — lettered, or a numbered list nested under one, at any depth — is its parent rule's
 text, addressed by citation path (`9) c) 2.`), and verifying the rule means verifying every sub-item, in that one
 row. A block may also print SEVERAL lists at its own margin, each under its own prose lead-in (§2023:14.7.5, §2023:9.3.6):
@@ -203,7 +203,7 @@ or a leaf whose diagram the transcription lost (a loud `--check` failure: restor
 rendered page). `CatalogCoverageDriftTests.EveryFmtRow_CarriesADiagramOrAFormatLabel` holds the bar over the written
 catalog.
 
-### Phase A, continued — the rows of unnumbered text (kb/Work PB479, decision PB5448, 2026-11-12)
+### Phase A, continued — the rows of unnumbered text (decision PB5448, 2026-11-12)
 
 **What the numbered scan cannot see.** The extractor lifts a row from a numbered marker under a rule-block heading (or
 a clause the content-keyed manifest admits). The standard also states rules in three other places, and today none
@@ -213,7 +213,7 @@ kb/Work PB284):
 1. **a prose clause** with no rule block. §2023:14.5.1 defines the conditional statement ("Any statement with a
    conditional phrase that is not terminated by its explicit scope terminator is a conditional statement"), §2023:10.4,
    §2023:14.6.2.2 and §2023:8.4.2.1 ("The same name shall not be used both as the name of an external record") are
-   such clauses, and the 2023 carriers of fourteen 1985 rules the lineage holds UNDECIDED (kb/Work PB4995);
+   such clauses, and the 2023 carriers of fourteen 1985 rules the lineage holds UNDECIDED;
 2. **the margin of a rule block**: a lead-in before the first rule is DROPPED, and a paragraph after a rule is APPENDED
    to that rule's text. Appending is right when the page prints the paragraph at the rule's hanging indent (a
    continuation of the rule) and wrong when it prints it at the block's own margin: §2023:14.8.2.2's sentence "If either
@@ -316,7 +316,7 @@ they close nothing.
      text end ".)"). A candidate CONTINUES the unit before it when that unit does not end a sentence and the candidate
      opens in lowercase (`and`, `or`, `unless`, `where` ...; a capital opens a sentence, a continuation word's too:
      §2002:14.5.4's "Unless otherwise specified, item identification is done ..." after the list item "reference
-     modification" is a paragraph of its own, kb/Work PB5456): the 2023 text breaks 42 sentences across a plain
+     modification" is a paragraph of its own): the 2023 text breaks 42 sentences across a plain
      blank line this way, none across furniture, among them §2023:14.9.35.4's "... TO record-name-1" / "or" / "according to the rules ..." and the
      "'PICTURE N(length)'" / "where length is the length of the literal" pairs of §2023:13.15.3 and 13.16.3
      (`review/tails.py`, a lower bound). The 42 are the join's test population, kept as `--self-test` data. A candidate
@@ -336,8 +336,8 @@ they close nothing.
      An item starts at its own marker: after a blank line, or on the very next line when its number is the open list's
      next, since the 1985 PDF prints a list one item per line (§1985:IV.4.2.2.1.1, page 152) and its transcription keeps
      no blank line between them. A clause may print more than one list (§1985:IV.4.2.2.1.1 two, §1985:X.1.3.8 five):
-     a list starts where an item's number is not the last item's next, and point 2 numbers each (kb/Work PB5998).
-     A list is HELD (no unit) PER LIST, by its marker, never per clause (kb/Work PB6001): a content-keyed block
+     a list starts where an item's number is not the last item's next, and point 2 numbers each.
+     A list is HELD (no unit) PER LIST, by its marker, never per clause: a content-keyed block
      disposition holds the list its scan measured, which is the edition's rule ordinal (1985's `(n)`, ISO's `n)`/`n.`),
      and a later list of the same clause printed in another marker is units (§1985:IV.4.2.2.1.3, page 154: its `(n)`
      list is disposed `not-rules`, its "1. required words" list is `L2.1` to `L2.3`); a rule's own text holds every list
@@ -365,10 +365,10 @@ they close nothing.
      fourteen held 1985 records (step PB5454) name the Table 12 rows of their statements and §2023:14.5.1's paragraph
      rows as their 2023 targets. A table the transcription holds in HTML markup (the 1985 text holds sixteen) is read
      as a `|` table is, each `<tr>` a row and its first the header (`text_units.html_rows`: one table reading for both
-     markups; kb/Work PB6001, §1985:XIII.3.10.7 and 3.10.9). A caption printed right BELOW a table that had none above
+     markups, §1985:XIII.3.10.7 and 3.10.9). A caption printed right BELOW a table that had none above
      numbers it, as the 1985 text captions its tables ("Table 2: Page Heading Group Presentation Rules Table"), unless
      another table of the clause has that number; a table under another header after it is not its continuation.
-     **What the printed page shows shapes the units** (kb/Work PB5456, the 2002 holds, each read on the rendered page),
+     **What the printed page shows shapes the units** (the 2002 holds, each read on the rendered page),
      each through one mechanism of `text_units`: a table number is `citation.TABLE_NUMBER` (`Table 7`, an annex's
      `Table A.1`), the one grammar the caption, a row's table reference and cite.py's `Table <t>` designator read; a
      figure's caption (`figure_caption`) is no paragraph; a header's second row (`second_header`: the first row's first
@@ -391,10 +391,10 @@ they close nothing.
    `<kind>-<clause>-C`; a 1985 table, unnumbered, takes its position in its paragraph for `t`. A table printed across
    pages is one table: each page's part repeats the header (and 2002's and 1985's the caption, "(continued)"), and a
    part whose number and header are a table's already read continues it, so `r` counts the body rows of the WHOLE
-   table and never restarts on a page (§1989:A.2.4's Table 1 runs to `T1.42` over three pages; kb/Work PB5998). A
+   table and never restarts on a page (§1989:A.2.4's Table 1 runs to `T1.42` over three pages). A
    numbered item of a prose clause is `<kind>-<clause>-<n>` (point 1) when it is in the clause's first numbered list,
    and `<kind>-<clause>-L<m>.<n>` in its m-th list (m > 1), the form a rule block's later list already takes
-   (`1985-SR-X.1.3.8-L3.2` is the second item of that clause's third list; kb/Work PB5998, an addendum to decision
+   (`1985-SR-X.1.3.8-L3.2` is the second item of that clause's third list, an addendum to decision
    PB5448), so a second list never re-mints the first's ids. None of `-p`, `-T`, `-C` can collide with `-<n>` or
    `-L<m>.<n>`, and a prose clause has no numbered rule for an item's `-<n>` or `-L<m>.<n>` to collide with. Two units
    of one clause never share a label: the segmentation refuses such a clause rather than mint one id twice. The kind is SR or GR by §2023:5.3.2 and
@@ -439,13 +439,13 @@ they close nothing.
        not by clause ("(See page VI-13, The SPECIAL-NAMES Paragraph.)", one or more pages joined by "and" or ";",
        "is specified on page ..."); such a target is the page's own locator (`§1985:p.VI-13`) and resolves only when
        that page's text prints the title the pointer gives, so a pointer with no title or one that names what its
-       page does not print fails (kb/Work PB5998, `text_units.pointer_targets`);
+       page does not print fails (`text_units.pointer_targets`);
      - `data`: the unit holds no sentence (list or table lines of literal values: characters, code points, names)
        and a row's text names its locator, so the row whose obligation consumes it carries it; data no row names is a
        row itself (`-T<t>` or `-C`);
      - `informative` (kb/Work PB6840): the unit opens with the standard's informative marker, NOTE or EXAMPLE. A NOTE
        stays inside the unit it follows, so this class takes only a NOTE that is a unit of its own (one printed after a
-       table, kb/Work PB6831). A NOTE that states a requirement is a row like any other: the class keeps every guard
+       table). A NOTE that states a requirement is a row like any other: the class keeps every guard
        below except the verbal form 'may', which in a NOTE says what can happen ("the actual color ... may be
        affected by", §2002:9.2.7), never a permission.
      An overview a numbered rule states again is `restates`, never `not-a-rule`.
@@ -457,7 +457,7 @@ they close nothing.
      record that is not UPHELD, and a record whose digest is not the unit's; and it holds, per class, that the number
      of `not-a-rule` dispositions equals the number of UPHELD records keyed to them. A record is keyed to its unit by
      the unit's KEY (its clause, its digest, its order; `text_units.keyed_to`), never by the unit's label, which a
-     repair before it in the clause moves while its words and its record stand (kb/Work PB6001). The same question one level up,
+     repair before it in the clause moves while its words and its record stand. The same question one level up,
      the manifests' existing block disposition `not-rules` (a whole numbered list kept out of the denominator with a
      free-text reason: 4 in 2023, 37 in 1985), takes the same record: its entries are refuted in steps PB5450 (2023)
      and PB5452 (1985), and the audit refuses one without it.
@@ -501,7 +501,7 @@ they close nothing.
    Text Word's is cited `GRL4.3` by hand); an item no list prints is `no-item`; a loose spelling (`item (3) c)`, `items 9
    and 10`) is `designator-not-canonical`, as is a number glued straight after a letter (`SR12a2`, canonical
    `SR12a.2`). **The canonicalizer** (`scripts/spec/citation_rewrite.py`, run as `audit_code_citations.py --canonicalize
-   <prefix>...`, kb/Work PB6035) rewrites a designator with one canonical form and is safe on the text a program prints:
+   <prefix>...`) rewrites a designator with one canonical form and is safe on the text a program prints:
    it counts the parentheses around the citation (a label's `)` that also closes the message's `(` is kept), over a C#
    string's whole concatenation of literals; it refuses a designator an interpolation hole, a format item or a
    concatenation may complete, and one whose parentheses it cannot count; and a C# string under `src/` (message text)
@@ -509,7 +509,7 @@ they close nothing.
    refused where a quoted fragment means two things. Every designator it leaves is a refusal with its reason, and
    `--write-baseline` writes that reason on its entry of RESOLVE's baseline. **The extent of
    a row is read from the units the catalog's own mint segments** (`extract_rule_catalog.units_by_locator`, read by
-   `cite.rule_book`; kb/Work PB6014): a row minted from a unit holds exactly its unit's lines (`text_units.Unit.lines`),
+   `cite.rule_book`): a row minted from a unit holds exactly its unit's lines (`text_units.Unit.lines`),
    and a numbered rule holds the lines from its number to the next row's less every line a unit of the clause holds. An
    extent that ran on to the next row's anchor swallowed every later unit with no row, so `§1985:IV.4.2.2.1.3` "There
    are three types of reserved words", unit p3 (`not-a-rule`), answered "it lies in p1". A quotation cited to a unit
@@ -518,7 +518,7 @@ they close nothing.
    no pending unit. In a clause with a pending unit a quotation in no row's text
    answers `OK §<clause> (unnumbered prose, pending)` and never names the rule above it: that is kb/Work PB222's
    repair. A numbered prose item with no row is named by its `item <n>` designator (above), and a quotation of it in a
-   clause citation answers "it lies in item <n>". **`Table <t>` is held to the printed caption** (kb/Work PB6015): the caption is the
+   clause citation answers "it lies in item <n>". **`Table <t>` is held to the printed caption**: the caption is the
    line the segmentation reads as one (`text_units.caption_number`: a short title, a level-2 box `║` stripped, never
    a sentence that names the table), and it captions the table right above it when that table has no caption of its
    own (the 1985 style), else the table right below it; "Table 2 shown below points to ..." is no part of Table 2. A glued paragraph stays inside its rule's extent until the 2023 mint carves it (point 7), so the "it lies in
@@ -559,7 +559,7 @@ they close nothing.
    mechanism; the three 1985 rows of its 1985 half exist in the catalog today, and the one of them with no store
    record, `1985-SR-X.4.6.3-2`, is recorded by step PB5454 among the fourteen held records. kb/Work PB5319 (general
    format rows: a bold `Format n` label uncounted, text cut at 4,000 characters) is not this mechanism, since a general
-   format is already a row; it shares only the regeneration, so it lands in the 2023 mint (PB5451) and the FMT digests
+   format is already a row; it shares only the regeneration, so it lands in the 2023 mint and the FMT digests
    move once. Seven FMT rows' digests move (`FMT-14.9.39.2`'s text is exactly 4,000 characters today), and about 42
    1985 change records name six of them (`FMT-10.6.1` 12, `FMT-12.4.5.1` 17, `FMT-12.3.7.2` 3, `FMT-14.9.12.2` 3,
    `FMT-14.9.28.2` 4, `FMT-14.9.39.2` 3); PB5451 re-stamps their `next.digests`, sending to adjudication each whose
@@ -591,7 +591,7 @@ stratified sample of the tables by kind:
 
 Steps 6 and 8 need only step 1, step 7 needs steps 3 and 6, and steps 4 and 5 need only step 3.
 
-**Step 1 as built (kb/Work PB5449, its first landing).** `scripts/spec/text_units.py` is the one segmentation of point 1
+**Step 1 as built (its first landing).** `scripts/spec/text_units.py` is the one segmentation of point 1
 (its cases: `scripts/selftests/spec/text_units/`, the 42 joins as `scripts/spec/data/paragraph-joins-2023.json`), with the
 key, the dispositions' regeneration and THE DISPOSITIONS AUDIT of point 3: a unit with no entry, an entry no unit has, a
 moved unit, a kind the clause does not take, a `restates` naming no existing rule, a `not-a-rule` failing its class test
@@ -620,7 +620,7 @@ held editions' change records (`next.to` and `next.digests` renamed for a move, 
 split, but only for a record decided against the parent's old text: one already stale, or whose `reason` quotes eight
 consecutive words of carved text, is left STALE for adjudication). The writer copies each applied batch that holds a
 move or a split to the edition's tracked moves (`rule_moves.MOVES_DIR`, `docs/rearchitecture/spec-moves-<year>/<the
-batch file's name>`, its moves and splits alone) in the same operation (`rule_moves.tracked_copies`, kb/Work PB6002,
+batch file's name>`, its moves and splits alone) in the same operation (`rule_moves.tracked_copies`,
 PB6020): the WITNESS LOSS audit reads a split there to tell a parent a split withdrew from a hand edit
 (`audit_witness_loss.recorded_splits`), and each move names the read records (section 10.6) that read its OLD id when it
 was applied (`reads`). A read record is sealed by its digests, so it is never re-keyed: `lineage_reads.load` reads those
@@ -628,7 +628,7 @@ slices' reads of the old id under the new one (`rule_moves.recorded_moves`, each
 renaming), and a slice imported after the move means by the old id whatever rule holds it then. A read that, after
 every recorded move, still names an id the catalog does not hold (a relabel applied with no recorded move) is refused by
 the gate's LINEAGE READS audit and by `audit_batch.py import-reads` before it writes (`lineage_reads.unknown_rule_errors`,
-the one test; kb/Work PB6022). A copy whose file holds
+the one test). A copy whose file holds
 another batch is refused before anything is written. A
 regeneration that relabels a decided row unit writes the move batch itself (`text_units.moves`,
 `TestResults/rule-moves/<year>.json`) and prints the command; until it is applied the view refuses the moved records.
@@ -646,7 +646,7 @@ takes it as a reader, not a parameter: `READERS`), a decided level-0 paragraph l
 rows minted from decided units (PB5452's mint), a prose clause's `item <n>` designator (point 5; built 2026-11-21,
 kb/Work PB5449 item 4), a 1985 unit's `box`, and a 2002 unit's `candidate` (point 6).
 
-**Step 1, corrected (kb/Work PB5998, found by PB5452's pilot).** Three defects of the first two landings, fixed in the
+**Step 1, corrected (found by PB5452's pilot).** Three defects of the first two landings, fixed in the
 one segmentation and the one class test: a numbered item started only after a blank line, so the 1985 lists printed
 one item per line were each ONE unit (all 15 item units of 1985) and two lists of a clause took the same labels; a
 table printed across pages restarted its row numbers on each page (§1989:A.2.4's Table 1; §2002:14.4 Table 13,
@@ -688,7 +688,7 @@ continuing its rule (`margin-readings-2002.json`). The 2002 pending units went f
 byte-identical, 2023 and 1985 byte-identical. 2023's reader is built (445 paragraphs after a rule); what 2023 still
 owes is the 2023 PDF's measurement, its readings and `margins_measured`.
 
-**The carve, every edition's (kb/Work PB5456).** A DECIDED margin paragraph (a level-0 unit whose disposition is not
+**The carve, every edition's.** A DECIDED margin paragraph (a level-0 unit whose disposition is not
 `pending`: a row of its own, or `restates`, or `not-a-rule`) leaves the text of the rule it follows, so its words are
 counted once. Which lines leave is ONE function, `text_units.carved_lines(units, margin, blocks, span)`: the decided
 margin units' lines, each read on the span its edition's reader gives (`span`). The 1985 reader passes its `_spans`
@@ -697,11 +697,11 @@ margin units' lines, each read on the span its edition's reader gives (`span`). 
 them is no unit text and stays) and rewrites the text of each numbered rule that held them from the lines the rule scan
 kept for it (`extract`'s `row_lines`, one `rule_text` for both). The row ids do not move and the units are read before
 the carve, so the carve changes only the parent rules' `text`. The same code carves 2002 now and 2023 once its
-paragraphs after a rule are measured (PB5451's mint builds nothing more). Since the 2002 mint (kb/Work PB5456) the 2002
+paragraphs after a rule are measured (PB5451's mint builds nothing more). Since the 2002 mint the 2002
 margin paragraphs are decided: §2002:8.8.1.3.1.3 p2 has left `2002-GR-8.8.1.3.1.3-3` and is the row
 `2002-GR-8.8.1.3.1.3-p2`.
 
-**Step 6 as built (kb/Work PB5452, the 1985 mint).** The campaign's records enter the manifest through ONE importer,
+**Step 6 as built (the 1985 mint).** The campaign's records enter the manifest through ONE importer,
 `scripts/spec/import_dispositions.py` (later slices win, an OVERTURNED refuter's correction wins, a `restates` chain
 resolves, and a key no unit has, a unit no record disposes, or a `restates`/`not-a-rule` with no UPHELD record of its own
 slice is refused); the refuter records are committed beside the manifest, `docs/rearchitecture/spec-dispositions-<edition>/`.
@@ -709,13 +709,13 @@ The importer reads every edition through one call, `extract_rule_catalog.manifes
 as the edition's manifest keys a clause (1985's `§1985:IV.1` from `units_1985`; an ISO edition's bare `6.2.4` from
 `units_by_locator`), the row id a unit takes, and the content-keyed scan's block digests, THE BLOCK KEY, every
 edition's (an ISO edition's `unharvested_rule_blocks` digests a clause's whole body, page furniture removed, as 1985's
-scan does; kb/Work PB5456). A block is decided by ONE writer, `import_dispositions.dispose_blocks`, for every edition: a
+scan does). A block is decided by ONE writer, `import_dispositions.dispose_blocks`, for every edition: a
 slice's reader records of its blocks (`<slice>-blocks.json`: `rules` with a `kind` the extraction types its rows by, one
 kind or an `items` map naming every item, `not-rules`, or `units`) are refuted in the slice's refuter file (`unit` = the
 clause) and corrected as a unit's are, a `not-rules` stands only on an UPHELD record, and every block a record decides
 takes the block key and `refuted`; `--blocks <slice>` is a slice of refuter records of the declared blocks alone (1985's
 85b-01). Since a unit with no record and no decided entry is refused, an ISO edition,
-whose regeneration makes a decided unit a row at once, imports its whole campaign in its one mint landing (kb/Work PB5456).
+whose regeneration makes a decided unit a row at once, imports its whole campaign in its one mint landing.
 The 1985 reader then mints: a decided margin paragraph's own lines leave its rule's text (`rule_catalog_1985.carved_lines`,
 `parse(carved=...)`; a display among or after them, a `<pre>` figure, code or a format band, stays in the rule), and every
 unit disposed a row kind is a row (`rule_catalog_1985.mint`) placed among its clause's rows in text order, with `shape`, `box` read on its printed lines, `level`, `definitional` and, on
@@ -732,7 +732,7 @@ the 1985 catalog's outside block). The parents the carve shrank are split throug
 their pieces checked wherever they lie in the old text (`rule_moves.carved_from`). Counts: kb/Work PB5452's
 `2026-11-21-mint.md`.
 
-**Step 6 for 2002 (kb/Work PB5456, the 2002 mint).** The ISO extraction (`extract_rule_catalog.extract`) mints every unit
+**Step 6 for 2002 (the 2002 mint).** The ISO extraction (`extract_rule_catalog.extract`) mints every unit
 disposed a row kind as a row after its clause's numbered rules, so `cite.rule_book` places a unit's row by its unit
 (`units_by_locator`), never by a text search in catalog order; a numbered rule is anchored by its number as before. A
 unit's row is cited by its unit designator (`§2002:8.8.4.1.5.2 p1`, `§2002:7 Table 2 row 1`) and an item's row by its
@@ -799,8 +799,8 @@ candidate verdicts are agent-surfaced ⇒ **re-verified** before they are truste
 ## 4. The traceability inventory (SSOT) — schema
 
 **An edition's inventory is a VIEW: its catalog's rules joined with its store's adjudications, each rule's state
-computed** (owner 2026-11-08: "We must eliminate redundant code and data. The new implementation should be as if we
-originally architected it"; kb/Work PB4992). Each fact has one home:
+computed** (owner decision: "We must eliminate redundant code and data. The new implementation should be as if we
+originally architected it"). Each fact has one home:
 
 | fact | its one home |
 |---|---|
@@ -811,12 +811,12 @@ originally architected it"; kb/Work PB4992). Each fact has one home:
 | the edition band of a rule | derived from the lineage (§10.2); the store keeps only what no held text decides yet |
 
 **The store.** One JSON file per adjudicated rule, `tests/version-matrix/inventory/<rule-id>.json` for 2023 and
-`tests/version-matrix/inventory-<edition>/<rule-id>.json` for an older edition (kb/Work PB4148, PB4991), written only
+`tests/version-matrix/inventory-<edition>/<rule-id>.json` for an older edition (kb/Work PB4991), written only
 through `scripts/spec/record_verdicts.py` (§8). A rule nobody has adjudicated has no file: the catalog is the
 denominator, and an unadjudicated rule is a GAP by the view. It sits beside `constructs/` and the rest of the
 machine-read test data rather than under `docs/`, because its reader is the battery, not a person. **Why a file per
 row:** the merge queue merges with plain git, so two pull requests that each add a row beside the same neighbour of one
-catalogue file conflict there, and the one 4,214-row file was the second cause of landing holds (PB4148). Two landings that close
+catalogue file conflict there, and the one 4,214-row file was the second cause of landing holds. Two landings that close
 different rows touch different files and merge with git's plain merge; a conflict means two branches changed the SAME
 row. A file is named by its rule id, nothing else lives in the directory, and two names differing only in case are
 refused (`RegistryShapeDriftTests`).
@@ -849,7 +849,7 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 | `code-location` | the traceability link: `path` or `path#Symbol` (see the correction below), or `""` if not located |
 | `test-ref` | the spec-derived test covering it, in a form that RESOLVES on disk (§8), or `""` |
 | `derivation` | §1.1's signed alternative to `test-ref`, for a rule with no observable obligation: the register anchor `docs/CONFORMANCE.md#DRV-<rule-id>`, **COMPUTED from the row's own rule-id**, or `""` |
-| `editions` | (2023 only) the band within the editions no held text decides yet: a run from the introducing edition through 2023 among 2002 and 2014. Whether the rule exists at 85 is the lineage's (§10.2): the `85` token leaves this field when the 1985 change records are complete and a check finds the stored and the derived 85 agree (kb/Work PB4996) |
+| `editions` | (2023 only) the band within the editions no held text decides yet: a run from the introducing edition through 2023 among 2002 and 2014. Whether the rule exists at 85 is the lineage's (§10.2): the `85` token leaves this field when the 1985 change records are complete and a check finds the stored and the derived 85 agree |
 | `next` | (an older edition only) the change record against the next held edition (§10.2) |
 | `notes` | the fix-queue item id for a DIVERGES; the owner decision for a non-support |
 
@@ -897,7 +897,7 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 > | ground | §7 row | anchor | how it closes |
 > |---|---|---|---|
 > | the conditioning facility is not implemented, so A.1's preamble **withdraws** the item ("the item is not required if the optional or processor-dependent feature is not implemented") | must **not** exist | not owed | its module's **witness** alone (items 84, 85, 173, 86) |
-> | the element is **optional and not provided** — `kb/Work/PB280` Q1, owner, 2026-09-02 | **exists**: stating the non-provision *is* the determination | owed, like CONFORMS | anchor + a site + a witness (items 127, 206) |
+> | the element is **optional and not provided** — `kb/Work/PB280` Q1, owner decision | **exists**: stating the non-provision *is* the determination | owed, like CONFORMS | anchor + a site + a witness (items 127, 206) |
 >
 > `kinds.DOC.anchor-exempt-verdicts` therefore names the verdicts that **may** be exempt, and one predicate per
 > language (`Schema.anchor_obliged` / `AnchorObliged`) asks the register, over one parser per language
@@ -905,7 +905,7 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 > same test — the DNS selectors' rows *minus the ones §7 documents* (`unreachable_items`, emitted as `--json`'s
 > `unreachable`) — so the writer, the drift gate, the register gate and the REMAINING counter answer alike.
 > ⛔ The first half was found only by landing the A.1 lane and the derived-verdict lane onto one tree
-> (2026-09-02): the A.1 lane wrote the anchor rule where every DOC row was a determination, the derived lane then
+>: the A.1 lane wrote the anchor rule where every DOC row was a determination, the derived lane then
 > stamped four DOC rows `DOCUMENTED-NON-SUPPORT`, and the writer refused the whole batch. ⛔ The second half was
 > wrong from the moment PB280 Q1 was answered, and silently: keyed on the verdict, items 127 and 206 would have
 > been excused their own determination, `check_pins` would have stopped holding their witness in agreement with
@@ -928,7 +928,7 @@ worktree` pinned at a commit and writes verdict batch files; the fix lane edits 
 
 ### 5.1 The lanes, ordered by rows closed per token
 
-| lane | rows (2026-09-01) | unit of work | what closes a row |
+| lane | rows | unit of work | what closes a row |
 |---|---|---|---|
 | **Golden** | CONFORMS rows with an empty `test-ref` (139) + DOCUMENTED-NON-SUPPORT rows without a witness (18) | one writer agent per subject family (~10–14 rows), one refuter per file checking ONLY that each expected value is derivable from the cited rule text | a spec-derived golden (or witness) registered in the manifest; no compiler change |
 | **Derived verdict** | rules made unreachable by an A.4 module the owner has declared *Not claimed* (`CONFORMANCE.md` §5) | one `derived-verdicts` selector per module in `inventory-schema.json` (DATA — the PB198 mechanism) + one witness negative test per module | the selector + the witness; the drift test holds the population |
@@ -1041,11 +1041,11 @@ A record sets only the adjudicated fields (plus the two retirement control field
  "editions": "85,2002,2014,2023", "notes": ""}
 ```
 
-**Witnesses MERGE; statements are restated (kb/Work PB959).** `code-location` and `test-ref` are sets of
+**Witnesses MERGE; statements are restated.** `code-location` and `test-ref` are sets of
 witnesses (`inventory_schema.WITNESS_FIELDS`): the writer UNIONS a record's values with the row's, so a record that
 names one new test adds it and a record that omits the field keeps what the row had. `verdict`, `editions`,
 `notes` and `derivation` are single statements (`inventory_schema.STATEMENT_FIELDS`): a record that names one
-restates it and a record that omits one leaves it as the row has it (kb/Work PB3795, PB3375; until then an omitted
+restates it and a record that omits one leaves it as the row has it (until then an omitted
 `notes` was written as empty and four landings erased 25 rows' forensic prose with every gate green). A statement
 never goes from saying something to saying nothing (`inventory_schema.statement_losses`, asked by the writer and by
 the auditor: writing a field empty over a non-empty one is refused, and the `derivation` of a row that can no longer
@@ -1074,13 +1074,13 @@ from non-empty to empty; `--history` replays the file's git history under the me
 emits the batch owing back what the old overwrite silently removed (witness-only records for the witnesses, full
 records restating the row's own verdict for the erased `notes`).
 
-**A symbol must be in the code, and the prose is read too (kb/Work PB762).** One predicate,
+**A symbol must be in the code, and the prose is read too.** One predicate,
 `SpecTraceabilityInventoryDriftTests.SymbolResolves`, decides whether a `#Symbol` still exists, for a `code-location`
 and for a `path#Symbol` spelling in a row's `notes`: the symbol must be in the file's CODE (a C# file's tokens, so a
 comment, a doc comment and a disabled region do not count but a string literal does; a grammar file's text without its
 comments; any other file's whole text), and in a C# file a dotted symbol is a qualified name, so the member must be
 DECLARED in that type of the file (a Roslyn walk of its declarations; a member of another type of the same file does not
-resolve it, kb/Work PB3278) while a simple name need only be used in the code. The old whole-body word search let `FileRegistry.cs#ReadLockGovern` resolve on three
+resolve it) while a simple name need only be used in the code. The old whole-body word search let `FileRegistry.cs#ReadLockGovern` resolve on three
 CONFORMS rows for as long as a comment narrated the method's removal, and left `notes`, the field a reader opens to
 learn why a row has its verdict, unread: a rename re-pointed the field the gate checks and five rows then
 contradicted themselves, a dated erratum stapled beneath prose that still described the dead method. The prose is
@@ -1090,7 +1090,7 @@ the record and the row (`inventory_schema.retired_symbols_left_in_prose`): once 
 appear in the prose unless the row still cites it at another file, so the history of the change goes in the
 retirement's reason and the prose describes the code as it is. What no resolver can read is a BARE identifier in old
 prose: it also narrates history and the standard's own words, so a stale bare name is caught only at the next
-retirement, and the rows that predate the rule are a measured residue (kb/Work PB762).
+retirement, and the rows that predate the rule are a measured residue.
 
 **The five parts, and why each is where it is.**
 
@@ -1098,8 +1098,8 @@ retirement, and the rows that predate the rule are a measured residue (kb/Work P
 |---|---|---|
 | the rules, as DATA | `tests/version-matrix/inventory-schema.json` | the verdict vocabulary, each verdict's `resolves` flag and required evidence, the legal editions, the `code-location` pattern, the `test-ref` forms, and **`kinds`** — the PER-KIND evidence rules (§4) |
 | the Python loader | `scripts/spec/inventory_schema.py` | parsing that schema, deriving `state`, and the ATOMIC inventory write |
-| the writer | `scripts/spec/record_verdicts.py` | validating a batch's SHAPE and merging it all-or-nothing — witnesses by union (PB959) |
-| the witness-count gate | `scripts/spec/audit_witness_loss.py` | that no row LOSES a witness without a retirement or a re-site (PB959) |
+| the writer | `scripts/spec/record_verdicts.py` | validating a batch's SHAPE and merging it all-or-nothing — witnesses by union |
+| the witness-count gate | `scripts/spec/audit_witness_loss.py` | that no row LOSES a witness without a retirement or a re-site |
 | the battery gate | `tests/WiseOwl.Cobol.Tests.RepoDrift/SpecTraceabilityInventoryDriftTests.cs` | REFERENTIAL integrity, continuously |
 | the register audit | `scripts/spec/audit_annex_a1.py`, a gate audit (ANNEX A.1 REGISTER) | that `docs/CONFORMANCE.md` §7 is internally sound and agrees with the inventory |
 
@@ -1232,7 +1232,7 @@ non-conformance as if the owner had licensed it.
    selector altogether when owner decision Q30 / `kb/Work/PB592` found the element IS provided, closing CONFORMS
    on `conformance:cases/A.1-Implementor-defined-language-element-list/pb592_binary_usage_range_bounds`).
 
-**The printed FORMAT band is a catalog field, and a selector arm reads it** (kb/Work PB284). The standard scopes a
+**The printed FORMAT band is a catalog field, and a selector arm reads it**. The standard scopes a
 rule three ways — by clause, by words, and by the group label printed above it ("FORMAT 2", "SEQUENTIAL FILES",
 "ALL FORMATS"). `extract_rule_catalog.py` carries the third as `band` (the label as printed) and `band-formats` (the
 format numbers it names) on every SR/GR row printed under one, and no longer lets the label leak into the text
@@ -1243,7 +1243,7 @@ band at all and SR-14.9.1.3-5 is scoped by the names `identifier-3` / `identifie
 other. The eight rows this reached (five in `validate-only`, three in `screen-handling-only`) are the ones
 the old `$format-band-residue` block recorded as unreachable.
 
-**Prose concept clauses are rows too** (kb/Work PB284 part 3, PB479). A clause whose rules are running prose with no
+**Prose concept clauses are rows too** (kb/Work PB284 part 3). A clause whose rules are running prose with no
 numbered marker (§2023:9.1.16 record locking, §2023:9.1.17, §2023:9.1.18.x commit and rollback) was invisible to the numbered scan
 and to every completeness guard. The manifest's `paragraph-blocks` key admits such a clause, with its rule kind and
 the reason, and the extractor emits one row per normative paragraph (`GR-9.1.16-p1`, field `shape: paragraph`).
@@ -1262,7 +1262,7 @@ file's space — an anchored file being cited bare included.
 
 **And the register audit runs every build.** `audit_annex_a1.py --check --json` was wired into nothing until
 2026-09-02 — not `battery.sh`, not the CI workflow, not `build-local.*` — so the A.1 register's own correctness
-was enforced when a human remembered. it is now a gate audit (`audit_annex_a1.py --check`, kb/Work PB4453), run in every lane, following
+was enforced when a human remembered. it is now a gate audit (`audit_annex_a1.py --check`), run in every lane, following
 the precedent of a Unit class that shells a Python gate, which puts it in the per-commit wave-local
 gate, battery phase 1 and both CI unit jobs at once. It asserts its POPULATION (a run that filed nothing is not a
 pass), that every §7 row is filed under the item A.1 names, that no `DOC-A.1-<n>` token occurs outside a row key,
@@ -1302,7 +1302,7 @@ row, cross-checked against a register PARSED by one reader per language.
   design spends its whole length avoiding, and re-parsing 66 items per row would put a 1.3 MB read on the path
   `EveryRuleState_AgreesWithThePythonView` walks 4,311 times. `extract_annex_a2.py --check` regenerates and diffs, so
   the artifact cannot go stale silently; `AnnexA2UndefinedListDriftTests` runs it every build, the
-  gate-audit precedent of `audit_annex_a1.py` (kb/Work PB4453).
+  gate-audit precedent of `audit_annex_a1.py`.
 - **Adding an A.2-arm row costs one register row.** The item→rule-id resolution is mechanical, so the next rule
   the standard declares undefined needs no edit to any list — only the determination and its `A.2 item <n>`.
 - **⛔ §7's `DOC-A.1-<n>` token invariant had to learn the second register.** `audit_annex_a1.py` asserts the
@@ -1330,7 +1330,7 @@ dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter "FullyQualifiedName~SpecTrac
 `phase_b_batch.py` excludes rules that already carry a verdict, so a re-run after a partial batch is safe.
 
 **Every input file also carries a DOSSIER — the discovery, pre-computed, so the agent VERIFIES instead of
-SEARCHING.** Batch 8 (2026-09-01) cost 574M cache-read tokens over 39 agents for 224 rows, and most of each
+SEARCHING.** Batch 8 cost 574M cache-read tokens over 39 agents for 224 rows, and most of each
 agent's ~120 turns went on the same three greps — where is the grammar rule, where is the binder and emitter,
 where are the tests — a search with one answer per subject that was being bought once per agent. The dossier
 computes it once per subject and pastes it into each of that subject's part files: the ANTLR rules (matched on
@@ -1400,14 +1400,14 @@ So: **an all-CONFORMS report is a red flag, not a good result**, and that senten
 - **Cluster before triaging.** The finding count is not the defect count: batch 1's 42 open rows were three root
   causes for 31 of them; batch 2's 41 were 34 of a single one.
 
-## 10. THE EDITION PARAMETER — the 1985 audit (kb/Work PB4886)
+## 10. THE EDITION PARAMETER — the 1985 audit
 
 `--std=1985` is audited against ANSI X3.23-1985 itself (`specs/ANSI_COBOL_1985.md`, with Amendments 1 and 2), not against
 the reconstructed `VERSION_CHANGE_REFERENCE.md` and the NIST CCVS85 suite alone. **It is this audit with an edition
 parameter, not a second audit:** the same three phases (§3), the same definition of done (§1), the same inventory store (one directory per edition, §10.2) and
 its one recording path (§4, §8), and the same rule that an omitted rule is silent false confidence (§7). Only the reader of
 the standard's structure, the row key and the change record between adjacent editions are per edition, and each is below. The 2002
-edition (kb/Work PB4813) is ISO-structured, so it shares 2023's reader: its catalog and its inventory exist (§10.4,
+edition is ISO-structured, so it shares 2023's reader: its catalog and its inventory exist (§10.4,
 kb/Work PB5256), its change records do not yet.
 
 ### 10.1 The 1985 rule catalog and its key
@@ -1424,19 +1424,19 @@ kb/Work PB5256), its change records do not yet.
   column-0 `(n)`, and its lettered `a.` items and their `1)` items are its text (THE RULE IS THE UNIT, §3). A General
   Format paragraph is an FMT row. The page-break furniture (the folio, the page's running header) is never rule text.
 - **The row key** is `<year>-<kind>-<locator>-<n>` (`1985-SR-VI.5.7.3-1`; a list restarted inside a block `-L<k>.<n>`, an
-  FMT row `1985-FMT-VI.5.8.2`), with its citation (`§1985:VI.5.7.3 SR1`). A CITATION NAMES ONE RULE (kb/Work PB4969): a rule of a
+  FMT row `1985-FMT-VI.5.8.2`), with its citation (`§1985:VI.5.7.3 SR1`). A CITATION NAMES ONE RULE: a rule of a
   restarted list is cited by its list, `GRL2.1` for the id's `-L2.1` (`citation.rule_designator`, the one writer; the format's
   `SUBLIST_RULE`), so `§1985:IV.4.2.2.2.3 GR1` is the first list's rule 1 alone, and the extractor's `--check` fails on two
   rows that share a citation.
   The 2023 catalog carries no `citation` field. The year prefix names the edition (or amendment) the
   rule is from, in the 1985 store (§10.2).
-- **The conformance requirements are the FRAME, not rows** (kb/Work PB4968). Paragraph 1.5 of Section I (§1985:I.1.5: what a
+- **The conformance requirements are the FRAME, not rows**. Paragraph 1.5 of Section I (§1985:I.1.5: what a
   conforming implementation must support, the subsets, the optional modules, the obsolete elements of §1985:I.1.5.2.3) is
   unnumbered prose, and the 2023 audit treats its conformance clause the same way: §2023:4.2 enters the definition of DONE
   (§1) and docs/CONFORMANCE.md by direct citation, and only its numbered lists (§2023:4.2.10) are catalog rows. So the 1985
   conformance statement (kb/Work PB4885) cites §1985:I.1.5 and its sub-paragraphs directly as its frame, each requirement
   answered in docs/CONFORMANCE.md, and the catalog gains no row.
-- **Unnumbered text has rows here too** (kb/Work PB479, decision PB5448; "Phase A, continued" of section 3 of this
+- **Unnumbered text has rows here too** (decision PB5448; "Phase A, continued" of section 3 of this
   document). A 1985 margin paragraph or table row that its disposition admits is `<year>-<kind>-<locator>-p<n>` or
   `-T<t>.<r>`, cited `§1985:<locator> p<n>`; the measured 1985 pool is 238 deontic sentences (186 paragraphs, 135
   clauses) and 1,296 indicative ones in no row, of which a paragraph sample makes about 350 rows (95 %: 195 to 500),
@@ -1456,7 +1456,7 @@ kb/Work PB5256), its change records do not yet.
   tables of changes, a row per change keyed by the printed page it begins on and a paragraph and rule, and a change that
   names a rule, or a general format the catalog holds as an FMT row (`rule_catalog_1985.record_format_change`), records
   its amendment there. The base text is read AS AMENDED: both amendments are applied in place in
-  `specs/ANSI_COBOL_1985.md` (owner 2026-11-09, kb/Work PB5045), so a rule an amendment adds or rewrites is read from
+  `specs/ANSI_COBOL_1985.md` (owner decision), so a rule an amendment adds or rewrites is read from
   the body where the amendment puts it, with the number the amended text gives it, and its row is the base text's
   (`§1985:<locator> <rule>`); the change row records `amended_by` on it and adds no row of its own (§10.2, "One
   home for an amended rule").
@@ -1470,7 +1470,7 @@ kb/Work PB5256), its change records do not yet.
   kinds (§1985:IV.3) are outside the denominator, as §2023:5.3 is. **The kind table is ONE**: `extract_rule_catalog.KINDS`
   types both editions' headings, its "Editing Rules" (GR) and "Precedence Rules" (SR) included, the same PICTURE rules
   §2023:5.3.3 and §2023:5.3.2 type, and `extract_rule_catalog.RULE_SHAPED` is the one test of a rule-shaped heading.
-- **The content-keyed scan is the 2023 arm's, with the edition as its parameter** (§7, kb/Work PB29). A guard keyed on
+- **The content-keyed scan is the 2023 arm's, with the edition as its parameter** (§7). A guard keyed on
   what a block is CALLED cannot find one called something else, so the reader measures EVERY paragraph whose heading names
   no rule block, in every section and appendix (`extract_rule_catalog.ordinal_shape`, the one measure of both editions:
   ordinals, lists, longest run), and compares the result with the committed manifest
@@ -1483,7 +1483,7 @@ kb/Work PB5256), its change records do not yet.
   VI.6.3.1.1.2 needs), and `not-rules` records why its list states no requirement (a worked example, an index, a
   technique the text calls one, a glossary entry, the history and the element lists of the appendices, a verbatim
   restatement of a module paragraph that is admitted), and `units` decides the paragraph UNIT BY UNIT
-  (`text_units.UNITS`, kb/Work PB6001): its whole text, its lists included, is segmented into units wherever it lies
+  (`text_units.UNITS`): its whole text, its lists included, is segmented into units wherever it lies
   (outside the normative region too), each disposed like any other. It is the disposition of a block whose refuter
   overturned `not-rules` where neither admitting the list nor keeping it out is right: §1985:III.2, the glossary, whose
   rule sentences ("integer must be a numeric literal ...") are no item of its lists, and §1985:B.2.1, whose 107 items
@@ -1513,13 +1513,13 @@ kb/Work PB5256), its change records do not yet.
   units, disposed on their own records); and 14 of the 16 were lines of fenced code the measure read as prose although
   the segmentation makes no unit of code (the measure had read `<pre>` but not a fence as a display: 38 fenced lines of
   the region, 24 of them counted covered by a row). 16 became 2, both pending units of VI.6.18.5 (p1, p7), and 0 when the 19 units were disposed on their refuter records (slices 85e-01 to 85e-04: three rows, p1, p7 and T4.1; 5 lead-ins; 11 `restates`).
-  **One measure, one per-edition table** (kb/Work PB6775): `READERS` holds each edition's walk, the field of a row that
+  **One measure, one per-edition table**: `READERS` holds each edition's walk, the field of a row that
   holds its locator and the no-prose classes its text prints; the row test, the covers, the floor and the lead are one
   code. 2002's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
   reading `iso_units` takes: a correction note, page furniture, a heading and a group label are no text), its region
   `IsoEdition.normative` (clause 6 on, Annexes A to D), its units `iso_units` over the committed catalog's numbered rows,
   its blocks the 2002 manifest's (a `not-rules` block's record keyed by the bare clause number, as the manifest and the
-  ISO audit key it, held to the block key: `extract_rule_catalog.manifest_units`, kb/Work PB5456). Its own no-prose class
+  ISO audit key it, held to the block key: `extract_rule_catalog.manifest_units`). Its own no-prose class
   is a table's or figure's caption (`text_units.caption_number`, `text_units.figure_caption`); an informative
   NOTE is no class: it is text of the unit it follows, and leaves the count by that unit's disposition. Each counted
   paragraph names why (`Uncovered.why`: a pending unit, a unit with no entry, a disposition whose record does not stand,
@@ -1527,7 +1527,7 @@ kb/Work PB5256), its change records do not yet.
   byte-identical through the change.
 - **The scan's own defects.** The scan prints folios X-11 and X-12 twice (PDF pages 527-528); the transcription keeps
   both copies under `citation.SCAN_REPEAT_85`'s comment, and the catalog reads no rule from the repeat.
-- **The scan's missing pages come from another scan** (kb/Work PB4952, PB5789). Our scan lacks printed pages XIII-30,
+- **The scan's missing pages come from another scan** (kb/Work PB5789). Our scan lacks printed pages XIII-30,
   XIII-31 (paragraph 3.10.7, the page heading group presentation rules), XIII-54 (the SUM clause's general rules after
   9 a) and XIII-55 (the TYPE clause's heading, format and syntax rules 1 to 4). Their verbatim text is transcribed from a
   public scan of the standard on GovInfo (its PDF pages 608, 609, 632 and 633), at the top of the PDF page of our scan
@@ -1547,22 +1547,22 @@ audit (`--held --check`, every held edition; for 1985 no finding, and the commit
 content-keyed scan measures 89 paragraphs (777 ordinals, an upper bound), of which the manifest admits 52 (255 rows) and
 records 37 as not rules.
 
-### 10.2 Rule lineage: one rule list per edition, one change record per adjacent pair (owner 2026-11-08, kb/Work PB4991)
+### 10.2 Rule lineage: one rule list per edition, one change record per adjacent pair (owner decision, kb/Work PB4991)
 
-The owner's model (2026-11-08): "separate lists for each version's rules. 1985 sets the original aka base set of them.
+The owner's model: "separate lists for each version's rules. 1985 sets the original aka base set of them.
 Then 2002 can do one of three things for each 1985 rule": keep it (it applies to 2002 and is in effect a 2002 rule),
 deprecate it (it will be removed later), remove it, and it can define rules new to 2002, "and similarly for later
 versions". The mechanism below was approved the same day; it replaces the earlier plan of 1985 rows that carried a 2023
 verdict by reference into the one 2023 store.
 
 **One rule list per edition, from that edition's own text.** Each edition has its catalog (§10.1 for 1985, §3 for 2023;
-2002 and 2014 when transcribed, kb/Work PB4813), and its inventory is the view of §4 over a store of its own,
+2002 and 2014 when transcribed), and its inventory is the view of §4 over a store of its own,
 `tests/version-matrix/inventory/` for 2023 and `tests/version-matrix/inventory-<edition>/` for each earlier one
 (`inventory_store.py` and the view `inventory_view.py`, each of which takes the edition; `inventory_schema.Edition`,
 read from the schema's `editions.of`, carries what differs: the catalog, the key that locates a rule, the store's
 directory and fields). A reader names the edition it reads, or reads the newest held one.
 
-**One home for an amended rule (owner 2026-11-09, kb/Work PB5045).** The 1985 list is the AMENDED third standard:
+**One home for an amended rule (owner decision).** The 1985 list is the AMENDED third standard:
 `specs/ANSI_COBOL_1985.md` keeps the base text current with Amendment 1's Addendum 1 and Amendment 2 applied in place,
 each change attributed by a `CORRECTED` flag and an Errata entry naming the amendment, its change row and its page,
 while both amendments stay transcribed in full under their headings as the record of what they changed. So an amended
@@ -1582,7 +1582,7 @@ deletes the base index's entries). `rule_catalog_1985.resolve_change`'s ADD path
 an Amendment 1 page) at the number the amended text gives it and records `amended_by` on it; it adds no row, so the
 catalog carries no `§1993` row and no page citation.
 
-*How a change row names its rows (kb/Work PB5063, PB5093).* `rule_catalog_1985.attribute` resolves every change row
+*How a change row names its rows.* `rule_catalog_1985.attribute` resolves every change row
 once EVERY row exists, the mint's units of unnumbered text among them (a change may name "Paragraph 6.4.7" or "the
 second paragraph"), in this order: (1) a change that adds a WHOLE PARAGRAPH ("Add the following as new paragraph
 4.3.8.3:") is every row of that paragraph and its subparagraphs; (2) a change whose NEW TEXT (its directive's quotes, never
@@ -1603,7 +1603,7 @@ The store records the renumberings and deletions moved through
 or whose id now names another rule out of the store. A record moves to its rule's new id only when the rule's text there
 is the text the record was decided against (the same `rule-digest`); a record whose rule an amendment or a misprint
 correction rewrote is withdrawn, never carried onto the new text, and its row waits to be decided again against the
-amended text (kb/Work PB698's drift refusal; PB5045's branch review, R1-2).
+amended text (kb/Work PB698's drift refusal; PB5045's branch review).
 
 **Change is recorded once, between ADJACENT editions only** (85 to 2002, 2002 to 2014, 2014 to 2023, and 2023 to 2027),
 never between every pair. Each rule of the older edition carries one classification against the next held edition, in a
@@ -1632,7 +1632,7 @@ A rule of the newer edition that no older row's `to` names is NEW; that is deriv
 rule ids it links, its `reason` (the words that differ, or what deleted the feature) and its `source` (the audit run or
 the adjudication); its evidence is the citation of the older rule and of each `to` rule, read from their catalogs,
 never stored a second time, and each one `cite.py --check`s against its own text. The record's shape is DATA, the
-schema's `next` (kb/Work PB4993): the keys it may carry, the fields that state a verdict, and each kind's flags (does it
+schema's `next`: the keys it may carry, the fields that state a verdict, and each kind's flags (does it
 name `to` rules, must it state its `reason`, is its verdict its chain's: `chained`, KEPT alone), read as
 `inventory_schema.ChangeRecord` by `lineage.next_errors` and `lineage.state_of`; no code spells a kind. The one writer
 is `record_verdicts.py --edition <older edition>`.
@@ -1688,11 +1688,11 @@ GAP side by side (`inventory_view.edition_views`); the ledger's trend series sta
 recorded as KEPT through the one recording path (`record_verdicts.py --edition 1985`, a batch the run itself writes from
 its dispositions, `audit_batch.py change-batch`, as the 2023 derived batches are written by `derive_verdict_batch.py`);
 a DISPUTED rule, and a DIFFERS or NONE answer (a CHANGED or REMOVED candidate), is decided by the `adjudicate` pass and
-checked by one independent pass per decided kind (§10.3, kb/Work PB4995, PB5008): the `recheck` for a KEPT or CHANGED
+checked by one independent pass per decided kind (§10.3): the `recheck` for a KEPT or CHANGED
 decision, the `refute` pass for a REMOVED one. An upheld decision is recorded through the same batch, and only what they
 leave contested goes to a fleet adjudicator, whose decision is recorded through `record_verdicts.py --edition 1985` with
 itself as the `source` and outranks the run's: the run's batch never writes over it. The 1985 audit's decided rules are
-recorded (759 upheld SAME rules, kb/Work PB4993, and the upheld adjudications, kb/Work PB4995; 7 of them corrected by
+recorded (759 upheld SAME rules, and the upheld adjudications; 7 of them corrected by
 the sample audit of kb/Work PB5008). A record states its `reason` or omits the
 key: an empty reason is not stored (`lineage.next_errors`). A CHANGED or REMOVED rule then takes a verdict of its own
 under `--std=<edition>`, its witness a draft from the drafts pass that `run_drafts.py` ran and the fleet checked against
@@ -1713,7 +1713,7 @@ and a chain that does not reach that edition gives the gate's own message from i
 edition, or REMOVED after an earlier one, each with the citation that proves it. The per-edition citations are generated
 from the chains into the compiler's diagnostic data and checked by a drift test, never kept by hand.
 
-**The citation chain, as built (kb/Work PB6385).** `scripts/spec/rule_chains.py --write` generates
+**The citation chain, as built.** `scripts/spec/rule_chains.py --write` generates
 `src/WiseOwl.Cobol.Editions/RuleChains.g.cs` from the 1985 change records: each 2023 rule with a numbered designator that
 exactly ONE 1985 rule's record names in its `to` maps to that 1985 rule's citation. A diagnostic site writes
 `edition.CiteRuleByChain("§2023:14.9.43.3 SR4")` and `EditionInfo.CiteByChain` resolves it at COBOL-85; a 2023 rule no
@@ -1728,23 +1728,23 @@ refuses a hand pair whose 1985 arm IS what the chain derives; `--list` prints th
 for a reader to settle. Only 1985 to 2023 is derived while the lineage links no other pair (kb/Work PB5256), so at 2002 and
 2014 a chain call cites the 2023 rule, as a two-arm hand call does (kb/Work PB5922 carries those directions).
 
-**The band at an older edition is the chains' (kb/Work PB4996).** A rule of the newest edition exists at an older held
+**The band at an older edition is the chains'.** A rule of the newest edition exists at an older held
 edition exactly when a KEPT record of that edition carries into it, and a bridged record carries it through every edition
 the bridge spans (`lineage.spanned`); a CHANGED record proves no band, since the newer rule's requirement is not the
 older one's (the older rule holds its own verdict). That rule has one definition, `lineage.chain_bands`, which maps each
-rule a KEPT chain reaches to the positions it proves; the conformance suite's band reader (S5, kb/Work PB4683) takes the
+rule a KEPT chain reaches to the positions it proves; the conformance suite's band reader (S5) takes the
 positions below the newest edition from it. Until the stored `85` token and the derived one agree it stays stored, and
 the view measures the distance (`lineage.band_drift`, built on `chain_bands`, printed by `inventory_view.py --check` and
 listed by `--band-drift`): rules a KEPT chain reaches whose stored band lacks 85 or an edition the bridge spans
 (`unstored`), rules whose stored band names 85 that no KEPT chain reaches (`unproven`), and the 1985 rules not yet
 classified, while any of which remains `unproven` is provisional. The first set is a wrong band or a wrong KEPT record,
 never decided by a script: each is adjudicated, through `record_verdicts.py` (the band) or `record_verdicts.py --edition
-1985` (the record), by the fleet adjudication of slice 4 (kb/Work PB4995) and the refutation of the audit's upheld
-records (kb/Work PB5008). When all three are empty the `85` token leaves the stored `editions` and every reader takes
+1985` (the record), by the fleet adjudication of slice 4 and the refutation of the audit's upheld
+records. When all three are empty the `85` token leaves the stored `editions` and every reader takes
 the band at 85 from `chain_bands`; until then the token is the only 85 position the 1026 unproven rules have, and
 deleting it would place them nowhere.
 
-**The edition gates rest on the lineage's edges (kb/Work PB4996).** `scripts/spec/edition_gates.py --check` (the gate's
+**The edition gates rest on the lineage's edges.** `scripts/spec/edition_gates.py --check` (the gate's
 EDITION GATES audit) reads every gate, a `constructs/` window and a version predicate of the grammar (citing what its
 rule's comment cites), and holds each edge the held editions span to the rules its citation names. An edge between two
 held editions, a START or an END, rests on a cited rule that changes between them: a rule of the newer one that is NEW or
@@ -1764,7 +1764,7 @@ DIVISION header, USE without PROCEDURE: 12 windows at this slice), has no edge t
 alone is refused. An SR or GR has no direction in the lineage (a NEW rule adds a construct or a restriction), so an
 inverted window citing one is the version matrix's to catch, not this audit's. **An empty window** (`introducedIn` equal to
 `removedIn`, `remarks-removed-85` [1985, 1985): the construct is in NO edition) has no edge a pair spans, and is held to the
-held editions' text instead (kb/Work PB5036, `edition_gates.empty_window`): its citations name at least one held edition's
+held editions' text instead (`edition_gates.empty_window`): its citations name at least one held edition's
 rule (the text it says the construct is absent from, §1985:VI.3.2.1.1's general format for REMARKS), and no rule they name
 holds a word of the construct (its `display`'s capitals); a cited rule holding the word, a citation of no held rule, or a
 display naming no word is refused. A gate whose cited rules are all KEPT contradicts its chain, and the audit refuses it until the gate or the record is
@@ -1803,7 +1803,7 @@ classified exactly once and every newer rule is reached or NEW.
 5. the derived bands (`lineage.chain_bands`, which the conformance suite's S5 reads), the `85` token leaving the
    stored `editions` once the stored and the derived 85 agree (the band drift measures how far apart they are, and
    slice 4's adjudication closes it), and the edition-gate drift test (the EDITION GATES audit);
-6. the 1985 conformance statement (kb/Work PB4885, PB4997): docs/CONFORMANCE.md section 9. Its claim (the high subset
+6. the 1985 conformance statement (kb/Work PB4885): docs/CONFORMANCE.md section 9. Its claim (the high subset
    with the highest level of all five optional modules) is the one hand-written frame; the module-by-module table, the
    GAP rows and the obsolete elements of §1985:C.1 with the states of the rules each marks are computed from the 1985
    view on every render (`scripts/spec/conformance_1985.py`, a generator of `conformance_source.GENERATORS`), and
@@ -1813,7 +1813,7 @@ classified exactly once and every newer rule is reached or NEW.
 
 ### 10.3 The Message Batches arm — `scripts/spec/audit_batch.py`
 
-The independent JUDGMENTS go to Opus 5.5 through the Message Batches API (owner 2026-11-07, kb/Work PB4886), in passes,
+The independent JUDGMENTS go to Opus 5.5 through the Message Batches API (owner decision), in passes,
 each a DETECTION a fleet agent turns into a verdict, never a verdict itself:
 
 | pass | one request per | answer |
@@ -1823,11 +1823,11 @@ each a DETECTION a fleet agent turns into a verdict, never a verdict itself:
 | `verify` | SAME answer | UPHELD, REFUTED or UNSURE: the adversarial pass tries to refute it |
 | `claims` | 1985 claim of `VERSION_CHANGE_REFERENCE.md` (a JSON list of claims the fleet prepares, each with its 1985 locator) | CONFIRMED, REFUTED or NOT-ADDRESSED, with the 1985 `locator` and `rule` (null where no numbered rule decides) as fields of their own |
 | `drafts` | rule whose disposition is a row of its own, and rule an adjudicate or recheck answer reads as CHANGED, REMOVED or OPEN (read from the answers, which only grow, so a re-plan only grows the plan) | a minimal program and the outcome the rule requires (for a refusal, the violating line and a conforming control), which `scripts/spec/run_drafts.py` compiles and runs under `--std=1985` and the fleet checks against the rule text before any use |
-| `adjudicate` | DISPUTED or OWN-ROW rule, with its map candidates and both readers' answers (kb/Work PB4995) | its change record: KEPT or CHANGED (the 2023 candidates it carries into, and for CHANGED the differing words) or REMOVED (2023 drops it), or OPEN when the texts do not decide |
+| `adjudicate` | DISPUTED or OWN-ROW rule, with its map candidates and both readers' answers | its change record: KEPT or CHANGED (the 2023 candidates it carries into, and for CHANGED the differing words) or REMOVED (2023 drops it), or OPEN when the texts do not decide |
 | `refute` | REMOVED adjudication, with every candidate the adjudicator saw | the strongest reading on which the requirement survives, first; then UPHELD, REFUTED or UNSURE |
-| `recheck` | KEPT or CHANGED adjudication (kb/Work PB5008), at the highest effort, with its whole 1985 clause and the 1985 rules most like it by wording, every rule of every kind of the 2023 clauses that hold its feature and of each clause a decided rule lies in, and the map's worded candidates beyond them | framed to DISPROVE the decision: (a) another 1985 rule bearing on the element, (b) every 2023 rule that states any part of the requirement, (c) a refusal made a run-time exception condition; then the change record the texts support, with `rules_1985` and `exception` |
+| `recheck` | KEPT or CHANGED adjudication, at the highest effort, with its whole 1985 clause and the 1985 rules most like it by wording, every rule of every kind of the 2023 clauses that hold its feature and of each clause a decided rule lies in, and the map's worded candidates beyond them | framed to DISPROVE the decision: (a) another 1985 rule bearing on the element, (b) every 2023 rule that states any part of the requirement, (c) a refusal made a run-time exception condition; then the change record the texts support, with `rules_1985` and `exception` |
 
-A ninth pass serves the 1985 TRANSCRIPTION, not the change records (kb/Work PB4984):
+A ninth pass serves the 1985 TRANSCRIPTION, not the change records:
 
 | pass | one request per | answer |
 |---|---|---|
@@ -1841,11 +1841,11 @@ read beside it. A lead is never a correction: a reader confirms it on the render
 `specs/ANSI_COBOL_1985.md` lists it (kb/Work PB4972's convention). A confirmed lead is corrected when the page, the
 rule's own sense, the same paragraph or a later revision shows it is wrong, an operand included: the transcription is
 the most accurate version of the specification and never keeps incorrect text because the page printed it (owner
-2026-11-09, kb/Work PB5045); a wording that is the standard's deliberate requirement stays as printed, and the Errata
+2026-11-09); a wording that is the standard's deliberate requirement stays as printed, and the Errata
 says why. A misprint an amendment corrects is applied as the amendment's change, attributed to it. The pass reads catalog rules only; the prose outside
 the catalog, and the index, stay unread by it; the catalog's 210 general-format (FMT) rows are planned with every other rule and so are read, and the Errata says so.
 
-**A rule's candidates are drawn from the strongest signal down** (`audit_batch.candidates`, kb/Work PB4971, owner
+**A rule's candidates are drawn from the strongest signal down** (`audit_batch.candidates`, owner
 2026-11-08: "Use the strongest appropriate signals"):
 1. every 2023 rule of the SAME KIND in the clauses its clause was ROUTED to, or shares a heading with (`subject_key`:
    `THE START STATEMENT` and `START statement` are one), in catalog order and uncapped;
@@ -1866,7 +1866,7 @@ never a vote. `python scripts/spec/audit_batch.py change-batch` turns every deci
 1985` batch (`change_records`, the one writer), leaving out each rule whose stored record another source (a fleet
 adjudication) decided.
 
-**The fleet's decisions take the same checks** (kb/Work PB4995, owner 2026-11-09). `audit_batch.py seed --state NEW
+**The fleet's decisions take the same checks** (owner decision). `audit_batch.py seed --state NEW
 --upstream DIR --decisions BATCH` starts a run whose own adjudicate pass is the upstream items of the rules a
 `record_verdicts` batch decides, each answered by its record (kind, 2023 rules, reason, and the record's source), and
 which reads the route, map and verify passes from the upstream run (`upstream.json`, `audit_batch.pass_dir`; only
@@ -1875,7 +1875,7 @@ no model is asked for a recorded decision. Its recheck and refute passes then pl
 as from the adjudicate pass's, its `results` contests each one a check disputes, for a `cobol-adjudicator` again, and its
 `change-batch` keeps each upheld decision's own source, so the fleet's record still outranks the audit's.
 
-**Why KEPT and CHANGED take the recheck** (kb/Work PB5008, 2026-11-08). The refute pass upheld 1,345 of the first 1,371
+**Why KEPT and CHANGED take the recheck**. The refute pass upheld 1,345 of the first 1,371
 decisions it read, and a sample audit by `cobol-adjudicator`s from both texts found 5 of 18 upheld CHANGED and 3 of 15
 upheld KEPT decisions wrong, every one of them upheld by the refuter (12 REMOVED and 15 map + verify KEPT records: no
 error). The refuter, the same model at the same effort shown the same candidates, measured agreement, not accuracy. The
@@ -1890,10 +1890,10 @@ outcome): an output draft is an accepted test (`Run.accept`), and a refused draf
 refusal counts only when it is the rule's: the draft names the line that violates the rule and carries a control (the
 program with that line made conforming), the control must compile and the diagnostic must be AT that line. Every stored
 draft names both, since the drafts pass's answer shape requires them; the 291 refused drafts written before it did were
-withdrawn (`audit_batch.py withdraw`) and drafted again (kb/Work PB4995). A draft that COPYs carries its library texts
+withdrawn (`audit_batch.py withdraw`) and drafted again. A draft that COPYs carries its library texts
 as data, `files` (`{"<text-name>.cpy": text}`, or `<library-name>/<text-name>.cpy` for a text in a named library): one
 shape of a draft, `audit_batch.py draft_problem`, checks every pass's draft, and `run_drafts.tests_of` writes the texts
-beside the program and declares them on the test and its control, so the harness stages them for both (kb/Work PB5067).
+beside the program and declares them on the test and its control, so the harness stages them for both.
 It writes `DIR/drafts/runs.json`: MATCH,
 MISMATCH or NO VERDICT per rule,
 naming the compiler binary (its `--version` and the digest of its assemblies, never a checkout's HEAD). A MATCH is a candidate witness, placed in the conformance suite only after the fleet checks the draft
@@ -1911,8 +1911,8 @@ against the rule text; a MISMATCH is a defect or a suspect draft for the fleet t
   collected canary with a valid answer. **`--max-usd` on every submit and retry**, against spent plus in-flight plus this
   submit, priced by the canary's measured cost per request. The map pass on the unreconciled file estimates about $0.017
   a request, about $34 for the pass, before a canary measures it. Until a canary is proven, `retry` resubmits that
-  canary's own unanswered items, as the canary, and nothing else (kb/Work PB4930).
-- **A request is built in cache layers, most shared first** (kb/Work PB4998, after Anthropic's notice of 2026-11-08 that
+  canary's own unanswered items, as the canary, and nothing else.
+- **A request is built in cache layers, most shared first** (after Anthropic's notice of 2026-11-08 that
   this account's direct API traffic had a low prompt-cache hit rate): the pass's instructions are the request's cached
   `system` (`message_batches.cached_system`), a group's shared part is its cached first user block
   (`message_batches.cached_text`), and the item's own part comes last (`audit_batch.prompt_parts`). The route pass's group is
@@ -1922,7 +1922,7 @@ against the rule text; a MISMATCH is a defect or a suspect draft for the fleet t
   longer than five minutes and its cache hits are best-effort; `usd` prices the cache writes (twice the input price) and
   reads (a twentieth on Opus 5.5) the replies report (`message_batches.usage_of`). A prefix below the model's minimum (512
   tokens on Opus 5.5: each pass's instructions alone) caches nothing and costs nothing.
-- **One citation shape** (kb/Work PB4886): many 1985 paragraphs a reader cites are a Function, a General Format or prose
+- **One citation shape**: many 1985 paragraphs a reader cites are a Function, a General Format or prose
   with no numbered rule, so an answer names its `locator` and its `rule` as two fields (`audit_batch.CITATION_FIELDS`, the
   prompt's words), read through `citation.py` and validated against the 1985 transcription. The catalog citation every
   pass quotes for its rule must parse too (`plan --pass map` refuses a catalog whose row does not); its rule kinds are
@@ -1933,10 +1933,10 @@ against the rule text; a MISMATCH is a defect or a suspect draft for the fleet t
   the account that created it, never the key. A batch belongs to that account, so while one is uncollected (or a
   create's intent is unreconciled) every command bills its account; once every batch is collected a pass may move to
   another account, so one pass can spend two accounts' credit, and `status` prints each account's spend
-  (`message_batches.BatchRun.load_key`, `pinned_account`, `billing_line`; kb/Work PB4995). The self-test (`scripts/spec/test_audit_batch.py`) uses a fake client (`scripts/spec/fake_batches.py`,
+  (`message_batches.BatchRun.load_key`, `pinned_account`, `billing_line`). The self-test (`scripts/spec/test_audit_batch.py`) uses a fake client (`scripts/spec/fake_batches.py`,
   the transcriber's self-test's too) and opens no key file.
 
-The passes run after the reconciled 1985 file (PB4850) and its catalog exist; the verdicts stay with the fleet (§5, §8).
+The passes run after the reconciled 1985 file and its catalog exist; the verdicts stay with the fleet (§5, §8).
 
 ### 10.4 The 2002 catalog, its inventory and its lineage seed (kb/Work PB5256)
 
@@ -1964,14 +1964,14 @@ ordinal included.
 
 **What it cannot read is a finding, never a guess.** Each is a `Finding` (its kind, clause, line and PDF page); the kinds are
 `FINDING_KINDS`, counted in the summary. 2023's transcription is reconciled, so `--check` fails on any finding; 2002's is
-not (kb/Work PB4813), so its findings are written into its catalog (`findings`) for the reconciliation and `--check` fails
+not, so its findings are written into its catalog (`findings`) for the reconciliation and `--check` fails
 when they change. On 2026-11-11 there are six: a table cell of §2002:15.16.2 ("00 through 99.") that the text layer wrapped
 onto a line of its own (kept in RV1's text, never a row: an ordinal no list explains is no longer filed as a guessed row in
 any edition), a nested item of §2002:14.8.1.3 GR25 printed at column 0 after a page break (folded into GR25), and four
 rule-shaped headings no kind types (§2002:8.8.1.3.1.3 "Rounding rules", §2002:8.8.4.1.4.2, 8.8.4.1.5.2 and 8.8.4.1.6.2
 "Rules"), which wait for the content-keyed manifest's adjudication.
 
-**Unnumbered text** takes the dispositions of "Phase A, continued" of section 3 of this document (kb/Work PB479, step
+**Unnumbered text** takes the dispositions of "Phase A, continued" of section 3 of this document (step
 PB5456): a 2002 unit whose shape and words are a 2023 unit's has that unit and its disposition as its `candidate`,
 derived at dispatch (`extract_rule_catalog.py --edition 2002 --unit-candidates`, decision kb/Work PB6779) and decided like any disposition (its
 refuter record included), and its pending units join the lower bound below. Its paragraphs after a rule are measured on
@@ -2007,7 +2007,7 @@ recording path (`inventory_view.py`, `inventory_store.py`, `record_verdicts.py -
 file (a store holds adjudication only), so every row is open: 3,290 rules, 3,290 GAP, printed by the session probe's
 `invent` line and the ledger beside 1985's and 2023's, which iterate `inventory_schema.HELD`. 2002 is held but not linked
 (§10.2): no change record names it yet. The gate's RULE CATALOGS, LINEAGE CANDIDATES and CATALOG COVERAGE audits (and
-CI's) read the held editions from the schema, so a newly held edition needs no new audit line (branch review R1-2, R1-7).
+CI's) read the held editions from the schema, so a newly held edition needs no new audit line (branch review R1-2).
 
 **The lineage seed.** `python scripts/spec/lineage.py --candidates` writes `spec-lineage-candidates-<year>.json` for every
 older held edition: each rule paired with the next linked edition's rules of the same construct (`subject`), kind and
@@ -2021,11 +2021,11 @@ number, so a general format's notation is part of its key (the first seed, by `c
 (2,274 unpaired: no 1985 rule is word for word a 2023 rule). The adjudication of the 2002 change records starts there, and the 1985 to 2002 records after it link 2002.
 
 
-### 10.5 The lineage screen: the pairs whose identical words govern more in the older edition (kb/Work PB5589, PB5584, PB5574)
+### 10.5 The lineage screen: the pairs whose identical words govern more in the older edition (kb/Work PB5574)
 
 **What decides a pair.** A pair of the candidate pairing (§10.4) has the same construct, kind and words in two editions.
 That does not make it one requirement: each edition's rule is judged on its own edition's text, at its own `--std`
-(owner, 2026-11-14: "2002 spec covers 2002 rules"). Every pair is decided by a READ: an agent reads the 2002 rule in the
+(owner decision: "2002 spec covers 2002 rules"). Every pair is decided by a READ: an agent reads the 2002 rule in the
 2002 text, and a refuter attacks the decision. A change record follows only from such a decision, through the one writer
 of an older edition's change records, `audit_batch.py change-batch --edition YEAR --state DIR` (`change_records(ed, ...)`);
 the command without `--state` is refused by name, for every edition. Two blind samples of 100 pairs each measured why:
@@ -2052,10 +2052,10 @@ in 2002 than the words alone show. In 2002 terms, a flagged rule:
 A flag is a question the read must answer. A change record for a flagged pair stands only when its decision answers each
 flag by the trigger's name, for the flag's DETAIL as the screen gives it, with why the 2002 rule still states that
 requirement (`next.answers`, the schema's change record key: `{trigger: {"flag": detail, "answer": why}}`,
-`lineage.answer_shaped`). An answer is keyed to the flag's content (kb/Work PB5597, branch review R2-2 of PB5589): a later,
+`lineage.answer_shaped`). An answer is keyed to the flag's content (branch review R2-2 of PB5589): a later,
 different question under the same trigger (another pending clause, another behaviour) is unanswered until it is read.
 The writers refuse each RECORD that leaves a flag unanswered, alone (`lineage_screen.unanswered`): `audit_batch.py
-change-batch`, which lists it in `<out>.refused.json` and writes the rest (kb/Work PB5597, review R2-4), and
+change-batch`, which lists it in `<out>.refused.json` and writes the rest (review R2-4), and
 `record_verdicts.py`, the one recording path, whatever wrote the batch. So every stored record answered its flags when it
 was written, and a flag the screen raises on a stored record later is the screen's change: the gate's LINEAGE SCREEN audit
 (`lineage_screen.py --check`, also a step of CI's audits job) lists it as OWED a re-read (`owed_records`), never red
@@ -2108,9 +2108,9 @@ catches, never that it suffices. A later sample is added as a sample of its own.
 are all flagged; of the second sample's 16 known misses, 3 are flagged (by the fail-closed judgments); 30 of the 168 SAME
 pairs of both samples are flagged.
 
-### 10.6 The read records: what a read decision becomes, at the row's own edition (kb/Work PB5597)
+### 10.6 The read records: what a read decision becomes, at the row's own edition
 
-**The owner's rule** (2026-11-14): "2002 spec covers 2002 rules. It should not matter to the 2002 rules whether or not 2023
+**The owner's rule**: "2002 spec covers 2002 rules. It should not matter to the 2002 rules whether or not 2023
 removes/adds/changes a clause." So an older edition's rule is judged on its own text at its own `--std`, the next
 edition's rule is only a POINTER to the code and to candidate tests, and a row closes on evidence produced AT ITS OWN
 EDITION. The 2002 rules are decided by reading (section 10.5): a reader states what the rule governs in the 2002 text
@@ -2172,13 +2172,13 @@ edition's, and a key of no such family (`pointer-1985`, `clause-2023`) is contex
    pair (the slices `t-*` and `u-*` read the rules no word-identical twin pairs: their `to` is a nearest-rule POINTER, or
    empty) is never KEPT: its SAME is the work item `own-verdict-from-pointer` (the row is recorded with its own verdict,
    citing the pointer's witness once it runs at the edition), and the import leaves it OPEN in the run. When such a rule
-   later GAINS a candidate pair (a transcription repair makes it word-identical to its newer rule, kb/Work PB6764), its own
+   later GAINS a candidate pair (a transcription repair makes it word-identical to its newer rule), its own
    verdict no longer stands (LINEAGE READS refuses it by name): a second read superseding the first answers the screen's
    flags on the pair, its refuter attacks it, and the KEPT record `change-batch --state` writes empties the row's verdict
    and retires its code-location witnesses. That emptied verdict is no statement loss (`statement_losses` excuses a
    verdict field when the row after the record is chained): it moved to the chain's newest rule;
 4. the evidence is at the row's own edition and of the KIND the rule needs, at EVERY older edition (review R1-1; kb/Work
-   PB5675: one rule, and no schema key names it; owner 2026-11-15: "the same argument for the 2002 rules applies
+   PB5675: one rule, and no schema key names it; owner decision: "the same argument for the 2002 rules applies
    equally to the 1985 rules"). `lineage_reads.Witnesses` is the
    generator's own reading of the suite. A case ACCEPTED at the edition (its `accept` names it; `generate.check_cases`
    refuses it there unless every rule it cites has the edition in its band) runs a program whose output the gate
@@ -2187,7 +2187,7 @@ edition's, and a key of no such family (`pointer-1985`, `clause-2023`) is contex
    `kind` of the older rule is one the evidence table (`scripts/spec/data/lineage-evidence-kinds.json`, data: SR alone,
    checked against the catalog's kinds) names as diagnosed (a general format, kind FMT, is NOT one: it GRANTS forms, and a
    refusal of a malformed one shows no granted form compiles at the edition, so an FMT row needs a case ACCEPTED there
-   unless its facility is declined; kb/Work PB5740), or when the target's verdict is DOCUMENTED-NON-SUPPORT (the
+   unless its facility is declined), or when the target's verdict is DOCUMENTED-NON-SUPPORT (the
    facility is declined) and the read states its `licence-<year>` (`licence-2002` at 2002), the older text's citation that permits declining it:
    the value must OPEN with a citation of the row's own edition, and every citation in it must parse (`citation.py`,
    the one parser), be of that edition and name a unit of its text (`cite.resolve`, the one checker; review R2-2,
@@ -2211,7 +2211,7 @@ edition's, and a key of no such family (`pointer-1985`, `clause-2023`) is contex
    the candidate search `Witnesses.search` through the targets' cases), shared by the import's decisions and the writer.
    The cases it finds are the record's OWN WITNESS: the writer writes them as the row's `test-ref` (`conformance:<key>`,
    the one form that runs at an older edition; `lineage.next_errors` refuses another on a KEPT row).
-`change-batch` refuses each record that fails 2, 3 or 4 ALONE (kb/Work PB5597, review R2-4 of PB5589: no step of an audit run
+`change-batch` refuses each record that fails 2, 3 or 4 ALONE (review R2-4 of PB5589: no step of an audit run
 produced `answers`, so a run holding one flagged pair was refused whole); it writes the rest and lists each refused record
 with every reason in `<out>.refused.json`.
 
@@ -2270,7 +2270,7 @@ decides `own-verdict-from-pointer`. The own verdicts the first landing's witness
 (25 at 2002, with witnesses of their own) are held to the same test.
 
 **The band widening.** `python scripts/spec/lineage_reads.py widen --edition YEAR [--state RUN] --out PLAN` plans ONE
-POPULATION (kb/Work PB5730, `lineage_reads.unwitnessed`): the KEPT rows of the edition that lack a witness of their own,
+POPULATION (`lineage_reads.unwitnessed`): the KEPT rows of the edition that lack a witness of their own,
 from both sources through one function, the STORED KEPT records with no own `test-ref` (`bare_kept`, the walk
 `witness-batch` shares; 1985's records of its comparison audit are all of this kind) and, where the edition has read
 records, the read decisions refused only for their evidence (`no own-edition witness`): a KEPT-refused row, or an own
@@ -2295,7 +2295,7 @@ writes each row's own program. With `--apply --compiler EXE --scratch DIR` it ad
 edition to each widenable case's header (`accept` and the flag's `at`, a flagged case's control with it; the method of the
 S1 measurement, kb/Work PB5574) or refusal entry, PROVING FIRST AND WRITING LAST (review R2-1): each candidate's band is
 widened in memory, checked by the generator's own `check_cases` (which holds every refusal that depends on the
-editions a case is placed at, `check_editions`: free form and a run-time expectation before 2002, kb/Work PB5730) and
+editions a case is placed at, `check_editions`: free form and a run-time expectation before 2002) and
 given its manifest entries by `entry_for`
 (`Witnesses.entries`), and run at the edition by the suite's runner (`run.py`) on a manifest in the scratch, which must be
 empty at the start; a run that exits outside 0 and 1 (the statuses on which it ran every test and wrote its results)
@@ -2354,7 +2354,7 @@ diagnostic at every edition it is placed at; a case the converter refuses leaves
 rows; 137 were converted and 1 refused (`pb485-level-number-missing`), and the 33 cases refused at 85 for free form
 alone were converted and widened (DEVLOG of kb/Work PB5754).
 
-**The same rule for a C# witness (kb/Work PB6037, decided 2026-11-21).** A `unit:` or `conformance-test:` reference of a
+**The same rule for a C# witness (decided 2026-11-21).** A `unit:` or `conformance-test:` reference of a
 1985 row witnesses it only when the program text the test compiles at `--std 85` is fixed form
 (`InitialReferenceFormat.Fixed`, or the format a suite case states in its header, `TestSourceFormat.OfSuiteCase`), or when
 the test compiles no program text at all (it drives a runtime, binder or lexer member directly, and no reference format is
@@ -2390,7 +2390,7 @@ that runs at 85, never as new KEPT records. The 1,373 KEPT records its own audit
 records; each closes only on a witness of its own, which `witness-batch` found for 570 of them (every target witnessed
 at 85); 232 have a witness for some targets and 571 for none, so they are GAP (measured 2026-11-15: 1985 from 32 GAP to
 835, the count becoming true). The 570 rest on the old comparison audit plus a witness at 85; their read in 1985's own
-terms is still owed, so 835 is a lower bound. The widening of the stored rows (kb/Work PB5730, 2026-11-15) proved 74
+terms is still owed, so 835 is a lower bound. The widening of the stored rows proved 74
 suite cases at 85 and `witness-batch` then closed 64 rows (835 to 771 GAP; 634 KEPT records with their own witness).
 
 **The 1985 rows a read decides close on their OWN verdicts, and every outcome has a route (kb/Work PB5453; decision
@@ -2467,7 +2467,7 @@ and proves 75 of 100 candidate cases at 2002 (24 accepted cases FAIL there and o
 witness 93, no register entry of its own 83, no 2002 licence 3, no code location 1; a row counted under each reason),
 with 25 recorded already; `record_verdicts.py --edition 2002` takes the 2002 GAP from 2,169 to 1,771. After review
 round 1 and the PB5675 merge (main e870f98665): the 11 CONFORMS general-format records whose every 2002 witness is a
-refusal are dropped (kb/Work PB5740: the evidence table then counted FMT as a diagnosed kind, though a format grants forms; it no
+refusal are dropped (the evidence table then counted FMT as a diagnosed kind, though a format grants forms; it no
 longer does),
 7 rows take main's golden-lane records, 62 test-refs are rewritten to what `Witnesses.search` finds (accepted cases
 only, where any exist); the decisions are unchanged (571 own-verdict rows: 423 recorded, 148 refused for the same
@@ -2476,14 +2476,14 @@ the same run adds no record: its 669 KEPT records are all stored, and 35 of the 
 the 69 a flag now leaves unanswered (the screen gained a trigger since they were stored; `lineage_screen.py --check`
 lists them owed).
 
-#### 10.6.1 The code read at an edition: the tracked record of a rule adjudicated on the code (kb/Work PB5759)
+#### 10.6.1 The code read at an edition: the tracked record of a rule adjudicated on the code
 
-**Why.** Kb/Work PB5692's ruling (2026-11-15): a verdict shared from the 2023 adjudication does not close a 1985 row, so
+**Why.** Kb/Work PB5692's ruling: a verdict shared from the 2023 adjudication does not close a 1985 row, so
 every KEPT row of 1985 needs a verdict adjudicated on the CODE at `--std 85`, by a reader and a refuter (the sample's
 pipeline: `BRIEF-coderead.md`, `BRIEF-coderead-refuter.md`). A code read judges a rule against the compiler (CONFORMS,
 PARTIAL, DIVERGES, ...: the inventory's own vocabulary), with a code location, the places its path consults the edition
 and probes. It has no place in a read record of 10.6 (a SAME, DIFFERENT or DOUBTFUL pairing of two texts), and a KEPT row
-holds no verdict of its own (`lineage.next_errors`). So it is kept beside the row until the switch (kb/Work PB5682)
+holds no verdict of its own (`lineage.next_errors`). So it is kept beside the row until the switch
 folds it in: `tests/version-matrix/code-reads-<year>/<rule-id>.json`, one file per rule, written only by
 `scripts/spec/code_reads.py` (through `inventory_store.write_store`). The store's reader and writer, the outcome and the
 counts are its half the view imports, `scripts/spec/code_read_store.py`: the inventory view is in the conformance-suite
@@ -2512,7 +2512,7 @@ PB5865). The refuter's: `refutation` (UPHELD, OVERTURNED, DOUBTFUL), `classes`, 
 and `corrected` for an overturn only: a DOUBTFUL gives its reason in `evidence` and no invented verdict.
 
 **Three acceptances beyond the inventory's shape** (the Mythos lane's decisions of 2026-11-15, after the first import refused
-four of the sample's ten slices: nothing is read twice, and no fact is dropped; the third of 2026-11-16, kb/Work PB5842,
+four of the sample's ten slices: nothing is read twice, and no fact is dropped; the third of 2026-11-16,
 after the first full import refused six slices). Everything else outside the shape still
 refuses, naming the slice, the rule and the text.
 1. *A remark after a location.* A `code-location` entry may be `path#Member` (or a bare `path`) followed by white space and
@@ -2544,7 +2544,7 @@ or an adjudication of CONFORMS); `contradicted` (reader's verdict does not resol
 the row shares, a decline read of a row whose chain conforms among them; or an adjudication of another verdict; it names its
 `work`); `undecided` (an overturn or a doubt, a reader's UNDECIDED, or a decline read of a row whose chain shares no
 verdict; nobody has adjudicated); `stale` (the rule's catalog digest is no longer the record's), which counts as no read.
-THE VERDICT A ROW SHARES (kb/Work PB5865) is `lineage.chain_verdict`: the verdict every rule the KEPT row carries into holds
+THE VERDICT A ROW SHARES is `lineage.chain_verdict`: the verdict every rule the KEPT row carries into holds
 at the next held edition, none when the targets differ or hold none; `code_read_store.shared_verdicts` computes it for an
 edition's rows, `Context.shared` carries it, and every asker of the outcome passes it. The store reads the inventory's rows and
 never kb/Work. A record adjudicated CONFORMS only to say "the documented decline stands" keeps its adjudication.
@@ -2575,10 +2575,10 @@ printed, never red. A note's status at a pin and every location at a pin are rea
 process per pin (`code_reads.pins_open`): a process per read cost the audit 33 s of its 47 on a busy host. The re-read plan
 reads every file and note it will ask about at every pin AHEAD (`code_location.PinnedTrees.read_ahead`: the blob ids from
 `git ls-tree`, the blobs of all the pins in one `git_batch.blobs`), so CI's `filter: blob:none` partial clone fetches the
-pins' absent blobs in ONE request rather than one lazy fetch per blob (kb/Work PB6776: 608 round trips, one of which failed
+pins' absent blobs in ONE request rather than one lazy fetch per blob (608 round trips, one of which failed
 and bounced pull request #2412); a pin reader whose `git cat-file` has ended raises, never answers "no such file".
 
-**A read is evidence at its pin; the tree moving is no failure (kb/Work PB5863, 2026-11-16).** A record names compiler members
+**A read is evidence at its pin; the tree moving is no failure.** A record names compiler members
 (`code-location`), and code moves: a fix renames, moves or removes a member a read named. Until 2026-11-16 the C# battery
 resolved every stored read's locations in the CURRENT tree (`EveryCodeReadLocation_ResolvesInTheTree`), so every such fix
 turned a merged tree red for whichever branch landed second (twice in one morning, and once an implementer re-sited three
@@ -2596,20 +2596,20 @@ comment or a disabled region, the file absent, a remark after the entry, qualifi
 event names, a string literal's anchor, a grammar rule and a document's anchor) and `EveryCSharpFilesSymbols_AgreeWithThePythonResolver`
 (for every tracked C# file under `src/`, Roslyn's declared names and code words and the Python engine's, one digest per
 file). (2) A MOVED READ IS OWED A RE-READ: `code_reads.moved_since(record, ctx)` is the entries of the record that no
-longer resolve in the working tree, or that the read's own pin DECLARES in their file and the working tree only mentions there (kb/Work PB6212: the member left and its caller stayed). (3) `--check` never resolves a location: it prints the count of reads owed a
+longer resolve in the working tree, or that the read's own pin DECLARES in their file and the working tree only mentions there (the member left and its caller stayed). (3) `--check` never resolves a location: it prints the count of reads owed a
 re-read as information (the audit judges one tree and cannot know what main reads). (4) A LANDING MAY NOT MOVE THE CODE A STORED READ
-NAMES NOR CHANGE THE RULE TEXT IT COVERS (kb/Work PB6056, PB6090): a read owed a re-read is information to the audit and a term of `edition_status.py`'s CODE READS
-part, so a landing that renamed a member a read names (PB2635, five rows; PR #1946, two) turned an edition that read COMPLETE on main NOT
+NAMES NOR CHANGE THE RULE TEXT IT COVERS: a read owed a re-read is information to the audit and a term of `edition_status.py`'s CODE READS
+part, so a landing that renamed a member a read names (five rows; PR #1946, two) turned an edition that read COMPLETE on main NOT
 COMPLETE with every check green. The landing's own check, `code_read_landing.py` (run by `enqueue.py checks` from the merged head's tree,
 exit 6), refuses the change from origin/main to the merged head when `code_reads.moved_by` finds a stored read of an older edition with a
-`code-location` entry that resolves in main and no longer resolves in the head, or that main's file DECLARES and the head's file only mentions (`code_location.location_moved`, kb/Work PB6212: the resolving predicate accepts a call site, so a member that moved while its caller stayed behind, PB2314's `BindSetCondition`, resolved at the head and no check said it left), whatever that edition's status on main (decision
+`code-location` entry that resolves in main and no longer resolves in the head, or that main's file DECLARES and the head's file only mentions (`code_location.location_moved`: the resolving predicate accepts a call site, so a member that moved while its caller stayed behind, PB2314's `BindSetCondition`, resolved at the head and no check said it left), whatever that edition's status on main (decision
 2026-11-22 in the note: a pass for an edition not COMPLETE on main let un-resolved pins accumulate while the edition was open for other
 reasons). The store, the rows and the schema are read as committed at the head it judges, never from a working tree. It names the rows and
 the remedy, the re-read on the branch (`plan`, a reader and a refuter, `import --replace`); a branch that carries it passes, and code that
 moved before main is `moved_since`'s. The gate's CODE READS audit stays information: it holds one tree. The other terms of
 `edition_status.py` (the inventory GAP, the open notes, the prose holes) change only by a verdict, a filed note or an edited transcription,
 each visible in its own diff, so none has this check. A withdrawn record changes only by a deliberate store edit. A STALE record (its rule's
-text changed) is the second way a landing turns a read owed with no diff line showing it (kb/Work PB6090: PR #1953 corrected the 1985 transcription
+text changed) is the second way a landing turns a read owed with no diff line showing it (PR #1953 corrected the 1985 transcription
 of six rules, their `rule-digest`s changed, and 1985 gained six code-read terms with every check green), so the same check asks
 `code_reads.staled_by` (a record that decided its row at main, by `outcome`, and leaves the row `owed` at the head: the audit's and
 `edition_status.py`'s own predicates, no second one) and refuses it naming each row with both digests and the same remedy, the re-read
@@ -2619,8 +2619,8 @@ at the pin; it is no part of `--check`, because a pin's commit may be absent fro
 own `code-location` cells are unchanged: they describe the current compiler, `EveryCodeLocation_ResolvesInTheTree` still
 holds them to the tree, and a fix is expected to update them.
 
-**A pure move is re-sited, not re-read (kb/Work PB6614, 2026-12-01).** The landing check made every move of a named member a
-re-read, though a member that moves with its text unchanged (an extraction of the architecture review, PB1754) has nothing new to
+**A pure move is re-sited, not re-read.** The landing check made every move of a named member a
+re-read, though a member that moves with its text unchanged (an extraction of the architecture review, kb/Work PB1754) has nothing new to
 read (PB6470 owed about 185 reads, PB6520 36, PB6502 15, PB6375 23). `code_reads.py resite --edition YEAR RULE [--from ENTRY --to
 LOCATION] [--base REV]` (or `resite --edition YEAR --all`, every read whose code moved) re-points an entry and records it; a re-site is a check of identity, never a new verdict.
 (1) SAME TEXT: `code_location.CSharpSymbols.member_digest`, the SHA-256 of the member's tokens (declaration and body, the attribute
@@ -2628,9 +2628,9 @@ lists in front of it included; every overload or partial part of the name, the o
 parser of `code_location.py` spans them. Comments, white space, indentation (a changed nesting level) and line endings are no
 token, and neither is an accessibility modifier (`public`, `private`, `protected`, `internal`: the `access` position of
 `scripts/csharp_modifiers.json`), because a member moved out of the type it was private to must widen its access to be called
-from the type it left, and access does not change what the member computes (kb/Work PB6669, the first step of a decomposition
+from the type it left, and access does not change what the member computes (the first step of a decomposition
 whose every step moves private members into sibling types); any other change is one, another modifier (`static`) included. The containing type's name is no part of the text, so a member moved to a differently named class
-re-sites (the location string changes; text equality is the test). A GRAMMAR RULE is a member too (kb/Work PB6683): its text
+re-sites (the location string changes; text equality is the test). A GRAMMAR RULE is a member too: its text
 is its tokens from its name to the `;` that ends it, prequel, actions and predicates included, as THE grammar reader spans it
 (`grammar_source.parse`, `grammar_source.rule_tokens`; `code_location.grammar_rule_digest`), with comments, white space and
 line endings no token, so a rule moved to another `.g4` file re-sites on
@@ -2690,7 +2690,7 @@ whose moved entries is a lawful move of (1), (2a) or (2b) (RE-SITE, each entry w
 the command) and the rest (RE-READ, each entry with why); the staled rows keep only the re-read. Self-tests: `case_29` to `case_31`
 of `scripts/selftests/spec/code_reads/test_code_reads.py`.
 
-**A contradicted read whose fix has landed is owed a re-read (kb/Work PB5854, 2026-11-16).** A contradiction is true when it
+**A contradicted read whose fix has landed is owed a re-read.** A contradiction is true when it
 is read; when its mechanism's note (`work`) lands, nothing told the store, and `plan` (which lists only rows no confirmed or
 contradicted record decides) never offered the row again, so the count of contradicted rows could never reach zero. ONE
 PREDICATE, `code_reads.fixed_since(record, ctx)`: the record's outcome is `contradicted`, it names a `work` note whose
@@ -2698,7 +2698,7 @@ PREDICATE, `code_reads.fixed_since(record, ctx)`: the record's outcome is `contr
 absent or not `landed`. A note's status, in the tree and at the pin alike, is read from its TEXT by the register's own reader
 (`work.read_note`): never a second parser. THE RE-READ GROUP has two reasons and is one group (`code_reads.reread`): a
 DECIDED record (confirmed or contradicted; an undecided or stale one is in the owed group already) that is fixed since its
-read, or whose code has moved since it (`moved_since`, kb/Work PB5863). `plan` lists the group after the rows owed a read,
+read, or whose code has moved since it (`moved_since`). `plan` lists the group after the rows owed a read,
 each row with why it is there (`rule (fixed: PBnnnn has landed since the read; moved: <the entry and why>)`); `--json` is
 `{"owed": [...], "re-read": [{"rule-id", "fixed", "moved"}]}` (`fixed` the landed note or null, `moved` the entries that no
 longer resolve), and `--check` prints under the edition's counts line how many reads are owed a re-read and for which
@@ -2725,14 +2725,14 @@ verdict (provenance `adjudicated`, 10.7.1 D3), its code-location and its probes 
 because eleven rows write a remark in parentheses after a location, which led to the first acceptance above; the six
 clean slices were imported first (36 records), the other four after it (24). By outcome: 54 confirmed, 5 contradicted (the
 three cause (a) rows adjudicated from `kb/Work/PB5692/2026-11-15-adjudication-of-the-sample.md`, notes PB5731 and PB5732,
-and the two reader PARTIALs of cause (b), PB5733 and PB5734), 1 undecided (`1985-SR-VI.5.8.3-1`, open adjudication
+and the two reader PARTIALs of cause (b)), 1 undecided (`1985-SR-VI.5.8.3-1`, open adjudication
 PB5737). Before the three adjudications the same 60 give the sample's result exactly: 54 confirmed, 2 reader PARTIAL, 4
 refuter OVERTURNED. 1,314 KEPT rows are owed a read, 511 of them witnessed.
 
 ### 10.7 Lineage runs forward: the decision, the switch's requirements, the open questions (kb/Work PB5679; STAGED)
 
 **What this section is.** The decision that the rule lineage runs forward, the requirements a design of the change of
-record format (the SWITCH, kb/Work PB5682) must meet, and the questions still open. It designs no mechanism. Every
+record format (the SWITCH) must meet, and the questions still open. It designs no mechanism. Every
 statement below is in one of three parts: DECIDED (10.7.1), REQUIREMENTS with their acceptance cases (10.7.2), OPEN
 (10.7.3). When the switch lands, it replaces, in section 10.2, the paragraphs "Change is recorded once, between ADJACENT
 editions only" (with its table), "A rule of the newer edition that no older row's `to` names is NEW", "A verdict is held
@@ -2741,13 +2741,13 @@ gates rest on the lineage's edges" and "A missing edition is bridged, provisiona
 seed"; and in sections 10.5 and 10.6, every sentence that makes a read decision a KEPT record with a `to` list on the
 older row. Until then sections 10.2 to 10.6 describe the tooling as it is.
 
-**The owner's model** (2026-11-15): "Conceptually, each version's rules, syntax, and semantics are independent. However,
+**The owner's model**: "Conceptually, each version's rules, syntax, and semantics are independent. However,
 as the language designers needed to maintain some level of compatibility, unless explicitly decides not, later version
 rules can be thought of as including a prior version's construct as is, including with additions, deletions, and
 alterations, explicitly removing the prior version construct, or adding an entirely new construct." On the direction:
 "A newer version can inherit an older versions construct as the newer version didn't remove or change it." And on each
-edition's rules: "2002 spec covers 2002 rules" (2026-11-14); "the same argument for the 2002 rules applies equally to the
-1985 rules" (2026-11-15).
+edition's rules: "2002 spec covers 2002 rules"; "the same argument for the 2002 rules applies equally to the
+1985 rules".
 
 **What today's record gets wrong.** The record sits on the OLDER row (`next`, kind KEPT, `to` the 2023 rules), names the
 newest held edition over every edition between (all 2,260 stored 1985 records and all 704 stored 2002 records name 2023
@@ -2774,11 +2774,11 @@ with `bridge: true`), and gives a KEPT row its targets' state (`lineage.state_of
 - **D4. 1985 is the earliest edition: it has no predecessor to share from, and every NEW 1985 verdict is an adjudicated one. Whether the 1985 rows closed today on a verdict shared from the 2023 adjudication must each be adjudicated on the 1985 code is kb/Work PB5692's question, decided on its measurement; until then their provenance is `shared`.**
 - **D5. One record format at every landed head.** The change of format is ONE change, the switch; nothing is withdrawn
   before it; no copy of the retired content survives it (CLAUDE.md rule 4).
-- **D6. 2014 is planned only.** The owner, 2026-11-15, asked "We also need to do 2014, don't we?" and then said "If so,
+- **D6. 2014 is planned only.** The owner decision, asked "We also need to do 2014, don't we?" and then said "If so,
   we can skip it until the other three editions are complete but should plan for it". 2014 slots between 2002 and 2023;
   until its steps land, a 2002-to-2023 relation stands in with 2014 skipped. Nothing before the switch, and no
-  precondition of it, needs 2014's catalog. The 2014 text is transcribed (kb/Work PB5268) and reconciled, its 74
-  confirmed repairs applied (kb/Work PB5331).
+  precondition of it, needs 2014's catalog. The 2014 text is transcribed and reconciled, its 74
+  confirmed repairs applied.
 
 #### 10.7.2 REQUIREMENTS the switch's design must meet
 

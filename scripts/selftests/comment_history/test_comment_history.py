@@ -189,6 +189,36 @@ def case_150_other_files_are_not_read(expect):
                  (rc, lines), (0, []))
 
 
+def case_160_markdown_is_prose(expect):
+    rc, lines = _landing({"docs/a.md": b"# A\n"},
+                         {"docs/a.md": b"# A\nThe rule (owner 2026-12-01) holds.\n",
+                          "docs/rearchitecture/evidence/run.md": b"Run of 2026-12-01.\n"}, ["docs"])
+    expect.equal("a prose line that adds a date is red, and a recorded run is not read", (rc, lines),
+                 (1, ["docs/a.md:2: date: 2026-12-01"]))
+
+
+def case_170_doc_pointers(expect):
+    kinds = {"PB10": "decision", "PB11": "defect", "PB12": "analysis"}
+    real = ch.note_kind
+    ch.note_kind = lambda note: kinds.get(note, "missing")
+    try:
+        got = [ch.doc_pointers(line) for line in (
+            "One reader (kb/Work PB11, PB12) of the rule.",
+            "One reader of the rule (kb/Work PB10, PB11).",
+            "The rule (the fence; kb/Work PB11).",
+            "The rule ([[PB11]]) holds.",
+            "The rule (PB11: the fence) holds.",
+            "Set by the owner (owner 2026-11-10) and (2026-11-11).",
+            "Wrapped (kb/Work PB11,",
+        )]
+    finally:
+        ch.note_kind = real
+    expect.equal("a pointer to a defect or analysis note goes, a rule note stays, a line ending inside a pointer is left",
+                 got, ["One reader of the rule.", "One reader of the rule (kb/Work PB10).", "The rule (the fence).",
+                       "The rule holds.", "The rule (the fence) holds.",
+                       "Set by the owner (owner decision) and.", "Wrapped (kb/Work PB11,"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

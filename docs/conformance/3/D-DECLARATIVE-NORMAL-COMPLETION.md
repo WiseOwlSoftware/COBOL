@@ -13,4 +13,4 @@
   (a MERGE GIVING file whose implicit OPEN fails: a declarative that completes normally BYPASSES the file, one that
   RESUMEs, fell off after a handled fatal, or PERFORMed a procedure whose RESUME §2023:14.9.33.4 GR1 made a CONTINUE
   TERMINATES the MERGE) and `unit:DeclarativeActivationRecordTests`.
-  (kb/Work PB1122.)
+ 

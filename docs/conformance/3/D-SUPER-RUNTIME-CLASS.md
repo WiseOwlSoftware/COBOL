@@ -1,4 +1,4 @@
-- **D-SUPER-RUNTIME-CLASS — an unqualified SUPER searches the runtime class's methods (kb/Work PB5580, review R1-1).**
+- **D-SUPER-RUNTIME-CLASS — an unqualified SUPER searches the runtime class's methods (review R1-1).**
   §2023:8.4.3.8.4 GR3: "If SUPER is specified for a method invocation, the method resolution is based on the set of methods
   defined within the runtime class of the object that invoked the object referenced by SELF and ignores all the methods
   defined in the class containing the invocation and all the methods defined in any subclass of that class." NOTE 2 ("The
@@ -13,7 +13,7 @@
   `P58DD INHERITS FROM P58DB P58DC`, both inheriting P58DA, has the lineage P58DD P58DB P58DA P58DC, so P58DB's `SUPER "M"`
   in a P58DD object runs P58DA's M (a breadth-first reading would run P58DC's). On a diamond's second arm the answer depends
   on the runtime class: P58DC's `SUPER "M"` runs P58DA's M in a P58DC object and P58DB's M in a P58DD object. So an
-  unqualified SUPER dispatches on the runtime class (docs/OO_DESIGN.md, "SUPER: the runtime class"; kb/Work PB5580): it calls
+  unqualified SUPER dispatches on the runtime class (docs/OO_DESIGN.md, "SUPER: the runtime class"): it calls
   a virtual SUPER entry of its containing class (`__SUPERCALL_<n>_<CLASS>_<METHOD>`), whose default reaches the superclass's
   answer, and every class whose answer differs, as the runtime class, overrides the entry to reach its own
   (`OoClassTable.ResolveSuperCalls`, `OoClassSymbol.SuperEntryOverrides`). The entry is part of the repository contract

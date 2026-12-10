@@ -27,14 +27,14 @@
   that holds P's signature and in one that only names P (§2023:12.3.8.4 GR10c), and a strongly-typed group whose pointer
   member is `TO QA` is not of the type of one whose member is `TO QB`, whatever the signatures — so two prototypes whose
   strong-group formals differ so have two signatures (§2023:9.3.8.2.3 GR7; branch review R1-1 of kb/Work PB4107).
-  The pair-mode conformance of §2023:9.3.8.2.3 asks the same identity of an ELEMENTARY pointer (kb/Work PB4442): rule 3 (a
+  The pair-mode conformance of §2023:9.3.8.2.3 asks the same identity of an ELEMENTARY pointer: rule 3 (a
   formal) and rule 6 (a returning item) require "the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH,
   JUSTIFIED, PICTURE, SIGN, and USAGE clauses" — the very words §2023:9.3.6 3 e) and §2023:14.8.3.3 use — and a restricted
   program- or function-pointer's USAGE clause is `USAGE PROGRAM-POINTER TO program-prototype-name`, so an override
   (§2023:11.7.3 SR9, COBOL0829), an IMPLEMENTS pair (§2023:9.3.11, COBOL0841), an interface-to-interface pair and a property
   accessor pair (§2023:8.4.3.9.3 SR7) conform exactly when both name the same prototype, whatever the two prototypes'
   signatures, as the same pair does as strong-group members (rule 7). The SIGNATURE itself reads a restricted pointer
-  formal the same way (kb/Work PB4491): §2023:8.13 makes the signature "the description of the parameters", §2023:13.7.3 SR2 asks
+  formal the same way: §2023:8.13 makes the signature "the description of the parameters", §2023:13.7.3 SR2 asks
   that the prototype's formals "match the description of the formal parameters" of the definition, and a pointer formal's
   description is its USAGE clause, so `USING TO Q1` and `USING TO Q2` are two signatures whatever Q1's and Q2's — the
   only reading under which a caller checked against a prototype passes its definition a conforming argument, since

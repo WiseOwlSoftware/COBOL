@@ -91,7 +91,7 @@ the parse-layer metadata copy and the two preprocessor severity copies in one mo
 
 > **Superseded 2026-10-07 (owner, kb/Work PB2118 question 1):** every root becomes its project's name
 > (`WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Runtime` at P15 Cut 3, `WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Cli`);
-> the flips were `DESIGN-architecture-review.md` §8.2's waves PB2412–PB2415, the compiler's last (PB2415). The table
+> the flips were `DESIGN-architecture-review.md` §8.2's waves PB2412–PB2415, the compiler's last. The table
 > below is the state now: each root is its csproj's `RootNamespace`, and each folder adds its name (`DESIGN-architecture-review.md` §8.2 rule 1).
 
 **Decision: adopt `WiseOwl.Cobol.*` as the real namespace root across the greenfield tree as the FIRST mechanical step of the
@@ -111,7 +111,7 @@ alias noise from every file. Namespace roots:
 The ANTLR package name is single-sourced in the MSBuild property
 `<AntlrNamespace>WiseOwl.Cobol.Frontend.Parsing</AntlrNamespace>` of the Frontend csproj, which passes it to the generator
 (`Invoke-Antlr4CSharp.ps1 -PackageName`, a mandatory parameter with no default) and into the generation's up-to-date
-stamp (kb/Work PB2719, PB2730).
+stamp.
 
 ### 2.3 `WiseOwl.Cobol.Compiler` — target folder structure and sub-namespaces
 
@@ -204,7 +204,7 @@ WiseOwl.Cobol.Compiler/
 │    │    └─ LoudGuards.cs                        (split from EmitText grab-bag)
 │    └─ DataDivision/                            (NEW — FieldEmitter re-homed here, split; §2.13)
 │         ├─ RecordStructEmitter.cs   GroupImageCodec.cs
-│         ├─ BitImageCodec.cs         ImageInitializer.cs   (the codec's bit faces and seed; kb/Work PB2337)
+│         ├─ BitImageCodec.cs         ImageInitializer.cs   (the codec's bit faces and seed)
 │         ├─ GroupValueSlicer.cs      ValueInitializer.cs
 │
 ├─ Backend/                                  WiseOwl.Cobol.Compiler.Backend  (the contract; stays in the compiler)
@@ -394,12 +394,12 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | # | Action | From | To | Why |
 |---|---|---|---|---|
 | 9 | S | `Binding/DataBinder.cs` (1723) | `Binding/DataDivision/DataBinder.cs` (thin) + `EntryTreeBuilder.cs` + `Passes/*Pass.cs` | Orchestrator vs builder vs passes |
-| 10 | S/M | `Binding/DataBinder.Switches.cs` | `Binding/SpecialNamesBinder*.cs` (landed, PB2355; flat in `Binding/`, one partial per clause family) | ENV-division concern, not DATA |
-| 11 | S/M | `DataBinder.Reports.cs` | `Binding/ReportSectionBinder.cs` + `Binding/ReportScope.cs` + `Binding/ReportModel.cs` (kb/Work PB2357; the binders sit flat in `Binding/`, as `InheritStep.cs` and `DataBindState.cs` do) | Self-contained |
+| 10 | S/M | `Binding/DataBinder.Switches.cs` | `Binding/SpecialNamesBinder*.cs` (landed; flat in `Binding/`, one partial per clause family) | ENV-division concern, not DATA |
+| 11 | S/M | `DataBinder.Reports.cs` | `Binding/ReportSectionBinder.cs` + `Binding/ReportScope.cs` + `Binding/ReportModel.cs` (the binders sit flat in `Binding/`, as `InheritStep.cs` and `DataBindState.cs` do) | Self-contained |
 | 12 | S/M | (`DataBinder.Linkage.cs`, done: kb/Work PB2359) | `Binding/LinkageBinder.cs` (the folder move waits for the namespace-layout wave) | |
 | 13 | S/M | `DataBinder.Ptr.cs` | `Binding/DataDivision/PointerBinder.cs` | |
 | 14 | S/M | `DataBinder.Oo.cs` | `Oo/OoMethodDataBinder.cs` | One OO home |
-| 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder*.cs` (FILE-CONTROL and I-O-CONTROL landed, PB2356; flat in `Binding/`; `ResolveFiles` and the FD/SD binding still in DataBinder) | Extract file concern |
+| 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder*.cs` (FILE-CONTROL and I-O-CONTROL landed; flat in `Binding/`; `ResolveFiles` and the FD/SD binding still in DataBinder) | Extract file concern |
 | 16 | C | (ResolveRedefines/Classify/Tier logic) | `Binding/DataDivision/Passes/ResolveRedefinesPass.cs` + `ClassifyRedefinesPass.cs` | Named passes |
 | 17 | C | (ExpandTypes/CloneItem) | `Binding/DataDivision/TypedefExpander.cs` | |
 | 18 | C | (implicit BindResolve order) | `Pipeline/PassManifest.cs` + `IPass.cs` | Explicit DAG-asserted ordering |
@@ -503,14 +503,14 @@ the topology work as **behavior-preserving mechanical steps**, each independentl
    The `BoundNode.Visitor` (change 32) lands early in this wave so each extracted renderer registers a compile-checked
    arm. **One verb at a time** (feedback_tiered_gates).
 8. **Wave 7 — OO to `Oo/`** (changes 34–38) and **ReferenceResolver split** (change 33). OO last among the binders
-   because `OoDriver` depends on the Bind phase (wave 5) already existing.
+   because `OoDriver` depends on the Bind phase already existing.
 9. **Wave 8 — Backend split + de-dup helpers** (changes 44–45, 52, 23, 30) and the driver pipeline (changes 50–51).
 10. **Legacy retirement (G8, out of this dimension's critical path).** Once the greenfield tree is fully `WiseOwl.Cobol.*` and
     the differential oracle is no longer needed, delete `src/Legacy.*`. The namespace rename done in Wave 0 means G8
     is now *just a deletion*, not a rename big-bang.
 
 **Discipline per commit:** guard-fast + greenfield suites green; a shared-`.g4` change (waves 1) runs the FULL legacy
-guard; each extracted class ships with the header block; DEVLOG entry per landing on main (kb/Work PB2605).
+guard; each extracted class ships with the header block; DEVLOG entry per landing on main.
 
 ---
 

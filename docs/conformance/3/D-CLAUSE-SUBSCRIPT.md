@@ -1,7 +1,7 @@
 
 - **D-CLAUSE-SUBSCRIPT — a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at
-  COBOL-2002, COBOL-2014 and COBOL-2023, and each subscript is an integer literal (§2002:5.1.3, §2023:5.2.4; kb/Work PB5602,
-  PB6984, PB6993)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
+  COBOL-2002, COBOL-2014 and COBOL-2023, and each subscript is an integer literal (§2002:5.1.3, §2023:5.2.4,
+  PB6984)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
   needed", §2023:5.2.4 reads "User-defined word, including qualification and subscripting if needed", and §2014:E.2 item 25 states
   the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or both", restricted
   only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted

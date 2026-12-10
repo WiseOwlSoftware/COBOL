@@ -21,7 +21,7 @@ The other views are subcommands, each with `--json` and `--top N`: `work.py bloc
 set) · `analyses` · `landed` (finished defects and the rows each closed) · `upstream` · `stats`. `next` (Fix next) =
 open, not process-only, not blocked, and carrying a harm flag (`work.HARM_FLAGS`: wrong answer, crash, rejects legal
 source, under-rejects, misleading diagnostic), or a ready prerequisite of such a note, which carries the harm it unblocks
-(`work.inherited_harm`, kb/Work PB4769) — ranked by what a defect DOES to a user's program, never by its severity label. PB24 and PB39
+(`work.inherited_harm`) — ranked by what a defect DOES to a user's program, never by its severity label. PB24 and PB39
 are both `[MAJOR]` and only one of them returns a wrong answer.
 
 ⛔ **KEEP IT CURRENT IN THE SAME CHANGE SET AS THE WORK.** A landed fix flips its note's `status` in the commit
@@ -45,13 +45,13 @@ Reports branch · dirty/unpushed · mailbox (this session's lane, open messages,
 Reading its output:
 - **`⛔ mailbox (<lane>) … NO watcher armed for this session`** — act on the inbox (`python
   scripts/orchestrator/mailbox.py list --inbox <lane>`), then arm the watcher the line names as a BACKGROUND Bash task,
-  and re-arm it each time it fires. Only this session can arm it: its exit is what wakes this session (kb/Work PB2814).
-  The Stop hook `inbox_guard.py` refuses the turn's end while it is unarmed (kb/Work PB3387). The watcher fires only
+  and re-arm it each time it fires. Only this session can arm it: its exit is what wakes this session.
+  The Stop hook `inbox_guard.py` refuses the turn's end while it is unarmed. The watcher fires only
   on NEW messages, so it stays armed beside one you have seen and cannot close yet.
-- **`stops  : ⛔ … older than 24 h`** — a stop file halts whatever reads it until someone removes it (kb/Work PB6058).
+- **`stops  : ⛔ … older than 24 h`** — a stop file halts whatever reads it until someone removes it.
   Remove a stale one, unless it is the owner's; if you cannot tell, ask the owner. Never start the loop or a fleet past it unread.
 - **`memory index: <chars>`** — the auto-memory `MEMORY.md` rides every turn of every session and agent, so it is capped
-  at 6,000 chars (kb/Work PB3779). On `⛔ … OVER THE CAP`, move the dated decisions, resume notes and lane handoffs to
+  at 6,000 chars. On `⛔ … OVER THE CAP`, move the dated decisions, resume notes and lane handoffs to
   `project_history_index.md`, one line each, and keep only the anchors, the START HERE lines and the standing rules.
 - **`⚠ UNEXPECTED BRANCH`** — expected is `phase-14` or `main`. Stop and ask before working on another.
 - **`⚠ DIRTY TREE`** — commit or explain before proceeding. Never start new work on top of unexplained changes.
@@ -68,7 +68,7 @@ role agents and skills (every `.claude/agents/`, `skills/` and `commands/` front
 itself, or Claude Code never loads it: kb/Work PB3097), the guard hook, the telemetry sink, the C# LSP and the
 weekly `/skill-doctor` review. Each line is `OK`, `REPAIRED` (fixed automatically, no permission needed), `N/A`, or
 **`ASK-OWNER`** — ⛔ **ask the owner about every `ASK-OWNER` line NOW, one bare AskUserQuestion each; never skip one**
-(owner 2026-09-25: permission-gated features must trigger a query, not silently go unused). Rerun it by hand with
+(owner decision: permission-gated features must trigger a query, not silently go unused). Rerun it by hand with
 `python scripts/hooks/tooling_check.py`.
 
 ## 4. Confirm the battery baseline before changing code
@@ -78,7 +78,7 @@ building on it — see the `gate` skill.
 
 ## Before the session ends
 
-Update the `kb/Work/` notes you touched, update §0 (live state only), and add a `DEVLOG/` entry per landing on main (owner 2026-10-08, kb/Work PB2605, PB3025; `devlog.py check`, one of the landing checks (`enqueue.py checks`), refuses a
+Update the `kb/Work/` notes you touched, update §0 (live state only), and add a `DEVLOG/` entry per landing on main (owner decision, kb/Work PB3025; `devlog.py check`, one of the landing checks (`enqueue.py checks`), refuses a
 landing without one). Commit and push
 every checkpoint.
 

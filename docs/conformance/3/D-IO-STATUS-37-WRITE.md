@@ -11,6 +11,6 @@
   permits in the input mode, and item 6 a) 3.'s read-capability question is answered by the organization's own
   eager read. Witnesses: `unit:FileAuthorityPresenceTests` (the nine cells — three organizations × I-O/EXTEND/
   OUTPUT — plus the INPUT and writable-file over-fire guards) and `unit:HostFileProbeDriftTests`, which keeps
-  the call singular (kb/Work PB328: the sequential arm answered '37' by accident because its I-O and EXTEND
+  the call singular (the sequential arm answered '37' by accident because its I-O and EXTEND
   streams are write opens, while the keyed arms only read their store and answered '00', then '00' for READ and
   REWRITE, and surfaced the loss as a '30' at CLOSE on a byte-identical file).

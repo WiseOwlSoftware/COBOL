@@ -1,5 +1,5 @@
 - **D-SR8 — what "with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER
-  phrase" reaches (kb/Work PB434, row `SR-14.9.28.3-8`).** §2023:14.9.28.3 SR8: "The UNTIL EXIT phrase shall not be specified
+  phrase" reaches (row `SR-14.9.28.3-8`).** §2023:14.9.28.3 SR8: "The UNTIL EXIT phrase shall not be specified
   in a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST
   AFTER phrase". (1) **A TEST phrase counts only when WRITTEN.** SR1's assumed TEST BEFORE ("If neither the TEST BEFORE
   nor the TEST AFTER phrase is specified, the TEST BEFORE phrase is assumed") governs the until-phrase UNTIL EXIT itself
