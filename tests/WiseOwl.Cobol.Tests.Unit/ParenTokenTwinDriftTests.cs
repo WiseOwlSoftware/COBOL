@@ -9,29 +9,26 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// Every source site that tests for the PLAIN paren token types shall either name BOTH twins — the FUNCTION-ARGUMENT
 /// parens (<c>FNARG_LPAREN</c> / <c>FNARG_RPAREN</c>) and the REFERENCE parens of a subscript list or reference
-/// modifier (<c>REF_LPAREN</c> / <c>REF_RPAREN</c>, kb/Work PB2113) — or say in a comment that it means the grouping
+/// modifier (<c>REF_LPAREN</c> / <c>REF_RPAREN</c>) — or say in a comment that it means the grouping
 /// paren ONLY.
-/// <para>The reference twin is the second split of the same lexeme, and the more dangerous one: until PB2113 the
-/// subscript paren WAS a plain LPAREN (its content was another lexer mode's tokens), so every site written before
-/// then that counted "an LPAREN" counted subscript parens too and stops seeing them silently.</para>
+/// <para>The reference twin is the second split of the same lexeme, and the more dangerous one: the
+/// subscript paren is NOT a plain LPAREN, so a site that counts "an LPAREN" does not see subscript parens,
+/// silently.</para>
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ WHY THIS EXISTS, AND IT IS THE MOST EXPENSIVE LESSON OF fix-queue PB48. Splitting one lexeme into two
+/// ⛔ WHY THIS EXISTS. Splitting one lexeme into two
 /// token types — the argument-list <c>(</c> of ISO §2023:8.4.3.2.3 SR6 versus an arithmetic grouping <c>(</c> — is
 /// invisible to the compiler's type system: every existing `t.Type is LPAREN` keeps compiling and silently
-/// stops matching half the parens it used to. The GRAMMAR consumers were swept (`functionCall`, `refModPart`);
-/// the CODE consumers were not, and the former legacy engine's <c>MapFunctionArgTokens</c> — which maps a nested call's
-/// argument tokens down to their SUBSCRIPT-mode twins, and already had an arm for the FNARG_SEPARATOR twin —
-/// silently dropped the paren twins. Cost: <b>31 NIST IF-suite regressions</b>, every one a clean compile that
-/// threw <c>IndexOutOfRangeException</c> at RUN TIME, found only by the 11-minute comprehensive battery. The
-/// wave-local gate, the full greenfield Conformance suite, the unit suite and the GnuCOBOL differential were
-/// ALL GREEN on that tree (feedback_scan_all_similar, feedback_two_arm_dispatch).
+/// stops matching the parens that belong to the twin. The GRAMMAR consumers are written against both (`functionCall`,
+/// `refModPart`); a CODE consumer that tests only the plain type misses the twins. A token mapper that rewrites
+/// a nested call's argument tokens and has an arm for the FNARG_SEPARATOR twin but none for the paren twins drops
+/// them silently: a clean compile that throws <c>IndexOutOfRangeException</c> at RUN TIME.
 /// </para>
 /// <para>
 /// ⚠ THE RULE IS "DECIDE", NOT "INCLUDE" — a blanket helper would be WRONG here, and that is the whole design.
 /// The sites genuinely differ: <c>ZeroTokenRewriter</c> must see grouping parens ONLY (including the FNARG twin
-/// is precisely the defect PB48 fixed), while <c>MapFunctionArgTokens</c> must see both. So this asserts that
+/// is precisely the defect this test guards), while a mapper of a call's argument tokens must see both. So this asserts that
 /// the author CONSIDERED the twin, and leaves which answer is right to the site.
 /// </para>
 /// <para>
@@ -57,7 +54,7 @@ public sealed class ParenTokenTwinDriftTests
 
     /// <summary>One row per source file, as (project, path relative to the project). ⛔ The row carries no absolute
     /// path: a theory's arguments are part of its display name, and a worktree path there makes the name differ
-    /// between worktrees, so the gate's plan could never key on it (kb/Work PB1719; GateLegDriftTests).</summary>
+    /// between worktrees, so the gate's plan could never key on it (GateLegDriftTests).</summary>
     public static IEnumerable<object[]> SourceFiles()
     {
         foreach (string proj in new[] { "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp" })
@@ -124,7 +121,7 @@ public sealed class ParenTokenTwinDriftTests
             string proj = (string)row[0], rel = (string)row[1];
             if (File.ReadAllLines(PathOf(proj, rel)).Any(l => PlainParen.IsMatch(l))) seen.Add(rel);
         }
-        // The sites the PB48 sweep enumerated. Each must still be REACHED by the theory above; if one is
+        // The enumerated sites. Each must still be REACHED by the theory above; if one is
         // renamed the list is wrong and this says so, rather than the theory silently covering less.
         foreach (string expected in new[]
                  { "Parsing/ZeroTokenRewriter.cs", "Parsing/CobolParserCoreBase.cs", "Binding/PositionBinder.cs", "Binding/WrittenListReader.cs" })

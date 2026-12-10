@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// DESIGN-codegen-backend §2.5 into <see cref="RecordStructEmitter"/> · <see cref="GroupImageCodec"/> (with its
 /// <see cref="BitImageCodec"/>) · <see cref="ImageInitializer"/> · <see cref="GroupValueSlicer"/> · <see cref="ValueInitializer"/> ·
 /// <see cref="FieldInitializer"/> over the shared memoized, declaration-only <see cref="PhysicalModel"/>): constructs them in
-/// dependency order, each dependency a constructor parameter (kb/Work PB6279: the layout no longer carries a field's
+/// dependency order, each dependency a constructor parameter (the layout carries no field's
 /// initializer, so nothing is wired back after construction), and forwards the public surface the per-unit emitters
 /// consume.</summary>
 internal sealed class DataEmitter
@@ -64,8 +64,8 @@ internal sealed class DataEmitter
     /// <c>CobolArgAdapt.Unbound</c>) the main-program entry that binds no argument. That cell is
     /// <see cref="UnboundFormalRecord"/>: the description's category-default RECORD image (a fresh area holds every
     /// dynamic-capacity table at its FROM capacity, §2023:8.5.1.9.1, so a reference through it never meets a missing
-    /// table). Before kb/Work PB2671 a fixed-shape area formal took a SPACE-filled cell, which an omitted national or
-    /// numeric formal read as byte pairs and invalid data — the record image is the one composition its own codec
+    /// table). A SPACE-filled cell would be read by an omitted national or
+    /// numeric formal as byte pairs and invalid data; the record image is the one composition its own codec
     /// reads.</summary>
     public (string Shape, string Fresh) AreaFormalShape(DataItem formal)
     {
@@ -101,7 +101,7 @@ internal sealed class DataEmitter
         return OccurrenceRunEmit.Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]), [], cell);
     }
 
-    /// <summary>⛔ THE UNBOUND VALUE OF A LINKAGE FORMAL (kb/Work PB2671; docs/CONFORMANCE.md DOC-A.1-116): what a formal
+    /// <summary>⛔ THE UNBOUND VALUE OF A LINKAGE FORMAL (docs/CONFORMANCE.md DOC-A.1-116): what a formal
     /// refers to when no activation bound an argument to it — the main-program entry <c>ICobolProgram.Activate</c>, or
     /// an omitted argument's storage. ISO §2023:13.7.4 GR3 and GR5 leave the access and the initial value to the implementor
     /// when a non-COBOL element activates the program, and §2023:13.18.63.4 GR3 lets a linkage VALUE take effect only during
@@ -127,7 +127,7 @@ internal sealed class DataEmitter
         formal.IsElementary ? _values.InitializerFrom(formal, effRaw: null) : _images.AreaImage(formal, width, useValues: false);
 
     /// <summary>See <see cref="ValueInitializer.InitializerFrom"/> — the §2023:13.18.63 VALUE recipe over an operand
-    /// the caller supplies (the report section's format-4 lane; kb/Work PB506).</summary>
+    /// the caller supplies (the report section's format-4 lane).</summary>
     public string ValueImageOf(DataItem item, string raw) => EmitHole.Text(ValueOf(item, raw));
 
     /// <summary><see cref="ValueImageOf"/> as the node a converted family stores (SET condition-name TO TRUE or FALSE, kb/Work PB6874).</summary>
@@ -140,9 +140,9 @@ internal sealed class DataEmitter
     /// record's initial content depend on statement order. A plain external item seeds with the category
     /// DEFAULT image (§2023:13.18.63.4 GR4a — its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
     /// with its §2023:13.18.15.4 GR1 INITIALIZE-composed image (§2023:11.9.10.4 GR7, the one external item initialized at
-    /// initial state; the recipe is chosen at the root by <see cref="ValueInitializer.RecipeFor"/>, kb/Work PB1233).
+    /// initial state; the recipe is chosen at the root by <see cref="ValueInitializer.RecipeFor"/>).
     /// <para>The seed is the record's image (<see cref="ImageInitializer.AreaImage"/>), or, when the record has a dynamic-length
-    /// half to seed (only a CONSTANT RECORD's VALUE does, §2023:13.18.63.4 GR4a; kb/Work PB1026), the factory of the fresh
+    /// half to seed (only a CONSTANT RECORD's VALUE does, §2023:13.18.63.4 GR4a), the factory of the fresh
     /// cell holding both (<see cref="ImageInitializer.NewCell"/>) — seeded ONCE, when the run unit creates the cell.</para></summary>
     public EmitExpr ExternalCellSeed(CallExternalBacking ext)
     {

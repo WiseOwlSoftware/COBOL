@@ -52,9 +52,8 @@ public sealed class DeclinedFacilityAnnexDriftTests
 
     /// <summary>The population assertion (feedback_verdict_evidence_invariant). A decline band that parsed to
     /// nothing — a renamed heading, a descriptor set that lost its annex argument — would make every obligation
-    /// below vacuously green, which is exactly the failure this class exists to stop. Eleven descriptors carried
-    /// the datum before COBOL1705 retired (kb/Work PB5578: the optional module A.4.8 is claimed), and seven remain since COBOL0849 retired (kb/Work
-    /// PB5580: multiple class inheritance, A.4.10 item 1, is implemented); the floor is deliberately below that so ADDING one is never a red,
+    /// below vacuously green, which is exactly the failure this class exists to stop. Seven descriptors carry
+    /// the datum (the optional module A.4.8 is claimed and multiple class inheritance, A.4.10 item 1, is implemented, so neither is declined); the floor is deliberately below that so ADDING one is never a red,
     /// while LOSING the band still is.</summary>
     [Fact]
     public void TheDeclinedBand_AndBothRegisters_AreNonEmpty()
@@ -67,7 +66,7 @@ public sealed class DeclinedFacilityAnnexDriftTests
     }
 
     /// <summary>⛔ THE OBLIGATION, ARM 1. A descriptor's own text cites the clause of an annex it is not in.
-    /// This is the shape kb/Work PB709 was opened for: §2023:4.2.6 at an A.4-only site reads "we could not implement
+    /// This is the shape this guard exists for: §2023:4.2.6 at an A.4-only site reads "we could not implement
     /// this", where §2023:4.2.7 reads "we chose not to, and documented it" — and only the second is the posture
     /// <c>docs/CONFORMANCE.md</c> §5 actually takes. A facility listed in BOTH annexes (commit and rollback is
     /// A.3 items 6-7 AND A.4.3) may cite either.</summary>
@@ -138,7 +137,7 @@ public sealed class DeclinedFacilityAnnexDriftTests
     /// <summary>Prove the guards can FAIL (feedback_green_gates_arent_evidence). Run the two predicates against
     /// FABRICATED descriptors rather than by mutating the catalog, and pin the negative side too — a correctly
     /// cited descriptor must not trip them, or the guard would be unusable and get deleted. The A.4-with-§2023:4.2.6
-    /// case is the one PB709 actually found in the tree.</summary>
+    /// case is the one actually found in the tree.</summary>
     [Fact]
     public void TheGuards_CanFail_AndDoNotFireOnCorrectCitations()
     {

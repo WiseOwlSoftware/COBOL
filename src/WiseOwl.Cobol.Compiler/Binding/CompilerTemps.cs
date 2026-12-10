@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The compiler-synthesized TEMPORARY items of one <see cref="DataBinder"/> (docs/rearchitecture/DESIGN-architecture-review.md §8.3
-/// (1); kb/Work PB2360): the level-1 items the procedure binders mint — a property reference's, an inline method invocation's, a
+/// (1)): the level-1 items the procedure binders mint — a property reference's, an inline method invocation's, a
 /// user function's result, an object view's, SELF's, a sending value's — each CLONED from a model item's description and
 /// appended to the binder's roots so the FieldEmitter declares it like any other item. <see cref="Create"/> is THE ONE
 /// constructor; the <c>For…</c> members name the object-reference families that go through it.
@@ -20,8 +20,8 @@ internal sealed class CompilerTemps(DataBinder data)
     internal DataItem ForProperty(DataItem model, string prop) =>
         Create(model, "__PROP-TEMP-", "__prop", prop);
 
-    /// <summary>Synthesize the §2023:8.4.3.4.4 GR1 b)/c) temporary of one INLINE METHOD INVOCATION (kb/Work
-    /// PB428): "temp-identifier has the same description, class, and category as the RETURNING parameter in
+    /// <summary>Synthesize the §2023:8.4.3.4.4 GR1 b)/c) temporary of one INLINE METHOD INVOCATION:
+    /// "temp-identifier has the same description, class, and category as the RETURNING parameter in
     /// the specification of the method identified by literal-1", and it "is a temporary item that exists for
     /// the purpose of effecting the inline invocation in this way and for no other purpose". <paramref
     /// name="model"/> is that RETURNING item, so the delivery into the temp is an IDENTITY crossing —
@@ -37,7 +37,7 @@ internal sealed class CompilerTemps(DataBinder data)
     internal DataItem ForInvocationObject(ObjectRefDescriptor result) =>
         ForObjectReference(result, "__INV-TEMP-", "__inv");
 
-    /// <summary>Synthesize the temporary an OBJECT-VIEW references (§2023:8.4.3.5.4 GR1, kb/Work PB1425): "This reference
+    /// <summary>Synthesize the temporary an OBJECT-VIEW references (§2023:8.4.3.5.4 GR1): "This reference
     /// of identifier-1 is treated at compile-time as though it had the description specified by the AS phrase", so the
     /// temporary is a USAGE OBJECT REFERENCE item described <paramref name="view"/>.</summary>
     internal DataItem ForObjectView(ObjectRefDescriptor view) =>
@@ -51,8 +51,8 @@ internal sealed class CompilerTemps(DataBinder data)
         ForObjectReference(ObjectRefDescriptor.ActiveClass(containingClass.Name, factory) with { Carried = containingClass.IsCarried },
             "__SELF-TEMP-", "__self");
 
-    /// <summary>Synthesize the temporary that holds the object a RECEIVING object-property reference identified (kb/Work
-    /// PB2078): identifier-3 is evaluated into it once, when the statement identifies the receiver, and the property's GET
+    /// <summary>Synthesize the temporary that holds the object a RECEIVING object-property reference identified:
+    /// identifier-3 is evaluated into it once, when the statement identifies the receiver, and the property's GET
     /// and SET both reach that object (§2023:8.4.3.9.4 GR3 — one temporary, one property of one object), however the
     /// statement changes identifier-3's subscripts in between. Described as identifier-3 is.</summary>
     internal DataItem ForIdentifiedObject(ObjectRefDescriptor description) =>
@@ -91,9 +91,9 @@ internal sealed class CompilerTemps(DataBinder data)
     /// (the temp is a <c>BoundCallProgram.Returning</c> whole-group operand).
     /// <para>⛔ THE DESCRIPTION IS NOT LISTED HERE. §2023:8.4.3.2.4 GR1 gives the temporary "the
     /// description, class, and category" of the RETURNING item — the whole entry, not a chosen subset — and
-    /// this constructor used to spell five clauses of it (PICTURE, SIGN, JUSTIFIED, BLANK WHEN ZERO, plus USAGE
-    /// on a subordinate), so GROUP-USAGE was lost and a <c>GROUP-USAGE NATIONAL</c> result measured 8 where
-    /// the byte-identical working-storage item measures 4. Every clause now goes through
+    /// this constructor spells none of its clauses by hand (a hand-written PICTURE, SIGN, JUSTIFIED, BLANK WHEN ZERO and USAGE on a subordinate
+    /// would lose GROUP-USAGE, so a <c>GROUP-USAGE NATIONAL</c> result would measure 8 where
+    /// the byte-identical working-storage item measures 4). Every clause goes through
     /// <see cref="DataBinder.CopyDescriptionToTemp"/> in its <see cref="DescriptionCopyScope.CompilerTemp"/> scope, and
     /// <c>DescriptionCopyCompletenessDriftTests</c> fails if a hand copy reappears.</para></summary>
     internal DataItem Create(DataItem model, string cobolPrefix, string csPrefix, string tag)
@@ -156,8 +156,8 @@ internal sealed class CompilerTemps(DataBinder data)
     /// subordinates are unreachable by reference). The initializer carries only identity and the
     /// <see cref="DescriptionCopyKind.MemberOnly"/> fields a subordinate reproduces (level, name, OCCURS); every
     /// data description CLAUSE goes through <see cref="DataBinder.CopyDescriptionToTemp"/>, the same ONE copy the TYPE /
-    /// SAME AS clone uses, so the temp's subtree cannot lose a clause the model's has (kb/Work PB888 — it had
-    /// lost GROUP-USAGE, SYNCHRONIZED and ALIGNED, the last two of which decide a group's slack bytes).</summary>
+    /// SAME AS clone uses, so the temp's subtree cannot lose a clause the model's has (GROUP-USAGE, SYNCHRONIZED and ALIGNED
+    /// included, the last two of which decide a group's slack bytes).</summary>
     /// <param name="table">When given, the clone carries this OCCURS clause in place of the source's own
     /// (<see cref="CreateTable"/>); a subordinate always keeps its own.</param>
     private DataItem CloneNode(DataItem src, DataItem newParent, (int? Occurs, OccursSpec? Spec)? table = null)
