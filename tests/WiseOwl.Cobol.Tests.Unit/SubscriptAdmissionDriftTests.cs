@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// conditional variable associated with qualified-condition-name-1 shall contain an OCCURS clause <b>or shall be
 /// subordinate to a data description entry that contains an OCCURS clause</b>." <c>DataItem.IsTable</c> answers
 /// the first half only. The segmenter that decides whether a <c>'('</c> after a name belongs to that name or
-/// begins a new subscript (<c>SubscriptBinder.SegmentsOf</c>, a token splitter before kb/Work PB2113) asked
+/// begins a new subscript (<c>WrittenListReader.SegmentsOf</c>, a token splitter before kb/Work PB2113) asked
 /// <c>IsTable</c>, so <c>X</c> — <c>PIC 9</c> under <c>02 G2 OCCURS 3</c> — was
 /// judged unsubscriptable, its own <c>'('</c> opened a second subscript, and <c>Y (X(1))</c> became a
 /// two-subscript reference to a one-dimensional table: rejected loud on the receiving side (COBOL0899) and
@@ -72,13 +72,13 @@ public sealed class SubscriptAdmissionDriftTests
     /// after a name that cannot be subscripted begins the next argument — <c>FUNCTION MIN (A (- B))</c> is two arguments
     /// (§1985:VI.6.2.3 SR4). The subscript arm had the rule since kb/Work PB136 and the argument arms did not: the
     /// FUNCTION-keyword form bound <c>functionArgList</c>'s items as parsed and refused the legal 1985 program COBOL2096.
-    /// This pins both function-identifier forms to the ONE reader, <c>SubscriptBinder.GiveAwayClosingList</c>, with the
+    /// This pins both function-identifier forms to the ONE reader, <c>WrittenListReader.GiveAwayClosingList</c>, with the
     /// one SR2 predicate.</summary>
     [Fact]
     public void EveryArgumentListReader_AsksTheOneListReader()
     {
         string intrinsic = File.ReadAllText(Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs"));
-        Assert.Matches(@"SubscriptBinder\.GiveAwayClosingList\(arg, ctx\.Refs\.Subscripts\.CannotBeSubscripted, out var given\)", intrinsic);
+        Assert.Matches(@"WrittenListReader\.GiveAwayClosingList\(arg, ctx\.Refs\.Subscripts\.CannotBeSubscripted, out var given\)", intrinsic);
         // The FUNCTION-keyword form's list and the keyword-omitted form's list both reach that reader.
         Assert.Matches(@"ArgumentsOf\(fc\.functionArgList\(\)\?\.functionArgument\(\) \?\? \[\]\)", intrinsic);
         Assert.Matches(@"return ArgumentsOf\(args\);", intrinsic);
