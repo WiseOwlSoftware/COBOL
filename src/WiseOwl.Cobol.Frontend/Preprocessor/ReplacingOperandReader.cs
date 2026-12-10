@@ -273,7 +273,7 @@ internal static class ReplacingOperandReader
                 c.Advance(w);
             }
 
-            if (ReadOperand(c, screen, nonPseudoText, nestedCopy) is not { } from) return;
+            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, placed: false) is not { } from) return;
             bool more = c.TryPeek(out var by);
             if (!more || !by.IsWord("BY"))
             {
@@ -281,7 +281,7 @@ internal static class ReplacingOperandReader
                 return;
             }
             c.Advance(by);
-            if (ReadOperand(c, screen, nonPseudoText, nestedCopy) is not { } to) return;
+            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, placed: true) is not { } to) return;
             ScreenOperandPair(screen, from, to, kind);
             into.Add(new Replacement(from.MatchWords, to.Written, to.IsPseudoText, kind,
                 kind == ReplaceKind.Whole ? ForbiddenIn(to.Text, screen.Rules.Result, screen.Edition) : null,
@@ -318,6 +318,27 @@ internal static class ReplacingOperandReader
         public List<TextWord> MatchWords => Elements.FindAll(e => !e.IsSpaceForMatching);
     }
 
+    /// <summary>The content of a <c>==pseudo-text==</c> between its delimiters at <paramref name="from"/> and
+    /// <paramref name="to"/>. Pseudo-text-1 is compared with separator runs ignored (§2023:7.2.3.4 GR9c1), so the
+    /// separators beside its delimiters go. Pseudo-text-2 is PLACED, and its separator space is part of what it places
+    /// (§1985:XII.2.3 SR4 "zero, one, or more text words" between the delimiters; §1985:XII.2.4 GR10, spaces being
+    /// introduced "only between text words where there already exists a space"): the separators beside each of its
+    /// delimiters place as one space, so <c>== ==</c> places a space and <c>====</c> nothing (kb/Work PB6963).</summary>
+    private static MappedText PseudoTextContent(StatementCursor c, int from, int to, bool placed)
+    {
+        int start = from, end = to;
+        while (start < end && CobolSpace.IsSeparator(c.Text[start])) start++;
+        while (end > start && CobolSpace.IsSeparator(c.Text[end - 1])) end--;
+        if (!placed) return c.Slice(start, end);
+        bool leading = start > from, trailing = end < to;
+        if (!leading && !trailing) return c.Slice(start, end);
+        var w = new OriginWriter();
+        if (leading) w.Append(" ".AsSpan(), c.PointAt(from));
+        w.AppendMapped(c.Slice(start, end));
+        if (trailing && end > start) w.Append(" ".AsSpan(), c.PointAt(end));
+        return w.Finish();
+    }
+
     /// <summary>Read one REPLACING operand (see <see cref="Operand"/>): the content of a <c>==pseudo-text==</c>
     /// (bounded by the pseudo-text-delimiter TEXT-WORDS, so an <c>==</c> inside a literal does not end it; each
     /// delimiter's separation checked against §2023:8.3.5 SR6), or — the COBOL-85 / 2002 / 2014 COPY forms (removed by ISO
@@ -325,7 +346,7 @@ internal static class ReplacingOperandReader
     /// function-identifier's FUNCTION function-name, and every balanced parenthesized group after it (subscripts,
     /// arguments, a reference modifier; kb/Work PB5469). Null (and a syntax error) when no operand is there.</summary>
     private static Operand? ReadOperand(StatementCursor c, OperandScreen screen, Action<int>? nonPseudoText,
-        Action<int>? nestedCopy)
+        Action<int>? nestedCopy, bool placed)
     {
         // An operand is read by its POSITION: the general format alternates operand, the keyword BY,
         // operand, so a word BY where an operand stands is that operand — §1985:XII.2.3 SR6: word-1 or word-2 "may be any
@@ -347,14 +368,16 @@ internal static class ReplacingOperandReader
             {
                 if (t.Kind == TextWordKind.PseudoTextDelimiter)
                 {
-                    if (t.End < c.Text.Length && c.Text[t.End] is not (',' or ';' or '.')
-                        && !CobolSpace.IsSeparator(c.Text[t.End]))
-                        screen.Delimiter(t.Start, $"the closing == is followed by '{c.Text[t.End]}'");
-                    // The content without its delimiters, and without the spaces and line ends that stand beside them.
-                    int contentStart = w.End, contentEnd = t.Start;
-                    while (contentStart < contentEnd && CobolSpace.IsSeparator(c.Text[contentStart])) contentStart++;
-                    while (contentEnd > contentStart && CobolSpace.IsSeparator(c.Text[contentEnd - 1])) contentEnd--;
-                    return new Operand(c.Slice(contentStart, contentEnd), elements, w.Start, IsPseudoText: true);
+                    if (t.End < c.Text.Length)
+                    {
+                        char after = c.Text[t.End];
+                        if (after is not (',' or ';' or '.') && !CobolSpace.IsSeparator(after))
+                            screen.Delimiter(t.Start, $"the closing == is followed by '{after}'");
+                        // A comma, semicolon or period is a separator only when a space follows it (§1985:IV.4.2.1 SR2).
+                        else if (after is ',' or ';' or '.' && t.End + 1 < c.Text.Length && !CobolSpace.IsSeparator(c.Text[t.End + 1]))
+                            screen.Delimiter(t.Start, $"the closing == is followed by '{after}' with no space after it, which makes it no separator");
+                    }
+                    return new Operand(PseudoTextContent(c, w.End, t.Start, placed), elements, w.Start, IsPseudoText: true);
                 }
                 if (t.IsWord("COPY")) nestedCopy?.Invoke(t.Start);
                 elements.Add(t);

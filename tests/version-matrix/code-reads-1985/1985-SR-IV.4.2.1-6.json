@@ -143,5 +143,10 @@
   "observed": "exit 0, prints ABC; ',ABC' read as word-1 (same with ';ABC')",
   "known_note": "none (PB1353, landed, implemented the delimiter check; this glued-comma case is not recorded)"
  },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "PB6962: the closing == of a REPLACING operand followed by a comma, semicolon or period with no space after it is refused COBOL2573 (IV.4.2.1 SR2: a comma or semicolon is a separator only when a space follows); goldens pb6962-closing-delimiter-glued-comma and -semicolon",
+  "ref": "conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-comma.cob"
+ },
  "work": "PB6962"
 }
