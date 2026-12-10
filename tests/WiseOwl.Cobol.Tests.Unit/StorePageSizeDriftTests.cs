@@ -34,7 +34,7 @@ public sealed class StorePageSizeDriftTests
     /// names, each with the note that takes it away. A new one fails here: the page layer sits below the connectors.</summary>
     private static readonly Dictionary<string, string> Tolerated = new(StringComparer.Ordinal)
     {
-        ["HostFile"] = "kb/Work PB6519: the host adapter moves to a layer below Store (HandlePageMedium's size-limit classification)",
+        ["HostFaultClassifier"] = "kb/Work PB6519: the host adapter moves to a layer below Store (HandlePageMedium's size-limit classification)",
         ["FixedFileAttributes"] = "the §2023:9.1.6 attributes a store records; their home is the store's (lead of PB6543)",
         ["KeySegment"] = "a key's byte window as a store records it (lead of PB6543)",
     };
