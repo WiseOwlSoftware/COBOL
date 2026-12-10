@@ -144,7 +144,7 @@ public sealed class FileControlKeyRuleDriftTests
         Assert.True(checkedRows >= 15, $"only {checkedRows} rows carry an ordinal — the guard is measuring almost nothing.");
     }
 
-    /// <summary>⛔ THE "READ THE WHOLE PRINTED RULE" CLAMP (kb/Work PB742 / PB743). Three of this table's rules
+    /// <summary>⛔ THE "READ THE WHOLE PRINTED RULE" CLAMP. Three of this table's rules
     /// state TWO obligations in one numbered sentence, and in each case the compiler once screened one arm and
     /// shipped the other: §2023:12.4.5.2 SR8 and SR9 each add "The associated file description entry shall not be a
     /// sort-merge file description entry" to their format sentence, and §2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2 each
@@ -263,8 +263,8 @@ public sealed class FileControlKeyRuleDriftTests
         return blocks;
     }
 
-    /// <summary>⛔ THE FORMAT-MEMBERSHIP TABLE IS RE-DERIVED FROM THE FOUR PRINTED DIAGRAMS ON EVERY RUN (kb/Work
-    /// PB773). <see cref="FileEntryFormats.EntryClauses"/> says which §2023:12.4.5.1 formats print each clause
+    /// <summary>⛔ THE FORMAT-MEMBERSHIP TABLE IS RE-DERIVED FROM THE FOUR PRINTED DIAGRAMS ON EVERY RUN.
+    /// <see cref="FileEntryFormats.EntryClauses"/> says which §2023:12.4.5.1 formats print each clause
     /// that is not in all four, and SR8, SR9, SR11 and SR13 are decided by it; this test reads the diagrams and
     /// asserts, per clause and per format, that the table agrees. It also states the SUBSET relation the SR13
     /// design rests on — Format 4 prints nothing that Format 3 does not — and that SELECT/ASSIGN, the clauses in no
@@ -347,9 +347,9 @@ public sealed class FileControlKeyRuleDriftTests
     public void EveryRow_ShipsAMessageThatNamesItsOwnCitation()
     {
         var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
-        // ⛔ THE OPERAND CARRIES A REAL ITEM. It used to be null, so every row that RENDERS the operand's
-        // description — the category arms of both SR2s name what the key IS — was rendered down its absent-item
-        // branch and the test proved nothing about the message a program actually reads.
+        // ⛔ THE OPERAND CARRIES A REAL ITEM. A null item would send every row that RENDERS the operand's
+        // description — the category arms of both SR2s name what the key IS — down its absent-item
+        // branch and the test would prove nothing about the message a program actually reads.
         var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
         foreach (var rule in FileControlKeyRules.Rules)
         {
@@ -360,7 +360,7 @@ public sealed class FileControlKeyRuleDriftTests
                     WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric, "AB", null));
             string message = rule.Message(file, op);
             Assert.Contains(rule.Citation, message);
-            // …and as the second data-name-2 of a SOURCE phrase (kb/Work PB1099), the operand shape every rule stated
+            // …and as the second data-name-2 of a SOURCE phrase, the operand shape every rule stated
             // of "data-name-1 and data-name-2" now also renders.
             var source = new RecordKeySource
             {
@@ -460,7 +460,7 @@ public sealed class FileControlKeyRuleDriftTests
         }
     }
 
-    /// <summary>⛔ THE 2002 ROWS ARE RE-DERIVED FROM <c>specs/ISO_COBOL_2002.md</c> (kb/Work PB5445, review R1-1): each row's
+    /// <summary>⛔ THE 2002 ROWS ARE RE-DERIVED FROM <c>specs/ISO_COBOL_2002.md</c>: each row's
     /// quoted sentence is the NUMBERED syntax rule its id names, inside the "Syntax rules" subsection of the clause it cites, and
     /// the message ships both its own citation and the general rule (§2002:13.16.36.3 GR8) that makes a group holding an
     /// OCCURS DEPENDING ON table a variable-length data item.</summary>

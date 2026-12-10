@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <summary>
 /// The REPOSITORY paragraph's PROPERTY specifiers (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the OO names";
 /// kb/Work PB5932): each property-name-1 a specifier declares (ISO §2023:12.3.8.2), with the name the declared classes know the
-/// property by (literal-4 when the specifier writes <c>AS literal-4</c>, kb/Work PB974, otherwise property-name-1 itself), inherited
+/// property by (literal-4 when the specifier writes <c>AS literal-4</c>, otherwise property-name-1 itself), inherited
 /// by a contained unit and a class half with the configuration-section names (§2023:12.3.4 GR1), a unit's own specifier of a name
 /// winning. Keyed by <see cref="CobolName"/>; its questions answer a fact (whether the word is specified, §2023:8.4.3.9.3 SR1, and
 /// what the classes call it), never a symbol: the accessor is found on the receiver's roster by the name it answers.

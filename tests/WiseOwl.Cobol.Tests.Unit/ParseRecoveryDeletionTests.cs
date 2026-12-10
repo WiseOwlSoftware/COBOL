@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// condition, a selection object or a key is required read as a stray word: <c>IF DISPLAY "X" END-IF</c> lost the
 /// DISPLAY, took <c>"X"</c> for the condition and drew, after the true COBOL0001, a false COBOL2072 for the empty block
 /// the deletion had left; <c>MERGE SW ON ASCENDING KEY USING F1 F2 GIVING F3</c> took F1 for the key and drew a second
-/// COBOL0001 (COBOL5506 since PB3428) at the GIVING it met where USING was due. The strategy now declines the deletion when the
+/// COBOL0001 (now COBOL5506) at the GIVING it met where USING was due. The strategy now declines the deletion when the
 /// token may follow the element (<c>CobolErrorStrategy.TheMissingElementLetsItFollow</c>: ANTLR's own insertion test
 /// for a token, the block's end for a block, the rule's follow for a rule that has consumed nothing), so the element
 /// is the one fault and the rest of the statement parses as written. Like <see cref="ParseRecoveryTailTests"/>, these
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ParseRecoveryDeletionTests
 {
-    /// <summary>The four rows of kb/Work PB4133 (the PBGF04, 07, 10 and 32 programs of the general-format sweep) and the
+    /// <summary>The four rows of the general-format sweep (the PBGF04, 07, 10 and 32 programs) and the
     /// statements that share their shape: a statement, or the next phrase of the same statement, where a header
     /// operand is required.</summary>
     [Theory]

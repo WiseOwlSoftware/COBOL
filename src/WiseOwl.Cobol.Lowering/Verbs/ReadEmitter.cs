@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// Emits the sequential READ (ISO §2023:14.9.30): the runtime read, the length a variable-length record stores, the INTO
 /// transfer and the landing of an out-of-line record. One of the parts <see cref="SequentialIoEmitter"/> composes
-/// (DESIGN-architecture-review §8.3, kb/Work PB2326).
+/// (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, ArithmeticEmitter arith, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, SequentialIoEmitter io)
 {
@@ -26,7 +26,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// <summary>Render the governed sequential-organization READ call (§2023:14.9.30.4 GR9–GR12 over the ordinal lock
     /// identity, plus the GR22 skip-scan) as the plain read's BOOL. The runtime entry is the ONE governed
     /// Format-1 read shared with the keyed emitter, so <c>previous</c> is passed explicitly — taken from the
-    /// <see cref="BoundRead.Kind"/> §2023:14.9.30.4 GR19 carries (kb/Work PB334).</summary>
+    /// <see cref="BoundRead.Kind"/> §2023:14.9.30.4 GR19 carries.</summary>
     private string EmitReadSharedCall(BoundRead rd, string name, string tmp)
     {
         var (retryKind, retryAmount) = io.RenderRetry(rd.Retry);
@@ -52,7 +52,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// unsuccessful I-O verb (REWRITE GR14 / WRITE GR15 / DELETE GR8 / START GR2 all say "unaffected"). The
     /// legacy's LOW-VALUE fill there was a byte-engine artifact (ST146A's golden is re-baselined over it,
     /// DEVLOG 570).
-    /// <para>⚠ THE ONE EXCEPTION is §2023:9.1.13.6 item 4 b)'s '34' (kb/Work PB1513): the READ is unsuccessful BECAUSE of what
+    /// <para>⚠ THE ONE EXCEPTION is §2023:9.1.13.6 item 4 b)'s '34': the READ is unsuccessful BECAUSE of what
     /// the landed record's OCCURS DEPENDING ON item says, so the verdict is known only after the record has landed in
     /// the area (<see cref="OdoRecordExceedsMaximum"/>) and the area then HOLDS that record. Its content after an
     /// unsuccessful READ is undefined anyway (§2023:14.9.30.4 GR18), so this is within the standard, not a divergence; the
@@ -70,15 +70,15 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         Place? area = places.RecordArea(rd.File);
         // §2023:9.1.16 record locking on the sequential organization (P10 Step 8): EVERY READ routes through the
         // governed runtime entry — the next ordinal's pre-read conflict check (§2023:14.9.30.4 GR9, FPI unchanged on a
-        // 51 per GR10a), the GR11 lock discipline, and the GR22 ADVANCING ON LOCK skip-scan. Unconditional
-        // (kb/Work PB683): only the runtime can see an OPEN statement's own SHARING phrase (§2023:9.1.15), and it
+        // 51 per GR10a), the GR11 lock discipline, and the GR22 ADVANCING ON LOCK skip-scan. Unconditional:
+        // only the runtime can see an OPEN statement's own SHARING phrase (§2023:9.1.15), and it
         // governs the retrieval for EVERY connector — §2023:9.1.16 makes a locked record inaccessible to another file
-        // connector whatever that connector's own LOCK MODE clause says (kb/Work PB669).
+        // connector whatever that connector's own LOCK MODE clause says.
         // §2023:14.9.30.4 GR19's read kind rides INSIDE that one call as the direction of the retrieval; GR21's
-        // sequential-file rules b)/c) then select the record NUMBER from it (kb/Work PB334). With one call shape
-        // there is no longer a second place to drop it — which is how `READ … PREVIOUS` became a forward read.
+        // sequential-file rules b)/c) then select the record NUMBER from it. With one call shape
+        // there is no second place to drop it (a dropped kind would turn `READ … PREVIOUS` into a forward read).
         string readCall = EmitReadSharedCall(rd, name, tmp);
-        // §2023:9.1.13.6 item 4 b) (kb/Work PB1513): a record that LANDS with an OCCURS DEPENDING ON item making it too long
+        // §2023:9.1.13.6 item 4 b): a record that LANDS with an OCCURS DEPENDING ON item making it too long
         // makes the READ unsuccessful — '34' — so the verdict on the READ is known only after the area store, and
         // every success-only step (length store, INTO, NOT AT END) follows the verdict, not the physical retrieval.
         string cond = readCall;
@@ -103,13 +103,13 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             if (!stored) io.EmitRecordAreaStore(rd.File, area, tmp, RuntimeApi.FileCurrentRecord(name), RuntimeApi.FileCurrentRecordExtents(name));
             EmitReadLengthStore(rd.File);   // §2023:13.18.43.4 GR15 — the just-read length into DEPENDING
             io.EmitStoreFileStatus(rd.File);
-            // ⛔ A SUCCESSFUL READ RUNS THE EC HOOK TOO (kb/Work PB1382): a '0x' status (04, 06, 09 …) is
+            // ⛔ A SUCCESSFUL READ RUNS THE EC HOOK TOO: a '0x' status (04, 06, 09 …) is
             // EC-I-O-WARNING (§2023:9.1.13.1) and, with it enabled (§2023:7.3.25.4 GR4), a WHEN / USE handles it and the NOT
-            // phrase below is not executed (§2023:14.6.13.1.4 2)/3, kb/Work PB1120). OPEN and the keyed verbs already did.
+            // phrase below is not executed (§2023:14.6.13.1.4 2)/3). OPEN and the keyed verbs already did.
             var hook = io.EmitUseHook(rd.File, "READ", atEndHandled: rd.AtEnd is not null, successArm: true);
             // READ … INTO is READ then MOVE THE CURRENT RECORD to the target (ISO §2023:14.9.30.4 GR4b) — the
-            // move is BOUND (kb/Work PB348), its sender the record sliced to the §2023:13.18.43.4 GR16 byte count
-            // through the ONE builder the keyed READ and the sort RETURN also use (kb/Work PB339).
+            // move is BOUND, its sender the record sliced to the §2023:13.18.43.4 GR16 byte count
+            // through the ONE builder the keyed READ and the sort RETURN also use.
             // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs; rule 2 b: a READ that
             // delivered a record runs its file-name section, with the record read in DEBUG-CONTENTS (D20).
             if (rd.IntoMove is { } intoMove) move.Emit(intoMove);
@@ -124,7 +124,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
                 // sequential-organization READ raises no '2x' status (§2023:9.1.13.5), so the condition cannot exist.
                 if (rd.InvalidKey?.NotInvalid is { } notInvalid) io.EmitNotPhrase(hook, notInvalid);
             }
-            debug.LandAfterActionKeeping();   // after the NOT phrases, which are inside the READ (kb/Work PB5295); kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
+            debug.LandAfterActionKeeping();   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
         }
         using (w.Block("else"))
         {
@@ -151,12 +151,12 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         }
     }
 
-    /// <summary>Make the current record available in ONE out-of-line record (D-FRA; kb/Work PB981) — the
+    /// <summary>Make the current record available in ONE out-of-line record (D-FRA) — the
     /// receiving inverse of <see cref="RecordAreaImage.SendImage"/>'s out-of-line arms, arm for arm: a
     /// variable-length group decomposes the contiguous record (§2023:8.5.1.11.2) through its generated
     /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4 —
     /// "the new value becomes the content of the item", truncated on the right at its maximum; a NATIONAL one
-    /// decodes the record's byte pairs first, the inverse of its NatBytes image); a pointer or message-tag record decodes the 8-position token the file carried (kb/Work PB4838);
+    /// decodes the record's byte pairs first, the inverse of its NatBytes image); a pointer or message-tag record decodes the 8-position token the file carried;
     /// an object-reference record has no character image, so the record does not reach it and its value is unchanged.</summary>
     internal void EmitOutOfLineInto(Place record, string currentRecord, string currentExtents, bool fixedForm = false)
     {
@@ -170,7 +170,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         }
         if (item.IsDynamicLength)
         {
-            // §2023:12.3.7.4 GR18 / GR19 (kb/Work PB1094): a record that names a DYNAMIC LENGTH STRUCTURE holds its data
+            // §2023:12.3.7.4 GR18 / GR19: a record that names a DYNAMIC LENGTH STRUCTURE holds its data
             // between its length field and its delimiter, and the structure itself says where the data ends — the
             // exact inverse of RecordAreaImage.SendImage's elementary arm. The data is then the item's image.
             var structure = RecordLayout.StructureOf(item);
@@ -186,10 +186,10 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             // STRUCTURED record's data is already exact — its length field or delimiter ended it — so a trailing space
             // of the data is data, never padding.
             if (fixedForm && structure is null) content = $"({content}).TrimEnd(' ')";
-            w.Line(PlaceRenderer.Write(record, ReceivingStore.Characters(item, content, "0")));   // the ONE elementary character store (PB871)
+            w.Line(PlaceRenderer.Write(record, ReceivingStore.Characters(item, content, "0")));   // the ONE elementary character store
             return;
         }
-        // A pointer or message-tag record decodes the 8-position token the file carried (kb/Work PB4838; the exact inverse of
+        // A pointer or message-tag record decodes the 8-position token the file carried (the exact inverse of
         // RecordAreaImage.Of's elementary slot arm); an object-reference record has no character image, so nothing of
         // the record lands in it (A.1 items 210/216, D-FRA).
         if (SlotWindow.CarriesTokenImage(item))
@@ -201,7 +201,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     }
 
     /// <summary>⛔ THE C# CONDITION "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",
-    /// or null when the rule has nothing to ask (kb/Work PB1513). §2023:9.1.13.6 item 4 b): <i>"A READ statement is
+    /// or null when the rule has nothing to ask. §2023:9.1.13.6 item 4 b): <i>"A READ statement is
     /// unsuccessfully executed because the records are variable in length because of an OCCURS DEPENDING ON clause
     /// in the record in the associated record description entry and the associated DEPENDING ON item contains a
     /// value that makes the number of bytes in the record exceed the value specified or implied by the file
@@ -222,7 +222,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// only moment a count carried in the record has a value.</para></summary>
     internal string? OdoRecordExceedsMaximum(FileModel file)
     {
-        // ⛔ EDITION (kb/Work PB5811): the rule is 2023's alone — the 1985, 2002 and 2014 permanent-error lists have no such
+        // ⛔ EDITION: the rule is 2023's alone — the 1985, 2002 and 2014 permanent-error lists have no such
         // condition (cite.py --find over each edition: the text is only in §2023:9.1.13.6 GR4b), and §1985:IX.4.5.4 GR18 makes a
         // READ of a record longer than the file's maximum successful. An older edition's READ is plain success.
         if (ctx.Data.DialectLevel < 2023) return null;
@@ -237,7 +237,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         long fixedUnits = bits ? BitLayout.StartBitOf(record, table) : RecordLayout.PhysicalWidth(record) - RecordLayout.Product(elem, max);
         // The record's size in BYTES at n occurrences (GR13 c) — bits round up to the byte the last one ends in (GR4). ⛔ n is a
         // HYPOTHETICAL count, past the table's maximum while the search runs, so the size is no item's: it stays in 64 bits and is
-        // never narrowed (kb/Work PB5695 review R2-2: a bit + OCCURS DEPENDING record under RECORD VARYING TO 500000000 crashed).
+        // never narrowed (a bit + OCCURS DEPENDING record under RECORD VARYING TO 500000000 would otherwise crash).
         long BytesAt(long n) => bits
             ? BitLayout.Characters(RecordLayout.Plus(fixedUnits, BitLayout.TableBitsAtCount(table, n)))
             : RecordLayout.Plus(fixedUnits, RecordLayout.Product(n, elem));

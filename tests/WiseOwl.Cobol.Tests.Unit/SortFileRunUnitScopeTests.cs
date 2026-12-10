@@ -7,13 +7,13 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB1570 — the sort-merge file stores belong to the RUN UNIT that executes the SORT/MERGE
+/// <summary>The sort-merge file stores belong to the RUN UNIT that executes the SORT/MERGE
 /// statement (ISO §2023:14.6.1: "A run unit is an independent entity that may be executed without communicating with, or
 /// being coordinated with, any other run unit except that it may communicate via messages with other run units,
-/// process files, and set and test switches" — a sort-merge file is none of those). The store used to be one
-/// process-wide static <c>Dictionary</c>, so a second run unit — concurrent, or following an abandoned statement —
-/// shared and mutated the first one's sort files, and EC-SORT-MERGE-ACTIVE (§2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8:
-/// the procedures of "an executing SORT/MERGE statement") fired in one run unit because of another's procedure
+/// process files, and set and test switches" — a sort-merge file is none of those). The store is not one
+/// process-wide static <c>Dictionary</c>: a second run unit — concurrent, or following an abandoned statement —
+/// would share and mutate the first one's sort files, and EC-SORT-MERGE-ACTIVE (§2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8:
+/// the procedures of "an executing SORT/MERGE statement") would fire in one run unit because of another's procedure
 /// phase. The two interleavings below are ordered by events, never by time.</summary>
 public sealed class SortFileRunUnitScopeTests
 {

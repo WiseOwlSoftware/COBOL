@@ -7,14 +7,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A RULE CITATION NAMES A RULE AT EVERY EDITION: NO CALL OF <c>EditionInfo.CiteRule</c> PASSES AN EMPTY EDITION TEXT (kb/Work
-/// PB6175, PB4950).
+/// ⛔ A RULE CITATION NAMES A RULE AT EVERY EDITION: NO CALL OF <c>EditionInfo.CiteRule</c> PASSES AN EMPTY EDITION TEXT.
 /// <para><c>CiteRule(y1985, later, y2002, y2014)</c> prints the rule of the edition compiled at, so an empty argument prints an
-/// empty citation, <c>()</c>, at that edition: the >>TURN repetition messages did so at <c>--std 85</c>. Where an edition has no
+/// empty citation, <c>()</c>, at that edition: as the >>TURN repetition messages would at <c>--std 85</c>. Where an edition has no
 /// such rule because it lacks the construct, the caller asks <c>EditionInfo.CiteRuleFrom2002</c> (the introducing edition's
 /// rule stands for COBOL-85, whose construct gate refuses the construct) or, as the >>TURN stage does below COBOL-2002, does
 /// not report the message at all. <c>EditionInfo.Cite</c>, which chooses message TEXT, may still choose an empty phrase.</para>
-/// <para>EVERY CITATION A CALL WRITES FOR AN EDITION IS THAT EDITION'S OWN RULE (kb/Work PB6219, the PB4950 rule). The argument a
+/// <para>EVERY CITATION A CALL WRITES FOR AN EDITION IS THAT EDITION'S OWN RULE. The argument a
 /// call writes for an edition is printed at that edition and no other, so a citation there that names another edition's rule
 /// (<c>CiteRule("§2023:12.4.5.2 SR7", ...)</c> for COBOL-85) sends the reader of a <c>--std 85</c> diagnostic to a rule of a different
 /// standard. <see cref="MisplacedEditionCitations"/> reads each call's constant citation (a text that begins with <c>§</c>) and asks

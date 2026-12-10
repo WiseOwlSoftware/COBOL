@@ -9,10 +9,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// The alias is the record's STORAGE WINDOW from data-name-2's first byte to data-name-3's last
 /// (§2023:13.18.45.4 GR2: "an alphanumeric group item" over the record's storage), so it reads and writes as one elementary
 /// alphanumeric item of the window's width.
-/// <para>⛔ EVERY OFFSET IS THE RECORD'S ONE OFFSET WALK (<see cref="RecordLayout.OffsetsInRootWithEveryIndexOne"/>; kb/Work
-/// PB6667): the window and its parts are measured on the basis the storage is laid out on, a redefiner at its target's offset
-/// (§2023:13.18.44.4 GR1). The tiler used to keep its own walk summing the earlier siblings' bytes, a second statement of the
-/// layout that the next layout rule would have had to remember. Widths are the items' storage bytes
+/// <para>⛔ EVERY OFFSET IS THE RECORD'S ONE OFFSET WALK (<see cref="RecordLayout.OffsetsInRootWithEveryIndexOne"/>): the window and its parts are measured on the basis the storage is laid out on, a redefiner at its target's offset
+/// (§2023:13.18.44.4 GR1). The tiler keeps no walk of its own summing the earlier siblings' bytes: that would be a second statement of the
+/// layout that the next layout rule would have to remember. Widths are the items' storage bytes
 /// (<see cref="RecordLayout.OccupiedBytes"/>; a national position is two, D-N1).</para>
 /// </summary>
 internal sealed class RenamesWindowTiler
@@ -70,7 +69,7 @@ internal sealed class RenamesWindowTiler
     /// <para>GREEDY TILING: at each position take the LONGEST whole leaf (or whole table cell) that starts exactly there and fits
     /// inside the window; else the most specific (narrowest) leaf cell containing the position, as a partial slice up to the
     /// window's end or the cell's end. ⛔ EVERY CANDIDATE IS ADDRESSABLE, because a part is a range of STORAGE BYTES
-    /// (<see cref="RenamesSpanPart"/>; kb/Work PB2466, PB1902): a slice whose boundary falls on the odd byte of a national
+    /// (<see cref="RenamesSpanPart"/>): a slice whose boundary falls on the odd byte of a national
     /// character, and an interior byte only half a national character covers (an alphanumeric REDEFINES view shorter than the
     /// national item it redefines), are bytes of the record's storage like any other, and the alias is "an alphanumeric group
     /// item" over that storage (§2023:13.18.45.4 GR2).</para></summary>

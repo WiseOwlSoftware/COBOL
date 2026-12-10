@@ -7,8 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ INITIALIZE'S REPLACING PHRASE AND ITS CATEGORY ROWS EACH HAVE ONE HOME (kb/Work PB2344;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3, census R0-0049). <c>ReplacingPhraseBinder</c> binds the REPLACING
+/// ⛔ INITIALIZE'S REPLACING PHRASE AND ITS CATEGORY ROWS EACH HAVE ONE HOME (docs/rearchitecture/DESIGN-architecture-review.md §8.3). <c>ReplacingPhraseBinder</c> binds the REPLACING
 /// phrase (ISO §2023:14.9.20.2) and asks its syntax rules (§2023:14.9.20.3 SR3, SR4's SET and MOVE halves, SR6), producing the
 /// <c>InitializeReplacingItem</c> nodes the statement carries; <c>InitializeCategories</c> (Binding/Bound/BoundInitialize.cs)
 /// holds the rows that give an item, or a reference-modified slice, its INITIALIZE category; <c>InitializeBinder</c> binds the
@@ -51,10 +50,10 @@ public sealed class InitializeBinderBoundaryDriftTests
         Assert.Contains("_replacing.Bind(replacing)", statement, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ identifier-1 IS IDENTIFIED ONCE, AT THE ONE RECEIVING CHOKEPOINT. A whole-table arm used to
-    /// probe the name, identify it a second time and copy the LINKAGE screen by hand, and none of the
-    /// receiving bars ran on it; a dynamic-capacity table element written with no subscript is now refused there like any other
-    /// table element (§2023:8.4.2.3.3 SR5, kb/Work PB6598), and the statement binder neither looks a name up nor screens or
+    /// <summary>⛔ identifier-1 IS IDENTIFIED ONCE, AT THE ONE RECEIVING CHOKEPOINT. A whole-table arm must not
+    /// probe the name, identify it a second time and copy the LINKAGE screen by hand: none of the
+    /// receiving bars would run on it; a dynamic-capacity table element written with no subscript is refused there like any other
+    /// table element (§2023:8.4.2.3.3 SR5), and the statement binder neither looks a name up nor screens or
     /// builds a whole table itself.</summary>
     [Fact]
     public void Identifier1_IsIdentifiedOnlyThroughTheReceivingChokepoint()

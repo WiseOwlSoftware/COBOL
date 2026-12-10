@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PENDING-LIST DRAIN HAS ONE OWNER, THE OPERAND-EVALUATION WINDOW (kb/Work PB6312; DESIGN-architecture-review §8.3).
+/// ⛔ THE PENDING-LIST DRAIN HAS ONE OWNER, THE OPERAND-EVALUATION WINDOW (DESIGN-architecture-review §8.3).
 /// <para>Every step drained off <c>ProcedureBindState.PendingPreOps</c> is stamped an operand evaluation of the statement
 /// now binding, with its checking profile; a binder that drains the list itself must remember the
 /// stamp by hand, and the one that forgets ships steps without either. So the only <c>DrainFrom</c> of the pre-op list or

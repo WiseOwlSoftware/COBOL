@@ -23,19 +23,19 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A BY REFERENCE INVOKE ARGUMENT GETS ONE VERDICT ON THE TYPED AND THE UNIVERSAL LANE (kb/Work PB2077, decision
-/// PB3098; OO_DESIGN D6 item 6). ISO §2023:14.9.23.4 GR7b locates the method for EVERY INVOKE by §2023:9.3.6's match,
+/// ⛔ A BY REFERENCE INVOKE ARGUMENT GETS ONE VERDICT ON THE TYPED AND THE UNIVERSAL LANE (decision
+/// kb/Work PB3098; OO_DESIGN D6 item 6). ISO §2023:14.9.23.4 GR7b locates the method for EVERY INVOKE by §2023:9.3.6's match,
 /// and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks a typed receiver's §2023:14.8.2 conformance at compile time: one relation, read
 /// at two times. The universal switch asks <see cref="ActivationMatch.Matches"/> and
 /// <see cref="ArgumentConformance.ParameterViolation"/> at run time; the typed binder
 /// (<c>OoBinder.ByReferenceArgumentReason</c>) asks <see cref="ActivationMatch.MatchViolation"/> and the same
-/// <c>ParameterViolation</c> over the SAME descriptions (<see cref="ActivationDescriptions"/>). Before PB2077 the typed
-/// lane carried its own comparator — a hand-written reference-modification arm and <c>OoConformance.DescriptionMismatch</c>
-/// — and the two lanes gave opposite verdicts: a slice into an equal-length <c>PIC X(5)</c> ran on one and raised
+/// <c>ParameterViolation</c> over the SAME descriptions (<see cref="ActivationDescriptions"/>). A typed
+/// lane with its own comparator — a hand-written reference-modification arm and <c>OoConformance.DescriptionMismatch</c>
+/// — would give the two lanes opposite verdicts: a slice into an equal-length <c>PIC X(5)</c> would run on one and raise
 /// EC-OO-METHOD on the other, a slice into a smaller group formal the reverse.
 /// <list type="bullet">
 /// <item>STRUCTURAL: <c>OoBinder</c> calls no <c>SignatureDifference</c>, the pair-mode relation that replaced
-/// <c>DescriptionMismatch</c> (deleted everywhere by kb/Work PB3101;
+/// <c>DescriptionMismatch</c> (deleted everywhere;
 /// <c>ActivationConformanceDriftTests.PairMode_AsksTheDescriptionRelation_ThroughOneEntry</c>), its BY REFERENCE
 /// verdict asks the two relations and names no <c>RefModPlace</c>, and no
 /// <c>if</c> of <c>OoBindInvocationArg</c> tests for one.</item>
@@ -244,7 +244,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     [InlineData(Group4, "BY CONTENT X(2:6)", true)]                    // 4 d): a MOVE into a group
     [InlineData("       01 LF PIC X ANY LENGTH.", "Y", true)]          // d): the length is considered to match
     // A slice of a GROUP: identifier-1's length is static (ten characters) though the group has no PICTURE, so rule 1
-    // reads the same extents a slice of PIC X(10) gives (kb/Work PB2077 review R1-1: these were measured as zero).
+    // reads the same extents a slice of PIC X(10) gives (they are not measured as zero).
     [InlineData(Group4, "G(1:N)", true)]                               // maximum extent 10 >= 4
     [InlineData(Group4, "G(3:)", true)]                                // to the end: 8 >= 4
     [InlineData(Group4, "G(7:N)", true)]                               // maximum extent 4 = 4
@@ -254,7 +254,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         Assert.Equal(accepted, TypedLaneAccepts(formal, argument));
 
     /// <summary>The refusal names the clause that differs, never the length §2023:14.8.2.3.2 "Additionally" d) relaxes
-    /// (kb/Work PB2077 review R1-2): opposite an ANY LENGTH formal, a JUSTIFIED argument is refused for JUSTIFIED.</summary>
+    /// — opposite an ANY LENGTH formal, a JUSTIFIED argument is refused for JUSTIFIED.</summary>
     [Fact]
     public void AnAnyLengthFormalsRefusal_NamesTheClauseThatDiffers_NotTheLength()
     {
@@ -264,8 +264,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         Assert.DoesNotContain("PICTURE", difference);
     }
 
-    /// <summary>⛔ A REFUSAL SPELLS ITS DESCRIPTIONS AS THEIR ENTRIES DO, NEVER AS AN IDENTITY KEY (kb/Work PB2077 review
-    /// round 2). The typed lane quotes the relation's text, which renders each description
+    /// <summary>⛔ A REFUSAL SPELLS ITS DESCRIPTIONS AS THEIR ENTRIES DO, NEVER AS AN IDENTITY KEY.
+    /// The typed lane quotes the relation's text, which renders each description
     /// (<see cref="ActivationDescription.ToString"/>) and the clause the pair differs in from
     /// <see cref="ActivationDescription.ClausePhrases"/>; the <see cref="ActivationDescription.Clauses"/> key — a
     /// restricted pointer's type layout with its leaves' analyzed profiles, a PICTURE identity's packed fields — is an

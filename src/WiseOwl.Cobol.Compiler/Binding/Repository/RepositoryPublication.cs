@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
 /// ⛔ WHAT A COMPILATION PUBLISHES TO THE EXTERNAL REPOSITORY, DECIDED AT BIND TIME (ISO §2023:8.13; DESIGN-external-repository §7.2,
-/// §2023:9.1; kb/Work PB4319). Which units publish a host entry (<see cref="EntryUnitsOf"/>), and, when the compilation updates the
+/// §2023:9.1). Which units publish a host entry (<see cref="EntryUnitsOf"/>), and, when the compilation updates the
 /// repository, each published unit's record, written by the one encoder (<see cref="RepositoryCodec"/>) over the bound data
 /// once <c>BinderDriver.Bind</c> has finished everything else. The bound compilation carries the records as model data
 /// (<see cref="BoundUnit.Record"/>, <see cref="OoClassUnit.Record"/>, <see cref="BoundCompilation.InterfaceRecords"/>), so a
@@ -21,8 +21,8 @@ internal static class RepositoryPublication
     /// is by the Annex C fold (<see cref="ExternalizedNames.Same"/>, the one mapping rule, ISO §2023:8.3.2.2 2)): a prototype
     /// <c>psub</c> beside a definition <c>PSUB</c> is one externalized name. Nothing else is withheld: every
     /// outermost unit publishes its entry, and so its repository record (§2023:7.2); a group item the published-record emitter
-    /// refuses is an internal compiler error in the backend, never a missing entry (the binder admits no such shape since
-    /// kb/Work PB3273: COBOL0853, COBOL0854).</summary>
+    /// refuses is an internal compiler error in the backend, never a missing entry (the binder admits no such shape:
+    /// COBOL0853, COBOL0854).</summary>
     public static IReadOnlyList<BoundUnit> EntryUnitsOf(IReadOnlyList<BoundUnit> units) =>
         [.. units.Where(u => u.Parent is null && !(u.IsPrototype && units.Any(d => d is { Parent: null, IsPrototype: false }
             && d.IsFunction == u.IsFunction && ExternalizedNames.Same(d.ExternalizedName, u.ExternalizedName))))];

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB2097 — the run unit's ONE module-registration set (docs/rearchitecture/DESIGN-external-repository.md
+/// <summary>The run unit's ONE module-registration set (docs/rearchitecture/DESIGN-external-repository.md
 /// §2023:11.2, §17.3 "One registration set"): <see cref="ProgramTable.RegisterModule"/> is the only writer of a run unit's
 /// programs, each module is registered once however it is reached (the emitted <c>Main</c>, the sibling-module probe, a
 /// host), and a module carrying an already-registered outermost name, or compiled against another runtime major or call
@@ -68,7 +68,7 @@ public sealed class ModuleRegistrationTests
         Assert.False(Located(table, "P2097B"));
     }
 
-    /// <summary>kb/Work PB6712: a sibling module is registered inside the CALL that probed for it, so its refusal cites the CALL
+    /// <summary>A sibling module is registered inside the CALL that probed for it, so its refusal cites the CALL
     /// rule of the CALLing element's edition: §1985:X.5.2.4 GR3 ("cannot be made available for execution at that time") for a
     /// COBOL-85 caller, and never a 2023 clause; the rule that sets EC-PROGRAM-NOT-FOUND for a later one.</summary>
     [Theory]
@@ -135,7 +135,7 @@ public sealed class ModuleRegistrationTests
         Assert.True(Located(table, "P2097F"));
     }
 
-    /// <summary>kb/Work PB2843: an outermost unit's path is rooted at its EXTERNALIZED name, escaped so that an AS
+    /// <summary>An outermost unit's path is rooted at its EXTERNALIZED name, escaped so that an AS
     /// literal holding the separator never meets a containee's path: <c>AS "A/B"</c> and the containee <c>B</c> of an
     /// outermost <c>A</c> are two paths, and both register.</summary>
     [Fact]
@@ -161,7 +161,7 @@ public sealed class ModuleRegistrationTests
         Assert.True(Located(table, "P2843A/B"));
     }
 
-    /// <summary>kb/Work PB2920: a class's run-unit keys are rooted at its EXTERNALIZED name, in a namespace no program's
+    /// <summary>A class's run-unit keys are rooted at its EXTERNALIZED name, in a namespace no program's
     /// path can enter (<c>OutermostPath</c> escapes every <c>/</c>, so none begins with one), and its two halves are two
     /// identities: <c>CLASS-ID. ACCT</c> and <c>CLASS-ID. ACCT AS "LEDGER-ACCT"</c> differ, a class and an outermost
     /// program of one name differ, and a class named <c>A/FACTORY</c> never meets the factory half of class <c>A</c>.</summary>
@@ -177,10 +177,10 @@ public sealed class ModuleRegistrationTests
         Assert.False(ProgramTable.OutermostPath("/P2920A").StartsWith('/'));   // the namespace is the one character no program path begins with
     }
 
-    /// <summary>kb/Work PB2843: a registrar that repeats a path, inside its module or across modules, is a compiler
+    /// <summary>A registrar that repeats a path, inside its module or across modules, is a compiler
     /// defect, refused LOUDLY rather than replacing a node another unit registered. Like every registrar fault it is
-    /// §2023:14.9.4.4 GR3b)'s EC-PROGRAM-NOT-FOUND naming the module and the fault (DESIGN-external-repository §11.2, kb/Work
-    /// PB2101): the module registers nothing.</summary>
+    /// §2023:14.9.4.4 GR3b)'s EC-PROGRAM-NOT-FOUND naming the module and the fault (DESIGN-external-repository §11.2):
+    /// the module registers nothing.</summary>
     [Fact]
     public void ARepeatedPath_IsRefusedLoudly_NeverReplacingANode()
     {
@@ -210,7 +210,7 @@ public sealed class ModuleRegistrationTests
     }
 
     /// <summary>DESIGN-external-repository §11.2: EVERY registrar fault is the CALL's own condition,
-    /// EC-PROGRAM-NOT-FOUND with the fault named (a registrar that throws for any reason, the PB154
+    /// EC-PROGRAM-NOT-FOUND with the fault named (a registrar that throws for any reason, the
     /// containee-before-container guard, a static reset that throws as its unit is adopted), and the module registers
     /// NOTHING: not the units its registrar staged before the fault, and not the module itself, so the same module may be
     /// registered again once the cause is gone.</summary>

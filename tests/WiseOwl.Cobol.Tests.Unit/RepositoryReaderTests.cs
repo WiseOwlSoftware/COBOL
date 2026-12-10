@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ WHAT A MODULE PUBLISHES IS WHAT THE CODEC WROTE (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4, §9.1, §17.2, §17.3,
-/// §17.7; kb/Work PB2100). §2023:8.13 stores each source unit's signature — "the description of the parameters of the source unit,
+/// §17.7). §2023:8.13 stores each source unit's signature — "the description of the parameters of the source unit,
 /// if any, and the manner of receiving parameters (by reference or by value) and whether they are optional or not", the
 /// returning item, the entry convention, DECIMAL-POINT IS COMMA, the currency symbols — and "The implementor shall provide a
 /// mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled".
@@ -239,8 +239,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
 
     /// <summary>§2023:15.3 for the OO records: a class whose unit names no factory type, a factory type the module does not hold, a
     /// method on the factory type that does not say it is a factory method, a formal on a CLR method that carries no
-    /// <see cref="CobolMethodAttribute"/>, and a class of fewer than two superclasses that names an emitted base (schema 4, kb/Work
-    /// PB5580: only a class of several superclasses derives from a class other than its first, and the importer would look for a
+    /// <see cref="CobolMethodAttribute"/>, and a class of fewer than two superclasses that names an emitted base (schema 4: only a class of several superclasses derives from a class other than its first, and the importer would look for a
     /// copied method's body in a type the class does not derive from) are each malformed. An emitted base that is no class of the
     /// lineage is the importer's to refuse, once the lineage is complete.</summary>
     [Theory]
@@ -263,7 +262,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
 
     /// <summary>The converse of the emitted-base refusal above: a class record of several superclasses whose emitted base is one of
     /// them (here the second, the class carrying the first as a copy) or an ancestor the record does not name (BASE, reached through
-    /// a superclass; kb/Work PB5580) reads, and the record carries that base.</summary>
+    /// a superclass) reads, and the record carries that base.</summary>
     [Theory]
     [InlineData("Q")]
     [InlineData("BASE")]

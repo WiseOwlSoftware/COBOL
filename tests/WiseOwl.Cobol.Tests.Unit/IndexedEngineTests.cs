@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE INDEXED ORGANIZATION ON THE KEYED STORE ENGINE, THROUGH ITS CONNECTOR (docs/rearchitecture/DESIGN-runtime-library.md
-/// section 2.2.1; kb/Work PB3334). A record is n + 1 entries — the prime tree's and one per alternate key — and every change
-/// to them is ONE statement of the page layer, so the rows of 2.2.1.16 and 2.2.1.17 that PB3333 ran through the relative
-/// connector run here with two trees changing at once, the fault injected under the connector's own handle
+/// section 2.2.1). A record is n + 1 entries — the prime tree's and one per alternate key — and every change
+/// to them is ONE statement of the page layer, so the rows of 2.2.1.16 and 2.2.1.17 that the relative
+/// connector's tests run are run here with two trees changing at once, the fault injected under the connector's own handle
 /// (<see cref="PageMediumObserver"/>):
 /// <list type="bullet">
 ///   <item>2.2.1.16, "A changing statement (coherent)" and "(NO OTHER)", and "A promotion (CLOSE)": a process death after
@@ -23,14 +23,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   half of a statement.</item>
 ///   <item>2.2.1.16, "Every statement REFUSED part-way": a host refusal at every write — the statement's '30' (§2023:9.1.13.6
 ///   item 1), §2023:9.1.13.1's permanent error replayed, the CLOSE ending it (DOC-A.1-105), the previous statement's file.</item>
-///   <item>2.2.1.16's OPEN and CLOSE rows (review finding R1-3): a refusal at every write AND sync of the CLOSE's
+///   <item>2.2.1.16's OPEN and CLOSE rows: a refusal at every write AND sync of the CLOSE's
 ///   promotion after a completed WRITE, and of the OPEN I-O / EXTEND fence and the OPEN OUTPUT creation — '30', the
 ///   connector left closed, the file the table's row names — and a death after every write of each OPEN.</item>
-///   <item>2.2.1.7's exclusive-entry rule through the shared lifecycle (review finding R1-2): an INPUT connector beside
+///   <item>2.2.1.7's exclusive-entry rule through the shared lifecycle: an INPUT connector beside
 ///   its writable sibling enters under a SHARED hold and writes nothing.</item>
 ///   <item>2.2.1.17 through the INDEXED connector: two run units' statements, §2023:14.9.30.4
-///   GR26's duplicate order kept across run units, the '02' look-ahead (GR27), the READ ONLY writer beside the INPUT reader
-///   (finding R2-6), and a reader walking an alternate key's duplicates through a tree another run unit splits.</item>
+///   GR26's duplicate order kept across run units, the '02' look-ahead (GR27), the READ ONLY writer beside the INPUT reader, and a reader walking an alternate key's duplicates through a tree another run unit splits.</item>
 ///   <item>The tree's COBOL surface (2.2.1.12): START with each relational operator, a
 ///   full key and a partial key, found and not found (§2023:14.9.41.4 GR17); §2023:14.9.35.4 GR24a's untouched duplicate order of
 ///   the keys a REWRITE does not change; the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out's trees (DOC-A.1-129); the format's key
@@ -306,7 +305,7 @@ public sealed class IndexedEngineTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ FINDING R2-6 FOR THE INDEXED CONNECTOR (2.2.1.7): a <c>SHARING WITH READ ONLY</c> writer beside the
+    /// <summary>⛔ THE INDEXED CONNECTOR (2.2.1.7): a <c>SHARING WITH READ ONLY</c> writer beside the
     /// <c>INPUT SHARING WITH ALL OTHER</c> reader Table 19 admits (§2023:9.1.15 GR2) runs under the store mutex, so every READ of
     /// the reader on another thread — by the prime key and by the alternate key — answers '00', '02', '10' or '23', never
     /// '30', the half-written path, while each WRITE changes two trees. Counted, not timed: the writer releases a fixed
@@ -402,8 +401,7 @@ public sealed class IndexedEngineTests
     /// ledger checkpoint) is the promotion row's, and is told apart by its syncs. A load of 4 000 records keeps its trees at depth ≤ 2
     /// (2.2.1.4's fan-out arithmetic: a leaf of these entries holds well over a hundred), so no statement of it writes more
     /// than 2 × 2 + 6 = 10 pages — and the last statement writes no more than the first statements after the trees reached
-    /// two levels plus the depth growth, whatever the file's size: the cost is per statement, not per file (kb/Work
-    /// PB2129's quadratic load is gone).</summary>
+    /// two levels plus the depth growth, whatever the file's size: the cost is per statement, not per file (no quadratic load).</summary>
     [Theory]
     [InlineData(FileSharing.AllOther)]
     [InlineData(FileSharing.NoOther)]
@@ -570,7 +568,7 @@ public sealed class IndexedEngineTests
     /// trees': a declared alternate key the file records no tree for provides no access path (a READ or START under it is
     /// '23'), and a tree the description does not declare is not maintained by its statements — a record it writes has no
     /// entry there, and an entry whose record it deleted or re-released is passed over, never delivered (the entry names
-    /// a record that no longer carries its ordinal). The records themselves, by the prime key, are the file's.</summary>
+    /// a record that does not carry its ordinal). The records themselves, by the prime key, are the file's.</summary>
     [Fact]
     public void The_keycheck_opt_out_drives_the_files_trees_by_key_number()
     {
@@ -611,8 +609,7 @@ public sealed class IndexedEngineTests
         }
     }
 
-    /// <summary>A file of the whole-store format — version 5, its magic at offset 0 (kb/Work PB1099), and version 4 (kb/Work
-    /// PB2693) — is not a paged store: the INDEXED OPEN answers §2023:14.9.27.4 GR10's '39' and leaves the file as it was (GR25,
+    /// <summary>A file of the whole-store format — version 5, its magic at offset 0, and version 4 — is not a paged store: the INDEXED OPEN answers §2023:14.9.27.4 GR10's '39' and leaves the file as it was (GR25,
     /// <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>; 2.2.1.3 decision 1: there
     /// is no reader of the whole-store format).</summary>
     [Theory]
@@ -702,7 +699,7 @@ public sealed class IndexedEngineTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ THE COBOL-85 RANDOM READ'S '02' LOOK-AHEAD MEETS A TORN PAGE (kb/Work PB5117 review R1-1). At
+    /// <summary>⛔ THE COBOL-85 RANDOM READ'S '02' LOOK-AHEAD MEETS A TORN PAGE. At
     /// <c>--std 85</c> a random READ of an alternate key reads the NEXT duplicate's record too, to decide §1985:IX.1.3.4
     /// GRL2.1's '02'; when that record's page is torn (2.2.1.6 R3) the READ is '30' (§2023:9.1.13.6 GR1), exactly as the
     /// sequential READ's look-ahead is, never a quiet '00', and the permanent error is replayed until the CLOSE. The
@@ -743,7 +740,7 @@ public sealed class IndexedEngineTests
         finally { TryDelete(host); }
     }
 
-    // ── 2.2.1.16's OPEN and CLOSE rows through the INDEXED connector (review finding R1-3 of kb/Work PB3334) ───────────
+    // ── 2.2.1.16's OPEN and CLOSE rows through the INDEXED connector ───────────
 
     /// <summary>The writes and syncs of a CLOSE after one completed WRITE (which owes the promotion, 2.2.1.6 R5), measured
     /// on a run that is not refused.</summary>
@@ -983,8 +980,7 @@ public sealed class IndexedEngineTests
         }
     }
 
-    /// <summary>⛔ THE INDEXED SIBLING OF PB3333'S REVIEW FINDING R1-2 — ONLY AN EXCLUSIVE ENTRY WRITES (2.2.1.7; review
-    /// finding R1-2 of kb/Work PB3334: the coherent entry is <c>KeyedConnector.Enter</c>, written once for both
+    /// <summary>⛔ THE INDEXED CONNECTOR WRITES ONLY ON AN EXCLUSIVE ENTRY (2.2.1.7; the coherent entry is <c>KeyedConnector.Enter</c>, written once for both
     /// organizations). Run unit X holds the indexed file open twice, INPUT and I-O; run unit Y's CLOSE is refused after its
     /// claim, so page 2 carries PROMOTING. X's INPUT connector holds the store mutex SHARED and so writes nothing, yet reads
     /// the record Y's completed WRITE left by the alternate key ('00'); X's I-O connector's next statement, under its

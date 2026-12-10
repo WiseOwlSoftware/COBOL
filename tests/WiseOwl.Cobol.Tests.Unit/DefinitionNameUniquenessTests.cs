@@ -126,7 +126,7 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
 
     /// <summary>The SIBLING SWEEP arm: §2023:8.3.2.2's list item 1 puts object-class-names in the SAME externalized
     /// population as program-names, so a CLASS-ID and an outermost PROGRAM-ID under one name are two kinds under
-    /// one name. Before kb/Work PB660 each namespace policed only itself — class-vs-class by COBOL0820 under
+    /// one name. Each namespace polices itself — class-vs-class by COBOL0820 under
     /// §2023:8.4.6.4, function-vs-function by COBOL1508, program-vs-program by nothing — and nothing ever compared
     /// a definition of one kind against a definition of another.</summary>
     [Fact]

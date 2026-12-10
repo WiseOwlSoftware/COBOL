@@ -59,7 +59,7 @@ public sealed class ScreenFacilityConstructDriftTests
         Assert.True(missing.Count == 0,
             "screenClause alternative(s) with no ScreenFacility row — the construct would be refused only by "
             + "the section header, with no name of its own: " + string.Join(", ", missing));
-        // The complement: a row for a rule the grammar no longer offers is a stale citation nobody can reach.
+        // The complement: a row for a rule the grammar does not offer is a stale citation nobody can reach.
         var stale = covered.Where(c => !alts.Contains(c)).Order().ToList();
         Assert.True(stale.Count == 0,
             "ScreenFacility row(s) for rules that are not screenClause alternatives: " + string.Join(", ", stale));
@@ -84,8 +84,8 @@ public sealed class ScreenFacilityConstructDriftTests
     /// A name DECLARED in a refused SCREEN SECTION is not UNDEFINED: the program is rejected for the facility
     /// (COBOL1560 for the section, COBOL1707 for the screen DISPLAY), never with the §2023:8.4.2.1
     /// "is not defined" verdict (COBOL1639), which would send the user hunting a declaration that is right
-    /// there. This is what <c>tests/conformance/2023/screen_section_reference.cob</c> used to hold before PB260
-    /// refuted its premise (it asserted the program COMPILED).</summary>
+    /// there. <c>tests/conformance/2023/screen_section_reference.cob</c> must not assert
+    /// that the program COMPILES.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]
@@ -134,8 +134,7 @@ public sealed class ScreenFacilityConstructDriftTests
     /// programs went red: delete_file_absent, ec_external_*). ISO §2023:14.5.3.3 gives the phrase to the inner statement
     /// only when it "may be syntactically associated" with it, and the screen format's operand is a screen-name,
     /// which the parser cannot see: so a literal operand rules the screen format out, and an identifier operand
-    /// leaves it only PRESUMED, taking the phrase only when no enclosing statement may (kb/Work PB1528,
-    /// ConditionalPhraseAssociation.Format.ProvedBy). Both operand kinds and both verbs, nested in DELETE FILE and in
+    /// leaves it only PRESUMED, taking the phrase only when no enclosing statement may (ConditionalPhraseAssociation.Format.ProvedBy). Both operand kinds and both verbs, nested in DELETE FILE and in
     /// CALL: the program must compile AND draw no screen verdict.</summary>
     [Fact]
     public void NestedDeviceAcceptOrDisplayInAnExceptionArm_DoesNotStealTheEnclosingStatementsArm()
@@ -173,11 +172,11 @@ public sealed class ScreenFacilityConstructDriftTests
         Assert.False(Has(errors, "COBOL1707"));
     }
 
-    /// <summary>kb/Work PB1528: the UNPOSITIONED screen statement with an exception phrase — `ACCEPT screen-name-1 ON
+    /// <summary>The UNPOSITIONED screen statement with an exception phrase — `ACCEPT screen-name-1 ON
     /// EXCEPTION …` / `DISPLAY screen-name-1 ON EXCEPTION …`, legal Format 3 / Format 2 shapes because the printed
     /// formats bracket the AT phrase and the exception phrases independently (§2023:14.9.1.2, §2023:14.9.11.2) — draws the
-    /// named Annex A.4.2 refusal COBOL1707 that docs/CONFORMANCE.md §5 promises, and no parse error: it used to draw
-    /// "unexpected 'ON'" (COBOL0307, later COBOL2269) plus a COBOL0901 for the END- word.</summary>
+    /// named Annex A.4.2 refusal COBOL1707 that docs/CONFORMANCE.md §5 promises, and no parse error such as
+    /// "unexpected 'ON'" (COBOL0307, COBOL2269) or a COBOL0901 for the END- word.</summary>
     [Theory]
     [InlineData("ACCEPT", 2002)]
     [InlineData("ACCEPT", 2023)]
@@ -274,12 +273,11 @@ public sealed class ScreenFacilityConstructDriftTests
 
     // ══ THE SCREEN SURFACE'S OWN WORDS ═══════════════════════════════════════════════════════
     //
-    // ⛔ THE POPULATION IS DERIVED FROM THE GRAMMAR, NEVER LISTED. This used to be eight `[InlineData]` rows
-    // naming five words at two editions — a selector that was evidence about the five it named and silent about
-    // the seventeen it dropped (feedback_measure_the_selectors_complement). Those seventeen pass today only
-    // because kb/Work PB693/PB300 replaced the hand reservation gate with one DERIVED from §2023:8.9; nothing held
-    // them, and the next token the screen grammar adds without a `cobol-words.json` nameSlot row would cost the
-    // user that word again in silence — which is PB301's defect exactly (CLAUDE.md rule 5: never a
+    // ⛔ THE POPULATION IS DERIVED FROM THE GRAMMAR, NEVER LISTED. A few `[InlineData]` rows
+    // naming some words at two editions would be evidence about the words named and silent about every other word
+    // (feedback_measure_the_selectors_complement). The others pass only because the reservation gate is DERIVED
+    // from §2023:8.9; nothing else holds them, and the next token the screen grammar adds without a `cobol-words.json`
+    // nameSlot row would cost the user that word again in silence (CLAUDE.md rule 5: never a
     // hand-maintained list where a structure belongs).
 
     /// <summary>Every single-word lexer token the SCREEN surface references, paired with each edition. The
@@ -382,7 +380,7 @@ public sealed class ScreenFacilityConstructDriftTests
     }
 
     /// <summary>The complement of the theory above: the name slot YIELDS to the clause a reserved word begins
-    /// (entryNameHere, kb/Work PB845, PB4889, PB4890). §2023:13.17.3 SR1: "If the entry-name clause is not specified, it is as if
+    /// (entryNameHere). §2023:13.17.3 SR1: "If the entry-name clause is not specified, it is as if
     /// the FILLER format of the entry-name clause were specified", so <c>05 COLUMN 5 VALUE "A".</c> is an unnamed entry
     /// with a COLUMN clause, and <c>05 NATIONAL PIC N(3) …</c> an unnamed entry with a USAGE clause where §2023:8.9
     /// reserves NATIONAL. Read as the entry's name, the word would draw a COBOL0901 on conforming source.</summary>
@@ -416,7 +414,7 @@ public sealed class ScreenFacilityConstructDriftTests
 
     /// <summary>⛔ THE DERIVATION'S OWN FAILING BRANCH. A scrape that returned nothing — a renamed rule, a
     /// changed token spelling, a moved file — would make the theory above vacuously green, and a nameSlot row
-    /// missing for a NEW screen token is PB301's defect returning. Both are asserted here: the population's size
+    /// missing for a NEW screen token would cost the user that word again. Both are asserted here: the population's size
     /// and both of its classes, and that every member carries a <c>cobol-words.json</c> <c>nameSlot</c> row,
     /// which is the single fact the whole mechanism rests on (the reservation gate is then derived from §2023:8.9 by
     /// <c>gen-cobol-words.ps1</c>, so no per-word edition flag can rot).</summary>
@@ -440,7 +438,7 @@ public sealed class ScreenFacilityConstructDriftTests
 
         // The token name gen-cobol-words.ps1 keys on: the ANTLR spelling of the COBOL word, with `-` written `_`
         // and a trailing `_` where the plain name would clash (FULL_, UNDERLINE_). Read back from the lexer
-        // rather than guessed, and inverted ONCE — the per-word lookup used to re-read and re-scan CobolLexer.g4
+        // rather than guessed, and inverted ONCE, so no per-word lookup re-reads and re-scans CobolLexer.g4
         // for every member of the population.
         var tokenNameOf = LexerWordTokens()
             .GroupBy(kv => kv.Value, StringComparer.Ordinal)
@@ -486,12 +484,12 @@ public sealed class ScreenFacilityConstructDriftTests
     /// with the data description entry (PICTURE, VALUE, OCCURS, USAGE, SIGN, JUSTIFIED, BLANK WHEN ZERO, GLOBAL).
     /// Those are core language refused only because §2023:13.17's containing entry is optional, and their words are
     /// their own module's, not this one's — <c>occursClause</c> alone would drag CAPACITY, STEP and INITIALIZED,
-    /// all kb/Work PB655 class 4 — so they are deliberately outside this population;</item>
+    /// all class 4 of the whole-lexer join — so they are deliberately outside this population;</item>
     /// <item>named in <see cref="RefusalSitesOutsideTheScreenSurface"/> with a reason.</item>
     /// </list>
     /// Anything else fails: a refusal site naming a rule NO grammar defines is a broken context-type convention
     /// or a deleted rule, and a screen-only rule put in a third file would otherwise carry its words outside
-    /// every scrape — PB301's defect (a lexer token with no name slot) returning unseen.</summary>
+    /// every scrape, and a lexer token with no name slot would go unseen.</summary>
     [Fact]
     public void EveryScreenRefusalSite_IsClassified()
     {
@@ -528,7 +526,7 @@ public sealed class ScreenFacilityConstructDriftTests
     /// <summary>Rules the A.4.2 funnel refuses that are NOT screen surface, with the reason. Only ONE leg of
     /// <c>optionsInitializeSection</c> (§2023:11.9.10 <c>INITIALIZE … SCREEN …</c>) is declined; the rule itself is
     /// core OPTIONS-paragraph language whose other words (LOCAL-STORAGE, WORKING-STORAGE, ALL) belong to no
-    /// screen construct, so scraping its body would pull PB655's classes into this module's population. It is
+    /// screen construct, so scraping its body would pull the whole-lexer join's classes into this module's population. It is
     /// listed rather than caught by class 3 above because it is not a <c>screenClause</c> alternative.</summary>
     private static readonly string[] RefusalSitesOutsideTheScreenSurface = ["optionsInitializeSection"];
 
@@ -587,8 +585,8 @@ public sealed class ScreenFacilityConstructDriftTests
     /// <see cref="ExternalScreenSurfaceRules"/> rule, scraped by name — and EACH must be found, because a scrape
     /// that silently returns one rule instead of two loses that rule's words from the population and every
     /// witness stays green (the whole-population floor below is a floor, not an exact count, so it cannot see a
-    /// single rule go missing; measured 2026-09-06 by renaming <c>crtStatusClause</c>, which left this test
-    /// PASSING before the per-rule assertion).</summary>
+    /// single rule go missing: renaming <c>crtStatusClause</c> would leave this test
+    /// PASSING without the per-rule assertion).</summary>
     private static IReadOnlyList<string> ScreenSurfaceWords()
     {
         string screen = ScreenGrammar();
@@ -611,7 +609,7 @@ public sealed class ScreenFacilityConstructDriftTests
         return [.. referenced.Where(tokens.ContainsKey).Select(t => tokens[t])
                              // Keep only what §2023:8.9 leaves free somewhere: a word reserved at every edition
                              // (AT, IS, LINE, FILLER, SECTION …) was never a user word to lose, and belongs to
-                             // no module — the whole-lexer join over those is kb/Work PB655.
+                             // no module; the whole-lexer join covers those.
                              .Where(w => ReservedWords.Find(w) is not { } e
                                          || !(e.IsReservedAt(85) && e.IsReservedAt(2002)
                                               && e.IsReservedAt(2014) && e.IsReservedAt(2023)))

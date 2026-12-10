@@ -12,8 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A BOUND NODE BUILT AFTER BINDING IS NEVER CHECKED BY A BIND PASS. That sentence is the whole of kb/Work
-/// PB348: the implicit MOVE of every <c>… FROM</c> / <c>… INTO</c> phrase was constructed in the EMITTER —
+/// ⛔ A BOUND NODE BUILT AFTER BINDING IS NEVER CHECKED BY A BIND PASS. That sentence is the whole defect class: the implicit MOVE of a <c>… FROM</c> / <c>… INTO</c> phrase constructed in the EMITTER —
 /// <c>move.Emit(new BoundMove(from, [rl.Record]))</c> — downstream of every bind-time MOVE screen AND of the
 /// storage facts the emitter's own output consumes.
 ///
@@ -34,19 +33,19 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// prose (this subject is discussed in several of these files) is not mistaken for one performed in code. It
 /// cannot see a bound node built by a helper the emitter calls in another assembly.</para>
 ///
-/// <para><b>And the non-phrase implicit moves.</b> Three more were emitter-built after PB348 —
+/// <para><b>And the non-phrase implicit moves.</b> Three more are bound now —
 /// MOVE CORRESPONDING's per-pair moves, INITIALIZE's §2023:14.9.20.4 GR4 stores and GOBACK RETURNING's move — and this
-/// class used to NAME them in a dictionary so their count could only go down. A green test that enumerates known
-/// holes is a decision, not a gate: <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> aborted the run unit
-/// behind it. All three are bound now, and the gate below says the number is ZERO.</para>
+/// class does not NAME them in a dictionary, where their count could only go down. A green test that enumerates known
+/// holes is a decision, not a gate: <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> would abort the run unit
+/// behind it. All three are bound, and the gate below says the number is ZERO.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ImplicitMoveConstructionDriftTests
 {
     private const string Node = "BoundMove";
 
-    /// <summary>The emitters that render a <c>… FROM</c> or <c>… INTO</c> phrase. Every one of them constructed
-    /// a <c>BoundMove</c> before PB348; none of them may again.</summary>
+    /// <summary>The emitters that render a <c>… FROM</c> or <c>… INTO</c> phrase. None of them
+    /// constructs a <c>BoundMove</c>.</summary>
     public static TheoryData<string> PhraseEmitters() => new()
     {
         "SequentialIoEmitter.cs",   // WRITE/REWRITE … FROM, READ … INTO — sequential + line-sequential
@@ -71,7 +70,7 @@ public sealed class ImplicitMoveConstructionDriftTests
     /// FROM / INTO phrase, INITIALIZE's §2023:14.9.20.4 GR4 stores, MOVE CORRESPONDING's §2023:14.9.25.4 GR11
     /// per-pair moves and GOBACK RETURNING's move — is built by <c>MoveBinder.BindMoveOf</c> and carried on the
     /// bound node the emitter walks. A move built after binding is checked by no bind pass and carries none of the
-    /// storage facts codegen consumes; the three this test used to enumerate as "known" each aborted the run unit
+    /// storage facts codegen consumes; a move left as a "known" hole aborts the run unit
     /// on legal source for exactly that reason.</summary>
     [Fact]
     public void NoEmitterConstructsABoundMove()
@@ -93,13 +92,13 @@ public sealed class ImplicitMoveConstructionDriftTests
             + "naming the statement — and carry the BoundMove on the bound node.");
     }
 
-    // ── kb/Work PB337: the INTO phrase's OWN syntax rules ride the same one funnel ────────────────────────────
+    // ── The INTO phrase's OWN syntax rules ride the same one funnel ────────────────────────────
 
     /// <summary>
     /// ⛔ THE <c>… INTO</c> RECEIVER SCREEN EXISTS IN EXACTLY ONE PLACE, AND IT IS THE PLACE EVERY INTO ARM MUST
-    /// GO THROUGH. ISO §2023:14.9.30.3 SR1/SR2 (READ) and §2023:14.9.34.3 SR2/SR3 (RETURN) had NO implementation at all
-    /// before PB337 — both READ binders and <c>SortBinder.BindReturn</c> resolved identifier-1 and inspected
-    /// nothing — and the reason all four rules could go missing together is that each verb was expected to check
+    /// GO THROUGH. ISO §2023:14.9.30.3 SR1/SR2 (READ) and §2023:14.9.34.3 SR2/SR3 (RETURN) have NO implementation of their own
+    /// in a verb binder: a binder that resolves identifier-1 and inspects nothing (both READ binders, <c>SortBinder.BindReturn</c>)
+    /// lets all four rules go missing together, because each verb is expected to check
     /// for itself. They are checked in <c>MoveBinder.BindIntoPhrase</c> instead, which every INTO arm already
     /// calls to get its implicit move, so a fourth INTO-bearing verb inherits the rules by construction.
     /// <para>This asserts the SHAPE that makes that true: the screen is called once, from the phrase binder. A
@@ -129,7 +128,7 @@ public sealed class ImplicitMoveConstructionDriftTests
     /// <summary>The other half of the same invariant: an INTO phrase's rules row may be handed ONLY to
     /// <c>BindIntoPhrase</c>. Passing <c>IntoPhraseRules.X.Phrase</c> straight to <c>BindMoveOf</c> would build a
     /// correctly-labelled implicit move that skipped the receiver screen entirely — the MOVE rules would apply
-    /// and the READ/RETURN rules would not, which is precisely the state PB337 found.</summary>
+    /// and the READ/RETURN rules would not, which is precisely the failure.</summary>
     [Fact]
     public void AnIntoPhraseRulesRow_ReachesOnlyBindIntoPhrase()
     {
@@ -152,7 +151,7 @@ public sealed class ImplicitMoveConstructionDriftTests
             + "rules (kb/Work PB337).");
     }
 
-    /// <summary>Every compiler source, obj/ excluded — the corpus both PB337 shape tests read.</summary>
+    /// <summary>Every compiler source, obj/ excluded — the corpus both shape tests read.</summary>
     private static IEnumerable<string> CompilerSources() =>
         new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// never begins at a reserved word, so one the format does not print (<c>SD SF GLOBAL.</c>) never entered it and drew
 /// a bare parse error. <c>CobolErrorStrategy</c> now finds the production's position in the ATN and reports the pass's
 /// own refusal, from the same <c>ClosedFormats</c> row.
-/// A LITERAL is held here too (kb/Work PB3373, PB3390, <see cref="LiteralResidue"/>): the production opens at any
+/// A LITERAL is held here too (<see cref="LiteralResidue"/>): the production opens at any
 /// literal, but the data division's form holds none that begins with an unsigned integer (the next entry's
 /// level-number may stand there), and the parse layer refuses the comma decimal it cannot hold.
 /// <para>One case per closed format whose position the parser reaches, each asserting the code, the sentence and that
@@ -78,7 +78,7 @@ public sealed class ClosedFormatReservedWordTests
         // stands where computer-name-1 does and is no system-name (§2023:8.3.2.1 SR1; §1985:III.2), so it is the computer-name
         // refusal COBOL7654, not a closed-list refusal: EditionCitationTests.ReservedWordAsComputerName_IsNoSystemName.
         // §2023:12.3.5.2 / §2023:12.3.6.2 AFTER the computer-name: XYZ could be the name or an unrecognized
-        // configuration paragraph, both readings fail at GLOBAL, and the error-time prediction used to take the
+        // configuration paragraph, both readings fail at GLOBAL, and the error-time prediction must not take the
         // configuration section's (a bare COBOL0307). The paragraphs' superset-parsed second period makes the name win.
         { "source-computer-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ GLOBAL.\n" + Proc,
           "COBOL1970", "'GLOBAL' is not a clause of the SOURCE-COMPUTER paragraph" },
@@ -109,8 +109,8 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>⛔ A LITERAL IN A CLOSED GENERAL FORMAT IS REFUSED BY NAME, IN ITS OWN FORMAT. The
     /// error production opens at a one-token or sign-led literal as it does at a word, so the literal is the run
-    /// ClosedFormatPass quotes; after a computer-name the name's reading wins, where the run used to be readable only
-    /// as XYZ's (the note's repro: <c>SOURCE-COMPUTER. XYZ "LIT".</c> reported XYZ as a CONFIGURATION SECTION
+    /// ClosedFormatPass quotes; after a computer-name the name's reading wins, where the run would otherwise be readable only
+    /// as XYZ's (<c>SOURCE-COMPUTER. XYZ "LIT".</c> would report XYZ as a CONFIGURATION SECTION
     /// paragraph). The unsigned integer, which the production never opens with, is refused by the parse layer from the
     /// same row. One case per format, a literal of each class among them, each the ONLY diagnostic.</summary>
     public static TheoryData<string, string, string, string> LiteralResidue() => new()
@@ -151,10 +151,10 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1970", "'\"LIT\"' is not a clause of the sort-merge file description entry for 'SF'" },
         { "data-entry", Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X \"A\".\n" + Proc,
           "COBOL1941", "'\"A\"' is not a clause of the data description entry for 'W-X'" },
-        // A LITERAL OF MORE THAN ONE TOKEN is a literal too (kb/Work PB3373, review finding R1-1): a sign-led numeric
+        // A LITERAL OF MORE THAN ONE TOKEN is a literal too: a sign-led numeric
         // literal (ISO §2023:8.3.3.3.2 SR2), MINUS INTEGERLIT outside the list regions), a concatenation expression (§2023:8.8.3.3
         // 3)) and a DECIMAL-POINT IS COMMA literal. The run opens at a sign-led one and continues through all three,
-        // where it used to end at the sign, the `&` or the comma with a bare parse error and a false missing period.
+        // where it must not end at the sign, the `&` or the comma with a bare parse error and a false missing period.
         { "source-computer-signed-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ +1.5.\n" + Proc,
           "COBOL1970", "'+1.5' is not a clause of the SOURCE-COMPUTER paragraph" },
         { "source-computer-concatenation-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ \"A\" & \"B\".\n" + Proc,
@@ -173,8 +173,8 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1941", "'FOO' is not a clause of the data description entry for 'W-X'" },
         // The data division's run holds no item that begins with an unsigned integer, so the run FOO
         // ends at `1,5`; the comma decimal is one character-string and never a level-number, so the parse layer
-        // refuses the run rather than guess a missing period, by the word that OPENED it, FOO (kb/Work PB4301:
-        // ClosedFormatPass quotes the same word), not the literal that ended it.
+        // refuses the run rather than guess a missing period, by the word that OPENED it, FOO
+        // (ClosedFormatPass quotes the same word), not the literal that ended it.
         { "data-entry-comma-decimal-in-run", Head + CommaMode + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X FOO 1,5.\n" + Proc,
           "COBOL1941", "'FOO' is not a clause of the data description entry for 'W-X'" },
         { "data-entry-comma-decimal-opening", Head + CommaMode + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X 1,5.\n" + Proc,
@@ -222,11 +222,11 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1970", "'FOO' is not a clause of the file control entry for 'SF'" },
     };
 
-    /// <summary>A sign-led literal after a clause that takes another word (kb/Work PB3373, review finding R1-1):
+    /// <summary>A sign-led literal after a clause that takes another word:
     /// <c>FOO BAR</c> is an implementor-name clause's shape and <c>ASSIGN TO "f.dat" FOO</c> an ASSIGN operand list, so
     /// the clause keeps them (loop continuation, the lower alternative, as for a one-token literal) and the run opens at
-    /// the sign-led literal, which is refused by name — never the bare parse error with a false missing period it drew
-    /// while the run could not hold a sign. ⚠ The ASSIGN list's operand is any literal-1 since kb/Work PB5587 (a numeric
+    /// the sign-led literal, which is refused by name — never the bare parse error with a false missing period it would draw
+    /// if the run could not hold a sign. ⚠ The ASSIGN list's operand is any literal-1 (a numeric
     /// literal is the 1985 sort-merge entry's, §1985:XI.2.3.3 having no SR3), so <c>+2</c> after <c>FOO</c> is the list's
     /// third operand and is refused as a numeric literal-1 (COBOL2645), where SPECIAL-NAMES, with no list, refuses it as a clause.</summary>
     [Theory]
@@ -348,7 +348,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("'GLOBAL' is not a clause of the SPECIAL-NAMES paragraph", errors[1]);
     }
 
-    /// <summary>The word the predicate ACCEPTS keeps its clause (kb/Work PB3391's controls): <c>SEGMENT-LIMIT IS</c> with
+    /// <summary>The word the predicate ACCEPTS keeps its clause: <c>SEGMENT-LIMIT IS</c> with
     /// its integer missing is a malformed clause of the 85 format, never "'SEGMENT-LIMIT' is not a clause".</summary>
     [Fact]
     public void MalformedTextPredicatedClause_IsNotCalledForeign()
@@ -358,8 +358,8 @@ public sealed class ClosedFormatReservedWordTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL1970"));
     }
 
-    /// <summary>At COBOL-85 the misreading also drew edition diagnostics about a word it had misplaced (kb/Work
-    /// PB3373): XYZ read as a configuration paragraph was an area-A header out of area A (COBOL3734), and XYZ read as
+    /// <summary>At COBOL-85 the misreading would also draw edition diagnostics about a word it misplaced:
+    /// XYZ read as a configuration paragraph was an area-A header out of area A (COBOL3734), and XYZ read as
     /// an OBJECT-COMPUTER clause was a clause without computer-name-1 (COBOL0900). A residue run is no clause either,
     /// so <c>OBJECT-COMPUTER. "LIT".</c> keeps its one refusal too.</summary>
     [Theory]
@@ -372,7 +372,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains($"error COBOL1970: '\"LIT\"' is not a clause of the {subject} paragraph", errors[0]);
     }
 
-    /// <summary>kb/Work PB5920: the literal written IN PLACE of the computer-name is one refusal too, about the name it is
+    /// <summary>The literal written IN PLACE of the computer-name is one refusal too, about the name it is
     /// (COBOL7654), not about a stray paragraph or clause, in either paragraph and at every edition.</summary>
     [Theory]
     [InlineData("SOURCE-COMPUTER. \"LIT\".", "SOURCE-COMPUTER", 85)]
@@ -449,7 +449,7 @@ public sealed class ClosedFormatReservedWordTests
     }
 
     /// <summary>A computer-name with its second period missing before the next paragraph header is a MISSING PERIOD,
-    /// refused by name (COBOL3408, kb/Work PB3370) — never "OBJECT-COMPUTER is not a clause".</summary>
+    /// refused by name (COBOL3408) — never "OBJECT-COMPUTER is not a clause".</summary>
     [Fact]
     public void ComputerNameWithoutItsPeriod_IsTheMissingPeriod()
     {
@@ -463,7 +463,7 @@ public sealed class ClosedFormatReservedWordTests
     /// the paragraph keeps its period, and the error in the NEXT paragraph is still reported rather
     /// than swallowed by a recovery several divisions up. The stray ')' draws the bare "unexpected ')'": a period is
     /// written right after it, and none written before it would let it follow, so the guess "A period may be missing"
-    /// (COBOL0307) it drew while a period merely being expected sufficed is gone (kb/Work PB3832, review R2-1).</summary>
+    /// (COBOL0307) it drew while a period merely being expected sufficed is gone.</summary>
     [Theory]
     [InlineData("SOURCE-COMPUTER. XYZ ) .")]
     [InlineData("OBJECT-COMPUTER. XYZ ) .")]
@@ -482,7 +482,7 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>A superset-parsed paragraph whose period is missing, followed by a paragraph header the position cannot
     /// take (FILE-CONTROL. with INPUT-OUTPUT SECTION forgotten), keeps that header: the stray-token deletion before an
-    /// optional period never deletes a header word (kb/Work PB3370 review R1-1). Deleting it poured the SELECT entries
+    /// optional period never deletes a header word. Deleting it poured the SELECT entries
     /// into the closed format above as false "not a clause" refusals. One case per <c>ParagraphPeriods</c> row, each
     /// with an entry written, and the header is the ONE diagnostic, at the header.</summary>
     public static TheoryData<string, string, string> HeaderAfterMissingPeriod() => new()
@@ -541,7 +541,7 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE. ISO §2023:13.16.3 SR4
     /// puts the entry-name directly after the level-number, so the first word of <c>01 MOVE PIC X.</c> is read as the
-    /// name and as the first clause, and a word that is no clause is §2023:8.3.2.1 SR1's violation. It used to draw COBOL1941
+    /// name and as the first clause, and a word that is no clause is §2023:8.3.2.1 SR1's violation. It must not draw COBOL1941
     /// "'MOVE' is not a clause of the data description entry". Every level-number of the one entry rule, a verb, a
     /// word no statement begins with, a figurative constant and a word reserved for an extension; the ONLY diagnostic,
     /// at every edition.</summary>
@@ -606,9 +606,9 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains(sentence, errors[0]);
     }
 
-    /// <summary>⛔ A WORD THAT BEGINS WHAT FOLLOWS THE ENTRY IS A MISSING PERIOD, NOT A RESERVED WORD WRITTEN AS ITS NAME (kb/Work
-    /// PB4646). ISO §2023:13.16.2 ends the entry with a separator period; <c>01</c> with its period forgotten and the next
-    /// section's header on the next line draws COBOL0307 at the header word, as it did before the entry-name slot named
+    /// <summary>⛔ A WORD THAT BEGINS WHAT FOLLOWS THE ENTRY IS A MISSING PERIOD, NOT A RESERVED WORD WRITTEN AS ITS NAME.
+    /// ISO §2023:13.16.2 ends the entry with a separator period; <c>01</c> with its period forgotten and the next
+    /// section's header on the next line draws COBOL0307 at the header word, even where the entry-name slot names
     /// reserved words. The word AND the one after it must begin something the grammar lets follow the entry:
     /// <c>LINKAGE PIC X.</c> is not a header, so the reserved word is a name written and keeps COBOL0901.</summary>
     [Theory]
@@ -629,7 +629,7 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>⛔ A HEADER WRITTEN AFTER A LEVEL-NUMBER IS NEVER A NAME AND A CLAUSE. SECTION and DIVISION
     /// close a header, and no format follows a data-name with either. Where a period lets the header follow, the fault is
-    /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from the header it used to swallow:
+    /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from a swallowed header:
     /// the second-report rows prove the recovery resumes in the procedure division. Where none does, the report is the plain
     /// one at the word it fails, as after a complete entry. PROCEDURE is reserved at every edition (§2023:8.3.2.1 SR1), so it
     /// names no entry whatever follows it.</summary>
@@ -680,7 +680,7 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("error " + diagnostic, errors[0]);
     }
 
-    /// <summary>⛔ THE FAULT AFTER THE HEADER DOES NOT UNWRITE THE PERIOD BEFORE IT (kb/Work PB4706, the PB4646 review's R1-1): the
+    /// <summary>⛔ THE FAULT AFTER THE HEADER DOES NOT UNWRITE THE PERIOD BEFORE IT: the
     /// slot and hint 14 ask one question of the word and the one after it, so a word that begins what follows gets the
     /// missing-period report whatever else its sentence holds, and that fault is the second report. With a name or a clause
     /// before the header the sentence's reading ends at the header's closing word, the same question.</summary>
@@ -710,8 +710,8 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("'PROCEDURE'. A period may be missing", errors[0]);
     }
 
-    /// <summary>⛔ A HEADER OUT OF ORDER AFTER A DANGLING LEVEL-NUMBER IS THE SAME REPORT AT EVERY ENTRY SLOT (kb/Work PB4788,
-    /// PB4706). A section's entry loop fails its prediction at the header's first word with the parser still before the
+    /// <summary>⛔ A HEADER OUT OF ORDER AFTER A DANGLING LEVEL-NUMBER IS THE SAME REPORT AT EVERY ENTRY SLOT.
+    /// A section's entry loop fails its prediction at the header's first word with the parser still before the
     /// level-number, so no entry context exists; the slot is read from the walk (<c>OffendingPosition.FollowsALevelNumber</c>).
     /// §2023:13.2.1 prints the LINKAGE SECTION before the REPORT SECTION and the SCREEN SECTION last, so neither section can be
     /// followed by LINKAGE SECTION (the screen section by REPORT SECTION either): no period lets the header follow, and the word is no kind "expected" at the

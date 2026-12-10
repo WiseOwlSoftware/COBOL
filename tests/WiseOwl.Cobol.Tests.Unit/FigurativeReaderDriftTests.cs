@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB2649: the native figurative carriers (<see cref="CobolString.CompareFig(string?,string?,bool,char)"/>,
+/// The native figurative carriers (<see cref="CobolString.CompareFig(string?,string?,bool,char)"/>,
 /// <see cref="CobolString.ThruMemberFig(string?,string?,string?,bool,bool,char)"/>) walk the §2023:8.3.3.6.4 GR2 sized
 /// figurative without building it, while <see cref="CobolString.FigToWidth"/> stays the one materializing form (the
 /// compile-time fold and the collating-sequence arms read it). These theories pin the two to one answer: over seeds of

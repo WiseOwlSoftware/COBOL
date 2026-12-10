@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance.Listing;
 
 /// <summary>
 /// The cross-reference is sorted by the Annex C fold of each name (DESIGN-listing.md section 6.7, <c>CobolNames.UpperFold</c>), a copy member's
-/// text-name included (kb/Work PB5925 step 7b review round 1, R1-4): <c>COPY payrec.</c>, a text-name written as a lowercase user-defined
+/// text-name included: <c>COPY payrec.</c>, a text-name written as a lowercase user-defined
 /// word, is the member PAYREC, so its row stands among the names that begin with P, never after the upper-case names an ordinal comparison of
 /// the raw text puts it after. The row keeps the name as written.
 /// </summary>

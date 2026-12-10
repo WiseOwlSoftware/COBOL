@@ -183,15 +183,15 @@ public static class CldrLocaleLoader
     }
 
     /// <summary>Forget every parsed file. Reached only through <see cref="Locale.LocaleCollationResolver.ClearLocaleCache"/>, the
-    /// one public reset, which also forgets the tables built from them (kb/Work PB6428: a second public reset forgot the files
-    /// and kept the tables).</summary>
+    /// one public reset, which also forgets the tables built from them (a second public reset would forget the files
+    /// and keep the tables).</summary>
     internal static void ClearCache() => s_cache.Clear();
 
     /// <summary>Find and parse one locale file — a site directory's first, else the pack's. ⛔ THE ONE BOUNDARY where a
-    /// CLDR file's data problem becomes the <see cref="LocaleCollationException"/> the resolution path raises (kb/Work
-    /// PB2773): the parser's own <see cref="FormatException"/> (a negated or property UnicodeSet, a malformed rule), the
-    /// XML or JSON reader's, and an unreadable file or directory, each named by its source. It used to escape as a bare
-    /// FormatException, so a malformed site <c>hu.xml</c> crashed the COMPILE of a legal ORDER TABLE program.</summary>
+    /// CLDR file's data problem becomes the <see cref="LocaleCollationException"/> the resolution path raises:
+    /// the parser's own <see cref="FormatException"/> (a negated or property UnicodeSet, a malformed rule), the
+    /// XML or JSON reader's, and an unreadable file or directory, each named by its source. None may escape as a bare
+    /// FormatException, which a malformed site <c>hu.xml</c> would turn into a crashed COMPILE of a legal ORDER TABLE program.</summary>
     private static FileRead ReadFile(string fileName)
     {
         string source = fileName;

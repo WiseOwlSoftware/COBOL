@@ -93,8 +93,8 @@ public sealed class PrototypeUnitRulesTests
         EditionHarness.AssertHasDiagnostic(EditionHarness.GetDiagnostics(Prototype(function, name, data: data), 2023),
             PrototypeBody);
 
-    /// <summary>SR4 f) — "The procedure division shall contain only a procedure division header." Before PB894
-    /// a FUNCTION prototype's statements compiled clean and silently vanished (a prototype emits no body). Each body
+    /// <summary>SR4 f) — "The procedure division shall contain only a procedure division header." A FUNCTION
+    /// prototype's statements are refused rather than compiled clean and silently dropped (a prototype emits no body). Each body
     /// element the grammar writes is its own row: a paragraph, a section, and a sentence with no paragraph-name.</summary>
     [Theory]
     [InlineData(false, "PUF1", "P-MAIN.\n    MOVE 1 TO L-R.")]
@@ -129,7 +129,7 @@ public sealed class PrototypeUnitRulesTests
         Assert.True(ok, string.Join("\n", diagnostics));
     }
 
-    /// <summary>kb/Work PB6587 - a unit kind the edition's gate refuses (a 2002 introduction at --std 85, COBOL0900) is asked
+    /// <summary>A unit kind the edition's gate refuses (a 2002 introduction at --std 85, COBOL0900) is asked
     /// nothing more: the body screen (COBOL2272) and the shape screen (COBOL2274, whose end-marker rule cites
     /// §1985:X.2.5.4 GR1) draw no second and third verdict. Both prototype kinds, without an end marker AND with a body.</summary>
     [Theory]
@@ -144,7 +144,7 @@ public sealed class PrototypeUnitRulesTests
         EditionHarness.AssertNoDiagnostic(diagnostics, PrototypeUnitFormat);
     }
 
-    /// <summary>The in-force twin of the PB6587 rule: at the introducing edition the same units draw both screens.</summary>
+    /// <summary>The in-force twin of that rule: at the introducing edition the same units draw both screens.</summary>
     [Theory]
     [InlineData(false, "PUG2")]
     [InlineData(true, "FUG2")]

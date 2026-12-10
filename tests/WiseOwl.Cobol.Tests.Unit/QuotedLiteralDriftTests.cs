@@ -12,11 +12,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 using Core = CobolParserCore;
 
 /// <summary>
-/// kb/Work PB2725 — <b>A QUOTED LITERAL'S CLASS IS DECIDED ONCE.</b> The four delimited-literal tokens (STRINGLIT, HEXLIT,
-/// NATLIT, BOOLLIT) were listed in three grammar rules and a fourth residue rule, and five binders plus the compile-time
-/// evaluator each mapped the token kind to a class and a decoder by hand beside <see cref="CobolLiteral.ClassOf"/>, two of
-/// them with a different decoder. kb/Work PB1627 was the cost: <c>allLiteral</c> kept its own token list and missed the
-/// operands <c>concatOperand</c> had gained. The tokens are now the one <c>quotedLiteral</c> rule, read only through
+/// <b>A QUOTED LITERAL'S CLASS IS DECIDED ONCE.</b> The four delimited-literal tokens (STRINGLIT, HEXLIT,
+/// NATLIT, BOOLLIT) must not be listed in several grammar rules, nor mapped to a class and a decoder by hand in each binder and the
+/// compile-time evaluator beside <see cref="CobolLiteral.ClassOf"/>: a rule with its own token list (<c>allLiteral</c>)
+/// misses the operands <c>concatOperand</c> gains. The tokens are the one <c>quotedLiteral</c> rule, read only through
 /// <c>Parsing.QuotedLiteral</c>; these pins keep a second list and a second ladder from coming back.
 /// </summary>
 [Trait("Sweep", "tree")]

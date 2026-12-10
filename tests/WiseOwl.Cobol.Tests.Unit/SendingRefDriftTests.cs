@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>Each reading in <c>SendingRefRules</c> IS one standard rule's exemption list. The lists are small and
 /// the enum is small, so the tempting spelling of a four-entry list is its complement — <c>r is Normal</c> — and
 /// that spelling is a trap with a delay fuse: it is correct only while those four members are the WHOLE enum, and
-/// it silently EXEMPTS every member added afterwards. kb/Work PB844 added <see cref="SendingRef.MoveToNumeric"/>
-/// for §2023:14.9.25.4 GR6d 1, and under the old <c>r is Normal</c> reading of §2023:14.6.13.2 GR3 that member would
-/// have turned OFF the EC-DATA-NOT-FINITE check for <c>MOVE &lt;COMP-2&gt; TO &lt;PIC 9(5)&gt;</c> — a raise the
+/// it silently EXEMPTS every member added afterwards. A member such as <see cref="SendingRef.MoveToNumeric"/>
+/// (for §2023:14.9.25.4 GR6d 1), under an <c>r is Normal</c> reading of §2023:14.6.13.2 GR3, would
+/// turn OFF the EC-DATA-NOT-FINITE check for <c>MOVE &lt;COMP-2&gt; TO &lt;PIC 9(5)&gt;</c> — a raise the
 /// standard requires, lost to an enum member that never mentioned floating point.</para>
 ///
 /// <para>So this test states each rule's exemption SET explicitly and asserts the complement: every other member,
@@ -59,7 +59,7 @@ public sealed class SendingRefDriftTests
 
     private static readonly PicInfo StandardFloat = new(PicCategory.Numeric, Usage.FloatBinary64, Length: 8, Digits: 0, Scale: 0, Signed: true);
 
-    /// <summary>kb/Work PB1684: §2023:14.6.13.2 GR3 scopes EC-DATA-NOT-FINITE to a STANDARD floating-point usage — an
+    /// <summary>§2023:14.6.13.2 GR3 scopes EC-DATA-NOT-FINITE to a STANDARD floating-point usage — an
     /// implementor float (COMP-2, FLOAT-LONG) is never checked, in any context.</summary>
     [Fact]
     public void FloatChecked_IsFalseForAnImplementorFloatUsage()

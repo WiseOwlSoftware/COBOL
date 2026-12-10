@@ -81,7 +81,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// NOT truncated). <paramref name="Value"/> is the value in the <see cref="CtNumeric"/> carrier.
     /// <paramref name="Literal"/> is the literal the operand STANDS FOR, as source text — the substitution form a
     /// consumer stores: a single literal EXACTLY AS WRITTEN (its sign and its decimal separator included — §2023:13.10.4
-    /// GR1, "as if literal-1 … were written where constant-name-1 is written", kb/Work PB1230), or an expression's
+    /// GR1, "as if literal-1 … were written where constant-name-1 is written"), or an expression's
     /// §2023:7.3.6.3 GR3 integer literal. It is never a normalized form: a consumer that needs the value reads
     /// <paramref name="Value"/>, and one that re-binds the literal takes it through its own literal chokepoint in the
     /// active DECIMAL-POINT mode, exactly as it would the written literal. <paramref name="IsInteger"/> is true for
@@ -94,7 +94,7 @@ public sealed class CompileTimeExpressionEvaluator
     public CtNumber? EvaluateArithmeticOperand(Core.ArithmeticExpressionContext expr, string where)
     {
         // ⛔ THE §2023:8.8.1.2 TABLE 3 FORMATION SCREEN RUNS FIRST, BEFORE THE SINGLE-LITERAL PROBE BELOW — and that
-        // ORDER is still the point (kb/Work PB158, narrowed by PB400). The screen and the probe below now share
+        // ORDER matters. The screen and the probe below share
         // ONE contiguity test — ArithmeticFormationRules.SignIsPartOfLiteral — so `- - 5` is neither a
         // permissible (unary, literal) pair nor a single literal; what the ORDER buys is that the violation is
         // reported here instead of falling silently through to EvalArith. This method's recursion, the
@@ -215,8 +215,8 @@ public sealed class CompileTimeExpressionEvaluator
                 if (pe.numericLiteral() is { } num) return ParseLiteral(num.GetText(), where);
                 // ⛔ The figurative ZERO (the ZERO_ARITH token ZeroTokenRewriter mints next to an arithmetic operator)
                 // is NOT a numeric literal: §2023:7.3.6.2 SR1b admits only fixed-point numeric literals, and §2023:13.10.3 SR6
-                // adds that none of the literals of arithmetic-expression-1 shall be a figurative constant (kb/Work
-                // PB1229 — this arm used to return 0, so `AS ZERO + 1` compiled). The rule lives HERE, in the one
+                // adds that none of the literals of arithmetic-expression-1 shall be a figurative constant (an arm that returned 0 would let
+                // `AS ZERO + 1` compile). The rule lives HERE, in the one
                 // raw-value recursion, so every consumer of an arithmetic operand inherits it; the directive entry's
                 // earlier §2023:7.3.3 SR10 scan states that master constraint under its own code and stays in front.
                 if (pe.ZERO_ARITH() is not null)
@@ -309,11 +309,11 @@ public sealed class CompileTimeExpressionEvaluator
     /// the literal +5 displays '+5' — not §2023:13.10.4 GR1's "as if literal-1 … were written". Equal values are
     /// <see cref="CtNumber.Value"/>'s question, never the text's.</para>
     /// <para>⛔ THE DESCENT IS <see cref="SoleOperand.NumericLiteral"/>, NOT A LOCAL COPY. This
-    /// used to walk its own spine and TOGGLE the sign through a stacked unary chain, which reclassified
+    /// does not walk its own spine and TOGGLE the sign through a stacked unary chain, which would reclassify
     /// <c>- -5</c> — an operand that does not CONSIST OF a single literal — as the literal 5. The shared descent
     /// applies §2023:8.3.3.3.2 SR2's contiguity test instead, so exactly one ADJACENT sign is part of the literal
     /// and everything else is an arithmetic-expression operand (and is therefore §2023:7.3.6.3 GR3-truncated, which
-    /// the toggling version silently skipped).</para></summary>
+    /// a toggling walk would silently skip).</para></summary>
     private static string? SoleNumericLiteral(Core.ArithmeticExpressionContext expr) => SoleOperand.NumericLiteral(expr);
 
     // ══ Directive-context operand dispatch (§2023:7.3.3 SR10 master constraint) ═══════════════════════════════════════

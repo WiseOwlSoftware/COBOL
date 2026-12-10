@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 //
 // THE TEST FRAMEWORK of every test host: xunit's own, with the gate's executor and assembly runner, which order every
-// run (GateOrderer.cs; kb/Work PB4328, docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.3) and run CI's shard
-// of it (GateShard.cs, TestWeights.cs; kb/Work PB4329, the same document's section 1.4). tests/Directory.Build.props
+// run (GateOrderer.cs; docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.3) and run CI's shard
+// of it (GateShard.cs, TestWeights.cs; the same document's section 1.4). tests/Directory.Build.props
 // links tests/_shared/ into every test project under tests/ and names GateTestFramework in each one's
 // [assembly: Xunit.TestFramework].
 #nullable enable
@@ -16,10 +16,10 @@ namespace WiseOwl.Cobol.Tests.Shared.Gate;
 
 /// <summary>
 /// xunit's own framework, with an executor that ORDERS every run (<see cref="GateOrderer"/>) and runs one weighted shard
-/// of it when, and only when, CI's merge group names one (<see cref="GateShard"/>, kb/Work PB4329).
+/// of it when, and only when, CI's merge group names one (<see cref="GateShard"/>).
 /// </summary>
 /// <remarks>
-/// <para>Ordering changes WHEN a case runs, never WHETHER (owner, 2026-09-28: "order, don't skip"): with no shard every
+/// <para>Ordering changes WHEN a case runs, never WHETHER (owner: "order, don't skip"): with no shard every
 /// discovered case runs, and the gate's population check (<c>scripts/test_population.py</c>) proves it by name.</para>
 /// <para>⛔ WHY A REFUSAL IS AN EXECUTION ERROR AND NOT A THROW (evidence <c>b3-order-probe</c>): xunit catches a
 /// framework constructor that throws and silently falls back to its default framework, so every case runs and the

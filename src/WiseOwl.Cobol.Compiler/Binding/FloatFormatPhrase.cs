@@ -12,10 +12,8 @@ using Core = CobolParserCore;
 /// clause (§2023:11.9.8, endianness) and the USAGE clause's per-item phrases (§2023:13.18.60.2, both). The grammar shares one
 /// <c>encodingPhrase</c>/<c>endiannessPhrase</c> rule pair across those and the OPTIONS FLOAT-DECIMAL clause
 /// (§2023:11.9.9), whose phrases nothing reads because the clause is declined (COBOL2424); this is the rule pair's
-/// binder-side twin, so a further citing site inherits the mapping instead of copying it (kb/Work PB174 —
-/// before this the mapping lived privately in <c>OptionsBinder</c> and the USAGE arm would have been copy #2). It reads the parse
-/// tree, so it lives with the binders that read those clauses, never beside the <see cref="OptionsModel"/> it fills (kb/Work
-/// PB2401: the model names no parse context).</summary>
+/// binder-side twin, so a further citing site inherits the mapping instead of copying it (the mapping does not live privately in <c>OptionsBinder</c>, or the USAGE arm would be copy #2). It reads the parse
+/// tree, so it lives with the binders that read those clauses, never beside the <see cref="OptionsModel"/> it fills (the model names no parse context).</summary>
 internal static class FloatFormatPhrase
 {
     /// <summary>§2023:13.18.60.4 GR19a/b: HIGH-ORDER-LEFT is big-endian, HIGH-ORDER-RIGHT is little-endian.</summary>

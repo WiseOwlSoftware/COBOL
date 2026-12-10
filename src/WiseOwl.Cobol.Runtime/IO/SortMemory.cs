@@ -5,7 +5,7 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE SORT-MERGE STORE'S MEMORY LIMIT AND WORK DIRECTORY (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK). The
+/// ⛔ THE SORT-MERGE STORE'S MEMORY LIMIT AND WORK DIRECTORY (docs/CONFORMANCE.md §3 D-SWK). The
 /// standard says what a sort-merge file does, never where its records live (§2023:13.4.6.1: the SD entry "furnishes
 /// information concerning the physical structure pertaining to a sort or merge file"), so the storage is the
 /// implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (CLAUDE.md rule 1): a SORT or MERGE keeps at most
@@ -47,7 +47,7 @@ internal sealed record SortMemory(long LimitBytes, string Directory)
 
     /// <summary>The run unit's configuration: <see cref="MemoryVariable"/> and <see cref="DirectoryVariable"/> over
     /// the defaults. ⛔ A <see cref="MemoryVariable"/> set to a value that is not a size STOPS THE RUN
-    /// (<see cref="EnvironmentSetting.Unreadable"/>, kb/Work PB5918): keeping the default for it sorted under a limit nobody
+    /// (<see cref="EnvironmentSetting.Unreadable"/>): keeping the default for it sorted under a limit nobody
     /// asked for, with no message. Read at the run unit's first SORT or MERGE (<see cref="SortFileTable.Memory"/>), inside
     /// the activation boundary that reports the stop.</summary>
     public static SortMemory FromEnvironment() =>

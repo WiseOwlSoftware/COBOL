@@ -9,15 +9,15 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <b>The &gt;&gt;COBOL-WORDS SPELLING sweep</b> (ISO §2023:7.3.10.4 GR2-GR4; kb/Work PB4572): the compiler source holds no
+/// <b>The &gt;&gt;COBOL-WORDS SPELLING sweep</b> (ISO §2023:7.3.10.4 GR2-GR4): the compiler source holds no
 /// raw-word comparison of a word the directive can name and the lexer does not tokenize. The reach invariant itself
 /// (two mechanisms, one partition) is <see cref="CobolWordsReachDriftTests"/>; this class is the tree-wide half of it.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class CobolWordsSpellingSweepDriftTests
 {
-    /// <summary>⛔ A WORD THE LEXER DOES NOT TOKENIZE IS ASKED THROUGH THE MAP, NEVER BY ITS SPELLING (ISO §2023:7.3.10.4 GR2-GR4;
-    /// kb/Work PB4572). A spelling test of such a word (<c>CobolNames.Same(word, "COMMA")</c>) is inert to the directive
+    /// <summary>⛔ A WORD THE LEXER DOES NOT TOKENIZE IS ASKED THROUGH THE MAP, NEVER BY ITS SPELLING (ISO §2023:7.3.10.4 GR2-GR4).
+    /// A spelling test of such a word (<c>CobolNames.Same(word, "COMMA")</c>) is inert to the directive
     /// in both directions: it refused <c>DECIMAL-POINT IS CMA</c> after <c>EQUATE "COMMA" WITH "CMA"</c>, and
     /// it took <c>EXO</c> for an undefined name after <c>EQUATE "EXCEPTION-OBJECT" WITH "EXO"</c>. The population is
     /// the words the directive can NAME (SR3: §2023:8.9 reserved at <see cref="CobolWordsMap.DirectiveEdition"/> and §2023:8.10

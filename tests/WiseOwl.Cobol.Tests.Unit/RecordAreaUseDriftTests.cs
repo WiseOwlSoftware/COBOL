@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §1985:VII.3.8.4 GR12 alone. The three arms of that choice are one enum, so the two consumers that name one cannot each
 /// re-derive it: the INTO sender reads the area <c>Whole</c>, and RECEIVE's receiving area <c>Receiving</c>.
 /// <para>It reads the compiler's comment-stripped sources, so it can see that each consumer names its arm, and that
-/// INSPECT reads its operands as the characters an item holds (<c>AsItemCharacters</c>, kb/Work PB5375) and never through the
+/// INSPECT reads its operands as the characters an item holds (<c>AsItemCharacters</c>) and never through the
 /// scaled sending image; the goldens <c>pb5309-read-into-odo-first-record</c>, <c>pb5377-receive-into-group-with-own-odo</c> and
 /// <c>pb5375-inspect-scaled-numeric-characters</c> cover the behaviour.</para>
 /// </summary>

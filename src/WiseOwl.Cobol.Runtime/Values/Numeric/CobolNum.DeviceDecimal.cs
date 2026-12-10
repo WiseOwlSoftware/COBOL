@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// ⛔ THE DECIMAL DEVICE FORM OF A NUMERIC ITEM — what a DISPLAY statement shows of a numeric operand under
 /// <c>decimal</c>, the default of the compile option <c>--numeric-display</c>
-/// (kb/Work PB3505, owner decision kb/Work PB3467). ISO/IEC 1989:2023 §2023:14.9.11.4 GR1 — "Any conversion of data
+/// (owner decision kb/Work PB3467). ISO/IEC 1989:2023 §2023:14.9.11.4 GR1 — "Any conversion of data
 /// required between literal-1 or the data item referenced by identifier-1 and the device is defined by the
 /// implementor" — leaves the form to the implementor, and docs/CONFORMANCE.md DOC-A.1-56 documents ours: the
 /// digits at the value's positions with the decimal point where the scale puts it, and a signed item's sign as a
@@ -46,7 +46,7 @@ public static partial class CobolNum
     public static string DisplayDecimal(string image, in NumProfile receiver, bool commaMode)
     {
         if (!receiver.Signed) return Compose(false, image, receiver, commaMode, padTo: false);
-        var sign = new ZonedLayout(receiver.SignKind).Read(image, receiver.SignEncoding);   // kb/Work PB6556
+        var sign = new ZonedLayout(receiver.SignKind).Read(image, receiver.SignEncoding);
         string digits = sign.Index < 0 ? image
             : sign.Separate ? image.Remove(sign.Index, 1)
             : string.Concat(image.AsSpan(0, sign.Index), [(char)('0' + sign.Digit)], image.AsSpan(sign.Index + 1));
@@ -57,13 +57,13 @@ public static partial class CobolNum
     /// reads, whatever the item (a BINARY-CAPACITY item keeps every digit of its container, past its PICTURE's).</summary>
     private const int DeviceReadDigits = 38;
 
-    /// <summary>⛔ THE ACCEPT-SIDE READER OF THE DECIMAL DEVICE FORM (kb/Work PB3513, the inverse of
+    /// <summary>⛔ THE ACCEPT-SIDE READER OF THE DECIMAL DEVICE FORM (the inverse of
     /// <see cref="DisplayDecimal(Int128, in NumProfile, bool)"/>; ISO/IEC 1989:2023 §2023:14.9.1.4 GR1 — "Any conversion of data
     /// required between the device and the data item referenced by identifier-1 is defined by the implementor";
     /// docs/CONFORMANCE.md DOC-A.1-1). It converts the characters an ACCEPT of a fixed-point numeric item transferred
     /// (<paramref name="window"/>: the item's own size in characters, whatever its usage, <c>AcceptSource.DeviceNumeric</c>;
-    /// §2023:14.9.1.4 GR4b, kb/Work PB5856) to the item's UNSCALED value, exactly as GnuCOBOL 3.2.0 does
-    /// (measured 2026-10-23, the precedence tiebreaker of CLAUDE.md rule 1):
+    /// §2023:14.9.1.4 GR4b) to the item's UNSCALED value, exactly as GnuCOBOL 3.2.0 does
+    /// (measured, the precedence tiebreaker of CLAUDE.md rule 1):
     /// <list type="bullet">
     ///   <item>leading spaces, then an optional sign (<c>+</c> or <c>-</c>; an unsigned item drops it), then the number:
     ///         digits, ONE decimal separator (the program's, a comma under DECIMAL-POINT IS COMMA, §2023:12.3.7.4 GR14a),
@@ -76,7 +76,7 @@ public static partial class CobolNum
     ///         reduced to the PICTURE's digit count here, a BINARY-CAPACITY item's container excepted: it keeps every digit its
     ///         container holds and the value wraps to the container (<see cref="WrapBinary"/>, DOC-A.1-208), as GnuCOBOL's does.
     ///         The characters ahead of the last integer digit dropped are skipped unexamined, a non-digit among them
-    ///         included (kb/Work PB3573: <c>Y123</c> into <c>PIC 9(2)V99</c> is 23.00, <c>1Y23</c> is invalid); an item
+    ///         included (<c>Y123</c> into <c>PIC 9(2)V99</c> is 23.00, <c>1Y23</c> is invalid); an item
     ///         stored as characters drops what passes its own integer positions, a binary or packed one converts through a
     ///         <see cref="DeviceReadDigits"/>-digit intermediate, so a non-digit ahead of its surplus is skipped only past
     ///         that many integer digits;</item>
@@ -112,7 +112,7 @@ public static partial class CobolNum
         // first stage (count - readCap) is dropped from the FRONT of the run, never from its end, and the characters
         // that stand ahead of the last dropped digit are skipped unexamined, a non-digit among them included
         // (GnuCOBOL 3.2.0's cob_move_alphanum_to_display, which advances over characters until that many digits are
-        // consumed; measured 2026-10-25: `Y123` into PIC 9(2)V99 holds 23.00, where `1Y23` is invalid).
+        // consumed; measured: `Y123` into PIC 9(2)V99 holds 23.00, where `1Y23` is invalid).
         int readCap = characterForm ? integerCap : DeviceReadDigits;
         int count = 0;
         for (int k = i; k < n && window[k] != point; k++)

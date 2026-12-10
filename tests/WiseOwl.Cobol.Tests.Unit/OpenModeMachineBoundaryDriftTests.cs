@@ -9,8 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE OPEN MODE HAS ONE HOME, <see cref="OpenModeMachine"/>, AND ITS LOGIC-ERROR STATUSES ONE TABLE (kb/Work PB2335;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3, the <c>FileConnector</c> row).
+/// ⛔ THE OPEN MODE HAS ONE HOME, <see cref="OpenModeMachine"/>, AND ITS LOGIC-ERROR STATUSES ONE TABLE (docs/rearchitecture/DESIGN-architecture-review.md §8.3,
+/// the <c>FileConnector</c> row).
 /// <para>The extract moved the open-mode state out of <see cref="FileConnector"/>: whether the connector is open, the mode it is
 /// open in or an OPEN attempts, and the USE-declarative statement mode. <see cref="OpenModeMachine.Transition"/> is the one
 /// table of ISO §2023:9.1.13.7 GR1, GR2, GR7, GR8 and GR9, which the READ, START, WRITE, REWRITE and DELETE guards of every

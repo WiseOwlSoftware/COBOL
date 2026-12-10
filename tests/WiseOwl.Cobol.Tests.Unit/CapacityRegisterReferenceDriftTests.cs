@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// capacity, never storage — so whatever <c>ReferenceResolver.CapacityRegisterFor</c> refuses is not handed to a
 /// slower path: it is the END of resolution, and the general resolver then said COBOL1639 "is not defined"
 /// about a name ISO §2023:13.18.38.3 SR30 declares. The old hook refused on two PARSE-shape conjuncts —
-/// <c>DataReferenceCst.HasNoSuffix</c> (since deleted, kb/Work PB2193; <c>dataReferenceSuffix</c> made it false
+/// <c>DataReferenceCst.HasNoSuffix</c> (<c>dataReferenceSuffix</c> made it false
 /// for QUALIFICATION as well as for subscripts, so the legal <c>SET WS-CAP OF WS-TABLE TO 7</c> failed it) and the
 /// zero-index
 /// <c>BuildTablePath</c> (null for every table with a table ancestor).
@@ -42,8 +42,8 @@ public sealed class CapacityRegisterReferenceDriftTests
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "NameClasses.cs");
 
     /// <summary>⛔ ONE lookup path. The register name tables are the symbol table's (listing step 6b, kb/Work PB5932):
-    /// <c>CapacityRegisterNames._capacityRegisters</c> (the element's) and <c>MethodTier.CapacityRegisters</c> (a method's own, kb/Work
-    /// PB3165). Only <c>CapacityRegisterNames.cs</c> reads a name in them — the insert, SR30's duplicate test, the
+    /// <c>CapacityRegisterNames._capacityRegisters</c> (the element's) and <c>MethodTier.CapacityRegisters</c> (a method's own).
+    /// Only <c>CapacityRegisterNames.cs</c> reads a name in them — the insert, SR30's duplicate test, the
     /// nearer-declaration question and the one lookup, <c>CapacityRegisterNamed</c>, where §2023:11.7.4 GR5's method-over-object
     /// visibility is applied (<see cref="TheOneLookup_HasOneCaller"/>) — beside the method tier's shadowing predicate. A reader in
     /// any other file (the codegen profile emitter enumerates the tables, never a name) is the two-arm dispatch this rule already
@@ -61,7 +61,7 @@ public sealed class CapacityRegisterReferenceDriftTests
             + string.Join("\n  ", unexpected));
     }
 
-    /// <summary>The two SHADOWING predicates (kb/Work PB3154 review R2-1): a named register is a data-name
+    /// <summary>The two SHADOWING predicates: a named register is a data-name
     /// (§2023:13.18.38.3 SR30), so it hides an inherited constant-name or symbolic-character of its spelling (§2023:8.4.6.1), and
     /// each predicate asks whether a register of the word is DECLARED at its tier: the element's
     /// (<c>SymbolTable.CapacityRegisterDeclaredNearerThan</c>, beside the table, which <c>Declarations.DeclaredNearerThan</c> asks)
@@ -142,8 +142,8 @@ public sealed class CapacityRegisterReferenceDriftTests
             || Regex.IsMatch(line, @"CapacityRegisters\w*\s*\[", RegexOptions.IgnoreCase));
 
     /// <summary>⛔ The hook judges the WRITTEN reference, never the parse shape. A read of
-    /// <c>dataReferenceSuffix()</c> back in <c>CapacityRegisterFor</c> (the old façade <c>HasNoSuffix</c> test,
-    /// deleted by kb/Work PB2193, was exactly that read) is the regression that deleted the qualified form: it
+    /// <c>dataReferenceSuffix()</c> back in <c>CapacityRegisterFor</c> (the old façade <c>HasNoSuffix</c> test
+    /// was exactly that read) is the regression that deletes the qualified form: it
     /// cannot tell a subscript (§2023:13.18.38.3 SR31, refused) from a qualification (§2023:8.4.2.2.3 SR2, legal).</summary>
     [Fact]
     public void TheCapacityRegisterHook_ReadsTheWrittenReference_NotTheParseShape()

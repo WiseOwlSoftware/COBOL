@@ -8,15 +8,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ TWO RUN UNITS SHARING A SEQUENTIAL FILE UNDER <c>SHARING WITH ALL OTHER</c> SEE EACH OTHER'S RECORD LOCKS, NAME
-/// EACH RECORD ALIKE AND READ THE RECORDS THE FILE HOLDS NOW (kb/Work PB2692, the sequential arm of PB2660). ISO
+/// EACH RECORD ALIKE AND READ THE RECORDS THE FILE HOLDS NOW (the sequential arm of the keyed-store drift test). ISO
 /// §2023:9.1.16: <i>"While locked by a given file connector, a record is not accessible to another file connector in the
 /// same or a different run unit, except by the execution of a READ statement with the IGNORING LOCK phrase"</i>;
 /// §2023:9.1.13.8 GR1: <i>"I-O status = 51. The input-output statement is unsuccessful due to an attempt to access a record
 /// that is currently locked by another file connector"</i>.
-/// <para>Before PB2692 the sequential connector published no record lock (it had no <c>RecordLocks</c> endpoint), so a
-/// second run unit's READ WITH LOCK of a record the first held answered '00'; its reader served a record another run
-/// unit had rewritten from its read-ahead buffer; and a sharing writer numbered its released records from a mint only
-/// its own run unit advanced, so after another run unit's append its lock guarded a different record. A second
+/// <para>A sequential connector that published no record lock (no <c>RecordLocks</c> endpoint) would let a
+/// second run unit's READ WITH LOCK of a record the first held answer '00'; its reader would serve a record another run
+/// unit had rewritten from its read-ahead buffer; and a sharing writer that numbered its released records from a mint only
+/// its own run unit advances would, after another run unit's append, guard a different record with its lock. A second
 /// <see cref="FileRegistry"/> IS a second run unit here (<see cref="CrossRunUnitKeyedStoreDriftTests"/>).</para>
 /// </summary>
 public sealed class CrossRunUnitSequentialLockDriftTests
@@ -152,7 +152,7 @@ public sealed class CrossRunUnitSequentialLockDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>⛔ A READ'S LOCK GRANT IS ITS CONFLICT TEST, TAKEN BEFORE THE POSITION MOVES (kb/Work PB5770, review R1-1). A
+    /// <summary>⛔ A READ'S LOCK GRANT IS ITS CONFLICT TEST, TAKEN BEFORE THE POSITION MOVES. A
     /// sequential connector has no store statement, so another run unit can take the record between A's conflict test and
     /// A's lock; the forced interleaving (<see cref="FileRegistry.ReadLockWindow"/>, at each attempt of A's grant) has B lock
     /// record 1 in that instant. §2023:14.9.30.4 GR11c: under automatic locking the lock of a successfully accessed record "is
@@ -209,7 +209,7 @@ public sealed class CrossRunUnitSequentialLockDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>⛔ A REFUSED READ-LOCK GRANT HONORS THE READ'S RETRY PHRASE (kb/Work PB5770, review R1-1). §2023:14.9.30.4 GR9: for
+    /// <summary>⛔ A REFUSED READ-LOCK GRANT HONORS THE READ'S RETRY PHRASE. §2023:14.9.30.4 GR9: for
     /// a record locked by another file connector, "If the RETRY phrase is specified, additional attempts may be made to read the
     /// record as specified in the rules in 14.7.9". B takes record 1 at A's first grant attempt and gives it back before the
     /// second; A's READ RETRY 2 TIMES waits one interval against that run unit and then makes record 1 available, holding its

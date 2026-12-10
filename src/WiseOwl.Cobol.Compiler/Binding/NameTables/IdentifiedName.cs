@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>What <see cref="SymbolTable.Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> found: the
-/// symbol a written name denotes, of the class the position asked for, typed by it (<see cref="NameClassOf{T}"/>; kb/Work PB6274).
+/// symbol a written name denotes, of the class the position asked for, typed by it (<see cref="NameClassOf{T}"/>).
 /// Only the table makes one (<c>NameTableOwnershipDriftTests</c> refuses one made anywhere else), so a symbol reached from a written
 /// name has come through a recording point: <see cref="SymbolTable.Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach,
 /// ReportSite)"/>, a typed funnel beside it (<see cref="SymbolTable.IdentifyProcedure"/>, whose answer is the sum

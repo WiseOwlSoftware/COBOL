@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ AN EXACT NATIVE VALUE, WHATEVER CARRIED IT (kb/Work PB4111, PB4568, PB4575, PB4592; docs/CONFORMANCE.md DOC-A.1-123): an exact
+/// ⛔ AN EXACT NATIVE VALUE, WHATEVER CARRIED IT (docs/CONFORMANCE.md DOC-A.1-123): an exact
 /// wide value at a scale (a scaled <see cref="Int128"/> value, an unsigned 16-byte container, an expression of 39 to 77 digits on
 /// <see cref="CobolWide"/>), an SDIDI value (<c>significand × 10^exponent</c>, read exactly at its own exponent), or — only where the
 /// 256-bit form fails — an arbitrary-precision integer at a scale (<see cref="CobolBig"/>). A binary64 reaches here as its exact
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 ///         the value of the function's equivalent arithmetic expression from these exact values and round it ONCE into the
 ///         returned-value carrier;</item>
 ///   <item>⛔ the native ARITHMETIC EXPRESSION in which an exact intermediate meets an SDIDI-carried operand (a floating-point
-///         literal, a power, a function's SDIDI value; kb/Work PB4575) or leaves the 77 digits of the wide form. The
+///         literal, a power, a function's SDIDI value) or leaves the 77 digits of the wide form. The
 ///         wide value's scale is the compiler's and the SDIDI value's is a run-time fact, so their sum, difference or product has a
 ///         scale only the run time knows: it is THIS value (<see cref="Add"/>, <see cref="Sub"/>, <see cref="Mul"/>, <see cref="Negate"/>,
 ///         <see cref="DivTruncated"/>, <see cref="Pow"/>), and the compiler carries it as <c>NumX.Exact</c>, settled like a nested
@@ -28,13 +28,13 @@ namespace WiseOwl.Cobol.Runtime;
 /// exact values (<c>cob_decimal</c>, an arbitrary-precision integer at a scale) at every size. The SDIDI took each wide value as its
 /// 34-digit image and rounded every step: <c>VARIANCE (P, P - 1)</c> of a 39-digit P answered 10^10 where the value is 0.25, and
 /// <c>(P*1.0E0) ** 2 / P - P</c> left the 34-digit residue of P² (99001 for 0).</para>
-/// <para>⛔ THREE FORMS, TRIED IN ORDER, AND THE THIRD ONLY WHERE THE FIRST FAILS (the owner's decision of 2026-11-04, lifting the
+/// <para>⛔ THREE FORMS, TRIED IN ORDER, AND THE THIRD ONLY WHERE THE FIRST FAILS (the owner's decision lifting the
 /// arbitrary-precision ban for this one fallback; DESIGN §1.2 invariant 2). The work is tried on the 256-bit form
 /// (<see cref="TryAt"/> and the <c>Try…</c> operations of <see cref="CobolWide"/>) and, where a step leaves its range, formed
 /// exactly by <see cref="CobolBig"/>; a result that fits the 256-bit form again returns to it, so the fast path has no new
 /// code. The published bound is the SDIDI's range: <c>|value| &lt; 10^6145</c> (EC-SIZE-OVERFLOW past it, ISO §2023:14.7.5 5)). A
 /// comparison never needs more: <see cref="Compare"/> is exact for every pair.</para>
-/// <para>⛔ IT CARRIES ITS PRECISION (numeric design D2, kb/Work PB3538): the fraction digits its operands carry, which a nested
+/// <para>⛔ IT CARRIES ITS PRECISION (numeric design D2): the fraction digits its operands carry, which a nested
 /// quotient above it reads (<see cref="ImageWithPrecision"/>) and which is NOT its scale when an operand is a nested quotient held
 /// with guard digits. The operations carry it by the rules <see cref="CobolDecWithPrecision"/> applies: the larger for a sum or
 /// difference, the sum for a product, the same for a negation.</para>
@@ -108,7 +108,7 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact FromDec(CobolDec value, int? precision = null) => new(value, precision ?? CobolDec.FractionDigits(value));
 
-    /// <summary>An SDIDI value whose precision only the run time knows, in the spelling that carries it (kb/Work PB3538 R3-1).</summary>
+    /// <summary>An SDIDI value whose precision only the run time knows, in the spelling that carries it.</summary>
     [GeneratedCodeCallable]
     public static CobolExact FromDec(CobolDecWithPrecision value) => new(value.Value, value.Precision);
 
@@ -179,7 +179,7 @@ public readonly struct CobolExact
     /// <summary>Is this value a float ITEM's content (<see cref="FromBinary64"/>, or a negation of one), as against an engine's
     /// approximation (<see cref="FromApproximation"/>)? The compile-time lane keys the evaluation of an arithmetic expression on exactly
     /// this kind: a float item owns the operation (<c>F + M</c> is binary64), while an approximation beside fixed-point operands is
-    /// lifted to its shortest decimal and the expression stays exact (<c>NumericRenderer.FloatItemLane</c>, kb/Work PB1641).</summary>
+    /// lifted to its shortest decimal and the expression stays exact (<c>NumericRenderer.FloatItemLane</c>).</summary>
     internal bool IsFloatContent => _isFloatContent;
 
     /// <summary>This value as the binary64 a binary64 evaluation reads it as: the double a float item's content or an approximation
@@ -188,7 +188,7 @@ public readonly struct CobolExact
     internal double AsBinary64() =>
         _isApproximation || _isFloatContent ? _binary64 : FloatResultant.FromExact(this, CobolRounding.NearestEven, single: false);
 
-    /// <summary>⛔ THE RESULT OF A BINARY64 EVALUATION, IN ITS KIND (kb/Work PB4923; docs/CONFORMANCE.md DOC-A.1-92b): a value derived
+    /// <summary>⛔ THE RESULT OF A BINARY64 EVALUATION, IN ITS KIND (docs/CONFORMANCE.md DOC-A.1-92b): a value derived
     /// from a float ITEM's content is itself a binary64's content (<see cref="FromBinary64"/>) and lands by its exact binary value;
     /// one derived from engine approximations alone is an approximation (<see cref="FromApproximation"/>) and lands by its shortest
     /// round-trip decimal, the kind <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c> predicts at bind time for a call whose
@@ -271,7 +271,7 @@ public readonly struct CobolExact
         return Of(CobolBig.Mul(a.AsBig(), b.AsBig()), precision);
     }
 
-    /// <summary>⛔ THE NESTED NATIVE QUOTIENT (kb/Work PB3538, PB4575, PB4702; DOC-A.1-123): the quotient TRUNCATED at the working scale
+    /// <summary>⛔ THE NESTED NATIVE QUOTIENT (DOC-A.1-123): the quotient TRUNCATED at the working scale
     /// <see cref="CobolNum.NestedQuotientScale"/> derives from <paramref name="receiverScale"/> and the operands' larger precision,
     /// the one rule of every native lane: exact on the wide form while the dividend's alignment fits it
     /// (<see cref="CobolWide.DivTruncated"/>), else exact on the arbitrary-precision form (<see cref="CobolBig.DivTruncated"/>), never
@@ -285,8 +285,8 @@ public readonly struct CobolExact
         return TruncatedQuotient(a, b, CobolNum.NestedQuotientScale(receiverScale, precision), precision);
     }
 
-    /// <summary>⛔ THE SUBSIDIARY QUOTIENT OF A NATIVE <c>DIVIDE ... GIVING ... REMAINDER</c> OVER EXACT OPERANDS (ISO §2023:14.9.12.4 GR6c),
-    /// kb/Work PB4640, PB4702; DOC-A.1-70, DOC-A.1-123): the exact quotient TRUNCATED toward zero at <paramref name="scale"/>,
+    /// <summary>⛔ THE SUBSIDIARY QUOTIENT OF A NATIVE <c>DIVIDE ... GIVING ... REMAINDER</c> OVER EXACT OPERANDS (ISO §2023:14.9.12.4 GR6c;
+    /// DOC-A.1-70, DOC-A.1-123): the exact quotient TRUNCATED toward zero at <paramref name="scale"/>,
     /// identifier-3's decimal point location, with EVERY integer digit — "derived from the quotient by truncation of digits at the least
     /// significant end". It is formed from the operands' exact values, not from the final transfer's 34-digit quotient
     /// (<see cref="DivToOdd"/>): a quotient past 34 digits (a size error at identifier-3, the remainder still stored with checking off,
@@ -294,7 +294,7 @@ public readonly struct CobolExact
     /// <c>dividend − subsidiary × divisor</c> was not the remainder. The truncation is the nested quotient's
     /// (<see cref="DivTruncated"/>), at the receiver's own scale and not the working scale derived from it, and the precision is that
     /// scale. A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).
-    /// <para>⛔ A FLOAT ITEM'S CONTENT AMONG THE OPERANDS MAKES THE QUOTIENT A BINARY64 (kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b): a
+    /// <para>⛔ A FLOAT ITEM'S CONTENT AMONG THE OPERANDS MAKES THE QUOTIENT A BINARY64 (docs/CONFORMANCE.md DOC-A.1-92b): a
     /// nested selection that returned a float item's content (<c>DIVIDE M BY FUNCTION MAX (F M2) GIVING Q REMAINDER R</c>) is evaluated
     /// as <c>DIVIDE M BY F</c> is, the quotient <see cref="QuotientAtScale"/> stores being the binary64 one; the subsidiary quotient is
     /// that binary64 quotient's exact expansion truncated at <paramref name="scale"/>, not the exact operands' quotient, whose
@@ -320,7 +320,7 @@ public readonly struct CobolExact
         return Of(CobolBig.DivTruncated(a.AsBig(), b.AsBig(), w), precision);
     }
 
-    /// <summary>⛔ THE FINAL-TRANSFER NATIVE QUOTIENT OF EXACT OPERANDS (kb/Work PB4599; DOC-A.1-123): the EXACT quotient of the two
+    /// <summary>⛔ THE FINAL-TRANSFER NATIVE QUOTIENT OF EXACT OPERANDS (DOC-A.1-123): the EXACT quotient of the two
     /// values reduced to the SDIDI's 34 digits ONCE, by ROUND-TO-ODD (<see cref="CobolDec.DivToOdd"/>'s rule), so the receiver's one
     /// rounding equals rounding the exact quotient. Every operand is an exact value, so both are divided as the integers they are at
     /// their own scales, whatever the divisor's digits (<see cref="Quotient"/>): the operands' images are never divided. Before it the
@@ -334,7 +334,7 @@ public readonly struct CobolExact
     /// A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).
     /// <para><paramref name="floatSignificandDigits"/> is a FLOATING-POINT EDITED receiver's significand (§2023:13.18.40.3 SR15; 0 for any
     /// other): a significand of 33 to 36 digits is not at least two digits coarser than the 34, so the reduction keeps that many digits
-    /// plus two (<see cref="CobolBig.QuotientToOdd"/>, kb/Work PB4975), as <see cref="CobolDec.DivFinal"/> does for SDIDI operands.</para></summary>
+    /// plus two (<see cref="CobolBig.QuotientToOdd"/>), as <see cref="CobolDec.DivFinal"/> does for SDIDI operands.</para></summary>
     [GeneratedCodeCallable]
     public static CobolDec DivToOdd(CobolExact a, CobolExact b, CobolRounding intermediate, int floatSignificandDigits = 0)
     {
@@ -407,7 +407,7 @@ public readonly struct CobolExact
     /// <summary>The negation, on the value's own carrier; the same precision. ⛔ AN APPROXIMATION NEGATES AS THE BINARY64 IT REMEMBERS:
     /// the sign flip of a binary64 is exact, so <c>- FUNCTION MAX (F FUNCTION EXP10 (-3))</c> lands the negated double,
     /// not the truncation of the negated decimal one binary64 below it; a float item's content stays the content of the negated binary64
-    /// (kb/Work PB4891, <see cref="TryBinary64"/>). Every other operation forms a new value and drops the memory.</summary>
+    /// (<see cref="TryBinary64"/>). Every other operation forms a new value and drops the memory.</summary>
     [GeneratedCodeCallable]
     public static CobolExact Negate(CobolExact a)
     {
@@ -443,14 +443,14 @@ public readonly struct CobolExact
         return new(reciprocal, CobolDec.FractionDigits(reciprocal));
     }
 
-    /// <summary>⛔ THE NATIVE POWER WITH A NON-INTEGER EXPONENT OVER AN EXACT OPERAND (kb/Work PB4923, review finding R1-1): the binary64
+    /// <summary>⛔ THE NATIVE POWER WITH A NON-INTEGER EXPONENT OVER AN EXACT OPERAND: the binary64
     /// approximation of §2023:8.8.1.3, in the kind of its operands. A float ITEM's content owns the operation it takes part in
     /// (<see cref="TryBinary64Operands"/>), so <c>M ** FUNCTION MAX (F M2)</c> is <c>M ** F</c> when MAX selected F, a run-time fact the
     /// compiler cannot see: the result is then a float item's content (<see cref="FromBinary64"/>) and lands by its exact binary value;
     /// otherwise an approximation (<see cref="FromApproximation"/>) and lands by its shortest round-trip decimal. The
     /// §2023:8.8.1.2 rule-6 screen is <see cref="CobolPower.Binary64(double, double)"/>'s, written once; <paramref name="taken"/> is the
     /// range conditions whose checking is enabled (<see cref="CobolPower.Binary64Checked(double, double, SizeChecks)"/>).
-    /// <paramref name="negativeBaseRealRoots"/> is the COBOL-85 form of the negative-base rule (kb/Work PB5186,
+    /// <paramref name="negativeBaseRealRoots"/> is the COBOL-85 form of the negative-base rule (
     /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>): the exponent's EXACT value decides whether a real result exists
     /// (<see cref="CobolPower.Binary64(double, CobolExact)"/>).</summary>
     [GeneratedCodeCallable]
@@ -525,7 +525,7 @@ public readonly struct CobolExact
     /// times <c>10^(scale + Exp)</c>. A NEGATIVE common scale is legitimate (every argument an SDIDI with a positive exponent:
     /// <c>SUM (1.0E40, 1.0E5, -1.0E40)</c> aligns at scale −4 as the integers 10^36, 10 and −10^36). <see cref="CobolWide.TryFrom"/>
     /// is NOT this alignment: it writes a positive exponent out at scale 0, so a guard against its scale refused every such list and
-    /// sent the body to the 34-digit images (the review finding R1-1 of kb/Work PB4568).</para></summary>
+    /// sent the body to the 34-digit images.</para></summary>
     internal bool TryAt(int scale, out CobolWide aligned)
     {
         aligned = default;
@@ -561,7 +561,7 @@ public readonly struct CobolExact
         if (!a._sdidi && !b._sdidi) return CobolWide.Compare(a._wide, a._scale, b._wide, b._scale);
         // A mixed pair: the SDIDI value written on the wide form at its own exponent. When that leaves the 256-bit range the pair
         // is NOT ordered by its sign (a wide value at a NEGATIVE scale, PIC 9(20)P(10) cubed, can be larger still): it goes to the
-        // arbitrary-precision form (review finding R2-1 of kb/Work PB4750).
+        // arbitrary-precision form.
         bool aWide = !a._sdidi;
         CobolExact dec = aWide ? b : a, wide = aWide ? a : b;
         if (!CobolWide.TryFrom(dec._dec, out CobolWide w, out int s)) return CobolBig.Compare(a.AsBig(), b.AsBig());
@@ -588,7 +588,7 @@ public readonly struct CobolExact
     internal CobolExact FractionPartBig() => Of(AsBig().FractionPart(), _precision);
 
     /// <summary>The digits of the unscaled magnitude, whichever form holds the value (no sign, no scale): what a temporary that shows every
-    /// digit of an exact value writes out (<c>CobolNum.ReturnedValueProfile</c>, kb/Work PB4750). Text, so the raw arbitrary-precision type
+    /// digit of an exact value writes out (<c>CobolNum.ReturnedValueProfile</c>). Text, so the raw arbitrary-precision type
     /// stays inside <see cref="CobolBig"/>.</summary>
     internal string MagnitudeDigits() =>
         _isBig ? _big.MagnitudeDigits() : _sdidi ? CobolDec.UAbs(_dec.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture) : _wide.MagnitudeDigits();

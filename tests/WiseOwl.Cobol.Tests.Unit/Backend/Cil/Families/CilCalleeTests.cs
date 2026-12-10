@@ -33,8 +33,8 @@ public sealed class CilConsoleCollection
 /// 002, then 001. GOBACK returns control to the calling statement (§2023:14.9.18.4 GR2);</item>
 /// <item>through its host entry's <c>Call()</c> and <c>Cancel()</c>, invoked by reflection, which must behave the same.</item>
 /// </list>
-/// <para>THE RUNTIME IS THE VERIFIER (the lead's ruling 2026-12-06: no IL verification package yet, ILVerify over the
-/// witness images is PB6834's next step): every method the program shell emits is EXECUTED by some test, so CoreCLR JIT
+/// <para>THE RUNTIME IS THE VERIFIER (ILVerify over the
+/// witness images is the next verification step, kb/Work PB6834): every method the program shell emits is EXECUTED by some test, so CoreCLR JIT
 /// compiles, and so type-checks, each of them. <see cref="EveryEmittedMethod_IsExecutedBySomeTest"/> holds the list
 /// against the image, and a method the shell starts emitting fails it until its executor is named:</para>
 /// <list type="bullet">

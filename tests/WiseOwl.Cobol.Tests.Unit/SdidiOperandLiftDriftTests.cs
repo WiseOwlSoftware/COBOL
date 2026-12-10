@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FIXED-POINT OPERAND ENTERS THE STANDARD-DECIMAL INTERMEDIATE THROUGH ONE LIFT, AND THAT LIFT ROUNDS (kb/Work
-/// PB2918). ISO §2023:8.8.1.5.2 GR1: "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded
+/// ⛔ A FIXED-POINT OPERAND ENTERS THE STANDARD-DECIMAL INTERMEDIATE THROUGH ONE LIFT, AND THAT LIFT ROUNDS.
+/// ISO §2023:8.8.1.5.2 GR1: "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded
 /// according to the rules in 11.9.11" — and a 16-byte binary container holds 39 digits to the SDIDI's 34.
 /// <c>CobolDec.From</c> is the EXACT lift (it carries the value as given); the emitter reaches it only through
 /// <c>NumericRenderer.DecOperandExact</c>, whose callers are the three ROUND-TO-ODD consumers (the exact product, the
@@ -92,13 +92,13 @@ public sealed class SdidiOperandLiftDriftTests
             if (!line.Contains("DecOperandExact(")) continue;
             if (line.Contains("private string DecOperandExact(")) continue;                // the declaration
             if (line.Contains("!LiftRounds(x) ? SidiOperand(x, DecOperandExact(x))")) continue;          // DecOperand's own pass-through, guarded by the ONE predicate
-            // The nested quotient's operand (kb/Work PB3538 review finding R2-1): exact except an unsigned-wide value,
+            // The nested quotient's operand: exact except an unsigned-wide value,
             // and read only by the third round-to-odd consumer, DecDivTruncatedToOdd (checked below).
             if (line.Contains("private string DecQuotientOperand(NumX x) => x.U ? DecOperand(x) : DecOperandExact(x);")) continue;
             offenders.Add(line.Trim());
         }
         // Every call of DecQuotientOperand lies inside the argument list of a nested-quotient consumer: DecDivTruncatedToOdd,
-        // or its run-time-precision twin DecWithPrecisionDivTruncatedToOdd (review finding R3-1), which reduces the same
+        // or its run-time-precision twin DecWithPrecisionDivTruncatedToOdd, which reduces the same
         // truncated quotient by the same round-to-odd (CobolDecWithPrecision.DivTruncatedToOdd → CobolDec.DivTruncatedToOdd).
         string code = string.Join("\n", src.Split('\n').Where(IsCode));
         var consumerArguments = new List<(int Start, int End)>();

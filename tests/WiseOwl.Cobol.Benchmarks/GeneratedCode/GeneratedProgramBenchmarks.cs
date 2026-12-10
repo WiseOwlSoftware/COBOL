@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Benchmarks.GeneratedCode;
 
 /// <summary>
-/// GENERATED-PROGRAM HOT PATHS (kb/Work PB2117, the instrument kb/Work A6 asked for): what the code this compiler
+/// GENERATED-PROGRAM HOT PATHS (the instrument kb/Work A6 asked for): what the code this compiler
 /// emits costs to RUN, on the four shapes A6 named: MOVE-heavy loops across every storage form, PERFORM dispatch,
 /// sequential file I/O and indexed file I/O, and on SORT and MERGE. Each program is a COBOL source
 /// under <c>Programs/</c>, compiled once in <see cref="Setup"/> at the shipping default edition and then run in this

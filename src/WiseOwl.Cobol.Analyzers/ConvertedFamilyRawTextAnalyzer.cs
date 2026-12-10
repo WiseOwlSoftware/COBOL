@@ -9,8 +9,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ A FIX IN A CONVERTED FAMILY IS WRITTEN WITH <c>EmitBuilder</c>, NEVER AS TEXT (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857,
-/// PB6954, PB6838 plan section 2.5, docs/rearchitecture/DESIGN-emit-tree.md section 9). A construct family whose emit-tree status is Converted or
+/// <summary>⛔ A FIX IN A CONVERTED FAMILY IS WRITTEN WITH <c>EmitBuilder</c>, NEVER AS TEXT (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857, PB6838 plan section 2.5, docs/rearchitecture/DESIGN-emit-tree.md section 9). A construct family whose emit-tree status is Converted or
 /// Lowered builds nodes only; both printers print every node kind it uses. Raw C# in a MEMBER that family owns would put text back into the tree
 /// the Cecil back end reads, so it is a build error: a call of a text-recording method (any method of <c>CodeWriter</c> but the ones that write a node, <see cref="IsRawText"/>, of its writing half
 /// <c>CSharpRecorder</c>, or the <c>Close</c> of a run of text nested in either, such as <c>MemberRun.Close</c>), or a method group of one
@@ -219,7 +218,7 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder that writes text (every one but those in <see cref="NodeWriters"/>, which write a converted
     /// node or read the recording, so a method added to the recorder is text until it is listed there), <c>Close</c> of a run of text nested in a recorder (the door the run
     /// recorded), or one of the builder's hatch doors, which make a node of text the family did not convert (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).
-    /// <c>CodeWriter.Node</c>, <c>Member</c>, <c>Declare</c> and <c>DeclareModule</c> are not raw text: the node they take was built by the builder (kb/Work PB6957, DESIGN-emit-tree.md section 9).</summary>
+    /// <c>CodeWriter.Node</c>, <c>Member</c>, <c>Declare</c> and <c>DeclareModule</c> are not raw text: the node they take was built by the builder (DESIGN-emit-tree.md section 9).</summary>
     public static bool IsRawText(IMethodSymbol method)
     {
         var type = method.ContainingType;

@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE NATIVE SDIDI LANE OVER EXACT ARGUMENTS (kb/Work PB4111, PB4568; docs/CONFORMANCE.md DOC-A.1-123): <see cref="CobolExact"/>
+/// ⛔ THE NATIVE SDIDI LANE OVER EXACT ARGUMENTS (docs/CONFORMANCE.md DOC-A.1-123): <see cref="CobolExact"/>
 /// and the <c>CobolIntrinsics.*Exact</c> bodies. Every expected value comes from the function's returned-value rule evaluated by an
 /// oracle the runtime does not use — <see cref="BigInteger"/> for integers, Python <c>fractions.Fraction</c> divided once by
 /// <c>decimal</c> at 34 digits, ROUND_HALF_UP (NEAREST-AWAY-FROM-ZERO, §2023:11.9.11.2 GR3a) for quotients — and each body is also
@@ -23,7 +23,7 @@ public sealed class CobolExactIntrinsicsTests
 
     private static readonly BigInteger Big18 = BigInteger.Pow(10, 18) - 1;
 
-    /// <summary>P = (10^18 − 1)² × 999, the 39-digit product of the PB4111 / PB4568 probes.</summary>
+    /// <summary>P = (10^18 − 1)² × 999, the 39-digit product of the probes.</summary>
     private static readonly BigInteger P = Big18 * Big18 * 999;
 
     private static CobolWide W(BigInteger v)
@@ -114,7 +114,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal((int)(BigInteger.Remainder(P, 7) + 7) % 7, (int)CobolIntrinsics.ModWhole(Wide(P), Fixed(7)).Image.Sig);
     }
 
-    /// <summary>⛔ The WHOLE bodies keep every digit of the value (kb/Work PB4792, review R1-1): 10000 + .9999999999999999999999999999999 is a
+    /// <summary>⛔ The WHOLE bodies keep every digit of the value: 10000 + .9999999999999999999999999999999 is a
     /// 36-digit sum, which the 34-digit SDIDI rounds up to 10001; the whole value is 10000.9999999999999999999999999999999. Expected
     /// values are Python Decimal arithmetic.</summary>
     [Fact]
@@ -132,8 +132,8 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal(0, CobolDec.Compare(half, CobolIntrinsics.MedianWhole(a, h).Image));
     }
 
-    /// <summary>⛔ EVERY ARGUMENT AN SDIDI WITH A POSITIVE EXPONENT aligns at the NEGATIVE common scale, exactly (review finding R1-1 of
-    /// kb/Work PB4568): <see cref="CobolExact.TryAt"/> refused it and every body fell to the 34-digit images, where 10^40 + 10^5
+    /// <summary>⛔ EVERY ARGUMENT AN SDIDI WITH A POSITIVE EXPONENT aligns at the NEGATIVE common scale, exactly.
+    /// <see cref="CobolExact.TryAt"/> accepts it; refusing it would send every body to the 34-digit images, where 10^40 + 10^5
     /// rounds to 10^40. Expected values are the <see cref="BigInteger"/> evaluation of each equivalent arithmetic expression.</summary>
     [Fact]
     public void PositiveExponentArguments_AlignAtTheirNegativeCommonScale()
@@ -188,7 +188,7 @@ public sealed class CobolExactIntrinsicsTests
         finally { ExceptionState.ArgumentFunctionChecking = saved; }
     }
 
-    /// <summary>⛔ Past the 256-bit wide form SUM, MEAN, VARIANCE, MOD and PRESENT-VALUE answer the exact value rounded once, MOD past the form as the SDIDI body does (DOC-A.1-123 past 77 digits; VARIANCE and PRESENT-VALUE on the arbitrary-precision form, kb/Work PB4750).</summary>
+    /// <summary>⛔ Past the 256-bit wide form SUM, MEAN, VARIANCE, MOD and PRESENT-VALUE answer the exact value rounded once, MOD past the form as the SDIDI body does (DOC-A.1-123 past 77 digits; VARIANCE and PRESENT-VALUE on the arbitrary-precision form).</summary>
     [Fact]
     public void PastTheWideForm_TheBodyIsTheExactValueRoundedOnce()
     {
@@ -266,7 +266,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Throws<CobolSizeError>(() => CobolExact.DivTruncated(Wide(P), Sdidi("0"), 0));
     }
 
-    /// <summary>⛔ THE FINAL-TRANSFER QUOTIENT DIVIDES THE EXACT OPERANDS (kb/Work PB4599; DOC-A.1-123): A³ / A² of A = 10^15 − 1 is
+    /// <summary>⛔ THE FINAL-TRANSFER QUOTIENT DIVIDES THE EXACT OPERANDS (DOC-A.1-123): A³ / A² of A = 10^15 − 1 is
     /// the integer A at the preferred exponent, where the 34-digit image of the 45-digit A³ over A² was 999999999999998.99…. An
     /// inexact quotient is the ROUND-TO-ODD 34 digits of the exact one. Expected values: Python <c>fractions.Fraction</c> truncated to
     /// 34 digits, the last digit made odd when anything was dropped (ISO/IEC 60559's round-to-odd as <c>CobolDec.DivToOdd</c> applies).</summary>
@@ -296,7 +296,7 @@ public sealed class CobolExactIntrinsicsTests
             CobolExact.DivToOdd(Sdidi("1", 6000), Fixed(3), Away));
     }
 
-    /// <summary>⛔ THE SUBSIDIARY QUOTIENT KEEPS EVERY INTEGER DIGIT OF AN EXACT QUOTIENT (kb/Work PB4640; ISO §2023:14.9.12.4 6) c), 7)): the
+    /// <summary>⛔ THE SUBSIDIARY QUOTIENT KEEPS EVERY INTEGER DIGIT OF AN EXACT QUOTIENT (ISO §2023:14.9.12.4 6) c), 7)): the
     /// exact quotient truncated TOWARD ZERO at identifier-3's scale, whatever the digits of the quotient — the final transfer's
     /// quotient is held to 34 digits, and a 42-digit quotient lost eight. Expected values: <see cref="BigInteger"/> division, which
     /// truncates toward zero, on the operands' integers (the quotient at scale s of x/10^p over y/10^q is x × 10^(q + s − p) / y).</summary>
@@ -319,7 +319,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Throws<CobolSizeError>(() => CobolExact.SubsidiaryQuotient(Wide(n), Fixed(0), 0));
     }
 
-    /// <summary>⛔ A DIVISOR OF ANY DIGITS THE WIDE FORM HOLDS (kb/Work PB4599 review finding R1-1): the dividend aligned to 36 digits
+    /// <summary>⛔ A DIVISOR OF ANY DIGITS THE WIDE FORM HOLDS: the dividend aligned to 36 digits
     /// beyond the divisor leaves the 256-bit form once the divisor passes 41 digits, and the quotient then draws its digits from the
     /// remainder. Expected values: Python integers and <c>fractions.Fraction</c> (round-to-odd of the exact quotient at 34 digits).</summary>
     [Fact]
@@ -340,7 +340,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Throws<CobolSizeError>(() => CobolExact.DivToOdd(Wide(huge), Fixed(0), Away));
     }
 
-    /// <summary>⛔ A QUOTIENT THAT REACHES THE SDIDI LANE UNDER PROHIBITED IS SCREENED (kb/Work PB4599 review finding R1-5; ISO §2023:11.9.11.2
+    /// <summary>⛔ A QUOTIENT THAT REACHES THE SDIDI LANE UNDER PROHIBITED IS SCREENED (ISO §2023:11.9.11.2
     /// r3d): an exact quotient passes, one not exact in 34 digits raises EC-SIZE-TRUNCATION. Under any other mode it is the round-to-odd
     /// value.</summary>
     [Fact]
@@ -354,7 +354,7 @@ public sealed class CobolExactIntrinsicsTests
             CobolRounding.Prohibited));
     }
 
-    /// <summary>Past the 256-bit form a sum is EXACT, on the arbitrary-precision form (kb/Work PB4592; DOC-A.1-123): P + 1.0E-50 needs
+    /// <summary>Past the 256-bit form a sum is EXACT, on the arbitrary-precision form (DOC-A.1-123): P + 1.0E-50 needs
     /// 89 digits, and the difference of it and P is the 10^-50 the 34-digit rounding of the sum lost.</summary>
     [Fact]
     public void SumPastTheWideForm_IsExact()
@@ -375,7 +375,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(product), Wide(P * 100000)));
     }
 
-    /// <summary>⛔ AN EXACT BASE TO AN INTEGER EXPONENT IS EXACT ON THE WIDE FORM (kb/Work PB4575 review finding R1-1; GnuCOBOL's
+    /// <summary>⛔ AN EXACT BASE TO AN INTEGER EXPONENT IS EXACT ON THE WIDE FORM (GnuCOBOL's
     /// mpz_pow_ui with scale × n): P ** 1 is P, (P + 2) ** 1 − P is 2, 2.5 ** 3 is 15.625 carrying 3 places, and ** 0 is 1. Past the
     /// form (P ** 2 has 78 digits) it is the SDIDI power of P lifted once to 34 digits, NEAREST-AWAY-FROM-ZERO
     /// (9989999999999999980020000000000000 × 10^5), squared and held by round-to-odd: 9980009999999999960079960000000001 × 10^44
@@ -390,13 +390,13 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal(3, cube.ImageWithPrecision.Precision);
         Assert.Equal(0, CobolExact.Compare(CobolExact.Pow(Wide(P), 0), Fixed(1)));
         Assert.Equal(Sdidi("9980009999999999960079960000000001", 44).Image, CobolExact.Pow(Wide(P), 2).Image);   // P^2 reduced ONCE by round-to-odd
-        Assert.Equal(0, CobolExact.Compare(CobolExact.Pow(Wide(P), 2), CobolExact.Mul(Wide(P), Wide(P))));   // (A * B) ** 2 is (A * B) * (A * B), kb/Work PB4587
+        Assert.Equal(0, CobolExact.Compare(CobolExact.Pow(Wide(P), 2), CobolExact.Mul(Wide(P), Wide(P))));   // (A * B) ** 2 is (A * B) * (A * B)
         Assert.Throws<CobolSizeError>(() => CobolExact.Pow(Wide(0), 0));
         Assert.Throws<CobolSizeError>(() => CobolExact.Pow(Wide(0), -1));
     }
 
-    /// <summary>⛔ ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART of an exact value keep every digit (kb/Work PB4575 review
-    /// finding R1-2): of −(P + 2) ABS is P + 2; of P − (P + 10^−30) SIGN is −1; of −P − 2.5 INTEGER is −P − 3, INTEGER-PART −P − 2 and
+    /// <summary>⛔ ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART of an exact value keep every digit:
+    /// of −(P + 2) ABS is P + 2; of P − (P + 10^−30) SIGN is −1; of −P − 2.5 INTEGER is −P − 3, INTEGER-PART −P − 2 and
     /// FRACTION-PART −0.5; of P + 2.5 FRACTION-PART is 0.5. An SDIDI-carried value is its own integer at a positive exponent, and a
     /// value at a negative scale whose digits pass the wide form (P × 10^40, 79 digits) is its own integer, held at precision 0,
     /// with a FRACTION-PART of 0.</summary>

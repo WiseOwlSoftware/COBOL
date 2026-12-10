@@ -19,7 +19,7 @@ internal static class ReplaceStatementProcessor
     /// are applied in order, over its §2023:7.2.2.5 text-words. A REPLACE statement is recognized wherever the character-
     /// string REPLACE stands as a text-word (§2023:7.2.4.3 SR1 "A REPLACE statement may be specified anywhere in source text
     /// or in library text that a character-string or a separator, other than the closing delimiter of a literal, may
-    /// appear"; kb/Work PB1358 — never only as the first word of a line), parsed in its §2023:7.2.4.2 general format
+    /// appear" — never only as the first word of a line), parsed in its §2023:7.2.4.2 general format
     /// (format 1 <c>REPLACE [ALSO] operands… .</c>, format 2 <c>REPLACE [LAST] OFF .</c>), and fed to the
     /// <see cref="ReplaceStates"/> machine of §2023:7.2.4.4 GR4–GR7. The text between two REPLACE statements
     /// is replaced by the operands of the statement ACTIVE there (GR8 "begins with the text immediately following the
@@ -156,7 +156,7 @@ internal static class ReplaceStatementProcessor
 
     /// <summary>The states of the REPLACE statements met so far (§2023:7.2.4.4 GR4): the ACTIVE statement's operands (null
     /// when none is active) and the last-in first-out queue of INACTIVE ones; a canceled statement is simply gone.
-    /// kb/Work PB1357 — before, one flat operand list was cleared by every REPLACE, and ALSO / LAST could not be
+    /// A single flat operand list would be cleared by every REPLACE, and ALSO / LAST could not be
     /// represented.</summary>
     private sealed class ReplaceStates
     {

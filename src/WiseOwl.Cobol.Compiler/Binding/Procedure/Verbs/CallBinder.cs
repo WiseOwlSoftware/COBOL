@@ -29,7 +29,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// <c>Binding/Bound/BoundCall.cs</c>.</summary>
 internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>⛔ WHETHER THIS EDITION HAS PROGRAM-PROTOTYPE-NAMES AT ALL (kb/Work PB4509) — the ONE edition read that routes a
+    /// <summary>⛔ WHETHER THIS EDITION HAS PROGRAM-PROTOTYPE-NAMES AT ALL — the ONE edition read that routes a
     /// bare word written where CALL's identifier-1 or CANCEL's identifier-1 stands. ISO/IEC 1989:2002 introduced them
     /// (its clause 8.4.5.7, the 2023 §2023:8.4.6.8: "the program-name of a containing program definition or a program-prototype-name
     /// declared in the REPOSITORY paragraph"), and with them §2023:14.9.4.2 Format 2's bracket-omitted spelling and §2023:14.9.5.2's
@@ -45,27 +45,27 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Bind <c>CALL</c> (ISO §2023:14.9.4 Format 1; design D2 — the uniform opaque ABI call).</summary>
     public BoundStatement BindCall(Core.CallStatementContext call)
     {
-        // ── §2023:14.9.4.2 FORMAT 2 (fix-queue PB46 · kb/Work PB131 · PB237) ───────────────────────────────────────
+        // ── §2023:14.9.4.2 FORMAT 2 ─────────────────────────────────────────────────────────────────────────────────
         // The RENDERED general format (PDF page 619) is
         //     CALL ⎡{ identifier-1 | literal-1 } AS⎤ { NESTED | program-prototype-name-1 }
         // — the optional bracket encloses the target brace AND the word AS, and the outer brace is NOT optional.
         // So Format 2 has TWO spellings, and the compiler must recognize both:
         //   (a) `… AS NESTED` / `… AS program-prototype-name-1` — a SYNTACTIC discriminator (Format 1 has no AS
-        //       phrase at all), which is what refuted PB46's "the formats are indistinguishable at parse time";
+        //       phrase at all), so the two formats are distinguishable at parse time;
         //   (b) the bracket omitted whole: `CALL program-prototype-name-1`, spelled EXACTLY like Format 1's
         //       `CALL identifier-1`. That one IS semantic, and §2023:14.9.4.4 GR3b) is written for it ("If neither
         //       identifier-1 nor literal-1 is specified, program-prototype-name-1 determines the externalized
         //       program-name of the program being called").
-        // Spelling (b) is resolved AFTER the data-reference attempt, below, so no program that binds today
-        // changes meaning: a word that names a data item stays identifier-1.
-        // ⛔ BELOW THE EDITION THAT INTRODUCED THE PROGRAM-PROTOTYPE CALL THERE IS ONE CALL FORMAT (kb/Work PB4503 review R1-1).
+        // Spelling (b) is resolved AFTER the data-reference attempt, below: a word that names a data item stays
+        // identifier-1.
+        // ⛔ BELOW THE EDITION THAT INTRODUCED THE PROGRAM-PROTOTYPE CALL THERE IS ONE CALL FORMAT.
         // COBOL-85 has no program-prototype-names (ProgramPrototypeNamesExist), so with no AS phrase (itself refused below 2002
         // by `call-as-phrase-2002`) nothing can select Format 2, and every argument's spelling is judged HERE, each one, before
         // the target or any operand resolves: a CALL whose bind fails on an undefined name, or on an earlier refused argument,
         // still reports every spelling COBOL-85 lacks. From 2002 on the format depends on what the target resolves to (a
-        // program-prototype-name is Format 2), so the judgement stays in the argument loop below. The two answers cannot
-        // disagree, because spelling (b) below asks the same ProgramPrototypeNamesExist (kb/Work PB4509: it did not, and a
-        // bare self-name at 85 made a CALL both judged up front AND Format 2).
+        // program-prototype-name is Format 2), so the judgement stays in the argument loop below. The two answers must
+        // agree, so spelling (b) below asks the same ProgramPrototypeNamesExist: a disagreement would make a bare
+        // self-name at 85 a CALL both judged up front AND Format 2.
         var refusedUpFront = new HashSet<Core.CallArgumentContext>();
         bool judgedUpFront = call.callAsPhrase() is null && !ProgramPrototypeNamesExist;
         if (judgedUpFront)
@@ -77,7 +77,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 if (Format2OnlySpellingOf(a, reduced, carried) is { } spelling && !Format1Narrowing(spelling))
                     refusedUpFront.Add(a);
                 // §1985:X.5.2.3 SR4 (Amendment 1): "Identifier-2 must not be a function-identifier." — the operand of
-                // both USING phrases, so BY CONTENT as well as the keyword-less argument (kb/Work PB5129). 2002 has no
+                // both USING phrases, so BY CONTENT as well as the keyword-less argument. 2002 has no
                 // such rule, so the edition gate is a construct row, asked here with the other spellings COBOL-85 lacks,
                 // and the argument is skipped so the 2023 storage-section rule does not refuse it a second time.
                 else if (FunctionIdentifierArgumentOf(a, reduced) is { } fnArg
@@ -93,14 +93,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         bool asNested = false;
         ProgramPrototype? prototype = null;
         // literal-1, as written or spelled by a constant-name (ISO §2023:13.10.3 SR2), asked ONCE: §2023:14.9.4.3 SR15's
-        // presence test, the NESTED scope lookup and the static target all read it (kb/Work PB780).
+        // presence test, the NESTED scope lookup and the static target all read it.
         var callTarget = call.callTarget();
         var target = callTarget?.sendingOperand();
         ProgramNameOperand? literal1 = Literal1Of(callTarget?.litProgramName1, target?.dataReference());
         if (call.callAsPhrase() is { } asPhrase)
         {
-            // The grammar decided the brace (kb/Work PB764): the NESTED keyword arm is a formatWord, recognized
-            // through the >>COBOL-WORDS map (ISO §2023:7.3.10.4; kb/Work PB250) — an EQUATEd synonym takes it and an
+            // The grammar decided the brace: the NESTED keyword arm is a formatWord, recognized
+            // through the >>COBOL-WORDS map (ISO §2023:7.3.10.4) — an EQUATEd synonym takes it and an
             // UNDEFINE'd NESTED falls to the program-prototype-name arm, a cobolWord.
             asNested = asPhrase.formatWord() is not null;
             if (!asNested)
@@ -114,10 +114,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             else
             {
                 // §2023:14.9.4.3 SR13: "The NESTED phrase may be specified only in a program definition" — ONE
-                // question of the §2023:14.2.2 SR10 enumeration (kb/Work PB894). It used to be the two-bit predicate
-                // `InMethod || UdfSelfName is not null`, which excluded a method and a function but ADMITTED a
-                // program PROTOTYPE definition — the fifth element, which the rule's "program definition" does
-                // not name (unobservable until §2023:11.10.2 Format 2 parsed).
+                // question of the §2023:14.2.2 SR10 enumeration. A two-bit predicate `InMethod || UdfSelfName is not null`
+                // would exclude a method and a function but ADMIT a program PROTOTYPE definition — the fifth element, which
+                // the rule's "program definition" does not name.
                 if (ctx.Enclosing.SourceElement is var element and not SourceElementKind.Program)
                 {
                     string noun = element switch
@@ -141,24 +140,24 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 }
             }
         }
-        // ⛔ ONE Format-2 callee signature, TWO producers (kb/Work PB237). Everything downstream — GR9's
+        // ⛔ ONE Format-2 callee signature, TWO producers. Everything downstream — GR9's
         // formal-decides mode derivation, SR19/SR21's explicit-phrase agreement, SR24's OPTIONAL correspondence,
         // §2023:14.8.2's argument conformance and §2023:14.9.4.3 SR25→§2023:14.8.3's returning conformance — reads `calleeFormals` /
         // `callee`, never "was this AS NESTED". Wiring the prototype producer therefore delivered the whole
         // §2023:14.8.2/§2023:14.8.3 regime to prototype calls in one assignment rather than by copying seven checks.
         CalleeSignature? callee = null;
         // ⛔ Whether the element this CALL activates is a definition this compilation group compiles — AS NESTED, or a
-        // prototype through §2023:12.3.8.4 GR10a)'s definition that names no other program (DESIGN-external-repository §4.2,
-        // kb/Work PB2103). Only then can the activated program not differ from the signature checked here; otherwise
+        // prototype through §2023:12.3.8.4 GR10a)'s definition that names no other program (DESIGN-external-repository §4.2).
+        // Only then can the activated program not differ from the signature checked here; otherwise
         // §2023:14.9.4.4 GR3d is asked again at run time against the program actually activated.
         bool calleeCompiledHere = false;
-        // kb/Work PB131 — the AS NESTED callee's bound formals (§2023:14.9.4.3 SR15 sentence 2 enforced here:
-        // the name shall be a directly-contained or visible-COMMON program; the old binder bound the flag,
-        // discarded it, and let ProgramTable resolve ANY outermost program at run time).
+        // The AS NESTED callee's bound formals (§2023:14.9.4.3 SR15 sentence 2 enforced here:
+        // the name shall be a directly-contained or visible-COMMON program; the flag is bound and kept, so
+        // ProgramTable never resolves ANY outermost program at run time).
         if (asNested && literal1 is { } asLit)
         {
             // The name is read and FORMED by the ONE program-name-literal reader, exactly as the target below is,
-            // so the bind-time scope table and the run-time resolver match the same string (kb/Work PB1539).
+            // so the bind-time scope table and the run-time resolver match the same string.
             if (ProgramName(asLit, "CALL AS NESTED", "§2023:14.9.4.3 SR2", "§1985:X.5.2.3 SR1") is not { } nestedName)
                 return BoundRejected.Reported(ctx.Edition);
             if (host.NestedCallables is { } nc && nc.TryGetValue(new(nestedName), out var sig))
@@ -177,24 +176,24 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         bool isPointerTarget = false;   // identifier-1 is a PROGRAM-POINTER item (§2023:14.9.4.3 SR1; P10 Step 7)
         if (literal1 is { } lit)
         {
-            // kb/Work PB130: through the ONE program-name-literal reader — SR2 admits alphanumeric AND
-            // national literals (a hexadecimal literal IS §2023:8.3.3.2 Format 2 of an alphanumeric one), and the
-            // old STRINGLIT-only read sent N"P" / X".." to a run-time loud on legal source. A constant-name is
-            // literal-1 too (kb/Work PB780), so `CALL K` is a static call of the program K's literal names.
+            // Through the ONE program-name-literal reader — SR2 admits alphanumeric AND
+            // national literals (a hexadecimal literal IS §2023:8.3.3.2 Format 2 of an alphanumeric one), so a
+            // STRINGLIT-only read would send N"P" / X".." to a run-time loud on legal source. A constant-name is
+            // literal-1 too, so `CALL K` is a static call of the program K's literal names.
             if (ProgramName(lit, "CALL", "§2023:14.9.4.3 SR2", "§1985:X.5.2.3 SR1") is not { } pn) return BoundRejected.Reported(ctx.Edition);
             literalName = pn;
             RecordProgramName(callTarget?.litProgramName1, pn);
         }
         else if (target?.dataReference() is { } dref)
         {
-            // §2023:14.9.4.2 Format 2 spelling (b), kb/Work PB237: with the whole `⎡{identifier-1|literal-1} AS⎤`
+            // §2023:14.9.4.2 Format 2 spelling (b): with the whole `⎡{identifier-1|literal-1} AS⎤`
             // bracket omitted, the operand IS program-prototype-name-1 and is spelled exactly like identifier-1.
             // The DATA REFERENCE is tried first, and through Probe rather than Resolve because an unresolved
             // Probe reports nothing — so a word that names a data item stays identifier-1 and no program that
-            // binds today changes meaning. When the AS phrase already named a prototype, identifier-1 IS
+            // binds as Format 1 changes meaning. When the AS phrase already named a prototype, identifier-1 IS
             // specified and GR3 b)'s FIRST bullet governs: the item's content is the program-name and the
             // prototype only supplies the characteristics (GR7) — hence the `prototype is null` guard. Below the edition
-            // that has program-prototype-names neither arm is taken (kb/Work PB4509): the word is identifier-1, and one
+            // that has program-prototype-names neither arm is taken: the word is identifier-1, and one
             // that names no data item is refused by the resolver as undefined (§2023:14.9.4.3 SR1, §2023:8.4.2.1).
             bool spellingB = prototype is null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null;
             if (spellingB && BarePrototypeWord(dref) is { } bareWord
@@ -206,14 +205,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             else if (spellingB && BarePrototypeWord(dref) is { } declaredWord
                      && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(declaredWord.GetText()))
                 // The word is a declared PROGRAM specifier that registered no prototype — no provider answered it (REPO-1 at
-                // the specifier, DESIGN-external-repository §8.2 step 4) or its literal-3 was refused (kb/Work PB4708, silent: reported at the
-                // specifier, kb/Work PB4936) — so this is SR16's undeclared prototype, never a data name.
+                // the specifier, DESIGN-external-repository §8.2 step 4) or its literal-3 was refused (silent: reported at
+                // the specifier) — so this is SR16's undeclared prototype, never a data name.
             {
                 _ = ResolvePrototype(declaredWord, "CALL");
                 return BoundRejected.Reported(ctx.Edition);
             }
             else if (host.Expr.ResolveSending(dref) is var calleeAnswer && calleeAnswer.Place is not { } place)
-                return calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node (kb/Work PB1030)
+                return calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node
             else
             {
                 dynamicName = new BoundFieldOperand(place);
@@ -223,7 +222,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         }
         else if (target is not null)
         {
-            // A function-identifier or an inline method invocation is identifier-1 too (kb/Work PB5240): an identifier
+            // A function-identifier or an inline method invocation is identifier-1 too: an identifier
             // barred only from a receiving operand (§2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1; §1985:IV.4.3.8.3.3 SR3), whose
             // value names the program, or whose returning item is the program-pointer the CALL activates through.
             dynamicName = host.Move.SendingOperand(target, "CALL target");
@@ -273,19 +272,19 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         var mode = CobolPassMode.Reference;
         foreach (var a in call.callUsingPhrase()?.callArgument() ?? [])
         {
-            // ⛔ THE KEYWORD-LESS ARGUMENT IS REDUCED ONCE, BEFORE ITS SHAPE IS DISPATCHED (§2023:14.9.4.4 GR8; kb/Work
-            // PB613). The parse node is not the meaning: an identifier or a literal that reached the boolean node on a
+            // ⛔ THE KEYWORD-LESS ARGUMENT IS REDUCED ONCE, BEFORE ITS SHAPE IS DISPATCHED (§2023:14.9.4.4 GR8). The
+            // parse node is not the meaning: an identifier or a literal that reached the boolean node on a
             // LATER argument's B-operator is identifier-2 / literal-2 all the same, and takes GR9's mode. The boolean
-            // arm used to pass such an identifier BY CONTENT, so in `USING N B1 B-AND B2` a callee's store into its BY
-            // REFERENCE formal never reached N. (The phrase arms reduce their own operands.)
+            // arm does not pass such an identifier BY CONTENT: in `USING N B1 B-AND B2` a callee's store into its BY
+            // REFERENCE formal must reach N. (The phrase arms reduce their own operands.)
             var bareArg = ActivationArguments.Reduce(a.expressionArgument());
-            // ⛔ §2023:14.9.4.2 FORMAT 1'S NARROWING IS ASKED HERE, ONCE PER ARGUMENT, BEFORE ANY ARM (kb/Work PB3996). The
+            // ⛔ §2023:14.9.4.2 FORMAT 1'S NARROWING IS ASKED HERE, ONCE PER ARGUMENT, BEFORE ANY ARM. The
             // grammar parses every argument alternative WIDE (the two formats share callArgument), so a Format-2-only
-            // spelling reaches an arm that binds it; the narrowing used to be written inside each arm, and the two
-            // OMITTED arms had none — `USING W OMITTED` and `USING BY REFERENCE OMITTED` compiled clean. A new arm is
-            // now refused by default: Format2OnlySpellingOf names every alternative (CallArgumentFormatDriftTests).
-            // ⛔ A NULL THE EDITION DOES NOT HAVE IS AN UNDECLARED USER WORD, WHEREVER THE ARGUMENT WRITES IT (kb/Work PB4155,
-            // PB1673). §2023:8.9 reserves NULL from COBOL-2002 only, so at 85 the token names no declared item and the verdict is
+            // spelling reaches an arm that binds it; a narrowing written inside each arm would leave an arm without
+            // one (`USING W OMITTED` and `USING BY REFERENCE OMITTED` would compile clean). A new arm is
+            // refused by default: Format2OnlySpellingOf names every alternative (CallArgumentFormatDriftTests).
+            // ⛔ A NULL THE EDITION DOES NOT HAVE IS AN UNDECLARED USER WORD, WHEREVER THE ARGUMENT WRITES IT.
+            // §2023:8.9 reserves NULL from COBOL-2002 only, so at 85 the token names no declared item and the verdict is
             // the §2023:8.4.2.1 undefined reference every other NULL position draws — asked BEFORE the Format-1 narrowing and the
             // BY REFERENCE NULL screen below, which word a predefined address the edition does not have.
             if (IsUndeclaredNullWord(a, bareArg))
@@ -306,12 +305,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             mode = CallArgumentModes.CarriedAfter(a, mode);
             if (a.callByReference() is { } byRef)
             {
-                // §2023:14.9.4.2 Format 2: `[BY REFERENCE] {identifier-2 | OMITTED}` (kb/Work PB130); Format 1 reaches
-                // this arm with OMITTED only under the --permissive vendor lane Format1Narrowing admitted it by
-                // (kb/Work PB3996, PB4012), and binds it with this same Format-2 meaning.
+                // §2023:14.9.4.2 Format 2: `[BY REFERENCE] {identifier-2 | OMITTED}`; Format 1 reaches
+                // this arm with OMITTED only under the --permissive vendor lane Format1Narrowing admitted it by,
+                // and binds it with this same Format-2 meaning.
                 if (byRef.OMITTED() is not null)
                 {
-                    // §2023:14.9.4.4 GR11 (kb/Work PB133 wave C): the omitted argument occupies its position with
+                // §2023:14.9.4.4 GR11: the omitted argument occupies its position with
                     // the NULL carrier — the callee's Present test, the §2023:8.8.4.8 condition, and §2023:14.9.4.4 GR12's checked
                     // raise all read that one fact. SR24's OPTIONAL correspondence is checked after the loop.
                     args.Add(new BoundCallArg(CobolPassMode.Reference, null, null, Omitted: true));
@@ -320,15 +319,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 if (byRef.addressIdentifier() is { } refAddr)
                 {
                     // §2023:14.9.4.3 SR3/SR4 — an address-identifier BY REFERENCE is still a SENDING operand, so it
-                    // never meets the receiving chokepoint below (kb/Work PB239).
+                    // never meets the receiving chokepoint below.
                     if (AddressArg(refAddr, CobolPassMode.Reference) is not { } ra) return BoundRejected.Reported(ctx.Edition);
                     args.Add(ra);
                     continue;
                 }
                 // §2023:14.9.4.3 SR3 — BY REFERENCE passes identifier-2, "an address-identifier or a data item defined in
                 // the file, working-storage, local-storage, or linkage section". The predefined NULL is an identifier
-                // (§2023:8.4.3.1.2 Format 8) that references neither, so it is refused by THAT rule's name (kb/Work
-                // PB1427); BY CONTENT / BY VALUE NULL are the §2023:8.4.3.10.3 SR1a argument the arms below admit.
+                // (§2023:8.4.3.1.2 Format 8) that references neither, so it is refused by THAT rule's name;
+                // BY CONTENT / BY VALUE NULL are the §2023:8.4.3.10.3 SR1a argument the arms below admit.
                 if (byRef.predefinedNull() is not null)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
                         $"CALL USING BY REFERENCE NULL: {CallSyntaxRules.Rule(ctx.Edition.Edition, 3)} — identifier-2 \"shall reference an "
@@ -340,14 +339,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         + "(ISO §2023:14.9.4.2)");
                 // §2023:14.9.4.3 SR5: identifier-2 BY REFERENCE that is not an address-identifier "is a receiving operand", so
                 // SELF, SUPER, an object-view or a function-address-identifier written here is refused by its own §2023:8.4.3
-                // rule at the receiving chokepoint (kb/Work PB1551 review R1-1).
+                // rule at the receiving chokepoint.
                 if (byRefId.dataReference() is not { } byRefDref)
                 {
                     _ = host.Expr.ResolveReceiving(byRefId);
                     return BoundRejected.Reported(ctx.Edition);
                 }
-                // kb/Work PB128: a BY REFERENCE argument is a RECEIVING operand and rides the ONE receiving
-                // chokepoint — the direct Refs.Resolve bypass skipped the CONSTANT RECORD (§2023:13.18.15.3 SR2),
+                // A BY REFERENCE argument is a RECEIVING operand and rides the ONE receiving
+                // chokepoint — a direct Refs.Resolve would bypass the CONSTANT RECORD (§2023:13.18.15.3 SR2),
                 // CAPACITY-register (§2023:13.18.38.3 SR30–32), constant-name and LINE-COUNTER screens, letting a
                 // structured constant be silently overwritten by the callee (and a CAPACITY register reach
                 // PlaceRenderer.Write's internal throw — an unhandled compiler exception).
@@ -358,7 +357,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             }
             else if (a.callByContent() is { } byContent)
             {
-                // Format 1's `{ identifier-2 } …` includes the address-identifier SR3 names (kb/Work PB239).
+                // Format 1's `{ identifier-2 } …` includes the address-identifier SR3 names.
                 if (byContent.expressionArgument().addressIdentifier() is { } contentAddr)
                 {
                     if (AddressArg(contentAddr, CobolPassMode.Content) is not { } ca) return BoundRejected.Reported(ctx.Edition);
@@ -367,20 +366,20 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 }
                 // ── ONE OPERAND, THREE CHANNELS — normalized once, by the reduction OoBindInvocationArg asks ──
                 // The grammar parses BY CONTENT wide (both formats share this rule). The reduction is
-                // §2023:14.9.4.4 GR8's and lives in ONE place, ActivationArguments.Reduce (kb/Work PB238: the BY
-                // VALUE arm below and both keyword-less arms read it; kb/Work PB613: so does every INVOKE argument).
+                // §2023:14.9.4.4 GR8's and lives in ONE place, ActivationArguments.Reduce (the BY
+                // VALUE arm below and both keyword-less arms read it, and so does every INVOKE argument).
                 var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ActivationArguments.Reduce(byContent.expressionArgument());
                 // A bare word that stands for a literal — a constant-name (§2023:13.10.4 GR1) or a symbolic-character
-                // (§2023:12.3.7.4 GR11a) — is literal-2, never identifier-2 (kb/Work PB1544), asked of the ONE alias
+                // (§2023:12.3.7.4 GR11a) — is literal-2, never identifier-2, asked of the ONE alias
                 // resolution.
                 var cAlias = cDref is null ? null : host.Expr.LiteralAliasOf(cDref);
                 // (§2023:14.9.4.2 Format 1's BY CONTENT is `{ identifier-2 } …` and nothing else: Format2OnlySpellingOf
                 // refused an expression operand before this arm.)
                 // Probe to DISCRIMINATE (the cArith arm below is the legal alternative and its bind demands —
                 // R30), then RESOLVE to commit: a probe is unscreened, so its Place must never enter the bound
-                // tree (kb/Work PB221 — this arm used to commit the probe's Place, so `BY CONTENT E(XE)` with
-                // `XE PIC X(4)` compiled clean while the BY REFERENCE operand of the same statement drew
-                // COBOL0844, and a function-bearing subscript bound occurrence 1).
+                // tree (a committed probe Place would let `BY CONTENT E(XE)` with
+                // `XE PIC X(4)` compile clean while the BY REFERENCE operand of the same statement draws
+                // COBOL0844, and a function-bearing subscript bind occurrence 1).
                 // A NON-numeric alias is literal-2 by its own arm; a numeric constant-name keeps the expression arm a
                 // written numeric literal takes (RefExpr substitutes it), so the two spellings bind alike.
                 if (cAlias is { IsNumeric: false } contentAlias)
@@ -388,7 +387,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 else if (cDref is not null && ctx.Refs.Probe(cDref) is not null)
                 {
                     // Discriminated as identifier-2: the committed answer decides, never a fall-through to the
-                    // expression arms (kb/Work PB1030).
+                    // expression arms.
                     if (host.Expr.ResolveSending(cDref) is var cr && cr.Place is not { } cp) return cr.Refusal(ctx.Edition);
                     ScreenCallOperand(cp, cDref, CobolPassMode.Content, formatTwo, isReturning: false);
                     args.Add(new BoundCallArg(CobolPassMode.Content, cp, null));
@@ -402,7 +401,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     // ONE expression path and pass its value.
                     args.Add(ExpressionArg(cax, CobolPassMode.Content));
                 // `(3)` or `(N)` an operator-free boolean node held inside its grouping parentheses: arithmetic-expression-1,
-                // bound as the computed operand it is, never as the literal or identifier it encloses (kb/Work PB3760 review R1-1).
+                // bound as the computed operand it is, never as the literal or identifier it encloses.
                 else if (cGrouped is { } cgx)
                     args.Add(OperandArg(host.Cond.Relation.CompoundOperand(cgx), CobolPassMode.Content));
                 else if (cBool is { } cbx)
@@ -412,27 +411,26 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             }
             else if (a.callByValue() is { } byValue)
             {
-                // (§2023:14.9.4.2 Format 1 has no BY VALUE arm: Format2OnlySpellingOf refused it before this arm, kb/Work PB130.)
+                // (§2023:14.9.4.2 Format 1 has no BY VALUE arm: Format2OnlySpellingOf refused it before this arm.)
                 // BY VALUE (§2023:14.9.4) is a COBOL-2002 introduction, judged with the other Format 1 spellings in
-                // Format1Narrowing (kb/Work PB4503).
+                // Format1Narrowing.
                 // identifier-4 as an address-identifier: §2023:14.9.4.3 SR22 admits class pointer BY VALUE, and
-                // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 make each arm "a unique data item of class pointer"
-                // (kb/Work PB239).
+                // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 make each arm "a unique data item of class pointer".
                 if (byValue.addressIdentifier() is { } valueAddr)
                 {
                     if (AddressArg(valueAddr, CobolPassMode.Value) is not { } va) return BoundRejected.Reported(ctx.Edition);
                     args.Add(va);
                     continue;
                 }
-                // ── §2023:14.9.4.4 GR8 APPLIES HERE TOO, AND THAT IS THE WHOLE OF kb/Work PB238 ────────────────
+                // ── §2023:14.9.4.4 GR8 APPLIES HERE TOO ────────────────────────────────────────────────────────
                 // "An argument that consists merely of a single identifier or literal is regarded as an
                 // identifier or literal rather than an arithmetic or boolean expression." The printed
                 // §2023:14.9.4.2 Format-2 BY VALUE brace is `arithmetic-expression-1 | identifier-4 | literal-2`,
-                // and this arm used to bind ALL THREE as arithmetic-expression-1 — so identifier-4 lost its
-                // own carrier and its own PICTURE meta on the way to CallEmitter.ArgText, which then spelled
+                // and this arm does not bind ALL THREE as arithmetic-expression-1: identifier-4 would lose its
+                // own carrier and its own PICTURE meta on the way to CallEmitter.ArgText, which would then spell
                 // the crossing `ManagedPointer<Int128>.Cell((Int128)(expr)), 38, scale`: the item's digits
-                // replaced by a constant, and a FLOAT item's fractional part TRUNCATED AWAY (measured:
-                // `01 F FLOAT-LONG VALUE 1.5` reached a `PIC S9(3)V99` BY VALUE formal as 001.00, where
+                // replaced by a constant, and a FLOAT item's fractional part TRUNCATED AWAY (e.g.
+                // `01 F FLOAT-LONG VALUE 1.5` would reach a `PIC S9(3)V99` BY VALUE formal as 001.00, where
                 // §2023:14.2.3 GR10 requires "a COMPUTE statement without the ROUNDED phrase" ⇒ 001.50). The
                 // reduction is the SAME one the BY CONTENT arm runs, from the SAME helper.
                 var (vLit, _, vSoleNum, vDref, _, vArith, _) = ActivationArguments.Reduce(
@@ -447,13 +445,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Expr.NullAdmittingOperand(vlit)));
                 }
                 // literal-2 written as a sole numeric literal, its sign included (§2023:8.3.3.3.2 SR2): the literal operand
-                // the BY CONTENT and keyword-less spellings bind (kb/Work PB3760). Bound as an expression it was a computed
+                // the BY CONTENT and keyword-less spellings bind. Bound as an expression it was a computed
                 // operand a reader had to recover the literal from, and that recovery could not tell `(3)` from 3.
                 else if (vSoleNum is { } vnum)
                     args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Expr.NumericLiteralOperand(vnum)));
                 else if (vDref is not null && host.Expr.LiteralAliasOf(vDref) is { IsNumeric: false } valueAlias)
                 {
-                    // A non-numeric constant-name or a symbolic-character is literal-2 (kb/Work PB1544), and SR23 is
+                    // A non-numeric constant-name or a symbolic-character is literal-2, and SR23 is
                     // asked of the literal it stands for — reported BY NAME, as for the written literal above (a
                     // numeric constant-name keeps the expression arm below, which a written numeric literal takes).
                     Sr23AliasIsNumeric(valueAlias, "BY VALUE");
@@ -461,23 +459,23 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 }
                 else if (vDref is { } vdref && ctx.Refs.Probe(vdref) is not null)
                 {
-                    if (host.Expr.ResolveSending(vdref) is var vr && vr.Place is not { } vp) return vr.Refusal(ctx.Edition);   // kb/Work PB1030
+                    if (host.Expr.ResolveSending(vdref) is var vr && vr.Place is not { } vp) return vr.Refusal(ctx.Edition);
                     // identifier-4 — a SENDING operand (SR17), crossing on ITS OWN carrier and its own
                     // Digits/Scale through the Place arm of CallEmitter.ArgText, exactly as the BY CONTENT
-                    // identifier does. Probe-to-discriminate then Resolve-to-commit, the PB221 discipline.
+                    // identifier does. Probe-to-discriminate then Resolve-to-commit.
                     // Resolve, never ResolveReceiving: SR17 makes it sending, so the receiving screens do
                     // not apply and their diagnostics would be false rejections.
                     ScreenCallOperand(vp, vdref, CobolPassMode.Value, formatTwo, isReturning: false);
                     // §2023:14.9.4.3 SR22 over the RESOLVED item — the same screen the keyword-less BY VALUE
-                    // argument runs. It no longer has to unwrap a BoundComputedOperand to recover the
-                    // identifier-ness GR8 says was never lost.
+                    // argument runs. It need not unwrap a BoundComputedOperand to recover the
+                    // identifier-ness GR8 says is never lost.
                     ValueClassScreen(new BoundFieldOperand(vp), WrittenSource.Of(vdref));
                     args.Add(new BoundCallArg(CobolPassMode.Value, vp, null));
                 }
                 else if (vArith is { } vsole && IsSoleIdentifierExpression(vsole))
                 {
-                    // identifier-4 that is a function-identifier or an inline method invocation (§2023:14.9.4.4 GR8, kb/Work
-                    // PB1930): a SENDING temporary of ITS OWN class, which SR22 screens as it screens any identifier-4
+                    // identifier-4 that is a function-identifier or an inline method invocation (§2023:14.9.4.4 GR8):
+                    // a SENDING temporary of ITS OWN class, which SR22 screens as it screens any identifier-4
                     // (a function returning an object reference or a pointer crosses BY VALUE).
                     var soleOperand = ExpressionOperand(vsole);
                     ValueClassScreen(soleOperand, WrittenSource.Of(vsole));
@@ -508,7 +506,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             }
             else if (a.expressionArgument()?.addressIdentifier() is { } bareAddr)
             {
-                // A keyword-less address-identifier (kb/Work PB239). Format 1: the prevailing GR5 mode.
+                // A keyword-less address-identifier. Format 1: the prevailing GR5 mode.
                 // Format 2: GR9 a)1 assumes BY REFERENCE for an argument that meets SR3 — which names the
                 // address-identifier explicitly — and GR9 b) BY VALUE when the corresponding formal is BY VALUE.
                 CobolPassMode addrMode = CallArgumentModes.KeywordLessIdentifier(formatTwo, mode,
@@ -520,7 +518,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             {
                 // §2023:8.4.3.2.3 SR2: a repository function-name written WITHOUT the word FUNCTION parses as a data reference
                 // (KeywordOmittedFunction yields to a declared data item) -- it is a function-identifier, so it takes the
-                // temporary's arm, never the data item's (kb/Work PB1930).
+                // temporary's arm, never the data item's.
                 if (host.Intrinsic.KeywordOmittedFunction(bare) is { } omittedFn)
                 {
                     if (AddBareTemporaryArg(IntrinsicBinder.OperandOf(omittedFn, functionValue: true), WrittenSource.Of(bare)) is { } omittedRefusal)
@@ -528,7 +526,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     continue;
                 }
                 // Format 1: a bare argument takes the prevailing transitive mode — §2023:14.9.4.4 GR5 names
-                // BY REFERENCE and BY CONTENT only. Format 2 (kb/Work PB131): GR5 is a FORMAT 1 rule; GR9
+                // BY REFERENCE and BY CONTENT only. Format 2: GR5 is a FORMAT 1 rule; GR9
                 // takes the keyword-less identifier's mode from the CORRESPONDING FORMAL, resolved at bind
                 // through the AS NESTED callee table (the old single transitive `mode` silently passed
                 // `USING BY VALUE A B`'s B detached, losing the callee's writeback).
@@ -539,9 +537,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // so `CALL … AS NESTED USING K` is a bare LITERAL-2 argument, never identifier-2 — and
                 // literal-2 never meets Syntax rule 3, so GR9 a)2 assumes BY CONTENT (or GR9 b) BY VALUE).
                 // The old arm resolve-RECEIVED it and drew COBOL1548 "constant-name shall not be specified
-                // as a receiving operand", rejecting conforming Format-2 source (kb/Work PB238). A symbolic-character
+                // as a receiving operand", rejecting conforming Format-2 source. A symbolic-character
                 // is literal-2 the same way — a figurative constant (§2023:12.3.7.4 GR11a), asked of the ONE alias
-                // resolution (kb/Work PB1544; it drew COBOL1639 "not defined").
+                // resolution.
                 if (formatTwo && host.Expr.LiteralAliasOf(bare) is { } bareAlias)
                 {
                     var kMode = NonIdentifierMode();
@@ -552,7 +550,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 CobolPassMode bareMode = CallArgumentModes.KeywordLessIdentifier(formatTwo, mode,
                     CallArgumentModes.FormalIsByValue(calleeFormals, args.Count));
                 bool byContentAssumed = false;
-                // ── §2023:14.9.4.4 GR9 a)2 + §2023:14.9.4.3 SR20 — the leg with no arm at all (kb/Work PB238) ────────
+                // ── §2023:14.9.4.4 GR9 a)2 + §2023:14.9.4.3 SR20 — the leg with no arm at all ────────
                 // GR9 a)'s test is SYNTAX RULE 3 ("an address-identifier or a data item defined in the file,
                 // working-storage, local-storage, or linkage section"), NOT "the receiving chokepoint accepted
                 // it": a)1 assumes BY REFERENCE only when the argument MEETS SR3, and a)2 assumes BY CONTENT
@@ -561,7 +559,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // identifier permitted as a receiving operand for which "BY CONTENT may be omitted". Binding it
                 // BY REFERENCE made §2023:8.4.3.9.4's desugar classify the occurrence ReadWrite (BoundStores) and
                 // invoke the SET accessor on an operand SR17 calls SENDING. The test is the ONE SR3 question
-                // INVOKE's GR6 a) asks too (ParameterConformance — kb/Work PB1137), so a special register or
+                // INVOKE's GR6 a) asks too (ParameterConformance), so a special register or
                 // factory/instance object data takes the same a)2 leg the property does.
                 if (formatTwo && bareMode is CobolPassMode.Reference && !host.Params.MeetsByReferenceRules(bare))
                 {
@@ -580,27 +578,27 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 else if ((bp = host.Expr.ResolveReceiving(bare)) is null)
                     return OperandUnresolved(bare, "USING argument");
                 ScreenCallOperand(bp, bare, bareMode, formatTwo, isReturning: false);
-                // §2023:14.9.4.3 SR22's OTHER arm (kb/Work PB132): "identifier-4 OR ITS CORRESPONDING FORMAL
+                // §2023:14.9.4.3 SR22's OTHER arm: "identifier-4 OR ITS CORRESPONDING FORMAL
                 // PARAMETER is specified with a BY VALUE phrase" — the formal-derived Value mode (GR9 b))
                 // must meet the same class screen the explicit BY VALUE arm runs.
                 if (bareMode is CobolPassMode.Value)
                     ValueClassScreen(new BoundFieldOperand(bp), WrittenSource.Of(bare));
                 args.Add(new BoundCallArg(bareMode, bp, null));
             }
-            // §2023:14.9.4.2 Format 2's keyword-less non-identifier arguments (kb/Work PB130): literal-2,
+            // §2023:14.9.4.2 Format 2's keyword-less non-identifier arguments: literal-2,
             // arithmetic-expression-1, boolean-expression-1 and OMITTED all print bare in Format 2 (its BY
             // phrases are plain brackets — GR9 a)2 exists precisely for the non-identifier bare argument);
             // Format 1's bare argument is identifier-2 only, which Format2OnlySpellingOf enforced before this
             // chain. A bare non-identifier crosses BY CONTENT semantics (a value, never a writeback carrier).
             else if (a.OMITTED() is not null)
-                // §2023:14.9.4.4 GR11 — same carrier as the BY REFERENCE spelling (kb/Work PB133 wave C).
+                // §2023:14.9.4.4 GR11 — same carrier as the BY REFERENCE spelling.
                 args.Add(new BoundCallArg(CobolPassMode.Reference, null, null, Omitted: true));
             else if (a.expressionArgument()?.literal() is { } bLit)
             {
                 // §2023:14.9.4.4 GR9b — BY VALUE is assumed when the corresponding formal is BY VALUE, and the
-                // MODE is the mechanism, not a side effect of the copy-out (kb/Work PB238: this arm hard-coded
-                // Content and the VALUE outcome happened only because a Content literal has no storage to copy
-                // back to — right by accident, and it would not have survived a change to the copy-out).
+                // MODE is the mechanism, not a side effect of the copy-out (hard-coding Content would give the VALUE
+                // outcome only because a Content literal has no storage to copy
+                // back to — right by accident, and it would not survive a change to the copy-out).
                 var bLitMode = NonIdentifierMode();
                 // §2023:14.9.4.3 SR23's SECOND subject — "or its corresponding formal parameter is specified with
                 // the BY VALUE phrase" — which had no reachable arm at all before the mode was derived here.
@@ -632,12 +630,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             else if (bareArg.Arith is { } bArith)
             {
                 // A SOLE reference or literal never reaches here — the arms above took it (§2023:14.9.4.4 GR8). What is
-                // left is a real arithmetic-expression-1: `N + 1` is ONE argument (kb/Work PB1135, decision R59).
+                // left is a real arithmetic-expression-1: `N + 1` is ONE argument.
                 if (IsSoleIdentifierExpression(bArith))
                 {
                     // §2023:14.9.4.3 SR5: under Format 1's prevailing BY REFERENCE (GR5) a keyword-less identifier-2 "is a
                     // receiving operand", so SELF, SUPER or an object-view is refused by its own §2023:8.4.3 rule, exactly as
-                    // when BY REFERENCE is written (kb/Work PB1551 review R1-1) — not as a temporary it is not.
+                    // when BY REFERENCE is written — not as a temporary it is not.
                     if (!formatTwo && mode is CobolPassMode.Reference
                         && SoleOperand.OoIdentifier(bArith) is { } oo && ReceivingOperandForms.FormOfOoIdentifier(oo) is { } ooForm)
                     {
@@ -651,7 +649,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 AddBareExpressionArg(ExpressionOperand(bArith), WrittenSource.Of(bArith));
             }
             // `(3)` or `(N)` an operator-free boolean node held inside its grouping parentheses: arithmetic-expression-1,
-            // never the literal or identifier it encloses (§2023:14.9.4.4 GR8, §2023:8.8.1.1; kb/Work PB3760 review R1-1). Bound as
+            // never the literal or identifier it encloses (§2023:14.9.4.4 GR8, §2023:8.8.1.1). Bound as
             // the expression it is, it takes GR9 a)2's BY CONTENT, so a callee's store never reaches N.
             else if (bareArg.Grouped is { } bGrouped)
             {
@@ -661,12 +659,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(a)}'");
         }
         // An argument the up-front judgement refused was skipped above, so the rest bound and reported their own faults;
-        // the statement itself is refused (kb/Work PB4503 review R1-1).
+        // the statement itself is refused.
         if (refusedUpFront.Count > 0)
             return BoundRejected.Reported(ctx.Edition);
 
         // ⛔ ONE BOOLEAN VALUE CHANNEL for the CALL side, mirroring BoundInvokeArg.ContentBool exactly
-        // (kb/Work PB46 landed the INVOKE half and left this one; PB238 closes it). §2023:14.9.4.3 SR17 makes every
+        // (the INVOKE half is the same channel). §2023:14.9.4.3 SR17 makes every
         // identifier inside boolean-expression-1 a SENDING operand, and a boolean expression evaluates to a
         // '0'/'1' bit-string VALUE (§2023:8.8.2) whose length is fixed by §2023:8.8.2 GR10 — it is neither an
         // algebraic value nor a storage reference, so it is its own channel rather than a spelling of the
@@ -677,7 +675,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             return new BoundCallArg(CobolPassMode.Content, null, null) { ContentBool = bound };
         }
 
-        // ⛔ A FUNCTION-IDENTIFIER IS AN IDENTIFIER, NOT arithmetic-expression-1 (kb/Work PB1930) — §2023:14.9.4.4 GR8: "An
+        // ⛔ A FUNCTION-IDENTIFIER IS AN IDENTIFIER, NOT arithmetic-expression-1 — §2023:14.9.4.4 GR8: "An
         // argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather
         // than an arithmetic or boolean expression." §2023:8.4.3.1.2 makes FUNCTION f(…) Format 1 of an identifier, an inline
         // method invocation Format 4, an object-view Format 5 and SELF / SUPER Format 6, and §2023:8.4.3.2.1 / §2023:8.4.3.4.4 GR1
@@ -710,8 +708,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 : SoleOperand.DataRef(ax) is { } kd && host.Intrinsic.KeywordOmittedFunction(kd) is { } kof
                     ? IntrinsicBinder.OperandOf(kof, functionValue: true)   // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted
                 // A sole NUMERIC constant-name is literal-1 (§2023:13.10.4 GR1), the literal a written 42 is: the ONE alias resolution
-                // answers it and the operand it substitutes crosses (kb/Work PB3678 review R1-1: wrapped as an expression it
-                // reached the MOVE leg of an elementary non-numeric formal as a computed value with no character image).
+                // answers it and the operand it substitutes crosses (wrapped as an expression it would
+                // reach the MOVE leg of an elementary non-numeric formal as a computed value with no character image).
                 : SoleOperand.DataRef(ax) is { } kd2 && host.Expr.LiteralAliasOf(kd2) is { } kalias
                     ? host.Expr.AliasOperand(kalias)
                 // A sole numeric LITERAL stays the literal operand, as the relation operand's does (ConditionBinder, §2023:8.8.4.2.1).
@@ -719,7 +717,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // Every sole shape (function, OO identifier, keyword-less function, constant-name, literal) has its arm above, so what is left carries an operator, a sign or enclosing parentheses: an
                 // ARITHMETIC EXPRESSION (§2023:14.9.4.4 GR8 regards as an identifier or literal only an argument that "consists
                 // merely of a single identifier or literal"), whatever tree the binder reduced it to - `(C)` binds to C's
-                // BoundNumRef and `(FUNCTION MIN(N 3))` to the sole call's BoundIntrinsicCall (kb/Work PB3678, PB1935).
+                // BoundNumRef and `(FUNCTION MIN(N 3))` to the sole call's BoundIntrinsicCall.
                 : host.Cond.Relation.CompoundOperand(ax);
 
         // A KEYWORD-LESS function-/method-identifier (Format 1's identifier-2, Format 2's GR9). It is never "a data item
@@ -746,16 +744,16 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 ? new BoundCallArg(argMode, temp, null)
                 : new BoundCallArg(argMode, null, operand);
 
-        // §2023:14.9.4.4 GR9 for the keyword-less argument at the next position that is not an identifier of storage (kb/Work
-        // PB3760): the one rule's answer (CallArgumentModes.KeywordLessValue, kb/Work PB3227) over the corresponding formal.
+        // §2023:14.9.4.4 GR9 for the keyword-less argument at the next position that is not an identifier of storage:
+        // the one rule's answer (CallArgumentModes.KeywordLessValue) over the corresponding formal.
         CobolPassMode NonIdentifierMode() =>
             CallArgumentModes.KeywordLessValue(CallArgumentModes.FormalIsByValue(calleeFormals, args.Count));
 
-        // §2023:14.8.2.1 + §2023:14.9.4.3 SR24 (kb/Work PB133 wave C, generalized by PB237): with the Format-2 callee's
+        // §2023:14.8.2.1 + §2023:14.9.4.3 SR24: with the Format-2 callee's
         // formals known at BIND time — from the AS NESTED containment table or from the program prototype's
         // §2023:12.3.8.4 GR10a definition — the argument COUNT (equality, except trailing OPTIONAL formals omitted)
         // and each written OMITTED's OPTIONAL correspondence are compile-time checks — the design doc's "or
-        // diagnostic" lane; the dynamic Format-1 count check (EC-PROGRAM-ARG-MISMATCH at activation) rides wave C2.
+        // diagnostic" lane; the dynamic Format-1 count check (EC-PROGRAM-ARG-MISMATCH) happens at activation.
         if (calleeFormals is not null)
         {
             if (host.Params.CountViolated(calleeFormals, args.Count, f => f.Optional))
@@ -766,12 +764,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             for (int i = 0; i < args.Count && i < calleeFormals.Count; i++)
             {
                 var f = calleeFormals[i];
-                // ISO §2023:14.2.3 GR2's positional correspondence, RECORDED (kb/Work PB640). This loop is where the
+                // ISO §2023:14.2.3 GR2's positional correspondence, RECORDED. This loop is where the
                 // activating element learns the formal's description, and GR9's second branch / GR10 make the
                 // ACTIVATING element perform the argument crossing against it — "a COMPUTE statement without the
                 // ROUNDED phrase" for a numeric formal — so the emitter needs the same fact this conformance
                 // screen reads. Recorded for EVERY argument, not only the ones a check below rejects. The same
-                // formal decides how a figurative ZERO reads (§2023:14.8.2.3.3 2) a); kb/Work PB1634).
+                // formal decides how a figurative ZERO reads (§2023:14.8.2.3.3 2) a)).
                 var arg = args[i] with { Formal = f.Item, Value = ParameterConformance.ArgumentForFormal(args[i].Value, f.Item) };
                 args[i] = arg;
                 if (arg.Omitted)
@@ -782,9 +780,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                             + $"'{f.Item.CobolName}' is not declared OPTIONAL ({CallSyntaxRules.Rule(ctx.Edition.Edition, 24)})");
                     continue;
                 }
-                // §2023:14.9.4.3 SR19/SR21 (kb/Work PB133 wave C2): the EXPLICIT phrase's mode must match the
+                // §2023:14.9.4.3 SR19/SR21: the EXPLICIT phrase's mode must match the
                 // corresponding formal's (a keyword-less argument already DERIVED its mode from that formal
-                // — GR9, PB131 — so only a written phrase can disagree).
+                // — GR9 — so only a written phrase can disagree).
                 if (arg.Mode is CobolPassMode.Reference or CobolPassMode.Content && f.ByValue)
                     ctx.Edition.Error(DiagnosticCatalog.CallArgumentMode,
                         $"CALL argument {i + 1} passes {(arg.Mode == CobolPassMode.Content ? "BY CONTENT" : "BY REFERENCE")} "
@@ -796,7 +794,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         + $"'{f.Item.CobolName}' is not BY VALUE ({CallSyntaxRules.Rule(ctx.Edition.Edition, 21)})");
                 // §2023:14.8.2.3.2 / §2023:14.8.2.2 (BY REFERENCE) and §2023:14.8.2.3.3 (BY CONTENT / BY VALUE), the address-
                 // identifier's class-pointer paragraph and the restricted-pointer sentence — THE ONE ARGUMENT HALF
-                // OF §2023:14.8.2 (kb/Work PB1418), shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
+                // OF §2023:14.8.2, shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
                 // activations cannot drift. Run-time it would be EC-PROGRAM-ARG-MISMATCH; at bind it is the design's
                 // diagnostic lane.
                 else
@@ -810,9 +808,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (call.callReturningPhrase() is { } rp)
         {
             // call-returning-2002: the VersionConformancePass owns the edition gate (Exec Step E).
-            // kb/Work PB128: identifier-3 is a pure receiver — the chokepoint's screens apply.
+            // Identifier-3 is a pure receiver — the chokepoint's screens apply.
             // A RETURNING identifier that is no data reference (SELF, NULL, an address-identifier, a view) was refused
-            // by its own rule at the chokepoint (kb/Work PB1551).
+            // by its own rule at the chokepoint.
             if (rp.receivingIdentifier().dataReference() is not { } rpRef)
             {
                 _ = host.Expr.ResolveReceiving(rp.receivingIdentifier());
@@ -823,9 +821,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             ScreenCallOperand(rpl, rpRef, CobolPassMode.Reference, formatTwo, isReturning: true);
             returning = rpl;
         }
-        // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING ITEMS — the half that had NO home at all (kb/Work PB204). SR25
+        // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING ITEMS — the half that had NO home at all. SR25
         // makes §2023:14.8.3's rules apply to a Format-2 CALL, and wherever the callee's PD header is bound — the
-        // AS NESTED containment table, or a program prototype's §2023:12.3.8.4 GR10a definition (PB237) —
+        // AS NESTED containment table, or a program prototype's §2023:12.3.8.4 GR10a definition —
         // §2023:14.8.3.1's "if and only if" and §2023:14.8.3.2/§2023:14.8.3.3's description rules are compile-time facts
         // rather than the run-time EC-PROGRAM-ARG-MISMATCH a dynamically-resolved callee would need. THE SAME
         // comparator the USING loop and INVOKE use, so the three can never drift.
@@ -846,7 +844,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                           + $"division header declares none ({ReturningGeneral})");
             else if (returning is { } rr && calleeSig.Returning is { } cr
                      && (host.Params.ReturningConformanceReason(cr, rr.Item)
-                         ?? ParameterConformance.ReturningCarrierResidue(cr, rr, ctx.Edition.Edition)) is { } rwhy)   // kb/Work PB1116, PB1940
+                         ?? ParameterConformance.ReturningCarrierResidue(cr, rr, ctx.Edition.Edition)) is { } rwhy)
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
                     $"{calleeWhere} RETURNING '{rr.Item.CobolName}' does not conform to the activated "
                     + $"program's returning item '{cr.CobolName}': {rwhy} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition, returning: true))} via {CallSyntaxRules.Clause(ctx.Edition.Edition, 25)})");
@@ -869,7 +867,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // (CallOnOverflowRemoved2023) moved to the post-bind VersionConformancePass (Step 14d), reading the flag.
         // ⛔ A CALL WHOSE ACTIVATED PROGRAM THIS GROUP DOES NOT COMPILE (a dynamic Format-1 CALL; a §2023:12.3.8.4 GR10 b) / c)
         // prototype; a pointer target) has §2023:14.8.2 / §2023:14.8.3 asked at run time against the program actually activated
-        // (§2023:14.9.4.4 GR3d; kb/Work PB165, PB2103): each operand's description rides its CobolArg when the site checks
+        // (§2023:14.9.4.4 GR3d): each operand's description rides its CobolArg when the site checks
         // EC-PROGRAM-ARG-MISMATCH — whether or not a signature was also checked here, because the callee may have been
         // recompiled since (DESIGN-external-repository §4.2).
         if (!calleeCompiledHere)
@@ -877,7 +875,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 args[i] = Described(host, ctx.Symbols, args[i]);
         // The CALL's receivers -- each BY REFERENCE argument and the RETURNING item -- are identified at its start
         // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallEmitter places an
-        // object-property receiver's accessors there (kb/Work PB2078).
+        // object-property receiver's accessors there.
         ctx.Data.Procedure.ClaimInterleavedReceiver(BoundCallProgram.Receivers(args, returning));
         return new BoundCallProgram(literalName, dynamicName, args, returning, onExc, notOnExc)
         {
@@ -889,7 +887,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         };
     }
 
-    /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK (kb/Work PB165, PB2103): <paramref name="arg"/>
+    /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK: <paramref name="arg"/>
     /// with its §2023:14.8.2 description (<see cref="ActivationDescriptions.OfCallArgument"/>, the builder a universal INVOKE's
     /// operands take; a program-address-identifier described by its prototype's restriction, through the
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference
@@ -900,8 +898,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses),
     };
 
-    /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4 —
-    /// kb/Work PB239) through the ONE operand binder of each arm — <c>PtrBinder.BindDataAddress</c> for
+    /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4)
+    /// through the ONE operand binder of each arm — <c>PtrBinder.BindDataAddress</c> for
     /// §2023:8.4.3.11, <c>SetAddressBinder.BindProgramAddressOperand</c> for §2023:8.4.3.13 — the same binders the SET senders use,
     /// so the operand rules (the cell-backing check, §2023:8.4.3.13.3 SR1–SR3) are stated once. Null having reported.
     /// <para>⚠ DETERMINATION — §2023:14.9.4.3 SR10 does not reach it. SR10 bars a Format-1 BY REFERENCE identifier-2
@@ -923,20 +921,20 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>A USING argument spelling that only §2023:14.9.4.2 Format 2 prints, and the refusal text that names it.
     /// <paramref name="VendorLane"/> is true for the spellings GnuCOBOL accepts on a CALL naming no prototype and the
-    /// dialect axis admits under <c>--permissive</c> (kb/Work PB162): the five literal / expression / BY VALUE
-    /// spellings, and OMITTED passed BY REFERENCE (kb/Work PB4012, owner decision 2026-10-28). It is false for an
+    /// dialect axis admits under <c>--permissive</c>: the five literal / expression / BY VALUE
+    /// spellings, and OMITTED passed BY REFERENCE (owner decision). It is false for an
     /// OMITTED a BY CONTENT or BY VALUE phrase carries over (§2023:14.9.4.4 GR5's transitivity), which GnuCOBOL refuses
-    /// too (cobc 3.2, kb/Work PB3996's probe). <paramref name="Written"/> is the argument as written
+    /// too (cobc 3.2). <paramref name="Written"/> is the argument as written
     /// (<c>CALL USING BY VALUE N</c>), and <paramref name="Construct"/> the construct row of the edition that introduced the
     /// spelling: below it (COBOL-85, which has one CALL format and neither the AS phrase nor program prototypes) the spelling
-    /// is not a Format-2 spelling in the wrong format but a construct the edition lacks (kb/Work PB4503).</summary>
+    /// is not a Format-2 spelling in the wrong format but a construct the edition lacks.</summary>
     private readonly record struct Format2OnlySpelling(string Written, string Refusal, bool VendorLane, string Construct);
 
     /// <summary>The predefined NULL an argument writes as its operand, in any of the four places the grammar lets an
     /// argument carry one: BY REFERENCE <c>NULL</c>, and the operand ActivationArguments.Reduce reduces BY CONTENT,
     /// BY VALUE and the bare argument to (§2023:8.4.3.10.3 SR1a); a NULL that reached the boolean node is still the
     /// literal). Null = the argument writes no NULL. One reader, so the edition verdict
-    /// (<see cref="UnreservedKeywordReference"/>) is asked once per argument, not once per arm (kb/Work PB4155).</summary>
+    /// (<see cref="UnreservedKeywordReference"/>) is asked once per argument, not once per arm.</summary>
     private static Core.PredefinedNullContext? NullSpellingOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare)
     {
         if (a.callByReference() is { } byRef) return byRef.predefinedNull();
@@ -948,27 +946,27 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         return bare.NonNumericLiteral?.predefinedNull();
     }
 
-    /// <summary>True when the argument's NULL is an undeclared user word at this edition: §2023:8.9 reserves NULL from COBOL-2002 only
-    /// (kb/Work PB1673), so below it <see cref="NullSpellingOf"/> names a token that is no predefined address, no literal-2 and no
+    /// <summary>True when the argument's NULL is an undeclared user word at this edition: §2023:8.9 reserves NULL from COBOL-2002 only,
+    /// so below it <see cref="NullSpellingOf"/> names a token that is no predefined address, no literal-2 and no
     /// BY REFERENCE address, but identifier-2 (a Format 1 spelling) whose reference §2023:8.4.2.1 refuses. The ONE reader of that
     /// verdict: the argument loop reports it, and <see cref="Format2OnlySpellingOf"/> reads it so no pass judges the word as a
-    /// literal the edition lacks, in whichever order the passes run (kb/Work PB4155, PB4508).</summary>
+    /// literal the edition lacks, in whichever order the passes run.</summary>
     private bool IsUndeclaredNullWord(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare) =>
         NullSpellingOf(a, bare) is not null && UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition);
 
-    /// <summary>⛔ THE ONE QUESTION "IS THIS ARGUMENT SPELLING FORMAT 2's?" (kb/Work PB130, PB162, PB3996), asked once per
+    /// <summary>⛔ THE ONE QUESTION "IS THIS ARGUMENT SPELLING FORMAT 2's?", asked once per
     /// argument before any arm binds it. §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c>
     /// or <c>BY CONTENT { identifier-2 } …</c>; Format 2 alone prints BY VALUE, OMITTED, arithmetic-expression-1,
     /// boolean-expression-1 and literal-2. The grammar parses all of them wide because the formats share
     /// <c>callArgument</c>, so every alternative is named HERE and refused here, never by the arm that binds it: the
-    /// per-arm narrowing PB130 wrote left the two OMITTED arms without one. <c>CallArgumentFormatDriftTests</c> pins
+    /// per-arm narrowing would leave the two OMITTED arms without one. <c>CallArgumentFormatDriftTests</c> pins
     /// that every alternative of <c>callArgument</c>, <c>callByReference</c>, <c>callByContent</c> and
     /// <c>callByValue</c> is read here.
     /// <para>Null = Format 1 prints the spelling (identifier-2, an address-identifier, a function-identifier, which
     /// §2023:14.9.4.4 GR8 makes an identifier). A literal and a parenthesized expression an operator-free boolean node held
-    /// are literal-2 and arithmetic-expression-1 exactly as their written spellings are (kb/Work PB3760 review R1-1). A NULL the
+    /// are literal-2 and arithmetic-expression-1 exactly as their written spellings are. A NULL the
     /// edition leaves free is none of those but an undeclared identifier-2 (<see cref="IsUndeclaredNullWord"/>), so it is null
-    /// here and the argument draws the undefined reference alone (kb/Work PB4508).</para></summary>
+    /// here and the argument draws the undefined reference alone.</para></summary>
     private Format2OnlySpelling? Format2OnlySpellingOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare,
         CobolPassMode carriedMode)
     {
@@ -1017,7 +1015,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The function-identifier argument <paramref name="a"/> writes as identifier-2 — a sole <c>FUNCTION</c> reference
     /// after BY CONTENT or with no phrase (§2023:14.9.4.4 GR8 regards it as an identifier) — or null. The COBOL-85 question of
-    /// §1985:X.5.2.3 SR4, "Identifier-2 must not be a function-identifier" (kb/Work PB5129); BY REFERENCE prints no function
+    /// §1985:X.5.2.3 SR4, "Identifier-2 must not be a function-identifier"; BY REFERENCE prints no function
     /// operand in the grammar (<c>receivingIdentifier</c>), and the function-name without the word FUNCTION needs a REPOSITORY
     /// paragraph, which COBOL-85 has not.</summary>
     private static Core.FunctionCallContext? FunctionIdentifierArgumentOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare)
@@ -1028,21 +1026,21 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         return operand is null ? null : SoleOperand.FunctionCall(operand);
     }
 
-    /// <summary>⛔ THE ONE FRAMING OF §2023:14.9.4.2 FORMAT 1'S NARROWING (kb/Work PB162), for every spelling
-    /// <see cref="Format2OnlySpellingOf"/> names. Strict: the error (PB130's ISO-correct narrowing, unchanged).
+    /// <summary>⛔ THE ONE FRAMING OF §2023:14.9.4.2 FORMAT 1'S NARROWING, for every spelling
+    /// <see cref="Format2OnlySpellingOf"/> names. Strict: the error (the ISO-correct narrowing).
     /// <c>--permissive</c> (the dialect axis every leniency rides): a WARNING under the same code for a
     /// <see cref="Format2OnlySpelling.VendorLane"/> spelling, and the argument binds with the Format-2 semantics the
     /// spelling plainly intends — a literal or expression is a detached BY CONTENT value, BY VALUE is the Value mode.
     /// GnuCOBOL accepts those five spellings, and IBM Enterprise COBOL and Micro Focus accept BY VALUE and a BY CONTENT
     /// literal, on the CALL that names no prototype (CLAUDE.md rule 1's precedence for implementor latitude; the strict
     /// verdict is the standard's, not latitude). OMITTED passed BY REFERENCE — bare or written `BY REFERENCE OMITTED` —
-    /// is the sixth vendor spelling (GnuCOBOL, IBM and Micro Focus all accept it; owner decision 2026-10-28, kb/Work
-    /// PB4012) and binds as §2023:14.9.4.4 GR11's omitted argument. True = bind on.</summary>
+    /// is the sixth vendor spelling (GnuCOBOL, IBM and Micro Focus all accept it; owner decision) and binds as
+    /// §2023:14.9.4.4 GR11's omitted argument. True = bind on.</summary>
     private bool Format1Narrowing(Format2OnlySpelling spelling)
     {
         // Below the edition that introduced the spelling (COBOL-85) there is one CALL format and no program-prototype CALL
         // to point to: strict reports the construct the edition lacks, COBOL0900 through its row, once; --permissive takes
-        // the vendor spelling as it does from 2002 on (owner decision 2026-11-03, kb/Work PB4503). This is the ONE place
+        // the vendor spelling as it does from 2002 on (owner decision). This is the ONE place
         // a CALL argument's spelling is judged at every edition, so the edition-conformance pass gates none of them.
         bool introduced = ConstructRegistry.IsAvailable(ctx.Edition.Edition, spelling.Construct);
         if (spelling.VendorLane && ctx.Edition.Permissive)
@@ -1056,7 +1054,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             return true;
         }
         // A spelling no edition admits (an OMITTED that BY CONTENT or BY VALUE carries over: not a vendor spelling) keeps its own
-        // refusal below 2002 too, because "requires COBOL-2002" would promise an edition that refuses it (review R1-2).
+        // refusal below 2002 too, because "requires COBOL-2002" would promise an edition that refuses it.
         if (!introduced && spelling.VendorLane)
             ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, spelling.Construct, spelling.Written);
         else
@@ -1065,8 +1063,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ THE ONE CALL identifier-1 SCREEN, whatever form identifier-1 takes — a data item, a function-identifier or an
-    /// inline method invocation (kb/Work PB5240 review R1-1: the computed arm had no program-pointer case, so a user-defined
-    /// function returning a program-pointer was refused although §2023:14.9.4.3 SR1 admits "an alphanumeric, national, or
+    /// inline method invocation (the computed arm has a program-pointer case, so a user-defined
+    /// function returning a program-pointer is admitted as §2023:14.9.4.3 SR1 admits "an alphanumeric, national, or
     /// program-pointer data item", and §2023:8.4.3.2.4 GR1 gives the function's result temporary the returning item's
     /// category). A program-pointer operand sets <paramref name="isPointerTarget"/>: the activation goes through the HELD
     /// program (ProgramRegistry.CallPointer, P10 Step 7), after the SR14 signature check; any other category is screened by
@@ -1088,7 +1086,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // The rule is 2014's (§2014:14.9.4.2 SR14): COBOL-2002 says only that program-prototype-name-1 "or the program
             // prototype specified in the definition of identifier-1 if it is defined as a restricted program-pointer, is used
             // to determine the characteristics of the called program" (§2002:14.8.4.3 GR7), and asks no agreement of the two
-            // (kb/Work PB5714; DialectBehavior.CallRestrictedPointerSignatureSame).
+            // (DialectBehavior.CallRestrictedPointerSignatureSame).
             if (prototype is { } named && pointerPic.RestrictedPrototypeName is { } held
                 && DialectBehaviors.IsActive(DialectBehavior.CallRestrictedPointerSignatureSame, ctx.Edition.DialectLevel)
                 && PrototypeSignatures.Differ(ctx.Symbols.Prototypes.ProgramSignatureOf(pointer), named.Signature))
@@ -1103,9 +1101,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             }
             return null;
         }
-        // §2023:14.9.4.3 SR1: any OTHER category is rejected here (kb/Work PB132 — the old arm read the category only to set
-        // the pointer flag, and a numeric or boolean target fell through to a garbage name-string read at run time; kb/Work
-        // PB3355 — and the class lattice's alphanumeric answer for a strongly-typed group let that group through, so the
+        // §2023:14.9.4.3 SR1: any OTHER category is rejected here (the arm reads the category, not only the
+        // pointer flag, since a numeric or boolean target would fall through to a garbage name-string read at run time; and the
+        // class lattice's alphanumeric answer for a strongly-typed group would let that group through, so the
         // screen asks the category reader).
         return OperandTargetRefusal(name) is { } face
             ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallTargetCategory,
@@ -1115,8 +1113,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             : null;
     }
 
-    /// <summary>The §2023:14.9.4.3 SR1 / §2023:14.9.5.3 SR1 screen of a bound identifier-1 target, whatever its form (kb/Work
-    /// PB5240): a data item, or the returning item of a user-defined function or an inline method invocation, through the ONE
+    /// <summary>The §2023:14.9.4.3 SR1 / §2023:14.9.5.3 SR1 screen of a bound identifier-1 target, whatever its form:
+    /// a data item, or the returning item of a user-defined function or an inline method invocation, through the ONE
     /// category reader <see cref="NameTargetRefusal"/>; an intrinsic function through its §2023:15.2 result category. An
     /// operand already refused, or one whose category is not statically known, is not refused again. CALL tests
     /// program-pointer first (<see cref="Identifier1Screen"/>). Null when admitted, else the face the diagnostic names.</summary>
@@ -1130,8 +1128,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             : $"a function-identifier of category {ItemCategory.CategoryName(category)}",
     };
 
-    /// <summary>⛔ THE ONE §2023:14.9.4.3 SR1 / §2023:14.9.5.3 SR1 CATEGORY SCREEN of an identifier-1 program-name target
-    /// (kb/Work PB3355): what the operand IS when the rule refuses it, else null. SR1 reads "Identifier-1 shall be
+    /// <summary>⛔ THE ONE §2023:14.9.4.3 SR1 / §2023:14.9.5.3 SR1 CATEGORY SCREEN of an identifier-1 program-name target:
+    /// what the operand IS when the rule refuses it, else null. SR1 reads "Identifier-1 shall be
     /// defined as an alphanumeric or national data item" (CALL adds program-pointer, which its caller tests first),
     /// and §2023:8.5.2.1 — "Use of the name of a data class or data category in the rules of COBOL refers to the category
     /// unless class is specifically indicated" — makes that the CATEGORY, the reading <see cref="ItemCategory"/> holds
@@ -1141,14 +1139,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// its type-name — so a strongly-typed group (and a variable-length one, which §2023:13.18.29.4 GR3 excludes from the
     /// alphanumeric group items) was accepted and its character image read as a program-name at run time.
     /// <para>⚠ An operand whose class is not statically decidable (a recovery profile for an entry whose PICTURE was
-    /// already refused) is admitted, exactly as every class screen over the lattice fails open (kb/Work PB960).</para></summary>
+    /// already refused) is admitted, exactly as every class screen over the lattice fails open.</para></summary>
     private string? NameTargetRefusal(Place target) =>
         IntrinsicArgumentRules.ClassOfPlace(target) is null || ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)
             ? null
             : ItemCategory.Face(target);
 
     /// <summary>literal-1 of a CALL or CANCEL target written <c>literal | dataReference</c>: the written literal, or
-    /// the literal a constant-name or symbolic-character spells (ISO §2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1; kb/Work PB780), or
+    /// the literal a constant-name or symbolic-character spells (ISO §2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1), or
     /// <see langword="null"/> when the data reference is identifier-1 or program-prototype-name-1. The alias is asked
     /// FIRST, as every procedure operand asks it (<see cref="ExpressionBinder.FieldOperand"/>), so a word the element
     /// declares as a constant-name is never read as an inherited program-prototype-name of the same spelling.</summary>
@@ -1157,8 +1155,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         : dref is not null ? ProgramNameLiteral.Of(host.Expr, dref)
         : null;
 
-    /// <summary>The program-name <paramref name="literal1"/> forms, through the ONE reader (<see cref="ProgramNameLiteral"/>,
-    /// kb/Work PB130) — §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2 admit an alphanumeric OR national literal whose length is not
+    /// <summary>The program-name <paramref name="literal1"/> forms, through the ONE reader (<see cref="ProgramNameLiteral"/>)
+    /// — §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2 admit an alphanumeric OR national literal whose length is not
     /// zero. Reports the SR violation itself and returns null — a boolean literal, a numeric literal, a figurative
     /// constant and a zero-length name each draw the cited diagnostic instead of a run-time loud.</summary>
     private string? ProgramName(ProgramNameOperand literal1, string verb, string clause, string clause1985)
@@ -1190,7 +1188,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             host.ProgramsInScope is { } scope && scope.TryGetValue(program, out var reached) ? reached : null);
     }
 
-    /// <summary>THE program-prototype-name lookup (kb/Work PB237) — ONE place, because §2023:14.9.4.3 syntax rule 16
+    /// <summary>THE program-prototype-name lookup — ONE place, because §2023:14.9.4.3 syntax rule 16
     /// ("Program-prototype-name-1 shall be specified in a program-specifier in the REPOSITORY paragraph") and
     /// §2023:14.9.5.3 syntax rule 3 ("Program-prototype-name-1 shall be a program prototype specified in the REPOSITORY
     /// paragraph") state the SAME obligation about the same subject, and §2023:8.4.6.8 adds the one further spelling
@@ -1204,13 +1202,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto) return proto;
         string name = word.GetText();
         string nameWritten = WrittenSource.Of(word);
-        if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(name) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name)) return null;   // reported at the specifier (kb/Work PB4936)
+        if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(name) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name)) return null;   // reported at the specifier
         ctx.Edition.Error(DiagnosticCatalog.ProgramPrototypeUndeclared,
             $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.Prototypes.WhyNoPrototype(name)}{alsoNot}");
         return null;
     }
 
-    /// <summary>The signature a Format-2 CALL activates, asked WITHOUT binding the statement (kb/Work PB4934): the statement funnel
+    /// <summary>The signature a Format-2 CALL activates, asked WITHOUT binding the statement: the statement funnel
     /// (<see cref="StatementBinder"/>'s gated-message-tag question) needs it before <see cref="BindCall"/> runs, and a
     /// pure question reports nothing. The same three producers <see cref="BindCall"/> reads into <c>callee</c> -- AS NESTED
     /// literal-1 through the contained-program table (§2023:14.9.4.3 SR15), AS program-prototype-name-1 and a bare
@@ -1245,9 +1243,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// reference-modified, or one of the special registers the rule lists first. A program-prototype-name is a
     /// plain word (§2023:8.4.6.8 — it names a source unit, so it takes no qualification and no subscript), so this is
     /// the SHAPE test that decides whether an operand written like identifier-1 can be read as
-    /// program-prototype-name-1 at all (kb/Work PB237). Used by both reference sites, so CALL and CANCEL cannot
+    /// program-prototype-name-1 at all. Used by both reference sites, so CALL and CANCEL cannot
     /// disagree about what a prototype operand looks like, and by the storage-claim scan, which asks the same shape of a CALL
-    /// without the AS phrase to find its Format-2 spelling (StorageClaimScan, kb/Work PB3227).</summary>
+    /// without the AS phrase to find its Format-2 spelling (StorageClaimScan).</summary>
     internal static Core.CobolWordContext? BarePrototypeWord(Core.DataReferenceContext dref) =>
         dref.cobolWord() is { } w && dref.dataReferenceSuffix().Length == 0 ? w : null;
 
@@ -1260,10 +1258,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             var t = cancelTarget.sendingOperand();   // absent exactly when the target is a literal (the grammar's first alternative)
             if (Literal1Of(cancelTarget.litProgramName1, cancelTarget.litProgramName1 is null ? t.dataReference() : null) is { } lit)
             {
-                // kb/Work PB130: the ONE reader (national + hex admitted per §2023:14.9.5.3 SR2 — the old
-                // rejection also miscited §2023:14.9.5.2 SR1); a bad target reports and the LOOP CONTINUES, so a
-                // statement with one illegal target no longer discards its legal ones. A constant-name is
-                // literal-1 too (§2023:13.10.3 SR2, kb/Work PB780).
+                // The ONE reader (national + hex admitted per §2023:14.9.5.3 SR2); a bad target reports and the LOOP CONTINUES,
+                // so a statement with one illegal target does not discard its legal ones. A constant-name is
+                // literal-1 too (§2023:13.10.3 SR2).
                 if (ProgramName(lit, "CANCEL", "§2023:14.9.5.3 SR2", "§1985:X.5.3.3 SR1") is { } pn)
                 {
                     targets.Add((pn, null));
@@ -1272,7 +1269,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             }
             else if (t.dataReference() is { } dref)
             {
-                // §2023:14.9.5.2's THIRD brace alternative — program-prototype-name-1 (kb/Work PB237). It has no
+                // §2023:14.9.5.2's THIRD brace alternative — program-prototype-name-1. It has no
                 // production of its own because it is spelled exactly like identifier-1, so the discrimination is
                 // semantic and takes the SAME order the CALL twin takes: Probe the data reference first (Probe,
                 // not Resolve — an unresolved Probe reports nothing), and only a word that is NOT a data item is
@@ -1280,7 +1277,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // to be canceled, and §2023:12.3.8.4 GR10 NOTE 1 says which name that is — literal-3 if the specifier
                 // wrote AS, otherwise the prototype name. A prototype cancel is therefore a STATIC-name cancel,
                 // the same bound shape literal-1 produces (GR1 b)); the run-time locate is GR2's. Below the edition that
-                // has program-prototype-names the alternative does not exist (kb/Work PB4509, the CALL twin's spelling
+                // has program-prototype-names the alternative does not exist (the CALL twin's spelling
                 // (b)): the word is identifier-1, and the resolver refuses one that names no data item (§2023:8.4.2.1).
                 if (ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null && BarePrototypeWord(dref) is { } cWord)
                 {
@@ -1298,14 +1295,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         + "identifier-1, literal-1 or program-prototype-name-1");
                     continue;
                 }
-                // ⛔ A TARGET THAT DID NOT RESOLVE IS NEVER DROPPED SILENTLY (kb/Work PB1030): a reported one keeps
+                // ⛔ A TARGET THAT DID NOT RESOLVE IS NEVER DROPPED SILENTLY: a reported one keeps
                 // binding the rest for their diagnostics (the compile fails anyway); a DEFERRED one refuses the
                 // statement, which would otherwise run and skip that target.
                 if (host.Expr.ResolveSending(dref) is var cr && cr.Outcome == RefOutcome.Deferred) return cr.Refusal(ctx.Edition);
                 if (cr.Place is { } p)
                 {
-                    // §2023:14.9.5.3 SR1 (kb/Work PB154): "Identifier-1 shall be defined as an alphanumeric or
-                    // national data item" — the CALL twin's class screen (PB132) that this arm never got:
+                    // §2023:14.9.5.3 SR1: "Identifier-1 shall be defined as an alphanumeric or
+                    // national data item" — the CALL twin's class screen that this arm never got:
                     // CANCEL WS-NUM compiled clean and the digit image resolved to no program, a silent
                     // no-op at both stages. Same rule family, but NOT the same rule — §2023:14.9.4.3 SR1 also
                     // admits program-pointer, so CANCEL carries its own descriptor (and the one category
@@ -1324,7 +1321,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             }
             else
             {
-                // A function-identifier or an inline method invocation is identifier-1 (kb/Work PB5240; the CALL twin's arm):
+                // A function-identifier or an inline method invocation is identifier-1 (the CALL twin's arm):
                 // §2023:14.9.5.3 SR1 asks its category.
                 var computed = host.Move.SendingOperand(t, "CANCEL target");
                 if (OperandTargetRefusal(computed) is { } computedFace)
@@ -1352,7 +1349,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement BindGoback(Core.GobackStatementContext g)
     {
         // §2023:14.9.18.3 SR1, asked BEFORE the program/method fork because the rule has no such qualifier — through
-        // the ONE asker that also serves EXIT's §2023:14.9.14.3 SR2 (kb/Work PB409). The run-time twin, §2023:14.9.18.4
+        // the ONE asker that also serves EXIT's §2023:14.9.14.3 SR2. The run-time twin, §2023:14.9.18.4
         // GR6's "executed within the RANGE of" a global declarative, is LEGAL source and is raised by
         // CallEmitter.EmitGoback as EC-FLOW-GLOBAL-GOBACK; this screen must not try to approximate it.
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Goback)) return BoundRejected.Reported(ctx.Edition);
@@ -1366,21 +1363,21 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // GOBACK RETURNING x ≡ move x into the procedure-division RETURNING item, then return (§2023:14.9.18.4 GR2
             // — the activation result; the grammar already 2002-gates the phrase).
             if (host.Expr.ResolveSending(dref) is var gr && gr.Place is not { } rp)
-                return gr.Refusal(ctx.Edition);   // kb/Work PB1030
+                return gr.Refusal(ctx.Edition);
             source = rp;
         }
-        // ⛔ The RETURNING move is BOUND here (kb/Work PB880) — into the program's procedure-division RETURNING
-        // item, the same item ProgramEmitter hands the activation result from. It used to be built by
-        // CallEmitter.EmitGoback, after every bind-time MOVE screen and storage fact had already run.
+        // ⛔ The RETURNING move is BOUND here — into the program's procedure-division RETURNING
+        // item, the same item ProgramEmitter hands the activation result from. It is built here, before
+        // every bind-time MOVE screen and storage fact runs, not by CallEmitter.EmitGoback.
         BoundMove? returningMove = source is not null && ctx.Data.Linkage.Returning is { } retItem
                                    && ctx.Refs.Places.ResolveItem(retItem) is { } retPlace
             ? host.Move.BindMoveOf(new BoundFieldOperand(source), [retPlace], ImplicitMovePhrase.GobackReturning)
             : null;
         // GOBACK … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.18.2, COBOL-2023, 2023-gated in the pass). The emit passes
         // the decoded status to the OS only in a MAIN program (§2023:14.9.18.4 GR3/GR10 — a called-program status is inert).
-        // ⛔ THE STATUS TRAVELS WITH EVERY SHAPE OF THE STATEMENT (kb/Work PB4335): §2023:14.9.18.2's bracket carries CHOICE
-        // INDICATORS, so RAISING and the status phrase may both be written — and the RAISING arm used to build its node
-        // without p.Status, so `GOBACK RAISING EXCEPTION x WITH ERROR STATUS 3` compiled clean and exited 0 in a main
+        // ⛔ THE STATUS TRAVELS WITH EVERY SHAPE OF THE STATEMENT: §2023:14.9.18.2's bracket carries CHOICE
+        // INDICATORS, so RAISING and the status phrase may both be written — and the RAISING arm builds its node
+        // with p.Status: without it `GOBACK RAISING EXCEPTION x WITH ERROR STATUS 3` would compile clean and exit 0 in a main
         // program (GR3 ignores RAISING there; GR10 still hands the status to the OS).
         // A RETURNING source with no header RETURNING item to move into is the extension's exit status (see
         // ControlFlowBinder.ReturningAsStatus); a written status phrase is the standard's and wins over it.
@@ -1395,13 +1392,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ <b>THE ONE DECODE of every phrase §2023:14.9.18.2's general format gives GOBACK</b>, run BEFORE the
-    /// program/method fork so no arm can be reached without it (kb/Work PB411).
-    /// <para>WHY IT IS A DECODE AND NOT TWO BINDERS. The fork used to hand the whole
-    /// <c>GobackStatementContext</c> to <c>OoBinder.OoBindMethodGoback</c>, which RE-DECIDED which phrases
-    /// exist — and read only <c>dataReference()</c> and <c>raisingPhrase()</c>. The 2023 status phrase was
-    /// therefore discarded in silence on the method arm: §2023:14.9.18.3 SR6/SR7/SR8 never ran there, and neither did
-    /// the COBOL-2023 introduction gate (measured: <c>GOBACK WITH ERROR STATUS ""</c> inside a method compiled
-    /// and ran clean at 2023, and <c>… STATUS 1.5</c> at 2014). That is the two-arm dispatch shape: a phrase is
+    /// program/method fork so no arm can be reached without it.
+    /// <para>WHY IT IS A DECODE AND NOT TWO BINDERS. A fork that hands the whole
+    /// <c>GobackStatementContext</c> to <c>OoBinder.OoBindMethodGoback</c> would RE-DECIDE which phrases
+    /// exist — and read only <c>dataReference()</c> and <c>raisingPhrase()</c>. The 2023 status phrase would
+    /// therefore be discarded in silence on the method arm: §2023:14.9.18.3 SR6/SR7/SR8 would never run there, and neither would
+    /// the COBOL-2023 introduction gate (<c>GOBACK WITH ERROR STATUS ""</c> inside a method would compile
+    /// and run clean at 2023, and <c>… STATUS 1.5</c> at 2014). That is the two-arm dispatch shape: a phrase is
     /// added to the ONE grammar rule and only one consumer learns of it. With the decode here and the method arm
     /// taking <see cref="GobackPhrases"/> instead of the parse node, an arm CANNOT read past a phrase it does
     /// not know about — <c>GobackPhraseDecodeDriftTests</c> holds both halves of that true.</para>
@@ -1409,15 +1406,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// syntax rules carry no "in a main program" qualifier (only General rules 7–10 do), so SR6/SR7/SR8 are owed
     /// by a method's GOBACK exactly as by a program's. RETURNING and RAISING stay parse contexts: what the two
     /// arms DO with them genuinely differs (§2023:14.9.18.4 GR2's activation result vs GR4's method return).</para></summary>
-    /// <remarks>⛔ THE TAIL IS A LIST because §2023:14.9.18.2's bracket carries CHOICE INDICATORS (kb/Work PB407):
+    /// <remarks>⛔ THE TAIL IS A LIST because §2023:14.9.18.2's bracket carries CHOICE INDICATORS:
     /// both phrases may be written, in either order, each once. The grammar says zero-or-more-any-order with a
     /// <c>*</c>; §2023:5.2.6.4's "only once" half is read HERE, through the shared
     /// <see cref="ChoiceIndicators.AtMostOnce"/> — not as a hand-written "if both, error", so the next figure
     /// with choice indicators inherits it.</remarks>
     private GobackPhrases DecodeGobackPhrases(Core.GobackStatementContext g)
     {
-        // ⛔ §2023:14.9.18.2's general format has no RETURNING/GIVING phrase (the grammar's own note; kb/Work PB407), so
-        // writing one is a nonstandard extension (ISO §2023:4.2.10; kb/Work PB1525), named here — the ONE decode both the
+        // ⛔ §2023:14.9.18.2's general format has no RETURNING/GIVING phrase (the grammar's own note), so
+        // writing one is a nonstandard extension (ISO §2023:4.2.10), named here — the ONE decode both the
         // program and the method arm read — and not at either arm.
         if (g.dataReference() is not null) ctx.Edition.Extension(ExtensionIds.GobackReturning, "GOBACK RETURNING");
         return new(g.dataReference(),
@@ -1444,15 +1441,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ THE ONE answer to "may this literal-position operand cross BY VALUE?" — CALL §2023:14.9.4.3 SR23 and
     /// its INVOKE twin §2023:14.9.23.3 SR16 are the same sentence ("If literal-2 or its corresponding formal parameter
     /// is specified with the BY VALUE phrase, literal-2 shall be a numeric literal"), so both screens ask here
-    /// (kb/Work PB1631: INVOKE's copy admitted only NULL and refused BY VALUE ZERO).
+    /// (BY VALUE ZERO is admitted, not only NULL).
     /// <list type="bullet">
     /// <item>A numeric literal.</item>
     /// <item>The figurative ZERO without ALL. It is a numeric literal wherever a literal is restricted to numeric
     /// (§2023:8.3.3.6.3 SR1a, <see cref="ExpressionBinder.IsNumericRestrictedZero"/>). <c>ALL ZERO</c> is not one:
     /// the former <c>zeroWord() is not null</c> test admitted it.</item>
-    /// <item>NULL, which is not literal-2 at all (kb/Work PB1630). §2023:8.4.3.1.2 makes it an IDENTIFIER (Format 8,
+    /// <item>NULL, which is not literal-2 at all. §2023:8.4.3.1.2 makes it an IDENTIFIER (Format 8,
     /// predefined-address; Format 6, predefined-object) of class pointer (§2023:8.4.3.10.1) or object (§2023:8.4.3.7.3
-    /// SR2), carried by the grammar's `predefinedNull` rule (kb/Work PB1427). As identifier-4 it answers to §2023:14.9.4.3 SR22
+    /// SR2), carried by the grammar's `predefinedNull` rule. As identifier-4 it answers to §2023:14.9.4.3 SR22
     /// ("identifier-4 shall be of class numeric, object, or pointer"), which both of its classes satisfy.</item>
     /// </list></summary>
     internal static bool ByValueLiteralAdmitted(Core.LiteralContext lit) =>
@@ -1465,7 +1462,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         ExpressionBinder.IsNumericRestrictedZero(nn.figurativeConstant()) || nn.predefinedNull() is not null;
 
     /// <summary>ISO §2023:14.9.4.3 SR23 — "If literal-2 or its corresponding formal parameter is specified with the
-    /// BY VALUE phrase, literal-2 shall be a numeric literal." Reported BY NAME (kb/Work PB238): the rule was
+    /// BY VALUE phrase, literal-2 shall be a numeric literal." Reported BY NAME: the rule was
     /// previously enforced only as a side effect of the grammar's expression spine, which bottoms out at
     /// <c>numericLiteral | ZERO_ARITH | functionCall | dataReference | ( … )</c> — the right verdict, delivered
     /// as a raw ANTLR "no viable alternative" that names no rule, and unreachable altogether for the rule's
@@ -1493,7 +1490,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// edition in force numbers it: §2023:14.8.3.1, §2014:14.8.2, §2002:14.7.2.</summary>
     private string ReturningGeneral => EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningGeneral);
 
-    /// <summary>The <see cref="Sr23LiteralIsNumeric"/> twin for a literal-alias argument (kb/Work PB1544). A
+    /// <summary>The <see cref="Sr23LiteralIsNumeric"/> twin for a literal-alias argument. A
     /// constant-name is literal-2 by substitution (§2023:13.10.4 GR1) with the SUBSTITUTED literal's class and category
     /// (GR2), so SR23 is a question about that literal and never about the name (§2023:13.10.3 SR2 is the admission — a
     /// constant-name "may be used anywhere that a format specifies a literal of [its] class and category"); a
@@ -1510,14 +1507,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>
     /// ISO §2023:14.9.4.3 SR22 — a BY VALUE operand "shall be of class numeric, object, or pointer": the ONE class screen,
-    /// shared by the EXPLICIT BY VALUE arm and the Format-2 bare argument whose FORMAL is BY VALUE (kb/Work PB132 —
-    /// the two arms each ran half the rule).
+    /// shared by the EXPLICIT BY VALUE arm and the Format-2 bare argument whose FORMAL is BY VALUE (so the
+    /// two arms do not each run half the rule).
     /// </summary>
     /// <remarks>
     /// <para>
     /// ⛔ CLASSIFY THE UNDERLYING REFERENCE, NOT THE WRAPPER — <see cref="ParameterConformance.ValueArgumentClass"/>
-    /// unwraps a bare identifier (BoundNumRef) and an index-name (BoundIndexRef, class index — kb/Work PB132). It is
-    /// the SAME class answer the function-identifier's §2023:8.4.3.2.3 SR10 screen asks (kb/Work PB1418), and every arm
+    /// unwraps a bare identifier (BoundNumRef) and an index-name (BoundIndexRef, class index). It is
+    /// the SAME class answer the function-identifier's §2023:8.4.3.2.3 SR10 screen asks, and every arm
     /// asks it, so no arm classifies by its own reading. The refusal names the class through
     /// <c>IntrinsicArgumentRules.ClassNameOf</c>: a strongly-typed group's class is its type-name (§2023:8.5.2.1).
     /// </para>
@@ -1544,11 +1541,11 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.CallByValueOperandClass, $"{rule}. --permissive accepts it as an extension");
     }
 
-    /// <summary>An unresolved CALL operand (kb/Work PB132): a SCREEN SECTION name draws the CITED §2023:14.9.4.3
+    /// <summary>An unresolved CALL operand: a SCREEN SECTION name draws the CITED §2023:14.9.4.3
     /// SR3/SR7 rejection at bind time — the R32 posture distinguishes "declared in an unsupported section"
-    /// from "not defined", and the old BoundUnsupported staged the answer to run time (the PB88 wrong-stage
+    /// from "not defined", and BoundUnsupported would stage the answer to run time (a wrong-stage
     /// shape). Everything else keeps the staged-loud posture.</summary>
-    /// <param name="answer">The SENDING resolver's closed answer (kb/Work PB1030); absent for a receiving operand,
+    /// <param name="answer">The SENDING resolver's closed answer; absent for a receiving operand,
     /// whose chokepoint (<see cref="ExpressionBinder.ResolveReceiving"/>) reports every null it returns.</param>
     private BoundStatement OperandUnresolved(Core.DataReferenceContext dref, string role, RefResolution? answer = null)
     {
@@ -1563,7 +1560,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         return answer?.Refusal(ctx.Edition) ?? BoundRejected.Reported(ctx.Edition);
     }
 
-    /// <summary>The CALL operand chokepoint (kb/Work PB132) — ISO §2023:14.9.4.3 SR3/SR6/SR8/SR10/SR11/SR12/SR18
+    /// <summary>The CALL operand chokepoint — ISO §2023:14.9.4.3 SR3/SR6/SR8/SR10/SR11/SR12/SR18
     /// over the RESOLVED mode (after GR5's transitivity or GR9's formal derivation), for every Place-carrying
     /// USING argument and the RETURNING item, so both arms of every dispatch meet the same law.</summary>
     /// <param name="written">The operand's reference as written — the storage-section screen's object-property
@@ -1576,15 +1573,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         string role = isReturning ? "RETURNING item" : "USING argument";
 
         // SR3 sentence 1 / SR7 — "a data item defined in the file, working-storage, local-storage, or linkage
-        // section" (kb/Work PB1137: a report's PAGE-COUNTER crossed BY REFERENCE and was a RETURNING item). SR3
+        // section" (a report's PAGE-COUNTER crossing BY REFERENCE is refused as a RETURNING item). SR3
         // governs identifier-2, which is every USING operand of Format 1 and the BY REFERENCE operand of Format 2
         // (Format 2's BY CONTENT / BY VALUE operand is identifier-4, which no section rule names); SR7 governs the
         // RETURNING item of both formats. The ONE screen (ParameterConformance) INVOKE's SR9/SR11 ask too.
         // At COBOL-85 the SAME requirement is the edition's own §1985:X.5.2.3 SR3, which names EVERY operand of the
         // USING phrase and admits no address-identifier (the 1985 CALL has no 2002+ Format 2, so formatTwo is
         // false and every operand was always screened): the '85
-        // DEBUG-ITEM register is refused under that rule, not under a 2023 rule about a register that edition lacks
-        // (kb/Work PB4901).
+        // DEBUG-ITEM register is refused under that rule, not under a 2023 rule about a register that edition lacks.
         if (ctx.Edition.Edition.Year < 2002)
             host.Params.ScreenSection(p, written, DiagnosticCatalog.CallOperandSection, $"CALL {role}",
                 StorageSectionRule.CallUsing(ctx.Edition.Edition), addressAdmitted: false);
@@ -1593,7 +1589,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 isReturning ? StorageSectionRule.CallReturning(ctx.Edition.Edition) : StorageSectionRule.CallUsing(ctx.Edition.Edition),
                 addressAdmitted: !isReturning);
 
-        // ⛔ THE ANY LENGTH SCREEN IS EXACTLY AS WIDE AS THE TWO RULES THAT STATE IT (kb/Work PB240):
+        // ⛔ THE ANY LENGTH SCREEN IS EXACTLY AS WIDE AS THE TWO RULES THAT STATE IT:
         //   SR11 (FORMAT 1) — "Identifier-2 and identifier-3 shall not be described with the ANY LENGTH clause":
         //        every USING operand in every mode, and the RETURNING item.
         //   SR18 (FORMAT 2) — "Identifier-4 shall not be described with the ANY LENGTH clause": identifier-4 is
@@ -1603,14 +1599,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // operand against an ANY LENGTH formal/returning item — §2023:14.8.2.3.2 rule e) ("If the argument is
         // described with the ANY LENGTH clause, the corresponding formal parameter shall be described with the
         // ANY LENGTH clause") and §2023:14.8.3.3 rule 4 (the receiving returning item likewise) — and the
-        // run-time relation the conformance loop below asks (ArgumentConformance / ReturningConformance, kb/Work PB3101) states exactly those. The screen
-        // used to fire for EVERY Format-2 operand, refusing a contained program that forwards its own ANY
+        // run-time relation the conformance loop below asks (ArgumentConformance / ReturningConformance) states exactly those. The screen
+        // does not fire for EVERY Format-2 operand, which would refuse a contained program that forwards its own ANY
         // LENGTH formal `CALL "C" AS NESTED USING BY REFERENCE L` to another ANY LENGTH formal — legal source
         // (§2023:13.18.2.3 SR2/SR3 make such a formal exist only in a contained program, function or method).
         // The split by format is 2014's (§2014:14.9.4.2 SR11 / SR18). COBOL-2002 states ONE rule under ALL FORMATS —
         // "Identifier-2, identifier-3, and identifier-4 shall not be described with the ANY LENGTH clause"
         // (§2002:14.8.4.2 SR10) — so there every USING operand and the RETURNING item of every format is screened
-        // (kb/Work PB5611; DialectBehavior.CallAnyLengthOperandRuleByFormat).
+        // (DialectBehavior.CallAnyLengthOperandRuleByFormat).
         bool byFormat = DialectBehaviors.IsActive(DialectBehavior.CallAnyLengthOperandRuleByFormat, ctx.Edition.DialectLevel);
         bool anyLengthBanned = !byFormat || !formatTwo || (!isReturning && mode is CobolPassMode.Content or CobolPassMode.Value);
         if (item.IsAnyLength && anyLengthBanned)
@@ -1641,7 +1637,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
         // SR12 (Format 1, any mode): no variable-length group (§2023:8.5.1.12.1) — the ONE predicate.
         // ⛔ THE `!isReturning && !formatTwo` GATE IS SPEC-CORRECT ON BOTH CONJUNCTS. DO NOT "FIX" IT, and do
-        // not clone this screen at INVOKE (kb/Work PB177 arm C — the derivation reversed the finding that
+        // not clone this screen at INVOKE (arm C of the derivation reversed the finding that
         // proposed exactly that). In the PRINTED standard SR12 sits under the **FORMAT 1** heading, which opens
         // at SR10 and closes at SR13's `FORMAT 2`, and its sentence names **identifier-2** only — never
         // identifier-3, the RETURNING item of SR7/SR9. Format 2's own law is SR25: "The rules for conformance
@@ -1651,7 +1647,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // description is not statically visible. §2023:14.9.23.3 SR1–SR17 (INVOKE) contains no such prohibition at
         // all; an SR12 clone there would REJECT LEGAL SOURCE. The compatibility relation itself now EXISTS —
         // the §2023:8.5.1.12 walk ActivationClauses.VariableLengthViolation asks at all three Format-2 / INVOKE
-        // boundaries, with the crossing carried by CobolVarGroup (kb/Work PB204, PB3101) — so this gate stays
+        // boundaries, with the crossing carried by CobolVarGroup — so this gate stays
         // exactly as narrow as SR12's own sentence.
         if (!isReturning && !formatTwo && item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
             ctx.Edition.Error(DiagnosticCatalog.CallVariableLengthGroup,

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SPECIAL-NAMES BINDER (WHICH DECLARES INTO THE CONFIGURATION SLICE) AND THE FILE-CONTROL BINDER OWN WHAT THEY BIND, AND THE DATA BINDER KEEPS NO SECOND
-/// DOOR TO IT (kb/Work PB2355, PB2356; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
+/// DOOR TO IT (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
 /// <para><c>SpecialNamesBinder</c> (the SPECIAL-NAMES facts, ISO §2023:12.3.6-§2023:12.3.7) and <c>FileControlBinder</c> (the
 /// FILE-CONTROL entries and the I-O-CONTROL paragraph, §2023:12.4.5-§2023:12.4.6) were partials of <c>DataBinder</c>. Each is now a
 /// class of its own, reached through <c>DataBinder.SpecialNames</c> and <c>DataBinder.FileControl</c>, and the owner's rule
@@ -64,7 +64,7 @@ public sealed class ConfigurationBindersBoundaryDriftTests
     }
 
     /// <summary>The SPECIAL-NAMES binder DECLARES into the unit's <see cref="ConfigurationSlice"/> and holds none of its
-    /// facts (kb/Work PB2296 M5 with PB2355): a member of the same name and parameter types on both would be a second
+    /// facts (docs/rearchitecture/DESIGN-architecture-review.md §8.3): a member of the same name and parameter types on both would be a second
     /// owner of a configuration fact, and a reader could then ask either.</summary>
     [Fact]
     public void TheSpecialNamesBinder_DeclaresNoMemberOf_TheConfigurationSlice()

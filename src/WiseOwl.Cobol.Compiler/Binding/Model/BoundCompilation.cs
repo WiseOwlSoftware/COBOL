@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <see cref="BinderDriver.Bind"/>. The emitter consumes it READ-ONLY — no CodeGen write into the Binding data
 /// model remains (exit criterion #2; the storage-form decision and the file-connector registry-key qualification
 /// both run inside Bind).
-/// <para>⛔ It carries NO parse context (kb/Work PB2398; DESIGN-backend-abstraction §1.1): the conformance pass's parse-tree
+/// <para>⛔ It carries NO parse context (DESIGN-backend-abstraction §1.1): the conformance pass's parse-tree
 /// arm walks the group's parse root on the binder's own <c>GroupBindContext</c>, and the definition each unit was bound from
 /// is on the bind session's <c>SourceMap</c>, so a backend that consumes this record cannot reach the parser.</para>
 /// </summary>
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// each is emitted where its expansion lives. The table itself stays with the binder: every answer the backend
 /// reads of it is written into this record or the nodes it carries.</param>
 /// <param name="InterfaceData">What each interface's data binding hands a backend (its prototype LINKAGE formals;
-/// <see cref="DataBindResult"/>, kb/Work PB2361) for interface emission.</param>
+/// <see cref="DataBindResult"/>) for interface emission.</param>
 /// <param name="OoAdapters">The §2023:9.3.8.2.3 5a/5c2 covariant-return adapter pairs (returned by
 /// <c>OoConformance.ValidateImplements</c>; the interface emitter renders one explicit implementation per pair).</param>
 /// <param name="Imported">The classes and interfaces the group imported from the external repository (DESIGN-external-repository
@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (<c>ExpansionPlacementPass</c>, DESIGN-external-repository §10.5).</param>
 /// <param name="EntryUnits">The units that publish a host entry and so a repository record (DESIGN-external-repository §7.2),
 /// in <paramref name="Units"/> order: every outermost unit except a prototype whose definition the same group compiles, paired by
-/// the Annex C fold (<c>RepositoryPublication.EntryUnitsOf</c>; kb/Work PB3872).</param>
+/// the Annex C fold (<c>RepositoryPublication.EntryUnitsOf</c>).</param>
 /// <param name="PublishesSignatures">Whether the compilation updates the external repository (<c>--repository-update on</c>,
 /// DESIGN-external-repository §9.1) and bound without an error (a refused group is never emitted): the module states <c>HasSignatures</c>, every skeleton carries its <c>[CobolSkeleton]</c>, and
 /// every published unit carries its record (<see cref="BoundUnit.Record"/>, <see cref="OoClassUnit.Record"/>,
@@ -64,7 +64,7 @@ internal sealed record BoundCompilation(
     /// group with none, a LIBRARY (DESIGN-external-repository §7.2), which every back end builds with no entry point and no
     /// <c>runtimeconfig.json</c>, reached through its host entries (§2023:4.3) and, by a COBOL CALL, through
     /// <c>EnsureRegistered()</c> from the sibling probe. A prototype precedes every other unit (§2023:10.6.2 SR1), so the first
-    /// unit may be a prototype; a PROGRAM prototype (§2023:11.10.2 Format 2, kb/Work PB894) is not a program definition and has
+    /// unit may be a prototype; a PROGRAM prototype (§2023:11.10.2 Format 2) is not a program definition and has
     /// no body (§2023:10.6.2 SR4f), so it is never the main, the same exclusion the registration applies. One answer, read by
     /// every back end for its entry point and its output kind, so the two cannot disagree and two back ends cannot either
     /// (kb/Work PB6834).</summary>

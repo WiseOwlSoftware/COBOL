@@ -160,8 +160,8 @@ public sealed class SidecarColumnLockHostDriftTests
     }
 
     /// <summary>A dead holder's file that SEVERAL testers sweep at the same instant refuses none of them: probes ask for a
-    /// SHARED lock and only a holder holds the exclusive one, so a tester never reads another tester as a holder (kb/Work
-    /// PB2917, the train 1052 review: exclusive probes made the second tester's OPEN '61' for a connector that did not
+    /// SHARED lock and only a holder holds the exclusive one, so a tester never reads another tester as a holder (an
+    /// exclusive probe would make the second tester's OPEN '61' for a connector that does not
     /// exist, §2023:9.1.13.9 GR1). The file is recreated every round, so every round has a dead file to race over.</summary>
     [Fact]
     public void ManyTestersSweepingOneDeadFileNeverRefuseEachOther()
@@ -455,8 +455,8 @@ public sealed class SidecarColumnLockHostDriftTests
         finally { Clean(dir); }
     }
 
-    /// <summary>⛔ AN EXHAUSTED PUBLICATION DOES NOT HIDE A CONFLICT THE HOST CAN SEE (kb/Work PB3632, the lock-file host's twin of
-    /// <c>HandleColumnLockHostDriftTests.APublicationThatEveryTryCollidesInIsRefusedByAHeldColumnTable19Refuses</c>, PB3518): Table 19
+    /// <summary>⛔ AN EXHAUSTED PUBLICATION DOES NOT HIDE A CONFLICT THE HOST CAN SEE (the lock-file host's twin of
+    /// <c>HandleColumnLockHostDriftTests.APublicationThatEveryTryCollidesInIsRefusedByAHeldColumnTable19Refuses</c>): Table 19
     /// (§2023:14.9.27.4) prints <i>Unsuccessful open</i> for a SHARING WITH ALL OTHER I-O request beside a READ ONLY INPUT connector,
     /// and §2023:9.1.13.9 GR1 makes that '61'. When every try of the request's own publication loses its race
     /// (<see cref="SidecarLockFiles.RaceInjector"/>) the request cannot be held, but the file the other holder published is
@@ -521,7 +521,7 @@ public sealed class SidecarColumnLockHostDriftTests
 
     /// <summary>The host of a process is chosen once, from facts of the process: Linux open-file-description locks
     /// where <c>OfdRegionLocks</c> carries them, the byte ranges of <c>HandleColumnLockHost</c> on Windows (mandatory
-    /// share modes carry most of the table, the ranges the rest, kb/Work PB3482), and the lock files everywhere else.</summary>
+    /// share modes carry most of the table, the ranges the rest), and the lock files everywhere else.</summary>
     [Fact]
     public void TheHostOfTheProcessIsChosenFromTheProcessShape()
     {

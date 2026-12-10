@@ -13,17 +13,17 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <c>jobs:</c> anchor of its own.
 /// </summary>
 /// <remarks>
-/// Before PB3819 ten classes split the one workflow their own ways: over the whole file (the <c>on:</c> triggers read as
-/// jobs), with a step list read at one fixed depth, with a banner attributed to the job above it, with comments kept or dropped inside a step, with a different set
-/// of characters in a job id. A workflow edit one reader tolerated another misread, and a drift test then passed
-/// vacuously or went red on a legal change. The reader's own arms are held on a fixture workflow below; the sweep holds
+/// Without one reader, each class splits the one workflow its own way: over the whole file (the <c>on:</c> triggers read
+/// as jobs), with a step list read at one fixed depth, with a banner attributed to the job above it, with comments kept
+/// or dropped inside a step, with a different set of characters in a job id. A workflow edit one reader tolerates
+/// another misreads, and a drift test then passes vacuously or goes red on a legal change. The reader's own arms are held on a fixture workflow below; the sweep holds
 /// every other test file off the shape.
 /// </remarks>
 [Trait("Sweep", "tree")]
 public sealed class CiWorkflowDriftTests
 {
     /// <summary>The test sources the sweep reads: every C# file under <c>tests/</c> but the reader and this class (the
-    /// rule's owners, which name the patterns to forbid; kb/Work PB3531).</summary>
+    /// rule's owners, which name the patterns to forbid).</summary>
     private static readonly TreeScope TestSources = new(Under: ["tests/"],
         Except: ["tests/_shared/CiWorkflow.cs", "tests/WiseOwl.Cobol.Tests.RepoDrift/CiWorkflowDriftTests.cs"],
         Kinds: [".cs"]);

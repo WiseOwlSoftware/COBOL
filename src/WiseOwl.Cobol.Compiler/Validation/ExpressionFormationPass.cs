@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// The EXPRESSION FORMATION pass — ISO §2023:8.8.1.2 Table 3 and §2023:8.8.2 Table 4, the two tables that state which
 /// ordered pairs of adjacent symbols an expression may contain — and the formation ORDER of an expression's
 /// operand, the identifier (§2023:8.4.2.3.2: qualifiers, then subscripts; §2023:8.4.3.1.2 Format 3: then the reference
-/// modifier; kb/Work PB1455). A SIBLING to <see cref="VersionConformancePass"/> and <c>FlagConformancePass</c>, run
+/// modifier). A SIBLING to <see cref="VersionConformancePass"/> and <c>FlagConformancePass</c>, run
 /// right after them in <c>BinderDriver</c>.
 ///
 /// <para><b>Why a separate pass.</b> This is an orthogonal axis to both existing passes, on the
@@ -44,8 +44,8 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     private IDiagnosticSink Sink { get; } = sink;
 
     /// <summary>The screen of §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4 invalid symbol pairs, for the fused post-bind walk of every text of the
-    /// group (<see cref="GroupBindContext.Texts"/>: the written tree and the text of each expansion of a skeleton read from the repository,
-    /// kb/Work PB4483, PB6816).</summary>
+    /// group (<see cref="GroupBindContext.Texts"/>: the written tree and the text of each expansion of a skeleton read from the repository).
+    /// </summary>
     internal static ExpressionFormationPass For(EditionContext edition) => new(edition, edition.Edition);
 
     public void Register(FusedRuleWalk.RuleSetBuilder rules)
@@ -67,9 +67,9 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         return true;
     }
 
-    /// <summary>§2023:8.8.2 Table 4, row "B-NOT" × column "B-NOT" = '—'. The grammar comment above
-    /// <c>booleanExpression</c> used to assert that "the tiers enforce the formation rules 1–3 + Table 4 adjacency
-    /// STRUCTURALLY"; that was true of every cell but this one, and a green-looking claim held the gap open.</summary>
+    /// <summary>§2023:8.8.2 Table 4, row "B-NOT" × column "B-NOT" = '—'. The tiers of
+    /// <c>booleanExpression</c> enforce the formation rules 1–3 + Table 4 adjacency
+    /// STRUCTURALLY in every cell but this one, which this pass asks.</summary>
     private bool OnBooleanFactor(CobolParserCore.BooleanFactorContext ctx)
     {
         if (ArithmeticFormationRules.StackedNot(ctx) is { } not)
@@ -81,7 +81,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     }
 
     /// <summary>§2023:8.8.2 Table 4, row "B-SHIFT-L … B-SHIFT-RC": only "Identifier or literal" is permissible next —
-    /// rule 5's integer operand (kb/Work PB1370 / PB1413).</summary>
+    /// rule 5's integer operand.</summary>
     private bool OnBooleanShiftSuffix(CobolParserCore.BooleanShiftSuffixContext ctx)
     {
         if (ArithmeticFormationRules.ShiftCountNotSoleOperand(ctx) is { } count)
@@ -97,7 +97,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     /// reference modifier follows the whole identifier (§2023:8.4.3.1.2 Format 3 `identifier-1 reference-modifier-1`). The
     /// grammar's <c>dataReferenceSuffix*</c> loop and <c>qualification</c>'s own <c>(subscriptPart | refModPart)*</c>
     /// tail admit them in any order, and every binder that reads a reference flattens the suffixes, so
-    /// `E (1) OF T` used to resolve as if written `E OF T (1)` — silently, at every edition. Refused HERE, once per
+    /// `E (1) OF T` would resolve as if written `E OF T (1)` — silently, at every edition. So it is refused HERE, once per
     /// parse tree, for the reason this pass exists: a check at each consumer of <c>dataReference</c> would be a
     /// hand-maintained list of some thirty sites. No edition prints the interleaving, so there is no permissive arm.
     /// Nested references (a subscript's own identifier, a reference modifier's expression) are reached by the walk.</summary>

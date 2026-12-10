@@ -40,7 +40,7 @@ public sealed class ClassConditionDifferentialTests
     // asserting a RUN-TIME answer to a question §2023:8.8.4.4.3 SR4 forbids asking). SR4: "ALPHABETIC,
     // ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall not be specified if the category of the data
     // item referenced by identifier-1 is boolean, numeric, or numeric-edited" — three categories, of which only
-    // BOOLEAN was screened until kb/Work PB571. The former legacy engine is a regression NET, never authority
+    // BOOLEAN is screened by the former legacy engine, a regression NET, never authority
     // (CLAUDE.md rule 1), and the case now lives where a rejection belongs:
     // conformance-suite/cases/8.8.4.4-Simple-class-condition/pb571-class-alphabetic-on-numeric (COBOL0844, every edition).
     // The admission side — the same operand with an ALPHABET-NAME, which SR4 does NOT name — is

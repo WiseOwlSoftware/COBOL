@@ -11,8 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
-/// ⛔ THE CONFIGURATION SLICE of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296
-/// M5): everything ISO §2023:12.3 ("The configuration section specifies aspects of the data processing system that are
+/// ⛔ THE CONFIGURATION SLICE of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): everything ISO §2023:12.3 ("The configuration section specifies aspects of the data processing system that are
 /// dependent on the specific system", §2023:12.3.1) and the OPTIONS paragraph (§2023:11.9) establish for the unit — SPECIAL-NAMES
 /// (decimal point, currency signs, the configuration-section names, mnemonic-names), the OBJECT-COMPUTER collating
 /// sequences and classification, DEBUGGING MODE, the REPOSITORY specifiers, and the OPTIONS model.
@@ -20,7 +19,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// program, function, class definition or interface binds its own section (<c>Own</c>), a contained program takes its
 /// container's slice (<c>Contained</c>; §2023:12.3.3 SR1, §2023:12.3.4 GR1), an OBJECT or FACTORY half takes its class definition's
 /// (<c>ClassHalf</c>; §2023:12.3.3 SR3) — and the unit's own CONFIGURATION SECTION and OPTIONS paragraph then overlay it in
-/// <c>DataBinder.BindDeclarations</c> (the section's state is bound by <c>SpecialNamesBinder</c>, kb/Work PB2355). The slice is read by the data phases, the procedure binders and code generation through
+/// <c>DataBinder.BindDeclarations</c> (the section's state is bound by <c>SpecialNamesBinder</c>). The slice is read by the data phases, the procedure binders and code generation through
 /// <see cref="DataBindState.Configuration"/>; a method reads its half's (§2023:12.3.3 SR2).</para>
 /// </summary>
 public sealed class ConfigurationSlice
@@ -43,11 +42,10 @@ public sealed class ConfigurationSlice
     /// FACTORY and INTERFACE definitions) outside the synthetic program unit <c>DataBinder.BindDeclarations</c> walks;
     /// null for a program unit, whose paragraph is in its identification division. Written by <see cref="ConfigurationStep"/>
     /// only; bound at the ONE point every source element's OPTIONS paragraph binds, after the element's constant entries are
-    /// declared (kb/Work PB780: the INITIALIZE clause's literal-1 may be a constant-name, §2023:13.10.3 SR2).</summary>
+    /// declared (the INITIALIZE clause's literal-1 may be a constant-name, §2023:13.10.3 SR2).</summary>
     internal Core.OptionsParagraphContext? OptionsParagraph { get; set; }
 
-    /// <summary>The OBJECT-COMPUTER <c>CHARACTER CLASSIFICATION</c> clause (ISO §2023:12.3.6.2; §2023:12.3.6.4 GR5–GR8; kb/Work PB64
-    /// T5), or null when none is specified and no containing unit specifies one (GR6 — the coded character set's
+    /// <summary>The OBJECT-COMPUTER <c>CHARACTER CLASSIFICATION</c> clause (ISO §2023:12.3.6.2; §2023:12.3.6.4 GR5–GR8), or null when none is specified and no containing unit specifies one (GR6 — the coded character set's
     /// classification). Inherited per §2023:12.3.6.4 GR1; consumed by the emitter (resolved at each activation —
     /// <c>__CLASSIFY</c>), by UPPER-CASE / LOWER-CASE without a LOCALE phrase (§2023:15.97.4 RV3 / §2023:15.57.4 RV3) and by the
     /// ALPHABETIC class tests (§2023:8.8.4.4.4 GR3).</summary>
@@ -84,7 +82,7 @@ public sealed class ConfigurationSlice
     /// r20 / §2023:8.1.3.2 GR3 make the letter cases equivalent) → the currency STRING it stands for (GR13) AND the CLASS
     /// of the literal-7 that gave it (<see cref="CurrencyDefinition"/>; §2023:12.3.7.3 SR28 confines an alphanumeric
     /// literal-7's symbol to usage-display numeric-edited items and a national one's to usage-national ones, and a set
-    /// of symbol → string alone cannot ask it — kb/Work PB1089). A bare
+    /// of symbol → string alone cannot ask it). A bare
     /// <c>CURRENCY SIGN IS literal-7</c> makes literal-7 both string and symbol (r22, one character); the 2002+
     /// <c>WITH PICTURE SYMBOL literal-8</c> form names the one-character symbol (r26/r27) for a string "of any
     /// length" (r23). r25 IMPLIES <c>CURRENCY SIGN '$' PICTURE SYMBOL '$'</c> unless a clause specifies '$' as
@@ -92,10 +90,10 @@ public sealed class ConfigurationSlice
     /// r21: two clauses may not bind equivalent symbols to different strings. Completed by
     /// <see cref="FinalizeCurrencySigns"/> at the end of the SPECIAL-NAMES walk; a contained program inherits the
     /// container's set whole (<c>ConfigurationStep.Produce</c>, §2023:12.3.4 GR1).
-    /// ⛔ THIS REPLACED A SCALAR PAIR (kb/Work PB60 / AR-15.68.3-3): <c>CurrencyPicSymbol</c>/<c>CurrencyString</c>
-    /// held ONE symbol and ONE string per unit — a second clause silently overwrote the first, the implied '$'
-    /// died the moment any clause bound another symbol (a legal <c>PIC $$,$$9.99</c> under <c>CURRENCY SIGN "#"</c>
-    /// was COBOL0808), and a multi-character string was refused outright (COBOL0896, "not yet supported" —
+    /// ⛔ THIS IS NOT A SCALAR PAIR (AR-15.68.3-3): <c>CurrencyPicSymbol</c>/<c>CurrencyString</c>
+    /// would hold ONE symbol and ONE string per unit — a second clause would silently overwrite the first, the implied '$'
+    /// would die the moment any clause bound another symbol (a legal <c>PIC $$,$$9.99</c> under <c>CURRENCY SIGN "#"</c>
+    /// would be COBOL0808), and a multi-character string would be refused outright (COBOL0896, "not yet supported" —
     /// deferral debt). Every PICTURE consumer now asks this set which symbol a mask uses (<c>PictureAnalyzer</c>
     /// records it on <c>PicInfo.CurrencyString</c> after canonicalizing the mask's symbol to '$'), and NUMVAL-C's
     /// §2023:15.68.3 AR3 default is <see cref="SoleCurrencyString"/>.
@@ -135,7 +133,7 @@ public sealed class ConfigurationSlice
     /// <summary>After the SPECIAL-NAMES walk, '$' → "$" joins the set unless a clause specified '$' as literal-7 or literal-8.
     /// From COBOL-2014 it joins as r25's implied clause, whose alphanumeric literal-7 SR28 asks of every use
     /// (<see cref="CurrencyDefinition.ImpliedDollar"/>); at COBOL-2002 no such clause exists and it joins as the default currency
-    /// sign, with no literal-7 for SR24 to ask (<see cref="CurrencyDefinition.DefaultDollar"/>; kb/Work PB5614). The edge is the register's
+    /// sign, with no literal-7 for SR24 to ask (<see cref="CurrencyDefinition.DefaultDollar"/>). The edge is the register's
     /// (<see cref="DialectBehavior.ImpliedDollarCurrencyClause"/>). Idempotent (a re-walk cannot double it).</summary>
     internal void FinalizeCurrencySigns(int dialectLevel)
     {
@@ -166,7 +164,7 @@ public sealed class ConfigurationSlice
     internal bool RepositoryAllIntrinsic { get; set; }
 
     /// <summary>The configuration facts a backend reads (<see cref="ConfigurationFacts"/>), copied from this slice when the unit's
-    /// <see cref="DataBindResult"/> is made (<c>DataBinder.Result</c>; kb/Work PB2361): the OPTIONS model, the CHARACTER
+    /// <see cref="DataBindResult"/> is made (<c>DataBinder.Result</c>): the OPTIONS model, the CHARACTER
     /// CLASSIFICATION, the two PROGRAM COLLATING SEQUENCEs, DECIMAL-POINT IS COMMA and the program-specifiers' externalized
     /// names, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
     /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>

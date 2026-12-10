@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE ANSWER TO AN IMPLEMENTOR SETTING THE RUNTIME CANNOT READ (kb/Work PB5918, after PB5839's clock pin): an
+/// ⛔ THE ONE ANSWER TO AN IMPLEMENTOR SETTING THE RUNTIME CANNOT READ (as for the clock pin): an
 /// environment variable a run unit reads (<see cref="RuntimeConfig"/> lists every one) that is SET to a value outside its
 /// vocabulary STOPS THE RUN with <see cref="Unreadable"/>, naming the variable, its value and what it accepts. An input the
 /// runtime cannot resolve is a fault, never a "safe" default: a mistyped setting that silently kept the default ran a test or

@@ -13,16 +13,16 @@ namespace WiseOwl.Cobol.Editions;
 public readonly record struct ExceptionNameViolation(DiagnosticDescriptor Descriptor, string Message);
 
 /// <summary>
-/// ⛔ THE ONE HOME OF "IS THIS WRITTEN WORD AN EXCEPTION-NAME THE TARGETED EDITION HAS" (kb/Work PB2740, R05). ISO
+/// ⛔ THE ONE HOME OF "IS THIS WRITTEN WORD AN EXCEPTION-NAME THE TARGETED EDITION HAS". ISO
 /// §2023:7.3.25.3 SR2 — "Exception-name-1 shall be one of the exception names listed in 14.6.13.1, Exception conditions" —
 /// is a SYNTAX rule of the <c>&gt;&gt;TURN</c> directive, and §2023:7.2.1 requires a compiler directive to be "syntactically
 /// correct in the initial source text and library text", the false path of a <c>&gt;&gt;IF</c> included. Two channels
 /// therefore have to ask the same question and print the same answer: the directive stage
 /// (<c>TurnDirectiveProcessor.ParseTurn</c>, which a COMPILED line and an OMITTED-branch line both reach) and the
 /// binder's written-name funnel (<c>EcNameResolution.TryResolve</c>: USE, RAISE, RAISING, the PERFORM WHEN list). The
-/// rule used to live only in the binder, which reads compiled events alone, so
-/// <c>&gt;&gt;IF 1 = 0 / &gt;&gt;TURN EC-NOSUCH CHECKING ON / &gt;&gt;END-IF</c> compiled clean while the same directive
-/// outside the <c>&gt;&gt;IF</c> was COBOL0711.
+/// rule does not live only in the binder, which reads compiled events alone: then
+/// <c>&gt;&gt;IF 1 = 0 / &gt;&gt;TURN EC-NOSUCH CHECKING ON / &gt;&gt;END-IF</c> would compile clean while the same directive
+/// outside the <c>&gt;&gt;IF</c> is COBOL0711.
 /// <para>The rule lives BELOW both channels (the front end cannot reference the binder), in the assembly that owns the
 /// diagnostic catalog, so the next written-name site calls it and cannot write a third copy. What stays in the binder
 /// is the part that is not syntax: the level test of the RAISE contexts, the declined-module postures and the

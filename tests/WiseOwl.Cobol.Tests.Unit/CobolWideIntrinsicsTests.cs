@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE EXACT INTRINSIC FAMILY ON THE EXACT WIDE INTERMEDIATE (kb/Work PB3953; docs/CONFORMANCE.md DOC-A.1-123): the
+/// ⛔ THE EXACT INTRINSIC FAMILY ON THE EXACT WIDE INTERMEDIATE (docs/CONFORMANCE.md DOC-A.1-123): the
 /// <c>CobolIntrinsics.*Wide</c> bodies, the <see cref="CobolWide"/> primitives they stand on, and the temporary DISPLAY shows
 /// (<see cref="FunctionValueField.OfWide"/>). Every expected value is computed by <see cref="BigInteger"/>, an independent
 /// arbitrary-precision oracle the runtime deliberately does not use (DESIGN §1.2 invariant 2), from the function's returned-value
@@ -19,7 +19,7 @@ public sealed class CobolWideIntrinsicsTests
 {
     private static readonly BigInteger Big18 = BigInteger.Pow(10, 18) - 1;
 
-    /// <summary>The 39-digit product the PB3953 probe used: (10^18 − 1)² × 999.</summary>
+    /// <summary>The 39-digit product the probe used: (10^18 − 1)² × 999.</summary>
     private static readonly BigInteger Product39 = Big18 * Big18 * 999;
 
     private static CobolWide W(BigInteger v)
@@ -129,7 +129,7 @@ public sealed class CobolWideIntrinsicsTests
         Assert.Equal(FunctionValueField.OfValue(CobolDec.From(12345, 2)).DeviceText(false), FunctionValueField.OfWide(CobolWide.From(12345), 2).DeviceText(false));
     }
 
-    /// <summary>kb/Work PB3953 review R1-1: a wide temporary against a NON-wide one of up to 39 exact digits is ordered by the exact
+    /// <summary>a wide temporary against a NON-wide one of up to 39 exact digits is ordered by the exact
     /// values. <c>a</c> = 170141183460469231731687303715884105000 fits Int128 (an exact SDIDI temporary, off the 34-digit grid);
     /// <c>a + 1000</c> is past it, and its 34-digit round-to-odd image (…884100000 + 1 ulp at most) lies BELOW <c>a</c>, so an image
     /// order picks the smaller value as MAX. Expected values: §2023:15.59.4 RV1 / §2023:15.63.4 RV1 select the greatest / least value, §2023:15.61.4

@@ -8,11 +8,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A REPOSITORY PROTOTYPE IS RESOLVED BY ONE SEARCH OF THE COMPILATION GROUP, RUN AS OF THE REFERENCING ELEMENT'S
-/// POSITION (kb/Work PB989; ISO §2023:12.3.8.4 GR10 / GR11). "Specified previously in the same compilation group" is a
+/// POSITION (ISO §2023:12.3.8.4 GR10 / GR11). "Specified previously in the same compilation group" is a
 /// POSITION rule: a definition counts for a) only when it starts before the source element whose REPOSITORY names it.
-/// The binder used to build two order-blind tables once for the whole group (<c>BuildProgramDetailsTable</c>, keyed by
-/// externalized name; <c>BuildUserFunctionTable</c>, keyed by WORD), so a definition that followed its caller supplied
-/// the details a), and a function prototype was replaced by a definition that merely shared its word. The rule now
+/// The binder builds no order-blind table once for the whole group (keyed by
+/// externalized name, or by WORD): such a table lets a definition that follows its caller supply
+/// the details a), and replaces a function prototype by a definition that merely shares its word. The rule
 /// lives in <c>GroupRepositoryProvider.Find</c>; this pins that no second reading of it, and no order-blind table, comes back.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -26,7 +26,7 @@ public sealed class GroupRepositoryOrderDriftTests
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
 
     /// <summary>The order-blind builders are deleted and nothing names them: not as a call, not as a doc reference that
-    /// would send the next reader looking for a table that no longer exists.</summary>
+    /// would send the next reader looking for a table that does not exist.</summary>
     [Fact]
     public void TheOrderBlindGroupTables_AreGone()
     {
@@ -69,7 +69,7 @@ public sealed class GroupRepositoryOrderDriftTests
 
     /// <summary>The search itself is ONE function with the rule's own order — a definition strictly BEFORE the position
     /// first (a), then the prototype definition (b) — and both twins (program and function) call it, as does the word
-    /// search D-R3 steps 2 and 3 read (kb/Work PB2103: the resolver applies D-R3 once, over every provider).</summary>
+    /// search D-R3 steps 2 and 3 read (the resolver applies D-R3 once, over every provider).</summary>
     [Fact]
     public void BothTwins_SearchThroughTheOneFind()
     {

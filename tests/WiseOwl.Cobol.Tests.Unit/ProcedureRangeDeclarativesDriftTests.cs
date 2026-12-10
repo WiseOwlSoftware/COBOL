@@ -11,17 +11,17 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB433 — <b>the SECTION travels with a resolved procedure-name, and §2023:14.9.28.3 SR11 is asked of it.</b>
+/// <b>The SECTION travels with a resolved procedure-name, and §2023:14.9.28.3 SR11 is asked of it.</b>
 /// "When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the
 /// declaratives portion of the procedure division, both shall be procedure-names in the same declarative
 /// section" (ISO §2023:14.9.28.3 SR11).
 ///
-/// <para><b>What the missing structure cost.</b> The resolver returned a naked pc pair, so by the time the range
-/// existed nothing could say which section either end came from and the rule was implemented NOWHERE. The loud
-/// half — one end declarative, one not — compiled clean at every <c>--std</c> and then ran the positional range
-/// forward out of the declarative section into whatever physically followed, including the PERFORM itself, until
-/// the CLR killed the run unit with a stack overflow. The quiet half — both ends declarative, in DIFFERENT
-/// declarative sections — ran and printed a wrong answer, spanning two USE procedures with different dispatch.</para>
+/// <para><b>What a missing structure would cost.</b> A resolver that returned a naked pc pair could not say which
+/// section either end came from, and the rule would be implemented NOWHERE. The loud half — one end declarative,
+/// one not — would compile clean at every <c>--std</c> and then run the positional range forward out of the
+/// declarative section into whatever physically followed, including the PERFORM itself, until the CLR killed the run
+/// unit with a stack overflow. The quiet half — both ends declarative, in DIFFERENT declarative sections — would run
+/// and print a wrong answer, spanning two USE procedures with different dispatch.</para>
 ///
 /// <para>These pins hold BOTH halves against one predicate and hold the structure that makes the next rule about
 /// a procedure's section (GO TO's, ALTER's, the SORT/MERGE procedure phrases, §2023:14.9.49.3 SR3/SR4) a predicate
@@ -51,7 +51,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
 
     /// <summary>No rule asks "is this procedure declarative?" by comparing its pc against the entry pc. That
     /// arithmetic is a re-derivation of a fact the collection already recorded (ISO §2023:14.3 makes the declaratives
-    /// portion a set of SECTIONS), and it was the shape RESUME AT's §2023:14.9.33.3 SR3 check carried before PB433.</summary>
+    /// portion a set of SECTIONS), and it is the shape RESUME AT's §2023:14.9.33.3 SR3 check must not carry.</summary>
     [Fact]
     public void NoBinderSite_ReDerivesDeclarativeFromPcArithmetic()
     {

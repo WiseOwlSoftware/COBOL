@@ -71,7 +71,7 @@ public sealed class CobolEditStoredSignTests
 
     // §2023:13.18.40.5 GR6: a PICTURE EDITING character-1 used as a simple insertion symbol EMBEDDED in a floating
     // string is part of the string, so the landed sign can sit on it (PIC --T--9 holding -555 is "  -555"). The
-    // de-edit reads that sign too (PB4514 review round 1, R1-1); the round trip pins Format against DeEdit.
+    // de-edit reads that sign too; the round trip pins Format against DeEdit.
     [Theory]
     [InlineData("--T--9", -555)]
     [InlineData("--T--9", 555)]
@@ -89,7 +89,7 @@ public sealed class CobolEditStoredSignTests
     [InlineData("++T++9", 1555, "-")]
     public void DeEdit_SignLandedOnEmbeddedInsertionCharacter1_RoundTrips(string mask, long value, string literal = ":")
     {
-        // A literal that is itself '-' (PB4514 round 2, R2-1) is the landed sign while no digit of the string
+        // A literal that is itself '-' is the landed sign while no digit of the string
         // precedes it, and the literal once one does (rule 6 a: spaces and the sign before the first nonzero digit).
         CobolEdit.EditRule[] rules = [new CobolEdit.EditRule('T', literal, literal, SimpleInsertion: true, Floating: false)];
         string image = CobolEdit.Format(value, 0, mask, edits: rules);
@@ -120,7 +120,7 @@ public sealed class CobolEditStoredSignTests
         Assert.Equal((Int128)value, CobolEdit.DeEdit(image, mask, edits: rules));
     }
 
-    // The upper bound of the floating-string extent (PB4703 R1-2): a character-1 PAST the string's last symbol,
+    // The upper bound of the floating-string extent: a character-1 PAST the string's last symbol,
     // reached with no digit read because a decimal point ends the string, shows its literal and is not the sign.
     // Without `i < signEnd` the '-' literal of T below would be read as the negative sign of 0.5.
     [Theory]
@@ -140,7 +140,7 @@ public sealed class CobolEditStoredSignTests
 
     // §2023:13.18.40.5 GR6: the extended editing sign control symbols are floating insertion symbols too, and the
     // simple insertion symbol embedded in their string is part of it, so rule 6 a) can land the sign (Table 9)
-    // on it: PIC LLTLL9 EDITING L FOR NEGATIVE IS "-" EDITING T IS ":" holding -555 is "  -555" (PB4703 R1-1).
+    // on it: PIC LLTLL9 EDITING L FOR NEGATIVE IS "-" EDITING T IS ":" holding -555 is "  -555".
     // The de-edit reads it back, as it reads a floating '+' or '-' string's landed sign.
     [Theory]
     [InlineData("-", "+", ":", 555, "  +555")]
@@ -232,7 +232,7 @@ public sealed class CobolEditStoredSignTests
 
     // A literal may BEGIN with a space (SR9 and SR12 limit only kind and width): the landed text " -" is two
     // characters and its leading space is part of the suppressed run before it, so the run is not mistaken for the
-    // blank landing of the other side (PB4703 review R1-1). Both signs, on a string member and on an embedded T.
+    // blank landing of the other side. Both signs, on a string member and on an embedded T.
     [Theory]
     [InlineData("LLL9", " -", "  ", -5, "   -5")]
     [InlineData("LLL9", " -", "  ", 5, "    5")]
@@ -287,8 +287,8 @@ public sealed class CobolEditStoredSignTests
     // character position(s) immediately preceding" the first nonzero digit, and GR14 'es' counts an embedded
     // symbol's whole literal in the size. A floating '+' or '-' landing on an embedded symbol TWO characters wide
     // therefore writes the sign once, at the end of the slot, the slot's other character holding the replacement
-    // space (docs/CONFORMANCE.md, the embedded-landing determination), as the other floating strings do (PB4703
-    // review R1-2). The literal ":-" ends in the sign character: it is the literal once a digit precedes it.
+    // space (docs/CONFORMANCE.md, the embedded-landing determination), as the other floating strings do.
+    // The literal ":-" ends in the sign character: it is the literal once a digit precedes it.
     [Theory]
     [InlineData("--T--9", "::", -555, "   -555")]
     [InlineData("--T--9", "::", 555, "    555")]

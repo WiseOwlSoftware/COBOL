@@ -17,9 +17,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A DECLARED FREE WORD DOES NOT HIDE ITS CONSTRUCT'S DIAGNOSIS. The §2023:8.9 reservation gate
 /// retypes every occurrence of a reservation-gated word the program declares where the edition leaves it free, and the
 /// union grammar spells a later (or a deleted) edition's clause and paragraph with that word at the editions that lack
-/// them, so its named edition refusal can answer. Before PB4958 a declared word turned its clause into an unknown one:
-/// <c>01 TYPEDEF PIC X.</c> made <c>01 T PIC X TYPEDEF.</c> at COBOL-85 COBOL1941 "'TYPEDEF' is not a clause" instead of
-/// the TYPEDEF clause's COBOL0900, and a FACTORY paragraph header a COBOL5506. <c>ReservationGateRewriter</c> now gives a
+/// them, so its named edition refusal can answer. Without that, a declared word turns its clause into an unknown one:
+/// <c>01 TYPEDEF PIC X.</c> makes <c>01 T PIC X TYPEDEF.</c> at COBOL-85 draw COBOL1941 "'TYPEDEF' is not a clause" instead of
+/// the TYPEDEF clause's COBOL0900, and a FACTORY paragraph header a COBOL5506. <c>ReservationGateRewriter</c> gives a
 /// token its keyword back where its user-word reading fails (<c>NameReadingsRefused</c>), so the program that declares
 /// the word draws exactly the diagnoses of the one that does not.
 /// <para>The words are COMPUTED, never listed: every reservation-gated token that opens an alternative of a closed

@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The ISO §2023:15.4 returned-value maximum (Annex A.1 item 93, docs/CONFORMANCE.md row <c>DOC-A.1-93</c>; kb/Work
-/// PB2631): ONE number, <see cref="CobolIntrinsics.ReturnedValueMaximum"/>, asked through ONE guard by every function
+/// The ISO §2023:15.4 returned-value maximum (Annex A.1 item 93, docs/CONFORMANCE.md row <c>DOC-A.1-93</c>):
+/// ONE number, <see cref="CobolIntrinsics.ReturnedValueMaximum"/>, asked through ONE guard by every function
 /// whose returned value can outgrow its arguments. The determination is the carrier's ceiling, so it is the SAME number
 /// as row <c>DOC-A.1-62</c>'s dynamic-length maximum, and the 8,191-position literal maximum is not a returned-value
 /// bound. These run with EC-ARGUMENT-FUNCTION checking off, so a raise surfaces as the documented zero-length value.

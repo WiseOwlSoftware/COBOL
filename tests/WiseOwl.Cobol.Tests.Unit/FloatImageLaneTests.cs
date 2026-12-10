@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE BYTE-LEVEL FLOAT LANE PINS (kb/Work PB164 wave 2). The conformance golden round-trips a float group
+/// ⛔ THE BYTE-LEVEL FLOAT LANE PINS. The conformance golden round-trips a float group
 /// through FormatImageFloat AND ParseImageFloat, so it is SELF-INVERSE: a byte-order, width or reinterpret
 /// error that both lanes share cancels out and the golden stays green (the wave-2 review fleet's finding).
 /// These facts state the bytes THEMSELVES — the IEEE 754 interchange encodings §2023:13.18.60.4 GR14/GR15 pin
@@ -109,7 +109,7 @@ public sealed class FloatImageLaneTests
             CobolNum.StoreImage(Chars(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF), profile, 0UL));
     }
 
-    /// <summary>⛔ THE 16-BYTE UNSIGNED LANE ABOVE 2^127 (kb/Work PB164 — the Step D review's sweep-note #409).
+    /// <summary>⛔ THE 16-BYTE UNSIGNED LANE ABOVE 2^127.
     /// The 8-byte fact above could never have caught this: every <c>ulong</c> reinterprets to a NON-NEGATIVE
     /// <c>Int128</c>, so it never reached the branch that was wrong. A 16-byte container value ≥ 2^127 does
     /// reinterpret negative, and <c>FormatBinaryImage</c> applied §2023:14.9.25.4 GR6b — "when an unsigned numeric

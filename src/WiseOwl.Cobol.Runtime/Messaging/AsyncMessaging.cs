@@ -47,7 +47,7 @@ public readonly record struct MessageOutcome(
 
 /// <summary>
 /// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY'S STATEMENTS, AS GENERATED CODE CALLS THEM (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE;
-/// docs/rearchitecture/DESIGN-message-control.md §5.7, §4.5; kb/Work PB4744). Each entry runs the statement on the current run unit's
+/// docs/rearchitecture/DESIGN-message-control.md §5.7, §4.5). Each entry runs the statement on the current run unit's
 /// <see cref="MessagingPeer"/> (which blocks until the protocol completes it) and then does the one thing the peer cannot: the statement's EXCEPTION CONDITION.
 /// The peer names an unsuccessful execution's condition; whether it is RAISED is the statement's own checking (§2023:14.6.13.1.1 — "it is raised only if checking
 /// for that exception condition is enabled"), so the entry asks the statement's <see cref="EcCheckingProfile"/>, and only then sets the last exception status.
@@ -86,7 +86,7 @@ public static class AsyncMessaging
         Outcome(RunUnit.Current.Messaging.Receive(from, capacity, wait), checking, lessThanZero: wait.Kind == MessageWaitKind.Seconds && wait.Seconds < 0);
 
     /// <summary>The slots a message carries beside its image (§2023:14.9.38.4 GR4 - "The message contains the content of" identifier-1; DOC-A.1-212; docs/rearchitecture/
-    /// DESIGN-message-control.md section 4.4; kb/Work PB4957): one for every message tag that is not NULL in <paramref name="area"/> - an elementary message tag, or a
+    /// DESIGN-message-control.md section 4.4): one for every message tag that is not NULL in <paramref name="area"/> - an elementary message tag, or a
     /// group's leaf vector (<c>AsLeaves</c>: a nested group is a nested vector, a table an array of its occurrences) - each beside the token its positions hold in the
     /// image, the one <see cref="MessageTagImage.Of"/> renders. A NULL tag's positions are eight X"00", which decode to NULL with no slot. Every other leaf is image.</summary>
     [GeneratedCodeCallable]
@@ -105,7 +105,7 @@ public static class AsyncMessaging
     }
 
     /// <summary>⛔ A RECEIVED MESSAGE TAG IS WHAT THE MESSAGE HOLDS AT ITS POSITIONS (§2023:14.9.31.4 GR1b - "The content of identifier-1 is the content of the message
-    /// sent by that SEND statement"; kb/Work PB4957). <paramref name="decoded"/> is the receiving tag as its positions decode in this run unit (<see cref="MessageTagImage.TagOf"/>,
+    /// sent by that SEND statement"). <paramref name="decoded"/> is the receiving tag as its positions decode in this run unit (<see cref="MessageTagImage.TagOf"/>,
     /// the one decode a file record's tag takes): eight X"00" are NULL, and a token this run unit did not assign is an unresolved tag that keeps its positions. Such a
     /// token that is one the message carries a slot for is that slot's tag - the sending run unit's identifier, which this one learns from the slot alone.
     /// Every other content stays what it decoded to, as it would from a file (DOC-A.1-212): a position past the end of a shorter message is a space.</summary>

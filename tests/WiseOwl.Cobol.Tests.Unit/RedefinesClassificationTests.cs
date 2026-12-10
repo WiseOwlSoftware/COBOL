@@ -19,10 +19,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class RedefinesClassificationTests
 {
-    /// <summary>§2023:13.18.44.3 SR17 (kb/Work PB177 arm C) — "Neither data-name-2 nor the subject of the entry
+    /// <summary>§2023:13.18.44.3 SR17 — "Neither data-name-2 nor the subject of the entry
     /// shall be a variable-length group or a dynamic-length elementary item." BOTH sides, one case each: the
     /// two-arm discipline, because a screen written for one side only is this repo's most reproducible defect.
-    /// <para>⛔ THE TIER, NOT JUST THE DIAGNOSTIC. This was not merely an under-rejection but a SILENT
+    /// <para>⛔ THE TIER, NOT JUST THE DIAGNOSTIC. An under-rejection would be a SILENT
     /// MIS-MODEL: <c>StorageFormPass.Classify</c> tests <c>IsDynamicLength</c> BEFORE its Tier-B view arm, so a
     /// dynamic-length REDEFINES view got its own disjoint native <c>string</c> — two storages for the one area
     /// §2023:13.18.44.4 GR1 defines, with no diagnostic (measured: <c>MOVE "ZZ" TO D</c> left the redefined item
@@ -93,11 +93,11 @@ public sealed class RedefinesClassificationTests
         Assert.IsType<StorageForm.DynamicString>(Item(d, "WS-D").Storage);
     }
 
-    /// <summary>⛔ AN OPTIONS INITIALIZE BACKGROUND REACHES A REDEFINES-CLASS NUMERIC LEAF AS IT REACHES ANY OTHER
-    /// (kb/Work PB3563, review round 2). ISO 14.6.2.3.2 GR1 sets "the storage allocated for the implied or associated
+    /// <summary>⛔ AN OPTIONS INITIALIZE BACKGROUND REACHES A REDEFINES-CLASS NUMERIC LEAF AS IT REACHES ANY OTHER.
+    /// ISO 14.6.2.3.2 GR1 sets "the storage allocated for the implied or associated
     /// sections" to the fill character with no exception for a redefined item, and <c>InitialStateBackground.Seed</c>
-    /// seeds a class member's IMAGE, so the leaf must store its image: the promotion's arm (5) once excluded class
-    /// members while the emitter did not, and the seed string met a native <c>long</c> field (CS0029). A Tier-A alias
+    /// seeds a class member's IMAGE, so the leaf must store its image: a promotion arm (5) that excludes class
+    /// members while the emitter does not lets the seed string meet a native <c>long</c> field (CS0029). A Tier-A alias
     /// (same shape) and a Tier-B view (a different shape) are both measured, with the unredefined control.</summary>
     [Theory]
     [InlineData("01 WS-G.\n   05 WS-A PIC 9(3).\n   05 WS-B REDEFINES WS-A PIC 9V99.", "WS-A")]
@@ -177,8 +177,8 @@ public sealed class RedefinesClassificationTests
         finally { FileHarness.TryDelete(path); }
     }
 
-    /// <summary>§2023:13.18.44.3 SR12 (kb/Work PB179 — the Step D Tier-D bind half): a POINTER item as the
-    /// SUBJECT of a REDEFINES entry is a conformance rejection — before the screen it classified Tier B
+    /// <summary>§2023:13.18.44.3 SR12: a POINTER item as the
+    /// SUBJECT of a REDEFINES entry is a conformance rejection — without the screen it would classify Tier B
     /// with a ZERO-WIDTH window (the pointer categories occupy no character positions).</summary>
     [Fact]
     public void TierD_PointerSubject_RejectedSr12()
@@ -202,13 +202,12 @@ public sealed class RedefinesClassificationTests
     /// <summary>A pointer leaf NESTED inside a redefining group is NOT SR12/SR14's letter (those bar the
     /// entry-level items) — it takes the staged-loud Tier-D arm: Rejected, never a silent zero-width Tier-B
     /// alias.
-    /// <para>⛔ THE REASON CHANGED WITH kb/Work PB231's pointer third, and the assertion follows the reason
-    /// rather than the wording. It is no longer "no byte-window overlay": a pointer-class leaf DOES ride a
-    /// shared storage area now, on that area's MANAGED SLOTS (Place.SlotWindow / StorageCell.SlotAt), which is
+    /// <para>⛔ THE ASSERTION FOLLOWS THE REASON rather than the wording. It is not "no byte-window overlay": a pointer-class leaf DOES ride a
+    /// shared storage area, on that area's MANAGED SLOTS (Place.SlotWindow / StorageCell.SlotAt), which is
     /// where §2023:14.9.3.4 GR9's null-seeding writes. What a REDEFINES class lacks is the CARRIER — the slots live
     /// on a StorageCell, which the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) have and a stored string
     /// backing does not. That is a property of the carrier, not of the leaf, so it is a SECOND question asked
-    /// in ComputeTier rather than a residue in the shared gate DataBinder.ByteWindowResidueOf, which now
+    /// in ComputeTier rather than a residue in the shared gate DataBinder.ByteWindowResidueOf, which
     /// refuses nothing.</para></summary>
     [Fact]
     public void TierD_NestedPointerLeaf_StagedLoud()

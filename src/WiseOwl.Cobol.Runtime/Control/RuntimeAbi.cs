@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The two versions a compiled COBOL module and the runtime it runs on must agree on
-/// (docs/rearchitecture/DESIGN-external-repository.md §15.4; kb/Work PB2097). Each side of the activation boundary is
+/// (docs/rearchitecture/DESIGN-external-repository.md §15.4). Each side of the activation boundary is
 /// guarded by its own recorded version:
 /// <list type="bullet">
 ///   <item><see cref="Version"/> — the RUNTIME side: this assembly's <c>AssemblyVersion</c> (the package version,
@@ -30,11 +30,11 @@ public static class RuntimeAbi
     /// changes: <c>ActivationCrossing.Of</c> (the compiler's one crossing classifier), <c>ActivatedFormalEmitter.FormalCarrierType</c>, the
     /// profile and width <c>CallEmitter.RegisteredFormal</c> / <c>RegisteredReturning</c> register, the BY VALUE
     /// landing's arguments, or the text a description carries for the relations to compare (3: a restricted pointer's
-    /// canonical signature identity and the DYNAMIC LENGTH structure's definition key, kb/Work PB2103; 4: a restricted
+    /// canonical signature identity and the DYNAMIC LENGTH structure's definition key; 4: a restricted
     /// prototype pointer's USAGE clause by the prototype it names, its signature class moved to the content restriction,
-    /// and the pointer's §2023:8.5.3.1 type, kb/Work PB4107; 6: a prototype's signature identity describes a restricted
+    /// and the pointer's §2023:8.5.3.1 type; 6: a prototype's signature identity describes a restricted
     /// pointer formal by the prototype its TO phrase names, so every content restriction whose signature holds one is
-    /// spelled anew, kb/Work PB4491).
+    /// spelled anew).
     /// <para>A property, never a <c>const</c>: a constant's value is part of the shipped public surface the runtime major
     /// guards, so every call-ABI bump moved the runtime's public-API hash too and the two counters could not move apart.
     /// No module reads this member; a module records the number it was compiled with.</para></summary>

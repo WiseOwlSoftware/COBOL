@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A <see cref="CompileState"/> IS PRODUCED (DESIGN-external-repository §6.1; kb/Work PB2104): the compile-time
+/// ⛔ THE ONE PLACE A <see cref="CompileState"/> IS PRODUCED (DESIGN-external-repository §6.1): the compile-time
 /// inputs of one compilation group that change what its source means — the per-compilation <see cref="EditionContext"/> (the
 /// edition and <c>--permissive</c>, <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>), the
 /// <c>&gt;&gt;COBOL-WORDS</c> map and the four directive folds and the compilation-variable table that

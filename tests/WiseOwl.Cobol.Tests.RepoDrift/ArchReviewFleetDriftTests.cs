@@ -7,18 +7,17 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE R2 REVIEW FLEET'S SUBSYSTEMS PARTITION THE CODE, AND ITS TOOLS CAN STILL FAIL (kb/Work PB2558–PB2561;
-/// docs/rearchitecture/DESIGN-architecture-review.md §3 R2): <c>scripts/arch/r2_subsystems.py --check</c> finds every
+/// ⛔ THE R2 REVIEW FLEET'S SUBSYSTEMS PARTITION THE CODE, AND ITS TOOLS CAN STILL FAIL (docs/rearchitecture/DESIGN-architecture-review.md §3 R2): <c>scripts/arch/r2_subsystems.py --check</c> finds every
 /// reviewed file of the committed tree in exactly one subsystem (no hole, no overlap) and the design's subsystem block
 /// equal to the table it is rendered from; and the fleet's instruments — <c>r2_subsystems.py</c>, <c>r2_inputs.py</c>,
-/// <c>r2_collect.py</c>, <c>r2_cost.py</c> (kb/Work PB2707: a batch and a launch sized against the quota left),
+/// <c>r2_collect.py</c>, <c>r2_cost.py</c> (a batch and a launch sized against the quota left),
 /// <c>file_census_notes.py</c> (its R2 filing path) and the workflow's dry run <c>test_wf_r2_review.mjs</c> (which runs
 /// the launch.js <c>r2_collect.py --launch</c> writes, as the operator launches it) — each pass a self-test that drives
 /// every arm.
 /// </summary>
 /// <remarks>
-/// The fleet's first brief named its subsystems in prose: one file sat in two of them, about 6,000 lines of the runtime
-/// in none, and nothing could tell. A table is only as good as its coverage on the tree as it is TODAY, so a new folder no
+/// A fleet brief that names its subsystems in prose can leave one file in two of them and about 6,000 lines of the
+/// runtime in none, and nothing could tell. A table is only as good as its coverage on the tree as it is TODAY, so a new folder no
 /// subsystem owns is red here until the table owns it (CLAUDE.md rule 5: the next case automatic, and a drift test
 /// keeping it so).
 /// </remarks>
@@ -27,7 +26,7 @@ public sealed class ArchReviewFleetDriftTests
 {
     // (The subsystem table's partition of the committed tree and its rendered block in DESIGN-architecture-review.md are the
     // gate audit ARCH SUBSYSTEMS, `r2_subsystems.py --check`: it reads the design doc, and no compiler test opens a Markdown
-    // file — kb/Work PB4453.)
+    // file.)
 
     [Theory]
     [InlineData("r2_subsystems.py", "=== R2 SUBSYSTEMS SELF-TEST: PASS ===")]
@@ -65,7 +64,7 @@ public sealed class ArchReviewFleetDriftTests
                      "resume after a stop: every finding — the finisher's included — is verified",
                      "a decided pair starts no agent on a relaunch",
                      "a silent finder whose files another finder saw read still has its findings verified",
-                     // PB2707: the launch is the file r2_collect.py writes from disk; nothing is transcribed
+                     // The launch is the file r2_collect.py writes from disk; nothing is transcribed
                      "the launch is launch.js, which r2_collect.py --launch wrote from disk, run with no args",
                      "a relaunch with N decided pairs launches O(undecided) bytes and no agent for them",
                      "the template run with no plan (no args) is refused, naming launch.js",

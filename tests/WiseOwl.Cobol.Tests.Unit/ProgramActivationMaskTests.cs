@@ -10,9 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The §2023:14.8.4.1 EC-EXTERNAL "enabled in both" pairing at the activation boundaries. The ACTIVATING element's half is
 /// the statement guard's checking flags (<see cref="ExceptionEngine.ExternalActivatingMask"/>), read by the boundary
 /// BEFORE the activated element's own checking scope opens, and latched as <see cref="ExceptionEngine.ActivatorExternalMask"/>
-/// for the activated element's registrations. It replaced a pending CALL-site mask register that every failure path
-/// had to zero by hand (kb/Work PB133 found one path that did not; kb/Work PB1138 retired the register when the INVOKE
-/// arm needed the same half): the flags are a saved-and-restored scope, so a failed attempt has nothing to leak.
+/// for the activated element's registrations. There is no pending CALL-site mask register that every failure path
+/// would have to zero by hand: the flags are a saved-and-restored scope, so a failed attempt has nothing to leak.
 /// </summary>
 public sealed class ProgramActivationMaskTests
 {
@@ -60,7 +59,7 @@ public sealed class ProgramActivationMaskTests
     [Fact]
     public void MethodActivation_PairsTheInvokeFlagsWithTheMethodMask_AndFailsAsAFatalCondition()
     {
-        // §2023:14.9.23.4 GR7d (kb/Work PB1138): the method twin of the CALL boundary. A conforming registration first,
+        // §2023:14.9.23.4 GR7d: the method twin of the CALL boundary. A conforming registration first,
         // then a nonconforming one: with EC-EXTERNAL-FORMAT-CONFLICT enabled in the INVOKE (the flag) AND in the method
         // (the self mask) the invocation is not successful — a CobolFatalException the INVOKE's guard selects on —
         // and the activator half is restored either way.
@@ -84,7 +83,7 @@ public sealed class ProgramActivationMaskTests
         }
         finally
         {
-            ru.Exceptions.RestoreChecking(checking);   // the flags are a scope (kb/Work PB891) — leave none standing
+            ru.Exceptions.RestoreChecking(checking);   // the flags are a scope — leave none standing
             ru.Modules.Running = savedActivator;
         }
     }

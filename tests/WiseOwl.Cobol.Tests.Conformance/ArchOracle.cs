@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE ARCHITECTURE REVIEW'S BEHAVIOR-NEUTRALITY ORACLE (kb/Work PB2116; docs/rearchitecture/
+/// ⛔ THE ARCHITECTURE REVIEW'S BEHAVIOR-NEUTRALITY ORACLE (docs/rearchitecture/
 /// DESIGN-architecture-review.md §4 items 1 and 2). A refactor can change what the compiler emits through
 /// registration order, static initialization or a shared cache while every test stays green; this records, for
 /// every compile this assembly's partitioned theory families perform (the conformance suite, NIST, the version
@@ -109,7 +109,7 @@ public static class ArchOracle
             VersionMatrixTestsBase<Slot0>.AllObsoleteMatrix, row => MatrixCell(row, permissive: false)),
         new(typeof(VersionMatrixTestsBase<>), nameof(VersionMatrixTestsBase<Slot0>.AllContinuityCells),
             VersionMatrixTestsBase<Slot0>.AllContinuityCells, ContinuityCell),
-        // Partitioned since kb/Work PB2527: one subset spelling of a format's optional words per row,
+        // Partitioned: one subset spelling of a format's optional words per row,
         // one case per spelling. Its templates live in the drift-test file; one is derived from a corpus golden.
         new(typeof(OptionalWordSubsetDriftTestsBase<>), nameof(OptionalWordSubsetDriftTestsBase<Slot0>.AllCases),
             OptionalWordSubsetDriftTestsBase<Slot0>.AllCases, OptionalWordSpelling),
@@ -288,7 +288,7 @@ public static class ArchOracle
         // A driver that names a .g.cs it did not write is a capture failure, never "no C#": the read throws.
         string? csharp = r.GeneratedCsPath is { } path ? File.ReadAllText(path) : null;
         // ISO §2023:15.99.3 RV2: WHEN-COMPILED's "returned value is the date and time of compilation" — the one output a
-        // correct compiler changes run to run. Masked only in a compilation that recorded reading the clock (kb/Work PB985's input record).
+        // correct compiler changes run to run. Masked only in a compilation that recorded reading the clock ('s input record).
         if (csharp is not null && r.Inputs.ReadsCompilationTime)
             csharp = WhenCompiledStamp.Replace(csharp, "<when-compiled>");
         // A compilation that read the clock bakes the time into its bytes, so they are no digest of the program: it is
@@ -326,7 +326,7 @@ public static class ArchOracle
     /// renders it), portable as the C# text is (a string constant may name the scratch directory). Two C# texts that compile to one hash differ in
     /// presentation only. A compilation that read the compile clock has its WHEN-COMPILED stamp masked in the decoded view, as the C# text's
     /// and the tree's are: the stamp is a string constant (the view quotes it as its <c>ldstr</c> operand), so the rest of the IL is still
-    /// compared, and <c>compare_oracle.py --presentation</c> never accepts a C# change on a placeholder (review R1-1). Null when no assembly
+    /// compared, and <c>compare_oracle.py --presentation</c> never accepts a C# change on a placeholder. Null when no assembly
     /// was written, which <c>--presentation</c> treats as no proof.</summary>
     private static string? RoslynIlHash(CompilerDriver.Result r, string scratch)
     {
@@ -336,8 +336,8 @@ public static class ArchOracle
         return Sha256(Portable(view, scratch));
     }
 
-    /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Common.CompilationInputs"/> (kb/Work
-    /// PB4333; the record the compiled-program cache keys and replays on): true when the compile consulted the environment
+    /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Common.CompilationInputs"/> (the record
+    /// the compiled-program cache keys and replays on): true when the compile consulted the environment
     /// (a <c>&gt;&gt;DEFINE … PARAMETER</c>, §2023:7.3.11.4 GR4), the external repository, or the CONTENT of a file
     /// outside its own scratch directory, or found anything a probe asked there (a library text the working directory
     /// held). Such a compile is a function of more than its case's own inputs and the compiler, so its program has no
@@ -345,7 +345,7 @@ public static class ArchOracle
     internal static bool Ambient(CompilerDriver.Result r, string scratch)
     {
         // The compile's own places: its scratch directory, and the store's staging directory, where a source and its
-        // companions sit in a directory named by their content alone (CompiledProgramCache.StagedRoot, kb/Work PB5862).
+        // companions sit in a directory named by their content alone (CompiledProgramCache.StagedRoot).
         string[] own = [.. new[] { scratch, CompiledProgramCache.StagedRoot }
             .Select(d => Path.TrimEndingDirectorySeparator(Path.GetFullPath(d)) + Path.DirectorySeparatorChar)];
         bool Inside(string path) => own.Any(o => Path.GetFullPath(path).StartsWith(o, StringComparison.OrdinalIgnoreCase));
@@ -433,9 +433,9 @@ public static class ArchOracle
     /// the C# digest, the diagnostics digest and the PROGRAM digest (<c>-</c> when none, <c>clock</c> for a compilation
     /// that read the compile clock, <c>ambient</c> for one that read another ambient input; <c>!</c> for each when the case
     /// threw), and the paths outside its scratch directory it probed and did not find (<c>|</c>-separated), the program
-    /// differential's input (kb/Work PB4333; scripts/gate_differential.py).
+    /// differential's input (scripts/gate_differential.py).
     /// <c>parse --out DIR [--only IDS] [--jobs N]</c> compiles every case (or only those IDS names) under the token-stream and parse-tree observer
-    /// (<see cref="ParseReadings"/>, kb/Work PB2350; DESIGN-architecture-review.md §4.2) and writes, under DIR, each case's
+    /// (<see cref="ParseReadings"/>; DESIGN-architecture-review.md §4.2) and writes, under DIR, each case's
     /// token streams (<c>&lt;id&gt;.tokens.txt.gz</c>) and parse-tree shapes (<c>&lt;id&gt;.trees.txt.gz</c>), gzipped (the
     /// NIST programs' streams are large), and <c>cases.tsv</c>: id, population, SHA-256 of the tokens text, SHA-256 of the
     /// trees text (each of the uncompressed text).
@@ -511,7 +511,7 @@ public static class ArchOracle
         var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
         if (verb == "digests")
         {
-            // THE PROGRAM DIFFERENTIAL'S CAPTURE (kb/Work PB4333; scripts/gate_differential.py): the digests alone, no
+            // THE PROGRAM DIFFERENTIAL'S CAPTURE (scripts/gate_differential.py): the digests alone, no
             // per-case file. A case that throws is written with `!` digests and is never carried: the gate runs it.
             Parallel.For(0, cases.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i =>
             {

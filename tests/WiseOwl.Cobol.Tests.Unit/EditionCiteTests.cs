@@ -41,7 +41,7 @@ public sealed class EditionCiteTests
     public void WriteFrom_At85_CitesTheModulesMoveRule(FileOrganization organization, string cite) =>
         Assert.Equal(cite, WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.FromPhraseRules.Write.PhraseAt(85, organization).Cite);
 
-    /// <summary>kb/Work PB5486: the FROM function-class rule is a 1985 rule too (ANSI X3.23a-1989 added it to each FROM syntax rule),
+    /// <summary>the FROM function-class rule is a 1985 rule too (ANSI X3.23a-1989 added it to each FROM syntax rule),
     /// so its message cites the module of the file's organization at 85 and the 2023 rule from 2002.</summary>
     [Theory]
     [InlineData("WRITE", FileOrganization.Sequential, "§1985:VII.4.7.3 SR1")]
@@ -60,7 +60,7 @@ public sealed class EditionCiteTests
         Assert.DoesNotContain("§1985", rules.FunctionRuleCite.At(2002, organization));
     }
 
-    /// <summary>⛔ kb/Work PB6072: from 2002 the FROM function-class rule and the MOVE rule of each verb are cited by the number and
+    /// <summary>⛔ from 2002 the FROM function-class rule and the MOVE rule of each verb are cited by the number and
     /// words of the edition compiled, not the 2023 locator with a 2002 number beside it. The 2002 REWRITE and WRITE FILE texts restrict an
     /// INTRINSIC function and the 2002 WRITE text writes "alphanumeric, or national", so the quotation must be each edition's own.</summary>
     [Theory]

@@ -24,7 +24,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the SET lane reaches it for
     /// exactly one thing: <see cref="DataEmitter.ValueImageOf"/>, the ONE §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
-    /// places a level-88 literal by (kb/Work PB560). Lazy and cached for the same reason the report lane's twin
+    /// places a level-88 literal by. Lazy and cached for the same reason the report lane's twin
     /// is (<see cref="ReportWriterEmitter"/>): a DataEmitter builds a PhysicalModel and its four collaborators,
     /// and a program with no <c>SET condition-name</c> must not pay for one.</summary>
     private DataEmitter? _data;
@@ -35,7 +35,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// by kind: an index-name or index data item receives it unchanged (GR2a/GR2b — in the §2023:3.5 model an index IS
     /// its 1-based occurrence number, so cross-table conversion is the identity); a numeric data item receives the
     /// occurrence number through its own PICTURE store (GR2c).
-    /// <para>⛔ THE LANDING IS THE GUARD (kb/Work PB459). GR2 a) 1. a — "If the value of arithmetic-expression-1
+    /// <para>⛔ THE LANDING IS THE GUARD. GR2 a) 1. a — "If the value of arithmetic-expression-1
     /// does not result in an integer" — and GR2 a) 1. b — "outside the limit specified in General rule 2 of
     /// 13.18.38" — each state the same three consequents (the condition set to exist · the SET unsuccessful · the
     /// receiving operand unchanged), and the former <c>long __set = (long)(Align(…, 0))</c> could satisfy NEITHER:
@@ -54,14 +54,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         bool tableRange = s.ValueIsArithmeticExpression && SetIndexTableRange;
         if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Value, null, tableRange, out var nodes)) { WriteNodes(nodes); return; }
         string guard = LandAmount(s.Value, SetAmountRule.IndexTo, "SET index-name TO", out string tmp, "set");
-        // GR2: each receiver is identified as it is changed, so an object-property receiver's accessors go around ITS store
-        // (kb/Work PB2078), and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
-        // subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed";
-        // kb/Work PB5385).
+        // GR2: each receiver is identified as it is changed, so an object-property receiver's accessors go around ITS store,
+        // and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
+        // subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed").
         using (w.Block($"if ({guard})"))
             foreach (var t in s.Targets)
             {
-                // §2002:14.8.35.3 GR2a.1, per receiving index-name: a value outside its table is unsuccessful for THAT receiver (kb/Work PB5674).
+                // §2002:14.8.35.3 GR2a.1, per receiving index-name: a value outside its table is unsuccessful for THAT receiver.
                 if (tableRange && t is SetIndexTarget { Highest: { } highest })
                 {
                     using (w.Block($"if ({RuntimeApi.IndexWithinTable(tmp, highest, "SET index-name TO")})"))
@@ -79,7 +78,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     /// <summary>Whether this edition's SET of an index-name tests the table range: where checking for EC-BOUND-SUBSCRIPT can be
     /// enabled at all (the TURN directive, so from COBOL-2002, <see cref="EditionInfo.HasCompilerDirectives"/>) and before
-    /// <see cref="DialectBehavior.SetIndexOutsideTableStored"/> (kb/Work PB5674). COBOL-85 has no exception checking, so its
+    /// <see cref="DialectBehavior.SetIndexOutsideTableStored"/>. COBOL-85 has no exception checking, so its
     /// emitted code is untouched.</summary>
     private bool SetIndexTableRange =>
         EditionInfo.Of(ctx.Data.DialectLevel).HasCompilerDirectives
@@ -91,19 +90,19 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     /// <summary>⛔ THE ONE SET-FAMILY AMOUNT LANDING at the emitter — the three-lane render (native double, SDIDI, scaled Int128) that keeps an amount's
     /// FRACTION and its FULL MAGNITUDE alive all the way into <see cref="CobolIndex"/>, where §2023:14.9.39.4's
-    /// integrality / range / sign guards are written once (kb/Work PB459). Renders the amount temp and returns the
+    /// integrality / range / sign guards are written once. Renders the amount temp and returns the
     /// C# condition text that is TRUE when the landing succeeded; the caller puts the statement's effect inside
     /// <c>if (…)</c> so the unsuccessful leg leaves every receiving operand unchanged.
     /// <para>The shape is <see cref="PtrEmitter.EmitSetPointerUpDown"/>'s, by construction: a NATIVE-FLOAT amount
-    /// keeps its <c>double</c> so the integrality test runs on the double (kb/Work PB151 — an emitter-side
+    /// keeps its <c>double</c> so the integrality test runs on the double (an emitter-side
     /// <c>(long)(double)</c> truncation bypasses the raise entirely), an SDIDI amount (every arithmetic expression under a
-    /// standard mode, kb/Work PB5619) keeps its <c>CobolDec</c>, and every other amount arrives as its EXACT
+    /// standard mode) keeps its <c>CobolDec</c>, and every other amount arrives as its EXACT
     /// scaled <c>Int128</c> with its scale, so the divisibility test IS the integrality test and a magnitude past
     /// the 64-bit index carrier is a value the runtime can see rather than a wrap it cannot.</para>
     /// <para><paramref name="valueVar"/> is declared by the <c>out long</c> in the returned condition, so it is in
     /// scope for the whole enclosing block — the landed, guaranteed-integral occurrence number.</para></summary>
     /// <param name="x">The rendered amount, BEFORE any narrowing. Funnelled through <c>LandedAmount</c> here,
-    /// so an SDIDI intermediate (STANDARD-DECIMAL, or a native <c>**</c> — kb/Work PB84) keeps its own exponent and an unsigned-wide read
+    /// so an SDIDI intermediate (STANDARD-DECIMAL, or a native <c>**</c>) keeps its own exponent and an unsigned-wide read
     /// (kb/Work R10) reaches the exact <c>Int128</c> lane, each in ONE place rather than at every caller.</param>
     /// <param name="prefix">The generated temp's name stem, so the emitted C# still reads as the statement it came
     /// from (<c>__set…</c> / <c>__cap…</c> / <c>__pv…</c>).</param>
@@ -134,12 +133,12 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     /// <summary><c>SET { ADDRESS OF data-name-1 | identifier-5 } … TO identifier-6</c> (ISO §2023:14.9.39 Format 7):
     /// ONE loop over the printed receiving list, each operand taking its own general rule.
-    /// <para>⛔ GR12 AND GR13 ARE ONE LOOP, BECAUSE THE STANDARD WRITES THEM AS ONE (kb/Work PB450). GR12 — "the
+    /// <para>⛔ GR12 AND GR13 ARE ONE LOOP, BECAUSE THE STANDARD WRITES THEM AS ONE. GR12 — "the
     /// address identified by identifier-6 is stored in EACH data item referenced by identifier-5 IN THE ORDER
     /// SPECIFIED" — and GR13 — the same sentence for the based data-name-1 spelling — differ only in what a
     /// receiver IS, which is why <see cref="BoundPointerReceiver"/> carries the kind per operand and the two
-    /// spellings may be mixed in one statement. A separate node and a separate emitter used to hold the GR13
-    /// half at arity one, and a mixed statement could not be expressed at all.</para></summary>
+    /// spellings may be mixed in one statement. A separate node and a separate emitter for the GR13
+    /// half at arity one could not express a mixed statement.</para></summary>
     public void EmitSetPointer(BoundSetPointer s)
     {
         // A copy of one data pointer into identifier-5 receivers is emit-tree nodes; an ADDRESS OF sender and a based data-name-1 receiver keep the text (kb/Work PB6874).
@@ -149,7 +148,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             WriteNodes(nodes);
             return;
         }
-        // The sender is ONE operand OUTSIDE the printed repetition, so it is evaluated ONCE (kb/Work PB394) —
+        // The sender is ONE operand OUTSIDE the printed repetition, so it is evaluated ONCE —
         // which also makes `SET P1 P2 TO ADDRESS OF R` and a receiver that names the sender's own item agree
         // with the rule. A TO NULL sender is the constant and needs no local.
         string src = s.ToNull ? $"{RuntimeApi.Access.ManagedPointerNull}"
@@ -165,7 +164,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary>The store of a pointer-family SET's sending address <paramref name="src"/> into <paramref name="receiver"/>
     /// — Formats 7, 8 and 9, whose general rules each say the receiver's "Item identification ... is done immediately before
     /// the value of that data item is changed" (ISO §2023:14.9.39.4 GR12, GR14, GR16), so the sender is evaluated first
-    /// (<see cref="PlaceIdentification.SenderFirst"/>, kb/Work PB3261). With more than one receiver
+    /// (<see cref="PlaceIdentification.SenderFirst"/>). With more than one receiver
     /// <c>EmitCore.SendOnce</c> has already evaluated the sender into a local ahead of every store, and a TO NULL sender
     /// (<paramref name="sender"/> null) evaluates nothing, so both store in place.</summary>
     private static string StorePointer(BoundOperand? sender, int receivers, Place receiver, string src) =>
@@ -173,7 +172,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             ? PlaceIdentification.SenderFirst(sender, receiver, src, v => PlaceRenderer.Write(receiver, v))
             : PlaceRenderer.Write(receiver, src);
 
-    /// <summary><c>SET LOCALE … TO …</c> (ISO §2023:14.9.39 Format 11; kb/Work PB64 T1): one call on the run unit's ONE
+    /// <summary><c>SET LOCALE … TO …</c> (ISO §2023:14.9.39 Format 11): one call on the run unit's ONE
     /// <c>LocaleState</c> per (first operand, source) pair — GR22 (the user default), GR23a/b/c (the categories from a
     /// locale-name / a saved locale / the defaults); GR24 / GR21 are the runtime's EC-LOCALE-MISSING / -INVALID-PTR.</summary>
     public void EmitSetLocale(BoundSetLocale s)
@@ -214,7 +213,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     {
         if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.ProgramPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.ProgramPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, ProgramPointerStem);   // §2023:14.9.39.4 GR16 (PB394)
+            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, ProgramPointerStem);   // §2023:14.9.39.4 GR16
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
             ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
@@ -224,12 +223,12 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// address is stored in each receiver in the order specified): the Format-9 twin, a carrier copy. The GR14
     /// EC-FUNCTION-PTR-INVALID screen belongs to the ADDRESS OF FUNCTION sender, not here — §2023:14.9.39.3 SR20 has
     /// already proven the two prototypes' signatures equal at bind and §2023:13.18.60.4 GR26 makes the sender's
-    /// content NULL-or-same-signature by construction. kb/Work PB452.</summary>
+    /// content NULL-or-same-signature by construction.</summary>
     public void EmitSetFunctionPointer(BoundSetFunctionPointer s)
     {
         if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.FunctionPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.FunctionPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, FunctionPointerStem);   // §2023:14.9.39.4 GR14 (PB394)
+            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, FunctionPointerStem);   // §2023:14.9.39.4 GR14
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
             ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET function-pointer (ISO §2023:14.9.39.2 Format 8)");
@@ -238,7 +237,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary><c>SET message-tag TO {NULL | message-tag}</c> (ISO §2023:14.9.39.2 Format 17; GR40, GR41 read as D-SET17
     /// has it — data-name-4 is the receiver): a carrier copy, the Format-9 twin. The general rules' "Item
     /// identification ... immediately before the value is changed" clause belongs to the pointer formats; a message tag
-    /// is a plain value, so the store is in place. kb/Work PB4740.</summary>
+    /// is a plain value, so the store is in place.</summary>
     public void EmitSetMessageTag(BoundSetMessageTag s)
     {
         if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.MessageTag, [s.Target], s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
@@ -250,8 +249,8 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// through THE ONE landing (GR3 — "If arithmetic-expression-2 does not evaluate to an integer" ⇒
     /// EC-BOUND-SUBSCRIPT, the SET unsuccessful, the receiving operand unchanged), then each index is adjusted by
     /// it through the GUARDED augment (GR4 a) — a result outside the §2023:13.18.38.4 GR2 implementor range is
-    /// EC-RANGE-INDEX with the index unchanged). kb/Work PB459: both guards were absent, so `SET IX UP BY 1.5`
-    /// moved IX by 1 and `UP BY 9223372036854775800` twice left IX holding a NEGATIVE occurrence number.</summary>
+    /// EC-RANGE-INDEX with the index unchanged); without both guards `SET IX UP BY 1.5`
+    /// would move IX by 1 and `UP BY 9223372036854775800` twice would leave IX holding a NEGATIVE occurrence number.</summary>
     public void EmitSetUpDown(BoundSetUpDown s)
     {
         var w = ctx.Writer;
@@ -262,7 +261,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         using (w.Block($"if ({guard})"))
             foreach (var t in s.Targets)
             {
-                // §2002:14.8.35.3 GR3b: a result outside the table is unsuccessful for THAT receiver (kb/Work PB5674).
+                // §2002:14.8.35.3 GR3b: a result outside the table is unsuccessful for THAT receiver.
                 if (tableRange && t is SetIndexTarget { Highest: { } highest } ix)
                     w.Line($"{ix.IndexField} = {RuntimeApi.IndexAugmentWithinTable(ix.IndexField, $"(Int128)({NumericRenderer.Align(new NumX(tmp, 0), 0)})", s.Down, highest, verb)};");
                 else AugmentSetTarget(t, s.Down, new NumX(tmp, 0), verb);
@@ -287,9 +286,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // exception condition is set to exist and the execution of the SET statement is unsuccessful." The test is
         // on the AMOUNT, in all three kinds (GR30 forms the new capacity from it afterwards), and GR30's
         // minimum-capacity clamp CANNOT stand in for it: the clamp is the rule for a legal new capacity below the
-        // OCCURS minimum, and GR29 rejects the operand BEFORE any new capacity is computed. kb/Work PB459
-        // measured both holes — `SET CAP TO A` (A = −3) DESTROYED five live occurrences, `SET CAP TO B` (B = 3.5)
-        // shrank five to three.
+        // OCCURS minimum, and GR29 rejects the operand BEFORE any new capacity is computed.
+        // Without it, `SET CAP TO A` (A = −3) would DESTROY five live occurrences and `SET CAP TO B` (B = 3.5)
+        // would shrink five to three.
         string guard = LandAmount(s.Amount, SetAmountRule.Capacity,
             $"SET capacity-register {SetCapacityKinds.Text(s.Kind)}", out string tmp, "cap");
         using (w.Block($"if ({guard})"))
@@ -307,15 +306,15 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // Evaluate arithmetic-expression-5 ONCE and hand it to the runtime on the carrier it evaluated on
         // (SetSizeCall) — the GR37 sign test and the toward-zero truncation read the value in its own domain, so a
         // fractional negative in (−1,0) still raises and 2.99999999999999999 truncates to 2, where a binary64 image
-        // is 3.0 (kb/Work PB464). Mirrors the CONTINUE AFTER interval render (StatementEmitter.ContinueAfterCall,
-        // kb/Work PB1529); the emitter narrows nothing. An amount on the scaled lane is emit-tree nodes (kb/Work PB6874).
+        // is 3.0. Mirrors the CONTINUE AFTER interval render (StatementEmitter.ContinueAfterCall);
+        // the emitter narrows nothing. An amount on the scaled lane is emit-tree nodes (kb/Work PB6874).
         if (SetNodes.TrySize(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
         var x = num.Render(s.Amount, ReceiverContext.None);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target,
             SetSizeCall(x, PlaceRenderer.Read(s.Target), s.MaxSize.ToString())));
     }
 
-    /// <summary>⛔ THE SET SIZE RUNTIME CALL, ONE ARM PER CARRIER (kb/Work PB464; the sibling of
+    /// <summary>⛔ THE SET SIZE RUNTIME CALL, ONE ARM PER CARRIER (the sibling of
     /// <c>StatementEmitter.ContinueAfterCall</c>). A carrier this switch does not map throws, so the carrier drift
     /// test (every <see cref="NumXCarrier"/> renders a call onto its own <c>CobolDynString.SetSize</c> overload)
     /// fails the build of a fifth carrier before a user meets it.</summary>
@@ -327,12 +326,12 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         _ => throw new InvalidOperationException($"SET SIZE: no runtime call for the carrier {x.Carrier}"),
     };
 
-    /// <summary>SET CONTENT OF identifier-14 … TO … (ISO §2023:14.9.39.2 Format 15, numeric-content; kb/Work PB452) —
+    /// <summary>SET CONTENT OF identifier-14 … TO … (ISO §2023:14.9.39.2 Format 15, numeric-content) —
     /// one store per receiver, each with the content the binder computed for THAT receiver's data description.
     /// <list type="bullet">
     /// <item>GR32/GR36 (FARTHEST-FROM-ZERO / NEAREST-TO-ZERO): the extreme is a numeric literal, stored through
     /// the ONE MOVE path — so conversion, truncation and an unsigned receiver's sign drop are the ordinary store
-    /// rules and not a second copy of them. The <see cref="BoundMove"/> was BUILT BY THE BINDER (kb/Work PB348);
+    /// rules and not a second copy of them. The <see cref="BoundMove"/> was BUILT BY THE BINDER;
     /// this only renders it.</item>
     /// <item>GR33/GR34/GR35 (FLOAT-INFINITY / FLOAT-NOT-A-NUMBER[-SIGNALING]): a bit-exact write of the carrier.
     /// No numeric store path can carry an infinity or a NaN — CobolNum's store rules are stated over algebraic
@@ -360,14 +359,14 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// index-name field or index data item takes the integer value UNCHANGED (§2023:14.9.39.4 GR2a/2b — an index IS its
     /// occurrence number); a numeric data item takes it through its own PICTURE store (GR2c).
     /// <para>⛔ PRECONDITION — <paramref name="value"/> SHALL ALREADY HAVE COME THROUGH <see cref="LandAmount"/>
-    /// when the target is an index (kb/Work PB459): the integrality (§2023:14.9.39.4 GR2a.1.a) and implementor-range
+    /// when the target is an index: the integrality (§2023:14.9.39.4 GR2a.1.a) and implementor-range
     /// (GR2 a) 1. b / §2023:13.18.38.4 GR2) guards are stated over the value BEFORE it reaches the <c>long</c> carrier,
     /// so they cannot be applied here — by the time this renders, a fraction and a 64-bit overflow are already
     /// gone. Both of this method's callers land first (<see cref="EmitSetTo"/>, and
     /// <c>ControlFlowEmitter.InitVaryingTarget</c> for PERFORM VARYING's FROM, which §2023:13.18.38.4 GR2 names
     /// alongside SET); <c>SetIndexStoreLandingTests</c> is the drift test that keeps that true for the next
     /// caller. The landing hands back a range-checked <c>long</c>, so an index target stores it AS IS — no
-    /// narrowing, and never a C# cast (kb/Work PB1033: a cast here would wrap anything that bypassed the
+    /// narrowing, and never a C# cast (a cast here would wrap anything that bypassed the
     /// landing; without one, a caller that did bypass it fails to compile instead).</para></summary>
     public void StoreSetTarget(BoundSetTarget t, NumX value)
     {
@@ -391,11 +390,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary>THE augment of a SET-style target by ±amount (shared by SET UP/DOWN BY, PERFORM VARYING and
     /// SEARCH's varied item, §2023:14.9.37.4 GR3 b)/c)): index-name / index data item → THE GUARDED occurrence-number augment; a
     /// numeric data item → an in-place add through its PICTURE store (legal as a VARYING induction variable,
-    /// §2023:14.9.28.4 GR13). ⛔ A plain <c>SET</c> UP/DOWN on a numeric item is invalid COBOL and is now REFUSED AT
-    /// BIND (§2023:14.9.39.2 Format 2's receiving operand is index-name-3; COBOL2112, kb/Work PB449) — this comment
-    /// used to say "the edition validator will diagnose it", and no validator did: the statement compiled and
-    /// ran. The numeric arm survives because PERFORM VARYING and SEARCH reach this same augment.
-    /// <para>⛔ THE INDEX ARMS ARE GUARDED (kb/Work PB459). §2023:14.9.39.4 GR4a and §2023:13.18.38.4 GR2 — which names
+    /// §2023:14.9.28.4 GR13). ⛔ A plain <c>SET</c> UP/DOWN on a numeric item is invalid COBOL and is REFUSED AT
+    /// BIND (§2023:14.9.39.2 Format 2's receiving operand is index-name-3; COBOL2112), not left to a later validator:
+    /// the statement would otherwise compile and
+    /// run. The numeric arm survives because PERFORM VARYING and SEARCH reach this same augment.
+    /// <para>⛔ THE INDEX ARMS ARE GUARDED. §2023:14.9.39.4 GR4a and §2023:13.18.38.4 GR2 — which names
     /// PERFORM VARYING and SEARCH beside SET as the three statements that may modify an index — make a result
     /// "outside the range of the values allowed by the implementor" the EC-RANGE-INDEX case with the receiving
     /// operand unchanged. The former <c>{ix} += (long)(…)</c> formed the sum IN the carrier, so the boundary was a
@@ -435,11 +434,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         }
     }
 
-    /// <summary>⛔ THE ONLY DIFFERENCE BETWEEN THE TWO ARMS (kb/Work PB555), asked by the text below and by <see cref="SetNodes.TryConditions"/>. §2023:14.9.39.4 GR6 stores
+    /// <summary>⛔ THE ONLY DIFFERENCE BETWEEN THE TWO ARMS, asked by the text below and by <see cref="SetNodes.TryConditions"/>. §2023:14.9.39.4 GR6 stores
     /// "the literal in the VALUE clause … If more than one literal is specified in the VALUE clause, the conditional variable is set to the value of the FIRST literal that
     /// appears in the VALUE clause"; GR7 stores "the literal in the FALSE phrase of the VALUE clause" (§2023:13.18.63.4 GR20's literal-4). Everything after it is the ONE store
     /// both rules describe in the same words, so the FALSE arm inherits the figurative fill, the group-image splice and the category funnel without a second copy. The binder
-    /// has already refused a FALSE arm with no phrase (§2023:14.9.39.3 SR7, COBOL2049). ⛔ THE ARM IS THE GROUP'S, NOT THE STATEMENT'S (kb/Work PB450): §2023:14.9.39.2
+    /// has already refused a FALSE arm with no phrase (§2023:14.9.39.3 SR7, COBOL2049). ⛔ THE ARM IS THE GROUP'S, NOT THE STATEMENT'S: §2023:14.9.39.2
     /// Format 4's outer <c>…</c> repeats the whole <c>{ condition-name-1 } … TO { TRUE | FALSE }</c> unit, so one statement may store TRUE into one group and FALSE into the
     /// next.</summary>
     internal static string ConditionLiteral(Condition88 cond, bool toTrue) => toTrue ? cond.Values[0].Low : cond.FalseValue!;
@@ -457,9 +456,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             string low = ConditionLiteral(cond, toTrue);
             // ⛔ THE ONE §2023:13.18.63 VALUE RECIPE — DataEmitter.ValueImageOf → ValueInitializer.InitializerFrom,
             // the SAME method that renders the conditional variable's OWN VALUE clause and the report section's
-            // format-4 operand (kb/Work PB506). §2023:14.9.39.4 GR6 does not describe a store of its own: it says the
+            // format-4 operand. §2023:14.9.39.4 GR6 does not describe a store of its own: it says the
             // literal "is placed in the conditional variable according to the rules for the VALUE clause", so
-            // there is exactly one recipe and this statement is one of its callers (kb/Work PB560).
+            // there is exactly one recipe and this statement is one of its callers.
             // <para>What the private recipe deleted here could not answer, each MEASURED on its own probe:
             // a NUMERIC-EDITED variable took the raw literal text (`88 E-TEN VALUE 10` over `PIC ZZ9.99` stored
             // `10    `, not ` 10.00` — §2023:13.18.63.3 SR6 converts it "according to the rules for the MOVE

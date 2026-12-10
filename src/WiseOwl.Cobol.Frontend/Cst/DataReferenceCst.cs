@@ -18,8 +18,8 @@ public enum SpecialRegister { None, LinageCounter, LineCounter, PageCounter }
 /// <c>frontend.parse</c> (DESIGN-architecture-review §8.1), so the struct this once was, its implicit conversion and its
 /// unread <c>BaseName</c> are deleted.
 /// <para>The suffixes (qualification, the subscript list <see cref="Core.SubscriptPartContext"/> and the reference
-/// modifier <see cref="Core.RefModPartContext"/>) are parse nodes since D10 removed the SUBSCRIPT lexer mode (kb/Work
-/// PB2113), and the binder's <c>ReferenceResolver.ReadWritten</c> reads them off the context as the reference AS WRITTEN.
+/// modifier <see cref="Core.RefModPartContext"/>) are parse nodes since D10 removed the SUBSCRIPT lexer mode,
+/// and the binder's <c>ReferenceResolver.ReadWritten</c> reads them off the context as the reference AS WRITTEN.
 /// The former "has no suffix" test was deleted: <c>dataReferenceSuffix</c> carries qualification as well
 /// as subscripts, so that test could not tell a legal qualified reference from a subscripted one.</para>
 /// </summary>

@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// (<c>DeclarationFact</c>), the name-equality helper (<c>CobolNames</c>) and the binder types that carry no symbol
 /// (<see cref="Opaque"/>: an entry's opaque number, a clause operand's written words, a data description entry's place in the
 /// source). Every name must resolve in the compilation the rules read (<see cref="NameTableOwnership.UnresolvedNames"/>): a
-/// name that no longer resolves would silently drop its check. The product's shape is <see cref="Product"/>; the planted
+/// name that does not resolve would silently drop its check. The product's shape is <see cref="Product"/>; the planted
 /// self-test names its own.</summary>
 internal sealed record NameTableShape(
     IReadOnlyList<string> BinderNamespaces,
@@ -143,7 +143,7 @@ internal static class NameTableOwnership
             .Select(t => ((IIncrementalGenerator)Activator.CreateInstance(t)!).AsSourceGenerator());
 
     /// <summary>The framework's <c>[GeneratedRegex]</c> generator, the Microsoft.NETCore.App targeting pack's analyzer every
-    /// build of the compiler runs (kb/Work PB6815: every regex of the product is one), so each such partial method has its
+    /// build of the compiler runs (every regex of the product is one), so each such partial method has its
     /// implementation part here as in the build. This test assembly's build names its path in an
     /// <c>AssemblyMetadata("RegexSourceGenerator", path)</c> (WiseOwl.Cobol.Tests.Unit.csproj, target
     /// <c>_CobolRegexSourceGenerator</c>). The generator is taken by its type name, never by enumerating the assembly's types:
@@ -439,7 +439,7 @@ internal static class NameTableOwnership
     /// rule alone would let it call a table's <c>internal</c> lookup past the recording funnel, and the cross-reference listing
     /// would lose that reference with nothing red (kb/Work PB6476 decision 3). And the key half's call arm: every use there of a
     /// member that takes a <c>string</c> and gives a <c>CobolName</c> (<see cref="Context.IsKeyMaker"/>, KEY), so a name key is
-    /// made from text only inside the store (kb/Work PB6291; a construction of one is <see cref="CobolNameCreations"/>'s).</summary>
+    /// made from text only inside the store (a construction of one is <see cref="CobolNameCreations"/>'s).</summary>
     private static IEnumerable<NameFinding> LookupCalls(Context c)
     {
         if (c.CobolName is null)
@@ -480,7 +480,7 @@ internal static class NameTableOwnership
 
     /// <summary>A <c>CobolName</c> is made only by the store (section 6.7.1, "The name key is a type"), and so is each
     /// lookup's answer (<c>IdentifiedName</c>, <c>OoNameResult</c>): an object creation, an implicit <c>new(...)</c>, a
-    /// <c>with</c> expression (a copy with members replaced is a new answer, step 6b OO lane review lead R2-1) anywhere else is a
+    /// <c>with</c> expression (a copy with members replaced is a new answer) anywhere else is a
     /// key or an answer made without the table, and so is a <c>default</c> of the name key (a key with no word). A <c>default</c>
     /// of an answer is the empty answer, which names no symbol (the "nothing identified" a caller returns), so it makes nothing.</summary>
     private static IEnumerable<NameFinding> CobolNameCreations(Context c)
@@ -536,7 +536,7 @@ internal static class NameTableOwnership
 
     private static IEnumerable<NameFinding> Declarations(Context c)
     {
-        INamedTypeSymbol? declarations = c.Store?.GetTypeMembers("Declarations").FirstOrDefault();   // a top-level type of the store since kb/Work PB6485
+        INamedTypeSymbol? declarations = c.Store?.GetTypeMembers("Declarations").FirstOrDefault();   // a top-level type of the store
         if (declarations is null || c.DeclarationFact is null)
         {
             yield return new NameFinding(4, c.Shape.Store + ".Declarations", c.Shape.Store,
@@ -638,8 +638,7 @@ internal static class NameTableOwnership
     /// equality then compares two names the caller chose, as <c>CobolNames.Same</c> would); TABLESEARCH when a lambda's parameter or a
     /// <c>foreach</c> variable is passed for a binder-typed parameter (a per-symbol name equality applied to each symbol of a
     /// collection is a lookup without a table). Neither: null. An instance member is the table's own question over its own state
-    /// (a declaration, a keyed lookup), never a bare equality, so it is neither. (kb/Work PB5932, listing step 6b-r5 review round 1,
-    /// lead R1-2.)</summary>
+    /// (a declaration, a keyed lookup), never a bare equality, so it is neither.</summary>
     private static string? TableCallKind(Context c, SemanticModel model, InvocationExpressionSyntax call, IMethodSymbol m)
     {
         if (!m.IsStatic || m.ReturnType.SpecialType != SpecialType.System_Boolean

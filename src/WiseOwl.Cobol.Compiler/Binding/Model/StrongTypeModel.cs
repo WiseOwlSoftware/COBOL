@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// separate rules spend it — §2023:14.9.25.3 SR2 (MOVE), §2023:8.8.4.2.3 SR1 + §2023:8.8.4.2.12 (comparison), §2023:14.8.2.2
 /// (arguments), §2023:14.8.3.2 (returning items), §2023:9.3.8.2.3 GR7 (interface conformance), §2023:8.5.1.12.1's
 /// fixed-length sentence, §2023:14.9.30.3 SR2 / §2023:14.9.34.3 SR3 (the record area). Every one of them asks
-/// <see cref="SameType"/>; none of them re-derives the test (kb/Work PB427 — the predicate used to compare a
-/// type-NAME string plus a member-NAME PATH, which is neither of §2023:8.5.3.1's two halves and was wrong in BOTH
+/// <see cref="SameType"/>; none of them re-derives the test (a predicate comparing a
+/// type-NAME string plus a member-NAME PATH is neither of §2023:8.5.3.1's two halves and is wrong in BOTH
 /// directions).</para>
 /// </summary>
 public static class StrongTypeModel
@@ -118,7 +118,7 @@ public static class StrongTypeModel
 
     /// <summary>ISO §2023:8.5.3.1 — "Two type declarations are considered equivalent when …". Takes either form the
     /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>TypeExpansion.ExpandType</c> cloned
-    /// from the template through the ONE <c>CopyEntryDescription</c>, so it IS the declaration, kb/Work PB522)
+    /// from the template through the ONE <c>CopyEntryDescription</c>, so it IS the declaration)
     /// or the TYPEDEF TEMPLATE itself (a <c>ForestSlice.TypeDeclarations</c> entry — also fully expanded, because
     /// <c>ExpandTypes</c> walks the templates too). <see cref="DeclaredTypeName"/> /
     /// <see cref="DeclaredStrong"/> / <see cref="DeclaredExternal"/> read the three level-1 identity facts from
@@ -143,7 +143,7 @@ public static class StrongTypeModel
     /// DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED and USAGE clauses — asked of two data description
     /// entries whatever their type identity. <see cref="EquivalentTypeDeclarations"/> is this plus the type-name,
     /// STRONG and EXTERNAL conjuncts; the prototype-versus-definition signature compare
-    /// (<see cref="PrototypeSignatures.Same"/>, ISO §2023:13.7.3 SR2 / §2023:10.6.2 SR2–SR3, kb/Work PB1115) asks it of two
+    /// (<see cref="PrototypeSignatures.Same"/>, ISO §2023:13.7.3 SR2 / §2023:10.6.2 SR2–SR3) asks it of two
     /// untyped group formals, because a group's description IS its subordinate entries' descriptions.
     /// <para>The correspondence IS position-and-length, and §2023:13.18.44.3 SR12/SR14 keep REDEFINES out of a
     /// strongly-typed declaration, so the elementary items of an equivalent pair tile their declaration
@@ -153,14 +153,14 @@ public static class StrongTypeModel
     /// JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses specified for each of these elementary items",
     /// and an intermediate group level is none of those.</para>
     /// <para>A group's elementary items may be restricted program- or function-pointers, whose USAGE clauses are the same
-    /// when their TO phrases name one prototype (<see cref="SameAnalyzedProfile"/>; docs/CONFORMANCE.md D-RP1, kb/Work
-    /// PB4107) — never asked what the pointer may contain, so the answer is the same in every compilation and before
-    /// <see cref="PrototypeSignatures.StampContentRestrictions"/> has run, as the elementary pointer formal's is (kb/Work
-    /// PB4491).</para></summary>
+    /// when their TO phrases name one prototype (<see cref="SameAnalyzedProfile"/>; docs/CONFORMANCE.md D-RP1) — never
+    /// asked what the pointer may contain, so the answer is the same in every compilation and before
+    /// <see cref="PrototypeSignatures.StampContentRestrictions"/> has run, as the elementary pointer formal's
+    /// is.</para></summary>
     public static bool SameElementaryLayout(DataItem a, DataItem b) =>
         SameLayout(a, b, new Comparison());
 
-    /// <summary><see cref="SameElementaryLayout"/> as a KEY (kb/Work PB2103; DESIGN-external-repository §6.4): each
+    /// <summary><see cref="SameElementaryLayout"/> as a KEY (DESIGN-external-repository §6.4): each
     /// elementary item's relative bit position, length in bits and §2023:8.5.3.1 essential characteristics, in order — what
     /// <see cref="TypeIdentityKey"/> keys a declaration's leaves by — so two groups whose layouts are the same have equal
     /// keys and two whose layouts differ do not. A group whose items cannot be placed is the same as no group (the relation
@@ -296,7 +296,7 @@ public static class StrongTypeModel
     /// relation compares it and how the key renders it. <see cref="SameAnalyzedProfile"/> compares each
     /// <see cref="ProfileCompare.Value"/> member and <see cref="AnalyzedProfileKey"/> renders each slot from the same
     /// answers, so a member joins the relation and the key together or not at all; a new <see cref="PicInfo"/> property
-    /// no longer joins every emitted key silently, and <c>AnalyzedProfileMembersDriftTests</c> fails until it is listed
+    /// cannot join every emitted key silently, and <c>AnalyzedProfileMembersDriftTests</c> fails until it is listed
     /// here or in that test's not-essential list.
     /// <para>The values are in <see cref="PicInfo"/>'s declaration order and spell the key text the record's synthesized
     /// <c>ToString</c> gave before this list existed, the computed properties included, so every type-identity key a
@@ -342,7 +342,7 @@ public static class StrongTypeModel
         ProfileMember.PackedNoSign => (ProfileCompare.Value, ProfileKeySlot.Value, p.PackedNoSign),
         ProfileMember.FloatLittleEndian => (ProfileCompare.Value, ProfileKeySlot.Value, p.FloatLittleEndian),
         ProfileMember.IsFloatEdited => (ProfileCompare.Value, ProfileKeySlot.Value, p.IsFloatEdited),
-        // compared by value (LocaleEditSpec's equality IS the "Additionally" rule, kb/Work PB1475), keyed by its own segment
+        // compared by value (LocaleEditSpec's equality IS the "Additionally" rule), keyed by its own segment
         ProfileMember.LocaleEdit => (ProfileCompare.Value, ProfileKeySlot.Empty, p.LocaleEdit),
         ProfileMember.EditMask => (ProfileCompare.Value, ProfileKeySlot.Value, p.EditMask),
         ProfileMember.CurrencyString => (ProfileCompare.Value, ProfileKeySlot.Value, p.CurrencyString),
@@ -372,7 +372,7 @@ public static class StrongTypeModel
         ProfileMember.WrittenDigitPositions => (ProfileCompare.Not, ProfileKeySlot.None, p.WrittenDigitPositions),
         ProfileMember.HoldsSign => (ProfileCompare.Not, ProfileKeySlot.Value, p.HoldsSign),
         ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),
-        // a function of Category alone (the carrier decision Carrier reads, kb/Work PB3255), listed after the key text
+        // a function of Category alone (the carrier decision Carrier reads), listed after the key text
         // was fixed: neither compared nor keyed, so no emitted type-identity key changes
         ProfileMember.IsStringCarrier => (ProfileCompare.Not, ProfileKeySlot.None, p.IsStringCarrier),
         ProfileMember.Carrier => (ProfileCompare.Not, ProfileKeySlot.Value, p.Carrier),
@@ -419,7 +419,7 @@ public static class StrongTypeModel
 
     /// <summary>The SYNCHRONIZED clause's letter in <see cref="EssentialCharacteristicsKey"/> — one per form, because
     /// §2023:8.5.3.1 compares the CLAUSES and <c>SYNC LEFT</c>, <c>SYNC RIGHT</c> and bare <c>SYNC</c> are three of them
-    /// (<see cref="SynchronizedPhrase"/>, kb/Work PB538); the run-time key separates them exactly as
+    /// (<see cref="SynchronizedPhrase"/>); the run-time key separates them exactly as
     /// <see cref="SameEssentialCharacteristics"/> does.</summary>
     private static char SynchronizedKey(SynchronizedPhrase? phrase) => phrase switch
     {
@@ -488,7 +488,7 @@ public static class StrongTypeModel
     ///   <item><b>Exceptions 1 and 2</b> — "Currency symbols match if and only if the corresponding currency
     ///   strings are the same", and the period / comma picture symbols match only when DECIMAL-POINT IS COMMA is
     ///   in effect for both declarations or for neither. Both are carried by <see cref="PicInfo.Clause"/> — the
-    ///   ONE PICTURE-clause identity (<see cref="PictureClauseIdentity"/>, kb/Work PB1166) that the §2023:14.8 / §2023:9.3
+    ///   ONE PICTURE-clause identity (<see cref="PictureClauseIdentity"/>) that the §2023:14.8 / §2023:9.3
     ///   activation and signature comparator reads too — which holds the canonical character-string, the currency
     ///   STRING, and the DECIMAL-POINT IS COMMA state whenever the picture has a period or comma symbol. This used
     ///   to rest on the claim that two items analyzed under different settings "differ in the profile already"
@@ -525,7 +525,7 @@ public static class StrongTypeModel
     {
         if (a.Pic is not { } x || b.Pic is not { } y) return a.Pic is null && b.Pic is null;
         if (ReferenceEquals(x, y)) return true;
-        // ⛔ CurrencyClass is not compared (ProfileCompare.Not, kb/Work PB5614): exception 1 compares currency STRINGS ("Currency symbols match if and only if the
+        // ⛔ CurrencyClass is not compared (ProfileCompare.Not): exception 1 compares currency STRINGS ("Currency symbols match if and only if the
         // corresponding currency strings are the same"), which Clause carries, and SR28 ties a symbol's literal-7 class to the item's USAGE, which
         // the member compare asks. Asked as a member it made the default '$' (no literal-7 at COBOL-2002) differ from a clause's "$" under another symbol.
         foreach (var m in AnalyzedProfile)
@@ -561,8 +561,8 @@ public static class StrongTypeModel
     // specifying a data-address-identifier (ADDRESS OF identifier-1, where identifier-1 is a strongly typed group
     // item or another restricted data-pointer)". The SECOND source needs no grammar at all and was violable the
     // day strong TYPEDEF landed — the whole strong-type use-restriction network was built out across MOVE / CALL /
-    // ACCEPT / STRING / REDEFINES / RENAMES / intrinsics and the POINTER subsystem was never wired in (kb/Work
-    // PB153). Both sources are reduced HERE to one thing — a TYPE IDENTITY — so the consumption screens
+    // ACCEPT / STRING / REDEFINES / RENAMES / intrinsics and the POINTER subsystem was never wired in. Both sources are
+    // reduced HERE to one thing — a TYPE IDENTITY — so the consumption screens
     // (§2023:14.9.3.3 SR4/SR5, §2023:14.9.39.3 SR19, §2023:14.8.2.3.2) all ask the same question of the same model.
 
     /// <summary>The identity of the TYPE a value is restricted to: the type-NAME the restriction is spelled with
@@ -630,12 +630,12 @@ public static class StrongTypeModel
     /// <para>⛔ The strong-group arm deliberately uses <see cref="IsStrongGroup"/>, which is true of a GROUP only,
     /// so no LEAF subordinate to a strong group has a restricted address — and none may have an address at all:
     /// §2023:8.4.3.11.3 SR2 forbids <c>ADDRESS OF</c> an elementary item subordinate to a strongly-typed group item
-    /// (<c>AddressOfOperandScreen</c>, kb/Work PB1407), so a strong record's only address is the group's own, the
-    /// restricted data-pointer this method returns for it. (This used to say a leaf's address "is UNRESTRICTED and
-    /// must stay legal" — the opposite of SR2, and the reason a strong-record leaf could be addressed through an
+    /// (<c>AddressOfOperandScreen</c>), so a strong record's only address is the group's own, the
+    /// restricted data-pointer this method returns for it. (Treating a leaf's address as "UNRESTRICTED and
+    /// legal" would contradict SR2 and let a strong-record leaf be addressed through an
     /// untyped BASED view.)</para>
-    /// <para>⛔ "THE TYPE OF identifier-1" IS THE OPERAND'S OWN TYPE, AND NEVER WHAT IT POINTS TO OR ENCLOSES (kb/Work
-    /// PB1408). A restricted data-pointer RP is a typed item whose type is the TYPEDEF it was declared with (§2023:13.18.60.3
+    /// <para>⛔ "THE TYPE OF identifier-1" IS THE OPERAND'S OWN TYPE, AND NEVER WHAT IT POINTS TO OR ENCLOSES. A
+    /// restricted data-pointer RP is a typed item whose type is the TYPEDEF it was declared with (§2023:13.18.60.3
     /// SR18 admits the restriction only in a type declaration, so RP always carries a TYPE clause: <c>01 RP TYPE
     /// PT</c> with <c>PT IS TYPEDEF USAGE POINTER TO T-REC</c> is of type PT) — the address of RP is restricted to
     /// PT, not to T-REC, which is the type of the item RP's VALUE addresses. (Reading the restriction RP carries

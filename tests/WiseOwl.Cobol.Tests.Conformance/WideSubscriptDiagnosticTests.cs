@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ISO §2023:8.4.2.3.4 GR2 — "If the value of the subscript is not a positive integer or is less than one or is greater
 /// than the highest permissible occurrence number, the EC-BOUND-SUBSCRIPT exception condition is set to exist" — is
 /// raised whatever the magnitude, and <c>CobolNum.Position</c> SATURATES the occurrence number to <c>long</c> so that
-/// stays true; but the detail the fatal termination prints used to be the saturated <c>long</c>, so a
-/// <c>PIC 9(21)</c> subscript holding 10^20 + 1 was reported as <c>9223372036854775807</c> — a value the program
+/// stays true; but the detail the fatal termination prints must not be the saturated <c>long</c>: a
+/// <c>PIC 9(21)</c> subscript holding 10^20 + 1 would be reported as <c>9223372036854775807</c> — a value the program
 /// never computed. The standard fixes no message text and the COBOL program cannot read it (a corpus golden compares
 /// stdout and must exit 0), so the TERMINATION SURFACE is asserted here, per arm of the dispatch that reads a
 /// position: the fixed-table accessor, an OCCURS DEPENDING count at an element reference and at a group's extent, a
@@ -68,7 +68,7 @@ public sealed class WideSubscriptDiagnosticTests
     }
 
     /// <summary>The expression arm: <c>EL(A + 5)</c> materializes its position into the segment temporary before the
-    /// statement, and that store used to hold the <c>long</c>-saturated position. The third case's product is a native
+    /// statement, and that store must not hold the <c>long</c>-saturated position. The third case's product is a native
     /// <c>Int128</c> intermediate of 38 digits (10^38 − 2·10^19 + 1), which the 38-digit temporary holds exactly.</summary>
     [Theory]
     [InlineData("E1", "01 A PIC 9(21) VALUE 100000000000000000001.", "MOVE EL(A + 5) TO R", "subscript 100000000000000000006 is outside 1..3")]
@@ -145,7 +145,7 @@ public sealed class WideSubscriptDiagnosticTests
             "subscript -100000000000000000001 is not a positive integer");
     }
 
-    /// <summary>A REPEATING report entry's sum counter is a table (§2023:13.18.54.4 GR8a; kb/Work PB1271), and its
+    /// <summary>A REPEATING report entry's sum counter is a table (§2023:13.18.54.4 GR8a), and its
     /// subscript is §2023:8.4.2.3.4 GR2's: <c>CobolReport.SumImage</c> takes the same <c>Occurrence</c> a table accessor does.</summary>
     [Fact]
     public void ReportSumCounter_WideSubscript_NamesTheValue()

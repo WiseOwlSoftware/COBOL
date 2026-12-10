@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// without excluding a SECOND clause that names the same item; 0 on every other role.</para>
 /// <para><paramref name="Edition"/> is the edition the entry is compiled under: a rule worded "category alphanumeric" is asked
 /// through <see cref="ItemCategory.IsAlphanumeric(DataItem, EditionInfo)"/>, which admits an alphabetic item at COBOL-2002 alone
-/// (§2002:8.5.2.1; kb/Work PB5871).</para>
+/// (§2002:8.5.2.1).</para>
 /// <para><paramref name="Refused"/>: this operand was refused and reported while it was resolved, so no row speaks about it
 /// again (<see cref="FileControlKeyScreen.Screen"/>).</para></summary>
 internal readonly record struct FileKeyOperand(
@@ -37,8 +37,7 @@ internal readonly record struct FileKeyOperand(
     SuppressWhenOperand? SuppressWhen = null, int Ordinal = 0, RecordKeySource? Source = null, int SourceIndex = -1,
     IReadOnlyList<int>? Subscripts = null, bool Refused = false)
 {
-    /// <summary>The occurrence of <see cref="Item"/> the operand's integer-literal subscripts select (COBOL-2002, §2002:5.1.3;
-    /// kb/Work PB5602): empty when none was written.</summary>
+    /// <summary>The occurrence of <see cref="Item"/> the operand's integer-literal subscripts select (COBOL-2002, §2002:5.1.3): empty when none was written.</summary>
     public IReadOnlyList<int> Occurrence => Subscripts ?? [];
 
     /// <summary>The operand the clause-level rules ask: data-name-1, or the first data-name-2 of a SOURCE phrase.</summary>

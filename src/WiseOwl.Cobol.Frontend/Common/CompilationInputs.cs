@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
 /// ⛔ THE ONE GATEWAY for every AMBIENT input a compilation reads — the files it opens, the paths it probes, the
-/// environment variables it consults and the wall clock (kb/Work PB985; <c>DESIGN-test-build-ci.md</c> §3.12). Each
+/// environment variables it consults and the wall clock (<c>DESIGN-test-build-ci.md</c> §3.12). Each
 /// read goes through a method here, which performs it AND records it, so after a compile the record names every
 /// fact outside the source text and the options that the compiler's output depended on — the dependency list a
 /// build tool needs (the <c>gcc -MD</c> depfile shape) and the key a compiled-program cache needs.
@@ -63,10 +63,9 @@ public sealed class CompilationInputs : IRepositoryInputs
 
     /// <summary>Read the bytes of a source or library text file and make them characters, recording its full path (and,
     /// when <see cref="DigestsFiles"/> is set, its digest). The bytes become characters in <see cref="SourceTextDecoder"/>
-    /// and nowhere else (docs/CONFORMANCE.md §7, Annex A.1 items 25 and 26; kb/Work PB1397). What the reading found is
+    /// and nowhere else (docs/CONFORMANCE.md §7, Annex A.1 items 25 and 26). What the reading found is
     /// reported by <see cref="Diagnostics.SourceTextFindings.Read"/>, the one funnel every reader of a source or library
-    /// text goes through: this record holds no diagnostics (it is a common type, below the diagnostics layer; kb/Work
-    /// PB2407).</summary>
+    /// text goes through: this record holds no diagnostics (it is a common type, below the diagnostics layer).</summary>
     public DecodedSourceText ReadSourceText(string path)
     {
         byte[] bytes = ReadShared(path);
@@ -80,8 +79,8 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
     /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access was refused with
     /// "being used by another process" — the handle a <c>File.Move</c> that has just placed the file still holds after its name
-    /// is visible (a writer's write-then-rename, an editor's atomic save, the test harness's staged source): measured
-    /// 2026-11-29, 1,498 of 3,000 reads right after a move refused, none with this share. The repository reader takes the same
+    /// is visible (a writer's write-then-rename, an editor's atomic save, the test harness's staged source): a read
+    /// right after a move is refused without it and succeeds with this share. The repository reader takes the same
     /// share (<c>RepositoryIndex.Open</c>). ONE mechanism: every other read of a file another process may place by a move (the
     /// compiled-program cache's key, verify and store reads of a staged source, a test medium's snapshot of a file) calls
     /// this one, so a reader that hashes what the compiler reads reads it as the compiler does.</summary>
@@ -142,7 +141,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     }
 
     /// <summary>The compiler process's working directory, read once per compilation (null until read) — the first
-    /// place of the default COBOL library (DOC-A.1-40, kb/Work PB1355), so the output depends on it. Each probe made
+    /// place of the default COBOL library (DOC-A.1-40), so the output depends on it. Each probe made
     /// there is recorded by <see cref="FileExists"/> / <see cref="DirectoryExists"/> as a full path.</summary>
     public string? WorkingDirectory { get; private set; }
 
@@ -158,10 +157,10 @@ public sealed class CompilationInputs : IRepositoryInputs
     }
 
     /// <summary>The injectable compile-time clock for WHEN-COMPILED (§2023:15.99.3 RV2 — the COMPILATION timestamp;
-    /// deep-dive D6). One capture per COMPILATION (kb/Work PB120), shared by every unit of that compilation, which
+    /// deep-dive D6). One capture per COMPILATION, shared by every unit of that compilation, which
     /// the backend bakes into the generated source as a string constant. Never INVOKED directly: the one read is
-    /// <see cref="ReadCompilationTime"/>, which records that the compilation's output depends on the clock (kb/Work PB985).
-    /// It lives on the ambient-input gateway, beside the read it serves, and so below code generation (kb/Work PB2406: it
+    /// <see cref="ReadCompilationTime"/>, which records that the compilation's output depends on the clock.
+    /// It lives on the ambient-input gateway, beside the read it serves, and so below code generation (it
     /// was the procedure binder's, and a delegate is no fact the backend input may hold).</summary>
     public static Func<DateTimeOffset> CompileClock { get; internal set; } = () => DateTimeOffset.Now;   // set only by the unit tests (InternalsVisibleTo): no public mutable static
 

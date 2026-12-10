@@ -23,7 +23,7 @@ public sealed class WhenOperandAheadDriftTests
             .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The tokens a WHEN operand list can actually annex: the name-slot rows MINUS the reservation-gated
-    /// ones, which are never <c>cobolWord</c> alternatives (kb/Work PB655 — a gated word reaches a name slot only as
+    /// ones, which are never <c>cobolWord</c> alternatives (a gated word reaches a name slot only as
     /// the IDENTIFIER the token-level gate retypes a DECLARED free word to, and then annexing it is right).
     /// The gated set is the lexer's generated one, so the two cannot drift.</summary>
     private static HashSet<string> NameSlotTokens()
@@ -42,7 +42,7 @@ public sealed class WhenOperandAheadDriftTests
     }
 
     /// <summary>The stop-set is pinned: the anticipatory forward verb PARSE only. The nine statement verbs and GET
-    /// it used to carry are all reservation-gated, so none is a cobolWord since kb/Work PB655. A change to the
+    /// are not in it: they are all reservation-gated, so none is a cobolWord. A change to the
     /// method's array must update this pin (and the FU reasoning in the method doc-comment).</summary>
     [Fact]
     public void StopSet_IsPinned()

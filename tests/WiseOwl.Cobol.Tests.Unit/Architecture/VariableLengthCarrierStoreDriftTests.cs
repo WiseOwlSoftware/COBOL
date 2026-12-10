@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// <summary>
 /// ⛔ A VARIABLE-LENGTH GROUP'S CARRIER RULES ARE WRITTEN ONCE, IN THE RUNTIME, FOR BOTH LANES. A declared
 /// group's emitted <c>FromVarImage</c> and layout field, and a cell-backed group's <c>StorageCell.StoreVarGroupAt</c> and
-/// layout, used to spell the same three rules twice, once as emitted C# text and once as runtime code: the recreation of a
+/// layout, do not spell the same three rules twice, once as emitted C# text and once as runtime code: the recreation of a
 /// carried dynamic-capacity table (ISO §2023:14.6.9.2) against the space fill of one the sender did not carry
-/// (§2023:14.6.9.4, kb/Work PB393), the receiving truncation of a dynamic-length component (§2023:8.5.1.10.4), and the units of
-/// the contiguous record layout. Each is now one runtime operation: <c>CobolVarGroup.StoreTableComponent</c>,
+/// (§2023:14.6.9.4), the receiving truncation of a dynamic-length component (§2023:8.5.1.10.4), and the units of
+/// the contiguous record layout. Each is one runtime operation: <c>CobolVarGroup.StoreTableComponent</c>,
 /// <c>StoreGroupTableComponent</c> and <c>ReceivedDyn</c>, and <c>CobolContiguousLayout.Of</c>. This pins the structure: a
 /// source file that calls a table's recreation or space fill itself, or constructs a layout itself, is a second copy.
 /// </summary>

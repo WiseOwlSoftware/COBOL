@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ WISEOWL COBOL RUNS THE CONFORMANCE SUITE ON ITSELF, IN-PROCESS (DESIGN-conformance-suite.md §5 "In WiseOwl's own
-/// pipeline", §13 S1c, S2; kb/Work PB3176, PB3177): every test of the generator's <c>wiseowl</c> manifest (both trees,
+/// pipeline", §13 S1c, S2): every test of the generator's <c>wiseowl</c> manifest (both trees,
 /// portable or not) at every edition it names, through <see cref="ConformanceSuiteRunner"/>, and every refusal of
 /// <c>conformance-suite/wiseowl/diagnostics/</c> at every edition it names. Since S2 that is the whole corpus the
 /// former <c>tests/conformance/</c> held: its positive programs are accepted tests, its negative programs refusals.
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// its entry names, the ordinary compile (the warning mechanism not invoked) must refuse the source (the front end or
 /// the binder, never the backend, whose refusal is the compiler's own failure) and report the entry's code or message
 /// substring.</para>
-/// <para>⛔ <b>THIS FAMILY IS PARTITIONED</b> (<see cref="TestPartitioning"/>; kb/Work PB2527): xUnit 2 runs one test
+/// <para>⛔ <b>THIS FAMILY IS PARTITIONED</b> (<see cref="TestPartitioning"/>): xUnit 2 runs one test
 /// class as one collection, serially, so one class would be the Conformance leg's wall. <see cref="Partitions"/>
 /// classes run in parallel, each holding its even share of the rows (<see cref="TestPartitionAudit"/>);
 /// <c>ConformancePartitioningDriftTests</c> keeps the count at its measured floor, and <see cref="ArchOracle"/> enrolls
@@ -31,11 +31,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public abstract class ConformanceSuiteTestsBase<TSlot>
     where TSlot : ITestPartitionSlot
 {
-    /// <summary>Partition count: 32, one per processor of the 32-way gate host (the measured floor is 24, kb/Work
-    /// PB2527). The suite is most of the Conformance leg's work, so a partition (the suite's time over 32) stays under
+    /// <summary>Partition count: 32, one per processor of the 32-way gate host (the measured floor is 24). The suite is most of the Conformance leg's work, so a partition (the suite's time over 32) stays under
     /// the leg's ideal wall (the leg's time over 32 workers) at any suite size. The count is the host's, never the row
     /// total's: the stride gives each partition a 32nd of the rows, so the suite grows with no edit here
-    /// (kb/Work PB4146; DESIGN-test-build-ci.md section 3.11).</summary>
+    /// (DESIGN-test-build-ci.md section 3.11).</summary>
     public const int Partitions = 32;
 
     [PartitionedRowSource(nameof(Tests))]
@@ -188,7 +187,7 @@ public sealed class ConformanceSuiteTests_P31 : ConformanceSuiteTestsBase<Slot31
 /// <summary>The suite's whole-manifest facts, run once (an inherited fact would run once per partition).</summary>
 public sealed class ConformanceSuiteTests
 {
-    /// <summary>A WiseOwl compile option (<c>wiseowl/options/</c>, kb/Work PB803, PB1525) reaches the compile: the
+    /// <summary>A WiseOwl compile option (<c>wiseowl/options/</c>, kb/Work PB803) reaches the compile: the
     /// golden of the alternative sign convention carries it in the manifest the runner reads, so the option is
     /// exercised by a program that runs and compares its output, never only by the generator's validation.</summary>
     [Fact]

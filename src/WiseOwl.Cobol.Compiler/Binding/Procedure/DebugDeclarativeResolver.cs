@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
 
-/// <summary>X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17; kb/Work PB2345, docs/rearchitecture/DESIGN-architecture-review.md
+/// <summary>X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17; docs/rearchitecture/DESIGN-architecture-review.md
 /// §8.3): the debugging declaratives <see cref="ProcedureTableBuilder"/> collected, resolved to their trigger SUBJECTS (a
 /// paragraph or section of the pc space) and TARGETS (a data-name, ALL REFERENCES OF, a file-name, a cd-name) once every
 /// procedure is in the pc space, each operand held to the §1985:XV.3.2.3 syntax rules, and the DEBUG-CONTENTS width they
@@ -28,7 +28,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// section-name its first pc (<see cref="AddDebugSectionSubject"/>). The data-name (incl. ALL REFERENCES OF), file-name and
     /// cd-name operands become <see cref="ProcedureTableBuilder.DebugTargets"/> (<see cref="AddDebugDataTarget"/>, <see cref="AddDebugCdTarget"/>;
     /// the triggers are planned per statement, CONTROL_FLOW_DESIGN D20); a file-name operand is a target too
-    /// (<see cref="AddDebugFileTarget"/>, general rule 2, kb/Work PB4811). A SORT/MERGE INPUT/OUTPUT
+    /// (<see cref="AddDebugFileTarget"/>, general rule 2). A SORT/MERGE INPUT/OUTPUT
     /// procedure subject needs nothing here: the SORT or MERGE statement sets the cause where it transfers control
     /// (§1985:XV.3.2.4 GR19, <c>SortEmitter</c>).</summary>
     /// <returns>The DEBUG-CONTENTS width the targets need (unchanged when nothing is pending).</returns>
@@ -42,8 +42,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         {
             foreach (var t in use.useDebugTarget())
             {
-                // FinalizeDebug runs after every walker, so the operand positions its own diagnostics (kb/Work
-                // PB2034: a refusal names the file and line the user edits).
+                // FinalizeDebug runs after every walker, so the operand positions its own diagnostics (a refusal names the file and line the user edits).
                 using var _ = ctx.Edition.At(t);
                 if (t.PROCEDURES() is not null)          // ALL PROCEDURES → every procedure-name outside a debugging section
                 {
@@ -87,8 +86,8 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     // ⛔ ONE PROCEDURE-NAME IS ONE TRIGGER POINT (§1985:XV.3.2.4 GR3 a: "Immediately before each execution
                     // of the named procedure"): a paragraph is its own pc, and a SECTION is executed when control
                     // reaches its FIRST paragraph, so it is one trigger there, named by the section. Treating the section
-                    // as every one of its paragraphs ran the debugging section once per paragraph under the paragraph's
-                    // name (kb/Work PB5083, GR9 and GR16).
+                    // as every one of its paragraphs would run the debugging section once per paragraph under the paragraph's
+                    // name (GR9 and GR16).
                     var subject = ResolveDebugProcedure(dr, section, report: true);
                     if (subject.Ambiguity is { } dambiguity)
                         ctx.Validation.RejectAmbiguousProcedureName(dambiguity, "USE FOR DEBUGGING ON");
@@ -121,8 +120,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     }
 
     /// <summary>The operand of a USE FOR DEBUGGING target as a message quotes it: the word and its OF/IN qualifiers
-    /// as written, <c>P1 OF S1</c>. <c>GetText()</c> of the node would glue the words (<c>P1OFS1</c>, the class
-    /// kb/Work PB4252 and PB4277 record), and a subscript or reference modifier is left off as it always was.</summary>
+    /// as written, <c>P1 OF S1</c>. <c>GetText()</c> of the node would glue the words (<c>P1OFS1</c>), and a subscript or reference modifier is left off.</summary>
     private static string DebugOperandAsWritten(Core.DataReferenceContext operand)
     {
         // A counter register (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER) is a keyword token, and its cobolWord() is the QUALIFIER:
@@ -150,7 +148,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// DECLARATION. The reference SHAPE screens that <see cref="ReferenceResolver.Probe"/> applies are left out on
     /// purpose: the debug identifier of a table element is written without its subscripts (the DEBUG-SUB-n items
     /// report them, X3.23-1985), so that operand is the data item the trigger watches, not one the
-    /// COBOL2270 "shall be subscripted" rule (ISO §2023:8.4.2.3.3 SR5) judges (kb/Work PB4363, review round 1).</summary>
+    /// COBOL2270 "shall be subscripted" rule (ISO §2023:8.4.2.3.3 SR5) judges.</summary>
     private bool NamesDataItem(Core.DataReferenceContext operand) =>
         operand.Register() != SpecialRegister.None || ctx.Refs.ProbeDeclaration(operand) is not null
         || SumCounterOf(operand) is not null;
@@ -170,7 +168,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         && ctx.Symbols.IdentifyFile(word, report: false) is not null;
 
     /// <summary>Whether the operand is a bare cd-name of this program (the cd-name subject of USE FOR DEBUGGING: X3.23-1985's debug
-    /// module triggers on the ENABLE, DISABLE, PURGE, RECEIVE and SEND of a cd-name, kb/Work PB4713). A cd-name is this source
+    /// module triggers on the ENABLE, DISABLE, PURGE, RECEIVE and SEND of a cd-name). A cd-name is this source
     /// element's alone (ISO/IEC 1989:2002 8.4.5), so the element's own slice is the whole scope.</summary>
     private bool NamesCommunicationDescription(Core.DataReferenceContext operand) =>
         operand.dataReferenceSuffix().Length == 0 && operand.cobolWord() is { } word
@@ -225,8 +223,8 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// the three syntax rules that speak of one: §1985:XV.3.2.3 SR5, "Procedure-names defined within debugging
     /// sections must not appear within USE FOR DEBUGGING statements."; SR8, no procedure-name-1 in a program with ALL PROCEDURES
     /// (<paramref name="allProcedures"/>); and SR6, a procedure-name "may appear in only one USE FOR DEBUGGING statement and may
-    /// appear only once in that statement" — the repeat the subject list used to swallow silently. A paragraph is one trigger
-    /// point and a section another, at its first paragraph (§1985:XV.3.2.4 GR3 a, kb/Work PB5083), so P and the section that
+    /// appear only once in that statement" — a repeat is not swallowed silently. A paragraph is one trigger
+    /// point and a section another, at its first paragraph (§1985:XV.3.2.4 GR3a), so P and the section that
     /// begins with P are two procedure-names.</summary>
     private void AddNamedDebugSubject(ResolvedProcedure named, string written, SectionInfo debugging, Core.UseDebugTargetContext? allProcedures)
     {
@@ -308,7 +306,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
             return;
         }
         targets.Add(new BoundDebugTarget(kind, written, item, null, section.StartPc, section.EndPc, Register: register));
-        // A data item's widest reference is every occurrence of it, a whole table (rule 24 c; kb/Work PB4855); a counter register's image is at
+        // A data item's widest reference is every occurrence of it, a whole table (rule 24 c); a counter register's image is at
         // most 10 digits, inside the minimum.
         if (register is null) _debugContentsWidth = RecordLayout.SaturatedBound(Math.Max(_debugContentsWidth, RecordLayout.AllOccurrencesImageWidth(item!)));
     }

@@ -5,10 +5,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The SET LOCALE formats (ISO §2023:14.9.39 Formats 11 set-locale / 12 save-locale; Annex A.4.9 item 9) — kb/Work PB92
-/// made them recognized-and-refused by name (ONE COBOL1518, never "'LOCALE' is not defined" plus false 0901s or a
-/// bare parse error); kb/Work PB64 T1 IMPLEMENTS them. What this class pins now: every legal shape COMPILES CLEAN at
-/// 2002+ (no stray 0901 about the format's own keywords, no undefined-name noise — the §2023:8.9 funnel exempts the
+/// The SET LOCALE formats (ISO §2023:14.9.39 Formats 11 set-locale / 12 save-locale; Annex A.4.9 item 9).
+/// Both formats are implemented; a refused shape is named (ONE COBOL1518), never "'LOCALE' is not defined" plus
+/// false 0901s or a bare parse error. This class pins that every legal shape COMPILES CLEAN at 2002+
+/// (no stray 0901 about the
+/// format's own keywords, no undefined-name noise — the §2023:8.9 funnel exempts the
 /// statement's subtree), the illegal shapes draw exactly ONE named syntax-rule diagnostic, the two formats gate at the
 /// 2002 edition, and the one shape that has a COBOL-85 reading keeps it. The runtime semantics are the goldens
 /// pb64t1_* of conformance-suite/cases/ and the unit LocaleStateTests.
@@ -79,7 +80,7 @@ public sealed class SetLocaleDispositionTests
     /// (§2023:14.9.39 — an elementary integer item receiver) and runs; the USER-DEFAULT-first shape is the one locale arm
     /// that stays edition-gated because `SET LOCALE USER-DEFAULT TO I7` IS a legal '85 two-receiver SET. The senders
     /// are index-names because §2023:14.9.39.3 SR4 requires one for a numeric receiver ("If identifier-1 references a
-    /// numeric data item, index-name-2 shall be specified" — COBOL2326, kb/Work PB212).</summary>
+    /// numeric data item, index-name-2 shall be specified" — COBOL2326).</summary>
     [Fact]
     public void At85_LocaleIsAUserWord_SetFormat1Runs()
     {

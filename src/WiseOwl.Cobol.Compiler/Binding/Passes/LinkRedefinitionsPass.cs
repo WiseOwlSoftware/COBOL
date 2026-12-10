@@ -10,21 +10,21 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// linked to its data-name-2 (<see cref="DataItem.SetRedefinition"/>) BEFORE any pass measures an item.
 /// </summary>
 /// <remarks>
-/// <para><b>Why a pass of its own, and why here</b> (kb/Work PB5932, listing step 6b remainder slice 3, review round 1 lead R1-2). The
+/// <para><b>Why a pass of its own, and why here</b>. The
 /// layout reads a redefiner's overlay off the resolved <see cref="DataItem.RedefinesTarget"/> (<c>BitLayout</c>'s walk: a redefining
 /// child begins where its target does, §2023:13.18.44.4 GR1), never by matching the written data-name-2 again (the model reads the
-/// symbol the table resolved, DESIGN-listing.md section 6.7.1). The link used to be made by <see cref="ResolveRedefinesPass"/>, which
+/// symbol the table resolved, DESIGN-listing.md section 6.7.1). The link is not made by <see cref="ResolveRedefinesPass"/>, which
 /// runs AFTER <see cref="CheckStorageLimitsPass"/>, and that pass measures every item (<c>RecordLayout.ExceedsSizeLimit</c> through
 /// <c>BitLayout.ExactExtentBits</c>, whose phase of a redefining bit group is its target's): measured before the link, a redefining
-/// bit group was placed at bit 0 of a byte instead of its target's bit. The SR8 size screen and the other entry rules still run in
+/// bit group would be placed at bit 0 of a byte instead of its target's bit. The SR8 size screen and the other entry rules still run in
 /// <see cref="ResolveRedefinesPass"/>, after the size limit, because measuring an over-limit item narrows a size that no admitted item
-/// has (kb/Work PB5695 review R1-1); the link measures nothing, so it runs first and every measure reads a linked overlay.</para>
-/// <para>⛔ <b>LINK, THEN CLEAR, ONE ITEM AT A TIME</b> (kb/Work PB93, PB5932 review round 2 R2-1). A clause whose data-name-2 names
+/// has; the link measures nothing, so it runs first and every measure reads a linked overlay.</para>
+/// <para>⛔ <b>LINK, THEN CLEAR, ONE ITEM AT A TIME</b>. A clause whose data-name-2 names
 /// no preceding entry is reported HERE (COBOL1577 for a method's level-01 entry, otherwise the unresolved-target error, COBOL1654)
 /// and its written name cleared before the next item is linked: "no half-state, an unresolved redefiner is an ordinary entry".
 /// <see cref="DataItem.RedefinedEntry"/> picks the nearest candidate that is no redefinition by reading each candidate's
 /// <see cref="DataItem.RedefinesTargetName"/>, so a later redefiner linked while an earlier unresolved one still carried its name
-/// was linked as if that entry were a redefinition (<c>05 A. 05 A REDEFINES ZZ. 05 C REDEFINES A.</c> linked C to the FIRST A)
+/// would be linked as if that entry were a redefinition (<c>05 A. 05 A REDEFINES ZZ. 05 C REDEFINES A.</c> would link C to the FIRST A)
 /// and then screened as if it were ordinary (SR10's spurious "the entry 'A' between them defines new storage"). The link is the
 /// resolution, so the resolution's verdict is reported with it; the entry rules over a linked pair stay in
 /// <see cref="ResolveRedefinesPass"/>.</para>
@@ -46,7 +46,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Always;
 
-    /// <summary>Link each redefiner of the COMPOSED forest (roots, TYPE / SAME AS clones and the TYPEDEF templates, kb/Work PB2518:
+    /// <summary>Link each redefiner of the COMPOSED forest (roots, TYPE / SAME AS clones and the TYPEDEF templates:
     /// every clone's target feeds the layout) to the entry its REDEFINES clause names: §2023:13.18.44.3 SR4/SR7 and NOTE 1, the
     /// original definition among the same-named entries that precede it in <see cref="RedefinitionScopeOf"/> (the placement, never a
     /// qualifier: "Data-name-2 shall not be qualified", SR6). A template's own level-01 entry has no siblings to redefine.
@@ -84,9 +84,9 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                 + $"'{item.CobolName ?? "FILLER"}' is not a preceding item in the same method scope "
                 + "(ISO §2023:13.18.44.3 — a method item may not redefine object or program data)");
         else
-            // kb/Work PB93: the PROGRAM-scope miss used to be silent — the item kept RedefinesTargetName (so BitLayout /
-            // ImageWidth / ByteWidth skipped it as an overlay) against a null RedefinesTarget (so the emitter gave it its own
-            // field): a storage shape no edition defines. ONE diagnostic; the item then binds as an ORDINARY entry.
+            // A PROGRAM-scope miss is never silent: an item that kept RedefinesTargetName (so BitLayout /
+            // ImageWidth / ByteWidth skip it as an overlay) against a null RedefinesTarget (so the emitter gives it its own
+            // field) would have a storage shape no edition defines. ONE diagnostic; the item then binds as an ORDINARY entry.
             binder.Edition.Error(DiagnosticCatalog.RedefinesTargetUnresolved,
                 $"'{item.CobolName ?? "FILLER"}' REDEFINES '{tname}': data-name-2 does not name a preceding "
                 + "entry in the same scope ("

@@ -9,8 +9,7 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The LOCALE-based collating sequence (ISO/IEC 1989:2023 §2023:8.8.4.2.11; DESIGN-locale-facility §4.4.3, kb/Work
-/// PB101): an <c>ALPHABET … IS LOCALE [locale-name]</c> made the program collating sequence, a SORT/MERGE or file
+/// The LOCALE-based collating sequence (ISO/IEC 1989:2023 §2023:8.8.4.2.11; DESIGN-locale-facility §4.4.3): an <c>ALPHABET … IS LOCALE [locale-name]</c> made the program collating sequence, a SORT/MERGE or file
 /// key sequence. Comparison is the derived CLDR/UCA engine (<c>Runtime/Collation/</c>) for the locale — the one
 /// NAMED at construction, or, for the phrase without a locale-name, the run unit's CURRENT LC_COLLATE locale
 /// resolved AT EACH USE (§2023:12.3.7.4 GR7e: "*otherwise by the locale that is current at the time the collating

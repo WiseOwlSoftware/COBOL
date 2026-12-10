@@ -137,8 +137,8 @@ public sealed class VariableLengthBoundaryDriftTests
     public void BoundaryScreens_AskTheBoundaryPredicate()
     {
         // OoConformance holds no group screen of its own: the pair-mode DataItem comparator, whose argument-group and
-        // formal-group arms asked BoundaryImageCapable and VariableLengthCompatibility.Mismatch, is deleted (kb/Work
-        // PB3101). Every activation and pair-mode question describes a group through ActivationDescriptions.Of, whose
+        // formal-group arms asked BoundaryImageCapable and VariableLengthCompatibility.Mismatch, is deleted.
+        // Every activation and pair-mode question describes a group through ActivationDescriptions.Of, whose
         // variable-length arm asks CurrentExtentImageCapable before IsImageCapable — the two halves of
         // BoundaryImageCapable — and the §2023:8.5.1.12 compatibility is the run-time relation's walk
         // (ActivationClauses.VariableLengthViolation over the descriptions' atoms).
@@ -158,7 +158,7 @@ public sealed class VariableLengthBoundaryDriftTests
             "The activation relations no longer ask their §2023:8.5.1.12 walk — a variable-length group pair would be judged by "
             + "length alone (kb/Work PB204, PB3101).");
 
-        // CallEmitter: the stage guard that used to refuse the crossing outright.
+        // CallEmitter: no stage guard refuses the crossing outright.
         string call = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "CallEmitter.cs"));
         Assert.Equal(1, CodeOccurrences(call, "BoundaryImageCapable"));
         Assert.Equal(0, CodeOccurrences(call, "p.Item.IsGroup && !p.Item.IsImageCapable"));

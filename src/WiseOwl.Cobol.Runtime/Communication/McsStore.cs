@@ -49,7 +49,7 @@ internal sealed class McsStore : IDisposable
 
     /// <summary>The most run unit ids <see cref="DrawRunUnit"/> tries. A fresh id is held by another run unit only by a collision, of probability at most (live run units) x 2^-60 per
     /// draw, so a second Held in a row is already no collision: it is a host that cannot tell a free byte from a held one (the lock-file host over a lock directory this user may enter
-    /// but not list answers every non-waiting hold Held, <c>SidecarRegionLocks</c>' <c>Conflict.Unobservable</c>; kb/Work PB5364). The bound keeps the draw finite there.</summary>
+    /// but not list answers every non-waiting hold Held, <c>SidecarRegionLocks</c>' <c>Conflict.Unobservable</c>). The bound keeps the draw finite there.</summary>
     private const int MaxRunUnitDraws = 4;
 
     /// <summary>⛔ A run unit id nobody else holds the liveness byte of, taken exclusively without waiting: random over 60 bits, a Held id (a collision) redrawn, at most
@@ -175,7 +175,7 @@ internal sealed class McsStore : IDisposable
     /// ON ITS OWN, before the action runs and before any device is written: every device the definitions name without a <c>DeviceEnds</c> row takes the length its file has
     /// as its committed end (it is output already delivered, which a new store or a new definition must not destroy, and a dead statement's tail can then never be taken for
     /// it, because the row is durable before the statement writes: the seeding is PROMOTED, which syncs it to the medium, so a power loss returns the store to a state with the row or to one in which no device was written yet).
-    /// A row of a device the definitions no longer name is retired, so the store stops claiming its file: a device renamed only by case is one file on a case-insensitive host, and its old row would
+    /// A row of a device the definitions do not name is retired, so the store stops claiming its file: a device renamed only by case is one file on a case-insensitive host, and its old row would
     /// cut the delivered output of the new name. Then every device the definitions name that is longer than its committed end is cut, so a reader of
     /// a device file sees a dead statement's tail only until then. A file at or below its committed end is never opened for write. The cut is best effort like <see cref="CutBack"/>:
     /// the positional protocol of <see cref="Transmit"/> does not depend on it, so a device the host refuses to cut never refuses a statement that does not transmit to it.

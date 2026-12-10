@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <c>n</c> LINE FEEDs has <c>n</c> + 1 lines.</item>
 /// <item><b>Tabs</b> (DOC-A.1-157; §2023:6.1 GR1c) "The implementor shall specify the meaning of lines and character
 /// positions"): a horizontal tab U+0009 advances to the next tab stop — positions 1, 9, 17, 25, …, a position being one
-/// CHARACTER and not one UTF-16 unit (<see cref="CharacterPositions"/>, kb/Work PB1966) — and is replaced by
+/// CHARACTER and not one UTF-16 unit (<see cref="CharacterPositions"/>) — and is replaced by
 /// the one to eight spaces that fill the gap, EVERYWHERE, an alphanumeric literal included (owner decision, kb/Work
 /// R55: the tab is an input-medium positioning control, not a character of the literal; <c>X"09"</c> is how a
 /// program puts a TAB in data). No tab survives this stage, so no later stage has a tab rule. A line that held a tab
@@ -129,8 +129,8 @@ public sealed class PhysicalLineSet(PhysicalLine[] lines)
 }
 
 /// <summary>The correspondence between the indexes of an expanded line and the CHARACTER POSITIONS of the physical line it
-/// was read from — what a diagnostic needs to name the column the programmer sees in their editor (kb/Work PB1801,
-/// PB2983). The spaces a tab expanded to all map to the tab's own position (a tab counts one column, as in every
+/// was read from — what a diagnostic needs to name the column the programmer sees in their editor.
+/// The spaces a tab expanded to all map to the tab's own position (a tab counts one column, as in every
 /// editor), and the two UTF-16 units of a supplementary-plane character map to its one position
 /// (<see cref="CharacterPositions"/>), so a column never depends on how many code units the text is encoded in.</summary>
 public sealed class ColumnMap

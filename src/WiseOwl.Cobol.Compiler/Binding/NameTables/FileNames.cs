@@ -14,8 +14,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// is a qualifier of another reference (LINAGE-COUNTER OF file-name, LINE-COUNTER and PAGE-COUNTER OF report-name): "the normal
 /// rules for qualification ... are applied until one or more objects is identified" over the whole set of names (§1985:X.1.3.8.2
 /// GR1) before a nearer declaration of another class is preferred (GR3a), so a contained program's own data-name R1 hides its
-/// container's GLOBAL report R1 as a reference to the report but not as the qualifier of that report's counters (kb/Work PB5973
-/// review R1-1).</summary>
+/// container's GLOBAL report R1 as a reference to the report but not as the qualifier of that report's counters.</summary>
 internal enum NameReach
 {
     Visible,
@@ -48,7 +47,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     private readonly List<FileModel> _inheritedGlobalFiles = [];
 
     /// <summary>The inherited file-names a declaration of the spelling in a nearer source element hides, whatever its class
-    /// (§2023:8.4.6.2.1 GR3a; §1985:X.1.3.8.2 GR3a; kb/Work PB5786, PB5973).</summary>
+    /// (§2023:8.4.6.2.1 GR3a; §1985:X.1.3.8.2 GR3a).</summary>
     private readonly HashSet<CobolName> _hiddenFileNames = [];
 
     /// <summary>The files this element's OWN file control entries select, by file-name: the subjects of §2023:12.4.5.2 SR2 (one
@@ -217,7 +216,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// by the table from the symbol"; DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 2"). The reference's IN/OF list:
     /// §2023:8.4.2.2.2 Format 6 (qualified-record-key-name) qualifies a record-key-name by ONE file-name, so a reference qualified
     /// by anything but this file's own name names no key of it.
-    /// <para>⛔ A SET, NEVER "THE FIRST MATCH" (kb/Work PB1099 review R1-2). Nothing forbids two of this entry's clauses declaring
+    /// <para>⛔ A SET, NEVER "THE FIRST MATCH". Nothing forbids two of this entry's clauses declaring
     /// the same record-key-name (§2023:8.3.2.2), and Format 6's only qualifier is the file-name both share, so no reference can
     /// single either out: §2023:8.4.2.2.3 SR1's error, reported by the caller's one ambiguity verdict. Returning the first match
     /// bound such a reference silently to the prime key.</para></summary>
@@ -240,7 +239,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// (one fault, one verdict). A data-name-1 clause matches by spelling (its operand names nothing, so no qualification can be
     /// judged); a SOURCE-form clause matches its record-key-name under Format 6's qualifier rule. ⛔ A SOURCE-form clause is
     /// unresolved when one of ITS OPERANDS is — never because <see cref="AlternateKeyClause.Item"/> is null, which it always is for
-    /// that form (kb/Work PB1099 review R1-1: every SOURCE alternate read as unresolved, so <c>COLLATING SEQUENCE OF AK IN
+    /// that form (every SOURCE alternate read as unresolved, so <c>COLLATING SEQUENCE OF AK IN
     /// another-file</c> was dropped unreported). A declaration question: no symbol answers.</summary>
     internal bool DeclaresUnresolvedKeyNamed(FileModel file, WrittenDataName written)
     {

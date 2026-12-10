@@ -103,8 +103,8 @@ public sealed class PhysicalLinesTests
         }
     }
 
-    [Fact] // kb/Work PB1803: the CCVS archive markers are blanked only under the CCVS dialect (--nist), and a blanked
-    // marker keeps its slot (LINE-COUNT PRESERVING, kb/Work PB82).
+    [Fact] // The CCVS archive markers are blanked only under the CCVS dialect (--nist), and a blanked
+    // marker keeps its slot (LINE-COUNT PRESERVING).
     public void ArchiveMarkers_AreBlankedOnlyUnderTheCcvsDialect()
     {
         string src = "*HEADER,COBOL,SM101A\n       IDENTIFICATION DIVISION.\n  *END-OF,SM101A\n";
@@ -127,8 +127,8 @@ public sealed class PhysicalLinesTests
         return (m.Text, bag);
     }
 
-    [Fact] // kb/Work PB1586 (DOC-A.1-157): a TAB is expanded BEFORE the indicator area is read — `<TAB><TAB>DISPLAY` is
-    // a SOURCE line whose program text starts at position 17; before, 'L' was read as the indicator (COBOL2616).
+    [Fact] // DOC-A.1-157: a TAB is expanded BEFORE the indicator area is read — `<TAB><TAB>DISPLAY` is
+    // a SOURCE line whose program text starts at position 17, not 'L' read as the indicator (COBOL2616).
     public void FixedForm_TabsAreExpandedBeforeTheIndicatorAreaIsRead()
     {
         var (text, bag) = Normalize("\t\tDISPLAY \"T\".\n", InitialReferenceFormat.Fixed, std: 85);
@@ -214,16 +214,16 @@ public sealed class PhysicalLinesTests
     {
         var (text, bag) = Normalize("DISPLAY \"A\"\r>>SOURCE FORMAT FIXED\nX\n", InitialReferenceFormat.Free);
         // one line, the format NOT switched; the `>>` follows program text, so §2023:7.3.3 SR2 names it
-        // The lone CR stays: it is no COBOL character space, so the cut before `>>` does not trim it (kb/Work PB1660; DOC-A.1-156
+        // The lone CR stays: it is no COBOL character space, so the cut before `>>` does not trim it (DOC-A.1-156
         // takes a lone CR as a character of the line).
         Assert.Equal("DISPLAY \"A\"\r", text.Split('\n')[0]);
         Assert.Equal("X", text.Split('\n')[1]);
         Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL2691");
     }
 
-    [Fact] // DOC-A.1-156 on a DIRECTIVE line (kb/Work PB4310, owner 2026-10-31): a lone CR that ends the line is an ordinary
+    [Fact] // DOC-A.1-156 on a DIRECTIVE line: a lone CR that ends the line is an ordinary
            // character of it, as on a source line, so the directive's operand is "FIXED<CR>" — refused (COBOL1911), the format
-           // NOT switched. The directive parse used to trim it (TrimEnd('\r')), a second determination for these lines alone.
+           // NOT switched. The directive parse does not trim it (TrimEnd('\r')): that would be a second determination for these lines alone.
     public void ALoneTrailingCr_OnADirectiveLine_IsACharacterOfItsOperand()
     {
         var (text, bag) = Normalize(">>SOURCE FORMAT FIXED\r\r\nDISPLAY \"A\"\n", InitialReferenceFormat.Free);
@@ -245,7 +245,7 @@ public sealed class PhysicalLinesTests
         Assert.Equal(3, m.Lines[2].Origin.Line);
     }
 
-    /// <summary>kb/Work PB5503: the program-text offset of a character is its place once every tab is expanded (positions 1, 9, 17,
+    /// <summary>The program-text offset of a character is its place once every tab is expanded (positions 1, 9, 17,
     /// ...: DOC-A.1-157), not the file's column, where a tab counts one. Position 8 is offset 0; area A is offsets 0-3
     /// (<see cref="FixedFormLine.IsAreaAOffset"/>). The quote of each line below is the character asked about.</summary>
     [Theory]

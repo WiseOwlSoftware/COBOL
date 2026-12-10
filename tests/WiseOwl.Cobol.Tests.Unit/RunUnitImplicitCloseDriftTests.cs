@@ -100,9 +100,9 @@ public sealed class RunUnitImplicitCloseDriftTests
     }
 
     /// <summary>§2023:14.6.11 GR2's "even when an error occurs" covers the termination COMMIT that runs before the closes
-    /// (§2023:9.1.18.5, kb/Work PB6521): a failure no I-O status describes, raised while the run unit's transaction on a file
-    /// under commit control is committed, used to leave <see cref="FileRegistry.CloseAll"/> before a single implicit CLOSE ran,
-    /// so a second open file's buffered record never reached the medium. Now every open file is still closed and the
+    /// (§2023:9.1.18.5): a failure no I-O status describes, raised while the run unit's transaction on a file under commit
+    /// control is committed, does not leave <see cref="FileRegistry.CloseAll"/> before a single implicit CLOSE ran, which
+    /// would keep a second open file's buffered record from reaching the medium. Every open file is still closed and the
     /// failure still reaches the caller.</summary>
     [Fact]
     public void AFailingTerminationCommit_StillClosesEveryOpenFile_AndIsNotSwallowed()
@@ -210,8 +210,8 @@ public sealed class RunUnitImplicitCloseDriftTests
     /// <summary>⛔ THE STRUCTURAL HALF: the CLOSE dispatch is the only member of <see cref="FileRegistry"/> that calls
     /// a connector's own <c>Close()</c>. Every implicit close — run-unit termination (<c>CloseAll</c>), a new run
     /// unit's <c>Reset</c>, a displaced registration, a CANCEL's emitted <c>CobolFile.Close</c> behind
-    /// <c>CobolFile.IsOpen</c>, an object's <c>CloseAndDrop</c> — is an entry over it, so none can skip its guard or its lock release again. Before PB603
-    /// three members (<c>CloseAll</c>, <c>Reset</c>, <c>CloseDisplaced</c>) each called <c>Close()</c> directly.</summary>
+    /// <c>CobolFile.IsOpen</c>, an object's <c>CloseAndDrop</c> — is an entry over it, so none can skip its guard or its lock release. No other member
+    /// (<c>CloseAll</c>, <c>Reset</c>, <c>CloseDisplaced</c>) calls <c>Close()</c> directly.</summary>
     [Fact]
     public void OnlyTheCloseDispatch_CallsAConnectorsOwnClose()
     {

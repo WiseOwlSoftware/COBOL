@@ -38,7 +38,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <see cref="ScreenFacility"/>). Two questions still need them after the refusal: a reference to such a name is exempt from
     /// the §2023:8.4.2.1 UNDEFINED diagnostic (kb/Work R32: "declared in a refused section" is the true verdict, not "not
     /// defined"), and <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> are told from their token-identical DEVICE formats
-    /// only by the operand's declaration (<see cref="DeclaresScreenName"/>). kb/Work PB260 made the section a refusal.</summary>
+    /// only by the operand's declaration (<see cref="DeclaresScreenName"/>). The section itself is a refusal.</summary>
     private readonly HashSet<CobolName> _screenNames = [];
 
     /// <summary>The data-name table of the source element <paramref name="method"/> names: the method's own, else this element's.</summary>
@@ -46,7 +46,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         method is null ? _dataNames : tiers.Of(method).DataNames;
 
     /// <summary>Index a named data item in the data-name table of the source element that owns its record:
-    /// <paramref name="method"/>'s own when its record is a method's (§2023:11.7.4 GR5; kb/Work PB3192), else this element's.
+    /// <paramref name="method"/>'s own when its record is a method's (§2023:11.7.4 GR5), else this element's.
     /// The one insert of a bound entry and of a TYPE copy alike.</summary>
     internal void DeclareDataName(DataItem item, string name, OoMethodDataScope? method)
     {
@@ -104,7 +104,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// screens (§2023:8.4.2.1). A container's GLOBAL data-name is inherited into the table before the resolve passes run
     /// (<see cref="InheritGlobalItem"/>), but it is defined in ANOTHER source element: this element's own declaration of the
     /// spelling hides it (§2023:8.4.6.2.1 GR3), so it can neither duplicate nor be duplicated by it. Asking whether the table holds
-    /// the spelling at all refuses a legal program (kb/Work PB3766, review finding R2-1).</summary>
+    /// the spelling at all refuses a legal program.</summary>
     internal bool DeclaresOwnDataName(string name) =>
         _dataNames.TryGetValue(NameKeys.Key(name), out var items) && items.Any(i => forest.DeclaringDepth(i) == 0);
 
@@ -136,7 +136,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <see cref="Scope"/>.) A method that declares the spelling in ANOTHER name class (a condition-name, an
     /// index-name, a CAPACITY register, a constant-name — <see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) makes the object's data-name of it
     /// inaccessible (§2023:11.7.4 GR5 "the use of that word in this method refers to the declaration in this method"), so
-    /// the lookup is false rather than the object's item (kb/Work PB3165 review R2-1's sibling arm).</summary>
+    /// the lookup is false rather than the object's item.</summary>
     internal bool TryResolve(CobolName key, Scope scope, out List<DataItem> items)
     {
         bool declared = Nearest(key, scope, new(tiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _dataNames, out var found, out var tier);
@@ -172,7 +172,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3 — THE NEAREST-DECLARING-ELEMENT RULE for data-names and condition-names
-    /// (kb/Work PB1047 / PB1243), the data-name twin of the index-name table's depth tiers (<see cref="IndexNameTable.Candidates"/>). A
+    /// It is the data-name twin of the index-name table's depth tiers (<see cref="IndexNameTable.Candidates"/>). A
     /// contained program's name set holds its own names AND every container's global names (rule 1), so after the
     /// reference's qualifiers have been applied over that WHOLE set (rule 1: "the normal rules for qualification …
     /// are applied until one or more items is identified"), a plural survivor set is narrowed to the survivors
@@ -204,7 +204,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>Every data description entry of this unit that declares a data-name (levels 01-49, 66 and 77; never a constant
     /// entry, a condition-name or FILLER), keyed by that name, each list in the order the entries were declared, BEFORE any of
     /// them binds: how a constant entry that measures an item described after it finds the entry to bind first (the entry order of
-    /// <c>DataBinder.EntryOrder.cs</c>, kb/Work PB1231). A table keyed by a COBOL name, so the symbol table's
+    /// <c>DataBinder.EntryOrder.cs</c>). A table keyed by a COBOL name, so the symbol table's
     /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1); its values are places in the source, never a symbol.</summary>
     private readonly Dictionary<CobolName, List<DataEntryPlace>> _dataEntries = [];
 

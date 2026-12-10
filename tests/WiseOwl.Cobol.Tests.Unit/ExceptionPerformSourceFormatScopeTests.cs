@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1066, the SOURCE FORMAT half — ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL followed by TURN OFF ALL is
+/// The SOURCE FORMAT half — ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL followed by TURN OFF ALL is
 /// assumed at the end of imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit
 /// POP ALL". ALL is every pushable directive (§2023:7.3.22.4 GR2: "all of the directives other than EVALUATE, IF, PAGE,
 /// POP, or PUSH"), and SOURCE FORMAT is one, so a <c>&gt;&gt;SOURCE FORMAT</c> written in a WHEN or FINALLY phrase is
@@ -173,7 +173,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.Contains("\"FIXED-AFTER\"", tree.GetText(), StringComparison.Ordinal);
     }
 
-    /// <summary>The same program under <c>--source-format auto</c>, the detector's own case (no harness compiles in it, kb/Work PB1757): the detector sees
+    /// <summary>The same program under <c>--source-format auto</c>, the detector's own case (no harness compiles in it): the detector sees
     /// the leading comment indicator, classifies the file FIXED, and the implicit POP restores that detected format (a file
     /// the detector reads as free form restores FREE, which is the format it is in).</summary>
     [Fact]

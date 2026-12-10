@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE THIRD FORM OF AN EXACT NATIVE VALUE: AN ARBITRARY-PRECISION INTEGER AT A SCALE, USED ONLY WHERE THE 256-BIT FORM FAILS
-/// (kb/Work PB4592; owner decision of 2026-11-04, "Exact, lift the ban"; docs/DESIGN.md §1.2 invariant 2; docs/CONFORMANCE.md DOC-A.1-123).
+/// (owner decision "Exact, lift the ban"; docs/DESIGN.md §1.2 invariant 2; docs/CONFORMANCE.md DOC-A.1-123).
 /// An exact native intermediate is a scaled <see cref="Int128"/>, an expression of 39 to 77 digits on <see cref="CobolWide"/>, or an
 /// SDIDI significand at its exponent (<see cref="CobolExact"/>); the value a step of the work leaves those forms is THIS: its exact
 /// integer and the scale it is written at, nothing rounded. GnuCOBOL 3.2's <c>cob_decimal</c> sum, difference, product, truncated
@@ -123,7 +123,7 @@ internal readonly struct CobolBig
     /// negative scale's 5^|scale| and a negative exponent+scale's 2^|exponent+scale| joining the denominator. The mantissa is odd,
     /// so the ratio is in lowest terms as to 2 and "the denominator is 1" is exactly "the value has no digits past this scale".
     /// The binary64 lane's landing rounds this ratio (<see cref="TryLandBinary64"/>) and keeps its low-order digits
-    /// (<see cref="LowOrderDigitsOfBinary64"/>); until PB6554 <c>CobolFloat</c> kept its own decomposition and this arithmetic
+    /// (<see cref="LowOrderDigitsOfBinary64"/>); the one decomposition lives here, so <c>CobolFloat</c> keeps none of its own and this arithmetic
     /// outside the one file the value model's BigInteger ban exempts.</summary>
     private static BigInteger Binary64AtScale(double v, int scale, CobolRounding mode)
     {
@@ -211,7 +211,7 @@ internal readonly struct CobolBig
         return Of(a.Value * b.Value, (long)a.Scale + b.Scale, a.Working || b.Working);
     }
 
-    /// <summary>⛔ THE EXACT POWER <c>b ** n</c> (n ≥ 1; kb/Work PB4587): <c>mpz_pow_ui</c> with the scale times n, GnuCOBOL's
+    /// <summary>⛔ THE EXACT POWER <c>b ** n</c> (n ≥ 1): <c>mpz_pow_ui</c> with the scale times n, GnuCOBOL's
     /// <c>cob_decimal_pow</c>. The base's trailing zero digits move into the scale first (<c>1000 ** 30</c> stays small); a base of
     /// magnitude one is closed-form, and a power whose integer would pass <see cref="MaxBits"/> is EC-SIZE-OVERFLOW before it is formed.</summary>
     internal static CobolBig Pow(CobolBig b, long n)
@@ -259,8 +259,8 @@ internal readonly struct CobolBig
         return CobolDec.Round34Wide(0, low, (a.Value.Sign < 0) != (b.Value.Sign < 0), exp, mode, extraSticky: inexact, jam: jam);
     }
 
-    /// <summary>⛔ THE EXACT QUOTIENT OF TWO DECIMAL VALUES REDUCED BY ROUND-TO-ODD TO <paramref name="digits"/> SIGNIFICANT DIGITS (kb/Work
-    /// PB4975; DOC-A.1-123): numerator × 10^<paramref name="numeratorExp"/> over denominator × 10^<paramref name="denominatorExp"/>, the
+    /// <summary>⛔ THE EXACT QUOTIENT OF TWO DECIMAL VALUES REDUCED BY ROUND-TO-ODD TO <paramref name="digits"/> SIGNIFICANT DIGITS (DOC-A.1-123):
+    /// numerator × 10^<paramref name="numeratorExp"/> over denominator × 10^<paramref name="denominatorExp"/>, the
     /// dividend scaled until the integer quotient holds more than <paramref name="digits"/> digits, the true remainder and any dropped
     /// digit the sticky bit, and an inexact quotient keeps an ODD last digit. A receiver at least two digits coarser than
     /// <paramref name="digits"/> then rounds this value, in any §2023:14.7.4.3 mode, exactly as it would round the exact quotient.
@@ -349,7 +349,7 @@ internal readonly struct CobolBig
     internal CobolBig FractionPart() =>
         Scale <= 0 ? new(BigInteger.Zero, 0) : new(BigInteger.Remainder(Value, Pow10(Guard(Scale))), Scale);
 
-    /// <summary>Is this value <c>U × 10^−s</c> the fraction p/q in lowest terms with q odd, and is p odd (kb/Work PB5186,
+    /// <summary>Is this value <c>U × 10^−s</c> the fraction p/q in lowest terms with q odd, and is p odd (
     /// <see cref="CobolExact.HasOddDenominator"/>)? q is odd exactly when 2^s divides U (an integer, s ≤ 0, is p/1), and p's parity is
     /// then that of <c>U / 2^s</c>, the factors of 5 the reduction also removes being odd.</summary>
     internal bool HasOddDenominator(out bool oddNumerator)
@@ -458,7 +458,7 @@ internal readonly struct CobolBig
         bool sticky = false;
         long exp = -(long)Scale;
         // 35 digits are kept — the 34 of the image and the ROUND DIGIT — because CobolDec.Round34Wide reads the round digit from the one
-        // digit it drops itself: cut to exactly 34 here, the digit is gone and a nearest mode never rounds up (review R1-1).
+        // digit it drops itself: cut to exactly 34 here, the digit is gone and a nearest mode never rounds up.
         if (digits > 35)
         {
             magnitude = BigInteger.DivRem(magnitude, Pow10(digits - 35), out BigInteger dropped);

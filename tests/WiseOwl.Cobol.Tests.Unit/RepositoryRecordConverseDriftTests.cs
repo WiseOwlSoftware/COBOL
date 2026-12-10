@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE REPOSITORY RECORD MIRRORS THE DESCRIPTION MODEL ONE TO ONE (DESIGN-external-repository §6.1, §17.2's converse;
-/// kb/Work PB2100). The round trip (<see cref="RepositoryCodecTests"/>, <see cref="RepositoryRoundTripCorpusTests"/>) proves the
+/// ⛔ THE REPOSITORY RECORD MIRRORS THE DESCRIPTION MODEL ONE TO ONE (DESIGN-external-repository §6.1, §17.2's converse).
+/// The round trip (<see cref="RepositoryCodecTests"/>, <see cref="RepositoryRoundTripCorpusTests"/>) proves the
 /// members the comparators read TODAY survive the record; this proves the NEXT member does too: every constructor parameter
 /// and settable property of <see cref="PicInfo"/> has a <see cref="PicRecord"/> field, and every <see cref="DataItem"/> member
 /// the data-description copy carries (a <see cref="DescriptionCopyAttribute"/> whose kind is not None) has a

@@ -13,12 +13,11 @@ using WiseOwl.Cobol.Runtime;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The binder of one source element's FILES (DESIGN-architecture-review §8.3 (1), the census's R0-0001 target
-/// "FileControlBinder"): the INPUT-OUTPUT SECTION's FILE-CONTROL paragraph, whose SELECT entries (§2023:12.4.5) it captures into
+/// The binder of one source element's FILES (DESIGN-architecture-review §8.3 (1)): the INPUT-OUTPUT SECTION's FILE-CONTROL paragraph, whose SELECT entries (§2023:12.4.5) it captures into
 /// <see cref="FileModel"/>s before the FD records bind, and its I-O-CONTROL paragraph (§2023:12.4.6;
 /// <c>FileControlBinder.IoControl.cs</c>), bound against those files; the FILE SECTION's FD and SD entries (§2023:13.4.5, §2023:13.4.6;
 /// <c>FileControlBinder.FileSection.cs</c>); and the post-build resolution of every file's clause operands to data items
-/// (<c>FileControlBinder.Resolve.cs</c>, kb/Work PB2296 M7). The data binder constructs one per unit
+/// (<c>FileControlBinder.Resolve.cs</c>). The data binder constructs one per unit
 /// (<see cref="DataBinder.FileControl"/>) and drives it from its declaration half; the files it declares are the
 /// <see cref="FileSlice"/> of <see cref="DataBindState"/> (<see cref="FileSlice.Declared"/>, <c>SymbolTable</c>'s own file-names),
 /// where the report section and the file resolution reach them, and it asks the data binder for what is not a file concern: the
@@ -64,21 +63,21 @@ public sealed partial class FileControlBinder
     /// organization, access mode, OPTIONAL, FILE STATUS). The FD records attach in <see cref="BindFileSection"/>.
     /// A unit carries at most ONE environment division: an OO definition's synthetic unit (<c>OoDriver.OoReparent</c>)
     /// carries only its own, and a class definition's configuration reaches its factory and instance definitions by
-    /// inheritance (<see cref="ConfigurationStep"/>; kb/Work PB3154), never as a second division.</summary>
+    /// inheritance (<see cref="ConfigurationStep"/>), never as a second division.</summary>
     internal void BindFileControl(Core.ProgramUnitContext program)
     {
         if (program.environmentDivision() is not { } env
             || env.inputOutputSection()?.fileControlParagraph() is not { } fc) return;
         // A class-level input-output section (the class definition's own binder binds it, OoDriver.BindClassData) is
-        // outside §2023:12.4.5.2's "factory, function, object, or program" and is forbidden by §2023:12.4.3 SR1 (kb/Work
-        // PB1076), so SR2 and SR3 do not screen its entries.
+        // outside §2023:12.4.5.2's "factory, function, object, or program" and is forbidden by §2023:12.4.3 SR1, so SR2
+        // and SR3 do not screen its entries.
         bool screened = env.Parent is not Core.ClassDefinitionContext;
         foreach (var grp in fc.fileControlClauseGroup())
         {
             using var _ = Edition.At(grp);
             if (grp.fileName()?.GetText() is not { } name) continue;
-            // ISO §2023:12.4.5.2 SR2 — one SELECT per file-name. The first entry stands: binding the second used to
-            // REPLACE it in the file-name table, so the program silently ran against the last ASSIGN target (kb/Work PB1077).
+            // ISO §2023:12.4.5.2 SR2 — one SELECT per file-name. The first entry stands: binding the second would
+            // REPLACE it in the file-name table, so the program would silently run against the last ASSIGN target.
             if (screened && _host.Symbols.Declared.IsSelected(name))
             {
                 Edition.Error(DiagnosticCatalog.FileNameSelectedTwice, $"file-name '{name}' is specified in a second "
@@ -90,7 +89,7 @@ public sealed partial class FileControlBinder
             }
             var file = new FileModel { CobolName = name, SelectName = name, HasSelect = true, Optional = grp.OPTIONAL() is not null };
             // The entry's OWN position: §2023:12.4.5.1's required members and §2023:12.4.5.2 SR10 are violated by the
-            // ABSENCE of a clause, so there is nothing else to point at (kb/Work PB699).
+            // ABSENCE of a clause, so there is nothing else to point at.
             file.EntryAt = Edition.Cursor;
             Core.AccessModeClauseContext? accessAt = null;   // the ACCESS MODE clause cursor for §2023:12.4.5.5.2 SR2, below
             Core.FileReserveClauseContext? reserveAt = null;   // the RESERVE clause cursor for §2023:12.4.5.2 SR12, below
@@ -100,15 +99,15 @@ public sealed partial class FileControlBinder
                 if (clauses.assignClause() is null)
                 {
                     using var beyond = Edition.At(clauses);
-                    file.BeyondAssign.Add((WrittenSource.Of(clauses), Edition.Cursor));   // §1985:XI.2.3.3 SR2's subject (PB5071)
+                    file.BeyondAssign.Add((WrittenSource.Of(clauses), Edition.Cursor));   // §1985:XI.2.3.3 SR2's subject
                 }
                 // ISO §2023:12.4.5.3 GR3 — BOTH phrases of the ASSIGN clause, on both general-format arms
                 // (`ASSIGN TO? assignTarget (USING dataReference)?` and the bare `ASSIGN USING dataReference`).
                 // GR3 a is the static TO-phrase association; GR3 b is dynamic file assignment (§2023:9.1.21) and applies
                 // "when the USING phrase of the ASSIGN clause is specified" with NO condition on the TO phrase, so
                 // both are captured and the runtime lets the USING content win at each OPEN/SORT/MERGE. Reading only
-                // assignTarget() dropped the USING operand entirely AND left a bare-USING file's target defaulted to
-                // the FILE-NAME, so its records landed in `<file-name>.txt` (kb/Work PB324).
+                // assignTarget() would drop the USING operand entirely AND leave a bare-USING file's target defaulted to
+                // the FILE-NAME, so its records would land in `<file-name>.txt`.
                 if (clauses.assignClause() is { } asg)
                 {
                     file.AssignWritten = true;
@@ -129,7 +128,7 @@ public sealed partial class FileControlBinder
                 else if (clauses.accessModeClause() is { } acc) { file.AccessMode = MapAccessMode(acc); file.AccessModeWritten = true; accessAt = acc; }
                 // The base word PLUS its IN/OF qualifiers (`SQ-FS4-STATUS OF STATUS-GROUP`, SQ133A): a raw
                 // GetText() would glue the qualifier into the lookup key, and keeping the base word ALONE
-                // resolved the first same-named declaration in order (kb/Work PB489).
+                // would resolve the first same-named declaration in order.
                 else if (clauses.fileStatusClause()?.dataReference() is { } fs)
                 {
                     (file.FileStatusOperand, file.FileStatusSubscripts) = _host.ClauseDataNameSubscripted(fs, "FILE STATUS", SubscriptedClauseOperand.FileStatus, _host.OperandSubscriptRule("", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)"));
@@ -139,8 +138,7 @@ public sealed partial class FileControlBinder
                 else if (clauses.recordKeyClause() is { } rkc)                                                       // ISO §2023:12.4.5.12
                 {
                     // ⛔ THE CLAUSE HAS TWO KEY FORMS — §2023:12.4.5.12.2's brace — and each is captured by its own
-                    // arm, the SOURCE form FIRST, so neither can fall through this chain unread (kb/Work PB358,
-                    // PB1099): a null dataReference() taken alone would skip the clause and leave the file KEYLESS.
+                    // arm, the SOURCE form FIRST, so neither can fall through this chain unread (PB1099): a null dataReference() taken alone would skip the clause and leave the file KEYLESS.
                     if (rkc.recordKeySourcePhrase() is { } rks)
                     {
                         file.RecordKeySource = CaptureRecordKeySource(rks, "RECORD KEY", SubscriptedClauseOperand.RecordKey, _host.OperandSubscriptRule("", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.12.3 SR1)"));
@@ -194,7 +192,7 @@ public sealed partial class FileControlBinder
                     CaptureFileCollating(file, col);
                 // PADDING CHARACTER (§1985:VII.2.7, §2002:12.3.4.10; deleted from 2014, VersionConformancePass): literal-1's
                 // rule screened as written, data-name-1 resolved and screened post-build (ResolveFiles), and both part of
-                // the external file connector's entry identity (kb/Work PB5069, PB5070).
+                // the external file connector's entry identity.
                 else if (clauses.paddingCharacterClause() is { } pad)
                 {
                     file.Padding = CapturePadding(pad);
@@ -202,10 +200,10 @@ public sealed partial class FileControlBinder
                 }
                 // RESERVE clause (ISO §2023:12.4.5.14) — integer-1 is the connector's input-output area count
                 // (§2023:12.4.5.14.3 GR1, "If the RESERVE clause is specified, the number of input-output areas allocated
-                // is equal to the value of integer-1"; kb/Work PB643): the emitter tells the connector
+                // is equal to the value of integer-1"): the emitter tells the connector
                 // (FileRegistrationEmitter.EmitReserveRegistration), whose reader, writer or store handle allocates them.
                 // It is also part of an external file connector's entry identity — §2023:12.4.5.3 GR1d, "The same value
-                // for integer-1 in the RESERVE clause" (kb/Work PB1079, the EC-EXTERNAL-FILE-MISMATCH fingerprint).
+                // for integer-1 in the RESERVE clause" (the EC-EXTERNAL-FILE-MISMATCH fingerprint).
                 // The areas are one host buffer, so integer-1 above IoAreaSizing.MaxInputOutputAreas is refused
                 // (COBOL2897, §2023:4.2.15: "A conforming implementation may place such limits").
                 else if (clauses.fileReserveClause() is { } res)
@@ -224,7 +222,7 @@ public sealed partial class FileControlBinder
                         file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;
                     }
                 }
-                // RECORD DELIMITER clause (§1985:VII.2.8, §2023:12.4.5.11; kb/Work PB292, PB5844). The operand is STANDARD-1
+                // RECORD DELIMITER clause (§1985:VII.2.8, §2023:12.4.5.11). The operand is STANDARD-1
                 // or an implementor-name, and the two arms take two dispositions:
                 // · STANDARD-1 is DECLINED, ACCEPT-INERT, and diagnosed by name (COBOL1778): Annex A.3 item 26 and §1985:C.3
                 //   make it a reel-device element, §2023:12.4.5.11.4 GR2 puts it on a tape drive, and this implementation
@@ -261,7 +259,7 @@ public sealed partial class FileControlBinder
             ApplyRecordDelimiter(file, name);
             // §2023:12.4.5.5.2 SR2 — "The DYNAMIC and RANDOM phrases shall not be specified for a sequential file."
             // A FILE CONTROL ENTRY rule, so it belongs HERE, beside the clauses it relates, and not on any verb:
-            // it constrains the ENTRY whether or not the file is ever read, written or started (kb/Work PB692).
+            // it constrains the ENTRY whether or not the file is ever read, written or started.
             // The general format says the same thing structurally — Format 3 (sequential) admits only
             // `[ ACCESS MODE IS SEQUENTIAL ]` — but a format is not a check, and nothing screened this.
             // ⛔ THE ORGANIZATION MAY BE UNWRITTEN. §2023:12.4.5.10.3 GR6: "When the ORGANIZATION clause is not
@@ -296,14 +294,14 @@ public sealed partial class FileControlBinder
                         "§2023:12.4.5.5.2 SR2") + ")");
             }
             // §2023:12.4.5.2 SR12 — "If the LINE SEQUENTIAL phrase of the ORGANIZATION clause is specified, the RESERVE
-            // clause shall not be specified" (kb/Work PB781). A clause-pair exclusion decidable from the entry alone,
+            // clause shall not be specified". A clause-pair exclusion decidable from the entry alone,
             // so it sits here beside its two siblings and not in FileControlKeyRules (FILES_DESIGN D19).
             // ⛔ The predicate is LINE SEQUENTIAL itself, NOT `IsSequential`: RECORD SEQUENTIAL and the omitted
             // clause (§2023:12.4.5.10.3 GR6) are sequential too and keep RESERVE (NIST IX4014, SQ2034, SQ2264 …).
             // The ORGANIZATION clause may follow the RESERVE clause, so the screen waits for the whole entry.
             // Reachable at 2023 only: below it the phrase is refused by its introduction gate. The subject is the WRITTEN
-            // phrase, so a file made line sequential by RECORD DELIMITER IS LINE-SEQUENTIAL keeps its RESERVE clause
-            // (kb/Work PB5844): its connector allocates the areas as every sequential connector does.
+            // phrase, so a file made line sequential by RECORD DELIMITER IS LINE-SEQUENTIAL keeps its RESERVE clause:
+            // its connector allocates the areas as every sequential connector does.
             if (file.LineSequentialPhraseWritten && reserveAt is not null)
             {
                 using var rsv2 = Edition.At(reserveAt);
@@ -333,15 +331,15 @@ public sealed partial class FileControlBinder
             // A second copy here dropped the antecedent and rejected legal source — a file whose OPEN supplies
             // its own non-ALL sharing phrase, and a file never opened at all — while duplicating the diagnostic
             // for programs that DO violate it. THE ONE HOME IS StatementValidation.CheckOpenSharingAllOther,
-            // called from SequentialIoBinder.BindOpen per file-name (kb/Work PB319, feedback_one_rule_one_place;
+            // called from SequentialIoBinder.BindOpen per file-name (
             // conformance:OpenSharingLockModeTests pins the single-diagnostic count).
-            _host.Words.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
+            _host.Words.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel
             _host.Symbols.Files.Declare(file, name, selected: screened);
         }
     }
 
     /// <summary>Apply the method the RECORD DELIMITER clause's implementor-name selects (<see cref="RecordDelimiterNames"/>;
-    /// §1985:VII.2.8.4 GR3, §2023:12.4.5.11.4 GR4; kb/Work PB5844), once the whole entry is read. LINE-SEQUENTIAL makes a
+    /// §1985:VII.2.8.4 GR3, §2023:12.4.5.11.4 GR4), once the whole entry is read. LINE-SEQUENTIAL makes a
     /// sequential file LINE SEQUENTIAL; BINARY-SEQUENTIAL is the record sequential method a sequential file already has,
     /// so it changes nothing, and on a file whose ORGANIZATION clause writes LINE SEQUENTIAL it names a method the file
     /// cannot have and is refused. A relative or indexed file is left alone: the clause is Format 3's alone, and
@@ -369,7 +367,7 @@ public sealed partial class FileControlBinder
     }
 
     /// <summary>§2023:12.4.5.11.3 SR1 and §1985:VII.2.8.3 SR1 — the RECORD DELIMITER clause "may be specified only for
-    /// variable-length records" (kb/Work PB5844). Post-build, because whether the records vary is the file description
+    /// variable-length records". Post-build, because whether the records vary is the file description
     /// entry's to say (<see cref="FileModel.HasVariableLengthRecords"/>). Asked of BOTH arms: §2023:4.2.6 ¶3's licence not
     /// to diagnose syntax errors in unsupported syntax reaches the declined STANDARD-1 phrase, never the clause's
     /// placement. A sort-merge, relative or indexed file is skipped: the clause is refused there by its format
@@ -402,7 +400,7 @@ public sealed partial class FileControlBinder
     /// GR2; Annex A.3 item 40, provided — kb/Work PB1099 Q1, which retired the COBOL1954 refusal).
     /// <para>ONE capture for BOTH clauses: the two general formats print the SAME brace group, so a second copy
     /// would be the two-arm shape (feedback_two_arm_dispatch). record-key-name-1 is DECLARED here, through the one
-    /// declaration funnel, because the phrase is what defines it (§2023:8.3.2.2.24; kb/Work PB1083).</para></summary>
+    /// declaration funnel, because the phrase is what defines it (§2023:8.3.2.2.24).</para></summary>
     private RecordKeySource CaptureRecordKeySource(Core.RecordKeySourcePhraseContext src, string clause, SubscriptedClauseOperand row,
         string subscriptRule)
     {
@@ -427,7 +425,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(ctx);
         if (ctx.OF() is not null)   // Format 2 (key-level): OF {key}… IS alphabet-name-3
         {
-            // Each key through the ONE data-name-n capture (kb/Work PB1075): qualified names are legal (§2023:8.4.2.2.1),
+            // Each key through the ONE data-name-n capture: qualified names are legal (§2023:8.4.2.2.1),
             // and SR6's "shall not be subscripted" is refused by name there.
             var keys = ctx.dataReference()
                 .Select(d => _host.ClauseDataNameSubscripted(d, "COLLATING SEQUENCE OF", SubscriptedClauseOperand.KeyCollatingSequence, _host.OperandSubscriptRule("", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2023:12.4.5.7.3 SR6)")))
@@ -436,7 +434,7 @@ public sealed partial class FileControlBinder
             var clause = new KeyLevelCollatingClause(keys, ctx.cobolWord(0).GetText(), Edition.Cursor);
             file.KeyLevelCollating.Add(clause);
             _keyLevelAlphabets[clause] = _host.SpecialNames.WrittenAlphabet(ctx.cobolWord(0));
-            _host.SpecialNames.UseAlphabetName(ctx.cobolWord(0));   // the clause's §2023:8.3.2.2 use (kb/Work PB3153)
+            _host.SpecialNames.UseAlphabetName(ctx.cobolWord(0));   // the clause's §2023:8.3.2.2 use
             return;
         }
         if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3 — at most one file-level clause
@@ -447,7 +445,7 @@ public sealed partial class FileControlBinder
         // Each written name is read where it stands (SpecialNamesBinder.WrittenAlphabet); SR1/SR2 screen them post-build.
         _fileLevelAlphabets[file] = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),
             natWord is null ? null : _host.SpecialNames.WrittenAlphabet(natWord));
-        // The written names are this clause's §2023:8.3.2.2 uses (kb/Work PB3153).
+        // The written names are this clause's §2023:8.3.2.2 uses.
         foreach (var word in new[] { alnumWord, natWord }.OfType<Antlr4.Runtime.ParserRuleContext>()) _host.SpecialNames.UseAlphabetName(word);
     }
 
@@ -458,13 +456,13 @@ public sealed partial class FileControlBinder
     /// syntax rules are screened HERE, as written and before any key is resolved: SR3 (one file-level clause),
     /// SR1/SR2 (the Format-1 alphabets' classes), SR4/SR5 (Format-2 names are declared keys), SR7 (alphabet-name-3
     /// against each named key's class) and SR8 (a key in at most one clause).
-    /// <para>⛔ SR1/SR2 ARE RULES ABOUT THE CLAUSE, NOT ABOUT THE KEYS IT REACHES (kb/Work PB1074). They used to be
-    /// checked lazily, inside the per-key resolution, so an alphabet-name-1 that every key's Format-2 clause
-    /// shadowed was never looked at (`COLLATING SEQUENCE IS NOSUCH` compiled clean) and alphabet-name-2 was never
+    /// <para>⛔ SR1/SR2 ARE RULES ABOUT THE CLAUSE, NOT ABOUT THE KEYS IT REACHES. They are NOT
+    /// checked lazily, inside the per-key resolution: an alphabet-name-1 that every key's Format-2 clause
+    /// shadowed would never be looked at (`COLLATING SEQUENCE IS NOSUCH` would compile clean) and alphabet-name-2 would never be
     /// read at all.</para></summary>
     private void ResolveFileCollating(FileModel file)
     {
-        using var fileLevelAt = Edition.At(file.ClauseOrEntryAt(file.FileLevelCollatingAt));   // the file-level clause (kb/Work PB2034)
+        using var fileLevelAt = Edition.At(file.ClauseOrEntryAt(file.FileLevelCollatingAt));   // the file-level clause
         if (file.FileLevelCollatingCount > 1)
             Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.CobolName}': at most one file-level "
                 + "COLLATING SEQUENCE clause may be specified in one file control entry (ISO §2023:12.4.5.7.3 SR3)");
@@ -474,8 +472,7 @@ public sealed partial class FileControlBinder
         // The clause appears ONLY in §2023:12.4.5.1's Format 1 (indexed), so writing it specifies Format 1, and SR8 —
         // "Format 1 shall be specified only for an indexed file" — is the sentence that forbids it elsewhere.
         // §2023:12.4.5.7.1 is the clause's GENERAL paragraph ("…for an indexed file"), which is descriptive prose and
-        // states no obligation; the citation shipped here was inherited from it (CLAUDE.md rule 1, kb/Work
-        // PB742). The rule's other operands — the RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses —
+        // states no obligation, so it is not cited as a rule. The rule's other operands — the RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses —
         // are rows of FileControlKeyRules; this one stays here because the test is also the GUARD that stops the
         // rest of this method (there are no keys on a non-indexed file to resolve alphabets for), and splitting
         // a guard from its report would leave the resolution running on an entry it has already refused.
@@ -489,7 +486,7 @@ public sealed partial class FileControlBinder
 
         // SR4/SR5: every Format-2 operand shall name a declared RECORD KEY or ALTERNATE RECORD KEY of this file — SR4
         // a data-name-1 key, SR5 a SOURCE-form key by its record-key-name. A data-name operand is a qualified
-        // data-name (kb/Work PB1075), so it is RESOLVED — §2023:8.4.2.2 over the file's key items — and compared by ITEM:
+        // data-name, so it is RESOLVED — §2023:8.4.2.2 over the file's key items — and compared by ITEM:
         // two files' keys may share a name, and only qualification tells them apart.
         var fileKeys = new List<RecordKey>();
         if (file.PrimeKey is { } pk) fileKeys.Add(pk);
@@ -501,7 +498,7 @@ public sealed partial class FileControlBinder
         // than one". Hence the shared ConstructOperandRegister (the clause is the construct), never a HashSet
         // hoisted out of the clause loop: that screened per operand across ALL clauses at once and rejected
         // `COLLATING SEQUENCE OF IX-KEY IX-KEY IS ALPHA-X` with a diagnostic the program itself falsified
-        // (kb/Work PB703; PB364 is the same shape on §2023:14.9.49.3's USE rules, the register's first consumer).
+        // (the same shape holds on §2023:14.9.49.3's USE rules, through the same register).
         // GR6 is unaffected by the repeat: ResolveKeyCollating takes the FIRST clause naming the key, and a key
         // listed twice in one clause is named by that one clause, so it resolves to that clause's alphabet-name-3.
         var namedIn = new ConstructOperandRegister<RecordKey>(ReferenceEqualityComparer.Instance);
@@ -571,8 +568,8 @@ public sealed partial class FileControlBinder
     /// §2023:12.4.5.7.3 SR4: "shall be a name specified as the data-name in an ALTERNATE RECORD KEY clause or in a
     /// RECORD KEY clause in the file control entry", SR5: "Record-key-name-1 shall be a name specified as a
     /// record-key-name in an ALTERNATE RECORD KEY clause or in a RECORD KEY clause in the file control entry" — or
-    /// null, REPORTED, when it names none (kb/Work PB1075, PB1099).
-    /// <para>⛔ BOTH READINGS IN ONE COUNTED SET (kb/Work PB1099 review R1-2). The operand position admits
+    /// null, REPORTED, when it names none (kb/Work PB1099).
+    /// <para>⛔ BOTH READINGS IN ONE COUNTED SET (kb/Work PB1099). The operand position admits
     /// data-name-1 or record-key-name-1, and §2023:8.3.2.2 lets one word be both, so the record-key-names this entry
     /// declares (<see cref="FileNames.RecordKeyNamesOf"/>, which reads §2023:8.4.2.2.2 Format 6's file-name
     /// qualifier) and the qualified data-names resolved by §2023:8.4.2.2 and narrowed to this file's data-name-1 key
@@ -607,9 +604,9 @@ public sealed partial class FileControlBinder
     /// alphanumeric (GR2), alphabet-name-2 for a key of class national (GR3); else that class's native sequence
     /// (GR4/GR5 — null, ordinal). An alphabet whose class the screen above refused resolves to native (the compile
     /// has already failed).
-    /// <para>⛔ KEY-CLASS-BLIND UNTIL kb/Work PB1074: every key took <c>keyLevel ?? FileLevelCollating.Alnum</c>, so an
-    /// alphanumeric alphabet re-ordered — and re-judged the uniqueness of — a NATIONAL key (a spurious '22' on a
-    /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> was stored and never read, silently.</para>
+    /// <para>⛔ THE ALPHABET IS PICKED BY KEY CLASS: a key that took <c>keyLevel ?? FileLevelCollating.Alnum</c> regardless would let an
+    /// alphanumeric alphabet re-order — and re-judge the uniqueness of — a NATIONAL key (a spurious '22' on a
+    /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> would be stored and never read, silently.</para>
     /// <para>An ALPHANUMERIC alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
     /// owner decision Q3 (determination L8), a LOCALE sequence. A NATIONAL alphabet that is the native national
     /// sequence (NATIVE, UCS-4 — <see cref="AlphabetDef.IsIdentity"/>) resolves to native, which is exactly
@@ -623,8 +620,7 @@ public sealed partial class FileControlBinder
         bool national = IsNationalKey(key);
         CollatingAlphabet? alphabet = null;
         var where = file.FileLevelCollatingAt;
-        // GR6 — the FIRST key-level clause naming this key ITEM (operands resolved in ResolveFileCollating, kb/Work
-        // PB1075; they were compared by spelling, so a qualified operand could not name its key).
+        // GR6 — the FIRST key-level clause naming this key ITEM (operands resolved in ResolveFileCollating, never compared by spelling: a qualified operand would not name its key).
         foreach (var clause in file.KeyLevelCollating)
             if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = _keyLevelAlphabets[clause]; where = clause.At; break; }
         if (alphabet is null && _fileLevelAlphabets.TryGetValue(file, out var fileLevel))
@@ -642,10 +638,8 @@ public sealed partial class FileControlBinder
 
     /// <summary>Map the <c>sharingMode</c> production to the model enum. ONE mapper for BOTH of its writers —
     /// the file control entry's SHARING clause (ISO §2023:12.4.5.15) and the OPEN statement's sharing phrase
-    /// (§2023:14.9.27.2), which are the same grammar production and therefore the same three words. It was written
-    /// twice, byte-identically, until kb/Work PB319 pulled the second copy out of
-    /// <c>SequentialIoBinder</c> (feedback_one_rule_one_place): a fourth mode word would otherwise have to be
-    /// added in two places, and only one of them would have been.</summary>
+    /// (§2023:14.9.27.2), which are the same grammar production and therefore the same three words. ONE copy serves both: a
+    /// second one in <c>SequentialIoBinder</c> would force a fourth mode word to be added in two places.</summary>
     internal static SharingMode MapSharing(Core.SharingModeContext m) =>
         m.READ() is not null ? SharingMode.ReadOnly
         : m.NO() is not null ? SharingMode.NoOther
@@ -659,7 +653,7 @@ public sealed partial class FileControlBinder
     /// <summary>The ORGANIZATION clause (ISO §2023:12.4.5.10.3 GR2–GR5) → the bound organization. The clause is
     /// optional and so is the absent-clause case: §2023:12.4.5.10.3 GR6 — "When the ORGANIZATION clause is not
     /// specified, sequential organization with the RECORD SEQUENTIAL phrase is implied" — is the null arm.
-    /// <para>THE ONE RECOGNITION SITE for line sequential, which is a COBOL-2023 introduction (kb/Work PB688);
+    /// <para>THE ONE RECOGNITION SITE for line sequential, which is a COBOL-2023 introduction;
     /// its edition gate is <c>VersionConformancePass.ParseArm.VisitOrganizationClause</c>, never here — this
     /// binder is edition-agnostic.</para></summary>
     private static FileOrganization MapOrganization(Core.OrganizationClauseContext org)

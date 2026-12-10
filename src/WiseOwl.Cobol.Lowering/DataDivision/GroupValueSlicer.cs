@@ -116,11 +116,11 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     /// group VALUE, or a recipe other than the initial state) and the members compose one by one
     /// (<see cref="FieldInitializer.ComposedInit"/>). The ONE area rule lives in <see cref="AreaOf"/>, which also says which
     /// UNIT the area is measured in.
-    /// <para>⛔ WHEN AN AREA EXISTS THE DISTRIBUTION IS TOTAL. It used to be taken only when the subtree
-    /// held no shared-storage member, and every other subtree fell to the member-wise default — each member initialized
-    /// from its OWN description as though the group carried no VALUE. A REDEFINES anywhere under the group
-    /// (`01 G VALUE "ABCD". 05 A PIC X(4). 05 B REDEFINES A PIC X(4).`, or one pair a level down) lost the VALUE for EVERY
-    /// member, at every edition. Now every physical field takes its slice: a typed member decodes it, a Tier-B backing
+    /// <para>⛔ WHEN AN AREA EXISTS THE DISTRIBUTION IS TOTAL. It is taken for every subtree, shared-storage members
+    /// included: the member-wise default — each member initialized from its OWN description as though the group carried
+    /// no VALUE — would lose the VALUE for EVERY member when a REDEFINES lies anywhere under the group
+    /// (`01 G VALUE "ABCD". 05 A PIC X(4). 05 B REDEFINES A PIC X(4).`, or one pair a level down), at every
+    /// edition. So every physical field takes its slice: a typed member decodes it, a Tier-B backing
     /// rooted at a member is seeded from it (<see cref="ImageInitializer.BackingSeedOver"/>), and a member it cannot place
     /// is an internal error naming the item — never the member-wise default.</para></summary>
     public EmitExpr? AreaInit(DataItem group, Subscripts subs, SeedRecipe recipe) =>
@@ -153,12 +153,11 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     /// ONE character while B1 and B2 occupy <c>ceil(2/8)</c> = one character EACH. A positional CHARACTER slice
     /// over that group ran off the end of the area (an unhandled <c>ArgumentOutOfRangeException</c> out of
     /// <see cref="SliceInit"/>) and its single-member twin stored ONE boolean position where the literal has
-    /// four — kb/Work PB207, which this method now answers instead of refusing.</para>
+    /// four, which this method now answers instead of refusing.</para>
     ///
-    /// <para><b>THREE operand forms, all of them area fills</b> (kb/Work PB184's sweep — the figurative arm was
-    /// MISSING and it was a live silent wrong answer: `01 GZ VALUE ZEROS. 05 Z1 PIC X(2). 05 Z2 PIC X(2).`
-    /// measured as four SPACES, where GR5 requires four '0' characters, because the group fell through to the
-    /// member-wise default and each member took its own category default). §2023:8.3.3.6.4 GR2 is the ONE rule for
+    /// <para><b>THREE operand forms, all of them area fills</b> (a figurative operand is an area fill too: `01 GZ VALUE
+    /// ZEROS. 05 Z1 PIC X(2). 05 Z2 PIC X(2).` is four '0' characters, as GR5 requires, not four SPACES from the
+    /// member-wise default, where each member takes its own category default). §2023:8.3.3.6.4 GR2 is the ONE rule for
     /// the repeat: it is the branch for the case "the length of the string is specified in the rules for the
     /// context", it names the VALUE clause explicitly, and it gives both the repeat-to-width and the
     /// truncate-from-the-right this method implements. (GR3 is the complementary branch — the length NOT
@@ -186,7 +185,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         // ImageWidth CHARACTER positions.
         bool bits = group.GroupUsage is GroupUsage.Bit;
         // ⛔ A group that is NOT a bit group but carries a USAGE BIT descendant is measured by the bit walk
-        // (DataItem.ImageWidth switches on HasBitDescendant, D19/PB43) while its AREA is a character run, so
+        // (DataItem.ImageWidth switches on HasBitDescendant, D19) while its AREA is a character run, so
         // neither unit describes it — and no such entry is conforming source: §2023:13.18.63.3 SR14 requires every
         // data item subordinate to an ALPHANUMERIC group item carrying a VALUE to be explicitly or implicitly
         // usage DISPLAY, and a USAGE BIT leaf (or a nested GROUP-USAGE BIT group) is not
@@ -228,10 +227,10 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     ///   <item>A native CHARACTER-FORM numeric leaf decodes its zoned slice to the unscaled value through the one
     ///     <c>ParseDisplay</c> every image read uses — both usages §2023:13.18.60.4 GR7/GR8 name, through
     ///     <see cref="PicInfo.IsCharacterFormNumeric"/>: a national-form numeric's digit characters ARE its
-    ///     DISPLAY twin's (design D-N7, kb/Work PB646). §2023:13.18.63.3 SR14 does not screen a NATIONAL group,
+    ///     DISPLAY twin's (design D-N7). §2023:13.18.63.3 SR14 does not screen a NATIONAL group,
     ///     and §2023:13.18.29.3 SR3 admits numeric national leaves under one by name, so that arm is live
     ///     source.</item>
-    ///   <item>A string-carried leaf (<see cref="DataItem.IsStringCarrier"/>, the ONE carrier decision — kb/Work PB3255) keeps the
+    ///   <item>A string-carried leaf (<see cref="DataItem.IsStringCarrier"/>, the ONE carrier decision) keeps the
     ///     characters (D-N4 identity) — a boolean leaf of a bit group keeps its boolean positions, its own
     ///     carrier.</item>
     ///   <item>Anything else is not a shape conforming source reaches: §2023:13.18.63.3 SR14 makes every item
@@ -279,7 +278,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             if (c.Occurs is { } n)
             {
                 // One element composed per run of windows that repeat: a figurative fill makes the
-                // whole table one run and an ALL literal a periodic one, so the text no longer grows with the
+                // whole table one run and an ALL literal a periodic one, so the text does not grow with the
                 // element count.
                 int at = off;
                 var runs = OccurrenceRunEmit.RunsOfRepeats(n, slice.PeriodFor(w),
@@ -332,11 +331,11 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             {
                 // ISO §2023:13.18.63.4 GR9 gives EVERY occurrence the value at its own position; the stride is the
                 // per-occurrence BIT extent, which is what makes a `PIC 1(4) OCCURS 6` table six sub-byte
-                // windows rather than six bytes. ⛔ The stride and the WINDOW WIDTH were one local until
-                // kb/Work PB487; §2023:13.18.1.4 GR2 splits them, because an ALIGNED occurrence still occupies only
+                // windows rather than six bytes. ⛔ The stride and the WINDOW WIDTH are two values:
+                // §2023:13.18.1.4 GR2 splits them, because an ALIGNED occurrence still occupies only
                 // its declared bits but the NEXT one starts at the following byte.
                 int stride = BitLayout.StrideBits(c);
-                var runs = OccurrenceRunEmit.RunsOfRepeats(n, area.PeriodFor(stride),   // kb/Work PB1722
+                var runs = OccurrenceRunEmit.RunsOfRepeats(n, area.PeriodFor(stride),
                     (a, b) => area.SameWindow(RecordLayout.OccurrenceAt(at, a - 1, stride), RecordLayout.OccurrenceAt(at, b - 1, stride), per));
                 parts.Add((c.ClrName, OccurrenceRunEmit.Array(b, c.ElementTreeType(), n, runs,
                     o => MemberFromSlice(b, c, BitWindow(area, RecordLayout.OccurrenceAt(at, o - 1, stride), per), (g, s) => SliceBitInit(g, s, depth + 1)).Init, depth)));
@@ -347,9 +346,9 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             }
         }
         // ⛔ THE IMPLICIT FILLER IS PART OF THE AREA THE VALUE INITIALIZES (§2023:13.18.63.4 GR5 — "the group area is initialized
-        // without consideration for the individual elementary or group items contained within this group", kb/Work
-        // PB3564): each stored filler takes the positions the area holds where it lies, the compile-time twin of what
-        // FromBits stores into it.
+        // without consideration for the individual elementary or group items contained within this group"): each stored
+        // filler takes the positions the area holds where it lies, the compile-time twin of what FromBits stores into
+        // it.
         foreach (var filler in BitLayout.FillersOf(item))
         {
             if (filler.Kind is BitFillerKind.RunTail)

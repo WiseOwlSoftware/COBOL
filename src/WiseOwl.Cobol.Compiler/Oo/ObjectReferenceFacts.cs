@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// The class facts of object-reference descriptions over a compilation group's BUILT class table (kb/Work PB6234 step 2;
-/// DESIGN-architecture-review §8.3 (13)): the §2023:11.8.4 GR2 implements closure, and the ONE derivation of an
+/// The class facts of object-reference descriptions over a compilation group's BUILT class table
+/// (DESIGN-architecture-review §8.3 (13)): the §2023:11.8.4 GR2 implements closure, and the ONE derivation of an
 /// <see cref="ObjectReferenceOperand"/> that the compile-time SET table (<see cref="OoConformance"/>) and the run-time
 /// descriptions (<see cref="ActivationDescriptions"/>) read. It holds no state; <see cref="OoClassTable"/> keeps the lists
 /// and the name index it reads.
@@ -29,7 +29,7 @@ internal static class ObjectReferenceFacts
     }
 
     /// <summary>⛔ THE CLASS FACTS OF ONE OBJECT-REFERENCE DESCRIPTION, as ISO §2023:14.9.39.3 SR10 / SR12 relate them
-    /// (<see cref="ObjectReferenceOperand"/>; kb/Work PB2463) — the ONE derivation both the compile-time SET table
+    /// (<see cref="ObjectReferenceOperand"/>) — the ONE derivation both the compile-time SET table
     /// (<see cref="OoConformance.ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, bool)"/>)
     /// and the run-time descriptions (<see cref="ActivationDescriptions"/>, <c>ActivationDescription.ObjectClasses</c> /
     /// <c>ObjectInterfaces</c>) read. An object-class-name description — and an ACTIVE-CLASS one, whose class is "the
@@ -37,7 +37,7 @@ internal static class ObjectReferenceFacts
     /// §2023:11.8.4 GR2 closure of what its objects (its factory object, FACTORY written) implement (SR10 b) / c)); an
     /// interface-name description has the interface and every interface it inherits from (SR10 a): "an interface that
     /// identifies int-1 or an interface inheriting from int-1"). A name the table does not resolve has neither.
-    /// <para>A FORMAL description (<see cref="ObjectRefDescriptor.Formal"/>; kb/Work PB2937) names no class of the table
+    /// <para>A FORMAL description (<see cref="ObjectRefDescriptor.Formal"/>) names no class of the table
     /// — a parameter-name and a group class spelled alike are different words — so alone it is OPAQUE: its lineage is
     /// the parameter-name and nothing else, which relates it to exactly the descriptions naming the same parameter.
     /// A pair that relates a formal to something else is <see cref="SetOperands"/>'.</para>

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE RELATIVE ORGANIZATION ON THE KEYED STORE ENGINE, THROUGH ITS CONNECTOR (docs/rearchitecture/DESIGN-runtime-library.md
-/// section 2.2.1; kb/Work PB3333). The page layer's and the tree's own cases run over an in-memory medium; these
+/// section 2.2.1). The page layer's and the tree's own cases run over an in-memory medium; these
 /// run the SAME rows through <see cref="RelativeConnector"/> and <see cref="FileRegistry"/> over a real file, with the
 /// fault injected under the connector's own handle (<see cref="PageMediumObserver"/>):
 /// <list type="bullet">
@@ -106,7 +106,7 @@ public sealed class RelativeEngineTests
     /// after each write <c>i</c> of the statement leaves the previous statement's file until the statement's LAST write —
     /// its page 2 — lands, and the statement's file from then on; a death at any write of the CLOSE that follows keeps the
     /// statement (its page 2 already named it). For a coherent connector a second run unit B, open beside the dying A,
-    /// then runs its own WRITE: it succeeds ('00', claiming above whatever A claimed — finding R3-4), A's unfinished change
+    /// then runs its own WRITE: it succeeds ('00', claiming above whatever A claimed), A's unfinished change
     /// stays invisible, and B's record is in the file beside A's completed ones (2.2.1.17, "A's statement dies mid-way").</summary>
     [Theory]
     [MemberData(nameof(Statements))]
@@ -274,7 +274,7 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>⛔ THE REGRESSION FINDING R2-6 NAMED (2.2.1.7; 2.2.1.14): a <c>SHARING WITH READ ONLY</c> writer beside the
+    /// <summary>⛔ THE REGRESSION PINNED HERE (2.2.1.7; 2.2.1.14): a <c>SHARING WITH READ ONLY</c> writer beside the
     /// <c>INPUT SHARING WITH ALL OTHER</c> reader Table 19 admits (§2023:9.1.15 GR2): <i>"restricts concurrent access to a physical
     /// file through file connectors other than this one, to input mode"</i>). The engine writes at every statement, so the
     /// writer runs under the store mutex (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>) and every READ NEXT of the
@@ -326,7 +326,7 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>The PB3333 row of 2.2.1.12's tree cases: a READ NEXT that steps across leaves ANOTHER run unit's inserts split
+    /// <summary>The row of 2.2.1.12's tree cases: a READ NEXT that steps across leaves ANOTHER run unit's inserts split
     /// between its reads selects, every time, §2023:14.9.30.4 GR21c's <i>"first existing record in the physical file whose
     /// relative key number is greater than the file position indicator"</i> — in the tree as it is NOW — so the reader sees
     /// every record, its own sequence and the other run unit's, in ascending order; at the edge, AT END ('10').</summary>
@@ -366,7 +366,7 @@ public sealed class RelativeEngineTests
     }
 
     /// <summary>A relative file round-trips through CLOSE and OPEN with gaps (a record in the billions is one leaf entry),
-    /// RECORD VARYING frames at their exact lengths (§2023:13.18.43.4 GR13/GR15), an extent table (D-FRA (v), kb/Work PB1053), and
+    /// RECORD VARYING frames at their exact lengths (§2023:13.18.43.4 GR13/GR15), an extent table (D-FRA (v)), and
     /// a CODE-SET (§2023:13.18.13.4 GR6: the payload in the file's character set on the medium, the native one in the record
     /// area; the framing never converted, 2.2.1.5).</summary>
     [Fact]
@@ -467,7 +467,7 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>The PB3333 rows of 2.2.1.12's tree cases through the connector: a WRITE of a present record number is
+    /// <summary>The rows of 2.2.1.12's tree cases through the connector: a WRITE of a present record number is
     /// declined ('22', §2023:14.9.51.4 GR33a) and an absent one released ('00'); a READ, REWRITE and DELETE of a key the tree
     /// does not hold answer '23' (§2023:9.1.13.5 3 a)); and a record statement whose tree read meets a TORN page answers '30'
     /// (§2023:9.1.13.6 GR1, 2.2.1.6 R3) with the file unchanged and §2023:9.1.13.1's permanent error in effect until the CLOSE.</summary>
@@ -508,7 +508,7 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    // ── 2.2.1.16's OPEN and CLOSE rows through the connector (review finding R1-4) ───────────────────────────────────
+    // ── 2.2.1.16's OPEN and CLOSE rows through the connector ───────────────────────────────────
 
     public static TheoryData<FileSharing> Sharings() => [FileSharing.AllOther, FileSharing.ReadOnly, FileSharing.NoOther];
 
@@ -742,11 +742,11 @@ public sealed class RelativeEngineTests
         }
     }
 
-    /// <summary>⛔ REVIEW FINDING R1-2 OF kb/Work PB3333 — ONLY AN EXCLUSIVE ENTRY WRITES (2.2.1.7). Run unit X holds the
+    /// <summary>⛔ ONLY AN EXCLUSIVE ENTRY WRITES (2.2.1.7). Run unit X holds the
     /// file open twice, INPUT and I-O; run unit Y's CLOSE is refused after its claim, so page 2 carries PROMOTING (2.2.1.16's
     /// refused table, "A promotion ... before the slot write"). X's INPUT connector holds the store mutex SHARED (a read-only
     /// handle cannot hold it exclusive) and so must not resolve the flag — two run units' readers doing so at once would
-    /// claim from the same mints and write the same slot and page 2 interleaved, breaking R1 — yet it reads the record Y's
+    /// claim from the same mints and write the same slot and page 2 interleaved, breaking the first rule — yet it reads the record Y's
     /// completed WRITE left ('00'). X's I-O connector's next statement, under its EXCLUSIVE hold, resolves it; the file then
     /// holds every completed statement's record.</summary>
     [Fact]

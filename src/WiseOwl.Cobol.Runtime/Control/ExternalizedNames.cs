@@ -8,9 +8,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <c>docs/CONFORMANCE.md</c> §7, and written ONCE here so that the side that REGISTERS a name (a PROGRAM-ID /
 /// FUNCTION-ID / CLASS-ID / INTERFACE-ID / METHOD-ID / REPOSITORY / EXTERNAL <c>AS literal</c>, formed at bind
 /// time) and the side that LOOKS ONE UP (a CALL / CANCEL / program- or function-address target, an INVOKE method
-/// name, an EXTERNAL item's shared key, formed at run time) can never disagree again (kb/Work PB1539: the AS
-/// literal was registered untrimmed while every CALL target was trimmed, so <c>PROGRAM-ID. S AS "trail  "</c>
-/// could not be reached even by <c>CALL "trail  "</c>).
+/// name, an EXTERNAL item's shared key, formed at run time) can never disagree (an AS
+/// literal registered untrimmed while every CALL target is trimmed would leave <c>PROGRAM-ID. S AS "trail  "</c>
+/// unreachable even by <c>CALL "trail  "</c>).
 /// <list type="bullet">
 /// <item><b>Formation</b> (<see cref="Form"/>): the name is the literal's or the identifier's content with its
 /// LEADING AND TRAILING SPACES removed; spaces inside the name are kept. Only the space character is removed —
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// because a tab or a no-break space is a character of the name, not padding.</item>
 /// <item><b>Mapping</b> (<see cref="Same"/>, <see cref="Comparer"/>): two externalized names are the same name
 /// when they are the same COBOL word — equal under the ONE Annex C fold, <see cref="CobolNames"/> (§2023:8.1.3.2 GR3b)
-/// and GR4 b); DOC-A.1-219, kb/Work PB1402) — so <c>CALL "sub-p"</c> reaches <c>PROGRAM-ID. SUB-P</c> and
+/// and GR4 b); DOC-A.1-219) — so <c>CALL "sub-p"</c> reaches <c>PROGRAM-ID. SUB-P</c> and
 /// <c>CALL "prüf"</c> reaches <c>PROGRAM-ID. PRÜF</c>, by the same equality the compiler's name tables use.
 /// §2023:8.3.2.2 2) then makes every source element that names the same externalized name refer to the same
 /// instance. The comparer is 2023's at every edition, so a name below 2023 is first written in its edition's
@@ -34,8 +34,7 @@ public static class ExternalizedNames
     public static string Form(string? written) => (written ?? "").Trim(' ');
 
     /// <summary>Form an externalized name that NAMES A WORD, as the edition <paramref name="dialectLevel"/> compares
-    /// words: <see cref="Form"/>, then the EDITION's spelling (<see cref="CobolNames.EditionSpelling"/>, kb/Work PB2840,
-    /// PB2991). A name names what a word names — a PROGRAM-ID, a METHOD-ID — and the lexer wrote that word in the
+    /// words: <see cref="Form"/>, then the EDITION's spelling (<see cref="CobolNames.EditionSpelling"/>). A name names what a word names — a PROGRAM-ID, a METHOD-ID — and the lexer wrote that word in the
     /// edition's Annex C spelling, so below 2023 <c>CALL "X&lt;final sigma&gt;"</c> reaches
     /// <c>PROGRAM-ID. X&lt;sigma&gt;</c> (Annex E.2 item 14 deleted the pair's mapping at 2023 only). The ONE function
     /// for both ways the name arrives: a literal written in source text (the binder calls it) and an identifier's

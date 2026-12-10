@@ -60,7 +60,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
             ? NativeArithmeticOperations.StatementUsesNativeArithmetic(statement, d => refs.Probe(d)?.Item.OperandPic)
             : null;
 
-    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE OPERATION (kb/Work PB5648 review R1-1): §2002:8.8.1.3 decides per operation, so an
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE OPERATION: §2002:8.8.1.3 decides per operation, so an
     /// arithmetic expression or a numeric or integer function that is an operation of its own
     /// (<see cref="NativeArithmeticOperations.IsOwnOperation"/>) binds under the arithmetic its own operands put in force, whatever
     /// the statement's other operations use (<c>IF FL &gt; 1 AND D / 3 * 3 = 20</c>: the first native, the second standard). Null
@@ -117,8 +117,8 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
 
     /// <summary>⛔ THE RULES DECIDED OVER THE WHOLE BOUND PC SPACE, asked once per unit after its procedures (and their exception-checking
     /// handler paragraphs) are bound, because a range anywhere in <paramref name="paragraphs"/> may reach any paragraph: §2023:14.9.28.3
-    /// SR8's out-of-line "under" (<see cref="UntilExit"/>, kb/Work PB434) and the COBOL-85 segmentation restrictions on the procedures a
-    /// PERFORM, SORT or MERGE names (<see cref="SegmentedRanges"/>, kb/Work PB6007). The program and the class bind both call it.</summary>
+    /// SR8's out-of-line "under" (<see cref="UntilExit"/>) and the COBOL-85 segmentation restrictions on the procedures a
+    /// PERFORM, SORT or MERGE names (<see cref="SegmentedRanges"/>). The program and the class bind both call it.</summary>
     public void DecideBoundRangeRules(IReadOnlyList<BoundParagraph> paragraphs)
     {
         UntilExit.Report(paragraphs, Edition);

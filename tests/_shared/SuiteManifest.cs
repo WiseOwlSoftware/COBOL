@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <param name="OutputFile">An accepted test's declared output file (the header's <c>output-file</c>, design §3.1), judged after the
 /// process ends; null for a test that declares none.</param>
 /// <param name="Warns">The code or text of the WARNING WiseOwl reports on this program at this edition, where it compiles it
-/// (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>, kb/Work PB5461); null where it reports none to pin.</param>
+/// (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>); null where it reports none to pin.</param>
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
@@ -72,7 +72,7 @@ internal sealed record SuiteRefusal(
 
 /// <summary>
 /// ⛔ THE CONFORMANCE SUITE'S <c>wiseowl</c> MANIFEST, AS EVERY TEST PROJECT READS IT (DESIGN-conformance-suite.md §4,
-/// §5; kb/Work PB3176, PB3177): every test of both trees at each edition it names, and WiseOwl's refusals. The generator
+/// §5): every test of both trees at each edition it names, and WiseOwl's refusals. The generator
 /// is the ONE reader of the test headers (§10), so no test reads a header (which edition a test is accepted at, which
 /// refusals a program carries) any other way.
 /// <para><b>Whose generation.</b> Under the gate, the suite is the build graph's GENERATED TARGET
@@ -99,7 +99,7 @@ internal static class SuiteManifest
     /// <summary>What this host records in the harness observation log (<see cref="HarnessLog"/>) when no suite was handed
     /// and it generated its own (scripts/buildgraph.py <c>GeneratedTarget.own_mark</c>): a gate whose Conformance host
     /// log holds it is RED and records no pass, so INSIDE the gate the host always runs the suite its key names
-    /// (kb/Work PB5231 R1-2). A hand run or CI, which records no pass, generates its own and says so.</summary>
+    /// (kb/Work PB5231). A hand run or CI, which records no pass, generates its own and says so.</summary>
     internal const string OwnGenerationMark = "GENERATED-OWN  conformance-suite";
 
     private static readonly Lazy<string> s_generated =

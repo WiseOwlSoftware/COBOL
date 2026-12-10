@@ -10,8 +10,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY FUNCTION-IDENTIFIER'S ARGUMENT LIST IS EVALUATED LEFT TO RIGHT THROUGH ONE WINDOW (kb/Work PB1423,
-/// CLAUDE.md rule 5).
+/// ⛔ EVERY FUNCTION-IDENTIFIER'S ARGUMENT LIST IS EVALUATED LEFT TO RIGHT THROUGH ONE WINDOW
+/// (CLAUDE.md rule 5).
 /// <para>ISO §2023:8.4.3.2.4 GR2: "its arguments are evaluated individually in the order specified in the list of
 /// arguments, from left to right". A user-defined function activation is hoisted as a statement pre-op, so an
 /// earlier argument that merely READS state was rendered after a later argument's activation had changed it
@@ -112,7 +112,7 @@ public sealed class ArgumentOrderDriftTests
     /// argument's activation, so the operand is recorded in the window where it is built (<c>IntrinsicBinder.TryBindAllArgument</c>) and
     /// held by the one holder (<c>ArgumentOrder</c> to <c>SendingValueTemp.MaterializeTableAll</c>); a third place that builds a
     /// <c>TableAllPlace</c> would build one the window never sees. The one other builder is the WHOLE-TABLE place
-    /// (<c>PlaceBuilder.WholeTable</c>, kb/Work PB4855), a STATEMENT's operand (SEARCH, the table SORT, INITIALIZE of a whole dynamic
+    /// (<c>PlaceBuilder.WholeTable</c>), a STATEMENT's operand (SEARCH, the table SORT, INITIALIZE of a whole dynamic
     /// table) that no argument list holds, so its callers are those statements' binders, through the resolver's linking <c>WholeTable</c>
     /// (<c>ReferenceResolver.cs</c>, the one caller of the place builder's), and no function-argument binder.</summary>
     [Fact]

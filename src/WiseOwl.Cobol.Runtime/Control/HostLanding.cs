@@ -5,15 +5,15 @@ using System.ComponentModel;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE DOOR RULES OF THE .NET HOST ENTRY, WRITTEN ONCE (DESIGN-external-repository §4.3; kb/Work PB2099). A generated
+/// ⛔ THE DOOR RULES OF THE .NET HOST ENTRY, WRITTEN ONCE (DESIGN-external-repository §4.3). A generated
 /// host entry (<c>HostEntryEmitter</c>) is the .NET counterpart of a CALL statement: it lands every host value into a
 /// detached storage of its formal's description before anything is activated, and decodes that storage back after the
 /// activation. ISO §2023:14.2.3 GR9 lands a BY CONTENT argument into "a data item with the same description and the same number
 /// of bytes as the formal parameter" by "a COMPUTE statement without the ROUNDED phrase" when the formal is numeric and
 /// "otherwise, a MOVE statement"; §2023:14.2.3 GR10 lands BY VALUE by the same COMPUTE. §2023:14.2.3 GR13: "When either the activating
 /// or the activated runtime element is other than a COBOL runtime element, the implementor shall specify the restrictions
-/// and mechanisms for all supported language products" — and the ONE restriction stated for .NET (owner decision
-/// 2026-10-05) is that <b>the landing loses nothing</b>. A host site has no ON SIZE ERROR, and a silently narrowed amount
+/// and mechanisms for all supported language products" — and the ONE restriction stated for .NET (owner decision) is that
+/// <b>the landing loses nothing</b>. A host site has no ON SIZE ERROR, and a silently narrowed amount
 /// is a wrong answer, so every landing here is the COMPUTE or MOVE exactly when it would store the value exactly, and an
 /// <see cref="ArgumentException"/> naming the parameter (and the member, for a group) otherwise.
 /// <para>Every landing, alias and validity decision a host entry makes is a call to this class, never an inline test in

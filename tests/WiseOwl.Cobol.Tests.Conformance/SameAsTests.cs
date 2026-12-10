@@ -165,8 +165,7 @@ public sealed class SameAsTests
     }
 
     /// <summary>§2023:13.18.49.3 SR10 — data-name-1's description shall not contain a CONSTANT RECORD clause
-    /// (COBOL1556). Compiled at 2014, the edition that introduces the CONSTANT RECORD clause (VCR row 7.48, kb/Work
-    /// PB3600): at 2002 the clause is COBOL0900 and SR10 has no subject.</summary>
+    /// (COBOL1556). Compiled at 2014, the edition that introduces the CONSTANT RECORD clause (VCR row 7.48): at 2002 the clause is COBOL0900 and SR10 has no subject.</summary>
     [Fact]
     public void SameAsOfConstantRecord_Rejected1556()
     {

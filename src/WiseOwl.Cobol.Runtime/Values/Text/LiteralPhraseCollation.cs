@@ -12,10 +12,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>⛔ WHY IT IS SPARSE. The clause positions the characters it NAMES; everything else follows in native
 /// relative order (GR7 k3). Tabulating only the named characters keeps the emitted carrier proportional to the
 /// SOURCE — a dense 65,536-entry array would be emitted into every generated program for a handful of remapped
-/// characters — while still admitting any character of the repertoire. The alphanumeric arm used to be DENSE
-/// over a 256-entry Latin-1 block and masked every operand with <c>&amp; 0xFF</c>, so <c>ALPHABET A IS 305 THRU
-/// 300</c> — legal source naming U+012B..U+0130 — silently reversed <c>'+'</c>…<c>'0'</c> instead
-/// (kb/Work PB770 leg f).</para>
+/// characters — while still admitting any character of the repertoire. A DENSE alphanumeric arm
+/// over a 256-entry Latin-1 block would mask every operand with <c>&amp; 0xFF</c>, so <c>ALPHABET A IS 305 THRU
+/// 300</c> — legal source naming U+012B..U+0130 — would silently reverse <c>'+'</c>…<c>'0'</c>.</para>
 /// <para>⛔ WHY THERE IS STILL AN O(1) FAST PATH. <see cref="Weight"/> is on the comparison hot path (every
 /// relation under a PROGRAM COLLATING SEQUENCE, every SORT/MERGE key character, every indexed-key compare), so a
 /// binary search per character would be a real cost. The constructor materializes <c>_fast</c> — the weight of

@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and <c>move-all-digit-integer-obsolete-2023</c>), and the rows are asked wherever "the same as for a MOVE statement" is
 /// the rule: the written MOVE and every implicit FROM / INTO move, INITIALIZE REPLACING's hypothetical MOVE (§2023:14.9.20.3
 /// SR4) and a figurative argument BY CONTENT into the formal parameter of a CALL, an INVOKE or a user-defined function
-/// (§2023:14.8.2.3.3 rule 2 d)). The rows lived in <c>VersionConformancePass</c> with two askers, a bound MOVE and a bound
-/// INITIALIZE, and a third asker (the activation arm) compiled a 2023-removed form clean until PB3755. Two facts keep a
-/// fourth from doing the same: the rows are spelled in ONE place, and every file that asks the BY CONTENT activation
+/// (§2023:14.8.2.3.3 rule 2 d)). Rows kept in <c>VersionConformancePass</c> for two askers, a bound MOVE and a bound
+/// INITIALIZE, would let a third asker (the activation arm) compile a 2023-removed form clean. Two facts keep a
+/// third from doing so: the rows are spelled in ONE place, and every file that asks the BY CONTENT activation
 /// verdict also asks the rows.
 /// </summary>
 [Trait("Sweep", "tree")]

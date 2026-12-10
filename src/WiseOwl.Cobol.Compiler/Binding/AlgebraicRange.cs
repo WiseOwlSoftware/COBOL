@@ -83,7 +83,7 @@ internal static class AlgebraicRanges
             return new AlgebraicRange(max, "-" + max, min, Zero: "0");
         }
 
-        // ── A FLOATING-POINT numeric-edited picture (§2023:13.18.40, D21/kb/Work PB66) ──────────────────────────
+        // ── A FLOATING-POINT numeric-edited picture (§2023:13.18.40) ──────────────────────────
         // The extreme is the all-nines significand at the mask's maximum exponent; an UNSIGNED mask has no
         // negative extreme at all (the standard's own §2023:15.43.4 NOTE table shows `$**,**9.99` reaching 0 downward).
         if (edited && pic.IsFloatEdited)
@@ -102,7 +102,7 @@ internal static class AlgebraicRanges
         bool signable;
         if (edited && pic.LocaleEdit is not null)
         {
-            // A format-2 (LOCALE) picture (§2023:13.18.40 format 2; kb/Work PB64 T6): capacity = the Z+9 digit
+            // A format-2 (LOCALE) picture (§2023:13.18.40 format 2): capacity = the Z+9 digit
             // positions at the picture's scale; signable = a '+' in character-string-1 (§2023:13.18.40.5 GR13).
             scale = pic.Scale;
             unscaled = Pow10(pic.DigitPositions) - 1;
@@ -154,18 +154,18 @@ internal static class AlgebraicRanges
     }
 
     /// <summary>The extremes of a COUNTER REGISTER — LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER, category-numeric
-    /// data items by §2023:8.5.2.12 items 3–5 — or <c>null</c> for any other expression (kb/Work R26, PB1401). Each is
+    /// data items by §2023:8.5.2.12 items 3–5 — or <c>null</c> for any other expression (kb/Work R26). Each is
     /// "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1), so its nearest nonzero value
     /// is 1, its zero is 0 and it has no negative extreme; its capacity is:
     /// <list type="bullet">
     /// <item>LINAGE-COUNTER — "whose size is equal to the page size specified in the LINAGE clause" (§2023:8.4.3.14.4
     /// GR1): a literal page size directly; a data-name page size is set at run time, so the capacity is the
     /// largest page size that item can hold, its all-nines. The data-name is read from its RESOLVED item
-    /// (<see cref="LinageOperand.Item"/>, qualified per §2023:8.4.2.2 — kb/Work PB489), never re-looked-up by its bare
+    /// (<see cref="LinageOperand.Item"/>, qualified per §2023:8.4.2.2), never re-looked-up by its bare
     /// name.</item>
     /// <item>LINE-COUNTER / PAGE-COUNTER — the standard gives no size and no usage, so the owner's latitude order
     /// (CLAUDE.md rule 1) takes GnuCOBOL's: an unsigned 32-bit binary integer (<c>CB_USAGE_UNSIGNED_INT</c>,
-    /// cobc/tree.c <c>build_report</c>), capacity 4,294,967,295 (kb/Work PB1746; docs/CONFORMANCE.md §3, "the counter
+    /// cobc/tree.c <c>build_report</c>), capacity 4,294,967,295 (docs/CONFORMANCE.md §3, "the counter
     /// registers' declared description"). It is <see cref="PicInfo.ReportCounterItem"/>, read here and nowhere
     /// else.</item>
     /// </list>
@@ -180,8 +180,7 @@ internal static class AlgebraicRanges
     /// carries as a computed operand (the register is runtime state, never storage) although the standard makes it a
     /// DATA ITEM: "a temporary unsigned integer data item of class and category numeric" (§2023:8.4.3.14.4 GR1 /
     /// §2023:8.4.3.15.4 GR1), referable "in any context where an integer data item may appear" (§2023:8.4.3.15.3 SR1). Every
-    /// consumer that asks "is this an integer data item" or "what is its character image" asks HERE (kb/Work PB1153,
-    /// PB1199, PB1318), so a new register is one arm of <see cref="DescribeCounter"/>, not one per consumer.</summary>
+    /// consumer that asks "is this an integer data item" or "what is its character image" asks HERE, so a new register is one arm of <see cref="DescribeCounter"/>, not one per consumer.</summary>
     internal static bool IsCounterRegister(Bound.BoundExpr e) => DescribeCounter(e) is not null;
 
     /// <summary>The number of digit positions of a counter register's implicit description: the digits of the LINAGE
@@ -210,8 +209,7 @@ internal static class AlgebraicRanges
     internal static Usage? CounterRegisterUsage(Bound.BoundExpr e) => DescribeCounter(e)?.Pic.Usage;
 
     /// <summary>The register's implicit data description itself, for a rule that asks the size or sign of "the data item"
-    /// a register is — SEND's one-character identifier-2 of a LINAGE-COUNTER whose size is the page size's (§1985:VII.1.3.7;
-    /// kb/Work PB5384). <c>null</c> for any other expression.</summary>
+    /// a register is — SEND's one-character identifier-2 of a LINAGE-COUNTER whose size is the page size's (§1985:VII.1.3.7). <c>null</c> for any other expression.</summary>
     internal static PicInfo? CounterRegisterDescription(Bound.BoundExpr e) => DescribeCounter(e)?.Pic;
 
     /// <summary>A register's implicit data description (<paramref name="Pic"/>) and the extremes it permits.</summary>
@@ -267,7 +265,7 @@ internal static class AlgebraicRanges
     /// <item>otherwise the NOMINAL returned-value item (<c>SendingValueTemp</c>): S9(30) for an INTEGER function
     /// (§2023:15.2 GR5 — "no digits to the right of the decimal point", so its nearest nonzero value is 1), and
     /// S9(21)V9(9) for a NUMERIC function. It is nominal because the temporary DISPLAY shows and LENGTH measures
-    /// (<c>FunctionValueField</c>, kb/Work PB3951) has a description that follows the function and its value, so no
+    /// (<c>FunctionValueField</c>) has a description that follows the function and its value, so no
     /// one item's extremes exist to read.</item>
     /// </list></summary>
     internal static AlgebraicRange OfFunctionReturnedValue(bool integer, bool standardDecimal)
@@ -284,7 +282,7 @@ internal static class AlgebraicRanges
     /// <see cref="CompareMagnitude"/> parses) lies within <paramref name="range"/>: its magnitude is no greater than
     /// <see cref="AlgebraicRange.Farthest"/> when <paramref name="negative"/> is false, no greater than the magnitude
     /// of <see cref="AlgebraicRange.FarthestNegative"/> when it is true; a negative literal against a range with no
-    /// negative extreme is not admitted. The VALUE clause's USAGE-range test (§2023:13.18.63.3 SR2, kb/Work PB3997) asks
+    /// negative extreme is not admitted. The VALUE clause's USAGE-range test (§2023:13.18.63.3 SR2) asks
     /// this of the very range the HIGHEST/LOWEST-ALGEBRAIC fold reads, so the VALUE check never restates a band.</summary>
     internal static bool Admits(AlgebraicRange range, string magnitude, bool negative)
     {
@@ -344,7 +342,7 @@ internal static class AlgebraicRanges
     /// <summary>Decompose a decimal literal into (unsigned mantissa, power of ten) with value = mantissa·10^exp.
     /// Accepts the forms this file and <see cref="ArithmeticModes.IntermediateExtremes"/> produce: an optional
     /// sign (ignored — magnitude only), digits, an optional '.', and an optional 'E'±exponent, split by the one
-    /// numeric-literal reader (<see cref="NumericLiteral.TryParse"/>, kb/Work PB6459).</summary>
+    /// numeric-literal reader (<see cref="NumericLiteral.TryParse"/>).</summary>
     private static (BigInteger Mantissa, int Exp10) ParseMagnitude(string lit)
     {
         if (!NumericLiteral.TryParse(lit, out var parts) || !parts.TryExponent(out int exp))

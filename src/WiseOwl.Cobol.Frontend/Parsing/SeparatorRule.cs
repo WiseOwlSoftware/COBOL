@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// concatenation operator is the COBOL character '&amp;', which shall be immediately preceded and followed by a
 /// separator space" and §2023:8.7.4 "The invocation operator is the two contiguous COBOL characters '::', which shall be
 /// immediately preceded and followed by a separator space": <c>SPACE&amp;SPACE</c>, <c>O:: "M"</c>, <c>O ::"M"</c>,
-/// <c>1*2</c>, <c>(A)+(B)</c> and <c>-Y</c> (<c>COBOL2993</c>; kb/Work PB1430, PB2017). §2023:8.7.3 and §2023:8.7.4 are asked
+/// <c>1*2</c>, <c>(A)+(B)</c> and <c>-Y</c> (<c>COBOL2993</c>). §2023:8.7.3 and §2023:8.7.4 are asked
 /// by <see cref="Violations"/> over the token stream; §2023:8.7.1 by <see cref="ArithmeticOperatorViolations"/> over the
 /// parse tree, because only the tree says whether a <c>+</c> or <c>-</c> is a binary operator, a unary operator or
 /// no operator at all (a numeric literal's own sign, a <c>LINE PLUS</c> screen clause). At COBOL-85 the exception is
@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<see cref="EditionInfo.UnaryOperatorMayTouchParenthesis"/>);</item>
 /// <item>at COBOL-85 only, the two condition operator clauses — §1985:VI.6.3.1.1 "A space must precede and follow each reserved
 /// word comprising the relational operator" and §1985:VI.6.3.2 "The logical operators must be preceded by a space and followed
-/// by a space" (<c>COBOL7672</c>; kb/Work PB5989), asked by <see cref="ConditionOperatorViolations"/> over the parse tree.</item>
+/// by a space" (<c>COBOL7672</c>), asked by <see cref="ConditionOperatorViolations"/> over the parse tree.</item>
 /// </list>
 /// </summary>
 /// <remarks>
@@ -46,14 +46,14 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// parser sees the same token run whether or not a separator was written — <c>N,M</c> and <c>N, M</c>, <c>"AB"N</c>
 /// and <c>"AB" N</c> are indistinguishable by the time any rule could ask. Every one of these rules is about the
 /// CHARACTER next to a token, and the token's own source indices say exactly where that is, so the decision is made
-/// here, once per token, for every statement and entry at once — the check that used to exist only as the parser's
-/// recovery hint on the few statements whose parse the split happened to break ("Missing space before string
+/// here, once per token, for every statement and entry at once — the check is not left to the parser's
+/// recovery hint, which covers only the few statements whose parse the split happens to break ("Missing space before string
 /// literal"). It is the sibling of <see cref="PictureSeparatorPeriodRule"/>, which decides the §2023:13.18.40.3 SR7
 /// question at a PICTURE string's right edge the same way, and it is reported through the same listener.</para>
 /// <para>⚠ THE SPACE-LESS COMMA OF A NUMERIC LITERAL IS NOT THIS RULE'S. Under DECIMAL-POINT IS COMMA the comma is a
 /// numeric literal's decimal point (§2023:12.3.7.4 GR14a), and the lexer delivers <c>1,5</c> as INTEGERLIT COMMA
-/// INTEGERLIT for the parser to assemble (a list region's signed <c>-1,5</c> is one SIGNED_DECIMALLIT token, kb/Work
-/// PB2506, so no COMMA token reaches this rule for it); whether that literal is legal is the numeric-literal rules' question (the
+/// INTEGERLIT for the parser to assemble (a list region's signed <c>-1,5</c> is one SIGNED_DECIMALLIT token,
+/// so no COMMA token reaches this rule for it); whether that literal is legal is the numeric-literal rules' question (the
 /// binder's one normalizer reports a comma decimal point without the clause). So a comma touching a following digit,
 /// with a digit or a separator before it, is left alone here. A semicolon is never a decimal point.</para>
 /// <para>⚠ A PERIOD, COMMA OR SEMICOLON INSIDE A LITERAL OR A PICTURE CHARACTER-STRING IS PART OF THAT TOKEN, never a
@@ -145,7 +145,7 @@ public static class SeparatorRule
     /// touch. <paramref name="parenthesisBefore"/> and <paramref name="parenthesisAfter"/> name the sides on which a left
     /// parenthesis stands in for the space: §2023:8.7.1's one exception — a UNARY arithmetic operator needs no space against a
     /// left parenthesis, on either side — and, at COBOL-85, the left parenthesis before a unary operator or a logical NOT that the
-    /// determination D-85-OPERATOR-SPACING (<c>docs/conformance/3/</c>, kb/Work PB5989) admits. A comma or semicolon
+    /// determination D-85-OPERATOR-SPACING (<c>docs/conformance/3/</c>) admits. A comma or semicolon
     /// immediately followed by a space is "a separator that may be used anywhere the separator space is used"
     /// (§2023:8.3.5 SR2), so <c>1 *, 1</c> follows its operator with one — while <c>1 *,1</c> does not: that comma is the
     /// literal's decimal point (<see cref="IsDecimalComma"/>), no separator.</summary>
@@ -237,8 +237,7 @@ public static class SeparatorRule
 
     /// <summary>⭐ §1985:VI.6.3.1.1 and §1985:VI.6.3.2 — "A space must precede and follow each reserved word comprising the
     /// relational operator" and "The logical operators must be preceded by a space and followed by a space" — decided over the
-    /// PARSE TREE of <paramref name="tree"/>, lexed from <paramref name="text"/>, at the editions that state them (kb/Work PB5989;
-    /// <see cref="EditionInfo.ConditionOperatorsNeedSeparatorSpaces"/>: COBOL-85 only — no later edition carries either sentence).
+    /// PARSE TREE of <paramref name="tree"/>, lexed from <paramref name="text"/>, at the editions that state them (<see cref="EditionInfo.ConditionOperatorsNeedSeparatorSpaces"/>: COBOL-85 only — no later edition carries either sentence).
     /// <para>The sibling of <see cref="ArithmeticOperatorViolations"/> for the other two operator kinds, and for the same reason
     /// it reads the tree: the lexer skips the separator space, so <c>IF (A = 1)AND(B = 2)</c> and <c>IF N=M</c> are the token
     /// runs of their spaced spellings, and only the tree says which AND, OR or NOT is a logical connective and which tokens make
@@ -302,7 +301,7 @@ public static class SeparatorRule
     /// <summary>Rule 3 for the period token <paramref name="period"/>, read from the characters its own lexer read: "The
     /// COBOL character period, when followed by a space, is a separator". The question a reader of the token stream asks
     /// where a separator period ends a unit and any other period is text inside it (an embedded block's qualified SQL
-    /// name, <c>T.A</c>: <see cref="EmbeddedBlockReading"/>, kb/Work PB4341). A token with no character source (a synthetic one)
+    /// name, <c>T.A</c>: <see cref="EmbeddedBlockReading"/>). A token with no character source (a synthetic one)
     /// is taken as the separator its type says it stands for.</summary>
     public static bool IsSeparatorPeriod(IToken period)
     {
@@ -312,7 +311,7 @@ public static class SeparatorRule
     }
 
     /// <summary>The separator space as the lexer reads it — the characters of its skipped <c>WS</c> rule (the space and
-    /// the line end: the line-entry stage leaves no tab or CR LF, kb/Work PB1800) — or the start or end of the text,
+    /// the line end: the line-entry stage leaves no tab or CR LF) — or the start or end of the text,
     /// which no character-string can extend past.</summary>
     private static bool IsSeparatorSpace(int c) => c == -1 || CobolSpace.IsSeparator((char)c);
 

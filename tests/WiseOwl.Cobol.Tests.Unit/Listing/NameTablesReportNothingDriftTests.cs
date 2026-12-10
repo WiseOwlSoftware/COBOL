@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
 /// ⛔ THE NAME TABLES ANSWER AND A PASS REPORTS, WITH NO EXCEPTION (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10)
-/// step 7; kb/Work PB6479, PB6476 decision 8). Until step 7 the store worded six diagnostics in five members (the REPOSITORY
+/// step 7; kb/Work PB6476 decision 8). The store words none of six diagnostics (the REPOSITORY
 /// prototype resolutions, the §2023:12.3.8.3 SR1 difference, the object-class-name refusals, the COBOL-85 sum-counter ambiguity and
-/// the constant cycle); each became a fact its reporter outside the namespace words. Read by symbol through the semantic model of
+/// the constant cycle): each is a fact its reporter outside the namespace words. Read by symbol through the semantic model of
 /// the compiler's own sources, with NO classification file: no code of a type of the namespace
 /// <list type="number">
 /// <item>invokes a method of a diagnostic sink (<c>EditionContext</c>: <c>Error</c>, <c>Warning</c>, <c>At</c>,

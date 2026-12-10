@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (ISO §2023:8.5.2.6 — a data pointer identifies a storage address; §2023:14.9.39 Format 10 moves it by bytes).
 /// Structural equality via <see cref="ManagedPointer.SameTarget"/>: same cell, same offset. The pointer also records the
 /// cell's <see cref="StorageCell.Generation"/> at the moment it was taken: once that life of the
-/// storage has ended — FREE, the end of the activation that owned it, a CANCEL — the address is no longer a valid
+/// storage has ended — FREE, the end of the activation that owned it, a CANCEL — the address is not a valid
 /// address of storage (§2023:13.18.5.4 GR4), which <c>CobolPtr.Deref</c> tests.
 /// </summary>
 [method: GeneratedCodeCallable]
@@ -28,7 +28,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     /// alphanumeric/zoned character model).</summary>
     public long Offset { get; } = offset;
 
-    /// <summary>True for the storage of a formal whose argument was OMITTED (ISO §2023:14.9.4.4 GR11; kb/Work PB2087 —
+    /// <summary>True for the storage of a formal whose argument was OMITTED (ISO §2023:14.9.4.4 GR11;
     /// <see cref="CobolArgAdapt.Area"/>): the formal's carrier answers <see cref="IsNull"/>, which is the
     /// omitted-argument condition every formal's presence test reads (§2023:8.8.4.8.4 GR1), while its description still
     /// windows a real cell — so an unchecked reference reads blank storage, the documented GR12 leniency, instead of
@@ -55,7 +55,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     public GroupAtom[]? Shape { get; init; }
 
     /// <summary>⛔ THE POSITIONS THE ADDRESSED ARGUMENT OCCUPIES FROM <see cref="Offset"/>, when they end before the
-    /// cell's identifier does (kb/Work PB2077 review round 3): a reference-modified argument whose length is a run-time
+    /// cell's identifier does: a reference-modified argument whose length is a run-time
     /// value (ISO §2023:8.4.3.3.4 GR5: "a subset of the data item referenced by identifier-1") states its EVALUATED length
     /// here. Such a slice's compile-time conformance was proved on its maximum extent (docs/CONFORMANCE.md D-RM1 a)), so
     /// at run time it can be shorter than a group formal. <see cref="CobolArgAdapt.Area(CellPointer?, bool, int, GroupAtom[]?, Func{StorageCell}?)"/>

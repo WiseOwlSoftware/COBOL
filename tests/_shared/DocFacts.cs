@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE DATA FILES THE DOCUMENTS ARE CHECKED AGAINST (<c>tests/doc-facts/</c>, kb/Work PB4453). No compiler test opens a
+/// ⛔ THE DATA FILES THE DOCUMENTS ARE CHECKED AGAINST (<c>tests/doc-facts/</c>). No compiler test opens a
 /// Markdown file: a number, a name list or an example the Markdown states and a test needs is a JSON file here, and
 /// <c>scripts/doc_audits.py</c> holds the Markdown to it. <c>compiler-facts.json</c> is GENERATED from the compiler by
 /// <c>DocumentedFactsDriftTests</c>; the other files are the tests' own data.

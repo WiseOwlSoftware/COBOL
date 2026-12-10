@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Printing;
 
 /// <summary>
-/// ⛔ THE IL PRINTER (kb/Work PB6939, plan r2 P3; the plan's section 1; DESIGN-emit-tree.md section 1; DESIGN-backend-abstraction section 3): the emit tree the C# printer prints,
+/// ⛔ THE IL PRINTER (the plan's section 1; DESIGN-emit-tree.md section 1; DESIGN-backend-abstraction section 3): the emit tree the C# printer prints,
 /// printed instead as the writer-neutral <see cref="IlModule"/> both CIL writers (Cecil, SRM) write. It reads only the tree: every code-generation decision is the lowering's, made
 /// once, so the two back ends agree by construction. It has no refusal logic: <see cref="Admission.Decide"/> decides, before it runs, whether the module is one it prints, and a node
 /// no admitted family builds is a defect that throws (the back end reports it as <c>CIL0003</c>).

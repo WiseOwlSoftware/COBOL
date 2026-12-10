@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The PB65 exact non-widening comparison and escape-checked alignment — <c>CobolNum.Compare</c>,
+/// The exact non-widening comparison and escape-checked alignment — <c>CobolNum.Compare</c>,
 /// <c>RescaleEscape</c>, <c>RescaleStoreCap</c>, and the selection-by-value intrinsic bodies.
 /// </summary>
 /// <remarks>
@@ -59,10 +59,10 @@ public sealed class CobolNumCompareScaledTests
         Assert.Equal((Int128)123000, CobolNum.RescaleStoreCap(123, 0, 3, CobolRounding.Truncation));
     }
 
-    /// <summary>⛔ <c>Int128.Abs</c> THROWS on <c>Int128.MinValue</c>, and both widening siblings used to call it
-    /// (kb/Work PB288's sibling sweep). The value is reachable: <c>CobolArgAdapt.ReadNumericCell</c>'s R10 bits
+    /// <summary>⛔ <c>Int128.Abs</c> THROWS on <c>Int128.MinValue</c>, so neither widening sibling may call it.
+    /// The value is reachable: <c>CobolArgAdapt.ReadNumericCell</c>'s R10 bits
     /// contract delivers a 16-byte unsigned carrier's top-half content as exactly that <c>Int128</c>, and the
-    /// CALL landing now widens through <c>RescaleStoreCap</c> on every access. The store-semantics arm must
+    /// CALL landing widens through <c>RescaleStoreCap</c> on every access. The store-semantics arm must
     /// answer the low-order digits (its magnitude's 39th digit can never survive a ≤38-digit cap, so dropping it
     /// first is lossless); the escape arm must RAISE, because no scale-9 alignment of that magnitude exists.</summary>
     [Fact]

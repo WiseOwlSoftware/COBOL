@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE ONE CLASSIFICATION OF THE LEXER'S TOKENS FOR THE SOURCE LISTING (DESIGN-listing.md section 7.2; kb/Work PB5949). The
+/// ⛔ THE ONE CLASSIFICATION OF THE LEXER'S TOKENS FOR THE SOURCE LISTING (DESIGN-listing.md section 7.2). The
 /// listing colours its source from what the compiler READ, never from a pattern over the text: each token of the final stream of
 /// the listed pass (after every retype: the §2023:8.9 reservation gate's, the COBOL-WORDS directive's, the debugging lines', the
 /// embedded blocks') is classified by its TYPE (<see cref="FixedClassOf"/>), refined by the parse that read it (the rule that

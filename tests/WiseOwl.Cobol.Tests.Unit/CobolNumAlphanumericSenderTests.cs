@@ -63,7 +63,7 @@ public sealed class CobolNumAlphanumericSenderTests
 
     // The rule-free decode: the same digit scan with no window, for an image whose size its own PICTURE fixes.
     // (Measured at 35 characters, not 40: a 40-digit value does not fit `Int128` at all — which is exactly the
-    // carrier the missing size rule used to let an alphanumeric operand reach.)
+    // carrier an alphanumeric operand reaches without the size rule.)
     [Fact]
     public void DigitMagnitude_AppliesNoSizeRule()
     {

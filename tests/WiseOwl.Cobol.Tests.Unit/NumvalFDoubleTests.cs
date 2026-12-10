@@ -33,7 +33,7 @@ public sealed class NumvalFDoubleTests
         Assert.True(double.IsPositiveInfinity(CobolIntrinsics.NumvalFDouble("1E+9999")));   // past binary64 is +Infinity
     }
 
-    /// <summary>kb/Work PB2658: the conversion is <c>CobolFloat.ScaledToDouble</c>, whose exact-operand path (a
+    /// <summary>The conversion is <c>CobolFloat.ScaledToDouble</c>, whose exact-operand path (a
     /// significand within 2^53 and a scale within ±22) and whose integer cast at scale 0 must each give the SAME
     /// correctly rounded binary64 as one parse of the text. A seeded sweep of significands of 1–31 digits at exponents
     /// −39..+39 (0 among them) crosses all three paths, the 2^53 bound and the 10^22 bound, with both signs.</summary>

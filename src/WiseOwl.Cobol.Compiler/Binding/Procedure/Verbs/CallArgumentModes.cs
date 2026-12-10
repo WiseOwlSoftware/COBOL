@@ -8,12 +8,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>⛔ THE ONE STATEMENT OF HOW A CALL ARGUMENT LIST'S PHRASES GIVE EACH ARGUMENT ITS PASS MODE (ISO §2023:14.9.4.4 GR5
-/// and GR9; kb/Work PB3227). Two elements ask it: <see cref="CallBinder.BindCall"/>, which binds each argument, and
+/// and GR9). Two elements ask it: <see cref="CallBinder.BindCall"/>, which binds each argument, and
 /// <see cref="StorageClaimScan"/>, which decides before any statement binds which items an activation may pass BY REFERENCE and
-/// so must live in a cell (§2023:14.2.3 GR8: the argument and its formal parameter are one storage area). Each used to write
-/// the rule itself, and the scan's copy applied Format 1's GR5 to both formats: in a Format-2 CALL a keyword-less identifier
-/// after a BY VALUE or BY CONTENT phrase, which GR9 a) 1. passes BY REFERENCE to a BY REFERENCE formal, was never claimed, so
-/// a formal laid over it by REDEFINES held a private copy and a store through it never reached the other formal sharing the
+/// so must live in a cell (§2023:14.2.3 GR8: the argument and its formal parameter are one storage area). A second
+/// copy of the rule would apply Format 1's GR5 to both formats: in a Format-2 CALL a keyword-less identifier
+/// after a BY VALUE or BY CONTENT phrase, which GR9 a) 1. passes BY REFERENCE to a BY REFERENCE formal, would never be claimed, so
+/// a formal laid over it by REDEFINES would hold a private copy and a store through it would never reach the other formal sharing the
 /// argument.
 /// <list type="bullet">
 /// <item>Format 1, GR5: "Both the BY CONTENT and BY REFERENCE phrases are transitive across the parameters that follow them

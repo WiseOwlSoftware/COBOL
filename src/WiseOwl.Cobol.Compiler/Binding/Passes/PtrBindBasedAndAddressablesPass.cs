@@ -45,7 +45,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             // (CallMakeExternal) always diagnosed the identical failure at bind — the two-arm shape. What the
             // shared byte cell still cannot carry is a national or pointer-class leaf; every numeric byte form
             // rides it and so does every boolean position, USAGE BIT packing included
-            // (kb/Work PB231 — the interpolated RejectReason names the actual leaf).
+            // (the interpolated RejectReason names the actual leaf).
             if (binder.ForceStringCanonical(root, "BASED item") is not { } cls)
             {
                 binder.Edition.Error(DiagnosticCatalog.BasedRecordSubstrate,
@@ -67,7 +67,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // addresses, which the activation sets to the argument's area (CobolArgAdapt.Area). The pointer IS the formal's
         // carrier field, so the omitted-argument condition, the GLOBAL bridge and ADDRESS OF all read the one member.
         // A formal whose area the cell cannot carry keeps the image round trip at the boundary (CellCanCarry).
-        // A METHOD's formals take the same rule (the method arm, kb/Work PB2087): the pointer is the formal's per-activation
+        // A METHOD's formals take the same rule (the method arm): the pointer is the formal's per-activation
         // data-address member (OoFormal.AreaPointerClrName), set at each activation to the argument's area.
         var areaFormals = binder.Linkage.Formals.Where(f => !f.CarrierResident).Select(f => (f.Item, Pointer: f.CarrierField))
             .Concat(binder.Oo.BoundMethods.SelectMany(m => m.Binding?.Formals ?? []).Where(f => !f.CarrierResident)
@@ -80,9 +80,9 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             binder.State.StorageTier.AddBasedBridge(cls.BackingClrName, cls.BackingCellClrName, pointer, cls.Width);
         }
 
-        // The addressed names: this unit's own procedure division(s), plus — kb/Work PB1009 — every CONTAINED
+        // The addressed names: this unit's own procedure division(s), plus every CONTAINED
         // program's, restricted to this unit's GLOBAL names (ResolveStorageClaimHead resolves a contained head among
-        // them alone, kb/Work PB3286). §2023:13.18.27.4 GR2 lets a contained program reference
+        // them alone). §2023:13.18.27.4 GR2 lets a contained program reference
         // a global name "without describing it again", and the storage it references is THIS unit's, so the
         // decision that the storage must be addressable belongs here, where the storage is declared. (A name the
         // contained program also declares locally shadows the global one; forcing the global's cell anyway is
@@ -101,7 +101,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             // loud-caught at the SET bind's cell check); a QUALIFIED head resolves through the ONE §2023:8.4.2.2
             // qualification machinery so the RIGHT record is forced. Inside a METHOD both lookups run in the
             // method's own scope (§2023:11.7.4 GR5 — a method-local name shadows object data and was never in the
-            // unit-wide maps, kb/Work PB3192), exactly as the SET bind will resolve it.
+            // unit-wide maps), exactly as the SET bind will resolve it.
             DataItem? hit = ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: true);
             if (hit is null)
                 continue;   // unresolved or ambiguous (the SET bind reports 0869 with the source text), or a container's GLOBAL item (declined, the container claims it; no 0869 follows)
@@ -120,21 +120,21 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // OF uses — a group, a character item AND a native numeric or pointer item alike, because the activating element
         // cannot know the formal's description: the activated element may lay a group, a REDEFINED or an addressed
         // formal over the argument, and then only a shared cell is "the same storage area" (a native field cannot hold
-        // the characters a redefinition stores — kb/Work PB2089: with N native, `CALL "S" USING N N` against a REDEFINED
-        // LK-1 and an elementary LK-2 gave LK-1 a private copy whose copy-back undid LK-2's store). Nothing else changes
+        // the characters a redefinition stores: with N native, `CALL "S" USING N N` against a REDEFINED
+        // LK-1 and an elementary LK-2 would give LK-1 a private copy whose copy-back undoes LK-2's store). Nothing else changes
         // storage, so a program that passes nothing by reference pays nothing. An operand whose area the cell cannot
         // carry, or that is ambiguous here (the CALL bind reports it), keeps its ordinary storage and crosses through its
         // carrier alone — an area formal then holds a copy, stored back at return.
         // A CLASS unit's statements live in its METHODS' procedure divisions, each resolved in its own method's scope
         // (§2023:11.7.4 GR5) — the ADDRESS OF scan's rule (PtrScanAddressOfTargets); the INVOKE operands are scanned with the
-        // CALL ones (the INVOKE arm of the same rule, kb/Work PB2087).
+        // CALL ones (the INVOKE arm of the same rule).
         // §2023:8.4.6.6: a REPOSITORY function-prototype-name or the containing FUNCTION definition's own name — a program's
-        // own name is no user function (kb/Work PB3121: this test used to admit it whatever the unit's kind).
+        // own name is no user function (the test does not admit it whatever the unit's kind).
         bool IsUserFunction(string fn) => binder.Symbols.Prototypes.DeclaresFunctionPrototype(fn);
         // §2023:8.4.6.8: a REPOSITORY program-prototype-name or a containing PROGRAM definition's own name; a CALL without the AS
         // phrase whose bare target word is one is Format 2, whose keyword-less arguments take GR9's mode. This is
         // THIS element's scope; a contained program's CALL also sees its own name and those of the contained programs between it
-        // and this element, which the scan itself records (StorageClaimScan.AskedWord.NamesContainingProgram, review R1-1).
+        // and this element, which the scan itself records (StorageClaimScan.AskedWord.NamesContainingProgram).
         bool IsProgramPrototype(string word) => binder.Symbols.Prototypes.DeclaresPrototypeName(word, function: false);
         var own = binder.Oo.IsClassUnit
             ? binder.Oo.BoundMethods.Select(m => (Method: m, Body: binder.Oo.BodyOf(m))).Where(b => b.Body is not null)
@@ -171,8 +171,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             binder.ClaimSlotCarriedCell(ret, "RETURNING item");
     }
 
-    /// <summary>⛔ THE ONE RESOLUTION OF A SCANNED STORAGE-CLAIM HEAD (an <c>ADDRESS OF</c> head or a BY REFERENCE operand;
-    /// kb/Work PB3286) in the scope its statement will bind in: the owning METHOD's (§2023:11.7.4 GR5) when
+    /// <summary>⛔ THE ONE RESOLUTION OF A SCANNED STORAGE-CLAIM HEAD (an <c>ADDRESS OF</c> head or a BY REFERENCE operand)
+    /// in the scope its statement will bind in: the owning METHOD's (§2023:11.7.4 GR5) when
     /// <paramref name="method"/> is set, else the unit's. Null when it names nothing, or is ambiguous and
     /// <paramref name="firstOfSeveral"/> is false: the statement's bind reports both (§2023:8.4.2.2.3 SR1), and a storage
     /// claim never guesses between candidates — except where the SET bind's own permissive reading takes the first
@@ -185,11 +185,11 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// that was false. A qualified head resolves through the one §2023:8.4.2.2 qualification machinery, which the written
     /// qualifiers already narrow to the record they name.</para>
     /// <para>⛔ A HEAD THAT NAMES A CONTAINER'S GLOBAL ITEM IS NOT THIS UNIT'S TO CLAIM. The containers' GLOBAL names are
-    /// visible here before this pass runs (<see cref="DataBinder.InheritContainerGlobalData"/>, at the end of the declaration half,
-    /// kb/Work PB3766), but the storage they name is the container's (§2023:13.18.27.4 GR2), and the container claims it from
-    /// its own scan of its contained programs (the <c>contained</c> arm above). Claiming it here as well declared the
+    /// visible here before this pass runs (<see cref="DataBinder.InheritContainerGlobalData"/>, at the end of the declaration half),
+    /// but the storage they name is the container's (§2023:13.18.27.4 GR2), and the container claims it from
+    /// its own scan of its contained programs (the <c>contained</c> arm above). Claiming it here as well would declare the
     /// record's cell and backing a second time in this unit's C# type beside the GLOBAL bridge to the container's
-    /// (CS0102 on <c>_scell_R2</c> / <c>_redef_R2</c>, merge group 41183181188), so the answer is the head's own
+    /// (CS0102 on <c>_scell_R2</c> / <c>_redef_R2</c>), so the answer is the head's own
     /// element only: <see cref="ForestSlice.DeclaringDepth"/> 0.</para></summary>
     private static DataItem? ResolveStorageClaimHead(DataBinder binder, WrittenQualifiedName written, OoMethodSymbol? method, bool contained,
         bool firstOfSeveral)
@@ -214,10 +214,10 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// (<see cref="StorageClaimScan.AddressTargets"/> — the head name + its OF/IN qualifiers, for EVERY operand shape: a
     /// subscripted operand forces the same containing record, the occurrence displacement being a bind-time offset over
     /// the ONE cell, never separate storage).
-    /// <para>⛔ IT ASKS THE IDENTIFIER'S OWN RULE, NOT A STATEMENT. It used to recognize only a
-    /// SET Format-7 sender, so the day a second surface took the identifier — the CALL argument §2023:14.9.4.3
-    /// SR3/SR4 name — its record would have been left off cell storage and the bind would have refused it.
-    /// Every surface now spells the identifier through the ONE <c>dataAddressIdentifier</c> rule, so every one
+    /// <para>⛔ IT ASKS THE IDENTIFIER'S OWN RULE, NOT A STATEMENT. A test for only a
+    /// SET Format-7 sender would leave a second surface that takes the identifier — the CALL argument §2023:14.9.4.3
+    /// SR3/SR4 name — with its record off cell storage, and the bind would refuse it.
+    /// Every surface spells the identifier through the ONE <c>dataAddressIdentifier</c> rule, so every one
     /// of them is forced here by construction. The receiving <c>ADDRESS OF data-name-1</c> of SET Format 7 is a
     /// different rule (<c>setToReceiver</c>) and is never forced: it names a BASED item.
     /// </para></summary>

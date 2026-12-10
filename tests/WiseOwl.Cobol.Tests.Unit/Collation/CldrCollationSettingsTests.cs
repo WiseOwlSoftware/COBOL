@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The CLDR collation settings and relations kb/Work PB107 added to the engine, each against UTS #35 Part 5: the
+/// The CLDR collation settings and relations of the engine, each against UTS #35 Part 5: the
 /// QUATERNARY relation <c>&lt;&lt;&lt;&lt;</c> (a level-4 weight line; Japanese <c>private-kana</c>, where Hiragana
 /// precedes Katakana) and the CASE LEVEL (<c>[caseLevel on]</c>, <c>-u-kc-true</c>: "a level consisting only of case
 /// characteristics will be inserted in front of tertiary level"). Compare and GetKey must agree under every setting.
@@ -304,7 +304,7 @@ public sealed class CldrCollationSettingsTests
     /// <summary>A number's lead is a primary NO character carries, so the count and digit elements after it (small
     /// integers) are only ever compared with a number's own: a compatibility digit (superscript, subscript, circled —
     /// General_Category No, so not part of a number) shares a digit's primary and so a string beginning with one must
-    /// fall wholly after the numbers, as ICU orders it (kb/Work PB107 review R1-5).</summary>
+    /// fall wholly after the numbers, as ICU orders it.</summary>
     [Theory]
     [InlineData("⁰")]      // SUPERSCRIPT ZERO
     [InlineData("₀")]      // SUBSCRIPT ZERO

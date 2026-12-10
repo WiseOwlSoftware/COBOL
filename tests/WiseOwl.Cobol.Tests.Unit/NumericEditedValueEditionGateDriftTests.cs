@@ -22,8 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// formats 1, 2, and 4 of the VALUE clause may be numeric when they shall be converted to their numeric-edited
 /// forms according to the rules for the MOVE statement" — is the only rule that admits a numeric literal on a
 /// numeric-edited subject, and Annex E.3.3 item 43 dates it as a COBOL-2023 addition. §2023:13.18.63.4 GR19 and
-/// §2023:14.9.39.4 GR6 carry it onto the format-3 (condition-name) spelling as well; the determination is on
-/// kb/Work PB921.</para>
+/// §2023:14.9.39.4 GR6 carry it onto the format-3 (condition-name) spelling as well.</para>
 ///
 /// <para><b>Why a property and not only a golden.</b> The rule was written down TWICE — its literal-FORM half in
 /// <c>ValueLiteralScreen.ValidateValueCategory</c>, which the item VALUE, the level-88 set and the group VALUE all funnel

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Printing;
 
 /// <summary>
-/// ⛔ WHERE A LAMBDA'S BODY GOES (kb/Work PB6939; the plan's section 2.1, closures): the tree states a <see cref="Lambda"/> and the IL printer lays it out. A lambda that captures
+/// ⛔ WHERE A LAMBDA'S BODY GOES (the plan's section 2.1, closures): the tree states a <see cref="Lambda"/> and the IL printer lays it out. A lambda that captures
 /// nothing is a private method of the type whose member holds it; a static one's delegate is made once and cached in a private static field, as C# caches it (C# puts both in a
 /// nested <c>&lt;&gt;c</c> class, a private layout no caller sees), and one that captures <c>this</c> binds the method to the instance. A lambda that captures a variable
 /// (<see cref="DisplayClassDecl"/>) is not printed yet: no pilot family builds one.

@@ -35,7 +35,7 @@ public sealed class StorageChildrenDriftTests
     private static bool Bans(string code) => Query.IsMatch(code) || Skip.IsMatch(code);
 
     /// <summary>Behaviour: a written REDEFINES is no storage child before its target is linked as after; an entry whose REDEFINES
-    /// was demoted (its name cleared, kb/Work PB93) is one.</summary>
+    /// was demoted (its name cleared) is one.</summary>
     [Fact]
     public void ARedefiner_IsNoStorageChild_LinkedOrNot()
     {

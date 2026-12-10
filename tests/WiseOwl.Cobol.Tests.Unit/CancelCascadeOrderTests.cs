@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB234 residue 2 — ISO §2023:14.9.5.4 GR4, RUN-verified rather than derivation-verified: "When a
+/// <summary>ISO §2023:14.9.5.4 GR4, RUN-verified rather than derivation-verified: "When a
 /// CANCEL statement is executed, all programs contained within the program referenced by the CANCEL statement are
 /// also canceled. The result is the same as if an explicit CANCEL statement were executed for each contained
 /// program in the reverse order in which the programs appear in the outermost program."
@@ -76,7 +76,7 @@ public sealed class CancelCascadeOrderTests
         return table;
     }
 
-    /// <summary>kb/Work PB5241 — GR5's two editions over the run unit's MAIN program, which is active and was never called.
+    /// <summary>GR5's two editions over the run unit's MAIN program, which is active and was never called.
     /// From 2002 (§2023:14.9.5.4 GR5, "shall not be in the active state") its self-CANCEL raises the fatal
     /// EC-PROGRAM-CANCEL-ACTIVE and the run unit ends abnormally (DOC-A.1-18); at 85 §1985:X.5.3.4 GR5 forbids only a
     /// program "that has been called and has not yet executed an EXIT PROGRAM statement", so §1985:X.5.3.4 GR8 governs —
@@ -93,7 +93,7 @@ public sealed class CancelCascadeOrderTests
         Assert.Equal(exitStatus, unit.ExitStatus);
     }
 
-    /// <summary>kb/Work PB5241 — a program that has been CALLed and has not returned is refused at EVERY edition: it is
+    /// <summary>A program that has been CALLed and has not returned is refused at EVERY edition: it is
     /// active (§2023:14.9.5.4 GR5) and, at 85, called and not exited (§1985:X.5.3.4 GR5). Fails if the 85 arm let the MAIN
     /// exception swallow a called activation.</summary>
     [Theory]
@@ -122,7 +122,7 @@ public sealed class CancelCascadeOrderTests
         }
     }
 
-    /// <summary>kb/Work PB5847 — the CANCEL's implicit CLOSE stores each file's I-O status into its FILE STATUS item
+    /// <summary>The CANCEL's implicit CLOSE stores each file's I-O status into its FILE STATUS item
     /// (§2023:14.9.5.4 GR9 with §2023:14.9.6.4 GR4), which can be a GLOBAL item of a container further out, reached through
     /// the instance's parent chain. A RECURSIVE program's slot is null once its activation returns, so the close runs on a
     /// transient instance, and a RECURSIVE container's slot is null too: the transient's parent must then be a transient

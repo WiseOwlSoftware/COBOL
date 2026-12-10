@@ -15,10 +15,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// minimum length is zero, §2023:13.18.19.4 GR1 — the difference from <see cref="CobolString.Store"/>, which space-pads
 /// to a fixed width).
 /// <para>⛔ EVERY entry point takes the §2023:8.5.1.10.1 MAXIMUM SIZE, and <see cref="CobolDynString.MaxSizeOf"/> is the
-/// one place that rule is written, so there is no "no LIMIT phrase" sentinel for a clamp to skip. It used to be
-/// <c>-1</c>, and the clamp DID skip it: a SET SIZE request of 2³²+k wrapped to k — a length nobody
-/// asked for, no condition, exit 0 — and a request between <see cref="int.MaxValue"/> and 2³² narrowed NEGATIVE and
-/// threw a raw <c>ArgumentOutOfRangeException</c> out of generated code. The two halves below are what make that
+/// one place that rule is written, so there is no "no LIMIT phrase" sentinel for a clamp to skip. A sentinel such as
+/// <c>-1</c> would let the clamp skip it: a SET SIZE request of 2³²+k would wrap to k — a length nobody
+/// asked for, no condition, exit 0 — and a request between <see cref="int.MaxValue"/> and 2³² would narrow NEGATIVE and
+/// throw a raw <c>ArgumentOutOfRangeException</c> out of generated code. The two halves below are what make that
 /// unreachable: the maximum is real for every item, and the clamp is applied to the value AS WRITTEN, before any
 /// narrowing.</para>
 /// </summary>
@@ -75,14 +75,14 @@ public sealed class CobolDynStringTests
         => Assert.Equal(limit, CobolDynString.MaxSizeOf(limit));
 
     /// <summary>⛔ THE DEFECT'S COMPILE-SIDE HALF. A LIMIT phrase AT or ABOVE the implementor
-    /// maximum yields the implementor maximum — §2023:8.5.1.10.1 takes the SMALLEST of the candidates. It used to be
-    /// read by an <c>int.TryParse</c> that simply FAILED on such a literal and left the item at the <c>-1</c>
-    /// "no bound at all" sentinel, so writing a LIMIT too large removed the bound instead of lowering it.</summary>
+    /// maximum yields the implementor maximum — §2023:8.5.1.10.1 takes the SMALLEST of the candidates. A plain
+    /// <c>int.TryParse</c> would simply FAIL on such a literal and leave the item at the <c>-1</c>
+    /// "no bound at all" sentinel, so writing a LIMIT too large removes the bound instead of lowering it.</summary>
     [Theory]
     [InlineData(0x3FFF_FFDFL)]                 // exactly the implementor maximum
     [InlineData(0x3FFF_FFE0L)]                 // one past it
-    [InlineData(2_147_483_647L)]               // int.MaxValue — the old parse still took this one
-    [InlineData(4_294_967_306L)]               // past 2³² — the old parse dropped it
+    [InlineData(2_147_483_647L)]               // int.MaxValue — a plain parse takes this one
+    [InlineData(4_294_967_306L)]               // past 2³² — a plain parse drops it
     public void MaxSizeOf_LimitAtOrAboveTheImplementorMaximum_IsTheImplementorMaximum(long limit)
         => Assert.Equal(CobolDynString.MaxLength, CobolDynString.MaxSizeOf(limit));
 
@@ -121,9 +121,9 @@ public sealed class CobolDynStringTests
     public void SetSize_NotNonnegative_YieldsLengthZero(double newLen)
         => Assert.Equal("", CobolDynString.SetSize("ABCDE", newLen, 20));
 
-    /// <summary>kb/Work PB2647 — GR37 has TWO consequents ("the length of data-name-3 is set to 0 and an
+    /// <summary>GR37 has TWO consequents ("the length of data-name-3 is set to 0 and an
     /// EC-STORAGE-NOT-AVAIL exception condition is set to exist"), and a NaN, which is not a number at all, must
-    /// get both. It fails both range comparisons, so it used to fall to the <c>(int)</c> cast, which .NET saturates
+    /// get both. It fails both range comparisons, so it must not fall to the <c>(int)</c> cast, which .NET saturates
     /// to 0: the right length and NO condition. −∞ is below zero (GR37), and +∞ is a number above every maximum
     /// size, GR38's clamp (with the same condition). The −1 row is the finite twin the fix must not disturb.</summary>
     [Theory]
@@ -233,7 +233,7 @@ public sealed class CobolDynStringTests
         });
     }
 
-    /// <summary>⛔ THE EMITTED CALL IS TOTAL OVER EVERY CARRIER A NumX CAN BE (kb/Work PB464; the sibling of
+    /// <summary>⛔ THE EMITTED CALL IS TOTAL OVER EVERY CARRIER A NumX CAN BE (the sibling of
     /// <c>CobolTimingTests.ContinueAfterCall_IsTotalOverTheNumXCarriers_AndNarrowsNothing</c>). The carrier list is
     /// NOT kept here: <see cref="NumXCarrier"/> is the compiler's own enumeration, so a fifth carrier fails THIS test
     /// (the emitter throws on a carrier it does not map) before a user meets it. Each carrier reaches the
@@ -267,8 +267,8 @@ public sealed class CobolDynStringTests
     }
 
     /// <summary>⛔ THE DEFECT'S RUNTIME HALF, ARM 1 — a request past 2³² must take GR38's clamp,
-    /// NOT wrap to its low 32 bits. 4294967306 = 2³² + 10 used to yield a TEN-character item, silently, with no
-    /// condition; the clamp is now applied to the value AS WRITTEN, before any narrowing.</summary>
+    /// NOT wrap to its low 32 bits. 4294967306 = 2³² + 10 would yield a TEN-character item, silently, with no
+    /// condition; the clamp is applied to the value AS WRITTEN, before any narrowing.</summary>
     [Fact]
     public void SetSize_RequestPastTwoToThe32_ClampsToTheMaximum_NeverWrapsToItsLowBits()
     {
@@ -278,7 +278,7 @@ public sealed class CobolDynStringTests
     }
 
     /// <summary>⛔ THE DEFECT'S RUNTIME HALF, ARM 2 — a request between <see cref="int.MaxValue"/>
-    /// and 2³² used to narrow NEGATIVE and throw <c>ArgumentOutOfRangeException</c> out of generated code. GR38's
+    /// and 2³² would narrow NEGATIVE and throw <c>ArgumentOutOfRangeException</c> out of generated code. GR38's
     /// clamp is the only outcome.</summary>
     [Fact]
     public void SetSize_RequestPastIntMaxValue_ClampsToTheMaximum_NeverThrows()
@@ -286,7 +286,7 @@ public sealed class CobolDynStringTests
 
     /// <summary>The two arms above, composed with the maximum an item with NO LIMIT phrase actually gets: the
     /// clamp target is the implementor maximum, which is inside the carrier's capacity — so the narrowing that
-    /// used to wrap cannot be reached from any COBOL source.</summary>
+    /// would wrap cannot be reached from any COBOL source.</summary>
     [Theory]
     [InlineData(4_294_967_306d)]
     [InlineData(3_000_000_000d)]

@@ -51,7 +51,7 @@ public sealed class CobolEditMaskFactsTests
     }
 
     /// <summary>The size-error bound is the render's capacity: <c>COMPUTE C = 10</c> into <c>LLLL9.99</c> is
-    /// inside its four integer digits (a false size error before PB2639: the bound counted three), and the first
+    /// inside its four integer digits (a bound of three would be a false size error), and the first
     /// value past them, 10000, is the §2023:14.7.5 case-3 size error.</summary>
     [Theory]
     [InlineData(1000, 2, true)]        // 10.00
@@ -67,7 +67,7 @@ public sealed class CobolEditMaskFactsTests
 
     /// <summary>The render aligns the sending value at the scale the geometry reports. <c>LLL.LL</c> with a
     /// width-1 literal: 1.5 is <c>01.50</c> with the sign on the second L, and 0.25 puts the sign immediately
-    /// before the point (§2023:13.18.40.5 GR6a). A scale of 0 used to render the digits of 1 at the fraction
+    /// before the point (§2023:13.18.40.5 GR6a). A scale of 0 never renders the digits of 1 at the fraction
     /// positions (<c>   .01</c>).</summary>
     [Theory]
     [InlineData(15, 1, "  1.50")]
@@ -95,8 +95,8 @@ public sealed class CobolEditMaskFactsTests
 
     /// <summary>⛔ THE DRIFT PIN: the fixed-versus-floating classification of '+', '-' and the currency symbol is
     /// written in <c>CobolEdit.MaskFacts.cs</c> and nowhere else. Every consumer that re-derived it (Render,
-    /// MaskCapacity, MaskScale, DeEdit) counted the symbols in its own loop, and a rule one of them did not learn
-    /// (PB2639: the floating character-1) made the bound disagree with the image. A new consumer that counts
+    /// MaskCapacity, MaskScale, DeEdit) counts the symbols in its own loop, and a rule one of them does not learn
+    /// (the floating character-1) makes the bound disagree with the image. A new consumer that counts
     /// again fails here.</summary>
     [Fact]
     public void TheFixedVersusFloatingClassification_IsWrittenOnlyInMaskFacts()
@@ -117,7 +117,7 @@ public sealed class CobolEditMaskFactsTests
     }
 
     /// <summary>The magnitude of <see cref="Int128.MinValue"/> is representable in the formatter's capacity
-    /// test, which used <c>Int128.Abs</c> and threw (kb/Work PB2639, the sibling sweep of the unsigned-magnitude
+    /// test, which used <c>Int128.Abs</c> and threw (the sibling sweep of the unsigned-magnitude
     /// sites): it is a size error against a 38-digit mask, never an exception.</summary>
     [Fact]
     public void TryFormat_OfInt128MinValue_IsASizeErrorNotAnException()

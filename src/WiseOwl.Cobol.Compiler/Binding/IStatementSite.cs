@@ -8,8 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>WHAT A REFERENCE RESOLVER ASKS OF THE STATEMENT IT RESOLVES FOR</b> (kb/Work PB3230;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (4)). A procedure-division reference can carry what only the
+/// ⛔ <b>WHAT A REFERENCE RESOLVER ASKS OF THE STATEMENT IT RESOLVES FOR</b> (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (4)). A procedure-division reference can carry what only the
 /// statement binder can bind: a function-bearing subscript or reference-modifier position (D18), the occurs-depending
 /// length a reference modifier's pre-ops must not overtake (§2023:14.6.4 steps 6 then 7), the EC-BOUND-REF-MOD checking
 /// state at a line, and the object of an object property or object view that no word spells (§2023:8.4.3.1.2 Format 7,
@@ -27,22 +26,22 @@ internal interface IStatementSite
     /// <para>⚠ Binding happens at RESOLVE time, not at the drain. That is load-bearing for nesting: an inner segment's
     /// store must register before its consumer's — <c>W-E(FUNCTION INTEGER(W-F(FUNCTION INTEGER(2))))</c> — which only
     /// binding while the reference resolves gives.</para>
-    /// <para>⛔ The POSITION is part of the question (kb/Work PB170/PB172): §2023:13.18.38.3 SR7 lists "as a subscript" among
+    /// <para>⛔ The POSITION is part of the question: §2023:13.18.38.3 SR7 lists "as a subscript" among
     /// the contexts an index-name may be referenced in and does not list a reference-modification position, so the two
     /// bind in different contexts.</para></summary>
     SegmentValue MaterializeSegment(Core.ArithmeticExpressionContext expression, SegmentPosition position, int line);
 
     /// <summary>Pin every OCCURS DEPENDING ON object <paramref name="inner"/>'s identification reads into a compiler temp at
     /// <paramref name="preOpMark"/> in the pending pre-ops, and answer the place reading the temps (§2023:14.6.4 steps 6
-    /// then 7; kb/Work PB1123).</summary>
+    /// then 7).</summary>
     Place FreezeOdoExtent(Place inner, int preOpMark, int line);
 
     /// <summary>True when checking for EC-BOUND-REF-MOD is enabled at <paramref name="line"/>, an exception-checking
-    /// PERFORM's overlay included (kb/Work PB1707 part 1).</summary>
+    /// PERFORM's overlay included.</summary>
     bool RefModCheckingAt(int line);
 
     /// <summary>The receiver of an object property whose object no word spells (SELF, SUPER, an object view, a function,
-    /// NULL; kb/Work PB1425): null having reported, or — under a <paramref name="probe"/> — null when the answer would need
+    /// NULL): null having reported, or — under a <paramref name="probe"/> — null when the answer would need
     /// a side effect or a diagnostic.</summary>
     PropertyReceiver? BindPropertyObject(Core.PropertyObjectContext propertyObject, Core.CobolWordContext? superQualifier,
         bool probe);

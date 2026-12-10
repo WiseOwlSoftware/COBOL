@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Formats 1 and 2, index-name and integer assignment and UP BY / DOWN BY (ISO §2023:14.9.39.3 SR2; §1985:VI.6.23): one binder of the SET format families <see cref="SetBinder"/> dispatches to (kb/Work
-/// PB2314; DESIGN-architecture-review §8.3, R0-0019). <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// <summary>The SET Formats 1 and 2, index-name and integer assignment and UP BY / DOWN BY (ISO §2023:14.9.39.3 SR2; §1985:VI.6.23): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
+/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, SetFormatSelection fmt)
 {
     /// <summary>SET Format 1, <c>SET receivers… TO { arithmetic-expression-1 | index-name-2 | identifier-2 }</c> (ISO §2023:14.9.39.2),
@@ -60,7 +60,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
 
     /// <summary>Which of Format 1's three sending alternatives the sender IS — or null, after reporting, when it is
     /// none of them.
-    /// <para>⚠ DETERMINATION (kb/Work PB212 / PB388's SR2 question, settled from the rendered §2023:14.9.39.2 Format-1
+    /// <para>⚠ DETERMINATION (SR2, settled from the rendered §2023:14.9.39.2 Format-1
     /// figure): SR2 — "Identifier-2 shall reference a data item of class index" — governs the identifier-2
     /// ALTERNATIVE, not every bare identifier. A single numeric identifier is an arithmetic expression (§2023:8.8.1.1:
     /// "An arithmetic expression may be an identifier referencing a numeric data item"), so <c>SET IX TO N</c> over an
@@ -72,8 +72,8 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// <para>⛔ A SENDER IS CLASSIFIED BY ITS CLASS, NOT BY HOW IT IS WRITTEN. identifier-2 is "a data
     /// item of class index" (§2023:14.9.39.3 SR2) and §2023:8.4.3.1.3 SR1 lets it be any identifier format, so an INDEX
     /// FUNCTION — §2023:15.2 GR6: "These are of the class and category index" — is identifier-2 exactly as an index data
-    /// item is. The classifier used to return <see cref="IndexAssignmentSender.ArithmeticExpression"/> for every
-    /// sender that was not a bare data reference, which put an index function through §2023:14.9.39.3 SR3 / the §2023:8.8.1.1
+    /// item is. The classifier does not return <see cref="IndexAssignmentSender.ArithmeticExpression"/> for every
+    /// sender that is not a bare data reference, which would put an index function through §2023:14.9.39.3 SR3 / the §2023:8.8.1.1
     /// numeric screen. A function-identifier or invocation of any OTHER class stays arithmetic-expression-1, whose
     /// §2023:8.8.1.1 class screen then answers for it (<see cref="FormatOneValueOf"/>).</para></summary>
     private IndexAssignmentSender? IndexAssignmentSenderOf(IReadOnlyList<Core.DataReferenceContext> recvs, SetSender sender)
@@ -211,8 +211,8 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// <see cref="GateCobol85IndexAmount"/> names — an integer literal with the sign its position admits, or a data reference to
     /// an elementary numeric integer, and, for Format 1's sender only, an index-name (index-name-2) or an index data item
     /// (identifier-2, §1985:VI.6.23.3 SR2) (an item the reference does not resolve, or one of another class, is refused by its own rule and is not asked here) — or null when it is
-    /// one. An index-name or index data item as Format 2's amount has a row of its own (<see cref="Constructs.SetUpDownIndexAmount2002"/>,
-    /// kb/Work PB5593), so the refusal names the operand it refuses and not the three forms
+    /// one. An index-name or index data item as Format 2's amount has a row of its own (<see cref="Constructs.SetUpDownIndexAmount2002"/>),
+    /// so the refusal names the operand it refuses and not the three forms
     /// (<see cref="Constructs.SetArithmeticExpression2002"/>) it is not.</summary>
     private string? Cobol85AmountRefusal(Core.ArithmeticExpressionContext amount, bool upDown)
     {
@@ -239,6 +239,6 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// Format 2's brace.</para></summary>
     internal BoundSetTarget? SetTargetOf(Core.DataReferenceContext dref) =>
         host.Expr.IndexTargetOf(dref) is { } ix ? ix
-        : host.Expr.ResolveReceivingAtStore(dref) is { } p ? new SetPlaceTarget(p)   // a SET receiver IS a receiving operand, identified as it is set (GR2; PB5386)
+        : host.Expr.ResolveReceivingAtStore(dref) is { } p ? new SetPlaceTarget(p)   // a SET receiver IS a receiving operand, identified as it is set (GR2)
         : null;
 }

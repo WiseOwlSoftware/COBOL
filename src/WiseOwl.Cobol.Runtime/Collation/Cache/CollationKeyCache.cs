@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 /// anything notices, and a batch's removals are counted once at the end), but <b>once the last caller has returned
 /// from <see cref="GetKey"/> the cache holds at most <see cref="CacheConfig.MaxEntries"/> keys</b> — the thread that
 /// evicts keeps going until that is true and re-checks after it releases the flag, so an overflow raised by a caller
-/// that arrived mid-pass is never dropped. (kb/Work PB377: it used to be dropped, and the maximum was then not a
-/// bound at all — measured at 213 live entries for a cache configured with 64.)</para>
+/// that arrived mid-pass is never dropped. (Were it dropped, the maximum would not be a
+/// bound at all: a cache configured with 64 would hold 213 live entries.)</para>
 /// <para><b>Instances.</b> <see cref="For"/> hands out the cache of a collator (one per collator, created on demand,
 /// held weakly so a discarded collator's cache is collected); <see cref="Shared"/> is the root collator's; the static
 /// <see cref="GetOrBuild(string)"/> is the root-order convenience the design brief names. All configured by
@@ -169,7 +169,7 @@ public sealed class CollationKeyCache
     /// (<c>CompareExchange</c> failed), leaving no trace of themselves anywhere else, so if this loop did not pick
     /// them up they would be dropped and the cache would stay over its maximum until some later insert happened to
     /// find the flag clear — which, when the workload ends inside an eviction pass, never comes. That is exactly
-    /// kb/Work PB377: a <c>Parallel.For</c> whose eight workers all finished within one pass left 73 keys in a cache
+    /// the case of a <c>Parallel.For</c> whose eight workers all finish within one pass: 73 keys in a cache
     /// configured with 64, and under heavier oversubscription 213.</para>
     /// <para>The release must be a full barrier (<see cref="Interlocked.Exchange(ref int,int)"/>, not
     /// <c>Volatile.Write</c>): a racer's <c>Interlocked.Increment</c> of <see cref="_count"/> happens-before its

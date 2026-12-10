@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PRECISION OF A NESTED NATIVE INTERMEDIATE DOES NOT DEPEND ON THE EXPRESSION'S DEPTH (kb/Work PB3538; numeric
+/// ⛔ THE PRECISION OF A NESTED NATIVE INTERMEDIATE DOES NOT DEPEND ON THE EXPRESSION'S DEPTH (numeric
 /// design D2; CONFORMANCE.md DOC-A.1-123). <c>NumericRenderer.Divide</c> gave a nested quotient
 /// <c>max(receiver, a.Scale, b.Scale) + 14</c> guard digits, and the next division's <c>a.Scale</c> IS that quotient's
 /// scale, so the working scale compounded 14, 28, 42 with depth until `COMPUTE R = A / B / B / B / B` (0.5) and
@@ -26,15 +26,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// is the same at both depths, and none passes the carrier's 38 digits. A new arm that derives a scale from an intermediate's scale makes the depth-16 set grow and
 /// turns this red even where no golden crosses it; the goldens
 /// <c>conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb3538_*</c> pin the values.</para>
-/// <para>⛔ AND THE LANE NEVER CHANGES THE RULE (review finding R1-1): a dividend of unknown digit bound (an intrinsic's
+/// <para>⛔ AND THE LANE NEVER CHANGES THE RULE: a dividend of unknown digit bound (an intrinsic's
 /// value) or a wide product passes the Int128 lane's bound, and its nested quotient is the same truncated quotient on
 /// the exact wide form (<c>CobolWide.DivTruncated</c>), never the SDIDI's round-to-odd <c>CobolDec.DivToOdd</c>, which
 /// made `FUNCTION INTEGER(X) / 7 * 7` 2.000000 where `X / 7 * 7` is 1.999999.</para>
-/// <para>⛔ AND AN OPERAND WHOSE PRECISION ONLY THE RUN TIME KNOWS IS NEVER GIVEN 0 (review finding R3-1): a NUMVAL value,
+/// <para>⛔ AND AN OPERAND WHOSE PRECISION ONLY THE RUN TIME KNOWS IS NEVER GIVEN 0: a NUMVAL value,
 /// a power or a function's result carries the fraction digits it is held at to run time (<c>CobolDecWithPrecision</c>,
 /// whose <c>DivTruncatedToOdd</c> is asked for the receiver scale and applies <c>CobolNum.NestedQuotientScale</c> itself),
 /// and a floating-point literal its written scale at compile time — never a count of the value's significant digits,
-/// which dropped a trailing zero (review finding R4-1).</para>
+/// which dropped a trailing zero.</para>
 /// </summary>
 public sealed class NestedQuotientPrecisionDriftTests
 {
@@ -68,7 +68,7 @@ public sealed class NestedQuotientPrecisionDriftTests
             sb.AppendLine($"    COMPUTE {r} = {Chain("FUNCTION INTEGER(A) * FUNCTION INTEGER(B) / B", "/", "B")}.");
             sb.AppendLine($"    COMPUTE {r} = {Chain("(F * FUNCTION INTEGER(A) * FUNCTION INTEGER(B) / B)", "*", "(A / B)")}.");
             sb.AppendLine($"    COMPUTE {r} = {Chain("2.0E0 / B", "/", "B")}.");
-            // An operand whose precision only the run time knows (review finding R3-1): its quotients carry the
+            // An operand whose precision only the run time knows: its quotients carry the
             // operands' precision at run time, so the receiver scale they are asked for is the same at every depth.
             sb.AppendLine($"    COMPUTE {r} = {Chain("FUNCTION NUMVAL(\"2\") / B", "/", "B")}.");
             sb.AppendLine($"    COMPUTE {r} = {Chain("(FUNCTION NUMVAL(\"2\") / B)", "*", "(A / B)")}.");
@@ -166,8 +166,8 @@ public sealed class NestedQuotientPrecisionDriftTests
         Assert.DoesNotContain("CobolDec.DivToOdd(", cs);
     }
 
-    /// <summary>⛔ PAST 77 DIGITS, AND BESIDE AN SDIDI-CARRIED OPERAND, THE NESTED QUOTIENT IS STILL THE TRUNCATED ONE (review
-    /// finding R2-1). A product of two intrinsic values (39 + 39 digits) or of an intrinsic value and a 20-digit item, whose
+    /// <summary>⛔ PAST 77 DIGITS, AND BESIDE AN SDIDI-CARRIED OPERAND, THE NESTED QUOTIENT IS STILL THE TRUNCATED ONE.
+    /// A product of two intrinsic values (39 + 39 digits) or of an intrinsic value and a 20-digit item, whose
     /// quotient then needs 79, passes the wide form; a float literal is SDIDI-carried. Each nested quotient is
     /// <c>CobolDec.DivTruncatedToOdd</c> at the same working scale the other lanes use — never the SDIDI's own quotient
     /// (<c>CobolDec.Div</c> at the INTERMEDIATE ROUNDING mode, or <c>CobolDec.DivToOdd</c> of the exact value), whose 34th
@@ -197,18 +197,18 @@ public sealed class NestedQuotientPrecisionDriftTests
         Assert.DoesNotContain("CobolDec.DivToOdd(", cs);
         Assert.DoesNotContain("CobolDec.Div(", cs);
         // The float literal's SDIDI quotient is 4 + 14 guard digits; a product of two intrinsic values whose bound passes 77 digits is
-        // the run-time-scaled exact carrier's (kb/Work PB4729: a bound is not a value), which is asked for the receiver's 4 and the
+        // the run-time-scaled exact carrier's (a bound is not a value), which is asked for the receiver's 4 and the
         // relation's 0 and adds the 14 guard digits at run time (CobolNum.NestedQuotientScale), so its calls carry 4 and 0.
         Assert.True(DivisionScales(cs).SetEquals(new[] { 0, 4, 18 }),
             $"nested quotient scales {{{string.Join(", ", DivisionScales(cs))}}}, where the SDIDI lane owes 18 and the exact carrier the receiver's 4 and the relation's 0");
     }
 
-    /// <summary>⛔ AN SDIDI OPERAND IS NEVER GIVEN THE PRECISION 0 (review finding R3-1), AND ITS PRECISION IS ITS WRITTEN SCALE
-    /// (review finding R4-1). A floating-point literal's is known at compile time: `1.0E-15` is written 0.0000000000000010,
+    /// <summary>⛔ AN SDIDI OPERAND IS NEVER GIVEN THE PRECISION 0, AND ITS PRECISION IS ITS WRITTEN SCALE.
+    /// A floating-point literal's is known at compile time: `1.0E-15` is written 0.0000000000000010,
     /// 16 places, so its quotient's working scale is 30, and `2.50E0` has the 2 of `2.50`, so 16 (counting the value's
     /// significant digits gave 1 and 15). A NUMVAL value's and a power's are known only at run time, so a NUMVAL quotient is
     /// <c>CobolDecWithPrecision.DivTruncatedToOdd</c> over <c>CobolDecWithPrecision.Own</c> and an integer power's (an exact
-    /// value, kb/Work PB4569) <c>CobolExact.DivTruncated</c>, each applying the same rule to the places the value is held at.
+    /// value) <c>CobolExact.DivTruncated</c>, each applying the same rule to the places the value is held at.
     /// Given 0, each of these quotients was truncated at 14 places, to zero.</summary>
     [Fact]
     public void AnSdidiOperandsPrecision_IsItsWrittenScale_NeverZero()
@@ -226,7 +226,7 @@ public sealed class NestedQuotientPrecisionDriftTests
             """);
         Assert.Contains("CobolDec.DivTruncatedToOdd(", cs);
         Assert.Equal(1, CountOf(cs, "CobolDecWithPrecision.DivTruncatedToOdd(CobolDecWithPrecision.Own("));
-        // The power's is the exact carrier's (kb/Work PB4569: `10 ** -15` is CobolExact.Pow, whose value carries the 15 places of its
+        // The power's is the exact carrier's (`10 ** -15` is CobolExact.Pow, whose value carries the 15 places of its
         // reciprocal), the same rule over the same places.
         Assert.Equal(1, CountOf(cs, "CobolExact.DivTruncated("));
         // The literals' written 16 and 2 places + 14 guard digits; the run-time quotients are asked for the relation's 0.

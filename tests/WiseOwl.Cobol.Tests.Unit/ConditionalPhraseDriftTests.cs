@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY TABLE 12 [NOT] PHRASE OF EVERY STATEMENT IS THE ONE <c>conditionalPhrases</c> RULE, AND ITS OWNERS ARE TABLE 12
-/// (kb/Work PB3830; owner 2026-10-26: "all COBOL paired conditional phrases should be handled grammatically in the same
-/// consistent manner").
+/// (the rule: all COBOL paired conditional phrases are handled grammatically in the same
+/// consistent manner).
 ///
 /// <para><b>The rule.</b> ISO §2023:14.5.1 Table 12 lists each statement's conditional phrases, and §2023:14.5.3.3 gives ONE
 /// association rule for all of them: "Any phrase encountered is the next phrase of the most-recently preceding
@@ -137,7 +137,7 @@ public sealed class ConditionalPhraseDriftTests
             + "format prints the phrases and give the rule its row in ConditionalPhraseAssociation.Owners.");
     }
 
-    // ── Format selectors (kb/Work PB3830 branch review R1-1) ─────────────────────────────────────────────────────
+    // ── Format selectors ─────────────────────────────────────────────────────
 
     /// <summary>The [NOT]-pair families each printed general format of <paramref name="statement"/> prints, one set per
     /// format, scraped from its §2023:14.9.n.2 figures (the figure notes, which quote phrases, are not read).</summary>
@@ -181,7 +181,7 @@ public sealed class ConditionalPhraseDriftTests
     /// parses several formats and the syntax elements only some of them print select among them ("selector": its
     /// <see cref="ConditionalPhraseAssociation.Format.Unprinted"/>). §2023:14.5.3.3 associates a phrase with a statement only
     /// when a format of the statement prints it beside everything the statement wrote, so a "selector" statement whose
-    /// selectors are missing lets an inner statement take its enclosing statement's phrase (review R1-1: READ g NEXT took
+    /// selectors are missing lets an inner statement take its enclosing statement's phrase (READ g NEXT takes
     /// the enclosing READ's NOT INVALID KEY). The population is scraped from the spec; a statement that joins it fails
     /// here until it is classified.</summary>
     private static readonly Dictionary<string, string> FormatChoice = new(StringComparer.Ordinal)

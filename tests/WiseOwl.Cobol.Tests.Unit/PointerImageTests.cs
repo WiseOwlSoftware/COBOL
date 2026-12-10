@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The ONE class-pointer storage-image codec (kb/Work PB970 arm 2; docs/CONFORMANCE.md §7 DOC-A.1-216) and its
+/// The ONE class-pointer storage-image codec (docs/CONFORMANCE.md §7 DOC-A.1-216) and its
 /// CALL-boundary consumer. ISO §2023:14.8.2.3.3 1): a program called with no program-specifier and no NESTED phrase
 /// requires only that "the formal parameter shall be of the same length as the corresponding argument", and
 /// §2023:14.2.3 GR9 moves the argument "to this allocated record without conversion". The end-to-end witness is
@@ -48,7 +48,7 @@ public sealed class PointerImageTests
         Assert.NotEqual(at0, other);
     }
 
-    /// <summary>kb/Work PB2741: a program- or function-pointer's image is keyed by the SAME mapping its equality uses,
+    /// <summary>A program- or function-pointer's image is keyed by the SAME mapping its equality uses,
     /// the Annex C fold (<see cref="CobolNames"/>, DOC-A.1-219), never the host's case mapping — so pointers
     /// <see cref="ProgramPointer.SameTarget"/> calls equal (§2023:8.8.4.2.16, "The operands are equal if they reference the same
     /// address", cite.py OK) have one image, and pointers it calls unequal have two. The witnesses are where the host's

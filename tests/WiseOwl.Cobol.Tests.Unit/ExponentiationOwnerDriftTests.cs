@@ -42,8 +42,8 @@ public sealed class ExponentiationOwnerDriftTests
             + "CobolPower.ScreenRule6; kb/Work PB2628):\n" + string.Join("\n", offenders));
     }
 
-    /// <summary>A raise of EC-SIZE-EXPONENTIATION: its one factory, <c>CobolSizeError.Exponentiation</c> (kb/Work PB6557 made the
-    /// constructor private, so no other spelling of the raise compiles).</summary>
+    /// <summary>A raise of EC-SIZE-EXPONENTIATION: its one factory, <c>CobolSizeError.Exponentiation</c> (the
+    /// constructor is private, so no other spelling of the raise compiles).</summary>
     private static bool ThrowsExponentiation(string[] lines, int i) =>
         lines[i].Contains("CobolSizeError.Exponentiation(", StringComparison.Ordinal);
 

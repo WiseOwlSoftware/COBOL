@@ -34,7 +34,7 @@ internal static class ReceivingStore
         target.IsDynamicLength
             ? RuntimeApi.DynStore(sendingChars, target.DynMaxSize.ToString())
             // ⛔ A BOOLEAN receiver is never stored through here: the area a GR4 group move fits is decoded and converted
-            // to boolean positions by StorageCharacters (D-B5, kb/Work PB3666, PB3697), and an elementary character
+            // to boolean positions by StorageCharacters (D-B5), and an elementary character
             // MOVE takes MoveEmitter.CharacterStore's StrStoreBoolean. The fit here pads with spaces and the
             // conversion makes every space a boolean zero, which is the §2023:14.6.8.6 zero fill.
             : RuntimeApi.StrStoreAligned(sendingChars, width, target.Justified);
@@ -48,7 +48,7 @@ internal static class ReceivingStore
     private static bool AreaHoldsCharacters(DataItem item) =>
         item.OperandPic is not { Usage: Usage.National or Usage.Bit };
 
-    /// <summary>⚖ DETERMINATION D-DL2 (docs/CONFORMANCE.md §3; kb/Work PB871) — the SIZE of a dynamic-length
+    /// <summary>⚖ DETERMINATION D-DL2 (docs/CONFORMANCE.md §3) — the SIZE of a dynamic-length
     /// RECEIVING operand, wherever a statement's rules are written over "the number of character positions in"
     /// the receiver rather than over a MOVE (STRING §2023:14.9.43.4 GR6/GR8, UNSTRING §2023:14.9.48.4 GR11b, ACCEPT format 1
     /// §2023:14.9.1.4 GR3/GR4), is its MAXIMUM size (§2023:8.5.1.10.1). §2023:8.5.1.10.4 fixes a dynamic-length item's size only
@@ -80,16 +80,16 @@ internal static class ReceivingStore
     /// alphanumeric [edited], numeric-edited, a StoreAsImage numeric, a Tier-B view or a numeric image place
     /// (whose Write IS the decode) — stores the characters as they are; a BOOLEAN item (display or national) converts
     /// the decoded characters to boolean positions first (D-B5, <see cref="StorageCharacters"/>).
-    /// <para>It used to be written twice and right neither time: the MOVE arm decoded a BINARY / PACKED receiver
-    /// with the ZONED parser (<c>StoreDisplay</c>, so the bytes 00 07 moved into <c>PIC 9(4) COMP</c> read as 0)
-    /// and a float receiver did not compile (CS1503); the READ arm handled only the national and character
-    /// shapes, so an elementary numeric record did not compile at all (CS0029).</para></summary>
+    /// <para>The MOVE and READ arms share it, so neither mis-decodes: a BINARY / PACKED receiver is not read
+    /// with the ZONED parser (<c>StoreDisplay</c>, which would read the bytes 00 07 moved into <c>PIC 9(4) COMP</c> as 0),
+    /// a float receiver takes a float store (no CS1503), and an elementary numeric record is decoded here
+    /// rather than by a national / character-only shape (CS0029).</para></summary>
     public static string StorageArea(Place target, string area, string positions) =>
         WriteDecoded(target, StorageCharacters(target.Item, area, positions));
 
     /// <summary>⛔ THE VERBATIM STORAGE-IMAGE STORE — <see cref="StorageArea"/> for an area that is another description of
     /// storage the item shares, so the item takes the image's decoded characters EXACTLY and no boolean conversion
-    /// is applied (kb/Work PB3697, review R1-1 and R1-2). D-B5 converts every STORE of characters into a boolean item; a
+    /// is applied. D-B5 converts every STORE of characters into a boolean item; a
     /// record area shared with other records (§2023:13.18.33.4 GR3: every level-1 entry of the file implicitly redefines the
     /// same area; §2023:12.4.6.4.4 GR2: so does a SAME RECORD AREA peer's) holds the record's BYTES for all of them, and
     /// converting the widest record's characters would overwrite what the others read; an APPLY COMMIT restore
@@ -135,11 +135,10 @@ internal static class ReceivingStore
     /// position otherwise. The receiving width a GR4 group move fits its area to, wherever the position count is a
     /// run-time value (an ANY LENGTH receiver, a reference-modified one).
     /// <para>⛔ Every storage reader in this class asks the item's OPERAND picture (<see cref="DataItem.OperandPic"/>),
-    /// never its raw <c>Pic</c> (the kb/Work PB173 pattern): ISO §2023:14.9.25.4 GR4, "Bit group items and national group
+    /// never its raw <c>Pic</c>: ISO §2023:14.9.25.4 GR4, "Bit group items and national group
     /// items are treated as elementary items in the MOVE statement", and a GROUP-USAGE NATIONAL / BIT group's usage
-    /// lives only on its as-if picture (§2023:13.18.29.4 GR1b/GR2b, D20/PB79). Raw <c>Pic</c> is null for one, so a group
-    /// moved into a national group (whole or reference-modified) took the sending bytes as its characters
-    /// (kb/Work PB3512 review R1-1).</para></summary>
+    /// lives only on its as-if picture (§2023:13.18.29.4 GR1b/GR2b, D20). Raw <c>Pic</c> is null for one, so a group
+    /// moved into a national group (whole or reference-modified) would take the sending bytes as its characters.</para></summary>
     public static string StorageBytes(DataItem item, string positions) => item.OperandPic switch
     {
         { Usage: Usage.National } => $"({positions} * {RuntimeApi.BytesPerNational})",
@@ -162,7 +161,7 @@ internal static class ReceivingStore
     /// <summary>The CHARACTERS of an elementary item whose storage holds the bytes <paramref name="area"/> — the decode
     /// half of <see cref="StorageArea"/> for every carrier that is not a native numeric cell: the representation decode
     /// of <see cref="DecodedStorage"/>, and for a BOOLEAN item the conversion of those decoded characters to boolean
-    /// positions ('1' to one, every other character to zero — determination D-B5, kb/Work PB3666, PB3697). Asked by
+    /// positions ('1' to one, every other character to zero — determination D-B5). Asked by
     /// <see cref="StorageArea"/> and by <c>MovedRecordBuilder.GroupRecord</c>, whose receiving record exists only as a value,
     /// so a group move decodes its receiver one way whether the receiver is a place or a record, and a
     /// READ or RETURN into an elementary record area that no other description shares (§2023:14.9.30.4 GR13c); §2023:14.9.34.4
@@ -175,7 +174,7 @@ internal static class ReceivingStore
     /// boolean item holding a character other than '0' or '1' is content §2023:14.6.13.2 GR1 leaves undefined. D-B5 normalizes
     /// that content at every store, so a group move into <c>PIC 1(4) USAGE NATIONAL</c> agrees with the same move into
     /// its reference-modified slice and with a display boolean. Converting the raw bytes before
-    /// decoding was the PB3666 review R1-1 defect (<c>N"101"</c> became three CJK characters). A USAGE BIT item is
+    /// decoding is wrong (<c>N"101"</c> would become three CJK characters). A USAGE BIT item is
     /// exempt: every bit pattern is a valid boolean value, so its decode is already '0' and '1'.</para></summary>
     public static string StorageCharacters(DataItem item, string area, string positions)
     {
@@ -199,9 +198,9 @@ internal static class ReceivingStore
     /// <summary>The CHARACTERS a DYNAMIC-LENGTH item takes from a storage image that is its whole new content — the
     /// decode half of <see cref="StorageArea"/> for the receiver with no position count of its own (§2023:8.5.1.10.4: "The
     /// new length of the dynamic-length elementary item is determined by the length of new content"). A national
-    /// item's content is the image's UTF-16BE pairs, an odd tail completed with the alphanumeric space (design D-N8,
-    /// kb/Work PB546: a GROUP sender into <c>PIC N DYNAMIC LENGTH</c> used to take the group's bytes as its
-    /// characters, so three bytes became three national positions and <c>LENGTH</c> said 6); an alphanumeric item's
+    /// item's content is the image's UTF-16BE pairs, an odd tail completed with the alphanumeric space (design D-N8:
+    /// a GROUP sender into <c>PIC N DYNAMIC LENGTH</c> must not take the group's bytes as its
+    /// characters, which would make three bytes three national positions and <c>LENGTH</c> say 6); an alphanumeric item's
     /// is the bytes as they are (§2023:8.5.1.10.1: a dynamic-length item is alphanumeric or national). Asked by the GR4
     /// group MOVE and by the READ of an elementary dynamic-length record, so the two transfers decode alike.</summary>
     public static string ContentCharacters(DataItem item, string image) => item.OperandPic switch
@@ -216,15 +215,15 @@ internal static class ReceivingStore
     /// ONE answer to "how big is the receiver" for every statement whose rules are written over the receiver's size
     /// rather than over a MOVE — ACCEPT format 1 (§2023:14.9.1.4 GR3/GR4: "the same size as the receiving data item"),
     /// and UNSTRING's examined size (<see cref="ExaminationSize"/>, which is this less a separate sign's position).
-    /// ⛔ ACCEPT used to size its device window from the DECLARED width, so an ANY LENGTH receiver — whose PICTURE
-    /// is one symbol (§2023:13.18.2.3 SR1) — took ONE character of the record whatever argument it was bound to,
-    /// the same defect UNSTRING carried until PB979.
+    /// ⛔ ACCEPT sizes its device window from the size at execution, never the DECLARED width, so an ANY LENGTH receiver — whose PICTURE
+    /// is one symbol (§2023:13.18.2.3 SR1) — does not take just ONE character of the record whatever argument it is bound to.
+    /// UNSTRING's examined size is sized the same way.
     /// <list type="bullet">
     /// <item>a reference-modified receiver — §2023:8.4.3.3.4 GR6's unique data item, the evaluated slice's length;</item>
     /// <item>an occurs-depending group whose data-name-1 lies outside it — its CURRENT extent in characters
     ///   (<see cref="PlaceRenderer.CurrentPositionsExpr"/>: characters, national or bit positions by channel,
-    ///   §2023:13.18.38.4 GR8a; kb/Work PB5777);</item>
-    /// <item>any other group — its character positions (a bit / national group's as-if positions, D20/PB79);</item>
+    ///   §2023:13.18.38.4 GR8a);</item>
+    /// <item>any other group — its character positions (a bit / national group's as-if positions, D20);</item>
     /// <item>a dynamic-length item — <see cref="DynamicReceivingSize"/> (DETERMINATION D-DL2);</item>
     /// <item>an ANY LENGTH item — <see cref="AnyLengthWidth"/>;</item>
     /// <item>otherwise the elementary item's text positions, <see cref="DataItem.DisplayTextWidthOf"/> (a numeric
@@ -248,8 +247,8 @@ internal static class ReceivingStore
     /// is equal to the size of the current receiving area. However, if the sign of the receiving item is defined
     /// as occupying a separate character position, the number of characters examined is one less than the size of
     /// the current receiving area. Size is defined as number of character positions." A C# int expression, because
-    /// the size is the receiver's AT EXECUTION (kb/Work PB979 — it was a binder integer: one character for an ANY
-    /// LENGTH receiver, and a reference-modified one was staged as not implemented):
+    /// the size is the receiver's AT EXECUTION (not a binder integer, which would be one character for an ANY
+    /// LENGTH receiver and could not follow a reference-modified one):
     /// <list type="bullet">
     /// <item>a numeric item (never reference-modified, dynamic-length or ANY LENGTH here — §2023:13.18.2.3 SR1 and
     ///   §2023:8.5.1.10.1 admit neither for a numeric item) — its DIGIT positions: a SEPARATE sign is GR11 b)'s "one

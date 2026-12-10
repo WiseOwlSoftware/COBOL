@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// can hold what the carrier cannot) and otherwise keeps its low-order 38 decimal digits, the most a native store can use, to
 /// which the store's own capacity rules then apply. Every exact lane lands here: the 256-bit product and nested intermediate
 /// (<c>CobolDec.TransferWide</c>), the standard-decimal transfer (<c>CobolDec.ToUnscaledCore</c>) and the exact quotient
-/// (<c>CobolBig</c>'s two magnitudes). Until PB6532 the rule was written in each, with its own reduction modulo 10^38 and its
+/// (<c>CobolBig</c>'s two magnitudes). The rule is written once here, not in each, with its own reduction modulo 10^38 and its
 /// own message, so a change to what an unchecked store keeps had to be made four times.
 /// </summary>
 internal static class Int128Landing

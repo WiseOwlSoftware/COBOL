@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The declaratives' STRUCTURAL syntax rules — ISO §2023:14.9.49.3 SR1 (placement of USE), SR3/SR4 (the reference
 /// boundary between the declaratives portion and the rest), SR10/SR11 (the two restrictions on a USE BEFORE
-/// REPORTING procedure). kb/Work PB361, PB362, PB363: each compiled clean at every <c>--std</c> before, the
-/// misplaced USE then aborting the run unit as a "not implemented" feature.
+/// REPORTING procedure). Each is refused at every <c>--std</c>: a misplaced USE must not compile clean and then
+/// abort the run unit as a "not implemented" feature.
 ///
 /// <para>⛔ SR3 and SR4 are a TWO-ARM rule whose arms point in OPPOSITE directions (SR3 restricts references OUT of
 /// a declarative, exempting RESUME; SR4 restricts references INTO a declarative section, exempting PERFORM), so
@@ -264,7 +264,7 @@ public sealed class DeclarativesStructuralRulesTests
     [InlineData("CALL \"SOMEPROG\" USING BY REFERENCE WS-GRP")]
     [InlineData("DISPLAY WS-GRP")]
     [InlineData("MOVE \"7\" TO WS-N-RED")]                // a redefinition of an item that shares no byte with a control item
-    [InlineData("MOVE \"2\" TO WS-CR (3)")]              // the occurrence over WS-TAIL: no byte of the control item (kb/Work PB5808, review R1-1)
+    [InlineData("MOVE \"2\" TO WS-CR (3)")]              // the occurrence over WS-TAIL: no byte of the control item
     [InlineData("MOVE \"2\" TO WS-CTL-RED (3:1)")]       // a window of the redefinition over WS-TAIL
     [InlineData("MOVE \"2\" TO WS-CTL-REC (3:1)")]       // a window of the record over WS-TAIL
     [InlineData("MOVE 2 TO WS-TAIL")]
@@ -297,7 +297,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.Single(d, x => x.Contains("COBOL2378") && x.Contains("§2023:14.9.49.3 SR11"));
     }
 
-    /// <summary>The 1985 rule is the same (§1985:XIII.4.9.3 SR4), for the program kb/Work PB5885 measured.</summary>
+    /// <summary>The 1985 rule is the same (§1985:XIII.4.9.3 SR4), for the same program shape.</summary>
     [Fact]
     public void AReadIntoTheRecordAreaHoldingAControlDataItem_IsRefusedAt85()
     {
@@ -352,7 +352,7 @@ public sealed class DeclarativesStructuralRulesTests
     [InlineData("CLOSE OTF")]
     [InlineData("READ OTF INTO WS-X AT END MOVE 1 TO WS-N")]
     // A random READ takes the RELATIVE KEY item as its input and stores nothing into it (§1985:VIII.4.5.4 GR14 and
-    // §2023:14.9.30.4 GR25 move the record number only on a format 1, sequential, READ; kb/Work PB5885 review R1-1).
+    // §2023:14.9.30.4 GR25 move the record number only on a format 1, sequential, READ).
     [InlineData("READ RELR INVALID KEY MOVE 1 TO WS-N")]
     [InlineData("READ RELD INVALID KEY MOVE 1 TO WS-N")]         // dynamic access without NEXT: a random read
     // A random or dynamic WRITE reads the key (§2023:14.9.51.4 GR29b); START, DELETE and REWRITE store no key; RELR and
@@ -367,7 +367,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL2378"));
     }
 
-    /// <summary>SR11 places a store in the 01 record's own coordinates (kb/Work PB5808, review R2-1): a REDEFINES BELOW level 01
+    /// <summary>SR11 places a store in the 01 record's own coordinates: a REDEFINES BELOW level 01
     /// whose original is not at the record's first byte. WS-NB1 overlays the control data item WS-NGRP; WS-NB2 overlays only WS-NOTH.</summary>
     [Theory]
     [InlineData("MOVE \"2\" TO WS-NB1", true)]

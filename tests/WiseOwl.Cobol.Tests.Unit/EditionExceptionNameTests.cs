@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ kb/Work PB6107 — A CONDITION THAT HAS ONE NAME IN 2002 AND ANOTHER FROM 2014 IS NAMED THROUGH ONE TABLE. §2002 states the
+/// ⛔ A CONDITION THAT HAS ONE NAME IN 2002 AND ANOTHER FROM 2014 IS NAMED THROUGH ONE TABLE. §2002 states the
 /// omitted-argument condition once, EC-PROGRAM-ARG-OMITTED, for a called program, an activated function and an invoked method
 /// (§2002:14.8.4.3 GR12, §2002:8.4.2.2.3 GR7, §2002:14.8.22.3 GR10) and the locate miss of a function as EC-PROGRAM-NOT-FOUND
 /// (§2002:8.4.2.2.3 GR5); §2014 and §2023 split each by element kind. <see cref="ExceptionNameRule.NameInEdition"/> is the one
@@ -91,7 +91,7 @@ public sealed class EditionExceptionNameTests
             """;
 
     /// <summary>The activation site names the locate-miss condition of ITS edition and says it is a function activation
-    /// (the runtime no longer reads function-ness off the name).</summary>
+    /// (the runtime does not read function-ness off the name).</summary>
     [Theory]
     [InlineData(2002, "EC-PROGRAM-NOT-FOUND")]
     [InlineData(2014, "EC-FUNCTION-NOT-FOUND")]

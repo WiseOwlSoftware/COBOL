@@ -105,7 +105,7 @@ internal sealed class RepositoryScope
         // TryAdd keeps the innermost declaration — §2023:12.3.4 GR1 spreads a container's entries to contained units, and a
         // contained unit's own specifier for the same name is the one in force there. The literal is read by the PURE
         // ExternalizedName.Peek: DataBinder.BindSpecifierExternalizedName reports on it, once, and a rejected literal resolves
-        // by the declared word — its own fallback. A constant-name operand (§2023:13.10.3 SR2; kb/Work PB2588) is read off the
+        // by the declared word — its own fallback. A constant-name operand (§2023:13.10.3 SR2) is read off the
         // parse tree, because no DATA DIVISION is bound yet.
         foreach (var re in SpecifierEntries(env))
         {
@@ -125,7 +125,7 @@ internal sealed class RepositoryScope
         => RepositoryEntries(env).Where(r => r.CLASS() is not null || r.INTERFACE() is not null);
 
     /// <summary>Every specifier of the REPOSITORY paragraph directly in <paramref name="env"/> — the scope a parameterized
-    /// definition's parameter-names are declared in (<c>UserWordDeclarations.DeclareParameterNames</c>, kb/Work PB1744), whose FUNCTION …
+    /// definition's parameter-names are declared in (<c>UserWordDeclarations.DeclareParameterNames</c>), whose FUNCTION …
     /// INTRINSIC specifiers are not class- or interface-specifiers.</summary>
     internal static IEnumerable<Core.RepositoryEntryContext> RepositoryEntries(Core.EnvironmentDivisionContext? env)
         => env?.configurationSection()?.configurationParagraph()

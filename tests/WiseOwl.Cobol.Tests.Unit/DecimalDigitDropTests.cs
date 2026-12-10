@@ -9,9 +9,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The decimal-digit drop of a 256-bit magnitude and the carrier landing, against an independent reference (kb/Work PB6535,
-/// PB6532). <c>CobolDec.DropDigits</c> drops up to 19 digits per division where the walk it replaced dropped one per six
-/// divisions; the reference here IS that walk — one digit at a time, the last dropped digit the round digit, every earlier
+/// The decimal-digit drop of a 256-bit magnitude and the carrier landing, against an independent reference.
+/// <c>CobolDec.DropDigits</c> drops up to 19 digits per division; the reference here is the slower one-digit walk (one per six
+/// divisions) — one digit at a time, the last dropped digit the round digit, every earlier
 /// nonzero digit (and the round digit brought in) folded into the sticky bit, stopped by a magnitude that reaches zero — over
 /// <see cref="BigInteger"/>, so nothing it computes comes from the code under test. The final transfer
 /// (<c>CobolDec.TransferWide</c>) is checked whole against the arithmetic it states: the value moved <c>shift</c> places,

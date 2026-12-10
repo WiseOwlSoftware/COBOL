@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A WRITTEN object-class-name OR interface-name RESOLVES THROUGH ONE FUNNEL (<c>OoNameResolution.Resolve</c> and the table's
-/// non-diagnosing half <c>ObjectClassNames.Lookup</c> — kb/Work PB365), AND THIS KEEPS IT TRUE. ISO §2023:8.4.6.4 scopes both to "the name of the
+/// non-diagnosing half <c>ObjectClassNames.Lookup</c>), AND THIS KEEPS IT TRUE. ISO §2023:8.4.6.4 scopes both to "the name of the
 /// containing object class definition or declared in the REPOSITORY paragraph of that or a containing source element"; the
 /// compilation group's tier holds the GROUP's names, which is a strictly wider set, so a lookup that skipped the scope would answer
 /// a different question than the one the standard asks — silently, because widening a set cannot fail a lookup.

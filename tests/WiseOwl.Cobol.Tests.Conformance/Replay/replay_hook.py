@@ -1,4 +1,4 @@
-"""replay_hook.py - the hook of the REPLAY adapter (kb/Work PB6829; DESIGN-conformance-suite.md section 5).
+"""replay_hook.py - the hook of the REPLAY adapter (DESIGN-conformance-suite.md section 5).
 
 The runner-drift test (tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunnerDriftTests.cs) holds run.py's verdicts equal to the
 in-process runner's. run.py judges what its adapter's operations OBSERVE; this hook makes each operation answer with what the

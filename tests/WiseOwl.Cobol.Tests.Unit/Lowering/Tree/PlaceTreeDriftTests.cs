@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// emit-tree nodes typed from the access path's own facts; <see cref="PlaceRenderer"/> still writes them as text for the families not yet converted. For every elementary and table-element
 /// place of a FIXED witness set of programs (the conformance-suite cases named in <c>PlaceTreeWitnesses.txt</c>, which hold every kind of table, subscript and root the compiler binds, and the one program of
 /// <c>ModelAccessStructureTests</c> that holds a carrier-resident formal), the C# printer's text of the tree must be the text, so the conversion of a caller is behaviour-neutral
-/// by construction (the PB2116 oracle then holds the whole file). The census floors guard against a witness set that stopped witnessing: every segment kind the builder supports is
+/// by construction (the whole-population oracle then holds the whole file). The census floors guard against a witness set that stopped witnessing: every segment kind the builder supports is
 /// seen, and at least 3,000 places are compared.
 /// <para>Equality is the exact text, except where the text and the printer write the SAME expression with different parentheses (a position's arithmetic, which the text parenthesizes as the
 /// source wrote it and the printer as the structure needs): those are compared as C# syntax with parentheses ignored, and the test counts them so a regression of the exact form shows.</para>
@@ -172,7 +172,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             var rhsLocal = b.NewLocal("RHS", rhsType);
             writeNode = tree.Write(place, b.Load(b.LocalAt(rhsLocal)));
             writeTree = CSharpStmtPrinter.OneLine(writeNode, printer);
-            // R5-2 (kb/Work PB6869 round 5): the emit-tree checker, B2 included, holds the trees a family records: the read as a local's initializer, the write after the local it stores.
+            // The emit-tree checker, B2 included, holds the trees a family records: the read as a local's initializer, the write after the local it stores.
             foreach (var finding in EmitTreeChecker.Check(RecordedModule(readNode, writeNode)))
                 census.Mismatches.Add($"{program} {item.CobolName ?? item.ClrName}: the checker finds {finding}");
         }
@@ -277,7 +277,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
 
     /// <summary>
     /// Whether <paramref name="text"/> (<see cref="PlaceRenderer"/>'s) and <paramref name="built"/> (the printer's text of <paramref name="node"/>) are one C# syntax tree once parentheses
-    /// are ignored, and the casts to <c>long</c> and <c>Occurrence</c> are accounted for (kb/Work PB6869 round 5, R5-1). The text leaves a conversion to C# where C# applies it itself
+    /// are ignored, and the casts to <c>long</c> and <c>Occurrence</c> are accounted for. The text leaves a conversion to C# where C# applies it itself
     /// (<c>CobolTable.At(t, 1)</c>, a position passed as an <c>Occurrence</c>) and writes the one cast it needs: the <c>(long)</c> of a local that a position's arithmetic reads as a <c>long</c>
     /// (<c>(long)i * 8</c>). Since B2 (DESIGN-emit-tree.md section 5) allows no implicit conversion in an argument, the tree states each as a cast. So the shapes are compared with those
     /// casts removed from both sides, and the casts are compared by number: the tree has exactly the text's, plus one for each conversion the tree marks <c>NumericWiden</c> or

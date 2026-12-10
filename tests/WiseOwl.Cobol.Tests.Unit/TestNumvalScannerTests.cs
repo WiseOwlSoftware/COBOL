@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_mode_flags</c> (both flags, both directions, three compilation units)
 /// and <c>conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_standard_decimal</c>, and
 /// <c>IntrinsicModeFlagCoverageDriftTests</c> keeps that true for any function that gains such an argument
-/// later. Until kb/Work PB256 neither existed and the second fact below was named
-/// <c>DigitCap_FollowsArithmeticMode</c> — a green check over a name no arithmetic mode was in scope for.
+/// later. A fact here named for an arithmetic mode, such as
+/// <c>DigitCap_FollowsArithmeticMode</c>, would be a green check over a name no arithmetic mode is in scope for.
 /// </para>
 /// </summary>
 public sealed class TestNumvalScannerTests
@@ -29,7 +29,7 @@ public sealed class TestNumvalScannerTests
     {
         // NUMVAL under DECIMAL-POINT IS COMMA (§2023:15.67.3 AR5): the comma IS the decimal separator...
         Assert.Equal(0, CobolIntrinsics.TestNumval("1,5", commaMode: true));
-        // ...and the period is no longer a NUMVAL character at all.
+        // ...and the period is not a NUMVAL character at all.
         Assert.Equal(2, CobolIntrinsics.TestNumval("1.5", commaMode: true));
         // NUMVAL-C (§2023:15.68.3 AR4d): BOTH roles swap — '.' groups, ',' is the decimal point.
         Assert.Equal(0, CobolIntrinsics.TestNumvalC("$1.234,56", "$", commaMode: true));
@@ -60,7 +60,7 @@ public sealed class TestNumvalScannerTests
         Assert.Equal(4, CobolIntrinsics.TestNumval(" +."));
     }
 
-    /// <summary>kb/Work PB2631 - §2023:15.68.3 AR4a: the grouping separator is `digit [ , digit ] ...`, admitted only as
+    /// <summary>§2023:15.68.3 AR4a: the grouping separator is `digit [ , digit ] ...`, admitted only as
     /// ", digit". The character after a separator that is not a digit is the first one in error (§2023:15.94.4 RV1b); a text
     /// that ends right after it is valid-but-incomplete (r1c, LENGTH + 1). The value twin rides the same scan, so
     /// the non-conforming forms are rejected there too (no fabricated 1.5 / 12).</summary>
@@ -86,14 +86,14 @@ public sealed class TestNumvalScannerTests
     public void GroupingSeparator_NeedsADigitAfterIt(string text, bool commaMode, long expected)
     {
         Assert.Equal(expected, CobolIntrinsics.TestNumvalC(text, "$", commaMode));
-        // Never accepted by the value twin when the validator rejects (one scan, kb/Work PB60): checking off, the
+        // Never accepted by the value twin when the validator rejects (one scan): checking off, the
         // §2023:15.3 default 0 comes back; a conforming text keeps its value (always nonzero here).
         bool conforming = expected == 0;
         CobolDec value = CobolIntrinsics.NumvalCDec(text, "$", commaMode);
         Assert.Equal(conforming, CobolDec.Compare(value, new CobolDec(0, 0)) != 0);
     }
 
-    /// <summary>kb/Work PB2631 - §2023:15.68.3 AR4 f defines ANYCASE by the LOWER-CASE fold, the SAME one FIND-STRING (§2023:15.37.4
+    /// <summary>§2023:15.68.3 AR4 f defines ANYCASE by the LOWER-CASE fold, the SAME one FIND-STRING (§2023:15.37.4
     /// r4) and SUBSTITUTE (§2023:15.87.4 RV5) use. The KELVIN SIGN (U+212A) lowercases to "k" but its uppercase is itself, so a
     /// lowercase-fold matcher accepts it for the currency "k" and an uppercase-fold one (OrdinalIgnoreCase, the old
     /// NUMVAL-C comparison) does not - the three families must agree on the same letters.</summary>
@@ -116,7 +116,7 @@ public sealed class TestNumvalScannerTests
         Assert.Equal((Int128)12, CobolIntrinsics.NumvalCDec("usd 12", "USD", anycase: true).ToUnscaled(0, CobolRounding.Truncation));
     }
 
-    /// <summary>kb/Work PB4511 - the trailing sign of format B is <c>+</c>, <c>-</c>, <c>CR</c> or <c>DB</c> (§2023:15.67.3 AR1). A C
+    /// <summary>The trailing sign of format B is <c>+</c>, <c>-</c>, <c>CR</c> or <c>DB</c> (§2023:15.67.3 AR1). A C
     /// or D that opens the pair is a valid prefix, so the first character IN ERROR (§2023:15.93.4 RV1b) is the one that fails
     /// to complete it, and text that ends right after it is valid-but-incomplete (§2023:15.93.4 RV1c: LENGTH + 1). With a
     /// leading sign no CR/DB is admitted, so the C or D itself is the character in error.</summary>

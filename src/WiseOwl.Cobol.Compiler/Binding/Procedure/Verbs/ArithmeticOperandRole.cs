@@ -16,15 +16,15 @@ using Core = CobolParserCore;
 /// a SENDING role. The grammar parses the union in ONE rule: <c>arithmeticPhraseOperand</c>,
 /// the TO / FROM / BY / INTO operand of all four verbs. It carries the receiver alternative beside the sending-only
 /// ones: a literal, the function-identifier (§2023:8.4.3.1.2 Format 1)
-/// and the inline method invocation (§2023:8.4.3.1.2 Format 4, kb/Work PB428). The binder narrows it back per format.
+/// and the inline method invocation (§2023:8.4.3.1.2 Format 4). The binder narrows it back per format.
 /// </para>
 /// <para>
-/// ⛔ WHY THE RECEIVER IS DEFINED POSITIVELY. The per-verb screens used to enumerate the NON-receivers by hand —
-/// <c>literal() || functionCall()</c> — and PB428 then added <c>inlineMethodInvocation</c> to all four rules
-/// without adding it to the four lists: an inline invocation written as a Format-1 receiver was silently DROPPED
-/// by ADD / SUBTRACT / MULTIPLY (the statement bound with no receiver for it) and crashed DIVIDE's emitter on an
-/// empty receiver list. That is the two-arm shape exactly: the function-identifier arm was screened, its Format-4
-/// twin was not. Here a receiver is what the grammar's RECEIVING rules produce and nothing else, so every sending
+/// ⛔ WHY THE RECEIVER IS DEFINED POSITIVELY. Per-verb screens that enumerate the NON-receivers by hand —
+/// <c>literal() || functionCall()</c> — miss <c>inlineMethodInvocation</c> when it joins the rules: an inline
+/// invocation written as a Format-1 receiver would be silently DROPPED
+/// by ADD / SUBTRACT / MULTIPLY (the statement bound with no receiver for it) and would crash DIVIDE's emitter on an
+/// empty receiver list. That is the two-arm shape exactly: the function-identifier arm is screened, its Format-4
+/// twin would not be. Here a receiver is what the grammar's RECEIVING rules produce and nothing else, so every sending
 /// alternative a mixed rule ever gains is a non-receiver without an edit — §2023:8.4.3.2.3 SR1 ("A function-identifier
 /// shall not be specified as a receiving operand") and §2023:8.4.3.4.3 SR1 ("Inline method invocation shall not be
 /// specified as a receiving operand") hold by construction. <c>ArithmeticOperandRoleDriftTests</c> pins

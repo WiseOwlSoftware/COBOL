@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ONE TOKEN PER IDENTIFIABLE NAME CLASS (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10), "Typed identification
-/// is a token, not a union"; kb/Work PB6274): each is the class a position asks
+/// is a token, not a union"): each is the class a position asks
 /// <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> for, with
 /// the type its identification answers and the lookup of its table. A class whose name is identified by a typed funnel of its
 /// own (a data-name, condition-name or index-name, a qualifiable name with a candidate set; a procedure-name, whose answer is the

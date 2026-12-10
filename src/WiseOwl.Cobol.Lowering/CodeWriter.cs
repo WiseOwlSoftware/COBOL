@@ -30,7 +30,7 @@ public sealed class CodeWriter
     /// <summary>The record struct <paramref name="name"/> is declared as text, here (<see cref="EmitModule.TextRecords"/>).</summary>
     public void DeclareTextRecord(string name) => _textRecords.Add(name);
 
-    /// <summary>⛔ DECLARE THE MODULE ITSELF (kb/Work PB6939, the program shell): its namespace, imports and assembly attributes, a node of the family that built it; <see cref="ToModule"/>
+    /// <summary>⛔ DECLARE THE MODULE ITSELF (the program shell): its namespace, imports and assembly attributes, a node of the family that built it; <see cref="ToModule"/>
     /// gives it the declared types. A recording that declares none (a fragment of the lowering a test prints) is a module of no namespace, of the hatch's family.</summary>
     public void DeclareModule(ModuleDecl module)
     {
@@ -173,7 +173,7 @@ public sealed class CodeWriter
         /// <summary>End the run: the statements written since it opened, as the hatch that stands where they were written.</summary>
         public UnconvertedStatements Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
 
-        /// <summary>⛔ End the run as NODES when it holds nothing but nodes (kb/Work PB6939, plan r2 P3): a recording that is only converted statements, each inside the
+        /// <summary>⛔ End the run as NODES when it holds nothing but nodes (plan r2 P3): a recording that is only converted statements, each inside the
         /// statement mappings (<see cref="MapStatement"/>) that enclose it, is those statements, each mapping a <see cref="Tree.StatementScope"/> stamped with
         /// <paramref name="b"/>'s family, which the C# printer prints exactly as the recording replays (the mapping's begin, the statements, its end) and the IL printer
         /// can print at all. A recording that holds any text stays the one hatch <see cref="Close"/> returns; an empty one is no statement.</summary>

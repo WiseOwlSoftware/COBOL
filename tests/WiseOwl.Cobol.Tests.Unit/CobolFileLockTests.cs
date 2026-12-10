@@ -112,10 +112,10 @@ public sealed class CobolFileLockTests : IDisposable
         Assert.Equal(FileStatusCode.RunUnitLockLimit, CobolFile.LockRecord("COVER", "1"));   // 53
     }
 
-    // ⛔ The Table-19 open-conflict matrix is NOT tested here any more. It used to be a six-row [InlineData]
-    // theory labelled '(a)'–'(e)' against a table of 35 cells, with NO row whose incoming mode was OUTPUT —
-    // so §2023:9.1.13.9 GR1e had neither an implementation nor a failing test, and the theory was GREEN while an
-    // incoming OPEN OUTPUT truncated files another connector held open. Its replacement is
+    // ⛔ The Table-19 open-conflict matrix is NOT tested here: a six-row [InlineData]
+    // theory labelled '(a)'–'(e)' against a table of 35 cells, with NO row whose incoming mode was OUTPUT,
+    // leaves §2023:9.1.13.9 GR1e without a failing test and stays GREEN while an
+    // incoming OPEN OUTPUT truncates files another connector holds open. The matrix is tested by
     // `OpenTable19Tests`, which transcribes all 35 printed cells and enumerates all 144 connector pairs, so
     // it cannot be green for want of a row. The facade delegation is exercised there through FileRegistry.
 
@@ -135,7 +135,7 @@ public sealed class CobolFileLockTests : IDisposable
         Assert.Equal(2, calls);
     }
 
-    /// <summary>⛔ THE DRIFT TEST for the §2023:14.7.9.3 conflict-status CLASS rule (kb/Work PB142; the design is
+    /// <summary>⛔ THE DRIFT TEST for the §2023:14.7.9.3 conflict-status CLASS rule (the design is
     /// docs/FILES_DESIGN.md D8). Every retry form × every conflict class, asserted cell by cell, so
     /// that "the exhausted retry lands the CONFLICT'S OWN §2023:9.1.13 status" cannot silently regrow a manufactured
     /// literal at any one call site. The single exception — FOREVER on a record LOCK, the §2023:9.1.13.8 GR2
@@ -169,7 +169,7 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
     // ── RECORD OPERATION conflict, §2023:9.1.13.8 items 3/4 ('54' connector / '53' run-unit lock maximum — the
-    //    §2023:12.4.5.9.4 GR7 ceiling, kb/Work PB707): the class's own status under every form. Only a '51' under FOREVER
+    //    §2023:12.4.5.9.4 GR7 ceiling): the class's own status under every form. Only a '51' under FOREVER
     //    is the deadlock; a ceiling is no lock another connector holds, so FOREVER lands '54'/'53' unchanged.
     [InlineData(FileRetryKind.None, 0, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]
     [InlineData(FileRetryKind.Times, 0, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]     // GR4a
@@ -223,8 +223,8 @@ public sealed class CobolFileLockTests : IDisposable
     /// specified, the mass storage control system shall attempt to gain access to a locked resource until the
     /// input-output operation has been completed"</i>. Such a holder can release while the statement waits, so
     /// FOREVER keeps attempting — pausing <see cref="FileRegistry.RetryInterval"/> before each re-attempt (A.1 item
-    /// 165) — and lands the attempt that completed. The loop used to stop after one re-attempt on the premise that no
-    /// releaser existed. The pause is observed, never slept, so the test times nothing.</summary>
+    /// 165) — and lands the attempt that completed. The loop does not stop after one re-attempt on the premise that no
+    /// releaser exists. The pause is observed, never slept, so the test times nothing.</summary>
     [Theory]
     [InlineData(FileStatusCode.FileSharingConflict)]   // OPEN, §2023:9.1.13.9 GR1
     [InlineData(FileStatusCode.DeleteFileSharing)]     // DELETE FILE, §2023:9.1.13.9 GR2
@@ -306,7 +306,7 @@ public sealed class CobolFileLockTests : IDisposable
         string tag = $"{(int)kind}-{amount}";
 
         // ── FORMAT 2 (random keyed access): the governed random-read entry, RELATIVE organization.
-        // Its conflict leg is PRE-read like Format 1's since kb/Work PB338 (§2023:14.9.30.4 GR10 a)/d)), so
+        // Its conflict leg is PRE-read like Format 1's (§2023:14.9.30.4 GR10 a)/d)), so
         // the entry OWNS the retrieval and there is no separate read left to govern afterwards. ──────────
         TwoOpenSharers("RGA", "RGB", Host($"lk-r2retry-{tag}.dat"));
         CobolFile.SetRelativeKey("RGA", 1);
@@ -558,8 +558,8 @@ public sealed class CobolFileLockTests : IDisposable
     /// </list>
     /// <para>The two rules cannot meet on one record — GR11 b) needs THIS connector's lock and GR12 another's,
     /// and a record carries one lock — so they are exercised in sequence on the same pair of connectors.</para>
-    /// <para>Before PB331, `IGNORING LOCK` was a member of the SAME enum as `WITH NO LOCK`, so the first half
-    /// was unreachable by construction: whichever member the phrase pair collapsed to, the other rule's test
+    /// <para>`IGNORING LOCK` is a member DISTINCT from `WITH NO LOCK`, so the first half
+    /// is reachable: were they one member, whichever the phrase pair collapsed to, the other rule's test
     /// could not fire.</para>
     /// </summary>
     [Fact]
@@ -634,7 +634,7 @@ public sealed class CobolFileLockTests : IDisposable
     /// observable from a single-threaded COBOL program — no statement of the program's runs between the implicit
     /// OPEN and the implicit CLOSE — so it is pinned HERE, on the very call
     /// <c>SortEmitter.EmitImplicitOpen</c> renders.
-    /// <para>The CONTROL arm is what the emitter used to render: a plain <c>OpenOutput</c>, which leaves the
+    /// <para>The CONTROL arm is a plain <c>OpenOutput</c>, which an implicit open must not render: it leaves the
     /// connector's sharing mode at §2023:9.1.15's undetermined implementor default, under which
     /// <see cref="FileRegistry.Conflicts"/> finds a Table 19 <i>Normal open</i> candidate and lets the second
     /// connector in.</para></summary>
@@ -653,9 +653,9 @@ public sealed class CobolFileLockTests : IDisposable
             CobolFile.RegisterSharing("GB", FileSharing.AllOther, FileLockMode.Manual, false);
         }
 
-        // CONTROL — the pre-PB714 rendering: a plain OPEN OUTPUT, so the GIVING connector is arbitrated under
+        // CONTROL — a plain OPEN OUTPUT, so the GIVING connector is arbitrated under
         // its OWN ALL OTHER clause and GB's OPEN INPUT finds Table 19's (all other/input × all other/extend I-O
-        // output) cell = Normal open. It SUCCEEDS, which is the missing refusal PB714 is about.
+        // output) cell = Normal open. It SUCCEEDS, which is the missing refusal.
         TwoSharers();
         CobolFile.OpenOutput("GA", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("GA"));
@@ -702,7 +702,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.OpenExtend("UB", host, assignDynamic: false, page: null);   // "other than input" (§2023:9.1.15 GR2)
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("UB"));
 
-        // CONTROL — the pre-PB714 rendering: the file's OWN ALL OTHER clause governs, and Table 19's
+        // CONTROL — a plain open: the file's OWN ALL OTHER clause governs, and Table 19's
         // (all other/input × all other/extend I-O output) cell is Normal open, so the sort read the file.
         CobolFile.OpenInput("UA", host, assignDynamic: false, page: null);
         Assert.Equal(FileStatusCode.Success, CobolFile.Status("UA"));
@@ -754,7 +754,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.Close("VB");
         CobolFile.OpenIO("VA", host, assignDynamic: false, page: null);
         // VB has no SELECT clause, but its OPEN carries SHARING WITH ALL OTHER: with neither, a clause-less OPEN I-O
-        // is SHARING WITH NO OTHER (kb/Work PB322, FileRegistry.ImplementorDefaultSharing) and Table 19 would refuse
+        // is SHARING WITH NO OTHER (FileRegistry.ImplementorDefaultSharing) and Table 19 would refuse
         // it beside VA. The phrase gives VB a sharing mode and leaves its record locking the implementor default.
         CobolFile.OpenShared("VB", FileOpenMode.IO, hasSharingOverride: true, FileSharing.AllOther,
             FileRetryKind.None, 0, tape: OpenTapePhrase.None, host, assignDynamic: false, page: null);

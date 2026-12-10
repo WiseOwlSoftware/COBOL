@@ -10,14 +10,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Format 15, numeric content (ISO §2023:14.9.39.2; COBOL-2014; kb/Work PB452): one binder of the SET format families <see cref="SetBinder"/> dispatches to (kb/Work
-/// PB2314; DESIGN-architecture-review §8.3, R0-0019). <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// <summary>The SET Format 15, numeric content (ISO §2023:14.9.39.2; COBOL-2014): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
+/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary><c>SET CONTENT OF { identifier-14 } … TO { FARTHEST-FROM-ZERO [IN-ARITHMETIC-RANGE] |
     /// FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING | NEAREST-TO-ZERO
     /// [IN-ARITHMETIC-RANGE] } [SIGN {NEGATIVE|POSITIVE}]</c> — ISO §2023:14.9.39.2 Format 15 (numeric-content),
-    /// COBOL-2014; kb/Work PB452.
+    /// COBOL-2014.
     /// <para>⛔ MANDATORY BASE LANGUAGE, not an optional module: Annex A.3's processor-dependent list does not
     /// contain it and Annex A.4's ENTIRE SET inventory is three items — format 6 (A.4.2 #24), format 14
     /// (A.4.4 #3) and formats 11/12 (A.4.9 #9) — so §2023:4.2.7 cannot decline it either.</para>
@@ -103,7 +103,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 string value = inArithmeticRange ? ClampToArithmeticRange(magnitude, farthest) : magnitude;
                 // The store is BOUND here, not synthesized at emission: BoundMove classifies its per-target
                 // dispatch at construction and the binder's storage-fact passes only see nodes that exist by
-                // the end of binding (kb/Work PB348 — an emitter-built move escaped both and aborted a run).
+                // the end of binding (an emitter-built move escaped both and aborted a run).
                 stores.Add(new SetContentStore(place,
                     new BoundMove(new BoundComputedOperand(new BoundNumLiteral(value)), [place])));
                 continue;

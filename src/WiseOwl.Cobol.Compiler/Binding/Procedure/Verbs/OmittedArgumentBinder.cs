@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
-/// ⛔ THE *-ARG-OMITTED RULE, BIND HALF (kb/Work PB971). ISO §2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8 and §2023:14.9.23.4 GR10 are
+/// ⛔ THE *-ARG-OMITTED RULE, BIND HALF. ISO §2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8 and §2023:14.9.23.4 GR10 are
 /// ONE rule written three times, keyed to the kind of the ACTIVATED element that owns the formal: "If a parameter
 /// for which the omitted-argument condition is true is referenced in [a called program | an activated function |
 /// an invoked method], except as an argument or in the omitted-argument condition, the [EC-PROGRAM | EC-FUNCTION
@@ -19,9 +19,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// (<see cref="MarkFormals"/>), so every access path rooted at it renders through the runtime guard
 /// <see cref="OmittedFormal"/> — the raise site.</item>
 /// <item>THE CHECKING SCOPE: every statement of the element queries >>TURN for the kind's name
-/// (the per-element-kind rows of <see cref="StatementRaiseDeclarations.AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the flag the raise tests. Before PB971
-/// the name was queried only for a CALL / CANCEL (as if the ACTIVATOR raised it), so the callee's referencing
-/// statement never enabled it and the condition could not be raised at all, in any of the three kinds.</item>
+/// (the per-element-kind rows of <see cref="StatementRaiseDeclarations.AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the flag the raise tests. The name is queried for every statement, not only for a CALL / CANCEL
+/// (as if the ACTIVATOR raised it): otherwise the callee's referencing
+/// statement would never enable it and the condition could not be raised at all, in any of the three kinds.</item>
 /// </list>
 /// </summary>
 internal static class OmittedArgumentBinder
@@ -41,7 +41,7 @@ internal static class OmittedArgumentBinder
     /// contained program bridges its GLOBAL roots — the bridge carries the presence member too). A no-op when the
     /// compilation group enables the kind's condition nowhere: the reference then renders unguarded, because the
     /// raise could never fire (the zero-scaffolding invariant). The condition is the one the EDITION names for the element
-    /// (<see cref="ExceptionNameRule.OmittedArgumentConditionName"/>: EC-PROGRAM-ARG-OMITTED for a function at 2002; kb/Work PB6107), and
+    /// (<see cref="ExceptionNameRule.OmittedArgumentConditionName"/>: EC-PROGRAM-ARG-OMITTED for a function at 2002), and
     /// the guard carries the kind whose raise that is (<see cref="ExceptionNameRule.OmittedArgumentRaisedKind"/>).</summary>
     internal static void MarkFormals(IReadOnlyList<LinkageFormal> formals, SourceElementKind element, TurnState turn, int editionYear)
     {
@@ -62,7 +62,7 @@ internal static class OmittedArgumentBinder
         foreach (var m in methods)
             if (m.Binding is { } b)
                 foreach (var f in b.Formals)
-                    // A resident formal's root is its carrier (kb/Work PB2087, PB4320), passed through the guard.
+                    // A resident formal's root is its carrier, passed through the guard.
                     f.Item.OmittedGuard = new OmittedFormalGuard(f.Probe, raised,
                         f.Item.CobolName ?? "", PassesCarrier: f.CarrierResident);
     }

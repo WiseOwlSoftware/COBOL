@@ -33,7 +33,7 @@ public enum CompilePhase
     Listing,
 }
 
-/// <summary>Per-phase and per-bind-pass wall time of one compilation (<c>cobol --timings</c>; kb/Work PB6810). Off by default:
+/// <summary>Per-phase and per-bind-pass wall time of one compilation (<c>cobol --timings</c>). Off by default:
 /// <see cref="Span"/> then reads one thread-static field and returns an empty struct. A phase's time is EXCLUSIVE: a span opened
 /// inside another suspends it, so no time is counted twice. The rows do NOT sum to the total: the total's wall time runs from
 /// <see cref="Start"/> and also holds the work outside every phase, and its JIT figures count from process start. The per-pass

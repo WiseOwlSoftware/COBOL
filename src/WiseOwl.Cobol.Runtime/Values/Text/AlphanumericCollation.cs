@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// over the native alphanumeric character set — the 65,536 UTF-16 code units (implementor item 188). The rule
 /// itself lives ONCE, in <see cref="LiteralPhraseCollation"/>, which the <c>FOR NATIONAL</c> twin
 /// <see cref="NationalCollation"/> shares: §2023:12.3.7.4 GR7 k governs both classes with one set of sub-rules, and
-/// keeping two copies of it is what let the alphanumeric arm drift to a 256-entry Latin-1 block that masked every
-/// operand with <c>&amp; 0xFF</c> (kb/Work PB770 leg f — <c>ALPHABET A IS 305 THRU 300</c> silently reversed
+/// keeping two copies of it would let the alphanumeric arm drift to a 256-entry Latin-1 block that masks every
+/// operand with <c>&amp; 0xFF</c> (so <c>ALPHABET A IS 305 THRU 300</c> would silently reverse
 /// <c>'+'</c>…<c>'0'</c>).
 /// <para>The compiler emits one instance per program as <c>__COLLATE</c>; CHAR (§2023:15.15.4), ORD (§2023:15.70.4 RV1),
 /// relations (§2023:8.8.4.2.7), SORT/MERGE keys (§2023:14.9.40.4 GR5), indexed keys (§2023:12.4.5.7) and MAX/MIN read it

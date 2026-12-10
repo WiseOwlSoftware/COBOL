@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION'S ARGUMENT AT <c>--std 2002</c> OR <c>--std 2014</c> CITES THAT EDITION'S OWN CLAUSE, AND THIS READS EVERY
-/// NUMBER BACK FROM THE STANDARD (kb/Work PB5922, the 2002 and 2014 directions of PB4950's decision). The argument rules are written as
+/// NUMBER BACK FROM THE STANDARD (the 2002 and 2014 directions of PB4950's decision). The argument rules are written as
 /// §2023:15.n.3 clauses; <see cref="IntrinsicCitations.Clause"/> turns each into the function's own <c>15.m.2</c> clause of the edition in force
 /// (<see cref="IntrinsicCatalog.Paragraph"/> numbers m by the function's place among the edition's functions, and
 /// <see cref="IntrinsicCitations.Edition2002"/> / <see cref="IntrinsicCitations.Edition2014"/> renumber the rules an edition numbers differently).

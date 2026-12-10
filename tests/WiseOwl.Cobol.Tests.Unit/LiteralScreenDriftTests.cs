@@ -9,19 +9,17 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A LITERAL'S OWN SYNTAX RULES ARE ASKED ONCE, OF EVERY LITERAL TOKEN, AT ONE SITE: the §2023:8.3.3
-/// length rule (COBOL0814), hexadecimal grouping rule (COBOL1635) and content repertoire rule (COBOL2630,
-/// kb/Work PB1441) live in <c>LiteralScreen</c>, which walks every token of the unit's tree and of each compiler-directive
+/// length rule (COBOL0814), hexadecimal grouping rule (COBOL1635) and content repertoire rule (COBOL2630)
+/// live in <c>LiteralScreen</c>, which walks every token of the unit's tree and of each compiler-directive
 /// fragment, and nowhere else; and
 /// the literal token set (<c>LiteralTokens.Types</c>, shared with the §2023:8.3.5 <c>SeparatorRule</c>) is every token the
 /// lexer defines over a literal body fragment, so a new literal token joins both rules or fails here.
 /// </summary>
 /// <remarks>
-/// Each rule used to be written in the one funnel its author was fixing (the length cap in two procedure-operand
-/// arms; the grouping rule in two version-pass visitors), and every other position a literal can be written in —
-/// VALUE, level-88, CONSTANT, ALL literal-1, a concatenation operand, a keyword-omitted intrinsic argument —
-/// compiled the violation in silence. The keyword-omitted argument was the reason for the token-set half while it was
-/// a SUBSCRIPT-mode capture (a hole exactly as long as <c>X"…"</c> had no twin there); since kb/Work PB2113 it is
-/// parsed in place, so its literals are the ordinary tokens of the walked tree.
+/// A rule written in one funnel (the length cap in procedure-operand arms; the grouping rule in version-pass
+/// visitors) would leave every other position a literal can be written in — VALUE, level-88, CONSTANT, ALL literal-1,
+/// a concatenation operand, a keyword-omitted intrinsic argument — compiling the violation in silence. The
+/// keyword-omitted argument is parsed in place, so its literals are the ordinary tokens of the walked tree.
 /// </remarks>
 [Trait("Sweep", "tree")]
 public sealed class LiteralScreenDriftTests
@@ -37,7 +35,7 @@ public sealed class LiteralScreenDriftTests
     {
         foreach (string body in LiteralBodies)
             Assert.Matches(new Regex($@"(?m)^fragment\s+{body}\s*:"), LexerText);   // a rename must fail here, not empty the set
-        // A literal token may carry the one delimited-literal action (OnDelimitedLiteral, kb/Work PB3245) after its body.
+        // A literal token may carry the one delimited-literal action (OnDelimitedLiteral) after its body.
         var defined = Regex.Matches(LexerText,
                 $@"(?m)^([A-Z_]+)\s*:\s*({string.Join("|", LiteralBodies)})\s*(?:\{{\s*OnDelimitedLiteral\(\);\s*\}}\s*)?;")
             .Select(m => m.Groups[1].Value).ToHashSet();
@@ -74,10 +72,10 @@ public sealed class LiteralScreenDriftTests
     /// that is asked by <c>LiteralScreen</c> alone, over the unit's tree and over each compiler-directive fragment (lexed
     /// apart from the unit); a directive fragment is parsed only in the conditional-compilation stage's three funnels,
     /// each of which screens it; the descriptors have ONE emit site, and no emit site spells a code as
-    /// a bare string. The closing-delimiter rule (COBOL5563, kb/Work PB3245) is asked of the tokens before the parse: its
+    /// a bare string. The closing-delimiter rule (COBOL5563) is asked of the tokens before the parse: its
     /// one question is asked by LiteralScreen alone, and LiteralScreen's one report is called by the two lexings — the
     /// unit's (Frontend) and each directive fragment's — and by the text-manipulation stage for the literal text-words of a
-    /// COPY or REPLACE statement, which it reads before the lexer runs (CopyProcessor, kb/Work PB4176).</summary>
+    /// COPY or REPLACE statement, which it reads before the lexer runs (CopyProcessor).</summary>
     [Theory]
     [InlineData("CobolLiteral.SyntaxViolation(", "LiteralScreen.cs")]
     [InlineData("DirectiveExpressionFragment.Parse", "ConditionalCompilationProcessor.cs")]

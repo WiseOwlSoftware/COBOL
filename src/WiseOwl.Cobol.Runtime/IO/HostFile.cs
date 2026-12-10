@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// .NET constructor default and the default is WRONG in both directions: <c>new FileStream(p, m, a)</c> is
 /// <c>FileShare.Read</c> and <c>new FileStream(p, m)</c> is <c>FileShare.None</c>, so a bookkeeping read of a
 /// file the connector holds open for WRITE is refused by the operating environment and the refusal escapes an
-/// OPEN that §2023:9.1.15 and Table 19 had already ALLOWED (kb/Work PB713 — <c>OPEN EXTEND</c> on a sharing-active
+/// OPEN that §2023:9.1.15 and Table 19 had already ALLOWED (<c>OPEN EXTEND</c> on a sharing-active
 /// LINE SEQUENTIAL file killed the run unit with an unhandled <c>IOException</c> naming "another process" that
 /// was the program itself). <c>HostFileProbeDriftTests</c> forbids every other stream/content open under
 /// <c>WiseOwl.Cobol.Runtime/IO</c> for the same reason it forbids <c>File.Exists</c>: the mistake is invisible in
@@ -55,11 +55,11 @@ public static class HostFile
     /// <summary>The identity of <paramref name="name"/> (a file NAME, or any path) as a STRING that another process
     /// computes identically — equal for two spellings exactly when <see cref="PhysicalFileComparer"/> calls them equal.
     /// A comparer decides within one process; a name another run unit must derive from the same physical file (the
-    /// lock directory <see cref="SidecarColumnLockHost"/> publishes beside it, kb/Work PB2484) needs the identity
+    /// lock directory <see cref="SidecarColumnLockHost"/> publishes beside it) needs the identity
     /// SPELLED, so the case rule is applied here and nowhere else.</summary>
     internal static string PhysicalFileKey(string name) => FileSystemFoldsCase ? name.ToUpperInvariant() : name;
 
-    /// <summary>⛔ WHICH PHYSICAL FILE <paramref name="handle"/> IS OPEN ON (kb/Work PB3533; <see cref="PhysicalFileIdentity"/>), or
+    /// <summary>⛔ WHICH PHYSICAL FILE <paramref name="handle"/> IS OPEN ON (<see cref="PhysicalFileIdentity"/>), or
     /// null where the host cannot tell. A path names a physical file at the instant it is asked
     /// (<see cref="PhysicalFileComparer"/>); a handle keeps naming the one it was opened on, also once that file is removed or
     /// renamed away and another is made at its path outside the run unit — which a host that lets a file be unlinked under an
@@ -143,7 +143,7 @@ public static class HostFile
     /// <c>ERROR_FILE_EXISTS</c> (80) or <c>ERROR_ALREADY_EXISTS</c> (183) as the HRESULT <c>0x8007xxxx</c>; .NET on Unix surfaces
     /// <c>EEXIST</c> (<see cref="HostFaultClassifier.UnixAlreadyExists"/>) as the raw errno. The host's own words, as <see cref="HostFaultClassifier.IsSharingRefusal"/> reads
     /// them.
-    /// <para>⛔ A FILE, NEVER A DIRECTORY (review finding R2-1): the presence probe answers Absent for a directory at the path
+    /// <para>⛔ A FILE, NEVER A DIRECTORY : the presence probe answers Absent for a directory at the path
     /// (<see cref="Probe"/>), so a creating arm's <see cref="FileMode.CreateNew"/> handle can meet one, and Unix reports that as the
     /// same <c>EEXIST</c> a file made meanwhile gets, where Windows reports <c>UnauthorizedAccessException</c>. That refusal is
     /// <see cref="IsDirectoryInTheWay"/>'s, never a race to make the OPEN again for.</para></summary>
@@ -182,8 +182,8 @@ public static class HostFile
     }
 
     /// <summary>⛔ <see cref="IsHeldByAnother"/> BESIDE A COLUMN HOLDER OF THE ASKER'S OWN (<see cref="OpenColumnHolder"/>:
-    /// a read handle that admits every reader and writer, which a <see cref="FileShare.None"/> request would meet as another's;
-    /// kb/Work PB3482, PB3483). A READ request that admits only readers, so it is refused by every outstanding handle that can
+    /// a read handle that admits every reader and writer, which a <see cref="FileShare.None"/> request would meet as another's).
+    /// A READ request that admits only readers, so it is refused by every outstanding handle that can
     /// WRITE or that refuses a reader, and admitted by the holder. What it does not see is a handle that only reads: one that
     /// refuses writers refuses the OPEN OUTPUT's own handle, before anything is truncated, and one that admits writers
     /// admitted the truncation itself; every connector of another run unit holds a column, which an OUTPUT row refuses
@@ -201,7 +201,7 @@ public static class HostFile
         catch (UnauthorizedAccessException) { return false; }
     }
 
-    // ── The lock FILE of a holder (SidecarLockFiles — kb/Work PB2484, PB2917, PB2936) ─────────────────────────────────
+    // ── The lock FILE of a holder (SidecarLockFiles) ─────────────────────────────────
     // A host whose lock is a file per holder asks the operating environment three things about a lock file, and asks
     // them HERE: create-and-hold one (OpenLockHolder), is its holder alive (ProbeLockFile), and make its directory
     // (CreateLockDirectory). The probe answers FOUR states, not two, because the two-valued answer this replaced read
@@ -225,12 +225,12 @@ public static class HostFile
 
     /// <summary>Create the lock file of ONE holder at <paramref name="lockFilePath"/> and hold it open — the other
     /// half of <see cref="ProbeLockFile"/>, for a host whose lock is a file per holder
-    /// (<see cref="SidecarLockFiles"/>, kb/Work PB2484). It is a lock file, not a physical file: nothing a program
+    /// (<see cref="SidecarLockFiles"/>). It is a lock file, not a physical file: nothing a program
     /// reads or writes is ever in it.
     /// <para>⛔ <see cref="FileMode.CreateNew"/>, so a name is one holder's for ever. ⛔ A HOLDER TAKES THE EXCLUSIVE LOCK
     /// AND A TESTER ASKS FOR A SHARED ONE, so two testers never exclude each other: a tester that held the lock for its
     /// probe made a dead file look live to the next tester, and that tester's OPEN was refused '61' for no connector
-    /// (kb/Work PB2917, the train 1052 review). .NET takes <c>LOCK_EX</c> for <see cref="FileShare.None"/> and
+    /// (the train 1052 review). .NET takes <c>LOCK_EX</c> for <see cref="FileShare.None"/> and
     /// <c>LOCK_SH</c> for every other value, so on Unix the holder asks for <see cref="FileShare.None"/>; Windows' share
     /// modes are mandatory and per-access, and there <see cref="FileShare.Delete"/> alone refuses every other read while
     /// letting the open file be renamed (publication renames it). A <see cref="ProbeLockFile"/> is therefore refused
@@ -298,7 +298,7 @@ public static class HostFile
     /// only to a directory it created; a directory that exists is the first holder's and is left as it is. Windows has
     /// no such mode.
     /// <para>⛔ <c>EEXIST</c> FROM THE CREATION IS THE CLOSING-SIBLING RACE, NOT A HOST FAILURE, UNLESS A FILE HOLDS THE
-    /// NAME (kb/Work PB3313; <see cref="IsClosingSiblingRace"/>). The last holder's CLOSE removes the empty directory
+    /// NAME (<see cref="IsClosingSiblingRace"/>). The last holder's CLOSE removes the empty directory
     /// (<see cref="SidecarLockFiles.RetireDirectory"/>), and an <c>rmdir</c> can land between .NET's <c>mkdir</c>,
     /// answered <c>EEXIST</c> because a sibling had just made the directory, and .NET's own check that the name is a
     /// directory: .NET then throws the <c>EEXIST</c> as an <see cref="IOException"/>, which every caller reads as a lock
@@ -313,14 +313,14 @@ public static class HostFile
     /// holder, nothing beside the file being there to hold (<see cref="SidecarLockFiles.Publish"/>).</para></summary>
     internal static void CreateLockDirectory(string directory)
     {
-        // ⛔ NEVER THE PHYSICAL FILE'S OWN DIRECTORY (kb/Work PB3492's Linux witness): the lock directory lives BESIDE the file, and
+        // ⛔ NEVER THE PHYSICAL FILE'S OWN DIRECTORY ('s Linux witness): the lock directory lives BESIDE the file, and
         // Directory.CreateDirectory makes every missing parent, so a lock taken for a file whose directory was removed outside the
         // run unit made that directory again and the OPEN that should answer '30' (§2023:9.1.13.6 GR1) created the file in it.
         if (!ContainingDirectoryExists(directory))
             throw new DirectoryNotFoundException($"the directory of the lock directory '{directory}' is not there");
         if (OperatingSystem.IsWindows()) { Directory.CreateDirectory(directory); return; }
         // Exists: another holder's. A FILE at the name falls through to the creation, whose EEXIST stands (below): the
-        // host refusing the lock directory, which no pause outwaits (kb/Work PB3314: Publish paces a race that repeats).
+        // host refusing the lock directory, which no pause outwaits (Publish paces a race that repeats).
         try { if ((File.GetAttributes(directory) & FileAttributes.Directory) != 0) return; }
         catch (FileNotFoundException) { }
         catch (DirectoryNotFoundException) { }
@@ -338,7 +338,7 @@ public static class HostFile
     }
 
     /// <summary>Is <paramref name="failure"/>, thrown by a Unix <see cref="Directory.CreateDirectory(string)"/> of
-    /// <paramref name="directory"/>, the closing-sibling race (<see cref="CreateLockDirectory"/>, kb/Work PB3313)? It is
+    /// <paramref name="directory"/>, the closing-sibling race (<see cref="CreateLockDirectory"/>)? It is
     /// when the failure is <c>EEXIST</c> and no FILE holds the name now: the name is empty (a sibling's CLOSE removed the
     /// directory .NET's <c>mkdir</c> met) or a directory again (a sibling's next publication made it after that CLOSE).
     /// Both arms are the race, and .NET on Windows answers both as success; only a file at the name, or a name the host
@@ -358,7 +358,7 @@ public static class HostFile
     /// Windows; every other host reaches <see cref="FileShare"/> through .NET's advisory <c>flock</c>, which has two
     /// states. ⛔ The platform question is asked HERE, once, like the errno beside it, and it is
     /// PINNED BY MEASUREMENT: <c>FileLockPostureDriftTests.TheHostsShareModeSemanticsAreTheDocumentedOnes</c> asserts
-    /// <c>OperatingSystem.IsWindows() == HostCapability.Sharing.SeparatesReadersFromWriters</c> against real handles,
+    /// <c>OperatingSystem.IsWindows == HostCapability.Sharing.SeparatesReadersFromWriters</c> against real handles,
     /// so if a host moves the gate goes red rather than this line being trusted.</summary>
     public static bool ShareModesAreMandatory => OperatingSystem.IsWindows();
 
@@ -369,31 +369,31 @@ public static class HostFile
     /// derived once by <see cref="FileLockPosture"/> from the connector's arbitrated sharing mode and the set of
     /// connectors Table 19 has already admitted on the physical file, and handed down by the registry
     /// immediately before the OPEN body runs.
-    /// <para>⛔ THE POSTURE IS NOT DECIDED HERE, AND NOT AT A CALL SITE. It used to be a
+    /// <para>⛔ THE POSTURE IS NOT DECIDED HERE, AND NOT AT A CALL SITE. It is not a
     /// <c>sharedConnector ? ReadWrite : Read</c> ternary — one boolean standing for "this SELECT wrote a SHARING
-    /// or LOCK MODE clause" — which answered §2023:9.1.15 backwards in both directions: a
-    /// <c>SHARING WITH NO OTHER</c> connector, the one the standard calls <i>exclusive</i>, got the MOST
-    /// permissive handle, and two clause-less connectors Table 19 PERMITS to share one file were refused by the
-    /// host and answered '30'. <see cref="FileLockPosture"/> is where the rule lives now; this
+    /// or LOCK MODE clause" — which would answer §2023:9.1.15 backwards in both directions: a
+    /// <c>SHARING WITH NO OTHER</c> connector, the one the standard calls <i>exclusive</i>, would get the MOST
+    /// permissive handle, and two clause-less connectors Table 19 PERMITS to share one file would be refused by the
+    /// host and answer '30'. <see cref="FileLockPosture"/> is where the rule lives; this
     /// role only spends it.</para>
     /// <para>⛔ THE HANDLE HOLDS NO BUFFER OF ITS OWN, IN ANY POSTURE. The sequential
     /// connector above it keeps ONE buffer — its <see cref="StreamReader"/>'s, which holds the connector's
     /// input-output areas (<see cref="IoAreaSizing.InputOutputAreaBytes"/>) — and invalidates it when a sibling releases a
     /// record (<c>SequentialConnector.EnsureReaderCoherent</c>), but it can only discard the buffer it owns: a
     /// second, lower buffer keeps the superseded bytes and hands them straight back, because
-    /// <see cref="FileStream.Seek"/> reuses its read buffer whenever the target offset falls inside it. That was
-    /// measured — with the invalidation in place and this handle still 4096-byte buffered, a sibling's REWRITE
-    /// was still invisible. §2023:14.9.30.4 GR21c selects <i>"the first existing record in the physical file"</i>;
-    /// one managed buffer between the connector and the file is the most that leaves true. It used to be
-    /// unbuffered only where the posture admitted another writer and 4096-byte buffered elsewhere, which put the
-    /// connector's area in the HANDLE in one posture and in the reader in the other, so RESERVE integer-1 had no
-    /// one place to size (§2023:12.4.5.14.3 GR1); the areas are now always the reader's.</para></summary>
+    /// <see cref="FileStream.Seek"/> reuses its read buffer whenever the target offset falls inside it. That is
+    /// measured: with the invalidation in place and this handle still 4096-byte buffered, a sibling's REWRITE
+    /// stays invisible. §2023:14.9.30.4 GR21c selects <i>"the first existing record in the physical file"</i>;
+    /// one managed buffer between the connector and the file is the most that leaves true. A handle that is
+    /// unbuffered only where the posture admits another writer and 4096-byte buffered elsewhere would put the
+    /// connector's area in the HANDLE in one posture and in the reader in the other, so RESERVE integer-1 would have no
+    /// one place to size (§2023:12.4.5.14.3 GR1); the areas are always the reader's.</para></summary>
     public static FileStream OpenConnectorStream(string hostPath, FileMode mode, FileAccess access,
         FileShare share, FileOptions options = FileOptions.None) =>
         new(hostPath, mode, access, share, bufferSize: 1, options);
 
     /// <summary>A RELATIVE or INDEXED connector's own long-lived handle — its §2023:9.1.15 file lock, the handle the keyed
-    /// store engine's pages travel through (kb/Work PB771; <c>Store.RunUnitPageMedium</c>), and the handle its
+    /// store engine's pages travel through (<c>Store.RunUnitPageMedium</c>), and the handle its
     /// cross-run-unit store mutex and record locks are held by. UNBUFFERED, like the sequential read
     /// handle (<see cref="OpenConnectorStream"/>): every page read and write is POSITIONAL, one page per call
     /// (<c>Store.HandlePageMedium</c>), into the run unit's page cache, whose floor is the connector's input-output
@@ -406,7 +406,7 @@ public static class HostFile
         new(hostPath, mode, access, share, bufferSize: 1, FileOptions.None);
 
     /// <summary>The handle a Table 19 COLUMN is published through where the host's locks belong to a HANDLE and the
-    /// file lock is its share mode (<see cref="HandleColumnLockHost"/>, kb/Work PB3482): a READ handle that admits every
+    /// file lock is its share mode (<see cref="HandleColumnLockHost"/>): a READ handle that admits every
     /// other reader and writer, held for the life of the OPEN, so it adds nothing to what the connector's own handle
     /// refuses — and is itself refused by exactly one posture, <see cref="FileShare.None"/>, which is §2023:9.1.15 GR1's
     /// exclusive access (a connector that holds it takes no column). Throws what <see cref="File.OpenHandle(string, FileMode,
@@ -436,7 +436,7 @@ public static class HostFile
         new(hostPath, mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
 
     /// <summary>⛔ THE SIXTH ROLE: a TRANSIENT file of a sequential file's transaction journal in the file's lock directory
-    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4; kb/Work PB3340) — the RECORD <c>txn-&lt;id&gt;.journal</c> and the
+    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4) — the RECORD <c>txn-&lt;id&gt;.journal</c> and the
     /// BEFORE FILE <c>txn-&lt;id&gt;.before</c>. It is not a physical file: no file connector names it and nothing a program reads
     /// is in it. ⛔ Its share mode admits every other reader, writer and deleter, because the record of a LIVE transaction is
     /// read by every other run unit's lock test and entry step (its holdings, its decision) while its owner appends to it, and
@@ -446,8 +446,8 @@ public static class HostFile
     internal static FileStream OpenTransient(string path, FileMode mode, FileAccess access) =>
         new(path, mode, access, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
 
-    /// <summary>⛔ THE SEVENTH ROLE: the DEVICE of an X3.23-1985 RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR1 b, GR2 d;
-    /// kb/Work PB5198) — a host file the program names by an implementor-name and no COBOL statement opens. A rerun point opens it,
+    /// <summary>⛔ THE SEVENTH ROLE: the DEVICE of an X3.23-1985 RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR1 b, GR2 d)
+    /// — a host file the program names by an implementor-name and no COBOL statement opens. A rerun point opens it,
     /// appends one line and closes it, so the handle is short-lived and takes the end of the file as it stands at that open
     /// (<see cref="FileMode.Append"/> makes the device on its first rerun point). It is <see cref="FileShare.ReadWrite"/> for the
     /// reason of <see cref="OpenAuxiliary"/>: the path may be one a connector of THIS run unit holds (the program reads the device
@@ -457,7 +457,7 @@ public static class HostFile
         new(hostPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
 
     /// <summary>⛔ THE DIRECTORY SYNC (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.5 R1 and R4, 2.2.2.6 (1) and (3),
-    /// 2.2.2.7 (2); kb/Work PB3340, PB3492): make the creations and removals of names in <paramref name="directory"/> durable,
+    /// 2.2.2.7 (2)): make the creations and removals of names in <paramref name="directory"/> durable,
     /// so that a file created and synced is not absent after a power loss and a file removed does not return. .NET has no
     /// API for it, and the determination per host is recorded in docs/CONFORMANCE.md beside DOC-A.1-75:
     /// <list type="bullet">
@@ -485,7 +485,7 @@ public static class HostFile
         finally { _ = LibC.Close(fd); }
     }
 
-    /// <summary>⛔ THE FIFTH ROLE: a SORT/MERGE statement's temporary RUN file (kb/Work PB3339; docs/CONFORMANCE.md §3
+    /// <summary>⛔ THE FIFTH ROLE: a SORT/MERGE statement's temporary RUN file (docs/CONFORMANCE.md §3
     /// D-SWK) — a NEW file in <paramref name="directory"/> that no COBOL file connector names and no other handle may
     /// share, written and read back through this one handle (<see cref="SortRunFile"/>). It never outlives the handle:
     /// on Windows it is opened <see cref="FileOptions.DeleteOnClose"/>, which the operating environment honours when
@@ -518,16 +518,16 @@ public static class HostFile
     /// <see cref="FileShare.None"/>, <c>READ ONLY</c>'s and the undetermined implementor default's
     /// <see cref="FileShare.Read"/>, with no writing sibling admitted — this connector holds the only writable
     /// handle there is, so it gets the plain stream plus <see cref="FileOptions.SequentialScan"/>. When the
-    /// posture DOES admit another writer (kb/Work PB740 made
-    /// that a derived fact rather than a clause's side effect, so a clause-less pair the arbiter permits is
+    /// posture DOES admit another writer (the posture is
+    /// a derived fact rather than a clause's side effect, so a clause-less pair the arbiter permits is
     /// covered too) it gets <see cref="SharedAppendStream"/>, which positions at the physical end before every
     /// write — the semantics §2023:14.9.51.4 GR19 asks for, <i>"the added records follow the records present in the
     /// physical file when it was opened"</i>, read at the moment each record is added rather than once at the
     /// OPEN.</para>
-    /// <para>⛔ EITHER WAY THE HANDLE IS UNBUFFERED (<c>bufferSize: 1</c>; kb/Work PB643). The connector's
+    /// <para>⛔ EITHER WAY THE HANDLE IS UNBUFFERED (<c>bufferSize: 1</c>). The connector's
     /// input-output areas are its own <see cref="StreamWriter"/>'s buffer (<see cref="IoAreaSizing.InputOutputAreaBuffer"/>):
     /// a connector that may share the file with ANY other connector, a reader or a writer, flushes it at every
-    /// release (§2023:14.9.51.4 GR12, kb/Work PB1587), and a second buffer between that release and the file is exactly
+    /// release (§2023:14.9.51.4 GR12), and a second buffer between that release and the file is exactly
     /// the thing that hid the record from the other connector; a connector that admits no other (<c>SHARING WITH NO
     /// OTHER</c>) lets it fill, so the RESERVE clause's areas, not a fixed host buffer, decide when its records
     /// reach the medium (§2023:12.4.5.14.3 GR1) — a difference no connector can observe.</para>
@@ -539,7 +539,7 @@ public static class HostFile
     /// sequence.</para>
     /// <para><paramref name="access"/> is the connector's <c>FileConnector.HostAccess</c> for its open mode, never a
     /// literal here: a writer whose record locks are published to other run units through this
-    /// handle reads as well as writes (<c>SequentialConnector.HostAccess</c>, kb/Work PB2692).</para></summary>
+    /// handle reads as well as writes (<c>SequentialConnector.HostAccess</c>).</para></summary>
     public static Stream OpenConnectorWriteStream(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
         WriteStreamOf(mode, share, (hostMode, options) => new FileStream(hostPath, hostMode, access,
             share, bufferSize: 1, options));
@@ -558,9 +558,9 @@ public static class HostFile
     /// file as <see cref="FileMode.Open"/> and is positioned at the end by <see cref="AtEndWhenAppending"/> (the plain arm) or by
     /// every write (<see cref="SharedAppendStream"/>).
     /// <para>⛔ <see cref="FileMode.Append"/> IS THE EXTEND OF A FILE THE PROBE FOUND PRESENT, never a creation (a creation decided on an
-    /// absent probe is <see cref="FileMode.CreateNew"/>, kb/Work PB3635): .NET's Append and the Open+seek spelling of a reading
+    /// absent probe is <see cref="FileMode.CreateNew"/>): .NET's Append and the Open+seek spelling of a reading
     /// writer alike are therefore host mode Open, which refuses a file removed since the probe so the OPEN is made again
-    /// (<see cref="HostFaultClassifier.IsRemoved"/>, kb/Work PB3946) instead of creating the file empty and answering success.</para></summary>
+    /// (<see cref="HostFaultClassifier.IsRemoved"/>) instead of creating the file empty and answering success.</para></summary>
     private static FileMode HostWriteMode(FileMode mode) =>
         mode == FileMode.Append ? FileMode.Open : mode;
 
@@ -573,7 +573,7 @@ public static class HostFile
 
     /// <summary>The host stream beneath a connector stream one of the roles above opened: the handle that IS the
     /// connector's §2023:9.1.15 file lock (<c>FileConnector.FileLock</c>), through which its §2023:9.1.16 record locks are
-    /// published to other run units (<see cref="HostRegionLocks"/>, kb/Work PB2692), and whose
+    /// published to other run units (<see cref="HostRegionLocks"/>), and whose
     /// <see cref="FileStream.CanRead"/>/<see cref="FileStream.CanWrite"/> are the access the host GRANTED — the one
     /// answer to "what does this handle take?", where a wrapper's own capabilities
     /// (<see cref="SharedAppendStream.CanRead"/> is false over a read-write handle) answer a different question.</summary>

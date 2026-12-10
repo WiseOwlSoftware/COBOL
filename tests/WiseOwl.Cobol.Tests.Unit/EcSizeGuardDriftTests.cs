@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB75 — the EC-SIZE family reaches NON-arithmetic statements through the generic fatal statement guard
+/// the EC-SIZE family reaches NON-arithmetic statements through the generic fatal statement guard
 /// (<c>EcEmitter.FatalAmbientGates</c>), while ARITHMETIC statements own their §2023:14.7.5 shape in
 /// <c>ArithmeticEmitter.EmitArith</c>. The seam between the two is the <see cref="IArithmeticStatement"/> marker: a
 /// statement that carries a SIZE ERROR phrase and does not declare it would be guarded TWICE (its own dispatch and
@@ -60,7 +60,7 @@ public sealed class EcSizeGuardDriftTests
         Assert.Equal("EC-SIZE-ZERO-DIVIDE", e.EcName);
         // The level-3 name is REQUIRED: a defaulted EC-SIZE-OVERFLOW is how the outermost-quotient
         // PROHIBITED raise latched OVERFLOW where §2023:14.7.4.3 GR7 names EC-SIZE-TRUNCATION.
-        // Since kb/Work PB6557 the constructor is private and every raise is a named factory that carries its name.
+        // The constructor is private and every raise is a named factory that carries its name.
         Assert.Empty(typeof(CobolSizeError).GetConstructors());
         Assert.False(typeof(CobolSizeError).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).Single().GetParameters()
             .Single(p => p.Name == "ecName").HasDefaultValue);

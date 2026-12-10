@@ -19,21 +19,21 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// hyphen-only);</item>
 /// <item>below COBOL-2002 any extended letter is the construct <see cref="Constructs.UserWordExtendedLetter2002"/>
 /// (COBOL0900) — but a character that no edition's Annex B holds (U+00A0, the euro sign) is no extended letter, so it is
-/// COBOL2773 at every target (<see cref="CobolWordRule.CharacterViolation"/>, kb/Work PB4130);</item>
+/// COBOL2773 at every target (<see cref="CobolWordRule.CharacterViolation"/>);</item>
 /// <item>at every edition a hyphen or underscore as the FIRST or LAST character of a word is COBOL2773
 /// (<see cref="CobolCharacterRepertoire.SeparatorPositionViolation"/>): the lexer takes <c>_A</c> and <c>A_</c> whole as
 /// ill-formed words, and the screen joins a hyphen that touches a word into the word it belongs to
-/// (<see cref="WordScanner"/>, kb/Work PB4278); at COBOL-85 the underscore itself is also the construct above;</item>
+/// (<see cref="WordScanner"/>); at COBOL-85 the underscore itself is also the construct above;</item>
 /// <item>from 2002 a character where the edition's Annex B does not permit it is COBOL2773
 /// (<see cref="CobolWordRule.CharacterViolation"/>), or — when the 2002/2014 Annex B permitted it and 2023's does not
 /// (Annex E.2 item 4) — the removed construct <see cref="Constructs.UserWordCharacterRemoved2023"/> (COBOL0902; a
 /// warning under <c>--permissive</c>).</item>
 /// </list>
-/// <para>⛔ WHY A TOKEN WALK AND NOT THE TREE FUNNEL. The test used to live in <c>VersionConformancePass.VisitCobolWord</c>,
+/// <para>⛔ WHY A TOKEN WALK AND NOT THE TREE FUNNEL. The test does not live in <c>VersionConformancePass.VisitCobolWord</c>,
 /// which walks the parse TREE and so never runs on a source that does not parse. The U+00A0-only line of golden
 /// <c>pb1660-nbsp-only-line-is-not-blank</c> is a word the lexer reads (<c>NAME_BODY</c> admits every non-basic
 /// character, so the diagnostic can NAME the character instead of ending the word with "unexpected"): the word is
-/// not where the grammar can use it, the parse fails at the NEXT token, and the user was told "cannot parse near
+/// not where the grammar can use it, the parse fails at the NEXT token, and the user would be told "cannot parse near
 /// 'STOP'" without the cause. The lexer's word class is the single <see cref="CobolLexer.IDENTIFIER"/> token (only
 /// <c>IDENTIFIER</c> is built from <c>NAME_BODY</c>; a reserved word has only basic characters), so one walk of the
 /// words asks the rule of every word in every position — a name slot, a phrase word, a word the parser
@@ -63,7 +63,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <see cref="Check"/>.</para>
 /// <para>One report per DISTINCT word per TEXT (the Annex C fold), the posture the length ceiling has. A text is one walk: the
 /// written tree, or the tree of an expansion of a skeleton read from the repository (<c>GroupBindContext.Texts</c>, which the
-/// binder driver walks one <see cref="RunOnTree"/> each, kb/Work PB4649): each is reported as the compilation that compiles it
+/// binder driver walks one <see cref="RunOnTree"/> each): each is reported as the compilation that compiles it
 /// would report it, so a word one text raises never hides the same word of another, and the position carries the expansion's
 /// <see cref="DiagnosticRegion"/> (<see cref="ExpansionToken.CursorOf"/>) for the sink to attribute and to withdraw.</para>
 /// </summary>
@@ -118,7 +118,7 @@ public static class WordCharacterScreen
     }
 
     /// <summary>A word the screen judges: its text (a word token's, or a joined run's) and where its first character is, the region of an
-    /// expansion's text included (<see cref="ExpansionToken.CursorOf"/>, kb/Work PB4649).</summary>
+    /// expansion's text included (<see cref="ExpansionToken.CursorOf"/>).</summary>
     private readonly record struct ScreenedWord(string Text, DiagnosticCursor At);
 
     /// <summary>⭐ The words of a token sequence in source order (see the class remarks). Tokens are grouped into CHAINS of
@@ -256,9 +256,9 @@ public static class WordCharacterScreen
     /// a token's text is cut from the input on every call. A word of a fixed-form debugging line that is a COMMENT (its
     /// unit has no WITH DEBUGGING MODE, so <see cref="DebuggingLineRewriter"/> moved it to the
     /// <see cref="CobolLexer.ABSENT_DEBUG_LINE"/> channel) is not a COBOL word of the program, as the sibling readers of
-    /// the stream decide it too (<see cref="SeparatorRule"/>, <see cref="PictureSeparatorPeriodRule"/>; kb/Work PB1705), and
+    /// the stream decide it too (<see cref="SeparatorRule"/>, <see cref="PictureSeparatorPeriodRule"/>), and
     /// nor is a word of an embedded precompiler block, whose text is on the <c>EMBEDDED_BLOCK_TEXT</c> channel
-    /// (<see cref="ProgramText"/>, kb/Work PB4341): both callers pass only the default channel's tokens, which holds
+    /// (<see cref="ProgramText"/>): both callers pass only the default channel's tokens, which holds
     /// neither.</summary>
     private static bool IsCandidate(IToken token, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? text)
     {
@@ -281,7 +281,7 @@ public static class WordCharacterScreen
 
     /// <summary>⛔ THE §2023:8.3.2.1 CHARACTER RULE OF ONE COBOL WORD, every edition's arm, reported at the sink's position: the
     /// token walk asks it of every word the lexer reads, and the COPY statement of each text-name and library-name it
-    /// reads itself (a system-name, §2023:8.3.2.3.1, so a COBOL word; the lexer never sees the statement, kb/Work PB4279).
+    /// reads itself (a system-name, §2023:8.3.2.3.1, so a COBOL word; the lexer never sees the statement).
     /// One rule, every caller, so a reader of words outside the token stream cannot grow a second copy of it.</summary>
     internal static void CheckWord(string word, EditionInfo edition, IDiagnosticSink sink)
     {
@@ -290,7 +290,7 @@ public static class WordCharacterScreen
                 $"the underscore in the COBOL word '{word}'");
         string? character = CobolWordRule.CharacterViolation(word, edition.Year);
         // The 2002 gate names an EXTENDED LETTER, decided per CHARACTER: a character in no edition's Annex B is none
-        // (CharacterViolation answers it as COBOL2773 at every target, kb/Work PB4130), but the same word may also hold
+        // (CharacterViolation answers it as COBOL2773 at every target), but the same word may also hold
         // a real one, which COBOL-85 lacks and the gate must still name. From 2002 the gate is a no-op.
         if (CobolCharacterRepertoire.HasExtendedLetter(word))
             ConstructRegistry.Check(edition, sink, Constructs.UserWordExtendedLetter2002,

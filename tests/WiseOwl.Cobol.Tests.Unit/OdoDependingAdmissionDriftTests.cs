@@ -57,7 +57,7 @@ public sealed class OdoDependingAdmissionDriftTests
         }
 
         Assert.Equal(["OdoResolvePass.cs", "RepositoryCodec.cs", "SendingValueTemp.cs"], writers.Select(w => w.File).Order().ToArray());
-        // The binder and the repository decoder (DESIGN-external-repository §6.3; kb/Work PB2100) both ask the ONE admission.
+        // The binder and the repository decoder (DESIGN-external-repository §6.3) both ask the ONE admission.
         Assert.Contains("admission.Admitted", writers.Single(w => w.File == "OdoResolvePass.cs").Line);
         Assert.Contains("DependingAdmission.Of(", writers.Single(w => w.File == "RepositoryCodec.cs").Line);
         string rule = File.ReadAllText(CompilerSrc("Binding", "DataBinder.Odo.cs"));

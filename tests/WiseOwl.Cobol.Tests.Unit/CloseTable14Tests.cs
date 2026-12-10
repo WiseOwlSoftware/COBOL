@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ISO §2023:14.9.6.4 GR2 and GR3 as a checked STRUCTURE. GR2 partitions every physical file into
-/// four categories and GR3's Table 14 is indexed by them, so two things have to hold and neither used to be
-/// expressible: every supported connector kind is placed in exactly one category, and every (format, category)
+/// four categories and GR3's Table 14 is indexed by them, so two things have to hold, and each is checked:
+/// every supported connector kind is placed in exactly one category, and every (format, category)
 /// pair names the symbol set the standard prints.
 ///
 /// <para>⛔ THIS IS THE DRIFT TEST THE C# COMPILER CANNOT BE. <c>Table14.Cell</c> needs a default arm for
@@ -118,7 +118,7 @@ public sealed class CloseTable14Tests
             Assert.Equal(FileStatusCode.PhraseOnNonReelMedium, reg.Status("S"));
             reg.CloseNoRewind("S");                     // Non-unit × CLOSE WITH NO REWIND = c,g — closed, '07'
             Assert.Equal(FileStatusCode.PhraseOnNonReelMedium, reg.Status("S"));
-            reg.Close("S");                             // §2023:14.9.6.4 GR1 — no longer open
+            reg.Close("S");                             // §2023:14.9.6.4 GR1 — not open
             Assert.Equal(FileStatusCode.FileNotOpen, reg.Status("S"));
 
             // (d) Non-sequential: every phrase cell is N/A.
@@ -143,7 +143,7 @@ public sealed class CloseTable14Tests
     /// (b) or (c) — a medium that DOES permit rewinding — the first assertion below throws instead of reporting
     /// '07', because <c>FileRegistry.NoRewindPhraseEffect</c> refuses a category it has no rule for; the row
     /// must then be re-adjudicated rather than inherit its closure, exactly as the owner-signed determination for
-    /// the CLOSE twin (§2023:14.9.6.4 GR3e.1, carried in row <c>GR-14.9.6.4-3</c>'s notes since kb/Work PB55) says.
+    /// the CLOSE twin (§2023:14.9.6.4 GR3e.1, carried in row <c>GR-14.9.6.4-3</c>'s notes) says.
     /// </para></summary>
     [Fact]
     public void OpenNoRewind_IsTheCloseArmsTwinOnTheSameMedium()

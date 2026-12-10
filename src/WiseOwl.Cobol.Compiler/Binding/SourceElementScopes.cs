@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ THE COMPILATION GROUP'S PER-SOURCE-ELEMENT WORKING STATE, FOR EVERY SOURCE ELEMENT, PROGRAMS INCLUDED (docs/rearchitecture/
-/// DESIGN-architecture-review.md §8.3 (13); kb/Work PB6234): the group's symbol-table entries (<see cref="Entries"/>), the memoized
+/// DESIGN-architecture-review.md §8.3 (13)): the group's symbol-table entries (<see cref="Entries"/>), the memoized
 /// §2023:8.4.6.4 REPOSITORY scope of each element (<see cref="RepositoryScopeFor"/>), the §2023:8.3.2.2 user-word census of each
 /// element (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>, <see cref="CensusOf(OoMethodSymbol)"/>) and the reference-use
 /// recorder (<see cref="RecordReferenceUse"/>). The bind session makes one per compilation, before the class table
@@ -26,7 +26,7 @@ internal sealed class SourceElementScopes
     /// <summary>Make the group's tier: <paramref name="edition"/> is where the one rule this tier reports at a reference
     /// (<see cref="RecordReferenceUse"/>) is reported, and its year is the spelling the REPOSITORY AS literals are read in;
     /// <paramref name="variables"/> is the group's &gt;&gt;DEFINE timeline, what a FROM constant-name written as an
-    /// AS phrase's operand stands for before any DATA DIVISION binds (<c>PreBindConstants.Identify</c>; kb/Work PB2588).</summary>
+    /// AS phrase's operand stands for before any DATA DIVISION binds (<c>PreBindConstants.Identify</c>).</summary>
     internal SourceElementScopes(EditionContext edition, DirectiveTimeline<CompilationVariableEvent> variables)
     {
         _edition = edition;
@@ -77,7 +77,7 @@ internal sealed class SourceElementScopes
     /// refused COBOL2692 at whichever of the two comes second, here or at the declaration funnel
     /// (<c>UserWordDeclarations.DeclareUserWord</c>). The names a CONFIGURATION SECTION declares reach a contained element the
     /// same way (§2023:8.4.6.1), and the data binder records each reference to one here too
-    /// (<c>UserWordDeclarations.RecordConfigurationNameUse</c>, kb/Work PB3153). False, recording nothing, when no census holds
+    /// (<c>UserWordDeclarations.RecordConfigurationNameUse</c>). False, recording nothing, when no census holds
     /// <paramref name="site"/> (a site in no source element, or in a method that has no symbol).</summary>
     internal bool RecordReferenceUse(Antlr4.Runtime.RuleContext? site, string name, UserWordKind kind)
     {
@@ -91,12 +91,12 @@ internal sealed class SourceElementScopes
     /// <summary>THE §2023:8.3.2.2 census of the source element <paramref name="site"/> lies in (§2023:10.5), one per element for
     /// the whole compilation, so the binder that declares the element's words and every reference that uses one
     /// (<see cref="RecordReferenceUse"/>) record into the same object whatever order they run in. A method's is its
-    /// symbol's (<see cref="CensusOf(OoMethodSymbol)"/>; kb/Work PB2921), found through the class table's method question
+    /// symbol's (<see cref="CensusOf(OoMethodSymbol)"/>), found through the class table's method question
     /// (<see cref="LocateMethodsBy"/>). Every other element's is kept here by its parse node: a program's (outermost or
     /// contained, the node its identification division hangs from: <c>BinderDriver.BindUnitData</c> passes that division), an
     /// interface's, a class definition's, and its factory and instance definitions', each its own: the class definition's
     /// environment division and CLASS-ID declare their words in the class's census alone, and the factory and
-    /// instance binders inherit those names, never re-declare them (<c>OoDriver.BindClassData</c>; kb/Work PB3154).
+    /// instance binders inherit those names, never re-declare them (<c>OoDriver.BindClassData</c>).
     /// Null for a site in no source element, or in a method that has no symbol (one refused as a duplicate).</summary>
     internal UserWordCensus? CensusOf(Antlr4.Runtime.RuleContext? site)
     {
@@ -109,7 +109,7 @@ internal sealed class SourceElementScopes
     }
 
     /// <summary>The §2023:8.3.2.2 census of <paramref name="method"/>, a source element of its own (§2023:10.5), so its words may repeat,
-    /// as another type, a word of its class or of a sibling method (§2023:8.4.6.1; kb/Work PB2921). One per method symbol for the
+    /// as another type, a word of its class or of a sibling method (§2023:8.4.6.1). One per method symbol for the
     /// whole compilation: the binder declaring the method's words (<c>OoDataBinder.EnterMethodDeclarations</c>) and every
     /// reference made inside it (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>) record into this object. Binder working
     /// state, so it is kept here and not on the method's model scope.</summary>

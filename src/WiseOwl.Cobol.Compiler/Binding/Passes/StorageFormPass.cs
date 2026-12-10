@@ -77,13 +77,13 @@ internal static class StorageFormPass
         //     stores its storage image instead, the one representation that holds every content. A REDEFINES
         //     class member is promoted exactly as arm (3) promotes the class member of a whole group: Classify
         //     arm (2) reads the same union, so a Tier-B view becomes CharImage(Numeric) and a Tier-A alias forwards
-        //     to its canonical's promoted form (kb/Work PB3563: a filter here left a REDEFINES-class numeric leaf
-        //     native, and a character channel into it converted the characters).
+        //     to its canonical's promoted form (a filter here would leave a REDEFINES-class numeric leaf
+        //     native, and a character channel into it would convert the characters).
         foreach (var d in ctx.AllBindersAndInterfaces())
             foreach (var item in d.State.CharacterChannelItems)
                 if (IsImagePromotable(item))
                     promoted.Add(item);
-        // (5) THE §2023:14.6.2.3.2 ACTION-1 BACKGROUND (owner decision kb/Work R53; kb/Work PB1134): an OPTIONS
+        // (5) THE §2023:14.6.2.3.2 ACTION-1 BACKGROUND (owner decision kb/Work R53): an OPTIONS
         //     INITIALIZE clause sets "the storage allocated for the implied or associated sections" to the
         //     specified-fill-character, numeric items included, and a native carrier holds a decoded VALUE, not a
         //     run of fill characters or bytes. So a VALUE-less fixed-point numeric item of a governed section
@@ -101,9 +101,9 @@ internal static class StorageFormPass
                     if (init.Governs(root, workingStorageRoot: false, localStorageRoot: true))
                         AddBackgroundFilled(root, promoted);
             }
-        // (5b) THE SAME BACKGROUND OVER AN OO METHOD'S LOCAL-STORAGE (kb/Work PB1134, ISO §2023:13.6.4 GR2 → §2023:11.9.10): a
+        // (5b) THE SAME BACKGROUND OVER AN OO METHOD'S LOCAL-STORAGE (ISO §2023:13.6.4 GR2 → §2023:11.9.10): a
         //      method binds its LOCAL-STORAGE into its OWN roots, which the program's LocalStorageRoots never list,
-        //      and it may carry its OWN OPTIONS paragraph, which overrides the class's (§2023:11.9.4 GR1; kb/Work PB1215).
+        //      and it may carry its OWN OPTIONS paragraph, which overrides the class's (§2023:11.9.4 GR1).
         //      The method's EFFECTIVE clause is the one the emitter seeds with (OoEmitter: MethodOptions, else the
         //      unit's), so the promotion decision and the seed read the same clause.
         foreach (var d in ctx.AllBindersAndInterfaces())
@@ -112,7 +112,7 @@ internal static class StorageFormPass
                     && (method.MethodOptions ?? d.State.Configuration.Options).Initialize is { HasFill: true } methodInit
                     && methodInit.Governs(root, workingStorageRoot: false, localStorageRoot: true))
                     AddBackgroundFilled(root, promoted);
-        // (6) THE TIER-A ALIAS CLOSURE (review round 1, R1-1 of PB4089): a Tier-A REDEFINES alias owns no storage of
+        // (6) THE TIER-A ALIAS CLOSURE: a Tier-A REDEFINES alias owns no storage of
         //     its own, so Classify arm (2) forwards it to its CANONICAL's form (ISO §2023:13.18.44.1: "the same computer storage area"; the
         //     alias and the canonical are the same carrier). A promotion decided on the alias — a character channel
         //     into it (STRING INTO / INSPECT / a group MOVE), the OPTIONS INITIALIZE background — must therefore
@@ -137,7 +137,7 @@ internal static class StorageFormPass
 
     }
 
-    /// <summary>⛔ (7) THE RECEIVERS THAT CAN BE HANDED A NEGATIVE ZERO, AT 1985 AND 2002 (kb/Work PB5852; DESIGN-data-model
+    /// <summary>⛔ (7) THE RECEIVERS THAT CAN BE HANDED A NEGATIVE ZERO, AT 1985 AND 2002 (DESIGN-data-model
     /// §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 place "the sign of the sending operand" in a signed numeric
     /// receiving item, so a negative sender whose digits all truncate away stores a NEGATIVE zero, and a native carrier holds a
     /// VALUE, which has none. Each native sign holder some store can hand one (<see cref="SendersSignStore.MayHandNegativeZero"/>
@@ -219,11 +219,10 @@ internal static class StorageFormPass
     /// over garbage. The storage image holds every content, and the class test reads it
     /// (<c>CobolNum.IsNumericImage</c>, keyed on the byte form). The price is DISPLAY's own: arithmetic on such a
     /// leaf decodes and encodes its image.</para>
-    /// <para>⛔ NATIONAL IS PROMOTED TOO (kb/Work PB1466 arm 1, unblocked by kb/Work PB1665). It was excluded because
-    /// promotion pins the carrier at the leaf's ImageWidth character POSITIONS — half of a national leaf's storage
-    /// (D-N1, two bytes per position) — and a group MOVE was sized by that position count while the group's
-    /// AsImage serialized national positions as byte pairs, so a MOVE across a promoted national numeric leaf
-    /// truncated the group. A group's ImageWidth is now the storage characters of its image
+    /// <para>⛔ NATIONAL IS PROMOTED TOO. Promotion pins the carrier at the leaf's ImageWidth character
+    /// POSITIONS — half of a national leaf's storage (D-N1, two bytes per position) — so a group MOVE sized by that position
+    /// count while the group's AsImage serialized national positions as byte pairs would truncate the group across a
+    /// promoted national numeric leaf. A group's ImageWidth is the storage characters of its image
     /// (<see cref="RecordLayout.ImageWidth"/>), so the carrier of a promoted national numeric leaf (its positions,
     /// the string the codec serializes as UTF-16BE pairs) and the width every group consumer sizes by agree.
     /// USAGE INDEX is class index, never a numeric operand of a class test, and keeps its IndexCell.
@@ -276,15 +275,14 @@ internal static class StorageFormPass
         {
             if (ActivationCrossing.StringCarried(a) == ActivationCrossing.StringCarried(b)) return false;
             var native = a.Storage is StorageForm.CharImage { Category: PicCategory.Numeric } ? b : a;
-            // ⛔ EVERY BYTE-FORM NUMERIC, not the DISPLAY pair alone. "Only the display-numeric pair
-            // can diverge" was true while ComputeTier refused every float / COMP-5 / BINARY-* / INDEX leaf in a
-            // REDEFINES / EXTERNAL / BASED class; the PB164 arm-1 dissolution admitted them, so a formal that is
+            // ⛔ EVERY BYTE-FORM NUMERIC, not the DISPLAY pair alone. ComputeTier admits every
+            // float / COMP-5 / BINARY-* / INDEX leaf in a REDEFINES / EXTERNAL / BASED class, so a formal that is
             // REDEFINED in its LINKAGE SECTION (§2023:14.2.2 NOTE 2 — the clause is on the redefiner, never on the
             // formal) is CharImage(Numeric) while its prototype/override twin stays native, and returning false
-            // here left the two C# signatures disagreeing (`ref string` against `ref float`). Every
+            // here would leave the two C# signatures disagreeing (`ref string` against `ref float`). Every
             // HasImageByteForm item HAS a byte image, so the one reconciliation is "promote the native side to
             // the image form". A NATIONAL-form numeric stays out: its carrier positions are half its storage
-            // (D-N1), the CARRIAGE question kb/Work PB646 settled.
+            // (D-N1), a CARRIAGE question settled elsewhere.
             if (native.Pic is not { HasImageByteForm: true } || native.Pic.Usage is Usage.National)
                 return false;
             native.Storage = new StorageForm.CharImage(native.ImageWidth, PicCategory.Numeric);

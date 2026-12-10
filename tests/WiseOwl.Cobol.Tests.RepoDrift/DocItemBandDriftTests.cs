@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// An Annex A.1 item (a DOC row) documents a determination the standard leaves to the implementor, and its text ends in the
 /// rules that leave it: <c>(14.9.27, OPEN statement, General rule 23)</c> (§2023:A.1). A documentation obligation cannot
 /// exist before the rule that creates it, so the item's band starts no earlier than the earliest rule row it names
-/// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.10, kb/Work PB3320). A band that starts LATER is the adjudicator's reading (the item
+/// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.10). A band that starts LATER is the adjudicator's reading (the item
 /// names an arm or a facility the named rule's earlier text does not state, the rule's own band being the earliest the rule
 /// is stated), so only this direction is mechanical.
 /// </summary>

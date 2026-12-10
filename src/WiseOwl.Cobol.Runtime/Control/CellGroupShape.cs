@@ -15,11 +15,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// <param name="DynFixedAt">Each component's position in the window, relative to the element.</param>
 /// <param name="DynTable">Each component's table element width, 0 for a dynamic-length item.</param>
 /// <param name="DynMax">Each component's maximum size: a dynamic-length item's in characters (§2023:8.5.1.10.1), a table's
-/// maximum capacity — what a store into the element truncates at (kb/Work PB2496: an element receives its own
+/// maximum capacity — what a store into the element truncates at (an element receives its own
 /// §2023:8.5.1.12 carrier, §2023:14.6.9.2).</param>
 /// <param name="DynLayout">Each component's layout code (<c>CobolDynStructure.Code</c> / <c>PlainCode</c>): a dynamic-length
 /// item's unit (two image characters a national position) and structure, a table of leaf elements the unit of its elements
-/// (what a space-filled element is made of, ISO §2023:14.6.9.4; kb/Work PB3441), 0 otherwise.</param>
+/// (what a space-filled element is made of, ISO §2023:14.6.9.4), 0 otherwise.</param>
 /// <param name="Elems">For each component that is a table, the shape of ITS element when that element is itself a
 /// variable-length group; null where every component's element is a fixed image.</param>
 [method: GeneratedCodeCallable]

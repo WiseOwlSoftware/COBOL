@@ -108,7 +108,7 @@ public sealed class DebugSwitchTests
     }
 
     /// <summary>⛔ A value the runtime cannot read stops the run, naming the variable and the value: read as on or as off, a
-    /// mistyped setting would run the program the user did not ask for with no message (kb/Work PB5839's rule).</summary>
+    /// mistyped setting would run the program the user did not ask for with no message.</summary>
     [Fact]
     public void SwitchUnreadable_StopsTheRun_NamingTheVariable()
     {

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <c>CobolDec.Pow</c>'s escape and range dispositions (kb/Work PB145; ISO §2023:8.8.1.5.4 GR2/r3 + §2023:8.8.1.5.2 GR2).
+/// <c>CobolDec.Pow</c>'s escape and range dispositions (ISO §2023:8.8.1.5.4 GR2/r3 + §2023:8.8.1.5.2 GR2).
 /// The old code raised a SPURIOUS size error for a near-unit base past the loop bound (the guard comment's
 /// |n·log10|b|| ≥ |n|/34 is false within 10⁻³³ of 1), resolved a saturated out-of-long integer exponent's sign
 /// BY THE PARITY OF long.MaxValue (odd — so (−1) ** 10²⁰ answered −1), collapsed SDIDI-range bases through
@@ -30,9 +30,9 @@ public sealed class CobolDecPowRangeTests
     // ⛔ COMPARED BY VALUE, NOT BY (Sig, Exp) — for the reason the TinyBase case below already carries.
     // r3's reciprocal is now spelled once, at the top of Pow, so this answer arrives through a real
     // Div(1, 1) whose pre-scaled quotient normalizes to (10³³, −33). That is the same VALUE as (1, 0), and
-    // §2023:8.8.1.5.2 leaves the internal representation to the implementor; the structural assertion that used to
-    // stand here was pinning a representation the standard does not fix, and it was only ever satisfied
-    // because r3 was NOT being evaluated on this path.
+    // §2023:8.8.1.5.2 leaves the internal representation to the implementor; a structural assertion on the representation
+    // would pin what the standard does not fix, and could only be satisfied
+    // if r3 were NOT evaluated on this path.
     [Fact]
     public void MinusOne_ToAnEvenNegativeExponentPastLongRange_IsPlusOne()
         => Assert.Equal(0, CobolDec.Compare(new CobolDec(1, 0),

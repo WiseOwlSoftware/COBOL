@@ -8,13 +8,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ "WHICH DATA-NAME DOES THIS REFERENCE NAME?" HAS ONE ANSWER, <see cref="Place.NamedItem"/> (kb/Work PB5801 review
-/// R1-1). A place answers three questions: <see cref="Place.Item"/> (attributes and storage), <see cref="Place.DenotedItem"/>
+/// ⛔ "WHICH DATA-NAME DOES THIS REFERENCE NAME?" HAS ONE ANSWER, <see cref="Place.NamedItem"/>.
+/// A place answers three questions: <see cref="Place.Item"/> (attributes and storage), <see cref="Place.DenotedItem"/>
 /// (the whole declared item, null for a reference-modified slice, §2023:8.4.3.3.4 GR5) and <see cref="Place.NamedItem"/> (the
 /// data-name written, under any decoration, the level-66 alias when the resolver recorded one). A rule over what a
-/// statement REFERENCES asks the third. PB5801's first fix asked <see cref="Place.DenotedItem"/> for §1985:XIII.3.20.3 SR5's
-/// USE half and let <c>DISPLAY WS-KEY (1:1)</c> escape; asked of <see cref="Place.Item"/> before it, <c>DISPLAY RX</c> of an
-/// alias control was read as the renamed item; and INITIALIZE's RENAMES screen carried its own decorator unwrap.
+/// statement REFERENCES asks the third. Asking <see cref="Place.DenotedItem"/> for §1985:XIII.3.20.3 SR5's
+/// USE half would let <c>DISPLAY WS-KEY (1:1)</c> escape; asking <see cref="Place.Item"/>, <c>DISPLAY RX</c> of an
+/// alias control would be read as the renamed item; and INITIALIZE's RENAMES screen would need its own decorator unwrap.
 /// <para>The facts: the accessor sees through every decoration to a recorded alias; and no compiler file outside
 /// <c>Place.cs</c> reads <see cref="Place.DenotesAs"/> or unwraps decorators to find a denoted item, so a second
 /// hand-written answer is a failing test.</para>

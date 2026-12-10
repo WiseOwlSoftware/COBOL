@@ -50,7 +50,7 @@ public sealed class ProgramNameScopeDriftTests
         public N Add(N child) { child.Container = this; Children.Add(child); return child; }
     }
 
-    /// <summary>⛔ kb/Work PB5965: the arms of the whole rule by value, in their order. OUTER ⊃ {C (common), K (common), D ⊃ {K}, R
+    /// <summary>⛔ The arms of the whole rule by value, in their order. OUTER ⊃ {C (common), K (common), D ⊃ {K}, R
     /// (recursive)}; a contained program wins over a COMMON one of the same name (arm 1 before arm 3), the nearest container first.</summary>
     [Theory]
     [InlineData("OUTER", "D", "D", ProgramNameArm.Contained)]

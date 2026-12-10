@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A REPOSITORY RECORD DECODES TO A DESCRIPTION NO COMPARATOR CAN TELL FROM ITS ORIGINAL (ISO §2023:8.13;
-/// DESIGN-external-repository §6.3's invariant and §17.2's round trip; kb/Work PB2100). §2023:8.13 stores "the description of the
+/// DESIGN-external-repository §6.3's invariant and §17.2's round trip). §2023:8.13 stores "the description of the
 /// parameters of the source unit, if any, and the manner of receiving parameters (by reference or by value) and whether they
 /// are optional or not" as the unit's signature, so a record is right exactly when <c>Decode(Of(unit))</c>, bound in the
 /// publishing element's own scope, answers every question the binder asks of a description as the bound unit does: the
@@ -281,7 +281,7 @@ public sealed class RepositoryCodecTests
     // (§2023:13.18.44.3 SR7: "Multiple redefinitions of the same storage area shall each specify as data-name-2 the data-name of
     // the entry that originally defined the area"; NOTE 1: "If data-name-2 is not unique, no ambiguity of reference exists
     // because of the required placement of the REDEFINES clause"). A record that keeps either link as a bare word decodes it
-    // to whichever entry of that name a lookup meets first (kb/Work PB978's shape), so the decoded twin is not the bound item.
+    // to whichever entry of that name a lookup meets first, so the decoded twin is not the bound item.
     internal const string AmbiguousNamesSource = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. RTQUAL.
@@ -369,7 +369,7 @@ public sealed class RepositoryCodecTests
         Assert.Equal(RecordOf(comp, unit), RecordOf(comp, unit));
     }
 
-    /// <summary>⛔ THE BACKEND READS THE RECORD THE BINDER WROTE (kb/Work PB4319; DESIGN-codegen-backend §2.2). Under
+    /// <summary>⛔ THE BACKEND READS THE RECORD THE BINDER WROTE (DESIGN-codegen-backend §2.2). Under
     /// <c>--repository-update on</c> every unit the module publishes carries, on the bound compilation, exactly the record the
     /// encoder writes for it — each entry unit, each class and each interface — and no other unit carries one; with the option
     /// off the compilation says so and no unit carries a record, so a backend emits the identities alone.</summary>
@@ -395,7 +395,7 @@ public sealed class RepositoryCodecTests
         Assert.Empty(off.InterfaceRecords);
     }
 
-    /// <summary>§2023:6.4 part 3 and §17.2's perturbation: a record whose referenced prototype lost a formal no longer has its
+    /// <summary>§2023:6.4 part 3 and §17.2's perturbation: a record whose referenced prototype lost a formal does not have its
     /// original's signature, so what its decoded pointer may contain, the identity of that signature, differs.</summary>
     [Fact]
     public void ARecordThatDroppedAReferencedPrototypesFormal_FailsTheRoundTrip()
@@ -445,7 +445,7 @@ public sealed class RepositoryCodecTests
 
     /// <summary>§2023:15.3: a record the decoder cannot bind is a typed refusal naming the record, never an index fault or a
     /// cycle: an index past its table, and an OCCURS DEPENDING ON object ISO §2023:13.18.38.3 SR17 forbids ("Data-name-1 shall
-    /// describe an integer") — here the group that holds the table, the PB3510 shape whose link a consumer would follow
+    /// describe an integer") — here the group that holds the table, the shape whose link a consumer would follow
     /// without end.</summary>
     [Fact]
     public void AMalformedRecord_IsRefusedByName()

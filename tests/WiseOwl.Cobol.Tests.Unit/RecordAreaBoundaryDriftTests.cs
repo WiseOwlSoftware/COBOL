@@ -9,9 +9,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE RECORD AREA HAS ONE HOME, <see cref="RecordArea"/> (kb/Work PB2335; docs/rearchitecture/DESIGN-architecture-review.md
+/// ⛔ THE RECORD AREA HAS ONE HOME, <see cref="RecordArea"/> (docs/rearchitecture/DESIGN-architecture-review.md
 /// §8.3, the <c>FileConnector</c> row).
-/// <para>The extract moved the record area out of <see cref="FileConnector"/>: the record description's measures (the width, the
+/// <para>The record area lives outside <see cref="FileConnector"/>: the record description's measures (the width, the
 /// RECORD IS VARYING bounds of ISO §2023:13.18.43.4 GR9/GR10, the maximum size), its category (§2023:14.9.30.4 GR15), the current
 /// record a READ made available (§2023:13.18.43.4 GR15/GR16) and the one fit, trim and stored image of a record. Two things keep
 /// that true:</para>

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (GR7 c)), the rolled totals a group's processing performs (GR7 a)/b)), the additions a GENERATE of another report's
 /// detail triggers, the size error indicator (GR1, GR3, GR4), the resets (GR2; §2023:14.9.21.4 GR1a) and the
 /// procedure-division reads and stores of a counter's image (GR12). An owned collaborator of <see cref="CobolReport"/>,
-/// which keeps the entries the emitted code calls (kb/Work PB2316; DESIGN-architecture-review §8.3).
+/// which keeps the entries the emitted code calls (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class SumCounters(CobolReport report)
 {
@@ -51,9 +51,9 @@ internal sealed class SumCounters(CobolReport report)
     {
         /// <summary>The counter's content, unscaled at its own scale. ⛔ THE CARRIER IS <see cref="Int128"/>, THE
         /// WIDEST NATIVE FIXED-POINT CARRIER THE COMPILER USES (the 19–38-digit tier of <c>PicInfo.Carrier</c>),
-        /// NOT A <c>long</c> (kb/Work PB1509/PB1560/PB1666). GR1 derives the counter's digit count from the
+        /// NOT A <c>long</c>. GR1 derives the counter's digit count from the
         /// entry's PICTURE, and a numeric PICTURE may describe up to 31 digit positions (§2023:13.18.40.3 SR14), so
-        /// a <c>long</c> — 18 digits — wrapped a 20-digit total modulo 2^64 or reported a false size error.</summary>
+        /// a <c>long</c> — 18 digits — would wrap a 20-digit total modulo 2^64 or report a false size error.</summary>
         public Int128 Value;
 
         /// <summary>⛔ THE COUNTER'S CHARACTER CELL, held only while it is not its value's own image.
@@ -79,7 +79,7 @@ internal sealed class SumCounters(CobolReport report)
         /// the ON SIZE ERROR phrase": <paramref name="apply"/> is the compiler's own ADD evaluation of the group's
         /// addends into THIS counter (the counter's content, then the addends, summed at the wider of their scales
         /// and stored ONCE at the counter's scale with its ROUNDED mode and its GR1 capacity — the digit count of
-        /// the entry's PICTURE, enforced by the store through the counter's profile, kb/Work PB1130/PB1686). When
+        /// the entry's PICTURE, enforced by the store through the counter's profile). When
         /// that evaluation or store is a size error — a sum past the capacity, an intermediate past the Int128
         /// carrier, a PROHIBITED-inexact transfer — the counter is left unchanged (§2023:14.7.5 GRL2.1 — with the phrase,
         /// "the values of all of the resultant data items remain unchanged from the values they had at the start
@@ -178,7 +178,7 @@ internal sealed class SumCounters(CobolReport report)
     {
         // Each addition is tested for size error (GR3): a size error leaves the counter as ADD ON SIZE ERROR leaves
         // it, sets the entry's indicator, and raises EC-REPORT-SUM-SIZE. A detail named n times
-        // in a term's UPON phrase is added n times, each addition its own GR3 test (GR7; kb/Work PB1297).
+        // in a term's UPON phrase is added n times, each addition its own GR3 test (GR7).
         for (int k = 0; k < _sums.Count; k++)
             foreach (var t in _sums[k].Terms)
             {
@@ -208,7 +208,7 @@ internal sealed class SumCounters(CobolReport report)
     {
         // The addition always sets the entry's size error indicator (SumEntry.Add). Raising at the addition is the 2014 and
         // later rule; §2002:13.16.52.3 GR3 stops at the indicator and GR4 raises when the item is presented (Presentable;
-        // kb/Work PB5643, DialectBehavior.SumSizeErrorRaisedAtAddition).
+        // DialectBehavior.SumSizeErrorRaisedAtAddition).
         if (!_sums[sumId].Add(apply) && DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, _report.Edition))
             ExceptionState.ReportSumSizeError($"report {_report.Name}: an addition into sum counter {sumId + 1} is a size "
                 + "error (ISO §2023:13.18.54.4 GR3)");
@@ -299,7 +299,7 @@ internal sealed class SumCounters(CobolReport report)
     internal bool Presentable(int id)
     {
         // §1985:XIII.3.19.4 GR4 has no size error indicator: the counter is moved to the printable item by the rules of MOVE,
-        // and nothing is raised (kb/Work PB5248; DialectBehavior.SumSizeErrorBlanksPrintableItem).
+        // and nothing is raised (DialectBehavior.SumSizeErrorBlanksPrintableItem).
         if (!_sums[id].SizeError
             || !DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorBlanksPrintableItem, _report.Edition)) return true;
         ExceptionState.ReportSumSizeError($"report {_report.Name}: sum counter {id + 1} is presented with its size error "

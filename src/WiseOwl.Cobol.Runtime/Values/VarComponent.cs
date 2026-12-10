@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ ONE VARIABLE-LENGTH COMPONENT OF A <see cref="CobolVarGroup"/> CARRIER (ISO §2023:8.5.1.12; kb/Work PB6534): every fact
+/// ⛔ ONE VARIABLE-LENGTH COMPONENT OF A <see cref="CobolVarGroup"/> CARRIER (ISO §2023:8.5.1.12): every fact
 /// the carrier states of one component, in one value, so the carrier is one list of them and a structural operation moves
 /// a component whole.
 /// </summary>

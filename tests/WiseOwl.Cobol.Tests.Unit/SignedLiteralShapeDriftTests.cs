@@ -7,11 +7,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SIGNED-LITERAL SHAPE SYMMETRY (kb/Work R17 — ledger F12; kb/Work PB2506). The lexer has a numeric literal
+/// ⛔ THE SIGNED-LITERAL SHAPE SYMMETRY (kb/Work R17 — ledger F12). The lexer has a numeric literal
 /// BODY per shape (integer, decimal, comma decimal, float, comma float), every shape the parser assembles from
 /// contiguous tokens has one too, and a sign-adjacent form must exist for each — the <c>FN_SIGNED_*</c> twins, whose
-/// <c>OnSignedLiteral</c> action keeps the signed literal only inside a list region (an argument list or, since kb/Work
-/// PB2113 removed the SUBSCRIPT lexer mode, a reference's subscript list) where §2023:8.3.3.3.2 makes the sign part of it,
+/// <c>OnSignedLiteral</c> action keeps the signed literal only inside a list region (an argument list or, a reference's subscript list, which has no lexer mode of its own) where §2023:8.3.3.3.2 makes the sign part of it,
 /// and otherwise splits the sign off as the operator.
 /// The float shape was the one signed-capable body with NO twins, so <c>FUNCTION EXP(-1.5E3)</c> lexed as
 /// TWO arguments (the signed-decimal rule won maximal munch at "-1.5" and orphaned "E3") and drew a false
@@ -79,8 +78,8 @@ public sealed class SignedLiteralShapeDriftTests
 
     /// <summary>⛔ A FLOATING-POINT SIGNIFICAND IS A FIXED-POINT LITERAL, SPELLED ONCE. §2023:8.3.3.3.3 SR1 forms
     /// the floating-point literal "from two fixed-point numeric literals separated by the letter 'E'", and §2023:8.3.3.3.2 SR3
-    /// keeps a fixed-point literal's decimal point off its rightmost character. FLOAT_BODY used to spell its own wider
-    /// significand (<c>[0-9]+ '.' [0-9]*</c>) beside DEC_BODY, so <c>VALUE 3.E2</c> reached the backend as C#
+    /// keeps a fixed-point literal's decimal point off its rightmost character. FLOAT_BODY must not spell its own wider
+    /// significand (<c>[0-9]+ '.' [0-9]*</c>) beside DEC_BODY, or <c>VALUE 3.E2</c> reaches the backend as C#
     /// <c>3.E2d</c> (CS1061). Every FLOAT*_BODY must therefore BEGIN with a DEC*_BODY reference and spell no digit or
     /// separator of the significand itself, so a new float shape inherits the fixed-point rule.</summary>
     [Fact]

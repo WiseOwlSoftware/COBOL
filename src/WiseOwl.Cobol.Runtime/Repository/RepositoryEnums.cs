@@ -4,7 +4,7 @@ using System.ComponentModel;
 
 namespace WiseOwl.Cobol.Runtime.Repository;
 
-// ⛔ THE PERSISTED VOCABULARY OF THE REPOSITORY SCHEMA (DESIGN-external-repository §6.2 "Encoding" rule 1; kb/Work PB2100).
+// ⛔ THE PERSISTED VOCABULARY OF THE REPOSITORY SCHEMA (DESIGN-external-repository §6.2 "Encoding" rule 1).
 // An attribute property may be typed by an enum the READER can decode without the defining assembly, and the compiler's own
 // model enums (PicCategory, Usage, GroupUsage, DynamicLengthPrefix, LiteralClass, NumericDisplayForm) cannot type a
 // property of an attribute in the runtime, which references none of them. These enums are therefore NOT aliases of the
@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 // refactoring. Every member carries an explicit value; every enum is int-backed (a reader decodes an enum-typed argument
 // without learning an underlying type from anywhere else); RepositorySchema.pin beside this file records every persisted
 // `Member = value` under CobolRepositoryAttribute.CurrentSchemaVersion, and RepositoryVocabularyDriftTests is red on a value
-// moved or a member renamed, added or removed until that version is raised with it (DESIGN-external-repository section 6.6;
-// kb/Work PB6299). The one translation between the compiler's enums and these is
+// moved or a member renamed, added or removed until that version is raised with it (DESIGN-external-repository section 6.6).
+// The one translation between the compiler's enums and these is
 // the compiler's RepositoryVocabulary, which a drift test holds total over every member of every compiler enum (§17.2).
 // The two the runtime already has are used as they are: SignEncoding, and ObjectReferenceKind (whose None replaces a null kind).
 
@@ -85,7 +85,7 @@ public enum RepositoryCategory
     ProgramPointer = 8,
     /// <summary>Function pointer.</summary>
     FunctionPointer = 9,
-    /// <summary>Message tag (USAGE MESSAGE-TAG, kb/Work PB4740).</summary>
+    /// <summary>Message tag (USAGE MESSAGE-TAG).</summary>
     MessageTag = 10,
 }
 

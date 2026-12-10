@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 internal static class LinkageNames
 {
     /// <summary>The names the ADDRESS OF operands <paramref name="targets"/> write (their data-names, qualifiers aside): the formals
-    /// so named are AREA formals, never carrier-resident (<c>LinkageBinder.FormalIsCarrierResident</c>, kb/Work PB1019).</summary>
+    /// so named are AREA formals, never carrier-resident (<c>LinkageBinder.FormalIsCarrierResident</c>).</summary>
     internal static AddressedNames AddressedBy(IEnumerable<AddressTarget> targets) =>
         new([.. targets.Select(t => NameKeys.Key(t.Written.Name))]);
 

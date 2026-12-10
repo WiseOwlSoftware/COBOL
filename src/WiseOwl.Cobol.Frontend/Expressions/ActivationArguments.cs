@@ -31,7 +31,7 @@ public static class ActivationArguments
     /// not consist merely of a single identifier or literal: no sole shape is read of it, and every lane binds it as the
     /// computed operand it is (<c>ConditionBinder.CompoundOperand</c>), never as the literal or identifier it encloses. The
     /// boolean node holds no context for the parenthesized expression itself, which is why it is a field of its own and
-    /// <see cref="Arith"/> is then null (kb/Work PB3760 review R1-1).</param>
+    /// <see cref="Arith"/> is then null.</param>
     public readonly record struct ArgumentOperand(
         Core.LiteralContext? Literal, Core.NonNumericLiteralContext? NonNumericLiteral, string? SoleNumericLiteral,
         Core.DataReferenceContext? Reference, Core.BooleanExpressionContext? Bool, Core.ArithmeticExpressionContext? Arith,
@@ -47,11 +47,11 @@ public static class ActivationArguments
     /// nonNumericLiteral</c>). The predicate's scan runs to the statement's period, so in <c>USING BY CONTENT "AB"
     /// BY CONTENT B1 B-AND B2</c> the first argument reaches the boolean node on the second one's operator. A boolean
     /// node with no boolean operator therefore reduces to its bare <c>valueOperand</c> (its <see cref="SoleFactor"/>),
-    /// BOTH legs: the CALL copy once recovered only the arithmetic leg, and "AB" then bound as nothing.</para>
-    /// <para>It used to be written twice, <c>CallBinder.Gr8Classify</c> and an inline block in
-    /// <c>OoBinder.OoBindInvocationArg</c>, and only the INVOKE copy folded a sole numeric literal. Pure: it reads
-    /// parse contexts, resolves nothing and reports nothing. It has NO bound-tree twin, and must not regain one (kb/Work
-    /// PB3760): the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression took
+    /// BOTH legs: a copy that recovered only the arithmetic leg would bind "AB" as nothing.</para>
+    /// <para>It is written once: a second copy in <c>CallBinder.Gr8Classify</c> or an inline block in
+    /// <c>OoBinder.OoBindInvocationArg</c> would let CALL and INVOKE disagree on whether a sole numeric literal folds. Pure: it reads
+    /// parse contexts, resolves nothing and reports nothing. It has NO bound-tree twin, and must not regain one:
+    /// the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression would take
     /// <c>(3)</c> for the literal 3. Each lane binds the <see cref="ArgumentOperand.SoleNumericLiteral"/> this answers as the
     /// literal operand (<c>-1.5E-3</c>, which the expression binder takes as a negation, included).</para>
     /// <para>⛔ THE REDUCTION NEVER CROSSES A GROUPING PARENTHESIS. A condition may unwrap one (§2023:8.8.4.2.1: parentheses
@@ -59,7 +59,7 @@ public static class ActivationArguments
     /// GR8's test is what the argument CONSISTS of. <c>(3)</c> and <c>(N)</c> held in the boolean node's
     /// <c>( booleanExpression )</c> factor are the arithmetic expression <see cref="ArgumentOperand.Grouped"/> names, as they
     /// are when no later B-operator steers them there; unwrapped, <c>(3)</c> was the literal 3 into a plain-group formal and
-    /// <c>(N)</c> crossed BY REFERENCE, so the callee's store reached N (kb/Work PB3760 review R1-1). A parenthesized
+    /// <c>(N)</c> crossed BY REFERENCE, so the callee's store reached N. A parenthesized
     /// NONNUMERIC operand stays the boolean expression it is written as: <c>(B"1")</c> is "a boolean expression enclosed in
     /// parentheses" (§2023:8.8.2), never literal-2.</para></summary>
     public static ArgumentOperand Reduce(Core.LiteralContext? literal, Core.DataReferenceContext? reference,
@@ -99,7 +99,7 @@ public static class ActivationArguments
     /// statement, so a parse tree reaching a boolean alternative is not proof of a boolean expression. A
     /// non-null result means "this operand carries NO boolean operator and is a bare operand" — reduce it and
     /// bind it through the ordinary channel. An activation argument is reduced by <see cref="Reduce"/>
-    /// instead, which stops at the grouping parentheses this walks through (fix-queue PB46, kb/Work PB613, PB3760).</remarks>
+    /// instead, which stops at the grouping parentheses this walks through.</remarks>
     public static Core.ValueOperandContext? UnwrapBareBool(Core.BooleanExpressionContext ctx) =>
         SoleFactor(ctx) switch
         {

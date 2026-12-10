@@ -32,10 +32,10 @@ public enum WordCharacterPosition
 /// named in a diagnostic of its own rather than ending the word with an unexplained "unexpected" (the superset-parse
 /// / bind-narrow doctrine the underscore follows).</para>
 /// <para><b>Editions.</b> The tables are COBOL 2023's Annex B.3; COBOL 2014 has its OWN repertoire, Annex B of that edition
-/// (TR 10176:2003; kb/Work PB6221): §2014:8.1.2.1 GR4b bars the special characters of Annex B and its combining characters
+/// (TR 10176:2003): §2014:8.1.2.1 GR4b bars the special characters of Annex B and its combining characters
 /// from the first AND the last place of a word, which makes both <see cref="WordCharacterPosition.Medial"/>
 /// (<see cref="Edition2014"/>; Annex E of 2023 reverses to the same characters, <c>AnnexBCDriftTests</c>). COBOL 2002 has its OWN repertoire, Annex C of that edition (TR 10176:2001, narrower
-/// than 2014's; kb/Work PB5702): §2002:8.1.2.1 GR4b bars the special characters of Annex C
+/// than 2014's): §2002:8.1.2.1 GR4b bars the special characters of Annex C
 /// and the combining characters of TR 10176:2001 Annex A from the first AND the last place of a word, which makes both
 /// <see cref="WordCharacterPosition.Medial"/>; Annex C does not label the combining characters, so the rows COBOL 2014's
 /// Annex B.3.1 labels combining, within the 2002 repertoire, stand for them (<see cref="Edition2002"/>). COBOL-85 has no extended letters: the gate is the construct
@@ -125,7 +125,7 @@ public static partial class CobolCharacterRepertoire
     /// <summary>Are <paramref name="word"/>'s characters where SOME edition's Annex B permits them (<see cref="Violation"/>
     /// is null at 2023, 2014 or 2002; COBOL-85's basic repertoire is a subset of all three)? A word
     /// no edition admits is no COBOL word whatever edition is targeted, so a reading of the source that takes it for
-    /// one is no reading the standard has (the parse layer's missing-period guess, kb/Work PB3832).</summary>
+    /// one is no reading the standard has (the parse layer's missing-period guess).</summary>
     public static bool IsWordAtSomeEdition(string word) =>
         !BreaksSeparatorPosition(word) && (Violation(word, 2023) is null || Violation(word, 2014) is null || Violation(word, 2002) is null);
 
@@ -165,8 +165,8 @@ public static partial class CobolCharacterRepertoire
     /// character outside the repertoire, a B.3 item 2 character first, or a B.3 item 3 character first or last — as
     /// the diagnostic's message; null when every character is where Annex B permits it. The basic hyphen and
     /// underscore are not judged here: their position rule is edition-free (<see cref="SeparatorPositionViolation"/>).
-    /// <para>⛔ Each arm cites the rule of the edition whose repertoire judges the word (<see cref="RepertoireOf"/>; kb/Work PB4950,
-    /// PB6175): COBOL-2023's §2023:8.3.2.1 and Annex B.3, COBOL-2014's §2014:8.3.1.1 and §2014:8.1.2.1 GR4 over its Annex B, and
+    /// <para>⛔ Each arm cites the rule of the edition whose repertoire judges the word (<see cref="RepertoireOf"/>; kb/Work PB4950):
+    /// COBOL-2023's §2023:8.3.2.1 and Annex B.3, COBOL-2014's §2014:8.3.1.1 and §2014:8.1.2.1 GR4 over its Annex B, and
     /// COBOL-2002's §2002:8.3.1.1 and §2002:8.1.2.1 GR4 over its Annex C. Neither earlier edition sorts its characters into B.3's
     /// three items: what bars a character from the first or the last place there is GR4b, "special characters" and "combining
     /// characters" "shall not be written as the first or last character of a user-defined word".</para></summary>
@@ -215,7 +215,7 @@ public static partial class CobolCharacterRepertoire
     /// edition's Annex B holds (<see cref="IsInSomeAnnexB"/>) — whatever else the word holds. The question is per CHARACTER:
     /// below COBOL-2002 the construct gate <c>user-word-extended-letter-2002</c> is asked of a word that holds one, even when
     /// the same word also holds a character no edition's Annex B has (<see cref="ViolationAtEveryEdition"/> names that one
-    /// separately; kb/Work PB4156).</summary>
+    /// separately).</summary>
     public static bool HasExtendedLetter(string word)
     {
         for (int i = 0; i < word.Length;)

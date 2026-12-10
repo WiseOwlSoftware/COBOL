@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A SOURCE COMMENT, DOC COMMENT, CREF, GRAMMAR COMMENT OR MESSAGE THAT NAMES <c>DataBinder.Something</c> NAMES A MEMBER
-/// <c>DataBinder</c> HAS (kb/Work PB4468; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
-/// <para>The PB2296 extract moved the file, forest, configuration, linkage, report and OO concerns off <c>DataBinder</c> onto
-/// slices and binders of their own, and left behind roughly a hundred prose references to members that had moved
+/// <c>DataBinder</c> HAS (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
+/// <para>The file, forest, configuration, linkage, report and OO concerns live in slices and binders of their own, off
+/// <c>DataBinder</c>, so a prose reference to a member that moved is stale
 /// (<c>DataBinder.VisibleFiles</c>, <c>DataBinder.TypeDecls</c>, <c>DataBinder.BindMethodData</c>, a <c>cref</c> to
 /// <c>DataBinder._lapsedTypeMembers</c>). The compiler cannot police them: documentation generation is off, so CS1574 never
 /// fires, and a reader who follows a stale name finds nothing. Each <c>DataBinder.Name</c> in the product's source and in the

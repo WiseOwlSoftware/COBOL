@@ -21,15 +21,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 internal sealed record ActivationSite(string Callee, string ImportingRule, DiagnosticDescriptor Conformance);
 
 /// <summary>The storage-section rule a CALL or INVOKE operand is screened against, as ONE value: the clause the message
-/// cites and the section list that clause states. The two were once chosen by independent edition tests;
-/// a caller can no longer pass one edition's clause with the other's list, because the list comes from the factory
+/// cites and the section list that clause states. The two are never chosen by independent edition tests;
+/// a caller cannot pass one edition's clause with the other's list, because the list comes from the factory
 /// that made the rule.</summary>
 /// <param name="Clause">The edition-qualified rule the message cites.</param>
 /// <param name="Sections">The sections that rule names, as the message states them.</param>
 internal readonly record struct StorageSectionRule(string Clause, string Sections)
 {
-    /// <summary>The rule as the edition in force numbers it, with the section list THAT edition's rule states (kb/Work PB5670, PB4950:
-    /// a diagnostic cites the rule of the edition the program is compiled under). The lists differ by edition:
+    /// <summary>The rule as the edition in force numbers it, with the section list THAT edition's rule states
+    /// (a diagnostic cites the rule of the edition the program is compiled under). The lists differ by edition:
     /// <list type="bullet">
     /// <item>COBOL-85: "a data item defined in the File, Working-Storage, Communication, or Linkage Section" (§1985:X.5.2.3 SR3;
     /// no Local-Storage Section);</item>
@@ -130,7 +130,7 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 
 /// <summary>
 /// ⛔ THE ONE ARGUMENT HALF OF ISO §2023:14.8.2, PARAMETERS — for every activation whose activated element's formal
-/// parameters are known when the activating statement binds (kb/Work PB1418 / PB1115). Two syntax rules import the
+/// parameters are known when the activating statement binds. Two syntax rules import the
 /// same regime: §2023:14.9.4.3 SR25 into a Format-2 CALL (the AS NESTED containment table or a program prototype's
 /// §2023:12.3.8.4 GR10a definition), and §2023:8.4.3.2.3 SR13 into a function-identifier that names a function prototype
 /// or a function pointer. §2023:14.8.2.3.2 rule 2 then lists "a program for which there is a program-specifier …", "a
@@ -143,7 +143,7 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 /// object reference crossed into a formal of a different object-reference description — each one a diagnostic on
 /// the CALL side and a silent run on the function side. The rule lives here so the two activations cannot drift
 /// again; <c>ActivationConformanceDriftTests</c> pins that both lanes ask it. INVOKE's third lane is
-/// <c>OoBinder</c>'s, which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>; kb/Work PB2077, PB3101),
+/// <c>OoBinder</c>'s, which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>),
 /// and it asks this type for everything its statement words like CALL's: the storage-section rule and the keyword-less
 /// mode test built on it (<see cref="ScreenSection"/>, <see cref="MeetsByReferenceRules"/> — §2023:14.9.23.3 SR9/SR11 and
 /// §2023:14.9.23.4 GR6a, CALL's §2023:14.9.4.3 SR3/SR7 and §2023:14.9.4.4 GR9a), the bit-alignment proof (SR12, CALL's SR6/SR8)
@@ -163,7 +163,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     private ConformanceClauses Clauses => ConformanceChapter.Of(ctx.Edition.Edition);
 
     /// <summary>⛔ THE ONE STATEMENT OF §2023:14.8.2.1's COUNT RULE, for every activation that knows its callee's formals (CALL, INVOKE,
-    /// a function-identifier; kb/Work PB3227): "The number of arguments in the activating element shall be equal to the number of
+    /// a function-identifier): "The number of arguments in the activating element shall be equal to the number of
     /// formal parameters in the activated element, with the exception of trailing formal parameters that are specified with an
     /// OPTIONAL phrase in the procedure division header of the activated element and omitted from the list of arguments." True when
     /// <paramref name="count"/> arguments conform to <paramref name="formals"/>, each of which <paramref name="optional"/> asks.</summary>
@@ -171,7 +171,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         count <= formals.Count && formals.Skip(count).All(optional);
 
     /// <summary>The count rule asked as a CHECK, for the three activations that report a count mismatch (CALL, INVOKE, a
-    /// function-identifier; kb/Work PB6127): is <paramref name="count"/> a violation to report? Under
+    /// function-identifier): is <paramref name="count"/> a violation to report? Under
     /// <c>--conformance-checking off</c> a SHORTFALL is not asked (the omitted trailing formals take the omitted carrier, as an
     /// OPTIONAL one does), but an argument beyond the last formal parameter is refused whatever the suboption says: it has no
     /// formal parameter to cross into, which is no conformance verdict (<see cref="ChecksConformance"/>).</summary>
@@ -196,7 +196,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         if (arg.Omitted) return;
         // ⛔ A CARRIER RESIDUE, NOT A CONFORMANCE RULE. Two strong groups of one type
         // CONFORM (§2023:14.8.2.2 — OoConformance decides it for every lane). A group with a pointer or object-reference leaf has
-        // no character image: its managed values (and a variable-length one's components, kb/Work PB3139) ride the
+        // no character image: its managed values (and a variable-length one's components) ride the
         // MANAGED SLOTS of a StorageCell, so the program ABI carries it
         // only as an AREA — BY REFERENCE the argument's own (§2023:14.2.3 GR8), BY CONTENT a detached copy of it (GR9's record,
         // CobolArgAdapt.ContentRecord) — and the activating element claims every such operand onto a cell
@@ -228,9 +228,9 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                     + $"parameter '{formal.CobolName}': {why} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition))} via {site.ImportingRule})");
             return;
         }
-        // §2023:14.8.2.3.3 (BY CONTENT / BY VALUE) + §2023:14.8.2.2 SR2 — the OTHER ARM OF THE SAME DISPATCH (kb/Work
-        // PB165). With no screen here, CobolArgAdapt's converting views silently ADAPTED a non-conforming pair:
-        // `CALL "S" AS NESTED USING BY CONTENT A` with `A PIC X(4) VALUE "ABCD"` and a `PIC 9(4)` formal printed
+        // §2023:14.8.2.3.3 (BY CONTENT / BY VALUE) + §2023:14.8.2.2 SR2 — the OTHER ARM OF THE SAME DISPATCH.
+        // With no screen here, CobolArgAdapt's converting views would silently ADAPT a non-conforming pair:
+        // `CALL "S" AS NESTED USING BY CONTENT A` with `A PIC X(4) VALUE "ABCD"` and a `PIC 9(4)` formal would print
         // `LA=0000` — a wrong answer, on source the standard says is in error, with no diagnostic.
         if (arg.Mode is CobolPassMode.Content or CobolPassMode.Value && ContentConformanceReason(formal, arg) is { } cwhy)
             ctx.Edition.Error(site.Conformance,
@@ -273,8 +273,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             + $"(the MOVE {EditionInfo.Designated(Clauses.ByContent)} rule 2 d) requires to be valid)");
     }
 
-    /// <summary>⛔ ISO §2023:14.8.2.3.2 / §2023:14.8.2.2 FOR A BY REFERENCE ARGUMENT, ASKED OF THE ONE RELATION (kb/Work PB3101,
-    /// PB3127): <see cref="ArgumentConformance.CallArgumentViolation"/> — the copy a CALL located by name at run time
+    /// <summary>⛔ ISO §2023:14.8.2.3.2 / §2023:14.8.2.2 FOR A BY REFERENCE ARGUMENT, ASKED OF THE ONE RELATION:
+    /// <see cref="ArgumentConformance.CallArgumentViolation"/> — the copy a CALL located by name at run time
     /// asks (§2023:14.9.4.4 GR3d) — over the descriptions <see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions"/> builds
     /// for both sides, so the bind-time and the run-time lanes cannot answer one pair differently. Every activation
     /// this entry serves is one §2023:14.8.2.3.2 rule 2 governs: "a program for which there is a program-specifier in the
@@ -303,10 +303,10 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// superclass sender does not; rule 2: an ACTIVE-CLASS returning item sends the description the INVOCATION gives
     /// it (<see cref="WiseOwl.Cobol.Compiler.Oo.OoConformance.ReturningSender"/>, <paramref name="invokedWith"/>) — a CALL
     /// has no invocation, and a program's returning item cannot be ACTIVE-CLASS, so rule 1 is its whole rule.
-    /// This is NOT §2023:9.3.8.2.3's identity comparison, which CALL used to ask here and which refused every legal
+    /// This is NOT §2023:9.3.8.2.3's identity comparison, which would refuse every legal
     /// widening.</item>
     /// <item>Everything else — the run-time CALL lane's relation over the two descriptions
-    /// (<see cref="ReturningConformance.CallReturningViolation"/>; kb/Work PB3101): §2023:14.8.3.2 groups (no prefix
+    /// (<see cref="ReturningConformance.CallReturningViolation"/>): §2023:14.8.3.2 groups (no prefix
     /// latitude — "the same length"), §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH
     /// rules.</item>
     /// </list>
@@ -337,8 +337,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
     }
 
-    /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item (kb/Work
-    /// PB1116, PB1940): a strong group with no character image is delivered into its receiver's AREA
+    /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item:
+    /// a strong group with no character image is delivered into its receiver's AREA
     /// (<c>CobolArgAdapt.StoreReturnArea</c>), so the receiver must be storage that is a cell. Null when it is. Not asked
     /// by INVOKE, whose boundary carries the leaf vector.</summary>
     internal static string? ReturningCarrierResidue(DataItem activated, Place receiver, EditionInfo edition) =>
@@ -349,16 +349,16 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
 
     /// <summary>Why <paramref name="operand"/> cannot carry a group whose values ride managed slots across a program
     /// activation, or null when its storage is a cell: the boundary carries such a group only as a cell
-    /// AREA, and a character image would drop its references. The passing rules it names are the edition's own (kb/Work
-    /// PB6717); a strongly-typed group came with COBOL-2002, whose number stands at COBOL-85.</summary>
+    /// AREA, and a character image would drop its references. The passing rules it names are the edition's own;
+    /// a strongly-typed group came with COBOL-2002, whose number stands at COBOL-85.</summary>
     private static string? SlotCarrierResidue(Place? operand, EditionInfo edition) =>
         operand is { Item.Root.Class: { IsCellBacked: true } } ? null
         : "this activation boundary carries such a group only as a storage area of a cell, and the operand's storage is "
           + $"not one ({edition.CiteRuleFrom2002("§2002:14.1.3 GR8 / GR9", "§2023:14.2.3 GR8 / GR9", "§2014:14.2.3 GR8 / GR9")}; "
           + "INTERPROGRAM_DESIGN, area formals)";
 
-    /// <summary>⛔ THE ONE reading of a figurative ZERO argument into an elementary NUMERIC formal (kb/Work PB1617
-    /// for INVOKE, PB1634 for CALL). §2023:14.8.2.3.3 2) a): "If the formal parameter is numeric, the conformance rules
+    /// <summary>⛔ THE ONE reading of a figurative ZERO argument into an elementary NUMERIC formal, for CALL and INVOKE alike.
+    /// §2023:14.8.2.3.3 2) a): "If the formal parameter is numeric, the conformance rules
     /// are the same as for a COMPUTE statement with the argument as the sending operand", and a COMPUTE reads the
     /// figurative ZERO as the numeric value zero (§2023:8.8.1.1 names it among an arithmetic expression's operands;
     /// §2023:8.3.3.6.3 SR1a makes it the one figurative a numeric literal's position admits). So the argument IS the
@@ -387,7 +387,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <para>⛔ ONE PAIR STAYS WITH THE CLASS TABLE: two object references. §2023:14.8.2.3.3's SET paragraph over them is the
     /// §2023:14.9.39.3 table both phases ask (<see cref="ObjectReferenceSet"/>), but the compile-time pair reads the class facts
     /// AS A PAIR (<see cref="WiseOwl.Cobol.Compiler.Oo.ObjectReferenceFacts.SetOperands"/>: a formal of a parameterized class stands for
-    /// the actual most favourable to the pair, kb/Work PB2937), and an ACTIVE-CLASS formal's two alternatives are
+    /// the actual most favourable to the pair), and an ACTIVE-CLASS formal's two alternatives are
     /// conditions on how the method is INVOKED (<paramref name="invokedWith"/>), which no description carries — the same
     /// split <see cref="ReturningConformanceReason"/> makes.</para>
     /// Null when conformant, and when the argument is a shape no description names (its binder has already reported
@@ -416,7 +416,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// maps any <see cref="BoundComputedOperand"/> to NUMERIC — correct for a genuine arithmetic expression — so a
     /// bare identifier or index-name that reached the binder inside an expression node must be unwrapped first:
     /// a <see cref="BoundNumRef"/> is the identifier's own item, and a <see cref="BoundIndexRef"/> is class index
-    /// (§2023:8.5.2.1 Table 2's own row; kb/Work PB132).</para></summary>
+    /// (§2023:8.5.2.1 Table 2's own row).</para></summary>
     internal static CobolClass? ValueArgumentClass(BoundOperand op) => op switch
     {
         BoundComputedOperand { Expr: BoundNumRef { Place: { } place } } =>
@@ -477,7 +477,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     }
 
     /// <summary>The byte-boundary proof a bit data item passed BY REFERENCE owes — §2023:14.9.4.3 SR6/SR8 (CALL),
-    /// §2023:14.9.23.3 SR12 (INVOKE — kb/Work PB1137) and
+    /// §2023:14.9.23.3 SR12 (INVOKE) and
     /// §2023:8.4.3.2.3 SR14 (function), which state the SAME two requirements: the item is "aligned on a byte
     /// boundary", and its subscripting and reference-modification leftmost position consist of only numeric
     /// literals or all-literal arithmetic expressions without exponentiation. The referenced occurrence's start

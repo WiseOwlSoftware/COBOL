@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ WHAT THE GROUP PUBLISHES FOR PARAMETERIZED DEFINITIONS, AND WHERE EACH EXPANSION OF ONE LIVES (ISO §2023:9.3.12, §2023:9.3.13;
-/// DESIGN-external-repository §10.5; kb/Work PB2104). It runs once the group is bound — a class's record is its surface, which exists only
+/// DESIGN-external-repository §10.5). It runs once the group is bound — a class's record is its surface, which exists only
 /// then — and does three things in order: it states each skeleton the group writes (its source, formals, the identity every specifier of
 /// its own REPOSITORY paragraph stands for, and the <see cref="CompileState"/> it was compiled under); it computes each expansion's
 /// <see cref="ExpansionKey"/> from the records of everything the expansion names; and it places the expansion:
@@ -131,7 +131,7 @@ internal static class ExpansionPlacementPass
             string externalized = symbol is OoClassSymbol c0 ? c0.ExternalizedName : ((OoInterfaceSymbol)symbol).ExternalizedName;
             // The assemblies the classes it names live in (each resolution, then each actual), which its code is compiled against: the key
             // hashes a class's record, not its home, so an existing expansion serves this compilation only if it was made over these very
-            // homes (ISO §2023:9.3.12: the expansion is the class it would have been here; kb/Work PB4650).
+            // homes (ISO §2023:9.3.12: the expansion is the class it would have been here).
             var homes = new RecordList<string>([.. resolutionEntries.Concat(actualEntries).Select(entry =>
             {
                 var (c, i) = table.Names.ResolveSpecifier(entry);
@@ -195,7 +195,7 @@ internal static class ExpansionPlacementPass
             placements[symbol] = placement;
             // An imported expansion's text was compiled, and its warnings reported, by the compilation that made it; this one compiles
             // nothing of it and binds it only to type its callers, as it reads any class it imports (ISO §2023:9.3.12 "treated in all respects
-            // the same as if it were a class that is not a parameterized class"; DiagnosticRegion; kb/Work PB4483).
+            // the same as if it were a class that is not a parameterized class"; DiagnosticRegion).
             if (placement.Where is ExpansionWhere.Imported) edition.WithdrawWarningsOf(origin.Region);
             if (placement.Where is ExpansionWhere.OwnAssembly)
                 order.Add(new ExpansionToWrite(origin.Text, origin.Skeleton.State, placement,

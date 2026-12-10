@@ -27,7 +27,7 @@ public sealed record BoundInspectTally(
 /// BEFORE/AFTER delimiters (GR9). Source order = the GR8a shared-cycle order. <paramref name="ReplacementIsFigurative"/>
 /// marks a figurative literal-3, whose size "is equal to the size of literal-1 or the size of the data item
 /// referenced by identifier-3" (§2023:14.9.22.4 GR14) — a size the RUNTIME fills it to, because identifier-3's size is
-/// a run-time fact (a function-identifier, a dynamic-length item; kb/Work PB1126).</summary>
+/// a run-time fact (a function-identifier, a dynamic-length item).</summary>
 public sealed record BoundInspectReplace(
     InspectReplaceKind Kind, BoundOperand? Pattern, BoundOperand Replacement, BoundOperand? Before, BoundOperand? After,
     bool ReplacementIsFigurative = false);
@@ -35,8 +35,7 @@ public sealed record BoundInspectReplace(
 /// <summary>The CONVERTING phrase (ISO §2023:14.9.22.2 Format 4): the positional from→to character maps (GR20) and the
 /// single BEFORE/AFTER region. <paramref name="ToIsFigurative"/> marks a figurative literal-5 — which, unlike
 /// literal-1 through literal-4, MAY begin with the word ALL (SR3) — whose size "is equal to the size of literal-4
-/// or the size of the data item referenced by identifier-6" (GR22): the runtime repeats its value to that size
-/// (kb/Work PB1126 / PB1128).</summary>
+/// or the size of the data item referenced by identifier-6" (GR22): the runtime repeats its value to that size.</summary>
 public sealed record BoundInspectConvert(BoundOperand From, BoundOperand To, BoundOperand? Before, BoundOperand? After,
     bool ToIsFigurative = false);
 
@@ -45,9 +44,9 @@ public sealed record BoundInspectConvert(BoundOperand From, BoundOperand To, Bou
 /// over the same identifier-1 (GR19). <see cref="Backward"/> reverses the scan direction (2023-only, gated at
 /// bind time). <see cref="BeforeFromLeftmost"/> is the edition's BEFORE rule: below COBOL-2023 an operand's BEFORE
 /// delimiter is looked for from the leftmost position even when the operand has an AFTER phrase (§1985:VI.6.18.4
-/// GR8 b; <c>DialectBehavior.InspectBeforeFromFirstEligiblePosition</c>, kb/Work PB5120).
+/// GR8 b; <c>DialectBehavior.InspectBeforeFromFirstEligiblePosition</c>).
 /// <see cref="ReplacingTakesLengthAnew"/> is the COBOL-85 reading of an occurs-depending identifier-1 in a
-/// format 3 (<c>DialectBehavior.InspectFormat3LengthIdentifiedOnce</c>, kb/Work PB5119): the REPLACING half reads the length
+/// format 3 (<c>DialectBehavior.InspectFormat3LengthIdentifiedOnce</c>): the REPLACING half reads the length
 /// at its own start, after the TALLYING half's counters were stored; from 2002 the binder pins the length instead.
 /// <para>
 /// ⛔ <see cref="Target"/> IS AN OPERAND, NOT A <c>Place</c> — because identifier-1 admits a

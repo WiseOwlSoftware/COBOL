@@ -56,7 +56,7 @@ public static class CobolClass
     }
 
     /// <summary>ALPHABETIC under a CHARACTER CLASSIFICATION locale (ISO §2023:8.8.4.4.4 GR3 b1 — "consists only of characters
-    /// identified as alphabetic in locale category LC_CTYPE"; kb/Work PB64 T5): a Unicode LETTER per the locale's
+    /// identified as alphabetic in locale category LC_CTYPE"): a Unicode LETTER per the locale's
     /// culture — the POSIX <c>alpha</c> class. ⚠ As the rule reads, the locale case names letters ONLY: space is not
     /// <c>alpha</c> (b2, the coded-character-set case, lists space explicitly; b1 does not) — documented in
     /// CONFORMANCE.md §4 item 5. <paramref name="facts"/> null (no classification, or the coded character set's) is the
@@ -91,7 +91,7 @@ public static class CobolClass
     }
 
     /// <summary>The one membership rule of ALPHABETIC-UPPER and ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4
-    /// GR3 d1 and c1, the POSIX <c>upper</c> and <c>lower</c> classes; kb/Work PB2161): <paramref name="s"/> is non-empty and every
+    /// GR3 d1 and c1, the POSIX <c>upper</c> and <c>lower</c> classes): <paramref name="s"/> is non-empty and every
     /// character is a letter that is of the asked case, or one the locale's case mapping takes to something else in the
     /// other direction (the round-trip test: Turkish dotted/dotless I under <c>tr</c>).</summary>
     private static bool AreLettersOfCase(string? s, Globalization.LocaleFacts facts, bool upper)
@@ -110,8 +110,7 @@ public static class CobolClass
     }
 
     /// <summary>The runtime membership test of a class condition whose class is an ALPHABET-NAME (ISO §2023:8.8.4.4.4
-    /// GR3 a — "consists entirely of characters in the coded character set identified by alphabet-name-1"; kb/Work
-    /// PB109). The compile-time binder mapped the alphabet's phrase to the SET's membership rule (§2023:12.3.7.4 GR7
+    /// GR3 a — "consists entirely of characters in the coded character set identified by alphabet-name-1"). The compile-time binder maps the alphabet's phrase to the SET's membership rule (§2023:12.3.7.4 GR7
     /// Table 6 + the CodedCharacterSet determinations).</summary>
     [GeneratedCodeCallable]
     public enum CodedSetKind
@@ -192,9 +191,8 @@ public static class CobolClass
     /// <para>⛔ The over-punch set is <b>not written here</b> (kb/Work PB803): n)1.a closes with "Valid operational
     /// signs are defined in 13.18.52, SIGN clause", §2023:13.18.52.4 GR5b makes that set the IMPLEMENTOR's, and the
     /// owner made it a compile option — so the answer comes from <see cref="ZonedSign.IsSignCharacter"/> over the
-    /// program's <paramref name="encoding"/>, the same tables <c>CobolNum</c> encodes and decodes with. The
-    /// literal range pattern that used to stand here was a second copy of those tables and could only ever have
-    /// answered for one convention.</para></summary>
+    /// program's <paramref name="encoding"/>, the same tables <c>CobolNum</c> encodes and decodes with. A
+    /// literal range pattern would be a second copy of those tables and could only ever answer for one convention.</para></summary>
     /// <param name="encoding">The compiled program's over-punch convention (Annex A.1 items 177/178). Consulted
     /// only when <paramref name="signMode"/> is 1 — a SEPARATE sign has no latitude to consult.</param>
     public static bool IsNumericZoned(string? s, int signMode, bool leading, SignEncoding encoding)

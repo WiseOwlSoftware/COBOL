@@ -67,7 +67,7 @@ public sealed class CobolDecWideLiftTests
     [Fact]
     public void UnsignedLift_ZeroAndExactValuesAreUnrounded()
     {
-        // A zero keeps its declared scale, as the signed lift CobolDec.From does (kb/Work PB3538 review finding R5-1).
+        // A zero keeps its declared scale, as the signed lift CobolDec.From does.
         Assert.Equal(CobolDec.From(0, 3), CobolDec.FromUnsigned(0, 3, CobolRounding.Prohibited));
         Assert.Equal(new CobolDec(12345, -2), CobolDec.FromUnsigned(12345, 2, CobolRounding.Prohibited));
     }
@@ -87,7 +87,7 @@ public sealed class CobolDecWideLiftTests
     [Fact]
     public void ToUnscaled_AcceptsEveryValueTheCarrierHolds_NotOnlyThirtyEightDigits()
     {
-        // 39-digit values below 2^127 fit Int128; the old digit-count test (> 38) refused them all.
+        // 39-digit values below 2^127 fit Int128; a digit-count test (> 38) would refuse them all.
         CobolDec big = new(Int128.Parse("1701411834604692317316873037158841"), 5);   // 1.70141…E+38 < 2^127
         Assert.Equal(Int128.Parse("170141183460469231731687303715884100000"), big.ToUnscaledChecked(0, CobolRounding.Truncation));
         Assert.Equal(Int128.Parse("170141183460469231731687303715884100000"), big.ToUnscaledIntermediate(0, CobolRounding.Truncation));

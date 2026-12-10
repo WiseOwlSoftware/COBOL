@@ -162,7 +162,7 @@ public sealed class CobolBoolTests
     // converts no other character, so the implementor's choice is: '1' is boolean one, every other character zero.
 
     [Theory]
-    [InlineData("AB", 5, false, "00000")]      // the PB3666 repro: stored as "AB000" before the fix
+    [InlineData("AB", 5, false, "00000")]      // must not be stored as "AB000"
     [InlineData("B1", 5, false, "01000")]
     [InlineData("B1", 5, true, "00001")]       // JUSTIFIED: right aligned, zero fill on the left
     [InlineData("1A0B1", 5, false, "10001")]

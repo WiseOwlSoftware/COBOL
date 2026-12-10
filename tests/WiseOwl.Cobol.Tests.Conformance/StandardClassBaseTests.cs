@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1548 / PB1506 — the standard class BASE (ISO/IEC 1989:2023 §16). The end-to-end run over New and
+/// The standard class BASE (ISO/IEC 1989:2023 §16). The end-to-end run over New and
 /// FactoryObject through every receiver form (class-name, FACTORY OF reference, SELF in an inherited factory
 /// method, a reference described BASE, a universal reference) is the golden <c>2002/pb1548_standard_class_base</c>;
 /// the class-name refusal and the inline refusal are the negatives <c>pb1548-new-without-base</c> and
@@ -261,7 +261,7 @@ public sealed class StandardClassBaseTests
     /// subclass's override and answers the subclass's factory.
     /// <para>The receivers of the universal invocations are universal. A receiver described with the subclass does not
     /// match BASE's New (§2023:9.3.6 rule 6: its returning item is ACTIVE-CLASS in BASE, and §2023:14.9.39.3 SR12b.2) relates
-    /// the class containing it, BASE, to the receiver's class; kb/Work PB2463), which the next test pins.</para></summary>
+    /// the class containing it, BASE, to the receiver's class), which the next test pins.</para></summary>
     [Fact]
     public void FactoryObject_Override_AndUniversalNew_CreatesTheFactorysClass()
     {
@@ -322,7 +322,7 @@ public sealed class StandardClassBaseTests
     /// <summary>A universal New into a typed receiving item stops the run unit, never an unchecked cast: BASE's New
     /// returns an ACTIVE-CLASS reference whose containing class is BASE, which SR12 b) 2. does not relate to the
     /// receiver's class, so §2023:9.3.6 rule 6 finds no matching method and the search ends in EC-OO-METHOD (§2023:9.3.6
-    /// resolution step 6; kb/Work PB2463).</summary>
+    /// resolution step 6).</summary>
     [Fact]
     public void UniversalNew_IntoANonConformingTypedReceiver_StopsAtRunTime()
     {
@@ -368,7 +368,7 @@ public sealed class StandardClassBaseTests
         Assert.Contains("implements no method named 'new' that matches", detail);
     }
 
-    /// <summary>kb/Work PB5580 (the SUPER contract): the standard class BASE's New reached by SUPER where a class's derivation reaches an
+    /// <summary>The SUPER contract: the standard class BASE's New reached by SUPER where a class's derivation reaches an
     /// override of it first. SCBDC INHERITS FROM SCBDA SCBDB, both inheriting BASE, and SCBDA overrides New, so SCBDC's lineage is
     /// SCBDC SCBDA BASE SCBDB (§2002:9.3.5 GRL2.2). In SCBDC's MAKE, SCBDB OF SUPER "NEW" searches only SCBDB's methods
     /// (§2023:8.4.3.8.4 GR4) and selects BASE's New, which creates an object of the runtime factory's class (§2023:16.2.1.2 GR1) without

@@ -42,7 +42,7 @@ public sealed class FlagPopulationTests
     [Fact]
     public void EcProgram_EachQualifyingTurnIsFlaggedAtItsOwnLine()
     {
-        // PB1376: the warning carried no location, and two identical unlocated warnings collapsed into ONE.
+        // The warning carries a location: two identical unlocated warnings would collapse into ONE.
         string source = Src(
             "IDENTIFICATION DIVISION.", "PROGRAM-ID. TWOTURN.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
             "01 X PIC X(3) VALUE \"abc\".", "01 Y PIC X(3).", FlagB, "PROCEDURE DIVISION.",
@@ -59,7 +59,7 @@ public sealed class FlagPopulationTests
     [Fact]
     public void EcProgram_ATurnBeforeTheIdentificationDivision_BelongsToTheUnitThatFollowsIt()
     {
-        // PB1376: a TURN before IDENTIFICATION DIVISION is in no unit's span, so it was never flagged. §2023:7.3.25.4 GR6:
+        // A TURN before IDENTIFICATION DIVISION is in no unit's span, so it would never be flagged. §2023:7.3.25.4 GR6:
         // a TURN applies to the text that follows it — the element it governs is the one it is flagged for.
         string body = "IDENTIFICATION DIVISION.|PROGRAM-ID. TURNFIRST.|DATA DIVISION.|WORKING-STORAGE SECTION.|"
             + "01 X PIC X(3) VALUE \"abc\".|01 Y PIC X(3).|PROCEDURE DIVISION.|{STMT}|    DISPLAY Y.|    STOP RUN.";
@@ -77,8 +77,8 @@ public sealed class FlagPopulationTests
     public void EcProgram_ContainedProgramIsItsOwnSourceElement()
     {
         // §2023:3.164: the contained program is a source element of its own, so the container's TURN is not flagged for a
-        // call that only the containee makes — and the containee's TURN is. This also compiled to a crash (the pass
-        // read the Start token of the synthetic context a contained program is bound over) before PB1376.
+        // call that only the containee makes — and the containee's TURN is. It would also crash (the pass
+        // reading the Start token of the synthetic context a contained program is bound over).
         string source = Src(
             "IDENTIFICATION DIVISION.", "PROGRAM-ID. OUTERP.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
             "01 X PIC X(3) VALUE \"abc\".", FlagB, "PROCEDURE DIVISION.",
@@ -350,7 +350,7 @@ public sealed class FlagPopulationTests
     [InlineData("    EVALUATE FS|        WHEN = \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
     [InlineData("    EVALUATE TRUE|        WHEN FS-DUP CONTINUE|    END-EVALUATE.", "I-O-STATUS-07", 1)]
     [InlineData("    EVALUATE TRUE ALSO TRUE|        WHEN WS = \"00\" ALSO FS = \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
-    // kb/Work PB6679: an omitted subject is the one the condition binder inserted (§2023:8.8.4.12.4 GR1, the LAST stated subject;
+    // An omitted subject is the one the condition binder inserted (§2023:8.8.4.12.4 GR1, the LAST stated subject;
     // §2023:14.9.13.3 SR8, the selection subject), carried on past the partial-expression and not across a parenthesis.
     [InlineData("    EVALUATE FS|        WHEN = \"00\" OR \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
     [InlineData("    IF WS = \"00\" OR FS = \"01\" OR \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
@@ -361,7 +361,7 @@ public sealed class FlagPopulationTests
     [InlineData("    EVALUATE FS|        WHEN \"05\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]  // another status
     [InlineData("    EVALUATE FS|        WHEN \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-07", 0)]  // per-option gating
     [InlineData("    IF FS-EOF|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]                       // an 88 for '10'
-    // kb/Work PB3234: the literal's VALUE is decoded once (CobolLiteral.Decode), not its text with every quote deleted.
+    // The literal's VALUE is decoded once (CobolLiteral.Decode), not its text with every quote deleted.
     [InlineData("    IF FS = X\"3034\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]       // §2023:8.3.3.2.4 GR4: X"3034" is '04'
     [InlineData("    IF FS = X\"3034\"|        CONTINUE|    END-IF.", "I-O-STATUS-07", 0)]
     [InlineData("    IF FS = N\"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]         // a national '04'
@@ -474,7 +474,7 @@ public sealed class FlagPopulationTests
         Assert.True(AtLine(warnings[0], LineOf(source, "TERMINATE R")), warnings[0]);
     }
 
-    // ── kb/Work PB3288: a name is RESOLVED in the current unit's scope; the role (FILE STATUS item, LINAGE file, VARYING
+    // ── A name is RESOLVED in the current unit's scope; the role (FILE STATUS item, LINAGE file, VARYING
     //    report) is read off the resolved object. A same-named item of another program or another group is not it. ──
 
     private static string[] StatusUnit(string id, bool withFileStatus, bool directive) => [
@@ -619,8 +619,8 @@ public sealed class FlagPopulationTests
     public void ValueEditing_AHexadecimalLiteralIsScannedByItsValue()
     {
         // §2023:7.3.15.4 GR4 j: a VALUE literal "that does not contain any editing symbols" is flagged. X"3132" is the
-        // value "12" (flagged); X"312E" is "1." and carries an editing symbol (kb/Work PB3234: a hexadecimal literal
-        // was scanned as the text X312E, never as its value).
+        // value "12" (flagged); X"312E" is "1." and carries an editing symbol (a hexadecimal literal
+        // is scanned as its value, never as the text X312E).
         string source = ValueProgram("",
             "01 A PIC 99 BLANK WHEN ZERO VALUE X\"3132\".",
             "01 B PIC 99 BLANK WHEN ZERO VALUE X\"312E\".");

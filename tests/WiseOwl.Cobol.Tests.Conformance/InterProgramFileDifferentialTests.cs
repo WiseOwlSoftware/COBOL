@@ -314,7 +314,7 @@ public sealed class InterProgramFileDifferentialTests
 
     /// <summary>Without the sibling module the CALL still fails as a program that cannot be made available — the probe is a
     /// quiet miss, never a behavior change for genuinely absent programs. The caller is compiled at COBOL-85, so the message
-    /// cites the 1985 rule, §1985:X.5.2.4 GR3 (COBOL-85 names no exception condition; kb/Work PB6712, PB4950), where
+    /// cites the 1985 rule, §1985:X.5.2.4 GR3 (COBOL-85 names no exception condition), where
     /// COBOL-2023's is EC-PROGRAM-NOT-FOUND (§2023:14.9.4.4 GR3b).</summary>
     [Fact]
     public void Call_AbsentSiblingModule_StillNotFound()

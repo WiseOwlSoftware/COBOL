@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>One numeric store through the rules of the MOVE statement whose receiver can hold a sign apart from its value:
 /// the sending operand as the store takes it (<see cref="MoveStore.Sender"/>) and the elementary receiving item. Collected by
 /// <c>UsageCollectionPass</c> into <see cref="DataBindState.NumericStores"/> for <c>StorageFormPass</c>'s computed promotion
-/// (kb/Work PB5852; DESIGN-data-model §2.1.1). Equal by the IDENTITY of the two (<see cref="Identity"/>): one sender node and
+/// (DESIGN-data-model §2.1.1). Equal by the IDENTITY of the two (<see cref="Identity"/>): one sender node and
 /// one item are one store, whatever their structural equality says.</summary>
 public readonly record struct NumericStore(BoundOperand Sender, DataItem Receiver)
 {
@@ -29,7 +29,7 @@ public readonly record struct NumericStore(BoundOperand Sender, DataItem Receive
     }
 }
 
-/// <summary>⛔ THE 1985 AND 2002 SIGN OF A NUMERIC STORE, WRITTEN ONCE (kb/Work PB5852; DESIGN-data-model §2.1.1).
+/// <summary>⛔ THE 1985 AND 2002 SIGN OF A NUMERIC STORE, WRITTEN ONCE (DESIGN-data-model §2.1.1).
 /// §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
 /// operand is placed in the receiving item." The sign is the OPERAND's, so a sender whose digits all truncate away leaves a
 /// negative zero; from 2014 it is "the sign of the numeric value" (§2014:14.9.24.3 GR6d.2.a), and nothing here applies.
@@ -53,7 +53,7 @@ internal static class SendersSignStore
 
     /// <summary>Can the sending operand be negative? A literal written with a minus sign and a non-zero digit (a literal
     /// is its value, "the algebraic quantity represented by the characters" (§1985:IV.4.2.2.2.2 GR4), and zero has no sign to
-    /// place, so <c>-0</c> stores a positive zero as kb/Work PB2508 has it), a signed numeric
+    /// place, so <c>-0</c> stores a positive zero), a signed numeric
     /// item, a numeric-edited item whose mask holds a sign (its de-edited value "which may be signed", GR4b), and a numeric
     /// function-identifier's value. An unsigned sender generates "a positive sign" (GR4b1), and a
     /// figurative ZERO or an alphanumeric sender is unsigned.</summary>

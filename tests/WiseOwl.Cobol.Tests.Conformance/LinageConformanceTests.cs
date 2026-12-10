@@ -12,16 +12,16 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// LINAGE data-names ONLY at OPEN OUTPUT — a verified hole vs §2023:13.18.34.4 GR6b.2/GR6b3 (the SQ208M/SQ210M golden
 /// re-baselines) — so it cannot be the authority for this subsystem.
 ///
-/// <para>⛔ THE OBSERVABLE SURFACE IS TWO SURFACES, AND FOR YEARS THIS CLASS HAD ONLY ONE. Most tests here read
+/// <para>⛔ THE OBSERVABLE SURFACE IS TWO SURFACES. Most tests here read
 /// the LINAGE-COUNTER register and the END-OF-PAGE branches through stdout; that is blind to WHERE ON THE MEDIUM
-/// a record lands, and the class comment used to state the blindness as a property of the FEATURE — "the physical
-/// stream is counter-only (§2023:13.18.34.4 GR8 — pages are contiguous, no margin spacing)". It is not. §2023:13.18.34.4 GR1
+/// a record lands. Reading the blindness as a property of the FEATURE — "the physical
+/// stream is counter-only (§2023:13.18.34.4 GR8 — pages are contiguous, no margin spacing)" — is wrong. §2023:13.18.34.4 GR1
 /// makes the logical page the SUM of top margin + page body + bottom margin, GR4/GR5 name those margins as lines
 /// OF that page, and GR8's "no additional spacing" forbids spacing BEYOND the logical page rather than deleting
 /// the margins the page contains; §2023:14.9.51.4 GR25g then repositions an ADVANCING PAGE write to the next logical
-/// page instead of emitting a form feed. Under the counter-only reading GR4 and GR5 had no content at all, and
-/// `LINES AT TOP` / `LINES AT BOTTOM` changed no byte of the output for the whole life of the connector while
-/// every test here stayed green. The <c>Bytes_*</c> tests below close that hole: they assert the
+/// page instead of emitting a form feed. Under the counter-only reading GR4 and GR5 would have no content at all, and
+/// `LINES AT TOP` / `LINES AT BOTTOM` would change no byte of the output while
+/// every counter test stayed green. The <c>Bytes_*</c> tests below close that hole: they assert the
 /// BYTES of the produced file through <see cref="WiseOwlCobolCompiler.CompileRunAndReadFile"/>, and a counter-only
 /// implementation cannot pass one of them.</para>
 /// </summary>
@@ -38,7 +38,7 @@ public sealed class LinageConformanceTests
     }
 
     /// <summary><see cref="AssertSpec(string, string)"/> at an edition other than the helper's COBOL-85: a behaviour that
-    /// differs by edition is pinned once per edition it states (kb/Work PB5845, VCR row 7.84).</summary>
+    /// differs by edition is pinned once per edition it states (VCR row 7.84).</summary>
     private static void AssertSpec(string source, string expected, int edition)
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun(source);
@@ -82,7 +82,7 @@ public sealed class LinageConformanceTests
     /// is written with explicit <c>\r\n</c> for every LINE END (a margin line, a page-fill line, an ADVANCING
     /// line, a record's delimiter), which this helper maps to the bytes the file's SHAPE ends its lines with — the
     /// three-way mapping of docs/CONFORMANCE.md DOC-A.1-146 (c′): a LINE SEQUENTIAL file and a
-    /// file with a LINAGE clause end them with the HOST newline (DOC-A.1-114; kb/Work PB1540), and any other
+    /// file with a LINAGE clause end them with the HOST newline (DOC-A.1-114), and any other
     /// record sequential print stream — one written with an ADVANCING phrase — ends them with a line feed on
     /// every host. A lone <c>\r</c> (ADVANCING 0's overprint) and <c>\f</c> (ADVANCING PAGE) are controls, not
     /// line ends, and are asserted as written.</summary>
@@ -219,9 +219,8 @@ public sealed class LinageConformanceTests
     //    (GR26 a)) across the bottom margin and the next top margin.
     // W3: CCCC on page-2 body line 1 = physical 11.
     // The file ENDS at CCCC's own advance: GR25 e) presents the line and then advances, so that travel already
-    // terminated physical line 11 and CLOSE adds nothing (kb/Work PB864 — CLOSE used to write one more line
-    // terminator on any connector that had seen a print-control WRITE, a blank line the program never wrote;
-    // this expectation carried it, with a warning that it was not derived from the standard).
+    // terminated physical line 11 and CLOSE adds nothing: CLOSE writes no further line terminator after a
+    // print-control WRITE, since that would be a blank line the program never wrote.
     public void Bytes_OverflowWithBeforePhrase_PresentsThenRepositions()
         => AssertBytes(BytesProgram("LNGBY6", "lngby6.prt", "", "LINAGE IS 2 LINES LINES AT TOP 3 LINES AT BOTTOM 2", """
                 MOVE "AAAA" TO P-REC.
@@ -234,8 +233,7 @@ public sealed class LinageConformanceTests
             "\r\n\r\n\r\nAAAA\r\nBBBB\r\n\r\n\r\n\r\n\r\n\r\nCCCC\r\n");
 
     [Fact]
-    // kb/Work PB864, on a print file with NO LINAGE clause — the plain print stream, where the one-flag defect
-    // was not tied to a logical page at all. §2023:14.9.51.4 GR25e: "If the BEFORE phrase is used, the line is
+    // The same rule on a print file with NO LINAGE clause — the plain print stream, which has no logical page. §2023:14.9.51.4 GR25e: "If the BEFORE phrase is used, the line is
     // presented before the representation of the printed page is advanced", so each record is followed by its
     // own advance and the last advance ends the file. No trailing blank line.
     public void Bytes_BeforeAdvancing_LastLineEndedByItsOwnAdvance_CloseAddsNothing()
@@ -260,15 +258,14 @@ public sealed class LinageConformanceTests
             """), "lngby8.prt",
             "AAAA\r\n\r\nBBBB\r\n");
 
-    // ── kb/Work PB964: a WRITE with no ADVANCING phrase after an AFTER-placed record ─────────────────────────
+    // ── a WRITE with no ADVANCING phrase after an AFTER-placed record ─────────────────────────
     // §2023:14.9.51.4 GR25: "If the ADVANCING phrase is not used, automatic advancing shall be provided by the
     // implementor to act as if the user has specified AFTER ADVANCING 1 LINE", and GR25 f): "the line is
     // presented after the representation of the printed page is advanced". An AFTER write leaves its record on
     // an unterminated line; the plain WRITE's one advance ends that line and the record lands on the next one.
-    // Before PB964 the print arm presented first (a BEFORE placement) and the line sequential arm never advanced,
-    // so both welded the two records onto one physical line — invisible to a same-width COBOL read-back, which
-    // is why these pin BYTES. One case per write arm: print stream, LINAGE page, line sequential, line sequential
-    // with LINAGE, and PAGE (a form feed, GR25 h)) as the AFTER write. Since PB1027 the plain WRITE takes the
+    // A BEFORE placement or no advance at all would weld the two records onto one physical line — invisible to a
+    // same-width COBOL read-back, which is why these pin BYTES. One case per write arm: print stream, LINAGE page, line sequential, line sequential
+    // with LINAGE, and PAGE (a form feed, GR25 h)) as the AFTER write. The plain WRITE takes the
     // explicit AFTER path in EVERY state of the device, not only after an AFTER write, and
     // PlainWriteEqualsAfterOneDriftTests holds the two spellings byte-equal over every placement mix.
 
@@ -308,15 +305,15 @@ public sealed class LinageConformanceTests
     // device stands on (GR25 e): "the line is presented before the representation of the printed page is
     // advanced"), i.e. at the SAME vertical position, so BBBB OVERPRINTS AAAA from column 1: the same bare
     // carriage return as GR25 c)'s zero advance (docs/CONFORMANCE.md "ADVANCING 0", owner decision kb/Work R54;
-    // kb/Work PB1840 - GnuCOBOL appends instead, which only the implementor's latitude would allow and GR25 does
+    // GnuCOBOL appends instead, which only the implementor's latitude would allow and GR25 does
     // not leave); AFTER ADVANCING 0 LINES is the OVERPRINT of GR25 c) ("no repositioning of the representation
     // of the printed page is performed") the same way, so BBBB returns to the start of AAAA's line; a BEFORE write
     // followed by an AFTER write is two advances, so one blank line.
-    // ⛔ AND THE LAST WRITE, WITH NO ADVANCING PHRASE, IS AN EXPLICIT AFTER ADVANCING 1 LINE (kb/Work PB1027;
-    // GR25: "automatic advancing shall be provided by the implementor to act as if the user has specified AFTER
+    // ⛔ AND THE LAST WRITE, WITH NO ADVANCING PHRASE, IS AN EXPLICIT AFTER ADVANCING 1 LINE
+    // (GR25: "automatic advancing shall be provided by the implementor to act as if the user has specified AFTER
     // ADVANCING 1 LINE"): after a BEFORE write, whose own advance already ended the line, it advances AGAIN, so
-    // CCCC follows a blank line exactly as LNGBYG's explicit AFTER does. (Before PB1027 it took BEFORE's
-    // placement whenever no line was open, which left no blank line here.)
+    // CCCC follows a blank line exactly as LNGBYG's explicit AFTER does. (Taking BEFORE's
+    // placement whenever no line was open would leave no blank line here.)
     [InlineData("LNGBYF", "lngbyf.prt", "AFTER ADVANCING 1 LINE", "BEFORE ADVANCING 1 LINE", "\r\nAAAA\rBBBB\r\n\r\nCCCC\r\n")]
     [InlineData("LNGBYG", "lngbyg.prt", "BEFORE ADVANCING 1 LINE", "AFTER ADVANCING 1 LINE", "AAAA\r\n\r\nBBBB\r\nCCCC\r\n")]
     [InlineData("LNGBYH", "lngbyh.prt", "BEFORE ADVANCING 1 LINE", "", "AAAA\r\n\r\nBBBB\r\nCCCC\r\n")]
@@ -333,13 +330,13 @@ public sealed class LinageConformanceTests
 
     [Fact]
     // ⛔ THE SECOND ARM OF THE WRITE DISPATCH — a LINE SEQUENTIAL LINAGE file gets the SAME logical page. This is
-    // the arm kb/Work PB523 found unfixed while its record-sequential twin was fixed: a plain WRITE there emitted
-    // the record and a bare newline, so the margins never reached a line sequential medium. §2023:14.9.51.4 GR25 makes
+    // a plain WRITE there that emitted only the record and a bare newline would never carry the margins to a
+    // line sequential medium. §2023:14.9.51.4 GR25 makes
     // an omitted ADVANCING phrase a one-line advance and §2023:13.18.34.4 GR7c 3 adds one to the counter, so that
     // newline IS the device travelling one line on the logical page.
     // FD: LINAGE IS 2 LINES LINES AT TOP 3 LINES AT BOTTOM 2 (page 1 = physical 1-7, page 2 starts at 8).
     // A plain WRITE is an AFTER ADVANCING 1 LINE (§2023:14.9.51.4 GR25: "automatic advancing shall be provided by the
-    // implementor to act as if the user has specified AFTER ADVANCING 1 LINE"; kb/Work PB1027), so the file is
+    // implementor to act as if the user has specified AFTER ADVANCING 1 LINE"), so the file is
     // BYTE FOR BYTE the one Bytes_TopAndBottomMarginsAreLinesOfTheLogicalPage derives for the same FD with the
     // phrase spelled out: AAAA lands on page-1 body line 2 = physical 5 (GR25 f): the counter was 1 at OPEN,
     // §2023:13.18.34.4 GR7d, and the advance makes it 2, GR7 c) 3), BBBB's advance would reach body line 3, past the
@@ -441,7 +438,7 @@ public sealed class LinageConformanceTests
             """), "EOP AT 004\nAFTER=004");
 
     [Fact]   // ⚖ THE ADJUDICATED BOUNDARY — docs/CONFORMANCE.md §4 "DETERMINATION — the §2023:14.9.51.4 GR26 a)/b)
-             // boundary at LINAGE-COUNTER = page size" (kb/Work PB686). GR26a as PRINTED fires at counter ≥ page
+             // boundary at LINAGE-COUNTER = page size". GR26a as PRINTED fires at counter ≥ page
              // size and GR26b is clamped to counter < page size; at counter == page size neither can hold with
              // §2023:13.18.34.4 GR2 (all page-size lines may be written), GR3 (the footing area is [footing start, page
              // size] INCLUSIVE) or GR26's lead sentence. So a write landing exactly ON the page size is a FOOTING
@@ -685,14 +682,14 @@ public sealed class LinageConformanceTests
                 STOP RUN.
             """), 85);
         Assert.False(ok);
-        // Compiled at 85, so the 1985 rule: §1985:VII.4.7.3 SR7, the same sentence as §2023's SR18 (kb/Work PB4950).
+        // Compiled at 85, so the 1985 rule: §1985:VII.4.7.3 SR7, the same sentence as §2023's SR18.
         EditionHarness.AssertHasDiagnostic(diags, "§1985:VII.4.7.3 SR7");
     }
 
     [Fact]   // SR18 names the END-OF-PAGE phrase (GR27 b)'s imperative-statement-1); SR19 and GR28 name the NOT
              // END-OF-PAGE phrase separately, so a NOT-only phrase beside ADVANCING PAGE is legal — and its
              // imperative does not run, because ADVANCING PAGE is a page overflow (§2023:13.18.34.4 GR7c) 1's implicit
-             // increment → §2023:14.9.51.4 GR26a; kb/Work PB578). A plain write after it is the live control.
+             // increment → §2023:14.9.51.4 GR26a). A plain write after it is the live control.
     public void Sr18_AdvancingPageWithNotEopOnly_IsLegalAndTheEndOfPageConditionOccurs()
         => AssertSpec(Program("LINAGE IS 5 LINES", "", """
                 WRITE P-REC AFTER ADVANCING PAGE
@@ -787,7 +784,7 @@ public sealed class LinageConformanceTests
         EditionHarness.AssertHasDiagnostic(diags, "§1985:IV.4.3.8.1 SRL2.8");
     }
 
-    // ── GR6 b)'s VALUE RULES and what a violation does (kb/Work PB525 + PB526) ────────────────────────────
+    // ── GR6 b)'s VALUE RULES and what a violation does ────────────────────────────
     //
     // §2023:13.18.34.4 GR6b 1 "The page size shall be greater than zero." and GR6 b) 2 "The footing start shall be
     // greater than zero and not greater than the page size.", then: "If the value does not conform to these two
@@ -838,8 +835,8 @@ public sealed class LinageConformanceTests
 
     [Fact]   // GR6 b) 1 at the OPEN: the page size is read "at the completion of an OPEN statement with the
              // OUTPUT phrase" (GR6 b) 1), so a zero there is a violation of the OPEN — status '90', counter 0 —
-             // and NOT a process kill. Before kb/Work PB526 this exact program died with an unhandled
-             // System.InvalidOperationException out of the LINAGE page evaluation (now LinageControl.EvaluateLinage).
+             // and NOT a process kill: an unhandled
+             // System.InvalidOperationException out of the LINAGE page evaluation (LinageControl.EvaluateLinage) would be wrong.
     public void Gr6b1_PageSizeZeroAtOpenOutput_IsTheLinageStatus_AndExecutionContinues()
         => AssertSpec(ViolationProgram("LINAGE IS WS-SZ LINES", "01 WS-SZ PIC 9(3) VALUE 0.", """
                 OPEN OUTPUT LPF.
@@ -850,7 +847,7 @@ public sealed class LinageConformanceTests
                 STOP RUN.
             """), "USE FS=90\nOPEN FS=90 LC=000\nCLOSE FS=00", 2023);
 
-    [Fact]   // The COBOL-85 arm of the same OPEN (kb/Work PB5845, DialectBehavior.LinageViolatingOpenLeavesFileOpen): the
+    [Fact]   // The COBOL-85 arm of the same OPEN (DialectBehavior.LinageViolatingOpenLeavesFileOpen): the
              // '90' is an unsuccessful statement (§1985:VII.1.3.5 GR5), so no open mode results (§1985:VII.4.3.4 GR1) and the
              // CLOSE is §1985:VII.1.3.5 GRL2.4 b)'s '42', its USE procedure running. LINAGE-COUNTER of a file that is not
              // open has no value in 1985, so it is not read.
@@ -863,13 +860,13 @@ public sealed class LinageConformanceTests
                 STOP RUN.
             """), "USE FS=90\nOPEN FS=90\nUSE FS=42\nCLOSE FS=42");
 
-    [Fact]   // ⛔ THE DISCRIMINATING PAIR for kb/Work PB525 — the SAME page size, the SAME write, the only
+    [Fact]   // ⛔ THE DISCRIMINATING PAIR — the SAME page size, the SAME write, the only
              // difference being whether the FOOTING PHRASE IS WRITTEN. With the phrase present and its data item
              // holding 0, GR6 b) 2's value rule applies and 0 does not conform. With the phrase absent, GR1's
              // "If the FOOTING phrase is not specified, no end-of-page condition independent of the page
              // overflow condition exists" is the rule and the write is ordinary. A model that encodes "absent"
-             // as the value 0 cannot tell these two programs apart, which is exactly the defect: the first one
-             // used to print NO-EOP / LC=005 like the second.
+             // as the value 0 cannot tell these two programs apart, which is exactly the failure: the first one
+             // would print NO-EOP / LC=005 like the second.
     public void Gr6b2_FootingPhraseHoldingZero_IsAViolation_NotAnAbsentPhrase()
         => AssertSpec(ViolationProgram("LINAGE IS 5 LINES WITH FOOTING AT WS-FT", "01 WS-FT PIC 99 VALUE 0.", """
                 OPEN OUTPUT LPF.

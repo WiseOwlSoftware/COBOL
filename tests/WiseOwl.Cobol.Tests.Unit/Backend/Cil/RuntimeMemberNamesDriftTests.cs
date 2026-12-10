@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ A GENERATED CATALOGUE NAME NEVER MOVES (kb/Work PB6850 R1-2). A lowering names a runtime or base-library member by its
+/// ⛔ A GENERATED CATALOGUE NAME NEVER MOVES. A lowering names a runtime or base-library member by its
 /// <c>RuntimeMembers.&lt;Container&gt;.&lt;Name&gt;</c> property, so a generator change, or a new overload, that gave an existing
 /// name to another member would bind the wrong member and still compile. <c>runtime-member-names.txt</c> pins every entry,
 /// one line each: the property (<c>Container.Name</c>, <c>Types.Name</c> for a type), a TAB, its canonical signature text.

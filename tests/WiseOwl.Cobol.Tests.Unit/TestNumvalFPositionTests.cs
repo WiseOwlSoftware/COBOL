@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class TestNumvalFPositionTests
 {
     [Theory]
-    // r1b with no significand digit scanned — the broke-on position, NOT length+1 (the PB121 misdispatch).
+    // r1b with no significand digit scanned — the broke-on position, NOT length+1.
     [InlineData("ABC", 1)]
     [InlineData("$1.5", 1)]
     [InlineData("--1", 2)]      // the second sign is the character in error (one leading sign in the format)
@@ -32,8 +32,8 @@ public sealed class TestNumvalFPositionTests
     [InlineData(" +.", 4)]
     [InlineData("1E", 3)]       // dangling E — incomplete, length+1
     [InlineData("1E+", 4)]      // E-sign with no digit — incomplete, length+1
-    // kb/Work PB4096 — r1b after `E{+|-}`: a character that is not a digit or a space IS in error (§2023:15.69.3 AR1:
-    // n is 1..4 digits); only text that ENDS there is r1c. The exponent arm returned LENGTH+1 for all of these.
+    // r1b after `E{+|-}`: a character that is not a digit or a space IS in error (§2023:15.69.3 AR1:
+    // n is 1..4 digits); only text that ENDS there is r1c. The exponent arm answers the broke-on position, not LENGTH+1, for all of these.
     [InlineData("12.34E+AB", 8)]
     [InlineData("1E++2", 4)]
     [InlineData("1E-X", 4)]
@@ -43,11 +43,11 @@ public sealed class TestNumvalFPositionTests
     // r1b after digits — unchanged behavior, guarded here.
     [InlineData("1.5X", 4)]
     [InlineData("1E2", 3)]      // §2023:15.69.3: the sign is REQUIRED once E is written
-    [InlineData("1.5E2", 5)]    // kb/Work PB3952: GnuCOBOL reads this as 150; the standard refuses it, and NUMVAL-F rides this same scan
+    [InlineData("1.5E2", 5)]    // GnuCOBOL reads this as 150; the standard refuses it, and NUMVAL-F rides this same scan
     [InlineData("1.5e2", 5)]    // the same with a lowercase e
     [InlineData("0 1E+2", 3)]   // r1b.1 — the spec's own embedded-space example
     [InlineData("1 2E+3", 3)]   // the same, one position along
-    // ⛔ THE EXPONENT-SPACE DETERMINATION (kb/Work PB256; docs/CONFORMANCE.md §3). §2023:15.69.3 AR1's figure draws n
+    // ⛔ THE EXPONENT-SPACE DETERMINATION (docs/CONFORMANCE.md §3). §2023:15.69.3 AR1's figure draws n
     // as ONE contiguous 1..4-digit run with [space-string] only before and after it, and §2023:15.95.4 RV1b 1 is
     // unqualified as to WHICH digit run ("a string of numeric characters") where sub-notes 2/3/4 all say "of
     // the significand" — so an interior space ends n and the next non-space is the first character in error.
@@ -81,7 +81,7 @@ public sealed class TestNumvalFPositionTests
         Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, digitCap: 34, capacityExponent: 6144));
 
     [Theory]
-    // r1b.6 under 2014 standard arithmetic (capacityExponent 999, kb/Work PB5719): the item reaches 10**1000 - 10**968
+    // r1b.6 under 2014 standard arithmetic (capacityExponent 999): the item reaches 10**1000 - 10**968
     // (§2014:8.8.1.3.1.1). "15E+999" msd exp 1000 → the exponent's first digit at 5; "1.5E+999" msd exp 999 conforms.
     [InlineData("1.5E+999", 0)]
     [InlineData("15E+999", 5)]

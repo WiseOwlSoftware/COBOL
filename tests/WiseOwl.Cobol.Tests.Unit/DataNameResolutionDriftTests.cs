@@ -9,10 +9,10 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB978 — the DATA DIVISION resolvers bound the FIRST candidate of an ambiguous reference: the
+/// <summary>The DATA DIVISION resolvers bound the FIRST candidate of an ambiguous reference: the
 /// report binder's CONTROL / SOURCE / SUM lookup, the OCCURS DEPENDING ON fallback, the file-control key and ASSIGN
 /// USING operands and the RENAMES operands each read <c>[0]</c> (or <c>FirstOrDefault()</c>) off a candidate list, so
-/// source ISO §2023:8.4.2.2.3 SR1 refuses compiled clean and ran on whichever item was declared first. The fix is a TYPE:
+/// source ISO §2023:8.4.2.2.3 SR1 refuses would compile clean and run on whichever item is declared first. The rule is a TYPE:
 /// <see cref="NameCandidates{T}"/> can be counted, narrowed and read only when it holds exactly one item, and the
 /// first-declared member is granted by the ONE ambiguity verdict alone, under <c>--permissive</c>. These tests keep
 /// both halves true.</summary>
@@ -89,7 +89,7 @@ public sealed class DataNameResolutionDriftTests
         }
     }
 
-    /// <summary>The raw-list scan's failure branch, fired once on the exact pre-PB978 ODO fallback.</summary>
+    /// <summary>The raw-list scan's failure branch, fires on the raw-list ODO fallback shape.</summary>
     [Fact]
     public void TheRawListScan_ActuallyFails_OnThePb978OdoFallback()
     {

@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// receiver holds its storage image (an image-stored leaf, an identity-coded window, a numeric item viewed as its bytes) is
 /// <c>PlaceRenderer.HoldsNumericImage</c>, the store of a native carrier into a place is <c>PlaceRenderer.WriteCarrier</c>, the
 /// same answer for an item rather than a place is <c>NumericRenderer.StorageFormOf</c>, and the float-or-fixed encoder choice
-/// is <c>NumericRenderer.ImageOfCarrier</c>. Fourteen verb-emitter sites used to ask the question themselves with four different
-/// predicates (StoreAsImage alone, with a REDEFINES view, with the numeric-image place) and two encoder spellings, so a storage
-/// form added to one predicate silently missed the others. No file of the C# emitters (WiseOwl.Cobol.Lowering) but those two owners may decide an encode on the
+/// is <c>NumericRenderer.ImageOfCarrier</c>. A verb-emitter site must not ask the question itself with its own
+/// predicate (StoreAsImage alone, with a REDEFINES view, with the numeric-image place) or encoder spelling, so a storage
+/// form added to one predicate silently misses the others. No file of the C# emitters (WiseOwl.Cobol.Lowering) but those two owners may decide an encode on the
 /// image-stored flag.</summary>
 [Trait("Sweep", "tree")]
 public sealed class NumericCarrierStoreDriftTests

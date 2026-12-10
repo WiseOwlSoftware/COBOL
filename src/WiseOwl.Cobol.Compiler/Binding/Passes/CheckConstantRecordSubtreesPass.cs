@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// What a CONSTANT RECORD's SUBTREE may not contain: §2023:13.16.3 SR13 (the excluded clauses),
 /// §2023:13.18.40.3 SR32 (no format 2 PICTURE) and §2023:13.18.38.3 SR19 / SR23 / SR33 (the OCCURS formats). Every one is a rule
 /// about an item's POSITION — "any data item subordinate to" a CONSTANT RECORD — so it is a property of the COMPOSED
-/// entry, and the pass walks <see cref="DataBinder.CompositionForest"/> after <c>ExpandTypes</c>. The screens used to run at
+/// entry, and the pass walks <see cref="DataBinder.CompositionForest"/> after <c>ExpandTypes</c>. The screens do not run at
 /// entry-attach time (<c>BindEntries</c>), which sees only the entries the programmer WROTE: an item a
-/// <c>TYPE</c> or <c>SAME AS</c> reference brings into the record was never asked, so
-/// <c>01 T TYPEDEF. 05 X PIC 9 BLANK WHEN ZERO. 01 C CONSTANT RECORD. 05 Y TYPE T.</c> compiled clean
+/// <c>TYPE</c> or <c>SAME AS</c> reference brings into the record would never be asked, so
+/// <c>01 T TYPEDEF. 05 X PIC 9 BLANK WHEN ZERO. 01 C CONSTANT RECORD. 05 Y TYPE T.</c> would compile clean
 /// (the two-arm dispatch, feedback_two_arm_dispatch). The same-ENTRY half of SR13 stays in <c>BindEntry</c>, where the
 /// written clause set exists.
 /// </para>

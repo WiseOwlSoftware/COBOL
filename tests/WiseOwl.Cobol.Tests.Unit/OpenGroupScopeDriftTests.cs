@@ -21,13 +21,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// phrase as specified in the OPEN statement". The open mode in that list is unarguably per group, so the
 /// phrases beside it are too.
 ///
-/// <para>⛔ WHAT THIS GATE EXISTS TO CATCH, AND WHY A CONFORMANCE GOLDEN CANNOT. The defect was a SCALAR
-/// standing in for a per-group value: <c>BoundOpen</c> carried <c>SharingOverride</c> and <c>Retry</c> as
-/// statement properties, so one group's phrase governed every file — and the next phrase added to the format
-/// (the NO REWIND phrase, kb/Work PB317; the per-file-name syntax rules, kb/Work PB318) would have been added
-/// the same way, because that was the shape on offer. <c>conformance:cases/14.9.27-OPEN/pb316_open_group_scope</c> proves the
-/// SHARING phrase is scoped correctly TODAY (its RETRY parts stopped discriminating once every OPEN was arbitrated,
-/// kb/Work PB675: <see cref="EachOpenEntry_CarriesOnlyItsOwnGroupsPhrases"/> is the RETRY phrase's witness); only
+/// <para>⛔ WHAT THIS GATE EXISTS TO CATCH, AND WHY A CONFORMANCE GOLDEN CANNOT. The failure to guard against is a SCALAR
+/// standing in for a per-group value: a <c>BoundOpen</c> carrying <c>SharingOverride</c> and <c>Retry</c> as
+/// statement properties would let one group's phrase govern every file — and the next phrase added to the format
+/// (the NO REWIND phrase; the per-file-name syntax rules) would be added
+/// the same way, because that would be the shape on offer. <c>conformance:cases/14.9.27-OPEN/pb316_open_group_scope</c> proves the
+/// SHARING phrase is scoped correctly (its RETRY parts do not discriminate once every OPEN is arbitrated:
+/// <see cref="EachOpenEntry_CarriesOnlyItsOwnGroupsPhrases"/> is the RETRY phrase's witness); only
 /// a check on the SHAPE makes the next phrase automatic.
 /// The rule enforced here is exact: the statement node carries nothing but its file list, and every per-group
 /// value lives on <see cref="BoundOpenFile"/>.</para>
@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>⛔ <see cref="ThePredicate_ActuallyFails_OnAStatementScopedPhrase"/> is not a formality
 /// (<c>feedback_green_gates_arent_evidence</c>): this gate will spend its life green, and a green gate that
 /// never looked at anything is indistinguishable from one that works. It drives the same pure function over a
-/// fabricated node shaped like the pre-PB316 <c>BoundOpen</c>, and over one shaped like today's, so the failure
+/// fabricated node shaped like a <c>BoundOpen</c> with statement-scoped phrases, and over one shaped like today's, so the failure
 /// proves discrimination rather than blanket rejection.</para>
 /// </summary>
 public sealed class OpenGroupScopeDriftTests
@@ -45,7 +45,7 @@ public sealed class OpenGroupScopeDriftTests
     /// §2023:14.9.27.2 forbids.</summary>
     private static string[] StatementScopedMembers(Type statement, string groupListProperty) =>
         [.. statement.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            // The BoundStatement base's own members (OperandEvaluation, kb/Work PB1432) belong to every node, not
+            // The BoundStatement base's own members (OperandEvaluation) belong to every node, not
             // to this statement's phrase set.
             .Where(p => p.DeclaringType != typeof(BoundStatement))
             .Where(p => p.Name != groupListProperty)
@@ -161,12 +161,12 @@ public sealed class OpenGroupScopeDriftTests
         }
     }
 
-    /// <summary>⛔ THE WITNESS PB316's GOLDEN CANNOT BE FOR THE RETRY PHRASE. Once every OPEN is
-    /// arbitrated against Table 19 a RETRY phrase leaking from one group into its sibling no longer
-    /// moves any printed I-O status — the leaked phrase only routes the sibling through the phrase-bearing runtime
+    /// <summary>⛔ THE OPEN-GROUP-SCOPE GOLDEN CANNOT WITNESS THE RETRY PHRASE. Once every OPEN is
+    /// arbitrated against Table 19 a RETRY phrase leaking from one group into its sibling does not
+    /// move any printed I-O status — the leaked phrase only routes the sibling through the phrase-bearing runtime
     /// entry, whose posture equals the one an unregistered connector already arbitrates under — so
     /// <c>conformance:cases/14.9.27-OPEN/pb316_open_group_scope</c> parts (1) and (2) are green whether or not the
-    /// phrase leaks. The defect PB316 fixed lives in the BOUND TREE, so it is asserted there: each entry of the
+    /// phrase leaks. The defect to catch lives in the BOUND TREE, so it is asserted there: each entry of the
     /// statement carries the retry-phrase and sharing-phrase of the group that wrote it (§2023:14.9.27.4 GR20: "These
     /// separate OPEN statements would each have the same open mode specification, the sharing-phrase,
     /// retry-phrase, and REWIND phrase as specified in the OPEN statement"). A leak runs forward (a group inherits
@@ -201,7 +201,7 @@ public sealed class OpenGroupScopeDriftTests
 
     // ── the discrimination proof ─────────────────────────────────────────────────────────────────────
 
-    /// <summary>The pre-PB316 shape: the phrases hoisted onto the statement, where one group's SHARING governed
+    /// <summary>The statement-scoped shape: the phrases hoisted onto the statement, where one group's SHARING governed
     /// every file in it.</summary>
     private sealed record HoistedOpen(IReadOnlyList<BoundOpenFile> Files)
     {

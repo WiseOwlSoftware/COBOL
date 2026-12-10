@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The implementor system-name table (<see cref="ImplementorNames"/> — ISO §2023:12.3.7.3 SR8, Annex A.1 items
-/// 189/190/191; kb/Work PB862) held against the three things that could drift from it, and the SPECIAL-NAMES entry
+/// 189/190/191) held against the three things that could drift from it, and the SPECIAL-NAMES entry
 /// shape held from both sides.
 /// <para>The table is the ONE place the names live; the documentation (docs/CONFORMANCE.md §7) and the COBOL2241
 /// catalog text restate them for a reader and so CAN drift — these tests make a new row that is not documented, or a
@@ -140,7 +140,7 @@ public sealed class ImplementorNamesDriftTests
     [InlineData("           CSP IS NOSP.", "           DISPLAY \"X\" UPON NOSP.", "COBOL0817")]
     [InlineData("           CONSOLE IS CON.", "           SET CON TO ON.", "COBOL1757")]
     [InlineData("           CSP IS NOSP.", "           SET NOSP TO ON.", "COBOL1757")]
-    // kb/Work PB454 — an Option-2 switch entry (status phrases, no mnemonic) declares no name SET can take; the
+    // An Option-2 switch entry (status phrases, no mnemonic) declares no name SET can take; the
     // switch-NAME is an implementor-name (§2023:8.3.2.3.11), never mnemonic-name-1 (§2023:14.9.39.3 SR5).
     [InlineData("           SWITCH-1 ON STATUS IS SW-ON.", "           SET SWITCH-1 TO ON.", "COBOL1757")]
     public void MnemonicUse_IsKeyedOnTheNamesKind(string special, string procedure, string code)
@@ -152,8 +152,8 @@ public sealed class ImplementorNamesDriftTests
 
     /// <summary>⛔ ONE WALK FOR MNEMONICS. Every SPECIAL-NAMES mnemonic-name — a switch's for SET as
     /// much as a device's or a feature's — is answered by <c>Procedure.MnemonicRegistry</c>, whose value is the
-    /// <see cref="ImplementorName"/> row. <c>DataBinder</c> used to keep a second, switch-only mnemonic map built by
-    /// a second walk of the same entries, and that walk is where an Option-2 entry entered the switch-NAME itself as
+    /// <see cref="ImplementorName"/> row. <c>DataBinder</c> keeps no second, switch-only mnemonic map built by
+    /// a second walk of the same entries: that walk is where an Option-2 entry would enter the switch-NAME itself as
     /// a mnemonic. This fails the moment a mnemonic-keyed member reappears on the data binder.</summary>
     [Fact]
     public void DataBinder_KeepsNoSecondMnemonicMap()
@@ -171,9 +171,7 @@ public sealed class ImplementorNamesDriftTests
     }
 
     /// <summary>The CLASS clause's FOR phrase at its PRINTED position (§2023:12.3.7.2, folio 290 — between class-name-1
-    /// and IS), with and without the optional FOR, is accepted; the old postfix position is not (COBOL2315, kb/Work
-    /// PB977). A NATIONAL class's literals are national literals (§2023:12.3.7.3 SR17 c3 — kb/Work PB976 made the phrase
-    /// load-bearing, and this row used to write alphanumeric ones).</summary>
+    /// and IS), with and without the optional FOR, is accepted; the old postfix position is not (COBOL2315). A NATIONAL class's literals are national literals (§2023:12.3.7.3 SR17 c3), so this row writes national ones.</summary>
     [Theory]
     [InlineData("           CLASS HEX FOR ALPHANUMERIC IS \"0\" THRU \"9\" \"A\" THRU \"F\".", true)]
     [InlineData("           CLASS HEX NATIONAL IS N\"0\" THRU N\"9\".", true)]

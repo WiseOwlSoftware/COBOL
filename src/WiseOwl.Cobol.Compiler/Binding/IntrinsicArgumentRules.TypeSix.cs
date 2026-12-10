@@ -8,11 +8,11 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ THE TYPE 6 CLASSIFIER: "is this arithmetic expression always an integer", answered PROVEN, REFUTED or UNDECIDED by a
-/// polynomial normal form (kb/Work PB5886, PB5891, PB5889; docs/INTRINSICS_DESIGN.md, the type-6 intake, which states the design this
+/// polynomial normal form (docs/INTRINSICS_DESIGN.md, the type-6 intake, which states the design this
 /// file builds).</summary>
 internal static partial class IntrinsicArgumentRules
 {
-    /// <summary>⛔ THE ONE ANSWER TO "IS THIS ARITHMETIC EXPRESSION ALWAYS AN INTEGER" (kb/Work PB5886 round 2, R2-1; PB5891):
+    /// <summary>⛔ THE ONE ANSWER TO "IS THIS ARITHMETIC EXPRESSION ALWAYS AN INTEGER" :
     /// <c>IntrinsicResultType.IsIntegerArgument</c> reads it for the type tables of the functions whose type depends on their arguments, so
     /// <c>FUNCTION MAX (N * (N + 1) / 2)</c> is an integer function as <c>N * (N + 1) / 2</c> is an integer argument (§2023:15.3 AR6;
     /// §1989:A.2.2 AR4). Only a PROVEN expression is one; an undecided one is a numeric argument there.</summary>
@@ -27,8 +27,7 @@ internal static partial class IntrinsicArgumentRules
         op is BoundComputedOperand { Expr: not BoundIntrinsicCall } computed
         && ClassifyTypeSix(computed.Expr, arithmetic).Outcome is TypeSixOutcome.Undecided;
 
-    /// <summary>⛔ THE TYPE 6 SCREEN OF AN ARITHMETIC-EXPRESSION ARGUMENT HAS THREE OUTCOMES (kb/Work PB5889, the controller's ruling of
-    /// 2026-11-21): PROVEN (accept), REFUTED (refuse, naming a value of the operands at which the expression is not an integer) and
+    /// <summary>⛔ THE TYPE 6 SCREEN OF AN ARITHMETIC-EXPRESSION ARGUMENT HAS THREE OUTCOMES: PROVEN (accept), REFUTED (refuse, naming a value of the operands at which the expression is not an integer) and
     /// UNDECIDED (accept, and check the value at run time). A refusal needs a counterexample; the absence of a proof is never one.
     /// <para>§2023:15.3 AR6: "An arithmetic expression that will always result in an integer value or an integer data item shall be
     /// specified"; §1989:A.2.2 AR4: "An arithmetic expression which will always result in an integer value must be specified" (both
@@ -65,7 +64,7 @@ internal static partial class IntrinsicArgumentRules
     private static TypeSixVerdict Classify(BoundExpr expr, ArithmeticMode arithmetic)
     {
         // ARITHMETIC IS STANDARD-BINARY is declined at bind (COBOL0806, ArithmeticModes): no expression is evaluated under it, so nothing
-        // more is said of an argument; asking its intermediate precision crashed the compiler (kb/Work PB5891 review R4-2).
+        // more is said of an argument; asking its intermediate precision would crash the compiler.
         if (arithmetic is ArithmeticMode.StandardBinary) return new(TypeSixOutcome.Proven, null);
         var proof = new TypeSixContext(arithmetic);
         if (Build(expr, proof) is { } proved && proved.FirstRealAtom(proof.IsReal) is null && proved.FractionDigits(out _) == 0)
@@ -243,7 +242,7 @@ internal static partial class IntrinsicArgumentRules
         public readonly bool DecimalEngine = ArithmeticModes.IsDecimalEngine(arithmetic);
 
         /// <summary>The lanes the code generator may evaluate <paramref name="e"/> on: <see cref="NumericLanes.LaneOf"/>, the one function
-        /// of the bound node the renderer asserts its carrier against (kb/Work PB5891 review R3-1), for an argument (no receiver).</summary>
+        /// of the bound node the renderer asserts its carrier against, for an argument (no receiver).</summary>
         public IReadOnlySet<NumericLane> LanesOf(BoundExpr e) => NumericLanes.LaneOf(e, LaneContext.Argument(arithmetic)).Lanes;
 
         public bool IsReal(int atom) => !Atoms[atom].Integer;
@@ -274,7 +273,7 @@ internal static partial class IntrinsicArgumentRules
     private static Polynomial? Build(BoundExpr e, TypeSixContext ctx)
     {
         // A LITERAL-ONLY SUBTREE is a constant at its exact fold, trusted as the computed value only when the arithmetic stores every
-        // quotient in it exactly (kb/Work PB4758: `1 / 3 * 3` folds to 1 and the arithmetic stores 0.9999).
+        // quotient in it exactly (`1 / 3 * 3` folds to 1 and the arithmetic stores 0.9999).
         if (ExactValue(e) is { } constant)
             return QuotientsAreExact(e) ? Polynomial.Constant(constant) : null;
         switch (e)
@@ -309,13 +308,13 @@ internal static partial class IntrinsicArgumentRules
                 if (Build(pw.Base, ctx) is not { } b) return null;
                 return b.Power((int)n.Numerator) is { } power ? Intermediate(e, power, quotient: false, ctx) : Unexpanded(e, ctx);
             }
-            // ⛔ THE ONE RULE OF ANY OTHER INTEGER POWER (kb/Work PB5886 round 2): an integer-valued base to an exponent that cannot be
+            // ⛔ THE ONE RULE OF ANY OTHER INTEGER POWER: an integer-valued base to an exponent that cannot be
             // negative, or the literal 1 to an integer exponent, is an integer atom (`N ** U`, `1 ** M`); any other power is not shown.
             case BoundPower pw:
             {
                 if (Build(pw.Base, ctx) is not { } b || !IsIntegerValued(b, ctx)) return null;
                 bool exponentIntegral = Build(pw.Exp, ctx) is { } xv && IsIntegerValued(xv, ctx);
-                // ⛔ THE POWER'S LANE IS THE NODE'S (kb/Work PB5891 review R3-1): NumericLanes.LaneOf of the power node, the function the
+                // ⛔ THE POWER'S LANE IS THE NODE'S: NumericLanes.LaneOf of the power node, the function the
                 // renderer asserts its carrier against. A power the renderer may evaluate as a binary64 approximation (an exponent integer
                 // by its polynomial but not by its carrier, `N ** (U / 2 * 2)`, or a wide one, `1 ** (X * X)`) is no integer atom.
                 bool approximate = ctx.LanesOf(e).Any(NumericLanes.IsBinary64);
@@ -324,7 +323,7 @@ internal static partial class IntrinsicArgumentRules
                     : null;
             }
             // A FIXED-POINT ITEM of scale s is 10^(−s) × x, x an integer atom below 10^digits; a FLOATING-POINT item is a real atom (its
-            // declared value set holds non-integers, §2023:14.6.8.3, kb/Work PB248) and puts its operation on the binary64 lane.
+            // declared value set holds non-integers, §2023:14.6.8.3) and puts its operation on the binary64 lane.
             case BoundNumRef { Place.DescribedItem: { IsGroup: false, Pic: { Category: PicCategory.Numeric } p } } item:
                 return p.IsFloat
                     ? Polynomial.OfAtom(ctx.AtomOf(item, integer: false, digits: null, scale: 0), ExactRational.One)
@@ -347,7 +346,7 @@ internal static partial class IntrinsicArgumentRules
             // An operand already refused where it was bound: its site reported the rule it breaks, and nothing more is said of it.
             case BoundExprError:
                 return Polynomial.Zero;
-            // ⛔ THE DEFAULT IS NOT SHOWN (review R4-1): a BoundNumRef that is no numeric item, a BoundNumLiteral the fold cannot read, a
+            // ⛔ THE DEFAULT IS NOT SHOWN: a BoundNumRef that is no numeric item, a BoundNumLiteral the fold cannot read, a
             // register that is no counter register, and any node kind added later.
             case BoundNumRef or BoundNumLiteral or BoundLinageCounterRef or BoundReportCounterRef:
             default:
@@ -355,8 +354,7 @@ internal static partial class IntrinsicArgumentRules
         }
     }
 
-    /// <summary>⛔ EXACTNESS FIRST, ON THE LANE THE CODE GENERATOR EVALUATES IT ON (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 4;
-    /// kb/Work PB5886 rounds 3 to 5; PB5891 review R1-3): the intermediate <paramref name="e"/>, whose exact value is
+    /// <summary>⛔ EXACTNESS FIRST, ON THE LANE THE CODE GENERATOR EVALUATES IT ON (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 4): the intermediate <paramref name="e"/>, whose exact value is
     /// <paramref name="value"/>, as <paramref name="lane"/> (<see cref="NumericLanes.Combine"/>, the rule <c>NumericRenderer.CombineCore</c>
     /// dispatches on) computes it. (a) A real monomial is not shown exact. (b) A quotient's value keeps within the
     /// <see cref="Tables.ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
@@ -364,7 +362,7 @@ internal static partial class IntrinsicArgumentRules
     /// engine; natively, an operation beside a floating-point literal, a numeric function's value or another SDIDI value) a value with
     /// fraction digits fits the lane's significant digits (<see cref="NumericLanes.SignificantDigits"/>), and an integer that does not
     /// is rounded to an integer. An integer the arithmetic rounds is a fresh integer atom from here up: its value is SOME integer, no
-    /// longer the polynomial. The integer-valued test runs only where (b), (c) or (d) reads it (review R1-2), once per polynomial.</summary>
+    /// longer the polynomial. The integer-valued test runs only where (b), (c) or (d) reads it, once per polynomial.</summary>
     private static Polynomial? Intermediate(BoundExpr e, Polynomial value, bool quotient, TypeSixContext ctx)
     {
         if (value.FirstRealAtom(ctx.IsReal) is not null) return null;
@@ -403,7 +401,7 @@ internal static partial class IntrinsicArgumentRules
     private static bool IsIntegerValued(Polynomial value, TypeSixContext ctx) =>
         value.FirstRealAtom(ctx.IsReal) is null && value.FractionDigits(out _) == 0;
 
-    /// <summary>⛔ ARE TWO TERMS ONE PURE TERM (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 1; kb/Work PB5891)? Compared as bound
+    /// <summary>⛔ ARE TWO TERMS ONE PURE TERM (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 1)? Compared as bound
     /// trees: the same item reference (<see cref="SamePlace"/>), the same function whose value its arguments fix
     /// (<see cref="IntrinsicSig.ValueSource"/>) over the same arguments, the same operation over the same operands. A kind that carries
     /// activations, an operand already refused and any kind added later are never one term with another: two atoms where there is one
@@ -436,7 +434,7 @@ internal static partial class IntrinsicArgumentRules
         _ => false,
     };
 
-    /// <summary>⛔ TWO PLACES THAT ARE ONE STORAGE REFERENCE (kb/Work PB5891 review R1-1): the same item reached by access paths whose
+    /// <summary>⛔ TWO PLACES THAT ARE ONE STORAGE REFERENCE: the same item reached by access paths whose
     /// segments are the same, compared STRUCTURALLY, subscripts and reference modification included (a subscript's data item is
     /// itself a place, read at the same time), so <c>T (I)</c> and <c>T (I)</c> are one place and <c>T (I)</c> and <c>T (J)</c>, or
     /// <c>T (1)</c> and <c>T (2)</c>, two. A list inside a record compares by instance, which is new at every bind, so every list is

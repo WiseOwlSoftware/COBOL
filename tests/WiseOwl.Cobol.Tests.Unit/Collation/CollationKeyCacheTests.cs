@@ -10,14 +10,14 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The collation key cache (Runtime/Collation/Cache/, kb/Work PB106): a cached key IS the collator's key (same
+/// The collation key cache (Runtime/Collation/Cache/): a cached key IS the collator's key (same
 /// object on a hit, equal order always); the counters count; LRU keeps the recently used and evicts the rest,
 /// size-based (FIFO) evicts the oldest; a disabled cache is a pass-through; over-long texts are built but not stored;
 /// concurrent callers get one key per text and the maximum is a real bound once they stop; the
 /// per-collator instances stay apart; and the consumers that compare the same values many times — SORT/MERGE key
 /// columns and the LOCALE key sequence — go through it and order exactly as the streaming comparison does.
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: mutates WISEOWL_COBOL_COLLATION_CACHE (restored in a finally) and
+[Collection("process-globals")]   // mutates WISEOWL_COBOL_COLLATION_CACHE (restored in a finally) and
                                   // identity-asserts the engine's shared key caches (LocaleCollationResolver.GetKey /
                                   // CollationKeyCache.Shared), which the locale tests' ClearCache flushes —
                                   // one collection for every process-global mutator/asserter.
@@ -183,7 +183,7 @@ public sealed class CollationKeyCacheTests
     [InlineData("+5", null, "WISEOWL_COBOL_COLLATION_CACHE='+5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
     [InlineData("99999999999", null, "WISEOWL_COBOL_COLLATION_CACHE='99999999999' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
     [InlineData(null, " lurr ", "WISEOWL_COBOL_COLLATION_CACHE_EVICTION='lurr' is not lru or fifo; unset it to keep the default (lru)")]
-    // kb/Work PB6429: "size" was a second spelling of fifo kept for the misnamed SizeBased value; it is no longer read.
+    // "size" was a second spelling of fifo kept for the misnamed SizeBased value; it is not read.
     [InlineData(null, "size", "WISEOWL_COBOL_COLLATION_CACHE_EVICTION='size' is not lru or fifo; unset it to keep the default (lru)")]
     public void Config_Parse_RefusesAnUnreadableValue_NamingTheVariable(string? size, string? eviction, string message)
     {
@@ -214,7 +214,7 @@ public sealed class CollationKeyCacheTests
     [Fact]
     public void TheMaximum_IsABound_OnceTheCallersStop_HoweverTheyRaced()
     {
-        // kb/Work PB377. MaxEntries is a QUIESCENCE bound: while callers are inserting the count rides above it
+        // MaxEntries is a QUIESCENCE bound: while callers are inserting the count rides above it
         // (an insert has to push it over before anything evicts, and a batch counts its removals once at the end),
         // but when the last caller has returned the cache must be back within it.
         //

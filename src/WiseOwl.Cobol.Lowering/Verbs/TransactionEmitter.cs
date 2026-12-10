@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
-/// ⛔ THE COMPILER HALF OF COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half";
-/// kb/Work PB3338): the element's APPLY COMMIT clause as members of its program class, its activation, the COMMIT and
+/// ⛔ THE COMPILER HALF OF COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half"):
+/// the element's APPLY COMMIT clause as members of its program class, its activation, the COMMIT and
 /// ROLLBACK statements, and the end of an instance that retires the clause. The run unit's half is
 /// <c>WiseOwl.Cobol.Runtime.IO.TransactionControl</c>, reached through <c>CobolFile</c>.
 /// <para><b>The data items' image.</b> Each item the clause saves (<see cref="ApplyCommitModel.Items"/>) has one string
@@ -74,7 +74,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     }
 
     /// <summary>The end of the instance's storage (a CANCEL, or an INITIAL program's return): the clause is retired —
-    /// its items are no longer restored and the next COMMIT or ROLLBACK deactivates it (§2023:14.9.7.4 GR3, §2023:14.9.36.4
+    /// its items are not restored and the next COMMIT or ROLLBACK deactivates it (§2023:14.9.7.4 GR3, §2023:14.9.36.4
     /// GR4-GR6). Emitted inside <c>EndStorage</c>.</summary>
     public void EmitRetire(CodeWriter w)
     {
@@ -98,7 +98,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     /// element's format 1 USE procedures apply to another element's refused file as they do to any input-output
     /// statement's file, with or without checking (§2023:14.9.49.4 GR4, GR6 a)-e)): the file-name tier when the element names
     /// the file (a containing element's GLOBAL file) and the open-mode tier by the file's open mode
-    /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>, kb/Work PB3554).</summary>
+    /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>).</summary>
     public void EmitStatement(BoundCommitRollback n)
     {
         var w = ctx.Writer;
@@ -121,7 +121,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             // raised in THIS element when a directive naming no file enabled it here, or one naming the file when this
             // element can name it (§2023:7.3.25.4 GR6/GR8 scope a FILE phrase to the files it names), and this element's format 1
             // declaratives are selected by the status with or
-            // without it (SequentialIoEmitter.EmitForeignFileIoCheck, PB3554); when none qualified, DOC-A.1-103 decides.
+            // without it (SequentialIoEmitter.EmitForeignFileIoCheck); when none qualified, DOC-A.1-103 decides.
             // Item 8's ROLLBACK is the check's (SequentialIoEmitter.Item8Applies), before that termination.
             void Foreign(FileModel? named)
             {

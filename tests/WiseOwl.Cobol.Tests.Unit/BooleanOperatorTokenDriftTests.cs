@@ -126,7 +126,7 @@ public sealed class BooleanOperatorTokenDriftTests
             + "\nAsk BooleanOperatorTokens.IsInfix / IsPrefix / IsShift / IsOperator instead.");
     }
 
-    /// <summary>The scan's failure branch, fired once: the pre-PB1412 binder discriminator must be reported.</summary>
+    /// <summary>The scan's failure branch: the retired binder discriminator must be reported.</summary>
     [Fact]
     public void TheScan_ActuallyFails_OnThePb1412Discriminator()
     {

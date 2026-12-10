@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE CANONICAL TEXT OF AN EMIT TREE (kb/Work PB6838, PB6848; DESIGN-emit-tree.md §6): one line per node, scalar or list item, indented by depth, every node's state read
-/// from the generated <see cref="EmitShape"/> (so a property added to a node appears here by existing). It is the text the tree hash is taken of (the PB2116 oracle's
-/// <c>TreeHash</c>, W1-10), and what the hidden <c>--emit-tree</c> option writes. It is deterministic: no machine path (documents are named relative to the document
+/// from the generated <see cref="EmitShape"/> (so a property added to a node appears here by existing). It is the text the tree hash is taken of (the oracle's
+/// <c>TreeHash</c>), and what the hidden <c>--emit-tree</c> option writes. It is deterministic: no machine path (documents are named relative to the document
 /// root), no culture (numbers print invariant), no reference identity.
 /// <para>Types and the references that identify a member (<see cref="EmitValue"/>) print on ONE line, the types by <see cref="EmitTypeText"/> and the rest by the same shape
 /// walk, inline; a node (<see cref="EmitNode"/>) prints a block of its own.</para>

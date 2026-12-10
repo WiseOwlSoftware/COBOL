@@ -14,8 +14,7 @@ namespace WiseOwl.Cobol.Listing;
 /// <para>The DESTINATION, <see cref="OutputBase"/> with <see cref="Formats"/>, is one choice with one rule over the pair
 /// (<see cref="FormatsProblem"/>), so the two are set together: by the constructor or by <see cref="WithDestination"/>, never by
 /// an <c>init</c> of either alone. An accessor of one could only judge the pair against the OTHER's value before the change, so a
-/// <c>with</c> expression that changed both was refused or accepted by the order its two assignments were written (listing step 2
-/// review lead R2-1).</para>
+/// <c>with</c> expression that changed both was refused or accepted by the order its two assignments were written.</para>
 /// </summary>
 /// <param name="OutputBase">Where the listing goes: <c>BASE</c> plus each format's extension (<see cref="ListingOutput.Extension"/>);
 /// null for the output assembly's path without its extension; <see cref="StandardOutput"/> for no file (the caller prints the
@@ -129,7 +128,7 @@ public sealed record ListingRequest(string? OutputBase = null, int PageLength = 
 
 /// <summary>
 /// ⛔ THE ONE SPELLING OF THE COMPILATION INSTANT in a listing (DESIGN-listing.md section 5): ISO 8601 local time with its
-/// offset, <c>2026-11-17 14:03:22 -05:00</c>. The page heading and the DATE-COMPILED replacement both use it, so they cannot
+/// offset, <c>yyyy-MM-dd HH:mm:ss zzz</c>. The page heading and the DATE-COMPILED replacement both use it, so they cannot
 /// disagree; WHEN-COMPILED keeps its own 21-character form of the same instant.
 /// </summary>
 public static class ListingTimestamp

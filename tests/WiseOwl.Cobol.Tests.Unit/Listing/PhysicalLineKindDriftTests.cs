@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
 /// The recorded kind of each physical line (<see cref="ReferenceFormatMap.KindAt"/>, DESIGN-listing.md section 4.4.1) and the
-/// ONE reader of a fixed-form line's columns (<see cref="FixedFormLine"/>, kb/Work PB1966) cannot drift: for a corpus of
+/// ONE reader of a fixed-form line's columns (<see cref="FixedFormLine"/>) cannot drift: for a corpus of
 /// fixed-form lines, the kind the conversion recorded equals the classification <see cref="FixedFormLine.Indicator"/> gives
 /// (§2023:6.3.3: "The indicator area identifies the type of a source line"; §1985:IV.7.2.4: the slant and the asterisk are
 /// both comment lines, the slant ejecting a page in the listing). And the map from the front end's kind to the model's is

@@ -8,12 +8,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY HOST OF THE REGION LOCKS KEEPS ONE CONTRACT, AND THE LOCK-FILE HOST IS HELD TO IT ON EVERY MACHINE (kb/Work
-/// PB2936). ISO §2023:9.1.16: <i>"While locked by a given file connector, a record is not accessible to another file
+/// ⛔ EVERY HOST OF THE REGION LOCKS KEEPS ONE CONTRACT, AND THE LOCK-FILE HOST IS HELD TO IT ON EVERY MACHINE. ISO §2023:9.1.16: <i>"While locked by a given file connector, a record is not accessible to another file
 /// connector in the same or a different run unit"</i>, and §2023:9.1.13.8 GR1 answers I-O status 51 for it. The record locks
 /// and the store mutex of a shared RELATIVE or INDEXED file are bytes of the map in <see cref="HostRegionLocks"/>, held
-/// through a <see cref="RegionLocks"/> endpoint; before PB2936 they had no expression on macOS, so two run units sharing
-/// a keyed file under <c>SHARING WITH ALL OTHER</c> there both read '00' for a record one held and lost each other's
+/// through a <see cref="RegionLocks"/> endpoint; a host without one would leave two run units sharing
+/// a keyed file under <c>SHARING WITH ALL OTHER</c> both reading '00' for a record one held and losing each other's
 /// updates, silently.
 /// <para>The contract: an exclusive hold refuses every other holder and a shared one refuses an exclusive one; the
 /// asker's question "does anyone ELSE hold it" is answered for another endpoint's holds; a released or disposed hold is
@@ -141,7 +140,7 @@ public sealed class RegionLocksDriftTests
         Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte2, exclusive: false, wait: false));   // a disposed endpoint holds nothing more
     }
 
-    /// <summary>One release gives back a byte held twice, while another copy of the handle lives (kb/Work PB3549: the hold
+    /// <summary>One release gives back a byte held twice, while another copy of the handle lives (the hold
     /// map that the disposal unlocks is the one a release edits; a Windows lock taken twice through one handle would
     /// otherwise stand after its release).</summary>
     [Theory]
@@ -246,7 +245,7 @@ public sealed class RegionLocksDriftTests
     /// publication made it again after that CLOSE (a directory at the name), and both are answered as success, as .NET
     /// answers them on Windows; only a FILE at the name keeps the failure, and so does any other errno. The race itself
     /// lies between two calls inside .NET that no test can hold apart, so the decision is asked directly, of the four
-    /// states the name can be in when .NET throws (branch review R3-1: the directory-again arm used to throw, and
+    /// states the name can be in when .NET throws (the directory-again arm must not throw, and
     /// <see cref="TwoWaitingHoldsBothGetTheByteInTurn"/> cannot reach it).</summary>
     [Theory]
     [InlineData("nothing", 17, true)]
@@ -266,8 +265,8 @@ public sealed class RegionLocksDriftTests
         finally { ScratchDirectory.Remove(parent); }
     }
 
-    /// <summary>⛔ A PUBLICATION THAT LOSES THE SAME RACE AGAIN WAITS FOR IT TO END INSTEAD OF RETRYING AT ONCE (kb/Work
-    /// PB3314). On Linux a lock directory in the middle of its <c>rmdir</c> answers <c>stat</c> and an empty listing while
+    /// <summary>⛔ A PUBLICATION THAT LOSES THE SAME RACE AGAIN WAITS FOR IT TO END INSTEAD OF RETRYING AT ONCE .
+    /// On Linux a lock directory in the middle of its <c>rmdir</c> answers <c>stat</c> and an empty listing while
     /// every creation inside it is <c>ENOENT</c>, for as long as a preempted remover is off the CPU (measured up to 17 ms
     /// with 8 processes beside 24 CPU burners); eight immediate tries all fell inside that window and a waiting hold
     /// answered <see cref="RegionLockResult.Unavailable"/> once in about 500,000 rounds. The schedule is asked directly,
@@ -455,8 +454,8 @@ public sealed class RegionLocksDriftTests
         Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte1, exclusive: true, wait: true));
     }
 
-    /// <summary>⛔ A HOLD WHOSE EVERY PUBLICATION TRY LOST ITS RACE STILL SEES THE HOLDERS ALREADY THERE (kb/Work PB3632, the region
-    /// twin of the column host's PB3632 witness): a null from <c>Publish</c> covered both "this host takes no lock" and
+    /// <summary>⛔ A HOLD WHOSE EVERY PUBLICATION TRY LOST ITS RACE STILL SEES THE HOLDERS ALREADY THERE (the region
+    /// twin of the column host's witness): a null from <c>Publish</c> covered both "this host takes no lock" and
     /// "every try collided", and the hold answered <see cref="RegionLockResult.Unavailable"/> for both, which a caller reads
     /// as a host with no such lock, so a record lock another run unit holds (§2023:9.1.16) was taken as if free. With a conflicting
     /// holder standing, the non-waiting hold is <see cref="RegionLockResult.Held"/> (a conflict); the waiting hold waits for it
@@ -511,8 +510,7 @@ public sealed class RegionLocksDriftTests
         }
     }
 
-    /// <summary>⛔ A WAITING HOLD WHOSE HOLDER LET GO DURING THE LOST ROUND IS GRANTED, NOT UNAVAILABLE (review R1-1 of kb/Work
-    /// PB3632): the holder's removal of the last lock file is what loses the publication races, so the holder is gone by the
+    /// <summary>⛔ A WAITING HOLD WHOSE HOLDER LET GO DURING THE LOST ROUND IS GRANTED, NOT UNAVAILABLE : the holder's removal of the last lock file is what loses the publication races, so the holder is gone by the
     /// time the hold looks. Driven in ONE thread, in the order that interleaving has: the first attempt of the first round
     /// is the instant the holder lets go (<c>RaceInjector</c> releases it there), every try of that round is lost, and the
     /// look after the round finds nothing in the way. A waiting hold publishes once more and is <see cref="RegionLockResult.Ok"/>;
@@ -549,14 +547,14 @@ public sealed class RegionLocksDriftTests
         }
     }
 
-    /// <summary>⛔ THE EXTRA ROUND IS GRANTED TO EVERY LOST ROUND, NOT ONCE PER WAITING HOLD (kb/Work PB3676, the long-wait twin of
+    /// <summary>⛔ THE EXTRA ROUND IS GRANTED TO EVERY LOST ROUND, NOT ONCE PER WAITING HOLD (the long-wait twin of
     /// the test above): a lost round beside a holder that has since left earns one more round, and a round that SAW a live
     /// holder is progress, so the lost round after the wait for it earns another. Driven in ONE thread in the order of a long
     /// wait: round 1 is lost as the first holder lets go (the look finds nothing in the way: the extra round); round 2 is lost
     /// as a second holder takes the byte (the look finds it: the hold waits); the second holder lets go as the wait pauses
     /// (<see cref="SidecarRegionLocks.BackoffObserver"/>); round 3 is lost with nothing in the way again and the hold takes the
-    /// extra round it was owed, and publishes in round 4. Before the fix the one extra round was spent in round 1 and the hold
-    /// answered <see cref="RegionLockResult.Unavailable"/> at round 3: the interleaving the extra round exists to absorb.</summary>
+    /// extra round it was owed, and publishes in round 4. A single extra round per hold would be spent in round 1 and the hold
+    /// would answer <see cref="RegionLockResult.Unavailable"/> at round 3: the interleaving the extra round exists to absorb.</summary>
     [Fact]
     public void AWaitingHoldThatSawALiveHolderBetweenTwoLostRounds_IsOwedAnotherRound()
     {
@@ -744,7 +742,7 @@ public sealed class RegionLocksDriftTests
     /// no name a publisher or tester enters is ever deleted in place and the next hold finds it free: a waiting hold
     /// answered <see cref="RegionLockResult.Unavailable"/> instead of waiting (measured 11 of 3,000 two-endpoint rounds
     /// under CPU load, each at <c>HostFile.OpenLockHolder</c>), and the store mutex it stood for was not taken (the
-    /// PB2936 lost-update shape). The race cannot be made to happen on demand, so the witness reads the ORDER the host
+    /// lost-update shape). The race cannot be made to happen on demand, so the witness reads the ORDER the host
     /// reports (<see cref="DirectoryNameWatch"/>): the lock directory's name went by a rename, never by a deletion.</summary>
     [Fact]
     public void TheLastHoldersCloseRenamesTheLockDirectoryAwayRatherThanDeletingItInPlace()

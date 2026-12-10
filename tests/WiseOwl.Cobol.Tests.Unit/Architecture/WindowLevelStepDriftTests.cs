@@ -77,7 +77,7 @@ public sealed class WindowLevelStepDriftTests
     private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal);
 
     /// <summary>Structure: a Tier-B window is composed through <c>WindowScope.ViewOf</c> — by the resolver's walk and by the group
-    /// cursor every group walker takes, CORRESPONDING included (kb/Work PB6327: its private <c>CorrAccess</c> re-anchored a view
+    /// cursor every group walker takes, CORRESPONDING included (a private copy such as <c>CorrAccess</c> would re-anchor a view
     /// group's members with its own copy of the class-offset and component-ordinal law). A verb binder that composes a window
     /// itself is a second reading of the layout.</summary>
     [Fact]

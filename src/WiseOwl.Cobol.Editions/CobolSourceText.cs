@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Editions;
 /// indicator, which outside a literal begins a comment line or an inline comment (<see cref="CommentIndicatorAt"/>,
 /// <see cref="InlineCommentAt"/>).</item>
 /// </list>
-/// <para>Before PB2621 this was written five times in three types, three of which each called itself THE ONE, and the
-/// copies had begun to differ (only one refused a prefix letter glued to a preceding word). <c>LiteralScanDriftTests</c>
+/// <para>This is written once: several types that each called themselves THE ONE would hold copies that
+/// differ (only one refusing a prefix letter glued to a preceding word). <c>LiteralScanDriftTests</c>
 /// fails the build when a text stage spells the comment indicator, the quotation-symbol pair or a doubled-quotation
 /// test outside this class.</para>
 /// <para>Every member reads a SPAN and looks no further than its end: a caller that carries a literal across a line end

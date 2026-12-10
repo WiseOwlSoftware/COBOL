@@ -72,7 +72,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     public override void Initialize(AnalysisContext context)
     {
         // Generated trees (an auto-generated header: the ANTLR lexer and parser, the *.Table.cs files) are analyzed and reported
-        // like any other (kb/Work PB4950 round 8, R8-1): a member derived there is derived wherever it is read, and which trees hold
+        // like any other (kb/Work PB4950): a member derived there is derived wherever it is read, and which trees hold
         // no message is this analyzer's own decision (IsOutsideTheMessages), not the header's.
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
         context.EnableConcurrentExecution();
@@ -85,16 +85,16 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    /// <summary>⛔ ONE SYMBOL FOR ONE MEMBER (kb/Work PB4950 round 11, R10-2). A reduced extension method (<c>e.IsOld()</c>) and a member
+    /// <summary>⛔ ONE SYMBOL FOR ONE MEMBER (kb/Work PB4950). A reduced extension method (<c>e.IsOld()</c>) and a member
     /// of a constructed generic type (<c>Rules&lt;int&gt;.Old</c>) are other symbols than the one declared: every symbol the analyzer
     /// compares is taken through <c>ReducedFrom</c> and then <c>OriginalDefinition</c>, here and nowhere else.</summary>
     private static ISymbol Normalize(ISymbol symbol) =>
         (symbol is IMethodSymbol { ReducedFrom: { } reduced } ? reduced : symbol).OriginalDefinition;
 
     /// <summary>The members a member stands for in a read through a base: the members it overrides and the interface members it
-    /// implements (kb/Work PB4950 round 11, R10-4), each declared in one of OUR assemblies (<paramref name="ours"/>). A read of
+    /// implements, each declared in one of OUR assemblies (<paramref name="ours"/>). A read of
     /// <c>IRule.Old</c> or of an abstract <c>Old</c> runs whatever implements it, so it is derived when an implementation in the
-    /// compilation is. ⛔ Never a member of the framework or of a third party (round 12, R11-1): one edition-derived override of
+    /// compilation is. ⛔ Never a member of the framework or of a third party: one edition-derived override of
     /// <c>object.GetHashCode</c>, or one implementation of <c>IReadOnlyCollection&lt;T&gt;.Count</c>, would make every unrelated read
     /// of that member in the compilation an edition question.</summary>
     private static IEnumerable<ISymbol> Bases(ISymbol member, Func<IAssemblySymbol?, bool> ours) =>
@@ -119,7 +119,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
                 yield return Normalize(contract);
     }
 
-    /// <summary>OUR assemblies, the ones a derivation may climb into (kb/Work PB4950 round 12, R11-1): this compilation's, and every
+    /// <summary>OUR assemblies, the ones a derivation may climb into: this compilation's, and every
     /// referenced assembly that can carry the cross-assembly mark, because it declares <c>EditionDerivedAttribute</c> or references an
     /// assembly that does. Derivation crosses an assembly only by that mark, so an assembly that cannot name it (the framework, a
     /// third-party package) holds nothing to derive. It is read from the compilation's references, never from a list of names.</summary>

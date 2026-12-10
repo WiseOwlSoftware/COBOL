@@ -9,8 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE OO HALF OF THE DATA BINDER IS ONE TYPE, AND THE COMPILER TEMPORARIES ARE MADE IN ONE PLACE (kb/Work PB2360;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 10 of the <c>DataBinder</c> extract).
+/// ⛔ THE OO HALF OF THE DATA BINDER IS ONE TYPE, AND THE COMPILER TEMPORARIES ARE MADE IN ONE PLACE (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1),
+/// step 10 of the <c>DataBinder</c> extract).
 /// <para><c>DataBinder.Oo.cs</c> held a class unit's method data, its PROPERTY accessors, the <c>USAGE OBJECT REFERENCE</c>
 /// adjudication, the per-method name scopes, the compiler-temporary constructors and the receiver claims in one partial of
 /// the god class. They now live in <see cref="OoDataBinder"/> (reached as <c>DataBinder.Oo</c>), <c>CompilerTemps</c>

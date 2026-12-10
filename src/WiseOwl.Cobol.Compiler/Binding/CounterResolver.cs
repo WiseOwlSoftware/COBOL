@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
-/// ⛔ <b>THE REPORT SECTION'S COUNTERS AS REFERENCE OPERANDS</b> (DESIGN-architecture-review §8.3 (4), kb/Work PB2299): the
+/// ⛔ <b>THE REPORT SECTION'S COUNTERS AS REFERENCE OPERANDS</b> (DESIGN-architecture-review §8.3 (4)): the
 /// resolver half that turns a written name into a <see cref="ReportSumCounterPlace"/> (ISO §2023:13.18.54.4 GR5 — "the data-name
 /// is the name of the sum counter, not the name of the associated printable item"; GR12 lets procedure division statements
 /// alter it). A SUM counter is an implicitly defined VIEW over the report engine's counter, in no name table, so it is
@@ -35,7 +35,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// §2023:13.18.54.4 GR5 — the data-name written after the level number of an entry containing a SUM clause "is the
     /// name of the sum counter, not the name of the associated printable item"; GR12 — "It is permissible for
     /// procedure division statements to alter the content of sum counters"), or null when the name is not a sum
-    /// counter. kb/Work PB840.
+    /// counter.
     /// <para>⛔ A SUM COUNTER HAS ITS REAL HIERARCHY. §2023:8.4.2.2.3 SR4 — "Each data-name-2 shall be the
     /// name associated with a level number to which the item being qualified is subordinate" — and a SUM entry is
     /// always subordinate to its 01 report group (and to any group entry between), so the covered spelling is
@@ -49,10 +49,10 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// <para>⛔ A REPEATING ENTRY'S COUNTER IS A TABLE. Its occurrences are a
     /// <see cref="ReportSumFamily"/> whose register carries one OCCURS level per repetition vehicle, so the written
     /// subscripts go through the ONE <see cref="ReadSubscripts"/> — §2023:8.4.2.3.3 SR3's count, SR5's "Each table
-    /// element reference shall be subscripted" (an unsubscripted reference to a multiple COLUMN counter used to
+    /// element reference shall be subscripted" (an unsubscripted reference to a multiple COLUMN counter would
     /// alter all of its occurrences at once) and SR4's index-name association — and the place carries the rendered
     /// subscripts the engine turns into the occurrence's counter id at run time.</para>
-    /// <para>⛔ TWO ENTRIES MAY LEGALLY CARRY ONE NAME (GR1, kb/Work PB882): §2023:8.4.2.2.1's uniqueness requirement
+    /// <para>⛔ TWO ENTRIES MAY LEGALLY CARRY ONE NAME (GR1): §2023:8.4.2.2.1's uniqueness requirement
     /// is about a REFERENCE, so the collision is diagnosed HERE, where a reference exists, and never by dropping
     /// a declaration.</para></summary>
     internal RefResolution? SumCounterFor(Core.DataReferenceContext dref, bool report)
@@ -102,7 +102,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// first, unless the qualifiers reach no counter and an ordinary item answers them). Null when the name is no
     /// counter's, when an ordinary item answers the qualifiers, or when the reference was diagnosed (no counter
     /// is subordinate to the qualifiers; two counters are; a counter and an ordinary data item of the same source
-    /// element are — kb/Work PB3232, the counters and the ordinary items being ONE §2023:8.4.2.2.3 SR1 candidate set).</summary>
+    /// element are, the counters and the ordinary items being ONE §2023:8.4.2.2.3 SR1 candidate set).</summary>
     internal (ReportModel Report, ReportSumFamily Family)? SumCounterFamilyFor(Core.DataReferenceContext dref, bool report)
     {
         // §2023:13.18.53.3 SR4 — inside a report's own clauses the only sum counters a SOURCE operand may name are those "defined in
@@ -132,13 +132,13 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                     + data.Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR5", "§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1") + ").");
             return null;
         }
-        // §2023:8.4.6.2.1 GR3b ACROSS NAME CLASSES (kb/Work PB3154 review R3-1): a counter of a container's GLOBAL report
+        // §2023:8.4.6.2.1 GR3b ACROSS NAME CLASSES: a counter of a container's GLOBAL report
         // is a global name of THAT container (§2023:13.18.27.4 GR1), so a same-spelled name a NEARER source element
         // declares — this element's own or a nearer container's GLOBAL data item, condition-name, index-name, file-name or
         // report-name — is the referenced item, and ordinary resolution takes it. A qualified reference is hidden only by a
         // nearer data item its qualifiers reach: qualification is applied over the whole set first (§1985:X.1.3.8.2 GR1, GR2),
-        // so `TOT OF CFG` in a program that declares its own TOT names the container's counter (kb/Work PB5973, which made
-        // ReportNames.InheritReport keep every counter and this the one place a nearer declaration hides one). Every candidate
+        // so `TOT OF CFG` in a program that declares its own TOT names the container's counter (ReportNames.InheritReport keeps every counter and this is
+        // the one place a nearer declaration hides one). Every candidate
         // left shares one report depth.
         int counterDepth = data.State.Reports.Depth(matches[0].Report);
         if (counterDepth > 0
@@ -158,7 +158,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // that had no qualifier to tell them apart: a MOVE to the name altered the report total, silently.
         var ordinary = data.Symbols.IdentifyDataName(written, report: false)
             .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth);
-        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (DataBinder.UniqueOrReportAmbiguous, kb/Work PB6302): this method
+        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (DataBinder.UniqueOrReportAmbiguous): this method
         // builds the candidate set and supplies the words, built only for a report. An ambiguity is reported once per written
         // reference (ReportOnce).
         if (ordinary.Count == 0)
@@ -232,7 +232,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             else return named;
             return null;
         }
-        // The VISIBLE set, not the program's own FD list (kb/Work PB123's sweep): VisibleFiles carries the
+        // The VISIBLE set, not the program's own FD list: VisibleFiles carries the
         // containers' GLOBAL FDs too (§2023:13.18.27.4 GR1), so a contained program whose only LINAGE file is the
         // container's GLOBAL one resolves the unqualified register instead of drawing COBOL0864; two
         // visible LINAGE files — own plus inherited — still require qualification (§2023:8.4.2.2.3 SR8).
@@ -264,7 +264,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// <paramref name="qualifyingKind"/>, the one kind that may qualify the counter, or null when no such name is visible (the fault is then
     /// the name's scope, the GLOBAL explanation). ⛔ ONE QUESTION, whichever kind the caller wants: the name set's ranking of every class
     /// (<see cref="Declarations.NearestDeclaration"/>, as declared, so a class added to the set is covered with no arm here) and then
-    /// the procedure-names, which are a disjoint set of their own (§1985:IV.4.2.2.1.1; kb/Work PB6762).</summary>
+    /// the procedure-names, which are a disjoint set of their own (§1985:IV.4.2.2.1.1).</summary>
     private string? DeclaredAsOtherThan(Core.CobolWordContext q, DeclarationKind qualifyingKind) =>
         data.Symbols.Declared.NearestDeclaration(q.GetText(), []) is { } fact
             ? fact.Kind == qualifyingKind ? null : fact.ClassPhrase(data.Edition.Edition)
@@ -298,7 +298,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // The report-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyReport(q, report: true, NameReach.Qualifier) is { } named) return named;
             // A visible name of ANOTHER KIND (a file-name, a data-name, a condition-name, an index-name, a paragraph-name) cannot qualify a
-            // counter: the fault is the kind of name, never its scope (kb/Work PB6713, PB6762; asked without recording an occurrence,
+            // counter: the fault is the kind of name, never its scope (asked without recording an occurrence,
             // the name is not a reference to it).
             if (DeclaredAsOtherThan(q, DeclarationKind.ReportName) is { } declaredAs)
             {
@@ -310,7 +310,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             }
             // The qualifier names no report this program can see: a report-name declared in another program is referenced here
             // only when it is global, its report description entry specifying the GLOBAL clause, so the fault is the name's
-            // scope and not a qualifier that fails to name a report description entry (kb/Work PB5916, the file twin of PB5906 in LinageFileOf).
+            // scope and not a qualifier that fails to name a report description entry (LinageFileOf makes the same check for a file).
             data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
                 + "names no report this program can reference — a report-name declared in another program is referenced here "
                 + "only when it is global, its report description entry specifying the GLOBAL clause ("

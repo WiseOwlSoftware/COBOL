@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="FileModel.RecordWidth"/> (the record area, ISO §2023:13.18.43.4 GR2), <see cref="FileModel.VaryMin"/> /
 /// <see cref="FileModel.VaryMax"/> (GR9 / GR10) and the per-record <c>MinRecordSize</c> / <c>MaxRecordSize</c>
 /// (GR8 a / b) that §2023:13.18.43.3 SR3 / SR4 screen against.
-/// <para>Each case is one of the ways the model used to give a second answer: a Format 1 RECORD CONTAINS integer-1
+/// <para>Each case is one of the ways the model could give a second answer: a Format 1 RECORD CONTAINS integer-1
 /// that sized nothing (the descriptions sized the file), an explicit Format 2 clause without integer-3 whose maximum
 /// was the character AREA while the implied clause's was the descriptions' maximum, sizes counted in CHARACTER
 /// positions where GR3 counts "bytes ... regardless of the types of characters used" (a national position is two
@@ -69,7 +69,7 @@ public sealed class RecordSizeModelTests
         + "           05 T PIC N(2) OCCURS 1 TO 3 TIMES DEPENDING ON K.", 6, 14)]
     [InlineData("       01  R1.\r\n           05 A PIC X(1).\r\n"
         + "           05 T PIC 1(3) USAGE BIT OCCURS 1 TO 4 TIMES DEPENDING ON K.", 2, 3)]
-    // kb/Work PB3253 — the VARIABLE-LENGTH record: GR8 b)'s maximum is ByteWidth (bits laid out by the one
+    // The VARIABLE-LENGTH record: GR8 b)'s maximum is ByteWidth (bits laid out by the one
     // §2023:8.5.1.6.3 walk, a dynamic-length leaf zero bytes) plus each dynamic-length leaf's maximum, the same fixed part
     // MinRecordSize starts from — never a re-summation giving every bit leaf a byte of its own.
     [InlineData("       01  R1.\r\n           05 B1 PIC 1(3) USAGE BIT.\r\n           05 B2 PIC 1(3) USAGE BIT.\r\n"
@@ -88,8 +88,7 @@ public sealed class RecordSizeModelTests
 
     /// <summary>A dynamic length structure inside a table is counted once per occurrence at both ends (§2023:12.3.7.4
     /// GR18 / GR19: every occurrence of the item is delimited): a three-occurrence table of a 10-character DELIMITED
-    /// item is 3 x (10 + 1) = 33 bytes at most and 3 x (0 + 1) = 3 at least (kb/Work PB3253 — the minimum counted
-    /// the structure of a table's item once).
+    /// item is 3 x (10 + 1) = 33 bytes at most and 3 x (0 + 1) = 3 at least.
     /// <para>The same under an occurs-depending bit table, whose minimum is laid out in BITS (the bit-bearing arm of
     /// <c>MinExtent</c>), which left the structure out altogether: a bit item, a DELIMITED item (zero bytes of data
     /// and a one-byte delimiter at its minimum) and a bit table of 1 TO 4 elements is 1 + 1 + 1 = 3 bytes at least
@@ -111,7 +110,7 @@ public sealed class RecordSizeModelTests
     }
 
     /// <summary>Binds <paramref name="fileSection"/> and returns its one file. ⛔ The source must bind CLEAN, binder
-    /// errors included: a size measured on source the compile refuses is not a record size (kb/Work PB1604 — e.g.
+    /// errors included: a size measured on source the compile refuses is not a record size (e.g.
     /// a dynamic-capacity table under an FD record, which COBOL1526 refuses per §2023:8.5.1.9.1 SR3).</summary>
     private static FileModel Single(string fileSection, string specialNames = "")
     {

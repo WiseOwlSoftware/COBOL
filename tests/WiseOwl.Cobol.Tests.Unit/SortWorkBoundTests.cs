@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A SORT OR MERGE KEEPS AT MOST ITS MEMORY LIMIT OF RECORDS IN MEMORY, WHATEVER THE INPUT'S SIZE, AND ORDERS EXACTLY
-/// AS IT DID WHEN EVERYTHING FIT (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK). Each test runs in its own run unit with
+/// AS IT DID WHEN EVERYTHING FIT (docs/CONFORMANCE.md §3 D-SWK). Each test runs in its own run unit with
 /// the floor limit (64 KiB) and its own work directory, releases many times the limit, and checks three things: the
 /// result equals the order the standard prescribes, computed here independently (a stable sort — LINQ's OrderBy is
 /// stable — for §2023:14.9.40.4 GR3 a)/b) "The order in which these records are released by an input procedure"; the
@@ -255,7 +255,7 @@ public sealed class SortWorkBoundTests : IDisposable
 
     /// <summary>D-SWK (b) on a failure: a SORT that fails while a cascade merges two runs into a third (the output
     /// created, the inputs about to leave the run list) still closes every temporary file at the statement's end —
-    /// the review's R1-1, where the cascade's output belonged to nothing and stayed open after the close.</summary>
+    /// the cascade's output belongs to the owner set, never to nothing left open after the close.</summary>
     [Fact]
     public void ASortFailingInACascadeMerge_ClosesEveryWorkFile_AtTheStatementsEnd()
     {
@@ -396,7 +396,7 @@ public sealed class SortWorkBoundTests : IDisposable
         });
     }
 
-    /// <summary>The limit's vocabulary over values as read, never the process environment (kb/Work PB5918: an unreadable
+    /// <summary>The limit's vocabulary over values as read, never the process environment (an unreadable
     /// value set there would stop every run unit another test class sorts in meanwhile).</summary>
     [Theory]
     [InlineData("65536", 65536L)]
@@ -412,7 +412,7 @@ public sealed class SortWorkBoundTests : IDisposable
         Assert.Equal(Path.GetTempPath(), SortMemory.From(text, "  ").Directory);   // a blank directory is the host's temporary one
     }
 
-    /// <summary>A limit that is not a size STOPS THE RUN, naming the variable: it used to sort under the
+    /// <summary>A limit that is not a size STOPS THE RUN, naming the variable: it does not sort under the
     /// 128M default with no message.</summary>
     [Theory]
     [InlineData("lots")]

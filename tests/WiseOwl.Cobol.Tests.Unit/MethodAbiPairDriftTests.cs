@@ -7,16 +7,16 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE METHOD ABI IS A PAIR PER FORMAL, AND ONLY TWO PLACES MAY SPELL IT (kb/Work PB757; OO_DESIGN D6).
+/// ⛔ THE METHOD ABI IS A PAIR PER FORMAL, AND ONLY TWO PLACES MAY SPELL IT (OO_DESIGN D6).
 /// <para>Every method formal crosses as <c>ref T value, bool omitted</c> — the omitted state §2023:14.9.23.4 GR9
 /// requires, which a C# <c>ref T</c> does not have. <c>OoEmitter.OoSignatureOf</c> DECLARES the pair and
 /// <c>OoEmitter.OoArgPair</c> RENDERS it at every caller (the typed INVOKE, the covariant adapter, the universal
-/// switch, the PROPERTY setter's signature). Before PB757 the adapter, the universal switch and the property setter
-/// each spelled <c>ref …</c> for themselves — four copies of one ABI — so adding the presence half meant finding
-/// all four; the next ABI change would have meant finding them again.</para>
+/// switch, the PROPERTY setter's signature). The adapter, the universal switch and the property setter must not
+/// each spell <c>ref …</c> for themselves — four copies of one ABI — or adding the presence half would mean finding
+/// all four, and every later ABI change would mean finding them again.</para>
 /// <para>This test scans <c>OoEmitter.cs</c> (where every method-ABI caller lives) for an interpolated <c>"ref {</c> / <c>$"ref {</c> argument or
 /// parameter spelling and admits it only inside those two members.</para>
-/// <para>⛔ THIS TEST HAS BEEN RED: run against the pre-PB757 tree it names the adapter's
+/// <para>⛔ A COPY OUTSIDE THE TWO MEMBERS IS RED: it names, for instance, the adapter's
 /// <c>$"ref {f.ParamName}"</c>, the universal switch's <c>$"ref __p{i}"</c> and the typed INVOKE's
 /// <c>$"ref {tmp}"</c> / <c>$"ref {PlaceRenderer.Read(mp)}"</c>.</para>
 /// </summary>

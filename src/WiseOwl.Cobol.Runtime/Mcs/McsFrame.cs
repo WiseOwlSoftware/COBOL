@@ -70,7 +70,7 @@ internal static class McsFrame
     internal static (McsFrameKind Kind, byte[] Payload)? Read(Stream stream) => Read(buffer => stream.Read(buffer.Span));
 
     /// <summary><see cref="Read(Stream)"/> over <paramref name="readSome"/>, one read of the stream into its buffer (zero at the stream's end), so the caller owns how a
-    /// read is issued (a link's pump polls and reads only what the socket holds, so it never leaves a receive pending, kb/Work PB6486, PB6800).</summary>
+    /// read is issued (a link's pump polls and reads only what the socket holds, so it never leaves a receive pending).</summary>
     /// <exception cref="InvalidDataException">As <see cref="Read(Stream)"/>.</exception>
     internal static (McsFrameKind Kind, byte[] Payload)? Read(Func<Memory<byte>, int> readSome)
     {

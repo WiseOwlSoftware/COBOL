@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// literals, once with the "-delimited twin — and asserts byte-identical output. This locks the P5.1 <c>CobolLiteral</c>
 /// fix (the hard-coded '"'-only guards silently miscompiled apostrophe VALUE/ALL/REPLACING literals) with a regression
 /// golden across the full VALUE-init + figurative + INITIALIZE paths. The programs compile at COBOL-2002, the edition
-/// that introduced the apostrophe as quotation symbol (§2002:F.2 item 3; below it the form is COBOL0900, kb/Work PB5160).
+/// that introduced the apostrophe as quotation symbol (§2002:F.2 item 3; below it the form is COBOL0900).
 /// </summary>
 public sealed class ApostropheValueDifferentialTests
 {

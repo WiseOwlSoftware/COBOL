@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ USAGE MESSAGE-TAG ANSWERS TO ONE ROW PER EDITION: below COBOL-2023 the COBOL0900 introduction
-/// gate (<c>usage-message-tag-2023</c>) is the whole edition answer; at 2023 the usage binds (kb/Work PB4740 retired
-/// the Annex A.3 decline COBOL1943). The conformance harness's refusal files check that a code is REPORTED, not that
+/// gate (<c>usage-message-tag-2023</c>) is the whole edition answer; at 2023 the usage binds (no Annex A.3 decline COBOL1943 exists). The conformance harness's refusal files check that a code is REPORTED, not that
 /// another is NOT, so the absence of the gate at 2023 is asserted here, over BOTH spellings of the clause (§2023:13.18.60.2
 /// prints <c>[ USAGE IS ]</c> as optional) and over the usage a group hands down (§2023:13.18.60.4 GR1).
 /// </summary>
@@ -94,7 +93,7 @@ public sealed class MessageTagIntroductionGateTests
         else EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
     }
 
-    /// <summary>kb/Work PB4771: below 2023 a SET Format 17 the SR35 rules refuse (a numeric receiver, a numeric sender, two
+    /// <summary>Below 2023 a SET Format 17 the SR35 rules refuse (a numeric receiver, a numeric sender, two
     /// receivers, a literal sender) draws ONLY the operands' COBOL0900 gate, because the usage the class refusals read
     /// does not exist there (DESIGN-message-control.md §7.1: "no second one may appear"); at 2023 each draws its
     /// COBOL0869 and no gate. The harness's refusal files check a code is reported, not that another is not.</summary>
@@ -136,7 +135,7 @@ public sealed class MessageTagIntroductionGateTests
         }
     }
 
-    /// <summary>kb/Work PB4836: the statement is the gate's whatever SET format its message-tag operand reaches, not Format 17
+    /// <summary>The statement is the gate's whatever SET format its message-tag operand reaches, not Format 17
     /// alone. Below 2023 each of these draws ONLY the operand's COBOL0900 (DESIGN-message-control.md §7.1); at 2023 each is
     /// refused by its own format's rule and the gate is absent. The pointer (Format 7), object-reference (Format 5), UP/DOWN
     /// (Format 10 / Format 2) and message-tag-receiver (Format 17) arms are each reached by a tag operand, as sender or as
@@ -182,7 +181,7 @@ public sealed class MessageTagIntroductionGateTests
         }
     }
 
-    /// <summary>kb/Work PB4837: a SAME-FILE function's returned temporary, a SAME-FILE class's object property and a same-file
+    /// <summary>A SAME-FILE function's returned temporary, a SAME-FILE class's object property and a same-file
     /// method's inline result are message-tag items whose own entries THIS compilation walks, so the COBOL0900 gate refuses
     /// the compile below 2023 and the SET naming them draws no second message. At 2023 each draws its SR35 refusal and no
     /// gate. (The imported counterparts, which have no entry here and so no gate, are
@@ -261,7 +260,7 @@ public sealed class MessageTagIntroductionGateTests
         }
     }
 
-    /// <summary>kb/Work PB4771 review R1-1: a message-tag SENDER that is an IMPORTED function's returned temporary has no
+    /// <summary>A message-tag SENDER that is an IMPORTED function's returned temporary has no
     /// declaration in this compilation, so no COBOL0900 gate fires on it; the SET must still be refused (§2023:14.9.39.3 SR35,
     /// COBOL0869) at every edition, never dropped as a no-op that compiles clean below 2023.</summary>
     [Theory]
@@ -308,7 +307,7 @@ public sealed class MessageTagIntroductionGateTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB4771 review R2-1: an OBJECT PROPERTY of an imported class that is a message-tag item is a
+    /// <summary>An OBJECT PROPERTY of an imported class that is a message-tag item is a
     /// compiler temporary with no data description entry here, so no COBOL0900 gate fires on it. The SET naming it is
     /// bound at every edition: SR35 refuses a non-tag partner (COBOL0869), and <c>SET prop TO NULL</c> compiles as at 2023
     /// instead of being dropped as a no-op.</summary>
@@ -361,7 +360,7 @@ public sealed class MessageTagIntroductionGateTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB4868: the gate is the whole answer for a statement of ANY verb that names a gated message tag, a same-file function
+    /// <summary>The gate is the whole answer for a statement of ANY verb that names a gated message tag, a same-file function
     /// returning one, or a statement nested in a statement that does, and not only for SET. The statement is asked once, at the funnel every
     /// statement passes through (<c>StatementBinder.NamesGatedMessageTag</c>), over its own operands: a statement NESTED in one that names the
     /// tag is bound on its own, so an unrelated refusal inside an IF whose condition names no tag still speaks. At 2023 the same statements are
@@ -436,7 +435,7 @@ public sealed class MessageTagIntroductionGateTests
         }
     }
 
-    /// <summary>kb/Work PB4868: a statement nested in one that names a gated tag is asked on its own, so a refusal that has nothing to do with the
+    /// <summary>A statement nested in one that names a gated tag is asked on its own, so a refusal that has nothing to do with the
     /// tag (here a MOVE of a name nothing declares, inside an IF whose condition names none) is not lost because a LATER statement is the gate's.</summary>
     [Fact]
     public void ANestedStatementThatNamesNoTagKeepsItsOwnRefusalBelowTheIntroduction()
@@ -461,7 +460,7 @@ public sealed class MessageTagIntroductionGateTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL0809"));
     }
 
-    /// <summary>kb/Work PB4893: a statement that ACTIVATES a same-file method or function whose signature has a message-tag item — its
+    /// <summary>A statement that ACTIVATES a same-file method or function whose signature has a message-tag item — its
     /// RETURNING item, which the operand's temporary takes the description of (§2023:8.4.3.4.4 GR1b, §2023:8.4.3.2.4 GR1), or a formal its
     /// argument conforms to (§2023:14.8.2) — is the gate's below 2023, through EVERY receiver the invocation can name: a typed data item, a
     /// FACTORY OF reference, a class-name, an interface-typed reference, SELF, SUPER, an object view of SELF or of a universal reference,
@@ -615,7 +614,7 @@ public sealed class MessageTagIntroductionGateTests
         }
     }
 
-    /// <summary>kb/Work PB4934: a Format-2 CALL whose callee's signature has a message-tag formal is the gate's below 2023 (§2023:14.9.4.3 SR25 imports
+    /// <summary>A Format-2 CALL whose callee's signature has a message-tag formal is the gate's below 2023 (§2023:14.9.4.3 SR25 imports
     /// §2023:14.8.2 to it), through each spelling that names the callee statically: <c>AS NESTED</c> (SR15), <c>AS program-prototype-name-1</c> and the
     /// bare <c>CALL program-prototype-name-1</c> (§2023:14.9.4.2 Format 2). The funnel's diagnostic-free <c>CallBinder.CalleeSignatureOf</c> names the
     /// callee as the binding does, so at 2023 the same CALL draws the argument-conformance refusal the gate suppressed (COBOL1688) and no COBOL0900.</summary>

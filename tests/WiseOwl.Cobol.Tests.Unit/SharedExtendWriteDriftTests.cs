@@ -15,12 +15,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <i>"The successful execution of a WRITE statement releases a logical record to the operating
 /// environment"</i> — and §2023:9.1.15 GR3 with §2023:14.9.27.4 Table 19 make the whole shape a Normal open.
 ///
-/// <para><b>What PB739 was.</b> The sequential connector's EXTEND writer was a .NET <c>FileMode.Append</c>
-/// handle, which seeks to the end ONCE, at open. Two connectors therefore anchored at the same offset, each
-/// buffered its record, and the later flush wrote straight over the earlier one — both WRITEs reporting '00'
-/// and one record simply not in the file. RELATIVE had the same defect one layer up: its extend write slot was
-/// captured at OPEN into a private <c>_seqNext</c>, so both connectors minted RRN 2 and the second store write
-/// replaced the first record. INDEXED was already right, and for the reason that names the fix — its release
+/// <para><b>What goes wrong without it.</b> A sequential EXTEND writer that is a .NET <c>FileMode.Append</c>
+/// handle seeks to the end ONCE, at open. Two connectors then anchor at the same offset, each
+/// buffers its record, and the later flush writes straight over the earlier one — both WRITEs report '00'
+/// and one record is simply not in the file. RELATIVE has the same defect one layer up when its extend write slot is
+/// captured at OPEN into a private <c>_seqNext</c>: both connectors mint RRN 2 and the second store write
+/// replaces the first record. INDEXED is right, and for the reason that names the fix — its release
 /// identity is minted from the SHARED store at the moment of the write.</para>
 ///
 /// <para>So the guard is the rule, not the reported arm: <b>the position and the identity of a released record
@@ -34,7 +34,7 @@ public sealed class SharedExtendWriteDriftTests
     /// and both write — reusing <see cref="SharedExtendOpenDriftTests.Spelling"/> so the two matrices cannot drift
     /// apart. Only the FILE-CONTROL ALL OTHER spelling appears: the OPEN-phrase spellings register their posture
     /// inside the OPEN call itself, which cannot express "open A, then open B, then write through each", and a
-    /// connector with no SHARING clause is SHARING WITH NO OTHER in the extend mode since kb/Work PB322, so
+    /// connector with no SHARING clause is SHARING WITH NO OTHER in the extend mode, so
     /// Table 19 admits no second connector beside it.</summary>
     public static TheoryData<SharedExtendOpenDriftTests.Spelling> Spellings() =>
         new(SharedExtendOpenDriftTests.Spelling.AllOtherClause);
@@ -66,7 +66,7 @@ public sealed class SharedExtendWriteDriftTests
         FileRecordLock phrase = FileRecordLock.None) =>
         reg.WriteShared(name, image, -1, phrase, FileRetryKind.None, 0, page: null);
 
-    // ── SEQUENTIAL: the record that used to be overwritten ───────────────────────────────────────────────────
+    // ── SEQUENTIAL: the record that must not be overwritten ───────────────────────────────────────────────────
 
     /// <summary>⛔ THE REGRESSION. Two participants open EXTEND over a one-record file and append one record
     /// each; the file then holds THREE records — the pre-existing one and both additions (§2023:14.9.51.4 GR19).
@@ -75,8 +75,8 @@ public sealed class SharedExtendWriteDriftTests
     /// over-specification: GR19 leaves the two connectors' relative order undefined, but GR12 releases each
     /// record at its own WRITE, so a runtime that honours GR12 has only one order available to it.</para>
     /// <para>The fixed-width framing is the CONTROL — its append offset is arithmetic and it lost a record
-    /// exactly like the other two, which is what tells this matrix apart from PB713's (where fixed width was
-    /// the arm that passed).</para></summary>
+    /// exactly like the other two, which is what tells this matrix apart from the open-time matrix of
+    /// <c>SharedExtendOpenDriftTests</c> (where fixed width is the arm that passes).</para></summary>
     [Theory]
     [MemberData(nameof(SequentialShapes))]
     public void TwoSharedExtendConnectors_KeepBothRecords_ForEverySequentialFraming(
@@ -123,8 +123,8 @@ public sealed class SharedExtendWriteDriftTests
     }
 
     /// <summary>The §2023:9.1.16 IDENTITY of each released record, which is the other half of the same defect: a
-    /// sequential record's lock identity is its ordinal in the physical file, and each connector used to count
-    /// from its own OPEN-time base, so BOTH called their first appended record ordinal 2. §2023:9.1.16 —
+    /// sequential record's lock identity is its ordinal in the physical file, and a connector that counts
+    /// from its own OPEN-time base makes BOTH call their first appended record ordinal 2. §2023:9.1.16 —
     /// <i>"While locked by a given file connector, a record is not accessible to another file connector in the
     /// same or a different run unit"</i> — is written over that identity, so two connectors agreeing on the
     /// wrong number locks one record twice and leaves the other unlocked.
@@ -281,7 +281,7 @@ public sealed class SharedExtendWriteDriftTests
     /// maximum included (§2023:14.9.10.4 GR5: a DELETE through a sibling connector genuinely lowers the highest record
     /// number). §2023:14.9.51.4 GR29a: the first extend release is <i>"one greater than the highest relative record number
     /// existing in the physical file"</i>. The highest number is the tree's last key, so there is no
-    /// high-water mark to leave stale — the defect PB739 fixed, in a new place.</summary>
+    /// high-water mark to leave stale — the append-handle defect, in a new place.</summary>
     [Fact]
     public void TheExtendReleaseIsOneAboveTheHighestRecordAfterEveryChange()
     {
@@ -425,7 +425,7 @@ public sealed class SharedExtendWriteDriftTests
         Assert.Contains("public static Stream OpenConnectorWriteStream(", text, StringComparison.Ordinal);
         Assert.Contains("FileLockPosture.AdmitsAnotherWriter(share)", text, StringComparison.Ordinal);
         Assert.Contains("new SharedAppendStream(", text, StringComparison.Ordinal);
-        string stream = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "SharedAppendStream.cs"));   // its own file (kb/Work PB6520)
+        string stream = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "SharedAppendStream.cs"));   // its own file
         Assert.Contains("_inner.Seek(0, SeekOrigin.End);", stream, StringComparison.Ordinal);
     }
 

@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ THE ONE MODEL OF THE COBOL-85 SEGMENTATION MODULE (kb/Work PB5084; VERSION_CHANGE_REFERENCE row 7.18; CONTROL_FLOW_DESIGN
+/// ⛔ THE ONE MODEL OF THE COBOL-85 SEGMENTATION MODULE (VERSION_CHANGE_REFERENCE row 7.18; CONTROL_FLOW_DESIGN
 /// D4). §1985:XVI.3.2.3 SR2: "If the segment-number is omitted from the section header, the segment-number is assumed to be
 /// 0." §1985:XVI.3.2.4 GR3: "Segments with segment-number 50 through 99 are independent segments." The module exists only at
 /// COBOL-85: from 2002 the segment-number is removed (COBOL0902), and --permissive, which accepts it with a warning, keeps
@@ -77,7 +77,7 @@ internal static class Segmentation
     /// statement's range holds lie wholly in non-independent segments or wholly in a single independent segment, the
     /// statement's own when it is itself in an independent segment. §1985:XVI.3.3.3: "(1) Totally within non-independent
     /// segments, or (2) Wholly contained in a single independent segment."
-    /// <para>⛔ THE RANGE IS THE EXECUTED ONE, AND WHAT IS DIAGNOSED IS A CHOICE (kb/Work PB5442; docs/CONFORMANCE.md §3.8). "The
+    /// <para>⛔ THE RANGE IS THE EXECUTED ONE, AND WHAT IS DIAGNOSED IS A CHOICE (docs/CONFORMANCE.md §3.8). "The
     /// range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and
     /// PERFORM statements in the range of the PERFORM statement" (§1985:VI.6.21.4 GR11), and a program that breaks the rule
     /// has an undefined result (§1985:I.1.6), so the compiler chooses which violations it diagnoses: the procedures the

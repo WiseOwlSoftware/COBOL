@@ -52,7 +52,7 @@ internal enum MagnitudeStep
     NearestTieDown,
 }
 
-/// <summary>⛔ THE ONE ROUNDING DECISION (ISO §2023:14.7.4.3 GR3 to GR10; kb/Work PB2644): which neighbour each of the eight
+/// <summary>⛔ THE ONE ROUNDING DECISION (ISO §2023:14.7.4.3 GR3 to GR10): which neighbour each of the eight
 /// modes takes for a value that "cannot be exactly represented in the resultant identifier". Every lane asks it — the
 /// fixed-point divide kernels over any integer carrier (<c>CobolNum.RoundDiv</c>, <c>CobolNum.LandQuotient</c>,
 /// <c>CobolExact</c>'s quotient), the standard-decimal rounding of a dropped digit run (<c>CobolDec.Round34Wide</c>,

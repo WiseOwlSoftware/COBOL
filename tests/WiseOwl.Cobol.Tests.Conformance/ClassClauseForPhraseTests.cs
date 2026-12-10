@@ -5,11 +5,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB976 — THE CLASS CLAUSE'S FOR PHRASE IS READ, and every class-dependent sub-rule of ISO §2023:12.3.7.3 SR17
+/// THE CLASS CLAUSE'S FOR PHRASE IS READ, and every class-dependent sub-rule of ISO §2023:12.3.7.3 SR17
 /// ("When the CLASS clause is specified:") keys on that one reading. The phrase was parsed and IGNORED, so the b-
 /// and c-series went unenforced and SR-12.3.7.3-17 was recorded CONFORMS on evidence that never exercised it.
 /// <para>One fact per sub-rule and class (<c>feedback_two_arm_dispatch</c>: the b arm and the c arm are pinned
-/// separately), the SR11 zero-length rule both clauses share, and kb/Work PB977's refusal of a FOR phrase written
+/// separately), the SR11 zero-length rule both clauses share, and the refusal of a FOR phrase written
 /// AFTER the definition — one diagnostic for the three FOR-bearing clauses. Every negative has a positive control
 /// below it, so a regression that rejected every CLASS clause cannot read as green.</para>
 /// </summary>
@@ -40,8 +40,7 @@ public sealed class ClassClauseForPhraseTests
     }
 
     /// <summary>§2023:12.3.7.3 SR17d — "<i>Alphabet-name-4 shall not reference an alphabet specified with the LOCALE
-    /// phrase.</i>" Both classes (the national arm is the one SR17 c) 5. — once row SR-12.3.7.3-L7.5, folded into
-    /// SR-12.3.7.3-17 by kb/Work PB55 — lumps with c5): a LOCALE alphabet defines a collating sequence and no coded
+    /// phrase.</i>" Both classes (the national arm is the one SR17 c) 5. (row SR-12.3.7.3-17 lumps with c5): a LOCALE alphabet defines a collating sequence and no coded
     /// character set (§2023:12.3.7.4 GR7 Table 6), so the ONE coded-set resolver refuses it by SR17 d's name.</summary>
     [Theory]
     [InlineData("PB1557D", "ALPHABET LA IS LOCALE\n    CLASS CL IS 1 THRU 3 IN LA.", "COBOL1669: CLASS CL IN LA: the alphabet 'LA' is associated with a locale")]
@@ -69,15 +68,15 @@ public sealed class ClassClauseForPhraseTests
     [InlineData("PB976C2S", "CLASS C9 FOR NATIONAL IS +65.", "(ISO §2023:12.3.7.3 SR17 c2)")]
     [InlineData("PB976B2R", "CLASS C9 IS 1 THRU 129 IN S1.", "the ordinal 129 does not exist in the character set referenced by the IN alphabet (STANDARD-1, 128 characters) — ISO §2023:12.3.7.3 SR17 b2")]
     [InlineData("PB976C2R", "CLASS C9 FOR NATIONAL IS 65537.", "(ISO §2023:12.3.7.3 SR17 c2)")]
-    // kb/Work PB1557's sibling: an integer too long for an `int` is still an INTEGER, held to the ordinal rule — it
-    // used to fail int.TryParse and be reported under SR17 b3, the NONINTEGER literal's class rule.
+    // An integer too long for an `int` is still an INTEGER, held to the ordinal rule — it is not a
+    // failed int.TryParse reported under SR17 b3, the NONINTEGER literal's class rule.
     [InlineData("PB1557B2L", "CLASS C9 IS 12345678901.", "COBOL1671: CLASS C9: the ordinal 12345678901 does not exist in the native alphanumeric character set")]
     [InlineData("PB1557B2I", "CLASS C9 IS 1 THRU 99999999999999999999 IN S1.", "the ordinal 99999999999999999999 does not exist in the character set referenced by the IN alphabet (STANDARD-1, 128 characters) — ISO §2023:12.3.7.3 SR17 b2")]
     public void Ordinal_IsSR17_2(string pid, string clause, string expected) => Rejects(pid, clause, expected);
 
     /// <summary>§2023:12.3.7.3 SR17 b) 3. / c) 3. — "Each noninteger literal shall be an alphanumeric / a national
-    /// literal." ⛔ The b arm also pins the classifier: a N"…" literal used to pass the ALPHANUMERIC test (it asked
-    /// "is this a quoted literal?", true for every prefix), in the ALPHABET clause too — the sweep's second fact.</summary>
+    /// literal." ⛔ The b arm also pins the classifier: a N"…" literal does not pass the ALPHANUMERIC test (which must not ask
+    /// "is this a quoted literal?", true for every prefix), in the ALPHABET clause too.</summary>
     [Theory]
     [InlineData("PB976B3", "CLASS C1 IS N\"0\" THRU N\"9\".", "COBOL1671: CLASS C1: N\"0\" — each noninteger literal shall be an alphanumeric literal (ISO §2023:12.3.7.3 SR17 b3)")]
     [InlineData("PB976C3", "CLASS HN FOR NATIONAL IS \"0\" THRU \"9\".", "COBOL1671: CLASS HN FOR NATIONAL: \"0\" — each noninteger literal shall be a NATIONAL literal")]
@@ -86,18 +85,17 @@ public sealed class ClassClauseForPhraseTests
     public void LiteralOfTheOtherClass_IsSR17_3(string pid, string clause, string expected) => Rejects(pid, clause, expected);
 
     /// <summary>§2023:12.3.7.3 SR17 b) 4. / c) 4. — "Each alphanumeric / national literal, when a THROUGH phrase is
-    /// specified, shall be one character in length." The multi-character operand used to be taken as a plain
+    /// specified, shall be one character in length." The multi-character operand is not taken as a plain
     /// literal-5 with literal-6 silently dropped.</summary>
     [Theory]
     [InlineData("PB976B4", "CLASS C9 IS \"AB\" THRU \"C\".", "COBOL1671: CLASS C9: the operand 'AB' is 2 characters — each alphanumeric literal, when a THROUGH phrase is specified, shall be one character in length (ISO §2023:12.3.7.3 SR17 b4)")]
     [InlineData("PB976C4", "CLASS C9 FOR NATIONAL IS N\"A\" THRU N\"YZ\".", "(ISO §2023:12.3.7.3 SR17 c4)")]
     public void MultiCharacterThroughOperand_IsSR17_4(string pid, string clause, string expected) => Rejects(pid, clause, expected);
 
-    /// <summary>kb/Work PB1091 (SR17 c) 4., row SR-12.3.7.3-17 since kb/Work PB55 folded row SR-12.3.7.3-L7.4 into
-    /// it) — SR17 c4 is a rule about NATIONAL LITERALS ("Each national literal, when a THROUGH phrase is specified,
+    /// <summary>(SR17 c) 4. (row SR-12.3.7.3-17 includes row SR-12.3.7.3-L7.4): SR17 c4 is a rule about NATIONAL LITERALS ("Each national literal, when a THROUGH phrase is specified,
     /// shall be one character in length"); a NUMERIC literal is an ordinal, names one character of its set by construction, and is held to c2's range rule. The one-character test is asked of the operand
-    /// AS WRITTEN, so an ordinal under <c>IN</c> UCS-4 that names a SUPPLEMENTARY character (two UTF-16 code units) is no
-    /// longer refused under c4. What a THROUGH phrase needs of it is a position in the NATIVE set (§2023:12.3.7.4 GR12:
+    /// AS WRITTEN, so an ordinal under <c>IN</c> UCS-4 that names a SUPPLEMENTARY character (two UTF-16 code units) is not
+    /// refused under c4. What a THROUGH phrase needs of it is a position in the NATIVE set (§2023:12.3.7.4 GR12:
     /// "the contiguous characters in the native character set beginning with … literal-5 … ending with … literal-6"),
     /// which a character of two code units has none in — refused under that rule's own message (implementor-defined,
     /// DOC-A.1-188). The BMP ordinals of the same IN alphabet, and a supplementary ordinal OUTSIDE a THROUGH phrase, are
@@ -125,7 +123,7 @@ public sealed class ClassClauseForPhraseTests
         Assert.True(ok, $"[{pid}] must COMPILE: {string.Join("\n", errors)}");
     }
 
-    /// <summary>kb/Work PB1091 — the national arm of the too-long ordinal (SR17 c2): an integer too long for an
+    /// <summary>The national arm of the too-long ordinal (SR17 c2): an integer too long for an
     /// <c>int</c> is an INTEGER, held to the ordinal range rule by THE one ordinal reader, never reported as a
     /// noninteger literal (c3). The b arm is <see cref="Ordinal_IsSR17_2"/>'s PB1557B2L/I.</summary>
     [Theory]
@@ -141,7 +139,7 @@ public sealed class ClassClauseForPhraseTests
         Rejects("PB976B5", "CLASS C9 IS 1 THRU 2 X\"00\" THRU \"ÿ\" IN S1.",
             "256 characters are specified — more than the 128 characters of the character set referenced by alphabet-name-4 (STANDARD-1) (ISO §2023:12.3.7.3 SR17 b5)");
 
-    /// <summary>kb/Work PB2919 — the hexadecimal literal X"FF" is the byte 0xFF, U+FFFF (the storage-byte law), so
+    /// <summary>The hexadecimal literal X"FF" is the byte 0xFF, U+FFFF (the storage-byte law), so
     /// <c>X"00" THRU X"FF"</c> names the whole 65,536-character native set, not the Latin-1 block of the test above.</summary>
     [Fact]
     public void HexRangeToFF_NamesTheWholeNativeSet_IsSR17_5() =>
@@ -154,15 +152,15 @@ public sealed class ClassClauseForPhraseTests
     [Theory]
     [InlineData("PB976Z1", "CLASS C9 IS \"\" \"A\".", "COBOL1671: CLASS C9: \"\" — an operand shall not be a zero-length literal (ISO §2023:12.3.7.3 SR11)")]
     [InlineData("PB976Z2", "CLASS C9 IS \"A\".\n    ALPHABET AX IS \"\", \"A\".", "COBOL1906: ALPHABET AX: \"\" — an operand shall not be a zero-length literal (ISO §2023:12.3.7.3 SR11)")]
-    // kb/Work PB226 — SR11's OTHER half in the ALPHABET literal phrase: a symbolic-character name is refused under
-    // SR11 itself (it used to draw the class rule, SR14 b2), whichever order the two clauses are written in.
+    // SR11's OTHER half in the ALPHABET literal phrase: a symbolic-character name is refused under
+    // SR11 itself (not the class rule, SR14 b2), whichever order the two clauses are written in.
     [InlineData("PB226S1", "ALPHABET AX IS \"A\" ALSO BEL\n    SYMBOLIC CHARACTERS BEL IS 8.", "COBOL1906: ALPHABET AX: BEL — an operand shall not be a symbolic-character figurative constant (ISO §2023:12.3.7.3 SR11)")]
     [InlineData("PB226S2", "SYMBOLIC CHARACTERS BEL IS 8\n    ALPHABET AX IS \"A\" THRU BEL.", "COBOL1906: ALPHABET AX: BEL — an operand shall not be a symbolic-character figurative constant (ISO §2023:12.3.7.3 SR11)")]
     public void ZeroLengthLiteral_IsSR11(string pid, string clause, string expected) => Rejects(pid, clause, expected);
 
-    /// <summary>kb/Work PB977 — a FOR phrase written AFTER the clause's definition is refused BY NAME, the same code
-    /// for all three clauses that print the phrase (ISO §2023:12.3.7.2), at every edition. The ALPHABET spelling used to
-    /// compile clean; the CLASS and SYMBOLIC CHARACTERS spellings drew a bare <c>COBOL0001: unexpected 'FOR'</c>.</summary>
+    /// <summary>A FOR phrase written AFTER the clause's definition is refused BY NAME, the same code
+    /// for all three clauses that print the phrase (ISO §2023:12.3.7.2), at every edition. The ALPHABET spelling does not
+    /// compile clean, and the CLASS and SYMBOLIC CHARACTERS spellings draw no bare <c>COBOL0001: unexpected 'FOR'</c>.</summary>
     [Theory]
     [InlineData("PB977A", "ALPHABET A2 IS NATIVE FOR NATIONAL.", "COBOL2315: ALPHABET A2: the phrase 'FOR NATIONAL' follows the clause's definition — the FOR phrase belongs between the name and IS", 2023)]
     [InlineData("PB977A85", "ALPHABET A2 IS NATIVE FOR ALPHANUMERIC.", "COBOL2315: ALPHABET A2: the phrase 'FOR ALPHANUMERIC'", 85)]
@@ -174,8 +172,8 @@ public sealed class ClassClauseForPhraseTests
 
     /// <summary>THE POSITIVE CONTROL for every fact above: each class, with and without IN, with THROUGH, a
     /// figurative constant, an ALL literal and the FOR phrase at its printed position — and the ALPHABET clause's
-    /// ALL literal (§2023:8.3.3.6.4 GR3 c: "The length of the string is the length of literal-1"), which it used to
-    /// refuse under SR11, a rule about something else.</summary>
+    /// ALL literal (§2023:8.3.3.6.4 GR3 c: "The length of the string is the length of literal-1"), which SR11, a rule about something else,
+    /// does not refuse.</summary>
     [Theory]
     [InlineData("PB976OKA", "CLASS C1 IS \"0\" THRU \"9\" SPACE ALL \"AB\" 66 THRU 68 X\"41\".")]
     [InlineData("PB976OKAF", "CLASS C1 FOR ALPHANUMERIC IS 66 THRU 91 IN S1.")]

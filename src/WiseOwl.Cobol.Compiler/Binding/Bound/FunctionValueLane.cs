@@ -23,12 +23,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// A decimal-engine arithmetic mode has no binary64 lane at all (§2023:15.4.1: the returned value is "contained in a
 /// temporary standard data item in the intermediate form defined for the arithmetic mode in effect").</para>
 /// <para><b>The argument-level facts are read from the BOUND TREE</b> by the one lane walk (<see cref="NumericLanes.LaneOf(BoundOperand, LaneContext)"/>):
-/// each argument's <see cref="NodeLane.Intake"/>, the carrier the renderer's intake reads it on, with its approximation marks (kb/Work
-/// PB6308: one walk and one carrier vocabulary, <see cref="NumericLane"/>, where a second visitor and its own carrier enum stood). This
+/// each argument's <see cref="NodeLane.Intake"/>, the carrier the renderer's intake reads it on, with its approximation marks (one walk and one carrier vocabulary, <see cref="NumericLane"/>). This
 /// class computes the function-level answer the walk's call arm records (<see cref="Of(BoundIntrinsicCall, LaneContext)"/>), and its
 /// predicates read that recorded answer.
 /// A function whose value is the exact parse of its argument (NUMVAL, NUMVAL-C, NUMVAL-F; <see cref="IntrinsicCarrierRules.ReturnsExactParse"/>) is SDIDI-carried in every mode, as is MEAN, the SDIDI quotient of its equivalent expression, for a list with no binary64 operand
-/// (<see cref="IntrinsicCarrierRules.ReturnsSdidiQuotient"/>, kb/Work PB3860); and a nested
+/// (<see cref="IntrinsicCarrierRules.ReturnsSdidiQuotient"/>); and a nested
 /// cross-aligning call (SUM, RANGE, MEDIAN, MIDRANGE) is SDIDI-carried when <see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/>
 /// says its aligned arguments may leave the <c>Int128</c> carrier (the digit bounds of the field and literal arguments
 /// are read here as the renderer reads them; an argument whose bound only the renderer's arithmetic knows is unproven
@@ -37,7 +36,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// What it cannot see is a run-time fact (a wide exact intermediate that overflows to the SDIDI, a
 /// data-dependent width): those only move a value between the two NON-binary64 carriers, which this question does not
 /// distinguish. Nor does it ask the wide form's work bound (<see cref="IntrinsicCarrierRules.WideWork"/>): a call the wide form cannot hold is
-/// formed on the run-time-scaled exact form, so it is exact either way (kb/Work PB6749, review R1-1: a prediction from the bound read
+/// formed on the run-time-scaled exact form, so it is exact either way (a prediction from the bound read
 /// argument facts that only the renderer knows for a nested call, and disagreed with it).
 /// This class keeps no function list of its own: the native SDIDI bodies and the selection set are <see cref="IntrinsicCarrierRules"/>'s, asked by name as the renderer asks them.
 /// <c>FunctionValueLaneDriftTests</c> pins those bodies against the backend's carrier-body table, and the
@@ -50,33 +49,32 @@ internal static class FunctionValueLane
     /// render — the lane <c>IntrinsicRenderer.RenderNum</c> reaches through <c>RenderFloat</c> under NATIVE arithmetic.
     /// Always false under a decimal-engine mode. An INTEGER function (§2023:15.2 GR5) is answered as any other is, because
     /// the renderer has no integer early-out (a binary64 argument takes INTEGER onto <c>FloorReal</c>); the intermediate
-    /// of a TOP-LEVEL integer function asks it too, before its scale-0 item (<c>SendingValueTemp.IntermediatePic</c>,
-    /// review R1-1).</summary>
+    /// of a TOP-LEVEL integer function asks it too, before its scale-0 item (<c>SendingValueTemp.IntermediatePic</c>,).</summary>
     internal static bool ReturnsBinary64(BoundIntrinsicCall call, ArithmeticMode mode) =>
         !ArithmeticModes.IsDecimalEngine(mode) && IntakeOf(call, LaneContext.Argument(mode)).IsBinary64;
 
     /// <summary>True when <paramref name="call"/>'s binary64 returned value is an engine APPROXIMATION
-    /// (<see cref="IntrinsicCarrierRules.Binary64ResultIsApproximation"/>, kb/Work PB4622) and not a float ITEM's content: the
+    /// (<see cref="IntrinsicCarrierRules.Binary64ResultIsApproximation"/>) and not a float ITEM's content: the
     /// temporary that holds it says so (<see cref="DataItem.HoldsApproximation"/>), so every read of it lands it as the
     /// renderer's <c>NumX.Approximate</c> value lands.</summary>
     internal static bool ReturnsApproximation(BoundIntrinsicCall call, ArithmeticMode mode) =>
         !ArithmeticModes.IsDecimalEngine(mode) && IntakeOf(call, LaneContext.Argument(mode)).Lane is NumericLane.Approximation;
 
-    /// <summary>⛔ IS THE FUNCTION'S VALUE A BINARY64 IN THIS CONTEXT (kb/Work PB5893 review R3-1, the coordinator's ruling)? The ONE decider of
+    /// <summary>⛔ IS THE FUNCTION'S VALUE A BINARY64 IN THIS CONTEXT (the coordinator's ruling)? The ONE decider of
     /// the call's lane family: <c>IntrinsicRenderer.RenderNum</c> takes the float lane exactly when this says so, and <see cref="NumericLanes.LaneOf"/>
     /// reads the same prediction, so the two cannot disagree. DOC-A.1-92b is stated here: a binary64 argument at a numeric position makes
     /// the function binary64, also when another argument is on the SDIDI only because a floating-point receiver's argument keeps
     /// significance (<c>FUNCTION SUM (FG, A / 3)</c> under a COMP-2 resultant is the binary64 sum, 8.5 times 3 / 3, as on main).</summary>
     internal static bool IsBinary64(BoundIntrinsicCall call, LaneContext ctx) => !ctx.DecimalEngine && IntakeOf(call, ctx).IsBinary64;
 
-    /// <summary>⛔ HOW A VALUE IS DELIVERED TO A BINARY64 OR BINARY32 RECEIVER (kb/Work PB5893 review R4-1, the coordinator's ruling): a value on
+    /// <summary>⛔ HOW A VALUE IS DELIVERED TO A BINARY64 OR BINARY32 RECEIVER (the coordinator's ruling): a value on
     /// the 34-digit SDIDI lane that is an approximation (a quotient that kept significance or an SDIDI quotient that may not terminate went
     /// into it: <see cref="IntakeCarrier.Approximation"/>) is ALREADY an approximation, so it converts to binary64 by
     /// round-to-nearest-even, as every binary64 operation's result does, and the receiver takes that binary64 by its mode (exactly, into a
     /// binary64 item). Truncating it compounded the error: <c>FUNCTION SUM (A / 3, A / 3, A / 3)</c> stored 6.999999999999999 where the
     /// exact value and main store 7. Every other value keeps the receiver's mode on every digit: an exact fixed-family value
-    /// (<c>COMPUTE F2 = R</c>, kb/Work PB4730) and an SDIDI value that IS exact (a floating-point literal, NUMVAL's parse, whose truncation
-    /// landing kb/Work PB1196 and PB3839 determine). Native arithmetic only (a decimal engine's SDIDI is the arithmetic's own intermediate,
+    /// (<c>COMPUTE F2 = R</c>) and an SDIDI value that IS exact (a floating-point literal, NUMVAL's parse, whose truncation
+    /// the implementor's determination above fixes). Native arithmetic only (a decimal engine's SDIDI is the arithmetic's own intermediate,
     /// the standard-decimal intermediate data item of §2023:8.8.1.5.2, which the receiver's ROUNDED mode rounds). <c>NumericRenderer.Render</c> asks it of a statement's final transfer, in the context it renders in.</summary>
     internal static bool DeliversByNearest(BoundExpr value, LaneContext ctx) =>
         !ctx.DecimalEngine && NumericLanes.LaneOf(value, ctx).Intake is { Lane: NumericLane.Sdidi, Approximation: true };
@@ -86,7 +84,7 @@ internal static class FunctionValueLane
     private static IntakeCarrier IntakeOf(BoundIntrinsicCall call, LaneContext ctx) => NumericLanes.LaneOf(call, ctx).Intake;
 
     /// <summary>⛔ THE CARRIER THE NATIVE RENDERER RETURNS A NUMERIC FUNCTION'S VALUE ON, as far as the kind is concerned, with its arguments
-    /// read in the context the renderer gives them (<see cref="LaneContext.ArgumentContext"/>, kb/Work PB5893 reviews R2-1, R3-1) through the
+    /// read in the context the renderer gives them (<see cref="LaneContext.ArgumentContext"/>), through the
     /// one lane walk (<see cref="NumericLanes.LaneOf(BoundOperand, LaneContext)"/>). The walk's call arm asks it and records the answer on
     /// the node's lane; every other reader asks the walk.</summary>
     internal static IntakeCarrier Of(BoundIntrinsicCall call, LaneContext ctx)
@@ -115,12 +113,12 @@ internal static class FunctionValueLane
     {
         var sig = call.CarrierFacts;
         // NUMVAL / NUMVAL-C / NUMVAL-F return the SDIDI in EVERY mode — RenderNum's first arm, ahead of the mode dispatch and of
-        // whatever their arguments are (the value is the exact parse of the argument: by definition for NUMVAL and NUMVAL-C, by the PB3839 determination for NUMVAL-F).
+        // whatever their arguments are (the value is the exact parse of the argument: by definition for NUMVAL and NUMVAL-C, by the implementor's determination for NUMVAL-F).
         if (IntrinsicCarrierRules.ReturnsExactParse(sig.Name)) return NumericLane.Sdidi;
         // A function of a non-numeric result (reachable in a numeric context only under --permissive) is an exact value
-        // (RenderNum's alphanumeric-decode arm). ⛔ AN INTEGER FUNCTION IS NOT EXEMPT (kb/Work PB3268, review R3-1):
+        // (RenderNum's alphanumeric-decode arm). ⛔ AN INTEGER FUNCTION IS NOT EXEMPT:
         // RenderNum has no integer early-out, so INTEGER(1.5E0) computes FloorDec on the SDIDI, a SUM over wide integer
-        // items takes the PB621 arm onto the SDIDI, and INTEGER of a COMP-2 item takes FloorReal. §2023:15.2 GR5 fixes the
+        // items takes RenderNum's cross-aligning arm onto the SDIDI, and INTEGER of a COMP-2 item takes FloorReal. §2023:15.2 GR5 fixes the
         // value's TYPE ("an integer function has an operational sign and no digits to the right of the decimal point"),
         // never its carrier. The exemption that stood here predicted an exact value for a nested call the renderer hands
         // its caller on the SDIDI, so ANNUITY(INTEGER(1.5E0) 3) got a COMP-2 intermediate that rounded AnnuityDec's value
@@ -134,12 +132,12 @@ internal static class FunctionValueLane
         // on the SDIDI by a function that has a body for it (RenderNum's `AnyDecRaw(ic) && RenderDec(ic)` arm).
         if (anySdidi && sdidiBody) return OnSdidiBody(sig.Name);
         // A cross-aligning arm (SUM / RANGE / MEDIAN / MIDRANGE) whose aligned arguments may leave the Int128 carrier
-        // takes the SDIDI (RenderNum's PB621 arm) — ahead of the float lane, whatever the arithmetic around it.
+        // takes the SDIDI (RenderNum's cross-aligning arm) — ahead of the float lane, whatever the arithmetic around it.
         if (IntrinsicCarrierRules.CrossAligningFunctions.Contains(sig.Name)
             && IntrinsicCarrierRules.AlignmentMayLeaveCarrier(sig.Name, args.Select(a => a.Aligned).ToList()))
             return OnSdidiBody(sig.Name);
         // MEAN is the SDIDI quotient of its equivalent expression for every list with no binary64 operand (RenderNum's
-        // PB3860 arm); a list with one keeps the float lane below, as there.
+        // MEAN arm); a list with one keeps the float lane below, as there.
         if (IntrinsicCarrierRules.ReturnsSdidiQuotient(sig.Name) && !anyBinary64) return OnSdidiBody(sig.Name);
         // A mixed selection list rides the SDIDI too (RenderNum's selection arm).
         if (IntrinsicCarrierRules.SelectionFunctions.Contains(sig.Name) && sdidiBody
@@ -149,7 +147,7 @@ internal static class FunctionValueLane
             return OnSdidiBody(sig.Name);
         if (sig.Float) return NumericLane.Approximation;
         // RenderNum's last dispatch: a binary64 argument at a numeric position moves the whole call onto the float lane. The value
-        // is an engine APPROXIMATION only when none of those arguments is a float ITEM's content (kb/Work PB4622, the one
+        // is an engine APPROXIMATION only when none of those arguments is a float ITEM's content (the one
         // predicate RenderNum asks too): ABS / MAX / FRACTION-PART / SUM ... over a float item return a value derived from the
         // item's exact binary64, which lands as the item does.
         if (anyBinary64 && sig.ArgumentRunAllNumeric)

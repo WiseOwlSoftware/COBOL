@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ HOW MANY BYTES A POSITION OCCUPIES IS A FUNCTION OF THE USAGE, AND THE COMPILER SPELLS IT ONCE — <see
-/// cref="PicInfo.BytesPerPosition"/> (kb/Work PB546; docs/DATA_MODEL_DESIGN.md D-N1). ISO §2023:13.18.60.4 GR8 makes
+/// cref="PicInfo.BytesPerPosition"/> (docs/DATA_MODEL_DESIGN.md D-N1). ISO §2023:13.18.60.4 GR8 makes
 /// USAGE NATIONAL the representation, and §2023:13.18.60.3 SR12 lets a usage-national item be of category boolean, national,
 /// national-edited, numeric or numeric-edited, so a national byte count chosen by <c>PicCategory.National</c> puts the
 /// boolean, numeric and numeric-edited items of usage national in the one-byte arm. That was measured twice: a boolean

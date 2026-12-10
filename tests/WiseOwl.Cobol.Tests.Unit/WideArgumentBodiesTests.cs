@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN ARGUMENT EXPRESSION PAST THE <c>Int128</c> CARRIER REACHES THE ILL-CONDITIONED BINARY64 BODIES AND MEAN AS ITS EXACT VALUE,
-/// NOT AS THE 34-DIGIT ROUND-TO-ODD IMAGE (kb/Work PB4075; ISO/IEC 1989:2023 §2023:15.82.4 / §2023:15.20.4 / §2023:15.89.4 / §2023:15.55.4 / §2023:15.56.4 /
+/// NOT AS THE 34-DIGIT ROUND-TO-ODD IMAGE (ISO/IEC 1989:2023 §2023:15.82.4 / §2023:15.20.4 / §2023:15.89.4 / §2023:15.55.4 / §2023:15.56.4 /
 /// §2023:15.8.4 / §2023:15.10.4 return the approximation of the function OF argument-1, and §2023:15.60.4 RV1 one quotient of the exact sum).
 /// <para>Every expected value is an independent oracle's: Python <c>decimal</c> at 400 digits, π by Machin, the trigonometric
 /// functions by Taylor series over the argument reduced modulo 2π, the logarithm by <c>Decimal.ln</c>, the arc functions by the
@@ -179,7 +179,7 @@ public sealed class WideArgumentBodiesTests
 
     /// <summary><c>MeanWide</c> and <c>MeanDec</c> are one rule: wherever the SDIDI can hold the exact sum (34 digits or fewer) the two
     /// quotients are the same value at the same exponent, in every rounding mode, so the lane is a representation and never changes
-    /// the answer (kb/Work PB4075's claim about <c>CobolWide.QuotientDec</c>).</summary>
+    /// the answer (the claim about <c>CobolWide.QuotientDec</c>).</summary>
     [Theory]
     [InlineData(CobolRounding.NearestAwayFromZero)]
     [InlineData(CobolRounding.NearestEven)]
@@ -214,7 +214,7 @@ public sealed class WideArgumentBodiesTests
         Assert.Equal(7, exact.Exp);
     }
 
-    /// <summary>An empty argument list invents no value (§2023:15.3 requires at least one argument; kb/Work PB257).</summary>
+    /// <summary>An empty argument list invents no value (§2023:15.3 requires at least one argument).</summary>
     [Fact]
     public void MeanOfNothing_IsRefused() =>
         Assert.ThrowsAny<Exception>(() => CobolIntrinsics.MeanWide(CobolRounding.NearestAwayFromZero, 0));

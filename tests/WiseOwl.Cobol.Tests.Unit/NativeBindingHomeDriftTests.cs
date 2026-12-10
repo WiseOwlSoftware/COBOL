@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE PRODUCT DECLARES A NATIVE FUNCTION IN ONE HOME, <c>src/WiseOwl.Cobol.Runtime/Interop/</c>, SOURCE-GENERATED, AND STATES THE
-/// LINUX PROCESS SHAPE THOSE BINDINGS ASSUME ONCE. Before PB6542 five files each declared their own
-/// runtime-marshalled <c>DllImport</c>s, <c>libc</c> <c>open</c> twice with two <c>O_RDONLY</c> constants, and two classes each wrote
-/// the "Linux, 64-bit, X64 or Arm64" test; supporting another shape meant finding every copy. A binding outside the home, a
+/// LINUX PROCESS SHAPE THOSE BINDINGS ASSUME ONCE. A file that declares its own
+/// runtime-marshalled <c>DllImport</c>, its own <c>libc</c> <c>open</c> with its own <c>O_RDONLY</c> constant, or its own
+/// "Linux, 64-bit, X64 or Arm64" test is a copy, and supporting another shape would mean finding every copy. A binding outside the home, a
 /// <c>DllImport</c> anywhere (runtime marshalling the trimmer cannot see, and no stated search path: CA5392, CA2101), or a second
 /// statement of the shape is one more copy. The <c>struct flock</c> the <c>fcntl</c> binding passes is pinned at its native size:
 /// the kernel writes the whole struct back, so a managed struct one field short lets it write past the argument.

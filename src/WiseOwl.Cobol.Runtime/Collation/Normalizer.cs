@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// arithmetic L V T mapping), then stable-sort every maximal run of non-starters by combining class (The Unicode
 /// Standard §2023:3.11, Canonical Ordering Algorithm). No composition step — collation never needs NFC.</para>
 /// <para>The working arrays are pooled, so a normalization allocates nothing but the string it returns — and not even
-/// that in the span form, which a comparison uses (kb/Work PB107: the table-driven NFD cost 394 B on accented text
+/// that in the span form, which a comparison uses (a table-driven NFD would cost 394 B on accented text
 /// against the host's 32 B).</para>
 /// </summary>
 internal static class Normalizer

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB5186 - the COBOL-85 negative-base rule, <c>CobolPower.Binary64(double, CobolExact)</c>. §1985:VI.6.2.3 GR5c
+/// The COBOL-85 negative-base rule, <c>CobolPower.Binary64(double, CobolExact)</c>. §1985:VI.6.2.3 GR5c
 /// raises the size error condition only "If no real number exists as the result of the evaluation": an exponent p/q in lowest terms
 /// with q odd has the real result <c>±|b|^(p/q)</c>, negative when p is odd, and an even q has none. Expected values are the real roots
 /// worked by hand (the fifth root of -32 is -2); every arm of the exponent's exact form is reached: a scale above, at and below zero,

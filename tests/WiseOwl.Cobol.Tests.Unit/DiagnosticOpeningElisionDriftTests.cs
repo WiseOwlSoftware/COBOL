@@ -11,10 +11,8 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT TEST for EVERY DIAGNOSTIC THAT OPENS WITH AN ELIDED STATEMENT (kb/Work PB4160, the generalization of
-/// PB388's and PB4121's SET-only rule).
-/// <para>PB388 found thirteen SET messages that opened <c>SET … TO SELF</c>; PB4121 found three more; PB4160 found about
-/// fifty in the other binders (<c>CALL … USING BY VALUE</c>, <c>READ … KEY IS X</c>, <c>OCCURS … DEPENDING ON</c>,
+/// ⛔ THE DRIFT TEST for EVERY DIAGNOSTIC THAT OPENS WITH AN ELIDED STATEMENT (the general rule behind the SET-only one).
+/// <para>A message must not open <c>SET … TO SELF</c> or the like, in the SET binders or in the other binders (<c>CALL … USING BY VALUE</c>, <c>READ … KEY IS X</c>, <c>OCCURS … DEPENDING ON</c>,
 /// <c>CODE-SET … X</c>, <c>DIVIDE … BY without GIVING</c>), each written by a hand that elided a phrase it had in
 /// hand. The console renders the U+2026 as <c>.</c>, so the programmer read <c>CALL . USING BY VALUE</c>, a statement
 /// nobody wrote. The rule is the same for every verb, so the test is: <b>no message opens with an ellipsis</b>, in any
@@ -81,31 +79,31 @@ public sealed class DiagnosticOpeningElisionDriftTests
     {
         string[] defects =
         [
-            // PB388: the Error(code-descriptor, interpolated message) form
+            // the Error(code-descriptor, interpolated message) form
             "ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,\n                \"SET … TO SELF/SUPER: SELF and SUPER are object references\"",
-            // PB4121: BoundRejected.Report(edition, descriptor, message)
+            // BoundRejected.Report(edition, descriptor, message)
             "return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, \"SET … TO ENTRY with no receiving operand\");",
-            // PB4160: a string-literal code as the first argument, an interpolated message
+            // a string-literal code as the first argument, an interpolated message
             "Edition.Error(\"COBOL0851\", $\"OCCURS … DEPENDING ON '{writtenDep}' on '{subject}': data-name-1 \"",
             "data.Edition.Error(\"COBOL0864\", $\"READ … KEY on '{file.CobolName}': {refusal}\");",
-            // PB4160: three-dot spelling, two-word verb phrase
+            // three-dot spelling, two-word verb phrase
             "ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,\n                $\"PERFORM VARYING ... FROM count '{c}' \"",
-            // PB4160: a {value} hole standing for the verb, and the EditionDiagnostic constructor (five leading arguments)
+            // a {value} hole standing for the verb, and the EditionDiagnostic constructor (five leading arguments)
             "ctx.Edition.Error(DiagnosticCatalog.ArithmeticFormatOperand,\n                $\"{verb} … GIVING: Format 2 prints ONE sending operand\"",
             "Sink.Report(new EditionDiagnostic(DiagnosticCatalog.X.Code,\n            DiagnosticSeverity.Error, DiagnosticCatalog.X.Id,\n            $\"{owner} … {phrase}: this {name} statement\"",
-            // PB4160: InitializeErrorAction carries a message as its first argument
+            // InitializeErrorAction carries a message as its first argument
             "actions.Add(new InitializeErrorAction(\"INITIALIZE ... WITH FILLER of the implicit filler bits of \"",
-            // R1-1 (the review of PB4160): the three EditionContext seams whose caller string IS the head of the message
+            // the three EditionContext seams whose caller string IS the head of the message
             "ctx.Edition.Extension(ExtensionIds.SetProgramPointerToEntry, \"SET … TO ENTRY\");",
             "ctx.Edition.Removed(\"COBOL0902\", $\"CALL … AS NESTED argument {n}: \"",
             "ctx.Edition.Declined(DiagnosticCatalog.X, \"WRITE ... FILE of the record\");",
-            // PB4212: the messages of the RUNNING program, as the tree carried them verbatim
+            // the messages of the RUNNING program, as the tree carried them verbatim
             "string guard = LandAmount(s.Value, SetAmountRule.IndexTo, \"SET … TO\", out string tmp, \"set\");",
             "string guard = set.LandAmount(from, SetAmountRule.IndexTo, \"PERFORM VARYING … FROM\", out string tmp, \"pv\");",
             "throw new InvalidOperationException(\n                $\"OPEN … WITH NO REWIND reached a {c.Category} connector '{name}'\");",
             "throw MisroutedVerb(\"OPEN … REVERSED\", name, c);",
             "set.AugmentSetTarget(also, down: false, new NumX(\"1\", 0), \"SEARCH ... VARYING\");",
-            // PB4268: a deferred construct's text, and the exception that opened with it through a construct hole
+            // a deferred construct's text, and the exception that opened with it through a construct hole
             "ctx.Edition.NoteExpansionDeferred($\"SET … TO {sname}\");",
             "return new BoundDeferredToExpansion($\"SET … TO {sname}\");",
             "public bool Visit(BoundDeferredToExpansion n) => throw new InvalidOperationException(\n        $\"{n.Construct}: a statement of an unexpanded parameterized definition reached code generation (kb/Work PB2937)\");",
@@ -130,12 +128,12 @@ public sealed class DiagnosticOpeningElisionDriftTests
             "ctx.Edition.Declined(DiagnosticCatalog.X, \"WRITE FILE of the record\");",
             // a collection's own Removed( with no message string
             "list.Removed(item, 1);",
-            // PB4212: the repaired twins, and a runtime message whose ellipsis is mid-sentence
+            // the repaired twins, and a runtime message whose ellipsis is mid-sentence
             "string guard = LandAmount(s.Value, SetAmountRule.IndexTo, \"SET index-name TO\", out string tmp, \"set\");",
             "throw new InvalidOperationException(\n                $\"OPEN WITH NO REWIND reached a {c.Category} connector '{name}'\");",
             "throw MisroutedVerb(\"OPEN REVERSED\", name, c);",
             "throw new InvalidOperationException(\"the receiving operand of SET … TO ENTRY is missing\");",
-            // PB4268: the repaired twins - the construct names its receivers and sits mid-sentence
+            // the repaired twins - the construct names its receivers and sits mid-sentence
             "ctx.Edition.NoteExpansionDeferred(construct);",
             "return new BoundDeferredToExpansion($\"SET {SetFormatSelection.Written(targetRefs)} TO {sname}\");",
             "public bool Visit(BoundDeferredToExpansion n) => throw new InvalidOperationException(\n        $\"a statement of an unexpanded parameterized definition ({n.Construct}) reached code generation (kb/Work PB2937)\");",

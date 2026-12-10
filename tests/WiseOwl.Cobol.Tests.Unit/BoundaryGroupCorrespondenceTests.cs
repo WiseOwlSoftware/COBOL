@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A FIXED-LENGTH GROUP OPPOSITE A VARIABLE-LENGTH ONE IS A PAIR QUESTION, AND THE RETURNING ITEM IS STORAGE
-/// THE ACTIVATING ELEMENT DESCRIBES (kb/Work PB965 + PB962).
+/// THE ACTIVATING ELEMENT DESCRIBES.
 /// <para>ISO §2023:8.5.1.12.2: "Two tables correspond if at least one of them is a dynamic-capacity table and they
 /// occupy the same relative byte positions within their groups." The spans a fixed group lifts out are therefore
 /// a fact about the PAIR (<see cref="GroupCompatibility.Walk"/> over the two shapes, converted by
@@ -79,7 +79,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.False(v.HasDyn(0));
     }
 
-    // ── kb/Work PB2690: a FIXED table opposite a dynamic-capacity table of VARIABLE-LENGTH elements ────────────
+    // ── A FIXED table opposite a dynamic-capacity table of VARIABLE-LENGTH elements ────────────
     //
     // 05 H X · 05 TF OCCURS 2 { 10 DF X · 10 IF X OCCURS 2 }   against   05 H X · 05 TD OCCURS DYNAMIC { 10 DD X ·
     // 10 ID X OCCURS DYNAMIC }. The elements correspond (§2023:8.5.1.12.3 sentence 2: ID is a dynamic-capacity table where IF
@@ -114,7 +114,7 @@ public sealed class BoundaryGroupCorrespondenceTests
     [Fact]
     public void TheCachedPairPlan_ConvertsExactlyAsTheFirstWalkDid_AndAnEqualButDistinctArrayIsAnotherKey()
     {
-        // kb/Work PB2690: the compiler states each distinct array once, and the runtime memoizes the correspondence of two
+        // The compiler states each distinct array once, and the runtime memoizes the correspondence of two
         // array REFERENCES. The second conversion of the same pair takes the cached plan; a copy of the same atoms is another
         // key and is worked out afresh — both must give the one answer the standard gives.
         string first = VarGroupConversion.ToImage(VarGroupConversion.FromImage("habcdef", FixedOfElements, VarOfElements),
@@ -132,8 +132,8 @@ public sealed class BoundaryGroupCorrespondenceTests
     [Fact]
     public void TheOneRunShapeOfAWidth_IsOneArray_SoTheBoundarysCachesHitOnEveryCall()
     {
-        // kb/Work PB2690 (performance): the pair plans and geometries are keyed by the atom array's REFERENCE, and the
-        // table-less fixed group's shape used to be built afresh on every CALL — a miss and a new entry each time.
+        // Performance: the pair plans and geometries are keyed by the atom array's REFERENCE, and the
+        // table-less fixed group's shape is built once, not afresh on every CALL (that is a miss and a new entry each time).
         Assert.Same(GroupCompatibility.FixedRun(7), GroupCompatibility.FixedRun(7));
         Assert.NotSame(GroupCompatibility.FixedRun(7), GroupCompatibility.FixedRun(8));
         Assert.Equal((GroupAtomKind.Fixed, 7, 7), (GroupCompatibility.FixedRun(7)[0].Kind, GroupCompatibility.FixedRun(7)[0].Bytes,
@@ -183,7 +183,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal(["F"], vg.Value.ElementCarriersAt(0)[1].Contents());
     }
 
-    /// <summary>kb/Work PB2690 — a FIXED table of the formal stored over a dynamic-capacity table of the argument, past the
+    /// <summary>A FIXED table of the formal stored over a dynamic-capacity table of the argument, past the
     /// argument's current capacity. §2023:14.2.3 GR8 makes the formal occupy the argument's storage, so the store is a receiving
     /// reference with a subscript that "exceeds the current capacity of the table" and §2023:8.5.1.9.3 creates the element and
     /// raises the capacity "to the value given by the subscript"; the boundary sees only the finished view, so a store is
@@ -212,7 +212,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal(["T"], caller.Value.Contents());
     }
 
-    /// <summary>kb/Work PB2690 — the same store over the argument's STORAGE, whose carrier states the element its table
+    /// <summary>The same store over the argument's STORAGE, whose carrier states the element its table
     /// creates (<see cref="CobolVarGroup.Created"/>). §2023:8.5.1.9.5: with INITIALIZED, "any elementary items not referenced as
     /// receiving operands in a statement that creates new elements in that table are first initialized" as by INITIALIZE …
     /// TO VALUE THEN TO DEFAULT, so the view shows each occurrence past the capacity as the table creates it (its NOTE: as
@@ -241,7 +241,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal(["T"], caller.Value.Contents());
     }
 
-    /// <summary>kb/Work PB2690, the last half — a store of EXACTLY the image the view showed past the capacity: ISO
+    /// <summary>The last half — a store of EXACTLY the image the view showed past the capacity: ISO
     /// §2023:8.5.1.9.3 raises the capacity of a dynamic-capacity table "referenced as a receiving item" to the subscript,
     /// whatever value the statement stored. The view is copied into a fresh area that records the receiving references made
     /// through it (<c>ManagedPointer.Watch</c>, <c>StorageCell.Received</c>), and the store back creates every occurrence up
@@ -272,7 +272,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal("T", Call(0, 2));      // references to the fixed material and to occurrence 1 create nothing
     }
 
-    /// <summary>kb/Work PB2690 — the nested arm: a fixed table of fixed elements over a dynamic-capacity table of
+    /// <summary>The nested arm: a fixed table of fixed elements over a dynamic-capacity table of
     /// variable-length elements of STORAGE. A created element is the table's created element (its own inner table at its
     /// creation, with an inner creation of its own) with the formal's element stored over it, so every item and inner
     /// occurrence the callee did not store keeps the creation (§2023:8.5.1.9.5), and an inner store past the created element's
@@ -304,7 +304,7 @@ public sealed class BoundaryGroupCorrespondenceTests
 
     /// <summary>The creation a storage carrier states is the table's own: the seed a receiving reference
     /// past the capacity grows with (§2023:8.5.1.9.3), the INITIALIZED phrase's (§2023:8.5.1.9.5), at the occurrence's own number,
-    /// even when it composes the opening element. A table WITHOUT the phrase states none (review finding R1-1): §2023:8.5.1.9.5
+    /// even when it composes the opening element. A table WITHOUT the phrase states none: §2023:8.5.1.9.5
     /// leaves that content "undefined", and the view's space fill is what lets the write-back see a store of the element's
     /// VALUE at all.</summary>
     [Fact]
@@ -323,7 +323,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Null(plain.CreatedAs(static e => CobolVarGroup.OfImage(e)));
     }
 
-    /// <summary>kb/Work PB2690 review finding R1-1 — a storage carrier whose table states NO creation (no INITIALIZED) is
+    /// <summary>A storage carrier whose table states NO creation (no INITIALIZED) is
     /// viewed past its capacity as the space fill, so a callee's store of the element's VALUE ("0", a PIC 9 VALUE 0
     /// element) into occurrence 3 is a store, and §2023:8.5.1.9.3 raises the capacity "to the value given by the subscript".</summary>
     [Fact]
@@ -366,7 +366,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Contains("EC-PROGRAM-ARG-MISMATCH", ex.Message);
     }
 
-    /// <summary>kb/Work PB2280 — two VARIABLE-length groups of different shapes (§2023:14.8.2.2 SR2): "compatible, as described
+    /// <summary>Two VARIABLE-length groups of different shapes (§2023:14.8.2.2 SR2): "compatible, as described
     /// in 8.5.1.12", which constrains only where their variable-length items lie). The argument 05 H X(2) · 05 D X
     /// DYNAMIC LENGTH · 05 T X(5) meets the formal 05 H X(2) · 05 D X DYNAMIC LENGTH · 05 T X(2): the formal sees its own
     /// shape, and BY REFERENCE (§2023:14.2.3 GR8) its store reaches only the argument storage it overlays, so the argument's
@@ -417,7 +417,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal("tuvw yz", fg.Value);   // §2023:14.6.9.2: the missing occurrence is space filled
     }
 
-    // ── The reverse pair: a VARIABLE-length argument into a FIXED-length group formal (the PB965 finisher) ────
+    // ── The reverse pair: a VARIABLE-length argument into a FIXED-length group formal ────
 
     [Fact]
     public void AVariableLengthArgument_ReachesAFixedGroupFormal_ThroughThePairsCorrespondence()
@@ -497,7 +497,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         CobolArgAdapt.StoreReturn(new CobolArg(CobolPassMode.Reference, image, U3), "   ", U3);
         Assert.Equal("   ", image.Value);
         // A native cell holds a VALUE: the same content decodes under the shared description and does not
-        // abort the run unit (it used to raise EC-PROGRAM-ARG-MISMATCH). ⚠ The value a native cell reads from
+        // abort the run unit (it raises no EC-PROGRAM-ARG-MISMATCH). ⚠ The value a native cell reads from
         // non-numeric content is the documented character-view residue, not the content.
         var cell = ManagedPointer<long>.Cell(999);
         CobolArgAdapt.StoreReturn(new CobolArg(CobolPassMode.Reference, cell, U3), "   ", U3);

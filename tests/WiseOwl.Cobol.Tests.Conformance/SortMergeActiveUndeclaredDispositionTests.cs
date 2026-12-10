@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>kb/Work PB1571 (campaign PB3353, review round 2) — the DISPOSITION of the EC-SORT-MERGE-ACTIVE / EC-FLOW-*
+/// <summary>The DISPOSITION of the EC-SORT-MERGE-ACTIVE / EC-FLOW-*
 /// order when NO USE procedure handles the condition (docs/CONFORMANCE.md 3, D-SMA (a) and (b)). The golden
 /// <c>wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow</c> witnesses the order through one declarative; the
 /// disposition of an UNDECLARED raise is an exit code and a stderr diagnostic a golden's standard output cannot show, so
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// order chose — EC-SORT-MERGE-ACTIVE where it is enabled, the EC-FLOW name where only that is.</item>
 /// <item>A format 1 SORT executed in an output procedure raises the same EC-SORT-MERGE-ACTIVE, but the executed statement
 /// IS a SORT, so §2023:14.6.13.1.3 GR2 hands the condition to the SORT's own rules: the inner SORT terminates and the run unit
-/// continues. Only from 2023 (kb/Work PB5612; VCR row 7.133): §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such item, so
+/// continues. Only from 2023 (VCR row 7.133): §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such item, so
 /// below 2023 the same raise is fatal like any statement's and the run unit terminates abnormally.</item>
 /// </list></summary>
 public sealed class SortMergeActiveUndeclaredDispositionTests

@@ -35,7 +35,7 @@ public enum EvaluateObjectOperand
 /// of a selection subject with a selection object are permissible. "The letter 'Y' indicates a permissible
 /// combination. A space indicates an invalid combination."
 ///
-/// <para><b>THIS IS A TABLE BECAUSE THE STANDARD PRINTS A TABLE</b> (fix-queue PB47, and CLAUDE.md rule 5: prefer
+/// <para><b>THIS IS A TABLE BECAUSE THE STANDARD PRINTS A TABLE</b> (and CLAUDE.md rule 5: prefer
 /// the shape that makes the NEXT case automatic). A chain of <c>if</c>s over 54 cells is a hand-maintained list
 /// where a structure belongs, and it cannot be checked against the source it came from. This one can:
 /// <c>EvaluateOperandCombinationsDriftTests</c> re-parses Table 15 out of <c>specs/ISO_COBOL_2023.md</c> and asserts
@@ -46,9 +46,9 @@ public enum EvaluateObjectOperand
 /// <c>WhenPhraseBinder.ClassifyPair</c>'s, and it is a JOINT question, not two independent ones: §2023:14.9.13.3 SR6
 /// changes a boolean operand's kind "for a particular WHEN phrase" according to the OTHER side of the pair. The
 /// classifier still declines rather than guess where it cannot name a shape — a null on either side means no
-/// diagnostic — but that is now the Partial-expression row alone, which no operand can reach while the partial
-/// forms do not parse. It used to include the two BOOLEAN rows as well, and declining them was not free: the
-/// crash SR6 b) was supposed to prevent shipped instead.</para>
+/// diagnostic — but that is the Partial-expression row alone, which no operand can reach while the partial
+/// forms do not parse. It must not include the two BOOLEAN rows: declining them is not free, since the
+/// crash SR6 b) is meant to prevent would ship instead.</para>
 /// </summary>
 public static class EvaluateOperandCombinations
 {
@@ -73,7 +73,7 @@ public static class EvaluateOperandCombinations
     /// subjects", and §1985:VI.6.13.4 GR1b says a literal subject and a literal object "are assigned the value and class
     /// of the specified literal",
     /// so the literal subject x literal object cell Table 15 leaves blank is permitted at <c>--std 85</c> (implementor
-    /// latitude settled by GnuCOBOL 3.2 -std=cobol85, docs/CONFORMANCE.md; kb/Work PB5481;
+    /// latitude settled by GnuCOBOL 3.2 -std=cobol85, docs/CONFORMANCE.md;
     /// <c>DialectBehavior.EvaluateRefusesLiteralSubjectLiteralObject</c>). Every other blank cell stays blank: the 1985
     /// pairings are the ones Table 15 prints for the operand kinds 1985 has.</summary>
     public static bool IsPermitted(EvaluateSubjectOperand subject, EvaluateObjectOperand obj, int editionYear) =>

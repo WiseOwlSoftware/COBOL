@@ -31,8 +31,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 ///     fourth acquisition route.</item>
 ///   <item><c>01 PT IS TYPEDEF USAGE POINTER. 01 G. 05 A TYPE PT.</c> — the fifth, the TYPE twin of SAME AS
 ///     (§2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 state the same "as though … coded in place" effect). The template is
-///     a legal level-1 entry, so only the SITE breaks the rule; it compiled clean until kb/Work PB3129, and its
-///     group then failed at a CALL or a prototype pair with a carrier diagnostic (COBOL1688 / COBOL1513).</item>
+///     a legal level-1 entry, so only the SITE breaks the rule; unscreened, it compiles clean and its
+///     group then fails at a CALL or a prototype pair with a carrier diagnostic (COBOL1688 / COBOL1513).</item>
 /// </list>
 ///
 /// <para><b>⛔ The rule was verified against the PRINTED page before the screen was written.</b> SR14's reading
@@ -68,8 +68,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// implementor-defined LATITUDE, and a syntax rule is not latitude.</para>
 ///
 /// <para><b>Edition axis.</b> The MESSAGE-TAG phrase is a 2023 addition (VCR row 32) with a <c>Usage</c> member
-/// (<c>Usage.MessageTag</c>, kb/Work PB487), so SR14's message-tag arm and SR21 (MESSAGE-TAG exclusivity) are
-/// live; below 2023 the entry draws the COBOL0900 introduction gate (usage-message-tag-2023, kb/Work PB916) and
+/// (<c>Usage.MessageTag</c>), so SR14's message-tag arm and SR21 (MESSAGE-TAG exclusivity) are
+/// live; below 2023 the entry draws the COBOL0900 introduction gate (usage-message-tag-2023) and
 /// these rules are reported beside it, as COBOL1958 is beside FUNCTION-POINTER's. For POINTER / OBJECT REFERENCE / PROGRAM-POINTER / FUNCTION-POINTER
 /// Annex E carries no note on §2023:13.18.60.3 — but Annex E's scope is 2014→2023 only, so its silence is a MISSING
 /// observation, not evidence of no change, and these arms ship UNGATED (the un-narrowed reading) pending the ISO
@@ -118,8 +118,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// references it stands wherever it was written. So the second loop asks arm B
     /// (<see cref="ScreenSr14ElementaryPlacement"/>) of every WRITTEN entry that carries a TYPE clause, and with it
     /// every other screen of the first loop whose subject the TYPE clause composes: SR4
-    /// (<see cref="ScreenConstantRecordUsage"/>) and §2023:13.18.5.3 SR2 (<see cref="ScreenBasedSubjectShape"/>), the
-    /// review's R1-1.</para></summary>
+    /// (<see cref="ScreenConstantRecordUsage"/>) and §2023:13.18.5.3 SR2 (<see cref="ScreenBasedSubjectShape"/>).</para></summary>
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.ConformanceForest())
@@ -152,34 +151,32 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
 
             // ── §2023:13.18.22.3 SR4 ──────────────────────────────────────────────────────────────────────────
             // "The EXTERNAL clause shall not be specified for a data item of class object or pointer."
-            // ⛔ WHY IT IS HERE AND WHY NOW (kb/Work PB231, the pointer third). Until the pointer-class storage
-            // landing, `01 P USAGE POINTER EXTERNAL.` was rejected — but by the byte-window RESIDUE diagnostic
-            // (COBOL1695 / the EXTERNAL twin), i.e. "recognized but not yet implemented", which is a
-            // different verdict about a different thing. Opening the byte-window gate to pointer-class leaves
-            // would have made this NONCONFORMING shape compile clean: an under-rejection created by a fix. The
-            // rule that actually bars it is enforced in the same change set, and it is the ITEM's own class the
-            // rule names — a strongly-typed EXTERNAL group holding a pointer MEMBER is of class its type-name
+            // ⛔ WHY IT IS HERE. `01 P USAGE POINTER EXTERNAL.` is barred by this rule, not by the byte-window
+            // RESIDUE diagnostic (COBOL1695 / the EXTERNAL twin): that one says "recognized but not yet
+            // implemented", a different verdict about a different thing, and a pointer-class leaf passes the
+            // byte-window gate. Without this screen the NONCONFORMING shape would compile clean. It is the ITEM's
+            // own class the rule names — a strongly-typed EXTERNAL group holding a pointer MEMBER is of class its type-name
             // (§2023:8.5.2.1), not pointer, and stays legal (SR5 only requires its type declaration to be external too).
             if (ScreenExternalClassItem(binder, item, name)) continue;
 
             // ── §2023:13.18.5.3 SR1 ───────────────────────────────────────────────────────────────────────────
             // "The subject of the entry shall not be of class object." The EXTERNAL twin's other half, and the
             // asymmetry is the rule's own: the BASED rule names ONLY class object, so `01 P USAGE POINTER
-            // BASED.` — class POINTER — is legal source and is exactly what kb/Work PB231's pointer third
-            // implements. Same reason for the timing as SR4 above: COBOL1695 used to reject both, and this
-            // one must keep being rejected after the gate opens.
+            // BASED.` — class POINTER — is legal source and is a shape the
+            // pointer-class storage supports. Same reason for the placement as SR4 above: the byte-window gate
+            // admits pointer-class leaves, so this one is rejected here.
             if (ScreenBasedClassObjectItem(binder, item, name)) continue;
 
             // ── §2023:13.18.5.3 SR2 ───────────────────────────────────────────────────────────────────────────
             // "The subject of the entry shall not be a dynamic-length elementary item or a variable-length
-            // group." (kb/Work PB1213.) Asked of the SHAPE, through the one screen of that pair — never of the
+            // group." Asked of the SHAPE, through the one screen of that pair — never of the
             // BASED cell's carriage gate (ByteWindowResidueOf) or its component walk (Place.CellComponents), which answer what
             // the shared cell can HOLD and are shared with EXTERNAL and ADDRESS OF, where a variable-length group
-            // is legal. Until this arm, a BASED group with a DYNAMIC LENGTH leaf compiled and ran because the
-            // cell had learned to carry one, and the dynamic-capacity-table spelling was refused only as "not yet
+            // is legal. Without this arm, a BASED group with a DYNAMIC LENGTH leaf would compile and run because the
+            // cell can carry one, and the dynamic-capacity-table spelling would be refused only as "not yet
             // implemented". An entry that carries a TYPE clause (`01 A TYPE VT BASED.`, VT a variable-length group
             // type: a variable-length group by §2023:13.18.57.4 GR1) is pruned from this forest, so the composed-entry
-            // loop below asks it the same screen (kb/Work PB3129 review R1-1). (The elementary spelling is also §2023:13.16.3 SR18's — DYNAMIC
+            // loop below asks it the same screen. (The elementary spelling is also §2023:13.16.3 SR18's — DYNAMIC
             // LENGTH admits no BASED clause beside it — which clears IsDynamicLength, so it is reported once, there.)
             if (ScreenBasedSubjectShape(binder, item, name)) continue;
 
@@ -189,7 +186,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             // each acquires the usage at a level greater than 1 and SR14 is violated for each. The verdict is
             // reported ONCE, at the entry carrying the clause the programmer must change — not once per leaf.
             // (Screened before arm B so the group's own header, which sheds its synthesized profile in
-            // ResolveIndexItems, is not silently skipped by a Pic test that no longer sees the usage.)
+            // ResolveIndexItems, is not silently skipped by a Pic test that cannot see the usage.)
             if (!Sr14CopiedMember(item) && !Sr14Elementary(item) && ItemCategory.Sr14PhraseOf(item.OwnUsage) is { } phraseA)
             {
                 binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
@@ -229,7 +226,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // entry, or a TYPE entry written inside a template. Never of a clone a TYPE expansion composes beneath one
         // (its parent carries the TYPE clause): the entry the programmer must change is judged here or above.
         //
-        // ⛔ AND SO IS EVERY OTHER RULE THE FIRST LOOP ASKS OF AN ENTRY'S COMPOSED SHAPE (review R1-1 of PB3129). The
+        // ⛔ AND SO IS EVERY OTHER RULE THE FIRST LOOP ASKS OF AN ENTRY'S COMPOSED SHAPE. The
         // pruning is a property of the FOREST, not of SR14, so each first-loop arm whose subject the TYPE clause can
         // compose is asked here too, through the same helper and in the same order: §2023:13.18.60.3 SR4 (the CONSTANT
         // RECORD usages, `01 CR CONSTANT RECORD. 05 A TYPE IT.` with IT a USAGE INDEX type — asked FIRST, as above,
@@ -283,7 +280,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     }
 
     /// <summary>§2023:13.18.5.3 SR2 — "The subject of the entry shall not be a dynamic-length elementary item or a
-    /// variable-length group." (kb/Work PB1213.) True when it reported. Asked of the SHAPE, through the one screen of
+    /// variable-length group." True when it reported. Asked of the SHAPE, through the one screen of
     /// that pair. One screen for the WRITTEN-entry loop and the TYPE-entry loop of
     /// <see cref="Run"/>: the shape is the entry's COMPOSED one, however it was acquired.</summary>
     private static bool ScreenBasedSubjectShape(DataBinder binder, DataItem item, string name)
@@ -304,7 +301,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// acquired it (<see cref="Sr14PhraseOf(DataItem)"/>), outside the two placements the rule permits: "an elementary
     /// data item at level 1 or an elementary data item subordinate to a type declaration that includes the STRONG
     /// phrase". One screen for the WRITTEN-entry loop and the TYPE-entry loop of <see cref="Run"/>
-    /// (kb/Work PB3129: the TYPE spelling escaped it).</summary>
+    /// (a TYPE spelling is judged there too).</summary>
     private static void ScreenSr14ElementaryPlacement(DataBinder binder, DataItem item, string name)
     {
         if (Sr14CopiedMember(item) || !Sr14Elementary(item) || Sr14PhraseOf(item) is not { } phrase) return;
@@ -323,7 +320,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// pointer." True when it reported. One screen for the WRITTEN-entry loop and the TYPE-entry loop of
     /// <see cref="Run"/>: the class is the entry's COMPOSED one, however it was acquired. ⚠ The message tag rides the same
     /// slot (<see cref="SlotWindow.CarriedBySlot"/>) but is class message-tag, which SR4 does not list: an EXTERNAL tag is
-    /// legal (kb/Work PB4740 review R1-2; DESIGN-message-control §4.2).</summary>
+    /// legal (DESIGN-message-control §4.2).</summary>
     private static bool ScreenExternalClassItem(DataBinder binder, DataItem item, string name)
     {
         if (!(item.HasExternalClause && SlotWindow.CarriedBySlot(item) && item.Pic!.Category is not PicCategory.MessageTag))
@@ -347,7 +344,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         return true;
     }
 
-    /// <summary>⛔ A MEMBER A SAME AS COPY REPRODUCED IS JUDGED WHERE IT IS WRITTEN, ONCE (kb/Work PB4705; the TYPE twin is
+    /// <summary>⛔ A MEMBER A SAME AS COPY REPRODUCED IS JUDGED WHERE IT IS WRITTEN, ONCE (the TYPE twin is
     /// the pruning of <see cref="DataBinder.ConformanceForest"/>). §2023:13.18.49.4 GR1 makes the copy "as though the data
     /// description identified by data-name-1 had been coded in place", and §2023:13.18.49.3 SR7 limits data-name-1 to an
     /// elementary item or a level 1 group, so a copied member is subordinate to a level-1 group at the source and at the
@@ -386,11 +383,10 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// <para>It asks the PHRASE and never the resolved CATEGORY, because the rule is written over the phrase
     /// ("A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER
     /// phrase") and a usage with no bound model binds a
-    /// recovery profile whose category is no analysis: arm B used to key on the class
-    /// (<c>PointerObjectClass</c>, the §2023:13.18.44.3 REDEFINES screen's predicate), so it was blind to exactly the usages
-    /// whose keyword was refused while arm A, reading the written clause, still reported them — a staged or declined
-    /// usage took a different path from a landed one. FUNCTION-POINTER and MESSAGE-TAG (kb/Work
-    /// PB4740) gained a model since. A usage added tomorrow is covered by
+    /// recovery profile whose category is no analysis: keying arm B on the class
+    /// (<c>PointerObjectClass</c>, the §2023:13.18.44.3 REDEFINES screen's predicate) would blind it to exactly the usages
+    /// whose keyword is refused while arm A, reading the written clause, still reports them — a staged or declined
+    /// usage would take a different path from a supported one. A usage added tomorrow is covered by
     /// <see cref="ItemCategory.Sr14PhraseOf(Usage?)"/>'s recorded verdict
     /// (<c>UsageDeclarationPlacementDriftTests</c>) instead of by this screen's author remembering it.</para></summary>
     private static string? Sr14PhraseOf(DataItem d) =>

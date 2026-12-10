@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE REPORT SECTION'S STATIC RULE FACTS AND WORDS (kb/Work PB6672; DESIGN-architecture-review.md §8.3 (12), step 2): what a
+/// ⛔ THE REPORT SECTION'S STATIC RULE FACTS AND WORDS (DESIGN-architecture-review.md §8.3 (12), step 2): what a
 /// report group description entry IS as written (its group type, whether it is a group, an absolute LINE or COLUMN clause in a
 /// run of entries, a LINE clause above it), the §1985:XIII.3.20.3 SR5 control-data relation and its words, the §2023:13.18.54.3
 /// SR4 f) group-type pairing and a group type in the standard's words. It reports nothing and holds no edition context: the

@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>⛔ A NUMERIC <paramref name="Text"/> IS SOURCE TEXT, NEVER A NORMALIZED VALUE. A
 /// consumer that re-binds it takes it through its literal chokepoint in the active DECIMAL-POINT mode, exactly
 /// as the written literal would go — which is why <c>AS 1,5</c> under DECIMAL-POINT IS COMMA substitutes
-/// cleanly and <c>AS +5</c> displays '+5'. It used to hold the evaluator's normalized text ('1.5', '5'), and
-/// every reference re-checked that as a literal: '1.5' was refused under the comma mode.</para>
+/// cleanly and <c>AS +5</c> displays '+5'. It does not hold the evaluator's normalized text ('1.5', '5'):
+/// every reference would re-check that as a literal, and '1.5' is refused under the comma mode.</para>
 /// <paramref name="IntegerText"/> is the constant's value as a canonical integer (no '+', no separator) when the
 /// constant IS an integer (§2023:13.10.3 SR2 — an integer literal-1, or GR3–GR6), else null: the form the integer
 /// positions read (an OCCURS bound, a PICTURE repetition, a subscript). <paramref name="RawText"/> is the
@@ -26,9 +26,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// was defined as (§2023:13.10.4 GR1, "as if literal-1 or the text represented by compilation-variable-name-1 were
 /// written") — and null for every other operand (a concatenation, an arithmetic expression, a length phrase). It
 /// is the subject of every rule that asks literal-1's FORM, which <paramref name="Text"/> (decoded) and
-/// <paramref name="RawText"/> (re-quoted: X'2A' is "*") no longer carry: OPTIONS INITIALIZE's one-byte
+/// <paramref name="RawText"/> (re-quoted: X'2A' is "*") do not carry: OPTIONS INITIALIZE's one-byte
 /// hexadecimal-alphanumeric fill (§2023:11.9.10.3 SR1) and CURRENCY SIGN's no-hexadecimal operands (§2023:12.3.7.3 SR26).
-/// ⛔ It is NOT <paramref name="Specification"/> (kb/Work PB780 review R1-1): <c>AS KX</c> SPECIFIES the word KX —
+/// ⛔ It is NOT <paramref name="Specification"/>: <c>AS KX</c> SPECIFIES the word KX —
 /// what SR9 compares — and WRITES KX's literal-1 — what the form rules ask. One field serving both made
 /// <c>INITIALIZE … TO KY</c> (KY AS KX AS X'2A') ask the form of the word "KX" and refuse it, and
 /// <c>PICTURE SYMBOL KY</c> (KY AS KX AS X'23') miss the hexadecimal literal.</para></summary>

@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 public sealed class CilCoverageDriftTests
 {
     /// <summary>The refusals the lowering's source states that no program can reach today, each with the reason. A row
-    /// here that the source no longer states fails <see cref="EveryRefusalTheSourceStates_HasAWitness"/>, so the list
+    /// here that the source does not state fails <see cref="EveryRefusalTheSourceStates_HasAWitness"/>, so the list
     /// cannot outlive its refusal.</summary>
     internal static readonly IReadOnlyDictionary<(EmitFamily Family, string? Shape), string> Unreachable = new Dictionary<(EmitFamily, string?), string>
     {

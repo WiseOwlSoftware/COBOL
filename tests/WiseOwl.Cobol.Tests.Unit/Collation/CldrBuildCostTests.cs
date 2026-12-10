@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The fixed cost of building a locale's table (kb/Work PB107: ~6 ms and 10.5 MB for Spanish's THREE rules). Guarded by
+/// The fixed cost of building a locale's table (~6 ms and 10.5 MB for Spanish's THREE rules). Guarded by
 /// STRUCTURE, not by a clock: the allocation of one build, which is what the cost was made of — a scan
 /// of the 41,724-element base pool into hash sets, a root-by-root numbering of every weight line, a delegate call per
 /// element to re-weight the pool, and the pool copied into a list and out of it twice.

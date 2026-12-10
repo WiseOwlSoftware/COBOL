@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRecord> Records, RepositoryReadFailure Failure, string? Detail);
 
 /// <summary>
-/// ⛔ THE ONE DECODER OF A MODULE'S SIGNATURE ATTRIBUTES (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4's compiler half;
-/// kb/Work PB2100): it reads, through the runtime's <see cref="RepositoryIndex"/> (one prefetched metadata read, the header
+/// ⛔ THE ONE DECODER OF A MODULE'S SIGNATURE ATTRIBUTES (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4's compiler half):
+/// it reads, through the runtime's <see cref="RepositoryIndex"/> (one prefetched metadata read, the header
 /// never decoded twice), what <c>RepositoryAttributes</c> decided and a back end wrote, and returns each unit's
 /// <see cref="RepositoryRecord"/> — the model the codec binds into its throw-away forest (<see cref="RepositoryCodec.Decode"/>,
 /// §2023:6.3). It is the writer's (<c>RepositoryAttributes</c>) other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
@@ -479,7 +479,7 @@ internal static class RepositoryReader
         public TEnum FixedKind<TEnum>(string property) where TEnum : struct, Enum => Member<TEnum>(Fixed<int>(property));
 
         /// <summary>The constructor argument that initializes <paramref name="property"/>, at the position the attribute's constructor
-        /// gives it (<see cref="SchemaConstructor"/>, kb/Work PB6295), read by the exact type the schema declares; an entry whose
+        /// gives it (<see cref="SchemaConstructor"/>), read by the exact type the schema declares; an entry whose
         /// arguments are fewer, or of another type, is refused (DESIGN-external-repository §15.1).</summary>
         public T Fixed<T>(string property)
         {

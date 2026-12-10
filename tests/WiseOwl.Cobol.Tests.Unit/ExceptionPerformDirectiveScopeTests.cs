@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1004 — ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL followed by TURN OFF ALL is assumed at the end of
+/// ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL followed by TURN OFF ALL is assumed at the end of
 /// imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL …". The two
 /// implicit ops go through the ONE directive-state stack with the written ones, so EVERY line-scoped directive
 /// state (§2023:7.3.22.4 GR2: "the state of all of the directives other than EVALUATE, IF, PAGE, POP, or PUSH") written
@@ -158,7 +158,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
 
     /// <summary>⛔ DRIFT: every <see cref="DirectiveTimeline{T}"/> member of <see cref="DirectiveResults"/> is
     /// replayed by <see cref="DirectiveResults.WithStackOps"/> — a new line-scoped directive state that the method
-    /// forgot would outlive every exception-checking PERFORM's handlers, the PB1004 defect again.</summary>
+    /// forgot would outlive every exception-checking PERFORM's handlers.</summary>
     [Fact]
     public void WithStackOps_ReplaysEveryTimelineMember()
     {

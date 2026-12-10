@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ A START'S PARTIAL KEY UNDER A LOCALE-BASED SEQUENCE IS THE SEQUENTIAL SEARCH OF §2023:14.9.41.4 GR17, BOUNDED AT THE
-/// PRIMARY LEVEL (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4; kb/Work PB3332; review w1122-a R2-1, R3-1).
+/// PRIMARY LEVEL (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4; review w1122-a).
 /// GR17 c) and d) truncate each stored key to the partial key's length and search the file sequentially, forward for
 /// EQUAL and the GREATER relations and in reverse for the LESS ones; §2023:8.8.4.2.11 compares the truncation by the locale's
 /// multi-level algorithm over its trimmed operands. The tree starts that search at the bound its two high-water marks
@@ -330,7 +330,7 @@ public sealed class LocalePartialStartTests
 
     // ── The pages: the depth and the run, never the file ──────────────────────────────────────────────────────────
 
-    /// <summary>⛔ ORDINARY TEXT NEVER DEGRADES (kb/Work PB3330's bar: no statement reads the whole file). Keys of plain
+    /// <summary>⛔ ORDINARY TEXT NEVER DEGRADES (no statement reads the whole file). Keys of plain
     /// letters have no deficit and no overhang, so a partial key of k positions is bounded by all its k primaries: the
     /// search reads the descent to the bound (the depth; a LESS relation's step back and, past the last key, its descent
     /// to the last entry) and one page per leaf the run crosses before its answer. A probe above every key answers the

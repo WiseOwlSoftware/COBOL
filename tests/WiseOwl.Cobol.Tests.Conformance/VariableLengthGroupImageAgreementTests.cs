@@ -7,15 +7,15 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE IMAGE OF A VARIABLE-LENGTH GROUP IS ITS STORAGE (kb/Work PB3441; CONFORMANCE.md A.1 items 57 and 63): for every
+/// ⛔ THE IMAGE OF A VARIABLE-LENGTH GROUP IS ITS STORAGE (CONFORMANCE.md A.1 items 57 and 63): for every
 /// shape of variable-length group, in a declared record and in a cell-backed (EXTERNAL) one, the characters DISPLAY shows,
 /// <c>FUNCTION LENGTH</c> (ISO §2023:15.50.4 RV7), <c>FUNCTION BYTE-LENGTH</c> (§2023:15.14.4 RV6) and the bytes CONVERT's ANY
 /// source takes (§2023:15.19.3 AR7, §2023:15.19.4 RV2: the digits of the bits of argument-1; <c>--permissive</c>, because a
 /// group is not a legal ANY source under strict conformance) are one number of positions, and the hexadecimal digits are
-/// those of the displayed characters. The group image once held a dynamic-length NATIONAL item one character a position
-/// (and the elements of a national table the same) while a FIXED national member was its UTF-16BE byte pairs, so DISPLAY
-/// showed a width LENGTH did not count, CONVERT ANY aborted, and a MOVE of such a group stored the character image as the
-/// table's byte image (a corrupted table). The shapes below are the member kinds the one composer
+/// those of the displayed characters. A group image that held a dynamic-length NATIONAL item one character a position
+/// (and the elements of a national table the same) while a FIXED national member is its UTF-16BE byte pairs would let
+/// DISPLAY show a width LENGTH does not count, CONVERT ANY abort, and a MOVE of such a group store the character image as
+/// the table's byte image (a corrupted table). The shapes below are the member kinds the one composer
 /// (<c>GroupImageCodec.VarParts</c>) classifies, each beside a national member, so a NEXT kind of member that is not
 /// storage-faithful fails here.
 /// <para>The data holds no line terminator, so each displayed line is one image.</para>

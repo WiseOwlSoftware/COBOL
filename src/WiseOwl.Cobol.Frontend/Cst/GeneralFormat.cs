@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// <see cref="ClauseCardinalities.ByClauseContext"/> how often and in what order its elements are written,
 /// <see cref="ClosedFormats.ByContext"/> which words are none of its elements, and <see cref="ParagraphPeriods.ByContext"/>
 /// where its separator periods go. Each row references the format here, so a format is named, and cited at every edition,
-/// one way by all three. Until PB6452 each table carried its own copy, and the copies disagreed: at <c>--std 85</c> a repeated
+/// one way by all three. Until each table carried its own copy, and the copies disagreed: at <c>--std 85</c> a repeated
 /// file description clause cited "ANSI X3.23-1985" while the unrecognized clause of the same entry cited
 /// <c>§1985:VII.3.2.2</c>, and the identification division was "identification division" in one table and
 /// "IDENTIFICATION DIVISION" in the other.

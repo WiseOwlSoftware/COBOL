@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 /// THE EMIT TREE'S VIEW OF THE RUNTIME CATALOGUE (kb/Work PB6870, plan P1a-2): the same members <see cref="RuntimeMembersGenerator"/> collects for the CIL catalogue, written as
 /// the typed references the emit tree names a call by (<c>MethodRef</c>, <c>CtorRef</c>, <c>FieldRef</c>, <c>PropertyRef</c>, with parameter and return <c>EmitType</c>s), into the
 /// compilation that declares <c>WiseOwl.Cobol.Lowering.Tree.MethodRef</c>. Generated from compiled symbols, so a runtime change moves the reference with it and a lowering that
-/// names a member that no longer exists stops compiling. <c>RuntimeRefsDriftTests</c> holds every reference against the built runtime.
+/// names a member that does not exist stops compiling. <c>RuntimeRefsDriftTests</c> holds every reference against the built runtime.
 /// <para>Layout: <c>RuntimeRefs.Types.X</c> is each type a signature names; <c>RuntimeRefs.X.Name</c> is the member <c>Name</c> of type <c>X</c>, its overloads told apart by
 /// the same naming rule as the catalogue's (<see cref="RuntimeMembersGenerator.Names"/>). A member of a generic type is held on the open definition (its declaring type the
 /// definition, its parameters generic parameters): the lowering applies it with <c>.On(typeArguments)</c>.</para>
