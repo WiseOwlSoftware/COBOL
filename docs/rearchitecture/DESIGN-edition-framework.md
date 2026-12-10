@@ -62,7 +62,7 @@ frontend, so every layer consumes the *same* metadata and the *same* policy.
 ```
 WiseOwl.Cobol.Editions           (NEW — bottom of the compiler stack)
   EditionInfo.cs             immutable edition value + capacity
-  Diagnostics/DiagnosticSeverity.cs  Info | Warning | Error (the ONE severity, kb/Work PB6421)
+  Diagnostics/DiagnosticSeverity.cs  Info | Warning | Error (the ONE severity)
   EditionSeverityPolicy.cs   the ONE strict/permissive decision
   EditionDiagnostic.cs       structured diagnostic record
   IDiagnosticSink.cs         report channel (frontend + compiler both implement/consume)
@@ -106,7 +106,7 @@ compiler driver carries it into the `VersionConformancePass`. No component owns 
 ### 2.3 `DiagnosticSeverity` + `EditionSeverityPolicy` — the ONE severity decision
 
 ```csharp
-// Editions/Diagnostics/DiagnosticSeverity.cs — the ONE severity every stage records (kb/Work PB6421): the
+// Editions/Diagnostics/DiagnosticSeverity.cs — the ONE severity every stage records: the
 // descriptor's column, an EditionDiagnostic's and an EditionVerdict's, the frontend bag's and the binder's records.
 // The policy below produces only Error and Warning; the sinks record the severity as given, with no bridge.
 public enum DiagnosticSeverity { Info, Warning, Error }
@@ -181,7 +181,7 @@ Note the `Check` body is *identical* to today's logic (`ConstructDialectStatus.c
 plumbing changes (EditionInfo + sink instead of `EditionContext`). This keeps behavior byte-stable
 for the migration.
 
-**The window is one type for every catalog (kb/Work PB2620).** The verdict and its severity are not the registry's own: a
+**The window is one type for every catalog.** The verdict and its severity are not the registry's own: a
 row's `IntroducedIn`/`RemovedIn`/`ObsoleteIn` columns are its `EditionWindow` (`src/WiseOwl.Cobol.Editions/EditionWindow.cs`),
 whose `StatusAt` is the one availability rule and whose `VerdictAt(edition, codes, construct, display)` is the one report
 verdict: the availability, the severity `EditionSeverityPolicy.For` dictates, the code the catalog passes for that
@@ -208,7 +208,7 @@ consts, and (unchanged) `ReservedWords.Table` are **generated**, not hand-mainta
   citation, so a C# member, grammar rule, file, "LIVE"/wave status or DEVLOG/register id in it is text a user reads
   and a refactor silently edits. Where the code that gates a construct lives is found from the row's id and
   diagnostic code. `scripts/spec/audit_code_citations.py` (CONSTRUCT-CODE, in the gate's CITATIONS audit) refuses a
-  `citation` of any row or directive block that names code or project history (kb/Work PB4467).
+  `citation` of any row or directive block that names code or project history.
 - Magic-string ids at call sites become `Constructs.LabelRecordsRemoved2002` (compile-checked;
   greppable to one definition). `Check(ed, sink, Constructs.DeleteFile2023, where)`.
 - The existing `ConstructRegistryDriftTests` becomes redundant for json↔registry (they are now the
@@ -281,7 +281,7 @@ which absorbs and replaces `EditionValidator`:
   difference per edition, asserted by a new `VersionBehaviorMatrixTests` running the program under
   each `--std` and diffing stdout. This is the currently-weakest leg of "four compilers in one".
 
-### 2.11 The nonstandard-extension register (ISO §2023:4.2.10; kb/Work PB1525)
+### 2.11 The nonstandard-extension register (ISO §2023:4.2.10)
 
 `ConstructRegistry` answers "at which EDITION does an ISO construct exist". A nonstandard extension is the other
 question — a construct ISO does not define at any edition — and §2023:4.2.10 owes the user an answer in three parts:
@@ -434,7 +434,7 @@ behavior.
 3. **Q3 — Assembly boundary? ✅ RESOLVED: dependency-free.** `WiseOwl.Cobol.Editions` references no ANTLR runtime;
    `Check` takes primitives (`EditionInfo` + `IDiagnosticSink`), and any parse-context mapping stays in the
    frontend. Cleaner layering, as recommended. Its one project reference is `WiseOwl.Cobol.Runtime`, the dependency-free
-   foundation layer below it, for the Annex C fold (`CobolNames`) that keys its word tables (kb/Work PB1965).
+   foundation layer below it, for the Annex C fold (`CobolNames`) that keys its word tables.
 4. **Q4 — Scope of the behavior-variant matrix (§2.10)? ⏭ DEFERRED to P3.** Running every construct
    under all four `--std` values and diffing stdout is the P3 version-gating audit / `VersionBehaviorMatrixTests`,
    explicitly out of P2 scope. This is the one open question P2 does NOT resolve.

@@ -1,5 +1,5 @@
 - **D-VGB — a BY REFERENCE formal's FIXED table stored past the capacity of the argument's dynamic-capacity table
-  creates the occurrences the callee stored into (kb/Work PB2690).** §2023:14.2.3 GR8: "the activated runtime element operates
+  creates the occurrences the callee stored into.** §2023:14.2.3 GR8: "the activated runtime element operates
   as if the formal parameter occupies the same storage area as the argument". A formal table of a fixed (or DEPENDING)
   occurrence count opposite the argument's dynamic-capacity table is legal when the two correspond and match (§2023:8.5.1.12.1,
   §2023:8.5.1.12.2; §2023:8.5.1.12.3 sentence 3: the dynamic-capacity table "is considered to be the same length as the

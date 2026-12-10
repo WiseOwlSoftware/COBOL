@@ -95,13 +95,13 @@ is this closed, documented set:
    2002), its program twin, the <2002 program-prototype-name routing (`CallBinder.ProgramPrototypeNamesExist`,
    row program-prototype-name-2002: below 2002 a bare word after CALL or CANCEL is identifier-1, never §2023:14.9.4.2
    Format 2's bracket-omitted spelling, and the same read is what judges a CALL's argument spellings up front,
-   kb/Work PB4503, PB4509), and the ≥2002 MOVE CORRESPONDING pair-selection window (`CorrespondingBinder` — the
+   kb/Work PB4503), and the ≥2002 MOVE CORRESPONDING pair-selection window (`CorrespondingBinder` — the
    Table-16 NE row).
 4. **The bind-time `Check` for SYNCHRONIZED on a group item** (`DataBinder.GateSynchronizedGroup`, row
    sync-on-group-2023; asked of every group entry that WROTE the clause, a TYPEDEF's included — kb/Work PB494): a group/elementary distinction the parse tree does not carry — whether the entry HAS
    subordinates is known only once the hierarchy is resolved — so this introduction fires at bind, through the
    canonical `ConstructRegistry.Check` funnel like every other. It is an ERROR ON BOTH AXES.
-   ⛔ It was, until CA14 (2026-07-28), a manual `Edition.Removed`-severity emission chosen for accept-inert
+   ⛔ It was, until CA14, a manual `Edition.Removed`-severity emission chosen for accept-inert
    continuity; that made it the sole site contradicting `EditionSeverityPolicy.For(NotYetIntroduced) => Error`
    and the `EditionContext.Permissive` contract. **The exception is retired: there is no longer any site where
    an introduction is lenient.**
@@ -214,10 +214,10 @@ folding an orthogonal rule into the edition pass silently widens a charter that 
 | Pass | Axis | Severity | Keyed on | Runs |
 |---|---|---|---|---|
 | `FlagConformancePass` | migration flagging (§2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) | always Warning | the user's `>>FLAG` directive state, regardless of `--std` | post-bind |
-| `ExpressionFormationPass` | non-edition SYNTAX-RULE conformance (§2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4; the identifier's suffix order, §2023:8.4.2.3.2 / §2023:8.4.3.1.2 Format 3 — COBOL2776, kb/Work PB1455) | Error | the parse tree alone — no edition, no directive state | post-bind |
-| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `BinderDriver` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit, kb/Work PB1616 — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814 (kb/Work PB1615); content repertoire of the prefixed formats, COBOL2630, kb/Work PB1441; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155 — kb/Work PB1445); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind since kb/Work PB5416, when a statement-scoped version-pass arm let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal — kb/Work PB1393; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
+| `ExpressionFormationPass` | non-edition SYNTAX-RULE conformance (§2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4; the identifier's suffix order, §2023:8.4.2.3.2 / §2023:8.4.3.1.2 Format 3 — COBOL2776) | Error | the parse tree alone — no edition, no directive state | post-bind |
+| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `BinderDriver` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit, kb/Work PB1616 — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155 — kb/Work PB1445); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind since kb/Work PB5416, when a statement-scoped version-pass arm let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal — kb/Work PB1393; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
 | `DeclinedFacilityPass` | Annex A.4 optional elements this implementation does not claim | Error | the claim register (`docs/CONFORMANCE.md` §5), not the edition | post-bind |
-| `ClosedFormatPass` | a CLOSED general format's residue (§2023:4.2.2 — every error production, `unrecognizedClause` or `unrecognizedDataClause`, the grammar reached, COBOL1941/1970/1971, named by its format and § from `ClosedFormats.ByContext`) | Error | the parse tree alone, at every edition and strictness (kb/Work PB829) | post-bind |
+| `ClosedFormatPass` | a CLOSED general format's residue (§2023:4.2.2 — every error production, `unrecognizedClause` or `unrecognizedDataClause`, the grammar reached, COBOL1941/1970/1971, named by its format and § from `ClosedFormats.ByContext`) | Error | the parse tree alone, at every edition and strictness | post-bind |
 | `LevelNumberPass` | the level-number's own syntax rules (§2023:13.18.33.3 SR2/4/5/6, §2023:13.18.33.4 GR2, §2023:13.16.3 SR1/SR2) | Error | the parse tree alone — the entry's SECTION ancestry and its BODY | **pre-bind** |
 
 **`LevelNumberPass` is the one that runs FIRST, and deliberately.** The others consume the bound model or sit
@@ -228,7 +228,7 @@ under whatever entry preceded it, so every later reference mis-qualified and the
 `NotImplementedCobolFeatureException`. Running first replaces that cascade with one diagnostic at the entry, and
 makes it impossible for a bind-time failure on the malformed structure to preempt the diagnostic that explains it.
 
-**The raw-tree screens share ONE walk (kb/Work PB6816).** A walk of the generated visitor costs a generic-virtual `Accept`, a base
+**The raw-tree screens share ONE walk.** A walk of the generated visitor costs a generic-virtual `Accept`, a base
 `VisitXxx` virtual and the cursor's push and pop per rule node, and the binder used to make seven or more whole-tree walks per text.
 `FusedRuleWalk` (`Binding/FusedRuleWalk.cs`, in the binding layer beside `EditionContext`, whose lanes it fills, so the driver and the screens both depend down on it) walks a text ONCE for every screen that is independent of the others and of the binder:
 each screen is an `IRuleWalkParticipant` that registers handlers by context type (`On<T>`), for every rule (`OnEveryRule`) or for every
@@ -266,10 +266,10 @@ uncompilable C#.
 **The arm list is DERIVED, not remembered.** Four grammar rules spell a `levelNumber` — `dataDescriptionEntry`,
 `reportGroupEntry`, the report section's `constantEntry`, `screenDescriptionEntry` — and they reach different
 binders. (A fifth, the non-ISO `linkageProcedureParameter`, reached none at all and its entries silently vanished;
-it is deleted, kb/Work PB1252.) A per-binder check would have been one copy of one rule per binder with the next
+it is deleted.) A per-binder check would have been one copy of one rule per binder with the next
 site guaranteed to be forgotten. `LevelNumberArmDriftTests` reads the `.g4` files and fails until
 `LevelNumberRules.Classify` names every rule that spells a level-number and every section that hosts a data
-description entry (kb/Work PB485).
+description entry.
 
 **Why the formation tables cannot be edition-gated.** They have no `introducedIn`: the (unary, unary) and
 (B-NOT, B-NOT) pairs are invalid in 1985, 2002, 2014 and 2023 alike. There is no `constructs/` row to write and
@@ -279,7 +279,7 @@ no `Check` to make.
 natural one. The two-axes model gates LENIENCIES, but `--permissive` softens exactly one verdict:
 `EditionSeverityPolicy.For` maps `ConstructAvailability.Removed` to Warning and nothing else. An invalid symbol
 pair was never legal at any edition, so it is not a removed construct, and a `--permissive` arm here would be a
-flag nothing could ever set. Measured against `EditionSeverityPolicy` before the pass was written (kb/Work PB158).
+flag nothing could ever set. Measured against `EditionSeverityPolicy` before the pass was written.
 
 The RULE itself lives in the frontend (`ArithmeticFormationRules`), not in the pass, because the compile-time
 expression evaluator applies the same rule during compiler-directive processing — before any compiler pass exists.
@@ -305,7 +305,7 @@ column; `CompilerDirectiveCatalog` (`WiseOwl.Cobol.Editions`) inverts it into th
 Adding a directive is ONE row plus `pwsh scripts/gen-constructs.ps1` — the word becomes recognized, its edition
 becomes enforced, and the version matrix compiles its `source` at all four editions, in one change.
 
-**The same site asks the OPERAND question, off the same row** (kb/Work PB794). §2023:7.3.3 SR6 composes
+**The same site asks the OPERAND question, off the same row**. §2023:7.3.3 SR6 composes
 compiler-instruction "as specified in the syntax of each directive", so "may this word head a `>>` line at this
 edition" and "may these words follow it" are two questions with one answer each per directive; the second is the
 row's `directiveOperand` column, and `CompilerDirectiveCatalog.CheckOperand` is its ONE producer —
@@ -332,7 +332,7 @@ recognized at all — the following segment was then read in the WRONG reference
 line the user had not written wrong. ⛔ A trailing PERIOD is not tolerated on any directive: SR3/SR4 admit spaces
 and an inline comment and nothing else.
 
-**Why this had to be restructured rather than extended** (kb/Work PB725): the same rule was written down THREE
+**Why this had to be restructured rather than extended**: the same rule was written down THREE
 times — this funnel in five downstream stages, a hand-rolled `if (dialectLevel < 2002)` with a bespoke code in two
 more (`>>TURN`/COBOL0875, `>>PROPAGATE`/COBOL0883), and, for a flat `KnownIgnoredDirectives` name set with
 no edition column, nowhere at all. Eleven ISO directives compiled clean at `--std 85`, an edition that has no
@@ -349,7 +349,7 @@ siblings.** `LogicalLineConverter` consumes the line wherever the edition has co
 it — and there it carries the OPERAND check (COBOL1911, `OnSourceFormatDirective`), keyed on
 `Constructs.SourceFormatDirective2002`; it recognizes the directive by its WORD, so a malformed operand is diagnosed
 and the line still consumed (the reference format in effect carries on unchanged, because the directive selected none).
-At an edition without directives (`--std 85`) `FormatSegments` recognizes NO directive line (kb/Work PB5803: a `>>`
+At an edition without directives (`--std 85`) `FormatSegments` recognizes NO directive line (a `>>`
 line is ordinary text there, so pseudo-text may begin with one), the line reaches the conditional-compilation driver,
 and the driver emits the introduction gate (COBOL0900) and the operand check as for every other directive word. The
 COBOL0900 edge is therefore asked in ONE place, the driver; `OnSourceFormatDirective` never gates at 85 because it is
@@ -358,7 +358,7 @@ not reached there, and a drift test that exempted SOURCE from the driver gate wo
 `Frontend.LeftDirectives` is a subset of the catalog, and drives the real stage to prove every recognized word is
 rejected at 85 — so "one site, complete roster" stays true rather than being remembered.
 
-#### 2.4.3 A RULE that differs by edition: the behaviour register, never an inline year (kb/Work PB6031)
+#### 2.4.3 A RULE that differs by edition: the behaviour register, never an inline year
 
 This pass gates a CONSTRUCT an edition lacks (a `tests/version-matrix/constructs/` row, COBOL0900). A rule that every
 edition has but words differently (a syntax screen of the 1985 Report Writer, a comparison's arithmetic, a size rule
@@ -406,7 +406,7 @@ the pass's parse-tree arm (`VisitCobolWord`).
 
 | # | Construct (id) | Predicate role | Mechanism | Recognition / detect point | Risk |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `LogicalXorOperator2023` (XOR / EXCLUSIVE-OR) | gating-only | bind-time → pass | `XorOperatorContext` — the ONE `xorOperator` rule every tier (condition, EVALUATE partial expression, `>>IF` cce) spells the connective through; `LogicalOperatorGate`, shared with the directive stage (kb/Work PB1392, PB1371) | low |
+| 1 | `LogicalXorOperator2023` (XOR / EXCLUSIVE-OR) | gating-only | bind-time → pass | `XorOperatorContext` — the ONE `xorOperator` rule every tier (condition, EVALUATE partial expression, `>>IF` cce) spells the connective through; `LogicalOperatorGate`, shared with the directive stage | low |
 | 2 | `BooleanOperators2002` (B-AND/B-OR/B-XOR/B-NOT + condition ENTRY + COMPUTE F2) | **both** | hybrid: pass for operator tiers + COMPUTE F2; **forward-detect** `boolExprAhead()` for the condition ENTRY | `BindBoolExpr` (guard `HasBoolOp`) | medium |
 | 3 | `FileSharingClause2002` (SELECT + OPEN SHARING) | gating-only | bind-time → pass (both sites) | SELECT clause; OPEN phrase | medium (OPEN name-list collision) |
 | 4 | `RetryPhrase2002` (RETRY on OPEN/READ/WRITE/REWRITE/DELETE) | **both** | **6 predicate sites** (`openClause:232`, `readStatement:291`, `writeStatement:343`, `rewriteStatement:384`, `deleteStatement:407`, `deleteFileStatement:425` in `Core/CobolIO.g4`) — hybrid: bind-time → pass for the 5 statement sites; **forward-detect** `retryPhraseAhead()` (§2.3) for OPEN | `BindRetry` | medium |
@@ -465,7 +465,7 @@ finally funnels every bind-time `Check` into the one pass.
   also fails to bind), and only a genuinely-semantic gate (identity = a resolved bound attribute) belongs on the
   bound-tree arm. No `.Syntax`/parse back-reference is added to a bound node to bridge the two (the BoundTree
   invariant); a misassigned syntactic gate would silently drop its diagnostic on a semantic-error path.
-  **This risk MATERIALIZED for five gates and is now mechanically closed** (kb/Work PB353): the misassignment is
+  **This risk MATERIALIZED for five gates and is now mechanically closed**: the misassignment is
   no longer a review question but two CI facts — `EditionGateArmDriftTests` requires every BOUND-arm construct to
   name the resolved fact that keeps it there (and forbids an unadjudicated construct gated from both arms), and
   its survival theory recompiles every gated construct's own `constructs/` program with the

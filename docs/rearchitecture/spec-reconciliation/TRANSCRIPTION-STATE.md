@@ -106,7 +106,7 @@ layer.
 
 ## ISO's own defects — corrected, every one attributed
 
-The owner's rule (2026-11-09, kb/Work PB5045): the transcription is the most accurate version of the
+The owner's rule: the transcription is the most accurate version of the
 specification. An evident misprint in the printed standard is corrected in place, flagged there with a `> ⚠
 **CORRECTED — see the Addendum (Cn).**` note that quotes the printed form and its printed page, and listed in the
 Addendum, so every correction is reversible; nothing incorrect stays because the original printed it. Only a
@@ -117,7 +117,7 @@ layer. `scripts/spec/verify_publishable.py` refuses a flag without an entry and 
 The 8.9 reserved-word list carried these misprints, all now corrected: `EMD-START` (C1), `i-O` and
 `I-OICONTROL` (C15), and four entries out of alphabetical order, `BY`, `END-READ`, `FALSE` and `SELF` (C16).
 `scripts/spec/repairs/reserved_word_gaps.py --check` holds the list to the printed page through the C1 and C15
-forms, and `verify_publishable.py` holds its order (`scripts/spec/reserved_word_order.py`, kb/Work PB5060): every
+forms, and `verify_publishable.py` holds its order (`scripts/spec/reserved_word_order.py`): every
 adjacent pair of words in order, with the two pairs C16 keeps as printed named in that script's 2023 row.
 
 **`>>IF` vs `>> IF` is NOT a defect and is corrected nowhere** — the standard prints both because **BOTH ARE
@@ -165,13 +165,13 @@ python scripts/spec/verify_publishable.py --edition 1985     # no stamp, the Pre
 python scripts/spec/verify_acknowledgment.py --edition 1985  # the acknowledgment verbatim against PDF page 3
 ```
 
-**The reconciliation is recorded in `LEDGER-1985.json`** (kb/Work PB4850): every claim of the batch passes with its
+**The reconciliation is recorded in `LEDGER-1985.json`**: every claim of the batch passes with its
 decision, every repair with the text it wrote, every sweep of a repair's siblings, and every level-2 box. The batch
 passes compared all 976 pages, so a page with no claim was found to agree. `verify_publishable.py --edition 1985`
 holds the transcription to the ledger (a gate audit and a CI step run it): a repair lost, a claim left undecided or a
 box side the ledger does not account for is refused. A new repair adds its ledger entry in the same change.
 
-**A misprint of the printed page is corrected and listed in the Errata** (owner 2026-11-08, kb/Work PB4972), the 2023
+**A misprint of the printed page is corrected and listed in the Errata** (owner decision, kb/Work PB4972), the 2023
 convention (specs/README.md "Corrections") under the name 1985 needs, because its text already has an Addendum of its
 own (`verify_publishable.CORRECTIONS_SECTION`). A misspelling or a damaged letter is corrected in place, flagged
 with a `> ⚠ **CORRECTED — see the Errata (Cn).**` note that quotes the printed form and names the PDF page (and the
@@ -184,8 +184,8 @@ The 19 corrections of 2026-11-08 came from a scan for rare words one edit from a
 for every accented or foreign letter (U+00C0 to U+024F, the dotless i), each read on the rendered page; the scan finds a misprint that makes a non-word, not one that makes
 another real word.
 
-**A heading's level is derived from the printed Table of Contents** (owner 2026-11-22: "Shouldn't the PDF Table of Contents
-provide the correct heading structure?", kb/Work PB6057). The printed contents (PDF pages 9-15) list every Section,
+**A heading's level is derived from the printed Table of Contents** (owner decision: "Shouldn't the PDF Table of Contents
+provide the correct heading structure?"). The printed contents (PDF pages 9-15) list every Section,
 chapter (`6.`) and clause (`6.18 The INSPECT Statement ... VI-94`) with its folio; below the clause the number fixes the
 depth. A Section is level 1 (`# <u>SECTION VI: …</u>`, once, on the page whose folio is `VI-1`: the divider copies the
 transcription once put after the previous page's folio are gone), an Appendix level 2, a chapter `n.` level 2, a clause
@@ -197,7 +197,7 @@ form (`heading_levels.TITLE_FORMS`): a general-format title is `## <u>GENERAL FO
 summary-of-elements table title, the table's own title repeated on the pages of Section I's summary tables (53 titles,
 pages 31 to 83), is the plain line `<u>SUMMARY OF ELEMENTS IN THE NUCLEUS MODULE</u>` and no heading, and a
 summary-of-differences table title, repeated the same way on Section XVII's tables (pages 725 to 748), is the plain line
-`<u>SUMMARY OF DIFFERENCES IN DATA DIVISION</u>` and no heading (kb/Work PB6051). The scope is the standard (Sections I to XVIII) and Amendment 1's Section A, which the
+`<u>SUMMARY OF DIFFERENCES IN DATA DIVISION</u>` and no heading. The scope is the standard (Sections I to XVIII) and Amendment 1's Section A, which the
 amendment sets out as the other modules are; Amendment 1's change list and Amendment 2 quote the standard's clause numbers
 as change instructions and print their own structure. `scripts/spec/heading_levels.py` is the one function of the rule
 (`level_of`, `canonical`, `normalize`) and the audit (`check`, run by `verify_publishable.py --edition 1985`): every numbered
@@ -209,10 +209,10 @@ page): Section XI chapter 1 (`INTRODUCTION OF THE SORT-MERGE MODULE`, page 553) 
 STANDARD EXCEPTION PROCEDURE STATEMENT`, page 654). A level is markup: `cite.py` reads `#{1,6}` and a number, and the
 rule catalog opens and closes a block at any heading, so the normalizer changed no locator and no rule; the one catalog
 row it moved (`§1985:VII.1.3.7` paragraph 1, its box `part` to `whole`) was the running header of page 380, promoted to a
-heading, that had closed the block. The ledger records each change as a sweep `heading-levels(PB6057)`, or as an edit of the
+heading, that had closed the block. The ledger records each change as a sweep `heading-levels`, or as an edit of the
 claim of PB6051's second pass that named it.
 
-**The second pass over the 1985 transcription** (owner 2026-11-22, kb/Work PB6051) compared all 976 pages again with agents
+**The second pass over the 1985 transcription** (owner decision) compared all 976 pages again with agents
 that did not see the first pass's claims: 236 claims, each with its own adversarial verdict, 167 confirmed (15 normative,
 142 structural, 10 cosmetic) and 69 refuted (`1985/compare-*.json`, `1985/verify-*.json`). Every confirmed claim is in the
 ledger as a claim with `pass: 2` and the id of its compare file, decided `APPLIED` with the edit it made, `ALREADY` (the
@@ -222,19 +222,19 @@ braces is not underlined (6 pages named, 2 more found by the sweep, pages 396 an
 misplaced (prose, tables and the one-row general formats), indentation of summary-table rows (pages 32, 34, 54, 738, 741)
 and the three clipped `Z` flags of page 738, which the first pass had kept as unreadable.
 
-**The third pass over the 1985 transcription** (kb/Work PB6051, decision PB6091) compared all 976 pages again: 25 claims, 7 confirmed and applied (a drawn figure, a brace, a title, three level-2 box markings, a table with row spans), 18 refuted; the ledger holds them with `pass: 3`. Its title claims fixed one form for every general-format page title, `## <u>GENERAL FORMAT FOR ...</u>`, which `heading_levels.check_format_titles` holds (kb/Work PB6095). A fourth pass is owed: PB6051 closes only on a pass that confirms nothing.
+**The third pass over the 1985 transcription** (decision PB6091) compared all 976 pages again: 25 claims, 7 confirmed and applied (a drawn figure, a brace, a title, three level-2 box markings, a table with row spans), 18 refuted; the ledger holds them with `pass: 3`. Its title claims fixed one form for every general-format page title, `## <u>GENERAL FORMAT FOR ...</u>`, which `heading_levels.check_format_titles` holds (kb/Work PB6095). A fourth pass is owed: PB6051 closes only on a pass that confirms nothing.
 
-**The fourth pass over the 1985 transcription** (kb/Work PB6051, run wf_e5491422-f0a) compared all 976 pages again: 19 claims, 5 confirmed and applied (the ELEMENT-column indentation of four Section XVII summary-of-differences pages, and four shaded Amendment 2 passages on page 924 without their level-2 box sides), 14 refuted; the ledger holds them with `pass: 4`. The sibling sweeps read every page of the Section XVII tables (pages 725 to 749) and every Amendment 2 page (907 to 960) on the rendered page: fourteen table pages set the ELEMENT column flat and now carry the printed hierarchy, one `&nbsp;` per printed column of indent (sweeps `summary-indent(PB6051 p729-1)`), and no other Amendment 2 page has shading without its marker. The refuted title claim p737-1 fixed one form for the summary-of-differences titles as well, held by `heading_levels.TITLE_FORMS`.
+**The fourth pass over the 1985 transcription** (run wf_e5491422-f0a) compared all 976 pages again: 19 claims, 5 confirmed and applied (the ELEMENT-column indentation of four Section XVII summary-of-differences pages, and four shaded Amendment 2 passages on page 924 without their level-2 box sides), 14 refuted; the ledger holds them with `pass: 4`. The sibling sweeps read every page of the Section XVII tables (pages 725 to 749) and every Amendment 2 page (907 to 960) on the rendered page: fourteen table pages set the ELEMENT column flat and now carry the printed hierarchy, one `&nbsp;` per printed column of indent (sweeps `summary-indent(PB6051 p729-1)`), and no other Amendment 2 page has shading without its marker. The refuted title claim p737-1 fixed one form for the summary-of-differences titles as well, held by `heading_levels.TITLE_FORMS`.
 
-**The fifth pass over the 1985 transcription** (kb/Work PB6051, run wf_10fdbb6c-b56) compared all 976 pages again: 16 claims, 4 confirmed and applied, 12 refuted; the ledger holds them with `pass: 5`. The confirmed claims: page 532's FD Format 2 RECORD clause set `[DEPENDING ON data-name-1]` as a fourth alternative of the brace instead of the IS VARYING alternative's indented continuation (normative); page 240's two `<pre>` blocks inside the box around all of 3.4 carried no box sides; page 419's rule (8) b read a box edge as an underline; page 32's Qualification rows were set one column off. The sibling sweeps found the continuation fault in the SD's RECORD clause (page 559), the SUM clause's `[RESET ON]` bracket (pages 210 and 632) and the RECORD clause's Format 2 (page 404); an unmarked boxed format on page 387; and Amendment 1's flat intrinsic-function summary (page 835 and its applied copy on page 59). `heading_levels.check_box_markup` now holds the two box-marking classes: an underline that crosses a box side, and a figure between box-marked lines with no box sides of its own. No further full pass runs (kb/Work PB6135): the transcription is finished by one mechanical check per error class and a PDF text-layer diff.
+**The fifth pass over the 1985 transcription** (run wf_10fdbb6c-b56) compared all 976 pages again: 16 claims, 4 confirmed and applied, 12 refuted; the ledger holds them with `pass: 5`. The confirmed claims: page 532's FD Format 2 RECORD clause set `[DEPENDING ON data-name-1]` as a fourth alternative of the brace instead of the IS VARYING alternative's indented continuation (normative); page 240's two `<pre>` blocks inside the box around all of 3.4 carried no box sides; page 419's rule (8) b read a box edge as an underline; page 32's Qualification rows were set one column off. The sibling sweeps found the continuation fault in the SD's RECORD clause (page 559), the SUM clause's `[RESET ON]` bracket (pages 210 and 632) and the RECORD clause's Format 2 (page 404); an unmarked boxed format on page 387; and Amendment 1's flat intrinsic-function summary (page 835 and its applied copy on page 59). `heading_levels.check_box_markup` now holds the two box-marking classes: an underline that crosses a box side, and a figure between box-marked lines with no box sides of its own. No further full pass runs (kb/Work PB6135): the transcription is finished by one mechanical check per error class and a PDF text-layer diff.
 
 **The PDF text-layer diff** (`scripts/spec/text_layer_diff.py`; the spec-reconciliation README's "The PDF text-layer diff")
 classes every word difference of each page's text layer against its Markdown. Every LIKELY-ERROR, UNEXPLAINED and
 UNCOVERED row is explained by a reader's verdict keyed to the row's content (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`),
-and its table-header and renumbered-marker classes excuse only what the printed layout and the marker series prove
-(kb/Work PB6209). `--require-zero` passes on both editions: `left for a reader: 0` (1985: 2,575 read-explained, 689 table
+and its table-header and renumbered-marker classes excuse only what the printed layout and the marker series prove.
+`--require-zero` passes on both editions: `left for a reader: 0` (1985: 2,575 read-explained, 689 table
 rows whose indent the layer cannot place; 2002: 180 read-explained). With the whole-document checks of kb/Work PB6135
-and PB6809 it closed PB6051, and it is the SUITE 85 line's transcription term (kb/Work PB6791).
+and PB6809 it closed PB6051, and it is the SUITE 85 line's transcription term.
 
 **The reserved-word list (Section IV, paragraph 8; PDF pages 191 and 192) is swept and held to its order** (kb/Work
 PB5060). Read against the rendered pages, the printed list has no misprint and no entry out of order, and its 350
@@ -245,10 +245,10 @@ page read down each column, with an empty cell for the blank line the page leave
 words in order, where a hyphen and a digit sort before a letter, the special-character words last, and inside a
 column one blank between two letter groups and none inside one. A word an amendment adds goes in its place in its
 column and keeps the blank after its letter group (Amendment 2's FUNCTION, C207, had taken the place of the blank
-before GENERATE; the ledger's sweep `reserved-word-letter-gap(PB5060)` records the repair). The 2002 list has no row
+before GENERATE; the ledger's sweep `reserved-word-letter-gap` records the repair). The 2002 list has no row
 in that script until the 2002 transcription is reconciled.
 
-**A printed page the scan lacks holds a reconstruction until the page is obtained** (owner 2026-11-09, kb/Work PB4952).
+**A printed page the scan lacks holds a reconstruction until the page is obtained** (owner decision).
 The scan lacks folios XIII-30 and XIII-31 (paragraph 3.10.7, the page heading group presentation rules, and its Table 2),
 XIII-54 (the SUM clause's general rules after 9 a) and XIII-55 (the TYPE clause's heading, function, general format and
 syntax rules 1 to 4); the owner asked ANSI for them. Each gap holds editorial text between a `> ⚠ **RECONSTRUCTED — not
@@ -275,23 +275,23 @@ Every reader of a 1985 heading reads it through the box side (`citation._MARK_85
 `MD_HEADING`, `audit_grammar_optional_words.MD_HEADING`): a boxed heading once hid 30 of the 213 general formats from
 the grammar audit and a clause from `cite.py`. A new reader of the headings does the same.
 
-**The element-summary tables (PDF pages 31-83) carry the printed indentation and underlines** (kb/Work PB4953). An
+**The element-summary tables (PDF pages 31-83) carry the printed indentation and underlines**. An
 indented row is its first cell prefixed with one `&nbsp;` per printed character of indentation, counted from the
 leftmost row of its block (a block opens at a heading row such as `<u>PROCEDURE DIVISION</u>`), and a group label the
 page underlines is `<u>…</u>` around the label alone, never the dotted leader after it. The indentation was measured
 from the scanned page (a row's left edge, 8.4 pixels to the character at 100 dpi) and the rows were matched to the
-table by order; pages 60 and 84 are not tables. The row repairs are in the ledger under the sweep `summary-rows(PB4953)`.
+table by order; pages 60 and 84 are not tables. The row repairs are in the ledger under the sweep `summary-rows`.
 The module-column cells of pages 58-83 were compared with the PDF's text layer (each column's cells in reading order against
-the table's, OCR misreads of the module letters aside) and read by eye where they differed; every cell agrees with the page
-(kb/Work PB5028). A paragraph the page sets inside a table body (page 71's opening "The following clauses appear in ...",
+the table's, OCR misreads of the module letters aside) and read by eye where they differed; every cell agrees with the page.
+A paragraph the page sets inside a table body (page 71's opening "The following clauses appear in ...",
 and page 736's) is one cell whose printed lines are `<br>`-separated, each prefixed with its own `&nbsp;` run; the ledger
-sweep is `table-body-paragraph(PB5028)`. A top-level body heading the page underlines (`4. <u>TABLE
+sweep is `table-body-paragraph`. A top-level body heading the page underlines (`4. <u>TABLE
 HANDLING</u>`, `<u>SECTION IV: …</u>`, a `GENERAL FORMAT FOR …` title, a condition-format label) carries `<u>` over its
-words and not its number; the ledger sweeps are `heading-underlines(PB4953)` and `heading-underlines(PB5028)`. The second pass
+words and not its number; the ledger sweeps are `heading-underlines` and `heading-underlines`. The second pass
 found 33 more (every `N. TITLE` the first left bare, including page 21's, 14 `GENERAL FORMAT FOR ...` titles, `SECTION VII`, `VIII` and `XIV` on
 their opening pages, `CONDITION-NAME CONDITION:`, `SECTION I` on page 21, `MISCELLANEOUS FORMATS`) and read all 212 underlined lines the text-layer measure could not confirm
 against the page: all 212 are underlined in print. A `# SECTION ...` line placed after a folio or on a blank divider page was an
-editorial divider the page does not print; the second pass (kb/Work PB6051, PB6057) removed each and made the title the page
+editorial divider the page does not print; the second pass removed each and made the title the page
 prints at its top the level-1 heading (Section XVIII, whose page prints only `INDEX`, keeps the line `# SECTION XVIII: INDEX`
 at the top of page 807, where the citation reader and the rule catalog open its region). The OCR word boxes alone cannot measure an
 underline (a box rule or a skewed scan fools it), so the unmarked headings are found by the heading-shape pattern and then
@@ -300,7 +300,7 @@ read on the page.
 **The running head of Amendment 1's change list** (PDF pages 831-856: `Page No.` and `Change to ANSI X3.23-1985 and
 ISO 1989-1985`) has two shapes: the table header row `| <u>Page No.</u> | <u>Change to …</u> |` where a change table
 follows it, and the single line `<u>Page No.</u> | <u>Change to …</u>` on a page of prose. Every table in that list is
-written with its outer pipes (ledger sweep `amendment-1-heads(PB4953)`).
+written with its outer pipes (ledger sweep `amendment-1-heads`).
 
 **Underlined words of Amendment 1's running text (PDF pages 842-906)** were measured on every page, not sampled (kb/Work
 PB5041): `figure_raster.py --underlined PAGE...` judges each OCR word by the rows below its baseline (a printed rule inks
@@ -308,7 +308,7 @@ the word's whole width for three pixel rows; the feet of bold Times reach 0.94 a
 the page's `<u>` marks. The Amendment's headings are bold, not underlined; the underlines are the running head, the general
 formats, and the column heads of its tables. Eight table heads the page underlines lacked `<u>` (`Argument Type` and
 `Function Type` on pages 882, 886, 895 and 901; `Character Positions` and `Contents` on 869, 870, 905 and 906); the ledger
-sweep is `table-head-underlines(PB5041)`. A table's border reads as a rule on pages 861 and 862 and is not an underline.
+sweep is `table-head-underlines`. A table's border reads as a rule on pages 861 and 862 and is not an underline.
 The detector (as of kb/Work PB5044) judges a short word (one character, or under 14 pt: `to`, `and`, `of`) by the rule
 running on across the space beside it, and reaches 0.30 of the OCR box's height above its bottom, which finds the rule
 under `Argument` (page 882) and `Contents` (page 905) that the PB5041 run missed. It still misses page 869's `Contents`,

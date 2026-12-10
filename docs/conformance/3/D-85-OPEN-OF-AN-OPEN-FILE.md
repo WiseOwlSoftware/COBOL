@@ -1,5 +1,5 @@
 - **D-85-OPEN-OF-AN-OPEN-FILE — a second file connector's OPEN of a physical file another connector of the run unit holds
-  open, each edition by its own text (kb/Work PB6161; the owner's decision of 2026-11-24, which replaced PB670's option (i) at
+  open, each edition by its own text (the owner's decision of 2026-11-24, which replaced PB670's option (i) at
   COBOL-85).** The case: two or more SELECTs whose ASSIGN values reach one host path, which WiseOwl COBOL maps to one physical file
   (the content of the ASSIGN literal is the implementor's, `§1985:VII.2.3.3 SR3`). **COBOL-85: '41'.** 1985 has no file sharing
   facility, and it keys its status 41 to the physical file: "The terms 'file referenced by file-name' and 'file' mean the physical

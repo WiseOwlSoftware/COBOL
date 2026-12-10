@@ -386,8 +386,8 @@ changes no behaviour and no diagnostic.
 
 Given a sending value already in the engine's exact form `(Int128 unscaled, int scale)` — every fixed-point
 sender — the store is pure integer arithmetic (§6.2). Given a `double` sender (`COMP-1`/`COMP-2`/`FLOAT-*`), the
-value enters through `CobolDec.FromBinary64ToOdd` (the binary64's exact value as a 38-digit round-to-odd significand, kb/Work PB1606) — the
-manner every float-to-fixed landing uses (CONFORMANCE.md, kb/Work PB623).
+value enters through `CobolDec.FromBinary64ToOdd` (the binary64's exact value as a 38-digit round-to-odd significand) — the
+manner every float-to-fixed landing uses (CONFORMANCE.md).
 
 ### D-EF8. The §2023:14.9.25.4 GR6 4a "undefined" content is PINNED to the saturated extreme image.
 

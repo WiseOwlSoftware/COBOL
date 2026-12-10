@@ -11,4 +11,4 @@
   checking for nothing, so GR1 b)'s test — "if checking for that exception condition is enabled in the activating
   runtime element" — is false, and the host runs no pickup, so the staged condition is never raised, fatal or
   not (a COBOL pickup takes a staging only in the activation the staging names — kb/Work PB892). No COBOL exception condition, and no .NET exception, crosses into a non-COBOL
-  activator. (kb/Work PB408.)
+  activator.

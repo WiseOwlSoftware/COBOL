@@ -2,7 +2,7 @@
 order: 10
 ---
 > ⚖ **DETERMINATION — the OPTIONS INITIALIZE background reaches NUMERIC storage too (§2023:11.9.10 / §2023:14.6.2.3.2
-> action 1)** (2026-09-02, kb/Work PB152; re-derived 2026-09-30 by owner decision kb/Work R53, kb/Work PB1134).
+> action 1)** (2026-09-02; re-derived 2026-09-30 by owner decision kb/Work R53).
 > §2023:11.9.10.4 GR5 makes the specified-fill-character a CHARACTER, and §2023:14.6.2.3.2 action 1 sets "the storage
 > allocated for the implied or associated sections" to it — with no exception for numeric items; §2023:13.18.63.4
 > GR4 c)'s "undefined and set to a value that may or may not be allowed" is the baseline §2023:11.9.10.4 GR6 scopes to

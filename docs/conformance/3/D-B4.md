@@ -1,5 +1,5 @@
 - **D-B4 - a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY** (kb/Work
-  PB3570, PB3613; owner decision 2026-10-23, on a point of implementor latitude). A MOVE to a group item is §2023:14.9.25.4 GR4's move, "treated exactly as if it were an
+  PB3570; owner decision, on a point of implementor latitude). A MOVE to a group item is §2023:14.9.25.4 GR4's move, "treated exactly as if it were an
   alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of internal
   representation to another": it preserves the sender's representation, and a numeric literal has none, so the standard
   does not say what `MOVE -456 TO G` stores. CLAUDE.md rule 1's precedence for implementor latitude is the standard,
@@ -13,7 +13,7 @@
   notation, as GnuCOBOL's literal data does, and `1.0E+6144` does not become 6145 characters); the group then aligns left with space fill or truncation to the right
   (§2023:14.6.8.5). The same characters cross a CALL ... AS NESTED or INVOKE BY CONTENT argument into a plain-group formal
   (§2023:14.2.3 GR9, "otherwise, a MOVE statement"). This supersedes kb/Work PB1113's determination, which kept the literal's
-  own characters, sign included. **The value of a numeric or integer FUNCTION is the same sender** (kb/Work PB3613): §2023:15.2 4)-5)
+  own characters, sign included. **The value of a numeric or integer FUNCTION is the same sender**: §2023:15.2 4)-5)
   give it "an operational sign" and no usage, and §2023:15.4.1 leaves a returned value's "characteristics and representation" to
   the implementor under native arithmetic, so §2023:14.9.25.4 GR4 has no internal representation of it to preserve, exactly as for
   a literal, and the one determination covers both: `MOVE FUNCTION MIN(N 3) TO G` (N = -15) stores 15 and `FUNCTION MIN(M 3)`
@@ -26,7 +26,7 @@
   MOVE sender (§2023:14.9.25.4 GR1), so §2023:14.8.2.2 SR2 admits it there (only an arithmetic expression, which is no MOVE sender, is
   refused; so is the same function, item or numeric literal ENCLOSED IN PARENTHESES, `(FUNCTION MIN(N 3))`, `(N)` or `(3)`, which is
   no longer an argument that "consists merely of a single identifier or literal", §2023:14.9.4.4 GR8, whatever tree the binder reduces it
-  to: kb/Work PB3678, `pb3678_parenthesized_function_group_formal_refused`; kb/Work PB3760,
+  to: kb/Work PB3678, `pb3678_parenthesized_function_group_formal_refused`,
   `pb3760_parenthesized_literal_group_formal_refused` and its INVOKE and user-defined function siblings. A literal's sign is part of
   it, §2023:8.3.3.3.2 SR2, so `-3` is still the literal and `(-3)` an expression). An ITEM sends its storage image (a signed DISPLAY item its overpunched sign), which D-B3's codec already gives.
   Written once, in `StorageImage.GroupMoveSender`, whose digit rule is `CobolNum.GroupDigits`; witnessed by
@@ -36,13 +36,13 @@
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3613_numeric_function_group_move`,
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3613_numeric_function_group_move_comma` and
   `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3613_numeric_function_group_formal`.
-  **A Format-1 CALL sends the SAME digits** (kb/Work PB3677): the activating element cannot see the formal there, and it used to
+  **A Format-1 CALL sends the SAME digits**: the activating element cannot see the formal there, and it used to
   cut an SDIDI value (a numeric function that returned one, or a STANDARD-DECIMAL expression) to the receiver-less 6 fraction
   digits before any formal could (`0.0001` sent `0000100`, the value 2 sent `2000000`). GR9 moves the argument "without
   conversion" and fills a numeric formal by a COMPUTE "without the ROUNDED phrase", so only the formal cuts the value: it
   crosses at its own exponent (`CobolArgAdapt.SdidiValue`), witnessed by
   `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3677_format1_sdidi_function_value`.
-  **A numeric function's value reaches a numeric or character formal as its VALUE in a Format-1 CALL too** (kb/Work PB3969): §2023:15.4.1
+  **A numeric function's value reaches a numeric or character formal as its VALUE in a Format-1 CALL too**: §2023:15.4.1
   leaves "the characteristics and representation of the returned value" to the implementor under native arithmetic, so GR9's
   first regime has no image of it to move "without conversion", and the value is the sender exactly as in the second regime and
   in GR10 ("if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase"; otherwise the MOVE of the value).

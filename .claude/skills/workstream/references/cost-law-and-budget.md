@@ -1,6 +1,6 @@
 # Workstream cost law, turn caps, grouping and the concurrency budget (SKILL.md §2, full text apart from the rolling wave, which is in rolling-wave.md, and command chaining, which stays in SKILL.md)
 
-> ⛔ **Owner standing instruction (2026-09-02).** Twenty-eight concurrent Opus agents burned ~20% of a session window
+> ⛔ **Owner standing instruction.** Twenty-eight concurrent Opus agents burned ~20% of a session window
 > in eleven minutes; ~fifty exhausted a window in ~2.5 h; two cutoffs in one day (the reset hour is NOT fixed — read it
 > off the 429). A RESUMED long transcript re-reads its whole context on every turn, so resuming eight 300-turn
 > implementers was the most expensive thing run all day, and un-checkpointed refuters lost every rule they had decided.
@@ -18,12 +18,12 @@
 Everything below follows from that curve. A long transcript is not "a bit more expensive" — it is the single
 largest line item in the burn-down.
 
-**Hard turn caps (owner decision, 2026-09-04).**
+**Hard turn caps (owner decision).**
 
 | agent | cap | at the cap |
 |---|---|---|
 | any read-only agent — adjudicator, refuter, validator, probe, reviewer | **160 turns** | checkpoint, return what is decided, name what is not |
-| implementer | **400 turns** (owner, 2026-09-30, R67; the `maxTurns` of `.claude/agents/cobol-implementer.md` is the one home, PB3701) | checkpoint, write `STATUS.md` `NEXT`, return a report headed `SPLIT` |
+| implementer | **400 turns** (owner decision, R67; the `maxTurns` of `.claude/agents/cobol-implementer.md` is the one home) | checkpoint, write `STATUS.md` `NEXT`, return a report headed `SPLIT` |
 
 ⛔ **A job that will not fit is SPLIT, never extended.** A fresh agent starting from the checkpoint is on the flat
 part of the curve; the killed one's continuation is on the steep part.
@@ -35,8 +35,8 @@ the quadratic eats the amortization immediately: the **second mechanism in one t
 a whole fresh implementer at 40.3 M**. Two only when the notes share one code site *and* one root cause — in
 which case the register's own clustering rule says they were one mechanism to begin with.
 
-**⭐ Group related fixes — owner decision 2026-09-13 ("adopt it").** The FILL UNIT is a GROUP: the harm-ranked note plus every open note that shares its named source files or its rule family (the registrar's root-cause cluster, or a grep of the notes' code sites) — three or four notes, one implementer, one branch, one gate, one report with a section per note; the mechanism rule above still governs the WORK inside the group (each note fixed at its root, checkpoint per mechanism, SPLIT at a note boundary at the turn cap). Evidence: trains 37/38 re-merged PB416/PB391 (MOVE validity), PB419/PB420/PB425 (INITIALIZE and MOVE emitters) and PB443/PB877 (the subscript resolver) pairwise, two composition defects appeared that neither implementer could see, and half the reports folded a sibling note. A group touching a shared seam runs `~CorpusRunner` + `~Nist` at the implementer's gate (the PB425 drop).
-⭐ **THE GROUPS ARE COMPUTED, NOT EYEBALLED — owner 2026-09-27 ("group fixes so all fixes in one source file, or one
+**⭐ Group related fixes — owner decision ("adopt it").** The FILL UNIT is a GROUP: the harm-ranked note plus every open note that shares its named source files or its rule family (the registrar's root-cause cluster, or a grep of the notes' code sites) — three or four notes, one implementer, one branch, one gate, one report with a section per note; the mechanism rule above still governs the WORK inside the group (each note fixed at its root, checkpoint per mechanism, SPLIT at a note boundary at the turn cap). Evidence: trains 37/38 re-merged PB416/PB391 (MOVE validity), PB419/PB420/PB425 (INITIALIZE and MOVE emitters) and PB443/PB877 (the subscript resolver) pairwise, two composition defects appeared that neither implementer could see, and half the reports folded a sibling note. A group touching a shared seam runs `~CorpusRunner` + `~Nist` at the implementer's gate (the PB425 drop).
+⭐ **THE GROUPS ARE COMPUTED, NOT EYEBALLED — owner decision ("group fixes so all fixes in one source file, or one
 small set of related code, all get fixed in one pass").** `python tools/claude-skills/skills/agent-fleet/references/fix_clusters.py [--json out.json]`
 resolves every open defect's named code sites to real `src/WiseOwl.Cobol.*` files, gives each note a PRIMARY file, and
 clusters notes by it (cap 5, split by harm, singletons absorbed into a cluster whose file they also name), ranked by
@@ -45,7 +45,7 @@ lead + keyword siblings. Measured on its first run: 411 open actionable defects 
 a six-slot wave carries ~25–30 defects instead of ~10. Wave 65, grouped by hand, split `ConditionRenderer.cs`'s five
 defects across two implementers (A and E) and left three of `ReferenceFormatProcessor.cs`'s five behind.
 
-⭐ **ORIENTATION IS PAID ONCE, NOT ONCE PER WAVE — owner 2026-09-27 ("over many waves, more of the same orientation
+⭐ **ORIENTATION IS PAID ONCE, NOT ONCE PER WAVE — owner decision ("over many waves, more of the same orientation
 … can we reduce the repeated work?").** Every dispatch spec tells the implementer to run `python tools/claude-skills/skills/agent-fleet/references/orient.py
 <the files its notes name>` BEFORE reading any source (MANDATORY-PRACTICES P6; `check_practices.py` refuses a spec
 without it). It prints each file's outline with line numbers, cited clauses, covering tests, what LANDED notes learned
@@ -55,28 +55,28 @@ were reads/searches, 15 % of turns and 43 % of tool-result bytes came before the
 per implementer (≈ 200 → 175), about **15 % of its tokens** on the cost law, about one weekly point per six-slot wave.
 Verify on wave 67 with the same measurement (turns to first edit, read calls, pre-edit bytes).
 
-**⭐ Lander throughput — owner decision 2026-09-22 ("do all that we can").** The lander is the serial bottleneck: train
+**⭐ Lander throughput — owner decision ("do all that we can").** The lander is the serial bottleneck: train
 47's lander took 84 min, and its whole-Conformance leg measured 9.6 min on a quiet host, 18.5 min at battery #84 and
 30.6 min in train 48, because up to seventeen implementers were running the SAME whole assembly on the same 32 cores.
-(1) Every gate is `build-local.ps1`, the ORDERED gate (owner, 2026-09-28, kb/Work
-PB1708: "order, don't skip"), with ONE shape (owner 2026-10-11, kb/Work PB3022): it holds a GATE SLOT
-(`scripts/gate_slot.py`, kb/Work PB1720) — at most N gates build or test at once, repository-wide (N is one shared
-setting, 3 by default, kb/Work PB2514) — and runs the whole population (kb/Work PB4328); a landing gates nothing (it reads
+(1) Every gate is `build-local.ps1`, the ORDERED gate (owner decision, kb/Work
+PB1708: "order, don't skip"), with ONE shape (owner decision, kb/Work PB3022): it holds a GATE SLOT
+(`scripts/gate_slot.py`) — at most N gates build or test at once, repository-wide (N is one shared
+setting, 3 by default) — and runs the whole population; a landing gates nothing (it reads
 the branch's own gate record, kb/Work PB3612). The LANDER's local population run is gone: the merge group is the first run of the merged tree
-(kb/Work PB3015: on 2026-10-10 the lander's local population runs were 41 % of all lander minutes, 7–53 min each and
+(on 2026-10-10 the lander's local population runs were 41 % of all lander minutes, 7–53 min each and
 8 of 15 RED under load), measured per landing by `scripts/orchestrator/landing_measure.py` (the retired train records are the BEFORE column of its `summary`). (2) Every implementer gate runs at `-Priority BelowNormal`, which Windows passes down to the build, the test
 hosts and every compiled program, so an interactive session's own work wins the cores. (3) GITHUB'S MERGE QUEUE
-ORDERS MAIN (kb/Work PB3023, PB3024): every branch waiting to land is enqueued at once, one pull request per branch, and
+ORDERS MAIN (kb/Work PB3023): every branch waiting to land is enqueued at once, one pull request per branch, and
 main moving while a branch waits is merged in by `enqueue.py land` with no gate, so no landing waits for another
 or loses a race to main (the R1 lander lost it three times on 2026-10-07, under the direct-push landing). CI's merge
-group remains the proof. (4) One branch per pull request: there are no trains. (5) The Conformance runner's compiled-program cache (kb/Work PB985) makes a
+group remains the proof. (4) One branch per pull request: there are no trains. (5) The Conformance runner's compiled-program cache makes a
 re-gate after a test-only fix skip recompilation.
 
 **One landing per lander transcript.** ⓜ lander-3 carried 4 landings in 794 turns for **295.9 M**; the same turns
 split into four fresh ~198-turn landers model at **140 M — 53 % less**. (What a lander may batch is *clusters
 inside one landing* — §3.)
 
-**The budget: as many implementers as the gate pool's cap in force (plan_wave.py `wave_concurrency`: the cap, at least 1; kb/Work PB5100,
+**The budget: as many implementers as the gate pool's cap in force (plan_wave.py `wave_concurrency`: the cap, at least 1,
 PB5303, no hand-set number; the slots held at planning time do not reduce it, because an implementer codes far longer than it gates) + one 4-wide read-only chunk.** History: the implementer cap was
 **raised from 3 to 6 by owner decision on 2026-09-05** (`kb/Work/PB468` Q4), on the measurement that the 3-slot lane ran
 at ~100 % utilization all morning while the lander sat idle half the time (≈48 min per implementer, ≈33 min per

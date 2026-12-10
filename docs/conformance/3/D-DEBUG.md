@@ -1,5 +1,5 @@
 - **D-DEBUG — the COBOL-85 debug facility's debugging lines (indicator `D`) and `WITH DEBUGGING MODE`** (kb/Work
-  PB1705, PB1802, PB1088; owner decisions R56 and R61). ISO/IEC 1989:2023 no longer carries the facility: §2023:6.2.2 lists no
+  PB1705; owner decisions R56 and R61). ISO/IEC 1989:2023 no longer carries the facility: §2023:6.2.2 lists no
   `D` fixed indicator (`cite.py --check 6.2.2 "The following are fixed indicators:"` → OK), so the earlier-edition
   behavior is X3.23-1985's, taken as owner decisions and not from the 2023 text. **Determination:** a debugging line is
   SOURCE — compiled as if the `D` were absent — when the program's SOURCE-COMPUTER paragraph says `WITH DEBUGGING MODE`,
@@ -16,8 +16,8 @@
   them to the `ABSENT_DEBUG_LINE` channel, per source unit, before any other token pass runs. A continuation line of a
   debugging line is part of it (§2023:6.5 GR6 joins it to its latest logical line), and the literal state it ends in is
   tracked like any source line's, so a debugging line that opens a continued literal gets that literal's continuation
-  (kb/Work PB1914; before, the line's open literal was forgotten and its continuation line was appended as loose text).
-  **A debugging line between the parts of a continued literal** (kb/Work PB1914; the 1985 text is not in the repository,
+  (before, the line's open literal was forgotten and its continuation line was appended as loose text).
+  **A debugging line between the parts of a continued literal** (the 1985 text is not in the repository,
   so the choice follows rule 1's precedence: ISO 2023 has no `D` indicator, then GnuCOBOL): a debugging line is a comment
   line unless the clause says otherwise, and "Comment lines and blank lines may be interspersed among lines containing
   the parts of a literal" (§2023:6.3.5 SR2, `cite.py --check 6.3.5 "Comment lines and blank lines may be interspersed"` → OK),
@@ -27,7 +27,7 @@
   `-fdebugging-line` as the joined literal, and rejects it with `-fdebugging-line`, "continuation character expected").
   Under WITH DEBUGGING MODE the line is source, and a source line between the parts of a literal is outside the
   continuation rule (§2023:6.3.5 SR2 lets only comment and blank lines stand there); that program is non-conforming and is
-  REJECTED (COBOL3473, an error at every edition, kb/Work PB2490), at the debugging line's indicator: the walk
+  REJECTED (COBOL3473, an error at every edition), at the debugging line's indicator: the walk
   cannot tell the two modes apart, so it passes the line over as it would a comment and NOTES it to the per-compilation
   reference-format diagnostics, `DebuggingLineRewriter` names the lines it keeps as source, and the front end reports
   the ones that were noted (GnuCOBOL 3.2.0 `-fdebugging-line`: "continuation character expected"; witnesses
@@ -39,8 +39,8 @@
   `conformance:cases/_unassigned/pb1914_debugging_line_between_literal_parts`, `conformance:cases/_unassigned/pb1914_debugging_line_continued_under_clause`,
   `unit:LogicalLineBuilderTests.DebuggingLine_*`. The NIST `S` / `Y` letters are the
   `--nist` dialect, not the `D` indicator: they stay comment lines whatever the clause says. A debugging line that
-  stands inside an open PICTURE clause or an open subscript or reference-modification region is decided the same way
-  (kb/Work PB1913): the lexer skips its text in those two modes, and when the line's unit declares the mode the frontend
+  stands inside an open PICTURE clause or an open subscript or reference-modification region is decided the same way:
+ the lexer skips its text in those two modes, and when the line's unit declares the mode the frontend
   blanks the line's carrier and lexes the text again, so the line is source under the clause (`MOVE A(1` / `D    + 2` /
   `) TO B` is `A(1 + 2)`; a `D` line holding the PICTURE string supplies it) and a comment without it. `USE FOR
   DEBUGGING` keeps its own row (accepted at 85, rejected from 2002) and its `--std 85` posture is unchanged. Witnesses:
@@ -51,7 +51,7 @@
   `conformance:cases/_unassigned/pb1494-debugging-line-at-2014`, `unit:DebuggingLineRewriterTests`.
 
   **What a COPY statement on a debugging line introduces, and the two rules of the debugging-line presentation (--std 85; kb/Work
-  PB5214, PB5212).** §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on a
+  PB5214).** §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on a
   debugging line" (`cite.py --check "§1985:XII.2.4 GR9"` → OK), so the library text of a COPY that begins on a debugging line is
   debugging lines, source under the clause and comment without it (§1985:VI.4.3.4 GR4, GR5). `CopyProcessor.ExpandCopiesOneLevel`
   is the one place text is introduced: it writes each non-blank line of the (replaced, nested-expanded) library text behind the
@@ -63,7 +63,7 @@
   correct program is formed with or without the debugging lines being considered as comment lines" (COBOL7061: a program that
   parses with its debugging lines as source is parsed again with them hidden, and reported at the last debugging line before the
   first syntax error of that parse; and, from kb/Work PB5466, the converse: a program that parses with the lines of a unit
-  WITHOUT the mode as comment lines is read again with those lines as source (kb/Work PB5990: their carriers blanked, the text
+  WITHOUT the mode as comment lines is read again with those lines as source (their carriers blanked, the text
   lexed and parsed again and put through the same token and operator screens source text gets, so an unterminated literal, a
   missing separator or an operator's spacing on a hidden debugging line is found too), and reported the same way, by one
   reporter for both directions. The rule reads "with or without" and refuses neither side's program, so each parse is asked, and
@@ -78,7 +78,7 @@
 
   **The FLOATING spelling `>>D`** (ISO/IEC 1989:2002 clause 6.1.2 "`>>D` debugging indicator — a debugging line when followed by
   at least one space character", clause 6.3.4, clause 6.1.2.1 SR7 and SR8; the 2002 text is not in the repository and is read from the
-  archived draft, so `cite.py` cannot check those clauses; kb/Work PB4298). ISO/IEC 1989:2023 §2023:6.2.3.1 lets a floating
+  archived draft, so `cite.py` cannot check those clauses). ISO/IEC 1989:2023 §2023:6.2.3.1 lets a floating
   indicator stand "in fixed-form or free-form reference format" (`cite.py --check 6.2.3.1 "Floating indicators may be used
   in fixed-form or free-form reference format"` → OK) and lists none for debugging, so, like the fixed `D`, the spelling is
   the earlier editions'. It is the SAME facility in a second spelling, so it is the same construct all the way down: the

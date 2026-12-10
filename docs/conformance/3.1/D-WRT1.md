@@ -3,7 +3,7 @@
   greater than the number of bytes in record-name-1, the content of the bytes that extend outside the end of
   record-name-1 are undefined"* (`cite.py --check 14.9.51.4 "the content of the bytes that extend outside the end of
   record-name-1 are undefined"` → OK 13)); §2023:14.9.35.4 GR15 says the same of REWRITE (`cite.py --check 14.9.35.4
-  "the content of the bytes that extend outside the end of record-name-1 are undefined"` → OK 15)). **The rule is the same at COBOL-2002 and the determination applies there too** (kb/Work PB5654):
+  "the content of the bytes that extend outside the end of record-name-1 are undefined"` → OK 15)). **The rule is the same at COBOL-2002 and the determination applies there too**:
   §2002:14.8.47.3 GR12 (WRITE) and §2002:14.8.33.3 GR15 (REWRITE), each `cite.py --check` OK on "if the number of bytes to
   be written to the file is greater than the number of bytes in record-name-1", leave undefined what the 2002 Annex B.2 items 68
   and 48 call "The content of the bytes that extend beyond the end of the record" (2002 says "beyond", 2023 "outside"). **The NUMBER of
@@ -37,7 +37,7 @@
   if necessary, filled to the right of the rightmost non-space character with one or more space characters"` → OK
   22)), and a REWRITE appends spaces (§2023:14.9.35.4 GR17c, `--check 14.9.35.4 "then a sufficient number of the space
   character is appended"` → OK 17) c)); (3) a record sequential REWRITE whose record-name-1 is shorter than the
-  record it replaces is unsuccessful, `'44'` (§2023:14.9.35.4 GR16, PB1168), so no byte is sent; (4) an out-of-line
+  record it replaces is unsuccessful, `'44'` (§2023:14.9.35.4 GR16), so no byte is sent; (4) an out-of-line
   record-name-1 (D-FRA: a variable-length group, a dynamic-length or pointer-class record) has no window over the
   area, so it is sent at its own image and the positions past it are spaces. The predicate is
   `FileModel.TransfersPastRecord`, asked by the one image helper `ReleasedRecordEmitter.SentRecordImage` for the
@@ -54,7 +54,7 @@
   DEPENDING ON length to record-name-1's size, and a RECORD CONTAINS file with a shorter 01 becomes variable-length
   (`libcob/fileio.c` `cob_write`, `cobc/tree.c` `finalize_file`; measured with a 3.2.0 build: the variable records
   are 5 bytes, the fixed records carry the area content). That departs from §2023:13.18.43.4 GR13a/GR6, which control
-  the length, so the length is NOT adopted from GnuCOBOL (owner decision 2026-10-01); its use of the shared area
+  the length, so the length is NOT adopted from GnuCOBOL (owner decision); its use of the shared area
   for the content agrees with this rule. IBM Enterprise COBOL 6.4 documents the length as ISO does and is silent on
   the content. Micro Focus Visual COBOL 7.0, WRITE statement, Format 1 general rules: *"When the file contains
   fixed-length records, the entire record area is written to the file"*, the rule extended here to

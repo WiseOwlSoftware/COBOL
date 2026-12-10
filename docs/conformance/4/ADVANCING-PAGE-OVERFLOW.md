@@ -1,7 +1,7 @@
 ---
 order: 16
 ---
-> ⚖ **DETERMINATION — WRITE ADVANCING PAGE on a logical page is a page overflow** (2026-10-16; kb/Work PB578). The
+> ⚖ **DETERMINATION — WRITE ADVANCING PAGE on a logical page is a page overflow**. The
 > standard's text decides it, so CLAUDE.md rule 1's precedence never reaches the implementations. §2023:13.18.34.4 GR7c 1
 > resets the counter to one and says how: "During the resetting of LINAGE-COUNTER to the value one, the value of
 > LINAGE-COUNTER is implicitly incremented to exceed the value specified by integer-1 or the data item referenced by

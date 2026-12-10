@@ -11,5 +11,5 @@ order: 7
 > at its defined position; the alternative reading would require inventing a user-visible pointer width that
 > nothing here exposes. Pinned by `2023/pb24_length_physical_keyword`, which asserts each PHYSICAL form equals
 > its plain form. **The same determination governs `FUNCTION BYTE-LENGTH`'s `PHYSICAL` argument (§2023:15.14.4 RV7,
-> "the length of argument-1 in number of bytes")** — accepted since 2026-08-18 (kb/Work PB61, FMT-15.14.2) and equal
+> "the length of argument-1 in number of bytes")** — accepted since 2026-08-18 (FMT-15.14.2) and equal
 > to the rule-6 sum, pinned by `2023/pb61_length_byte_length_rule_branches`.

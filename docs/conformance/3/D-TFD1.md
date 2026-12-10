@@ -1,5 +1,5 @@
 - **D-TFD1 — TEST-FORMATTED-DATETIME with an argument-2 SHORTER than the format answers
-  `FUNCTION LENGTH(argument-2) + 1` (§2023:15.92.4 RV1; kb/Work PB255).** The shape is reachable — §2023:15.92.3 places no
+  `FUNCTION LENGTH(argument-2) + 1` (§2023:15.92.4 RV1).** The shape is reachable — §2023:15.92.3 places no
   size rule on argument-2 and the compiler applies none — and §2023:15.92.4 RV1 is silent on it: it answers with "the
   ordinal character position at which the first error in argument-2 was detected", and when the data simply runs
   out there is no character IN ERROR to point at. **WiseOwl COBOL returns the position one past the last character.**

@@ -1,4 +1,4 @@
-- **D-CORR85 — when a CORRESPONDING statement's group-operand subscripts are evaluated (kb/Work PB5185, corrected for ADD
+- **D-CORR85 — when a CORRESPONDING statement's group-operand subscripts are evaluated (corrected for ADD
   and SUBTRACT by kb/Work PB5814; the redefined-subscript arm of MOVE by kb/Work PB5767).** MOVE CORRESPONDING at
   `--std 85` is "the same as if the user had referred to each pair of corresponding identifiers in separate MOVE
   statements" (`cite.py --check "§1985:VI.6.19.4 GR1" "The results are the same as if the user had referred to each pair

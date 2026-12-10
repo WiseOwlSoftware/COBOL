@@ -14,7 +14,7 @@
   split: its position is its offset in the record's fixed run plus what each preceding member takes from that
   record, the same take step the decomposition uses, so a key compares, and an indexed file indexes, exactly the
   bytes a READ / RETURN of that record puts in the key: by the record's own extent table (D-FRA (v)) when it was
-  written with one — so a key with variable-length members on BOTH sides is exact too (kb/Work PB1053) — and by
+  written with one — so a key with variable-length members on BOTH sides is exact too — and by
   the take step otherwise, exact whenever no variable-length member follows the key. A key taken from the RECORD
   AREA (a WRITE / REWRITE, a random READ, a START, a DELETE) is located by the area's own table the same way.
   **Rejected readings:** refusing the key by name (the previous posture — it rejected legal source); slicing it at

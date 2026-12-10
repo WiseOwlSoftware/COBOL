@@ -8,7 +8,7 @@ Extensions of **class 3** (§2023:4.2.10: a required element with different func
 behavior is also implemented and that an implementor-defined mechanism exists for selection of the nonstandard behavior")
 are the options themselves: `--source-format` selects its nonstandard auto mode, and the standard behavior is the default.
 The reserved words added for these extensions are D-RW1. (4) **Embedded precompiler blocks** (`EXEC SQL … END-EXEC`,
-`EXEC CICS … END-EXEC`, `EXEC DLI …`; kb/Work PB4341): no support is claimed, and no word is reserved for them. ISO/IEC
+`EXEC CICS … END-EXEC`, `EXEC DLI …`): no support is claimed, and no word is reserved for them. ISO/IEC
 1989 defines no EXEC construct; the block's text is another language that a vendor's precompiler translates to COBOL
 before compilation, the arrangement §2023:4.2.14 permits (`cite.py --check 4.2.14 "This permits an implementation to require
 components outside the COBOL implementation, such as precompilers"` → OK), and this implementation has no precompiler.
@@ -26,4 +26,4 @@ stay one **COBOL5818** each. That shape is a candidate only: a declaration that 
 source is read as COBOL, EXEC a word, when it parses with no syntax error that way
 (`wiseowl/cases/4.2.10-Nonstandard-extensions/pb4381-exec-is-an-index-name`). The block's text, whatever the
 channel its tokens were lexed on (a semicolon with no space after it is hidden-channel, §2023:8.3.5 SR2), is another
-language and draws no separator diagnostic (kb/Work PB4384; `wiseowl/cases/4.2.10-Nonstandard-extensions/pb4384-*`).
+language and draws no separator diagnostic (`wiseowl/cases/4.2.10-Nonstandard-extensions/pb4384-*`).

@@ -2,7 +2,7 @@
 order: 13
 ---
 > ⚖ **DETERMINATION — §2023:8.8.1.5.2 GR2's "too small" is the round-to-zero test, and gradual underflow sets no
-> exception** (2026-08-29; kb/Work PB145). A value below 10⁻⁶¹⁷⁶ re-rounds onto the 10⁻⁶¹⁷⁶ quantum under the
+> exception**. A value below 10⁻⁶¹⁷⁶ re-rounds onto the 10⁻⁶¹⁷⁶ quantum under the
 > INTERMEDIATE ROUNDING mode (genuine gradual underflow — reduced precision, not a flush); only a value that
 > rounds to ZERO there raises EC-SIZE-UNDERFLOW. A tiny-and-inexact value landing on a NONZERO quantum
 > (1.5E−6176 → 2E−6176) sets nothing — r2's "too small … to be contained in an item in decimal128 format"

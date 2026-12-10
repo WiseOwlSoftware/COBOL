@@ -25,11 +25,11 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > each, since a COBOL developer reading this needs to know what lands on disk).
 > ⛔ **SEVENTEEN OF THE 199 CANNOT ARISE, so the denominator is 182** — items **84**,
 > **85** (FORMAT clause), **173** (SELECT WHEN clause) and **86** (Format validation, which cites only PICTURE GR15
-> and USAGE GR3 *during a VALIDATE statement*), and — by owner decision R42 (2026-09-24) — the eleven items of the
+> and USAGE GR3 *during a VALIDATE statement*), and — by owner decision R42 — the eleven items of the
 > declined screen-handling and commit/rollback modules: **3**, **4** (ACCEPT screen format), **11**
 > (BACKGROUND-COLOR), **27** (color number), **41** (CRT status), **45** (cursor), **83** (FOREGROUND-COLOR), **91**
 > (function keys), **172** (SECURE), **199** (terminal screen) and **28** (commit and rollback) — and, by owner
-> decision R43 (2026-09-24), the two items of declined PROCESSOR-DEPENDENT facilities: **47** (default encoding for the
+> decision R43, the two items of declined PROCESSOR-DEPENDENT facilities: **47** (default encoding for the
 > standard decimal floating-point usages, Annex A.3 items 13 and 19). (Item **212**, USAGE MESSAGE-TAG, was withdrawn while the
 > asynchronous messaging facility of A.3 item 4 was declined and is documented again since kb/Work PB4740: it is §7's item 212.) Annex A.1's own preamble is the licence, not an inference from the Annex A.4 modules' §2023:4.2.7 non-claim: *"Required: The
 > element shall be provided by the implementor. **When the element is part of a feature that is optional or
@@ -47,7 +47,7 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > returned value's characteristics, representation and text image, and the row keyed with the suffix `b` is the evaluation
 > of an exact-family function whose argument is floating-point. A row key is unique (`audit_annex_a1.py` refuses a repeat, and a lettered key whose item
 > has no row of its own); a second determination of any item takes the item's id plus a letter, so a code comment that
-> cites a determination names one row (kb/Work PB3840). A.1-92 is one of the 23 elements the standard says need *not* be
+> cites a determination names one row. A.1-92 is one of the 23 elements the standard says need *not* be
 > documented. They are kept because the determination is load-bearing for users, but they discharge no
 > obligation. (Their DISPLAY-conversion half was subsumed when A.1-56 was completed — kb/Work PB148.)
 > Driving this register's rows to CONFORMS is **PHASE-14 Step 0** work — the four-edition traceability inventory
@@ -95,18 +95,18 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > provided by the implementor**, the implementor's user documentation shall document the element…") read with §2023:4.2.5
 > ¶1, the clause that governs the A.1 list (*"The provisions of this clause apply to required normative elements … and
 > to optional language elements for which an implementor claims support"*), so stating the non-provision IS the
-> determination (§2023:4.2.7 is not this arm's ground: its first sentence scopes it to the Annex A.4 list, kb/Work PB593) —
+> determination (§2023:4.2.7 is not this arm's ground: its first sentence scopes it to the Annex A.4 list) —
 > which is why the row stays here rather than being withdrawn the way the four items above are. The verdict is
 > applied by a predicate, not row by row: `inventory-schema.json` → `derived-verdicts.a1-optional-not-provided`
 > selects on the requirement class plus this cell's opening words, so writing `Not provided.` into an optional
 > item's row turns the drift gate red until the batch is re-run. Items **7**, **64**, **106**, **127**, **143**, **150**, **193** and **196** today. Item **206** LEFT the set on
-> 2026-09-09, which is this paragraph's own promise running forwards: owner decision Q30 (kb/Work PB592) replaced its
+> 2026-09-09, which is this paragraph's own promise running forwards: owner decision Q30 replaced its
 > cell with a `Provided` determination, the selector stopped selecting it, and the row was re-verdicted CONFORMS by
 > a batch.
 >
 > ⚙ **An element the standard marks CONDITIONALLY REQUIRED whose condition does not exist in WiseOwl COBOL is recorded
 > here as `Condition absent.` and carries DOCUMENTED-NON-SUPPORT in the traceability inventory** — owner decision
-> `kb/Work/R43` item 3 (2026-09-24), answering `kb/Work/PB1536` Q1. A.1's preamble makes such an item owed only
+> `kb/Work/R43` item 3, answering `kb/Work/PB1536` Q1. A.1's preamble makes such an item owed only
 > while its condition holds ("Conditionally required: If the associated feature or language element is
 > implemented then this element is also required." — `cite.py --check A.1` → OK), so the row states WHICH
 > condition is absent and WHY, names the code that makes it absent, and is pinned by a witness that observes the

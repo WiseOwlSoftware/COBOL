@@ -6,11 +6,11 @@
   results of violating the formats or rules of Standard COBOL are undefined unless otherwise specified in this standard".
   WiseOwl COBOL checks these rules where both descriptions are in one compilation group (COBOL6847), and the same for the
   descriptions of one external record, which "must define the same number of standard data format characters"
-  (`§1985:X.4.5.4 GR2`; COBOL7735, kb/Work PB5996). It does not compare the descriptions
+  (`§1985:X.4.5.4 GR2`; COBOL7735). It does not compare the descriptions
   of two separately compiled programs at `--std 85`, at compile time or at run time; a run unit that violates them has
   undefined results, as the text says. Each declaring program's own description must still name external data items where
-  the text requires one (the LINAGE data-names, kb/Work PB5982; the PADDING CHARACTER data item, `§1985:VII.2.7.4 GR6`).
-  An undefined result is not a crash. Probed on 2026-11-20 (kb/Work PB5983): two separately compiled programs at
+  the text requires one (the LINAGE data-names; the PADDING CHARACTER data item, `§1985:VII.2.7.4 GR6`).
+  An undefined result is not a crash. Probed on 2026-11-20: two separately compiled programs at
   `--std 85`, the first describing an EXTERNAL record and an EXTERNAL file's record at 10 characters, the second describing
   both at 100, the second writing all 100. The run ended normally. The shared external record keeps the first
   description's 10 characters: the second program's positions 11 to 100 read as spaces, and its stores there do not reach

@@ -43,7 +43,7 @@ public class __FACTORY_FOO : __FACTORY_ANIMAL /* or CobolObject when no INHERITS
 - `INVOKE FOO "NEW" RETURNING o` stays EXACTLY as landed: `o = new FOO()` (the generated ctor IS the predefined New; D4). No change to OoBindClassInvoke's NEW branch (StatementBinder.Oo.cs:241-281).
 - **`INVOKE SELF "NEW" RETURNING r` inside a FACTORY method** (the canonical factory-MAKE pattern): §2023:16.2.1.2 GR1 + the BaseFactoryInterface prototype (:39148-39158 — `returning outObject usage object reference active-class`) mean New creates an instance of the RUNTIME factory's class. Realization: the generated `__New()` virtual (covariantly overridden per class) → bind to a new `InvokeForm.NewSelf`; emit `r = this.__New()`. An inherited MAKE reached via `INVOKE DOG "MAKE"` thereby creates a DOG. RETURNING is required (reuse the 0826 wording); USING on it is 0826 (NEW takes no arguments). Receiver conformance = the existing NEW check with cls = the CONTAINING class (containing.ConformsTo(declared) — a runtime subclass instance still conforms downstream).
 - **`INVOKE SUPER "NEW"`** in a factory method binds to the SAME `this.__New()`: SUPER restricts the METHOD SEARCH (§2023:8.4.3.8.4 GR3) to the inherited factory interface, but the found method IS the predefined New, whose behavior is active-class creation on the object SUPER references (= the same runtime factory object, GR1 :7331). Document this equivalence in a code comment.
-- **A user factory METHOD-ID named NEW → COBOL0836** (new code; 0830-0835 are taken by INITIALIZE, 0836+ verified free). ISO permits overriding New, but v1 keeps NEW = the generated ctor (D4); reject loudly, cite §2023:16.2.1 + the v1 restriction. (`INVOKE obj "NEW"` through an instance receiver already 0825s naturally — NEW is not in the instance interface.) **Superseded (kb/Work PB1582): 0836 is retired — outside BASE's hierarchy NEW is an ordinary factory method, and in a BASE subclass `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3; OO_DESIGN D4).**
+- **A user factory METHOD-ID named NEW → COBOL0836** (new code; 0830-0835 are taken by INITIALIZE, 0836+ verified free). ISO permits overriding New, but v1 keeps NEW = the generated ctor (D4); reject loudly, cite §2023:16.2.1 + the v1 restriction. (`INVOKE obj "NEW"` through an instance receiver already 0825s naturally — NEW is not in the instance interface.) **Superseded: 0836 is retired — outside BASE's hierarchy NEW is an ordinary factory method, and in a BASE subclass `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3; OO_DESIGN D4).**
 - SELF "NEW" in an INSTANCE method: falls out — the instance roster has no NEW → existing 0825.
 
 ## D13 — factory data binds in its OWN DataBinder forest (name separation is structural)
@@ -479,7 +479,7 @@ regression trap). Compiled strict `--std 2002`, run, byte-compared by CorpusRunn
   exactly the "flipped gated check needs an adversarial sweep, not just a corpus dry-run" lesson
   (`project_p1_diagnostics`).
 - **Docs in the same change set:** deep-dive updates (row 11 above — `feedback_follow_the_deep_dive`),
-  grammar comments already carry the doc-sync content (`feedback_grammar_preauthorized`), DEVLOG entry per landing on main (kb/Work PB2605).
+  grammar comments already carry the doc-sync content (`feedback_grammar_preauthorized`), DEVLOG entry per landing on main.
 
 ## 6. Explicitly OUT of scope (forward obligations, recorded so they are not re-derived)
 
@@ -780,10 +780,10 @@ it conforms to, with the SAME FACTORY presence) into the header list, and every 
 conforms to its declared class (§2023:14.8), and an identifier-1 that is UNIVERSAL is refused (SR4d). So item 1 **always
 holds** for the operand and the binder discharges it at COMPILE time (`RaisingBinder.RaisingObjectMismatch`,
 COBOL0849); no generated check follows the operand's staging.
-`RAISING LAST EXCEPTION` (kb/Work PB1121): the object it re-propagates is whatever the last exception status holds,
+`RAISING LAST EXCEPTION`: the object it re-propagates is whatever the last exception status holds,
 its class known only at run time, so the static discharge cannot reach it. The emitted staging passes
 `ExceptionState.ExceptionObject is <census>` to `ExceptionState.SetPropagatingLast`, where `<census>` is the element's
-ONE header-RAISING list of C# types (`ElementEmissionScope.PdRaisingObjectCsTypes`, built from the binder's resolved `RaisingObject`s, kb/Work PB2403: each class entry's own type, a FACTORY OF entry's
+ONE header-RAISING list of C# types (`ElementEmissionScope.PdRaisingObjectCsTypes`, built from the binder's resolved `RaisingObject`s: each class entry's own type, a FACTORY OF entry's
 factory type, each interface entry's implementing types; `false` when the header names none). A miss stages the NAMED
 EC-OO-EXCEPTION instead of the object ("as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase"), which
 the activator raises only when checking for it is enabled there (§2023:14.9.18.4 GR1b). The same census serves item 3
@@ -1102,7 +1102,7 @@ accessors exist, GET's returning description == SET's using description (`OoConf
 asked by `OoConformance.ValidatePropertyAccessorPairs` over each pair AS THE CLASS SEES IT, inheritance included → COBOL2727,
 kb/Work PB1450).
 
-**The subject, and where each §2023:13.18.42.3 rule lives (kb/Work PB1273).** `BindEntry` records the written clause
+**The subject, and where each §2023:13.18.42.3 rule lives.** `BindEntry` records the written clause
 on the ITEM (`DataItem.Property`, a `PropertyClauseSpec`), and `OoBindPropertyClauses` synthesizes from the object
 / factory working-storage items that carry it — never from a name lookup, which bound the first same-named item.
 SR1 (only factory / instance working storage) is screened in `BindEntry`, because its axis is the source element;
@@ -1179,7 +1179,7 @@ remains readable);
 taxonomy over every BoundStatement returning None/Write/ReadWrite (GR1/GR2/GR3 selection), built from the
 15-agent emitter-verified survey (scratchpad `bound_stores_classification.md`: 119 nodes, polarity per
 store position — in-place arithmetic = ReadWrite, GIVING/MOVE = Write, STRING Into = Write (§2023:14.9.43.3 SR10
-names it the receiving operand; kb/Work PB1275), CALL BY REFERENCE = ReadWrite, etc.); the answer is non-nullable
+names it the receiving operand), CALL BY REFERENCE = ReadWrite, etc.); the answer is non-nullable
 and the visitor exhaustive, so no node is unclassified and nothing guesses whether a side-effecting accessor runs
 (kb/Work PB1275 classified the thirteen pointer / object / carrier leaves that used to answer "unclassified → 0843");
 (3) the hook lives at ReferenceResolver's resolution-failure exit and returns the TEMP ITEM into the
@@ -1190,7 +1190,7 @@ mark-on-entry/drain-own-suffix discipline (a reference in an IF condition belong
 (5) `prop OF Class-name` → the FACTORY accessors via the Factory call form (LIVE);
 (6) the temp joins `ForestSlice.Roots` post-resolve (FieldEmitter declares it; uid from the unit band;
 `__prop<uid>_<PROP>`); a GROUP-valued property's temp is the accessor's whole group description, deep-cloned by
-`CreateCompilerTemp` (kb/Work PB1448);
+`CreateCompilerTemp`;
 (7) invocation-count semantics are GOLDEN-proven: oo_property_explicit_ref's side-effecting accessors
 print exactly SET-CALLED then GET-CALLED for a receive-then-send pair (GR2 no-get / GR1 no-set);
 oo_property_ref exercises all three GR forms over synthesized accessors (the first RUNTIME exercise);

@@ -1,5 +1,5 @@
 - **D-FLOAT-EDITED-RECEIVER — Floating-point numeric-edited receiver — the overflow, underflow, size-error and incompatible-content
-  dispositions (§2023:14.9.25.4 GR6 item 4; §2023:14.7.5 items 3/4; §2023:14.6.13.2 GR4; kb/Work PB66, 2026-08-18).**
+  dispositions (§2023:14.9.25.4 GR6 item 4; §2023:14.7.5 items 3/4; §2023:14.6.13.2 GR4, 2026-08-18).**
   §2023:14.9.25.4 GR6 item 4a says a MOVE whose sending value is farther from zero than the picture permits sets
   EC-DATA-OVERFLOW "and the content of the receiving data item is undefined"; item 4b says a value nearer to zero
   than permitted "is treated as zero". WiseOwl COBOL: **under EC-DATA-OVERFLOW checking the exception is fatal at the

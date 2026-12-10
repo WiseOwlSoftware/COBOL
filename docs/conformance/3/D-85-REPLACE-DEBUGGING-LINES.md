@@ -1,5 +1,5 @@
 - **D-85-REPLACE-DEBUGGING-LINES — a debugging line written in REPLACE pseudo-text-2 stays a debugging line at COBOL-85
-  (kb/Work PB5887).** This entry speaks for COBOL-85. When the text a REPLACE statement replaces begins on a source line,
+ .** This entry speaks for COBOL-85. When the text a REPLACE statement replaces begins on a source line,
   a line pseudo-text-2 writes as a debugging line is a debugging line of the resultant program, so without WITH DEBUGGING
   MODE it is a comment line ("After all COPY and REPLACE statements have been processed, a debugging line will be
   considered to have all the characteristics of a comment line, if the WITH DEBUGGING MODE clause is not specified",

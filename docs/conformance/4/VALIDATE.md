@@ -17,7 +17,7 @@ order: 3
      **COBOL1607**. An operand part whose storage the element walk cannot reach is refused by name, **COBOL7363**, never validated in part.
      Pinned by `conformance:cases/14.9.50-VALIDATE/*` and the control
      `conformance:wiseowl/cases/14.9.50-VALIDATE/pb3568-validate-legal-operands-inert`.
-   * the **`DEFAULT` and `DESTINATION` clauses** (§2023:13.18.17, §2023:13.18.18; built with the statement's stage two, kb/Work PB5577):
+   * the **`DEFAULT` and `DESTINATION` clauses** (§2023:13.18.17, §2023:13.18.18; built with the statement's stage two):
      their syntax rules are asked once per entry, DEFAULT SR1 and DESTINATION SR3 as **COBOL9097**, the MOVE validity each defines (DEFAULT
      SR2, DESTINATION SR1) through the MOVE statement's own screen; each is written at most once in an entry (**COBOL2423**). Their operands
      name what the entry's own source element sees (a method's items for a method's entry); a contained program's VALIDATE of its
@@ -37,7 +37,7 @@ order: 3
    An obsolete optional element (§2023:4.2.13). ⚠ `PRESENT WHEN` and `VARYING` are **shared** with report writer,
    which IS claimed (Annex A.4.11 items 14 and 20; §5 records it *Partial* with both implemented) — the two legs
    are told apart by WHERE the clause is written, and the report-group forms are untouched.
-   ⚖ The **`CLASS` clause (§2023:13.18.11)** is part of this decline by **owner decision, 2026-09-02**
+   ⚖ The **`CLASS` clause (§2023:13.18.11)** is part of this decline by **owner decision**
    (`kb/Work PB375`). Annex A.4 never lists it under any optional module and it is the only clause of the group
    carrying no "obsolete feature" NOTE, so the disposition was open; the deciding ground is §2023:13.16.2 itself,
    whose printed Format-1 *validation-clauses* block opens with `[ class-clause ]` and maps it to

@@ -3,7 +3,7 @@ order: 18
 ---
 > ⚖ **DETERMINATION — a WRITE without the ADVANCING phrase is an explicit `AFTER ADVANCING 1 LINE` in every state
 > of the device, and a file supports vertical positioning when its description carries a LINAGE clause or the program
-> names an ADVANCING phrase on any WRITE of it** (2026-10-07, revised 2026-11-11 by kb/Work PB5201; kb/Work PB1027, adjudicated in wave 1033, implemented in
+> names an ADVANCING phrase on any WRITE of it** (2026-10-07, revised 2026-11-11 by kb/Work PB5201, adjudicated in wave 1033, implemented in
 > wave 1037). §2023:14.9.51.4 GR25: "If the ADVANCING phrase is not used, automatic advancing shall be provided by the
 > implementor to act as if the user has specified AFTER ADVANCING 1 LINE" (`cite.py --check 14.9.51.4` OK, 25). The
 > standard names no implementor choice of PLACEMENT, so the two spellings are ONE path (`SequentialConnector.WriteRecord`
@@ -34,10 +34,10 @@ order: 18
 > plain WRITEs and treats a plain WRITE as a BEFORE write on every file), so the precedence ISO, then GnuCOBOL does
 > not select it, and the operator's caveat of 2026-10-07 asked for the default probe before any output moved. No
 > output of a plain-only file changes. **The capability is a property of the program, decided at compile time**
-> (kb/Work PB5201, 2026-11-11, which closed the owner question PB1027 left open: the capability read from the run's
+> (2026-11-11, which closed the owner question PB1027 left open: the capability read from the run's
 > history put a plain WRITE that preceded a file's first ADVANCING write on a line of its own, where §1985:VII.4.7.4
 > GR16 and §2023:14.9.51.4 GR25 make it AFTER ADVANCING 1 LINE whichever WRITE of the file runs first): a plain `A`
 > followed by `AFTER ADVANCING 1 LINE` `B` is LF `A` LF `B` LF, the file the all-spelled-out program writes
 > (`1985-GR-VII_4_7_4-16-plain-first`). An EXTERNAL file shared by programs is a print file when ANY describing program writes an ADVANCING phrase to
 > it (`FileRegistry.Register` ORs the declaration into the one connector), and one whose describers register after its
-> first plain WRITE has run still inherits the capability at run time from the first ADVANCING write (`_printControl`).) **A describer compiled APART is consulted from its activation, not before** (kb/Work PB5766, 2026-11-16): (b) is a fact of the COMPILATION GROUP the compiler reads (`ExternalFileConnectorRules.ShareAdvancing` shares it across that group's describers, kb/Work PB5570), and a separately compiled program is reached only when a CALL activates it (`FileRegistry.Register`), so an EXTERNAL file whose only ADVANCING describer is compiled apart is not a print file until that describer has registered or its ADVANCING write has run, and the opener's earlier plain WRITEs are bare records. Which files support vertical positioning is the implementor's (above), and a program compiled apart is found at its CALL: nothing the run unit holds when the file is opened names it. Pinned by `conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5766_external_advancing_separate_unit` (P1 and P2 bare, A2 after two line feeds, P3 after one).
+> first plain WRITE has run still inherits the capability at run time from the first ADVANCING write (`_printControl`).) **A describer compiled APART is consulted from its activation, not before**: (b) is a fact of the COMPILATION GROUP the compiler reads (`ExternalFileConnectorRules.ShareAdvancing` shares it across that group's describers), and a separately compiled program is reached only when a CALL activates it (`FileRegistry.Register`), so an EXTERNAL file whose only ADVANCING describer is compiled apart is not a print file until that describer has registered or its ADVANCING write has run, and the opener's earlier plain WRITEs are bare records. Which files support vertical positioning is the implementor's (above), and a program compiled apart is found at its CALL: nothing the run unit holds when the file is opened names it. Pinned by `conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5766_external_advancing_separate_unit` (P1 and P2 bare, A2 after two line feeds, P3 after one).

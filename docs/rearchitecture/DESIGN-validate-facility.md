@@ -1,6 +1,6 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 and S2 BUILT (kb/Work PB5577), S3 to S5 NOT YET.**
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 and S2 BUILT, S3 to S5 NOT YET.**
 > The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
 > the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
 > Work register: kb/Work PB5577 (the 2002 rows) with the 2023 rows of the same clauses.
@@ -99,11 +99,11 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
 
 ## 6. Stages of the build (each a landing: parser + binder + emitter + golden + manifest entry)
 
-- **S1 (BUILT, kb/Work PB5577)** the statement, the element walk (groups, REDEFINES views, fixed and ODO tables), the indicator, the FORMAT
+- **S1 (BUILT)** the statement, the element walk (groups, REDEFINES views, fixed and ODO tables), the indicator, the FORMAT
   stage for numeric, alphabetic and boolean items, EC-VALIDATE-FORMAT; `BoundValidate`, `ValidateBinder`, `ValidateEmitter`; COBOL1580 and
   COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
   of §2023:13.18.17 and the edited-picture format check, both in S2/S4.
-- **S2 (BUILT, kb/Work PB5577)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
+- **S2 (BUILT)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
   captures the clauses with their entry (`ClauseFacts.RecordValidationClauses`); `ValidateBinder.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
   method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterScopeOf`), and each

@@ -9,7 +9,7 @@
 >
 > ⚖ **Licensing.** GnuCOBOL and its testsuite are GPL-3.0; this repository is BSL 1.1. Their test SOURCE and
 > EXPECTED OUTPUT are never reproduced here. Short factual group titles/keywords and case IDs are citable
-> identification (owner decision 2026-07-19). Descriptions below are our own words.
+> identification (owner decision). Descriptions below are our own words.
 >
 > ⚠ **Read the confidence column.** Rows marked **NEEDS VERIFICATION** have *not* been adjudicated against the
 > ISO text. Some may turn out to be ISO constructs we wrongly reject — i.e. **our** bugs, not extensions. Do not
@@ -18,7 +18,7 @@
 ## ⛔ FOUR categories, not two — classify before concluding
 
 A construct we refuse falls into one of **four** buckets, and only the first belongs to this document as a
-future-work candidate. Conflating them is the standing hazard here (owner, 2026-07-20: *"Some GnuCOBOL
+future-work candidate. Conflating them is the standing hazard here (owner decision: *"Some GnuCOBOL
 extensions may simply be standard COBOL optional features we haven't yet implemented."*).
 
 | Bucket | What it means | Right response |

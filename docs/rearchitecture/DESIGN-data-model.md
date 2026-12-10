@@ -12,7 +12,7 @@
 > type is NOT a projection of `Storage` (§2.1's `IsCharacterImage` member and §2.4's `Carrier` bullet): the one carrier
 > decision is `DataItem.IsStringCarrier` (`PicInfo.IsStringCarrier`, the category half, or `StoreAsImage`, the form's
 > projection) under `DataItem.Carrier` / `PicInfo.Carrier`, every "is this leaf string-carried" consumer reads it, and
-> `StorageForm` carries neither a type spelling nor an `IsCharacterImage` member (kb/Work PB3255; `StringCarrierDriftTests`,
+> `StorageForm` carries neither a type spelling nor an `IsCharacterImage` member (`StringCarrierDriftTests`,
 > `StorageFormEquivalenceTests`).
 >
 > **The carrier is a typed fact, not a type name (kb/Work PB6849).** `Carrier` (`Binding/Model/Carrier.cs`: a `CarrierKind` and, for an object reference, the class's emitted name) replaces the C# text `PicInfo.ClrType` and `DataItem.ElementType`/`FieldType`. `Carrier.KeyText` is the one frozen, printer-independent spelling table the type-identity key (`StrongTypeModel`), `HostSurface` and `OoConformance` read (`CarrierKeyTextDriftTests` holds it to a census captured from the former `ClrType`); the C# printer spells a carrier in the lowering's `CSharpTypes` (`EmitType`, `EmitElementType`, `EmitFieldType`), and `DataItem.ListedFieldType` is the listing's own text. The key keeps the label `ClrType` for its carrier member, so every key already carried is unchanged.
@@ -39,7 +39,7 @@ facts scattered across three layers and, for the pivotal case, **mutated late**:
 | `string` character image | `DataItem.StoreAsImage` flips `Carrier` to `CarrierKind.String` (`DataItem.cs:304`) | **late mutation** |
 | Tier-B `(offset,width)` window over one shared `string` | `RedefViewPlace` + `RedefinesClass.Tier` (`Place.cs:82`, `RedefinesModel.cs:46`) | REDEFINES classification pass |
 | Out-of-line `CobolDynTable<T>` | `DataItem.ListedFieldType`, the lowering's `EmitFieldType()` | OCCURS DYNAMIC (early) |
-| ~~(declared, unimplemented) Tier-C `byte[]`~~ | **RESOLVED — no such representation exists.** `RedefinesTier.ByteCanonical` and `StorageForm.TierCWindow` are DELETED (Step D, kb/Work PB164): a mixed-USAGE pun is an ordinary Tier-B byte window, because every numeric usage has a pinned `NumericByteForm`. | — |
+| ~~(declared, unimplemented) Tier-C `byte[]`~~ | **RESOLVED — no such representation exists.** `RedefinesTier.ByteCanonical` and `StorageForm.TierCWindow` are DELETED (Step D): a mixed-USAGE pun is an ordinary Tier-B byte window, because every numeric usage has a pinned `NumericByteForm`. | — |
 
 ### 1.1 The pivotal defect: `StoreAsImage` is a late-mutated, cross-layer flag
 
@@ -82,7 +82,7 @@ Consequences, all called out by the survey/critique:
   `FieldEmitter`'s layout each compute record character offsets/widths independently and *must agree*
   (`OdoModel.cs:154` comment: "mirrors FieldEmitter's physical layout"). Sort/Keyed add two more copies.
 - **`RedefinesClass.Tier` / `.Width` / `ClassOffset`** are set-then-overwritten across passes (mutable temporal state).
-- ~~**Tier-C is declared but unimplemented**~~ — **RESOLVED (Step D, kb/Work PB164).** The enum member, the
+- ~~**Tier-C is declared but unimplemented**~~ — **RESOLVED (Step D).** The enum member, the
   `TierCWindow` storage form and every guard deferring to them are gone; the "unimplemented byte codec" turned out
   to be a predicate that stopped at USAGE DISPLAY, not a missing representation.
 - **PicInfo carries dead skeleton scaffolding** (`IsUnimplementedSkeleton => false`, `SkeletonReached`,
@@ -142,7 +142,7 @@ public abstract record StorageForm
     public sealed record CharImage(int Width, PicCategory Category) : StorageForm { … }
     /// A Tier-B REDEFINES view: a typed (offset, width) window over the class's ONE shared string backing.
     public sealed record TierBWindow(RedefinesClass Class, int Offset, int Width) : StorageForm { … }
-    // (No Tier-C form. A mixed-USAGE REDEFINES view is a TierBWindow like any other — Step D, kb/Work PB164.)
+    // (No Tier-C form. A mixed-USAGE REDEFINES view is a TierBWindow like any other — Step D.)
     /// An out-of-line OCCURS DYNAMIC table (CobolDynTable<T>, D9); Element is the per-occurrence element's form.
     public sealed record DynamicTable(StorageForm Element) : StorageForm { … }
     /// A .NET object reference (typed class or universal CobolObject?). Zero character positions.
@@ -155,7 +155,7 @@ public abstract record StorageForm
 }
 ```
 
-**A dynamic-capacity table's ELEMENT is promoted by the same rule as any leaf (kb/Work PB1939, PB2004).**
+**A dynamic-capacity table's ELEMENT is promoted by the same rule as any leaf.**
 `DynamicTable(Element)` wraps the element's PROMOTED form: an elementary numeric table whose item a character channel
 writes, or that sits under a whole-group operand, is `DynamicTable(CharImage(Numeric))` — a `CobolDynTable<string>`
 — so an occurrence holds the spaces §2023:14.6.9.2 GR2 / §2023:14.6.9.4 leave in it and the negative zero §2023:14.9.22.4 GR4d
@@ -168,7 +168,7 @@ element's members are promoted through the ordinary whole-group recursion.
 the largest integer the PREFIXED length field of its dynamic-length-structure-name can hold, and the implementor
 maximum (`docs/CONFORMANCE.md` §7 DOC-A.1-62) — computed by the ONE producer `CobolDynString.MaxSizeOf` and carried
 as `DataItem.DynMaxSize` to every store, SET SIZE and argument adapter. The structure the DYNAMIC LENGTH clause names
-is a SPECIAL-NAMES declaration (§2023:12.3.7.2 dynamic-length-structure-clause; kb/Work PB829), bound into
+is a SPECIAL-NAMES declaration (§2023:12.3.7.2 dynamic-length-structure-clause), bound into
 the symbol table's dynamic-length-structure-names (`ConfigurationNames.cs`; inherited by contained source elements,
 §2023:8.4.6.1) as a
 `Model/DynamicLengthStructure` and linked from the item as `DataItem.DynStructure`: it decides the PREFIXED candidate
@@ -191,7 +191,7 @@ The old boolean triad is replaced by pure functions on the item's form (or cache
 - `DataItem.StoreAsImage` → **deleted**; the equivalent query is `Storage is CharImage { Category: not Alphanumeric }`
   where a call site truly needs "numeric leaf stored as image" (there are ~5 such sites; the rest just needed the type).
 
-#### 2.1.1 The sign of a zero result before 2014: the sending operand's sign, held by the image (kb/Work PB5852)
+#### 2.1.1 The sign of a zero result before 2014: the sending operand's sign, held by the image
 
 **The rule, by each edition's own text.** §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 say the same sentence: "When a
 signed numeric item is the receiving item, the sign of the sending operand is placed in the receiving item." It names the
@@ -248,7 +248,7 @@ the sign condition calls it ZERO and not NEGATIVE (§1985:VI.6.3.1.5), and arith
 contains it moves and is written as characters, so the record keeps the negative zero and READ restores it. A
 literal is its value, "the algebraic quantity represented by the characters in the numeric literal" (§1985:IV.4.2.2.2.2
 GR4), and the value zero has no sign to place, while a data item holds a stored sign: so `MOVE -0` and `VALUE -0` store a
-positive zero at 1985 too, as the normalized literal already does (kb/Work PB2508).
+positive zero at 1985 too, as the normalized literal already does.
 
 **The sender is read once.** §1985:VI.6.19.4 GR2 evaluates a subscript, reference modifier or function-identifier of the
 sender "only once", so the store captures its one read of the sender and asks both the sign and the value of the capture:
@@ -285,7 +285,7 @@ consolidation:
    reason, and forbids a twenty-first hand-written copy.
    **A question about the operand's ATTRIBUTES that must not see through a reference modifier asks
    `Place.DescribedItem`** — `Item` for a whole declared item, `null` for a reference-modified view — never
-   `DenotedItem` (kb/Work PB5335). The two differ exactly for the non-THROUGH alias: its identity is its own level-66
+   `DenotedItem`. The two differ exactly for the non-THROUGH alias: its identity is its own level-66
    entry, which has no members, while its description is the renamed item's (GR1). The code generator and the run-time
    activation descriptions (`Oo/ActivationDescriptions.cs`) ask only the description, and
    `PlaceDenotedItemDriftTests.TheBackendAsksTheDescriptionNotTheIdentity` refuses a `DenotedItem` read there; a CALL
@@ -314,29 +314,29 @@ consolidation:
 
 The lattice is now **3 tiers — A Alias ⊑ B StringCanonical ⊑ D Rejected** (`RedefinesModel.cs`, `enum
 RedefinesTier`). Tier C (`ByteCanonical`) and `StorageForm.TierCWindow` are **DELETED**: Step D's arm-1
-dissolution (kb/Work PB164) established that a mixed-USAGE pun is not a separate representation at all — every
+dissolution established that a mixed-USAGE pun is not a separate representation at all — every
 numeric usage has a pinned `NumericByteForm` (zoned, radix-2, BCD, IEEE, the R40 index bytes), so a mixed-usage
 class is an ORDINARY Tier-B byte-window class over the one string backing. There was never a second codec to
 build; there was a predicate that stopped short.
 
 - Tier classification produces `StorageForm` for each member: Tier-A view → the canonical's form; Tier-B view →
   `TierBWindow`; Tier-D → a rejection diagnostic (no form emitted).
-- **The Tier-A view rule has one home** (kb/Work PB6141): `DataItem.AliasCanonical` (the canonical a Tier-A view
+- **The Tier-A view rule has one home**: `DataItem.AliasCanonical` (the canonical a Tier-A view
   forwards to, else null), `DataItem.IsAliasView`, and for the canonical's side `DataItem.IsPlainMember` (no class,
   or a Tier-A canonical: reached as a typed member by its own name). The binder, the model and the emitter ask these;
   no other compiler file names `RedefinesTier.Alias` (`AliasViewRuleDriftTests`).
-- **Tier A means ONE FIELD SERVES EVERY MEMBER, so the members must agree on the UNIT** (kb/Work PB203). The arm
+- **Tier A means ONE FIELD SERVES EVERY MEMBER, so the members must agree on the UNIT**. The arm
   compared CLR carrier type and `ImageWidth`, and neither says what the field HOLDS: a `USAGE BIT` leaf's carrier
   is its PICTURE 1(n) boolean positions while its `ImageWidth` is the `ceil(n/8)` bytes it occupies, so
   `01 A PIC X(1). 01 B REDEFINES A PIC 1(8) USAGE BIT.` matched on both and aliased A's one CHARACTER. The arm now
   also requires bit-ness agreement and, between two bit leaves, an equal boolean-position count.
-- **Tier A also requires the same REPRESENTATION of the shared character positions** (kb/Work PB6836; §1985:VI.5.10.4 GR2,
+- **Tier A also requires the same REPRESENTATION of the shared character positions** (§1985:VI.5.10.4 GR2,
   §1985:VI.6.3.1.2). Equal CLR type and byte width do not say how the characters read: `01 FA PIC 9(4). 01 FS REDEFINES FA
   PIC S9(4).` shares type and width, and one typed field made FA NUMERIC after `MOVE -3 TO FS` where the operational
   sign makes an unsigned view NOT NUMERIC. `ClassifyRedefinesClassesPass.SameCharacterRepresentation` now also requires
   equal USAGE, byte form, digit count, sign presence and, when signed, sign kind (LEADING/TRAILING, SEPARATE); scale is
   not compared, since a numeric view carries its own scale over the shared digits. A mismatch is Tier B.
-- **A Tier-B member that is a BIT item takes a BIT window, not a byte one** (kb/Work PB203; §2023:13.18.44.4 GR1 states
+- **A Tier-B member that is a BIT item takes a BIT window, not a byte one** (§2023:13.18.44.4 GR1 states
   the association in BITS and §2023:14.6.8.6's NOTE says a usage-bit item "need not occupy an integral number of
   bytes"). `RedefViewPlace.Bit` carries the absolute bit offset + boolean-position count and
   `CobolBits.ReadWindow`/`WriteWindow` touch only those bits, which is what makes two same-level bit members that
@@ -345,7 +345,7 @@ build; there was a predicate that stopped short.
   `RedefViewPlace.For`; those three each had their own copy of the offset law, which is how the bit unit came to
   be missing from all three at once. Full derivation in `docs/DATA_MODEL_DESIGN.md` D19.
 - **A class under a group VALUE is seeded from the group's AREA, whatever tier it is and wherever it is rooted**
-  (kb/Work PB5851; §2023:13.18.63.4 GR5, §1985:VI.5.15.6 GR3). The area of a group VALUE governs every physical field
+  (§2023:13.18.63.4 GR5, §1985:VI.5.15.6 GR3). The area of a group VALUE governs every physical field
   below it: a class rooted AT the VALUE group is seeded by the image lane from the group's own area
   (`ImageInitializer.ImageInitOf` → `GroupValueSlicer.AreaOf`), and a class rooted at a MEMBER takes the slice of the
   area over that member from the ONE positional walk (`FieldInitializer.ComposedInit` → `SliceInit`/`SliceBitInit` →
@@ -368,7 +368,7 @@ build; there was a predicate that stopped short.
   lives in `ClassifyRedefinesClassesPass` + `ComputeTier`, applied through the ONE
   `RedefinesClass.Classify` mutator, with the reason threaded to references by `ExpressionBinder.RefFailure`.
   The de-facto loud backstop is `PlaceBuilder.PlaceForItem` returning null → the caller fails loud.
-  - **One area per overlay nest (kb/Work PB5729).** `ClassifyRedefinesClassesPass.Run` dissolves a class whose ANCHOR lies
+  - **One area per overlay nest.** `ClassifyRedefinesClassesPass.Run` dissolves a class whose ANCHOR lies
     inside another class's subtree into the outer class. The ancestor test is `DataItem.RedefinesTarget` (any redefiner: a
     written clause OR the file section's implicit redefinition of a second or later level-01 record), never the clause-text
     field `RedefinesTargetName`: a `05 H REDEFINES A` under the SECOND record of a multi-record FD is nested in the
@@ -388,7 +388,7 @@ build; there was a predicate that stopped short.
     *"UDF rejects Binary/Packed too"* — and that is NO LONGER TRUE: it was a hand-rolled DISPLAY-only usage
     union, not a decision, and PB164's F8 replaced it with the derived `DataItem.ElementImageCapable`
     predicate (§2023:14.2.2 SR5 imposes no usage restriction on a RETURNING item). Its one surviving LEAF screen, the
-    pointer/object class (kb/Work PB199), went with the whole RETURNING screen (kb/Work PB1419).
+    pointer/object class, went with the whole RETURNING screen.
 - **Step D — RE-BASED 2026-08-30 (the four-reader design scout; kb/Work PB164's last codegen half). THE
   PREMISE INVERTED: there is NO byte codec to build.** The earlier sketch ("a confined `byte[]` codec,
   `CobolByteImage`, `TierCWindow.Read/Write`") described a world V59 already dissolved: a Tier-B class's
@@ -403,10 +403,10 @@ build; there was a predicate that stopped short.
   alias wrote the item's REAL storage — so one representation per item, REDEFINES views included, exactly
   what CONFORMANCE items 205/207/208/211 already promise. **Step D is therefore a WIDENING + LANE
   COMPLETION, in this order:**
-  1. **The spec-required Tier-D arm FIRST** ([[PB179]]): `ComputeTier` gains the §2023:13.18.44.3 SR12/SR14
+  1. **The spec-required Tier-D arm FIRST**: `ComputeTier` gains the §2023:13.18.44.3 SR12/SR14
      rejection for pointer/object/strongly-typed leaves — today they classify Tier B with ZERO-WIDTH windows
      (the "no such items exist" comment is stale). A bind diagnostic, negative fixtures per side.
-  1b. **§2023:13.18.44.3 SR17, the same posture** ([[PB177]] arm C, LANDED): "Neither data-name-2 nor the subject of
+  1b. **§2023:13.18.44.3 SR17, the same posture** arm C, LANDED): "Neither data-name-2 nor the subject of
      the entry shall be a variable-length group or a dynamic-length elementary item" — a SYMMETRIC rule, so
      `DataBinder.Sr17Shape` is tested on BOTH sides per WRITTEN ENTRY, beside the SR12/SR14 screen and before
      the dissolve loop (a per-class screen lets a nested entry's violation escape into the outer class's
@@ -436,8 +436,8 @@ build; there was a predicate that stopped short.
      COBOL1525 is NARROWED to the SUBJECT that is itself a dynamic-capacity table — the one side of the
      family no syntax rule names — and cites what actually decides it, §2023:13.18.44.4 GR1's storage association
      against §2023:8.5.1.9.1's "may vary during execution".
-  2. **The live Tier-B lane defects** ([[PB180]] ACCEPT's DisplayTextWidth store into a StorageWidth window;
-     [[PB181]] the CALL boundary's text-reader corruption of window bytes) — they corrupt TODAY's shipping
+  2. **The live Tier-B lane defects** ACCEPT's DisplayTextWidth store into a StorageWidth window;
+     the CALL boundary's text-reader corruption of window bytes) — they corrupt TODAY's shipping
      Tier B and the widened members inherit them.
   3. **Dissolve `ComputeTier` arm 1** (float/COMP-5/BINARY-*/INDEX): the classifier's own Tier-B mark
      (`HasImageByteForm && Usage != Display`) already admits them textually — but treat that mark as
@@ -456,7 +456,7 @@ build; there was a predicate that stopped short.
      the same wave or record its narrower posture as an explicit staged residue — never leave the pair
      silently divergent. The UDF RETURNING screen (`UdfBinder`; deleted by kb/Work PB1419) and the
      `{ Category: Numeric, IsFloat: false }` copies the scout catalogued are the same sweep.
-     ⛔ **AS BUILT, THE PAIR NO LONGER EXISTS** (kb/Work PB231, 2026-09-04). "Widen it in the same wave"
+     ⛔ **AS BUILT, THE PAIR NO LONGER EXISTS**. "Widen it in the same wave"
      was the right instruction and it was still not enough — PB203 widened `ComputeTier` to USAGE BIT
      leaves and the cell gate stayed narrow, the NINTH instance of the same shape on the same pair. The
      structural answer replaced both hand-written lists with ONE allow-list predicate,
@@ -473,12 +473,12 @@ build; there was a predicate that stopped short.
      `StorageForm.CharImage`'s pre-V59 doc; `RedefinesTier.Rejected`/`ByteCanonical`'s docs (`ByteCanonical`
      and `StorageForm.TierCWindow` are DELETED — dissolving the tier removes `TierCWindow`'s only stated
      parity obligation, and a quarantined form nothing assigns is the zero-fan-out trap); item 208's
-     unqualified REDEFINES promise gains its truth; the phantom §8.8.4.1.1 sweep ([[PB182]] — 18 sites,
+     unqualified REDEFINES promise gains its truth; the phantom §8.8.4.1.1 sweep — 18 sites,
      §2023:8.8.4.2.1 is the real clause — "For comparison, an alphanumeric group item shall be treated as an
      elementary alphanumeric data item"; §2023:8.8.4.2.3 SR2, which that sweep first named, is the identifier-CLASS
-     syntax rule and says nothing about groups ([[PB741]])).
+     syntax rule and says nothing about groups).
   7. **Migration + goldens**: the corpus applies ZERO pressure — and that claim is now stated in the units
-     that can carry it. ⛔ "No `.cob` under `tests/`" is the WRONG INSTRUMENT ([[PB209]]): that glob finds two
+     that can carry it. ⛔ "No `.cob` under `tests/`" is the WRONG INSTRUMENT: that glob finds two
      files in the external corpus, whose 1,323 programs are `AT_DATA` heredocs inside 36 `.at` wrappers. Ask
      `scripts/corpus_sweep.py`, which reads all seven populations (3,106 programs) through the same extractor
      the differential compiles with, and `--codes` for whether a screen actually FIRES. Measured that way, no
@@ -526,7 +526,7 @@ points and nothing else:
   corresponding pair carrying the same ALIGNED / BLANK WHEN ZERO / DYNAMIC LENGTH / JUSTIFIED / PICTURE / SIGN /
   SYNCHRONIZED / USAGE clauses. It takes a declaration in EITHER form the model holds one: a TYPE-clause SUBJECT
   (whose subtree `ExpandType` cloned through the ONE `CopyEntryDescription`, so it IS the declaration) or a
-  `TypeDecls` TEMPLATE (also fully expanded — `ExpandTypes` completes every declaration first, kb/Work PB1302). Geometry comes from
+  `TypeDecls` TEMPLATE (also fully expanded — `ExpandTypes` completes every declaration first). Geometry comes from
   `BitLayout.StartBitWithin`, the ONE §2023:8.5.1.6.3 cursor walk; the clause list is §2023:8.5.3.1's own, one conjunct each;
   the PICTURE/SIGN/USAGE conjunct is `PicInfo`'s record equality (so a later analysis axis is included by
   construction), with §2023:8.5.3.1's currency / decimal-point / LOCALE exceptions falling out of the analysis the
@@ -573,8 +573,8 @@ of addresses, pointers, and based items."
    type (`TypedItemType`): for a restricted data-pointer RP declared `TYPE PT` that is PT, never T-REC, the type the
    pointer's VALUE addresses (`PointerRestriction`, which answers a different question — what a pointer item may
    hold). One accessor, so `SET PP TO ADDRESS OF RP` (PP restricted to PT) is legal, `SET ADDRESS OF BS TO ADDRESS OF
-   RP` (BS typed T-REC) is not, and SR19's data-name-1 side (`SET ADDRESS OF based …`) asks the same accessor
-   (kb/Work PB1408).
+   RP` (BS typed T-REC) is not, and SR19's data-name-1 side (`SET ADDRESS OF based …`) asks the same accessor.
+
 
 A restriction carries a **`TypeRestriction`** — the type NAME the restriction is spelled with (§2023:13.18.60.4 GR23
 states it as `type-name-1`) together with the type DECLARATION that name resolves to. A restriction is to a TYPE,
@@ -584,12 +584,12 @@ an item DESCRIBED AS A SUBORDINATE of a type declaration rather than with a TYPE
 a strong record): by §2023:8.5.3.1's second alternative its type is the declaration plus its relative position and
 length in it, carried as `TypeRestriction.Member`, and `SameRestriction` then also compares position and length
 (through the same `SamePosition` `SameType` asks), so the address of a nested group is never "of the type of the whole
-record" (kb/Work PB1408). Within one
+record". Within one
 source element §2023:8.3.2.2 lets a user-defined word be only one type of user-defined word, so the name alone decides; ACROSS source elements two
 declarations may share a name and differ, which is why the declaration travels with it —
 `ExpandTypesPass.ResolveRestrictedTypes` (the tail of the ONE `ExpandTypes` pass) attaches it to
 `PicInfo.RestrictedTypeDecl`, and `SameRestriction` compares names always and declarations whenever both sides
-resolved to one. Nothing about the restriction network is deferred any more (kb/Work PB427); §2023:14.8.2.3.2's CALL
+resolved to one. Nothing about the restriction network is deferred any more; §2023:14.8.2.3.2's CALL
 screen is consequently no longer scoped to the AS-NESTED loop, because the reason for that scoping was the
 name-only test.
 
@@ -610,34 +610,34 @@ type", over EVERY Format-2 callee whose formals are bound (the clause carries no
 restriction now resolves to its own element's declaration).
 
 `PtrBinder.BindSetAddress`'s `SET ADDRESS OF data-name-1` arm asks BOTH sentences of SR19 that name data-name-1, in
-one method (`ScreenBasedReceiverRestriction`, kb/Work PB665): data-name-1 strongly typed or a restricted pointer
+one method (`ScreenBasedReceiverRestriction`): data-name-1 strongly typed or a restricted pointer
 needs a sender restricted to its type, and a RESTRICTED sender (a pointer item or `ADDRESS OF` a strong group)
 needs data-name-1 to be a typed item of that type, because the statement has no identifier-5 to carry the
 restriction — an untyped window would read the typed storage through no type. `PtrBinder.BindSetUpDown` adds SR24
-(kb/Work PB816, `StrongTypeModel.IsRestrictedToStrongType`): `SET … UP BY / DOWN BY` over a pointer restricted to a
+(`StrongTypeModel.IsRestrictedToStrongType`): `SET … UP BY / DOWN BY` over a pointer restricted to a
 type described with STRONG is refused; a pointer restricted to a weak type, or unrestricted, is legal.
 
-⛔ **A leaf of a strong record has NO address at all** (§2023:8.4.3.11.3 SR2, kb/Work PB1407; this section used to say its
+⛔ **A leaf of a strong record has NO address at all** (§2023:8.4.3.11.3 SR2; this section used to say its
 address was "unrestricted and legal", the opposite of SR2). `StrongTypeModel.IsStrongGroup` is true of a GROUP only, so
 only the group's own address is a restricted data-pointer (§2023:8.4.3.11.4 GR2). The operand rules of
 `ADDRESS OF identifier-1` live in ONE screen, `AddressOfOperandScreen`, reached from `PtrBinder.BindDataAddress` —
 therefore from every surface (SET sender, CALL / INVOKE argument, relation operand): SR1 second sentence (object /
-factory working-storage and file section → COBOL2784, kb/Work PB1062; and, at COBOL 2002, an operand in the
-communication section, the fifth data section §2002:8.4.2.11.2 SR1 does not list → COBOL2785, kb/Work PB5606), SR2/SR3/SR6 (object reference, leaf of a
+factory working-storage and file section → COBOL2784; and, at COBOL 2002, an operand in the
+communication section, the fifth data section §2002:8.4.2.11.2 SR1 does not list → COBOL2785), SR2/SR3/SR6 (object reference, leaf of a
 strong group, CONSTANT RECORD, dynamic-length / dynamic-capacity shapes → COBOL2785) and SR4 (a bit item's literal
 subscripts and byte alignment → COBOL2786, through `ParameterConformance.BitStartOf`, the one static-start walk
 CALL, INVOKE and the function-identifier share; the edition's clause and how much of a reference modification must be
 literal — leftmost position and length, as ADDRESS OF and every 2002 / 2014 rule ask, or the leftmost position alone, as
-2023 CALL / INVOKE / function do — is the one `BitAlignmentRule.For` table, kb/Work PB5640). A reference-modified identifier-1 is legal (SR4 a) names it): the
+2023 CALL / INVOKE / function do — is the one `BitAlignmentRule.For` table). A reference-modified identifier-1 is legal (SR4 a) names it): the
 resolver admits it through the same `ReadScreenedRefMod` as an ordinary reference, and the address is that of its
 leftmost position (`BoundAddressOf.RefMod`, emitted through `CobolString.RefModStartOffset`, the same range test as
 a read). The size that range test measures is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for a group holding an OCCURS
 DEPENDING ON table that is the run-time extent §2023:13.18.38.4 GR8 gives it, carried as `AddressRefMod.CurrentExtent` (the
 `OdoGroupPlace` the resolver built) and rendered by `PlaceRenderer.CurrentPositionsExpr`, whose three arms are the channels
-`SendingGroupValue` reads (kb/Work PB1969), so the address and a read of the same reference cannot disagree. A reference
+`SendingGroupValue` reads, so the address and a read of the same reference cannot disagree. A reference
 modifier with no leftmost-position is refused COBOL2876 by `RefModBinder.ReadRefMod`, the one reader of the captured
 form, on every surface (§2023:8.4.3.3.2: only the length is bracketed); the receiving chokepoint records any unreported resolver
-refusal on the refusal ledger, so a dropped receiver cannot compile clean (kb/Work PB1407).
+refusal on the refusal ledger, so a dropped receiver cannot compile clean.
 
 ### 2.5 The explicit bind pipeline (the pass contract)
 
@@ -654,7 +654,7 @@ Ordered, with the **data-model dependency chain made explicit**:
 0. **`SynthesizeImpliedPictures`** — ISO §2023:13.16.3 SR9's VALUE-implied PICTURE (§2.7a). FIRST, and the placement
     is load-bearing in both directions: **before** the clone, over the WRITTEN entries, so a TYPEDEF template owns
     its implied PICTURE when its description is copied — §2023:13.18.57.4 GR3: "that implicit PICTURE clause becomes
-    part of the description of the subject of the entry" (kb/Work PB1300: run after the clone, the subject's OWN
+    part of the description of the subject of the entry" (run after the clone, the subject's OWN
     VALUE implied its picture instead, `01 W TYPE U VALUE "Q"` over `U VALUE "ABCD"` binding as X(1)); and
     **before** usage inheritance so the entry is already PICTURE-bearing when GR1 and the §2023:13.18.60.3 screens
     reach it. An entry still pending a TYPE / SAME AS reference is not picture-less in SR9's sense and waits for
@@ -677,7 +677,7 @@ Ordered, with the **data-model dependency chain made explicit**:
 The pipeline asserts at startup that no pass reads a fact before its producing pass (a `PassPhase` enum guards
 width/offset/form reads). This is where "implicit pass-ordering" — the prime smell — is structurally killed.
 
-#### 2.5.1 The ONE data-description copy — a CLASSIFIED field set, never a hand list (landed; kb/Work PB522)
+#### 2.5.1 The ONE data-description copy — a CLASSIFIED field set, never a hand list (landed)
 
 ⛔ **Both GR-1s state an EXCLUSION list, so the default is "carried".** ISO §2023:13.18.57.4 GR1 — the TYPE clause's
 effect "is as though the data description identified by type-name-1 had been coded in place of the TYPE clause,
@@ -699,7 +699,7 @@ ALIGNED (§2023:13.18.1), ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023
 
 1. **One copy.** `DataBinder.CopyEntryDescription(from, to, scope)` is the only place a clause travels, for
    all five carriers: the TYPE subject, the SAME AS subject, `CloneItem`'s reproduced subordinate, and the
-   compiler temporary's root and subtree (`CompilerTemps.Create` / `CompilerTemps.CloneNode`, kb/Work PB888). Each copier's
+   compiler temporary's root and subtree (`CompilerTemps.Create` / `CompilerTemps.CloneNode`). Each copier's
    initializer carries nothing but identity, the level and the `MemberOnly` fields. `scope` is a
    `DescriptionCopyScope` — `TypeSubject` · `Entry` · `CompilerTemp` — the one axis on which the rules make the
    copies differ: §2023:13.18.57.4 GR1 is the ONLY GR-1 that excludes "alignment" (its GR2d re-aligns the subject "as
@@ -750,13 +750,13 @@ Delete the four independent copies: `DataItem.ImageWidth` recursion (`:283`),
 An item's offset in its record is walked ONCE, by `RecordLayout`'s private `WalkEveryIndexOne` (a redefiner at its target,
 every other child after the `ExactPhysicalAdvance` of the children before it): `OffsetInRootWithEveryIndexOne(item)` asks it
 for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once, which is what the level-66
-RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`, kb/Work PB6667), and
+RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`), and
 `OffsetsInGroupWithEveryIndexOne(group)` for every item of a group measured from the group's own first byte, which is what
-the 1985 standard-data-format layout reads (`ItemLength.StandardLayout`, kb/Work PB6685). No other source sums an item's
+the 1985 standard-data-format layout reads (`ItemLength.StandardLayout`). No other source sums an item's
 earlier siblings into an offset, nor advances a running offset by `OccupiedBytes` (`RecordOffsetWalkDriftTests`).
 Which of a group's subordinates occupy storage of their own is `DataItem.StorageChildren` (its `Children` without a REDEFINES
 entry, decided on the written clause, §2023:13.18.44.4 GR1): every walk over a group's storage reads it, `RecordLayout`'s group
-sum `OverStorageChildren` among them, and none re-filters `Children` by the clause (`StorageChildrenDriftTests`, kb/Work PB6659).
+sum `OverStorageChildren` among them, and none re-filters `Children` by the clause (`StorageChildrenDriftTests`).
 
 ### 2.7 `PicInfo` / `PictureAnalyzer` / `NumProfile`
 
@@ -775,7 +775,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 
-#### 2.7.1 `UsageInheritancePass` — ISO §2023:13.18.60.4 GR1 as an EQUIVALENCE (landed; kb/Work PB495)
+#### 2.7.1 `UsageInheritancePass` — ISO §2023:13.18.60.4 GR1 as an EQUIVALENCE (landed)
 
 ⛔ **The rule is not "a group's usage influences its leaves"; it is that the clause APPLIES TO each of them.** GR1
 therefore states an equivalence, and the pass is built to make it true by construction rather than case by case:
@@ -816,7 +816,7 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    transform records it rather than applying it (one adjudication, in this pass, not two). Only the
    GENERAL-FORMAT half stays at entry bind: which usage WORD the phrase may be written on (`COBOL1565`),
    which is a fact about the written clause and needs no forest, decided with the clause's other optional phrases
-   by the one table `UsagePhraseRules` through `DataBinder.ScreenUsagePhrases` (kb/Work PB3517). Before kb/Work PB570 the whole phrase was a
+   by the one table `UsagePhraseRules` through `DataBinder.ScreenUsagePhrases`. Before kb/Work PB570 the whole phrase was a
    BindEntry local adjudicated against the entry's own PICTURE — which a group header has not got — so
    `01 GRP USAGE PACKED-DECIMAL WITH NO SIGN. 05 EG PIC 9(4).` kept the 3-byte SIGNED layout and a subordinate
    `PIC S9(4)` drew no diagnostic at all, at every nesting depth.
@@ -834,7 +834,7 @@ PB570's defect would have had to pass: the word-only matrix was green throughout
 and the clause-less `01 G. 05 A.`) is NOT this pass's rule: that is §2023:13.16.3 SR8's second sentence, screened by
 the `CheckPictureRequired` closing guard; its SR9 VALUE-implied exception is §2.7a, applied one pass EARLIER.
 
-**Every written tree — the TYPE declarations too — and a copy answers for its declaration (kb/Work PB3682).** A TYPEDEF
+**Every written tree — the TYPE declarations too — and a copy answers for its declaration.** A TYPEDEF
 template is off `Roots` but its clauses are source (§2023:4.3), and §2023:13.18.57.4 GR1 makes a TYPE subject "as though the data
 description identified by type-name-1 had been coded in place", so the rules above hold of a declaration whether or not
 anything references it. `UsageInheritancePass` therefore walks the roots and then every `DataBinder.AllTypeDecls()`
@@ -873,7 +873,7 @@ no PICTURE the program wrote), the same answer as `IsGroup` once this pass has r
 container's GLOBAL declaration, whose bind finished first) arrives with the profile already on its picture-less leaves
 (`PicIsUsageSynthesized`), and the elementary arm leaves such an item alone.
 
-#### 2.7.2 `CheckSignClauses` — ISO §2023:13.18.52.3 SR1/SR2, the SIGN clause's subject (landed; kb/Work PB537)
+#### 2.7.2 `CheckSignClauses` — ISO §2023:13.18.52.3 SR1/SR2, the SIGN clause's subject (landed)
 
 SR1 admits a SIGN clause only on "a numeric data or screen description entry whose picture character-string
 contains the symbol 'S'", "a numeric report group description entry whose picture character-string contains the
@@ -891,7 +891,7 @@ group. The report arm screens the printable item where its picture is analyzed (
 float-edited special case (reported under the PICTURE code `COBOL1658`) was this rule's numeric-edited arm and
 is gone; the §2023:13.16.3 SR19 LOCALE screen is a different rule and stays.
 
-#### 2.7a `SynthesizeImpliedPictures` — ISO §2023:13.16.3 SR9, the VALUE-implied PICTURE (landed; kb/Work PB504/PB831)
+#### 2.7a `SynthesizeImpliedPictures` — ISO §2023:13.16.3 SR9, the VALUE-implied PICTURE (landed)
 
 ⛔ **SR9 is APPLIED, never excused.** The rule says the PICTURE clause *may be omitted* when the data-item format
 of the VALUE clause supplies a non-zero-length alphanumeric, boolean or national literal, and that a clause is
@@ -962,7 +962,7 @@ elementary / group / `ALL 'x'` / Report-Writer SOURCE VALUEs. This closes the co
 | Action | From | To | Why |
 |---|---|---|---|
 | create | — | `Binding/Model/StorageForm.cs` | The one computed value-representation discriminator (§2.1); replaces the `(Pic, StoreAsImage, Class.Tier, IsDynamicTable)` scatter. |
-| create | — | `Binding/Passes/StorageFormPass.cs` | Computes `DataItem.Storage` ONCE after all facts; owns the numeric→image promotion of every fixed-point DISPLAY / BINARY / PACKED leaf a whole-group operand or a character channel reaches (§2.5 step 10; kb/Work PB992, PB1466 — `IsImagePromotable`). |
+| create | — | `Binding/Passes/StorageFormPass.cs` | Computes `DataItem.Storage` ONCE after all facts; owns the numeric→image promotion of every fixed-point DISPLAY / BINARY / PACKED leaf a whole-group operand or a character channel reaches (§2.5 step 10, PB1466 — `IsImagePromotable`). |
 | create | — | `Binding/Passes/UsageCollectionPass.cs` | New owner of `WholeGroupReferenced`, collected from the BOUND tree — removes the `ReferenceResolver` mid-resolve mutation and the emitter's write-back. |
 | create | — | `Binding/Passes/IBindPass.cs` + `BindPipeline.cs` | Declared, asserted pass order with Requires/Produces (§2.5); kills implicit ordering. |
 | create | — | `Binding/Model/RecordLayout.cs` | Single physical offset/width authority (§2.6). |
@@ -977,7 +977,7 @@ elementary / group / `ALL 'x'` / Report-Writer SOURCE VALUEs. This closes the co
 | refactor | `DataItem.ImageWidth`/`IsCharacterImage`/`IsImageCapable` recursion (`DataItem.cs:245-300`) | cached init-only fields filled by StorageFormPass; width via `RecordLayout` | Removes ~119 O(subtree) re-walks; single owner (§2.4/§2.6). |
 | merge | `OdoModel.PhysicalWidth` + `Sort`/`KeyedIo` geometry | `RecordLayout` | One layout authority; deletes 4 divergent copies (§2.6). |
 | refactor | `RedefinesClass.Tier`/`.Width`/`ClassOffset` (`set`) | init-only, written once by `RedefinesClassifier` | Removes set-then-overwrite temporal state (§2.3). |
-| delete | ~10 inline Tier-C guards + `RedefinesTier.ByteCanonical` + `StorageForm.TierCWindow` | *(nothing)* | **LANDED (Step D, kb/Work PB164):** the tier dissolved into Tier B rather than being single-sourced — a mixed-USAGE pun needed no separate representation (§2.3). |
+| delete | ~10 inline Tier-C guards + `RedefinesTier.ByteCanonical` + `StorageForm.TierCWindow` | *(nothing)* | **LANDED (Step D):** the tier dissolved into Tier B rather than being single-sourced — a mixed-USAGE pun needed no separate representation (§2.3). |
 | split | `PicInfo.Analyze` (`PicInfo.cs:333-562`) | `PictureAnalyzer.Analyze` | PicInfo becomes a pure value record (§2.7). |
 | delete | `PicInfo` skeleton scaffolding (`:175,216,691-705`) | `PicAnalysis` result discriminant | Removes dead sentinels/branches (§2.7). |
 | rename | `DataBinder.UsageInheritanceWalk` | folded into `UsageInheritancePass` | Name matched actual scope (USAGE markers, not index-only) (§2.5/§2.7). |
@@ -1057,11 +1057,11 @@ before a reader is flipped. Each later phase is a self-contained commit with the
 2. **Retire the runtime overload bridge (D5)?** Keeping `Occ`/`StoreDisplay`/`FormatDisplay` polymorphic overloads is
    harmless and reduces churn; removing them makes storage-form selection fully explicit at the emitter. Preference?
 3. **Structured `Place` segments (§2.2 item 4)?** RESOLVED and landed: typed `AccessPath` segments and the typed
-   `Position` carrier (kb/Work PB2151; DESIGN-binder-bound-tree.md §3.9).
+   `Position` carrier (DESIGN-binder-bound-tree.md §3.9).
 4. **`BindModel` boundary strictness.** Should `Bind()` return a fully read-only `BindModel` (passes mutate only via
    explicit methods), or is init-only-fields-on-DataItem + a thin accessor object sufficient? The former is cleaner
    but a wider refactor of the ~30 public collections.
 5. **National / boolean widths under the model.** Today national is one UTF-16 char per position (D-N1) so
    an elementary national item's `ImageWidth == Length` (never byte-doubled; an alphanumeric GROUP counts it as the two
-   storage characters it occupies, kb/Work PB1665). `StorageForm.CharImage.Width` inherits that. Confirm national stays
+   storage characters it occupies). `StorageForm.CharImage.Width` inherits that. Confirm national stays
    character-width in the unified model (a future 2-byte layout would be a *new* `StorageForm` case, not a mutation).

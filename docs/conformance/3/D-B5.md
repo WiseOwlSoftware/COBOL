@@ -1,5 +1,5 @@
 - **D-B5 — a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean
-  zero** (kb/Work PB3666; owner decision 2026-10-24, on a point of implementor latitude). Table 16 (§2023:14.9.25.3) admits
+  zero** (owner decision, on a point of implementor latitude). Table 16 (§2023:14.9.25.3) admits
   an alphanumeric or national sending operand against a boolean receiving operand, and §2023:14.6.8.6 transfers the data
   "after any necessary conversion, into the corresponding boolean positions of the receiving data item, with zero fill
   or truncation to the right" (JUSTIFIED per §2023:13.18.32). But a boolean character is "the value zero or one" (§2023:3.21), no rule

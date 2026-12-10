@@ -1,6 +1,6 @@
 # The asynchronous messaging facility (COBOL 2023)
 
-Status: APPROVED by the owner 2026-11-04 (kb/Work PB4700; the decision to implement the facility is PB4117's; §0's nine
+Status: APPROVED by the owner decision (the decision to implement the facility is PB4117's; §0's nine
 questions are decided as recommended). IMPLEMENTED: the slices of §9 (kb/Work PB4739-PB4745) have landed.
 
 WiseOwl COBOL implements the asynchronous messaging facility: SEND (§2023:14.9.38), RECEIVE (§2023:14.9.31), USAGE MESSAGE-TAG
@@ -54,7 +54,7 @@ carries a recommendation; §3 records each answer as a `docs/CONFORMANCE.md` det
 3. **How a message server is named and found.** SR2 says "Message-server-name-1 is the name of a message server run
    unit"; GR4 sends to the run unit "identified by the content of literal-1 or message-server-name-1". Two readings:
    (a) message-server-name-1 is a bare word naming the server, never resolved as a data item, which `ClassifySend` applies
-   today (kb/Work PB4090); (b) it is a data-name whose content names the server, the reading GR4's "content of" and the CD
+   today; (b) it is a data-name whose content names the server, the reading GR4's "content of" and the CD
    support (14.9.41.4 GR5: "the run unit identified by the value of literal-1 or the content of identifier-1. Any trailing
    spaces in identifier-1 are ignored", line 36323). **Recommend (a):** the format and SR2 call it a name, never a data-name
    or identifier, and 2023 gives it no class rule, where SR1 constrains literal-1 and SR4 the data-names; the CD needs a new
@@ -109,7 +109,7 @@ carries a recommendation; §3 records each answer as a `docs/CONFORMANCE.md` det
    this way, "unsuccessful, and, if enabled" (14.9.41.4 GR2, GR6 and GR8, lines 36294, 36335 and 36343). EC-MCS-IMP covers
    every failure of the MCS itself: an unusable `mcs.json`, a socket directory the host refuses, a socket error that is
    not a partner's end, a server that cannot be started.
-9. **Witnessing two run units in the conformance suite (IMPLEMENTED, PB4745: DESIGN-conformance-suite.md §3.1 `servers`, the file a header names, started by `ServerActivation.Launch`).** A case file runs one run unit. **Recommend:** a WiseOwl-only
+9. **Witnessing two run units in the conformance suite (IMPLEMENTED: DESIGN-conformance-suite.md §3.1 `servers`, the file a header names, started by `ServerActivation.Launch`).** A case file runs one run unit. **Recommend:** a WiseOwl-only
    `servers` field, beside `build` (`{BALANCE: "BALSRV"}`: run the named program of the file as a concurrent run unit
    serving the name, in a fresh MCS directory, before the test), which amends the approved
    `DESIGN-conformance-suite.md` §3.1. The portable `cases/` keep the single-run-unit tests (§7).
@@ -124,7 +124,7 @@ records it as a 2023 introduction (`constructs/` `async-messaging-2023` and `usa
 
 | Edition | SEND and RECEIVE | USAGE MESSAGE-TAG, EC-MCS names |
 |---|---|---|
-| 85, 2002 | the communication facility's statements when their first operand is a cd-name (PB4677); the 2023 formats otherwise parse and answer COBOL0900 | USAGE MESSAGE-TAG: COBOL0900 (`usage-message-tag-2023`); an EC-MCS name, where exception-names exist: COBOL0878 (`ExceptionNameRule.Window`), unchanged |
+| 85, 2002 | the communication facility's statements when their first operand is a cd-name; the 2023 formats otherwise parse and answer COBOL0900 | USAGE MESSAGE-TAG: COBOL0900 (`usage-message-tag-2023`); an EC-MCS name, where exception-names exist: COBOL0878 (`ExceptionNameRule.Window`), unchanged |
 | 2014 | the 2023 formats parse and answer COBOL0900; the communication facility is removed (COBOL0902) | as 2002 |
 | 2014 `--permissive` | COBOL0900 for the 2023 formats (a construct not yet introduced stays an error, `EditionSeverityPolicy.For`); the communication facility runs with a COBOL0902 warning | as 2002 |
 | 2023 | the asynchronous messaging facility, implemented; a communication-facility statement is COBOL0902 | implemented |
@@ -241,7 +241,7 @@ recommends fatal). Every Table 13 description is placed:
 
 | Latitude | ISO | GnuCOBOL | IBM, Micro Focus | Choice | CONFORMANCE.md |
 |---|---|---|---|---|---|
-| Whether the facility is provided | A.3 item 4 | pending | unknown | provided | §2 Annex A.3 row 4 flips from **Not claimed** to **Claimed**; §4 item 1 becomes a tombstone that keeps its number (PB4744: items 2 to 5 are cited as "§4 item N" in some 350 places, and renumbering them is a tree-wide rename that lands alone; item 2 already keeps its slot the same way); the preamble's COBOL1578 sentences go |
+| Whether the facility is provided | A.3 item 4 | pending | unknown | provided | §2 Annex A.3 row 4 flips from **Not claimed** to **Claimed**; §4 item 1 becomes a tombstone that keeps its number (items 2 to 5 are cited as "§4 item N" in some 350 places, and renumbering them is a tree-wide rename that lands alone; item 2 already keeps its slot the same way); the preamble's COBOL1578 sentences go |
 | Message-tag size, contents, alignment | §2023:13.18.60.4 GR9; A.1 item 212 | none | unknown | the slot rule of DOC-A.1-210, -214 and -217 (D-SLOT), §4.2; a determination, not an owner question | new DOC-A.1-212 row |
 | EC-MCS-IMP's fatality | Table 13 (Imp) | fatal flag 0 for every -IMP name | unknown | Q4 | DOC-A.1-100: under Q4's recommendation its "each is FATAL" stands and "the implementation itself sets only EC-PROGRAM-IMP" names EC-MCS-IMP too |
 | Argument conformance of a message tag | §2023:14.8.2.3.2 | none | unknown | the pointer rule (§2.3) | new D-MCS-ARG |
@@ -273,16 +273,16 @@ The union grammar stays: `mcsReceiveStatement` and `mcsSendStatement` parse at e
 predicate `communicationNameFollows()` keeps a `SEND cd-name ...` out of the 2023 arm, and its RECEIVE parts by the word
 after the operand. Two changes:
 
-- The rules are renamed `messagingReceiveStatement` and `messagingSendStatement` (PB4743; they were `mcsReceiveStatement`
+- The rules are renamed `messagingReceiveStatement` and `messagingSendStatement` (they were `mcsReceiveStatement`
   and `mcsSendStatement`): both facilities have a message control system, so "MCS" does not tell the two statements
   apart. Every visitor, binder arm, audit line and drift test followed in the same change.
 - `CONTINUE AFTER MESSAGE RECEIVED` was parsed as `messageKeyword cobolWord`, so `CONTINUE AFTER MESSAGE FOO`
-  compiled. The arm is `messageKeyword {wordAhead("RECEIVED")}? cobolWord` (PB4743; a `FOO` is COBOL0001, "failed
+  compiled. The arm is `messageKeyword {wordAhead("RECEIVED")}? cobolWord` (a `FOO` is COBOL0001, "failed
   predicate"); RECEIVED stays a cobolWord because §2023:8.9 does not reserve it and §2023:8.10 does not list it as
   context-sensitive.
 
 SEND keeps one rule for both formats: which format a `SEND TO name FROM x` is depends on the declaration of `name`, which
-no parse alternative reads (kb/Work PB4090).
+no parse alternative reads.
 
 ### 4.2 The type: a message tag is a native field
 
@@ -308,7 +308,7 @@ no parse alternative reads (kb/Work PB4090).
   `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.Carrier` renders `MessageTag`.
 - **`Place.SlotWindow.CarriedBySlot`** gains `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
-  SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one (kb/Work PB4772) carries it as the record's leaf vector
+  SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one carries it as the record's leaf vector
   (`PlaceRenderer.GroupLeaves`, `CobolSort.ReleaseStatement`'s `slots`, `CobolSort.LastReturnedSlots`) beside the one-way
   transfer image the keys read, decided by `SortEmitter.HoldsSlots` (a slot leaf, never the image capability), so a later
   slice that gives a tag group a two-way image must give it the leaf-vector methods too: the sort still takes this path
@@ -339,7 +339,7 @@ public enum MessageParty { None, Server, Requestor }
 `BindReceive`, `ClassifySend`, `ScreenSendRequiredPhrases` and `ScreenName`'s SEND and RECEIVE uses;
 `DeclinedFacilityBinder` keeps VALIDATE alone and its class summary says so. `StatementBinder`'s two arms bind through
 `MessagingBinder` below an availability check that keeps today's below-2023 behavior (`BoundNop`, the COBOL0900 gate fails
-the compile), not through `BindDeclinedStatement`. S3 (PB4743) lands the binder and still routes the two arms through
+the compile), not through `BindDeclinedStatement`. S3 lands the binder and still routes the two arms through
 `BindDeclinedStatement` (its operand action calls `MessagingBinder` and drops the node), so COBOL1578 and the decline
 stand; `BindDeclinedStatement` now takes the deferred-shape operands back off the unbuilt ledger for every declined
 statement, a duty `DeclinedFacilityBinder.BindValidate` and the two removed members each carried. S4 replaces the arms
@@ -399,11 +399,11 @@ outcome back through the ordinary channels:
   sends no table. The message-tag slots of a strongly-typed identifier-1 travel beside the image
   (`SlotWindow.MembersOf`).
 - SR3 and RECEIVE SR2 refuse POINTER, FUNCTION-POINTER, PROGRAM-POINTER and OBJECT-REFERENCE in identifier-1 and its
-  subordinates at compile time, so the only slot-carried leaf a message holds is a message tag. **Correction (PB4744): the category is NOT admitted to
+  subordinates at compile time, so the only slot-carried leaf a message holds is a message tag. **Correction: the category is NOT admitted to
   `DataItem.ElementImageCapable`.** The equality and group-MOVE consumers of the image read that capability, so a group holding a tag keeps the one-way image
-  for them (DISPLAY, MOVE sender, the `BYTE-LENGTH` of 8 positions per tag), whose 8 positions per tag hold the tag's TOKEN (kb/Work PB4838; DOC-A.1-212). A token
+  for them (DISPLAY, MOVE sender, the `BYTE-LENGTH` of 8 positions per tag), whose 8 positions per tag hold the tag's TOKEN (DOC-A.1-212). A token
   names a tag of the run unit that wrote it: a file record read back in that run unit decodes it (`FromImage`, `DataItem.ElementRecordImageCapable`), and a
-  message crosses run units, so the token alone does not say which tag it is. **A received tag is the content of ITS positions (kb/Work PB4957; §2023:14.9.31.4
+  message crosses run units, so the token alone does not say which tag it is. **A received tag is the content of ITS positions (§2023:14.9.31.4
   GR1 b): "The content of identifier-1 is the content of the message").** The sender's tags travel beside the image as the message's slots, each a `MessageSlot`
   of the tag and its token (`AsyncMessaging.SlotsOf(<area>)`: an elementary tag, or the group's `AsLeaves` vector - a table is an array of its occurrences and a
   nested group a nested vector; a storage-cell group's vector comes from `PlaceRenderer.GroupLeaves` over `PlaceCursor` - one slot per tag that is not NULL, its
@@ -453,7 +453,7 @@ A statement's raisable names are one structure, `StatementRaiseDeclarations.Decl
 | `BoundSendResponse` | EC-MCS-NO-REQUESTER, EC-MCS-INVALID-TAG, EC-MCS-MESSAGE-LENGTH (GR1's zero length), EC-MCS-IMP |
 | `BoundReceiveMessage` | EC-MCS-INVALID-TAG, EC-MCS-REQUESTOR-FAILED, EC-MCS-MESSAGE-LENGTH, EC-MCS-NO-REQUESTER, EC-MCS-NORMAL-TERMINATION, EC-MCS-ABNORMAL-TERMINATION, EC-MCS-IMP; EC-CONTINUE-LESS-THAN-ZERO when it waits on seconds (Q5) |
 
-**Correction (PB4744): one mechanism, the profile, for every EC-MCS name.** The fixed names were to follow `CheckingFlags`' five declarations (a field, the engine property, its forwarder, the
+**Correction: one mechanism, the profile, for every EC-MCS name.** The fixed names were to follow `CheckingFlags`' five declarations (a field, the engine property, its forwarder, the
 `EcEmitter` gate row, a one-line raise helper). The message control system names the condition at run time for all of them, and a requestor's RECEIVE raises a name a server chose, so each statement carries its checking profile
 (`IProfiledStatement`, below) and `AsyncMessaging` asks `profile.Enabled(name)` for every name before `ExceptionState.Set(name, fatal)`; the site then runs the selection over the raised name (`EcEmitter.EmitSelection`, the shape of the GOBACK ... RAISING pickup), the
 ON EXCEPTION phrase taking the condition ahead of it (§2023:14.6.13.1.3 GR1). Forty lines of flags, forwarders and gate rows that would each read the same profile are not written, and `EcRaiseSiteRegistryDriftTests` counts a reference to an `ExceptionCatalog` constant outside the catalog as the raise site.
@@ -464,7 +464,7 @@ declaration can name it. All three nodes therefore carry the profile an activati
 stamped by `BindStatement`'s one exit); a SEND and a RECEIVE are no activation, so the slice renamed the interface (`IActivatingStatement.ActivatorChecking` became
 `IProfiledStatement.CheckingProfile`) for what it carries and changed every implementer. `AsyncMessaging` takes the profile (its encoded form) and asks
 `profile.Enabled(name)` before `ExceptionState.Set(name, fatal)`, the test the activating statement of a GOBACK or EXIT
-RAISING already makes for a propagated name (kb/Work PB408). A level-1 or level-2 name sets nothing (Q6).
+RAISING already makes for a propagated name. A level-1 or level-2 name sets nothing (Q6).
 
 Retired with the decline: the EC-MCS row of `EcNameResolution.DeclinedEcFamilies` (the names become ordinary 2023 names,
 still COBOL0878 below 2023), the EC-MCS family entry of `tests/doc-facts/declined-raise-sites.json`, EC-MCS-IMP from
@@ -538,7 +538,7 @@ which S0 pins as `MaxPathBytes`. The longest entry adds 33 bytes to `<S>`: `p/` 
 macOS never uses its `$TMPDIR`, a per-user directory of about 49 bytes under `/var/folders`, which would make the worst
 case about 115 bytes for uid 501 against 103. `McsSocketDirectory.Resolve` falls back from an
 `$XDG_RUNTIME_DIR` under which `Fits(33)` fails to `/tmp`, and on Windows from a temp path under which it fails (a user name over 16
-characters in the default layout, or a TEMP redirected anywhere long) to `%ProgramData%` (§6; kb/Work PB4922). The peer then asks `McsSocketDirectory.Fits(33)` once,
+characters in the default layout, or a TEMP redirected anywhere long) to `%ProgramData%` (§6). The peer then asks `McsSocketDirectory.Fits(33)` once,
 and a failure is EC-MCS-IMP at the run unit's first messaging statement, with a message naming `<S>` and the limit, so
 whether a run unit can message never depends on the length of a server name.
 
@@ -678,7 +678,7 @@ EC-MCS-IMP. The requestor releases the lock, closes and deletes `n/<r>`, and con
 
 `ServerActivation.Run` does the lock and the second enumeration; `ServerActivation.Launch` does the rest and is the one launch (the conformance suite's `servers` field uses it, Q9).
 `start` is a command line or an array of the program and its arguments; the process gets no standard input, and its standard output and error are drained into the log
-while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread (kb/Work PB6793) and has one order (kb/Work PB6828):** each pipe's drain runs on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the notification (`ServerActivation.AwaitNotification`): it polls the listener in 20 ms slices and takes the connection itself, with no accept thread to race. The command's end is read before the listener's backlog, so a server that connects and ends at once (its connection is already queued when its end is seen) is a started server, and a command that ends with nothing queued is a failed start; the kill is looked at between slices (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
+while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread and has one order:** each pipe's drain runs on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the notification (`ServerActivation.AwaitNotification`): it polls the listener in 20 ms slices and takes the connection itself, with no accept thread to race. The command's end is read before the listener's backlog, so a server that connects and ends at once (its connection is already queued when its end is seen) is a started server, and a command that ends with nothing queued is a failed start; the kill is looked at between slices (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
 `WISEOWL_COBOL_MCS_LOG`, appended (`SharedAppendLog`, the runtime's one multi-writer diagnostic log: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
 and the launched process is killed; one whose server has published leaves it running.
 
@@ -699,8 +699,8 @@ because the connection says that the listener is published.
 
 The protocol stays single-threaded. Each `PeerLink` runs one read pump on a dedicated thread (`MessagingThreads.Start`), a loop over `McsFrame.Read`
 that polls its socket in 250 ms slices while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
-to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is a non-blocking connect that polls in 50 ms slices (no pool thread; a retry after a writable answer that finds the socket unconnected, Linux's answer to a full AF_UNIX backlog, waits out its slice, so no attempt spins), sees the transport's end between slices, and throws an `IOException` once 10 s pass with the listener not taking the connection (kb/Work PB6798: a stopped or hung listener leaves its backlog full).
-**No transport call waits on the thread pool (kb/Work PB6789):** a run unit's own blocking work can hold every pool thread, the pool adds one
+to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is a non-blocking connect that polls in 50 ms slices (no pool thread; a retry after a writable answer that finds the socket unconnected, Linux's answer to a full AF_UNIX backlog, waits out its slice, so no attempt spins), sees the transport's end between slices, and throws an `IOException` once 10 s pass with the listener not taking the connection (a stopped or hung listener leaves its backlog full).
+**No transport call waits on the thread pool:** a run unit's own blocking work can hold every pool thread, the pool adds one
 only about every half second, and the runtime completes an asynchronous socket operation on a pool thread, so a pool-based accept or pump made a
 SEND wait for as many injections as threads were blocked ahead of it (a gate's `MessagingPeerTests` SEND that did not return in 2 m 13 s;
 `MessagingPeerTests.ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere` blocks the pool and runs the exchange).
@@ -711,7 +711,7 @@ it and then taking, in this order, the answers owed to its own actions, the tran
 protocol completes it; events that arrived between statements are taken before the next begins. The pumps keep a server's
 reply from blocking on a busy requestor, at the price that unreceived replies stay in the requestor's memory. A bell's accept
 loop reads one `Ring` from each connection on its own thread with a five-second limit, so a stalled connection costs a pending
-read and never the accept loop. **A transport thread lets no exception out, and names every one that is not a socket's end (kb/Work PB6887, PB6921):** the thread
+read and never the accept loop. **A transport thread lets no exception out, and names every one that is not a socket's end:** the thread
 has no caller, so an exception leaving it is the CLR's abort of the whole process (134 on Linux). Each body (pump, accept loop, adoption, bell read, activation drain)
 catches every exception where it arises and recovers as from an end, and hands what it caught to `MessagingThreads.Sort`, the rule's one home: `IOException`, `SocketException`,
 `ObjectDisposedException`, `OperationCanceledException` and `InvalidDataException` are the ways a socket's life ends and stay quiet, and anything else is a fault of
@@ -727,7 +727,7 @@ or if no more bytes are available because the peer socket performed a graceful s
 process's sockets so its peer reads end-of-stream or a reset is unverified from documentation, for Windows AF_UNIX above
 all, and S0 decides it first. Exactly once, as programs see it, follows from `ACK` preceding the server's return.
 
-**No read is left pending (kb/Work PB6486, PB6800).** The end can reach the socket and not a receive waiting on it. Under load,
+**No read is left pending.** The end can reach the socket and not a receive waiting on it. Under load,
 an asynchronous receive on Windows AF_UNIX can stay `STATUS_PENDING` for good after its peer is killed, while `Poll` reports the
 socket readable with nothing available (its peer gone); a pump waiting on that receive would post no `LinkLost`, and a RECEIVE with
 no CONTINUE AFTER would wait for ever. So the pump issues no receive that can wait: its read (`PeerLink.ReadWhenReadable`) is a `Socket.Poll`
@@ -749,7 +749,7 @@ attempts to perform the operations of normal termination as specified in 14.6.11
 temporary data item that is the size of the receiving data item in the associated RECEIVE statement for that message-tag"
 (§2023:14.6.11 GR7) that no statement set. It then closes links and listeners, its pending bell among them, and deletes
 their socket files, in that order. A run unit killed without `End` reaches its partners as `LinkEnded`, and the
-refusal rule of §5.4.1 deletes the files it left. `End` never throws (kb/Work PB6887): it runs after everything the program delivered, so each of its steps (the answers and closes,
+refusal rule of §5.4.1 deletes the files it left. `End` never throws: it runs after everything the program delivered, so each of its steps (the answers and closes,
 the deadlines, the transport's close) runs under the fault rule of §5.5, and a fault in one is reported on stderr, as `RunUnit.EndAtProcessExit` reports a failed close,
 and the next step still runs; the run unit's termination status is its own, never the CLR's abort.
 
@@ -797,7 +797,7 @@ to the enumeration. `MaxPathBytes` is pinned by S0.
   `<base>/wiseowl-mcs-<uid>/<h>/`, where `<uid>` is the effective user id in decimal (`geteuid` through `libc`) and `<base>` is `$XDG_RUNTIME_DIR` when it is set, absolute and leaves room
   for the longest entry of either facility (`Fits(33)`, the 2023 facility's `p/<N>/<r>`, §5.1), else `/tmp`. It never uses `Path.GetTempPath()` on Unix, because macOS's per-user `$TMPDIR` is too long (§5.1).
   On Windows it is `Path.GetTempPath()` followed by `wiseowl-mcs\<h>\`, inside a per-user directory, when `Fits(33)` holds there, else
-  `%ProgramData%\wiseowl-mcs-<u>\<h>\` (`McsSocketDirectory.WindowsDirectory`; kb/Work PB4922), `<u>` the first 16 lower-case hex digits of the SHA-256 of
+  `%ProgramData%\wiseowl-mcs-<u>\<h>\` (`McsSocketDirectory.WindowsDirectory`), `<u>` the first 16 lower-case hex digits of the SHA-256 of
   the user's SID. `%ProgramData%` lets every user create a directory, so the user level `wiseowl-mcs-<u>` is created owned by the user with a PROTECTED access
   list granting the user alone full control (`McsSocketDirectory.SecureWindowsUserLevel`), and an existing one is refused unless the user owns it, its list
   is protected and it allows no other trustee anything: the Windows twin of mode 0700, with the `/tmp` posture (another user can deny the fallback, never read
@@ -832,7 +832,7 @@ to the enumeration. `MaxPathBytes` is pinned by S0.
 Nothing else is shared: no session, state, lock, thread or process. `RunUnit.MessageControl` stays the communication
 facility's and `RunUnit.Messaging` is this one's; under 2023 `--permissive` both run in one run unit independently. Each
 reads its own members of `mcs.json`; `MessageStoreState.FromDefinitions` reads its four by name and ignores `servers`. The file itself is read by one
-mechanism for both, `McsDefinitionsFile.Read` (kb/Work PB6553): its text is UTF-8 or what its byte order mark names, comments are skipped, an object
+mechanism for both, `McsDefinitionsFile.Read`: its text is UTF-8 or what its byte order mark names, comments are skipped, an object
 that names a member twice is refused, and the top level is an object, so the two facilities never disagree about whether the file is usable.
 
 ## 7. Tests
@@ -861,7 +861,7 @@ only), SR3; SET Format 17 with a non-tag operand; the relation with a tag and a 
 strongly-typed group holding a tag (COBOL1535); a message tag as CALL BY VALUE argument (§2023:14.9.4.3 SR22) and as ACCEPT
 identifier-2 (§2023:14.9.1.3 SR3); INITIALIZE REPLACING MESSAGE-TAG without identifier-2 and with a non-tag one (COBOL1982,
 COBOL1983); NULL in a MOVE; the `CONTINUE AFTER MESSAGE` word that is not RECEIVED. Each refusal also runs at 2014, where
-COBOL0900 is the expected diagnosis and no second one may appear (a statement of ANY verb whose own operands name a message-tag item whose entry the compilation walks, or ACTIVATE a function or method whose signature has one, its RETURNING item or a formal parameter, binds to a no-op below 2023, in every SET format as in MOVE, DISPLAY and INVOKE: `StatementBinder.NamesGatedMessageTag` asks it once, at the funnel every statement passes through, over the statement's own operands and not those of a statement nested in it, and selects the activated method through every receiver an invocation can name, a typed item, a class-name, an interface-typed reference, SELF, SUPER, an object view and a previous segment, by the binder's own diagnostic-free probe, `OoBinder.InvokedMethodsOf` and `InvokedMethodOf` (kb/Work PB4893); and an item read from an imported assembly, `DataItem.IsImported`, which has no entry here and so no gate, is bound and checked at every edition); an EC-MCS name at 2014 stays COBOL0878
+COBOL0900 is the expected diagnosis and no second one may appear (a statement of ANY verb whose own operands name a message-tag item whose entry the compilation walks, or ACTIVATE a function or method whose signature has one, its RETURNING item or a formal parameter, binds to a no-op below 2023, in every SET format as in MOVE, DISPLAY and INVOKE: `StatementBinder.NamesGatedMessageTag` asks it once, at the funnel every statement passes through, over the statement's own operands and not those of a statement nested in it, and selects the activated method through every receiver an invocation can name, a typed item, a class-name, an interface-typed reference, SELF, SUPER, an object view and a previous segment, by the binder's own diagnostic-free probe, `OoBinder.InvokedMethodsOf` and `InvokedMethodOf`; and an item read from an imported assembly, `DataItem.IsImported`, which has no entry here and so no gate, is bound and checked at every edition); an EC-MCS name at 2014 stays COBOL0878
 (`pb374-ec-mcs-name-below-2023`).
 
 ### 7.2 Two run units
@@ -887,7 +887,7 @@ rests on that no document read states:
 
 S0 lands the whole class, so the communication facility's slices add no case to it.
 
-**Witnessed on Windows (slice S0, PB4739; .NET 10, Windows 11).** A killed child's sockets end for the peer as
+**Witnessed on Windows (slice S0; .NET 10, Windows 11).** A killed child's sockets end for the peer as
 `SocketException` `ConnectionReset`, both for an accepted connection and for one still in the listen backlog, so the
 transport stands on Windows with no liveness byte. A killed listener's socket file survives and `Connect` to it answers
 `ConnectionRefused` (native 10061), while a listener closed by its own process removes its file; `Bind` over a live
@@ -993,12 +993,12 @@ query, and leaves no bound statement that no emitter renders.
 
 | Slice | Content | Closes |
 |---|---|---|
-| S0 (PB4739) | `unit:PlatformAssumptionTests` (§7.2) green on Windows and Linux CI. **If the kill or backlog witness fails on Windows, stop:** no runtime slice starts, and the owner re-decides the 2023 transport with §8's liveness-byte design as the candidate. A failed rename witness only switches that OS to `McsPublishByte` publishing (§5.4.1) | |
-| S1 (PB4740) | the type: `PicCategory.MessageTag`, `CobolClass.MessageTag`, `StorageForm.MessageTagRef`, the slot, `MessageTag`, NULL, VALUE, SET Format 17, relation Format 3 and strongly-typed groups, INITIALIZE, argument passing; COBOL1943, COBOL2205 and `MessageTagRecovery` retire; §7.1's cases for these; one witness per class rule of §2.3 and row of §4.6; DOC-A.1-212, -125, -46, D-SET17, D-MCS-ARG, CONFORMANCE §4 item 1's MESSAGE-TAG and SET paragraphs; the user guide's tag section; the §2023:8.8.4.2.14 gap note | GR-13.18.60.4-9, SR-13.18.60.3-21, SR-14.9.39.3-35, GR-14.9.39.4-40, -41, GR-8.4.3.10.4-4, GR-8.8.4.2.1-9, DOC-A.1-212; witnesses for §4.6's CONFORMS rows |
-| S2a (PB4741) | `MessagingProtocol`, `IPeerTransport`, `InMemoryTransport`, their unit tests; no socket, no `RunUnit` change | |
-| S2b (PB4742) | `SocketTransport`, `PeerLink`, `MessagingPeer`, `MessagingSettings`, server start-up and pending bells, `End` in `Terminate`, `McsStartByte`, the `RuntimeConfig` rows; behavior-neutral for existing tests; D-MCS-TRANSPORT | |
-| S3 (PB4743) | binding: `MessagingBinder`, the screens, the three nodes, the grammar renames and RECEIVED, with refusal goldens; `StatementBinder` still answers COBOL1578 and the EC-MCS decline stands | FMT-14.9.31.2, FMT-14.9.38.2, SR-14.9.31.3-1 to -3, SR-14.9.38.3-1 to -4 |
-| S4 (PB4744) | the exchange: `AsyncMessaging`, `MessagingEmitter`, the `NodeKindRaises` rows and raise helpers, CONTINUE AFTER, the runner's per-test MCS directory, §7.1's SEND and RECEIVE cases, §7.2's in-process and kill cases; COBOL1578, the EC-MCS rows of `DeclinedEcFamilies` and `declined-raise-sites.json`, `mcs-only` and CONFORMANCE §4 item 1 retire; A.3 row 4 flips; D-MCS-SERVER, -LENGTH, -WAIT, -RAISE, -CHECK, D-MCS-NR, DOC-A.1-100; the user guide's messaging section; the §2023:14.6.12 gap note | GR-14.9.31.4-1 to -5, GR-14.9.38.4-1 to -8, GR-14.6.11-7 |
-| S5 (PB4745) | activation: `ServerActivation`, `start/<N>.lock`, notify, server logs, EC-MCS-IMP for a failed start, its process tests; Q9's `servers` field | |
+| S0 | `unit:PlatformAssumptionTests` (§7.2) green on Windows and Linux CI. **If the kill or backlog witness fails on Windows, stop:** no runtime slice starts, and the owner re-decides the 2023 transport with §8's liveness-byte design as the candidate. A failed rename witness only switches that OS to `McsPublishByte` publishing (§5.4.1) | |
+| S1 | the type: `PicCategory.MessageTag`, `CobolClass.MessageTag`, `StorageForm.MessageTagRef`, the slot, `MessageTag`, NULL, VALUE, SET Format 17, relation Format 3 and strongly-typed groups, INITIALIZE, argument passing; COBOL1943, COBOL2205 and `MessageTagRecovery` retire; §7.1's cases for these; one witness per class rule of §2.3 and row of §4.6; DOC-A.1-212, -125, -46, D-SET17, D-MCS-ARG, CONFORMANCE §4 item 1's MESSAGE-TAG and SET paragraphs; the user guide's tag section; the §2023:8.8.4.2.14 gap note | GR-13.18.60.4-9, SR-13.18.60.3-21, SR-14.9.39.3-35, GR-14.9.39.4-40, -41, GR-8.4.3.10.4-4, GR-8.8.4.2.1-9, DOC-A.1-212; witnesses for §4.6's CONFORMS rows |
+| S2a | `MessagingProtocol`, `IPeerTransport`, `InMemoryTransport`, their unit tests; no socket, no `RunUnit` change | |
+| S2b | `SocketTransport`, `PeerLink`, `MessagingPeer`, `MessagingSettings`, server start-up and pending bells, `End` in `Terminate`, `McsStartByte`, the `RuntimeConfig` rows; behavior-neutral for existing tests; D-MCS-TRANSPORT | |
+| S3 | binding: `MessagingBinder`, the screens, the three nodes, the grammar renames and RECEIVED, with refusal goldens; `StatementBinder` still answers COBOL1578 and the EC-MCS decline stands | FMT-14.9.31.2, FMT-14.9.38.2, SR-14.9.31.3-1 to -3, SR-14.9.38.3-1 to -4 |
+| S4 | the exchange: `AsyncMessaging`, `MessagingEmitter`, the `NodeKindRaises` rows and raise helpers, CONTINUE AFTER, the runner's per-test MCS directory, §7.1's SEND and RECEIVE cases, §7.2's in-process and kill cases; COBOL1578, the EC-MCS rows of `DeclinedEcFamilies` and `declined-raise-sites.json`, `mcs-only` and CONFORMANCE §4 item 1 retire; A.3 row 4 flips; D-MCS-SERVER, -LENGTH, -WAIT, -RAISE, -CHECK, D-MCS-NR, DOC-A.1-100; the user guide's messaging section; the §2023:14.6.12 gap note | GR-14.9.31.4-1 to -5, GR-14.9.38.4-1 to -8, GR-14.6.11-7 |
+| S5 | activation: `ServerActivation`, `start/<N>.lock`, notify, server logs, EC-MCS-IMP for a failed start, its process tests; Q9's `servers` field | |
 
 S0 comes first, with S1 beside it. PB4677's slice 2 needs S0; S2a needs S0 and PB4677's slice 2, S2b needs S2a, S3 needs S1, S4 needs S2b and S3, S5 needs S4.

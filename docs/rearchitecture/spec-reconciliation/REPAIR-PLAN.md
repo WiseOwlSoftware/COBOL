@@ -20,7 +20,7 @@
 > **This document is now a record of the ORDER and MECHANISM the repair took, not a worklist.** Live state is
 > plan §0.
 
-> **Scope decision (owner, 2026-07-26): fix ALL of them, cosmetic included.** No tier is deferred. An earlier
+> **Scope decision (owner decision): fix ALL of them, cosmetic included.** No tier is deferred. An earlier
 > draft of this work offered to defer the structural batch as "low-risk"; that is the deferral-as-debt pattern
 > `feedback_no_deferral_default` exists to prevent, and the offer was withdrawn.
 >
@@ -194,7 +194,7 @@ resolves to; note that in the commit.
 OCR errors, dropped front matter, formatting. **These are fixed, not waived.** Individually harmless; collectively
 they are the difference between a transcription that can be trusted and one that must be spot-checked forever.
 
-## Batch 5 — Remove the page-break furniture entirely (owner decision, 2026-07-26)
+## Batch 5 — Remove the page-break furniture entirely (owner decision)
 
 **Markdown has no pages, and there is no reason to carry the PDF's.** The furniture is also the ROOT CAUSE of most
 of what batches 1–4 repair: split sentences, running headers and anchors spliced into rule text, a duplicated

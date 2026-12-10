@@ -54,7 +54,7 @@ BRIEFS = {
     # the lanes MANDATORY-PRACTICES I10 does not review name themselves at the landing (enqueue.py UNREVIEWED_LANES)
     'golden-lane-brief.md': [r'claude-skills', POINTER, r'build-local\.ps1 -Priority BelowNormal', *LANDS,
                              r'enqueue\.py land <your branch> --lane golden',
-                             r'compare_oracle'],  # L11 (PB3107): a golden lane's ADDED cases, compared against its base
+                             r'compare_oracle'],  # L11: a golden lane's ADDED cases, compared against its base
     'registrar-brief.md': [r'claude-skills', POINTER, r'code site', *LANDS, r'enqueue\.py land <your branch> --lane registrar'],
     # PB2483: a stop is scoped; every workflow names the owner's global stop AND the fleet's own.
     'wf_lane3_adjudicate.js': [r'claude-skills', r'args\.stopFile', r'args\.globalStopFile', r'GRACEFUL STOP', r'CHECKPOINT PER RULE', r"model: 'opus'", r"agentType: 'cobol-adjudicator'", r"agentType: 'cobol-refuter'"],
@@ -106,14 +106,14 @@ BRIEFS = {
                            # PB3381: no hold; a (dependency) successor starts once its predecessor's result is in
                            r'g\.after', r'!!byLetter\[g\.after\]', r'status_delta\.py', r'withCeiling\(',
                            r"status: 'NO-RESULT', error",
-                           # PB6580 (PB3023, PB3103): the wave starts no lander and no reviewer; each READY or DONE return
+                           # PB6580 (kb/Work PB3023): the wave starts no lander and no reviewer; each READY or DONE return
                            # wakes the loop's landing driver, whose lanes gate, review and land it
                            r'STARTS NO LANDER AND NO REVIEWER', r'landing_driver\.py wake',
                            r"HANDED = \['READY', 'DONE', 'DISCHARGED'\]", r'r = await handOff\(g, await runGroup\(g\)\)',
                            # PB4888 (I12): the gate finisher's prompt carries FIX_GATE_LINE, the targeted tests first and the fix gate
                            r'(?s)GATE FINISHER.*?FIX_GATE_LINE \+ `Re-gate',
                            FIX_GATE_PRACTICE, FIX_GATE_ENV],
-    # O8: every fleet workflow runs with the stall watchdog beside it (PB1704).
+    # O8: every fleet workflow runs with the stall watchdog beside it.
     'MANDATORY-PRACTICES.md': [r'stall_watch\.py', r'linux-gate\.sh', r'I9', r'dispatch_guard\.py', r'prune_worktrees\.py',  # O8; PB1732; I9, O9, O10
                                r'STOP-<scope>',  # P3, PB2483: the scoped stop
                                r'set-cap',  # PB2514 (one shared cap)
@@ -127,7 +127,7 @@ BRIEFS = {
                                r'\| P17 \|.*?run_probe\.py',  # PB5764: no recursive delete of a variable path
                                r'\| P18 \|.*?Stop-Process -Id'],  # PB6034: no kill by process name
 }
-# Prompts that live in code, not in a template (kb/Work PB4473): the loop's review lane builds its agents' prompts in
+# Prompts that live in code, not in a template: the loop's review lane builds its agents' prompts in
 # review_lane.py (its reviewer, conflict finisher and findings finisher, the loop's only branch reviewer and review finisher since
 # kb/Work PB6580), and each must tell the agent its own scratch directory (MANDATORY-PRACTICES P16). Path (from the repo root) -> patterns.
 CODE_PROMPTS = {
@@ -138,7 +138,7 @@ CODE_PROMPTS = {
 }
 # The group slug is w<wave><letter>, optionally followed by a successor ordinal (w68v2 = the second link of a dependency
 # chain, after group V), so the report path stays wave-and-group prefixed.
-# A RENDERED spec names the two stop files themselves (PB2483): the owner's global `...\scratch\STOP` and the fleet's own
+# A RENDERED spec names the two stop files themselves: the owner's global `...\scratch\STOP` and the fleet's own
 # `...\STOP-<scope>`, never a bare shared `{S}\STOP` that another session's wind-down would trip.
 RENDERED_STOPS = [r'scratch[\\/]STOP(?![-\w])', r'[\\/]STOP-' + coord.STOP_SCOPE.pattern]   # the scope: coord's one rule
 # A RENDERED spec's report path is in THE reports directory (coord.reports_dir(), kb/Work PB2980), the only one the land
@@ -147,7 +147,7 @@ RENDERED_REPORT = re.escape(str(coord.reports_dir())) + r'\\w\d+[a-z]\d*-PB\d+-r
 # A RENDERED spec's `Scratch:` line names the agent's OWN directory, the wave's scratch plus the group's slug (kb/Work PB4466,
 # MANDATORY-PRACTICES P16): a bare wave scratch, like the session's, is shared by every agent that writes a `callers.py` there.
 RENDERED_SCRATCH = r'(?m)^Scratch:  \S[^\n]*\\w\d+[a-z]\d*\\ +\(YOURS ALONE, MANDATORY-PRACTICES P16'
-# A RENDERED spec's `Turn cap` is the implementer's maxTurns (kb/Work PB3701), the number the harness enforces.
+# A RENDERED spec's `Turn cap` is the implementer's maxTurns, the number the harness enforces.
 RENDERED_TURN_CAP = rf'Turn cap {coord.agent_turn_cap("cobol-implementer")} —'
 SPEC = [p for p in BRIEFS['dispatch-spec-implementer.md']
         if p not in (r'\{global_stop\}', r'\{stop_file\}', r'\{reports\}', r'\{linux_gate\}', r'\{orient\}', r'Turn cap \{turn_cap\}',
@@ -174,7 +174,7 @@ CAP_COPIES = [
     ('.claude/skills/workstream/templates/finisher-brief.md', r'Turn cap (\d+)\.', ('cobol-finisher',)),
 ]
 # The implementer's spec TEMPLATE states NO number (it renders its `Turn cap {turn_cap}` line from the agent's maxTurns,
-# kb/Work PB3701), so none can differ from the cap. The briefs that once held a second statement are folded into it (PB3777).
+# kb/Work PB3701), so none can differ from the cap. The briefs that once held a second statement are folded into it.
 NUMBERLESS_CAP_BRIEFS = ('dispatch-spec-implementer.md',)
 LITERAL_CAP = re.compile(r'\b\d{2,3}[- ]turns?\b|turn cap \d|cap of \d|hard cap:? \d|~\d{3}\b', re.IGNORECASE)
 # kb/Work PB3741: the orchestrator's rules file also states no cap. Its prose quotes MEASURED turns ("about 147 turns"),
@@ -250,7 +250,7 @@ def check(path, pats):
 
 
 def turn_cap_copies(repo=None, agents_dir=None):
-    """The statements of a role's turn cap that differ from the role's `maxTurns` (kb/Work PB3701), as messages: a copy
+    """The statements of a role's turn cap that differ from the role's `maxTurns`, as messages: a copy
     in CAP_COPIES whose number differs or whose text is gone, an implementer brief that types a number, and a role
     whose agent file has no `maxTurns`."""
     repo = repo or REPO
@@ -293,7 +293,7 @@ def mechanical_model_overrides():
 # the other on a file both claim, from the groups file's `file_set` and `member_set`), `after:` or not. A shared file,
 # a file either claims whole, or a shared Markdown section (source_units.is_prose, kb/Work PB6517) never refuses a pair: git's three-way merge combines their branches, and a finisher
 # repairs a real conflict. The planner joins same-member work into ONE group (clusters.member_units,
-# plan_wave.plan_partition) and packs same-file work together only as a preference (kb/Work PB4396, PB6985).
+# plan_wave.plan_partition) and packs same-file work together only as a preference (kb/Work PB4396).
 PRIMARY = re.compile(r'src/[\w./-]+\.(?:cs|g4)')
 
 
@@ -381,7 +381,7 @@ REFERENCE_FILE = re.compile(r'(tools/claude-skills/skills/[\w-]+/)?references/([
 
 
 def overlay_problems(name, text, repo=None):
-    """What is wrong with the overlay `name`'s SKILL.md `text` (kb/Work PB1699, PB3780), as messages: a base-on-demand overlay
+    """What is wrong with the overlay `name`'s SKILL.md `text`, as messages: a base-on-demand overlay
     that orders its base's load, is larger than SKILL_MAX_BYTES or names a reference file that does not exist; any other
     overlay that names no brent-tools base skill."""
     repo = repo or REPO
@@ -446,7 +446,7 @@ def retired_wave_review_lines(rel, text):
 # ran the other's copy against its own worktree). The surfaces an agent is told what to do by may name the scratchpad only
 # as "the session scratchpad", the folder they forbid; any other mention is an instruction to write there.
 SCRATCHPAD_SURFACES = ('.claude/', 'scripts/hooks/')
-# The two files that exist to NAME the folder: this check and the hook that refuses a call naming it (kb/Work PB4473).
+# The two files that exist to NAME the folder: this check and the hook that refuses a call naming it.
 SCRATCHPAD_NAMERS = ('.claude/skills/workstream/check_practices.py', 'scripts/hooks/own_scratch.py')
 BARE_SCRATCHPAD = re.compile(r'(?<!session )scratchpad', re.IGNORECASE)
 

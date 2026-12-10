@@ -1,5 +1,5 @@
 - **D-FIXED-REWRITE-SIZE — the size of the record a sequential REWRITE releases through a record description shorter
-  than a Format 1 file's integer-1, per edition** (2026-12-10; kb/Work PB6966, PB1168; rows `1985-GR-VII.3.8.4-3`,
+  than a Format 1 file's integer-1, per edition** (2026-12-10; rows `1985-GR-VII.3.8.4-3`,
   `GR-14.9.35.4-16`; VCR row 7.143). Every edition states two rules word for word and they do NOT separate the editions:
   the Format 1 rule (§1985:VII.3.8.4 GR3: *"Integer-1 specifies the number of character positions contained in each
   record in the file"*; §2023:13.18.43.4 GR6: *"Integer-1 specifies the number of bytes contained in each record in the

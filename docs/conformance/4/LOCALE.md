@@ -54,8 +54,8 @@ reallocated).
    > TEST-NUMVAL-C LOCALE before the §2023:15.68.3 AR5 b scan, so a Cf character in the argument is ignorable (an ar-*
    > culture's own formatted currency string, U+200F after the symbol included, is conforming), U+00A0/U+202F/U+2009
    > is a space wherever r5 b 7 or a token adjacency admits one, and §2023:15.94.4's positions stay the original
-   > argument's ordinals (kb/Work PB2766). **L12 covers
-   > EVERY locale-sourced string a result carries, not only the patterns** (kb/Work PB2764): `TimeFacts` (the LC_TIME
+   > argument's ordinals. **L12 covers
+   > EVERY locale-sourced string a result carries, not only the patterns**: `TimeFacts` (the LC_TIME
    > snapshot, the twin of `MonetaryFacts`) normalizes the date and time separators, the AM/PM designators, the era, the
    > day and month names and the seconds fraction's decimal point once and renders `d_fmt` / `t_fmt` itself, so ICU's
    > U+200F inside every ar-* date separator and U+00A0 inside the `a. m.` / `p. m.` of es-US, es-CO, es-DO, es-PA,
@@ -72,7 +72,7 @@ reallocated).
    > `DateTimeFormat` / `NumberFormat`.
 
    > ⚖ **A.4.9 items 2–5 — `LOCALE-COMPARE` (§2023:15.51), `LOCALE-DATE` (§2023:15.52), `LOCALE-TIME` (§2023:15.53),
-   > `LOCALE-TIME-FROM-SECONDS` (§2023:15.54) — ARE IMPLEMENTED** (owner decision Q1; kb/Work PB64, increment T4 of
+   > `LOCALE-TIME-FROM-SECONDS` (§2023:15.54) — ARE IMPLEMENTED** (owner decision Q1, increment T4 of
    > `docs/rearchitecture/DESIGN-locale-facility.md` §4.7/§4.8, 2026-08-19; refused by name with COBOL1518 until
    > then). `LOCALE-COMPARE` IS the locale-based relation comparison (§2023:8.8.4.2.11 through the ONE `LocaleCollation`
    > carrier — r2's trailing-space truncation, r4 the cultural ordering, r5/r6 the one-character result); the three
@@ -93,7 +93,7 @@ reallocated).
    > invariant globalization mode (detected once) — the invariant culture's content standing when checking is off;
    > `EC-LOCALE-MISSING` for an unavailable named locale (the root's answer standing). The construct rows
    > `locale-functions-2002` / `locale-time-from-seconds-2014` gate the four (both edges quoted from the
-   > edition texts: §2002:F.2 item 78 and §2014:E.3 item 35, kb/Work PB3965).
+   > edition texts: §2002:F.2 item 78 and §2014:E.3 item 35).
 
    > ⚖ **A.4.9 items 6, 7 and 13 — the OBJECT-COMPUTER `CHARACTER CLASSIFICATION` clause (§2023:12.3.6) and the
    > `LOCALE` phrase of `LOWER-CASE` (§2023:15.57) / `UPPER-CASE` (§2023:15.97) — ARE IMPLEMENTED** (owner decision Q1;
@@ -132,7 +132,7 @@ reallocated).
    > locale without culture data for LC_CTYPE raises `EC-LOCALE-INVALID` the same way), the coded character set's
    > behavior standing when checking is off (§2023:14.6.13.1.3 #8 — golden `2002/pb64t5_classification_unavailable`);
    > `EC-LOCALE-INVALID` checking therefore rides every statement of a module with a classification. The construct
-   > rows `character-classification-2002` / `case-function-locale-phrase-2014` gate the clause at 2002 and the phrase at 2014 (kb/Work PB4311: the printed 2002 formats of UPPER-CASE / LOWER-CASE carry no phrase).
+   > rows `character-classification-2002` / `case-function-locale-phrase-2014` gate the clause at 2002 and the phrase at 2014 (the printed 2002 formats of UPPER-CASE / LOWER-CASE carry no phrase).
 
    > ⚖ **A.4.9 item 9 (`SET LOCALE`, formats 11/12) and item 10's CLAUSE half (the SPECIAL-NAMES `LOCALE` clause) ARE
    > IMPLEMENTED, and so is the ALPHABET clause's NAMED `IS LOCALE locale-name-2` form** (owner decision Q1; kb/Work
@@ -161,7 +161,7 @@ reallocated).
    > `special-names-locale-2002`, `set-locale-2002`, `set-save-locale-2002` gate the three at the 2002 edition.
 
    > ⚖ **A.4.9 item 10's ALPHABET half IS IMPLEMENTED for the bare form — `ALPHABET name [FOR ALPHANUMERIC|NATIONAL]
-   > IS LOCALE`** (owner decision Q1; kb/Work PB101, increment T3 of the locale design). Without a locale-name it is
+   > IS LOCALE`** (owner decision Q1, increment T3 of the locale design). Without a locale-name it is
    > the collating sequence of the locale CURRENT at each use (§2023:12.3.7.4 GR7e); as the PROGRAM COLLATING SEQUENCE, a
    > SORT/MERGE or a file COLLATING SEQUENCE it makes the comparisons LOCALE-BASED per §2023:8.8.4.2.11 (trailing spaces
    > truncated, an all-space operand one space, no padding; then the LC_COLLATE algorithm), and MAX/MIN, ORD/CHAR,
@@ -179,7 +179,7 @@ reallocated).
    > EC-LOCALE-MISSING if unavailable — at use. See `src/WiseOwl.Cobol.Runtime/Collation/README.md` and the design's §4.4.
 
    > ⚖ **A.4.9 item 11 IS IMPLEMENTED — `STANDARD-COMPARE` and the `ORDER TABLE` clause** (owner decision Q4,
-   > 2026-08-18; kb/Work PB101, increment T7 of `docs/rearchitecture/DESIGN-locale-facility.md` §4.9). The
+   > 2026-08-18, increment T7 of `docs/rearchitecture/DESIGN-locale-facility.md` §4.9). The
    > conformance statement WiseOwl COBOL makes, verbatim: **"Implements collation behavior consistent with ISO/IEC
    > 14651 through derived tables and CLDR/UCA data."** §2 row 25 (A.3 item 25) carries the same claim and the
    > details; `src/WiseOwl.Cobol.Runtime/Collation/README.md` is the engine's design and legal posture. Three

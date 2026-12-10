@@ -7,11 +7,11 @@
   branch (never a rebase: a branch that merged a same-file predecessor keeps its conflict resolutions), reads the record
   of the branch's own local gate instead of gating (a commit gated GREEN, or a head that differs from it only by main's
   commits, clean merges and register-only commits (DEVLOG and kb/Work notes), is not gated again, and no gate runs on Linux:
-  kb/Work PB3612, PB4327, MANDATORY-PRACTICES L2), merges main in again when
+  kb/Work PB3612, MANDATORY-PRACTICES L2), merges main in again when
   it moved meanwhile (no second gate: the merge group runs, on the current main, every target on Linux in Release and,
   on Windows in Debug, each target with no pass at the merged tree's key on the store ref, kb/Work PB5235), stamps the
   branch's `DEVLOG/pending-<slug>.md` (`devlog.py stamp`, the number from `alloc.py devlog`), runs the landing checks
-  (`devlog.py check` 6, `landing_check.py` 3, the merged head's own `work.py check` 6; none depends on what else is queued, kb/Work PB3107, PB3123) and hands
+  (`devlog.py check` 6, `landing_check.py` 3, the merged head's own `work.py check` 6; none depends on what else is queued) and hands
   the branch to GitHub's merge queue
   (`enqueue.py queue`: it pushes the branch, publishes this host's passes to origin's `refs/cobol-build-store/passes`
   (a failed publish is exit 16, STORE NOT PUBLISHED, retried once, kb/Work PB5235), and queues the PR titled from the DEVLOG entry, its body the entry and the commits; the queue's merge commit
@@ -20,7 +20,7 @@
   run it in the background and block on that line. Exits: 4 conflict (before or after the gate) · 5 a gate not GREEN ·
   3/6/7 a landing check · 8 the queue not ACTIVE · 9 GitHub refused · 11 unreviewed. ⓜ 2026-10-10 under the trains: 233 of 567 lander minutes (41 %) were local whole-population gates, 94 more
   the former direct-push landing holding main while CI ran the same population, 10 landers for 6 trains, the first commit on main 6 h
-  49 min into the day (kb/Work PB3015).
+  49 min into the day.
 - **A root fix lands FIRST (kb/Work PB5483).** When main or the pipeline carries a red and a branch removes it, land it
   at the FRONT of the merge queue so the pull requests queued before it do not each meet the red:
   `python scripts/orchestrator/enqueue.py land <branch> --fix-first "PB<note> run <failed run id>"`. The cause is
@@ -31,10 +31,10 @@
   names lands on main, or by `python scripts/orchestrator/land_lane.py release-hold "<case>" --reason "<the fix>"`.
 - **Who runs it.** While the orchestrator loop runs (`python scripts/orchestrator/coord.py loop-state` prints `LOOP
   STATE: running`), its LANDING LANE (`scripts/orchestrator/land_lane.py`, ticked by the supervisor beside every
-  unit, kb/Work PB3103) runs it for every branch `python scripts/prune_worktrees.py --brief` lists WAITING TO LAND,
+  unit) runs it for every branch `python scripts/prune_worktrees.py --brief` lists WAITING TO LAND,
   in the order it lists them (the most harmful lead first, kb/Work PB2981's ranking), the moment it is ready; the
   `enqueue` unit (`scripts/orchestrator/units/enqueue.md`) reviews, dispatches finishers and files the leads; the attended session lands by hand only what the lane cannot reach or would leave idle
-  for a mechanical reason (O11, "nothing simple waits", owner 2026-10-24), and writes each finished attended branch that needs a review as a report
+  for a mechanical reason (O11, "nothing simple waits", owner decision), and writes each finished attended branch that needs a review as a report
   where the unit collects it — the file name EXACTLY `<coord>\scratch\reports\w<wave><letter>-PB<lead>-report.md`
   (coord.py `REPORT_NAME`), its header:
 
@@ -54,32 +54,32 @@
   (`prune_worktrees.py` reads ENQUEUED, NOT QUEUED and BOUNCED from `queue_facts.py`, the one reader of GitHub's facts;
   offline the states are git-only) is the branch's own: one
   `cobol-finisher` with `templates/finisher-brief.md` fixes it at the root, gates and returns DONE; its commits are reviewed on the branch (I10) before `enqueue.py land` takes the new tip (an unreviewed tip is exit 11).
-  A conflict's finisher (exit 4, or a DIRTY bounce) gets `land_lane.py conflict-brief <branch>` verbatim in its prompt
-  (kb/Work PB3640): the conflicted files, main's commits on them since the merge base, both sides' notes and reports.
+  A conflict's finisher (exit 4, or a DIRTY bounce) gets `land_lane.py conflict-brief <branch>` verbatim in its prompt:
+ the conflicted files, main's commits on them since the merge base, both sides' notes and reports.
   Exit 3 (the landing check's STOP: a path no landing carries, such as the harness's tracked
   `.claude/settings.local.json`, or a public-API baseline that lists a symbol twice; an edit meeting another branch's
-  only warns, kb/Work PB4452) is never retried as is: only a new commit clears it, so the branch goes to the finisher; exit 12 (GATE BUSY: another gate held the worktree's gate lock, the
+  only warns) is never retried as is: only a new commit clears it, so the branch goes to the finisher; exit 12 (GATE BUSY: another gate held the worktree's gate lock, the
   branch's own gate is still running and has not written its verdict; nothing ran, nothing is red) is no stop either:
-  the lane retries it once the lock is free (kb/Work PB3527, PB3662); exit 15 (PREDECESSOR
+  the lane retries it once the lock is free; exit 15 (PREDECESSOR
   QUEUED: the branch merged a predecessor whose pull request is still open, so it carries that pull request's stamped
   DEVLOG entry beside its own, nothing queued, nothing red) is the same: the lane retries it once no open pull request
-  owns an entry the branch carries (kb/Work PB3145); exit 13 (another `land` of the branch holds the worktree's land
-  lock, kb/Work PB3310) is the same: nothing ran, the lane retries it once the lock is free. A shared file never
-  holds a branch (owner, kb/Work PB5109): a merge group that conflicts bounces, and a finisher fixes it then. A gate NOT RUN (it
-  measured nothing) goes by its cause's class in `gate_verdict.NOT_RUN_CAUSES` (kb/Work PB3526): the landing runs no gate (kb/Work
+  owns an entry the branch carries; exit 13 (another `land` of the branch holds the worktree's land
+  lock) is the same: nothing ran, the lane retries it once the lock is free. A shared file never
+  holds a branch (owner): a merge group that conflicts bounces, and a finisher fixes it then. A gate NOT RUN (it
+  measured nothing) goes by its cause's class in `gate_verdict.NOT_RUN_CAUSES`: the landing runs no gate (kb/Work
   PB4331), so the only one it reads is its own merge of main's (`merge-blocked`: exit 2, retried once; `merge-failed`:
   exit 5, a finisher's). A gate of the worktree that runs or is starting when the landing would write it is exit 12,
-  GATE BUSY, whatever record exists (kb/Work PB4204): the lane lands the head again once the gate lock is free.
+  GATE BUSY, whatever record exists: the lane lands the head again once the gate lock is free.
   After `ENQUEUED` the
   lane's QUEUE WATCH follows the pull request into the merge queue: a NOT QUEUED pull request past the grace gets a
-  re-run of its stuck check, then a close, reopen and re-queue, then a mailbox question to the lane of the account running the loop (kb/Work PB6094). A stop resolved with no new commit is landed again only when the enqueue
-  unit re-arms it (`land_lane.py rearm <branch> --why ...`, kb/Work PB3103). A permission refusal of `enqueue.py land` is handed off,
+  re-run of its stuck check, then a close, reopen and re-queue, then a mailbox question to the lane of the account running the loop. A stop resolved with no new commit is landed again only when the enqueue
+  unit re-arms it (`land_lane.py rearm <branch> --why ...`). A permission refusal of `enqueue.py land` is handed off,
   never retried or routed around: `READY-TO-LAND <worktree> <branch>` (L13).
-- **No landing takes a lease: the merge queue orders main (kb/Work PB2537, PB3023 review R1-1, PB3024).** Main
+- **No landing takes a lease: the merge queue orders main (PB3023 review R1-1, kb/Work PB3024).** Main
   refuses a direct push (the ruleset binds administrators), so every waiting branch is enqueued at once and main moving
   under a gate is merged in by the script. The direct-push landing script, the landing lease that serialized it and its
   `ci/` landing branches are deleted (kb/Work PB3024's closing change; `scripts/orchestrator/landing_rules.py --self-test` keeps them out).
-- ⛔ **No branch is left undecided (MANDATORY-PRACTICES O10, owner 2026-10-08, kb/Work PB2600).** After every landing,
+- ⛔ **No branch is left undecided (MANDATORY-PRACTICES O10, owner decision).** After every landing,
   `python scripts/prune_worktrees.py` (the lifecycle survey) then `--apply`, which deletes the LANDED branches; a branch
   that will not land is ABANDONED by a line in its kb/Work note (the word ABANDONED directly after the branch's name, then the reason) and
   then `--apply --abandon <branch>`. Nothing is archived (owner 00:52: "Archiving to a bundle serves no use and wastes
@@ -94,12 +94,12 @@
   thing that tells a landed branch from unlanded work, O10).
 - ⛔ **NOTHING REACHES `main` BUT A TESTED TREE, AND THE SERVER ENFORCES IT.** `main` carries a REQUIRED status check —
   `ci-gate`, the terminal job of the workflow — enforced for administrators (every push here is made with the owner's
-  credentials, so a rule that spares administrators spares everyone; owner decision 2026-09-06, question 23). Through the
+  credentials, so a rule that spares administrators spares everyone; owner decision, question 23). Through the
   merge queue, `ci-gate` runs on the merge group, and a red bounces only the pull request that caused it (the merged
   commit's own `push` run then finds that green run on its sha and skips the matrix). A red is a BLOCKING finding attributed by job / step /
   failing test, fixed on its branch. **The local gate runs on ONE Windows host plus WSL; CI's runners are the other
   hosts — a test that depends on host ACL or file-lock semantics is not proven until CI is green.** ⓜ main was red for
-  29 h across 16 consecutive completed runs (2026-09-05/06) while every landing in that window reported a green
+  29 h across 16 consecutive completed runs while every landing in that window reported a green
   Windows-only gate and nobody looked (`kb/Work/PB796`).
 - ⚠ **A docs-only landing still runs — and still has to be green.** `paths-ignore` is GONE from the workflow (it
   made the workflow decline to START, which a required per-commit check reads as "blocked forever"); the `changes`
@@ -144,22 +144,22 @@
   2026-09-02): `python scripts/spec/gen_ledger.py --out <html>` then an `Artifact` publish to the existing URL (`python
   scripts/orchestrator/ledger_state.py url` names it). Every number is computed by the generator, never typed: each
   edition's verdict is `edition_status.py`'s, in the owner's order (kb/Work PB5994). **Do it in the same turn as the
-  landing report** (owner 2026-10-04). The first publish after an unseen live version is refused with that version's source; publish the
+  landing report** (owner decision). The first publish after an unseen live version is refused with that version's source; publish the
   same file again unchanged and it goes through. **After every publish run `python scripts/orchestrator/ledger_state.py
   mark-published`**; the orchestrator's supervisor prints `LEDGER PUBLISH OWED` after any unit while the page's stamp is
   newer than the marked one, because a headless unit has no Artifact tool and only renders `{COORD}\ledger.html` (owner
   2026-10-04: "Publish ledger each time"; DESIGN-orchestrator-loop.md section 14).
 - `python scripts/semgrep/verify.py` has a recorded red baseline (`kb/Work/PB175`): a landing must not INCREASE it.
 
-## The attended session's duties while the loop runs (moved here from SKILL.md, kb/Work PB3780)
+## The attended session's duties while the loop runs (moved here from SKILL.md)
 
 **The attended session's duties while the loop runs**: publish the ledger whenever the supervisor logs `LEDGER PUBLISH
-OWED`, which it also posts as a `publish` message to the mailbox of the account running the loop (`mailbox.py send --to account`, PB2482, PB6094; a headless unit has no Artifact tool): render `{COORD}\ledger.html`, publish it to THIS account's artifact
-(`python scripts/orchestrator/ledger_state.py url`; an artifact belongs to the account that published it, PB2481), then
-`python scripts/orchestrator/ledger_state.py mark-published` (`--url` the first time an account publishes) (PB2016, owner 2026-10-04: "Publish ledger each time");
+OWED`, which it also posts as a `publish` message to the mailbox of the account running the loop (`mailbox.py send --to account`; a headless unit has no Artifact tool): render `{COORD}\ledger.html`, publish it to THIS account's artifact
+(`python scripts/orchestrator/ledger_state.py url`; an artifact belongs to the account that published it), then
+`python scripts/orchestrator/ledger_state.py mark-published` (`--url` the first time an account publishes) (owner decision: "Publish ledger each time");
 read each unit's handoff; decide every DECISION row `python scripts/prune_worktrees.py --brief` prints (land it via a
 finisher, or abandon it in its kb/Work note; never carry it forward) and remove the LANDED ones with `--apply`
-(MANDATORY-PRACTICES O10, PB2600); run the battery on its cadence. Hand-dispatching a Workflow stays legal for a
-supervised one-off (the waves start no lander; the loop's landing lane is the one landing path while it runs: O11, PB3023, PB3103),
+(MANDATORY-PRACTICES O10); run the battery on its cadence. Hand-dispatching a Workflow stays legal for a
+supervised one-off (the waves start no lander; the loop's landing lane is the one landing path while it runs: O11, kb/Work PB3023),
 and SKILL.md and MANDATORY-PRACTICES still govern it. Do not edit the main checkout
 while a unit runs: work in a worktree.

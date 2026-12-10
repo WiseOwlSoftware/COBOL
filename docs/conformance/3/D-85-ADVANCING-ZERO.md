@@ -1,4 +1,4 @@
-- **D-85-ADVANCING-ZERO — the figurative constant ZERO as the integer of an ADVANCING phrase at COBOL-85 (kb/Work PB5902).**
+- **D-85-ADVANCING-ZERO — the figurative constant ZERO as the integer of an ADVANCING phrase at COBOL-85.**
   This entry speaks for COBOL-85. `WRITE ... BEFORE/AFTER ADVANCING ZERO LINES` (and `SEND ... ADVANCING ZERO`) is accepted
   and advances zero lines. The text admits two readings. A figurative constant "may be used whenever 'literal' appears in a
   format" (`§1985:IV.4.2.2.2.3`), and the ADVANCING format writes `integer`, which "must be a numeric literal which is an
@@ -9,4 +9,4 @@
   SQ101M (`tests/nist/programs/SQ101M.cob`, test WRT-TEST-GF-25) writes `BEFORE ADVANCING ZERO` to overprint a marker line as
   a feature under test; it is evidence of how the text was read when it was in force, not the authority. Decided by the Mythos
   session on 2026-11-20, reversing an adjudication and its refuter that read the rule narrowly without that evidence; the
-  earlier acceptance of `SEND ... ADVANCING ALL ZERO` (kb/Work PB5289) stands. Source: `kb/Work/PB5902.md` and its addenda.
+  earlier acceptance of `SEND ... ADVANCING ALL ZERO` stands. Source: `kb/Work/PB5902.md` and its addenda.

@@ -1,5 +1,5 @@
 - **D-EDIT-SIGN-ZERO — The editing sign of a value the store truncates to zero (§2023:13.18.40.5 GR5, §2023:14.9.25.4 GR6, §2023:14.6.8.2 GR5; kb/Work
-  PB3664, owner 2026-10-24).** An editing sign control symbol (the fixed `+`, `-`, `CR`, `DB`, the floating `+` and
+  PB3664, owner decision).** An editing sign control symbol (the fixed `+`, `-`, `CR`, `DB`, the floating `+` and
   `-`, and a PICTURE EDITING character-1 under a FOR phrase) shows the Table 8/Table 9 column for "the value of the data
   item", whose first column is "Positive or zero value", and the data item holds the value AFTER alignment and
   truncation (§2023:14.6.8.2 GR5, for a numeric-edited receiver: "further alignment, zero fill or truncation, and transfer of

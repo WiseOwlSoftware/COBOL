@@ -1,4 +1,4 @@
-- **D-SORT-RELEASE-RETURN-RANGE-85 — where a RELEASE or RETURN may stand at COBOL-85** (kb/Work PB5104; the text decides, no latitude). §1985:XI.4.2.3 SR2
+- **D-SORT-RELEASE-RETURN-RANGE-85 — where a RELEASE or RETURN may stand at COBOL-85** (the text decides, no latitude). §1985:XI.4.2.3 SR2
   and §1985:XI.4.3.3 SR3 bind a RELEASE to the range of an input procedure of a SORT naming its sort file, and a RETURN to the range of an output procedure
   of a SORT or MERGE naming its file. The range is dynamic (§1985:XI.4.4.4 GR7, GR10: every statement executed as the result of a CALL, EXIT, GO TO or
   PERFORM in the range), so the check is `ProcedureReach.Closure` with a GO TO followed: the procedure's paragraphs, the procedures its PERFORM, SORT and
@@ -12,7 +12,7 @@
   `VersionConformancePass.DeclarativeExecutableFromRange`): a USE AFTER STANDARD ERROR procedure runs only after an input-output statement on a file
   its USE names (any file, for an open-mode USE), so its RELEASE or RETURN is exempted only where the range holds such a statement or a CALL, and
   refused otherwise; where the program has no input (output) procedure for the file the range is empty and the statement is refused like any
-  other (kb/Work PB5572). A USE BEFORE REPORTING or USE FOR DEBUGGING procedure keeps the run-time latitude. The range crosses a CALL (kb/Work
+  other. A USE BEFORE REPORTING or USE FOR DEBUGGING procedure keeps the run-time latitude. The range crosses a CALL (kb/Work
   PB5628): a RELEASE in a program a CALL of the range activates is in the range (`VersionConformancePass.CalledFromRange`). At COBOL-2002 and later the same misuse is the run-time exception of
   kb/Work PB1036. Witnesses: `conformance:cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_in_performed_range_85`,
   `conformance:wiseowl/diagnostics/pb5104-release-of-file-no-sort-names-85`, `conformance:wiseowl/diagnostics/pb5104-return-of-file-no-sort-names-85`,

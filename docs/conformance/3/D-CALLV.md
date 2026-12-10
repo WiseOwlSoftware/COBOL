@@ -1,5 +1,5 @@
-- **D-CALLV — the `--permissive` vendor spellings of a Format 1 CALL's USING phrase** (kb/Work PB162, PB3996, PB4012;
-  owner decision 2026-10-28). §2023:14.9.4.2 Format 1 prints `[ BY REFERENCE ] { identifier-2 } …` and
+- **D-CALLV — the `--permissive` vendor spellings of a Format 1 CALL's USING phrase** (kb/Work PB162;
+  owner decision). §2023:14.9.4.2 Format 1 prints `[ BY REFERENCE ] { identifier-2 } …` and
   `BY CONTENT { identifier-2 } …` and nothing else (`cite.py --check 14.9.4.2 "Format 1 (Program)"` → OK); BY VALUE,
   a literal or expression argument and OMITTED belong to Format 2, which the AS phrase selects. **Strict** refuses each
   with COBOL0899, the standard's verdict. **`--permissive`** reports the same code as a warning, names the spelling, and
@@ -19,7 +19,7 @@
   the last QUOTED from ISO/IEC 1989:2002 Annex F.2 item 15): strict reports that COBOL0900, once, and `--permissive`
   accepts the vendor spelling there too. IBM Enterprise COBOL lists OMITTED and BY VALUE in CALL among its extensions
   over its ISO 1989:1985 baseline, and HP documents both as HP extensions; asked whether `--std 85 --permissive` accepts
-  OMITTED, the owner answered on 2026-11-03: "permissive accepts it at 85 too" (kb/Work PB4503). Implemented once, in
+  OMITTED, the owner answered on 2026-11-03: "permissive accepts it at 85 too". Implemented once, in
   `CallBinder.Format2OnlySpellingOf` (which spellings, reading the carried mode) and `CallBinder.Format1Narrowing`
   (the framing, at every edition: the edition-conformance pass gates no CALL argument spelling); pinned by `conformance-test:FormatOneVendorCallPermissiveTests` and the strict refusals
   `conformance:cases/14.9.4-CALL/pb3996-call-format1-omitted-*`.
