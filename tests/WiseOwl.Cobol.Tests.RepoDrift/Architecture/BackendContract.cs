@@ -182,10 +182,10 @@ internal static class BackendContract
             "Model.PictureClauseIdentity.Editing", "Model.PictureClauseIdentity.EditingText()",
             "Model.PictureClauseIdentity.Spelled()",
             "Model.SuppressWhenOperand.Characters", "Model.TableValuePhrase.Literals", "Model.TableValuePlan.LiteralAt()",
-            // a skeleton's recorded source and the directive lines of the state it was compiled under: COBOL source text, which both backends
+            // a carried definition's recorded source and the directive lines of the state it was compiled under: COBOL source text, which both backends
             // write as an attribute string alike (kb/Work PB2104)
             "Model.CompileState.CobolWordsMap", "Model.CompileState.CompilationVariables", "Model.CompileState.DirectiveFolds",
-            "Model.SkeletonRecord.Source", "Model.ExpansionToWrite.Text", "Model.ExpansionToWrite.ClientWritten",   // the texts of the client's tokens of that source (kb/Work PB4721)
+            "Model.CarriedDefinition.Source", "Model.ExpansionToWrite.Text", "Model.ExpansionToWrite.ClientWritten",   // the texts of the client's tokens of that source
             // a published record's PICTURE, editing and currency strings, as the publishing element wrote them (kb/Work PB4319)
             "Model.CurrencyRecord.Text", "Model.EditRuleRecord.Neg", "Model.EditRuleRecord.Pos", "Model.LocaleEditRecord.Picture",
             "Model.PicRecord.CurrencyString", "Model.PicRecord.EditMask", "Model.PictureClauseRecord.CharacterString",
