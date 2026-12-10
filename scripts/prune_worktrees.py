@@ -384,8 +384,9 @@ def clean_merges_of_main_work(head: str, graph: Ancestry, repo=REPO) -> bool:
 
 def carried(branch, lost, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path | None = None) -> str:
     """How a branch's work reached main as OTHER commits, or '': a landed train took exactly its head
-    (train_heads), or every one of its commits is patch-equivalent to a commit on main (`git cherry`: a finisher
-    cherry-picked them) and it declares no name main lacks. A branch that
+    (train_heads), or every commit it holds beyond main is a clean merge of its parents (clean_merges_of_main_work: it
+    merged work that then landed by its own path), or every one of its commits is patch-equivalent to a commit on main
+    (`git cherry`: a finisher cherry-picked them) and it declares no name main lacks. A branch that
     moved past the head a train took is not carried (its later commits never were), and a cherry-picked branch with a
     name main lacks stays a DECISION (`worktree-wf_0cae47bc-172-2`: HolderState, StateOf)."""
     head = graph.sha(branch) or ''
