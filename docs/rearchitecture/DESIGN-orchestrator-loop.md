@@ -2859,9 +2859,11 @@ script, no model and no agent turn, stepped by every landing-lane tick, so by th
 `review` step) (`land_lane.step_trains`, after the tick's stops and HALT,
 before it decides its landings, never fatal: a failed step is said and the landings go on). It runs ONE train cycle at a time
 (`<coord>/train-lane/cycle.json`): **plan** when READY branches no live train carries wait and waiting buys nothing (this account's READY branches only: the lane's `ready()` reads the owners with `owner.Accounts.read`, and says each
-other account's or unknown-owner READY branch it passes over, `train_lane.foreign_skips`, kb/Work PB6759) (at least N of
-them, or a gate slot is free now, `gate_slot.GateSlots.state`, or the oldest READY report has waited `model_rules.json`
-`train.max_wait_min`, 60); **build** (`train.select_train`, `train.build`, `train.record_built`); **gate** the train's worktree ONCE,
+other account's or unknown-owner READY branch it passes over, `train_lane.foreign_skips`, kb/Work PB6759) (`train.train_due`, the one rule of when a train is built: N of them,
+or two or more, or ONE that has waited `model_rules.json` `train.lone_wait_min`, 40, the median gap between trains, or
+`train.docs_lone_wait_min`, 120, when its diff is only kb/, DEVLOG/ and docs/, `train.branch_docs_only`; a lone branch always goes
+after its bound, and docs-only branches ride the next train beside the others, so a train carries at least two branches or has waited);
+**build** (`train.select_train`, `train.build`, `train.record_built`); **gate** the train's worktree ONCE,
 `pwsh scripts/build-local.ps1 -Priority BelowNormal` started detached (scripts/detached.py) as a `landing`-class gate, so it waits for
 and holds a gate slot like every loop gate and outlives the tick, its outcome read back from the gate's own records (the worktree's
 gate lock: RUNNING; the newest verdict record at the gated head: GREEN, RED, or a reading such as NOT RUN that says nothing about the

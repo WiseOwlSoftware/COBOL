@@ -38,6 +38,11 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
     public static CSharpExprPrinter OutsideAnyType => new(null);
 
+    /// <summary>⛔ THE PRINTER OF A NESTED TYPE'S MEMBERS (kb/Work PB6902): the same module, with the nested type <paramref name="name"/> of this printer's type as the type being
+    /// printed. A bare name inside a nested type binds to the nested type's member first, so a static member is bare only when it is the nested type's own: a static member of
+    /// the type that contains it (a RECURSIVE program's static data, read by a contained program's GLOBAL bridge of the same name) is qualified, never captured by the bridge.</summary>
+    public CSharpExprPrinter Nested(string name) => new(selfType is null ? name : selfType + "." + name, moduleNamespace, importedNamespaces);
+
     /// <summary>The C# text of <paramref name="expression"/>.</summary>
     public string Print(EmitExpr expression) => expression.Accept(this);
 
@@ -127,9 +132,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The type a static member is reached through. A type nested in another module type (<c>Host.Record</c>) is rooted at the module's namespace
     /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
-    /// class would capture <c>Host</c> and the call would not bind (kb/Work PB6919). A type in a type context (a declaration, <c>new</c>, a cast) finds only types and stays as written.</summary>
+    /// class would capture <c>Host</c> and the call would not bind (kb/Work PB6919). The same capture reaches a top-level type's static named from INSIDE a nested type
+    /// (<see cref="Nested"/>): the nested type's member spelled like the outer class hides it, so that qualifier is rooted too. A type in a type context (a declaration,
+    /// <c>new</c>, a cast) finds only types and stays as written.</summary>
     private string StaticQualifier(EmitType declaring) =>
-        moduleNamespace is not null && declaring is ModuleType { QualifiedName: var name } && name.Contains('.', StringComparison.Ordinal)
+        moduleNamespace is not null && declaring is ModuleType { QualifiedName: var name }
+        && (name.Contains('.', StringComparison.Ordinal) || selfType?.Contains('.', StringComparison.Ordinal) == true)
             ? $"global::{moduleNamespace}.{name}"
             : CSharpTypeText.Of(declaring);
 
