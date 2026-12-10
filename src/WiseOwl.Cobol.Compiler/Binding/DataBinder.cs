@@ -2430,6 +2430,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         bool isConstantRecord = false; // CONSTANT RECORD (ISO §2023:13.18.15 — a structured constant; P10 Step 15)
         string? typeRefName = null;    // TYPE IS type-name — the type this entry clones, expanded post-build (D17)
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
+        IReadOnlyList<int> sameAsSubscripts = [];   // its COBOL-2002 integer-literal subscripts (SubscriptedClauseOperand.SameAs)
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
         Core.ValidateDefaultClauseContext? validateDefault = null;          // DEFAULT (§2002:13.16.16; the VALIDATE facility's stage one, kb/Work PB5577)
@@ -2529,13 +2530,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // VersionConformancePass ParseArm.VisitTypeClause (14g.2, recognition-based — TypeRefName is
                     // nulled by ExpandTypes during bind, so a bound-arm gate would drop it).
                     typeRefName = trn;
-                else if (clause.SameAsTargetName() is { } san)
+                else if (clause.SameAsTarget() is { } sat)
                     // SAME AS data-name-1 (ISO §2023:13.18.49; P10 Step 16) — the subject copies data-name-1's
                     // description via the ONE ExpandTypes/CloneItem machinery (ExpandSameAs, GR1/GR2). The
                     // COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitSameAsClause
                     // (recognition-based — SameAs is nulled by ExpandSameAs during bind, the TypeRefName
                     // pattern).
-                    sameAs = new WrittenDataName(san, [.. clause.SameAsQualifiers()]);
+                    // data-name-1 through the ONE data-name-n capture: its qualifiers kept, a special register, a reference-modifier
+                    // and a subscript its edition's own rule refuses reported there (§2002:13.16.47.2 SR1; §2014:13.18.49.2 SR1).
+                    (sameAs, sameAsSubscripts) = ClauseDataNameSubscripted(sat, $"'{cobolName ?? "FILLER"}' SAME AS", SubscriptedClauseOperand.SameAs,
+                        OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
+                            "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.49.3 SR1)"));
                 else if (clause.justifiedClause() is not null)
                     justified = true;   // JUSTIFIED [RIGHT] (ISO §2023:13.18.32 — right-justify alphanumeric receives)
                 else if (clause.blankWhenZeroClause() is not null)
@@ -3082,6 +3087,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             TypeRefName = typeRefName,
             WrittenTypeName = typeRefName,
             SameAs = sameAs,
+            SameAsSubscripts = sameAsSubscripts,
         };
         if (occursClause is not null)
         {

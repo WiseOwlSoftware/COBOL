@@ -97,6 +97,11 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     public static readonly SubscriptedClauseOperand OccursDependingOn = new(
         new(true, "§2002:13.16.36.2 SR2"), new(false, "§2014:13.18.38.2 SR2"), new(false, "§2023:13.18.38.3 SR2"));
 
+    /// <summary>SAME AS data-name-1: "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1); "Data-name-1 shall not be
+    /// subscripted." (§2014:13.18.49.2 SR1); "Data-name-1 shall not be subject to any OCCURS clauses." (§2023:13.18.49.3 SR1).</summary>
+    public static readonly SubscriptedClauseOperand SameAs = new(
+        new(true, "§2002:13.16.47.2 SR1"), new(false, "§2014:13.18.49.2 SR1"), new(false, "§2023:13.18.49.3 SR1"));
+
     /// <summary>PADDING CHARACTER data-name-1: "Data-name-1 may be qualified." (§2002:12.3.4.10.2 SR2). COBOL-2014 deleted the
     /// clause (§2014:E.2 item 19) and COBOL-2023 does not have it, so neither cell admits anything.</summary>
     public static readonly SubscriptedClauseOperand PaddingCharacter = new(

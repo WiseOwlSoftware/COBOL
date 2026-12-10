@@ -69,20 +69,9 @@ public static class DataDescriptionCst
     /// slot is a <c>cobolWord</c>, the word set of the TYPEDEF entry's own <c>dataName</c>.</summary>
     public static string? TypeRefName(this Core.DataDescriptionClauseContext ctx) => ctx.typeClause()?.cobolWord()?.GetText();
 
-    /// <summary>The <c>SAME AS data-name-1</c> target data-name text (ISO §2023:13.18.49), or null. The first
-    /// <c>cobolWord</c> is the target; any further ones are its OF/IN qualifiers (<see cref="SameAsQualifiers"/>).</summary>
-    public static string? SameAsTargetName(this Core.DataDescriptionClauseContext ctx) => ctx.sameAsClause()?.cobolWord(0)?.GetText();
-
-    /// <summary>The SAME AS target's OF/IN qualifier names, outermost-last as written (empty when unqualified
-    /// or when this is not a sameAsClause).</summary>
-    public static IReadOnlyList<string> SameAsQualifiers(this Core.DataDescriptionClauseContext ctx)
-    {
-        var words = ctx.sameAsClause()?.cobolWord();
-        if (words is null || words.Length <= 1) return [];
-        var quals = new string[words.Length - 1];
-        for (int i = 1; i < words.Length; i++) quals[i - 1] = words[i].GetText();
-        return quals;
-    }
+    /// <summary>The <c>SAME AS data-name-1</c> operand as WRITTEN (ISO §2023:13.18.49), the whole <c>dataReference</c>, or null:
+    /// the binder's one data-name-n capture reads its qualifiers and screens its subscripts (kb/Work PB5658).</summary>
+    public static Core.DataReferenceContext? SameAsTarget(this Core.DataDescriptionClauseContext ctx) => ctx.sameAsClause()?.dataReference();
 
     /// <summary>The REDEFINES clause's operand as WRITTEN — the whole <c>dataReference</c>, or null. ⛔ Never its
     /// text: <c>GetText()</c> glues <c>A OF G</c> into the one word <c>AOFG</c>, which resolved to an unrelated item
