@@ -160,6 +160,8 @@ commits are ancestors of main and MERGED decides; the rest stays for the branche
            finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which. carried() is
            asked even when an added file is absent from main: a carried commit's file reached main once, and main moved
            it since (the landing's stamp renames every DEVLOG/pending-<slug>.md).
+           A branch's added files and declared names are measured from EVERY merge base it shares with origin/main
+           (merge_bases), never from the one `origin/main...<branch>` picks by commit time.
   CHECK    every added file exists, but merging it would still change main: an unlanded fix to existing files, a
            train's re-resolved landing, a rename or a deliberate redesign all look alike. The C# names it declared that main lacks are listed as evidence: read them,
            and the branch's kb/Work notes, before removing.
@@ -500,6 +502,22 @@ def branch_graph(branches, repo=REPO) -> Ancestry:
     return Ancestry.read(repo, branches)
 
 
+def merge_bases(branch, graph: Ancestry, repo=REPO) -> list[str]:
+    """Every best common ancestor of origin/main and `branch` (`git merge-base --all`), the points its own change is
+    measured from. A branch that merged a commit main later took by another path (a train whose member then landed
+    itself) has two, neither containing the other, and `git diff origin/main...<branch>` picks ONE of them by commit
+    time: measured from the member, the member's added files are not the branch's; from the train's base, they are.
+    So a same-second history (a CI runner) and a slower one read the same branch differently. The caller unions over
+    all of them: a file or name added since any one of them is reported, so the reading can only keep a branch, never
+    delete one on a lucky choice. The graph names the on-main parents of the branch's commits; one such parent is the
+    one merge base and costs no git process."""
+    beyond = graph.beyond(graph.sha(branch) or branch)
+    edge = sorted({p for c in beyond for p in graph.parents(c) if p not in beyond})
+    if len(edge) <= 1:
+        return edge
+    return git('merge-base', '--all', 'origin/main', branch, cwd=repo).stdout.split()
+
+
 def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path | None = None):
     """(content class, added files absent from main, declared C# names main lacks, how a LANDED row's work reached main
     when its own merge would still change main: carried(), else ''). `graph` holds the branch (branch_graph)."""
@@ -510,17 +528,21 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
     # There is no `tools/` exclusion: the claude-skills submodule's gitlink is
     # never an ADDED path of a branch cut from main, and an exclusion would hide every added file of tools/ArchCensus, tools/impact and
     # tools/rr: a branch adding only those would read CHECK with no added file named, not UNLANDED.
-    absent = absent_from('origin/main', [
-        f for f in git('diff', '--name-only', '--diff-filter=A', 'origin/main...' + branch, cwd=repo).stdout.splitlines()
-        if f and coord.is_work(f)], repo)
+    # Measured from EVERY merge base (merge_bases), never `origin/main...<branch>`, which silently takes one of several.
+    bases = merge_bases(branch, graph, repo)
+    absent = absent_from('origin/main', sorted({
+        f for base in bases
+        for f in git('diff', '--name-only', '--diff-filter=A', base, branch, cwd=repo).stdout.splitlines()
+        if f and coord.is_work(f)}), repo)
     # The names the branch's NET change declares (merge base to tip), never each commit's: a name one WIP commit added
     # and a later commit deleted is not lost (908-1's RunsOfEqual, added in fb4c17001, gone at its head).
     declared = set()
-    for line in git('diff', '-U0', 'origin/main...' + branch, '--', '*.cs', cwd=repo).stdout.split('\n'):
-        for rx in (DECL, METH, TEST):
-            m = rx.match(line)
-            if m and len(m.group(1)) > 3:
-                declared.add(m.group(1))
+    for base in bases:
+        for line in git('diff', '-U0', base, branch, '--', '*.cs', cwd=repo).stdout.split('\n'):
+            for rx in (DECL, METH, TEST):
+                m = rx.match(line)
+                if m and len(m.group(1)) > 3:
+                    declared.add(m.group(1))
     lost = sorted(n for n in declared if n not in names)
     if absent:
         # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing,
@@ -2187,9 +2209,14 @@ def self_test() -> int:
             scratch.git('add', mfile, f'DEVLOG/pending-{mentry}.md')
             scratch.git('commit', '-q', '-m', member)
         # the train's own first parent is a commit main also holds (the train's base), so neither parent of its merge
-        # contains the other and the merge base is not the member
+        # contains the other and the merge base is not the member. Origin/main and each train then have TWO merge bases,
+        # tm-base and the member; tm-base is dated an hour BEFORE the members, so `git diff origin/main...<train>` takes
+        # the member (the newer), as it did on a CI runner whose fixture commits all fell in one second, and the train's
+        # added files read from that base alone would be only src/TB.cs, which main has (merge_bases)
         scratch.git('switch', '-q', '-c', 'tm-base', 'main')
-        commit('src/TB.cs', 'class TrainBaseX {}\n', "the train's base")
+        scratch.write({'src/TB.cs': 'class TrainBaseX {}\n'})
+        scratch.git('add', 'src/TB.cs')
+        scratch.git('commit', '-q', '-m', "the train's base", when=int(time.time()) - 3600)
         for train, member in (('train-clean', 'tm-member'), ('train-hand-edit', 'tm-edit'), ('train-hand-add', 'tm-add')):
             scratch.git('switch', '-q', '-c', train, 'tm-base')
             scratch.git('merge', '-q', '--no-ff', '--no-commit', member)
