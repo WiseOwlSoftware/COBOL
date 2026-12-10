@@ -2,72 +2,100 @@
  "rule-id": "1985-SR-VI.6.3.3-1",
  "rule-digest": "3f00f408ad7e",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-06",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-002",
   "sources": {
-   "reader": "e55e548b5e6aaa24b9a4a5773803694bc83db1502affa278584bb6f57c7c1c5e",
-   "refuter": "e676cfa069cef4f3ef933361d6ff3df214542537a99dec66381b31dc5d3347f8"
+   "reader": "7238ab76ad94d40f2a34a7a5bb4dc8e216e5fcaa6d302213983a8744ebbce316",
+   "refuter": "dec0a56238ff51c90e4d2f2cc36eb6e5a3c103e4c7220c204a5af2e7a5dcd9b8"
   },
   "imported": {
-   "reader": "5ff62fb356db0b7a615e504424c8e3b58e44e9aa58338bfffbe768543dca3b48",
-   "refuter": "c196bb3f53740f4516f6409ae9bacf2d4bca141e418be1c7c0fd6cb658781399"
+   "reader": "3640c4e6a2d1fae3da461745b39139133ed406c14a5c47ec3b02c7f9429251bd",
+   "refuter": "d4055b863026d7515789fa687a02f0a4fb5f39fcc36778b8fe5066792803fd37"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.6.3.3-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, in a paren-free consecutive sequence of simple or negated simple relation conditions joined by AND/OR, the compiler must accept any relation after the first written with its subject omitted ([NOT] relational-operator object, every 1985 operator including >=, <= and the IS ... THAN OR EQUAL TO spellings), evaluate it as if the last preceding stated subject were inserted (NOT before GREATER/>/LESS/</EQUAL/= is part of the operator, otherwise the logical operator), and refuse an omitted subject that has no preceding stated subject: in the first position, after a complete non-relation simple condition (class, sign, condition-name) or across a parenthesis.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#negatedAbbreviatedRelation; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#logicalNotBeforeRelationalOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ReportAbbreviatedRelationWithoutSubject",
+  "requirement": "At 85, in a consecutive sequence of simple or negated simple relation conditions joined by AND/OR with no parentheses inside the sequence, any relation except the first may omit its subject (keeping a relational operator, any 1985 operator incl. >= <= and the IS/NOT word forms) and is evaluated as if the last preceding stated subject were inserted; an abbreviation with no subject to insert (first position, after a parenthesis, after a non-relation simple condition) is not valid.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#negatedAbbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#logicalNotBeforeRelationalOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindNegatedAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#ReportAbbreviatedRelationWithoutSubject",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation",
-    "switches": "Edition.Has(2002): at 85 a NOT before a relational operator that is not GREATER/>/LESS/</EQUAL/= is always the logical NOT over the abbreviated relation (§1985:VI.6.3.3 GRL2.2); from 2002 the IS-led form reads NOT as part of the operator",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindNegatedAbbreviatedRelation",
+    "switches": "Edition.Has(2002) && IsLedSimpleOperator: from 2002 NOT IS > is read as part of the operator; at 85 every NOT before a non-GREATER/>/LESS/</EQUAL/= word is the logical NOT (BoundNot over the abbreviated relation)",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNegatedAbbreviatedRelation",
-    "switches": "ConstructRegistry abbreviated-not-logical-removed-2002 / abbreviated-not-is-simple-operator-removed-2014: available at 85, refused (COBOL0902) at 2023",
+    "switches": "constructs abbreviated-not-logical-removed-2002 / abbreviated-not-is-simple-operator-removed-2014: the logical-NOT shapes are accepted at 85, COBOL0902 from 2002",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Frontend/Expressions/RelationalOperatorGate.cs#Check",
-    "switches": "<> requires COBOL-2014: refused (COBOL0900) at 85 in an abbreviated relation",
+    "switches": "<> operator refused below 2014 (not-equal-operator-2014)",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitXorOperator",
+    "switches": "XOR/EXCLUSIVE-OR connective refused below 2023",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#ReportAbbreviatedRelationWithoutSubject",
+    "switches": "CiteRule picks the §1985:VI.6.3.3 citation in the COBOL2552 message only",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep -n 'Edition.Edition|DialectLevel|ConstructRegistry|DialectBehavior' ConditionBinder.cs (BindNegatedAbbreviatedRelation's Has(2002) is the only edition term on the abbreviation path; AbbrevCarry, BindAbbreviatedRelation and BindPrimary's reset have none); grep NegatedAbbreviat in VersionConformancePass.cs",
-  "behaviour-differs-by-edition": "yes: only the logical-NOT form (NOT >= c, NOT <= c, NOT IS ...) differs: legal at 85 with NOT as the logical operator, removed from 2002 (COBOL0902 at 2023); the plain subject-omitted form binds and evaluates identically at 85 and 2023",
-  "witnesses-cover": "part: the witnesses exercise an omitted subject without a preceding subject and AND/OR tails; the NOT interpretation examples of the clause, an arithmetic-expression or index-name subject, the IS ... THAN OR EQUAL TO spellings, the fresh scope inside parentheses and the termination at a class/sign/condition-name condition are not exercised by them",
+  "edition-search": "grep Abbreviat with Edition/Has/Construct across Compiler and Frontend; read VersionConformancePass VisitComparisonOperator/VisitNegatedAbbreviatedRelation and RelationalOperatorGate",
+  "behaviour-differs-by-edition": "yes: at 85 a NOT before an abbreviated relation whose next word is not GREATER/>/LESS/</EQUAL/= (e.g. NOT >=, NOT IS GREATER) is the logical NOT and is accepted; from 2002 it is COBOL0902 (2002 keeps NOT IS-led simple operator as part of the operator). The subject-omission path itself is the same code at every edition.",
+  "witnesses-cover": "part: the witness covers =, <, > symbol forms with AND/OR, NOT, termination by a stated relation; not the IS/word operator forms, >=/<=, nonnumeric/figurative/ALL/signed/edited/group operands, arithmetic-expression subject, or the refusal half (first-position, parenthesis, non-relation predecessor).",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-06/c6a.cob",
-    "printed": "85: TFTTFFTTFTFFTT (fourteen conditions: the clause's five table examples, A + 1 > 5 AND < 7, IX > 1 AND < 5, = ZERO and IS NOT GREATER THAN tails, A = 9 OR (B = 3 AND < 4), A > 3 AND NOT >= 4 OR 6, NOT A = 6 AND < 4, >= with IS LESS THAN OR EQUAL TO, AND/OR precedence); 2023: COBOL0902 on the NOT >= line",
-    "expected": "T F T T F F T T F T F F T T, each derived by the clause's expansion rule with A=5, B=3, IX=3"
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1a.cob",
+    "printed": "T1..T19 all print T (run sr1a-002): word forms IS GREATER THAN / IS NOT LESS THAN / LESS, >= <=, NOT as operator part and as logical NOT (NOT >= C, NOT IS GREATER C), termination by stated C = 1 then > B uses subject C, SPACE, ALL \"ABC\", ZERO, signed scaled -1.5, edited item, group item, arithmetic-expression subject A + 1",
+    "expected": "each expansion per §1985:VI.6.3.3 (last stated subject inserted; NOT per GRL2.1/GRL2.2)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-06/c6b.cob",
-    "printed": "COBOL0001 on IF > 5, IF A > 1 AND (< 7), IF NOT < 7, IF A = 1 OR NOT (< 7)",
-    "expected": "refused: first relation abbreviated / abbreviation inside a parenthesis"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1r1.cob",
+    "printed": "IF < C: COBOL0001 unexpected '<'",
+    "expected": "refused: the first relation may not be abbreviated"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-06/c6b1.cob",
-    "printed": "c6b1-c6b4: COBOL2552 '< 7' omits the subject ... for A > 1 AND B NUMERIC AND < 7, (A > 1) AND < 7, A5 OR < 7, A IS POSITIVE AND < 7",
-    "expected": "refused: insertion terminates at a complete simple condition (§1985:VI.6.3.3 SR2's closing sentence) and at a parenthesis"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1r2.cob",
+    "printed": "IF (A > B) AND < C: COBOL2552",
+    "expected": "refused: parentheses within the sequence"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1r3.cob",
+    "printed": "IF A NUMERIC AND < C: COBOL2552",
+    "expected": "refused: not a sequence of relation conditions"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1r6.cob",
+    "printed": "IF A > B AND (< C): COBOL0001",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1r5.cob",
+    "printed": "IF (A > B AND < C): OK",
+    "expected": "accepted: parentheses enclose, not within, the sequence"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-06/c6b5.cob",
-    "printed": "COBOL0900: the relational operator <> requires COBOL-2014 (targeting COBOL-85)",
-    "expected": "refused: <> is no 1985 relational operator"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1r4.cob",
+    "printed": "IF A = B XOR < C at 85: COBOL0900 XOR requires COBOL-2023",
+    "expected": "refused: 1985 connectives are AND/OR"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-06/c6c.cob",
-    "printed": "warning COBOL3146 (both operands literals) and LIT-SUBJECT T for IF 5 = A OR = 6; the unabbreviated IF 5 = 6 (c6d.cob) gets the same warning",
-    "expected": "expanded (5 = A) OR (5 = 6) = T; the literal-only relation is the relation condition's own rule (§1985:VI.6.3.1.1), not this one"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/sr1e.cob",
+    "printed": "A > B AND NOT >= C: 85 runs (T6 T in sr1a); 2002 and 2023 COBOL0902",
+    "expected": "85: logical NOT per GRL2.2, accepted"
    }
   ],
   "citations": [
@@ -77,26 +105,18 @@
    },
    {
     "cite": "§1985:VI.6.3.3",
-    "check": "OK  §1985:VI.6.3.3  (║6.3.3 Abbreviated Combined Relation Conditions║)  the text is in the clause"
+    "check": "OK  §1985:VI.6.3.3  (║6.3.3 Abbreviated Combined Relation Conditions║)  the text is in the clause; it lies in p3"
    },
    {
-    "cite": "§1985:VI.6.3.3 SR2",
-    "check": "OK  §1985:VI.6.3.3 SR2  (║6.3.3 Abbreviated Combined Relation Conditions║)  the text is in SR2"
-   },
-   {
-    "cite": "§1985:VI.6.3.3 GRL2.1",
-    "check": "OK  §1985:VI.6.3.3 GRL2.1  (║6.3.3 Abbreviated Combined Relation Conditions║)  the text is in GRL2.1"
-   },
-   {
-    "cite": "§1985:VI.6.3.3 GRL2.2",
-    "check": "OK  §1985:VI.6.3.3 GRL2.2  (║6.3.3 Abbreviated Combined Relation Conditions║)  the text is in GRL2.2"
+    "cite": "§1985:VI.6.3.3",
+    "check": "OK  §1985:VI.6.3.3  (║6.3.3 Abbreviated Combined Relation Conditions║)  the text is in the clause; it lies in GRL2.1"
    }
   ],
-  "notes": "The grammar admits an abbreviated relation only as a succeeding condition after a connective, and AbbrevCarry threads the last stated subject and operator in source order, reset by every complete non-relation simple condition and by a parenthesized group (which gets a fresh carry). All fourteen evaluations match the 1985 expansion, including the five examples printed in the clause. Outside this rule: a literal-only relation (5 = 6) draws only a warning at 85 although §1985:VI.6.3.1.1 says the relation condition must contain a variable; it is the same for an unabbreviated relation.",
+  "notes": "The superset grammar parses the subject-omitted relation as succeedingCondition/abbreviatedRelation at every edition, and AbbreviatedConditionBinder inserts the carried subject in source order; the 85-only edition arm is the logical NOT before a non-GREATER/LESS/EQUAL word, which 85 accepts and binds as BoundNot. Every probe at --std 85 printed the expanded result and every refusal form was diagnosed.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same evaluations; the NOT >= form is refused (COBOL0902)",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -106,7 +126,7 @@
   "rule-id": "1985-SR-VI.6.3.3-1",
   "refutation": "UPHELD",
   "classes": "b,c,d,f",
-  "evidence": "Read §1985:VI.6.3.3 whole. Run E:/COBOL-coord/scratch/sample-shared/out/refute-1985-06/r5a.cob at --std 85, A=5 B=3 C=7: A > 1 AND B < 4 AND > 2 =T and AND > 3 =F (subject is the LAST stated, B); A > 9 OR B = 1 OR = 3 =T; S > \"A\" AND < \"Z\" =T; ZERO < A AND < B =T (figurative subject); A + B > C AND < C + 2 =T (arithmetic subject and object); abbreviation inside EVALUATE WHEN and PERFORM UNTIL (A ends 9); A NOT = 1 AND NOT < 2 =T (NOT before < is operator). r5b.cob: an inserted subject whose comparison is illegal (N PIC 9V9 > 1 AND < \"X\") draws COBOL2532 exactly as the unabbreviated N > \"X\", so the insertion is checked against the comparison rules. Reading: A > (B + 1) AND < 7 is admitted (=T); I read 'no parentheses are used within such a consecutive sequence' as parentheses grouping conditions, not those inside an arithmetic expression. cite.py: OK  §1985:VI.6.3.3 SR1 ; OK  §1985:VI.6.3.3 SR2.",
+  "evidence": "Probes at --std 85 under refute-c0a4-002/runs: ab1-001 printed U1..U9 all as expected: A > B AND NOT CN (CN an 88) binds as NOT of the condition-name, A = B OR CN as the condition-name; A NOT EQUAL D OR D carries the NOT-operator; NOT A = D OR B gives (NOT(A=D)) OR (A=B); the spec's fifth example NOT (A NOT > C AND D AND NOT B) evaluates as expanded; A = D AND NOT B is the logical NOT over A = B; PERFORM UNTIL I > 3 OR = 2 stops at 2; arithmetic-expression object B + 2; last stated NOT < carried. ab2-001 A > B AND NOT GREATER THAN OR EQUAL TO C refused COBOL0001 (NOT before GREATER joins the operator per GRL2.1, giving no 1985 operator); ab6-001 the unabbreviated A NOT GREATER THAN OR EQUAL TO B and A NOT >= B refused likewise. ab5-001 A = B OR C NUMERIC OR = 5 refused COBOL2552 (insertion terminates at a complete non-relation simple condition). ab4-001 X = 'ABC' OR = N (S9V9) refused COBOL2532, so the expanded relation is held to the comparison rules. cite.py: OK §1985:VI.6.3.3 (GRL2.1 'If the word immediately following NOT is GREATER'); OK §1985:VI.6.3.3 (p3 'terminates once a complete simple condition is encountered'). Aside, not this rule: ab3-001 1 = A OR 2 expands to 1 = 2 and is accepted with warning COBOL7609 citing §1985:VI.6.3.1.1 (OK, p3 'must contain at least one reference to a variable'); that is the relation-condition rule's own handling, the same for an unabbreviated literal-only relation, and outside the table-1 constraint SR1 places on the insertion.",
   "edition-sites-missed": [],
   "corrected": ""
  }

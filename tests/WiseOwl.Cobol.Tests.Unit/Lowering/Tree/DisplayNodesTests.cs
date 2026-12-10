@@ -107,4 +107,37 @@ public sealed class DisplayNodesTests
         Assert.Contains("FunctionValueField.Max(", printed, StringComparison.Ordinal);
         Assert.Equal(2, recorded.Count(o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("global::System.Console.WriteLine(", StringComparison.Ordinal)));
     }
+
+    private const string CounterSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. DCOUNT.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT PRTF ASSIGN TO "DCOUNT.TXT"
+                       ORGANIZATION IS LINE SEQUENTIAL.
+               DATA DIVISION.
+               FILE SECTION.
+               FD PRTF LINAGE IS 10 LINES.
+               01 PR PIC X(20).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   OPEN OUTPUT PRTF.
+                   DISPLAY "LC=" LINAGE-COUNTER.
+                   CLOSE PRTF.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ The LINAGE-COUNTER register is "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1) read from the file connector: DISPLAY shows it as an unsigned
+    /// integer item of its implicit description's digits, its <c>long</c> widened to the <c>Int128</c> parameter (B2), in a Display statement node with no hole (kb/Work PB6895).</summary>
+    [Fact]
+    public void TheLinageCounter_IsShownAsAnUnsignedIntegerItem_InADisplayNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(CounterSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var display = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display);
+        Assert.True(display.Holes.IsDefaultOrEmpty);
+        Assert.Contains("global::System.Console.WriteLine(\"LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(global::WiseOwl.Cobol.Runtime.IO.CobolFile.LinageCounter(\"DCOUNT::PRTF\")), 2));",
+            CSharpPrinter.Print(module), StringComparison.Ordinal);
+    }
 }

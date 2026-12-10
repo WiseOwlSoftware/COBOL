@@ -33,7 +33,7 @@ internal enum RelationPairShape
 
 /// <summary>The ONE classifier of a relation's operand pair (<see cref="RelationPairShape"/>). Asked by the relation
 /// checkpoint's screens (<c>StatementValidation.CheckRelationalOperands</c>) and by the relation's construction
-/// (<c>ConditionBinder.CheckedRelational</c>), so what is screened and what is emitted cannot disagree about which
+/// (<c>RelationConditionBinder.CheckedRelational</c>), so what is screened and what is emitted cannot disagree about which
 /// comparison the pair is.</summary>
 internal static class RelationPair
 {
