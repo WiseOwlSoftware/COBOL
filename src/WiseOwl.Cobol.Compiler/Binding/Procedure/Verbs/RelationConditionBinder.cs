@@ -51,7 +51,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 ctx.Edition.Error(DiagnosticCatalog.OmittedConditionOperand,
                     $"omitted-argument condition '{fname} IS OMITTED': data-name-1 shall be a formal parameter "
                     + "defined in the source element in which this condition is specified (ISO §2023:8.8.4.8.3 SR1)");
-                return cond.Refused($"omitted-argument condition '{fname}'");
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"omitted-argument condition '{fname}'");
             }
             return new BoundOmittedCondition(formal, not);
         }
@@ -68,7 +68,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                     + "(ISO §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1) — and a sign condition's operand shall be \"any single "
                     + "numeric data item described with a usage other than a standard floating-point usage, or any "
                     + "form of arithmetic expression\" (ISO §2023:8.8.4.7.3 SR1)");
-                return cond.Refused($"sign condition over '{WrittenSource.Of(signAddr)}'");
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"sign condition over '{WrittenSource.Of(signAddr)}'");
             }
             var written = cond.BindSignConditionOn(cmp.POSITIVE() is not null ? 'P' : cmp.NEGATIVE() is not null ? 'N' : 'Z',
                 not, operands[0].valueOperand(), carry);
@@ -118,13 +118,13 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                     case AbbreviatedConditionBinder.BareObjectRole.NotACondition:
                         carry.Reset();
                         cond.ReportAddressIdentifierAsCondition(bareAddr);
-                        return cond.Refused($"condition '{WrittenSource.Of(bareAddr)}'");
+                        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{WrittenSource.Of(bareAddr)}'");
                 }
             }
             return cond.BindSoleOperandCondition(operands[0].valueOperand(), () => ComparisonOperand(operands[0]), carry);
         }
 
-        return cond.Refused($"condition '{WrittenSource.Of(cmp)}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{WrittenSource.Of(cmp)}'");
     }
 
     /// <summary>A relation CONDITION as the program wrote it — IF, PERFORM UNTIL, SEARCH WHEN, a boolean relation, an
@@ -163,7 +163,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
                 + $"groups '{lp.Item.CobolName}' and '{rp.Item.CobolName}' reaches {unbuilt}, which this "
                 + "implementation cannot yet compare element by element (ISO §2023:8.8.4.2.12)");
-            return cond.Refused($"strongly-typed group comparison over {unbuilt}");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);
     }
@@ -260,7 +260,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // computed wrapper would lose.
                 : SoleOperand.NumericLiteralOrZero(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
                 : CompoundOperand(expr);
-        return BoundOperandError.Refused(ctx.Edition, role);
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
     }
 
     /// <summary>⛔ A COMPOUND RELATION OR EVALUATE OPERAND IS AN ARITHMETIC EXPRESSION, NEVER THE ITEM OR LITERAL IT
@@ -280,7 +280,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     internal BoundOperand CompoundOperand(Core.ArithmeticExpressionContext expr) =>
         host.Expr.BindExpr(expr) switch
         {
-            BoundExprError err => BoundOperandError.Carry(err.Feature, err.IsUnbuilt),
+            BoundExprError err => BoundFailure.Carry<BoundOperandError>(err.Feature, err.IsUnbuilt),
             var e => new BoundComputedOperand(e) { ExpressionAsWritten = true },
         };
 }

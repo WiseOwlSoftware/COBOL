@@ -50,7 +50,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     private ClassConditionBinder? _class;
     /// <summary>The class condition, its operand screen and a user-defined class-name (ISO §2023:8.8.4.3).</summary>
-    internal ClassConditionBinder Class => _class ??= new ClassConditionBinder(ctx, this);
+    internal ClassConditionBinder Class => _class ??= new ClassConditionBinder(ctx);
 
     private RelationConditionBinder? _relation;
     /// <summary>The relation condition and THE one BoundRelational checkpoint (ISO §2023:8.8.4.2).</summary>
@@ -83,7 +83,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         Core.AbbreviatedRelationContext ar => Abbreviated.BindAbbreviatedRelation(ar, carry),
         Core.NegatedAbbreviatedRelationContext nar => Abbreviated.BindNegatedAbbreviatedRelation(nar, carry),
         Core.PrimaryConditionContext p => BindPrimary(p, carry),
-        _ => Refused("unsupported condition form"),
+        _ => BoundFailure.Refused<BoundConditionError>(ctx.Edition, "unsupported condition form"),
     };
 
     /// <summary>Bind a left-to-right logical sequence (an OR / XOR / AND chain, leading or succeeding), threading
@@ -132,7 +132,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // EVALUATE decides its own TRUE/FALSE pairs by Table 15 and never binds one as a condition
         // (WhenPhraseBinder.BindWhenItem), so a word that reaches here is in an IF, a PERFORM UNTIL, a SEARCH WHEN or
         // an operand of NOT / AND / OR / XOR, where the standard has no meaning for it (kb/Work PB1668).
-        return Refused($"condition '{ReportTruthWordAsCondition(p.booleanLiteral())}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{ReportTruthWordAsCondition(p.booleanLiteral())}'");
     }
 
     /// <summary>The ONE report of a truth word written where a condition is (COBOL2318): BindPrimary's refusal, and
@@ -157,7 +157,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // ISO §2023:8.8.4.7.3 SR1 closes the operand to "any single numeric data item described with a usage other
         // than a standard floating-point usage, or any form of arithmetic expression" — named here so a
         // non-numeric operand is sent to the rule it broke, not to §2023:8.8.1.1 alone (kb/Work PB171).
-        if (operand is null) return Refused("sign condition with no operand");
+        if (operand is null) return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "sign condition with no operand");
         return new BoundSignCondition(
             host.Expr.BindOperandExpr(operand,
                 ctx.Edition.Edition.Cite(
@@ -272,7 +272,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return Unresolved(host.Expr.ResolveSending(undefined), $"condition '{text}'");
         }
         ReportNotACondition(text, what ?? "a literal, a figurative constant, a function reference or an arithmetic expression");
-        return Refused($"condition '{text}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
     }
 
     /// <summary>⛔ THE ONE WORDING OF "THIS OPERAND IS WRITTEN WHERE A CONDITION IS REQUIRED" (COBOL2318). Every
@@ -286,33 +286,12 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 "a relation, boolean, class, condition-name, switch-status, sign or omitted-argument condition, or a combination of them "
                 + "(ISO §2023:8.8.4.2.1; §2023:8.8.4.1)"));
 
-    /// <summary>⛔ THE ONE CONSTRUCTION SITE OF <see cref="BoundConditionError"/> (kb/Work PB982). An error node in a
-    /// condition position is lowered by the emitter to a run-time <c>NotImplemented</c> throw, so a refusal that
-    /// forgot its diagnostic compiled clean and aborted the run unit — the silent-compile / loud-run channel PB982
-    /// found open at <see cref="BindSoleOperandCondition"/>. Every refusal now comes through here, and when the
-    /// compilation has recorded NO failing diagnostic yet this reports COBOL2319: an internal-error diagnostic
-    /// naming the refused form, so no condition error node can ever reach a successful compile. The invariant is
-    /// exactly "a program that compiles contains no condition error node", which is why the test is the sink's
-    /// <see cref="EditionContext.HasErrors"/> rather than a per-site flag. <c>ConditionErrorConstructionDriftTests</c>
-    /// holds every other <c>Refused(</c> out of the compiler.</summary>
-    internal BoundConditionError Refused(string feature)
-    {
-        ctx.Edition.NoteRefusal(DiagnosticCatalog.UnreportedConditionRefusal, $"the condition form {feature}");
-        return ConditionErrorNode(feature);
-    }
-
     /// <summary>The condition node for a reference the resolver built no place for, chosen FROM its closed answer
     /// (kb/Work PB1030): a DEFERRED shape is already on the unbuilt ledger and is announced by the statement funnel
-    /// (COBOL1756) — it is not a refusal of the source; a REPORTED one is <see cref="Refused"/>.</summary>
+    /// (COBOL1756) — it is not a refusal of the source; the node carries its unbuilt mark (kb/Work PB6310); a REPORTED one
+    /// is <c>BoundFailure.Refused&lt;BoundConditionError&gt;</c>.</summary>
     internal BoundConditionError Unresolved(RefResolution answer, string feature) =>
-        answer.Outcome == RefOutcome.Deferred ? ConditionErrorNode(answer.Feature) : Refused(feature);
-
-    /// <summary>The ONE construction of <see cref="BoundConditionError"/> — reached only from <see cref="Refused"/>
-    /// and <see cref="Unresolved"/> (<c>ConditionErrorConstructionDriftTests</c>).</summary>
-    private static BoundConditionError ConditionErrorNode(string feature)
-    {
-        return new BoundConditionError(feature);
-    }
+        answer.Outcome == RefOutcome.Deferred ? BoundFailure.Carry<BoundConditionError>(answer.Feature, unbuilt: true) : BoundFailure.Refused<BoundConditionError>(ctx.Edition, feature);
 
     /// <summary>⛔ THE ONE ANALYSIS OF A BARE OPERAND — which of the three shapes it is, resolved ONCE
     /// (kb/Work PB400). A caller that must first CLASSIFY the operand and only then BIND it — EVALUATE's
@@ -358,7 +337,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (inner is { } mqx && SoleOperand.DataRef(mqx) is { } mqr && ctx.Refs.Probe(mqr) is null
             && !NamesHidingDataItem(mqr) && HidingClassPhrase(mqr) is null && ReportMisqualifiedCondition(mqr))
             return BareOperandAnalysis.OfCondition(BareOperandForm.ConditionName,
-                Refused($"condition-name '{WrittenSource.Of(mqr)}'"));
+                BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition-name '{WrittenSource.Of(mqr)}'"));
         // A class-name-1 / alphabet-name-1 (§2023:8.8.4.4.2) written bare — a word, never qualified, subscripted or
         // reference-modified (neither name is a data-name, so neither takes a qualifier or a subscript). §2023:8.3.2.2
         // makes the name classes disjoint ("a given user-defined word may be used as only one type of user-defined

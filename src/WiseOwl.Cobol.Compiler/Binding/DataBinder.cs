@@ -4136,8 +4136,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
             for (int i = 0; i < tokens.Count; i++)
             {
-                if (!SubscriptBinder.IsNameToken(tokens[i])) continue;
-                var written = WrittenQualifiedName.Of(tokens, i, SubscriptBinder.IsNameToken, out int last);
+                if (!WrittenListReader.IsNameToken(tokens[i])) continue;
+                var written = WrittenQualifiedName.Of(tokens, i, WrittenListReader.IsNameToken, out int last);
                 if (Symbols.IdentifyDataName(written, report: false).Single is { } item) yield return item;
                 else if (Symbols.IdentifyIndexName(written, report: false) is { Single: { } index })
                     yield return index.Table;

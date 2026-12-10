@@ -212,7 +212,7 @@ import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocke
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
 # held by scripts/script_layering.py):
-from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
+from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report, unfinished  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
                       branch_replays, classify_inflight, collision, declared_sets, git_branch_classifier,
                       hold, inflight_file_sets, inflight_units, landing_view, lands_through, local_branches,
@@ -346,12 +346,6 @@ class PlanState:
 
     def rows(self, ids: list[str]) -> int:
         return sum(len(self.notes[i].rows) for i in ids if i in self.notes)
-
-
-def unfinished(r: Report) -> bool:
-    """A report whose work stopped short: SPLIT or NOT STARTED, or a GATE-PENDING one whose gate is running or ended
-    other than GREEN."""
-    return r.status in FINISH_STATUSES or r.gate_state in ("RUNNING", "ENDED")
 
 
 def plan_held(s: PlanState) -> None:
@@ -981,6 +975,7 @@ def plan_budget(s: PlanState) -> dict[str, Any]:
     links = s.rules["wave"]["links_per_chain"]
     chosen: list[Group] = []
     skipped: list[Group] = []
+    skipped_why: dict[str, str] = {}
     spent = 0.0
     for g in s.groups:
         if g.link >= links:
@@ -997,13 +992,16 @@ def plan_budget(s: PlanState) -> dict[str, Any]:
             continue
         if s.max_groups is not None and len(chosen) >= s.max_groups:
             skipped.append(g)
+            skipped_why[g.letter] = "the group cap"
             continue
         if g.after and g.after not in {c.letter for c in chosen}:
             skipped.append(g)
+            skipped_why[g.letter] = "its predecessor group is not run"
             continue
         need = g.cost + landing_cost(s.rules)
         if spent + need > s.budget_points + 1e-9:
             skipped.append(g)
+            skipped_why[g.letter] = "the budget"
             continue
         chosen.append(g)
         spent += need
@@ -1015,7 +1013,7 @@ def plan_budget(s: PlanState) -> dict[str, Any]:
                 s.waiting[i] = overflow_wait(g, s, "this wave does not run that group either (the group cap, "
                                                          "the budget or its link cap): the next wave plans the family "
                                                          "again")
-    return {"groups": chosen, "skipped": skipped, "awaiting_landing": s.awaiting, "points": spent,
+    return {"groups": chosen, "skipped": skipped, "skipped_why": skipped_why, "awaiting_landing": s.awaiting, "points": spent,
             "unlanded_without_note": sorted(b for b, ids in s.unlanded.items()
                                             if not ids and b not in {s.rep_by_path[p].branch for p in s.finisher_by_rep}),
             "waiting": s.waiting, "collided": s.collided,
@@ -1106,6 +1104,15 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     return plan_budget(s)
 
 
+def plan_record(p: dict[str, Any], waiting: Mapping[str, str]) -> dict[str, Any]:
+    """The plan as data (`--json-out`): flow_numbers.py reads it, so no reader parses the printed text."""
+    return {"planned": [{"letter": g.letter, "notes": list(g.notes)} for g in p["groups"]],
+            "skipped": [{"letter": g.letter, "notes": list(g.notes), "reason": p["skipped_why"][g.letter]}
+                        for g in p["skipped"]],
+            "awaiting_landing": {b: list(ids) for b, ids in p["awaiting_landing"].items()},
+            "waiting": dict(waiting)}
+
+
 def finished_main(path: pathlib.Path) -> int:
     """`--finished REPORT`: the one finished-report predicate (Report.finished) as an exit code, for the rolling wave,
     which has no Python of its own: 0 finished, 1 not (a SPLIT, BLOCKED or NOT STARTED report, a header with no status
@@ -1170,6 +1177,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
                     "(review findings, and unlanded unfinished branches no DONE branch carries); never a cluster or a "
                     "note no report started (kb/Work PB3150)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--json-out", metavar="PATH", help="also write the plan as data to PATH: the planned groups, the "
+                    "skipped groups with their reason, the notes awaiting landing and every waiting note with its reason")
     ap.add_argument("--allow-stale", action="store_true", help="plan from a checkout BEHIND the commit the loop adopted "
                     "(adopt_main.py); without it the planner refuses and names both shas (kb/Work PB2699)")
     ap.add_argument("--release", metavar="SEL", help="drop the dispatch-ledger entries of an ABORTED dispatch and exit: "
@@ -1365,6 +1374,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
 
     gjson = group_json(peek_code)   # PEEKED: a plan reserves its codes only once its specs check GREEN
 
+    if a.json_out:
+        coord.write_json(pathlib.Path(a.json_out), plan_record(p, waiting))
     print(f"=== WAVE {wave} PLAN{campaign}: {len(p['groups'])} groups, {p['points']:.2f} of "
           f"{budget_points:.2f} weekly points{' (DRY RUN: nothing reserved or written)' if a.dry_run else ''} ===")
     if group_size:

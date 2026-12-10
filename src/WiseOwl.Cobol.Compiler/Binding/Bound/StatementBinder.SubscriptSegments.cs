@@ -61,7 +61,7 @@ public sealed partial class StatementBinder
     /// detail for <c>EL(A + 5)</c> with <c>A PIC 9(21)</c> holding 10^20: the narrowing to <c>long</c> now happens only
     /// at the subscript read (<c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c>, which carries the exact value to the diagnostic). The item takes
     /// the <c>Int128</c> wide tier (<c>PicInfo.IsWide</c>, &gt;18 digits), which the position
-    /// read accepts (<see cref="SubscriptBinder.NumericPositionCarriers"/>). The temp is synthetic and never enters
+    /// read accepts (a carrier <c>PositionBinder.HasDirectRead</c> admits). The temp is synthetic and never enters
     /// <c>DataBinder.ConformanceForest</c>, so the edition digit-capacity gates do not apply to it.</para></summary>
     private static readonly PicInfo SegmentTempPic =
         new(PicCategory.Numeric, Usage.Display, Length: 38, Digits: 38, Scale: 0, Signed: true);
