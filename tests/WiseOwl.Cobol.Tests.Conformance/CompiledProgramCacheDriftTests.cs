@@ -468,6 +468,41 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         }
     }
 
+    /// <summary>⛔ NO BUILD RECORDS ITS CHECKOUT PATH (kb/Work PB6986; <c>Directory.Build.props</c>' PathMap, DESIGN-test-build-ci.md
+    /// §3.12): every assembly of the compiler's closure and the runtime every program is compiled against names its PDB, and its PDB
+    /// names its documents, under <c>/_/</c>, never under this checkout's directory. A path there makes the deterministic MVID a
+    /// function of the directory: the runtime's MVID then differs per worktree, every emitted program records it, and one
+    /// program compiled in two worktrees is two byte strings, so the program differential carries no suite program
+    /// across worktrees (§3.14.13).</summary>
+    [Fact]
+    public void NoBuild_RecordsItsCheckoutPath()
+    {
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(TestRepo.Root)).Replace('\\', '/');
+        bool UnderRoot(string path) => path.Replace('\\', '/').StartsWith(root + "/", StringComparison.OrdinalIgnoreCase);
+        string[] built = [.. CompiledProgramCache.ToolFiles().Where(UnderRoot)];
+        Assert.Contains(AssemblyPackager.RuntimePath, built);
+        var recorded = new List<string>();
+        foreach (string assembly in built)
+        {
+            using var pe = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(assembly));
+            foreach (var entry in pe.ReadDebugDirectory())
+            {
+                if (entry.Type != System.Reflection.PortableExecutable.DebugDirectoryEntryType.CodeView) continue;
+                string pdb = pe.ReadCodeViewDebugDirectoryData(entry).Path;
+                if (UnderRoot(pdb)) recorded.Add($"{assembly}: its PDB path {pdb}");
+            }
+
+            string beside = Path.ChangeExtension(assembly, ".pdb");
+            if (!File.Exists(beside)) continue;
+            using var provider = System.Reflection.Metadata.MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(beside));
+            var reader = provider.GetMetadataReader();
+            recorded.AddRange(reader.Documents.Select(d => reader.GetString(reader.GetDocument(d).Name))
+                .Where(UnderRoot).Take(1).Select(d => $"{beside}: a document {d}"));
+        }
+
+        Assert.True(recorded.Count == 0, "built bits name the checkout's directory, so they differ per worktree:\n" + string.Join('\n', recorded));
+    }
+
     /// <summary>The output DIRECTORY is the one option not keyed (only the output FILE NAME is): compile the same
     /// programs cold into two directories and every output byte, the diagnostics and the warnings must agree. The
     /// sample is the first twelve conformance-suite tests that report a source position at run time
