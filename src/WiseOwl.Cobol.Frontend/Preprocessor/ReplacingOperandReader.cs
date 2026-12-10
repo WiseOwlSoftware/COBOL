@@ -281,7 +281,9 @@ internal static class ReplacingOperandReader
                 return;
             }
             c.Advance(by);
-            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, placed: true) is not { } to) return;
+            // Only a whole replacement places its operand as text; partial-word-2 replaces characters INSIDE the matched
+            // text-word (§2023:7.2.3.4 GR9f, §2023:7.2.4.4 GR8f), so the separators beside its delimiters are not its own.
+            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, placed: kind == ReplaceKind.Whole) is not { } to) return;
             ScreenOperandPair(screen, from, to, kind);
             into.Add(new Replacement(from.MatchWords, to.Written, to.IsPseudoText, kind,
                 kind == ReplaceKind.Whole ? ForbiddenIn(to.Text, screen.Rules.Result, screen.Edition) : null,
@@ -319,8 +321,9 @@ internal static class ReplacingOperandReader
     }
 
     /// <summary>The content of a <c>==pseudo-text==</c> between its delimiters at <paramref name="from"/> and
-    /// <paramref name="to"/>. Pseudo-text-1 is compared with separator runs ignored (§2023:7.2.3.4 GR9c.1), so the
-    /// separators beside its delimiters go. Pseudo-text-2 is PLACED, and its separator space is part of what it places
+    /// <paramref name="to"/>. Pseudo-text-1 is compared with separator runs ignored (§2023:7.2.3.4 GR9c.1), and partial-word-1
+    /// and partial-word-2 are characters of one text-word (§2023:7.2.3.4 GR9f), so the separators beside their delimiters
+    /// go. Pseudo-text-2 is PLACED, and its separator space is part of what it places
     /// (§1985:XII.2.3 SR4 "zero, one, or more text words" between the delimiters; §1985:XII.2.4 GR10, spaces being
     /// introduced "only between text words where there already exists a space"): the separators beside each of its
     /// delimiters place as one space, so <c>== ==</c> places a space and <c>====</c> nothing (kb/Work PB6963).</summary>
