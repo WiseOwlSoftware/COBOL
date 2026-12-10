@@ -67,8 +67,8 @@ cost the orchestrator a hand-written groups.json; this computes it.
    its chain, and a wave dispatches only the first `wave.links_per_chain` links of each dependency chain (the owner's
    one): the later links wait for the next wave, which plans them from the branch the earlier link leaves (kb/Work
    PB3638).
-5. MODEL per group from model_rules.json (Opus for design-heavy files and areas, an open design question, or a note
-   that already failed twice; Sonnet otherwise; never Fable).
+5. MODEL per group from model_rules.json (Opus for design-heavy files and areas or an open design question; Sonnet
+   otherwise; raised to the `retry_model` a note's examination names; never Fable).
 6. COST per group from model_rules.json; groups are taken in rank order while they fit (a group that does not fit is
    skipped and a smaller later one may still fit; a successor only with its predecessor), plus each group's landing (kb/Work PB3023).
 7. Codes (three per group) come from alloc.py, reserved only after the specs rendered on the PEEKED codes check GREEN
@@ -78,6 +78,11 @@ cost the orchestrator a hand-written groups.json; this computes it.
    leads (units/enqueue.md step 5; kb/Work PB3023 retired the train's lead-id blocks).
 8. A note whose `frontier_model:` field names a frontier model (model_rules.json `routing.frontier`) is never planned:
    it is listed as waiting (MANDATORY-PRACTICES P1). The field decides, never the body's prose.
+   A note whose failed attempts (a report naming it, lead or rider, that ended without landing its remaining work)
+   reach `wave.examine_after_failed_attempts` is planned in no arm until a written diagnosis answers them: a line
+   `examined_attempts: N` (N at least its failed attempts) in the note or an addendum, optionally with
+   `retry_model:`. It is listed as waiting with the `examine:` reason, and the plan prints an EXAMINE line naming every
+   such note for the attended session.
 
 9. --drain (the owner's drain: "do not schedule new work items but continue all necessary work to get in-process work
    to main", 2026-10-13; kb/Work PB3150) plans only the finishers of STARTED work: every review-FINDINGS finisher, a
@@ -207,7 +212,7 @@ import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocke
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
 # held by scripts/script_layering.py):
-from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
+from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report, unfinished  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
                       branch_replays, classify_inflight, collision, declared_sets, git_branch_classifier,
                       hold, inflight_file_sets, inflight_units, landing_view, lands_through, local_branches,
@@ -215,7 +220,7 @@ from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carri
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, cluster_claim,  # noqa: E402
                       declare_fix_lane, declared_by_note, fold_unsited, harm_weights, lift_tiers, load_fix_clusters, load_notes, notes_cap, pack_by_cost,
                       predicted_turns, run_fix_clusters, turn_budget, without_held)
-from groups import (FINISH_FIRST, Group, as_group_json, branch_resume, choose_model, finisher_pred,  # noqa: E402
+from groups import (FINISH_FIRST, Group, as_group_json, branch_resume, choose_model, failed_attempts, finisher_pred,  # noqa: E402
                     group_cost, group_of_cluster, group_requirements, half_clause, join_preds, landing_cost, letters,
                     replay_clause, unpartitioned)
 from dispatch_ledger import (COLLISION_WAIT, held_by_dispatch, partition_record, partition_summary,  # noqa: E402
@@ -295,7 +300,7 @@ class PlanState:
     def __post_init__(self) -> None:
         # AN ABANDONED BRANCH IS NEVER PLANNED FROM: the decision is recorded in kb/Work before the
         # branch is deleted, and until then its report would still be a note's newest, planning a finisher on work nobody
-        # carries. Its reports stay in `reports` (the routing counts them as failed attempts); every planning arm reads
+        # carries. Its reports stay in `reports` (examine_wait counts them as failed attempts); every planning arm reads
         # `live`.
         self.live = [r for r in self.reports if not (r.branch and r.branch in self.abandoned)]
         # the notes one implementer holds (kb/Work PB4396), or fewer where a campaign's groups always ran over
@@ -341,12 +346,6 @@ class PlanState:
 
     def rows(self, ids: list[str]) -> int:
         return sum(len(self.notes[i].rows) for i in ids if i in self.notes)
-
-
-def unfinished(r: Report) -> bool:
-    """A report whose work stopped short: SPLIT or NOT STARTED, or a GATE-PENDING one whose gate is running or ended
-    other than GREEN."""
-    return r.status in FINISH_STATUSES or r.gate_state in ("RUNNING", "ENDED")
 
 
 def plan_held(s: PlanState) -> None:
@@ -521,6 +520,10 @@ def plan_held(s: PlanState) -> None:
         units.setdefault(unit_of(rep_branch) if rep_branch else f"report {path.name}", []).extend(ids)
     for b, ids in s.unlanded.items():
         units.setdefault(unit_of(b), []).extend(i for i in ids if i not in s.newest)
+    # A NOTE THAT FAILED IS EXAMINED BEFORE IT IS RETRIED (kb/Work PB6983, the owner: "one failure should be diagnosed
+    # before retrying"): decided here, over the leads every arm plans from, so no arm (a fresh cluster, a half note, a
+    # finisher, a rider, an absorbed group) can carry it. A branch unit holding one waits whole, as for a holder above.
+    examine = {nid: why for nid in sorted(s.leads - taken, key=work.id_order) if (why := examine_wait(s, nid))}
     for unit, ids in sorted(units.items()):
         # THE TWO SIGNALS OF A LIVE OWNER, ONE LOOP: an unanswered dispatch that holds a note of the unit
         # (the record a planned wave leaves), else a live LOCK on the branch's worktree (prune_worktrees.locked: an agent
@@ -528,14 +531,18 @@ def plan_held(s: PlanState) -> None:
         # its setter, age and reason, kb/Work PB6496). A touch inside --min-age alone is no owner: it is how
         # a branch reads for three hours after its agent has just returned, and holding on it would stall every finisher.
         holder = next(((i, s.held[i]) for i in sorted(set(ids), key=work.id_order) if i in s.held), None)
-        if holder or unit in locked_units or unit in foreign_units:
+        stopped = next((i for i in sorted(set(ids) - taken, key=work.id_order) if i in examine), None)
+        if holder or unit in locked_units or unit in foreign_units or stopped:
             for nid in sorted(set(ids) - taken, key=work.id_order):
                 waiting[nid] = (f"{holder[0]} of {unit} is held by {holder[1]}, which has no report yet: that dispatch "
                                 f"is finishing the branch, and a finisher for {nid} would cherry-pick the same commits "
                                 f"again (plan_wave.py --release that dispatch if it was aborted)" if holder else
                                 lock_wait(unit, nid, locked_units[unit]) if unit in locked_units else
                                 f"{unit} is not this account's to finish ({foreign_units[unit]}): each account "
-                                f"finishes its own branches (kb/Work PB6759, PB6059), so no finisher for {nid} is planned")
+                                f"finishes its own branches (kb/Work PB6759, PB6059), so no finisher for {nid} is planned"
+                                if unit in foreign_units else examine.get(nid) or
+                                f"{EXAMINE_WAIT}{unit} also carries {stopped}, which waits for its examination: a "
+                                f"finisher for {nid} would continue that branch without it (kb/Work PB6983)")
                 taken.add(nid)
     # A note whose work runs on a frontier model (its `frontier_model:` field) is never planned (MANDATORY-PRACTICES P1):
     # that approval is per dispatch, an unattended wave cannot ask, and routing it to Opus would pre-empt the owner's
@@ -546,6 +553,53 @@ def plan_held(s: PlanState) -> None:
             waiting[nid] = (f"its work runs on {model} (frontier_model), which needs the owner's approval for this "
                             f"dispatch (P1): ask in the attended session")
             taken.add(nid)
+    for nid in sorted(set(examine) - taken, key=work.id_order):
+        waiting[nid] = examine[nid]
+        taken.add(nid)
+
+
+#: The lead-in of the reason a note waits for its examination (kb/Work PB6983): the plan's EXAMINE line collects them.
+EXAMINE_WAIT = "examine: "
+
+
+def examine_line(waiting: Mapping[str, str]) -> str:
+    """The plan's EXAMINE line: every note waiting for its examination (kb/Work PB6983), for the attended session, which
+    reads the reports, writes the diagnosis and re-admits each; "" when none waits."""
+    ids = [i for i, why in waiting.items() if why.startswith(EXAMINE_WAIT)]
+    return (f"  EXAMINE (the attended session diagnoses each before any retry, kb/Work PB6983): {', '.join(ids)}"
+            if ids else "")
+
+
+def going_on(s: PlanState, r: Report) -> bool:
+    """The report's work is still on its way to main, so it is no failed attempt yet (kb/Work PB6983): its branch is IN
+    FLIGHT by its own lifecycle (`owned`), its gate still runs, or it is a FINISHED or READY report on a branch neither
+    landed nor abandoned (awaiting its train, its review or its landing; a review finisher answering its FINDINGS
+    continues that attempt). A SPLIT or gate-ended report stopped short: a finisher of it is a retry. (A NOT STARTED
+    report attempted nothing, so groups.failed_attempts never counts it.)"""
+    if (r.branch and r.branch in s.owned) or r.gate_state == "RUNNING":
+        return True
+    unlanded = bool(r.branch) and r.branch not in s.abandoned and s.classify(r.branch) not in LANDED_CLASSES
+    return unlanded and not unfinished(r)
+
+
+def examine_wait(s: PlanState, nid: str) -> str | None:
+    """Why the lead `nid` waits for a written diagnosis (kb/Work PB6983), or None when it may be planned: its failed
+    attempts (groups.failed_attempts, over every report, an abandoned branch's included) reached
+    `wave.examine_after_failed_attempts` and exceed the attempts its newest examination answered
+    (clusters.examination), or that examination names a retry_model outside `routing.allowed`. A report whose work
+    is still going on is no attempt yet (going_on)."""
+    n = s.notes[nid]
+    allowed = s.rules["routing"]["allowed"]
+    if n.retry_model and n.retry_model not in allowed:
+        return (f"{EXAMINE_WAIT}kb/Work/{nid}'s examination names retry_model {n.retry_model!r}, not one of "
+                f"routing.allowed {allowed}: correct it (a frontier model is the note's frontier_model field)")
+    k = failed_attempts(nid, s.reports, lambda r: going_on(s, r))
+    if k < s.rules["wave"]["examine_after_failed_attempts"] or k <= n.examined_attempts:
+        return None
+    seen = f" ({n.examined_attempts} examined)" if n.examined_attempts else ""
+    return (f"{EXAMINE_WAIT}attempted {k} time(s) without landing{seen}: the attended session diagnoses why and writes "
+            f"kb/Work/{nid}/<yyyy-mm-dd>-examined.md with the line `examined_attempts: {k}` (and `retry_model: "
+            f"<model>` when the retry needs another model), which re-admits it")
 
 
 def announce_release(cdir: pathlib.Path, gone: list[dict], selector: str) -> list[str]:
@@ -881,7 +935,7 @@ def plan_partition(s: PlanState) -> None:
         if deps:
             g.blocked_by = sorted({b for i in g.notes for b in deps.get(i, [])} - set(g.notes), key=work.id_order)
         g.close_pred(s.drain)   # the group's own clauses, once: what it joined and, under --drain, the DRAIN clause
-        g.model, g.why_model = choose_model(g, s.notes, s.reports, s.rules)
+        g.model, g.why_model = choose_model(g, s.notes, s.rules)
         g.cost = group_cost(g.model, len(g.notes), s.rules)
         for i in g.overflow:
             waiting[i] = overflow_wait(g, s, "")
@@ -921,6 +975,7 @@ def plan_budget(s: PlanState) -> dict[str, Any]:
     links = s.rules["wave"]["links_per_chain"]
     chosen: list[Group] = []
     skipped: list[Group] = []
+    skipped_why: dict[str, str] = {}
     spent = 0.0
     for g in s.groups:
         if g.link >= links:
@@ -937,13 +992,16 @@ def plan_budget(s: PlanState) -> dict[str, Any]:
             continue
         if s.max_groups is not None and len(chosen) >= s.max_groups:
             skipped.append(g)
+            skipped_why[g.letter] = "the group cap"
             continue
         if g.after and g.after not in {c.letter for c in chosen}:
             skipped.append(g)
+            skipped_why[g.letter] = "its predecessor group is not run"
             continue
         need = g.cost + landing_cost(s.rules)
         if spent + need > s.budget_points + 1e-9:
             skipped.append(g)
+            skipped_why[g.letter] = "the budget"
             continue
         chosen.append(g)
         spent += need
@@ -955,7 +1013,7 @@ def plan_budget(s: PlanState) -> dict[str, Any]:
                 s.waiting[i] = overflow_wait(g, s, "this wave does not run that group either (the group cap, "
                                                          "the budget or its link cap): the next wave plans the family "
                                                          "again")
-    return {"groups": chosen, "skipped": skipped, "awaiting_landing": s.awaiting, "points": spent,
+    return {"groups": chosen, "skipped": skipped, "skipped_why": skipped_why, "awaiting_landing": s.awaiting, "points": spent,
             "unlanded_without_note": sorted(b for b, ids in s.unlanded.items()
                                             if not ids and b not in {s.rep_by_path[p].branch for p in s.finisher_by_rep}),
             "waiting": s.waiting, "collided": s.collided,
@@ -1046,6 +1104,15 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     return plan_budget(s)
 
 
+def plan_record(p: dict[str, Any], waiting: Mapping[str, str]) -> dict[str, Any]:
+    """The plan as data (`--json-out`): flow_numbers.py reads it, so no reader parses the printed text."""
+    return {"planned": [{"letter": g.letter, "notes": list(g.notes)} for g in p["groups"]],
+            "skipped": [{"letter": g.letter, "notes": list(g.notes), "reason": p["skipped_why"][g.letter]}
+                        for g in p["skipped"]],
+            "awaiting_landing": {b: list(ids) for b, ids in p["awaiting_landing"].items()},
+            "waiting": dict(waiting)}
+
+
 def finished_main(path: pathlib.Path) -> int:
     """`--finished REPORT`: the one finished-report predicate (Report.finished) as an exit code, for the rolling wave,
     which has no Python of its own: 0 finished, 1 not (a SPLIT, BLOCKED or NOT STARTED report, a header with no status
@@ -1110,6 +1177,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
                     "(review findings, and unlanded unfinished branches no DONE branch carries); never a cluster or a "
                     "note no report started (kb/Work PB3150)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--json-out", metavar="PATH", help="also write the plan as data to PATH: the planned groups, the "
+                    "skipped groups with their reason, the notes awaiting landing and every waiting note with its reason")
     ap.add_argument("--allow-stale", action="store_true", help="plan from a checkout BEHIND the commit the loop adopted "
                     "(adopt_main.py); without it the planner refuses and names both shas (kb/Work PB2699)")
     ap.add_argument("--release", metavar="SEL", help="drop the dispatch-ledger entries of an ABORTED dispatch and exit: "
@@ -1305,6 +1374,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
 
     gjson = group_json(peek_code)   # PEEKED: a plan reserves its codes only once its specs check GREEN
 
+    if a.json_out:
+        coord.write_json(pathlib.Path(a.json_out), plan_record(p, waiting))
     print(f"=== WAVE {wave} PLAN{campaign}: {len(p['groups'])} groups, {p['points']:.2f} of "
           f"{budget_points:.2f} weekly points{' (DRY RUN: nothing reserved or written)' if a.dry_run else ''} ===")
     if group_size:
@@ -1321,6 +1392,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
             f"{b}: {', '.join(ids)}" for b, ids in sorted(p["awaiting_landing"].items())))
     if waiting:
         print("  waiting (a later wave): " + "; ".join(f"{i}: {why}" for i, why in waiting.items()))
+    if examined := examine_line(waiting):
+        print(examined)
     if p["unlanded_without_note"]:
         print("  UNLANDED branches naming no open note or FINDINGS lead (judgment): "
               + ", ".join(p["unlanded_without_note"]))

@@ -74,7 +74,7 @@ public sealed class OpenModeMachineBoundaryDriftTests
         foreach (string path in files)
         {
             string name = Path.GetFileName(path);
-            if (name is "OpenModeMachine.cs" or "FileStatus.cs") continue;
+            if (name is "OpenModeMachine.cs" or "FileStatusCode.cs") continue;
             foreach (var (line, i) in File.ReadLines(path).Select((l, i) => (l, i)))
             {
                 string code = line.TrimStart();

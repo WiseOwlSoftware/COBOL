@@ -140,7 +140,7 @@ leads, the records and the ledger.
    branch, or for a review to finish (kb/Work PB4180): the landing lane and the review lane own all of that beside every
    unit, so an enqueue unit spent waiting is a whole session that produces nothing while the waves and campaigns
    wait behind it (28 such chains, 75 units, 49.6 hours, 2026-10-01 to 2026-10-30). Name a successor only for work no
-   lane owns: a STOPPED, BOUNCED or DECISION row a finisher or the operator must resolve, an uncollected lane attempt,
-   or leads still to file. Write what the lanes are waiting on in the `summary` and the pending branches, with
-   `next_unit` null. `next_unit.py` runs a handoff's `enqueue` only while it finds that agent work (rule 5), so a
-   named `enqueue` with none is not run: the next unit is a resume, a wave or a campaign.
+   lane owns: a STOPPED or BOUNCED row a finisher must resolve, an uncollected lane attempt,
+   or leads still to file (a DECISION row is no handoff's: `next_unit.py` reads it from the survey). Write what the lanes are waiting on in the `summary` and the pending branches, with
+   `next_unit` null. `next_unit.py` runs a handoff's `enqueue` only while it finds that agent work (rule 4), so a
+   named `enqueue` with none is not run: the next unit is a decide, a wave or a campaign.

@@ -201,11 +201,11 @@ second verdict (`BoundRejected.OnRefusedClause`, kb/Work PB6041: a refused opera
 the compile-wide backstop fails a compile that recorded no error), so a refusal can be
 neither silent nor compiled (`StatementEmitter` throws if one arrives). ⛔ **THE REFUSAL LEDGER (kb/Work PB1029).**
 Every node that stands for something the binder could not give a meaning to is obtainable only through a factory
-that records itself on `EditionContext`: `BoundRejected`, and the operand-level `BoundExprError` /
-`BoundOperandError` / `BoundBoolError`, each as `Refused` (the source is wrong; the site reported the rule —
-`Report(edition, rule, message, feature)` does both), `Unbuilt` (a legal shape WiseOwl COBOL has not built) or `Carry`
-(the same failure moved to another value channel); `BoundConditionError` has its one site in
-`ConditionBinder.Refused`. The ONE funnel every statement passes, `StatementBinder.BindStatement`, reads the ledger:
+that records itself on `EditionContext`: `BoundRejected`, and the value-channel `BoundExprError` /
+`BoundOperandError` / `BoundBoolError` / `BoundConditionError`, each wrapping the one failure payload `BoundFailure` and made
+only by its generic factories (kb/Work PB6310): `Refused<T>` (the source is wrong; the site reported the rule —
+`Report<T>(edition, rule, message, feature)` does both), `Unbuilt<T>` (a legal shape WiseOwl COBOL has not built) or `Carry<T>`
+(the same failure moved to another value channel, or a deferred reference already on the unbuilt ledger). The ONE funnel every statement passes, `StatementBinder.BindStatement`, reads the ledger:
 a statement that bound a refusal and drew no error fails the compile with the internal COBOL2362 (a refused
 condition keeps COBOL2319), and a statement that drew no error announces its `BoundUnsupported` or its first
 unbuilt operand as the COBOL1756 warning. ⛔ **THE RESOLVER'S ANSWER IS CLOSED (kb/Work PB1030).**
@@ -1965,7 +1965,7 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
   IO/          FileConnector.cs (abstract base: §2023:9.1.13 status machine + read-position pair) +
                SequentialConnector/RelativeConnector/IndexedConnector, FileRegistry.cs (ONE polymorphic
                registry), RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
-               RunUnit.Current.Files), FileStatus.cs, FileSupport.cs, Clock.cs (IClock/SystemClock),
+               RunUnit.Current.Files), FileStatusCode.cs, HostFile.cs, HostFaultClassifier.cs, IoAreaSizing.cs, Clock.cs (IClock/SystemClock),
                AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
                PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/

@@ -2170,9 +2170,9 @@ const WiseOwl.Cobol.Runtime.IO.FileStatusCode.WriteNotOpenForOutput = "48" -> st
 const WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.Indexed = "INDEXED" -> string!
 const WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.Relative = "RELATIVE" -> string!
 const WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.Sequential = "SEQUENTIAL" -> string!
-const WiseOwl.Cobol.Runtime.IO.HostFile.ImplementorInputOutputAreas = 1 -> int
-const WiseOwl.Cobol.Runtime.IO.HostFile.InputOutputAreaBytes = 4096 -> int
-const WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas = 524287 -> int
+const WiseOwl.Cobol.Runtime.IO.IoAreaSizing.ImplementorInputOutputAreas = 1 -> int
+const WiseOwl.Cobol.Runtime.IO.IoAreaSizing.InputOutputAreaBytes = 4096 -> int
+const WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas = 524287 -> int
 const WiseOwl.Cobol.Runtime.IO.LineSequentialCharacterSet.Lowest = 32 -> int
 const WiseOwl.Cobol.Runtime.IO.LineSequentialEncoding.Bom = "ï»¿" -> string!
 const WiseOwl.Cobol.Runtime.IO.RelativeConnector.HighestRelativeRecordNumber = 2147483647 -> long
@@ -2849,7 +2849,7 @@ static WiseOwl.Cobol.Runtime.CobolString.ThruMemberFig(string? read, string? lo,
 static WiseOwl.Cobol.Runtime.CobolString.ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig, char pad = ' ') -> bool
 static WiseOwl.Cobol.Runtime.CobolString.Window(string? s, int leftmost, int length) -> string!
 static WiseOwl.Cobol.Runtime.CobolString.WindowInto(string? dst, int leftmost, int length, string? slice, char pad = ' ') -> string!
-static WiseOwl.Cobol.Runtime.CobolStringOps.StringTransfer(string? dest, string? source, string? delimiter, ref long pointer, ref bool overflow) -> string!
+static WiseOwl.Cobol.Runtime.CobolStringOps.StringTransfer(char[]! image, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
 static WiseOwl.Cobol.Runtime.CobolStringOps.UnstringExtract(string? source, string![]! delimiters, int receiverSize, ref long pointer, out string! field, out string! delimiter, out int matched, bool initiating) -> int
 static WiseOwl.Cobol.Runtime.CobolStringOps.UnstringSkipRun(string? source, string![]! delimiters, bool[]! allFlags, int matched, ref long pointer) -> void
 static WiseOwl.Cobol.Runtime.CobolTable.AllArgs<T>(System.Func<long[]!, long>![]! counts, System.Func<long[]!, T>! element, System.Func<long[]!, T>? lead = null) -> T[]!
@@ -3359,17 +3359,17 @@ static WiseOwl.Cobol.Runtime.IO.FileLockPosture.AdmitsAnotherWriter(System.IO.Fi
 static WiseOwl.Cobol.Runtime.IO.FileLockPosture.OfSharingMode(WiseOwl.Cobol.Runtime.IO.FileSharing sharing) -> System.IO.FileShare
 static WiseOwl.Cobol.Runtime.IO.FileRegistry.ImplementorDefaultSharing(WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, int edition) -> WiseOwl.Cobol.Runtime.IO.FileSharing
 static WiseOwl.Cobol.Runtime.IO.FileRegistry.RetryLoop(System.Func<WiseOwl.Cobol.Runtime.IO.RetryAttempt>! attempt, WiseOwl.Cobol.Runtime.IO.FileRetryKind kind, long amount, WiseOwl.Cobol.Runtime.IO.FileConnector? waiter = null) -> string!
-static WiseOwl.Cobol.Runtime.IO.FileStatusCode.ForDeleteFileFailure(System.IO.IOException! ex) -> string!
-static WiseOwl.Cobol.Runtime.IO.FileStatusCode.ForWriteFailure(System.IO.IOException! ex) -> string!
+static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.DeleteFileStatus(System.IO.IOException! ex) -> string!
+static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.WriteStatus(System.IO.IOException! ex) -> string!
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.Fingerprint(WiseOwl.Cobol.Runtime.CobolCollation? collation) -> string!
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor.operator !=(WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor left, WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor right) -> bool
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor.operator ==(WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor left, WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor right) -> bool
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.operator !=(WiseOwl.Cobol.Runtime.IO.FixedFileAttributes? left, WiseOwl.Cobol.Runtime.IO.FixedFileAttributes? right) -> bool
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.operator ==(WiseOwl.Cobol.Runtime.IO.FixedFileAttributes? left, WiseOwl.Cobol.Runtime.IO.FixedFileAttributes? right) -> bool
-static WiseOwl.Cobol.Runtime.IO.HostFile.InputOutputAreaBuffer(int areas) -> int
+static WiseOwl.Cobol.Runtime.IO.IoAreaSizing.InputOutputAreaBuffer(int areas) -> int
 static WiseOwl.Cobol.Runtime.IO.HostFile.IsHeldByAnother(string! hostPath) -> bool
-static WiseOwl.Cobol.Runtime.IO.HostFile.IsMediumBoundary(System.IO.IOException! failure) -> bool
-static WiseOwl.Cobol.Runtime.IO.HostFile.IsSharingRefusal(System.IO.IOException! refusal) -> bool
+static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.IsMediumBoundary(System.IO.IOException! failure) -> bool
+static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.IsSharingRefusal(System.IO.IOException! refusal) -> bool
 static WiseOwl.Cobol.Runtime.IO.HostFile.OpenAuxiliary(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access) -> System.IO.FileStream!
 static WiseOwl.Cobol.Runtime.IO.HostFile.OpenConnectorStore(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) -> System.IO.FileStream!
 static WiseOwl.Cobol.Runtime.IO.HostFile.OpenConnectorStream(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.IO.FileOptions options = System.IO.FileOptions.None) -> System.IO.FileStream!

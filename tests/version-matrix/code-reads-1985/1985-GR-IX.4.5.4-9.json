@@ -91,6 +91,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "d485f6a28aeaf830d29ff525559de372c76b945b8b0cf58699b80e09266f1fff"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
    "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"

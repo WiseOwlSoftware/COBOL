@@ -83,6 +83,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "d485f6a28aeaf830d29ff525559de372c76b945b8b0cf58699b80e09266f1fff"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
    "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
    "digest": "4489c36e5db56fd6290ab26c63d31c011271b558b58d6973314d68e0c6dc07df"

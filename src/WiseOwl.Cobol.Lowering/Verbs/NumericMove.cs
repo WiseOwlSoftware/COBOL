@@ -111,12 +111,12 @@ internal static class NumericMove
     /// <summary>⛔ A FIXED-POINT VALUE STORED INTO A FLOATING-POINT RECEIVER (§2023:14.9.25.4 GR6d: the sending operand's algebraic value transferred into the receiving
     /// item as §2023:14.6.8 defines; and §2023:14.9.25.4 GR6d.4 for a receiver "described with a standard floating-point usage"), <c>MoveEmitter.ConvertSource</c>'s floating-point arm for a
     /// fixed-point sender, as nodes. A binary64 receiver takes the value through
-    /// <c>NumericRenderer.Real</c>'s scaled arm: an integer (scale 0) carrier converted by C#'s numeric conversion, and otherwise
+    /// <c>NumericRenderer.Real</c>'s scaled arm: an integer (scale 0) carrier converted by C#'s numeric conversion of a <c>long</c> or <c>ulong</c>, or by
+    /// <c>Int128</c>'s explicit operator to <c>double</c>, and otherwise
     /// <c>CobolFloat.ScaledToDouble(unscaled, scale)</c>, the correctly rounded conversion (kb/Work PB115). A binary32 receiver takes it in ONE rounding,
     /// <c>CobolFloat.ScaledToSingle</c>, never a binary64 narrowed (kb/Work PB1110), checked by <c>CobolFloat.StoreScaledSingleChecked</c>, whose infinite result is
-    /// GR6d.4.a's EC-DATA-OVERFLOW. No fixed-point value exceeds binary64, so the binary64 store is unchecked, as the text's is. Null, and the text kept, for an <c>Int128</c>
-    /// at scale 0 (its conversion is <c>Int128</c>'s explicit operator, no member of the tree's catalogue yet) and for a literal past 18 digits (the text renders it on the
-    /// wide lane, <c>NumericRenderer.LiteralNum</c>).</summary>
+    /// GR6d.4.a's EC-DATA-OVERFLOW. No fixed-point value exceeds binary64, so the binary64 store is unchecked, as the text's is. Null, and the text kept, for a literal past
+    /// 18 digits (the text renders it on the wide lane, <c>NumericRenderer.LiteralNum</c>).</summary>
     private static EmitExpr? FloatOf(EmitBuilder b, NumValue value, BoundOperand sender, PrimitiveType carrier)
     {
         if (sender is BoundNumericLiteral && value.Unscaled.Type is not PrimitiveType { Kind: Primitive.Int64 }) return null;
@@ -125,7 +125,12 @@ internal static class NumericMove
                 ? b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, b.Call(RuntimeRefs.CobolFloat.ScaledToSingle, null, wide, b.Constant(Int, value.Scale)))
                 : null;
         EmitExpr? real = value.Scale == 0
-            ? value.Unscaled.Type is PrimitiveType { Kind: Primitive.Int64 or Primitive.UInt64 } ? b.Convert(value.Unscaled, carrier, ConversionKind.NumericWiden) : null
+            ? value.Unscaled.Type switch
+            {
+                PrimitiveType { Kind: Primitive.Int64 or Primitive.UInt64 } => b.Convert(value.Unscaled, carrier, ConversionKind.NumericWiden),
+                PrimitiveType { Kind: Primitive.Int128 } => b.Convert(value.Unscaled, carrier, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Double),
+                _ => null,
+            }
             : NumValue.Widened(b, value.Unscaled) is { } unscaled ? b.Call(RuntimeRefs.CobolFloat.ScaledToDouble, null, unscaled, b.Constant(Int, value.Scale)) : null;
         // The text casts the value to the receiver's type, `(double)(…)`, and C# keeps an explicit cast of a binary64 value as a precision narrowing (conv.r8), so the
         // tree states the same explicit identity conversion.

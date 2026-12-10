@@ -253,8 +253,8 @@
     "letter": "H",
     "after": "",
     "kind": "cluster",
-    "model": "opus",
-    "why": "PB10 already attempted 2 times without landing",
+    "model": "sonnet",
+    "why": "default",
     "notes": [
      "PB10"
     ],
@@ -263,10 +263,10 @@
      "src/X/Other.cs"
     ],
     "pred": "",
-    "cost": 0.16,
+    "cost": 0.2,
     "json": {
      "letter": "H",
-     "model": "opus",
+     "model": "sonnet",
      "slug": "w77h",
      "group": "OTHER",
      "notes": "PB10",
@@ -274,7 +274,7 @@
      "codes": "COBOL0001-COBOL0003",
      "root": "src/X/Other.cs",
      "files": "`kb/Work/PB10.md`",
-     "body": "NOTES: PB10 (1 inventory rows claimed): a defect in runtime CODE SITES the notes name: src/X/Other.cs. Re-probe each note on your build, fix each at its root, sweep the sibling arms, and write closes_rows for every row the landing really closes. Routed to Opus: PB10 already attempted 2 times without landing; settle any open design question against its design doc first. SITES FOLLOW THE DIFF (kb/Work PB3640): when your diff changes a code file, or a member in one, that no note's `**Sites:**` paragraph names, add it to the paragraph of the note it serves in the same change, so a successor, a finisher and the next plan partition on what you really changed.",
+     "body": "NOTES: PB10 (1 inventory rows claimed): a defect in runtime CODE SITES the notes name: src/X/Other.cs. Re-probe each note on your build, fix each at its root, sweep the sibling arms, and write closes_rows for every row the landing really closes. SITES FOLLOW THE DIFF (kb/Work PB3640): when your diff changes a code file, or a member in one, that no note's `**Sites:**` paragraph names, add it to the paragraph of the note it serves in the same change, so a successor, a finisher and the next plan partition on what you really changed.",
      "requirements": {},
      "file_set": [
       "src/X/Other.cs"
@@ -289,7 +289,7 @@
     "PB1"
    ]
   },
-  "points": 2.295,
+  "points": 2.335,
   "unlanded_without_note": [
    "worktree-wf_eee-1"
   ]
