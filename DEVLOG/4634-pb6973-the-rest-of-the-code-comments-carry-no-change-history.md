@@ -1,4 +1,4 @@
-## PB6973: the rest of the code comments carry no change history
+## Entry 4634 — 2026-12-10 12:05 PST — PB6973: the rest of the code comments carry no change history
 
 The code comments of src/, tests/ and scripts/ that the first sweep left, in 154 files most of which other branches were
 changing at the time, no longer carry history. Marks fell from 6,165 in 165 files to 130 in 20. The 130 left are the
@@ -12,3 +12,4 @@ form (`GR3 a)` becomes `GR3a`), keeping a `)` that closes a parenthesis.
 
 `comment_history.py same origin/main src tests scripts` reports every changed file comment-only. The citations audit
 reports 0 findings, and the line-endings check is clean.
+
