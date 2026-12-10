@@ -22,11 +22,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <item>an AMBIENT site no bound node identifies — <see cref="AmbientRaises"/> (a named collating sequence at use, a
 /// dynamic table's growth), riding every statement of a checking-on region: a guard that never fires is harmless.</item>
 /// </list>
-/// <see cref="DeclaredRaisableNames"/> is the union and the ONE enumeration <c>EcBinder.EcWrap</c> filters by
+/// <see cref="DeclaredRaisableNames"/> is the union and the ONE enumeration <c>EcNameSetBinder.EcWrap</c> filters by
 /// <c>TurnState.Enabled</c>; nothing else computes a statement's names. <c>EcRaiseSiteRegistryDriftTests</c> ties every
 /// catalogued level-3 name to a declaration here and a raise site in the runtime or the emitters.
 /// <para>⛔ IT IS A RULE TABLE, NOT A BINDER (kb/Work PB6536): every member is static and reads only bound nodes, the file
-/// model and the dialect behaviors, and it is asked from outside the binder too (<c>EcBinder.EcWrap</c>, the checking fold's
+/// model and the dialect behaviors, and it is asked from outside the binder too (<c>EcNameSetBinder.EcWrap</c>, the checking fold's
 /// <see cref="CheckingFold"/> EC-EXTERNAL mask, the emitter's <c>EcEmitter.ActivatingHalfGates</c> and the registry drift
 /// tests), so it is a static type of its own in compiler.binding beside <see cref="EcNameResolution"/>, never a partial of the
 /// statement binder that every asker would have to name.</para>
@@ -347,7 +347,7 @@ internal static class StatementRaiseDeclarations
     /// model — a statement kind or operand slot added tomorrow is covered without an edit) and in the operands of the report
     /// description a GENERATE or TERMINATE evaluates (<see cref="ReportValueWalk.EvaluatedBy"/>: the model the statement holds by
     /// reference, which the generated walk does not enter; kb/Work PB6349) can raise, per <see cref="OperandRaises"/>. Nested statements are NOT walked: each is bound and wrapped through its own
-    /// <see cref="EcWrap"/> and is an EC region boundary of its own (kb/Work PB441), so a part is asked where it is
+    /// <c>EcNameSetBinder.EcWrap</c> and is an EC region boundary of its own (kb/Work PB441), so a part is asked where it is
     /// written, under that statement's own TURN state — the former nested-statement recursion of the intrinsic test
     /// wrapped twice, and let an enclosing statement's line switch on a flag its nested statement's line had off.</summary>
     internal static IEnumerable<string> OperandRaisableNames(BoundStatement s)
@@ -446,7 +446,7 @@ internal static class StatementRaiseDeclarations
 
     /// <summary>⛔ THE ONE ENUMERATION (kb/Work PB3102): every (exception-name, file) pair <paramref name="node"/> can raise —
     /// the union of the statement-shape rows, the operand rows and the ambient rows — before the TurnState filter
-    /// <see cref="EcWrap"/> applies. A desugar wrapper is TRANSPARENT to the families: the carrying statement keeps ITS
+    /// <c>EcNameSetBinder.EcWrap</c> applies. A desugar wrapper is TRANSPARENT to the families: the carrying statement keeps ITS
     /// families, and each hoisted activation, receiver accessor or implicit statement of a series contributes its own
     /// (the M2-UDF-1 review finding: a checked COMPUTE that also carries a function reference lost its EC-SIZE wrap). An
     /// implicit-statement series (ISO §2023:14.9.20.4 GR3 and its six siblings) is ONE written statement, so the query is the

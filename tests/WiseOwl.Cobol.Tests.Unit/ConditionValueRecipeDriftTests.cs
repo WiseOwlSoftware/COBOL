@@ -120,7 +120,7 @@ public sealed class ConditionValueRecipeDriftTests
             .Select(s => Path.GetFileName(s.Rel))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["ConditionRenderer.cs", "DataBinder.cs", "ValueClauseImage.cs", "ValueInitializer.cs"], callers);
+        Assert.Equal(["DataBinder.cs", "MembershipRenderer.cs", "ValueClauseImage.cs", "ValueInitializer.cs"], callers);
     }
 
     /// <summary>⛔ AND THE COMPOSER TAKES NO EMIT CONTEXT (kb/Work PB920). SR6 is asked during BINDING as

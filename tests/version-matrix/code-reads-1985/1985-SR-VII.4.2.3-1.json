@@ -2,55 +2,71 @@
  "rule-id": "1985-SR-VII.4.2.3-1",
  "rule-digest": "bd6653c35fa9",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-161",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-005",
   "sources": {
-   "reader": "0ee01c589d82fd02e2245a993fb1d16b7696c13c6946f91dece28459ef98e1f4",
-   "refuter": "f69f057f460de758eb8ca3bd1c121864f38cd29b6dde5c291401af369111f7ee"
+   "reader": "2177688b01cef30a47821fcd4f069d97b3d921f5fb6f1adaac5e08bada34c874",
+   "refuter": "71d98f8da0126014602b799a12e66a42c7517a45473f01567ac3129338fb641a"
   },
   "imported": {
-   "reader": "968d4b85cfb98f0698e55362197bff84b76f559d54c4da83a72b63d9a926d2d4",
-   "refuter": "069aedb3b388a0d6cdaa308dd1cf68800e525c64a9fc9e9f95d2581acd74b090"
+   "reader": "a3ee5cc3d2b8868b06ba9b3823132c08f5f0faee30f91216db0792d4fa49a9f7",
+   "refuter": "358047046a7bc7cdd6179add6f64d46768c410401fdb3a73d284c51b41f9c3b5"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.4.2.3-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 one CLOSE statement must accept and close file-names of mixed organization (sequential, relative, indexed) and access mode (sequential, random, dynamic), each with the phrases its own module allows, with the effect of separate CLOSE statements in written order.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
+  "requirement": "At 85 the compiler must accept, and execute correctly, one CLOSE statement whose file-names are files of different organizations (sequential, relative, indexed) and access modes, each with the CLOSE phrases its own module's format allows.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose",
+    "switches": "ctx.Edition.Edition.CiteRule: only the citation text of COBOL1693 (NO REWIND/REEL/UNIT on a non-sequential file); the per-file check itself is edition-agnostic",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCloseOption",
-    "switches": "CLOSE WITH LOCK removal gate at 2023 (close-with-lock-removed-2023); inactive at 85",
+    "switches": "close-with-lock-removed-2023 (COBOL0902): WITH LOCK admitted at 85/2002/2014, refused at 2023; no other CLOSE phrase is gated",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
-    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: from 2002 the connector is locked, at 85 the physical file",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: what WITH LOCK locks (the file connector vs the physical file) by edition; the CLOSE's own status store is not switched",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the runtime condition is reported through IoStatus1985.Report (the 1985 module lists and the 9x table); at 2002/2014 IoStatus2002.Report; at 2023 the condition itself. Every status OPEN/CLOSE produced in the probes (00 05 07 35 38 39 41 42) is in the 1985 Sequential/Relative/Indexed lists, so the 85 arm passes them through unchanged",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: mixing organizations in one CLOSE is the same at every edition; only what WITH LOCK locks and whether WITH LOCK is admitted differ",
-  "witnesses-cover": "part: g85_bf18_02 covers two sequential files and one relative random file; indexed files, dynamic access and per-file phrases in a mixed list are not exercised",
+  "edition-search": "grep Edition|CobolVersion|Dialect|CiteRule over SequentialIoBinder, OpenCloseEmitter, SequentialIoEmitter, FileConnector, FileRegistry, IoStatus1985; VersionConformancePass for CLOSE phrase gates",
+  "behaviour-differs-by-edition": "no: no edition compares one file-name's organization or access with another's; the mixing is admitted at every edition (WITH LOCK itself is refused at 2023 by a separate gate)",
+  "witnesses-cover": "part: the witness mixes two sequential files and a random relative file with plain CLOSE; not indexed files, dynamic access, or per-file phrases (WITH LOCK, NO REWIND) inside one mixed CLOSE",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/mix1.cob",
-    "printed": "CLOSE IR SQ WITH LOCK IX RL -> CLOSE-1 00000000; then OPEN INPUT SQ -> 38 via the USE; CLOSE MS IX RL IR -> CLOSE-2 00000000",
-    "expected": "GR8: as separate CLOSE statements; each file's status 00; a file closed with lock answers 38 on OPEN"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_close_norewind_rel.cob",
-    "printed": "COBOL1693 CLOSE 'RL' with the NO REWIND phrase may be used only with a sequential-organization file; n_close_reel_idx.cob: COBOL1693 for IX REEL",
-    "expected": "§1985:VIII.4.2.2 and IX.4.2.2 allow only WITH LOCK for relative and indexed files"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p1mixb.cob",
+    "printed": "OUT 00 00 00 00 00 / CLS 00x5 / MIX (OPEN INPUT S1 XR I-O RY XD EXTEND RS) 00x5, each record read back / CLS2 (CLOSE XD WITH LOCK S1 WITH NO REWIND RY RS XR WITH LOCK) 07 00 00 00 00 / RE 00 00 00 38 38 / CLS3 00 00 00 99 99",
+    "expected": "every file of sequential, relative (dynamic, sequential) and indexed (random, dynamic) organization opened and closed in one statement; NO REWIND on disk 07; locked files 38 on reopen; unnamed files' statuses untouched"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_close_lock_mix.cob",
-    "printed": "exit 0: CLOSE SQ WITH NO REWIND RL WITH LOCK IX WITH LOCK SQ REEL FOR REMOVAL and CLOSE LP RL IX WITH LOCK SQ UNIT accepted",
-    "expected": "each file-name takes the phrases of its own module; WITH LOCK is a 1985 phrase"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p4f.cob",
+    "printed": "OPEN INPUT S1 REVERSED RY XR. CLOSE S1 RY XR WITH LOCK. compiles (COBOL0903 obsolete warning only), runs: ST 00 00 00",
+    "expected": "85-only REVERSED inside a mixed-organization OPEN is accepted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p4b.cob",
+    "printed": "COBOL1693: CLOSE 'RY' with the NO REWIND phrase - only with a sequential-organization file (§1985:VIII.4.2.2 ...)",
+    "expected": "the relative CLOSE format prints WITH LOCK alone; the permission to mix organizations does not lend the sequential phrases to a relative file"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p4c.cob",
+    "printed": "COBOL1693: CLOSE 'XR' with the REEL/UNIT phrase",
+    "expected": "the indexed CLOSE format prints WITH LOCK alone"
    }
   ],
   "citations": [
@@ -59,15 +75,11 @@
     "check": "OK  §1985:VII.4.2.3 SR1  (4.2.3 Syntax Rules)  the text is in SR1"
    },
    {
-    "cite": "§1985:VIII.4.2.3 SR1",
-    "check": "OK  §1985:VIII.4.2.3 SR1  (4.2.3 Syntax Rules)  the text is in SR1"
-   },
-   {
-    "cite": "§1985:VII.4.2.4 GR8",
-    "check": "OK  §1985:VII.4.2.4 GR8  (4.2.4 General Rules)  the text is in GR8"
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.1d"
    }
   ],
-  "notes": "BindClose resolves each file-name on its own and splits the statement into one implicit CLOSE per file; the only organization test is the NO REWIND/REEL/UNIT screen, which the other modules' formats require. COBOL1693 cites §2023:14.9.6.3 SR1 at --std 85 rather than the 1985 module text (cosmetic).",
+  "notes": "BindClose resolves and screens each file-name on its own and binds one BoundClose per file; no site compares organizations or access modes, so any mix is admitted. Probe p1mixb closes five files of three organizations and three access modes with per-file WITH LOCK and NO REWIND in one statement: all correct. The refusal half (NO REWIND/REEL on relative/indexed) is still applied per file.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -80,16 +92,9 @@
  "refuter": {
   "rule-id": "1985-SR-VII.4.2.3-1",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "c1.cob (runs/c1-001): CLOSE SQ RL WITH LOCK IX with RL never opened printed 'USE 00 42 99' then 'CLOSE-1 00 42 00' (SQ closed first, RL 42 fires the USE before IX is closed, IX then closed: written order, separate statements); IX and SQ reopen 00 and SQ reads AAAA (the failed CLOSE WITH LOCK locked nothing); CLOSE IX RL SQ printed 'USE 99 42 00' then 'CLOSE-2 00 42 00'; OPEN INPUT RL then 35. o2.cob: an SD file in the CLOSE list refused COBOL1692. cite.py: OK §1985:VII.4.2.3 SR1 'need not all have the same organization or access'; OK §1985:VII.4.2.4 GR8 'as if a separate CLOSE statement had been written'. SequentialIoBinder.cs edition reads (lines 324, 428) are READ/FORMAT screens, not on the CLOSE path.",
+  "classes": "b,c,d,e",
+  "evidence": "cite.py OK §1985:VII.4.2.3 SR1 'need not all have the same organization or access'. Ran at --std 85: E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r8rpt.cob (CLOSE XR RPF WITH LOCK S1 WITH NO REWIND, mixing an indexed random file, a report file and a sequential file) -> C 00 07 00, reopen of locked report file 38; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r4sep.cob (CLOSE S1 S2 XR WITH LOCK XR S2, sequential + indexed dynamic) -> per-file 42/42/00/42/42 and XR later 38. Reader's p4g shows the RETRY phrase refused at 85 (COBOL2269). The refusal of NO REWIND/REEL on relative/indexed stays per file (reader p4b/p4c). No mix of organizations or access modes is refused.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
-   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
-  }
- ]
+ }
 }

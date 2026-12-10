@@ -2,53 +2,78 @@
  "rule-id": "1985-GR-VII.4.3.4-24",
  "rule-digest": "055addc9002f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-123",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-006",
   "sources": {
-   "reader": "2a038aa4eda79245e44f17a46396a0d07259a19a45f018cc546b0a2da6fe34e4",
-   "refuter": "682fc1281745e66c275b93fc2f52298f7014de67670a15739aebe068fe2e0f23"
+   "reader": "f1e7d5dfa78de9678611ae05a6ab3f730be410cc1af3a02eec152b90aa96e8b1",
+   "refuter": "67a2e50ac4c4166b4c61c16309350a57759a8b5dd57e73628e8e379762f42c4c"
   },
   "imported": {
-   "reader": "34d2252e98af27b23a9c609153e2b9b6d2df87c289116f59bad2bba003ff0db6",
-   "refuter": "57fc7009eceb5929b3ccf1d078b10ce4234cb927ba9cfed91e9bdd1be10afa39"
+   "reader": "bbaa1cdb352219102be90d7ef5cc1d6ec53edd9e872450d28a62639666875d41",
+   "refuter": "24fced93e339efd609a1f6d25b604de465b17ce9bed00d6cd0cbdcdb39fc7ef2"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.3.4-24",
   "verdict": "CONFORMS",
-  "requirement": "An OPEN naming several file-names (in one or several mode groups) acts as one separate OPEN per file-name in source order, each with its own group's mode, status and exception handling, so a failure of one file does not prevent the later ones and the earlier ones are done first.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-  "edition-consulted": [],
-  "edition-search": "read BindOpen and EmitOpen whole; grep Edition|CobolVersion|ConstructRegistry|DialectBehavior in both: the decomposition into BoundImplicitSeries of one BoundOpen per file is edition-free (the only ctx.Edition use is the rejection reporter)",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers order with USE ending the run and mixed INPUT/I-O groups; not exercised: one file-name named twice in one statement, a failing file with no USE followed by later files, a relative file in the series",
+  "requirement": "An OPEN naming several file-names (in one or several INPUT/OUTPUT/I-O/EXTEND groups, each with its own 1985-only REVERSED or NO REWIND phrase) must execute exactly as one OPEN per file-name in source order: each gets its own mode, status and USE procedure, a failing file does not stop the later ones, and a file named twice gets the second OPEN's '41'.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpenScope; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenStatement",
+    "switches": "OPEN SHARING phrase refused at 85 (COBOL0900, FileSharingClause2002)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
+    "switches": "REVERSED accepted at 85 with the obsolete-element warning COBOL0903, removed from 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
+    "switches": "DialectBehavior.FileSharingFacility: at 85 no Table-19 arbitration or run-unit file lock; an OPEN of a physical file another connector holds open answers '41' (FileRegistry#SharedOpenAttempt)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the condition is reported through IoStatus1985.Report (the Sequential I-O list of §1985:VII.1.3.5; 00/04/05/10/35/41/46/47 are identity, 2023-only conditions map to their 1985 value or a 9x)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "BindOpen and EmitOpen consult no edition: BindOpen builds a BoundImplicitSeries of one BoundOpen per file-name in source order and EmitOpen loops the files, at every edition (grep Edition/DialectLevel/IsActive over both files).",
+  "behaviour-differs-by-edition": "no: the per-file-name decomposition is the same code at 85 and 2023; only phrase admission (SHARING refused, REVERSED admitted at 85) and the status projection differ",
+  "witnesses-cover": "part: g85_f19_01 covers per-group modes and the failure order of two absent files with a USE that ends the run; not covered: later file-names still opened after an earlier failure, the same file named twice, an optional absent file in the series, the 1985 REVERSED phrase on one file of a multi-file OPEN",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-123/p24_multi.cob",
-    "printed": "FA-TWICE=41 FA-WRITE=00",
-    "expected": "OPEN OUTPUT FA INPUT FA = OPEN OUTPUT FA then OPEN INPUT FA: the second is 41 (VII.1.3.5 4a) and FA stays open OUTPUT"
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/p24open.cob",
+    "printed": "OUT 00 00 / USE XA 35 SA=99 SB=00 OA=99 N=1 / MIX 00 35 00 05 / OA AT END 10 / SA A1 00 / USE SA 41 SB=00 N=2 / TWICE 41 / USE SA 41 SB=00 N=3 / EXT+IN 41 / WRITE 00 / R1 A1 / R2 A2 00 (runs/p24open-001)",
+    "expected": "OPEN INPUT SB XA SA OA = four OPENs in order: SB opened before XA's USE runs (SA, OA still unset), SA and OA opened after it (00, 05 optional absent); OPEN INPUT SA SA and OPEN EXTEND SA INPUT SA: the second OPEN of an open file is 41 and the first OPEN's mode stands (WRITE after EXTEND succeeds)"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-123/p24_multi.cob",
-    "printed": "XA=35 XB=00 FB=35 XB-WRITE=00 XB2=00 XA2=35 XB-READ=00 X001",
-    "expected": "each file-name gets its own OPEN in order: the absent XA's 35 does not stop XB's OPEN OUTPUT; the relative FB gets its own 35"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/prev.cob",
+    "printed": "OPEN 00 00 / FIRST A2 B1 (runs/prev-002)",
+    "expected": "OPEN INPUT SA REVERSED SB: REVERSED applies to SA alone (last record first), SB reads forward"
    },
    {
-    "class": "e",
-    "file": "conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_01.cob",
-    "printed": "EXPECT: MATCH (USE XA 35)",
-    "expected": "the witness .out"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/oshare2.cob",
+    "printed": "--std 85: error COBOL0900 the SHARING clause / OPEN SHARING phrase requires COBOL-2002; --std 2023: compiles",
+    "expected": "the 2002 SHARING phrase is not in the 1985 OPEN format and is refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.4.3.4 GR24",
     "check": "OK  §1985:VII.4.3.4 GR24  (4.3.4 General Rules)  the text is in GR24"
+   },
+   {
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4f"
    }
   ],
-  "notes": "BindOpen builds one BoundOpen per file-name in source order (BoundImplicitSeries) and EmitOpen opens, stores status and runs the USE hook per file. Probes show a same-file duplicate and a failure in the middle behave as separate statements.",
+  "notes": "Classes a, d and f do not apply to a rule about the order of implicit OPENs. A first probe put the SHARING phrase after the file-name (the wrong position) and drew an unrelated 'WHEN OTHER' parse message at 85; at the correct position the 85 refusal is the clear COBOL0900.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,16 +86,12 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.3.4-24",
   "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "Read §1985:VII.4.3.4 GR24 (cite.py OK) together with GR26 (status first, then USE, in that order; cite.py OK). The reader's probes never ran a USE that RETURNS between the file-names. r24_use.cob runs OPEN INPUT XA OUTPUT XB INPUT XC I-O XD with XA, XC and XD absent, a USE ON INPUT and a USE ON XD. It printed: USE-IN N=1 XA=35 XB=99 XC=99 XD=99; USE-IN N=2 XA=35 XB=00 XC=35 XD=99; USE-XD N=3 XA=35 XB=00 XC=35 XD=35; AFTER ... N=3. Each file's status is set and its USE runs before the next file-name is opened, exactly as separate OPEN statements in source order.",
-  "edition-sites-missed": [],
+  "classes": "b,c,e",
+  "evidence": "src/r24.cob (runs/r24-001), src/r24b.cob (runs/r24b-001), src/r24l.cob (runs/r24l-001) at --std 85. (1) OPEN INPUT XA SA where XA is absent and XA's USE procedure itself opens SA: 'USE XA 35' / 'USE XA OPENED SA 00' / 'USE INPUT ST=41' / 'A 35 41': the series' own OPEN SA came after the USE and drew 41 with the mode-scoped INPUT USE, as separate OPENs would. (2) A FILE STATUS item shared by XB and SB: OPEN INPUT XB SB leaves the later file's value in it (the USE INPUT saw 35 first). (3) OPEN OUTPUT SA WITH NO REWIND SB gives 'D 07 00' and OPEN INPUT SA SB WITH NO REWIND gives 'E 00 07': the phrase governs only its own file-name. (4) OPEN OUTPUT LF SB, LF with LINAGE 0: 'USE LF 90 SB=99' / 'OPEN 90 00' / 'W 00': LF's USE runs before SB is opened and SB still opens. cite.py: 'OK  §1985:VII.4.3.4 GR24  (4.3.4 General Rules)  the text is in GR24'; 'OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4a' (41).",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolatingOpenLeavesFileOpen arm (DialectBehavior.LinageViolatingOpenLeavesFileOpen): at 85 an OPEN whose LINAGE values are invalid leaves the file closed; probed in a multi-file OPEN, later files still open",
+   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UncoveredFatalStatusRule: the rule an uncovered critical status cites at 85 (§1985:VII.1.3.5 p3); the action after it is implementor-defined, so it does not bear on the per-file equivalence"
+  ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
-  }
- ]
+ }
 }

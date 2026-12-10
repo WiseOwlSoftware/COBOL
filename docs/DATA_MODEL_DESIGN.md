@@ -1118,7 +1118,7 @@ treated as an elementary national data item or an elementary bit data item, resp
 then say, so the SUBJECT'S CLASS selects §2023:8.8.4.2.9 / §2023:8.8.4.2.8 / §2023:8.8.4.2.7 for a group exactly as for an
 elementary item. The five:
 
-- `ConditionRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
+- `MembershipRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
   `GROUP-USAGE NATIONAL` 88 rendered a national image (`.AsNat()`) weighed on the ALPHANUMERIC table and answered
   the OPPOSITE of its elementary twin; a `GROUP-USAGE BIT` 88 lost §2023:8.8.4.2.8's right zero extension. The category
   is now classified ONCE in `RenderCondition88` (through `StringCategoryOf`, which reads `OperandPic`) and passed
@@ -1788,7 +1788,7 @@ DEPENDING ON object inside a table, or a REDEFINES storage tier the element walk
 **Strongly-typed group RELATIONS compare element by element (§2023:8.8.4.2.12; kb/Work PB1469).** "Each elementary item
 of the first operand is compared with the corresponding elementary item of the second operand, in accordance with
 the rules for comparison of elementary items and in the order in which the elementary items are specified." The ONE
-relation construction site (`ConditionBinder.CheckedRelational`) asks the ONE pair classifier (`RelationPair`,
+relation construction site (`RelationConditionBinder.CheckedRelational`) asks the ONE pair classifier (`RelationPair`,
 `Binding/RelationPairShape.cs`: Flat · StrongElementOrder · VariableLengthGroup) and LOWERS a same-type strong pair
 (`StrongGroupComparison`) into `BoundRelational`s between corresponding leaves, composed lexicographically
 (`a₁ < b₁ ∨ (a₁ = b₁ ∧ …)`, ending FALSE for a strict operator and TRUE for `<=`/`>=`; equality is the conjunction).

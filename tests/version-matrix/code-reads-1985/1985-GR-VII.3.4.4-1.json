@@ -85,7 +85,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCodeSetRegistration",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitCodeSetRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitCodeSetRegistration",
    "digest": "436ac18c45ae89f9799bee1cd27d5ba1be0e778eab0ef09b43e3b3f68b129107"
   }
  ]

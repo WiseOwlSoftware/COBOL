@@ -7,7 +7,7 @@
   the fixed portion plus the table at n occurrences — and "the value specified or implied by the file description
   entry" is the file's maximum record size (the largest description, or integer-1 / integer-3 of an explicit RECORD
   clause), so the test is a compile-time LIMIT on the count, the largest n whose record still fits, compared with the
-  DEPENDING ON item (`SequentialIoEmitter.OdoRecordExceedsMaximum`); (ii) the DEPENDING ON item is read AFTER the
+  DEPENDING ON item (`ReadEmitter.OdoRecordExceedsMaximum`); (ii) the DEPENDING ON item is read AFTER the
   record has landed in the record area, the only moment a count carried in the record has a value — so after a '34'
   the area holds the over-long record, which §2023:14.9.30.4 GR18 makes undefined anyway; the READ is unsuccessful, so it
   runs no NOT AT END and no INTO, stores no length and no relative key, invalidates the file position (GR18), and —
