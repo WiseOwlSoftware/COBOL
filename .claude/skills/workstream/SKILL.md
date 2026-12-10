@@ -27,14 +27,16 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 > practice is added THERE, with its reason and measurement, and to `check_practices.py` — nowhere else.
 
 > ⭐ **THE DEFAULT WAY TO RUN THE FIX LANE IS THE ORCHESTRATOR LOOP** (owner 2026-10-04: it "appears to better handle
-> autonomous progress towards the compiler"). `pwsh scripts/orchestrator/orchestrate.ps1 [-BorrowDays N] [-MaxUnits N] [-Unit wave|campaign|enqueue|resume] [-Cluster <lead>] [-DryRun]
+> autonomous progress towards the compiler"). `pwsh scripts/orchestrator/orchestrate.ps1 [-BorrowDays N] [-MaxUnits N] [-Unit wave|campaign|enqueue|decide] [-Cluster <lead>] [-DryRun]
 > [-Watch]` runs one bounded unit per fresh `claude -p` session, chosen by `next_unit.py` from the last handoff and the
-> disk; each unit loads THIS skill and follows `scripts/orchestrator/units/*.md`. Design:
+> landing lane's branch survey; what a script can decide is code there (the survey's LANDED and recorded-ABANDONED
+> branches are the supervisor's housekeeping; a `decide` unit runs only for a DECISION row no finisher owns, once per
+> tip); each unit loads THIS skill and follows `scripts/orchestrator/units/*.md`. Design:
 > `docs/rearchitecture/DESIGN-orchestrator-loop.md` (kb/Work PB1981). What it already does, so no session hand-rolls it:
 > - **The supervisor owns each unit's lifetime**: the prompt is the first stream-json message and stdin stays open, because
 >   a one-shot `claude -p` terminates background tasks 600 s after its model ends a turn (wave 1017's fleet died that way).
 > - **Frequent handoffs** (PB2015): `checkpoint.json` every 5 minutes and on background-task changes, the model's
->   `milestones.jsonl`, and a synthesized `split`/`resume` handoff when a unit dies or the supervisor does.
+>   `milestones.jsonl`, and a synthesized `split` handoff when a unit dies or the supervisor does.
 > - **STOP** (`pwsh scripts/orchestrator/stop.ps1`, `-Status`, `-Clear`) winds a running unit and the LOOP's fleet down
 >   without losing work (its own `scratch\STOP-loop`): agents checkpoint-commit and return `SPLIT`; a kill only after the
 >   grace period. `-Global` adds the owner's `scratch\STOP`, which stops every session's agents (kb/Work PB2483).
@@ -106,7 +108,8 @@ free diagnostic code (`alloc.py peek code --probe`).
 
 The base's §12 (`tools/claude-skills/skills/agent-fleet/references/restart-and-standards.md`) applies as written, its `status_delta.py`
 being `tools/claude-skills/skills/agent-fleet/references/status_delta.py <worktree>`. Under the orchestrator loop a restart is automatic:
-the supervisor turns a surviving `checkpoint.json` into the dead unit's handoff, and the first unit is a `resume` that reads it. Read a dead
+the supervisor turns a surviving `checkpoint.json` into the dead unit's handoff, and `next_unit.py` chooses the first unit from the
+branch survey: the planner continues each SPLIT branch as a finisher, and the lanes take the finished ones. Read a dead
 unit's `.stderr.txt` before its stream: it names the real cause (the 600 s background ceiling).
 
 ## 6. Templates (substitute the session's paths for `{SCRATCH}`, `{PIN}`)

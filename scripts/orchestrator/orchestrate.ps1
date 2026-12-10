@@ -15,7 +15,9 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md. Each iteration, in this
   4. budget.py decides go / hold-session / hold-day / stop-week
   5. the next unit: next_unit.py (the OPERATOR's steer handoff.operator.json first, written by steer.ps1 and consumed when
      its unit starts; -Unit writes the first unit through steer.ps1; then the last handoff's next_unit,
-     then the deterministic checks);
+     then the deterministic checks over the landing lane's survey: a `decide` unit only for the DECISION rows no script
+     can decide), and the HOUSEKEEPING it names, run here before the unit (prune_worktrees.py --apply: the LANDED branches,
+     and each DECISION branch a kb/Work note records ABANDONED);
      with -Cluster LEAD[,LEAD...] the CAMPAIGN lane: next_unit.py alternates `campaign` waves
      (plan_wave.py --cluster LEAD) with fix-lane waves while a lead's cluster has a ready note, the ready leads taking
      turns, and a lead's lane ends when its cluster is landed. The alternation is the supervisor's rule: a handoff that
@@ -50,7 +52,7 @@ or -ConfigDir names a config dir model_rules.json `accounts` does not know.
 
 .EXAMPLE
 pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -DryRun
-pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -MaxUnits 1 -Unit resume
+pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -MaxUnits 1 -Unit wave
 pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -Cluster <lead> -DryRun
 pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -ConfigDir C:\Users\brent\.claude-acct2
 #>
@@ -73,7 +75,7 @@ param(
     [string]$PermissionMode = 'bypassPermissions',   # owner 2026-10-04 (D1): allowed for the COBOL work; the repo's hooks are the guard
     [double]$GraceMinutes = 30,
     [int]$BorrowDays = 0,
-    [ValidateSet('', 'wave', 'campaign', 'enqueue', 'resume')]
+    [ValidateSet('', 'wave', 'campaign', 'enqueue', 'decide')]
     [string]$Unit = '',
     # The campaign lane: the kb/Work clusters (each a lead note's id, or a campaign name; several are comma-separated,
     # because `pwsh -File` passes `-Cluster A,B` as one string) whose waves run between fix-lane waves, in turn.
@@ -112,8 +114,7 @@ param(
     # What a restart carries over, so a supervisor that re-executes itself between units loses nothing (never set by hand):
     # the consecutive failures, the units run so far (-MaxUnits counts them) and when the last unit started.
     [int]$CarryFailures = 0,
-    [int]$CarryRan = 0,
-    [string]$CarryLastStarted = ''
+    [int]$CarryRan = 0
 )
 $ErrorActionPreference = 'Stop'
 $LaunchParameters = @{} + $PSBoundParameters   # for the in-place restart (Restart-Supervisor)
@@ -128,9 +129,10 @@ if ($LASTEXITCODE -ne 0) { $LoadedHead = '' }
 $Here = $PSScriptRoot
 Import-Module (Join-Path $Here 'LoopLock.psm1') -Force
 $Schema = Join-Path $Here 'handoff.schema.json'
-# wave and campaign plan and dispatch (judgment); enqueue and resume read the disk, dispatch the role agents and run the
-# landing scripts, whose own judgment is in the agents they dispatch (kb/Work PB6926).
-$UnitModel = @{ wave = 'opus'; campaign = 'opus'; enqueue = 'sonnet'; resume = 'sonnet' }
+# wave and campaign plan and dispatch (judgment); enqueue reads the disk, dispatches the role agents and runs the
+# landing scripts, whose own judgment is in the agents they dispatch (kb/Work PB6926); decide answers the DECISION rows
+# next_unit.py names, each a land-finish-or-abandon call over a branch's evidence.
+$UnitModel = @{ wave = 'opus'; campaign = 'opus'; enqueue = 'sonnet'; decide = 'sonnet' }
 # A `campaign` unit is a `wave` unit whose plan_wave.py call carries --cluster: one prompt file, one placeholder.
 $PromptFile = @{ campaign = 'wave' }
 $Allowed = @('opus', 'sonnet')   # never Fable or Mythos: each needs the owner's approval per dispatch (owner 2026-10-02; kb/Work R69 2026-10-06)
@@ -305,6 +307,21 @@ function Start-DriverCall {
 # resumed whether or not an LLM unit runs. It says a finished call, and starts one when -LandLaneSeconds have passed since
 # the last (-Now: at once, as a unit starts). It starts nothing under STOP: the callers check STOP first, and `ensure` itself
 # starts no driver under any stop file.
+# THE HOUSEKEEPING next_unit.py chose (design section 3.2): `prune_worktrees.py --apply` deletes the survey's LANDED
+# branches once idle, and `--abandon` each DECISION branch a kb/Work note records ABANDONED. A script's work between
+# units; a failure is said and the next choice asks again.
+function Invoke-Housekeeping($choice) {
+    $hk = if ($choice.PSObject.Properties['housekeeping']) { $choice.housekeeping } else { $null }
+    if (-not $hk -or -not $hk.PSObject.Properties['landed']) { return }
+    $pa = @((Join-Path $RepoDir 'scripts/prune_worktrees.py'), '--apply', '--brief', '--no-fetch')
+    foreach ($b in @($hk.abandon)) { $pa += @('--abandon', $b) }
+    try {
+        $out = Invoke-Py $pa
+        $did = @($out -split "`r?`n" | Where-Object { $_ -match '^(removed|abandoning|not abandoned|could not|skipped)' })
+        Say "housekeeping ($($hk.landed) LANDED, $(@($hk.abandon).Count) recorded ABANDONED): $($did -join '; ')"
+    } catch { Say "housekeeping failed (the loop continues; the next choice asks again): $_" }
+}
+
 function Step-Lane([switch]$Now) {
     if ($LandLaneSeconds -le 0 -or $DryRun) { return }
     Complete-DriverCall
@@ -332,8 +349,8 @@ function Invoke-AdoptMain {
 # successor needs is on disk (handoff files, the operator's steer, units.jsonl); the few counters the loop keeps in memory
 # ride along as -Carry* parameters. A landing the lane started finishes on the code it started with (it runs detached);
 # the lock is released first, so the successor takes it.
-function Restart-Supervisor([int]$failures, [int]$ran, $lastStarted) {
-    $skip = 'Unit', 'Cluster', 'CarryFailures', 'CarryRan', 'CarryLastStarted'   # -Unit was consumed at start; the rest are set below
+function Restart-Supervisor([int]$failures, [int]$ran) {
+    $skip = 'Unit', 'Cluster', 'CarryFailures', 'CarryRan'   # -Unit was consumed at start; the rest are set below
     $argList = [Collections.Generic.List[string]]::new()
     foreach ($k in $LaunchParameters.Keys) {
         if ($k -in $skip) { continue }
@@ -343,7 +360,6 @@ function Restart-Supervisor([int]$failures, [int]$ran, $lastStarted) {
     if ($Clusters.Count) { $argList.Add('-Cluster'); $argList.Add(($Clusters -join ',')) }
     $argList.Add('-CarryFailures'); $argList.Add("$failures")
     $argList.Add('-CarryRan'); $argList.Add("$ran")
-    if ($lastStarted) { $argList.Add('-CarryLastStarted'); $argList.Add($lastStarted.ToString('o')) }
     $self = Join-Path (Join-Path (Join-Path $RepoDir 'scripts') 'orchestrator') 'orchestrate.ps1'
     Say "restarting the supervisor from the adopted checkout: pwsh -File $self $($argList -join ' ')"
     Remove-Item $Lock -Force -ErrorAction SilentlyContinue
@@ -658,7 +674,7 @@ try {
     $leftover = Join-Path $CoordDir 'checkpoint.json'
     if ((Test-Path $leftover) -and -not $DryRun) {
         # The previous supervisor died mid-unit (a reboot, a kill): its last checkpoint is the only record. Turn it into the
-        # handoff the dead unit never wrote, so the first unit of this run is a `resume` with facts.
+        # handoff the dead unit never wrote, so its branches and summary are on record; next_unit.py chooses from the survey.
         $cpUnit = [string]((Get-Content $leftover -Raw | ConvertFrom-Json).unit)
         Say "a checkpoint of unit '$cpUnit' survives from a supervisor that died mid-unit: synthesizing its handoff"
         [void](Invoke-Py @((Join-Path $Here 'checkpoint.py'), 'synthesize', '--unit', $cpUnit, '--out', $LastHandoff, '--repo', $RepoDir))
@@ -666,8 +682,6 @@ try {
     }
     $failures = $CarryFailures
     $ran = $CarryRan
-    $lastFailed = $failures -gt 0
-    $lastStarted = if ($CarryLastStarted) { [datetime]::Parse($CarryLastStarted, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind) } else { $null }
     while ($true) {
         if (Test-Stop) { Say "STOP file present ($(if (Test-Path $StopFile) { $StopFile } else { "the owner's global $GlobalStop" })): ending the loop"; break }
         if ($failures -ge 3) {
@@ -687,7 +701,7 @@ try {
         else {
             $adopted = Invoke-AdoptMain
             if ($adopted -and $adopted.supervisor_changed) {
-                $exitCode = Restart-Supervisor $failures $ran $lastStarted
+                $exitCode = Restart-Supervisor $failures $ran
                 break
             }
         }
@@ -712,7 +726,7 @@ try {
             continue
         }
 
-        $na = @((Join-Path $Here 'next_unit.py'), '--repo', $RepoDir)
+        $na = @((Join-Path $Here 'next_unit.py'))
         if (Test-Path $OperatorHandoff) {
             # The operator's steer is validated here too (steer.ps1 validated it when written; a hand edit since is caught):
             # an invalid one is set aside LOUDLY, never ignored in silence.
@@ -725,11 +739,12 @@ try {
             }
         }
         if (Test-Path $LastHandoff) { $na += @('--handoff', $LastHandoff) }
-        if ($lastFailed) { $na += '--last-failed' }
-        if ($lastStarted) { $na += @('--last-started', $lastStarted.ToString('o')) }
         foreach ($lead in $Clusters) { $na += @('--cluster', $lead) }
-        if ($Clusters.Count -and $WorkDir) { $na += @('--work', $WorkDir) }
+        if ($WorkDir) { $na += @('--work', $WorkDir) }
         $choice = Invoke-Py $na | ConvertFrom-Json
+        if ($choice.PSObject.Properties['survey']) { Say "choice made without the landing lane's survey: $($choice.survey)" }
+        if ($DryRun) { if ($choice.PSObject.Properties['housekeeping'] -and $choice.housekeeping.PSObject.Properties['landed']) { Say "DRY RUN: would run the housekeeping $($choice.housekeeping | ConvertTo-Json -Compress)" } }
+        else { Invoke-Housekeeping $choice }
         # With -Cluster every choice carries each lead's lane state (`campaigns`) and the starved leads (`starved`):
         # a landed lead's lane ends, and a ready note that waits through wave after wave is said aloud.
         $campaigns = if ($choice.PSObject.Properties['campaigns']) { $choice.campaigns } else { $null }
@@ -836,8 +851,6 @@ try {
         if (Test-Path (Join-Path $CoordDir 'milestones.jsonl')) { Move-Item (Join-Path $CoordDir 'milestones.jsonl') "$logBase.milestones.jsonl" -Force }
         $failed = ($r.exit -ne 0) -or (-not $valid) -or (($duration -lt $FastFailSeconds) -and ($outcome -ne 'done'))
         $failures = if ($failed) { $failures + 1 } else { 0 }
-        $lastFailed = $failed
-        $lastStarted = $started
         $line = [ordered]@{ unit = $choice.unit; reason = $choice.reason; model = $model; account = $Account.name; session_id = $sessionId
             started_at = $started.ToString('o'); ended_at = (Get-Date).ToString('o'); duration_s = [Math]::Round($duration, 1)
             exit_code = $r.exit; handoff_outcome = $outcome; next_unit = $(if ($h -and $h.PSObject.Properties['next_unit']) { $h.next_unit } else { $null })
@@ -845,6 +858,8 @@ try {
         # The campaign record next_unit.py reads back: whose turn a campaign was, and each lead's lane at this choice
         # (the round-robin and the starvation measure).
         if ($UnitCluster) { $line['cluster'] = $UnitCluster }
+        # The rows a decide unit was given: next_unit.py asks no row again at the tip a done decide unit answered.
+        if ($choice.PSObject.Properties['decision_rows']) { $line['decision_rows'] = @($choice.decision_rows) }
         if ($campaigns) { $line['campaigns'] = $campaigns }
         foreach ($k in $r.stats.Keys) { $line[$k] = $r.stats[$k] }
         Add-Content -Path $UnitsLog -Encoding utf8 -Value ($line | ConvertTo-Json -Compress -Depth 5)

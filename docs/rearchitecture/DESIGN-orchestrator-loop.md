@@ -140,10 +140,10 @@ one session.
 
 | Unit | Model | Starts when | Ends when |
 |---|---|---|---|
-| `wave` | Opus (the orchestrator's judgment; the implementers are routed per group by `model_rules.json`) | nothing pending to land or resume and the budget says `go` | its Workflow returned (it starts no lander: the landing lane lands each DONE branch reviewed CLEAN while the wave runs, section 4.9), the ledger refreshed (`python scripts/spec/gen_ledger.py`, `references/landing.md`) and the handoff written |
+| `wave` | Opus (the orchestrator's judgment; the implementers are routed per group by `model_rules.json`) | no DECISION row needs a judgment, nothing pending to land, and the budget says `go` | its Workflow returned (it starts no lander: the landing lane lands each DONE branch reviewed CLEAN while the wave runs, section 4.9), the ledger refreshed (`python scripts/spec/gen_ledger.py`, `references/landing.md`) and the handoff written |
 | `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
-| `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 5: a branch WAITING FOR REVIEW or BOUNCED, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds, kb/Work PB4180) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
-| `resume` | Sonnet (kb/Work PB6926) | the previous unit died, timed out, was stopped with a Workflow in flight, or handed off `split` | it has classified every pending branch and report (finish, land, re-plan) and handed off the next unit |
+| `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 4: a branch WAITING FOR REVIEW or BOUNCED, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds, kb/Work PB4180) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
+| `decide` | Sonnet | `next_unit.py` finds a DECISION row of the landing lane's survey that no script and no finisher decides, and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has decided every row it was given (LAND, FINISH, or ABANDON recorded in the lead note's kb/Work addendum and landed), and handed off with `next_unit` null; its prompt is `units/decide.md` |
 | `owner-question` | none | a handoff carries `owner_question` | immediately: the supervisor appends the question to `OWNER-QUESTIONS.md` and STOPS; it never guesses and never starts a session for it |
 
 Fable is never selected: the supervisor refuses any model name other than `opus` and `sonnet` (owner 2026-10-02:
@@ -169,14 +169,15 @@ and the unit polls nothing (it waits for the Workflow's completion signal).
 
 If a wind-down is signalled while a Workflow runs, the unit does NOT end the session: supervising the fleet is its
 current step, so it waits for the Workflow to return, writes a handoff that names every unlanded branch, worktree and
-report (`next_unit: resume` when any is left), and ends. Whether the FLEET stops is the supervisor's decision, never
+report (`next_unit` null), and ends. Whether the FLEET stops is the supervisor's decision, never
 the unit's (section 4.3): for the SOFT context cap it sends `STOP-UNIT` only, the fleet finishes its work and the
 landing lane keeps landing every branch reviewed CLEAN (kb/Work PB3402); for the owner's `STOP` or the HARD context cap it also creates the loop's fleet stop `{FLEET_STOP}`
 (`scratch\STOP-loop`), so every implementer it dispatched checkpoints and returns `SPLIT` and every lander finishes or
-abandons its train at a cluster boundary. The next unit is then a fresh `resume`.
+abandons its train at a cluster boundary. No unit rebuilds the state afterwards: the branch survey classifies every
+branch the fleet left, the next wave's planner continues each SPLIT branch as a finisher from its stamped `STATUS.md`
+(`status_delta.py`), and the lanes review and land the finished ones.
 A kill (after `-GraceMinutes`) is the last resort, and it loses only uncheckpointed agent work: every agent
-checkpoints with WIP commits and a stamped `STATUS.md`, so `resume` rebuilds the state from disk with
-`status_delta.py`, `prune_worktrees.py` and the report files.
+checkpoints with WIP commits and a stamped `STATUS.md`.
 
 **The alternative, described and NOT built:** run each implementer and lander as its own headless
 `claude -p --agent cobol-implementer` process in its own worktree, with the supervisor as the pool. A unit could
@@ -197,28 +198,27 @@ lost agent work exceeds that cost. Open decision D3.
    operator is the one actor that sees the whole machine (the loop, the attended landings, the owner's answers).
    `orchestrate.ps1 -Unit` is a steer like any other (section 4.8).
 1. The handoff carries `owner_question` → `owner-question` (stop).
-2. The handoff names `next_unit` → that unit. A wave-type unit (`wave` or `campaign`) names only a WAVE: with
+2. DECISION rows that need a judgment → `decide`, naming them in `decision_rows` as `branch@tip`. The rows are the
+   landing lane's current survey (`land_lane.view`, younger than `land_lane.SURVEY_MAX_AGE_MIN`; with no current
+   survey no row is read and the choice says so in `survey`), sorted by `next_unit.triage`, the one reading of it:
+   another account's row is never classed; a row a kb/Work note records ABANDONED is the housekeeping's (below); a
+   row a finisher answers (`prune_worktrees.finisher_answers`: review FINDINGS at its tip, or a SPLIT or NOT STARTED
+   report whose lead note is still open, which the planner continues) asks nothing; a row that a `decide` unit which
+   ended `done` was given at the same tip (`units.jsonl` `decision_rows`) stays for the operator, so no row is asked
+   twice and no decide unit follows another for the same question; every other DECISION row is asked. A commit on
+   the branch makes it a new question. A failed or killed decide unit answered nothing, so its rows are asked again.
+   This rule outranks a handoff's named unit: units name `wave` in nearly every handoff, and a judgment owed on a
+   branch must not wait behind them. A unit never names `decide` (`handoff.schema.json`); the operator may steer one.
+3. The handoff names `next_unit` → that unit. A wave-type unit (`wave` or `campaign`) names only a WAVE: with
    `--cluster` the campaign rule at the end of this list decides which lane it runs, and the handoff's reason is kept
-   in the choice's reason (kb/Work PB2522). Rule 2 used to return the named unit outright, ahead of the campaign rule,
-   so a model that wrote `wave` in every handoff starved a ready campaign note indefinitely: PB2151, the legacy
-   retirement's last note, sat ready and undispatched 2026-10-07 05:40–14:31 PDT through eight units (three of them
-   fix-lane waves) while every supervisor start logged `campaign lane: cluster PB2108, 1 open note(s), 1 ready`. The alternation is the
-   supervisor's rule, not the model's. A handoff's `resume`, and an owner question (rule 1), still
-   outrank the campaign. A handoff's `enqueue` is a REQUEST, not an order (kb/Work PB4180): the landing lane lands
-   and the review lane reviews beside every unit, so `enqueue` is the one unit whose work the lanes own, and rule 2
-   runs it only while rule 5 finds agent work (the choice's reason then names both the handoff and the work).
-   Otherwise the handoff's `enqueue` is declined and the choice falls through to rules 3 to 6, its reason saying so.
-   Before this a handoff that named `enqueue` to wait for a merge ("f7f-29 lands once #811 merges") started an
-   enqueue unit whose handoff named it again: 28 chains, 75 units and 49.6 hours of the one supervisor between
-   2026-10-01 and 2026-10-30, while ready campaign notes and fix-lane waves waited. `next_unit.py --enqueue-chains`
-   is the drift measure: it prints every run of two or more consecutive `enqueue` units in `units.jsonl` (a
-   line of the retired `meter` unit between two is invisible), so a chain that starts after the fix is a regression.
-3. The repository is dirty (ignoring `.claude/settings.local.json`) or has unpushed commits → `resume`.
-4. The last unit failed (as the breaker counts it) or ended `split`, or a branch that `prune_worktrees.classify`
-   calls `UNLANDED` received a commit after the last unit started (an agent of a unit that died) → `resume`.
-   Older unlanded branches do not trigger it, so an abandoned branch cannot cause a `resume` loop; `plan_wave.py`
-   still sees them.
-5. AGENT WORK for the enqueue unit → `enqueue` (`land_lane.agent_work`, kb/Work PB3103): the landing lane's survey
+   in the choice's reason (kb/Work PB2522): the alternation is the supervisor's rule, not the model's. A handoff's
+   `enqueue` is a REQUEST, not an order (kb/Work PB4180): the landing lane lands and the review lane reviews beside
+   every unit, so `enqueue` is the one unit whose work the lanes own, and rule 3 runs it only while rule 4 finds
+   agent work (the choice's reason then names both the handoff and the work). Otherwise the handoff's `enqueue` is
+   declined and the choice falls through to rules 4 and 5, its reason saying so. `next_unit.py --enqueue-chains` is
+   the drift measure: it prints every run of two or more consecutive `enqueue` units in `units.jsonl` (a line of the
+   retired `meter` unit between two is invisible), so a chain is a regression.
+4. AGENT WORK for the enqueue unit → `enqueue` (`land_lane.agent_work`, kb/Work PB3103): the landing lane's survey
    (younger than `land_lane.SURVEY_MAX_AGE_MIN`, 30 min) lists a branch WAITING FOR REVIEW, or BOUNCED while the lane
    is neither landing it nor re-armed to (its finisher resolved it with no commit), or a lane attempt STOPPED or
    ENQUEUED is not yet collected (its finisher or reviewer, its leads, its landing record). A row the survey reads
@@ -226,8 +226,22 @@ lost agent work exceeds that cost. Open decision D3.
    lane lands every WAITING TO LAND branch itself (section 4.9), so a handoff's `DONE` branches alone start no enqueue
    unit, unless the lane has no current survey (it is not ticking; the enqueue unit's step 3 ticks it)
    (`test_orchestrate_campaign.ps1` 8f). No landing waits for another: GitHub's merge queue orders main (section 4.7).
-6. Otherwise → `wave`. (A stale ledger page is not a reason for a unit: a headless unit cannot publish it, section 14.
-   An earlier rule compared a repo file that never existed, so it sent every idle loop to `land`, the unit `enqueue` replaced.)
+5. Otherwise → `wave`.
+
+A unit that failed, ended `split` or died, a dirty main checkout and a branch committed since the last unit started
+are not reasons for a unit: the survey classifies every branch those leave, the planner continues a SPLIT one, the
+lanes take a finished one, and the main checkout's edits are the attended session's (adopt_main.py keeps a busy
+checkout and says so). An LLM session spent on any of them only rebuilds the state a script already reads (kb/Work
+PB6990 records the measurement behind this rule).
+
+**The housekeeping.** Every choice but an owner question carries `housekeeping`, from the same triage:
+`{landed: N, abandon: [branch, ...]}` when the survey holds LANDED rows or DECISION rows a kb/Work note records
+ABANDONED, else `{}`. The supervisor runs `prune_worktrees.py --apply --brief --no-fetch [--abandon B ...]` before the
+unit starts (`Invoke-Housekeeping`): prune keeps a LANDED row touched within `--min-age`, refuses a dirty or
+unrecorded abandon, and says each; a housekeeping that fails is said and the next choice asks again. A dry run says
+what it would run.
+
+A stale ledger page is not a reason for a unit either: a headless unit cannot publish it (section 14).
 
 No rule chooses a unit to read the quota meter (kb/Work PB4749). The loop had a `meter` unit, which opened the claude.ai
 usage page through Claude in Chrome whenever `readings.json` held no reading of the account younger than 3 hours. Since
@@ -235,16 +249,16 @@ kb/Work PB4505 `budget.py` anchors on the status line's cached `rate_limits` (se
 usage page, so the unit, its rule, its read-only handling in the supervisor and its `--chrome` launch were removed.
 
 **The campaign rule** (`--cluster <lead>`, repeatable: the supervisor's `-Cluster`, section 9.1) decides the lane of
-every wave-type choice, from rule 2 or rule 6: `campaign` when a lead's cluster has a ready note (`work.py`'s
+every wave-type choice, from rule 3 or rule 5: `campaign` when a lead's cluster has a ready note (`work.py`'s
 `cluster_order`) and the newest `wave` or `campaign` line of `units.jsonl` is not a `campaign`, so campaign waves
 alternate with fix-lane waves; otherwise `wave`. Under the operator's CAMPAIGN-ONLY steer (section 4.8,
 `<coord>/campaign-only.json`, kb/Work PB6570) no fix-lane wave runs: a ready lead gets `campaign` whatever ran last, and
 a choice with no ready lead, or with no campaign lane at all, is `idle` (the supervisor waits `-IdleSeconds`, default
-600, with the landing and review lanes ticking, then chooses again); resume, enqueue and an owner question still
-outrank it. Among several ready leads the one whose own last `campaign` line is
+600, with the landing and review lanes ticking, then chooses again); a DECISION row, enqueue and an owner question
+still outrank it. Among several ready leads the one whose own last `campaign` line is
 oldest (never run counts as oldest; ties in `-Cluster` order) takes the turn, and the JSON names it in `cluster`. A
 wave-type choice also carries `campaign` for the lane as a whole: `run`, `between`, `waiting` (no lead has a ready
-note), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 2 or 5) stays `enqueue`
+note), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 3 or 4) stays `enqueue`
 in the campaign lane too. With `--cluster` EVERY choice but an owner
 question carries `campaigns` (`{lead: ready | waiting | landed | unknown}`; the supervisor ends a lead's lane at
 `landed`, runs the fix lane alone once no lead is left, and records the map in that unit's `units.jsonl` line) and
@@ -265,7 +279,7 @@ context cap, default 200000) and `-HardContextTokens` (the HARD cap, default 500
 unit gets three times this, because a lander train must be allowed to finish), `-BorrowDays` (passed to
 `budget.py`), `-Unit` (the first unit: written as the operator's steer through `steer.ps1`, section 4.8; a dry run writes it into its own directory under the coordination directory, section 4.8), `-Cluster <lead>[,<lead>...]` (the campaign lanes, section 9.1: comma-separated because `pwsh -File` passes `-Cluster A,B` as one string; each validated at start), `-ConfigDir` (the Claude account the loop spends, section 2.1: default `account.py`'s resolution of `CLAUDE_CONFIG_DIR`; an unknown dir exits 2 before anything starts; every child runs with exactly that account's `CLAUDE_CONFIG_DIR`, unset for the default account; the log header and every `units.jsonl` line name the account), `-Watch` (section 13), `-Python`, and the
 test seams `-TelemetryDir` (passed to `budget.py`), `-WorkDir` (the register `next_unit.py` and `work.py` read for `-Cluster`), `-IdleCloseSeconds` (default 20, section 4.6), `-CheckpointSeconds` (default 300, section 5.1), `-LandLaneSeconds` (default 300: how often the supervisor ensures the landing driver; 0 starts none, section 4.9) and `-FastFailSeconds` (default 120; a unit under it fails only without a `done` handoff, because the `meter` unit legitimately takes about 40 s) and `-BackoffBaseSeconds`
-(default 60), `-GhExe` (the GitHub CLI `adopt_main.py` asks for CI's state of main; a test seam, section 4.10) and the restart's carried counters `-CarryFailures`, `-CarryRan` and `-CarryLastStarted` (set by the supervisor re-executing itself, never by hand, section 4.10). Exit codes: 0 stopped (`STOP`, `-MaxUnits`, `stop-week`, `-DryRun`), 3 another instance runs,
+(default 60), `-GhExe` (the GitHub CLI `adopt_main.py` asks for CI's state of main; a test seam, section 4.10) and the restart's carried counters `-CarryFailures` and `-CarryRan` (set by the supervisor re-executing itself, never by hand, section 4.10). Exit codes: 0 stopped (`STOP`, `-MaxUnits`, `stop-week`, `-DryRun`), 3 another instance runs,
 4 circuit breaker, 5 an owner question is waiting, 2 `-Cluster` names no cluster any kb/Work note names (or `-Unit campaign` without `-Cluster`).
 
 Each iteration, in this order:
@@ -279,7 +293,7 @@ Each iteration, in this order:
    (owner 2026-10-04: "close down work asap when needed without losing any"). Between units the loop ends at once;
    a hold or a backoff is interrupted within a minute; a RUNNING unit is wound down by the supervisor itself, not left
    to finish: it creates `STOP-UNIT` and the loop's fleet stop `scratch\STOP-loop` (section 4.6), every agent it dispatched checkpoint-commits its WIP and returns
-   `SPLIT`, the unit writes a handoff (`next_unit: resume`, naming every branch), and only then does the loop end. A
+   `SPLIT`, the unit writes a handoff (naming every branch, `next_unit` null), and only then does the loop end. A
    unit that ignores the wind-down for `-GraceMinutes` is killed (the last resort, losing only uncheckpointed agent
    work). The owner runs `pwsh scripts/orchestrator/stop.ps1` (`-Status` to watch, `-Clear` to run again); the loop
    deletes nothing of the owner's, so `STOP` stays until cleared and the logon start honours it.
@@ -312,7 +326,7 @@ Each iteration, in this order:
    (`--input-format stream-json`) and stdin stays open, because a one-shot `claude -p` waits for background tasks after its
    model ends a turn only up to `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (600 s) and then terminates them (wave 1017,
    2026-10-04: the unit wrote "I'm waiting for the Workflow" and ended its turn, `stderr` said "Background tasks still
-   running after 600s; terminating", and an eight-agent fleet died at 653 s; the `resume` unit found the line). With
+   running after 600s; terminating", and an eight-agent fleet died at 653 s; its `stderr` held the line). With
    stdin open the session never enters that exit wait, and a background task's completion notification wakes the
    model after `end_turn` (probed twice: ended 16.8 s, woken 41 s; and with the ceiling set to 5 s, woken at 30 s and
    still alive, so the ceiling does not apply to an open stdin). The supervisor
@@ -321,7 +335,7 @@ Each iteration, in this order:
    just after its list empties, so the close waits). `units/wave.md` also tells the model to wait with foreground
    calls on the Workflow's task-output file (`{TASKS_DIR}`), a second line of defence, never the only one.
 7. **Validate the handoff** against `handoff.schema.json` (`Test-Json -SchemaFile`). Missing or invalid counts as a
-   failure for the breaker, and the next unit is `resume`.
+   failure for the breaker; the supervisor synthesizes the handoff (section 5.1) and `next_unit.py` chooses as always.
 8. **Record** one line in `units.jsonl`: `{unit, reason, model, session_id, started_at, ended_at, duration_s,
    exit_code, handoff_outcome, next_unit, failed, log, calls, input, output, cache_read, cache_creation,
    peak_context, peak_subagent_context, cost_usd, stop_unit_sent, fleet_stop_sent, wind_down (null, context-soft,
@@ -380,7 +394,7 @@ work (00:10:03). So the policy has two levels, and the fleet stop belongs to the
 | Level | Fires at | The supervisor creates | Kill timer | What happens |
 |---|---|---|---|---|
 | soft | `-MaxContextTokens`, default 200,000 | `STOP-UNIT` | none | the unit starts no new step and launches no fleet; a fleet already running finishes; the landing lane keeps landing every branch reviewed CLEAN (PB3402); then the unit hands off |
-| hard | `-HardContextTokens`, default 500,000 | `STOP-UNIT` and `scratch\STOP-loop` | `-GraceMinutes` (three times for `wave`/`campaign`) | as for the owner's `STOP`: agents checkpoint and return `SPLIT`, the unit hands off `resume` |
+| hard | `-HardContextTokens`, default 500,000 | `STOP-UNIT` and `scratch\STOP-loop` | `-GraceMinutes` (three times for `wave`/`campaign`) | as for the owner's `STOP`: agents checkpoint and return `SPLIT`, the unit hands off naming every branch |
 
 Three mechanisms keep a just-paid fleet from being thrown away:
 - **The soft cap never stops a fleet.** A unit supervising a running Workflow makes one call per wait (about every ten
@@ -481,10 +495,10 @@ registered by this change (open decision D2).
 |---|---|---|
 | two supervisors run at once | double dispatch, id collisions, two landing lanes landing one branch | `orchestrate.lock` with a live-PID and start-time check |
 | a unit crashes at start (auth, a bad flag, a hook refusing everything) | the loop spins and burns quota | the circuit breaker: three fast or failed units stop the loop and write an owner note |
-| a unit ends without a handoff | the next unit starts blind | schema validation; an invalid handoff is a failure and the next unit is `resume`, which rebuilds state from disk |
+| a unit ends without a handoff | the next unit starts blind | schema validation; an invalid handoff is a failure, the supervisor synthesizes one from the checkpoint, and the next choice reads the branch survey, which classifies what the unit left |
 | a unit's context grows without bound | each call costs more than a fresh start | `STOP-UNIT` at the soft cap `-MaxContextTokens` of the unit's own messages (not its subagents'); the fleet stop and, after the grace period, a kill only at the hard cap `-HardContextTokens` (section 4.3) |
 | a wind-down throws away a fleet the unit just launched | a whole fleet's launch cost for nothing (wave 1038: eight implementers SPLIT before any work) | the soft cap sends no fleet stop; `dispatch_guard.py` refuses a fleet launch from a loop unit after `STOP-UNIT`; the wave unit launches before any side work (section 4.3) |
-| the operator's instruction is ignored | the loop runs a unit the operator ruled out (2026-10-07 23:53: a `resume`, then a `land` that would have raced an attended landing) | one steering path, `steer.ps1`, validated, outranking every handoff; a hand-written `handoff.json` is archived and said (section 4.8) |
+| the operator's instruction is ignored | the loop runs a unit the operator ruled out (2026-10-07 23:53: a unit named by a synthesized handoff, then a `land` that would have raced an attended landing) | one steering path, `steer.ps1`, validated, outranking every handoff; a hand-written `handoff.json` is archived and said (section 4.8) |
 | a unit ends with a Workflow in flight | the agents die with the process | the wave unit stays alive until its lander landed; on a cap it stops the fleet gracefully first (section 3.1) |
 | a unit guesses an owner decision | a wrong irreversible landing | `owner_question` in the handoff stops the loop |
 | the quota runs out mid-week | the owner's other work (the TENET project) is starved | `budget.py`: `hold-day` at the cumulative daily allowance, `stop-week` at the weekly cap |
@@ -551,10 +565,10 @@ LAND branch the moment it is ready, whatever it changes.
 The attended OPERATOR session (section 2.1) sees what no unit can: an attended landing in flight, the owner's answer to
 a question, a plan the owner changed. On 2026-10-07 at 23:50 it wrote its instruction (run a wave; hold the landing) into
 `handoff.json`; the supervisor deletes that file at every unit start and `next_unit.py` reads only `handoff.last.json`,
-which still held the synthesized handoff of a failed `meter` unit, so the 23:53 restart ran `resume`, whose handoff named
+which still held the synthesized handoff of a failed `meter` unit, so the 23:53 restart ran the unit that handoff led to, whose handoff named
 a `land` unit that would have raced the operator's R2 lander for main. There is now ONE steering path:
 
-- **`pwsh scripts/orchestrator/steer.ps1 -Unit <wave|campaign|enqueue|resume> -Reason "<why>" [-Summary "<instruction>"]`**
+- **`pwsh scripts/orchestrator/steer.ps1 -Unit <wave|campaign|enqueue|decide> -Reason "<why>" [-Summary "<instruction>"]`**
   writes `handoff.operator.json`: `{unit: operator, outcome: done, next_unit, next_unit_reason, summary}`, validated
   against `handoff.schema.json` (which requires `next_unit` and its reason for unit `operator`) before it lands, written
   atomically. `-Show` prints the pending steer, `-Withdraw` removes it, and `stop.ps1 -Status` shows it.
@@ -739,7 +753,7 @@ finisher (step 4; a CONFLICT one is the review lane's) or a reviewer (exit 11), 
 the lane never relaunches a stopped or queued head by itself, so the unit re-arms it, `land_lane.py rearm <branch>
 --why <cause>`: a bounce or a red its finisher attributes to infrastructure, load timing or main (once main carries the
 fix), or an UNREVIEWED exit 11 whose tip step 2's reviewer has since stamped CLEAN (kb/Work PB3103 review R1-1). When
-`status` says the survey is stale, the unit runs one `land_lane.py tick` itself. `next_unit.py` starts an enqueue unit only for that agent work (section 3.2 rule 5).
+`status` says the survey is stale, the unit runs one `land_lane.py tick` itself. `next_unit.py` starts an enqueue unit only for that agent work (section 3.2 rule 4).
 
 **The landing runs no gate** (kb/Work PB4331): it reads the branch's own gate record, and the merge group is the first
 run of the merged tree. **Every merge-queue red is classified** before anyone is blamed (kb/Work PB4271): the queue
@@ -850,7 +864,7 @@ not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--mod
 brief is (`land_lane.conflict_target`: a foreseen conflict against the queued entry ahead). A larger conflict, or one
 git cannot list or whose dry merge finds nothing, runs on the role's own model.
 
-**What stays with the enqueue unit.** `review_lane.agent_work` is `next_unit.py`'s second reader (rule 5): the lane's
+**What stays with the enqueue unit.** `review_lane.agent_work` is `next_unit.py`'s second reader (rule 4): the lane's
 uncollected HOLDS (each names the findings file a hand-dispatched reviewer records in), and, while the lane has not ticked in 30 minutes, the branches that wait for it (the unit ticks it
 once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold. Everything else the unit did
 about reviews is gone from units/enqueue.md step 2; the finishers of every other stop (GATE RED, UNTESTED, a
@@ -975,7 +989,7 @@ the attended session's own `git merge --ff-only origin/main` (which `ledger_stat
 owed) restarts the supervisor too. When one differs, the supervisor re-executes
 `orchestrate.ps1` from the checkout, still between units: it releases the lock, runs the successor with its own arguments
 (`-Unit`, consumed at start, excepted; `-Cluster` as the lanes still running) plus the counters it keeps in memory
-(`-CarryFailures`, `-CarryRan`, `-CarryLastStarted`: the circuit breaker, `-MaxUnits` and the campaign alternation survive),
+(`-CarryFailures`, `-CarryRan`: the circuit breaker and `-MaxUnits` survive),
 and exits with the successor's exit code. The handoff files, the operator's steer and the unit log are on disk and need no
 carrying. A landing-lane attempt already running is detached and finishes on the code it started with; the successor's
 first tick supervises it. A dry run adopts nothing.
@@ -1035,7 +1049,7 @@ mechanisms, in order of how little they trust the model:
    plus `shas` or `branches`. It carries what the supervisor cannot see: the decision and its reason.
 3. **The synthesized handoff** (`checkpoint.py synthesize`): when a unit ends with no valid handoff (a crash, a kill,
    the background-task ceiling, a malformed file) the supervisor writes one from the last checkpoint, the five last
-   milestones and the worktrees AS THEY ARE NOW: `outcome: split`, `next_unit: resume`, `synthesized: true`,
+   milestones and the worktrees AS THEY ARE NOW: `outcome: split`, `next_unit` null, `synthesized: true`,
    `branches_pending` for every worktree that holds work or that git could not measure (`ahead_of_main` or `uncommitted`
    null: an unknown state is never read as clean, and the summary names those branches; kb/Work PB3715). The unit still counts as failed for the breaker, and
    `units.jsonl` records `synthesized (<what was wrong>)`. If the SUPERVISOR dies mid-unit (a reboot), `checkpoint.json`
@@ -1176,7 +1190,7 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
 
 1. **Awaiting landing.** A note whose newest report is `DONE` and names a branch that is not on `main` yet
    (`prune_worktrees.classify`, reused: `UNLANDED` or `CHECK`) is excluded and listed: re-planning it would dispatch
-   work that already exists. The `land` or `resume` unit deals with it first. **Held by a dispatch** (both lanes,
+   work that already exists. The landing and review lanes deal with it first. **Held by a dispatch** (both lanes,
    `held_by_dispatch`, kb/Work PB2806): a note a dispatch-ledger group names (a planned or rendered wave, launched
    or not) that no report written since that dispatch names is excluded too, and waits with the group named; it is in
    an agent's hands, or in a planned wave the operator has not launched yet. The fix lane read no ledger until then,
@@ -1553,7 +1567,7 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   `plan_wave.py#inflight_file_sets`) waits.
 - **The handoff names a wave, the supervisor names its lane** (kb/Work PB2522). A unit's handoff is written by the
   model from what it sees, so it may name `wave` every time; the campaign rule therefore applies to a handoff's `wave`
-  (or `campaign`) as it does to rule 6, and a ready lead that has waited through more than one wave-type unit is logged
+  (or `campaign`) as it does to rule 5, and a ready lead that has waited through more than one wave-type unit is logged
   `campaign <lead> ready for N h` at every choice until its turn comes.
 - **The fix lane is unchanged** without `--cluster`: the plan_wave cases (former check 8) compare the whole fixture plan with a
   golden that the planner wrote before this lane existed, and `test_orchestrate_campaign.ps1` (8b) compares `next_unit.py`'s
@@ -1593,7 +1607,7 @@ Built: everything in section 2, with tests. Not built: the separate-process agen
 Task Scheduler entry (4.4), the ratchet's wiring into the lander brief and CI (7), the hook shapes for the WSL
 lifecycle commands (4.5), automatic refit of the calibration (8), an in-unit action on the session hard stop (8),
 and the terminals mode (13.2). The prototype has never run a real session; the owner's first run is `-DryRun`, then
-`-MaxUnits 1 -Unit resume`, then `-MaxUnits 1`.
+`-MaxUnits 1 -Unit wave`, then `-MaxUnits 1`.
 
 ## 10a. Starting at logon
 
@@ -1606,8 +1620,8 @@ and runs `scripts/orchestrator/autostart.ps1`, which lives in git: wait 25 s for
 This replaced an older arrangement (a script under `%LOCALAPPDATA%` that started an interactive `claude` session whose prompt had
 to re-create a session-only cron job at `5 3 * * *`). The supervisor needs no cron: `budget.py` returns `hold-day` until the next pacing day and
 `hold-session` until the 5-hour reset, and every unit is a fresh session chained by `handoff.json`, so a reboot loses at most the unit
-that was running (a Workflow in flight dies with its process; its worktrees and checkpoints survive and the next `resume` unit
-picks them up). EXACTLY ONE entry starts the loop: the installer moves every other Startup `.cmd` whose text runs
+that was running (a Workflow in flight dies with its process; its worktrees and checkpoints survive, and the
+branch survey and the planner pick them up). EXACTLY ONE entry starts the loop: the installer moves every other Startup `.cmd` whose text runs
 `orchestrator/autostart.ps1` (an entry written under an earlier name before kb/Work PB3837 retired the product's old names)
 to `%LOCALAPPDATA%\WiseOwl.Cobol\replaced\`, and copies there an entry under its own name that does not start the loop before
 replacing it: rollback copies, which nothing calls. `test_autostart.ps1` proves the install, that the earlier entry is moved and
@@ -1653,7 +1667,7 @@ unit's fleet launch refused after `STOP-UNIT`, an attended session's not), `test
 marked, owed again after an input-touching commit, not after an unrelated one; per account, the first mark needs `--url`;
 a landing pushed from another clone is owed while the checkout is behind, and the mark refuses until it is fast-forwarded),
 `account.py --self-test`, `mailbox.py --self-test` (section 15), `test_checkpoint.py` (real linked worktrees: committed, dirty, clean, unreadable; a synthesized handoff checked
-against the schema's required and permitted keys), `test_next_unit.py` (no meter unit is chosen, with no reading, an old one, or the history's retired meter lines, kb/Work PB4749; rule 5 and the review lane; and, kb/Work PB4180, a handoff naming `enqueue` runs the unit only while rule 5 finds agent work, whatever lane-owned rows the survey holds, and `enqueue_chains` finds the runs of consecutive enqueue units), the plan_wave cases (fixture notes, clusters and reports in a temp directory, rendered through the
+against the schema's required and permitted keys), `test_next_unit.py` (no meter unit is chosen, with no reading, an old one, or the history's retired meter lines, kb/Work PB4749; rule 4 and the review lane; a handoff naming `enqueue` runs the unit only while rule 4 finds agent work, whatever lane-owned rows the survey holds, kb/Work PB4180; rule 2 and the housekeeping through the survey file, kb/Work PB6990; and `enqueue_chains` finds the runs of consecutive enqueue units), `selftests/orchestrator/next_unit/test_triage.py` (the properties of `next_unit.triage` over generated surveys), the plan_wave cases (fixture notes, clusters and reports in a temp directory, rendered through the
 real dispatch-spec template and `check_practices.py`'s same-file rule; the fix lane's whole plan against a golden the pre-campaign planner wrote; the campaign lane's selection, `blocked_by` order, `after:` derivation and waits, and `work.py check`'s topology rules, section 9.1), `test_watch_agent.py` (a transcript with a
 partial last line), `landing_measure.py --self-test` (the per-pull-request landing record, its completion from GitHub and the summary
 against the retired train records, kb/Work PB3028; `landing_rules.py --self-test` keeps the retired train writer out), `landing_check.py

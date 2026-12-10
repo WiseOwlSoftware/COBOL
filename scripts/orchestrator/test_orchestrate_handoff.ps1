@@ -15,7 +15,7 @@ $r = Run-Orch 'crash' 'crash' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSec
 $hl = Get-Content (Join-Path $r.coord 'handoff.last.json') -Raw | ConvertFrom-Json
 Check 'a crashed unit still counts as failed' $r.units[0].failed $true
 Check 'handoff outcome says synthesized' ($r.units[0].handoff_outcome -like 'synthesized*') $true
-Check 'the synthesized handoff names resume as the next unit' $hl.next_unit 'resume'
+Check 'the synthesized handoff names no next unit (next_unit.py chooses from the survey)' $hl.next_unit $null
 Check 'the synthesized handoff is flagged' $hl.synthesized $true
 Check 'the unit''s milestone reaches the synthesized summary' ($hl.summary -match 'plan written for wave 9') $true
 Check 'the final checkpoint is archived with the log' (@(Get-ChildItem (Join-Path $r.coord 'logs') -Filter '*.checkpoint.json').Count) 1
