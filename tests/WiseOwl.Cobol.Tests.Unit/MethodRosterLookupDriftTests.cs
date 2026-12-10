@@ -38,7 +38,7 @@ public sealed class MethodRosterLookupDriftTests
     /// conditional pattern above cannot see. Comment lines are skipped: a cref names the member without selecting a method.</summary>
     private static readonly Regex HalfLookup = new(@"\.Find(?:Factory)?Method\b", RegexOptions.Compiled);
 
-    /// <summary>A per-class step or a name comparison written outside the roster (kb/Work PB5580 review R1-6): the class's own-declaration
+    /// <summary>A per-class step or a name comparison written outside the roster: the class's own-declaration
     /// lookup <c>OwnMethod</c> asked directly, or a method list searched by comparing its roster key
     /// (<c>Methods.FirstOrDefault(m => m.RosterKey == key)</c>), which is the lookup again with its own key match.</summary>
     private static readonly Regex OwnLookup = new(@"\.OwnMethod\(|RosterKey\s*==", RegexOptions.Compiled);

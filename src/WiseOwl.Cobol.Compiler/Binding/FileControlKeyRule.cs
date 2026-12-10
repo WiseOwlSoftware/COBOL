@@ -42,7 +42,7 @@ internal sealed record FileControlKeyRule(
     Func<FileModel, FileKeyOperand, string> Message,
     DiagnosticDescriptor? Code = null)
 {
-    /// <summary>⛔ THE EDITIONS WHOSE TEXT PRINTS THIS ROW'S RULE (kb/Work PB6474, the one window type of kb/Work PB2620): a row is in force
+    /// <summary>⛔ THE EDITIONS WHOSE TEXT PRINTS THIS ROW'S RULE (the one window type): a row is in force
     /// at an edition its window holds, so <c>FileControlKeyRules.RulesFor</c> is a filter by window and no site compares an edition year.
     /// A 2023 row holds every edition by default; a row whose 2023 words a lower edition does not print is windowed from the edition
     /// that does (the OCCURS bans of the three key clauses, 2023; the sort-merge sentences of §2023:12.4.5.2 SR8, SR9, SR11 and SR13, 2002,

@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SYNTAX ERROR BESIDE A MARGIN-R CUT NAMES THE CUT (kb/Work PB2555; ISO §2023:6.3.1 "Margin R is immediately to the right of
+/// ⛔ A SYNTAX ERROR BESIDE A MARGIN-R CUT NAMES THE CUT (ISO §2023:6.3.1 "Margin R is immediately to the right of
 /// the rightmost character position of the program-text area. The rightmost character position of the program-text area is
 /// a fixed position defined by the implementor", Annex A.1 item 158: position 72 here). Text past margin R is not program
 /// text, so the reference format drops it, and a statement that ran past the margin then ends early: the parse fails at the
@@ -82,7 +82,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         AssertStopRunIsTheErrorAfterTheCut(diagnostics);
     }
 
-    /// <summary>kb/Work PB4573, review r2 R2-1 (ISO §2023:7.3.10.4 GR2): the cut note quotes the word the SOURCE wrote. After
+    /// <summary>ISO §2023:7.3.10.4 GR2: the cut note quotes the word the SOURCE wrote. After
     /// <c>EQUATE "SECTION" WITH "SECT"</c> the token the margin cut in two is spelled SECTION by the retype, and the note
     /// beside the syntax error said "the word SECTION ends at position 72" where the source holds SECT there.</summary>
     [Fact]
@@ -96,7 +96,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.DoesNotContain("'SECTION'", note);
     }
 
-    [Fact] // PB4373: a tab states margin R as the POSITION the format fixes (72), not the column the file holds it at
+    [Fact] // a tab states margin R as the POSITION the format fixes (72), not the column the file holds it at
     public void ALineHoldingATab_StatesMarginRAtPosition72_AndTheColumnTheFileHoldsIt()
     {
         // The tab fills positions 1-8 (DOC-A.1-157: tab stops at 1, 9, 17, ...), so the line is seven characters shorter than
@@ -112,7 +112,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         AssertStopRunIsTheErrorAfterTheCut(diagnostics);
     }
 
-    [Fact] // PB4373: a supplementary-plane character is ONE position, so the cut text counts characters
+    [Fact] // a supplementary-plane character is ONE position, so the cut text counts characters
     public void ACutHoldingASupplementaryCharacter_CountsItsPositionsInCharacters()
     {
         string cut = CutBetweenWords[..72] + "CONTENT WS-\U0001E900";                      // 12 characters from position 73, 13 UTF-16 units
@@ -123,7 +123,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("(positions 73 to 84)", note);
     }
 
-    [Fact] // PB4373: the quoted cut is shortened at a CHARACTER, never between the two units of a supplementary one
+    [Fact] // the quoted cut is shortened at a CHARACTER, never between the two units of a supplementary one
     public void AQuotedCutShortenedAtASupplementaryCharacter_KeepsTheCharacterWhole()
     {
         string cut = CutBetweenWords[..72] + "ABCDEFGHIJKLMNOPQRSTUVW\U0001E900ZZ";        // 26 characters: the 24th position is the astral one
@@ -206,7 +206,7 @@ public sealed class MarginRCutNoteTests : IDisposable
     /// <summary>The line after <c>BY</c>: its program-text area is blank and <c>CONTENT WS-REPLY</c> stands from position 73.</summary>
     private static readonly string OnlyPastMarginR = new string(' ', 72) + "CONTENT WS-REPLY";
 
-    [Fact] // PB4372: a statement written ONLY past margin R leaves a blank line and no token to anchor, yet it is the cut
+    [Fact] // a statement written ONLY past margin R leaves a blank line and no token to anchor, yet it is the cut
     public void AStatementWrittenOnlyPastMarginR_IsNamedOnItsOwnLine()
     {
         var diagnostics = Compile(Program([.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY", OnlyPastMarginR, "           STOP RUN."]));
@@ -219,7 +219,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Single(diagnostics, d => d.Contains("error") && d.Contains("main.cob(11,12)") && d.Contains("'STOP'"));
     }
 
-    [Fact] // PB4372 x PB4373: a line with no program text that holds a tab states margin R as position 72 and says so
+    [Fact] // a line with no program text that holds a tab states margin R as position 72 and says so
     public void ALineWithNoProgramTextHoldingATab_StatesMarginRAtPosition72()
     {
         // The tab fills positions 1-8 (DOC-A.1-157), so position 73 is the 66th character of the line (column 66).
@@ -234,7 +234,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("Write the text within positions 8 to 72", note);
     }
 
-    [Fact] // PB4372: every line between the two tokens is asked about, not only the one beside the previous token
+    [Fact] // every line between the two tokens is asked about, not only the one beside the previous token
     public void SeveralLinesBetweenTheTokens_NameTheCutOnTheOneThatHoldsIt()
     {
         var diagnostics = Compile(Program([.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY", "", "      * a comment line",
@@ -248,7 +248,7 @@ public sealed class MarginRCutNoteTests : IDisposable
     /// <summary>A DISPLAY with program text AND a cut (<c>UPON CONSOLE</c> from position 73): the line holds a statement.</summary>
     private static readonly string TextAndCut = "           DISPLAY \"TRACE\" WS-MSG".PadRight(72) + "UPON CONSOLE";
 
-    [Fact] // PB4372 (review R1-1): ISO §2023:7.3.16.4 GR3: a false >>IF branch is omitted, so its tokenless line is no cut's effect
+    [Fact] // ISO §2023:7.3.16.4 GR3: a false >>IF branch is omitted, so its tokenless line is no cut's effect
     public void ALineOfAnOmittedConditionalBranch_IsNotAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY", "       >>IF TRACING IS DEFINED", TextAndCut,
@@ -258,7 +258,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Single(diagnostics, d => d.Contains("error") && d.Contains("main.cob(13,12)") && d.Contains("'STOP'"));
     }
 
-    [Fact] // PB4372 (review R1-1): a debugging line compiled without debugging mode is a comment line, no cut's effect
+    [Fact] // a debugging line compiled without debugging mode is a comment line, no cut's effect
     public void ADebuggingLineWithoutDebuggingMode_IsNotAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY", "      D" + TextAndCut[7..], "           STOP RUN."]));
@@ -281,7 +281,7 @@ public sealed class MarginRCutNoteTests : IDisposable
     /// <summary>The call the parse fails to finish at <c>STOP</c> when the line after it vanishes.</summary>
     private const string OpenCall = "           CALL \"SUBPROG\" USING WS-MSG BY";
 
-    [Fact] // PB4412: ISO §2023:7.3.16.4 GR3: the lines of a false >>IF branch are omitted, so a line with text ONLY past margin R there is never read
+    [Fact] // ISO §2023:7.3.16.4 GR3: the lines of a false >>IF branch are omitted, so a line with text ONLY past margin R there is never read
     public void ALineWithTextOnlyPastMarginR_InAnOmittedIfBranch_IsNotAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "       >>IF TRACING IS DEFINED", OnlyPastMarginR,
@@ -291,7 +291,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Single(diagnostics, d => d.Contains("error") && d.Contains("main.cob(13,12)") && d.Contains("'STOP'"));
     }
 
-    [Fact] // PB4412: the control: the same line in the branch the directive TAKES is read, so it is asked about
+    [Fact] // the control: the same line in the branch the directive TAKES is read, so it is asked about
     public void ALineWithTextOnlyPastMarginR_InATakenIfBranch_IsStillAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "       >>IF TRACING IS NOT DEFINED", OnlyPastMarginR,
@@ -302,7 +302,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("main.cob(13,12) may be this", note);
     }
 
-    [Fact] // PB4412: ISO §2023:7.3.16.4 GR 2: a TRUE IF omits its ELSE phrase's lines
+    [Fact] // ISO §2023:7.3.16.4 GR 2: a TRUE IF omits its ELSE phrase's lines
     public void ALineWithTextOnlyPastMarginR_InAnOmittedElseBranch_IsNotAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "       >>IF TRACING IS NOT DEFINED", "           CONTINUE",
@@ -311,7 +311,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Empty(Notes(diagnostics));
     }
 
-    [Fact] // PB4412: the control: a false IF takes the ELSE phrase, whose line is read and so asked about
+    [Fact] // the control: a false IF takes the ELSE phrase, whose line is read and so asked about
     public void ALineWithTextOnlyPastMarginR_InTheElseBranchATrueConditionOmitsTheIfFor_IsAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "       >>IF TRACING IS DEFINED", "           CONTINUE",
@@ -322,7 +322,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("main.cob(15,12) may be this", note);
     }
 
-    [Fact] // PB4412: ISO §2023:7.3.13.4 GR5 (no WHEN true, Format 2 as GR 9): the WHEN phrases that do not match are omitted like the branch of a false IF
+    [Fact] // ISO §2023:7.3.13.4 GR5 (no WHEN true, Format 2 as GR 9): the WHEN phrases that do not match are omitted like the branch of a false IF
     public void ALineWithTextOnlyPastMarginR_InAnUnmatchedWhenPhrase_IsNotAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "       >>EVALUATE TRUE", "       >>WHEN TRACING IS DEFINED",
@@ -338,7 +338,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         "       >>END-EVALUATE", "           STOP RUN.",
     ];
 
-    [Fact] // PB4412 review R1-1: ISO §2023:6.5 GR2: a blank debugging line is a blank line, so it is no text before the first >>WHEN (§2023:7.3.13.2)
+    [Fact] // ISO §2023:6.5 GR2: a blank debugging line is a blank line, so it is no text before the first >>WHEN (§2023:7.3.13.2)
     public void ABlankDebuggingLine_BetweenEvaluateAndItsFirstWhen_IsNoText()
     {
         foreach (string blank in new[] { "      D", "      D      " })
@@ -346,7 +346,7 @@ public sealed class MarginRCutNoteTests : IDisposable
                 d => d.Contains("text follows the >>EVALUATE"));   // the default edition's own COBOL0902 (D removed in 2014) is not under test
     }
 
-    [Fact] // PB4412 review R1-1: the control: a debugging line that holds program text there is text (the unit has no debugging mode, yet the directive is read first)
+    [Fact] // the control: a debugging line that holds program text there is text (the unit has no debugging mode, yet the directive is read first)
     public void ADebuggingLineWithText_BetweenEvaluateAndItsFirstWhen_IsStillText()
     {
         var diagnostics = Compile(Program(EvaluateWithLineBeforeFirstWhen("      D    CONTINUE")), InitialReferenceFormat.Fixed);
@@ -354,7 +354,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Single(diagnostics, d => d.Contains("text follows the >>EVALUATE"));
     }
 
-    [Fact] // PB4412: a copybook's omitted branch is omitted in the copybook's own lines, and its text is no cut
+    [Fact] // a copybook's omitted branch is omitted in the copybook's own lines, and its text is no cut
     public void ALineWithTextOnlyPastMarginR_InAnOmittedBranchOfLibraryText_IsNotAskedAbout()
     {
         File.WriteAllText(Path.Combine(_dir, "OM.cpy"), "       >>IF TRACING IS DEFINED\n" + OnlyPastMarginR + "\n       >>END-IF\n");
@@ -363,7 +363,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Empty(Notes(diagnostics));
     }
 
-    [Fact] // PB4412: a debugging line compiled without debugging mode is a comment line, however little program text it holds
+    [Fact] // a debugging line compiled without debugging mode is a comment line, however little program text it holds
     public void ADebuggingLineWithTextOnlyPastMarginR_WithoutDebuggingMode_IsNotAskedAbout()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "      D" + OnlyPastMarginR[7..], "           STOP RUN."]));
@@ -372,7 +372,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Single(diagnostics, d => d.Contains("error") && d.Contains("main.cob(11,12)") && d.Contains("'STOP'"));
     }
 
-    [Fact] // PB4412: the control: WITH DEBUGGING MODE makes the debugging line SOURCE, so the statement that vanished is named
+    [Fact] // the control: WITH DEBUGGING MODE makes the debugging line SOURCE, so the statement that vanished is named
     public void ADebuggingLineWithTextOnlyPastMarginR_WithDebuggingMode_IsAskedAbout()
     {
         var diagnostics = Compile(Program([.. DebuggingModeHead, OpenCall, "      D" + OnlyPastMarginR[7..], "           STOP RUN."]));
@@ -382,7 +382,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("main.cob(14,12) may be this", note);
     }
 
-    [Fact] // PB4412: the debugging mode is the UNIT's (ISO §2023:12.3.5.4 GR1): a mode in another program leaves this one's line a comment
+    [Fact] // the debugging mode is the UNIT's (ISO §2023:12.3.5.4 GR1): a mode in another program leaves this one's line a comment
     public void ADebuggingLineWithTextOnlyPastMarginR_InAUnitWithoutTheMode_IsNotAskedAbout()
     {
         var diagnostics = Compile(Program([.. DebuggingModeHead, "           STOP RUN.", "       END PROGRAM MARGINR.",
@@ -393,7 +393,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Empty(Notes(diagnostics));
     }
 
-    [Fact] // PB4412: beside an omitted branch the LIVE line is named, and only it (the goldens pb4412-vanished-statement-beside-*)
+    [Fact] // beside an omitted branch the LIVE line is named, and only it (the goldens pb4412-vanished-statement-beside-*)
     public void AnOmittedBranchBesideALiveCut_IsSkipped_AndTheLiveLineIsNamed()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "       >>IF TRACING IS DEFINED", OnlyPastMarginR, "       >>END-IF",
@@ -404,7 +404,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("main.cob(14,12) may be this", note);
     }
 
-    [Fact] // PB4412: the same beside a debugging line that is a comment
+    [Fact] // the same beside a debugging line that is a comment
     public void ACommentDebuggingLineBesideALiveCut_IsSkipped_AndTheLiveLineIsNamed()
     {
         var diagnostics = Compile(Program([.. Head, OpenCall, "      D" + OnlyPastMarginR[7..], OnlyPastMarginR, "           STOP RUN."]));
@@ -414,7 +414,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("main.cob(12,12) may be this", note);
     }
 
-    [Fact] // PB4412: carrying a blank debugging line to the rewriter changes nothing else: it still reads as a blank line (§2023:6.5 GR2)
+    [Fact] // carrying a blank debugging line to the rewriter changes nothing else: it still reads as a blank line (§2023:6.5 GR2)
     public void ABlankDebuggingLine_BetweenTheLinesOfALiteral_StillContinuesIt()
     {
         string[] lines =
@@ -427,7 +427,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Empty(Notes(diagnostics));
     }
 
-    [Fact] // PB4372: a sequence number on a line with no program text is still the ordinary use of the positions
+    [Fact] // a sequence number on a line with no program text is still the ordinary use of the positions
     public void ASequenceNumberOnABlankLine_IsNotACut()
     {
         var diagnostics = Compile(Program([.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY", new string(' ', 72) + "00000010",
@@ -437,7 +437,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Single(diagnostics, d => d.Contains("error") && d.Contains("main.cob(11,12)") && d.Contains("'STOP'"));
     }
 
-    [Fact] // PB4372: tags on a MINORITY of lines are still a convention that recurs, and a tagged blank line counts
+    [Fact] // tags on a MINORITY of lines are still a convention that recurs, and a tagged blank line counts
     public void TagsOnAMinorityOfLines_AreNotACut()
     {
         string[] lines = [.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY".PadRight(72) + "REV0042", new string(' ', 72) + "REV0042",
@@ -448,7 +448,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Single(diagnostics, d => d.Contains("error") && d.Contains("main.cob(11,12)") && d.Contains("'STOP'"));
     }
 
-    [Fact] // PB4372: ONE tag-shaped word is indistinguishable from a one-word tail (only recurrence tells), so the note stays
+    [Fact] // ONE tag-shaped word is indistinguishable from a one-word tail (only recurrence tells), so the note stays
     public void ALoneTagShapedWord_IsStillNamedAsAPossibleCut()
     {
         var diagnostics = Compile(Program([.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY".PadRight(72) + "REV0042",
@@ -459,7 +459,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         Assert.Contains("may be this", note);
     }
 
-    [Fact] // PB4372 (review R1-2): a tab is ONE column of the file and several positions; the note names POSITIONS 72 and 73
+    [Fact] // a tab is ONE column of the file and several positions; the note names POSITIONS 72 and 73
     public void ALineHoldingATab_NamesPositionsNotFileColumns()
     {
         // A tab at the start of the line advances to the next tab stop, position 9 (PhysicalLines, DOC-A.1-157), so the text

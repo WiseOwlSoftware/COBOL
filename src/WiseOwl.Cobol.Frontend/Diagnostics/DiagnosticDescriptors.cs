@@ -43,8 +43,8 @@ public static class DiagnosticDescriptors
         "ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO §2023:13.18.38.2).");
     // COBOL0101-0107 were "may not be supported" / "not yet supported" hints keyed on a word's spelling, each
     // claiming a limitation the compiler does not have: 0104 (OCCURS DEPENDING ON), 0105 (INSPECT CONVERTING) and
-    // 0106 (INITIALIZE REPLACING) were removed by DEVLOG 232; 0101 (BLANK WHEN ZERO), 0102 (SET), 0103 (SEARCH) and
-    // 0107 (EVALUATE ALSO) by kb/Work PB2770.
+    // 0106 (INITIALIZE REPLACING) are not defined; neither are 0101 (BLANK WHEN ZERO), 0102 (SET), 0103 (SEARCH) and
+    // 0107 (EVALUATE ALSO).
 
     // ══════════════════════════════════════
     // COBOL0200–0201: Parser — reserved word conflicts
@@ -61,8 +61,8 @@ public static class DiagnosticDescriptors
         "THROUGH/THRU is not recognized in this context. Check PERFORM or VALUE THROUGH syntax.");
     public static readonly DiagnosticDescriptor COBOL0303 = new("COBOL0303",
         "In a MOVE statement, did you forget TO before the target?");
-    // COBOL0304 ("Missing period after paragraph name") was keyed on a token's text containing ".MOVE" and its
-    // siblings, which only a literal or a PICTURE string can contain; it was deleted by kb/Work PB2770.
+    // COBOL0304 ("Missing period after paragraph name") is not defined: a check keyed on a token's text containing ".MOVE" and its
+    // siblings would fire on text only a literal or a PICTURE string can contain.
     public static readonly DiagnosticDescriptor COBOL0305 = new("COBOL0305",
         "Unexpected token in SPECIAL-NAMES. Check implementor-name or mnemonic-name syntax.");
     public static readonly DiagnosticDescriptor COBOL0306 = new("COBOL0306",
@@ -70,8 +70,7 @@ public static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor COBOL0307 = new("COBOL0307",
         "A period may be missing at the end of the previous sentence.");
     // COBOL0308 ("A data-name is expected here, not a literal.") and COBOL0309 ("A literal value is expected here, not
-    // a data-name.") named the kind a position admits in two shapes only; COBOL5506 names it in every shape (kb/Work
-    // PB3861).
+    // a data-name.") named the kind a position admits in two shapes only; COBOL5506 names it in every shape.
     public static readonly DiagnosticDescriptor COBOL0310 = new("COBOL0310",
         "Missing BY keyword. INDEXED BY requires 'INDEXED BY <index-name>'.");
     // COBOL0311 ("NOT = / NOT > / NOT < abbreviated condition not yet supported") was a hint for a
@@ -108,7 +107,7 @@ public static class DiagnosticDescriptors
     // ══════════════════════════════════════
     // COBOL2418: the parse-layer twin of the figurative-spelling keyword refusal. Same single-sourcing as
     // 2072/2073. (The token screens, COBOL2419's PICTURE separator-period rule among them, report their catalogue
-    // descriptor itself: ScreenViolation, kb/Work PB6254.)
+    // descriptor itself: ScreenViolation.)
     // ══════════════════════════════════════
     public static readonly DiagnosticDescriptor COBOL2418 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FigurativeSpellingNotTheKeyword.Code, "{0}");
@@ -121,22 +120,21 @@ public static class DiagnosticDescriptors
     // ══════════════════════════════════════
     // COBOL2269: a statement written in a shape none of its general formats prints — the
     // parse-layer twin, for the shapes the grammar now REFUSES rather than admits and hands to the binder: the
-    // SEARCH phrases no SEARCH format prints (NOT AT END, a KEY phrase, a second Format-2 WHEN; kb/Work PB446).
+    // SEARCH phrases no SEARCH format prints (NOT AT END, a KEY phrase, a second Format-2 WHEN).
     // Same single-sourcing as 2172/2173: ONE code, the message composed at the CobolErrorStrategy site.
     // ══════════════════════════════════════
     public static readonly DiagnosticDescriptor COBOL2269 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.StatementFormatShape.Code, "{0}");
 
-    // COBOL5506: the element written is not of a kind the parse expects at its position (kb/Work PB3428, PB3861;
-    // what is named is what the PARSE expects, a superset of the general format, less the keywords the compile edition
-    // does not have, kb/Work PB4174, PB4175) — CobolErrorStrategy hint 0i, worded by AdmittedKinds. Same single-sourcing
+    // COBOL5506: the element written is not of a kind the parse expects at its position (what is named is what the PARSE expects, a superset of the general format, less the keywords the compile edition
+    // does not have) — CobolErrorStrategy hint 0i, worded by AdmittedKinds. Same single-sourcing
     // as 2269.
     public static readonly DiagnosticDescriptor COBOL5506 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WrittenKindNotAdmitted.Code, "{0}");
 
     // ══════════════════════════════════════
     // CBL3620–3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: CBL3620 is library
-    // text that cannot be located (§2023:7.2.3.4 GR1/GR2 — at every edition and on every path since kb/Work PB1355;
+    // text that cannot be located (§2023:7.2.3.4 GR1/GR2 — at every edition and on every path;
     // the search is the DOC-A.1-40 determination); CBL3621 a circular include; CBL3622 over-deep nesting.
     // ══════════════════════════════════════
     public static readonly DiagnosticDescriptor CBL3620 = new("CBL3620",

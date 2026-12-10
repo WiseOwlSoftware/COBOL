@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE REPORT SECTION'S BINDER IS A DRIVER OVER ITS PARTS, AND IT ONLY SHRINKS (kb/Work PB6669; DESIGN-architecture-review.md
+/// ⛔ THE REPORT SECTION'S BINDER IS A DRIVER OVER ITS PARTS, AND IT ONLY SHRINKS (DESIGN-architecture-review.md
 /// §8.3 (12)). <c>ReportSectionBinder</c> was carved whole out of <c>DataBinder</c>, one 5,000-line type; the design
 /// takes it apart in thirteen steps into the folder <c>Binding/ReportSection/</c>, namespace
 /// <c>WiseOwl.Cobol.Compiler.Binding.ReportSection</c>. These pin the unit: every type of the namespace is in a file of its own
@@ -26,11 +26,11 @@ public sealed class ReportSectionDecompositionDriftTests
     private const string Namespace = "WiseOwl.Cobol.Compiler.Binding.ReportSection";
 
     /// <summary>The names <c>ReportSectionBinder</c> declares (methods, properties, fields, constants and nested types, an
-    /// overload once, compiler-generated members aside), as steps 1 to 3 (PB6669, PB6672's first half, PB6673) left them. Each later step lowers it.</summary>
+    /// overload once, compiler-generated members aside), as steps 1 to 3 left them. Each later step lowers it.</summary>
     private const int DriverMembers = 102;
 
     /// <summary>The types outside the folder whose code names <c>ReportSectionBinder</c> or a member of it (through
-    /// <c>DataBinder.ReportSection</c>), each with the step that ends it (kb/Work PB6672, step 2). A comment is no code: a
+    /// <c>DataBinder.ReportSection</c>), each with the step that ends it. A comment is no code: a
     /// <c>cref</c> is kept true by each step's sites.</summary>
     private static readonly Dictionary<string, string> OutsideCallers = new(StringComparer.Ordinal)
     {
@@ -112,7 +112,7 @@ public sealed class ReportSectionDecompositionDriftTests
     }
 
     /// <summary>The procedure division and the name tables do not call up into the declaration binder: outside the folder, only
-    /// <see cref="OutsideCallers"/> name the driver's type or a member of it (kb/Work PB6672: the report rule facts are
+    /// <see cref="OutsideCallers"/> name the driver's type or a member of it (the report rule facts are
     /// <c>ReportGroupRules</c>, and the report entries in a tier are <c>SymbolTable.ReportEntriesInTier</c>; the report-item
     /// reporters leave the driver in the note's second half, and their four askers leave this list with them).</summary>
     [Fact]

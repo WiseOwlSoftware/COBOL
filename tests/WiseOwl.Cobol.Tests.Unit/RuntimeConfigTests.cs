@@ -13,7 +13,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The runtime's environment-variable REGISTRY (<c>Control/RuntimeConfig.cs</c>, kb/Work PB108) stays COMPLETE and
+/// The runtime's environment-variable REGISTRY (<c>Control/RuntimeConfig.cs</c>) stays COMPLETE and
 /// stays HONEST, measured against the runtime SOURCES in both directions:
 /// <list type="bullet">
 /// <item><b>drift</b> — every <c>Environment.GetEnvironmentVariable(</c> call site in <c>src/WiseOwl.Cobol.Runtime</c> lives
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A literal grep for <c>GetEnvironmentVariable("COBOL_</c> finds ZERO sites — every call passes a constant or a
 /// computed name — and would be vacuously green; hence the file-level pairing and the literal scan.
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: the reads-only assertion snapshots WISEOWL_COBOL_COLLATION_CACHE,
+[Collection("process-globals")]   // the reads-only assertion snapshots WISEOWL_COBOL_COLLATION_CACHE,
                                   // a PROCESS-global CollationKeyCacheTests legitimately sets-and-restores —
                                   // every class that mutates or identity-asserts a process-global (env vars,
                                   // the engine's locale/key caches) shares this ONE collection.

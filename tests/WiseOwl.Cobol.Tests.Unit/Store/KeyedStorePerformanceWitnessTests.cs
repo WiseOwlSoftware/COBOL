@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ THE KEYED STORE'S PERFORMANCE BAR, MEASURED IN PAGES, NEVER IN TIME (docs/rearchitecture/DESIGN-runtime-library.md
-/// 2.2.1.11's witnesses (a) to (c); kb/Work PB3336, PB3330). Every case drives the REAL connectors through a
+/// 2.2.1.11's witnesses (a) to (c)). Every case drives the REAL connectors through a
 /// <see cref="FileRegistry"/> and reads the run unit's <see cref="PagedFile.Counters"/> across one statement; the pages
 /// live in a <see cref="PageArrayMedium"/>, so a load of 4N records costs no host I/O and the counts are exact on every
-/// host. Each file shape is one derived class of <see cref="KeyedStoreStatementWitnessTests"/> and, once per sharing mode, of <see cref="KeyedStoreLoadWitnessTests"/> (kb/Work PB4325; this class holds the harness both share) ({RELATIVE, INDEXED with no alternate key, INDEXED with two: one WITH
+/// host. Each file shape is one derived class of <see cref="KeyedStoreStatementWitnessTests"/> and, once per sharing mode, of <see cref="KeyedStoreLoadWitnessTests"/> (this class holds the harness both share) ({RELATIVE, INDEXED with no alternate key, INDEXED with two: one WITH
 /// DUPLICATES and one unique}), and each of its cells one key order (ascending, or a fixed random permutation) × one sharing
 /// mode (<c>NO OTHER</c>, where no statement reads page 2, and <c>ALL OTHER</c>, where every statement is a coherent entry
 /// under the store mutex, 2.2.1.7). The expected values are 2.2.1.11's table rows, with d each tree's depth read from the
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 ///   <item>(c) RANDOM READ IS O(log n): 1 000 random READs by the prime key on the 4N store, the page cache dropped before
 ///   each, read exactly the path (d), + 1 (page 2) under the mutex; by the unique alternate key, its tree's path and the
 ///   prime tree's, + 1 when the prefix seek of a (key value, release ordinal) composite crosses into the next leaf.</item>
-///   <item>The READ NEXT walk of PB2129's and PB2755's scenarios: each statement reads at most d pages (+ 1), the walk reads
+///   <item>The READ NEXT walk: each statement reads at most d pages (+ 1), the walk reads
 ///   each page of the tree once, and the READ that meets the end answers '10' (ISO §2023:14.9.30.4 GR24a), the AT END
 ///   condition) within the same bound; along the alternate key WITH DUPLICATES each READ answers '02' exactly when the
 ///   next record carries the same key value (§2023:14.9.30.4 GR27a).</item>
@@ -269,7 +269,7 @@ public abstract class KeyedStorePerformanceWitnessTests
 }
 
 /// <summary>
-/// THE LOAD, OPEN AND RANDOM-READ WITNESS (2.2.1.11 (a) to (c); kb/Work PB3336, PB4325): the linearity of a load of N
+/// THE LOAD, OPEN AND RANDOM-READ WITNESS (2.2.1.11 (a) to (c)): the linearity of a load of N
 /// and then 4N records, an OPEN that reads the header whatever N, and 1 000 random READs that each read one path. It is
 /// the family's costliest case (about 12 s a cell, four cells a shape), so each (file shape, sharing mode) is a class of
 /// its own and the classes run in parallel; the other witnesses are <see cref="KeyedStoreStatementWitnessTests"/>.
@@ -441,7 +441,7 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
 
 /// <summary>
 /// THE STATEMENT WITNESSES (2.2.1.11 (c) to (e), the exception paths, the process death, the replayed permanent error, the
-/// transaction costs and the lock answers; kb/Work PB3336, PB3337, PB4325) on one file shape; the load witness is
+/// transaction costs and the lock answers) on one file shape; the load witness is
 /// <see cref="KeyedStoreLoadWitnessTests"/>. Each file shape is one derived class.
 /// </summary>
 /// <param name="shape">The file shape.</param>
@@ -708,7 +708,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
     /// m × ((k + 1) × d) + the HOLDINGS pages its entries sit on + the statement's own bookkeeping (the WRITE row's ledger
     /// path copy, FREE batch, page 2 and claim, which one statement pays once) — never a cost that grows with the file —
     /// and leaves every record of B's byte-identical (§2023:14.9.36.4 GR3, the run unit's OWN changes). A's COMMIT after m more
-    /// changes reads its UNDO tree once (u + its leaves: one walk lists every R and V holding, finding R5-2) besides the
+    /// changes reads its UNDO tree once (u + its leaves: one walk lists every R and V holding) besides the
     /// promotion's own reads, never a page per holding.</summary>
     [Fact]
     public void A_transaction_costs_its_own_records_only()

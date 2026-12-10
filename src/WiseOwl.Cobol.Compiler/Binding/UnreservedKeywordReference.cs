@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ A WORD §2023:8.9 LEAVES FREE IS AN UNDECLARED USER WORD, NOT THE PREDEFINED IDENTIFIER IT SPELLS (kb/Work PB655's
-/// determination; PB1673). SELF, SUPER, NULL and ADDRESS are reservation-gated: a program that DECLARES one at an
+/// ⛔ A WORD §2023:8.9 LEAVES FREE IS AN UNDECLARED USER WORD, NOT THE PREDEFINED IDENTIFIER IT SPELLS.
+/// SELF, SUPER, NULL and ADDRESS are reservation-gated: a program that DECLARES one at an
 /// edition where §2023:8.9 leaves it free has every occurrence retyped to a user-defined word before the parse, so a keyword
 /// token that still reaches a binder there names nothing the program declared — the §2023:8.4.2.1 undefined reference
 /// (COBOL1639), never a rule about a predefined identifier the edition does not have (COBOL-85 has no SELF, NULL or

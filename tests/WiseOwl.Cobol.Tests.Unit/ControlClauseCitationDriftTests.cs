@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE INHERITED-CITATION GUARD FOR THE CONTROL CLAUSE (kb/Work PB177 arm C).
+/// ⛔ THE INHERITED-CITATION GUARD FOR THE CONTROL CLAUSE.
 /// <para>CLAUDE.md rule 1 names the failure mode precisely: "it is not inventing a citation, it is INHERITING
 /// one" — a § propagates into code comments and shipping message text and the clause NUMBER is never
 /// re-derived. TWO live diagnostics carried exactly that defect. <c>ReportSectionBinder</c> cited
@@ -82,9 +82,9 @@ public sealed class ControlClauseCitationDriftTests
         Assert.DoesNotContain("violates no CONTROL syntax rule at all", emitter);
         Assert.Contains("§2023:13.18.60.3 SR10", binder);
         Assert.Contains("§2023:8.4.5", binder);
-        // The FLOAT limb is no longer a loud: no §2023:13.18.16.3 rule excludes a floating-point
+        // The FLOAT limb is not a loud: no §2023:13.18.16.3 rule excludes a floating-point
         // data-name-1, so the emitter gives it the prior-control channel GR3/GR4 require — the item's bit pattern
-        // on its own carrier. The old loud message must not come back, and the float arm must stay present.
+        // on its own carrier. The loud message must not come back, and the float arm must stay present.
         Assert.DoesNotContain("no prior-control RESTORE channel", emitter);
         Assert.Contains("ReportFloatControlKey", emitter);
     }

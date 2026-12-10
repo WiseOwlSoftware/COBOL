@@ -31,14 +31,14 @@ public sealed partial class DataBinder
         // `ASCENDING KEY IS A B DESCENDING KEY IS C`. The name AND ITS QUALIFIERS: §2023:13.18.38.3 SR3
         // confines data-name-2 to the OCCURS entry or an entry subordinate to it, but two subordinates may share the
         // name, and then `K OF B` is the only thing that says which one is the key (§2023:8.4.2.2.3 SR1). The capture
-        // used to keep the base word alone, and the lookup took the first K under the table.
+        // keeps the whole qualified reference: the base word alone would let the lookup take the first K under the table.
         var keys = new List<OccursKey>();
         foreach (var kc in occ.occursKeyClause())
         {
             bool descending = kc.DESCENDING() is not null;
             // SCREENED first: §2023:13.18.38.3 SR2 "Data-name-1 and data-name-2 shall not be
             // subscripted" and SR5 "Data-name-2 shall be specified without the subscripting normally required" —
-            // a written subscript used to be dropped here in silence. A refused key is not recorded: the
+            // a written subscript is refused here, never dropped in silence. A refused key is not recorded: the
             // refusal is the verdict, and a key named by its written spelling would only draw a second one.
             foreach (var k in kc.dataReference())
             {
@@ -121,7 +121,7 @@ public sealed partial class DataBinder
     /// <item>Format 4 prints <c>[ CAPACITY IN data-name-3 ] [ FROM integer-4 ] [ TO integer-5 ] [ INITIALIZED ]</c>:
     /// each phrase at most once, and — §2023:5.2.1, "The words, phrases, clauses, punctuation, and operands in each
     /// general format shall be written in the compilation group in the sequence given in the general format, unless
-    /// otherwise specified by the rules of that format" — in that order. A repeated FROM used to bind its last value
+    /// otherwise specified by the rules of that format" — in that order. A repeated FROM is refused, not bound to its last value
     /// in silence.</item>
     /// </list>
     /// Each violation is COBOL2789; the entry still binds (under the failed compile) so its other clauses are
@@ -177,7 +177,7 @@ public sealed partial class DataBinder
     /// <summary>⛔ §2023:13.18.38.3 SR29: "The implementor shall specify a maximum permissible value for
     /// integer-4 and integer-5. Their values shall not exceed this maximum value." The maximum is the highest
     /// permissible occurrence number of a dynamic-capacity table, <c>CobolDynTable.MaxOccurrences</c>
-    /// (docs/CONFORMANCE.md DOC-A.1-60), and a FROM / TO value above it is refused HERE — it used to compile and
+    /// (docs/CONFORMANCE.md DOC-A.1-60), and a FROM / TO value above it is refused HERE — it would otherwise compile and
     /// give capacity 0, a table smaller than its written minimum. Returns null for a refused value, under an
     /// already-failed compile.</summary>
     private int? DynamicBoundWithinMaximum(Core.OccursDynamicPhraseContext phrase, string which, int? value)
@@ -199,7 +199,7 @@ public sealed partial class DataBinder
     /// because a defining occurrence names the register and SR30 itself supplies its qualification ("it shall be
     /// treated as though implicitly defined at the same level as the entry containing the OCCURS clause"). The
     /// capture was the whole reference's <c>GetText()</c>, so <c>CAPACITY IN CAP3 (1)</c> silently defined a
-    /// register spelled <c>CAP3(1)</c> (kb/Work PB885's sibling sweep).</summary>
+    /// register spelled <c>CAP3(1)</c>.</summary>
     private string? CapacityRegisterName(Core.DataReferenceContext capRef, string where)
     {
         var (name, quals) = ClauseDataName(capRef, $"{where}: OCCURS DYNAMIC CAPACITY IN", OperandSubscriptRule("", "", "\"Data-name-3 shall not be subscripted\" (ISO §2014:13.18.38.2 SR31)", "\"Data-name-3 shall not be subscripted\" (ISO §2023:13.18.38.3 SR31)"));
@@ -224,8 +224,7 @@ public sealed partial class DataBinder
 /// <summary>⛔ THE ONE ADMISSION OF AN OCCURS DEPENDING ON OBJECT (ISO §2023:13.18.38.3 SR17: "Data-name-1 shall describe an
 /// integer"; SR2: "Data-name-1 and data-name-2 shall not be subscripted"; SR20: data-name-1 "shall not occupy a byte
 /// position within the range of the first byte position defined by the data description entry containing the OCCURS
-/// clause and the last byte position defined by the record description entry containing that OCCURS clause"; kb/Work
-/// PB3510). <see cref="OccursSpec.Depending"/> records data-name-1 only when all three facts are false, so no consumer
+/// clause and the last byte position defined by the record description entry containing that OCCURS clause"). <see cref="OccursSpec.Depending"/> records data-name-1 only when all three facts are false, so no consumer
 /// of the link can cycle. Asked by the binder (<c>OdoResolvePass</c>, which also reports each fact) and by the
 /// repository decoder (<c>RepositoryCodec</c>), which refuses a record whose link the rules forbid.</summary>
 internal readonly record struct DependingAdmission(bool NotInteger, bool Subscripted, bool InTableRange)

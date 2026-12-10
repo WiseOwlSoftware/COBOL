@@ -8,8 +8,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// THE test harness's observation log: one line per event a test run cannot show as a verdict but a reader must be able
 /// to count afterwards (a retried or unobserved child process, <c>ProcessObserver</c>; a scratch directory that
 /// could not be removed, <c>ScratchDirectory</c>). The local gate (<c>scripts/gate.py</c>) and every CI test
-/// step set <c>WISEOWL_COBOL_HARNESS_LOG</c> to a file in their results directory, which CI uploads with the TRX (kb/Work
-/// PB3108; <c>scripts/test_linux_gate.py</c>). The Linux gate (<c>scripts/linux-gate.sh</c>) sets it to a file on the Linux
+/// step set <c>WISEOWL_COBOL_HARNESS_LOG</c> to a file in their results directory, which CI uploads with the TRX (<c>scripts/test_linux_gate.py</c>). The Linux gate (<c>scripts/linux-gate.sh</c>) sets it to a file on the Linux
 /// filesystem and copies that into its results directory as it ends: the log is read beside its writers
 /// (<see cref="ReadAll"/>), and on a Windows drive mounted over 9P (WSL's <c>/mnt/e</c>) an append beside a reader lost
 /// lines and the read failed with ENODATA.
@@ -24,7 +23,7 @@ internal static class HarnessLog
     /// <summary>Say, on standard error and in this log, that a test's scratch <paramref name="path"/> could not be deleted
     /// and why, and what becomes of it (<paramref name="then"/>). THE one report of a failed test cleanup
     /// (<c>ScratchDirectory.Remove</c>, <c>FileHarness.TryDelete</c>): a delete failure is never swallowed
-    /// (kb/Work PB3194; <c>ScratchDirectoryDriftTests</c>).</summary>
+    /// (<c>ScratchDirectoryDriftTests</c>).</summary>
     public static void ReportLeft(string path, Exception failure, string then)
     {
         string line = $"SCRATCH-LEFT  {path} :: {failure.GetType().Name}: {failure.Message} :: {then}";

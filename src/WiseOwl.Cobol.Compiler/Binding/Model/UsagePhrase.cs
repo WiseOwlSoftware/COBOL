@@ -30,7 +30,7 @@ public enum UsagePhrase
 /// and how a phrase written anywhere else is refused.</summary>
 /// <param name="Phrase">The phrase.</param>
 /// <param name="Admits">Exactly the usages whose §2023:13.18.60.2 line prints the phrase, as data (a model record carries
-/// facts, never code: DESIGN-backend-abstraction §1.1, kb/Work PB4266). Keyed on the
+/// facts, never code: DESIGN-backend-abstraction §1.1). Keyed on the
 /// RESOLVED <see cref="Usage"/>, so a vendor spelling of a standard usage (COMP-3 for PACKED-DECIMAL, register row
 /// <c>usage-comp-3</c>) takes that usage's phrases, and a vendor usage with no standard twin (COMP-5) takes none.</param>
 /// <param name="Words">The phrase as a programmer writes it, for the diagnostic.</param>
@@ -47,9 +47,9 @@ public sealed record UsagePhraseRule(
 /// its three siblings, <c>PACKED-DECIMAL [ WITH NO SIGN ]</c>, <c>FLOAT-BINARY-32/-64/-128 [ endianness-phrase
 /// ]</c> and <c>FLOAT-DECIMAL-16/-34</c> followed by a bracketed choice-indicator group over { encoding-phrase,
 /// endianness-phrase }. Every other line prints none of the four.
-/// <para>Before kb/Work PB3517 the rule was written three times in <c>DataBinder.BindEntry</c>, one arm per phrase,
-/// and the SIGNED / UNSIGNED arm was never written: <c>PIC 9(2) USAGE COMP UNSIGNED</c>, <c>USAGE DISPLAY
-/// SIGNED</c> and <c>PIC S9(3) PACKED-DECIMAL UNSIGNED</c> compiled clean and the word was ignored. Now
+/// <para>The rule is written once, not once per phrase in <c>DataBinder.BindEntry</c>: an arm per phrase could leave the
+/// SIGNED / UNSIGNED arm unwritten, and <c>PIC 9(2) USAGE COMP UNSIGNED</c>, <c>USAGE DISPLAY
+/// SIGNED</c> and <c>PIC S9(3) PACKED-DECIMAL UNSIGNED</c> would compile clean with the word ignored.
 /// <c>DataBinder.ScreenUsagePhrases</c> asks this table for every phrase the clause carries, and
 /// <c>UsageClausePhraseDriftTests</c> holds the table total over <see cref="UsagePhrase"/>, holds the grammar's
 /// phrase rules to its rows, checks every grammar usage word against the printed figure, and pins this file as

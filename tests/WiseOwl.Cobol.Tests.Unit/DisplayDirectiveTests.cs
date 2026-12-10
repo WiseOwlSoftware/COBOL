@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The DISPLAY directive (ISO §2023:7.3.12, kb/Work PB807 + PB1538). Every expectation is derived from the standard's rule or
+/// The DISPLAY directive (ISO §2023:7.3.12). Every expectation is derived from the standard's rule or
 /// from the determination <c>docs/CONFORMANCE.md</c> records for the latitude §2023:7.3.12.4 GR2 leaves (DOC-A.1-53 to
 /// DOC-A.1-55): GR1 the operands are transferred, GR3 a PARAMETER value comes from the environment and its absence
 /// means "no transfer shall take place", GR4 in the order written, GR5/GR6 the UPON phrase and its LISTING default. Every
@@ -168,7 +168,7 @@ public sealed class DisplayDirectiveTests
 
     [Theory] // §2023:7.3.12.3 SR2 / SR3 and §2023:7.3.3 SR10: the operand is not an arithmetic expression, a boolean expression, a
              // literal or a PARAMETER phrase, or is a literal form a directive bars — one diagnostic, nothing transferred
-    [InlineData(")( 3 +", "COBOL1619")]            // the PB807 repro: four alternatives, none matched
+    [InlineData(")( 3 +", "COBOL1619")]            // four alternatives, none matched
     [InlineData("\"A\" & \"B\"", "COBOL1619")]     // concatenation expression (SR10)
     [InlineData("ZERO", "COBOL1619")]              // figurative constant (SR10)
     [InlineData("1.0E3", "COBOL1619")]             // floating-point literal (SR10)

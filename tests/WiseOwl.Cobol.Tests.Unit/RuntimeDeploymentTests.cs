@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE RUNTIME DEPLOYED BESIDE A COMPILED PROGRAM IS WRITTEN ONLY WHEN IT MUST BE. Every compile deployed the compiler's 5.8 MB runtime image
 /// beside its output; a directory that already holds this runtime is now left as it is, a missing or different one is replaced by a copy of the compiler's image
-/// (never a hard link, review pb6823-perf R1-2), and the result is in every case the compiler's own bytes, so the program runs against the runtime it was compiled against.
+/// (never a hard link), and the result is in every case the compiler's own bytes, so the program runs against the runtime it was compiled against.
 /// "This runtime" is the same length and module version id (AssemblyPackager.IsDeployed), so a test of "left alone" is a deployed file that differs from the image in
 /// a byte outside the metadata: a deployment that rewrote it would have restored the byte.
 /// </summary>
@@ -75,8 +75,8 @@ public sealed class RuntimeDeploymentTests : IDisposable
     }
 
     /// <summary>The deployed runtime is a file of its own: a writer that opens it in place (a build tool copying over it, a cache
-    /// materializing it with <c>File.Create</c>) changes it and nothing else. Through a hard link the same write truncated the
-    /// compiler's own image (review pb6823-perf R1-2).</summary>
+    /// materializing it with <c>File.Create</c>) changes it and nothing else. Through a hard link the same write would truncate the
+    /// compiler's own image.</summary>
     [Fact]
     public void Writing_the_deployed_runtime_in_place_leaves_the_compilers_image_unchanged()
     {

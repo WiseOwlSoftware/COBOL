@@ -69,7 +69,7 @@ internal sealed record ClausePlacementRule(
     /// <see cref="ClausePlacementKind.Residence"/> row, in words for the diagnostic — or null when it does not.
     /// ⛔ THE ONE residence test: <c>DataBinder.ScreenClausePlacement</c> asks it of a WRITTEN clause and
     /// <c>TypeExpansion.ScreenComposedBased</c> of a BASED clause a TYPE or SAME AS clause composed into the entry, so
-    /// the two arms cannot hold different halves of one sentence (kb/Work PB516: the SECTION half of SR16 was asked
+    /// the two arms cannot hold different halves of one sentence (the SECTION half of SR16 is asked
     /// by neither). <paramref name="section"/> is null for an entry no section describes (a compiler temporary).</summary>
     public string? ResidenceFault(int level, EntrySection? section, bool isTypeDeclaration)
     {
@@ -83,8 +83,7 @@ internal sealed record ClausePlacementRule(
 }
 
 /// <summary>
-/// ⛔ <b>THE DATA-DESCRIPTION CLAUSE-PLACEMENT SCREEN — one table, two sites, no private copies</b>
-/// (kb/Work PB507 / PB512 / PB518 / PB519).
+/// ⛔ <b>THE DATA-DESCRIPTION CLAUSE-PLACEMENT SCREEN — one table, two sites, no private copies</b>.
 ///
 /// <para><b>Why a table.</b> Every rule here has the same shape — "clause C may be specified only
 /// {for an elementary item | at level 1 in sections S | with a data-name | without clause D}" — and before this
@@ -106,8 +105,8 @@ internal sealed record ClausePlacementRule(
 /// <para><b>Recovery is REFUSAL of the clause, and the refusal is load-bearing.</b> A refused EXTERNAL or GLOBAL
 /// clause never reaches <see cref="DataItem.HasExternalClause"/> / <see cref="DataItem.HasGlobalClause"/>, which
 /// are the ONLY inputs of the run-unit re-basing and the global-name registration
-/// (<c>CallBindExternalAndGlobal</c>). That is what closes PB519's runtime arm: an EXTERNAL clause on a
-/// REDEFINES entry used to fold the redefines ANCHOR onto the external cell and discard the anchor's VALUE.</para>
+/// (<c>CallBindExternalAndGlobal</c>). That keeps an EXTERNAL clause on a
+/// REDEFINES entry from folding the redefines ANCHOR onto the external cell and discarding the anchor's VALUE.</para>
 ///
 /// <para><b>The table is total over the clause vocabulary.</b> <see cref="PlacementAnsweredElsewhere"/> names,
 /// for every <see cref="DataClauseKind"/> with no row here, where its placement rule IS enforced (or that
@@ -124,15 +123,15 @@ internal static class ClausePlacementRules
             "The PICTURE clause may be specified only at the elementary level.",
             DiagnosticCatalog.PictureAtElementaryLevel,
             Rule1985: "§1985:VI.5.9.3 SR1", Sentence1985: "A PICTURE clause can be specified only at the elementary item level."),
-        // §2023:13.16.3 SR11 (restated for JUSTIFIED by §2023:13.18.32.3 SR1) — kb/Work PB512. COBOL-85 states it once for the
-        // two clauses, with SYNCHRONIZED beside them (§1985:VI.5.3.4 GR1; kb/Work PB5993).
+        // §2023:13.16.3 SR11 (restated for JUSTIFIED by §2023:13.18.32.3 SR1). COBOL-85 states it once for the
+        // two clauses, with SYNCHRONIZED beside them (§1985:VI.5.3.4 GR1).
         new(DataClauseKind.Justified | DataClauseKind.BlankWhenZero, ClausePlacementKind.ElementaryOnly,
             "§2023:13.16.3 SR11",
             "The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an elementary data item.",
             DiagnosticCatalog.ClauseElementaryOnly,
             Rule1985: "§1985:VI.5.3.4 GR1",
             Sentence1985: "The clauses SYNCHRONIZED, PICTURE, JUSTIFIED, and BLANK WHEN ZERO must not be specified except for an elementary data item."),
-        // §2023:13.16.3 SR5 — kb/Work PB519. The BASED half used to be a private arm of the BASED block.
+        // §2023:13.16.3 SR5. The BASED half is a row here, not a private arm of the BASED block.
         new(DataClauseKind.External, ClausePlacementKind.NotWith, "§2023:13.16.3 SR5",
             "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES or "
             + "BASED clause.",
@@ -140,7 +139,7 @@ internal static class ClausePlacementRules
             // BASED is not in 1985, so its half of the sentence has no 1985 counterpart; the REDEFINES half is IPC SR3.
             Rule1985: "§1985:X.4.3.3 SR3",
             Sentence1985: "The EXTERNAL clause and the REDEFINES clause must not be specified in the same data description entry."),
-        // §2023:13.16.3 SR6 with §2023:13.18.27.3 SR1b — kb/Work PB518.
+        // §2023:13.16.3 SR6 with §2023:13.18.27.3 SR1b.
         new(DataClauseKind.Global, ClausePlacementKind.Residence, "§2023:13.16.3 SR6 / §2023:13.18.27.3 SR1b",
             "A data description entry whose level-number is 1 that is specified in the file, working-storage, "
             + "local-storage, or linkage section.",
@@ -151,15 +150,15 @@ internal static class ClausePlacementRules
             Rule1985: "§1985:X.4.6.3 SR1",
             Sentence1985: "The GLOBAL clause may be specified only in data description entries whose level-number is 01 in the "
                 + "File Section or the Working-Storage Section, file description entries, or report description entries."),
-        // §2023:13.18.22.3 SR1 — PB518's sibling: the registration scan's `externalLegal` filter was its only site.
+        // §2023:13.18.22.3 SR1: the registration scan's `externalLegal` filter is not a second site.
         new(DataClauseKind.External, ClausePlacementKind.Residence, "§2023:13.18.22.3 SR1",
             "The EXTERNAL clause may be specified only in file description entries, in level 1 data description "
             + "entries in the working-storage section, and in level 1 type declarations.",
             DiagnosticCatalog.DataClausePlacement, Sections: EntrySections.WorkingStorage,
             TypeDeclarationInAnySection: true, Rule1985: "§1985:X.4.3.3 SR2",
             Sentence1985: "The EXTERNAL clause may be specified only in data description entries in the Working-Storage Section whose level-number is 01."),
-        // §2023:13.16.3 SR16 — kb/Work PB516. Both sentences in one row: the level half used to be a private arm of the
-        // BASED block and the SECTION half was asked by nothing, so `FD F. 01 R BASED PIC X(10).` compiled — a
+        // §2023:13.16.3 SR16. Both sentences in one row: a private arm of the
+        // BASED block would hold the level half and leave the SECTION half unasked, so `FD F. 01 R BASED PIC X(10).` would compile — a
         // record area the file subsystem fills, described at once as an unallocated template. The TYPE / SAME AS
         // composed BASED asks the same row (TypeExpansion.ScreenComposedBased, ResidenceFault).
         new(DataClauseKind.Based, ClausePlacementKind.Residence, "§2023:13.16.3 SR16",
@@ -169,13 +168,13 @@ internal static class ClausePlacementRules
             DiagnosticCatalog.DataClausePlacement,
             Sections: EntrySections.Linkage | EntrySections.WorkingStorage | EntrySections.LocalStorage,
             ResidenceLevels: [1, 77]),
-        // §2023:13.16.3 SR21 — kb/Work PB1273. It was a private arm of the OO pass, which walks only the object/factory
-        // working storage it synthesizes accessors for, so the refusal hung on SR1's placement being right.
+        // §2023:13.16.3 SR21. It is not a private arm of the OO pass, which walks only the object/factory
+        // working storage it synthesizes accessors for, so a refusal there would hang on SR1's placement being right.
         new(DataClauseKind.Property, ClausePlacementKind.NotWith, "§2023:13.16.3 SR21",
             "The PROPERTY clause shall not be specified in the same data description entry as: a) a BASED clause, "
             + "b) a TYPEDEF clause.",
             DiagnosticCatalog.PropertyWithBasedOrTypedef, Excluded: DataClauseKind.Based | DataClauseKind.Typedef),
-        // §2023:13.18.42.3 SR3's ELEMENTARY half — kb/Work PB1273. Its qualification half ("whose name does not require
+        // §2023:13.18.42.3 SR3's ELEMENTARY half. Its qualification half ("whose name does not require
         // qualification for uniqueness of reference") asks the object's whole name space and is
         // OoDataBinder.BindPropertyClauses'; SR1 (object / factory working storage only) is BindEntry's, because its axis is
         // the source element, not the section.
@@ -183,7 +182,7 @@ internal static class ClausePlacementRules
             "The PROPERTY clause may be specified only for an elementary item whose name does not require "
             + "qualification for uniqueness of reference.",
             DiagnosticCatalog.PropertyClauseRule),
-        // §2023:13.18.38.3 SR1a) — kb/Work PB1260. The OCCURS clause's level rule: no table at level 01 or 77 (66 and 88 are
+        // §2023:13.18.38.3 SR1a). The OCCURS clause's level rule: no table at level 01 or 77 (66 and 88 are
         // the same sentence; they reach the binder as RENAMES / condition-name entries, which carry no OCCURS clause,
         // and the grammar refuses the clause there). Level 01 is the one an entry binder SEES: `01 A PIC X OCCURS 3`
         // compiled as a table. The sibling SR1 b) (an occurs-depending table subordinate to the OCCURS entry) and SR10
@@ -194,7 +193,7 @@ internal static class ClausePlacementRules
             DiagnosticCatalog.DataClausePlacement, Levels: [1, 66, 77, 88],
             Rule1985: "§1985:VI.5.8.3 SR1",   // the quotation is SR1's lead-in with its item a
             Sentence1985: "The OCCURS clause must not be specified in a data description entry that: a. Has a level-number of 01, 66, 77, or 88"),
-        // §2023:13.16.3 SR7 — kb/Work PB518. The FD-record half is ScreenFileRecordEntryNames.
+        // §2023:13.16.3 SR7. The FD-record half is ScreenFileRecordEntryNames.
         new(DataClauseKind.External | DataClauseKind.Global, ClausePlacementKind.DataNameRequired, "§2023:13.16.3 SR7",
             "The data-name format of the entry-name clause shall be specified for any entry containing the GLOBAL "
             + "or EXTERNAL clause, or for record descriptions associated with a file description entry that "
@@ -277,7 +276,7 @@ public sealed partial class DataBinder
     /// <c>01 X TYPE T ALIGNED.</c> drew COBOL1942 and COBOL0881 beside the one real refusal, COBOL2150. Dropping the
     /// co-clause is also what makes <c>CopyEntryDescription</c>'s receiver-wins copy (<c>to.Pic ??= from.Pic</c>)
     /// safe: the subject owns none of the clauses that copy carries — an illegal PICTURE / USAGE /
-    /// REDEFINES can no longer DISCARD the type's declared description.</para>
+    /// REDEFINES cannot DISCARD the type's declared description.</para>
     /// <para>⛔ <b>What is dropped is the DESCRIPTION, never the ROLE.</b> SR12 also names TYPEDEF, BASED and PROPERTY as
     /// refused beside SAME AS, and each is reported, but <see cref="DataClauseKinds.EntryRoleClauses"/> are not part of
     /// the description the copy supplies and a reference to the entry depends on them (<c>01 Y TYPE X</c> needs X's
@@ -314,8 +313,8 @@ public sealed partial class DataBinder
 
     /// <summary>The clauses whose POSITION in the entry the standard fixes — "shall immediately follow the
     /// entry-name clause" — each with the rule that says so and the code it reports under. The REDEFINES row is
-    /// §2023:13.18.44.3 SR1 (restated by §2023:13.16.3 SR4); the TYPEDEF row is §2023:13.16.3 SR4 alone, which nothing asked until
-    /// kb/Work PB486, so `01 T PIC X(4) IS TYPEDEF.` compiled. §2023:13.16.3 SR4 ends "The remaining clauses may be
+    /// §2023:13.18.44.3 SR1 (restated by §2023:13.16.3 SR4); the TYPEDEF row is §2023:13.16.3 SR4 alone, without which `01 T PIC X(4) IS TYPEDEF.` would compile.
+    /// §2023:13.16.3 SR4 ends "The remaining clauses may be
     /// written in any order", so this set is closed.</summary>
     private static readonly (DataClauseKind Kind, string Rule, string Rule1985, DiagnosticDescriptor Code)[] LeadingClauses =
     [

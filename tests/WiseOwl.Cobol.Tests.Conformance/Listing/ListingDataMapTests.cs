@@ -560,7 +560,7 @@ public sealed class ListingDataMapTests : IDisposable
         Assert.Equal(new ListingDynamicCapacity(5, null, false, Item(map, "C-FROM").Id), Item(map, "T-FROM").DynamicCapacity);
         Assert.Equal(new ListingDynamicCapacity(null, 100, false, null), Item(map, "T-TO").DynamicCapacity);
         Assert.Equal(new ListingDynamicCapacity(5, 100, true, null), Item(map, "T-ALL").DynamicCapacity);
-        // kb/Work PB6354: the table and its CAPACITY IN register link to each other by entry id (as a DEPENDING ON object is linked),
+        // The table and its CAPACITY IN register link to each other by entry id (as a DEPENDING ON object is linked),
         // and the field's type is no runtime class: it is a dynamic table of the element type.
         Assert.Equal(Item(map, "T-FROM").Id, Item(map, "C-FROM").CapacityOf);
         Assert.Null(Item(map, "T-FROM").CapacityOf);

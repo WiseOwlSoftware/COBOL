@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ A CATALOGUE ENTRY OF A GENERIC TYPE IS IMPORTED OVER EXACTLY ITS ARITY (kb/Work PB6850 R1-3). An entry's text states its
+/// ⛔ A CATALOGUE ENTRY OF A GENERIC TYPE IS IMPORTED OVER EXACTLY ITS ARITY. An entry's text states its
 /// declaring type's arity (<c>System.Func`2</c>); <see cref="ReferenceImporter"/> refuses a member, a field or a type imported over
 /// any other number of type arguments, so a lowering that forgets them fails when the COBOL program is compiled, never as a
 /// reference to the open definition that fails only when the program runs.

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A COBOL-2002 OR COBOL-2014 PROGRAM IS TOLD ONLY THE I-O STATUS VALUES ITS EDITION LISTS, OR A 9x THIS IMPLEMENTATION
-/// DOCUMENTS (kb/Work PB5900; docs/FILES_DESIGN.md D33; the conformance statement's section 3.13). §2002:9.1.12 lists the
+/// DOCUMENTS (docs/FILES_DESIGN.md D33; the conformance statement's section 3.13). §2002:9.1.12 lists the
 /// values, and a condition the implementor adds is a 9x that "shall not duplicate any condition specified by the I-O status
 /// values 00 through 61" (§2002:9.1.12.9 GR1); §2014:9.1.12 lists the same values.
 /// <para>The guard re-reads both lists from <c>specs/ISO_COBOL_2002.md</c> and <c>specs/ISO_COBOL_2014.md</c> on every

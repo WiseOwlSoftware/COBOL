@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// carries the <c>predefinedNull</c> arm), so every consumer of that rule meets it. The PROCEDURE DIVISION operands
 /// meet it through <c>ExpressionBinder.NonNumericLiteralOperand</c>; the positions that read a literal directly — a
 /// constant entry's AS operand, a VALUE clause operand, a concatenation operand, an externalized name — each ask
-/// this, so the refusal names ONE rule with ONE text wherever the slot is (kb/Work PB1427's wave-69 finisher: the
-/// constant entry's decoder assumed the last arm was a boolean literal and threw on NULL, and a VALUE clause
-/// operand counted NULL as "a literal by shape" and stored LOW-VALUE). <c>PredefinedNullContextDriftTests</c> pins
+/// this, so the refusal names ONE rule with ONE text wherever the slot is (a
+/// constant entry's decoder that assumed the last arm was a boolean literal would throw on NULL, and a VALUE clause
+/// operand that counted NULL as "a literal by shape" would store LOW-VALUE). <c>PredefinedNullContextDriftTests</c> pins
 /// that nothing else reports the code and that every literal decoder that reads the figurative arm also decides
 /// this one.</para>
 /// </summary>

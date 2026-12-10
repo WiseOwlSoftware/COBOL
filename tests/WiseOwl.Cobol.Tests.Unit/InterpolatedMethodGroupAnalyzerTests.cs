@@ -8,7 +8,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary><see cref="InterpolatedMethodGroupAnalyzer"/> (WOCA0005; kb/Work PB6389) reports a method group spliced into a string, in an
+/// <summary><see cref="InterpolatedMethodGroupAnalyzer"/> (WOCA0005) reports a method group spliced into a string, in an
 /// interpolation hole or as an operand of a string concatenation, and nothing else. The analyzer runs over the real compilation of every
 /// <c>src/</c> project at build time, so a clean build is the sweep; these tests plant each shape.</summary>
 public sealed class InterpolatedMethodGroupAnalyzerTests
@@ -32,7 +32,7 @@ public sealed class InterpolatedMethodGroupAnalyzerTests
         $"{line}: This interpolation hole or string concatenation splices the method group '{method}', so it prints a delegate's "
         + "type name; call the method (kb/Work PB6389)";
 
-    /// <summary>PB6389's shape (an instance method of one parameter, its call's argument forgotten), a static one, and the same
+    /// <summary>An instance method of one parameter whose call's argument is forgotten, a static one, and the same
     /// splice through a string concatenation, on either side.</summary>
     [Fact]
     public void AMethodGroupSplicedIntoAString_IsRefused() =>

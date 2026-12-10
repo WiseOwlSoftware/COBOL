@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB5702 review R1-1 — at --std 2002 the lexer writes a character 2002's Annex D does not fold but 2023's table does
+/// At --std 2002 the lexer writes a character 2002's Annex D does not fold but 2023's table does
 /// (U+10A0, §2002:8.1.2.1 GR4c) as a private-use stand-in (<c>CobolNames.EditionSpelling</c>). The ASSIGN operand names a host
 /// file (§2023:12.4.5.2 SR5, implementor-defined), so the emitted program must carry the text the user wrote, never a
 /// stand-in: the name is read from the input (<c>CobolWordRule.WrittenText</c>), at every edition alike.

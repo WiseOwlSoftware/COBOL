@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// THE ONE collating-sequence carrier (DESIGN-locale-facility §4.4.1; kb/Work PB101): every consumer of a COBOL
+/// THE ONE collating-sequence carrier (DESIGN-locale-facility §4.4.1): every consumer of a COBOL
 /// collating sequence — relation and condition-name comparisons (ISO §2023:8.8.4.2.7/.9), SORT/MERGE keys (§2023:14.9.40.4 GR5),
 /// indexed-file keys (§2023:12.4.5.7), MAX/MIN (§2023:15.61/§2023:15.63), ORD/CHAR (§2023:15.70/§2023:15.15) and the HIGH-VALUE/LOW-VALUE
 /// extremes (§2023:8.3.3.6.4 GR6/GR7) — takes one of these, and the compiler emits one per declared sequence
@@ -21,9 +21,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// </list>
 /// The NATIVE sequence has no carrier: it is the two-argument <see cref="CobolString.Compare(string?,string?,char)"/>
 /// and a <c>null</c> in every optional collation slot, so an ordinary program's generated text is unchanged by the
-/// existence of this class. Before PB101 the runtime had three <c>CobolString.Compare</c> overloads (a <c>char</c>
-/// pad, a raw <c>ushort[]</c>, a <c>NationalCollation</c>) and every emitter re-chose among them; a fourth arm could
-/// not be added without a fourth overload at every site — this class is the collapse.
+/// existence of this class. Without it the runtime would need a <c>CobolString.Compare</c> overload per arm (a <c>char</c>
+/// pad, a raw <c>ushort[]</c>, a <c>NationalCollation</c>), every emitter would re-choose among them, and a fourth arm
+/// would need a fourth overload at every site — this class is the single carrier.
 /// </summary>
 public abstract class CobolCollation
 {
@@ -124,8 +124,8 @@ public abstract class CobolCollation
     /// <summary>Membership of <paramref name="read"/> in the THROUGH range [<paramref name="lo"/>, <paramref name="hi"/>]
     /// under this sequence (ISO §2023:14.7.8; a level-88 VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/>
     /// collates AFTER <paramref name="hi"/> (rule 2) the nonfatal EC-RANGE-INVALID is set and the range is treated as
-    /// EMPTY (false); otherwise the inclusive bound test. ONE implementation for every arm — the three copies the
-    /// overload set used to need are gone.</summary>
+    /// EMPTY (false); otherwise the inclusive bound test. ONE implementation for every arm — one copy serves what
+    /// an overload per arm would each repeat.</summary>
     public bool ThruMember(string? read, string? lo, string? hi)
     {
         if (Compare(lo, hi) > 0) { ExceptionState.RangeInvalidError(CobolString.InvertedRange); return false; }

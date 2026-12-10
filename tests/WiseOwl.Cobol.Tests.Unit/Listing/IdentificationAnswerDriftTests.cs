@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
 /// ⛔ AN IDENTIFICATION'S ANSWER IS TYPED BY THE CLASS ITS POSITION ASKS FOR (docs/rearchitecture/DESIGN-architecture-review.md
-/// section 8.3 (10), "Typed identification is a token, not a union"; kb/Work PB6274). Until the token, <c>IdentifiedName.Symbol</c>
-/// was <c>object</c> and every caller restated the type its class answers with <c>is</c> or <c>as</c>: an arm whose answer type
-/// changed still compiled, and its callers silently took their not-declared branch. Two rules keep the typing whole, read by
+/// section 8.3 (10), "Typed identification is a token, not a union"). A bare <c>object</c> in <c>IdentifiedName.Symbol</c>
+/// would make every caller restate the type its class answers with <c>is</c> or <c>as</c>: an arm whose answer type
+/// changed would still compile, and its callers would silently take their not-declared branch. Two rules keep the typing whole, read by
 /// symbol through the semantic model of the compiler's own sources:
 /// <list type="number">
 /// <item>Every member of the enum <c>NameClass</c> is the class of exactly one token of <c>NameClasses</c>, or is named below with
@@ -50,9 +50,8 @@ public sealed class IdentificationAnswerDriftTests
     }
 
     /// <summary>The members that answer an <c>object</c> and are no identification, each with its reason. Only shrinks: the entry
-    /// store keys an entry by its declaration's own object (an identity, never a symbol a reference reads). Step 5 (kb/Work
-    /// PB6477) lifted <c>EntryStore</c> with <c>NameEntry</c>, dropped <c>LinkedSince</c> (the pairing check now reads the linked
-    /// sites inside the store) and kept the entry's declaration untyped, with the reason below.</summary>
+    /// store keys an entry by its declaration's own object (an identity, never a symbol a reference reads). <c>EntryStore</c> lives with <c>NameEntry</c>, has no <c>LinkedSince</c> (the pairing check reads the linked
+    /// sites inside the store) and keeps the entry's declaration untyped, with the reason below.</summary>
     private static readonly Dictionary<string, string> Unanswering = new(StringComparer.Ordinal)
     {
         ["WiseOwl.Cobol.Compiler.Binding.NameTables.NameEntry.Symbol"] =

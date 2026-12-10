@@ -8,8 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A C# TEST WITNESSES A 1985 ROW ONLY WHEN THE PROGRAM TEXT IT COMPILES IS IN FIXED FORM (kb/Work PB6037, the C# arm of
-/// kb/Work PB5754's rule). §1985:IV.7.1: "each compiler accepts source programs written in reference format", and ANSI
+/// ⛔ A C# TEST WITNESSES A 1985 ROW ONLY WHEN THE PROGRAM TEXT IT COMPILES IS IN FIXED FORM. §1985:IV.7.1: "each compiler accepts source programs written in reference format", and ANSI
 /// X3.23-1985 defines one reference format, the fixed one; free form is a 2002 introduction. So a <c>unit:</c> or
 /// <c>conformance-test:</c> witness of a row of <c>tests/version-matrix/inventory-1985/</c> either compiles no program text
 /// (it exercises a runtime, binder or lexer member directly, and the reference format is not in question) or compiles its

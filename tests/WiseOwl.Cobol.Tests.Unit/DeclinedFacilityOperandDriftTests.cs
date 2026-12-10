@@ -12,11 +12,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FACILITY STATEMENT'S OPERANDS ARE ALL READ (kb/Work PB3568, CLAUDE.md rule 5).
-/// <para>While VALIDATE, SEND and RECEIVE were declined they bound to a no-op, and for a long time they bound NOTHING else: an undefined name, a reference-modified
-/// VALIDATE operand and a pointer operand compiled clean, and so did an undefined name in the statement list of a
-/// SEND's ON EXCEPTION phrase. None of the three is declined now (SEND and RECEIVE: kb/Work PB4700; VALIDATE: kb/Work PB5577), but the census that
-/// found the defect still guards them: the operands the grammar gives each facility statement rule are a census that
+/// ⛔ A FACILITY STATEMENT'S OPERANDS ARE ALL READ (CLAUDE.md rule 5).
+/// <para>A declined VALIDATE, SEND or RECEIVE binds to a no-op that binds NOTHING else: an undefined name, a reference-modified
+/// VALIDATE operand and a pointer operand compiles clean, and so does an undefined name in the statement list of a
+/// SEND's ON EXCEPTION phrase. None of the three is declined, but the census
+/// still guards them: the operands the grammar gives each facility statement rule are a census that
 /// fails when a rule grows one, until the binder reads it or the roster says why it cannot.</para>
 /// </summary>
 public sealed class DeclinedFacilityOperandDriftTests
@@ -35,9 +35,9 @@ public sealed class DeclinedFacilityOperandDriftTests
 
     /// <summary>The statement rules whose operands a binder reads for their identifier rules, each with the number of
     /// <c>dataReference</c> operands the grammar gives it (<c>ValidateBinder</c> for VALIDATE,
-    /// <c>MessagingBinder</c> for SEND and RECEIVE, kb/Work PB4743). Adding an operand to a rule is an adjudication:
+    /// <c>MessagingBinder</c> for SEND and RECEIVE). Adding an operand to a rule is an adjudication:
     /// the binder reads it and a refusal golden pins it (an undefined name in each RECEIVE and SEND operand:
-    /// <c>conformance-suite/wiseowl/cases/14.9.31-RECEIVE</c> and <c>14.9.38-SEND</c>, kb/Work PB3594, PB4700), or the
+    /// <c>conformance-suite/wiseowl/cases/14.9.31-RECEIVE</c> and <c>14.9.38-SEND</c>), or the
     /// reason it cannot be read is written here.</summary>
     private static readonly Dictionary<string, (int InGrammar, string Reason)> Roster =
         new(StringComparer.Ordinal)
@@ -96,7 +96,7 @@ public sealed class DeclinedFacilityOperandDriftTests
         return Regex.Replace(text, @"//[^\r\n]*", "");
     }
 
-    /// <summary>The facility statement rules are the ones the statement binder binds from their introduction (<c>BindIntroducedAt</c>: VALIDATE, kb/Work PB5577; SEND and RECEIVE, kb/Work PB4744),
+    /// <summary>The facility statement rules are the ones the statement binder binds from their introduction (<c>BindIntroducedAt</c>: VALIDATE, SEND and RECEIVE),
     /// and the operands each gives <c>dataReference</c> match the roster — so a rule that grows an operand fails here
     /// until the binder reads it or the roster says why it cannot.</summary>
     [Fact]

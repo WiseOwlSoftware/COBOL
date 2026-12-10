@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// authoritative behavior is the 1985 standard; WiseOwl COBOL models it (accepted-and-ACTIVE) only at <c>--std 85</c>
 /// and rejects it ≥2002 (COBOL0902). Implemented: the ON procedure-name / ALL PROCEDURES trigger leg with the
 /// DEBUG-CONTENTS cause taxonomy (START PROGRAM / SPACES / PERFORM LOOP / FALL THROUGH — DB101A witness; the ALTER, SORT INPUT, SORT OUTPUT,
-/// MERGE OUTPUT and USE PROCEDURE causes, kb/Work PB5083) and DEBUG-NAME, and the data-name, ALL REFERENCES OF, cd-name and file-name triggers
+/// MERGE OUTPUT and USE PROCEDURE causes) and DEBUG-NAME, and the data-name, ALL REFERENCES OF, cd-name and file-name triggers
 /// (docs/CONTROL_FLOW_DESIGN.md D20; the behavior matrix is the <c>X3.23-1985-USE-FOR-DEBUGGING</c> conformance goldens; the file-name trigger
-/// is general rule 2, kb/Work PB4811).
+/// is general rule 2).
 /// </summary>
 public sealed class DebugFacilityTests
 {
@@ -291,7 +291,7 @@ public sealed class DebugFacilityTests
 
     /// <summary>The RECORD VARYING DEPENDING ON item of a sort description is read and restored by SORT, RELEASE and RETURN on the statement's behalf, so the
     /// program did not write it: <c>ALL REFERENCES OF DL</c> runs after the explicit <c>MOVE 3 TO DL</c> and after no verb of the sort
-    /// (X3.23-1985 USE FOR DEBUGGING general rule 5, "explicitly references"; review round 2, R2-3).</summary>
+    /// (X3.23-1985 USE FOR DEBUGGING general rule 5, "explicitly references").</summary>
     [Fact]
     public void DependingItemOfASortDescription_At85_IsReferencedOnlyByTheProgramsOwnStatements()
     {
@@ -341,8 +341,7 @@ public sealed class DebugFacilityTests
     }
 
     /// <summary>In <c>[ALL REFERENCES OF] identifier-1</c> only ALL is a keyword — REFERENCES and OF are optional
-    /// words (GnuCOBOL <c>-std=cobol85</c> accepts all four spellings; CCVS DB201A writes <c>ALL ID-2</c>; kb/Work
-    /// PB4237). Every spelling is the ONE data-item operand and runs the section after the statement that references it, DEBUG-NAME
+    /// words (GnuCOBOL <c>-std=cobol85</c> accepts all four spellings; CCVS DB201A writes <c>ALL ID-2</c>). Every spelling is the ONE data-item operand and runs the section after the statement that references it, DEBUG-NAME
     /// T, under WITH DEBUGGING MODE. The binder reads ALL, not REFERENCES, so <c>ALL P1</c> cannot fall to the
     /// bare-name arm and silently debug a paragraph P1 (which is <see cref="AllOperandNamingAProcedure_At85_IsNoDataItem"/>'s
     /// case). The pre-fix grammar refused the first two spellings with COBOL5506.</summary>
@@ -381,7 +380,7 @@ public sealed class DebugFacilityTests
     }
 
     /// <summary>One USE FOR DEBUGGING declarative (line 18) whose operand the test chooses, over a program with a data
-    /// item T, a file SF, a section MAIN and a paragraph P1 — the operand-kind matrix of kb/Work PB4363.</summary>
+    /// item T, a file SF, a section MAIN and a paragraph P1 — the operand-kind matrix.</summary>
     private static string OperandProgram(string operand) => $"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. DBGOPERAND.
@@ -413,8 +412,7 @@ public sealed class DebugFacilityTests
     /// <summary>In <c>ALL [REFERENCES OF] identifier-1</c> identifier-1 is a data item, and a word that names a
     /// paragraph or a section is a procedure-name (ISO §2023:14.4.1: "A procedure-name is a word used to refer to a
     /// paragraph or section"), so it identifies none (§2023:8.4.2.1). It is COBOL5848 naming the procedure, never the
-    /// COBOL1571 that calls it the legal-but-unmodeled data-item subject (kb/Work PB4363, which pinned the
-    /// wrong message for <c>ALL P1</c> before).</summary>
+    /// COBOL1571 that calls it the legal-but-unmodeled data-item subject for <c>ALL P1</c>.</summary>
     [Theory]
     [InlineData("ALL P1", "P1")]
     [InlineData("ALL REFERENCES OF P1", "P1")]
@@ -451,8 +449,8 @@ public sealed class DebugFacilityTests
         EditionHarness.AssertEveryDiagnosticPositioned(diags, operand);
     }
 
-    /// <summary>The bare operand that IS a file is the file-name subject (X3.23-1985 USE FOR DEBUGGING general rule 2; kb/Work PB4811): it
-    /// compiles, and a file-name is not mistaken for an undeclared word by the resolution (kb/Work PB4363's sibling sweep of the bare-name arm).
+    /// <summary>The bare operand that IS a file is the file-name subject (X3.23-1985 USE FOR DEBUGGING general rule 2): it
+    /// compiles, and a file-name is not mistaken for an undeclared word by the resolution.
     /// The program opens no file, so no section runs.</summary>
     [Fact]
     public void BareOperandNamingAFile_At85_IsTheFileNameSubject()
@@ -504,7 +502,7 @@ public sealed class DebugFacilityTests
 
     /// <summary>A bare operand that names a cd-name the program declares is the cd-name subject (X3.23-1985 USE FOR DEBUGGING general rule
     /// 8; CCVS DB205A writes <c>ON CM-INQUE CM-OUTQUE</c>): it compiles, and the declared name is not "not defined" (COBOL1639, ISO
-    /// §2023:8.4.2.1) — kb/Work PB4713 named it, kb/Work PB4759 models its trigger. The section runs after the ACCEPT ... MESSAGE COUNT that
+    /// §2023:8.4.2.1). The section runs after the ACCEPT ... MESSAGE COUNT that
     /// names the cd-name, DEBUG-NAME CM-IN.</summary>
     [Fact]
     public void BareOperandNamingACdName_At85_IsTheCdNameSubject()
@@ -527,7 +525,7 @@ public sealed class DebugFacilityTests
     }
 
     /// <summary>A cd-name after ALL is no identifier-1: a cd-name is declared, so the refusal says what it is declared as
-    /// (the resolver's file-name wording, now for the cd-name) and never "not defined" (ISO §2023:8.4.2.1; kb/Work PB4713, the
+    /// (the resolver's file-name wording, now for the cd-name) and never "not defined" (ISO §2023:8.4.2.1, the
     /// reference resolver's sibling of the bare-name arm).</summary>
     [Theory]
     [InlineData("ALL CM-IN", "COBOL1639: 'CM-IN' is declared as a cd-name")]
@@ -552,7 +550,7 @@ public sealed class DebugFacilityTests
     /// report them, X3.23-1985; CCVS DB201A writes <c>ON B-LEVEL-1 B-LEVEL-2 B-LEVEL-3</c> and <c>ALL REFERENCES OF
     /// AB1 OF A1</c> over OCCURS items), so it is the data item the trigger watches and not a reference
     /// the §2023:8.4.2.3.3 SR5 "shall be subscripted" screen (COBOL2270) judges: the operand is classified by its
-    /// declaration, in both arms (kb/Work PB4363, review round 1), and it compiles.</summary>
+    /// declaration, in both arms, and it compiles.</summary>
     [Theory]
     [InlineData("ELEM")]
     [InlineData("ALL ELEM")]
@@ -620,7 +618,7 @@ public sealed class DebugFacilityTests
 
     /// <summary>A paragraph-name qualified by a word that is not its section is a procedure-name that identifies
     /// nothing, and is told so in the procedure-name text every other procedure-name operand gets — not as the
-    /// undeclared data name the data resolver would call it (the paragraph P1 IS declared; kb/Work PB4363, review
+    /// undeclared data name the data resolver would call it (the paragraph P1 IS declared, review
     /// round 1, ISO §2023:8.4.2.2.2 Format 4).</summary>
     [Theory]
     [InlineData("P1 OF NOSEC", "P1 OF NOSEC")]
@@ -764,7 +762,7 @@ public sealed class DebugFacilityTests
     }
 
     /// <summary>RESUME AT procedure-name is a GO TO (ISO §2023:14.9.33.4 GR3), so it abandons the statements around it and the sections they owe run
-    /// first (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c, kb/Work PB4857): the IF around a RAISE that a declarative resumes elsewhere,
+    /// first (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c): the IF around a RAISE that a declarative resumes elsewhere,
     /// and the IF around the RESUME inside the declarative. RESUME AT NEXT STATEMENT continues after the lowest statement, so the IF around the
     /// RAISE completes and runs its section once. The statements are 2002 introductions and the facility is 1985's, so the one program that has
     /// both is the 2002 compile that keeps the removed declarative (--permissive).</summary>
@@ -817,8 +815,7 @@ public sealed class DebugFacilityTests
     }
 
     /// <summary>The pointer verbs hold a based item or an addressed item as a DATA ITEM only: ALLOCATE's based item, SET ADDRESS OF's receiver and
-    /// ADDRESS OF's operand are each an operand the statement explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5, kb/Work
-    /// PB4855), so the section of each runs after the statement. The verbs are 2002 introductions and the facility is 1985's, so the one
+    /// ADDRESS OF's operand are each an operand the statement explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5), so the section of each runs after the statement. The verbs are 2002 introductions and the facility is 1985's, so the one
     /// program that has both is the 2002 compile that keeps the removed declarative (--permissive).</summary>
     [Fact]
     public void PointerVerbOperands_AreReferences()
@@ -943,7 +940,7 @@ public sealed class DebugFacilityTests
 
     /// <summary>A nested SEARCH whose identifier-1 writes no subscript takes the enclosing occurrence from the WHEN phrases (§2023:14.9.37.4 GR1:
     /// "The subscript that is used to determine the occurrence of each superordinate table to search is specified by the user in the WHEN
-    /// phrases"), and those subscripts stay the WHEN phrase's own operands (kb/Work PB4855 review R1-1): an execution that evaluates no WHEN
+    /// phrases"), and those subscripts stay the WHEN phrase's own operands: an execution that evaluates no WHEN
     /// phrase does not reference a data item written only there (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6: "If identifier-1 is
     /// specified in a phrase that is not executed or evaluated, the associated debugging section is not executed"), while identifier-1, the
     /// table, is referenced by every execution (rule 5) with the WHEN-named occurrence's content (rule 24 c). An index set past the table
@@ -1010,7 +1007,7 @@ public sealed class DebugFacilityTests
 
     /// <summary>A function written in a WHEN phrase's subscript is evaluated by that phrase, so its operand is the phrase's reference and only
     /// an execution that evaluates the phrase runs the section (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6: "If identifier-1 is
-    /// specified in a phrase that is not executed or evaluated, the associated debugging section is not executed"; kb/Work PB4977). A
+    /// specified in a phrase that is not executed or evaluated, the associated debugging section is not executed"). A
     /// dynamic-capacity table nested under another names its enclosing occurrence in that subscript (§2023:14.9.37.4 GR1), and the scan bound
     /// is read before the first WHEN: the hoisted copy of the subscript's evaluation is no reference of its own, so the AT END search that
     /// reaches no WHEN runs no section for I. The EVALUATE and IF legs pin the reading of the phrase's own function activation (an operand

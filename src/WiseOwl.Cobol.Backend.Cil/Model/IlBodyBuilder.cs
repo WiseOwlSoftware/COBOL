@@ -414,7 +414,7 @@ public sealed class IlBodyBuilder
     }
 
     /// <summary>The greatest evaluation-stack depth, by a walk of control flow that checks the body as it goes: every path's depth, and the verification type of every slot
-    /// (<see cref="IlStackTypes"/>, kb/Work PB6939: an ill-typed operand or join is an <see cref="IlStackTypeException"/>, the back end's CIL0002).</summary>
+    /// (<see cref="IlStackTypes"/>: an ill-typed operand or join is an <see cref="IlStackTypeException"/>, the back end's CIL0002).</summary>
     private static int MaxStackOf(IlInstruction[] code, List<IlExceptionRegion> regions, IlMethodSignature signature, IReadOnlyList<IlLocal> locals)
     {
         int n = code.Length, max = 0;

@@ -18,7 +18,7 @@ internal static class ActivationConformance
     public static CobolArg[] Admit(ProgramNode n, CobolArg[] args, CobolArg? returning, bool siteArgMismatchChecking,
         string[]? programSpecifiers, bool siteSizeTruncationChecking)
     {
-        // §2023:14.8.2.1 via §2023:14.9.4.4 GR3d (kb/Work PB133 wave C2b): the argument COUNT shall equal the formal
+        // §2023:14.8.2.1 via §2023:14.9.4.4 GR3d: the argument COUNT shall equal the formal
         // count except trailing OPTIONAL formals omitted. Raised ONLY "if checking for it is enabled in both
         // the activated program and activating runtime element" — the activated half is registered (the
         // unit's TURN state at its PD entry, the §2023:14.8.4.1 ExternalCheckMask precedent), the activating half
@@ -40,7 +40,7 @@ internal static class ActivationConformance
         // COMPUTE / SET / MOVE when it does, rule 1's "same length" when it does not. An omitted argument (§2023:14.9.4.4 GR11)
         // has no storage to describe. Unchecked, the call proceeds LENIENTLY, as it does for the argument count above.
         // Rule 1 is "a PROGRAM for which there is no program-specifier"; rule 2 lists "a function" outright, so an
-        // activated FUNCTION is always rule 2's, whatever program-specifiers the site states (kb/Work PB2103: a function
+        // activated FUNCTION is always rule 2's, whatever program-specifiers the site states (a function
         // site describes its operands once its function can be compiled elsewhere, DESIGN-external-repository §4.2).
         bool specifiedProgram = n.IsFunction || (programSpecifiers is not null
             && Array.Exists(programSpecifiers, s => ExternalizedNames.Same(s, n.CallName)));

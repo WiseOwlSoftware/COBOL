@@ -113,7 +113,7 @@ public sealed class PlaceDenotedItemDriftTests
         Assert.True(mismatches.Count == 0, string.Join("\n  ", mismatches));
     }
 
-    /// <summary>The rows themselves may not rot: a name that is no longer a Place kind excuses nothing and
+    /// <summary>The rows themselves may not rot: a name that is not a Place kind excuses nothing and
     /// hides the next one written there.</summary>
     [Fact]
     public void NoRosterRowNamesAMissingKind()
@@ -130,8 +130,8 @@ public sealed class PlaceDenotedItemDriftTests
 
     /// <summary>⛔ The identity question is asked THROUGH <see cref="Place.DenotedItem"/>, not re-derived. A
     /// hand-written <c>is not RefModPlace</c> beside a <c>.Item</c> test is one caller's private copy of
-    /// §2023:8.4.3.3.4 GR5, and it is how PB128 had to route around the model instead of correcting it — twelve such
-    /// copies were collapsed into this property, and a thirteenth would re-open the hole for the NEXT kind that
+    /// §2023:8.4.3.3.4 GR5, and routes around the model instead of correcting it — such
+    /// copies are collapsed into this property, and a further one would re-open the hole for the NEXT kind that
     /// denotes its own item (feedback_one_rule_one_place).</summary>
     [Fact]
     public void NoProductSourceReDerivesTheIdentityQuestion()

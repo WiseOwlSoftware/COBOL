@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB5703 — <see cref="EcInfo.IntroducedIn"/> is the edition whose own exception-name list first carries the name
+/// <see cref="EcInfo.IntroducedIn"/> is the edition whose own exception-name list first carries the name
 /// (§2002:14.5.12.1, §2014:14.6.12.1, §2023:14.6.13.1): <c>ExceptionNameRule.Window</c> refuses a written name below it
 /// (§2002:7.2.19.2 SR2), and <c>CompilerDirectiveWords.IsReserved</c> reserves it in a directive from it (§2002:8.12). A
 /// level-3 name the catalog dated too early is legal 2002 source the compiler accepts as an exception-name and refuses

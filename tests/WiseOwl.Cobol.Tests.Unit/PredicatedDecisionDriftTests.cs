@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class PredicatedDecisionDriftTests
 {
-    /// <summary>The decisions whose alternatives' lookahead reaches a predicate when PB6811 landed: 700 of 1,270 (895 of 1,272
-    /// before it moved the predicates off <c>cobolWord</c> and the area-A rule onto the token stream).</summary>
+    /// <summary>The decisions whose alternatives' lookahead reaches a predicate: 700 of 1,270, the predicates living off
+    /// <c>cobolWord</c> and the area-A rule on the token stream.</summary>
     private const int Ceiling = 700;
 
     [Fact]

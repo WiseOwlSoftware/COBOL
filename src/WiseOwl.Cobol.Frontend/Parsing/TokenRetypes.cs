@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// ⛔ THE TOKEN DECISIONS OF ONE COMPILATION GROUP — the ONE object every parse of that group's text applies: the
 /// <c>&gt;&gt;COBOL-WORDS</c> retype (<see cref="CobolWordsRewriter.Plan"/>, ISO §2023:7.3.10.4 GR2/GR3/GR4), which the LEXER
 /// applies to each token as it emits it (<see cref="PrimeLexer"/> hands it over), and the §2023:8.9 reservation gate
-/// (<see cref="ReservationGateRewriter"/>, kb/Work PB655), which retypes the filled stream between lexing and parsing.
+/// (<see cref="ReservationGateRewriter"/>), which retypes the filled stream between lexing and parsing.
 /// <para>It exists because the decisions have more than one reader. The main parse applies them in
 /// <c>Frontend.LexAndParse</c>, and the binder RE-LEXES source text for the D18 subscript / reference-modifier
 /// segment and the D2 keyword-omitted argument list (<see cref="FragmentParse"/>). A fragment that lexed the text
@@ -27,7 +27,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
 
     /// <summary>The keyword tokens of a freed word that the retype KEEPS, by their character offset in the source text
     /// (<see cref="IToken.StartIndex"/>): the occurrences a parse read in a keyword position and whose user-word reading
-    /// then failed (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, kb/Work PB4933, PB4958). Offsets of the whole
+    /// then failed (<see cref="ReservationGateRewriter.ParseToFixpoint"/>). Offsets of the whole
     /// source, so only a stream lexed from that text applies them (<see cref="Rewrite"/>); a fragment, a slice of it,
     /// holds no such position (<see cref="RewriteSlice"/>).</summary>
     public IReadOnlySet<int> KeptKeywords { get; init; } = new HashSet<int>();
@@ -43,7 +43,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
     /// §2023:8.3.2.1 SR1: reserved words shall not be user-defined words, and <c>--permissive</c> admits the word an
     /// edition added as the user-defined word an older program declared). Until a program declares it, a reserved
     /// word's '(' is no subscript — the '(' after a boolean operator at 2002+ groups a boolean sub-expression (§2023:8.8.2
-    /// Table 4; kb/Work PB1465, PB1669). The declaration is the parser's own finding
+    /// Table 4). The declaration is the parser's own finding
     /// (<see cref="FreedReservedWords"/>, the §2023:8.9 gate), so the SAME decision serves the lexer, the parser's
     /// <c>userWordHere</c> gate and the funnel; <see cref="LexesDifferentlyFrom"/> tells the frontend when a parse
     /// found a declaration that changes which '(' open a SUBSCRIPT, and the text is lexed again.</item>

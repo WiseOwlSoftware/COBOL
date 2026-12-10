@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// THE LIMIT ON THE SIZE OF ONE DATA ITEM (kb/Work PB5695; docs/CONFORMANCE.md §3 D-ITEM-SIZE): 134,217,728 (2^27) character
+/// THE LIMIT ON THE SIZE OF ONE DATA ITEM (docs/CONFORMANCE.md §3 D-ITEM-SIZE): 134,217,728 (2^27) character
 /// positions, elementary or group. No edition's text bounds the size of a data item, so the limit is the implementation's
 /// (§2023:4.5, "the limits of an implementation"), and it is the one an elementary item's PICTURE already met (COBOL2148). Each
 /// expected verdict is derived from that number and the §2023:13.18.38 / §1985 OCCURS arithmetic of the entry, never copied
@@ -61,7 +61,7 @@ public sealed class DataItemSizeLimitTests
                   05 F PIC X.
         """;
 
-    // 1,000 x 2,000,000,000 = 2,000,000,000,000 positions (kb/Work PB5695's own entry), refused.
+    // 1,000 x 2,000,000,000 = 2,000,000,000,000 positions, refused.
     private const string Incident = """
                01 T.
                   05 E PIC X(1000) OCCURS 2000000000.
@@ -109,12 +109,12 @@ public sealed class DataItemSizeLimitTests
             var report = Assert.Single(r.Errors, e => e.Contains("COBOL7641"));
             Assert.Contains($"'T': its size, {size} character positions", report);
             Assert.Contains("134,217,728", report);
-            // The rule that admits the limits of an implementation, in the edition in force (kb/Work PB4950; review R3-1).
+            // The rule that admits the limits of an implementation, in the edition in force.
             Assert.Contains(edition == 85 ? "§1985:I.1.7: \"It is recognized that these limits will vary" : "ISO §2023:4.5: \"Translation may be unsuccessful", report);
         }
     }
 
-    // kb/Work PB5695 review R1-1: 2 x 100,000 x 20,000 = 4,000,000,000 positions, with a REDEFINES over the group. The REDEFINES
+    // 2 x 100,000 x 20,000 = 4,000,000,000 positions, with a REDEFINES over the group. The REDEFINES
     // classification measured T through a checked int Sum and the compiler crashed with an OverflowException; now the limit
     // refuses T and the compile stops before any pass narrows its size. The result is the ONE diagnostic, no exception.
     private const string RedefinedOverLimit = """
@@ -125,7 +125,7 @@ public sealed class DataItemSizeLimitTests
         """;
 
     // Three one-character items, each redefined by 1,000 x 100,000 = 100,000,000 characters (each within the image limit; a table,
-    // so no PICTURE is expanded to that length, kb/Work PB5913): the group's image is
+    // so no PICTURE is expanded to that length): the group's image is
     // 3 positions, but its storage with the items that redefine within it is 300,000,000 bytes, past 134,217,728.
     private const string OverlaysPastTheStorageLimit = """
                01 G.

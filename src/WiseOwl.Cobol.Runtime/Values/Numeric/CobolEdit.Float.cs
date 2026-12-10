@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The FLOATING-POINT NUMERIC-EDITED form (ISO/IEC 1989:2023 §2023:13.18.40.4 GR13 b — a PICTURE whose two parts are
 /// separated by the symbol <c>E</c>: a significand that is a numeric or fixed numeric-edited string with no
-/// floating insertion and no zero suppression, and an exponent <c>+9</c>…<c>+9999</c>) — data-model design D21,
-/// kb/Work PB66. The item's storage is its character image (category numeric-edited, class alphanumeric); its
+/// floating insertion and no zero suppression, and an exponent <c>+9</c>…<c>+9999</c>) — data-model design D21.
+/// The item's storage is its character image (category numeric-edited, class alphanumeric); its
 /// VALUE channel is EXACT DECIMAL: a store normalizes the sending value by integer arithmetic so the significand's
 /// most significant digit is nonzero (§2023:14.6.8.4 GR1) and edits it into the mask (Table 7: simple, special and
 /// fixed insertion for the significand, none for the exponent; rule 8 for zero), and a de-editing read
@@ -30,8 +30,8 @@ public static partial class CobolEdit
     /// SR12 bars the FOR form's extended editing sign control symbols from a floating-point edited item), and an
     /// IS-form character-1 is a SIMPLE INSERTION symbol (§2023:13.18.40.5 GR3), which Table 7 admits in the
     /// significand. In comma mode the literals are held PRE-SWAPPED, so the whole-image separator swap on the way
-    /// out restores them (§2023:13.18.40.3 SR13 exchanges the SYMBOLS' roles, never a literal's characters; kb/Work
-    /// PB866). Null when the clause has no EDITING phrase.</param>
+    /// out restores them (§2023:13.18.40.3 SR13 exchanges the SYMBOLS' roles, never a literal's characters).
+    ///Null when the clause has no EDITING phrase.</param>
     public readonly record struct FloatMask(string SigPattern, int SigDigits, int SigScale, char SigSign, int ExpDigits,
         EditRule[]? Edits = null)
     {
@@ -93,7 +93,7 @@ public static partial class CobolEdit
     /// <see cref="CobolRounding.Truncation"/> (§2023:14.6.8.4 GR2 aligns and truncates), and the no-phrase
     /// ARITHMETIC store passes the receiver's own §2023:14.7.4.3 mode — ROUNDED applies to a floating-point edited
     /// resultant exactly as to any other, at the significand's digit count; a PROHIBITED value the significand cannot
-    /// hold exactly raises <see cref="CobolSizeError.ProhibitedInexact"/> here (§2023:14.7.4.3 GR7, kb/Work PB3990), where
+    /// hold exactly raises <see cref="CobolSizeError.ProhibitedInexact"/> here (§2023:14.7.4.3 GR7), where
     /// <see cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/> answers false.</para></summary>
     [GeneratedCodeCallable]
     public static string FormatFloatStore(Int128 value, int valueScale, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
@@ -140,7 +140,7 @@ public static partial class CobolEdit
         var m = FloatMask.Parse(picture, commaMode, edits);
         string image = FormatFloatCore(NormalizeFloat(sig, exp10, m, mode), m, blankWhenZero, out var outcome);
         // §2023:14.7.4.3 GR7 holds whether or not checking is enabled: a PROHIBITED value the significand cannot hold
-        // exactly is never stored (kb/Work PB3990 — this store used to land it truncated).
+        // exactly is never stored (a truncated landing would be wrong).
         if (outcome == FloatStoreOutcome.Inexact) throw CobolSizeError.ProhibitedInexact();
         if (outcome == FloatStoreOutcome.Overflow)
             ExceptionState.FloatOverflowError($"the value {sig}E{exp10} is farther from zero than the picture {picture} permits");
@@ -199,7 +199,7 @@ public static partial class CobolEdit
         outcome = n.Outcome;
         // BLANK WHEN ZERO (§2023:13.18.8.4 GR1) tests THE VALUE BEING STORED, here and at the underflow arm of
         // NormalizeFloat — the only two ways this form stores zero, since normalization leaves the significand's
-        // leading digit nonzero and its truncation therefore cannot produce a zero (kb/Work PB566 sweep). Otherwise
+        // leading digit nonzero and its truncation therefore cannot produce a zero. Otherwise
         // rule 8's zero image: all significand and exponent digits zero, both signs positive.
         if (n.Zero)
             return blankWhenZero ? new string(' ', m.Length) : RenderFloat(m, negative: false, new string('0', m.SigDigits), 0);
@@ -290,7 +290,7 @@ public static partial class CobolEdit
                 // SIMPLE INSERTION from the ONE set (§2023:13.18.40.5 GR3, Table 7's "Simple insertion … for the
                 // significand part") — 'B' inserts a space, '0' '/' ',' insert themselves, and an IS-form PICTURE
                 // EDITING character-1 inserts its WHOLE literal-1 (rule 3: "if literal-1 is specified, character-1"
-                // is a simple insertion symbol; GR14 'es' counts literal-1's size — kb/Work PB866). The FOR form
+                // is a simple insertion symbol; GR14 'es' counts literal-1's size). The FOR form
                 // never reaches here: §2023:13.18.40.3 SR12 bars extended editing sign control symbols from this form
                 // (PictureAnalyzer.AnalyzeFloatEdited, COBOL1658). '.' is SPECIAL insertion (rule 4) and falls to
                 // the default, which copies every remaining mask character verbatim.

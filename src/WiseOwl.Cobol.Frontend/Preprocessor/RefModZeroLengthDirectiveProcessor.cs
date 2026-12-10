@@ -19,11 +19,11 @@ public static class RefModZeroLengthDirectiveProcessor
     private const string Keyword = "REF-MOD-ZERO-LENGTH";   // 19 characters
 
     /// <summary>Process <paramref name="lines"/>: collect the toggle events and blank the directive lines.
-    /// ⛔ It takes NO diagnostic channel. The introduction gate (COBOL0900, kb/Work PB725) and the OPERAND
-    /// check (COBOL1911, kb/Work PB794) both fire at the ONE directive-recognition point, from the same
-    /// registry row, so this stage has nothing left to report — the same removal PB725 made to four stages'
-    /// dialect parameters. <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over
-    /// the toggles (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
+    /// ⛔ It takes NO diagnostic channel. The introduction gate (COBOL0900) and the OPERAND
+    /// check (COBOL1911) both fire at the ONE directive-recognition point, from the same
+    /// registry row, so this stage has nothing left to report — no stage takes a dialect parameter
+    /// for it. <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over
+    /// the toggles (§2023:7.3.20 / §2023:7.3.22). Line-count preserving.</summary>
     public static DirectiveTimeline<OnOffDirectiveEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
         OnOffDirectiveStage.Collect(lines, Keyword, Constructs.RefModZeroLength2023, stackOps);
 }

@@ -58,7 +58,7 @@ public sealed class CobolVarGroupNestedTests
         // IT (1, 2) "q" survives: a fixed table of the formal is written over the argument's occurrences, never shrinking them.
         Assert.Equal(["ab", "wq"], stored[0].Contents());
         // Occurrence 2 is CREATED in the argument's table (§2023:8.5.1.9.3: "a new element is automatically created") and the
-        // view's element stored over it (kb/Work PB2690, wave 1078 A review R1-1): its IT shows the space fill, which no
+        // view's element stored over it: its IT shows the space fill, which no
         // record and no effect marks as referenced, so it holds none of the formal's fixed occurrences (the store into
         // storage raises it to its FROM capacity), never the formal's element reshaped (" ").
         Assert.Equal(["new", ""], stored[1].Contents());
@@ -107,7 +107,7 @@ public sealed class CobolVarGroupNestedTests
     [Fact]
     public void ANestedComponent_IsNeverReadAsAnEmptyTable_OrAsCharacters()
     {
-        // kb/Work PB2690: a fixed-length group meets the nested table through the pair's two shapes (Reshape), so the
+        // a fixed-length group meets the nested table through the pair's two shapes (Reshape), so the
         // only way a nested component holds characters and no occurrence carriers is a carrier built wrongly.
         var flat = new CobolVarGroup("hzz", ["abc"]);
         Assert.Throws<InvalidOperationException>(() => flat.ElementCarriersAt(0));

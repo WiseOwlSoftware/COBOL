@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE RUN UNIT'S TRANSACTIONS ON SEQUENTIAL PHYSICAL FILES (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.3, 2.2.2.9;
-/// kb/Work PB3340): ONE per physical file, told by its absolute host path, owned by the run unit's registry
+/// ⛔ THE RUN UNIT'S TRANSACTIONS ON SEQUENTIAL PHYSICAL FILES (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.3, 2.2.2.9):
+/// ONE per physical file, told by its absolute host path, owned by the run unit's registry
 /// (<see cref="FileRegistry"/>) and not by any connector — <i>"the holder file is the REGISTRY's, held from the first change to
 /// the retirement whatever the connector does"</i> — so a connector that is closed, displaced or associated with another file
 /// leaves its file's transaction standing for the COMMIT, the ROLLBACK and the run unit's end. Each carries its place in the order

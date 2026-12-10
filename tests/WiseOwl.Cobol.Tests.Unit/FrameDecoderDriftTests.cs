@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// a huge extent-table count allocated its table before a single byte was read.</para>
 /// <para><b>So the guard is the shape, measured three ways:</b> the frame word's constant (bit 31's extent flag) is
 /// spelled, and the word decoded, only by the one decoder and the one encoder; every frame reader reaches the decoder;
-/// and on every damaged shape the readers stop at the same frame. (The gap tag went with the whole-store image, kb/Work
-/// PB3335: a keyed store's empty slot is no entry of its tree, so no medium carries a gap any longer.)</para>
+/// and on every damaged shape the readers stop at the same frame. (No medium carries a gap tag: a keyed store's empty
+/// slot is no entry of its tree.)</para>
 /// </summary>
 public sealed class FrameDecoderDriftTests
 {
@@ -35,13 +35,13 @@ public sealed class FrameDecoderDriftTests
     };
 
     /// <summary>The OWN field decoders of the two other formats, by file and member. The paged keyed store's
-    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4; kb/Work PB3331, PB3332): the page header's <c>self</c>,
+    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4): the page header's <c>self</c>,
     /// <c>next</c> and checksum, a POINTER's page number, and a B+ tree LEAF entry's value length and overflow reference's
-    /// total length. The sequential transaction journal's (2.2.2.4; kb/Work PB3340): its record header's format word and
+    /// total length. The sequential transaction journal's (2.2.2.4): its record header's format word and
     /// checksum, and each unit's checksum. They are other FORMATS' fixed fields, not a frame word: a frame the paged store
     /// carries in a leaf value is decoded by <c>RecordFraming.ReadFrame</c> like every other, and the journal
-    /// carries record images as bytes, never frames. Each home must still exist, so a moved or deleted one (PB3332 deleted the
-    /// interim LEDGER and FREE payloads' two) is a red here rather than a silently widened exemption.</summary>
+    /// carries record images as bytes, never frames. Each home must still exist, so a moved or deleted one
+    /// is a red here rather than a silently widened exemption.</summary>
     private static readonly HashSet<(string File, string Member)> PageLayoutHomes =
     [
         ("PageHeader.cs", "Decode"),
@@ -121,7 +121,7 @@ public sealed class FrameDecoderDriftTests
             var declared = Methods(sources[file]).ToList();
             foreach (string name in methods)
             {
-                // "Type.Method" names the override of one record form among its siblings (RecordCodec.cs, kb/Work PB2306).
+                // "Type.Method" names the override of one record form among its siblings (RecordCodec.cs).
                 string[] parts = name.Split('.');
                 var method = declared.SingleOrDefault(m => m.Identifier.Text == parts[^1]
                     && (parts.Length == 1 || m.Parent is TypeDeclarationSyntax { Identifier.Text: var type } && type == parts[0]));
@@ -283,9 +283,9 @@ public sealed class FrameDecoderDriftTests
     [Fact]
     public void TheFrameWalk_AsksTheStreamLengthOnce_NotPerFrame()
     {
-        // kb/Work PB2754 review R1-1: the decoder asked Holds(payload) and the stream medium's TakePayload asked it
-        // again, and a table frame asked a third time — each a length query, so the O(file) walk of the record
-        // count, REVERSED and the first READ PREVIOUS paid 2-3 queries per frame. The walk now snapshots the length.
+        // The walk snapshots the stream length: asking per frame (the decoder's Holds(payload), the stream medium's
+        // TakePayload, a table frame) would make each a length query, so the O(file) walk of the record count,
+        // REVERSED and the first READ PREVIOUS would pay 2-3 queries per frame.
         const int Frames = 50;
         var bytes = new List<byte>();
         for (int k = 0; k < Frames; k++) bytes.AddRange(k % 2 == 0 ? Frame($"R{k:D3}") : TableFrame($"T{k:D3}"));

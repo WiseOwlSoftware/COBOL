@@ -253,7 +253,7 @@ internal static class PeerFrameCodec
                 string? name = NullableText();
                 slots[k] = new MessageSlot(token, new MessageTag(mcs!, (MessageParty)party, name!, Long()));
             }
-            // A slot stands for the positions that hold its token (MessageBody.Carrying, kb/Work PB4957, PB5004): a peer that announces one its image lacks is malformed.
+            // A slot stands for the positions that hold its token (MessageBody.Carrying): a peer that announces one its image lacks is malformed.
             foreach (var slot in slots)
                 if (!slot.IsHeldBy(image)) throw new InvalidDataException($"a message slot's token {slot.Token} is not in the message image");
             return MessageBody.Carrying(image, extents, slots);

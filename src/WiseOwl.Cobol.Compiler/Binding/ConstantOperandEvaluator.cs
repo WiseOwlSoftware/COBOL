@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
-/// <summary>THE AS AND FROM OPERANDS OF A CONSTANT ENTRY, EVALUATED (ISO §2023:13.10.4 GR1/GR2/GR4; kb/Work PB6446, one job of the
+/// <summary>THE AS AND FROM OPERANDS OF A CONSTANT ENTRY, EVALUATED (ISO §2023:13.10.4 GR1/GR2/GR4, one job of the
 /// constant-entry binder): AS literal-1 (a string literal, or ONE constant-name standing for its literal), AS
 /// arithmetic-expression-1 through the shared compile-time evaluator, and FROM compilation-variable-name-1 read in the
 /// &gt;&gt;DEFINE timeline at the entry's own line. The entry's declaration, its order and its cycles are
@@ -115,8 +115,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
             return null;
         }
         // The predefined NULL is an identifier, not literal-1, and §2023:13.10.3 SR7 makes every operand of
-        // arithmetic-expression-1 a literal — so no alternative of the AS operand admits it (kb/Work PB1427; this
-        // decoder used to take it for the boolean arm and threw).
+        // arithmetic-expression-1 a literal — so no alternative of the AS operand admits it (taking it for the boolean arm would make this decoder throw).
         if (nn.predefinedNull() is not null)
         {
             PredefinedNullRule.Report(owner.Edition, $"the AS operand of {where}, which is literal-1 or an arithmetic "
@@ -159,7 +158,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
                 "numeric constant-names substituting them", "ISO §2023:13.10.3 SR6, SR7 / §2023:7.3.6.2 SR1b"),
             decimalPointIsComma: owner.State.Configuration.DecimalPointIsComma);
         if (evaluator.EvaluateArithmeticOperand(expr, where) is not { } n) return null;
-        // The constant carries the literal AS WRITTEN (§2023:13.10.4 GR1 — kb/Work PB1230), never a normalized form; its
+        // The constant carries the literal AS WRITTEN (§2023:13.10.4 GR1), never a normalized form; its
         // value, where an integer position needs one, is the evaluator's — derived once, from the ONE literal parser.
         return new ConstantDef(name, PicCategory.Numeric, n.Literal,
             n.IsInteger ? CtNumeric.ToIntegerText(n.Value) : null, isGlobal, n.Literal, spec, WrittenLiteral: null);
@@ -179,7 +178,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         // A constant that closes a circular dependence (§2023:13.10.3 SR4/SR5, reported by ReportConstantCycle) or whose
         // own entry failed reads 1 (never 0: a recovered PICTURE repetition or divisor stays legal), so the evaluator
         // adds no second "not a constant-name" error for the same mistake (the compile has already failed — the
-        // ExpandPicConstants "(1)" recovery precedent; kb/Work PB1231).
+        // ExpandPicConstants "(1)" recovery precedent).
         if (closesCycle(word)) return FailedConstantOperand;
         if (owner.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { Category: PicCategory.Numeric } d
             && NumericLiteral.Normalize(d.Text, owner.State.Configuration.DecimalPointIsComma, out _) is var canonical

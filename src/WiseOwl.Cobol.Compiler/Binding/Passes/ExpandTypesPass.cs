@@ -44,7 +44,7 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
     /// gets the referenced type declaration's subtree cloned in. Runs at the top of <see cref="DataBinder.BindResolve"/> — AFTER
     /// all <see cref="DataBinder.BindEntries"/> (so forward references resolve; every TYPEDEF is in <see cref="ForestSlice.TypeDeclarations"/>),
     /// AFTER <see cref="SynthesizeImpliedPicturesPass.Run"/> (so a template's §2023:13.16.3 SR9 VALUE-implied PICTURE is part of
-    /// the description it hands over — §2023:13.18.57.4 GR3; kb/Work PB1300) and BEFORE the resolution passes (so the
+    /// the description it hands over — §2023:13.18.57.4 GR3) and BEFORE the resolution passes (so the
     /// clone is a normal part of the forest they walk).</summary>
     public void Run(DataBinder binder)
     {
@@ -54,8 +54,8 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
         // recursion ("The description of the subject of the entry, including its subordinate items, shall not
         // contain a TYPE clause that directly or indirectly references this type definition") and §2023:13.18.57.3
         // SR6's placement of a member typed by a STRONG declaration — whether or not anything references it.
-        // They used to be side effects of per-REFERENCE expansion, so a recursive type declaration that no
-        // storage item expanded compiled clean, and the answer for one that was depended on declaration order.
+        // They are not side effects of per-REFERENCE expansion: a recursive type declaration that no
+        // storage item expanded would compile clean, and the answer for one would depend on declaration order.
         // §2023:8.4.2.2.1 SR4's antecedent, recorded BEFORE anything is expanded or resolved: "a type
         // declaration entry for which the type-name is not referenced in any TYPE clause in the source unit". EVERY
         // written TYPE clause counts — a storage item's, a linkage item's, and a member's of another type
@@ -86,7 +86,7 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
     /// (ISO §2023:13.18.60.4 GR23) to its <see cref="PicInfo.RestrictedTypeDecl"/>. Runs at the TAIL of
     /// <see cref="Run"/>, so every template's own nested TYPE / SAME AS references are already expanded
     /// and the declaration it attaches is the complete one.
-    /// <para>The restriction's carried identity used to be the NAME alone, which decides correctly WITHIN a
+    /// <para>The restriction's carried identity is more than the NAME: the name alone decides correctly WITHIN a
     /// source element (§2023:8.3.2.2 lets a user-defined word be only one type of user-defined word there) and wrongly ACROSS them: two elements may each
     /// declare a non-equivalent type under one name, and §2023:8.5.3.1 makes equivalence — not the spelling — the
     /// test §2023:14.9.39.3 SR19, §2023:14.9.3.3 SR4/SR5 and §2023:14.8.2.3.2 spend. No diagnostic is

@@ -6,12 +6,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1154 / PB3353 (branch review round 1, R1-2) — the rest of the file-I/O abnormal paths of the legal
+/// The rest of the file-I/O abnormal paths of the legal
 /// statements an exception-checking PERFORM may carry, beside <c>PerformFormat3IoStatementTests</c> (OPEN 35/41, CLOSE
 /// 42, DELETE FILE 41/05): under a RETRY phrase, the file sharing conflict statuses 61 and 62 and the record lock
-/// conflict 51 (the w1121c review, round 1, R1-2), the OPEN statuses 37, 39 and 05, the AT END and INVALID KEY conditions against their own phrases, and the SORT / MERGE statements that are legal around
+/// conflict 51, the OPEN statuses 37, 39 and 05, the AT END and INVALID KEY conditions against their own phrases, and the SORT / MERGE statements that are legal around
 /// the PERFORM (a table SORT in imperative-statement-1, a file SORT or MERGE in a WHEN phrase) on their success and
-/// on their USING-file failure paths (owner 2026-10-17: SORT and file I-O tests cover both); a failure of the
+/// on their USING-file failure paths (the requirement of kb/Work PB3353: SORT and file I-O tests cover both); a failure of the
 /// sort-merge WORK file itself is <c>PerformFormat3SortWorkFileFailureTests</c>.
 /// <para>Each status is delivered, per §2023:9.1.12 and §2023:14.9.28.4 GR17, to the FIRST of: a WHEN phrase naming the
 /// exception, the USE declarative for the file (§2023:14.9.49.4 GR6), the file's FILE STATUS item with nothing else
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// connector has open) and item 2 ('62': DELETE FILE of a physical file another file connector has open), §2023:9.1.13.6
 /// items 6 and 7 ('37' insufficient authority or a file that will not support the write operation, '39' a fixed-
 /// attribute conflict), §2023:9.1.13.2 item 4 a) ('05': an OPTIONAL file absent), §2023:9.1.13.5 ('23', an invalid key).</para>
-/// <para>A RETRY phrase cannot clear a conflict whose holder is a connector of THIS run unit (kb/Work PB142, the
+/// <para>A RETRY phrase cannot clear a conflict whose holder is a connector of THIS run unit (the
 /// conformance case <c>pb142_retry_open_sharing</c>): every retry form answers the conflict status, which is what is
 /// asserted after the statement.</para>
 /// </summary>

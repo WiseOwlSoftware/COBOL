@@ -14,11 +14,11 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB120 — WHEN-COMPILED's stamp is COMPILATION-scoped, and the PE is deterministic.
+/// WHEN-COMPILED's stamp is COMPILATION-scoped, and the PE is deterministic.
 /// <para>§2023:15.99.3 RV2: "The returned value is the date and time of compilation of the compilation unit that
-/// contains this function." The defect was a process-static <c>Lazy</c>: in a long-lived compiler process
-/// (this very battery) every compilation after the first inherited the FIRST one's timestamp. The stamp is
-/// now captured once per <c>ProgramEmitter</c> (one compilation) through the injectable
+/// contains this function." A process-static <c>Lazy</c> would, in a long-lived compiler process
+/// (this very battery), give every compilation after the first the FIRST one's timestamp. The stamp is
+/// captured once per <c>ProgramEmitter</c> (one compilation) through the injectable
 /// <c>CompilationInputs.CompileClock</c> seam — these tests inject two different clocks into two successive
 /// in-process compilations and read the BAKED constant out of each generated source.</para>
 /// <para>§2023:15.99.3 RV3's object-code half, decided explicitly (deterministic PE): the generated object code
@@ -28,11 +28,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// GR2/GR3 source whose clock the COMPILER reads, so its leap-second pin lives here, through the same seam; the
 /// three run-time sources are pinned by <c>LeapSecondReportedSecondsPinTests</c> in the Conformance assembly.</para>
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: CompilationInputs.CompileClock is a PROCESS-global static this
-                                  // class sets-and-restores. It was the only mutator until the D-D determination
-                                  // added a second (CurrentDateOffsetDeterminationTests) — and the two then raced
-                                  // immediately: this class's per-compilation assertion read the OTHER class's
-                                  // injected clock and failed, green in isolation and red in the full run.
+[Collection("process-globals")]   // CompilationInputs.CompileClock is a PROCESS-global static this
+                                  // class sets-and-restores, as does CurrentDateOffsetDeterminationTests: run in
+                                  // parallel the two race, and this class's per-compilation assertion reads the OTHER
+                                  // class's injected clock, green in isolation and red in the full run.
 public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
 {
     private const string WcSource = """
@@ -126,7 +125,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
 
     // ── >>LEAP-SECOND, the WHEN-COMPILED source (§2023:7.3.17.4 GR2 / GR3, Annex A.1 item 111) ──────────────────────
 
-    /// <summary>The last tick .NET can represent before the 2016-12-31 23:59:60 UTC leap second — the one compile
+    /// <summary>The last tick .NET can represent before the 23:59:60 UTC leap second that ends 2016 — the one compile
     /// instant at which a renderer that rounded the sub-second tail, or carried it into the seconds field, would
     /// bake a seconds value of 60.</summary>
     private static readonly DateTimeOffset LastTickBeforeLeapSecond =

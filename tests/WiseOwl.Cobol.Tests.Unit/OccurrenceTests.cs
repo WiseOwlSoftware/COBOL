@@ -86,8 +86,8 @@ public sealed class OccurrenceTests
     }
 
     /// <summary>A scale that divides a UInt128 back inside <c>long</c>'s range makes it a VALID occurrence. The read
-    /// used to saturate every value past Int128 "whatever its fraction", so this one positioned the saturated
-    /// <c>long</c> instead of 3402823669209384634.</summary>
+    /// does not saturate every value past Int128 "whatever its fraction": this one positions 3402823669209384634, not the saturated
+    /// <c>long</c>.</summary>
     [Fact]
     public void UnsignedWide_PastInt128_WithAScaleThatBringsItBackInside_IsThatOccurrence()
     {
@@ -151,8 +151,8 @@ public sealed class OccurrenceTests
         Assert.Equal("5000000000", inLong.ToString());
     }
 
-    /// <summary>The unsigned-wide carrier: read as the UInt128 it is, never saturated "whatever its fraction" (it used to
-    /// answer <c>long.MaxValue</c> for every value past Int128). A fraction is still a violation, and a scale that
+    /// <summary>The unsigned-wide carrier: read as the UInt128 it is, never saturated "whatever its fraction" to <c>long.MaxValue</c> for every value past Int128.
+    /// A fraction is still a violation, and a scale that
     /// divides it back inside <c>long</c> makes it a valid position.</summary>
     [Fact]
     public void RefModPosition_UnsignedWide_IsReadAsItself()

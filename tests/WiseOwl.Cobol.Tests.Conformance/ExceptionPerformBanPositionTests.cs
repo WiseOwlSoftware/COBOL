@@ -6,13 +6,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1154 — every syntax rule of the exception-checking (Format-3) PERFORM is reported AT THE OFFENDING
+/// Every syntax rule of the exception-checking (Format-3) PERFORM is reported AT THE OFFENDING
 /// STATEMENT or WHEN operand, never at the PERFORM that contains it. The bans (COBOL1604-1617) run after
-/// imperative-statement-1 has bound, when the diagnostic cursor is back at the PERFORM, so before the one reporter
-/// (<c>ExceptionPerformBinder.Ban</c>) every one of them printed the PERFORM's line and column: a PERFORM with a multi-file CLOSE on
-/// line 40 reported "line 12". Each ban is asserted here at the line and column of its statement, with its legal
+/// imperative-statement-1 has bound, when the diagnostic cursor is back at the PERFORM, so the one reporter
+/// (<c>ExceptionPerformBinder.Ban</c>) sets the cursor to the statement: a PERFORM with a multi-file CLOSE on
+/// line 40 must not report the PERFORM's "line 12". Each ban is asserted here at the line and column of its statement, with its legal
 /// twin (the single-operand statement, or the statement outside the region the rule bans) compiling clean, because a
-/// position stamped on the wrong statement and a ban that no longer fires are failures the success path cannot see.
+/// position stamped on the wrong statement and a ban that does not fire are failures the success path cannot see.
 /// </summary>
 public sealed class ExceptionPerformBanPositionTests
 {
@@ -145,7 +145,7 @@ public sealed class ExceptionPerformBanPositionTests
         Assert.Equal(Where(src, "WHEN EXCEPTION F1 DISPLAY \"b\"").Line, at[0].Line);
     }
 
-    // With three instances "the second" is not the offender: the operand that FIRST breaks the rule is (review R1-1).
+    // With three instances "the second" is not the offender: the operand that FIRST breaks the rule is.
     // Each case asserts line AND column, and its legal twin (the third instance changed so the rule holds) compiles.
 
     [Fact]   // §2023:14.9.28.3 SR15 — F1, F2 are distinct pairings; the second F1 is the repeat
@@ -183,7 +183,7 @@ public sealed class ExceptionPerformBanPositionTests
 
     // ── two offenders are two facts; a nested PERFORM's offender is one fact ──────────────────────────────
 
-    [Fact]   // before PB1154 both reports carried the PERFORM's position and text, so the second was dropped as a repeat
+    [Fact]   // both reports carry their own statement's position and text, so the second is not dropped as a repeat
     public void TwoOffendingStatements_InOnePerform_AreTwoReports()
     {
         string src = Files + Perform("CLOSE F1 F2\n        CLOSE F2 F3");

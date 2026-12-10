@@ -23,9 +23,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// A §2023:8.9-reserved word with NO lexer token arrives as IDENTIFIER, and the §2023:8.9 funnel
 /// (<c>VersionConformancePass.VisitCobolWord</c>) screens every IDENTIFIER <c>cobolWord</c> position-blind — so a
 /// grammar rule that matches such a keyword through <c>cobolWord</c> draws a FALSE COBOL0901 at every edition
-/// that reserves it (PB704: <c>SORT … WITH DUPLICATES IN ORDER</c>). The funnel used to paper over that with a
-/// LADDER of per-slot exemptions, one of which was always missing. The keyword slots now parse as
-/// <c>formatWord</c> (IDENTIFIER, never <c>cobolWord</c>), and the ladder is gone.</para>
+/// that reserves it (<c>SORT … WITH DUPLICATES IN ORDER</c>). The funnel does not paper over that with a
+/// LADDER of per-slot exemptions, one of which is always missing. The keyword slots parse as
+/// <c>formatWord</c> (IDENTIFIER, never <c>cobolWord</c>), so no ladder exists.</para>
 ///
 /// <para>WHAT THIS PINS, derived from three sources and none of them a hand list: the WORDS are every §2023:8.9-reserved
 /// word (<c>reserved-words.json</c>) the compiled lexer has no token for; the POSITIONS are every one the
@@ -104,7 +104,7 @@ public sealed class FormatWordDriftTests
     /// occurrence at an edition that reserves it is a <c>formatWord</c> (a keyword) — never a <c>cobolWord</c> —
     /// unless it is a non-positional use. Plus the population assertions that keep it from passing vacuously
     /// (feedback_verdict_evidence_invariant): the word set holds the known keywords, the corpus probe parsed real
-    /// programs, and those programs DO carry formatWord keywords of every family PB764 moved.</summary>
+    /// programs, and those programs DO carry formatWord keywords of every family.</summary>
     [Fact]
     public void TextKeywords_NeverBorrowCobolWord_AcrossTheCorpus()
     {

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE PAGE CACHE OF ONE STORE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.13, kb/Work PB3333): the
+/// <summary>⛔ THE PAGE CACHE OF ONE STORE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.13): the
 /// most recently used pages of the physical file, each as the bytes a stamped read verified or a statement of this store
 /// wrote, evicted least recently used first. It is the run unit's one cache for the file — every connector of the run
 /// unit reads through the one <see cref="PagedFile"/> — and it is DROPPED whenever the store adopts page 2 from another

@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>⛔ THE SENDING OPERAND OF A <c>SET … TO</c> (ISO §2023:14.9.39.2), AS WHAT IT IS — an identifier — and not as
-/// "a bare data reference or nothing" (kb/Work PB1399 + PB1929).
+/// "a bare data reference or nothing".
 /// <para>Every sending brace of §2023:14.9.39.2's To-formats names an <i>identifier</i> (identifier-2, -4, -6, -8, -13),
 /// and §2023:8.4.3.1.3 SR1 makes that "any of the formats for an identifier". Three of those formats are not a data-name
 /// reference: a function-identifier (§2023:8.4.3.1.2 Format 1),
@@ -64,7 +64,7 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
     public static SetSender OfReference(Core.DataReferenceContext dref) => new(WrittenSource.Of(dref), dref, null, null);
 }
 
-/// <summary>⛔ THE ONE CLASSIFIER OF A SET SENDER (kb/Work PB1399 + PB1929 — "fix both through one sender
+/// <summary>⛔ THE ONE CLASSIFIER OF A SET SENDER ("fix both through one sender
 /// classifier"). It reads the PARSE shape of the sending <c>arithmeticExpression</c> once, and binds a sole
 /// function-identifier / inline invocation / keyword-omitted function once, so the format that takes the sender
 /// asks its own syntax rule of a <see cref="SetSender"/> and never re-reads the tree.
@@ -80,16 +80,16 @@ internal sealed class SetSenders(StatementBinder host)
     /// stops on through <see cref="IsRefused"/>.</summary>
     public SetSender Classify(Core.ArithmeticExpressionContext amount)
     {
-        // As written: GetText() prints a bare ZERO as its rewritten ZERO_ARITH token "0" (kb/Work PB4209, PB3961).
+        // As written: GetText() prints a bare ZERO as its rewritten ZERO_ARITH token "0".
         string text = WrittenSource.Of(amount);
         if (SoleOperand.FunctionCall(amount) is { } fc)
             return Identified(fc, host.Intrinsic.BindIntrinsic(fc));
-        // SELF / SUPER (Format 6) are carried by NAME: the SET rules speak of them as such (kb/Work PB1425). They parse
+        // SELF / SUPER (Format 6) are carried by NAME: the SET rules speak of them as such. They parse
         // here, through setToSender's arithmeticExpression arm, since the expression tier carries them.
         if (SoleOperand.PredefinedObject(amount) is { } predefined)
         {
-            // Where §2023:8.9 leaves the word free it is an undeclared name, not the predefined object reference (kb/Work
-            // PB4153): reported once here, so no SET format meets a sender of a facility the edition does not have.
+            // Where §2023:8.9 leaves the word free it is an undeclared name, not the predefined object reference;
+            // it is reported once here, so no SET format meets a sender of a facility the edition does not have.
             if (host.Oo.UnreservedPredefinedObjectRefusal(predefined) is { } refused)
                 return Identified(predefined, refused);
             return new SetSender(WrittenSource.Of(amount), null, null, predefined, predefined);

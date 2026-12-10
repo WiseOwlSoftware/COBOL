@@ -50,7 +50,7 @@ public sealed record CorpusRow(string Name, string Suite, string Status, string[
 
 /// <summary>
 /// Loads <c>tests/nist/corpus.tsv</c> — the source of the green NIST set + producer/consumer chains for the tests and
-/// of the CLI guard's population (<c>scripts/guard-population.sh</c>, kb/Work PB925). A green program is a manifest
+/// of the CLI guard's population (<c>scripts/guard-population.sh</c>). A green program is a manifest
 /// ROW, not a code edit.
 /// </summary>
 public static class CorpusManifest
@@ -209,7 +209,7 @@ public static class CorpusManifest
     /// <summary>THE compile options of a NIST CCVS program — the X-card preprocessing its name switches on, its
     /// edition and severity axis, and whether the Roslyn backend runs — written once, so the golden run, the
     /// per-edition harness (<see cref="EditionHarness.CompileNist"/>) and the architecture review's oracle
-    /// (<see cref="ArchOracle"/>, kb/Work PB2116) compile a NIST program identically.</summary>
+    /// (<see cref="ArchOracle"/>) compile a NIST program identically.</summary>
     internal static CompilerDriver.Options CompileOptions(
         string testName, string dll, int edition, bool permissive, bool checkOnly) =>
         new(Path.Combine(Root, "programs", testName + ".cob"), EditionInfo.Of(edition, permissive), dll, NistTestName: testName, CheckOnly: checkOnly);

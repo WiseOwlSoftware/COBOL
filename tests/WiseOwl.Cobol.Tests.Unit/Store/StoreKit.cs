@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 internal static class StoreKit
 {
     /// <summary><see cref="MetaPage.Describes"/> of the physical file at <paramref name="host"/>, read beside any run unit that
-    /// holds it open (the page layer reads the stream its caller opens, kb/Work PB6543).</summary>
+    /// holds it open (the page layer reads the stream its caller opens).</summary>
     public static StoreFormat DescribesAt(string host, out FixedFileAttributes? attributes)
     {
         using var stream = new FileStream(host, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);

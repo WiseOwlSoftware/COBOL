@@ -9,16 +9,16 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE MODEL STATES AN ACCESS AS STRUCTURE, NEVER AS C# MEMBER-ACCESS TEXT BUILT FROM NAMES (kb/Work PB4320;
-/// DESIGN-backend-abstraction.md §1.2 and §1.3 L7). Four binder sites used to compose C# text from CLR names: a
-/// carrier-resident formal's <see cref="DataItem.ClrName"/> was overwritten with <c>__lnk{Uid}.Value</c>,
-/// a path re-anchoring joined <c>__outer.</c> (or a container's class name) onto a root field, each GLOBAL
-/// bridge held the joined text <c>anchor + member</c>, and a table-sort key held its member names joined with dots. A
-/// backend that is not C# could only parse that text back. Now the carrier is <see cref="DataItem.ResidentCarrier"/>
+/// ⛔ THE MODEL STATES AN ACCESS AS STRUCTURE, NEVER AS C# MEMBER-ACCESS TEXT BUILT FROM NAMES
+/// (DESIGN-backend-abstraction.md §1.2 and §1.3 L7). Four binder sites must not compose C# text from CLR names: a
+/// carrier-resident formal's <see cref="DataItem.ClrName"/> must not be overwritten with <c>__lnk{Uid}.Value</c>,
+/// a path re-anchoring must not join <c>__outer.</c> (or a container's class name) onto a root field, a GLOBAL
+/// bridge must not hold the joined text <c>anchor + member</c>, and a table-sort key must not hold its member names joined with dots. A
+/// backend that is not C# could only parse that text back. Instead the carrier is <see cref="DataItem.ResidentCarrier"/>
 /// with a <see cref="CarrierValueSegment"/> on the path, the containing program is a <see cref="ContainerAnchor"/> on
 /// the bridge, and the sort key carries its member chain of items. These facts pin it: a
-/// program group exercising every former leak binds to a model whose names are all bare identifiers and whose accesses
-/// are the structural forms; and the two carriers of the former joined text expose no string but a name.
+/// program group exercising every such site binds to a model whose names are all bare identifiers and whose accesses
+/// are the structural forms; and the two carriers of such joined text expose no string but a name.
 /// </summary>
 public sealed class ModelAccessStructureTests
 {
@@ -126,10 +126,10 @@ public sealed class ModelAccessStructureTests
                END CLASS PB4380K.
         """;
 
-    /// <summary>⛔ A METHOD'S CARRIER IS A LOCAL, NAMED BY ITS IDENTITY (kb/Work PB4380; DESIGN-backend-abstraction §1.2,
+    /// <summary>⛔ A METHOD'S CARRIER IS A LOCAL, NAMED BY ITS IDENTITY (DESIGN-backend-abstraction §1.2,
     /// §1.3 L8). The method arm's carrier-resident formal is reached through the method-local carrier, so its access path
     /// is rooted at a <see cref="LocalRootSegment"/> holding the formal's <see cref="StatementLocalRole.MethodFormalCarrier"/>
-    /// identity, never at a <see cref="RootFieldSegment"/> holding the C# local's name, as it was before PB4380.</summary>
+    /// identity, never at a <see cref="RootFieldSegment"/> holding the C# local's name.</summary>
     [Fact]
     public void AMethodsResidentFormal_IsRootedAtItsCarrierLocalsIdentity()
     {
@@ -179,11 +179,11 @@ public sealed class ModelAccessStructureTests
                END CLASS PB4416K.
         """;
 
-    /// <summary>⛔ A METHOD'S DATA IS A LOCAL, NAMED BY ITS IDENTITY (kb/Work PB4416; DESIGN-backend-abstraction §1.2,
+    /// <summary>⛔ A METHOD'S DATA IS A LOCAL, NAMED BY ITS IDENTITY (DESIGN-backend-abstraction §1.2,
     /// §1.3 L8). Every access path to a method root's own storage starts at a <see cref="LocalRootSegment"/> over the
     /// root's <see cref="MethodDataLocal"/>, and a path to a method Tier-B class's backing at one over its
-    /// <see cref="MethodRedefinesBackingLocal"/> — never at a <see cref="RootFieldSegment"/> holding the C# local's name, as
-    /// each was before PB4416 — while object data stays a member root. The roots are asked by enumeration, so a root kind
+    /// <see cref="MethodRedefinesBackingLocal"/> — never at a <see cref="RootFieldSegment"/> holding the C# local's name
+    /// — while object data stays a member root. The roots are asked by enumeration, so a root kind
     /// added to the fixture is held at once.</summary>
     [Fact]
     public void AMethodsDataRoots_AreRootedAtTheirLocalsIdentity()

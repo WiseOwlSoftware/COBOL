@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY INTRINSIC-ARGUMENT INTAKE DECLARES WHAT IT DOES TO THE ARGUMENT'S VALUE (kb/Work PB251, row
+/// ⛔ EVERY INTRINSIC-ARGUMENT INTAKE DECLARES WHAT IT DOES TO THE ARGUMENT'S VALUE (row
 /// RV-15.4.1-2).
 /// </summary>
 /// <remarks>
@@ -87,8 +87,8 @@ public sealed class IntrinsicArgumentIntakeContractDriftTests
 
         // ⛔ A RUN MUST ASSERT ITS POPULATION (feedback_verdict_evidence_invariant): if the member regex ever
         // stops matching, an empty set would pass this test silently and the contract would be unguarded.
-        // Eight since kb/Work PB651: Arg, LeadArg and the lane predicates read the indexed operands through RawArg (the
-        // one entry that takes a §2023:15.3 type-6 operand's integer), so they no longer call num.AsNum themselves.
+        // Eight: Arg, LeadArg and the lane predicates read the indexed operands through RawArg (the
+        // one entry that takes a §2023:15.3 type-6 operand's integer), so they do not call num.AsNum themselves.
         Assert.True(intakes.Count >= 8,
             $"expected at least 8 argument intakes in IntrinsicRenderer, found {intakes.Count} " +
             $"([{string.Join(", ", intakes.Select(m => m.Name))}]) — the member scan is blind");
@@ -111,7 +111,7 @@ public sealed class IntrinsicArgumentIntakeContractDriftTests
     }
 
     /// <summary>
-    /// ⛔ EVERY ARGUMENT IS EVALUATED IN THE ONE ARGUMENT CONTEXT, AT EVERY POSITION (kb/Work PB5893, PB5891 review R3-1). An argument
+    /// ⛔ EVERY ARGUMENT IS EVALUATED IN THE ONE ARGUMENT CONTEXT, AT EVERY POSITION. An argument
     /// is an expression evaluated individually (§2023:8.4.3.2.4 GR2) whose evaluation technique its own operands decide, never the
     /// statement's receiver: an intake that rendered an argument under <c>num.Receiver</c> took an all-fixed-point argument onto
     /// binary64 beneath a COMP-2 resultant (<c>COMPUTE F = FUNCTION REM ((Y * 100 - X * 10.25) * 4, 1000)</c> stored 672 for 41).
@@ -129,8 +129,8 @@ public sealed class IntrinsicArgumentIntakeContractDriftTests
             .Where(l => l.Contains("num.AsNum(", StringComparison.Ordinal))
             .Select(l => l.Trim())
             .ToList();
-        // The floor guards against a blind scan, not a fixed population: 11 since kb/Work PB2177 deleted the dead
-        // DomainArg(BoundIntrinsicCall, BoundOperand) overload, one of the 12 render sites PB5893 counted.
+        // The floor guards against a blind scan, not a fixed population: 11 render sites, the dead
+        // DomainArg(BoundIntrinsicCall, BoundOperand) overload not among them.
         Assert.True(calls.Count >= 11, $"expected at least 11 argument renders in IntrinsicRenderer, found {calls.Count}: the scan is blind");
         var other = calls
             .Where(c => !c.Contains("ReceiverFor(ic, i)", StringComparison.Ordinal)
@@ -144,7 +144,7 @@ public sealed class IntrinsicArgumentIntakeContractDriftTests
 
     /// <summary>
     /// ⛔ THE ONE INTAKE THAT CAN CHANGE A VALUE STAYS NAMED AS SUCH. <c>Arg</c> is the only intake that lands an
-    /// SDIDI operand at a compile-time working scale, and PB251's defect was a function whose §2023:15.67.4 RV1 value
+    /// SDIDI operand at a compile-time working scale, and the hazard is a function whose §2023:15.67.4 RV1 value
     /// the definition FIXES being materialized through a receiver-derived scale. If <c>Arg</c> ever stops being
     /// LANDED, or a second member acquires that class, the reasoning above it has to be redone.
     /// </summary>
@@ -164,7 +164,7 @@ public sealed class IntrinsicArgumentIntakeContractDriftTests
     /// value with no arithmetic-mode qualification, and §2023:15.4.1's implementor latitude reaches only a function
     /// whose definition does NOT otherwise specify it — so NUMVAL and NUMVAL-C render on the SDIDI carrier in
     /// EVERY mode and no compile-time working scale exists for them. NUMVAL-F (§2023:15.69.4 RV2's approximation licence,
-    /// resolved to the exact parse by kb/Work PB3839) joins them. This asserts the shape that makes that true:
+    /// resolved to the exact parse) joins them. This asserts the shape that makes that true:
     /// their dispatch stands BEFORE the arithmetic-mode branch, and no <c>WorkingScale</c> call is left in the
     /// renderer at all. (A working scale in this file is what truncated
     /// <c>DISPLAY FUNCTION NUMVAL("0.1234567")</c> to 0.123456.)

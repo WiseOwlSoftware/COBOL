@@ -175,7 +175,7 @@ public static class EmitFamilies
     /// <summary>Every family's source, as (family, source), in table order.</summary>
     public static IEnumerable<(EmitFamily Family, FamilySource Source)> Sources => All.SelectMany(static row => row.Sources.Select(source => (row.Family, source)));
 
-    /// <summary>⛔ THE DOORS (kb/Work PB6906 decision 9, PB6958): the raw-text members of a file the table splits by member that NO family owns, each one a member that opens the runs of
+    /// <summary>⛔ THE DOORS (kb/Work PB6906 decision 9): the raw-text members of a file the table splits by member that NO family owns, each one a member that opens the runs of
     /// text its unconverted producers write and hands them to a converted family's builders; it leaves this list when its producers convert. A member of a split file that writes raw text
     /// is a family's (a row names it) or a door (named here): <c>EmitFamiliesSplitFileDriftTests</c> holds that every raw-text member of a split file is exactly one of the two, so a
     /// split that leaves a raw-text member out cannot let it escape conversion unseen.</summary>

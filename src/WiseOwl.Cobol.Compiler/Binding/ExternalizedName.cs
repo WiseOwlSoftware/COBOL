@@ -28,13 +28,12 @@ using Core = CobolParserCore;
 /// figurative constant"</i> — the zero-length exclusion the other five carry is ABSENT. It is honoured exactly,
 /// through <paramref name="rejectZeroLength"/>; nothing here may "tidy" the standard into symmetry.</para>
 ///
-/// <para>A hexadecimal literal IS §2023:8.3.3.2 Format 2 of an alphanumeric one (the PB130 determination on the CALL
+/// <para>A hexadecimal literal IS §2023:8.3.3.2 Format 2 of an alphanumeric one (the determination on the CALL
 /// twin), and a §2023:8.8.3 concatenation expression folds FIRST because §2023:8.8.3.3 GR3 makes it "equivalent to a
 /// literal of the same class and value". The fold is NOT collating-independent: the rule excludes a figurative
 /// constant AS literal-1, but a concatenation operand may be one (§2023:8.8.3.2 SR1), and a HIGH-/LOW-VALUE operand
 /// takes the collating sequence of the context — so every caller names its <see cref="LiteralEnvironment"/>
-/// (the id paragraphs, screened before any table exists, pass <see cref="LiteralEnvironment.Unscoped"/>;
-/// kb/Work PB1406).</para>
+/// (the id paragraphs, screened before any table exists, pass <see cref="LiteralEnvironment.Unscoped"/>).</para>
 ///
 /// <para>The operand may be a CONSTANT-NAME: §2023:13.10.3 SR2 — "constant-name-1 may be used anywhere
 /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "as if
@@ -51,7 +50,7 @@ internal static class ExternalizedName
         phrase.literal()?.GetText() ?? phrase.cobolWord().GetText();
 
     /// <summary>The value an AS phrase gives, WITHOUT diagnosing — for a reader that must know the externalized name
-    /// but is not the phrase's screen (RepositoryScope, kb/Work PB974). Null for any operand <see cref="Screen"/>
+    /// but is not the phrase's screen (RepositoryScope). Null for any operand <see cref="Screen"/>
     /// would reject, so both agree on which names exist. <paramref name="dialectLevel"/> is the edition's year, whose
     /// spelling the name is formed in, as the screen forms it.</summary>
     public static string? Peek(Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants,
@@ -59,7 +58,7 @@ internal static class ExternalizedName
         Screen(phrase, constants, new EditionContext(dialectLevel), DiagnosticCatalog.ExternalizedNameLiteral, "", "", "",
             LiteralEnvironment.Unscoped, rejectZeroLength: true);
 
-    /// <summary>⛔ THE ONE READING OF THE EXTERNAL CLAUSE'S <c>AS literal-1</c> (ISO §2023:13.18.22.2; kb/Work PB511, PB2724),
+    /// <summary>⛔ THE ONE READING OF THE EXTERNAL CLAUSE'S <c>AS literal-1</c> (ISO §2023:13.18.22.2),
     /// for both entries that host the one <c>externalClause</c> rule: the file description entry and the data description
     /// entry. Null when the clause writes no AS phrase, or (having reported COBOL2156) when §2023:13.18.22.3 SR3 refuses
     /// its operand — "Literal-1 shall be an alphanumeric or national literal and shall be neither a figurative constant

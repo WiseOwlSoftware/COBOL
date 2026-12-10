@@ -16,7 +16,7 @@ internal static class ValueClauseImage
     /// >= 2023, where SR6 treats it identically to the literal zero (VCR 35 — Annex E.2 item 28: pre-2023 it was
     /// a left-justified zero-fill, which the caller keeps). Null when <paramref name="raw"/> is anything else (an
     /// alphanumeric literal is SR7's edited form as written; SPACE / HIGH-VALUE … are the figurative fill). The
-    /// dispatch on the item's FORM lives HERE and nowhere else (D21/PB66): a floating-point numeric-edited item
+    /// dispatch on the item's FORM lives HERE and nowhere else (D21): a floating-point numeric-edited item
     /// composes through <c>CobolEdit.FormatFloatStore</c> (the floating-point literal, or a zero form), a
     /// fixed-point one through <c>CobolEdit.Format</c> — the SAME runtime the MOVE uses, so the baked
     /// image is what MOVE literal TO item would store (BLANK WHEN ZERO included, NOTE 2).</summary>
@@ -31,10 +31,10 @@ internal static class ValueClauseImage
     /// (<c>ConditionValueRecipeDriftTests</c> names every reader).</remarks>
     internal static string? EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)
     {
-        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the DESCRIBING unit's mode (§2023:12.3.7.4 GR14 b; kb/Work PB2554)
+        bool decimalPointIsComma = pic.DecimalPointIsComma;   // the DESCRIBING unit's mode (§2023:12.3.7.4 GR14b
         // A format-2 (LOCALE) item has NO compile-time image (the locale is runtime data) — the callers carry
         // their own runtime arm (<c>CobolLocaleEdit</c>, composed at run time); returning null here keeps the EditMask derefs
-        // below unreachable for it (PB64 T6).
+        // below unreachable for it.
         if (pic.LocaleEdit is not null) return null;
         if (raw.StartsWith('"') || raw.StartsWith('\'')) return null;
         bool zeroFigurative = FigurativeConstants.Classify(raw).Kind == 'Z';
@@ -64,8 +64,8 @@ internal static class ValueClauseImage
     {
         sig = 0; exp10 = 0;
         string t = raw.Trim().ToUpperInvariant();
-        // ⛔ THE §2023:8.3.3.6.2 VOCABULARY IS ASKED, NEVER RESPELLED (kb/Work PB461, PB933 — this was a private copy
-        // of the Format-1 word list inside the very recipe that owns the clause). The WORD map is asked rather
+        // ⛔ THE §2023:8.3.3.6.2 VOCABULARY IS ASKED, NEVER RESPELLED (a private copy
+        // of the Format-1 word list inside the recipe that owns the clause would drift). The WORD map is asked rather
         // than Classify because §2023:8.3.3.6.3 SR1a restricts this context to "ZERO (ZEROS, ZEROES) without the ALL
         // phrase", which is exactly the strip Classify performs and this site must not.
         if (FigurativeConstants.KindOf(t) is 'Z') return true;

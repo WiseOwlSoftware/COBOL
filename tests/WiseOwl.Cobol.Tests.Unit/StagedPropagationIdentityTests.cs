@@ -7,11 +7,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB892 Arm B — a condition staged by <c>GOBACK / EXIT … RAISING</c> names the ACTIVATION it was staged
+/// A condition staged by <c>GOBACK / EXIT … RAISING</c> names the ACTIVATION it was staged
 /// for, and only a pickup running in that activation takes it. ISO §2023:14.9.18.4 GR1b: "an exception condition is
 /// raised in the activating runtime element if checking for that exception condition is enabled in the activating
-/// runtime element" — one element, the one the returning element returns to. The staged slot used to be
-/// anonymous, so the next pickup ANYWHERE took whatever an activator with no pickup (an EC-free group) had left.
+/// runtime element" — one element, the one the returning element returns to. The staged slot is not
+/// anonymous: an anonymous slot would let the next pickup ANYWHERE take whatever an activator with no pickup (an EC-free group) had left.
 /// These pins drive the engine and the activation record directly, in the shapes a run unit produces, so the rule
 /// is checked for every activation mechanism at once (CALL, INVOKE, function reference all push a frame).
 /// </summary>

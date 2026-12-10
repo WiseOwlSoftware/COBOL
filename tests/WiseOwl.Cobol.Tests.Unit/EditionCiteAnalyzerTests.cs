@@ -164,7 +164,7 @@ public sealed class EditionCiteAnalyzerTests
             Refusals(source).Select(r => r.Split(" names ")[0].Split(" at ")[1]).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>Only the checkId names what a suppression silences (kb/Work PB4950 round 12, R11-2): a WOCA id that a Justification, a
+    /// <summary>Only the checkId names what a suppression silences: a WOCA id that a Justification, a
     /// MessageId, a Scope or a Target mentions, on a suppression of another rule, is not refused.</summary>
     [Fact]
     public void AnIdOutsideTheCheckId_IsNotRefused()
@@ -197,7 +197,7 @@ public sealed class EditionCiteAnalyzerTests
             .Select(m => m.StartsWith("#error: '", StringComparison.Ordinal) ? m["#error: '".Length..^1] : m)];
     }
 
-    /// <summary>⛔ AN ALIAS THROUGH ANOTHER SYMBOL OF THE SAME MEMBER (kb/Work PB4950 round 11, R10-2): an extension method read as an
+    /// <summary>⛔ AN ALIAS THROUGH ANOTHER SYMBOL OF THE SAME MEMBER: an extension method read as an
     /// extension (a reduced symbol) and as a static call, and a member of a constructed generic type, are each the declared member.</summary>
     [Fact]
     public void AReducedOrConstructedSymbol_IsTheMemberItStandsFor()
@@ -220,7 +220,7 @@ public sealed class EditionCiteAnalyzerTests
         ], Analyze([], ("EditionInfo.cs", Decider), ("planted.cs", planted)));
     }
 
-    /// <summary>⛔ NEVER UP INTO THE FRAMEWORK (kb/Work PB4950 round 12, R11-1): an edition-derived override of <c>object.GetHashCode</c>
+    /// <summary>⛔ NEVER UP INTO THE FRAMEWORK: an edition-derived override of <c>object.GetHashCode</c>
     /// and an edition-derived implementation of <c>IReadOnlyCollection&lt;T&gt;.Count</c> do not make those framework members edition
     /// questions, so an unrelated read of them chooses nothing by edition.</summary>
     [Fact]
@@ -248,7 +248,7 @@ public sealed class EditionCiteAnalyzerTests
         Assert.Empty(Analyze([], ("EditionInfo.cs", Decider), ("planted.cs", planted)));
     }
 
-    /// <summary>⛔ A READ THROUGH A BASE MEMBER (kb/Work PB4950 round 11, R10-4): an interface member, or an abstract or virtual one, is
+    /// <summary>⛔ A READ THROUGH A BASE MEMBER: an interface member, or an abstract or virtual one, is
     /// derived when a member that implements or overrides it is, and one another assembly can read carries the mark.</summary>
     [Fact]
     public void AnInterfaceOrAbstractMember_IsDerived_WhenItsImplementationIs()
@@ -427,8 +427,8 @@ public sealed class EditionCiteAnalyzerTests
             Analyze([], ("EditionInfo.cs", Decider), ("library.cs", library)));
     }
 
-    /// <summary>A tree with an auto-generated header (the ANTLR parser, a <c>*.Table.cs</c> file) is analyzed like any other (kb/Work
-    /// PB4950 round 8, R8-1): a member derived there is derived where hand-written code reads it, and a choice written in a generated
+    /// <summary>A tree with an auto-generated header (the ANTLR parser, a <c>*.Table.cs</c> file) is analyzed like any other:
+    /// a member derived there is derived where hand-written code reads it, and a choice written in a generated
     /// file that is not a <c>Generated</c> directory or a <c>.g.cs</c> file is reported where it is written.</summary>
     [Fact]
     public void AGeneratedHeader_HidesNoDerivation_AndNoChoice()

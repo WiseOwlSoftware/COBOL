@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckStorageLimits pass: the per-unit resolve pipeline's screen of THE LIMIT ON THE SIZE OF ONE DATA ITEM (SignResolved to
-/// SignResolved; kb/Work PB5695; docs/conformance determination D-ITEM-SIZE): every item past it is refused, COBOL7641, through the one
+/// SignResolved; docs/conformance determination D-ITEM-SIZE): every item past it is refused, COBOL7641, through the one
 /// decider <see cref="RecordLayout.ExceedsSizeLimit"/>, and the compile then STOPS (<see cref="DataDivisionRefused"/>).
 /// </summary>
 /// <remarks>
@@ -25,8 +25,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// group's size to an int (the REDEFINES passes first). Every size is computed in 64 bits (<see cref="RecordLayout"/>'s size
 /// section) and narrowed by one function that refuses a size no admitted item has (<see cref="RecordLayout.ItemSize"/>), so a pass
 /// that measured a refused item would be an internal compiler error. None does: once this pass reports, it ends the binding of the
-/// compilation group, and the driver answers with the diagnostics so far (kb/Work PB5695 review R1-1: an over-limit group with a
-/// REDEFINES over it went on to the classification pass and crashed the compiler with an OverflowException).</para>
+/// compilation group, and the driver answers with the diagnostics so far (an over-limit group with a
+/// REDEFINES over it would otherwise reach the classification pass and crash the compiler with an OverflowException).</para>
 /// <para><b>One report per oversized subtree:</b> the outermost item past the limit is named, and its subordinates are not (each of
 /// them is only part of it). An item a REDEFINES places over another adds nothing to its group's image, so the walk descends into
 /// every item within the limit to find one. A TYPEDEF template is screened too: the REDEFINES passes measure it.</para>
@@ -95,7 +95,7 @@ internal sealed class CheckStorageLimitsPass : IBindPass
         n == long.MaxValue ? "more than 9,223,372,036,854,775,806" : n.ToString("N0", CultureInfo.InvariantCulture);
 }
 
-/// <summary>⛔ THE COMPILE STOPS AFTER A DATA ITEM PAST THE SIZE LIMIT (kb/Work PB5695 review R1-1): thrown by
+/// <summary>⛔ THE COMPILE STOPS AFTER A DATA ITEM PAST THE SIZE LIMIT: thrown by
 /// <see cref="CheckStorageLimitsPass"/> once it has reported COBOL7641, so no later pass measures the refused item, and caught by the
 /// compile driver (<c>CompilerDriver.Compile</c>), which answers with the diagnostics reported so far. Not an error of its own: the
 /// diagnostics carry the refusal.</summary>

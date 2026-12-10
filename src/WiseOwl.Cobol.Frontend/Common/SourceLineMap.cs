@@ -248,8 +248,8 @@ public sealed class MappedText
         return lo;
     }
 
-    /// <summary>The physical origin of character position <paramref name="pos"/>: its file, line and column (kb/Work
-    /// PB1801) — what text a stage WRITES in place of the text at <paramref name="pos"/> (a REPLACE replacement, the
+    /// <summary>The physical origin of character position <paramref name="pos"/>: its file, line and column
+    /// — what text a stage WRITES in place of the text at <paramref name="pos"/> (a REPLACE replacement, the
     /// text of a COPY statement) takes as its own.</summary>
     public LineOrigin PointAt(int pos)
     {

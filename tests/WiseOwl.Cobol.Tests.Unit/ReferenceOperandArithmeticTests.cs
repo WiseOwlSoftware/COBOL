@@ -10,11 +10,10 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1425's sweep: ISO §2023:8.8.1.1 admits only a numeric identifier in an arithmetic expression, and the
+/// ISO §2023:8.8.1.1 admits only a numeric identifier in an arithmetic expression, and the
 /// <c>--permissive</c> digit-decoding extension reads an alphanumeric item's digit CHARACTERS. An object reference holds
-/// a reference, not characters (§2023:8.5.2.1 Table 2's class object), so under --permissive it is still refused — it used to
-/// be "accepted" with a warning and the generated program failed to build (Roslyn CS1503, object → Int128). SELF, which
-/// the expression tier now carries as an identifier (§2023:8.4.3.1.2 Format 6), takes the same verdict.
+/// a reference, not characters (§2023:8.5.2.1 Table 2's class object), so under --permissive it is refused — accepting it with a warning would let the generated program fail to build (Roslyn CS1503, object → Int128). SELF, which
+/// the expression tier carries as an identifier (§2023:8.4.3.1.2 Format 6), takes the same verdict.
 /// </summary>
 public sealed class ReferenceOperandArithmeticTests
 {

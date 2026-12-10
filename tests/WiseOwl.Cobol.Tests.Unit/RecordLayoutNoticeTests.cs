@@ -151,11 +151,11 @@ public sealed class RecordLayoutNoticeTests : IDisposable
         c.Close();
     }
 
-    /// <summary>⛔ kb/Work PB677 — a REPORT FILE has no record description: its connector's width is the widest RD's
+    /// <summary>⛔ A REPORT FILE has no record description: its connector's width is the widest RD's
     /// LINE WIDTH and its bytes are print lines with terminators and spacing, so "not a whole multiple of the
     /// record length" is a statement about nothing and the notice's "reads will be misaligned" is false. The
     /// emitter's one record-less arm registers it through <see cref="FileRegistry.RegisterReport"/>, and OPEN
-    /// EXTEND over an existing 11-byte report (the shape the PB326 golden leaves behind: 11 bytes against a 3-byte
+    /// EXTEND over an existing 11-byte report (11 bytes against a 3-byte
     /// line width) must print nothing. The control — a file that DOES have a record description, over the same
     /// bytes and width — is still reported, so the silence is the registration's and not the notice's removal.</summary>
     [Fact]
@@ -192,11 +192,10 @@ public sealed class RecordLayoutNoticeTests : IDisposable
 
 /// <summary>
 /// ⛔ A TEST THAT SWAPS <c>Console.Error</c> RUNS ALONE. The error stream is process-wide, and any class may write to it
-/// while the swap is in force: <c>RecordLayoutNotice</c> on a mismatched OPEN (kb/Work PB126, which first serialized the
-/// swap against the classes that open files), and the harness's own <c>SCRATCH-LEFT</c> report of a scratch directory it
+/// while the swap is in force: <c>RecordLayoutNotice</c> on a mismatched OPEN (so the swap is serialized against the classes that open files), and the harness's own <c>SCRATCH-LEFT</c> report of a scratch directory it
 /// could not remove (<c>HarnessLog.ReportLeft</c>), which any class's cleanup can print. A shared collection serializes
-/// only its own members, so on 2026-11-01 <c>OutputMode_IsNeverReported</c> captured another class's
-/// <c>SCRATCH-LEFT</c> line (gate run 000001-20261101T145055Z of kb/Work PB4331's branch). With parallelization disabled
+/// only its own members, so <c>OutputMode_IsNeverReported</c> would capture another class's
+/// <c>SCRATCH-LEFT</c> line. With parallelization disabled
 /// the collection runs after every parallel one, alone; its one class takes a tenth of a second.
 /// </summary>
 [CollectionDefinition(Name, DisableParallelization = true)]

@@ -10,8 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The one program shape and the one compile the parse-recovery tests of <c>CobolErrorStrategy</c> share (kb/Work
-/// PB3843, PB4133, PB4134, PB4173, PB4299: <see cref="ParseRecoveryTailTests"/>, <see cref="ParseRecoveryDeletionTests"/>,
+/// The one program shape and the one compile the parse-recovery tests of <c>CobolErrorStrategy</c> share (<see cref="ParseRecoveryTailTests"/>, <see cref="ParseRecoveryDeletionTests"/>,
 /// <see cref="ParseRecoveryUnitTailTests"/>, <see cref="ParseRecoveryCascadeTests"/>): a free-form program with the files, the sort file and the table every statement under test
 /// names, and the errors of its check-only compile. Each test asserts the COUNT of diagnostics, never that a code is
 /// present among others.
@@ -63,7 +62,7 @@ internal static class RecoverySources
 
     /// <summary>The errors of the check-only compile of <paramref name="source"/> (free form, at
     /// <paramref name="edition"/>, <see cref="DefaultEdition"/> unless named: a sweep over the editions that reserve a
-    /// word passes each, kb/Work PB4132); the source holds a syntax error and must be rejected.</summary>
+    /// word passes each); the source holds a syntax error and must be rejected.</summary>
     public static IReadOnlyList<string> Errors(string source, int edition = DefaultEdition)
     {
         var r = Check(source, edition);

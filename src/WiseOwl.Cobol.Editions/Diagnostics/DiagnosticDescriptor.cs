@@ -4,9 +4,8 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 /// <summary>
 /// Which of the standard's two "need not implement" annexes lists the language element a DECLINED-FACILITY
-/// diagnostic refuses or warns about. This is the datum that DECIDES which clause licenses the posture, and until
-/// kb/Work PB709 it existed only as free text inside <see cref="DiagnosticDescriptor.Title"/> and
-/// <see cref="DiagnosticDescriptor.IsoSection"/> — where a §2023:4.2.6 written at an Annex A.4 site is a REAL citation
+/// diagnostic refuses or warns about. This is the datum that DECIDES which clause licenses the posture, which free text inside <see cref="DiagnosticDescriptor.Title"/> and
+/// <see cref="DiagnosticDescriptor.IsoSection"/> cannot: there a §2023:4.2.6 written at an Annex A.4 site is a REAL citation
 /// quoting REAL text that answers a DIFFERENT question, so <c>audit_code_citations.py --check</c> passes and the
 /// wrong clause propagates into the next comment, golden and DEVLOG paragraph that inherits it.
 ///

@@ -7,12 +7,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The per-PHYSICAL-FILE keyed record store (kb/Work PB143; ISO §2023:14.9.10.4 GR5 — a deleted record "has been
-/// logically removed from the physical file and can no longer be accessed"). Before, every connector held a
-/// PRIVATE snapshot loaded at OPEN and persisted WHOLE at CLOSE: a record DELETEd through one connector stayed
-/// readable through another over the same host path, and the CLOSE ORDER decided which private view survived on
+/// The per-PHYSICAL-FILE keyed record store (ISO §2023:14.9.10.4 GR5 — a deleted record "has been
+/// logically removed from the physical file and can no longer be accessed"). A connector that holds a
+/// PRIVATE snapshot loaded at OPEN and persisted WHOLE at CLOSE would leave a record DELETEd through one connector
+/// readable through another over the same host path, and the CLOSE ORDER would decide which private view survives on
 /// disk. Pinned over a private <see cref="FileRegistry"/> with TWO connectors bound to ONE host path, each
-/// declaring SHARING WITH ALL OTHER: since kb/Work PB322 a connector with no SHARING specification is SHARING WITH
+/// declaring SHARING WITH ALL OTHER: a connector with no SHARING specification is SHARING WITH
 /// NO OTHER in every mode but INPUT, so Table 19 would refuse the second connector's OPEN (the defect itself
 /// needed no sharing mode, only two connectors that could be open at once). The end-to-end trace rides the
 /// 2002/pb143_shared_visibility golden.
@@ -42,7 +42,7 @@ public sealed class SharedRecordStoreTests
         return (reg, host);
     }
 
-    // GR5: a record deleted through connector A can no longer be accessed through connector B.
+    // GR5: a record deleted through connector A cannot be accessed through connector B.
     [Fact]
     public void Delete_ThroughOneConnector_IsGoneForTheOther()
     {
@@ -88,7 +88,7 @@ public sealed class SharedRecordStoreTests
             Assert.Equal("00", reg.DeleteRecord("B", ""));       // B deletes slot 1
             reg.SetRelativeKey("A", 3);
             Assert.Equal("00", reg.WriteKeyed("A", "GAMMA".PadRight(8), -1));   // A writes slot 3
-            reg.Close("A");                                       // the order that USED to resurrect slot 1
+            reg.Close("A");                                       // the order that would resurrect slot 1 under private snapshots
             reg.Close("B");
             reg.OpenStatic("A", FileOpenMode.Input);                    // last detach dropped the store — reloads disk
             reg.SetRelativeKey("A", 1);

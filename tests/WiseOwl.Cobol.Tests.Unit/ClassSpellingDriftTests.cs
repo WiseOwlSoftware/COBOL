@@ -62,8 +62,8 @@ public sealed class ClassSpellingDriftTests
         @"ClassOfItem\([^()]*\)\s*is\s*\{\s*\}\s*\w+\s*\?\s*(?:IntrinsicArgumentRules\.)?Name\(|Name\(\s*(?:IntrinsicArgumentRules\.)?ClassOfItem\(",
         RegexOptions.CultureInvariant);
 
-    /// <summary>⛔ A DIAGNOSTIC THAT NAMES THE CLASS OF A DATA ITEM OR AN OPERAND ASKS <c>ClassNameOf</c> (kb/Work PB3192
-    /// review R1-1). <c>ClassOfItem</c> answers "alphanumeric" for a strongly-typed group — §2023:15.3 AR2's reading of a
+    /// <summary>⛔ A DIAGNOSTIC THAT NAMES THE CLASS OF A DATA ITEM OR AN OPERAND ASKS <c>ClassNameOf</c>
+    /// <c>ClassOfItem</c> answers "alphanumeric" for a strongly-typed group — §2023:15.3 AR2's reading of a
     /// function ARGUMENT — while §2023:8.5.2.1 makes its class the type-name everywhere else; the procedure-header BY VALUE
     /// screen (COBOL1553) spelled <c>Name(ClassOfItem(item))</c> and told the user a strongly-typed formal was of
     /// class alphanumeric. Every BY VALUE class screen (header formal, CALL, INVOKE, user function) and the
@@ -130,7 +130,7 @@ public sealed class ClassSpellingDriftTests
         + @"|Usage(?:Of\([^()]*\))?\??\.ToString\(\)\.ToUpperInvariant\(\)",
         RegexOptions.CultureInvariant);
 
-    /// <summary>⛔ THE USAGE TWIN OF THE CATEGORY SWEEP (kb/Work PB3229's sibling sweep): a diagnostic names a USAGE through
+    /// <summary>⛔ THE USAGE TWIN OF THE CATEGORY SWEEP: a diagnostic names a USAGE through
     /// <c>UsageFamilies.UsageWord</c>, the §2023:13.18.60.2 keyword, never the <c>Usage</c> member's name — a RECORD VARYING
     /// depending item was "usage PACKED", an INSPECT or STRING operand "USAGE Comp5".</summary>
     [Fact]

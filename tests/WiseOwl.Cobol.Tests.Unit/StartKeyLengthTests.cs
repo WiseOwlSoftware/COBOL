@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB357 — §2023:14.9.41.4 GR14: "If arithmetic-expression-1 does not evaluate to a positive nonzero integer that
+/// §2023:14.9.41.4 GR14: "If arithmetic-expression-1 does not evaluate to a positive nonzero integer that
 /// is less than or equal to the length of the associated key, the I-O status value in the file connector
 /// referenced by file-name-1 is set to '23'". The predicate is asked of the value the expression PRODUCED, so the
 /// emitter must hand the connector that value (a scaled Int128 + scale, or a double) and never an
@@ -87,7 +87,7 @@ public sealed class StartKeyLengthTests
             "KeyedIoEmitter.EmitStart must hand the WITH LENGTH count to the connector as a StartKeyLength built from "
             + "the exact lane (RuntimeApi.StartKeyLengthScaled / StartKeyLengthReal), never `(int)(Align(…, 0))`: "
             + "§2023:14.9.41.4 GR14 is a predicate on arithmetic-expression-1 itself (kb/Work PB357).");
-        // ⛔ the failure proof — the PB357 shape must be caught.
+        // ⛔ the failure proof — the defective shape must be caught.
         const string defective = "    public void EmitStart(BoundKeyedStart sta)\n    {\n"
             + "        string len = $\"{natBytes} * (int)({NumericRenderer.Align(num.Render(le, ReceiverContext.None), 0)})\";\n    }\n";
         Assert.True(EmitStartNarrowsTheLength(defective));

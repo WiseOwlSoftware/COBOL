@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A CLASS ANOTHER COMPILATION GROUP DEFINES, IMPORTED FROM THE EXTERNAL REPOSITORY (ISO §2023:12.3.8.3 SR6, §2023:12.3.8.4 GR6;
-/// DESIGN-external-repository §8.4, §10.1, §10.2, §14; kb/Work PB2104). Each Fact compiles a library of classes into a directory
+/// DESIGN-external-repository §8.4, §10.1, §10.2, §14). Each Fact compiles a library of classes into a directory
 /// and a caller against it, as two separate compilations, and asserts what the caller's compilation says or does. The
 /// multi-unit golden of §17.1 (<c>conformance-suite/wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_class_under_another_word</c>)
 /// covers the default layout and the run-time identity; these are the cases that need a directory layout, a damaged chain or an
@@ -168,7 +168,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work PB5580: a class of several superclasses is imported with every superclass and its carried classes (schema 3), so a
+    [Fact]   // A class of several superclasses is imported with every superclass and its carried classes (schema 3), so a
              // subclass of another group inherits the whole lineage (§2002:9.3.5 GRL2.2: P5580A's WHO before P5580B's) and a reference
              // to the carried P5580A holds a P5580C or P5580D object (§2023:9.3.9); P5580D's WHO override wins even in P5580B's SHOWB.
     public void AClassOfSeveralSuperclasses_IsImportedWithItsWholeLineage()
@@ -351,7 +351,7 @@ public sealed class ExternalRepositoryClassImportTests
         END CLASS P5582C.
         """;
 
-    [Fact]   // kb/Work PB5580: a class that derives from an ANCESTOR, not a superclass (BASE here), records it as its emitted base, and an
+    [Fact]   // A class that derives from an ANCESTOR, not a superclass (BASE here), records it as its emitted base, and an
              // importer finds it on the imported lineage, so a subclass of another group derives from the imported class's type and a
              // SUPER there reaches a method of one of its copies. P5582D's WHO says its name, then P5582C OF SUPER "WHO" runs P5582A's
              // body (§2023:8.4.3.8.4 GR4; P5582C's lineage inspects P5582A first), which the library rendered in a copy; SHOWZ, a
@@ -409,7 +409,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work PB5580: a method of an imported CARRIED class (P5584A, copied above P5584C's emitted base P5584B) that returns
+    [Fact]   // A method of an imported CARRIED class (P5584A, copied above P5584C's emitted base P5584B) that returns
              // ACTIVE-CLASS: "the object referenced by this data item shall be of the same class as the object that was used to invoke
              // the method" (§2023:13.18.60.4 GR22e). The importer receives it into a P5584C, a P5584D and a reference to the carried
              // P5584A; the last two hold the P5584D object itself (SET R TO SELF), whose WHO override answers (§2002:9.3.5 GRL2.2), and
@@ -502,10 +502,10 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work PB5580 (decision 2026-12-05-decision-copy-of-no-source-class.md): the shape the copy model does not build. P5583C
+    [Fact]   // kb/Work decision copy-of-no-source-class: the shape the copy model does not build. P5583C
              // INHERITS FROM two imported classes on two lineages; no class of its lineage holds both, so one would have to be copied,
              // and an imported class's record carries no method bodies: refused COBOL8989 at the INHERITS clause (line 1, the class
-             // pass's position, kb/Work PB975; no single compilation reaches this code, BASE alone always serving as the base).
+             // pass's position; no single compilation reaches this code, BASE alone always serving as the base).
     public void TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable()
     {
         WithDirectory("class-two-imports", dir =>
@@ -533,7 +533,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work PB5580 (review R1-1; the SUPER contract, DESIGN-external-repository §6.2): an unqualified SUPER searches the RUNTIME
+    [Fact]   // The SUPER contract, DESIGN-external-repository §6.2: An unqualified SUPER searches the RUNTIME
              // class's methods, ignoring only the containing class and its subclasses (§2023:8.4.3.8.4 GR3). P5581X's SUPER "M" selects
              // P5581A's M in a P5581X object; in an object of P5581R, which another module compiles beside the root class P5581P, the lineage
              // P5581R P5581P P5581X P5581A reaches P5581P's M first. The imported class's repository entry records its SUPER searches, so the
@@ -644,7 +644,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work PB5580 (the SUPER contract, DESIGN-external-repository §6.2): a SUPER whose selected method is defined in a COPY an
+    [Fact]   // The SUPER contract, DESIGN-external-repository §6.2: A SUPER whose selected method is defined in a COPY an
              // imported class's module emitted. P5582K INHERITS FROM P5582L P5582I, where P5582I is imported and so has no copy: its module
              // derives P5582K from P5582I and carries P5582L as a copy, and records that emitted base. In a third module P5582Z INHERITS FROM
              // P5582Q P5582K, and P5582K OF SUPER "M" searches only P5582K's methods (§2023:8.4.3.8.4 GR4), which bind P5582L's M first
@@ -736,7 +736,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work PB5580 (review R1-1; the SUPER contract, DESIGN-external-repository §6.2): two classes of one lineage that share a
+    [Fact]   // The SUPER contract, DESIGN-external-repository §6.2: Two classes of one lineage that share a
              // class-name, each in its own module and externalized under its own name (P5583X AS "P5583X-ONE", P5583X AS "P5583X-TWO"),
              // so the source is legal (§2023:8.3.2.2: only one externalized name identifies one class). The SUPER entries and targets are
              // named by each class's externalized name, never its C# type name, so P5583Z, which overrides both classes' entries for "M",
@@ -838,7 +838,7 @@ public sealed class ExternalRepositoryClassImportTests
 
     [Fact]   // DESIGN-external-repository §4.5: a module's namespace is its assembly's name, which may spell a C# keyword: every reference the backend writes
              // to a type of that module (a base class, its factory, a typed object reference, an INVOKE's receiver) must escape it, so
-             // the chain compiles and runs whatever the assemblies are called; the net kb/Work PB6338's move of that spelling rides on.
+             // the chain compiles and runs whatever the assemblies are called; the net that spelling's move rides on.
     public void AClassChainOfAssembliesNamedLikeKeywords_IsImportedInheritedAndInvoked()
     {
         WithDirectory("class-keyword", dir =>

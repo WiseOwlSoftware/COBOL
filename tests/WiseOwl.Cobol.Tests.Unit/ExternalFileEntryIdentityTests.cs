@@ -7,11 +7,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1079 — an external file connector's entry identity (<c>FileEntryIdentity.Of</c>, the string two
+/// An external file connector's entry identity (<c>FileEntryIdentity.Of</c>, the string two
 /// describers compare for EC-EXTERNAL-FILE-MISMATCH) is the WHOLE of ISO §2023:12.4.5.3 GR1: §2023:14.8.4.4 says "the rules
-/// specified in 12.4.5, File control entry General rule 1 apply", and GR1 lists a) through m). The fingerprint used to
+/// specified in 12.4.5, File control entry General rule 1 apply", and GR1 lists a) through m). The fingerprint must not
 /// omit c) RECORD DELIMITER, d) RESERVE, g) COLLATING SEQUENCE and k)'s SUPPRESS WHEN phrase, so an entry differing
-/// only in one of them activated with no condition. Each row below changes ONE clause-level GR1 item on an otherwise
+/// only in one of them would activate with no condition. Each row below changes ONE clause-level GR1 item on an otherwise
 /// identical entry and must change the identity; the key items' descriptions and relative locations (j/k), which need
 /// a bound record, are held by the golden <c>wiseowl/cases/12.4.5-File-control/w68r_pb1079_external_entry_identity</c> (each called program its own compilation unit).
 /// </summary>
@@ -48,8 +48,8 @@ public sealed class ExternalFileEntryIdentityTests
         { "k) number of alternate record keys", f => f.AlternateKeyNames.Clear() },
         { "k) SUPPRESS WHEN phrase", f => f.AlternateKeyNames[0].SuppressWhen =
             new SuppressWhenOperand("\"XX\"", SuppressWhenForm.Literal, WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric, "XX", null) },
-        // j)/k) "each data-name-6" / "each data-name-3": the SOURCE phrase's operands, in order, are the key (kb/Work
-        // PB1099; review R1-3 found no witness that the identity carries them).
+        // j)/k) "each data-name-6" / "each data-name-3": the SOURCE phrase's operands, in order, are the key (the
+        // identity carries them).
         { "j) RECORD KEY SOURCE phrase", f => f.RecordKeySource = Source("XK", "XB", "XC") },
         { "k) ALTERNATE RECORD KEY SOURCE phrase", f => f.AlternateKeyNames[0] =
             new AlternateKeyClause { Operand = new WrittenDataName("XA"), Duplicates = true, Source = Source("XA", "XB") } },
@@ -76,8 +76,7 @@ public sealed class ExternalFileEntryIdentityTests
 
     /// <summary>An omitted RESERVE clause is the implementor's one area and an omitted RECORD DELIMITER clause the implementor's
     /// method, which RESERVE 1 AREA writes, BINARY-SEQUENTIAL names and the declined STANDARD-1 leaves in force (§1985:VII.2.9.3 GR1,
-    /// §1985:VII.2.8.4 GR4; DOC-A.1-164, DOC-A.1-149, DOC-A.1-151), so the entries specify the same connector (kb/Work PB5311,
-    /// PB5844); a clause that specifies something else still differs.</summary>
+    /// §1985:VII.2.8.4 GR4; DOC-A.1-164, DOC-A.1-149, DOC-A.1-151), so the entries specify the same connector; a clause that specifies something else still differs.</summary>
     [Theory]
     [InlineData("STANDARD-1")]
     [InlineData("BINARY-SEQUENTIAL")]
@@ -93,7 +92,7 @@ public sealed class ExternalFileEntryIdentityTests
     }
 
     /// <summary>§1985:VII.2.8.4 GR6: "all RECORD DELIMITER clauses in the run unit which are associated with that file connector
-    /// must have the same specifications" (kb/Work PB5844, review R1-1). Two WRITTEN clauses agree only when they say the same
+    /// must have the same specifications" . Two WRITTEN clauses agree only when they say the same
     /// thing: STANDARD-1 differs from each implementor-name, and the two implementor-names, which name two methods, differ.
     /// The pairs are disagreements in both orders, because the relation is checked pairwise in both directions.</summary>
     [Theory]

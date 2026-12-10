@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The ONE collating-sequence carrier <see cref="CobolCollation"/> (DESIGN-locale-facility §4.4; kb/Work PB101):
+/// The ONE collating-sequence carrier <see cref="CobolCollation"/> (DESIGN-locale-facility §4.4):
 /// the LOCALE arm's ISO §2023:8.8.4.2.11 operand rule and engine comparison, its L7 materialized positions (ORD/CHAR,
 /// HIGH-/LOW-VALUE), the EC-LOCALE-INCOMPATIBLE determination (L6), the base class's single ThruMember, the table
 /// arms' unchanged answers through the carrier, and the DRIFT test that the overload set stays collapsed — no
@@ -59,7 +59,7 @@ public sealed class CobolCollationTests
     [Fact]
     public void LocaleArm_UnpairedSurrogate_SetsEcLocaleIncompatible()
     {
-        // Since kb/Work PB64 T1 the raise is CHECKING-GATED like every EC-LOCALE condition (§2023:14.6.13.1.1: "if checking
+        // The raise is CHECKING-GATED like every EC-LOCALE condition (§2023:14.6.13.1.1: "if checking
         // for an exception that occurs is not enabled, no exception condition is raised"): nothing is recorded with
         // checking off and the comparison still answers a deterministic order; with checking on the statement guard's
         // flag makes it a fatal CobolFatalException the USE declarative can observe (LocaleStateTests pins the flag path).
@@ -151,9 +151,9 @@ public sealed class CobolCollationTests
     /// raises the nonfatal EC-RANGE-INVALID (rule 2) and answers false.
     /// <para>The raise is GATED on the ambient checking flag, like every other condition the runtime detects:
     /// §2023:14.6.13.1.1's "if checking for an exception that occurs is not enabled, no exception condition is raised"
-    /// is applied once, in <c>ExceptionEngine</c>, per (flag, exception-name) pair — this site used to write its
-    /// own unconditional <c>Set</c>, which recorded a condition no TURN had enabled and could not reach the
-    /// §2023:14.6.13.1.4 #3 declarative (kb/Work PB367b). The empty-range ANSWER does not depend on the flag.</para></summary>
+    /// is applied once, in <c>ExceptionEngine</c>, per (flag, exception-name) pair — this site must not write its
+    /// own unconditional <c>Set</c>, which would record a condition no TURN had enabled and could not reach the
+    /// §2023:14.6.13.1.4 #3 declarative. The empty-range ANSWER does not depend on the flag.</para></summary>
     [Fact]
     public void ThruMember_IsOneImplementationOnTheBase()
     {
@@ -240,7 +240,7 @@ public sealed class CobolCollationTests
 
     /// <summary><c>ALPHABET IS "ZYX…A"</c> as the SPARSE §2023:12.3.7.4 GR7 k table: the 26 SPECIFIED letters occupy
     /// positions 25..0 ('Z' first), and every UNSPECIFIED character follows in native relative order (GR7 k3),
-    /// which the carrier computes arithmetically rather than tabulating (kb/Work PB770 — one table shape for both
+    /// which the carrier computes arithmetically rather than tabulating (one table shape for both
     /// classes). GR8/GR9 make U+00FF the alphanumeric HIGH-VALUE pin and 'Z' the LOW-VALUE (position 0).</summary>
     private static AlphanumericCollation Reversed()
     {

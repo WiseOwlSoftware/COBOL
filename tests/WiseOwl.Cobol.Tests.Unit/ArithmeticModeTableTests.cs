@@ -63,7 +63,7 @@ public sealed class ArithmeticModeTableTests
     }
 
     [Theory]
-    // kb/Work PB5719 — TEST-NUMVAL-F's magnitude leg (§2014:15.88.3 RV1 NOTE 6) names the standard modes from 2014; 2002 states
+    // TEST-NUMVAL-F's magnitude leg (§2014:15.88.3 RV1 NOTE 6) names the standard modes from 2014; 2002 states
     // none (§2002:15.77.3 RV1). Standard arithmetic's item reaches 10**1000 - 10**968 (§2014:8.8.1.3.1.1): adjusted exponent 999
     // for a significand of at most 31 digits.
     [InlineData(ArithmeticMode.Native, 2002, null)]
@@ -75,7 +75,7 @@ public sealed class ArithmeticModeTableTests
     public void NumvalFCapacityExponent_PinnedToSpec(ArithmeticMode mode, int edition, int? expected) =>
         Assert.Equal(expected, ArithmeticModes.NumvalFCapacityExponent(mode, edition));
 
-    // ── kb/Work PB194 — the mode SET, and the bounds it selects, live in ONE place ────────────────────────────
+    // ── the mode SET, and the bounds it selects, live in ONE place ────────────────────────────
 
     [Fact]
     public void IsDecimalEngine_AndExponentRange_AreTotalOverEveryArithmeticMode()
@@ -110,7 +110,7 @@ public sealed class ArithmeticModeTableTests
     [Fact]
     public void StandardAndStandardDecimal_AreOneEngine_InEveryTable()
     {
-        // The invariant PB194 violated, stated once. A fact that differs between these two modes is a bug in
+        // The invariant, stated once. A fact that differs between these two modes is a bug in
         // the fact, not a distinction — everything reachable routes to the same CobolDec engine.
         Assert.Equal(ArithmeticModes.IsDecimalEngine(ArithmeticMode.StandardDecimal),
             ArithmeticModes.IsDecimalEngine(ArithmeticMode.Standard));
@@ -127,9 +127,8 @@ public sealed class ArithmeticModeTableTests
         // existed were found only because a survey happened to read both files. 6145 is the SDIDI's STRICT
         // UPPER DECADE BOUND — the exponent its all-nines maximum 9.999…E+6144 = (1 − 10⁻³⁴)·10^6145 sits just
         // under, which is the quantity the caller's over-approximated `intDigits + MaxExp` is compared against
-        // (decimal128's ADJUSTED exponent bound is 6144, a different number, and this comment used to name that
-        // one — kb/Work PB275). It appears nowhere else in the compiler; if it does, the mode set has been
-        // written down again.
+        // (decimal128's ADJUSTED exponent bound is 6144, a different number). It appears nowhere else in the compiler;
+        // if it does, the mode set has been written down again.
         var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
@@ -143,7 +142,7 @@ public sealed class ArithmeticModeTableTests
             + string.Join(", ", offenders));
     }
 
-    // ── kb/Work PB452 — the mode's intermediate EXTREME VALUES (SET format 15, §2023:14.9.39.4 GR32 b / GR36 b) ──
+    // ── the mode's intermediate EXTREME VALUES (SET format 15, §2023:14.9.39.4 GR32 b / GR36 b) ──
 
     [Fact]
     public void IntermediateExtremes_AreTotalOverEveryArithmeticMode()
@@ -166,7 +165,7 @@ public sealed class ArithmeticModeTableTests
         // DECADE BOUND for a well-formedness screen; IntermediateExtremes is the representable value itself.
         // The invariant that ties them: every extreme's own decimal exponent lies within [Closest, Farthest].
         // It is `<=` at the top, not `<`, because IntermediateExponentRange's own doc comment says the column
-        // is read under two conventions (kb/Work PB194/PB275) — the SDIDI row is a STRICT bound (6145, one
+        // is read under two conventions — the SDIDI row is a STRICT bound (6145, one
         // past 9.999…E+6144) while the binary64 row is the maximum's OWN exponent (308, because 9.99E+308 is
         // not representable and 309 would admit it). Conflating the two tables would store 10^6145 into a
         // decimal128, a value it cannot hold, which is the mistake this pair is shaped to prevent.
@@ -195,7 +194,7 @@ public sealed class ArithmeticModeTableTests
 
     [Fact]
     public void IntermediateExtremes_AreOneEngineForStandardAndStandardDecimal() =>
-        // The PB194 invariant, extended to the new table the moment it exists rather than after it drifts.
+        // The same invariant, extended to the new table the moment it exists rather than after it drifts.
         Assert.Equal(ArithmeticModes.IntermediateExtremes(ArithmeticMode.StandardDecimal),
             ArithmeticModes.IntermediateExtremes(ArithmeticMode.Standard));
 }

@@ -107,7 +107,7 @@ public sealed class UserWordSlotDriftTests
             + "drop the entry");
     }
 
-    /// <summary>The three slots kb/Work PB2721 and PB2732 moved stay on <c>cobolWord</c>: type-name-1, the word after
+    /// <summary>The three slots stay on <c>cobolWord</c>: type-name-1, the word after
     /// FUNCTION, and each INDEXED BY index-name (a DEFINING word, never a reference).</summary>
     [Fact]
     public void TheMovedSlots_ReadCobolWord()

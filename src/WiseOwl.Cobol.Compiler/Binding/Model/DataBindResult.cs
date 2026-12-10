@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ WHAT THE DATA BINDING OF ONE SOURCE ELEMENT HANDS A BACKEND (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1),
-/// step 11 of the <c>DataBinder</c> extract; kb/Work PB2361; DESIGN-backend-abstraction.md §1.1): the frozen value slices and
+/// step 11 of the <c>DataBinder</c> extract; DESIGN-backend-abstraction.md §1.1): the frozen value slices and
 /// the answers code generation reads, made ONCE by <c>DataBinder.Result</c> after the group tail, when the procedure binders'
 /// two late doors (<see cref="ForestSlice.AddTemporaryRoot"/>, <see cref="StorageTierSlice.ClaimTemporaryCell"/>) are shut.
 /// It holds no binder, no reference resolver and no parse context, so a backend that is not Roslyn's reads it without binding
@@ -77,7 +77,7 @@ internal sealed class DataBindResult
     public required bool EmitsStaticReset { get; init; }
 
     /// <summary>The dynamic tables whose named CAPACITY register THIS element declares (its own and its methods'): the
-    /// registers its own class emits a profile for (ISO §2023:13.18.38.4 GR15; kb/Work PB3165).</summary>
+    /// registers its own class emits a profile for (ISO §2023:13.18.38.4 GR15).</summary>
     public required IReadOnlyList<DataItem> DeclaredCapacityRegisterTables { get; init; }
 
     /// <summary>The §2023:8.6.4 storage duration of each cell of <see cref="StorageTierSlice.AddressableBackings"/>, keyed by its

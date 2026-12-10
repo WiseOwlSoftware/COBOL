@@ -4,7 +4,7 @@ using System.Collections.Frozen;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ THE I-O STATUS A COBOL-85 PROGRAM IS TOLD (kb/Work PB5882; docs/FILES_DESIGN.md D33; the conformance
+/// <summary>⛔ THE I-O STATUS A COBOL-85 PROGRAM IS TOLD (docs/FILES_DESIGN.md D33; the conformance
 /// statement's section 3.13). The connectors keep their CONDITION in the runtime's one vocabulary,
 /// <see cref="FileStatusCode"/>; at <c>--std 85</c> <see cref="FileConnector.ProgramStatus"/> reports it through
 /// <see cref="Report"/>, so the FILE STATUS item never receives a value the 1985 text does not list. 1985 gives, for each
@@ -104,7 +104,7 @@ internal static class IoStatus1985
     /// <summary>The paragraph of the 1985 module of <paramref name="organization"/> (a <see cref="FixedFileAttributes"/> organization
     /// name) that leaves a critical I-O status to the implementor when no USE procedure applies: "If the value of the I-O status for an
     /// input-output operation indicates such an error condition, the implementor determines what action is taken" (§1985:VII.1.3.5 p3,
-    /// §1985:VIII.1.3.4 p3, §1985:IX.1.3.4 p3; kb/Work PB6712). An organization no 1985 module has reads the Sequential I-O module's.</summary>
+    /// §1985:VIII.1.3.4 p3, §1985:IX.1.3.4 p3). An organization no 1985 module has reads the Sequential I-O module's.</summary>
     internal static string CriticalStatusRule(string organization) => organization switch
     {
         FixedFileAttributes.Relative => "§1985:VIII.1.3.4 p3",

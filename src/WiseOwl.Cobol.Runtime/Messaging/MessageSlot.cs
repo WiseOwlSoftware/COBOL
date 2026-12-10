@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// One message tag a message carries beside its image (docs/rearchitecture/DESIGN-message-control.md section 4.4; kb/Work PB4957): the tag, and the
+/// One message tag a message carries beside its image (docs/rearchitecture/DESIGN-message-control.md section 4.4): the tag, and the
 /// <see cref="Token"/> that stands for it in the image - the 8 positions the SENDING run unit's <see cref="MessageTagImage.Of"/> rendered it as (DOC-A.1-212).
 /// <para>⛔ A SLOT STANDS FOR POSITIONS, NOT FOR A PLACE IN A LIST. "The content of identifier-1 is the content of the message" (§2023:14.9.31.4 GR1b), so a
 /// receiving message tag is what the message holds at ITS positions, decoded as a file record's tag is (<see cref="MessageTagImage.TagOf"/>), with the message's
@@ -28,6 +28,6 @@ public readonly struct MessageSlot
     public MessageTag Tag { get; }
 
     /// <summary>Whether <paramref name="image"/> holds <see cref="Token"/>: the ONE test of whether this slot stands for any position of a message
-    /// (<see cref="MessageBody.Carrying"/> drops a slot that fails it; the frame decoder refuses one, kb/Work PB5004).</summary>
+    /// (<see cref="MessageBody.Carrying"/> drops a slot that fails it; the frame decoder refuses one).</summary>
     internal bool IsHeldBy(string image) => image.Contains(Token, StringComparison.Ordinal);
 }

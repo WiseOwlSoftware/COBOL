@@ -13,9 +13,10 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <see cref="GroupValueSlicer.AreaInit"/>), a leaf's VALUE through the one recipe (<see cref="ValueInitializer"/>), a
 /// Tier-B backing's initial image (<see cref="ImageInitializer.AreaImage"/>) and a stored implicit filler's zero positions.
 /// It reads the declaration-only layout (<see cref="PhysicalModel"/>) and sits ABOVE both initializers, so every dependency
-/// is a constructor parameter and nothing is wired back after construction: the layout used to carry each field's
-/// initializer text, which made it depend on the initializers that walk it (a four-type cycle of set-once <c>null!</c>
-/// properties) and keyed its memo on every context an initializer varies with. Built by <see cref="DataEmitter"/>.</summary>
+/// is a constructor parameter and nothing is wired back after construction: the layout carries no initializer text, so
+/// it does not depend on the initializers that walk it (which would be a four-type cycle of set-once <c>null!</c>
+/// properties) and its memo is not keyed on every context an initializer varies with. Built by
+/// <see cref="DataEmitter"/>.</summary>
 internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals, ImageInitializer images, GroupValueSlicer slicer)
 {
     /// <summary>The C# initializer for a field: an array literal for an OCCURS table (every element initialized so
@@ -83,7 +84,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// <summary>The initializer of one physical field at the occurrence context <paramref name="subs"/> (the owner's; see
     /// <see cref="FieldInit"/>) under <paramref name="recipe"/>: a stored implicit filler's zero positions (§2023:8.5.1.6.3,
     /// §2023:13.18.63's boolean initial state — as a node proportional to the DESCRIPTION, so a pad run of a
-    /// hundred-million-occurrence table is a repeat, never a literal, kb/Work PB1722), a Tier-B class backing's initial image
+    /// hundred-million-occurrence table is a repeat, never a literal), a Tier-B class backing's initial image
     /// at the class width (the canonical's VALUE seeds it, §2023:13.18.44.3 SR9), or the item's own field initializer.</summary>
     public EmitExpr InitOf(PhysicalModel.Physical f, Subscripts subs = default, SeedRecipe recipe = SeedRecipe.InitialState)
     {

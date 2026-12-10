@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Listing;
 /// The source listing of one compilation: the source as read, with its COPY inclusions and programs. Lines are referred to by
 /// their listing line number and files by their id. Every format (text, JSON) renders this one document.
 /// </summary>
-/// <remarks>⛔ THE ONE LISTING MODEL (docs/rearchitecture/DESIGN-listing.md section 4; kb/Work PB5923, PB5925): built once by
+/// <remarks>⛔ THE ONE LISTING MODEL (docs/rearchitecture/DESIGN-listing.md section 4; kb/Work PB5925): built once by
 /// the compiler's <c>ListingBuilder</c> from the source and the compiler's own data, and read by every renderer. Every type is
 /// an immutable record. The summaries are the JSON schema's descriptions (<see cref="Json.ListingJsonSchema"/>), so they state
 /// what a reader of the listing needs; step notes go in remarks. Step 1 of the design's section 11 built the header, files,
@@ -218,7 +218,7 @@ public enum ListingReplacement
     Replacing,
 }
 
-/// <summary>⛔ WHETHER THE SOURCE SECTION PRINTS A LINE, the one answer (DESIGN-listing.md section 4.5; kb/Work PB6324):
+/// <summary>⛔ WHETHER THE SOURCE SECTION PRINTS A LINE, the one answer (DESIGN-listing.md section 4.5):
 /// <see cref="ListingLine.Printing"/>. The text renderer prints a <see cref="Printed"/> line, the HTML renderer collapses every
 /// other one, and the statistics count every other one as not listed.</summary>
 public enum ListingLinePrinting
@@ -265,7 +265,7 @@ public sealed record ListingLine(int Number, int File, int FileLine, int? Inclus
     ListingReplacement Replacement, string? Replaced, IReadOnlyList<int> Diagnostics, ListingMargin? Margin,
     IReadOnlyList<ListingNameUse> Names, IReadOnlyList<ListingSpan> Spans)
 {
-    /// <summary>⛔ THE ONE ANSWER TO WHETHER THE SOURCE SECTION PRINTS THE LINE (DESIGN-listing.md section 4.5; kb/Work PB6324),
+    /// <summary>⛔ THE ONE ANSWER TO WHETHER THE SOURCE SECTION PRINTS THE LINE (DESIGN-listing.md section 4.5),
     /// read from the two facts the builder recorded: <see cref="Listed"/>, then <see cref="Replacement"/>. It is derived, not
     /// written to the JSON listing, so a reader of a JSON listing gets the same answer from the same two facts.</summary>
     [JsonIgnore]
@@ -275,7 +275,7 @@ public sealed record ListingLine(int Number, int File, int FileLine, int? Inclus
         : ListingLinePrinting.Printed;
 }
 
-/// <summary>One classified stretch of a listing line's text (DESIGN-listing.md section 7.2; kb/Work PB5949).</summary>
+/// <summary>One classified stretch of a listing line's text (DESIGN-listing.md section 7.2).</summary>
 /// <param name="Column">The 1-based character position in the line's text (<see cref="ListingLine.Text"/>, tabs expanded) of its
 /// first character.</param>
 /// <param name="Length">How many characters it covers.</param>

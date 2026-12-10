@@ -277,7 +277,7 @@ public sealed class PictureCompositionTests
     }
 
     /// <summary>
-    /// kb/Work PB6214: SR27 admits one floating insertion string (§2023:13.18.40.3, NOTE 5), and a floating extended string
+    /// SR27 admits one floating insertion string (§2023:13.18.40.3, NOTE 5), and a floating extended string
     /// and a floating currency string are two, in either order; a single fixed currency symbol beside the extended string is
     /// not a floating string.
     /// </summary>
@@ -300,7 +300,7 @@ public sealed class PictureCompositionTests
     }
 
     /// <summary>
-    /// kb/Work PB6177: a FLOATING extended string stands for "the leading numeric character positions" (§2023:13.18.40.5
+    /// A FLOATING extended string stands for "the leading numeric character positions" (§2023:13.18.40.5
     /// GR6), so a digit position before it is the blank Table-10 cell the floating '+', '-' and currency symbol hit
     /// (<c>PIC 99++</c>); a string after insertion symbols, a leading sign or a fixed extended symbol stays legal, and
     /// nothing is asked of what FOLLOWS it (SR12 b's Z, Annex D.24's fixed trailing character-1).
@@ -364,14 +364,13 @@ public sealed class PictureCompositionTests
     /// symbol. This pins the difference: the quadratic form takes minutes on these inputs and the linear one
     /// milliseconds, so the bound is generous and still cannot be met by an accidental regression.
     /// </summary>
-    /// <para>⛔ It counts WORK, never time (kb/Work PB1600, after PB1590): the walk reports its role tests through
+    /// <para>⛔ It counts WORK, never time: the walk reports its role tests through
     /// <c>PictureComposition.WalkObserver</c>, for the same five shapes at 3 000 and at 30 000 symbols. The linear
     /// walk makes one test per symbol, so tenfold more symbols is at most ~10x the tests; the quadratic pair walk
-    /// is ~100x. The count is deterministic, so no runner load can move it — the stopwatch ratio this replaced read
-    /// 36x under load on untouched code (train 61).</para>
-    /// <para>⛔ kb/Work PB5913 made the bound exact: the walk asks the matrix once per RUN of identical symbols (twice where
+    /// is ~100x. The count is deterministic, so no runner load can move it, as it moves a stopwatch ratio.</para>
+    /// <para>⛔ The bound is exact: the walk asks the matrix once per RUN of identical symbols (twice where
     /// the run repeats), so a repetition factor costs it nothing at all. The same five shapes at 3 000, 30 000 and
-    /// 67 108 864 symbols (the D-ITEM-SIZE limit's half, the PB5913 repro) report the SAME count; a per-symbol walk
+    /// 67 108 864 symbols (the D-ITEM-SIZE limit's half) report the SAME count; a per-symbol walk
     /// reports one test per symbol and fails at once.</para>
     [Fact]
     public void ARepeatFactor_CostsTheTableWalkNoWork()

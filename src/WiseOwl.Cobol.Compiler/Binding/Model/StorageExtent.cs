@@ -43,7 +43,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// <summary>⛔ THE EXACT ANSWER FOR A RULE THAT REFUSES: do the storage areas two references name CERTAINLY share a byte, whatever
     /// value a run-time subscript or bound takes? <see cref="SameStorageLine"/> answers "may a store alter it", so it calls a store
     /// through a variable subscript or into an unprovable extent overlapping; a rule that refuses legal source on that answer refuses
-    /// what the standard admits (kb/Work PB5577 review R1-2: <c>VALIDATE ENT(2)</c> with <c>DESTINATION B OF ENT(1)</c>). Each reference
+    /// what the standard admits (<c>VALIDATE ENT(2)</c> with <c>DESTINATION B OF ENT(1)</c>). Each reference
     /// is the occurrence and window it names when both are literals (<see cref="OfStore"/>), so two occurrences of one table are
     /// disjoint; where either is a run-time quantity, the overlap is certain only when one reference names the whole of an item no
     /// OCCURS clause governs and the other's item is that item or lies below it (every occurrence it can name is inside it).</summary>
@@ -70,7 +70,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     public static StorageExtent? Of(Place place) => Of(place, OfItem);
 
     /// <summary>⛔ THE STORAGE A REFERENCE NAMES, for a rule that forbids two references to "the same storage area" whatever
-    /// form either is written in (kb/Work PB5412; §1985:VII.4.7.3 SR1: "Record-name-1 and identifier-1 must not reference the
+    /// form either is written in (§1985:VII.4.7.3 SR1: "Record-name-1 and identifier-1 must not reference the
     /// same storage area"): <see cref="Of"/>, and also the two forms whose storage is fixed though <see cref="Of"/> does not
     /// place them — a table element whose every OCCURS level has ONE occurrence (any subscript a valid reference can write
     /// names that occurrence, <see cref="OfOnlyOccurrence"/>) and a level-66 THROUGH alias (the span it renames,
@@ -110,7 +110,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     }
 
     /// <summary>⛔ THE BYTES A STORE THROUGH <paramref name="place"/> CAN ALTER, for a rule about what a statement writes
-    /// (§2023:14.9.49.3 SR11, kb/Work PB5808): <see cref="OfReference"/>, and also the occurrence a table element names when
+    /// (§2023:14.9.49.3 SR11): <see cref="OfReference"/>, and also the occurrence a table element names when
     /// every subscript is a literal inside its OCCURS bound — and a reference modification narrows that by its literal bounds.
     /// Null when the extent is a run-time quantity (a variable subscript or bound) or not provable: the caller then asks
     /// the whole item, every occurrence, since the store may reach any of it.</summary>

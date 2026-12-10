@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:5.2.2 makes an underlined keyword required subject to those conventions. So a conditional phrase printed on
 /// its own line with NO brackets is MANDATORY, and a grammar that writes it <c>phrase?</c> silently UNDER-REJECTS
 /// — the mirror of the audit that hunts optional words we wrongly require
-/// (<c>scripts/spec/audit_grammar_optional_words.py</c>), and the defect kb/Work PB350 reports: RETURN's AT END
+/// (<c>scripts/spec/audit_grammar_optional_words.py</c>), and the defect it reports: RETURN's AT END
 /// was optional in the grammar, so a RETURN with no AT END compiled at every edition and, at end of data, control
 /// fell THROUGH the statement onto a record area §2023:14.9.34.4 GR3 leaves undefined.</para>
 ///
@@ -84,7 +84,7 @@ public sealed class RequiredFormatPhraseDriftTests
             if (ConditionalLeadWords.Contains(lead)) hits.Add((clause, lead, text));
         }
 
-        // Shape before content. 114 blocks were measured on 2026-09-05; a large drop means the scrape lost the
+        // Shape before content. About 114 blocks are expected; a large drop means the scrape lost the
         // format blocks and every assertion below would pass on an empty set.
         Assert.True(blocks >= 100, $"scraped only {blocks} §2023:14.9 general-format blocks — the scrape lost the spec");
         return (hits, blocks);
@@ -109,7 +109,7 @@ public sealed class RequiredFormatPhraseDriftTests
         var (hits, _) = ScrapeUnbracketedPhraseLines();
 
         // §2023:14.9.34.2 prints `AT END imperative-statement-1` bare, between a bracketed [ NOT AT END … ] and a
-        // bracketed [ END-RETURN ] — the line kb/Work PB350 is about.
+        // bracketed [ END-RETURN ] — the line the defect is about.
         Assert.Contains(hits, h => h.Clause == "14.9.34.2" && h.Line.StartsWith("AT END imperative-statement-1",
             StringComparison.Ordinal));
 

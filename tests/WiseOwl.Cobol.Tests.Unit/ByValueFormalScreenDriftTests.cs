@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer" (cite.py --check
 /// 14.2.2 → OK 14.2.2 2)) — is <c>ProcedureHeaderScreen.ByValueClass</c>; the program/function header arm
 /// (<c>CallBindLinkage</c>) and the METHOD header arm (<c>OoDataBinder.BindMethodData</c>) both ASK it, and neither spells the
-/// class set or the <c>COBOL1553</c> code itself. Before this the program arm held the rule inline and the method arm
-/// refused every BY VALUE formal outright — a second copy of the rule waiting to disagree. Since kb/Work PB3213 the two arms
+/// class set or the <c>COBOL1553</c> code itself. A program arm holding the rule inline beside a method arm that
+/// refuses every BY VALUE formal outright would be a second copy of the rule waiting to disagree. The two arms
 /// share one header binding (<c>ProcedureHeaderBinder.Bind</c>), which is the one asker. Likewise the method formal's
 /// passing mode is compared by the ONE §2023:9.3.8.2.3 rule set (<c>OoConformance.MethodConformanceMismatches</c>, rule 1).
 /// </summary>

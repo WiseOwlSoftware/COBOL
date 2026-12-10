@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE RUN UNIT'S FILE AND RECORD LOCKS ARE OF A PHYSICAL FILE, NOT OF A PATH (kb/Work PB3576; §2023:9.1.15, <i>"The successful
+/// ⛔ THE RUN UNIT'S FILE AND RECORD LOCKS ARE OF A PHYSICAL FILE, NOT OF A PATH (§2023:9.1.15, <i>"The successful
 /// opening of a file establishes a file lock for the applicable sharing rules, thereby preventing other run units from opening
 /// that file with incompatible sharing rules"</i>; §2023:9.1.16, <i>"While locked by a given file connector, a record is not
 /// accessible to another file connector"</i>). <see cref="PhysicalFileTable.For"/> finds a state by the host's identity of the file
@@ -81,7 +81,7 @@ public sealed class PhysicalFileTableIdentityTests
         Assert.Same(a, table.For("/d/anything", First));
     }
 
-    /// <summary>⛔ A FILE'S NUMBER CAN OUTLIVE THE FILE (review R1-1 of kb/Work PB3576; <see cref="PhysicalFileIdentity"/>): ext4
+    /// <summary>⛔ A FILE'S NUMBER CAN OUTLIVE THE FILE (<see cref="PhysicalFileIdentity"/>): ext4
     /// gives the number of a removed file to the next one made, at once. A state with no connector open holds no handle on its file,
     /// so the file made at the path takes the number from it: every later question about the path reaches the state of the
     /// connector that made the file, never the removed file's, which keeps what its holders reach.</summary>

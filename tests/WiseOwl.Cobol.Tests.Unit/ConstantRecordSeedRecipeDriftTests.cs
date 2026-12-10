@@ -6,13 +6,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1233 — a CONSTANT RECORD's content is that of an INITIALIZE, not the initial state, and the choice is
+/// A CONSTANT RECORD's content is that of an INITIALIZE, not the initial state, and the choice is
 /// made ONCE, at the root, by <c>ValueInitializer.RecipeFor</c> (ISO §2023:13.18.15.4 GR1: "as though the clause had
 /// been omitted and the record had been the subject of an INITIALIZE statement that is specified with the FILLER
-/// phrase; the VALUE phrase with the category-name of ALL; and the DEFAULT phrase"). The defect was that both seed
-/// lanes composed the ordinary initial state (the OPTIONS INITIALIZE background, a blank numeric-edited item, a
+/// phrase; the VALUE phrase with the category-name of ALL; and the DEFAULT phrase"). A seed
+/// lane that composes the ordinary initial state (the OPTIONS INITIALIZE background, a blank numeric-edited item, a
 /// group-level VALUE) for a structured constant. Every seed enters through one of two roots — the record-struct
-/// lane (<c>FieldInitializer.FieldInit</c>, kb/Work PB6279) and the image lane (<c>ImageInitializer.ImageInitOf</c>) — so this pins
+/// lane (<c>FieldInitializer.FieldInit</c>) and the image lane (<c>ImageInitializer.ImageInitOf</c>) — so this pins
 /// that BOTH ask the one chooser first, and that nothing else decides the recipe from <c>IsConstantRecord</c>:
 /// a third entry that spells the test itself is a third copy of the rule.
 /// </summary>

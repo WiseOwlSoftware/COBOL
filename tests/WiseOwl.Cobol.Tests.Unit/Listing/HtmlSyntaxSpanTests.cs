@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// The HTML page colours a line by its spans and computes none (DESIGN-listing.md section 7.2; kb/Work PB5949): each span of the
+/// The HTML page colours a line by its spans and computes none (DESIGN-listing.md section 7.2): each span of the
 /// model is one element of its class around exactly the characters it covers, a diagnostic's marked column nests inside the span
 /// that holds it, the text between spans is printed bare, and the text listing prints the line as written whatever its spans.
 /// </summary>

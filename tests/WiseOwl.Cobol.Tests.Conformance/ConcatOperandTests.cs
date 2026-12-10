@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1406 — the operand and class model of a concatenation expression (ISO §2023:8.8.3). Every arm of
+/// The operand and class model of a concatenation expression (ISO §2023:8.8.3). Every arm of
 /// <c>ConcatFolder.Classify</c> and of the pairwise class fold is pinned here by a case whose expected verdict is
 /// derived from the rule it names, so a mutant of any one arm fails a case:
 /// <list type="bullet">

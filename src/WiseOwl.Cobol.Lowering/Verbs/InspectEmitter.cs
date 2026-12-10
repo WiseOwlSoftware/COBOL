@@ -106,12 +106,12 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         var w = ctx.Writer;
         string back = ins.Backward ? "true" : "false";
         // The character CONTEXT a figurative operand is read in: identifier-1's §2023:8.5.2.1 Table 2 CLASS, never its raw
-        // PICTURE category (kb/Work PB1414 — a GROUP-USAGE NATIONAL identifier-1 took the alphanumeric collating
-        // sequence; kb/Work PB442 — the one projection, so a numeric-edited USAGE NATIONAL one is national too).
+        // PICTURE category (a GROUP-USAGE NATIONAL identifier-1 takes the national collating
+        // sequence rather than the alphanumeric one; one projection, so a numeric-edited USAGE NATIONAL one is national too).
         var cat = IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOf(ins.Target));
 
         // ⛔ EVERY FUNCTION-IDENTIFIER OPERAND IS EVALUATED ONCE, AS THE FIRST OPERATION, IN SOURCE ORDER — IN WHICHEVER PHRASE
-        // IT STANDS (§2023:14.9.22.4 GR6, §2023:8.4.3.2.4 GR1; §1985:VI.6.18.4 GR5; kb/Work PB5184). The TALLYING operands, then
+        // IT STANDS (§2023:14.9.22.4 GR6, §2023:8.4.3.2.4 GR1; §1985:VI.6.18.4 GR5). The TALLYING operands, then
         // the REPLACING operands, then CONVERTING's: each is evaluated into a local HERE, before any counter is stored, so a
         // format 3's REPLACING function and the subscripts of its arguments read the state the statement began with (GR19:
         // the second pass shares the first's identification) and no counter store can reach them. A data item stays inline
@@ -159,7 +159,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
             // ⛔ GR19: a format 3 is TWO SUCCESSIVE STATEMENTS, so the REPLACING half takes identifier-1 as the
             // tallying half left it (D-INS2). The one snapshot is exact only while no counter overlaps identifier-1.
             // At --std 85 the second statement also takes an occurs-depending identifier-1's LENGTH at its own start
-            // (ReplacingTakesLengthAnew, kb/Work PB5119; from 2002 the binder pinned the DEPENDING ON object instead).
+            // (ReplacingTakesLengthAnew; from 2002 the binder pinned the DEPENDING ON object instead).
             if (ins.Replacing.Count > 0 && (ins.ReplacingTakesLengthAnew || ins.Tallying.Any(x => CounterMayOverlapTarget(ins, x.Counter))))
                 w.Line($"{img} = {readImage};");
         }
@@ -224,7 +224,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// figurative reads no storage. ⛔ A FUNCTION-IDENTIFIER NEVER DOES, WHATEVER ITS ARGUMENTS: it
     /// "references a temporary data item whose value is determined when the function is referenced at runtime"
     /// (§2023:8.4.3.2.4 GR1), and INSPECT references each identifier once (§2023:14.9.22.4 GR6) — identifier-1 into the
-    /// statement's image, any other operand into its own local (<c>EmitBody</c>'s <c>Once</c>, kb/Work PB5184) — so no counter can
+    /// statement's image, any other operand into its own local (<c>EmitBody</c>'s <c>Once</c>) — so no counter can
     /// occupy that temporary item and GR13's overlap cannot arise. Re-evaluating it after a counter store (the former
     /// answer, "may" for every function) evaluated one reference twice: <c>INSPECT FUNCTION UPPER-CASE(G) TALLYING T
     /// ...</c> with T inside G counted the counter's new digit, and <c>INSPECT FUNCTION CURRENT-DATE</c> read the clock
@@ -283,11 +283,11 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     {
         var w = ctx.Writer;
         // A reference-modified identifier-1 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6 — the
-        // replaced image splices into it (kb/Work PB70: over a GROUP inner it used to fall into the group arm).
+        // replaced image splices into it (a GROUP inner does not fall into the group arm).
         if (p is RefModPlace) { w.Line(PlaceRenderer.Write(p, img)); return; }
         // A group identifier-1 (§2023:14.9.22.3 SR1 — "an alphanumeric or national group item"): the ONE group VALUE
-        // writer, in the alphabet the read used (a national group's national positions, never its byte image —
-        // kb/Work PB1128), over the SENDING extent — §2023:14.9.22.4 GR1 sizes identifier-1 "as a sending data item", so
+        // writer, in the alphabet the read used (a national group's national positions, never its byte image),
+        // over the SENDING extent — §2023:14.9.22.4 GR1 sizes identifier-1 "as a sending data item", so
         // an occurs-depending group splices back over exactly its current-count part, positions past it unmodified.
         if (p.Item.IsGroup)
         {
@@ -295,7 +295,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
             return;
         }
         // ⛔ A NUMERIC ELEMENTARY identifier-1 IS CHARACTER-IMAGE STORED — INSPECT is its character channel
-        // (UsageCollectionPass.Visit(BoundInspect), kb/Work PB1128). REPLACING / CONVERTING deposit characters, and
+        // (UsageCollectionPass.Visit(BoundInspect)). REPLACING / CONVERTING deposit characters, and
         // GR4 d) says "if identifier-1 is a signed numeric item, the original value of the sign is retained upon
         // completion of the INSPECT statement" — a native value carrier holds no negative zero, so the replaced
         // image went through a `long` and `S9(3) VALUE -5` `REPLACING ALL "5" BY "0"` came back +0 (`00{` for `00}`).
@@ -309,8 +309,8 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
                     $"INSPECT identifier-1 '{p.Item.ClrName}' is a numeric item stored natively; UsageCollectionPass must have promoted it to its character image (PB1128)");
             // ⛔ THE REPLACED IMAGE OF A NUMERIC ITEM IS NOT AN ALPHANUMERIC SENDING OPERAND. The signed arm takes
             // CobolNum.DigitMagnitude, never the §2023:14.9.25.4 GR6d.3 capped FromAlphanumeric: this image is the ITEM'S
-            // OWN and its PICTURE already fixes the size, so GR6 d) 3 asks nothing here (kb/Work PB426 split the two
-            // decodes for that reason). A replacement that left a non-digit in a SIGNED item decodes by digit
+            // OWN and its PICTURE already fixes the size, so GR6 d) 3 asks nothing here (the two
+            // decodes are separate for that reason). A replacement that left a non-digit in a SIGNED item decodes by digit
             // positions only — deterministic where the spec leaves the result undefined (§2023:14.6.13.2 incompatible data);
             // an unsigned item holds the replaced characters as they are.
             if (pic.Signed)
@@ -337,7 +337,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// context is identifier-1's characters, so a figurative HIGH-/LOW-VALUE operand is read from the NATIONAL
     /// program collating sequence when identifier-1 is national and from the alphanumeric one otherwise
     /// (§2023:8.3.3.6.4 GR6/GR7 — the same rule <c>OperandText.AsString</c>'s characterCategory answers for STRING and
-    /// UNSTRING, kb/Work PB1185).</para></summary>
+    /// UNSTRING).</para></summary>
     private string OperandTextOf(BoundOperand? op, PicCategory? cat) =>
         op is null ? "null" : OperandText.AsItemCharacters(op, num, deSign: true, characterCategory: cat);
 }

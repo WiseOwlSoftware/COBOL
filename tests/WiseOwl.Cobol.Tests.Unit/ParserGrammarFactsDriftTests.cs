@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A FACT DERIVED FROM THE GENERATED GRAMMAR HAS ONE HOME, <see cref="ParserGrammarFacts"/>.
-/// Until PB6454 eighteen such facts sat in statics of the error strategy, <c>AdmittedKinds</c>, <c>CobolParserCoreBase</c>,
-/// <c>ClosedFormats</c> and <c>LiteralTokens</c>, memoized four ways and walked by ten hand-written closures. The source
+/// Such facts do not sit in statics of the error strategy, <c>AdmittedKinds</c>, <c>CobolParserCoreBase</c>,
+/// <c>ClosedFormats</c> or <c>LiteralTokens</c>, memoized several ways and walked by hand-written closures. The source
 /// scan holds the parse layer to the one home: outside it (and the generated parser), no file of the front end reads
 /// the ATN through <c>CobolParserCore._ATN</c>, lists a rule's states by scanning every state of the ATN, or caches a
 /// token set in a static; a position-specific read (<c>atn.states[recognizer.State]</c>) is the parse's own and stays.
@@ -96,7 +96,7 @@ public sealed class ParserGrammarFactsDriftTests : WiseOwlCobolTestBase
         Assert.Contains(ParserGrammarFacts.StatesOf(CobolParserCore.RULE_sentence), s => s is RuleStopState);
     }
 
-    /// <summary>kb/Work PB6539: the token edges <c>FirstTokenEdges</c> reads from a rule's start belong to that rule. A rule
+    /// <summary>The token edges <c>FirstTokenEdges</c> reads from a rule's start belong to that rule. A rule
     /// that can match empty reaches its stop state, whose epsilon edges return into every caller's follow; the walk stops there.</summary>
     [Fact]
     public void FirstTokenEdges_NeverLeavesTheRuleItStartsIn()
@@ -110,7 +110,7 @@ public sealed class ParserGrammarFactsDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>kb/Work PB6540: a NOT set's label is the set it excludes, so a rule saying "any token but X" does not spell X.</summary>
+    /// <summary>A NOT set's label is the set it excludes, so a rule saying "any token but X" does not spell X.</summary>
     [Fact]
     public void RuleSpells_CountsNoNotSetLabelAsSpelling()
     {

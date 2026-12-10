@@ -11,14 +11,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB252 — the invariants of the exact Int128 carrier, held STRUCTURALLY rather than by memory.
+/// the invariants of the exact Int128 carrier, held STRUCTURALLY rather than by memory.
 /// </summary>
 /// <remarks>
 /// <para><b>1. Never wrap.</b> D1 evaluates the exact intrinsic family as unscaled <see cref="Int128"/> values, and
 /// §2023:14.7.5 GR5 makes an arithmetic operation that takes the intermediate outside the implementor's checked range
-/// the SIZE ERROR condition — not a modular wrap. PB32 wrote that policy but implemented it only for MEDIAN and
-/// MIDRANGE, naming the helpers after MEDIAN's halving; SUM's <c>s += x</c> and RANGE's <c>max - min</c> then sat
-/// unguarded for eight months and returned a SIGN-FLIPPED value through an <c>ON SIZE ERROR</c> phrase that was not
+/// the SIZE ERROR condition — not a modular wrap. A policy implemented only for MEDIAN and
+/// MIDRANGE, with helpers named after MEDIAN's halving, would leave SUM's <c>s += x</c> and RANGE's <c>max - min</c>
+/// unguarded and returning a SIGN-FLIPPED value through an <c>ON SIZE ERROR</c> phrase that was not
 /// taken. A boundary pin per function would have the same blind spot, so the completeness half is driven by
 /// REFLECTION over the whole exact-carrier entry-point set: every public entry that takes and returns only carrier
 /// values is either pinned below AND at the boundary, or named in <see cref="CannotLeaveTheCarrier"/> with its
@@ -28,13 +28,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and §2023:8.8.1.5.2 GR1 converts each argument to the SDIDI individually — so no common scale is ever formed. The
 /// NATIVE arms align first, and alignment multiplies (a 31-digit integer beside a scale-18 operand needs 49
 /// digits), so exactly the arms that CROSS-ALIGN must route to their <c>…Dec</c> bodies under a standard mode.
-/// That routing was also built one arm at a time — PB62 moved the summing family, PB252 found MOD and REM still
-/// on the Int128 lane — so the set is now checked against the switch that defines it.</para>
+/// That routing is not built one arm at a time (the summing family, MOD and REM must not stay
+/// on the Int128 lane): the set is checked against the switch that defines it.</para>
 /// <para><b>3. An arm that can be HANDED an SDIDI operand has a Dec body at all.</b> Invariant 2 asks which arms
-/// MUST leave the carrier under a standard mode; kb/Work PB620 is the prior question, and the one nothing asked:
+/// MUST leave the carrier under a standard mode; this is the prior question, and the one nothing else asks:
 /// an arm with no <c>RenderDec</c> label falls through to the exact switch whatever the argument's carrier, where
-/// <c>Arg</c> lands an SDIDI operand at max(receiver scale, 6). COMBINED-DATETIME was that arm — the one §2023:15.4.1
-/// r1 function PB56's sweep left on the landing intake — and its own clause could not see the defect, because the
+/// <c>Arg</c> lands an SDIDI operand at max(receiver scale, 6). COMBINED-DATETIME is such an arm — a §2023:15.4.1
+/// r1 function on the landing intake — and its own clause cannot see the defect, because the
 /// rule it breaks (§2023:15.4.1 r1's "the returned value shall equal the value of the equivalent arithmetic
 /// expression") is broken in the SHARED intake and not in §2023:15.17.</para>
 /// </remarks>
@@ -54,13 +54,12 @@ public sealed class ExactCarrierBoundaryDriftTests
     {
         ["RemScaled"] = "§2023:15.77.4 r1's EAE is C#'s `%` exactly (truncated remainder), whose result satisfies "
                       + "|r| < |b| ≤ Int128.MaxValue for every operand pair the aligner can produce.",
-        // ABS is not listed: |Int128.MinValue| = 2^127 is past the carrier, so it is boundary-pinned below (kb/Work
-        // PB2698). The premise this table rests on — RescaleEscape holds every ARGUMENT at or below MaxValue — is
+        // ABS is not listed: |Int128.MinValue| = 2^127 is past the carrier, so it is boundary-pinned below. The premise this table rests on — RescaleEscape holds every ARGUMENT at or below MaxValue — is
         // true of a RESCALED argument only; a signed 16-byte field read reaches an arm at MinValue unrescaled.
     };
 
     /// <summary>The closed set of exact-carrier value entries: they take and return CARRIER values only (an
-    /// <c>Int128</c> or a <c>ReadOnlySpan&lt;Int128&gt;</c> argument list, kb/Work PB2636), so every
+    /// <c>Int128</c> or a <c>ReadOnlySpan&lt;Int128&gt;</c> argument list), so every
     /// one of them evaluates a §2023:15.4.1 equivalent arithmetic expression on the D1 intermediate. Entries taking a
     /// scale, a count or a <c>double</c> are a different class (a rescale or a landing) and guard elsewhere.</summary>
     private static List<MethodInfo> ExactCarrierEntries() =>
@@ -100,7 +99,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     {
         var entries = ExactCarrierEntries().Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
 
-        // 7 since kb/Work PB2627 made MaxScaled and MinScaled private helpers of RANGE and MIDRANGE.
+        // 7: MaxScaled and MinScaled are private helpers of RANGE and MIDRANGE.
         AssertClosed(nameof(CobolIntrinsics), entries, floor: 7,
             ["SumScaled", "RangeScaled", "MedianScaled", "MidrangeScaled", "ModScaled", "AbsScaled"],
             CannotLeaveTheCarrier);
@@ -160,7 +159,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     private static Int128 AtBoundary(string which) => which switch
     {
         // Three arguments each individually inside the carrier whose SUM is not: the shape RescaleEscape's
-        // per-argument bound cannot see, and the one PB252 measured from COBOL source.
+        // per-argument bound cannot see, and the one measurable from COBOL source.
         "SUM" => CobolIntrinsics.SumScaled(Max / 2, Max / 2, Max / 2),
         // A positive maximum less a negative minimum — the difference is up to twice the larger operand.
         "RANGE" => CobolIntrinsics.RangeScaled(Max, Int128.MinValue + 1),
@@ -266,7 +265,7 @@ public sealed class ExactCarrierBoundaryDriftTests
                 .SelectMany(a => a.Labels),
             StringComparer.Ordinal);
 
-    /// <summary>⛔ THE PB62/PB252 GUARD. Every arm that cross-aligns is the runtime body of a function in
+    /// <summary>⛔ THE CROSS-ALIGNMENT GUARD. Every arm that cross-aligns is the runtime body of a function in
     /// <c>CrossAligningFunctions</c>, and every function in that set still has such an arm. The set is keyed on the
     /// function and the switch on the Roslyn renderer's runtime body, so the two meet through the
     /// catalog row (<see cref="IntrinsicCarrierRuleKeyDriftTests.KeyOf"/>). Adding an aligning arm without
@@ -275,7 +274,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     public void EveryCrossAligningNativeArm_IsRoutedToTheSdidiUnderAStandardMode()
     {
         var inSwitch = CrossAligningArmsInTheSwitch();
-        Assert.True(inSwitch.Count >= 6,       // MOD · REM · SUM · RANGE · MEDIAN · MIDRANGE (MEAN left with PB3860)
+        Assert.True(inSwitch.Count >= 6,       // MOD · REM · SUM · RANGE · MEDIAN · MIDRANGE (MEAN is not in the switch)
             $"only {inSwitch.Count} cross-aligning arms found ({string.Join(", ", inSwitch.Order())}) — the scan "
             + "has stopped seeing the switch and would pass with the routing set empty");
         var routed = IntrinsicCarrierRules.CrossAligningFunctions
@@ -297,7 +296,7 @@ public sealed class ExactCarrierBoundaryDriftTests
 
     /// <summary>The pure-SELECTION arms are the complement, and they must STAY out: §2023:15.59.4 / §2023:15.63.4 / §2023:15.71.4
     /// / §2023:15.72.4 return the content or the ordinal of an argument, so re-routing them onto the SDIDI would undo
-    /// PB65's own-scale comparison. Measuring the complement is the half a membership test always omits.</summary>
+    /// the own-scale comparison. Measuring the complement is the half a membership test always omits.</summary>
     [Fact]
     public void ThePureSelectionArms_AreNotRoutedAsCrossAligning()
     {
@@ -313,14 +312,14 @@ public sealed class ExactCarrierBoundaryDriftTests
 
     // ── 3. An arm that can be handed a Dec argument has a Dec body ─────────────────────────────────────────
     //
-    // ⛔ THE THIRD INVARIANT, AND THE ONE PB620 COST. Invariant 2 asks WHICH arms must leave the Int128 carrier
+    // ⛔ THE THIRD INVARIANT, AND THE ONE THAT IS EASY TO MISS. Invariant 2 asks WHICH arms must leave the Int128 carrier
     // under a standard mode; this asks the prior question — which arms can be handed an SDIDI operand at all.
     // The answer is structural: every arm that consumes a FRACTION-BEARING numeric intake can, because an
     // argument reaches the renderer on three carriers (§2023:8.8.1.5.2's SDIDI under a standard mode, the native
     // integer power / float-literal Dec producers, and the exact Int128 lane), and only `RenderDec` has a body
     // for the first two. An arm with no RenderDec label falls through to the exact switch, where `Arg` LANDS the
     // operand at max(receiver scale, 6) and truncates past it. COMBINED-DATETIME was that arm and nothing could
-    // see it: it is the ONE §2023:15.4.1 r1 function PB56's sweep left behind, and the §15 clause sweep could not see
+    // see it: it is the ONE §2023:15.4.1 r1 function a per-clause sweep leaves behind, and the §15 clause sweep could not see
     // it from inside §2023:15.17 because the defect is in the shared intake, not in the function's own rules. An arm
     // whose only numeric intake is IntArg/ArgInt is NOT in scope — §2023:15.3's integer positions are scale-0 by
     // definition, so there is no fraction for a landing to eat.
@@ -332,7 +331,7 @@ public sealed class ExactCarrierBoundaryDriftTests
         new(@"\b(?:Arg|RawArg)\(ic,\s*\d+\)|\bAlignedArgs\(|\bRawArgPairs\(", RegexOptions.Compiled);
 
     /// <summary>The functions with an SDIDI body under some arithmetic mode — <c>RenderDec</c>'s bodies, read from the carrier-body
-    /// table itself (<c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267).</summary>
+    /// table itself (<c>IntrinsicCarrierBodies.Rows</c>).</summary>
     private static HashSet<string> DecArmLabels() =>
         new(IntrinsicCarrierBodies.Rows.Where(r => r.Value.SdidiFor(standard: false) is not null || r.Value.SdidiFor(standard: true) is not null)
                                        .Select(r => r.Key),
@@ -348,7 +347,7 @@ public sealed class ExactCarrierBoundaryDriftTests
              .Distinct(StringComparer.Ordinal)];
 
     /// <summary>⛔ THE GUARD MUST FAIL ON THE DEFECT IT EXISTS FOR (feedback_green_gates_arent_evidence). Input
-    /// one is COMBINED-DATETIME's arm exactly as PB620 found it; input two is the landed pairing; input three is
+    /// one is COMBINED-DATETIME's arm exactly as the defect has it; input two is the landed pairing; input three is
     /// FACTORIAL, whose only intake is the scale-0 <c>IntArg</c> and which therefore must NOT be demanded of
     /// RenderDec — the false positive that would have forced a Dec body for an integer argument; input four is
     /// the string channel, and input five is a stacked label pair, where a chunk with no body of its own must

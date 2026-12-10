@@ -170,10 +170,10 @@ public sealed class PerformFormat3ParseTests
 
     // imp-2 immediately followed by FINALLY: FINALLY must be the phrase, not a 2nd exception-name.
     // ⛔ THE SUBJECT IS THE OPERAND BOUNDARY, AND IT IS MEASURED ON A CONFORMING STATEMENT.
-    // This case used to write `WHEN EC-SIZE` with an EMPTY imperative-statement-2. §2023:14.9.28.2 Format 3 prints
+    // This case does not write `WHEN EC-SIZE` with an EMPTY imperative-statement-2. §2023:14.9.28.2 Format 3 prints
     // imperative-statement-2 UNBRACKETED inside the WHEN brace, and §2023:5.2.6.3 makes a brace group's content
-    // required, so the empty spelling was never legal — the grammar accepted it only because the body was
-    // written `statementBlock*`. The boundary question (does `whenOperandAhead()` let FINALLY be annexed as a
+    // required, so the empty spelling is never legal (the grammar must not accept it merely because the body is
+    // written `statementBlock*`). The boundary question (does `whenOperandAhead()` let FINALLY be annexed as a
     // second exception-name?) is the same question with a body present, and is asked here on source the
     // standard admits; the empty form's REFUSAL is pinned by the companion assertion below.
     [Fact]

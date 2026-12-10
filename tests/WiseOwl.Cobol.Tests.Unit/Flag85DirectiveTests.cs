@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB5600 — the <c>&gt;&gt;FLAG-85</c> (§2002:7.2.11) and <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> (§2002:7.2.12)
+/// The <c>&gt;&gt;FLAG-85</c> (§2002:7.2.11) and <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> (§2002:7.2.12)
 /// directives: the operand parse (<see cref="FlagDirectiveLine"/>), the per-option fold (<see cref="FlagState"/>), and one
 /// positive and one negative witness per GR4 sub-rule through <see cref="CompilerDriver"/> at <c>--std 2002</c>, where the
 /// warning mechanism of §2002:7.2.11.3 GR1 / §2002:7.2.12.3 GR1 is required. Each expected verdict is the printed rule's.
@@ -292,9 +292,9 @@ public sealed class Flag85DirectiveTests
     [InlineData("MOVE FUNCTION CHAR(B1) TO FLG.")]                         // an integer ARGUMENT is an arithmetic expression whatever the result
     [InlineData("MOVE FUNCTION SUM(B1 N) TO N.")]                          // the reserved-word forms: arguments through the subscript list
     [InlineData("MOVE FUNCTION RANDOM(B1) TO N.")]
-    [InlineData("IF N = 1 OR B1 DISPLAY \"X\" END-IF.")]                 // the bare object of an abbreviated combined relation is compared (§2002:8.8.4.2.4 SR1; review finding R2-1)
+    [InlineData("IF N = 1 OR B1 DISPLAY \"X\" END-IF.")]                 // the bare object of an abbreviated combined relation is compared (§2002:8.8.4.2.4 SR1)
     [InlineData("IF B1 IS POSITIVE DISPLAY \"X\" END-IF.")]                 // a sign condition compares the operand with zero (§2002:8.8.4.1.6)
-    [InlineData("DISPLAY FUNCTION LENGTH(TB1 OF R1 OF T1 (B1 + 1)).")]      // an expression in the subscript of an argument no operation asks (review finding R1-2)
+    [InlineData("DISPLAY FUNCTION LENGTH(TB1 OF R1 OF T1 (B1 + 1)).")]      // an expression in the subscript of an argument no operation asks
     public void FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic(string operation)
     {
         Assert.Equal(1, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
@@ -312,9 +312,9 @@ public sealed class Flag85DirectiveTests
     [InlineData("IF N = 1 DISPLAY \"X\" END-IF.")]
     [InlineData("DISPLAY FUNCTION LENGTH(B1).")]            // a function argument that is no arithmetic expression (§2023:15.3 kind s)
     [InlineData("DISPLAY FUNCTION ABS(N).")]
-    [InlineData("DISPLAY FUNCTION HIGHEST-ALGEBRAIC(B1).")]   // reads only the PICTURE: no operation on the value (§2002:15.33.3 RV1; kb/Work PB6647)
+    [InlineData("DISPLAY FUNCTION HIGHEST-ALGEBRAIC(B1).")]   // reads only the PICTURE: no operation on the value (§2002:15.33.3 RV1)
     [InlineData("DISPLAY FUNCTION LOWEST-ALGEBRAIC(F1).")]
-    [InlineData("IF B1 IS NUMERIC DISPLAY \"X\" END-IF.")]                  // a class condition compares nothing (review finding R1-1)
+    [InlineData("IF B1 IS NUMERIC DISPLAY \"X\" END-IF.")]                  // a class condition compares nothing
     [InlineData("DISPLAY TB1 OF R1 OF T1 (B1).")]            // a sole subscript operand selects an occurrence: no arithmetic
     [InlineData("ADD 1 TO TB1 OF R1 OF T1 (B1).")]
     [InlineData("PERFORM VARYING N FROM B1 BY 1 UNTIL N > 2 CONTINUE END-PERFORM.")]   // FROM assigns: not a comparison of B1
@@ -326,14 +326,14 @@ public sealed class Flag85DirectiveTests
     {
         Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-85 ALL ON", "ADD B1 TO N.", standard: true))));
         Assert.Equal(0, Flags("COBOL7390", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", "ADD B1 TO N.", standard: true))));
-        // The message names the directive only: the format admits no operand word (review finding R1-3).
+        // The message names the directive only: the format admits no operand word.
         Assert.DoesNotContain("FLAG-NATIVE-ARITHMETIC FLAG-NATIVE-ARITHMETIC", string.Join("\n",
             Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", "ADD B1 TO N.", standard: true))));
     }
 
     /// <summary>§2014:7.3.13.3 GR2 enables flagging only "If ARITHMETIC IS STANDARD has been specified or implied": under
     /// STANDARD-DECIMAL (STANDARD-BINARY is declined at bind, COBOL0806) no operation uses native arithmetic (§2014:8.8.1.2), so nothing is flagged at
-    /// --std 2014 (review finding R1-1).</summary>
+    /// --std 2014.</summary>
     [Theory]
     [InlineData("STANDARD-DECIMAL", 0)]
     [InlineData("STANDARD", 1)]

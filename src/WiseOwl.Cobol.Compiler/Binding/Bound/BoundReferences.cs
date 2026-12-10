@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// nested in it is a statement of its own; docs/CONTROL_FLOW_DESIGN.md D20). <see cref="BoundStores"/> is the TOTAL taxonomy of the
 /// STORING positions, one arm per statement leaf; this is the same question over EVERY position, sending ones included, and it
 /// is answered by the one structural fact every bound node shares — it is an immutable record whose fields hold its operands —
-/// read by the GENERATED walk of that state (<see cref="BoundOperandWalk"/>, DESIGN-architecture-review §8.5 (b), kb/Work PB6224),
+/// read by the GENERATED walk of that state (<see cref="BoundOperandWalk"/>, DESIGN-architecture-review §8.5 (b)),
 /// so a new statement leaf, a new operand shape and a new place kind are covered the day they are added, with no arm to forget.
 /// This class is the reference POLICY over that walk only: which value is a reference, which is no reference of its own, and
 /// which nested statement is entered; which values a node holds (its tuples and lists entered element by element) is the

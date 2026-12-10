@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// SDIDI division (<c>CobolDec.Div</c>, ISO §2023:8.8.1.5.3) when the numerator has FAR FEWER digits than the
-/// denominator (kb/Work PB83 — found landing PB69): the pre-scale that gives the quotient its 34–36 significant
-/// digits can exceed 10³⁸ (up to 10⁷³ for a 1-digit numerator over a 38-digit denominator), and it was CAPPED at
-/// 10³⁸ while the result exponent still subtracted the uncapped amount — so `100000 / 123456789012345678901234567890`
-/// answered 0 under STANDARD-DECIMAL (8.1E-25 owed), wrong by 10^(scaleUp − 38). The scale is now applied in two exact
+/// denominator: the pre-scale that gives the quotient its 34–36 significant
+/// digits can exceed 10³⁸ (up to 10⁷³ for a 1-digit numerator over a 38-digit denominator), and capping it at
+/// 10³⁸ while the result exponent subtracts the uncapped amount would make `100000 / 123456789012345678901234567890`
+/// answer 0 under STANDARD-DECIMAL (8.1E-25 owed), wrong by 10^(scaleUp − 38). The scale is applied in two exact
 /// steps (inside the numerator's Int128 headroom, then through the 256-bit product). Expected values are the exact
 /// decimal quotients rounded to 34 significant digits (§2023:8.8.1.5.2 NOTE 2), derived independently.
 /// </summary>
@@ -38,8 +38,8 @@ public sealed class CobolDecDivisionTests
     [Fact]
     public void PowerImageOverExactPower_IsTheirRatio()
     {
-        // The PB69 shape: A³ past the Int128 window (its 34-digit round-to-odd image, kb/Work PB4569) over the exact
-        // 30-digit A² — the quotient is ≈ 999999999999999, not the 999.99 the capped pre-scale produced.
+        // The shape: A³ past the Int128 window (its 34-digit round-to-odd image) over the exact
+        // 30-digit A² — the quotient is ≈ 999999999999999, not the 999.99 the capped pre-scale produces.
         var a3 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 3).Image;
         var a2 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 2).Image;
         var q = CobolDec.Div(a3, a2, CobolRounding.NearestAwayFromZero);
@@ -59,7 +59,7 @@ public sealed class CobolDecDivisionTests
         Assert.Equal("-1E0", $"{r.Sig}E{r.Exp}");                        // §2023:15.77.4 — the sign follows the dividend
     }
 
-    // ── kb/Work PB3954: an EXACT quotient / root is held at ISO/IEC 60559:2020 5.4.1's preferred exponent ───────────────
+    // ── An EXACT quotient / root is held at ISO/IEC 60559:2020 5.4.1's preferred exponent ───────────────
     // ISO §2023:8.8.1.5.3 (division) and §2023:15.84.4 RV2 (SQRT) take their definitions from 60559, whose exact result is the
     // representation NEAREST the preferred exponent (the dividend's less the divisor's; half the operand's rounded down);
     // only an INEXACT result fills the 34 digits. Expected values are derived by hand from the exact decimal results.
@@ -134,9 +134,9 @@ public sealed class CobolDecDivisionTests
     public void ThePastWindowPower_IsTheRoundToOddImage_NeverASentinel()
     {
         // A³ for a 15-digit A is 45 digits, 999999999999997000000000000002999999999999999: the SDIDI carries its 34-digit
-        // round-to-odd image 9999999999999970000000000000029999E11 (the 34th digit is odd already; kb/Work PB4569), and two
-        // different powers compare as their magnitudes — the saturated Int128.MaxValue sentinel that made
-        // `A ** 4 > A ** 3` FALSE and `A ** 3 = A ** 4` TRUE is gone.
+        // round-to-odd image 9999999999999970000000000000029999E11 (the 34th digit is odd already), and two
+        // different powers compare as their magnitudes — no saturated Int128.MaxValue sentinel makes
+        // `A ** 4 > A ** 3` FALSE and `A ** 3 = A ** 4` TRUE.
         var a3 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 3).Image;
         var a4 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 4).Image;
         Assert.True(CobolDec.Compare(a4, a3) > 0);

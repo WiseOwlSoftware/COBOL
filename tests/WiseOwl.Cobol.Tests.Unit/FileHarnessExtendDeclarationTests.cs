@@ -78,8 +78,7 @@ public sealed class FileHarnessExtendDeclarationTests
     }
 
     /// <summary>The shorthand every runtime file test opens with does not route around the guard: a theory that registers
-    /// through <see cref="FileHarness.Register"/>'s default declaration and opens EXTEND with <c>OpenStatic</c> fails too
-    /// (review round 1, R1-2).</summary>
+    /// through <see cref="FileHarness.Register"/>'s default declaration and opens EXTEND with <c>OpenStatic</c> fails too.</summary>
     [Theory]
     [InlineData(FileOrg.Relative)]
     [InlineData(FileOrg.Indexed)]

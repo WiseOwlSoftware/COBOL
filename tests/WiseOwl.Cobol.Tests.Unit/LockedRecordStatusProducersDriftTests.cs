@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE WITNESS FOR ANNEX A.1 ITEM 152'S DETERMINATION, "Provided: one circumstance" (kb/Work PB1536 Q1, owner decision
-/// R43 item 3; re-adjudicated by kb/Work PB3337). Item 152 — "circumstances other than a locked logical record that return
+/// ⛔ THE WITNESS FOR ANNEX A.1 ITEM 152'S DETERMINATION, "Provided: one circumstance" (owner decision
+/// R43 item 3). Item 152 — "circumstances other than a locked logical record that return
 /// a locked record status" — is conditionally required, "conditioned on the existence of such circumstances in an
 /// implementation" (A.1 item 152, <c>cite.py --check A.1 "conditioned on the existence of such circumstances in an
 /// implementation"</c> → OK §2023:A.1 152)), the latitude §2023:9.1.16 grants — "The implementor may specify circumstances
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// 9.1.16</c> → OK). docs/CONFORMANCE.md §7 records the one circumstance: a transaction's HOLDING under an active APPLY
 /// COMMIT clause (of a relative or indexed file, a record it changed, a deleted record's identity, a unique alternate key
 /// value it freed — docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10; of a sequential file, the end of the file, a
-/// record it rewrote or appended, and the whole file once replaced — 2.2.2.3, kb/Work PB3340); otherwise I-O status '51'
+/// record it rewrote or appended, and the whole file once replaced — 2.2.2.3); otherwise I-O status '51'
 /// (§2023:9.1.13.8 GR1, the record operation conflict) is produced ONLY for a record another file connector holds locked.
 ///
 /// <para>The determination is pinned where it lives: the set of places the runtime PRODUCES
@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class LockedRecordStatusProducersDriftTests
 {
     /// <summary>A use of the '51' constant that COMPARES it, or KEYS a lookup by it (<c>[FileStatusCode.RecordLocked] =</c>,
-    /// the condition <c>IoStatus1985.OwnValues</c> reports at COBOL-85, kb/Work PB5882): a consumer, not one that yields it.</summary>
+    /// the condition <c>IoStatus1985.OwnValues</c> reports at COBOL-85): a consumer, not one that yields it.</summary>
     private static readonly Regex Comparison = new(@"(==|!=)\s*FileStatusCode\.RecordLocked|FileStatusCode\.RecordLocked\s*(==|!=)|\[FileStatusCode\.RecordLocked\]\s*=",
         RegexOptions.Compiled);
 

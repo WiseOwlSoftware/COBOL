@@ -176,7 +176,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal ProgramPrototype? ProgramPrototypeNamed(CobolName key) => _programPrototypes.GetValueOrDefault(key);
 
     /// <summary>The prototype a restricted PROGRAM-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR25), resolved in THIS
-    /// element (<c>DataBinder.ResolveRestrictedPrototypes</c>, kb/Work PB2495); null for any other item and for a name this element's
+    /// element (<c>DataBinder.ResolveRestrictedPrototypes</c>); null for any other item and for a name this element's
     /// table does not hold.</summary>
     internal RestrictedPrototype? RestrictedProgramPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.ProgramPointer, RestrictedPrototypeName: { } name } && ProgramPrototypeNamed(NameKeys.Key(name)) is { } program
@@ -186,7 +186,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// <summary>The signature of the program-prototype a restricted program-pointer <paramref name="pointer"/> names in its USAGE TO
     /// phrase, read in THIS element's table (§2023:8.4.6.8), the scope its declaration was screened against. THE ONE reader every
     /// signature comparison of a restricted program-pointer asks (the SET program-pointer pairs, the address-identifier argument, a
-    /// restricted program-pointer's CALL, kb/Work PB609). Null for an unrestricted item and for a name the table does not hold,
+    /// restricted program-pointer's CALL). Null for an unrestricted item and for a name the table does not hold,
     /// which was refused where it was declared; a comparison with such a side has no second fault to report
     /// (<see cref="PrototypeSignatures.Differ"/>).</summary>
     internal CalleeSignature? ProgramSignatureOf(DataItem pointer) =>
@@ -232,7 +232,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// the program written around it and every contained program between it and the outermost one, each a containing program
     /// definition of the source element that writes <paramref name="node"/>, so a program-prototype-name there (§2023:8.4.6.8). The
     /// parse-tree half of <see cref="DeclaresPrototypeName"/>'s containing-definition leg, for a CONTAINER asking about its contained
-    /// programs' statements before they bind (<c>StorageClaimScan</c>, kb/Work PB3227 review R1-1): the container's own table holds
+    /// programs' statements before they bind (<c>StorageClaimScan</c>): the container's own table holds
     /// only itself and the programs containing it.</summary>
     internal static bool NamesContainedProgramHolding(Antlr4.Runtime.Tree.IParseTree node, string word)
     {
@@ -252,8 +252,8 @@ internal sealed class PrototypeNames(ElementEntries entries)
         _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal == ProgramSpecifierRefusal.Literal3;
 
     /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallBinder.ResolvePrototype</c>
-    /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals (kb/Work PB4633,
-    /// PB4708). A word a specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
+    /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals. A word a
+    /// specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
     /// that this sentence names are different refusals, and only the first is REPO-1. The third route reports nothing here
     /// (<see cref="ProgramSpecifierLiteralRefused"/>):
     /// <list type="number">
@@ -364,7 +364,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         : _functionWords.GetValueOrDefault(key);
 
     /// <summary>The function prototype a restricted FUNCTION-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR26), resolved in
-    /// THIS element (<c>DataBinder.ResolveRestrictedPrototypes</c>, kb/Work PB2495); null for any other item and for a name this
+    /// THIS element (<c>DataBinder.ResolveRestrictedPrototypes</c>); null for any other item and for a name this
     /// element's table does not hold.</summary>
     internal RestrictedPrototype? RestrictedFunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.FunctionPointer, RestrictedPrototypeName: { } name }

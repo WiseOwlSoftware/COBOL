@@ -33,12 +33,12 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// and Table 19 pairs a NO OTHER connector with nobody. <c>FileLockPostureDriftTests</c> proves that over the
 /// printed table and over every access a handle may take, which is why no handle is ever rebuilt to admit a
 /// sibling. (While the implementor default of a connector with no sharing specification was <i>undetermined</i> a
-/// widening was owed, because that connector's table row was unknown; kb/Work PB322 determined it and the
+/// widening was owed, because that connector's table row was unknown determined it and the
 /// widening, with the handle rebuild it needed, was deleted.)</para>
 /// <para>⛔ THE IMPLEMENTOR DEFAULT IS NOT DECIDED HERE. §2023:9.1.15: <i>"If no specification is made in either
 /// location, the implementor defines the sharing mode in which the file is opened"</i>. This compiler's
-/// determination is a function of the open mode (<see cref="FileRegistry.ImplementorDefaultSharing"/>, kb/Work
-/// PB322, Annex A.1 items 77 and 131), and it always names one of §2023:9.1.15's three modes, so a clause-less
+/// determination is a function of the open mode (<see cref="FileRegistry.ImplementorDefaultSharing"/>,
+/// Annex A.1 items 77 and 131), and it always names one of §2023:9.1.15's three modes, so a clause-less
 /// connector reaches this class as READ ONLY (INPUT) or NO OTHER (every other mode) and the file lock it
 /// establishes against other run units is the one that mode's rule gives — no separate posture for "undetermined"
 /// exists.</para>
@@ -59,7 +59,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// admits, '61' where the table says <i>Normal open</i>. A share mode cannot say "an INPUT opener that owes its
 /// transaction's writes", so that connector's OPEN is made a second time, only after the first attempt was refused with
 /// its Table 19 column held and another run unit's connector that OWES WRITES beside it (published with its column,
-/// <see cref="RunUnitFileLock.AnotherOwesWrites"/>, kb/Work PB3499), with <see cref="WhenOwedWritesAreAdmitted"/>; the columns
+/// <see cref="RunUnitFileLock.AnotherOwesWrites"/>), with <see cref="WhenOwedWritesAreAdmitted"/>; the columns
 /// (<see cref="RunUnitFileLock"/>, which Windows carries since this change) keep out every request the table refuses.
 /// An INPUT opener that owes no writes, or a program outside the protocol, is no reason for the share mode to yield.</para>
 /// </remarks>
@@ -100,8 +100,8 @@ public static class FileLockPosture
     /// (<c>FileConnector.Open</c> takes this posture on a second attempt, only after the column was held and another run
     /// unit's connector that owes writes — an INPUT opener whose handle stands open for writing, the writer this posture
     /// exists to admit — is there to be admitted: <c>RunUnitFileLock.AnotherOwesWrites</c>; a program outside the protocol
-    /// that holds the file for writing still refuses the request, whether or not a reader that owes none is open beside it,
-    /// kb/Work PB3499). The other two modes have nothing to yield: NO OTHER is exclusive and ALL OTHER already admits
+    /// that holds the file for writing still refuses the request, whether or not a reader that owes none is open beside it).
+    /// The other two modes have nothing to yield: NO OTHER is exclusive and ALL OTHER already admits
     /// a writer.</summary>
     public static FileShare WhenOwedWritesAreAdmitted(FileSharing sharing) => sharing switch
     {
@@ -109,7 +109,7 @@ public static class FileLockPosture
         _ => OfSharingMode(sharing),
     };
 
-    /// <summary>⛔ THE SHARE MODE OF A HANDLE THAT IS NO CONNECTOR'S: the one opened for a dead owner's rollback (kb/Work PB4097;
+    /// <summary>⛔ THE SHARE MODE OF A HANDLE THAT IS NO CONNECTOR'S: the one opened for a dead owner's rollback (
     /// <c>KeyedConnector.SettleDeadOwnersBeside</c>), read/write, for the length of that step. It establishes no §2023:9.1.15 file lock
     /// (no OPEN took it) and must coexist with every connector's handle the table admits beside a reader, so it admits every
     /// reader and writer: <see cref="FileShare.ReadWrite"/>. The handle is refused, as any handle is, by a share mode that excludes
@@ -125,7 +125,7 @@ public static class FileLockPosture
     /// <see cref="FileAccess.ReadWrite"/> where this mapping says <see cref="FileAccess.Write"/>.
     /// <c>FileConnector.HostAccess</c> is where a connector states what it actually takes, and this is its
     /// default: a handle opened for the mode-derived guess would refuse the access it really asks for, which is
-    /// kb/Work PB713's '30' by another route.</para></summary>
+    /// the '30' status by another route.</para></summary>
     public static FileAccess AccessOf(FileOpenMode mode) => mode switch
     {
         FileOpenMode.Input => FileAccess.Read,
@@ -138,11 +138,11 @@ public static class FileLockPosture
     /// other — WRITING to the same physical file? Only <c>SHARING WITH ALL OTHER</c> does (§2023:9.1.15 GR3). The
     /// sequential organization's question about another WRITER, and only that one; four places ask it:
     /// <c>HostFile.OpenConnectorWriteStream</c> (true: the <see cref="SharedAppendStream"/>, which lands each
-    /// release at the physical end as it stands at that moment, §2023:14.9.51.4 GR19, kb/Work PB739; false: the plain
+    /// release at the physical end as it stands at that moment, §2023:14.9.51.4 GR19; false: the plain
     /// append of the only writable handle there is), <c>SequentialConnector.ReleaseRecord</c>'s ordinal (counted
-    /// off the medium rather than minted, kb/Work PB2692), the <c>OPEN EXTEND</c> that seeds the mint only when it
+    /// off the medium rather than minted), the <c>OPEN EXTEND</c> that seeds the mint only when it
     /// is false, and <c>SequentialConnector.EnsureReaderCoherent</c> (a reader re-anchors at every frame when
-    /// another run unit's writer may exist, kb/Work PB2692).
+    /// another run unit's writer may exist).
     /// <para>⛔ IT DOES NOT DECIDE THE RELEASE. <c>SequentialConnector.ReleaseRecord</c>'s
     /// flush asks <see cref="AdmitsAnotherRunUnit"/>: §2023:14.9.51.4 GR12 releases the record to the operating
     /// environment at the WRITE, and §2023:9.1.15 GR2 admits an INPUT connector beside a <c>SHARING WITH READ ONLY</c>
@@ -155,13 +155,13 @@ public static class FileLockPosture
     /// <summary>Would a handle carrying <paramref name="share"/> admit ANY other run unit's connector — reader or
     /// writer — to the same physical file? Every sharing mode but <c>SHARING WITH NO OTHER</c> does (§2023:9.1.15 GR1),
     /// <i>"The sharing with no other mode specifies exclusive access to a physical file"</i>). The predicate an engine
-    /// that writes the file AT EVERY STATEMENT needs (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7, kb/Work
-    /// PB3333): such a writer must serialize against the INPUT reader that §2023:9.1.15 GR2 admits beside a
+    /// that writes the file AT EVERY STATEMENT needs (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7):
+    /// such a writer must serialize against the INPUT reader that §2023:9.1.15 GR2 admits beside a
     /// <c>SHARING WITH READ ONLY</c> writer, or the reader meets a half-written path. Two places ask it:
     /// <c>KeyedConnector.TakeFileLock</c> (the keyed store engine's coherence, its statements under the store mutex)
     /// and <c>SequentialConnector.ReleaseRecord</c>'s flush (§2023:14.9.51.4 GR12: that same INPUT reader must find in
-    /// the physical file every record a WRITE answered '00' for, kb/Work PB1587). It does NOT replace
+    /// the physical file every record a WRITE answered '00' for). It does NOT replace
     /// <see cref="AdmitsAnotherWriter"/>, which the sequential organization still asks for what another WRITER may
-    /// do — its append stream, its ordinal and its reader's re-anchoring (finding R2-7).</summary>
+    /// do — its append stream, its ordinal and its reader's re-anchoring.</summary>
     public static bool AdmitsAnotherRunUnit(FileShare share) => share != FileShare.None;
 }

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// MOVE executes when the line is printed), after LINE-COUNTER is set to the line's number (§2023:13.18.35.4 GR6).
 /// An owned collaborator of <see cref="CobolReport"/>: it places lines through <see cref="PageAdvance"/>, adds and
 /// resets through <see cref="SumCounters"/> and reads the control values a page group sees from
-/// <see cref="ReportControlBreaks"/> (kb/Work PB2316; DESIGN-architecture-review §8.3).
+/// <see cref="ReportControlBreaks"/> (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance page, SumCounters sums,
     ReportControlBreaks controls, int lastControlHeading, int lastDetail)
@@ -56,7 +56,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     private readonly List<ReportGroup> _groups = [];
 
     /// <summary>Slot <paramref name="slot"/> of group <paramref name="group"/>'s current presence snapshot — what a
-    /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2; kb/Work PB1272). The compose
+    /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2). The compose
     /// runs only inside that group's presentation, after <see cref="BeginPresentation"/> took the snapshot.</summary>
     internal bool IsPresent(int group, int slot) => _groups[group].IsPresent(slot);
 
@@ -170,9 +170,9 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// takes effect exactly when the named group is the one about to be produced — i.e. while
     /// <see cref="RunBeforeReporting"/> runs ITS declarative. Reached any other way — a PERFORM of the declarative
     /// section from the main program or from another group's declarative, which §2023:14.9.49.3 SR4 makes legal — no
-    /// instance of the named group is current, and the statement has no effect. It used to set a per-report
-    /// one-shot flag that the NEXT presentation of ANY group consumed, so a SUPPRESS performed from outside the
-    /// hook suppressed a different group, or a later instance of its own.</para>
+    /// instance of the named group is current, and the statement has no effect. It does not set a per-report
+    /// one-shot flag that the NEXT presentation of ANY group would consume: a SUPPRESS performed from outside the
+    /// hook would then suppress a different group, or a later instance of its own.</para>
     /// SUPPRESS inhibits only printing, page advance, NEXT GROUP and LINE-COUNTER changes (GR3 a–d); it does NOT
     /// inhibit sum-counter accumulation (§2023:13.18.54.4 GR7) or the end-of-group sum reset (GR2).</summary>
     internal void SuppressPrinting(int groupIndex)
@@ -230,7 +230,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         long? firstTarget = null;
         bool advanced = false;   // a page advance was processed for THIS group (its §2023:14.9.16.4 GR6c evaluated the CODE)
         // From 2002 the save location forces the page advance whatever the page-fit test would say
-        // (DialectBehavior.SavedNextGroupForcesPageAdvance, kb/Work PB5823). §1985:XIII.3.10.8 GR3 consults the saved
+        // (DialectBehavior.SavedNextGroupForcesPageAdvance). §1985:XIII.3.10.8 GR3 consults the saved
         // integer only AFTER a page advance: while a body group has been presented on the current page (the one whose
         // NEXT GROUP filled the save) the ordinary fit test 3a/3b/3c decides, and only a group that does not fit takes
         // the advance and meets the saved integer. An OR PAGE reprint is not a fit-tested group and keeps the save arm.
@@ -295,7 +295,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// LINE-COUNTER was set to the FOOTING integer, "causing a page advance to take place just before any other
     /// non-dummy body group is printed for the report" — the advance is the GR's stated effect, so it is taken
     /// here unconditionally rather than re-derived from a page-fit test — from 2002. At <c>--std 85</c> this method is reached only after
-    /// a page-fit test failed (§1985:XIII.3.10.8 GR3: the saved integer is read after the page advance; kb/Work PB5823,
+    /// a page-fit test failed (§1985:XIII.3.10.8 GR3: the saved integer is read after the page advance;
     /// <see cref="DialectBehavior.SavedNextGroupForcesPageAdvance"/>), and the advance it takes IS that test's. Then:
     /// <list type="number">
     /// <item>a first LINE clause that is absolute: "the save location is moved to LINE-COUNTER and the page fit
@@ -439,9 +439,9 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <item>a group whose declarative executed SUPPRESS (§2023:14.9.45.4 GR3a to GR3d): only the PRINTING half is
     /// inhibited — no page fit, no lines, no LINE-COUNTER movement, no NEXT GROUP — and the reset still runs.</item>
     /// </list>
-    /// It used to return before the reset in the first case (and the page heading, page footing and report
-    /// heading/footing paths never reset at all), so a control footing whose every line was absent left its
-    /// ended group's total standing, and a page footing's page total never restarted.
+    /// The reset runs in the first case too: a return before it would leave a control footing whose every line is
+    /// absent with its
+    /// ended group's total standing, and a page footing's page total would never restart.
     /// <para><paramref name="print"/> false is the third case: the sole detail of a GENERATE report-name (summary
     /// reporting, <see cref="CobolReport.GenerateSummary"/>) is PROCESSED but never printed (§2023:14.9.16.4 GR2; §1985:XIII.3.20.4
     /// GR11 b) runs its USE procedure, GR11 d) stops there), so it takes this prologue and its end, never the
@@ -517,7 +517,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
 
     /// <summary>⛔ ISO §2023:13.18.57.4 GR6c — "The OR PAGE phrase causes the associated control heading to be printed
     /// in addition after each page advance, following any page heading, provided that the page advance did not
-    /// take place just before the printing of a control footing at a lower control level." (kb/Work PB1298.)
+    /// take place just before the printing of a control footing at a lower control level."
     /// The headings are presented major → minor, like every run of control headings (GR6 c) 1.), each as the FIRST
     /// body group of the new page: no page-fit test (nothing fits better than the top of a page), no NEXT GROUP
     /// and no SUM reset (the heading is not being printed for the first time).
@@ -529,8 +529,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// and its referent is the HEADING's level: "not before a control footing at a lower control level" read with
     /// the footing as the referent would skip the headings of the groups the break leaves OPEN, which §2023:13.18.57.4
     /// GR7 d) 4. contradicts by giving such a footing an upper limit after "the lowest-level control heading with
-    /// an OR PAGE phrase at the same level as the control footing, or higher" (docs/CONFORMANCE.md A.4.11, kb/Work
-    /// PB1927).</item>
+    /// an OR PAGE phrase at the same level as the control footing, or higher" (docs/CONFORMANCE.md A.4.11).</item>
     /// <item>causing a detail (or any other body group): every OR PAGE heading.</item>
     /// </list></summary>
     private void PresentOrPageHeadings(ReportGroup causing)
@@ -616,8 +615,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// (GR5a); the bare <c>ON NEXT PAGE</c> form, which writes no integer, starts at the upper limit of a report
     /// footing on a page by itself, the HEADING integer (§2023:13.18.57.4 GR7f — ⚠ a determination,
     /// docs/CONFORMANCE.md).</para>
-    /// <para>⛔ THE ADVANCE IS THE 2002 AND LATER RULE (<see cref="DialectBehavior.ReportFootingNextPageAlwaysAdvances"/>, kb/Work
-    /// PB6778). §1985:XIII.3.10.10 GR3c presents the footing "on a page on which no other report group has been presented": at
+    /// <para>⛔ THE ADVANCE IS THE 2002 AND LATER RULE (<see cref="DialectBehavior.ReportFootingNextPageAlwaysAdvances"/>).
+    /// §1985:XIII.3.10.10 GR3c presents the footing "on a page on which no other report group has been presented": at
     /// <c>--std 85</c> the page feed is taken only when some report group (a report heading, page heading, body group or the
     /// page footing TERMINATE has just presented) is on the current page; a page that holds none IS such a page, and the
     /// footing is presented on it with PAGE-COUNTER unchanged. Its placement is the same either way.</para></summary>
@@ -637,7 +636,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     }
 
     /// <summary>The line number of a report group's FIRST (present) line: the one §2023:13.18.35.4 GR5 rule
-    /// (<see cref="ReportLinePlacement.FirstLine"/>, which the binder's compile-time screens ask too, kb/Work PB1003),
+    /// (<see cref="ReportLinePlacement.FirstLine"/>, which the binder's compile-time screens ask too),
     /// asked with the final LINE-COUNTER of the group GR5 places this one after when that group is on the page: the
     /// report heading before a page heading (GR5b2), the page footing before a report footing (GR5b5), an earlier body
     /// group before a body group (GR5b3), and every earlier group of a report not divided into pages (GR5c). All four
@@ -660,15 +659,15 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// composed (§2023:13.18.53.4 GR3 — the implicit MOVEs execute when the line is printed) and placed at the line's
     /// vertical position. The single method ordering makes the GR6-before-compose sequence impossible to reorder
     /// per group.
-    /// <para>⛔ A LINE ON OR ABOVE ONE ALREADY PRINTED (kb/Work PB1247 / PB1130). §2023:13.18.35.4 GR3's one legal
+    /// <para>⛔ A LINE ON OR ABOVE ONE ALREADY PRINTED. §2023:13.18.35.4 GR3's one legal
     /// case — a relative line with integer-2 zero — OVERWRITES the preceding line's characters: it is merged into
     /// the held-back image, so the page carries one line and LINE-COUNTER still names it (GR1 / §2023:8.4.3.15.4 GR4).
     /// Every other such line violates GR3: EC-REPORT-LINE-OVERLAP is set to exist, and when it is RAISED (checking
     /// enabled) §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume "at the next report item, line, or report group" — this line
     /// is abandoned. With checking off GR3's "the results are undefined" stands: a line on the device's own line
     /// overprints, one above it prints on the next physical line, and the device (<see cref="PageAdvance.Print"/>) records the line it
-    /// really occupies. The engine used to force a one-line advance for BOTH cases and record the TARGET as the
-    /// physical line, so a LINE PLUS 0 printed one line low and every later line of the page drifted with it.</para>
+    /// really occupies. The engine does not force a one-line advance for BOTH cases and record the TARGET as the
+    /// physical line: a LINE PLUS 0 would print one line low and every later line of the page would drift with it.</para>
     /// <para>⛔ A LINE PAST THE PAGE LIMIT. §2023:13.18.35.4 GR2: "A report group shall never be split
     /// between two pages. If this rule is violated the EC-REPORT-PAGE-LIMIT exception condition is set to exist and
     /// the results are undefined." A line of a paged report placed below the page's last line is exactly that

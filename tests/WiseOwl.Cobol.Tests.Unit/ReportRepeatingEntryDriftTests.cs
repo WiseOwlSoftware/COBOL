@@ -147,8 +147,7 @@ public sealed class ReportRepeatingEntryDriftTests
             Assert.Contains($"ReportLineKind.{kind}", runtime, StringComparison.Ordinal);
         }
         // The engine reads a Step line's anchor, and it is the ONE subsequent-line rule all four group
-        // presentations share (it was four copies of `LineCounter + l.Value` before PB565's vertical axis). Since
-        // kb/Work PB1272 the four presentations share ONE line loop too, `PresentLines`, so the rule has exactly
+        // presentations share (not four copies of `LineCounter + l.Value`). The four presentations share ONE line loop too, `PresentLines`, so the rule has exactly
         // one call site and every presentation reaches it through that loop — never a loop of its own.
         Assert.Contains("private long SubsequentTarget(ReportGroupLine l)", presentationText, StringComparison.Ordinal);
         Assert.Single(Regex.Matches(runtime, @"SubsequentTarget\(l\)"));

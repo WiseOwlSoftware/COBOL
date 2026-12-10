@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime.Collation.Locale;
 
 /// <summary>
-/// The HOST's locale selection (kb/Work PB101 section D, PB105, PB2763): select a locale by any spelling a COBOL
+/// The HOST's locale selection: select a locale by any spelling a COBOL
 /// LOCALE clause accepts, see what its collation is, and list the locales this system knows by name. It adds no
 /// second rule and no second store:
 /// <list type="bullet">

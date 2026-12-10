@@ -6,15 +6,15 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
-/// ⛔ THE ONE LIST OF THE BOOLEAN-OPERATOR TOKENS (ISO §2023:8.8.2 rules 5–8; kb/Work PB1412), asked by every reader that
+/// ⛔ THE ONE LIST OF THE BOOLEAN-OPERATOR TOKENS (ISO §2023:8.8.2 rules 5–8), asked by every reader that
 /// must tell a genuine boolean expression from an operand the grammar merely routed through the
 /// <c>booleanExpression</c> rule: the parser's look-ahead predicates (<c>boolExprAhead</c>, <c>boolArgAhead</c>), the
 /// condition binder's relation / simple-condition discriminator, and the introduction gate's two edition lists.
-/// <para>The list used to be written four times. The binder's copy named the four 2002 tokens and omitted the four
-/// COBOL-2023 shift tokens that the parser's predicates had learned when shifts landed, so a shift-ONLY boolean
-/// expression — <c>IF A B-SHIFT-L 1 = B"1000"</c>, <c>IF F B-SHIFT-L 1</c>, <c>EVALUATE A B-SHIFT-L 1</c> — parsed as
-/// a boolean expression and was then taken for a bare operand at bind and refused. Two arms of one dispatch, one
-/// updated when shifts landed. <c>BooleanOperatorTokenDriftTests</c> reads the lexer's token vocabulary, so the next
+/// <para>The list is written once. A binder copy that named the four 2002 tokens and omitted the four
+/// COBOL-2023 shift tokens that the parser's predicates know would let a shift-ONLY boolean
+/// expression — <c>IF A B-SHIFT-L 1 = B"1000"</c>, <c>IF F B-SHIFT-L 1</c>, <c>EVALUATE A B-SHIFT-L 1</c> — parse as
+/// a boolean expression and then be taken for a bare operand at bind and refused: two arms of one dispatch, one
+/// updated and one not. <c>BooleanOperatorTokenDriftTests</c> reads the lexer's token vocabulary, so the next
 /// <c>B-…</c> operator word fails a test until it is classified here.</para>
 /// <para>Three tiers, because the three readers ask three different questions of the same tokens: an INFIX
 /// operator needs a completed left operand to be an operator at all (below 2002 B-AND, B-OR and B-XOR are legal

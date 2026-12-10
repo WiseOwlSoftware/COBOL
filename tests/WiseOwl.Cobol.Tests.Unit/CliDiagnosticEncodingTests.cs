@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHAT THE <c>cobol</c> CLI PUTS ON THE WIRE, IN BYTES — kb/Work PB899.
+/// ⛔ WHAT THE <c>cobol</c> CLI PUTS ON THE WIRE, IN BYTES.
 /// </summary>
 /// <remarks>
 /// <para>

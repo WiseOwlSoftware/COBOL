@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// A listing format's bytes as text, for a test that reads what the compiler would write (DESIGN-listing.md section 10). The product
-/// streams each format to its file or to standard output (<see cref="ListingOutput.Write"/>, kb/Work PB5941) and holds no format as a
+/// streams each format to its file or to standard output (<see cref="ListingOutput.Write"/>) and holds no format as a
 /// string, so a test takes the same bytes through the same one call and decodes them as the listing's own encoding,
 /// <see cref="ListingOutput.Utf8"/>.
 /// </summary>

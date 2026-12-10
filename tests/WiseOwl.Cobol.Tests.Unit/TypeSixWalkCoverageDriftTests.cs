@@ -8,8 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY WALK THE TYPE 6 SCREEN PROVES INTEGER-NESS WITH NAMES EVERY CONCRETE <see cref="BoundExpr"/> KIND (kb/Work PB5886 review
-/// R4-1).
+/// ⛔ EVERY WALK THE TYPE 6 SCREEN PROVES INTEGER-NESS WITH NAMES EVERY CONCRETE <see cref="BoundExpr"/> KIND.
 /// </summary>
 /// <remarks>
 /// <para>§2023:15.3 AR6 (cite.py --check): "An arithmetic expression that will always result in an integer value or an integer data item
@@ -21,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class TypeSixWalkCoverageDriftTests
 {
     /// <summary>The proof walks of the type 6 classifier, by the text that opens each one's declaration in the two files of
-    /// <c>IntrinsicArgumentRules</c> (kb/Work PB5891: the polynomial builder and the term comparer joined the walks; kb/Work PB5889: the refutation's).</summary>
+    /// <c>IntrinsicArgumentRules</c>.</summary>
     private static readonly string[] Walks =
     [
         "private static Polynomial? Build(",

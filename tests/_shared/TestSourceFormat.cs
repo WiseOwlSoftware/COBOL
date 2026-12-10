@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE REFERENCE FORMAT A TEST'S OWN PROGRAM TEXT IS READ IN (kb/Work PB1757, R57, PB6033). No test harness lets the
+/// ⛔ THE REFERENCE FORMAT A TEST'S OWN PROGRAM TEXT IS READ IN (kb/Work PB6033). No test harness lets the
 /// detector (<see cref="InitialReferenceFormat.Auto"/>) choose: a heuristic can misread conforming text (the sequence area may
 /// hold any character, §2023:6.3.2, and text past margin R is legal), so a test that relied on it did not know which reference
 /// format it exercised; R57 measured the old corpus and found 2,905 of 3,576 goldens read as free form that way. Each source a
@@ -31,7 +31,7 @@ public static class TestSourceFormat
 
     /// <summary>The reference format a conformance-suite case's text STATES in its header (<c>*&gt; source-format: fixed</c>),
     /// the one <c>ConformanceSuiteRunner</c> compiles it in: a C# test that compiles a case's text compiles it in that format,
-    /// never as <see cref="Inline"/> text (kb/Work PB6037: a fixed-form case read free form at <c>--std 85</c> is no 1985
+    /// never as <see cref="Inline"/> text (a fixed-form case read free form at <c>--std 85</c> is no 1985
     /// witness, kb/Work PB5754). A case whose header states no format is refused: the generator requires the line.</summary>
     public static InitialReferenceFormat OfSuiteCase(string text)
     {

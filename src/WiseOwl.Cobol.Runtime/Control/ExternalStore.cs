@@ -20,7 +20,7 @@ public static class ExternalStore
 
     /// <summary>Register one external description at an activation entry and run the §2023:14.8.4 conformance check.
     /// The gate realizes §2023:14.8.4.1's both-elements rule: the ACTIVATING element's mask (latched by the activation
-    /// boundary into the running activation's <see cref="Exceptions.ActivationContext.ActivatorExternalMask"/>, kb/Work PB6294)
+    /// boundary into the running activation's <see cref="Exceptions.ActivationContext.ActivatorExternalMask"/>)
     /// ANDed with <paramref name="selfMask"/>, the activated element's own before-Environment-division TURN mask — each
     /// EC-EXTERNAL condition pairs independently, bitwise.</summary>
     [GeneratedCodeCallable]
@@ -31,7 +31,7 @@ public static class ExternalStore
             (Exceptions.ExternalChecks)(unit.Modules.Running.ActivatorExternalMask & selfMask));
     }
 
-    /// <summary>⛔ THE METHOD ACTIVATION BOUNDARY's external-item check (ISO §2023:14.9.23.4 GR7d; kb/Work PB1138) — the INVOKE
+    /// <summary>⛔ THE METHOD ACTIVATION BOUNDARY's external-item check (ISO §2023:14.9.23.4 GR7d) — the INVOKE
     /// twin of <c>ProgramTable.CallProgram</c>'s GR3e step, run by a generated method's prologue BEFORE control is
     /// transferred to it (GR7 e). A method has no external items of its own (§2023:13.4.3 SR1 keeps a FILE SECTION out of a
     /// method, and a method WORKING-STORAGE EXTERNAL item is refused), so <paramref name="describe"/> registers the

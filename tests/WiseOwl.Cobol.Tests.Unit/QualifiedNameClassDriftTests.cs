@@ -10,8 +10,8 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB919 — ISO §2023:8.4.2.2.3 SR1's uniqueness obligation covers EVERY user-defined name, and it was
-/// enforced per name class with one class (index-names) never done. <see cref="QualifiedNameClasses"/> names the
+/// <summary>ISO §2023:8.4.2.2.3 SR1's uniqueness obligation covers EVERY user-defined name, and it is
+/// enforced per name class with no class (index-names included) left undone. <see cref="QualifiedNameClasses"/> names the
 /// resolution of each §2023:8.4.2.2.2 qualified-name format; these tests hold it to the standard's own format list, in
 /// both directions, and hold each named member to existence — so a name class added later cannot arrive unrouted.
 /// </summary>
@@ -60,10 +60,10 @@ public sealed class QualifiedNameClassDriftTests
             + string.Join("; ", dead));
     }
 
-    /// <summary>kb/Work PB6302 — every resolution a row names as a verdict site exists and hands its candidate set to the ONE
-    /// §2023:8.4.2.2.3 SR1 verdict (<c>DataBinder.UniqueOrReportAmbiguous</c>): the report-group funnel and the sum-counter
-    /// resolutions each counted their candidates and worded the ambiguity themselves, an error at every option setting and a
-    /// citation of their own. The member's body is read from the compiler source (its declaration to its closing brace at member
+    /// <summary>Every resolution a row names as a verdict site exists and hands its candidate set to the ONE
+    /// §2023:8.4.2.2.3 SR1 verdict (<c>DataBinder.UniqueOrReportAmbiguous</c>): a report-group funnel or sum-counter
+    /// resolution that counted its candidates and worded the ambiguity itself would be an error at every option setting
+    /// with a citation of its own. The member's body is read from the compiler source (its declaration to its closing brace at member
     /// indentation), so a site that goes back to counting for itself fails here.</summary>
     [Fact]
     public void EveryVerdictSite_CallsTheOneVerdict()
@@ -113,8 +113,7 @@ public sealed class QualifiedNameClassDriftTests
     [Fact]
     public void IndexNameResolution_ReturnsTheCountedCandidateSet()
     {
-        // The one store's since listing step 6b (kb/Work PB5932), its index-name table's since the decomposition's step 11 (kb/Work
-        // PB6483): Identify answers the set it returns.
+        // The one store holds the index-name table too: Identify answers the set it returns.
         var m = typeof(IndexNames).GetMethod("IndexCandidates", BindingFlags.NonPublic | BindingFlags.Instance);
         Assert.NotNull(m);
         Assert.Equal(typeof(NameCandidates<IndexDeclaration>?), m!.ReturnType);

@@ -36,7 +36,7 @@ public sealed class ActivationContextTests
         s.Pop();
         Assert.Equal(main, s.Running);
         s.Pop();
-        Assert.Equal(default(ActivationContext) with { IsCobol85 = true }, s.Running);   // the run unit's edition stays (PB6712)
+        Assert.Equal(default(ActivationContext) with { IsCobol85 = true }, s.Running);   // the run unit's edition stays
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class ActivationContextTests
         Assert.True(e.IsCobol85);
     }
 
-    /// <summary>kb/Work PB6712: the run unit's epilogue (the implicit CLOSE of every open file, §1985:VI.6.24.4 GR2) runs after
+    /// <summary>The run unit's epilogue (the implicit CLOSE of every open file, §1985:VI.6.24.4 GR2) runs after
     /// the main frame is popped, outside every activation, so the context there answers by the run unit's edition, its main
     /// program's: a COBOL-85 run unit cites its own rules to the end, and one whose main is of a later edition does not.</summary>
     [Theory]

@@ -11,14 +11,12 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// EQUATE/SUBSTITUTE, keyword→IDENTIFIER for UNDEFINE/SUBSTITUTE) and for the compiler's SR3/SR4 category
 /// validation. Intrinsic function names are NOT here — they are IDENTIFIERs (see <c>IntrinsicCatalog</c>), a
 /// separate category.
-/// <para><b>⛔ THE INVARIANT THIS CLASS USED TO ASSERT IS FALSE, AND THE FALSE ONE COST A SILENT BUG.</b> It
-/// read "Every reserved word and context-sensitive word is a literal lexer token", and the whole map was built
-/// from <see cref="Antlr4.Runtime.IVocabulary.GetLiteralName"/> alone. Measured against ISO §2023:8.9 ∪ §2023:8.10 (552
-/// words), that walk reached 447: <b>17 words are lexed as a keyword token yet have no literal NAME</b>, because
+/// <para><b>⛔ NOT EVERY RESERVED WORD IS A LITERAL LEXER TOKEN, AND ASSUMING SO LOSES WORDS SILENTLY.</b> A map built
+/// from <see cref="Antlr4.Runtime.IVocabulary.GetLiteralName"/> alone misses words: measured against ISO §2023:8.9 ∪ §2023:8.10 (552
+/// words), that walk reaches 447: <b>17 words are lexed as a keyword token yet have no literal NAME</b>, because
 /// ANTLR publishes a literal name only for a token defined by exactly ONE literal — a multi-spelling rule
-/// (<c>PIC : 'PICTURE' | 'PIC'</c>; until kb/Work PB510 also <c>ZERO : 'ZERO' | 'ZEROS' | 'ZEROES'</c> and the
-/// figurative plurals, now one token per word) or a word several lexer MODES spell (<c>IS</c>/<c>IN</c>/<c>OF</c>/
-/// <c>ALL</c>) publishes none, so <c>&gt;&gt;COBOL-WORDS UNDEFINE "ZERO"</c> was silently inert. A further <b>88 words are no lexer token at all</b> (ANYCASE, LOCALE, HEX, NAT, ANUM, BYTE,
+/// (<c>PIC : 'PICTURE' | 'PIC'</c>) or a word several lexer MODES spell (<c>IS</c>/<c>IN</c>/<c>OF</c>/
+/// <c>ALL</c>) publishes none, so <c>&gt;&gt;COBOL-WORDS UNDEFINE "ZERO"</c> would be silently inert. A further <b>88 words are no lexer token at all</b> (ANYCASE, LOCALE, HEX, NAT, ANUM, BYTE,
 /// CURRENT, ACTIVATING, NESTED, STACK, TOP-LEVEL, the LC_ categories, UCS-4/UTF-8/UTF-16, …): those are
 /// unreachable BY CONSTRUCTION here — no token type exists to retype — and are reached instead at the by-name
 /// classification points through <see cref="WiseOwl.Cobol.Editions.CobolWordsMap.Resolve"/>. The two mechanisms

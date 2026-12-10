@@ -1,19 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
-using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// Emits the sequential WRITE (ISO §2023:14.9.51), with its ADVANCING and LINAGE positioning, and REWRITE (§2023:14.9.35).
@@ -133,9 +128,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// <para>⛔ A VARIABLE-LENGTH record-name-1 in a FIXED-length file (D-FRA (vi), <see cref="FileModel.FixedFormRecords"/>)
     /// is the size it occupies in the fixed form — every member at its maximum, <see cref="RecordLayout.MaxRecordSize"/>
     /// (the sum §2023:13.18.43.4 GR8b states) — never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's FIXED run:
-    /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para></summary>
-    private static string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
-        dependingArg ?? (rw.File.RecordSizeVaries ? "-1"
+    /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para>
+    /// <para>⛔ BEFORE 2002 A FIXED-LENGTH FILE'S RECORD IS integer-1 POSITIONS WHATEVER ITS DESCRIPTION (kb/Work PB6966,
+    /// <see cref="DialectBehavior.FixedFileRewriteCountsFileRecordSize"/>, determination D-FIXED-REWRITE-SIZE): §1985:II.2.1.4.1
+    /// lets the file process only its one record size, so §1985:VII.4.5.4 GR10's equality holds for a shorter description and the
+    /// length is the runtime's −1, the file's fixed record width, which pads the image as WRITE does; from 2002 a record is its
+    /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para></summary>
+    private string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
+        dependingArg ?? (rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? "-1"
             : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
                 : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString());
 

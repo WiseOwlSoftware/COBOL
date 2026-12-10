@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (<c>FILE_ID_INFO</c>, which ReFS needs: its file ids do not fit the 64-bit index). Two handles reach one physical file exactly
 /// when their identities are equal. A path names a file only at the instant it is asked: a file removed or renamed away and
 /// another made at the same path is another physical file under the same path, which <see cref="HostFile.PhysicalFileComparer"/>
-/// (the path's identity, kb/Work PB2748) cannot see. Asked through <see cref="HostFile.IdentityOf"/> and
+/// (the path's identity) cannot see. Asked through <see cref="HostFile.IdentityOf"/> and
 /// <see cref="HostFile.IdentityAt"/>, never directly.
 /// <para>The number of a file that is gone may be given to a new one, so two identities taken at different times name one file
 /// only while a handle keeps the first one alive — which a kept handle, or the descriptor of the column lock kept with it, does

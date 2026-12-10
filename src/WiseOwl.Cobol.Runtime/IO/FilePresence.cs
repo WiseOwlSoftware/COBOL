@@ -12,8 +12,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// dependent"</i>. A BOOLEAN probe cannot express the difference, so it has to invent one of the two answers,
 /// and <c>File.Exists</c> invents the wrong one: it swallows every access error and returns false. A present
 /// file the process may not observe is then reported to the COBOL program as ABSENT — '35' where the standard
-/// requires '37', and for an OPTIONAL file a <i>successful</i> open over an invented empty file (kb/Work PB323;
-/// the DELETE FILE twin of the same defect was kb/Work PB140).</para></summary>
+/// requires '37', and for an OPTIONAL file a <i>successful</i> open over an invented empty file. DELETE FILE asks the same probe.</para></summary>
 public enum FilePresence
 {
     /// <summary>The physical file is not present — §2023:9.1.13.6 GR5's '35' for a non-optional INPUT/I-O/EXTEND,

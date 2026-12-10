@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Listing;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE ONE LAYOUT OF A METHOD'S EXCEPTION-HANDLING STRUCTURE (DESIGN-listing.md section 6.9, kb/Work PB5951): the clauses the reader
+/// ⛔ THE ONE LAYOUT OF A METHOD'S EXCEPTION-HANDLING STRUCTURE (DESIGN-listing.md section 6.9): the clauses the reader
 /// read from the body become the lines ILDASM prints among the instructions (ECMA-335 II.19), each at its IL offset with its nesting
 /// depth, and each stretch of the object-code map takes the lines it prints. No renderer orders, nests or places a region.
 /// </summary>
@@ -80,7 +80,7 @@ internal static class ExceptionRegionLayout
     /// prints in the stretch whose code it bounds: an OPENING line at offset X in the stretch holding X (<c>Start &lt;= X &lt; End</c>),
     /// before the instruction at X; a CLOSING line at X in the stretch holding the block's last instruction (<c>Start &lt; X &lt;= End</c>),
     /// after it. So a block that lies inside one stretch opens and closes in it, and a block ending where the next statement's code begins
-    /// closes under the statement whose code it ends, never at the top of the next one (kb/Work PB5951 review round 1). A line no stretch
+    /// closes under the statement whose code it ends, never at the top of the next one. A line no stretch
     /// owns that way (its code is before the method's first visible sequence point, or in a stretch the map does not place) prints in the
     /// next stretch, before its first instruction, or after the last stretch's last instruction when none follows. So every line prints
     /// once, in each stretch in the order <see cref="Marks"/> gave, and each stretch begins at the depth the lines of the stretches before

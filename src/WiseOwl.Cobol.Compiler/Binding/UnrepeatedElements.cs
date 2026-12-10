@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// elements be written in ANY ORDER — §2023:13.14.3 SR2 for the report description entry's clauses, §2023:13.18.39.3 SR4
 /// for the PAGE clause's phrases — is an order licence, not a repetition licence. A parser rule can say
 /// "any order" with one <c>*</c> and "each once" only by enumerating every ordering, so the grammar writes the
-/// <c>*</c> and the "each once" half is read HERE (kb/Work PB483's sibling sweep: <c>PAGE LIMIT 30 LINES
-/// HEADING 1 HEADING 2</c> kept the second value silently, and two CONTROL clauses silently concatenated into one
+/// <c>*</c> and the "each once" half is read HERE (<c>PAGE LIMIT 30 LINES
+/// HEADING 1 HEADING 2</c> would keep the second value silently, and two CONTROL clauses would silently concatenate into one
 /// hierarchy).</para>
 ///
 /// <para>Callers count the occurrences of each element in written order and hand the count here, so the message
@@ -30,7 +30,7 @@ internal static class UnrepeatedElements
     /// <param name="where">The construct as the user wrote it ("RD 'R-1'").</param>
     /// <param name="element">The element as the figure names it ("the CONTROL clause").</param>
     /// <param name="format">The general format as the message names it ("ISO §2023:13.14.2"; "ANSI X3.23-1985" for a
-    /// COBOL-85 figure the 2023 text does not carry, kb/Work PB2532).</param>
+    /// COBOL-85 figure the 2023 text does not carry).</param>
     /// <param name="orderFree">Whether a rule of the format lets its elements be written in any order (§2023:13.14.3 SR2);
     /// false where the figure's printed sequence binds (§2023:5.2.1 — the OPTIONS paragraph, the CONFIGURATION SECTION),
     /// so the message never grants an order licence the format does not.</param>

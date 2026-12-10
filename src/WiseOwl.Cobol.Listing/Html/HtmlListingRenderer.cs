@@ -540,7 +540,7 @@ public static class HtmlListingRenderer
                 page.Write("<div class=\"code\"><p>");
                 LineLink(range.Line);
                 page.Write(' ');
-                // ONE COPY OF THE INSTRUCTIONS (DESIGN-listing.md section 7.2; kb/Work PB5941): a stretch whose statement's line the page
+                // ONE COPY OF THE INSTRUCTIONS (DESIGN-listing.md section 7.2): a stretch whose statement's line the page
                 // holds shows its instructions under that line, and this entry links to them; one whose line it does not hold shows them here.
                 bool underItsLine = text.TryGetValue(range.Line, out string? source);
                 if (underItsLine) Link(page, "#" + RangeId(index), StretchHeading(range, _methods));
@@ -900,7 +900,7 @@ public static class HtmlListingRenderer
     private static readonly HashSet<int> s_noColumns = [];
 
 
-    /// <summary>A number as the page prints it, written without a string of its own (kb/Work PB5941: a number per line and per
+    /// <summary>A number as the page prints it, written without a string of its own (a number per line and per
     /// instruction).</summary>
     private static void Number(TextWriter page, int value) => Formatted(page, value);
 

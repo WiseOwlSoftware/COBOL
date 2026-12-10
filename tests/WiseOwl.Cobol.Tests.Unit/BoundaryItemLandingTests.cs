@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// into "a data item with the same description and the same number of bytes as the formal parameter", the landing the
 /// activating element performs itself when it knows the formal (<see cref="CobolArgAdapt.LandForFormal{T}"/>). The golden
 /// <c>2002/pb2549_runtime_located_call_landing</c> witnesses the lane end to end; this pins the item's own contract.
-/// <para>A non-numeric elementary formal registers its record builder instead (<see cref="MoveLanding"/>, kb/Work PB2587):
+/// <para>A non-numeric elementary formal registers its record builder instead (<see cref="MoveLanding"/>):
 /// GR9's "otherwise, a MOVE statement", applied to the sending operand the activating element states
 /// (<see cref="CobolArg.Sending"/>).</para>
 /// </summary>
@@ -101,7 +101,7 @@ public sealed class BoundaryItemLandingTests
         // A fixed-point sender is NOT read through binary64: 0.3 stays 3 x 10^-1, not 0.29999999999999998.
         Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Unscaled: 3, Scale: 1).ExactValue);
         // A binary64 is a floating-point DATA ITEM's exact binary value, unless the activating element states it an engine
-        // APPROXIMATION (a function's value), whose value is its shortest round-trip decimal: 0.3 (review round 2, finding R2-1).
+        // APPROXIMATION (a function's value), whose value is its shortest round-trip decimal: 0.3.
         Assert.Equal(CobolDec.FromBinary64ToOdd(0.3), new MoveSending("0.3", Numeric: true, Real: 0.3).ExactValue);
         Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3, Approximate: true).ExactValue);
         Assert.NotEqual(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3).ExactValue);

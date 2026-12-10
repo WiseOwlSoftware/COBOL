@@ -69,7 +69,7 @@ public abstract record SwitchCase : EmitNode;
 public sealed record ConstantCase(Constant Value) : SwitchCase;
 
 /// <summary><c>case var _ when guard:</c>: <paramref name="Guard"/>, a <c>bool</c> the case evaluates, holds; the value itself is tested by nothing (the USE file-name tier's
-/// key of an object's file, a field and not a constant, kb/Work PB1010). An IL printer may lower it as a test in an if-chain.</summary>
+/// key of an object's file, a field and not a constant). An IL printer may lower it as a test in an if-chain.</summary>
 public sealed record GuardCase(EmitExpr Guard) : SwitchCase;
 
 /// <summary>One arm of a <see cref="StringSwitch"/>: its case labels, in order, and the body they reach. When its body completes control leaves the switch.</summary>

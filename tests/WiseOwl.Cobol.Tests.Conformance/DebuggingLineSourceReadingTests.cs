@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⭐ THE EXACT ERROR SET of the two COBOL-85 debugging-line shapes whose goldens can only assert that a diagnostic APPEARS
 /// (<c>EditionHarness.AssertHasDiagnostic</c>; the wiseowl/diagnostics schema has no absent or exact form). §1985:VI.7.3 reads the
-/// debugging lines of a unit without WITH DEBUGGING MODE as source too (COBOL7061, kb/Work PB5990); that reading must blame a
+/// debugging lines of a unit without WITH DEBUGGING MODE as source too (COBOL7061); that reading must blame a
 /// hidden line only for an error ON a hidden line, and must not ask again of a line COBOL7060 already refused. A revert of either
 /// filter in <c>Frontend.ReportDebuggingLinesBreakingTheProgramAsSource</c> adds a COBOL7061 these tests count.
 /// </summary>
@@ -21,7 +21,7 @@ public sealed class DebuggingLineSourceReadingTests
     }
 
     /// <summary>A valid D line followed by a plain line that breaks a separator rule (the plain line's own COBOL2633): the valid
-    /// debugging line is not blamed, so the one error is COBOL2633 (review R2-2).</summary>
+    /// debugging line is not blamed, so the one error is COBOL2633.</summary>
     [Fact]
     public void AValidDebuggingLine_IsNotBlamedForAnErrorOnAPlainLine()
     {
@@ -36,7 +36,7 @@ public sealed class DebuggingLineSourceReadingTests
     }
 
     /// <summary>A D line before the end of OBJECT-COMPUTER in a unit without the mode is COBOL7060 once: it stays a comment in the
-    /// as-source reading, so one cause draws one code (review R1-1). The line is no valid source where it stands, so a reading
+    /// as-source reading, so one cause draws one code. The line is no valid source where it stands, so a reading
     /// that took it as source would add COBOL7061.</summary>
     [Fact]
     public void AMisplacedDebuggingLine_IsReportedOnce_AsCobol7060()

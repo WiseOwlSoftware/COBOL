@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ⛔ THE KIND OF ELEMENT WRITTEN, AGAINST THE KINDS THE PARSE EXPECTS THERE. A syntax error at
-/// a token no general format admits there used to reach the user as the bare COBOL0001, or as one of two guesses that
-/// named a kind in two shapes only ("a data-name is expected here, not a literal" where no literal was expected, and
+/// a token no general format admits there is named by the kind the parse expects, not by the bare COBOL0001 or a guess that
+/// names a kind in two shapes only ("a data-name is expected here, not a literal" where no literal was expected, and
 /// its converse). The parse at the token knows what it expects: the tokens its configurations take, with their
 /// predicates evaluated there, and the context words the refusing text predicates tested
 /// (<c>ResimulationWalk.AdmittedAt</c>). This names both sides in the standard's terms — keywords and
@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 ///   <item><b>A closed position</b>: everything it expects can be named — no user-defined word, no separator period
 ///         (the construct cannot end here), no statement (a position where a statement may begin expects EVERY
 ///         statement's opening word; one verb that another clause shares, DISPLAY among the USAGE keywords, makes no
-///         statement position, kb/Work PB4201). The refusal names all of it:
+///         statement position). The refusal names all of it:
 ///         <c>MEMORY SIZE 12 FOO</c> expects CHARACTERS, MODULES or WORDS; <c>SEGMENT-LIMIT IS .</c> an integer
 ///         literal; <c>USAGE 5</c> the usage keywords.</item>
 ///   <item><b>A literal or a user-defined word at a statement position</b>: the refusal says that a
@@ -74,10 +74,10 @@ internal static class AdmittedKinds
     /// is not named. <paramref name="aUserWordIsPrinted"/> is false where every user-defined word the position takes stands
     /// where a format specifies a literal and the compile edition has no constant-name to write there:
     /// the word is then no alternative to name. <paramref name="aWordChangesNothing"/> says whether a word, written there, leaves the parse
-    /// admitting exactly what it admitted without it (the optional word of §2023:8.3.2.4.3, kb/Work PB4225), and such a word
+    /// admitting exactly what it admitted without it (the optional word of §2023:8.3.2.4.3), and such a word
     /// is no alternative to name. <paramref name="whatTheConstructBeforeCouldTake"/> is what the construct the parser
     /// completed just before the token could still take, or null where none was (the operand arm says an operand is due
-    /// only where nothing of it is missing from <paramref name="admitted"/>, kb/Work PB4426). <paramref name="anOperandIsDue"/> is true when the sentence says that the element before
+    /// only where nothing of it is missing from <paramref name="admitted"/>). <paramref name="anOperandIsDue"/> is true when the sentence says that the element before
     /// the token is incomplete (a reserved word was written where an operand is due): the token is the next element's
     /// opening, which the structure around the fault resumes at, so the fault has no tail to discard.
     /// <paramref name="statementOpenAtAPeriod"/> is the name of the statement the parser is inside when <paramref name="token"/> is
@@ -87,7 +87,7 @@ internal static class AdmittedKinds
     /// makes it so by the ZERO's neighbours, and where no neighbour shows the arithmetic expression the parse does
     /// (<c>ZeroSignReading</c>: a figurative ZERO the slot refuses is read as the expression's operand), so after
     /// <c>SET IX TO</c> a ZERO written instead of <c>"A"</c> parses exactly as after <c>1 +</c>. The narrowing that once
-    /// stood here (kb/Work PB3861 review R1-1: named only where the rewriter's neighbour test held) answered a defect of
+    /// stood here (named only where the rewriter's neighbour test held) answered a defect of
     /// the rewrite, not of the name, and went with it.</para></summary>
     public static string? Refusal(IToken token, IntervalSet admitted, IReadOnlyCollection<string> words,
         Func<int, bool> aWordChangesNothing, IntervalSet statementStart, Func<bool> aPeriodLetsTheSentenceFollow,
@@ -99,8 +99,8 @@ internal static class AdmittedKinds
         string sequence = edition.Cite("§1985:IV.2.1", "§2023:5.2.1");
         if (token.Type == TokenConstants.EOF || admitted.Contains(token.Type) || admitted.Count == 0 && words.Count == 0)
             return null;
-        // ⛔ A TOKEN THE CONSTRUCT JUST BEFORE IT COULD HAVE TAKEN IS A FAULT FURTHER ON, NOT A KIND REFUSED HERE (kb/Work
-        // PB4448). The parser leaves a construct as soon as its prediction allows, so the set the parser admits at the
+        // ⛔ A TOKEN THE CONSTRUCT JUST BEFORE IT COULD HAVE TAKEN IS A FAULT FURTHER ON, NOT A KIND REFUSED HERE.
+        // The parser leaves a construct as soon as its prediction allows, so the set the parser admits at the
         // token omits what the construct completed just before it would still take: after `PERFORM UNTIL c DISPLAY "A"`
         // the parser admits END-PERFORM, FINALLY and WHEN, and not the IF that the block's next statement begins with. When
         // that statement is the malformed one (`IF W-K = 2 END-IF`, its statement-1 missing), the prediction died inside it
@@ -133,7 +133,7 @@ internal static class AdmittedKinds
         // its statement name (§2023:14.5.3.1; the names are Table 12's, §2023:14.5.1), and that is a reserved word.
         // A figurative constant is a literal too (§2023:8.3.3.1: "A literal is defined by a reserved word that references a
         // figurative constant or is a character-string"), the `ALL literal-1` format of §2023:8.3.3.6.2 included.
-        // ⛔ THE SENTENCE SAYS WHAT THE TOKEN IS NOT, NEVER WHAT THE POSITION TAKES (kb/Work PB4224, review R1-1). A statement
+        // ⛔ THE SENTENCE SAYS WHAT THE TOKEN IS NOT, NEVER WHAT THE POSITION TAKES. A statement
         // position that directly follows an operand (an IF condition, an EVALUATE selection object) also takes what would
         // lengthen it (AND, OR, an operator, THRU), which the parse has already left behind: the parser stands after the
         // completed condition and its own admitted set holds the statements and not the operator, so a list of "what is
@@ -151,7 +151,7 @@ internal static class AdmittedKinds
         // operand at all (a keyword where nothing but words are due is the phrase out of its sequence, not a missing one).
         // The user-defined word is ONE element: the context-sensitive words `cobolWord` also takes (§2023:8.10: a user-defined
         // word at the position) are spellings of it, not alternatives to list. Where it can only be a constant-name and the
-        // edition has none (COBOL-85, kb/Work PB4435), it is not named at all.
+        // edition has none (COBOL-85), it is not named at all.
         // ⛔ SAID ONLY OF A POSITION THAT TAKES NOTHING BUT AN OPERAND. A punctuation mark or an operator in
         // the set ( ')' , '(' , '*' ) means the element before the token is COMPLETE and goes on with it
         // (`FUNCTION NUMVAL(A FROM 1)`: the argument is whole, the ')' or a qualifier OF may follow), so "an operand is
@@ -167,7 +167,7 @@ internal static class AdmittedKinds
         if (!named.Statement && (CobolKeywordTokens.IsReservedWord(token) || aPeriodEndsAnOperandList)
             && (takesAWord || named.Literals.Count > 0))
         {
-            // ⛔ THE GROUPING '(' OPENS AN ARITHMETIC OPERAND (kb/Work PB6119; GROUPING-PAREN-ONLY: the plain LPAREN is meant). Where the period stands in an operand list, a '(' the
+            // ⛔ THE GROUPING '(' OPENS AN ARITHMETIC OPERAND (GROUPING-PAREN-ONLY: the plain LPAREN is meant). Where the period stands in an operand list, a '(' the
             // position admits is the opening of a parenthesized expression (§2023:8.4.3.2.3 SR6: the subscript, reference-
             // modifier and function-argument parens are the lexer's other tokens, which follow a completed word), so it is one more
             // alternative of the operand due, named with the rest, and no sign that an element before the token is complete
@@ -231,8 +231,8 @@ internal static class AdmittedKinds
         [.. Families.Select(f => (ParserGrammarFacts.UnguardedFirst(f.Rule), ParserGrammarFacts.FirstOf(f.Rule)))];
 
     /// <summary>What a position expects, named. <paramref name="Statement"/>: a statement may begin here
-    /// (<see cref="BeginsAStatement"/>), so the statement names are left out of <paramref name="Words"/> (kb/Work
-    /// PB4224).</summary>
+    /// (<see cref="BeginsAStatement"/>), so the statement names are left out of <paramref name="Words"/>.
+    /// </summary>
     private sealed record Named(List<string> Words, List<string> Literals, List<string> Symbols, bool Open, bool Statement);
 
     private static Named Name(IntervalSet admitted, IReadOnlyCollection<string> words, Func<int, bool> aWordChangesNothing,
@@ -281,8 +281,8 @@ internal static class AdmittedKinds
         return new([.. wordNames], literals, symbols, open, statement);
     }
 
-    /// <summary>⛔ A POSITION WHERE A STATEMENT MAY BEGIN EXPECTS EVERY STATEMENT'S OPENING WORD, not one of them (kb/Work
-    /// PB4201). A verb that is also a word of another clause (DISPLAY, the USAGE keyword; INDEX, SET's and SEARCH's)
+    /// <summary>⛔ A POSITION WHERE A STATEMENT MAY BEGIN EXPECTS EVERY STATEMENT'S OPENING WORD, not one of them.
+    /// A verb that is also a word of another clause (DISPLAY, the USAGE keyword; INDEX, SET's and SEARCH's)
     /// puts one token in both sets, and that overlap said nothing about the position: <c>USAGE 5</c> expects the usage
     /// keywords, DISPLAY among them, so it counted as a statement position, took the open path and drew the bare
     /// COBOL0001. A block begun at the token expects all of <paramref name="statementStart"/>

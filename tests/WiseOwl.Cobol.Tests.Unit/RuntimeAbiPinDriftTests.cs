@@ -19,8 +19,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE TWO VERSIONS A COMPILED MODULE IS REFUSED BY ARE PINNED BESIDE WHAT THEY GUARD (kb/Work PB2097;
-/// docs/rearchitecture/DESIGN-external-repository.md §15.4, §17.2 "Boundary layout"). Every module records the runtime
+/// ⛔ THE TWO VERSIONS A COMPILED MODULE IS REFUSED BY ARE PINNED BESIDE WHAT THEY GUARD (docs/rearchitecture/DESIGN-external-repository.md §15.4, §17.2 "Boundary layout"). Every module records the runtime
 /// version and the call ABI it was compiled against, and a run unit refuses a module whose runtime MAJOR or call ABI
 /// differs (<see cref="RuntimeAbi.Skew"/>). That refusal is only as good as the bumps: a change on either side of the
 /// activation boundary that keeps both numbers strands an old module that loads, runs, and reads its arguments wrongly.
@@ -246,7 +245,7 @@ public sealed class RuntimeAbiPinDriftTests
                      .Where(f => f.Declaration.Type.ToString() == "NumProfile"))
             yield return Tokens(field);
         // Every §2023:8.5.1.12 atom array the arguments and formal adapters above name by field (GroupAtomTable writes each
-        // distinct array once into __GroupAtoms, kb/Work PB2690): the shape of a group or table that crosses, which the
+        // distinct array once into __GroupAtoms): the shape of a group or table that crosses, which the
         // lines above now carry only as a reference.
         foreach (var field in root.DescendantNodes().OfType<FieldDeclarationSyntax>()
                      .Where(f => f.Declaration.Type.ToString() == "GroupAtom[]"))

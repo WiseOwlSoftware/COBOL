@@ -10,15 +10,15 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY VERB BINDER STATES AN OPERAND'S ROLE WHEN IT RESOLVES IT (kb/Work PB881, CLAUDE.md rule 5).
+/// ⛔ EVERY VERB BINDER STATES AN OPERAND'S ROLE WHEN IT RESOLVES IT (CLAUDE.md rule 5).
 /// <para>The receiving-operand prohibitions — ISO §2023:13.18.15.3 SR2 ("Neither the data item described by the
 /// subject of the entry nor any data item subordinate to the subject of the entry shall be specified as a
 /// receiving data item"), §2023:8.4.3.15.3 SR3, §2023:8.4.3.14.3 SR2, §2023:8.4.3.6.3 SR1, §2023:13.10.4 GR1 — are rules about an
 /// OPERAND ROLE, never about a statement, and they are written ONCE, in
 /// <c>ExpressionBinder.ResolveReceiving</c>. The plain reference resolver (<c>ctx.Refs.Resolve</c>) answers only
-/// "where does this live", so a verb binder that reached it for a receiving operand opted out of all of them in
+/// "where does this live", so a verb binder that reaches it for a receiving operand opts out of all of them in
 /// silence: INSPECT REPLACING/CONVERTING, READ/RETURN INTO, MOVE/ADD/SUBTRACT CORRESPONDING's receiving group,
-/// SEARCH VARYING, INVOKE RETURNING, and the SET pointer / object-reference receivers each rewrote a CONSTANT
+/// SEARCH VARYING, INVOKE RETURNING, and the SET pointer / object-reference receivers would each rewrite a CONSTANT
 /// RECORD the identical MOVE refuses.</para>
 /// <para>The shape that keeps the NEXT verb from repeating it: a binder under <c>Verbs/</c> never calls the
 /// resolver directly — it asks <c>host.Expr.ResolveSending</c> or <c>host.Expr.ResolveReceiving</c>, so the role
@@ -60,7 +60,7 @@ public sealed class ReceivingResolutionDriftTests
     public void TheReceivingChokepoint_AsksTheConstantRecordRule()
     {
         string code = CodeOf(ExpressionBinderPath);
-        // kb/Work PB1418: the prohibitions became a table ResolveReceiving REPORTS and PermitsReceiving (§2023:8.4.3.2.4
+        // The prohibitions are a table ResolveReceiving REPORTS and PermitsReceiving (§2023:8.4.3.2.4
         // GR5's argument-manner test) only ASKS — so the chokepoint must still consult the place half of that table,
         // and the place half must still ask the constant-record rule.
         string resolve = MemberBody(code, "public Place? ResolveReceiving(");

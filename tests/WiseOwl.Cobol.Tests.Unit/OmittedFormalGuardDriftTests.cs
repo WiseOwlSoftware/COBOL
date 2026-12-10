@@ -11,11 +11,11 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB971 — the *-ARG-OMITTED rule is ONE rule written three times, keyed to the kind of the activated
+/// The *-ARG-OMITTED rule is ONE rule written three times, keyed to the kind of the activated
 /// element that owns the formal (ISO §2023:14.9.4.4 GR12 program, §2023:8.4.3.2.4 GR8 function, §2023:14.9.23.4 GR10 method).
-/// Three tables have to agree for a reference to raise the RIGHT name under the RIGHT flag, and before PB971 they
-/// did not: the binder queried EC-PROGRAM-ARG-OMITTED only for a CALL (so no referencing statement enabled it), a
-/// function's carrier raised the PROGRAM name, and a method had no raise site at all. These facts pin them:
+/// Three tables have to agree for a reference to raise the RIGHT name under the RIGHT flag: the binder
+/// queries EC-PROGRAM-ARG-OMITTED for every referencing statement (not only a CALL), a function's carrier raises the
+/// FUNCTION name, and a method has a raise site. These facts pin them:
 /// <list type="bullet">
 /// <item>every <see cref="SourceElementKind"/> maps to an <see cref="ActivatedElementKind"/> (a sixth source-element
 /// kind is a failure here, not a silently unchecked element);</item>

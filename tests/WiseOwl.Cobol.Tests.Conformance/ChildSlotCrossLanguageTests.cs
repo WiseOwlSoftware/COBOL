@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE HOST-WIDE CHILD BUDGET IS ONE SEMAPHORE ACROSS TWO LANGUAGES (kb/Work PB6807; DESIGN-test-build-ci.md §3.11.3): run.py's
+/// ⛔ THE HOST-WIDE CHILD BUDGET IS ONE SEMAPHORE ACROSS TWO LANGUAGES (DESIGN-test-build-ci.md §3.11.3): run.py's
 /// children hold slots through <c>scripts/gate_slot.py</c>, the test host's through <see cref="ChildSlotPool"/>, and they must
 /// exclude each other. These two witnesses start <c>gate_slot.py</c> and git, so they live with the assembly that runs run.py;
 /// the pool's own behaviour is Unit's <c>ChildSlotPoolTests</c>. Each names a directory of its own, never the host's.

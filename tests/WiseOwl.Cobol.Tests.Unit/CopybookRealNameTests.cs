@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1680 — library text is named by the file's REAL directory-entry spelling, never by the spelling that was
+/// Library text is named by the file's REAL directory-entry spelling, never by the spelling that was
 /// probed. The DOC-A.1-40 determination probes <c>.CPY</c> before <c>.cpy</c> (GnuCOBOL's order); on a case-insensitive
 /// file system (Windows, the default macOS volume) the probe <c>book.CPY</c> finds <c>book.cpy</c>, and the name that
 /// reached the diagnostics, the line map and the dependency record was the probe's. Every assertion below holds on both

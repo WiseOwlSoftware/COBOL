@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1629 — a fault of PLACEMENT born at a TYPE or SAME AS reference is positioned at the entry that wrote
+/// A fault of PLACEMENT born at a TYPE or SAME AS reference is positioned at the entry that wrote
 /// the clause, never at the declaration the description is copied from. ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 make
 /// the clause's effect "as though" the description "had been coded in place", so the rule broken (§2023:8.5.1.9.1 SR3): a
 /// dynamic-capacity table "may be defined in any place, other than the file section"; §2023:13.18.38.3 SR1(b)/SR10/SR17/
@@ -223,7 +223,7 @@ public sealed class ReferenceSitePositionTests
 
     /// <summary>A fault whose every involved entry lies INSIDE one copied description is a fact of the DECLARATION
     /// (the TYPE declaration, or the written record a SAME AS copies), which reports it where it is written; a legal
-    /// reference that merely copies it must not report it again (review round 1 of kb/Work PB1629). The count of each
+    /// reference that merely copies it must not report it again. The count of each
     /// code is therefore the declaration's alone, with one reference or two, and a reference of a reference (a TYPE
     /// inside a TYPEDEF, a SAME AS of a record that holds a SAME AS) adds none either.</summary>
     [Theory]

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB1177 — ISO §2023:14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is active
+/// <summary>ISO §2023:14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is active
 /// does not complete normally, the SORT statement is terminated." Every format 1 SORT registers itself
 /// (<see cref="CobolSort.RegisterFormat1Sort"/>) and the generated <c>__RunUse</c> of every EC-model element hands each
 /// declarative's action to <see cref="CobolSort.AfterUseProcedure"/>; these pin its answer per action, per scope and per

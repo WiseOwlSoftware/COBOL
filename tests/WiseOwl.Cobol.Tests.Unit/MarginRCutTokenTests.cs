@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A TOKEN THE MARGIN CUT IN TWO IS NAMED EVEN WHEN THE PROGRAM STILL PARSES (kb/Work PB4999; ISO §2023:6.3.1 "Margin R is
+/// ⛔ A TOKEN THE MARGIN CUT IN TWO IS NAMED EVEN WHEN THE PROGRAM STILL PARSES (ISO §2023:6.3.1 "Margin R is
 /// immediately to the right of the rightmost character position of the program-text area", §2023:A.1 item 158: position 72
 /// here). The text past margin R is not program text, so <c>COMPUTE X = Y ** 0.7</c> with its <c>7</c> at position 73 is read
 /// <c>COMPUTE X = Y ** 0.</c>, which is a valid program of another meaning. COBOL6688 is the warning; COBOL5788
@@ -59,7 +59,7 @@ public sealed class MarginRCutTokenTests : IDisposable
     private static List<string> Of(List<Diagnostic> diagnostics, string code) =>
         [.. diagnostics.Where(d => d.Code == code).Select(d => d.ToString())];
 
-    [Fact] // the PB4999 repro: the number 0.7 reads 0. and the program parses, so the warning is the only evidence
+    [Fact] // the repro: the number 0.7 reads 0. and the program parses, so the warning is the only evidence
     public void ANumberCutAtMarginR_ThatStillParses_IsNamed()
     {
         var diagnostics = Compile(Program([.. Head, CutNumber, .. Tail]));
@@ -73,7 +73,7 @@ public sealed class MarginRCutTokenTests : IDisposable
         Assert.DoesNotContain(diagnostics, d => d.IsError);
     }
 
-    [Fact] // R1-1: a hyphen-continued literal whose first segment ends at position 72 with cut text at 73 is named too
+    [Fact] // a hyphen-continued literal whose first segment ends at position 72 with cut text at 73 is named too
     public void AContinuedLiteralCutAtMarginR_IsNamed()
     {
         string first = "           DISPLAY 'AB".PadRight(71) + "DEFG";                // D at position 72; EFG at 73 to 75
@@ -105,7 +105,7 @@ public sealed class MarginRCutTokenTests : IDisposable
         "       AUTHOR. SOME NAME".PadRight(71) + "XYZ.",
     ];
 
-    [Fact] // PB5024: a comment-entry "may be any combination of characters from the computer's character set" (§1985:III.2,
+    [Fact] // a comment-entry "may be any combination of characters from the computer's character set" (§1985:III.2,
              // its definition), so a cut inside it changes no program
     public void ACutInACommentEntry_IsNotNamed()
     {
@@ -116,7 +116,7 @@ public sealed class MarginRCutTokenTests : IDisposable
         Assert.DoesNotContain(diagnostics, d => d.IsError);
     }
 
-    [Fact] // PB5024: a cut in program text (a data description) still draws the warning (alone: a recurring tail is a tag, PB4372)
+    [Fact] // a cut in program text (a data description) still draws the warning (alone: a recurring tail is a tag)
     public void TheSameCutInADataDescription_IsStillNamed()
     {
         string cutPicture = "       01 Y PIC 99 VALUE".PadRight(70) + " 12";   // VALUE 12 reads VALUE 1
@@ -136,7 +136,7 @@ public sealed class MarginRCutTokenTests : IDisposable
         Assert.Empty(Of(diagnostics, Note));
     }
 
-    [Fact] // PB4372's recurrence rule: a tag-shaped word on two lines is a column convention even where it abuts the code
+    [Fact] // the recurrence rule: a tag-shaped word on two lines is a column convention even where it abuts the code
     public void ATagThatRecurs_IsNotACut()
     {
         string first = "           COMPUTE X = Y ** 0.7".PadRight(71) + ".T1";

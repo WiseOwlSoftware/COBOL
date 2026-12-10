@@ -30,8 +30,8 @@ public static class CobolWordsDirectiveProcessor
     /// <summary>Process <paramref name="lines"/>: edition-gate each <c>&gt;&gt;COBOL-WORDS</c> line, parse its
     /// option, enforce SR1/SR2/SR5, and consume the directive lines (<see cref="DirectiveLines"/>). Returns the composed override map (empty when
     /// no directive is present). Line-count preserving.</summary>
-    /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22; kb/Work
-    /// PB941), replayed over the entries up to the first IDENTIFICATION DIVISION: a POP COBOL-WORDS there
+    /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22),
+    /// replayed over the entries up to the first IDENTIFICATION DIVISION: a POP COBOL-WORDS there
     /// withdraws every entry written since its PUSH, and the map is the set in effect where §2023:7.3.10.3 SR1 closes
     /// the region.</para>
     /// <para><paramref name="compilationVariables"/> is the &gt;&gt;DEFINE timeline of the same text:
@@ -52,7 +52,7 @@ public static class CobolWordsDirectiveProcessor
         var definitions = compilationVariables ?? DirectiveTimeline<CompilationVariableEvent>.Empty;
         // The ONE compiler-directive line parse, done once by DirectiveLines: the indicator's optional
         // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>COBOL-WORDS
-        // RESERVE "ZQX" *> why` used to be rejected as a malformed entry list.
+        // RESERVE "ZQX" *> why` must not be rejected as a malformed entry list.
         var own = lines.Of(Keyword).ToDictionary(d => d.Index);
         // With no directive of its own the state is empty everywhere, so the boundary is the text's first unit start.
         if (own.Count == 0) return (CobolWordsMap.Empty, CompilationUnitStart.FirstLine(lines.Text));
@@ -104,7 +104,7 @@ public static class CobolWordsDirectiveProcessor
 
             // §2023:7.3.10.3 SR1 — a COBOL-WORDS directive after the first IDENTIFICATION DIVISION is illegal — is judged by
             // the ONE placement screen, from the row's directivePlacement data (DirectiveSiteProcessor.
-            // JudgeFirstUnitPlacement, COBOL2652, kb/Work PB1377), for the directive itself and for a PUSH/POP naming
+            // JudgeFirstUnitPlacement, COBOL2652), for the directive itself and for a PUSH/POP naming
             // it, against the FirstUnitLine this stage returns. The boundary is also STATE: the map is the set in effect
             // where the region closes.
 
@@ -303,14 +303,14 @@ public static class CobolWordsDirectiveProcessor
     /// upper-cased and every other character as written. The EXISTING word (literal-1/3/4) is a keyword, so
     /// <c>UNDEFINE "DİSPLAY"</c> (U+0130) names no word SR3 admits and undefines nothing; the FRESH word (literal-2/5/6) is
     /// a user-defined word, compared through the Annex C fold wherever it is looked up (the map's
-    /// <c>CobolNames.Comparer</c> sets, SR5's set, the §2023:8.9 / §2023:8.10 tables; ISO §2023:8.1.3.2 3) a), 4) b); kb/Work PB4240), so
+    /// <c>CobolNames.Comparer</c> sets, SR5's set, the §2023:8.9 / §2023:8.10 tables; ISO §2023:8.1.3.2 3) a), 4) b)), so
     /// the fold decides its identity and never its spelling, and a diagnostic names the letters the user wrote
-    /// (<c>'CAFÉ-'</c>, never the folded <c>'CAFé-'</c>; kb/Work PB4312).</summary>
+    /// (<c>'CAFÉ-'</c>, never the folded <c>'CAFé-'</c>).</summary>
     private static string Spelled(string text) => CobolKeywords.Spelling(text);
 
     /// <summary>SR4 (frontend half): the fresh word (literal-2/5/6) is a well-formed user-defined word per
     /// §2023:8.3.2.1 / §2023:8.3.2.2 — the word shape (word characters, the extended letters included, neither hyphen nor
-    /// underscore first or last) and at least one basic or extended letter (kb/Work PB1402 — this admitted only
+    /// underscore first or last) and at least one basic or extended letter ( — this admitted only
     /// letters, digits and hyphens, so the 2002 underscore was refused, and counted a digit as the letter §2023:8.3.2.2
     /// asks for). (Whether it is nonetheless reserved/context/intrinsic — the SR4 category bar — is checked in the
     /// compiler.)</summary>
@@ -339,7 +339,7 @@ public static class CobolWordsDirectiveProcessor
 
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;COBOL-WORDS</c> operand — what ISO §2023:7.2.1 asks of a directive
     /// whose line is in an OMITTED conditional-compilation branch ("syntactically correct in the initial source text and
-    /// library text"; kb/Work PB2003): the option, its arity and join word, and each literal's form (SR2) and, for the
+    /// library text"): the option, its arity and join word, and each literal's form (SR2) and, for the
     /// fresh word, its user-word shape (SR4). Nothing is applied and nothing is looked up — SR3/SR4's word categories,
     /// SR5's uniqueness and the DEFINE timeline belong to the directive that is compiled. Reports COBOL1623.</summary>
     internal static void CheckOperand(string operand, DiagnosticBag diagnostics, SourceLocation loc) =>

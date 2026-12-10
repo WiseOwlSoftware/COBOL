@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <remarks>
 /// <para>
 /// A floating-point argument is legal for every exact-family intrinsic — §2023:15.7.3 AR1 and its siblings require
-/// class NUMERIC, and a COMP-2 item is class numeric (§2023:8.5.2.1 Table 2). Before PB2 the emitter dispatched on the
-/// FUNCTION's family rather than the ARGUMENT's type and handed a <c>double</c> to an <c>Int128</c> parameter, so
-/// legal COBOL produced a raw Roslyn <c>CS1503</c> that escaped as a backend error. Ten of eleven functions
+/// class NUMERIC, and a COMP-2 item is class numeric (§2023:8.5.2.1 Table 2). An emitter that dispatches on the
+/// FUNCTION's family rather than the ARGUMENT's type and hands a <c>double</c> to an <c>Int128</c> parameter, so
+/// legal COBOL produces a raw Roslyn <c>CS1503</c> that escapes as a backend error. Ten of eleven functions
 /// probed did it.
 /// </para>
 /// <para>
@@ -39,7 +39,7 @@ public sealed class IntrinsicRealArgDriftTests
     private static string ExactSource() =>
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.Exact.cs"));
 
-    /// <summary>The functions the renderer's EXACT switch has an arm for, from its <c>case "…"</c> labels (kb/Work PB2627: the
+    /// <summary>The functions the renderer's EXACT switch has an arm for, from its <c>case "…"</c> labels (the
     /// arms are keyed on the function's catalog name).</summary>
     private static HashSet<string> ExactArms()
     {
@@ -47,7 +47,7 @@ public sealed class IntrinsicRealArgDriftTests
         int from = src.IndexOf("switch (sig.Name)", StringComparison.Ordinal);
         Assert.True(from > 0, "IntrinsicRenderer no longer switches on sig.Name — this guard is blind");
         string body = src[from..];
-        // ⛔ EVERY LABEL OF AN or-CHAIN, NOT JUST THE FIRST (fix-queue PB21 — the guard's SECOND blind spot).
+        // ⛔ EVERY LABEL OF AN or-CHAIN, NOT JUST THE FIRST.
         // This read `case "(?<m>[A-Za-z]+)"`, which anchors on the word `case`, so
         //     case "DateOfInteger" or "DayOfInteger" or "IntegerOfDate" or "IntegerOfDay":
         // contributed ONE name and hid three. That is how `IntegerOfDayReal` stayed missing while this test was
@@ -55,7 +55,7 @@ public sealed class IntrinsicRealArgDriftTests
         // uses or-chained labels throughout, so the under-count was systematic rather than incidental.
         // A label list runs from `case` to `:` or to a `when` guard; each quoted name inside it is an arm.
         // ⛔ The name class includes DIGITS and the HYPHEN (kb/Work R18): a class that cannot see `EXP10` or `ORD-MAX` makes
-        // any such arm structurally invisible to this guard — the PB21 under-count shape again.
+        // any such arm structurally invisible to this guard — the under-count shape again.
         // ⛔ PLUS THE SDIDI-QUOTIENT FUNCTIONS: MEAN has no arm in the switch (its native value is the SDIDI
         // quotient, RenderDec's MeanDec), but a binary64 operand still routes it to MeanReal through Binary64Bodies, so its
         // counterpart is owed exactly as an arm's is.
@@ -73,11 +73,10 @@ public sealed class IntrinsicRealArgDriftTests
 
     /// <summary>The functions whose argument schema declares a NUMERIC or INTEGER position.</summary>
     /// <remarks>
-    /// The positions are read from the function's ONE argument schema (<c>IntrinsicArgumentRules.Verified</c>; kb/Work
-    /// PB6475 deleted the catalog's unaudited <c>ArgKinds</c> hint column this scope used to read).
+    /// The positions are read from the function's ONE argument schema (<c>IntrinsicArgumentRules.Verified</c>).
     /// <para>
-    /// ⛔ <b>'i' IS INCLUDED, AND ITS EXEMPTION WAS THE BUG (fix-queue PB21).</b> This used to scope on <c>'n'</c>
-    /// alone, reasoning that "an integer-argument function ('i' — DATE-OF-INTEGER, FACTORIAL) … cannot receive a
+    /// ⛔ <b>'i' IS INCLUDED, AND EXEMPTING IT WOULD BE THE BUG.</b> Scoping on <c>'n'</c>
+    /// alone would reason that "an integer-argument function ('i' — DATE-OF-INTEGER, FACTORIAL) … cannot receive a
     /// float without violating their own argument rule first". <b>That premise is false.</b> §2023:15.3's INTEGER type
     /// resolves through CLASS NUMERIC — and a COMP-2 item is category numeric (§2023:8.5.2.12 GR2) hence class
     /// numeric (§2023:8.5.2.1 Table 2) — so <c>IntrinsicArgumentRules.Admissible('i')</c> is <c>[Numeric]</c> and
@@ -89,13 +88,13 @@ public sealed class IntrinsicRealArgDriftTests
     /// </para>
     /// <para>
     /// The kinds whose admissible set EXCLUDES class numeric — <c>'s'</c> (the string family — alphanumeric /
-    /// numeric-edited / national) and <c>'b'</c> (boolean, PB19) — used to be exempted here on the reasoning that
-    /// they "reject a float at bind time, so no <c>…Real</c> body can be reached". <b>⛔ THAT PREMISE HELD ONLY
+    /// numeric-edited / national) and <c>'b'</c> (boolean) — are not exempted here on the reasoning that
+    /// they "reject a float at bind time, so no <c>…Real</c> body can be reached". <b>⛔ THAT PREMISE HOLDS ONLY
     /// UNDER STRICT CONFORMANCE.</b> <c>CheckArgumentClasses</c> WARNS under <c>--permissive</c>
-    /// and binds the call anyway, so those functions reached the renderer with a float after all and the float
-    /// dispatch named bodies that do not exist: <c>OrdReal</c>, <c>TestNumvalReal</c>,
-    /// <c>IntegerOfBooleanReal</c>, <c>FindStringReal</c> — four measured CS0117s the exemption made invisible.
-    /// The exemption is now a DERIVATION rather than a claim about the binder:
+    /// and binds the call anyway, so those functions reach the renderer with a float after all and the float
+    /// dispatch would name bodies that do not exist: <c>OrdReal</c>, <c>TestNumvalReal</c>,
+    /// <c>IntegerOfBooleanReal</c>, <c>FindStringReal</c> — four CS0117s the exemption would make invisible.
+    /// The exemption is a DERIVATION rather than a claim about the binder:
     /// <c>IntrinsicArgumentRules.ArgumentRunIsAllNumeric</c> is the precondition the renderer's float dispatch
     /// itself tests, so a function it excludes cannot reach the lane in ANY mode and genuinely owes no
     /// <c>…Real</c> body. <c>IntegerOfBooleanReal</c> stays unwritten for that reason, and
@@ -104,7 +103,7 @@ public sealed class IntrinsicRealArgDriftTests
     /// <para>
     /// ⛔ <b>AND A FUNCTION WHOSE EVERY POSITION IS §2023:15.3 TYPE 6 NEVER REACHES THE LANE.</b> The
     /// renderer takes a type-6 operand's INTEGER before any lane is chosen (<c>IntrinsicRenderer.RawArg</c>), so a
-    /// float there no longer makes the call binary64: MOD, FACTORIAL, the date family, the TEST- validators and the
+    /// float there does not make the call binary64: MOD, FACTORIAL, the date family, the TEST- validators and the
     /// windowing trio owe no <c>…Real</c> body, and <see cref="NoRealBody_ServesAFunctionWhoseEveryPositionIsType6"/>
     /// keeps the deleted ones from returning as unreachable code. The positions are read from the SPEC-VERIFIED
     /// schemas (<c>IntrinsicArgumentRules.IsIntegerPosition</c>), the same fact the renderer keys on.
@@ -152,7 +151,7 @@ public sealed class IntrinsicRealArgDriftTests
     /// ⛔ AN UNREACHABLE BODY IS NOT COVERAGE. A function whose every operand position is §2023:15.3 type 6
     /// receives its arguments as INTEGERS — <c>IntrinsicRenderer.RawArg</c> takes them before the lane is chosen — so
     /// no float argument can route it to a <c>…Real</c> body, and one that exists reads as a carrier the function has
-    /// when it has none. The integer-only bodies PB21 wrote were deleted on that ground; this keeps them deleted.
+    /// when it has none. Integer-only bodies are deleted on that ground; this keeps them deleted.
     /// </summary>
     [Fact]
     public void NoRealBody_ServesAFunctionWhoseEveryPositionIsType6()

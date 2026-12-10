@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE MESSAGING PEER OVER REAL SOCKETS (kb/Work PB4742; docs/rearchitecture/DESIGN-message-control.md §5.4 to §2023:5.6, §2023:7.2 "In-process", §9 S2b): each
+/// ⛔ THE MESSAGING PEER OVER REAL SOCKETS (docs/rearchitecture/DESIGN-message-control.md §5.4 to §2023:5.6, §2023:7.2 "In-process", §9 S2b): each
 /// <see cref="MessagingPeer"/> is one run unit with its own <see cref="MessagingSettings"/> against one fresh MCS directory, a requestor on the test's thread
 /// and a server on another, ordered by the protocol itself, so nothing sleeps. The kill is <see cref="MessagingPeer.Abort"/>. A <see cref="ManualTime"/> supplies
 /// the CONTINUE AFTER deadline, so a deadline passes when the test says so.
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class MessagingPeerTests : IDisposable
 {
     /// <summary>Only ever the failure of a hang, and one harness unit: the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
-    /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
+    /// (a case that takes a fraction of a second can take a minute on a loaded host).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
     private readonly string _work = ScratchDirectory.Create("pb4742p-");
@@ -85,7 +85,7 @@ public sealed class MessagingPeerTests : IDisposable
     [Fact]
     public void ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere()
     {
-        // kb/Work PB6789: a run unit's own blocking work (or a neighbouring test's) can hold every pool thread, and the pool injects a new one only about every half second.
+        // A run unit's own blocking work (or a neighbouring test's) can hold every pool thread, and the pool injects a new one only about every half second.
         // The transport's accept loops and pumps must not wait on the pool, or a SEND waits for the pool to grow by as many threads as the blockers queued before it.
         var release = SocketTransportTests.BlockEveryPoolThread();
         try
@@ -163,7 +163,7 @@ public sealed class MessagingPeerTests : IDisposable
     [Fact]
     public void AWaitAboveTheMaximumMeaningfulValueIsArmedForTheMaximum_TheOneRuleOfContinue()
     {
-        // kb/Work PB4921: §2023:14.9.9.4 GR1's maximum meaningful value (CobolTiming.MaxSeconds, one day) bounds the RECEIVE's wait as it bounds CONTINUE's, so a
+        // §2023:14.9.9.4 GR1's maximum meaningful value (CobolTiming.MaxSeconds, one day) bounds the RECEIVE's wait as it bounds CONTINUE's, so a
         // wait of 5,000,000 seconds (about 58 days, past one timer's 49.7-day range) is one timer of one day, never a timer that ends at the platform's cap.
         var time = new ManualTime();
         var server = Peer("LONGWAIT", time);
@@ -221,9 +221,9 @@ public sealed class MessagingPeerTests : IDisposable
     [Fact]
     public void AServerKilledWhileEveryThreadPoolThreadIsBlockedElsewhereIsAbnormalTerminationAtTheRequestor()
     {
-        // kb/Work PB6800: a gate's requestor never saw its killed server, its RECEIVE waiting out the unit guard. The end must reach the RECEIVE from the link's own
+        // A gate's requestor never saw its killed server, its RECEIVE waiting out the unit guard. The end must reach the RECEIVE from the link's own
         // pump, which holds no receive the OS can leave pending and waits on no pool thread (PeerLink), so it arrives with every pool thread held. A link read through
-        // an asynchronous receive here (the PB6486 seam's read) never ended within 20 s.
+        // an asynchronous receive here (the asynchronous seam's read) never ended within 20 s.
         var server = Peer("KILLSTARVED");
         var requestor = Peer(null);
         var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
@@ -258,7 +258,7 @@ public sealed class MessagingPeerTests : IDisposable
     [InlineData(true)]
     public void EndNeverThrows_AFaultInAStepIsReportedAndTheNextStepStillRuns(bool socketsEnd)
     {
-        // kb/Work PB6887: End runs last in the run unit's end, so an exception out of it would turn the run unit's status into the CLR's abort (134 on Linux) and skip
+        // End runs last in the run unit's end, so an exception out of it would turn the run unit's status into the CLR's abort (134 on Linux) and skip
         // the transport's close. A deadline timer whose Dispose throws stands for any step's fault. The statement that armed it cancels it first and has a caller, so
         // the exception leaves the RECEIVE and the timer stays armed; End's cancel then meets it again, before the transport's close, the step that must still run.
         // A socket's end (ObjectDisposedException) is quiet; any other exception (InvalidCastException) is named.

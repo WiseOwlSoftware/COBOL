@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>⛔ THE B+ TREE OF THE KEYED STORE ENGINE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.3 decision 3,
-/// 2.2.1.4; kb/Work PB3332): variable-length keys and values over <see cref="PagedFile"/>'s pages, ordered by one
+/// 2.2.1.4): variable-length keys and values over <see cref="PagedFile"/>'s pages, ordered by one
 /// <see cref="IKeyOrder"/>. Every tree of the format is an instance — the prime and alternate trees of an INDEXED file,
 /// the record-number tree of a RELATIVE file, the FREE tree and the LEDGER tree (2.2.1.6 R2), and the TRANSACTIONS,
 /// UNDO and HOLDINGS trees of 2.2.1.10.
@@ -84,7 +84,7 @@ internal abstract class BTree
 
     /// <summary>One more at every change of the tree's view — an edit, a flush, a discard, an adoption. A cursor compares
     /// it, never the root: an edit to a node this edit already copied changes that node IN PLACE and leaves the root the
-    /// same (branch review R1-2).</summary>
+    /// same.</summary>
     internal long Version => _version;
 
     /// <summary>Take <paramref name="root"/> as the root the last flush left, dropping nothing pending (the caller checked):
@@ -261,8 +261,8 @@ internal abstract class BTree
     }
 
     /// <summary>⛔ DELETE EVERY ENTRY AT ONCE — a transaction's UNDO tree, which its COMMIT, ROLLBACK or a dead owner's
-    /// rollback retires whole (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10, "releases the UNDO tree's pages";
-    /// kb/Work PB3337): every page the tree references — its nodes and its values' overflow chains, read to be found —
+    /// rollback retires whole (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10, "releases the UNDO tree's pages"):
+    /// every page the tree references — its nodes and its values' overflow chains, read to be found —
     /// is superseded, so the statement that flushes the edit releases them all, and the tree is empty. A torn page
     /// answers '30' and discards the edit.</summary>
     public StoreStatus Clear()
@@ -471,7 +471,7 @@ internal abstract class BTree
             if (top.Bytes > PageHeader.BodyBytes)
             {
                 var (separator, right) = Split(top, append);
-                top.Marks = default;                                  // no longer the root (StampRoot marks the new one)
+                top.Marks = default;                                  // top is not the root (StampRoot marks the new one)
                 var root = new BTreeNode(leaf: false);
                 root.Children.Add(new BTreeChild(PagePointer.None, top));
                 root.Keys.Add(separator);
@@ -519,7 +519,7 @@ internal abstract class BTree
     internal byte[] ValueOf(BTreeSlot slot) => _values.Read(slot);
 
     /// <summary>The node on the page <paramref name="pointer"/> stamps, read through it (2.2.1.6 R3) — decoded once and
-    /// then served by the page cache (<see cref="PagedFile.ReadNode"/>, kb/Work PB6551); a page that does not verify, or does
+    /// then served by the page cache (<see cref="PagedFile.ReadNode"/>); a page that does not verify, or does
     /// not hold a node, throws <see cref="TornPage"/>. The node carries its page and is never changed.</summary>
     private protected static BTreeNode Fetch(PagedFile file, PagePointer pointer)
     {

@@ -25,7 +25,7 @@ public sealed record KeyedInvalidKey(
 /// all — so <c>READ … PREVIOUS</c> on a SEQUENTIAL file bound as a forward read and the COBOL0900 edition
 /// gate, which keyed on this enum, never fired. Both nodes carry it now, and
 /// <c>BoundIoPhraseConsumptionDriftTests</c> holds every READ phrase to a member the emitter reads; the edition
-/// gate keys on the parse fact (<c>VersionConformancePass.VisitReadDirection</c>, kb/Work PB353).</para>
+/// gate keys on the parse fact (<c>VersionConformancePass.VisitReadDirection</c>).</para>
 /// <para><see cref="Random"/> is unreachable on a sequential-organization file: §2023:12.4.5.5.2 SR2 ("The DYNAMIC
 /// and RANDOM phrases shall not be specified for a sequential file") leaves only ACCESS MODE SEQUENTIAL, and
 /// §2023:14.9.30.3 SR8 then implies the NEXT phrase.</para></summary>

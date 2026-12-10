@@ -15,15 +15,13 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The §2023:A.4.9 locale-module EDITION GATING, arm by arm as the module went live (fix-queue PB27 §③ opened this
-/// class when the elements were documented non-support and their edition claims were SUPPRESSED; every
-/// suppression has now lifted): the four locale FUNCTIONS' D8 window is enforced since kb/Work PB64 T4
-/// (COBOL1502 below it, binding at and after it), the case functions' LOCALE phrase is a 2002 construct gate
-/// since T5 (COBOL0900 below 2002), and the NUMVAL-C / TEST-NUMVAL-C LOCALE keyword is a 2002 construct gate
-/// since T6 — the LAST arm, with which COBOL1518 itself was deleted.
+/// The §2023:A.4.9 locale-module EDITION GATING, arm by arm: the four locale FUNCTIONS' D8 window is enforced
+/// (COBOL1502 below it, binding at and after it), the case functions' LOCALE phrase is a 2014 construct gate
+/// (COBOL0900 below 2014), and the NUMVAL-C / TEST-NUMVAL-C LOCALE keyword is a 2002 construct gate. No edition
+/// claim is suppressed, and no diagnostic COBOL1518 exists.
 /// <para>
-/// ⛔ THE FORCING FUNCTION, ANSWERED (the class summary once demanded it): the introduction years these gates
-/// assert were unverifiable from the 2023 text alone — §2023:8.11 lists intrinsic NAMES with no edition data, Annex E
+/// ⛔ THE FORCING FUNCTION: the introduction years these gates
+/// assert are unverifiable from the 2023 text alone — §2023:8.11 lists intrinsic NAMES with no edition data, Annex E
 /// covers only 2014→2023, the repo holds no 2002/2014 text. The construct-gate rows carry the answer the
 /// catalog settled on: the LOCALE keyword and phrases ride the 2002 locale facility (Annex A.4.9's home
 /// edition), LOCALE-TIME-FROM-SECONDS the provisional 2014 window (kb/Work R28 — WG4 CD 1.2 Annex D.2), all
@@ -49,11 +47,11 @@ public sealed class LocaleModuleNonSupportTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⚙ THE SUPPRESSION LIFTED a third time — the LAST (kb/Work PB64 T6; the module is CLAIMED whole):
+    /// <summary>⚙ THE LOCALE KEYWORD IS GATED (the module is CLAIMED whole):
     /// the LOCALE keyword of NUMVAL-C / TEST-NUMVAL-C is LIVE, so it is a 2002 construct gate — COBOL0900
     /// below 2002 naming the keyword — and, at and after 2002, the keyword binds (here to an UNDECLARED
     /// locale-name FR, the one undeclared-locale-name diagnostic COBOL1664 — this helper declares no
-    /// SPECIAL-NAMES LOCALE). Never 1518 any more, at any edition — the diagnostic is deleted.</summary>
+    /// SPECIAL-NAMES LOCALE). Never 1518, at any edition — the diagnostic does not exist.</summary>
     [Theory]
     [InlineData(85, true)]
     [InlineData(2002, false)]
@@ -67,10 +65,10 @@ public sealed class LocaleModuleNonSupportTests
         Assert.Contains(errors, e => e.Contains("COBOL1664"));
     }
 
-    /// <summary>⚙ THE SUPPRESSION LIFTED a second time (kb/Work PB64 T5): the LOCALE phrase of LOWER-CASE / UPPER-CASE
-    /// is LIVE, so it is a 2014 construct gate (kb/Work PB4311: the printed 2002 formats are `( argument-1 )`) — COBOL0900
+    /// <summary>⚙ THE LOCALE PHRASE IS GATED: the LOCALE phrase of LOWER-CASE / UPPER-CASE
+    /// is LIVE, so it is a 2014 construct gate (the printed 2002 formats are `( argument-1 )`) — COBOL0900
     /// below 2014 naming the phrase — and, at and after 2014, the phrase binds (here to an UNDECLARED locale-name, the one undeclared-locale-name diagnostic COBOL1664 —
-    /// this helper declares no SPECIAL-NAMES LOCALE). Never 1518 any more, at any edition.</summary>
+    /// this helper declares no SPECIAL-NAMES LOCALE). Never 1518, at any edition.</summary>
     [Theory]
     [InlineData(85, true)]
     [InlineData(2002, true)]
@@ -88,10 +86,10 @@ public sealed class LocaleModuleNonSupportTests
         else Assert.Contains(errors, e => e.Contains("COBOL1664"));
     }
 
-    /// <summary>⚙ THE SUPPRESSION LIFTED (kb/Work PB64 T4 — the forcing function the class summary promised): the four
-    /// locale functions bind Runtime, so their D8 window is enforced again — LOCALE-TIME-FROM-SECONDS (2014, kb/Work
+    /// <summary>⚙ THE FUNCTIONS' D8 WINDOW IS ENFORCED: the four
+    /// locale functions bind Runtime, so their D8 window is enforced — LOCALE-TIME-FROM-SECONDS (2014, kb/Work
     /// R28's provisional edge) is COBOL1502 below 2014 and binds at 2014/2023; LOCALE-DATE (2002) likewise below
-    /// 2002. Never 1518 any more.</summary>
+    /// 2002. Never 1518.</summary>
     [Theory]
     [InlineData(85, true)]
     [InlineData(2002, true)]

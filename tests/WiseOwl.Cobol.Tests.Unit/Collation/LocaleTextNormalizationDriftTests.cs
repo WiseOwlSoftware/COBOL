@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// ⛔ NO LOCALE-SOURCED STRING REACHES A COBOL RESULT UN-NORMALIZED (DETERMINATION L12; kb/Work PB2764). LOCALE-DATE,
+/// ⛔ NO LOCALE-SOURCED STRING REACHES A COBOL RESULT UN-NORMALIZED (DETERMINATION L12). LOCALE-DATE,
 /// LOCALE-TIME and LOCALE-TIME-FROM-SECONDS format only through <see cref="TimeFacts"/> (the LC_TIME snapshot) and
 /// LC_MONETARY only through <see cref="MonetaryFacts"/>; the raw <see cref="DateTimeFormatInfo"/> /
 /// <see cref="NumberFormatInfo"/> that <see cref="LocaleFacts"/> still publishes carry the host ICU's bytes — U+200F in

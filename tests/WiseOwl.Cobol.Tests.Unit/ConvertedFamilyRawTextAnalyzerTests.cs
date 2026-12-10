@@ -10,7 +10,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary><see cref="ConvertedFamilyRawTextAnalyzer"/> (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857, PB6954) refuses a call or a method group of a
+/// <summary><see cref="ConvertedFamilyRawTextAnalyzer"/> (WOCA0006, WOCA0007, WOCA0008) refuses a call or a method group of a
 /// text-recording type, a hatch door and a hatch node in a member the table lists as a Converted emit family's (a whole file, or a member of a
 /// shared one), accepts the same code in any other file and in the members of a shared file no entry owns, and every non-recording call in a
 /// listed member, refuses the lowering compilation without the table (and no other), and refuses a table entry that names no source file or
@@ -246,7 +246,7 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
         """;
 
     /// <summary>The writer's members that take a node the builder made (<c>Node</c>, <c>Member</c>, <c>Declare</c>, <c>DeclareModule</c>) write no text, so a Converted member may call them
-    /// (kb/Work PB6957, DESIGN-emit-tree.md section 9): only <c>Line</c> is refused.</summary>
+    /// (DESIGN-emit-tree.md section 9): only <c>Line</c> is refused.</summary>
     [Fact]
     public void TheWritersNodeMembers_AreNotRawText() =>
         Assert.Equal([Message("WOCA0006", "MoveEmitter.cs", 10, "CodeWriter", "Line", "Move.Emit(CodeWriter)")],

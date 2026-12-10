@@ -89,12 +89,12 @@ public sealed class RedefinesSubscriptedViewDifferentialTests
     /// write it in the THEN phrase, so the rule under test is §2023:14.9.19.4 GR4 twice: the first executes it (the
     /// statement that trails the IF in the SAME sentence is skipped and the FOLLOWING sentence runs — the IF is
     /// closed by END-IF, because NEXT SENTENCE followed by a statement inside one THEN phrase matches neither
-    /// §2023:14.9.19.2 format and is refused, COBOL2269, kb/Work PB446; END-IF over a Format-2 body is the
+    /// §2023:14.9.19.2 format and is refused, COBOL2269; END-IF over a Format-2 body is the
     /// DESIGN-frontend-grammar §3.11 determination), and in the second the condition is FALSE, so GR5 ignores the THEN phrase and the ELSE arm
     /// runs. The IF branches are both exercised; the NEXT SENTENCE PLACEMENT is one arm, and the other —
     /// NEXT SENTENCE in an ELSE phrase, §2023:14.9.19.4 GR6 — is measured by the spec-derived golden
     /// conformance-suite/cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline.cob. Compiled at COBOL-2002:
-    /// at COBOL-85 an IF with END-IF may not have the NEXT SENTENCE phrase (§1985:VI.6.16.3 SR3, COBOL7486, kb/Work PB5798).</summary>
+    /// at COBOL-85 an IF with END-IF may not have the NEXT SENTENCE phrase (§1985:VI.6.16.3 SR3, COBOL7486).</summary>
     [Fact]
     public void NextSentence_SkipsTrailOfOwnSentence()
         => DifferentialGolden.Assert(edition: 2002, source: """

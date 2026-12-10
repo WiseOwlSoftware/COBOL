@@ -61,7 +61,7 @@ public sealed class Refusal1985CitationTests
         Assert.Contains("is not a valid boolean operand", d);
     }
 
-    /// <summary>kb/Work PB6858: the SIZE ERROR phrases are legal brackets of a Format 1 COMPUTE, and below COBOL-2002 a sole
+    /// <summary>The SIZE ERROR phrases are legal brackets of a Format 1 COMPUTE, and below COBOL-2002 a sole
     /// nonnumeric literal is a Format 1 operand (no Format 2 exists, §2002:14.8.7.1), so the refusal is the operand's.</summary>
     [Theory]
     [InlineData("\"5\"", "ON SIZE ERROR DISPLAY \"SE\".")]
@@ -90,7 +90,7 @@ public sealed class Refusal1985CitationTests
         Assert.Contains("this COMPUTE statement specifies a boolean-expression", d);
     }
 
-    /// <summary>kb/Work PB6868 R1-3: COBOL-2002 introduced Format 2 (§2002:14.8.7 p1: "assigns to one or more data items the
+    /// <summary>COBOL-2002 introduced Format 2 (§2002:14.8.7 p1: "assigns to one or more data items the
     /// value of an arithmetic or boolean expression"), so from 2002 a sole nonnumeric literal is a Format 2 right side that
     /// owns no SIZE ERROR phrase: the boundary of <c>ComputeFormats.PrintsBooleanFormat</c> is 2002, not 2014 or 2023.</summary>
     [Theory]
@@ -104,7 +104,7 @@ public sealed class Refusal1985CitationTests
         Assert.DoesNotContain("COBOL0844", d);
     }
 
-    /// <summary>kb/Work PB6868 R1-4: 1985 has no boolean operator, so a size-error phrase beside one is refused as the
+    /// <summary>1985 has no boolean operator, so a size-error phrase beside one is refused as the
     /// operator 1985 lacks (COBOL0900, as the same COMPUTE without the phrase is), never as a boolean-expression COMPUTE
     /// that owns no phrase (§1985:IV.2.1: "Clauses must be written in the sequence given in the general formats").</summary>
     [Theory]
@@ -120,7 +120,7 @@ public sealed class Refusal1985CitationTests
         Assert.DoesNotContain("COBOL1511", d);
     }
 
-    /// <summary>kb/Work PB6868 item 4: below COBOL-2002 a COMPUTE whose right side writes a boolean operator is no Format 2
+    /// <summary>Below COBOL-2002 a COMPUTE whose right side writes a boolean operator is no Format 2
     /// (§1985:VI.6.8.2 prints one format, "COMPUTE identifier-1 ROUNDED = arithmetic-expression-1"), so the operator's introduction refusal, COBOL0900
     /// once per operator construct, is the whole answer: none of §2023:14.9.8's Format 2 rules (a non-boolean operand, the
     /// size-error phrase, ROUNDED, the receiver; COBOL1511) is asked of a format 1985 does not print.</summary>
@@ -156,7 +156,7 @@ public sealed class Refusal1985CitationTests
         Assert.DoesNotContain("COBOL1511", d);
     }
 
-    /// <summary>kb/Work PB6868: below COBOL-2002 a boolean receiver or a sole boolean operand is not re-routed to a Format 2
+    /// <summary>Below COBOL-2002 a boolean receiver or a sole boolean operand is not re-routed to a Format 2
     /// the edition lacks: the item is refused where it is declared (COBOL0900, boolean data) and the COMPUTE by 1985's own
     /// rules, §1985:VI.6.8.3 SR1 ("Identifier-1 must reference either an elementary numeric item or an elementary numeric
     /// edited item") and §1985:VI.6.2.1 p2 ("must represent either numeric elementary items or numeric literals"); a
@@ -167,7 +167,7 @@ public sealed class Refusal1985CitationTests
     [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = 1 + 2 NOT ON SIZE ERROR DISPLAY \"N\"", "§1985:VI.6.8.3 SR1")]
     [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8)", "§1985:VI.6.2.1")]
     [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8) ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.2.1")]
-    // Review R1-1 of PB6868: a boolean FIRST receiver with a sole literal or figurative right side crashed the compiler
+    // A boolean FIRST receiver with a sole literal or figurative right side does not crash the compiler
     // (exit 70) below 2002; the sole operand is Format 1 there whatever the receiver.
     [InlineData(BoolWs, "A = \"5\"", "§1985:VI.6.8.3 SR1")]
     [InlineData(BoolWs, "A = ZERO", "§1985:VI.6.8.3 SR1")]

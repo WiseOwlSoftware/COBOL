@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN REPORT-GROUP REFERENCE. THREE sites name a
 /// report group by name — <c>GENERATE data-name-1</c> (ISO §2023:14.9.16.3 SR1), <c>USE BEFORE REPORTING
-/// identifier-1</c> (§2023:14.9.49.3 SR9) and, since kb/Work PB482, the SUM clause's <c>UPON data-name-2</c>
+/// identifier-1</c> (§2023:14.9.49.3 SR9) and the SUM clause's <c>UPON data-name-2</c>
 /// (§2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name" —
 /// the DATA-division site, resolved in <c>ReportSectionBinder.ResolveReports</c> once every group is described) — and
 /// before this funnel the two statement sites were written as
@@ -37,7 +37,7 @@ using Core = CobolParserCore;
 /// differ only in what a MISS means (GENERATE falls back to the report-name form for summary reporting, SR2;
 /// USE and the SUM clause's UPON operand have no fallback), so <see cref="Resolve"/> owns Found/Ambiguous and
 /// hands <c>None</c> back for the caller's own SR. The count itself is the ONE §2023:8.4.2.2.3 SR1 verdict's
-/// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, kb/Work PB6302): this funnel builds the candidate set — the groups and the
+/// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>): this funnel builds the candidate set — the groups and the
 /// data items of the spelling — and supplies the words, so the citation and the <c>--permissive</c> disposition (a warning and the
 /// first group, <c>Found</c>) are the ones every other name class gets. On Ambiguous NO candidate is returned (<c>report</c> and
 /// <c>group</c> are null): the diagnostic has already fired, and a caller can only stop, never go on with a first candidate by
@@ -119,13 +119,13 @@ internal static class ReportGroupResolution
         // referenced, uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference"
         // (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1), and a data item has no qualifier that tells it from the report group, so an
         // UNQUALIFIED reference to the shared name is the ambiguity and the report-name qualifier (DA OF R-1) is the way out. Counted
-        // in the source element the reports are (the data lookup leaves no item a nearer report entry hides, kb/Work PB4196). At
+        // in the source element the reports are (the data lookup leaves no item a nearer report entry hides). At
         // EVERY site: the reach chooses which reports are searched, never whether a data item of the spelling is a declaration of the
         // name, so the SUM clause's UPON operand (NameReach.Own) counts them as GENERATE and USE BEFORE REPORTING do.
         int dataItems = qualifier is null
             ? binder.Symbols.IdentifyDataName(HeadOnly(written), report: false).ItemCount : 0;
         // §2023:8.4.2.2.3 SR1 — the ONE verdict counts the groups and the data items together and owns the disposition (an error, or
-        // under --permissive a warning and the first group; kb/Work PB6302). The words name every report that carries the group, so
+        // under --permissive a warning and the first group). The words name every report that carries the group, so
         // the fix (which qualifier to write) is in the message.
         var candidates = new NameCandidates<ReportGroupModel>(found.Select(f => f.Group).ToList()).WithDataItems(dataItems);
         if (binder.UniqueOrReportAmbiguous(candidates, $"{where}:", qualifier is null ? head : $"{head} OF {qualifier}", out _,

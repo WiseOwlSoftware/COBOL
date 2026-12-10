@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 internal readonly record struct SuiteResult(string Verdict, string Reason);
 
 /// <summary>
-/// ⛔ THE IN-PROCESS RUNNER OF THE CONFORMANCE SUITE (DESIGN-conformance-suite.md §5, §13 S1c; kb/Work PB3176): one
+/// ⛔ THE IN-PROCESS RUNNER OF THE CONFORMANCE SUITE (DESIGN-conformance-suite.md §5, §13 S1c): one
 /// test at one edition, judged exactly as <c>conformance-suite/harness/run.py</c> judges it through the WiseOwl
 /// adapter, but compiled by <see cref="CompilerDriver"/> in this process (through <see cref="CompiledProgramCache"/>,
 /// so a re-gate recompiles nothing it already compiled) instead of by one <c>cobol</c> process per test.
@@ -239,7 +239,7 @@ internal static class ConformanceSuiteRunner
         return new(Fail, $"no diagnostic at the marked line {test.Line} ({where})");
     }
 
-    /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>, kb/Work PB5461): null when the
+    /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the
     /// test pins none or the compile of the program REPORTED <paramref name="warns"/> as a warning (at <paramref name="line"/> of the
     /// source when a flagged test's marked line is given), otherwise the failure. The program must have compiled: a warning pins what
     /// WiseOwl accepts and reports, never a refusal (that is <c>refuse-at</c>).</summary>
@@ -343,7 +343,7 @@ internal static class ConformanceSuiteRunner
                         + string.Join(", ", WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.OptionSpellings)),
                 "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
-                "conformance-checking" => options with { ConformanceChecking = value == "on" },   // kb/Work PB6127
+                "conformance-checking" => options with { ConformanceChecking = value == "on" },
                 // the text listing at its default destination, the assembly's path without its extension: <id>.lst in the run
                 // directory, where the program may read it (kb/Work PB5926)
                 "listing" => options with { Listing = value == "on" ? new WiseOwl.Cobol.Listing.ListingRequest() : null },

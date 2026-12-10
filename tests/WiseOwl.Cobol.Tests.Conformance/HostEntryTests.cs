@@ -745,8 +745,7 @@ public sealed class HostEntryTests
         """;
 
     /// <summary>A host passes a VARIABLE-LENGTH group holding a dynamic-length NATIONAL item and a table of national
-    /// elements as the CALL lane's carrier, whose components are images (CONFORMANCE.md A.1 items 57 and 63; kb/Work
-    /// PB3441): the host's text lands as the item's UTF-16BE bytes and comes back decoded. Expected values, derived: the
+    /// elements as the CALL lane's carrier, whose components are images (CONFORMANCE.md A.1 items 57 and 63): the host's text lands as the item's UTF-16BE bytes and comes back decoded. Expected values, derived: the
     /// item holds two positions, so four bytes, and the group two (LK-ID) + four + two elements of four = 14
     /// (§2023:15.14.4 RV6); the host's U+4E2D U+6587 and the table's "de" (U+0064 U+0065) are what the activated program
     /// compares; it stores three positions (xyz) and a THIRD element ("lm"), which creates the occurrence (§2023:8.5.1.9.3).</summary>
@@ -952,7 +951,7 @@ public sealed class HostEntryTests
         """;
 
     /// <summary>A host passes and receives a strongly-typed group that holds BOTH a variable-length component and references
-    /// (ISO §2023:14.2.3 GR13: the entry restriction PB3273 once stated). The published record crosses as the CALL lane's cell area
+    /// (ISO §2023:14.2.3 GR13). The published record crosses as the CALL lane's cell area
     /// (the references in their managed slots beside the dynamic-length item and the dynamic-capacity table's element
     /// cells), and the activated program's formal is laid over it (§2023:14.2.3 GR8), so its stores are the host's and the pointers
     /// it sets come back and can be passed in again. Expected values, derived: a dynamic-length item stored past its LIMIT
@@ -1177,7 +1176,7 @@ public sealed class HostEntryTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB3586 (branch review R1-1): an ELEMENTARY <c>USAGE BIT</c> formal and RETURNING item cross the host
+    /// <summary>An ELEMENTARY <c>USAGE BIT</c> formal and RETURNING item cross the host
     /// entry as their boolean POSITIONS (ISO §2023:14.8.2.1's NOTE and §2023:8.5.2.5, cite.py OK), never the storage occupancy
     /// <c>ceil(n/8)</c>: <c>PIC 1(8) USAGE BIT</c> is one storage character but eight positions, so a host lands eight
     /// positions into the formal (the width <c>HostLanding.LandText</c> checks), refuses nine, and reads back an
@@ -1256,7 +1255,7 @@ public sealed class HostEntryTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB6270: a published record of a GROUP-USAGE BIT group keeps the positions no member covers (FILLER)
+    /// <summary>A published record of a GROUP-USAGE BIT group keeps the positions no member covers (FILLER)
     /// between <c>FromImage</c> (or the entry's write-back) and <c>AsImage</c>, as the same description under USAGE DISPLAY
     /// does (DESIGN-external-repository §4.3). ISO §2023:14.2.3 GR8 (cite.py OK) makes a BY REFERENCE formal occupy the
     /// argument's storage, so the activated program's store of one member leaves the FILLER bits it never stored as they
@@ -1351,7 +1350,7 @@ public sealed class HostEntryTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB6270 review finding R1-1: every record struct, a nested group included, publishes <c>FromImage</c>
+    /// <summary>Every record struct, a nested group included, publishes <c>FromImage</c>
     /// and <c>AsImage</c>, so a nested DISPLAY group keeps its FILLER between them (DESIGN-external-repository §4.3).</summary>
     private const string NestedFillerPrograms = """
         IDENTIFICATION DIVISION.
@@ -1401,7 +1400,7 @@ public sealed class HostEntryTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB6371: a USAGE BIT group nested in a bit record at bit 3 (mid-byte) keeps its FILLER bits between
+    /// <summary>A USAGE BIT group nested in a bit record at bit 3 (mid-byte) keeps its FILLER bits between
     /// <c>FromImage</c> and <c>AsImage</c>: its image is its own bit window, packed from bit zero (ISO §2023:8.5.1.6.3 places
     /// bit items at the next bit position; §2023:14.2.3 GR8 has the formal occupy the argument's storage). The record is
     /// <c>LK-P</c> at bits 1-3, then <c>LK-S</c> at bits 4-10: <c>LK-X</c> 2 bits, FILLER 3 bits, <c>LK-Y</c> 2 bits.</summary>
@@ -1458,7 +1457,7 @@ public sealed class HostEntryTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB6919: a group member named like the host entry class keeps its COBOL-derived member name in
+    /// <summary>A group member named like the host entry class keeps its COBOL-derived member name in
     /// the published record, at a record and in a nested group, rather than a renamed <c>CobolNum_2_2</c>. PROGRAM-ID CobolNum spells the runtime's <c>CobolNum</c> type,
     /// so its host class is allocated <c>CobolNum_2</c>; the item CobolNum-2 is that name as a member (hyphen to underscore). A record's static calls through
     /// <c>CobolNum_2.LK_G_Record</c> must not bind to the member, so the printer roots them at the module namespace.</summary>

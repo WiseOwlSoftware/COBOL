@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// admits the other, and the receiving rules admit neither.</para>
 ///
 /// <para><b>Why a test as well as a shared rule.</b> The <c>{identifier | literal}</c> sending positions share ONE
-/// rule, <c>sendingOperand</c>, which offers both formats (kb/Work PB2114; <c>SendingOperandDriftTests</c> keeps it
+/// rule, <c>sendingOperand</c>, which offers both formats (<c>SendingOperandDriftTests</c> keeps it
 /// the only copy). The positions with a DIFFERENT operand set still name the two formats per site: the expression
 /// spine's primary, an identifier-only position (INSPECT's identifier-1, GO TO DEPENDING, STRING/UNSTRING's
 /// sender), an identifier-or-integer one (PERFORM TIMES, WRITE ADVANCING) and the arithmetic receiver-or-sender
@@ -69,15 +69,15 @@ public sealed class InlineMethodInvocationOperandDriftTests
     private static bool Mentions(string body, string rule) =>
         Regex.IsMatch(body, $@"\b{Regex.Escape(rule)}\b");
 
-    /// <summary>⛔ THE FACT PB428 WAS HIDING BEHIND. Before the fix, TWENTY rules offered <c>functionCall</c>
-    /// and NONE offered <c>inlineMethodInvocation</c> — Format 4 had no surface in any operand position, in
+    /// <summary>⛔ A RULE THAT OFFERS <c>functionCall</c> MUST OFFER <c>inlineMethodInvocation</c>: were TWENTY rules to offer <c>functionCall</c>
+    /// and NONE <c>inlineMethodInvocation</c>, Format 4 would have no surface in any operand position, in
     /// any statement, at any edition. Proved to guard: deleting the alternative from any one of those rules
     /// fails this fact by name.</summary>
     [Fact]
     public void EveryRuleAdmittingAFunctionIdentifier_AlsoAdmitsAnInlineMethodInvocation()
     {
         var rules = LoadRules();
-        // An exemption that no longer names a rule offering a function-identifier exempts nothing — and hides a rename.
+        // An exemption that does not name a rule offering a function-identifier exempts nothing — and hides a rename.
         foreach (string exempt in Format4UnspellableByOrder)
             Assert.True(rules.TryGetValue(exempt, out string? body) && Mentions(body, "functionCall"),
                 $"Format4UnspellableByOrder names '{exempt}', which is no grammar rule offering functionCall");
@@ -126,7 +126,7 @@ public sealed class InlineMethodInvocationOperandDriftTests
             Assert.True(Mentions(body, "objectReference"),
                 $"'{position}' no longer takes the shared objectReference operand rule");
         }
-        // SET Format 5's sender is setToSender's arithmetic arm (kb/Work PB4231: one rule for every SET … TO shape),
+        // SET Format 5's sender is setToSender's arithmetic arm (one rule for every SET … TO shape),
         // whose primaryExpression offers both computed formats beside the object-view and SELF / SUPER.
         Assert.True(rules.TryGetValue("setToSender", out string? setSender), "the setToSender rule is gone");
         Assert.True(Mentions(setSender, "arithmeticExpression"),
@@ -142,8 +142,8 @@ public sealed class InlineMethodInvocationOperandDriftTests
     /// <para>⚠ This does NOT cover the MIXED-ROLE arithmetic rule (<c>arithmeticPhraseOperand</c>, the TO / FROM /
     /// BY / INTO operand of ADD, SUBTRACT, MULTIPLY and DIVIDE), which admits both forms
     /// because the GIVING forms need them as senders; there SR1 is the binder's Format-1 check, pinned by
-    /// <c>ArithmeticOperandRoleDriftTests</c> (kb/Work PB1142 — crediting this fact with them is how an inline
-    /// invocation receiver went silently dropped).</para></summary>
+    /// <c>ArithmeticOperandRoleDriftTests</c> (crediting this fact with them would let an inline
+    /// invocation receiver be silently dropped).</para></summary>
     [Fact]
     public void ReceivingOperandRules_DoNotAdmitAnInlineMethodInvocation()
     {
@@ -178,12 +178,12 @@ public sealed class InlineMethodInvocationOperandDriftTests
         Assert.True(rules.TryGetValue("inlineInvocationSegment", out string? seg));
         Assert.Contains("COLONCOLON", seg);
         Assert.Contains("literal", seg);
-        // kb/Work PB1430: the argument BRACE repeats INSIDE the one parenthesis pair (§2023:5.2.6.3, §2023:5.2.7), so a written
+        // The argument BRACE repeats INSIDE the one parenthesis pair (§2023:5.2.6.3, §2023:5.2.7), so a written
         // pair holds at least one argument — the list is required inside the optional group, never `argumentList?`.
         Assert.Matches(@"\(\s*LPAREN\s+argumentList\s+RPAREN\s*\)\s*\?", seg);
 
         // The §2023:8.7.4 invocation operator is a LEXER token of its own — without it the construct is
-        // punctuation, which is precisely the state PB428 measured.
+        // punctuation and cannot be an operand.
         string lexer = File.ReadAllText(Path.Combine(TestRepo.Root,
             "src", "WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolLexer.g4"));
         Assert.Matches(@"COLONCOLON\s*:\s*'::'", lexer);

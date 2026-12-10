@@ -8,13 +8,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY <c>OperandContext</c> DECLARES BOTH AXES (kb/Work PB169–PB172 — the burn-down cluster's spine).
+/// ⛔ EVERY <c>OperandContext</c> DECLARES BOTH AXES.
 ///
-/// <para>An operand slot in this compiler used to acquire ISO §2023:8.8.1.1 BY DEFAULT — by being handed to
+/// <para>An operand slot in this compiler must not acquire ISO §2023:8.8.1.1 BY DEFAULT — by being handed to
 /// <c>BindExpr</c> — instead of declaring which rule governs it, and the two questions it actually has to answer
-/// ("does §2023:8.8.1.1's class screen apply here?" and "does §2023:13.18.38.3 SR7 admit an index-name here?") were
-/// recorded in four different places. All four defects of the cluster are one site answering one axis wrongly or
-/// not at all. <c>OperandContextRules.Rules()</c> is the table; this test is what keeps it total.</para>
+/// ("does §2023:8.8.1.1's class screen apply here?" and "does §2023:13.18.38.3 SR7 admit an index-name here?") must
+/// be recorded in one place. A slot that answers one axis wrongly or not at all is the failure to guard.
+/// <c>OperandContextRules.Rules()</c> is the table; this test is what keeps it total.</para>
 ///
 /// <para>⚠ THE COMPILER CANNOT BE THE WHOLE GUARD, which is why this file exists. An enum switch expression
 /// needs a discard arm at all (CS8509 covers the undeclared-value space, and this repository builds with
@@ -120,15 +120,14 @@ public sealed class OperandContextRulesTests
 
     /// <summary>⛔ AND NO SITE MAY ASK THE QUESTION ITS OWN WAY AGAIN. The defect shape the table replaces is a
     /// screen keyed on a hand-written member LIST (<c>context is OperandContext.Arithmetic or
-    /// OperandContext.ArithmeticIndexWindow</c>) — PB155 widened one such list and not its twin, and PB172 is the
-    /// twin that was never widened. Every consumer must read <c>Rules()</c>, so "which arm did I fix" stops being
+    /// OperandContext.ArithmeticIndexWindow</c>) — widening one such list and not its twin leaves the twin wrong. Every consumer must read <c>Rules()</c>, so "which arm did I fix" stops being
     /// a question that can be asked.
-    /// <para>⛔ THE ARITY AND THE SCOPE ARE BOTH LOAD-BEARING, AND BOTH WERE WRONG. The first cut
-    /// required at least one <c>or</c> (<c>(…)+</c>) and scanned ONE file — so it could not have fired on the
-    /// defect its own docstring names: PB172's site was <c>if (context is OperandContext.Arithmetic &amp;&amp; …)</c>,
-    /// a SINGLE member with no <c>or</c>, and a screen written the same way in <c>ReferenceResolver</c> or any
-    /// other binder was invisible. A drift guard that cannot match its own witness is the green-gate-over-the-
-    /// wrong-subject shape. Now: any identifier, one member or many, anywhere under <c>Binding/</c>.</para></summary>
+    /// <para>⛔ THE ARITY AND THE SCOPE ARE BOTH LOAD-BEARING. A guard
+    /// that required at least one <c>or</c> (<c>(…)+</c>) and scanned ONE file could not fire on the
+    /// defect its own docstring names: a site such as <c>if (context is OperandContext.Arithmetic &amp;&amp; …)</c>
+    /// holds a SINGLE member with no <c>or</c>, and a screen written the same way in <c>ReferenceResolver</c> or any
+    /// other binder would be invisible. A drift guard that cannot match its own witness is the green-gate-over-the-
+    /// wrong-subject shape. So: any identifier, one member or many, anywhere under <c>Binding/</c>.</para></summary>
     [Fact]
     public void NoScreenKeysOnAHandWrittenContextList()
     {

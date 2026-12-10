@@ -26,7 +26,7 @@ public enum ActivationShape
     StrongGroup,
     /// <summary>A BY CONTENT / BY VALUE argument that is a VALUE with a character image and no storage of the activating
     /// element's: a literal, a figurative constant, an ALL literal or an intrinsic function's value, a numeric one included
-    /// (kb/Work PB165, PB3613: a function-identifier is a MOVE sender, whose digits a plain-group formal's record takes).
+    /// (a function-identifier is a MOVE sender, whose digits a plain-group formal's record takes).
     /// <see cref="ActivationDescription.Category"/> is its category (a figurative constant's is
     /// <see cref="ActivationCategory.Figurative"/>, <see cref="ActivationCategory.FigurativeZero"/>,
     /// <see cref="ActivationCategory.FigurativeSpace"/> or <see cref="ActivationCategory.FigurativeBoolean"/>, whose category
@@ -35,7 +35,7 @@ public enum ActivationShape
     Literal,
     /// <summary>A BY CONTENT / BY VALUE argument that is an arithmetic expression: a numeric COMPUTE sender that is no MOVE
     /// sender, with no character image, so a group formal's §2023:14.9.25.4 GR4 character copy has nothing to copy.
-    /// A numeric FUNCTION's value is not one (<see cref="Literal"/>, kb/Work PB3613).</summary>
+    /// A numeric FUNCTION's value is not one (<see cref="Literal"/>).</summary>
     Expression,
     /// <summary>The predefined NULL written as an argument (§2023:8.4.3.10.3 SR1a): an identifier whose category is the
     /// formal's class, so only a formal of class pointer or object reference takes it, by a SET (§2023:14.8.2.3.3).</summary>
@@ -124,7 +124,7 @@ public static class ActivationCategory
 
 /// <summary>
 /// ⛔ THE DESCRIPTION OF ONE OPERAND OF AN ACTIVATION, as it crosses a UNIVERSAL object-reference dispatch (OO deep-dive
-/// D10; kb/Work PB480 / PB1780). Through a universal receiver the method is chosen at run time (ISO §2023:9.3.6: "it is the
+/// D10). Through a universal receiver the method is chosen at run time (ISO §2023:9.3.6: "it is the
 /// class of the actual object referenced at runtime that is used in resolving a method invocation"), so both sides'
 /// descriptions must travel to the generated <c>__CobolInvoke</c> switch, which asks the standard's TWO relations of
 /// them — §2023:9.3.6's MATCH (resolution; a failure is EC-OO-METHOD after the INHERITS walk) and §2023:14.8.2 / §2023:14.8.3's
@@ -181,7 +181,7 @@ public sealed record ActivationDescription
     /// carries none of the clauses); §2023:14.8.2.3.2 rule 2 and §2023:14.8.3.3 ask the same identity. A class pointer's USAGE
     /// clause carries its TO phrase, compared by WHAT IT NAMES: <c>TO</c> a data-pointer's TYPE identity, or <c>TO</c> the
     /// folded externalized name of a program- or function-pointer's prototype — never that prototype's signature, which is
-    /// the SET relation's question (<see cref="ContentRestriction"/>; docs/CONFORMANCE.md D-RP1, kb/Work PB4107: the standard
+    /// the SET relation's question (<see cref="ContentRestriction"/>; docs/CONFORMANCE.md D-RP1: the standard
     /// lists exceptions for the clause texts that match on meaning, and none for the TO phrase); <see cref="Unrestricted"/>
     /// for none. The LOCALE phrase's external identification is not an identity (<see cref="LocaleExternal"/>).</summary>
     [GeneratedCodeCallable]
@@ -214,7 +214,7 @@ public sealed record ActivationDescription
     /// among them (§2023:9.3.6 match rule 3 e) 1. / 2.). Never compared — <see cref="Clauses"/> is the identity. A refusal
     /// quotes the description (<see cref="ToString"/>) and names the clause that differs
     /// (<see cref="ActivationMatch.MatchViolation"/>) with these, so no identity key — a type declaration's
-    /// layout, a PICTURE identity's packed fields — reaches a user's diagnostic (kb/Work PB2077 review). Null for a
+    /// layout, a PICTURE identity's packed fields — reaches a user's diagnostic. Null for a
     /// shape that is described by no clause.</summary>
     [GeneratedCodeCallable]
     public string[]? ClausePhrases { get; init; }
@@ -241,7 +241,7 @@ public sealed record ActivationDescription
     /// "Additionally" d) makes an ANY LENGTH formal's length "considered to match the length of the corresponding
     /// argument", and every other clause is still compared, so §2023:9.3.6 match rule 3 e)'s ANY LENGTH item
     /// (<see cref="ActivationMatch.MatchViolation"/>) compares this with the ANY LENGTH formal's <see cref="Clauses"/>
-    /// (kb/Work PB2077; docs/CONFORMANCE.md D-RM1 b)). Null in a description an older compiler built, which reproduces
+    /// (docs/CONFORMANCE.md D-RM1 b)). Null in a description that does not state it, which reproduces
     /// the literal reading that description was compiled under.</summary>
     [GeneratedCodeCallable]
     public string? AnyLengthClauses { get; init; }
@@ -261,7 +261,7 @@ public sealed record ActivationDescription
     /// <summary>The item's heading in ISO §2023:14.9.25.3 Table 16 — an elementary item's, a bit / national group's as-if
     /// PICTURE's (§2023:13.18.29.4 GR1b / GR2 b)) — or <see cref="Table16Category.None"/> for a group and for every class
     /// SR1 governs. §2023:9.3.6 match rule 7's "may be a sending item in a MOVE statement" reads it
-    /// (<see cref="MoveValidity.Table16Refusal"/>; kb/Work PB2076). The compiler derives it through the ONE mapping its
+    /// (<see cref="MoveValidity.Table16Refusal"/>). The compiler derives it through the ONE mapping its
     /// own MOVE screens use (<c>Table16Operand.Heading</c>).</summary>
     [GeneratedCodeCallable]
     public Table16Category Table16 { get; init; }

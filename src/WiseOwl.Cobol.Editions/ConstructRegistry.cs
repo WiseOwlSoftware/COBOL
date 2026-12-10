@@ -20,14 +20,14 @@ public static partial class ConstructRegistry
         (_byId ??= Entries.ToDictionary(e => e.Id, StringComparer.Ordinal)).GetValueOrDefault(id);
 
     /// <summary>The registry row of construct <paramref name="id"/>, the construct's typed identity for a member that takes a
-    /// construct as a parameter (kb/Work PB6881: <c>ChoiceIndicators.AtMostOnce</c>), so no such member takes a string; an
+    /// construct as a parameter (<c>ChoiceIndicators.AtMostOnce</c>), so no such member takes a string; an
     /// unregistered id throws rather than reading as "no construct".</summary>
     public static ConstructDialectStatus Row(string id) =>
         Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id));
 
     /// <summary>True when the construct <paramref name="id"/> is in force at <paramref name="edition"/> — the quiet
     /// twin of <see cref="Check"/> for a site that must BRANCH on the edition fact instead of reporting it (a binder
-    /// route that is inert below the edition that introduced its declaration surface, kb/Work PB2589). It reads the
+    /// route that is inert below the edition that introduced its declaration surface). It reads the
     /// same row <see cref="Check"/> reports from, so the branch and the diagnostic cannot name different editions.</summary>
     public static bool IsAvailable(EditionInfo edition, string id) =>
         Row(id).Window.IsInForceAt(edition.Year);
@@ -36,7 +36,7 @@ public static partial class ConstructRegistry
     /// report is an ERROR, else null (in force, obsolete, or removed under a permissive edition, all of which report a warning
     /// or nothing). The quiet twin for a binder whose construct's edition gate reports (through <see cref="Check"/>) and which
     /// also refuses the construct by its own rule: where the gate's report is an error, that error is the one report and the
-    /// binder adds none of its own (kb/Work PB5538, PB6231: the statement binder's one read of a statement gate, StatementBinder.GateRefuses,
+    /// binder adds none of its own (the statement binder's one read of a statement gate, StatementBinder.GateRefuses,
     /// whose gates the version-conformance pass reports). It reads the one verdict <see cref="Check"/>
     /// reports (<see cref="VerdictAt"/>), so the two cannot disagree on whether the gate's report is an error.</summary>
     public static string? GateErrorCodeAt(EditionInfo edition, string id) =>
@@ -71,7 +71,7 @@ public static partial class ConstructRegistry
     {
         if (VerdictAt(edition, id) is not { } verdict) return;
         var c = Find(id)!;
-        // A relaxation row cites, at COBOL-85, the 1985 rule the program breaks (ConstructDialectStatus.Rule1985; kb/Work PB6010).
+        // A relaxation row cites, at COBOL-85, the 1985 rule the program breaks (ConstructDialectStatus.Rule1985).
         string citation = verdict.Availability == ConstructAvailability.NotYetIntroduced
             ? edition.Cite(c.Rule1985 ?? c.Citation, c.Citation) : c.Citation;
         string message = verdict.Availability switch

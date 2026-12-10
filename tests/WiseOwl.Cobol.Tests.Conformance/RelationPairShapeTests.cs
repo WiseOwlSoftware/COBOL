@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The relation's operand-PAIR classification (kb/Work PB1469 / PB1467): a same-type strongly-typed pair compares
+/// The relation's operand-PAIR classification: a same-type strongly-typed pair compares
 /// element by element (ISO §2023:8.8.4.2.12), a pair with a variable-length group is screened by §2023:8.5.1.12.1 and compares
 /// by §2023:8.8.4.2.17, everything else compares as one item each. The run-time VALUES of both shapes are the goldens
 /// <c>2002/strong_group_element_order</c> and <c>2014/variable_length_group_relation</c>; these are the screens and the
@@ -125,8 +125,9 @@ public sealed class RelationPairShapeTests
         Assert.Equal("B1 EQ\nB2 LT\nB3 GT\nB4 GE", stdout.Replace("\r\n", "\n").Trim());
     }
 
-    /// <summary>The OTHER arm of the same dispatch: an EVALUATE THRU range under EC-RANGE-INVALID checking used to take
-    /// the character-image range node for every pair, so a strongly-typed range over a float leaf compared images.
+    /// <summary>The OTHER arm of the same dispatch: an EVALUATE THRU range under EC-RANGE-INVALID checking does not take
+    /// the character-image range node for every pair (that would compare images for a strongly-typed range over
+    /// a float leaf).
     /// §2023:14.9.13.4 GR4a.5 makes the range "selection-subject &gt;= left-part AND selection-subject &lt;= right-part",
     /// and each half is a §2023:8.8.4.2.12 element comparison: -10 &lt;= -5 &lt;= 3 is IN, with checking on or off.</summary>
     [Theory]

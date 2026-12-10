@@ -41,10 +41,10 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// <summary>Write <paramref name="type"/> and the types nested in it into <paramref name="writer"/>.</summary>
     public static void Print(TypeDecl type, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Type(type);
 
-    /// <summary>Write <paramref name="member"/>, a member node a type's text holds (<see cref="Lowering.RecordedKind.Member"/>; kb/Work PB6939), with its trivia.</summary>
+    /// <summary>Write <paramref name="member"/>, a member node a type's text holds (<see cref="Lowering.RecordedKind.Member"/>), with its trivia.</summary>
     public static void PrintMember(EmitMember member, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Member(member);
 
-    /// <summary>One member: its blank lines and own-line comments (trivia, kb/Work PB6939), then the member.</summary>
+    /// <summary>One member: its blank lines and own-line comments (trivia), then the member.</summary>
     private void Member(EmitMember member)
     {
         for (int i = 0; i < member.BlankLinesBefore; i++) writer.Line();
@@ -140,7 +140,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// <summary><c>[target Type(positional, Name = value)]</c>: each argument a constant or a one-dimensional array of them, as <see cref="CSharpExprPrinter"/> prints it.</summary>
     private string Attribute(AttributeUse a, string target = "") => Attribute(a, expressions, target);
 
-    /// <summary><paramref name="a"/> as C#, with its <paramref name="target"/> (<c>assembly: </c> for a module's own, kb/Work PB6939).</summary>
+    /// <summary><paramref name="a"/> as C#, with its <paramref name="target"/> (<c>assembly: </c> for a module's own).</summary>
     internal static string Attribute(AttributeUse a, CSharpExprPrinter expressions, string target)
     {
         var args = a.PositionalArgs.Select(expressions.Print).Concat(a.NamedArgs.Select(n => $"{n.Name} = {expressions.Print(n.Value)}")).ToList();

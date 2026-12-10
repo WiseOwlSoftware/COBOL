@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE KEYED STORE'S PAGE SIZE IS A WIRE VALUE OF ITS OWN, AND THE PAGE LAYER LEANS ON THE CONNECTOR LAYER ONLY WHERE THIS
-/// TEST SAYS IT STILL DOES. <see cref="PageHeader.PageSize"/> used to be <c>IoAreaSizing.InputOutputAreaBytes</c>,
-/// the §2023:12.4.5.14.3 GR1 input-output area an implementor may retune (docs/CONFORMANCE.md DOC-A.1-164): retuning it moved every
-/// page of every store file, which then failed its checksums or read as foreign, and every test took the page size from the
-/// same constant, so none noticed. And the page layer (<c>Runtime/IO/Store</c>, under every connector and the communication
+/// TEST SAYS IT STILL DOES. <see cref="PageHeader.PageSize"/> is not <c>IoAreaSizing.InputOutputAreaBytes</c>,
+/// the §2023:12.4.5.14.3 GR1 input-output area an implementor may retune (docs/CONFORMANCE.md DOC-A.1-164): retuning it would move every
+/// page of every store file, which would then fail its checksums or read as foreign, and every test that took the page size from the
+/// same constant would miss it. And the page layer (<c>Runtime/IO/Store</c>, under every connector and the communication
 /// facility) named connector-layer types: the weighted key order's character set, the host's auxiliary open.
 /// </summary>
 public sealed class StorePageSizeDriftTests

@@ -19,9 +19,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// program's edition does not have. <c>ExceptionEngine.EditionRule</c> is the one place a run-time message chooses between the two
 /// by the executing element's edition.</para>
 ///
-/// <para><b>What went wrong.</b> PB6019 gave every breach one answer at 85 (termination) while about fifteen of the messages still
-/// said <c>FACTORIAL argument -4 violates §2023:15.36.3 AR1</c> and a zero-length reference modification printed
-/// <c>EC-BOUND-REF-MOD (fatal): ... (ISO §2023:8.4.3.3.4 GR5c)</c>: an exception-name and a clause COBOL-85 lacks.</para>
+/// <para><b>The failure guarded against.</b> Every breach has one answer at 85 (termination); a message that says
+/// <c>FACTORIAL argument -4 violates §2023:15.36.3 AR1</c> or a zero-length reference modification that prints
+/// <c>EC-BOUND-REF-MOD (fatal): ... (ISO §2023:8.4.3.3.4 GR5c)</c> cites an exception-name and a clause COBOL-85 lacks.</para>
 ///
 /// <para><b>The structure the test reads.</b> The functions COBOL-85 has are the catalog rows of the 1989 module
 /// (<see cref="IntrinsicCatalog.Paragraph1989"/>), their COBOL-2023 sections are read off the 2023 text, and every raise statement

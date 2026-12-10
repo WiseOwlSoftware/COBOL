@@ -63,7 +63,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// </para>
 /// <para>
 /// ⛔ A KILLED PROCESS HAS NOT NECESSARILY EXITED. A process killed inside a blocking system call (a
-/// <c>MoveFileEx</c> on a loaded ReFS volume, kb/Work PB4387) can outlive the wait after its kill, and until it exits it
+/// <c>MoveFileEx</c> on a loaded ReFS volume) can outlive the wait after its kill, and until it exits it
 /// holds the program's files. The wait's result is therefore read: <see cref="ProcessOutcome.SurvivedKill"/> says the
 /// process was still alive, and the retry waits for it (<see cref="ProcessObserver.SurvivorWaitMs"/>) before it restores
 /// the run directory, or raises the non-observation naming its id, so a transient hold ends in a retried observation
@@ -96,7 +96,7 @@ internal readonly record struct ProcessObservation(
 
 /// <summary>
 /// A process the observer killed that was still running when it stopped waiting for it. A process
-/// killed inside a blocking system call (a <c>MoveFileEx</c> on a loaded ReFS volume, kb/Work PB4387) can outlive the wait
+/// killed inside a blocking system call (a <c>MoveFileEx</c> on a loaded ReFS volume) can outlive the wait
 /// that follows its kill, and until it exits it still holds the program's files, so a retry started over them is refused
 /// for a reason that is not the program's. It is held by process id, not by <see cref="Process"/>: the observation
 /// outlives the <c>Process</c> object that <see cref="ProcessObserver.Observe"/> disposes.
@@ -150,12 +150,11 @@ internal static class ProcessObserver
         psi.RedirectStandardInput = true;
         psi.UseShellExecute = false;
         psi.CreateNoWindow = true;
-        // The standard display device writes UTF-8 (CONFORMANCE.md item 59; the PB59 repertoire-identity
-        // landing) — decode the capture the same way, or a wide character in a golden reads back as OEM
-        // mojibake (Ω arrived as '╬⌐' before this line existed).
+        // The standard display device writes UTF-8 (CONFORMANCE.md item 59) — decode the capture the same way, or a wide character in a golden reads back as OEM
+        // mojibake (Ω arrives as '╬⌐').
         psi.StandardOutputEncoding = new UTF8Encoding(false);
         psi.StandardErrorEncoding = new UTF8Encoding(false);
-        // The ACCEPT device decodes a redirected standard input as UTF-8 (CONFORMANCE.md item 1; kb/Work PB3193), so
+        // The ACCEPT device decodes a redirected standard input as UTF-8 (CONFORMANCE.md item 1), so
         // the harness encodes what it pipes the same way; left unset, .NET on Windows encodes it in the console's input
         // code page. BOM-less, or the first record of every run would begin with U+FEFF.
         psi.StandardInputEncoding = new UTF8Encoding(false);
@@ -230,7 +229,7 @@ internal static class ProcessObserver
                 // What it had written when it ran out of time goes to the observation log, never to the caller: a hung
                 // build's last lines name the target or node it waited on.
                 HarnessLog.Record($"KILLED-TAIL  {CommandLine(psi)} :: {KilledTail(Snapshot(outText), Snapshot(errText))}");
-                // ⛔ Where it waits, BEFORE the kill (kb/Work PB6964): the managed stacks of the child and of each process it
+                // ⛔ Where it waits, BEFORE the kill: the managed stacks of the child and of each process it
                 // started, in a file beside the observation log, named in the line. A kill ends the evidence.
                 string stacks = HungChildStacks.Capture(proc.Id);
                 HarnessLog.Record($"KILLED-STACKS  {CommandLine(psi)} :: {stacks}");
@@ -287,7 +286,7 @@ internal static class ProcessObserver
             if (lines.Length == 0) return $"{name}: (nothing written)";
             // A long line keeps its END: what a process wrote last is what names where it stopped. `git ls-files -z` writes
             // its whole list as one line, and only its last path and the count of characters say whether the list was
-            // complete when the process was killed (kb/Work PB6641, 2026-12-02).
+            // complete when the process was killed.
             var kept = lines.Skip(Math.Max(0, lines.Length - TailLines))
                 .Select(l => l.TrimEnd())
                 .Select(l => l.Length <= TailLineChars ? l : "…" + l[^TailLineChars..]);
@@ -333,11 +332,11 @@ internal static class ProcessObserver
     /// </summary>
     /// <param name="budget">The work the process was started to do (<see cref="ObservationBudget"/>); null is
     /// <see cref="ObservationBudget.OneProcess"/>, the budget of one program or one script. A process that runs child
-    /// processes of its own states them (<see cref="ObservationBudget.ForChildren"/>), kb/Work PB3108.</param>
+    /// processes of its own states them (<see cref="ObservationBudget.ForChildren"/>).</param>
     /// <param name="runDirectory">The directory the child reads and writes its files in, when it is a program under
     /// test (a compiled COBOL program run in its own scratch directory). Its state is captured before the first
     /// attempt and restored before a retry, so the retry measures the same input the first attempt had
-    /// (<see cref="RunDirectoryState"/>, kb/Work PB3388). Leave it null for a tool run in a directory that is not
+    /// (<see cref="RunDirectoryState"/>). Leave it null for a tool run in a directory that is not
     /// the child's to own (git or python in the repository).</param>
     public static ProcessObservation ObserveOrThrow(ProcessStartInfo psi, string? stdinText = null,
         ObservationBudget? budget = null, string? runDirectory = null)

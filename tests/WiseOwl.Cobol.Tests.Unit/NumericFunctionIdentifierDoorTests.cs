@@ -11,8 +11,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY DOOR THAT BINDS A FUNCTION-IDENTIFIER WHERE AN IDENTIFIER STANDS ASKS COBOL-85's PLACEMENT RULE (kb/Work PB5632,
-/// PB5108). "A function-identifier which references an integer or numeric function may be used only in an arithmetic
+/// ⛔ EVERY DOOR THAT BINDS A FUNCTION-IDENTIFIER WHERE AN IDENTIFIER STANDS ASKS COBOL-85's PLACEMENT RULE.
+/// "A function-identifier which references an integer or numeric function may be used only in an arithmetic
 /// expression" (§1985:IV.4.3.8.3.3 SR4, restated by the 1989 Amendment 1), so at --std 85 a numeric function written as an
 /// identifier operand is refused with COBOL0900 (construct <c>numeric-function-identifier-operand-2002</c>), through
 /// <c>IntrinsicBinder.ScreenIdentifierPlacement</c>; from 2002 it is a numeric sender (§2002:F.2 item 60). The screen has three

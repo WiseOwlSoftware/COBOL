@@ -38,14 +38,14 @@ internal readonly record struct ProgramNameOperand(BoundOperand? Operand, string
 /// the program-address-identifier's literal-1 (§2023:8.4.3.13.3 SR2), plus the vendor <c>SET … TO ENTRY</c> spelling of
 /// the last. Each rule admits an alphanumeric or national literal whose length is not zero, and each names the
 /// program "as described in 8.3.2.2", so the literal's content is FORMED by the ONE rule the run time applies
-/// (<see cref="ExternalizedNames.FormInEdition"/>: spaces trimmed, kb/Work PB1539; the edition's spelling, PB2840).
+/// (<see cref="ExternalizedNames.FormInEdition"/>: spaces trimmed, and the edition's spelling).
 /// <para>A constant-name stands in every one of them: "constant-name-1 may be used anywhere that a format specifies
 /// a literal of the class and category of constant-name-1" (ISO §2023:13.10.3 SR2), and its effect "is as if literal-1 …
 /// were written where constant-name-1 is written" (§2023:13.10.4 GR1). The grammar spells each position
 /// <c>literal | dataReference</c> (or its nonNumericLiteral twin), so the word arrives as a data reference and is
 /// recognized by the ONE literal-alias resolution, <see cref="ExpressionBinder.LiteralAliasOf"/>, before the data
-/// reference is resolved as an identifier or read as a program-prototype-name. Before kb/Work PB780 each position
-/// went straight to the identifier resolver and refused <c>CALL K</c> as "'K' is not defined".</para></summary>
+/// reference is resolved as an identifier or read as a program-prototype-name. Going straight
+/// to the identifier resolver would refuse <c>CALL K</c> as "'K' is not defined".</para></summary>
 internal static class ProgramNameLiteral
 {
     /// <summary>The literal-1 a WRITTEN literal is.</summary>

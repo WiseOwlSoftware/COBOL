@@ -6,11 +6,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1154 (branch review round 1, R1-1) — the expression-formation refusals (COBOL1719, ISO §2023:8.8.1.2
+/// The expression-formation refusals (COBOL1719, ISO §2023:8.8.1.2
 /// Table 3 and §2023:8.8.2 Table 4) are reported AT THE OFFENDING SYMBOL, in the same (line, column) convention every other
-/// diagnostic prints. The diagnostic cursor already holds an ANTLR token's 0-based column; the pass added one more, so
-/// the second sign, the second B-NOT and the shift count each printed one column to the right of the symbol. The
-/// sibling cursors fixed in the same change (COBOL2927, COBOL2158) had the same defect. Each of the three arms
+/// diagnostic prints. The diagnostic cursor holds an ANTLR token's 0-based column and the pass adds no more, so
+/// the second sign, the second B-NOT and the shift count print the column of the symbol itself; the
+/// sibling cursors (COBOL2927, COBOL2158) follow the same convention. Each of the three arms
 /// is asserted at the column of its offending token, with its legal twin compiling clean.
 /// </summary>
 public sealed class ExpressionFormationPositionTests

@@ -21,10 +21,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>⛔ The witness is ALLOCATION, never the clock: the bytes the compiling thread allocates while
 /// it checks the program, at depths 0, 1 and 2. A count of configurations cannot serve: ANTLR's configuration set merges
 /// per (state, alternative, predicate), so the per-path walk's blow-up was in the STACKS, which a configuration count
-/// never sees (branch review R1-1); every stack the walk builds is an allocation. Depths 0–2 finish in a second even
+/// never sees ); every stack the walk builds is an allocation. Depths 0–2 finish in a second even
 /// under the per-path walk, so a regression fails here by its count, never by hanging the run.</para>
-/// <para>⛔ Every depth is measured WARM, as the least of three compiles after a discarded one at that same depth (branch
-/// review R2-1): the parse's adaptive prediction fills the parser's process-wide shared DFA cache, so a cold compile's
+/// <para>⛔ Every depth is measured WARM, as the least of three compiles after a discarded one at that same depth (the parse's adaptive prediction fills the parser's process-wide shared DFA cache, so a cold compile's
 /// bytes depend on which compiles ran before it, on any thread, in this test process (measured cold, the second level
 /// cost 0.006 times the first when nothing ran before and 13.5 times after one malformed one-level FUNCTION argument
 /// list, so the correct walk failed or passed by the schedule). A warm compile adds nothing to that
@@ -63,7 +62,7 @@ public sealed class ResimulationWalkNestingTests
 
     /// <summary>The bytes the compiling thread allocates to check the program at <paramref name="depth"/>, warm: the least
     /// of three compiles after a discarded one, so the parser's shared DFA cache holds everything this program's parse
-    /// adds to it and the measure does not depend on what ran before (branch review R2-1).</summary>
+    /// adds to it and the measure does not depend on what ran before.</summary>
     private static long WarmAllocation(int depth)
     {
         Check(depth);

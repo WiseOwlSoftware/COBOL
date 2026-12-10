@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE §2023:14.9.14.3 PLACEMENT MATRIX — the drift net under kb/Work PB403's mechanism: every EXIT format's
+/// ⛔ THE §2023:14.9.14.3 PLACEMENT MATRIX — the drift net for the placement mechanism: every EXIT format's
 /// enclosing-CONTEXT rule, asked of the ONE bind-position probe (<c>BinderContext.Enclosing</c>), with the
 /// expected verdict COMPUTED FROM THE RULE TEXT and never from an oracle.
 ///
@@ -23,11 +23,11 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 ///         ADMITTED — which is what the SR10 fact below pins.</item>
 /// </list></para>
 ///
-/// <para><b>Why a matrix and not four tests.</b> Before PB403 the placement family was four half-answers in four
-/// places: SR7 tested ONE of the four non-program source elements, SR8's first sentence was tested nowhere (and
-/// the accepted program emitted a bare C# <c>break;</c> into the pc dispatcher, which re-ran the paragraph
-/// FOREVER), SR8's second sentence was tested by a parse-subtree walk owned by the PERFORM binder, and SR9 was
-/// tested at the EXIT site. Each row below names the enclosing context it varies, so adding a sixth placement
+/// <para><b>Why a matrix and not four tests.</b> Four half-answers in four
+/// places would not do: SR7 tests ONE of the four non-program source elements, SR8's first sentence needs its own test (an
+/// accepted program would emit a bare C# <c>break;</c> into the pc dispatcher, which re-runs the paragraph
+/// FOREVER), SR8's second sentence needs the shared probe, not a parse-subtree walk owned by the PERFORM binder, and SR9 needs
+/// it at the EXIT site. Each row below names the enclosing context it varies, so adding a sixth placement
 /// rule with no asker shows up as a missing row rather than as silence.</para>
 ///
 /// <para>The last class of facts pins the EXTRACTION itself: RESUME's §2023:14.9.33.3 SR1/SR2 verdicts are unchanged
@@ -55,12 +55,11 @@ public sealed class ExitPlacementContextDriftTests
     // A nested inline PERFORM: the EXIT PERFORM belongs to the INNER one (§2023:14.9.14.4 GR5a) "the most closely
     // preceding, and as yet unterminated, inline PERFORM statement") — either way it is inside one.
     [InlineData("PBEP04", "PERFORM 2 TIMES\n    PERFORM 2 TIMES\n        EXIT PERFORM\n    END-PERFORM\nEND-PERFORM")]
-    // ⛔ EVERY FORMAT-3 ROW BELOW WRITES A BARE `PERFORM` HEAD, AND HAS TO. These rows used to
-    // spell `PERFORM UNTIL W-N > 2 … WHEN EC-SIZE …`, which §2023:14.9.28.2 Format 3 does not print: its head is
+    // ⛔ EVERY FORMAT-3 ROW BELOW WRITES A BARE `PERFORM` HEAD, AND HAS TO. A row spelling
+    // `PERFORM UNTIL W-N > 2 … WHEN EC-SIZE …` would be wrong, because §2023:14.9.28.2 Format 3 does not print it: its head is
     // [ WITH LOCATION ] and nothing else, so an exception-checking PERFORM carries NO loop-control phrase. The
-    // until-phrase was incidental scaffolding — these rows measure where EXIT PERFORM and RESUME may be written,
-    // not how the PERFORM repeats — and it compiled only because the Format-3 binder silently dropped every
-    // control phrase it was given, which is the defect PB431 closed (COBOL2118). imperative-statement-1 is
+    // until-phrase would be incidental scaffolding — these rows measure where EXIT PERFORM and RESUME may be written,
+    // not how the PERFORM repeats — and the Format-3 binder refuses a control phrase (COBOL2118). imperative-statement-1 is
     // still required and unbracketed, so `ADD 1 TO W-N` stays.
     // Exception-checking (Format 3) PERFORM — imperative-statement-1.
     [InlineData("PBEP05", "PERFORM\n    ADD 1 TO W-N\n    EXIT PERFORM\n  WHEN EC-SIZE\n    CONTINUE\nEND-PERFORM")]
@@ -81,8 +80,8 @@ public sealed class ExitPlacementContextDriftTests
         Assert.True(ok, string.Join("\n", diagnostics));
     }
 
-    /// <summary>Every position that is NOT one — each is a §2023:14.9.14.3 SR8 violation, and each of them compiled
-    /// CLEAN before PB403. The first row is the one that HUNG: the emitted <c>break;</c> left the dispatcher's
+    /// <summary>Every position that is NOT one — each is a §2023:14.9.14.3 SR8 violation, and each of them must be refused,
+    /// not compiled CLEAN. The first row is the one that HUNG: the emitted <c>break;</c> left the dispatcher's
     /// <c>switch (__pc)</c> without advancing <c>__pc</c>, so the paragraph ran again, forever.</summary>
     [Theory]
     // An ordinary paragraph with no PERFORM anywhere in the program.
@@ -155,8 +154,7 @@ public sealed class ExitPlacementContextDriftTests
         Assert.True(ok, string.Join("\n", diagnostics));
     }
 
-    /// <summary>SR7's program-PROTOTYPE arm, pinned for real now that §2023:11.10.2 Format 2 parses (kb/Work PB894 —
-    /// this fact used to pin the COBOL0901 parse refusal so that closing the gap would be loud). §2023:14.2.2 SR10's
+    /// <summary>SR7's program-PROTOTYPE arm, pinned now that §2023:11.10.2 Format 2 parses. §2023:14.2.2 SR10's
     /// fifth source element is a program prototype definition and its procedure division is a PROGRAM's, so
     /// §2023:14.9.14.3 SR7 ("An EXIT PROGRAM statement may be specified only in a program procedure division") does NOT
     /// refuse EXIT PROGRAM there — <c>SourceElementKind.ProgramPrototype</c> is admitted beside
@@ -189,8 +187,7 @@ public sealed class ExitPlacementContextDriftTests
     }
 
     /// <summary>The three §2023:14.2.2 SR10 source elements that are NOT a program: a function definition, a function
-    /// prototype definition and a method definition. Exactly ONE of the three (the method) was refused before
-    /// PB403 — a function definition's EXIT PROGRAM was accepted AND handed the program-activation machinery
+    /// prototype definition and a method definition. Each is refused: a function definition's EXIT PROGRAM must not be accepted AND handed the program-activation machinery
     /// (<c>__asCalled</c> + <c>ProgramReturn</c>).</summary>
     [Theory]
     [InlineData("UXF01", false)]
@@ -302,8 +299,7 @@ public sealed class ExitPlacementContextDriftTests
     //
     // "The {EXIT | GOBACK} statement shall not be specified in a declarative procedure for which the GLOBAL
     // phrase is specified in the associated USE statement." One sentence, printed twice under two ordinals, and
-    // enforced for NEITHER verb before kb/Work PB404/PB409 — while the byte-identical RESUME program above WAS
-    // refused, from a declarative lookup sitting ten lines away in the same file. Both verbs now ask the ONE
+    // enforced for both verbs as it is for the byte-identical RESUME program above. Both verbs ask the ONE
     // screen (PlacementRules.RefusedInGlobalDeclarative), each citing its own clause and ordinal.
 
     /// <summary>The non-GLOBAL declarative is the CONTROL: the rule is about the GLOBAL phrase, not about
@@ -330,8 +326,7 @@ public sealed class ExitPlacementContextDriftTests
     //                     a PERFORM statement."
     //
     // The same two positions §2023:14.9.33.3 SR1 names for RESUME, over the RAISING LAST phrase of two more verbs,
-    // through the SAME EnclosingContext predicate (InDeclarativeOrPerformWhen). Before kb/Work PB410 the rule
-    // was enforced nowhere it applies; the WHEN-phrase half of the admitted set is pinned in
+    // through the SAME EnclosingContext predicate (InDeclarativeOrPerformWhen). The WHEN-phrase half of the admitted set is pinned in
     // GobackStatusArmParityTests, where both arms of the §2023:14.9.18.4 GR2/GR4 fork are compared.
 
     /// <summary>A declarative procedure IS one of the two admitted positions, for both verbs.</summary>
@@ -346,7 +341,7 @@ public sealed class ExitPlacementContextDriftTests
 
     /// <summary>Every position that is NEITHER a declarative NOR a WHEN phrase — an ordinary paragraph, an
     /// exception-checking PERFORM's imperative-statement-1, and its FINALLY phrase (the frame RESUME's SR1
-    /// excludes for the same reason). Each compiled CLEAN before PB410, and the accepted EXIT form was compiled
+    /// excludes for the same reason). Each is refused: an accepted EXIT form would compile
     /// into a live ExceptionState.SetPropagatingLast call.</summary>
     [Theory]
     [InlineData("PBRL03", "GOBACK RAISING LAST EXCEPTION")]

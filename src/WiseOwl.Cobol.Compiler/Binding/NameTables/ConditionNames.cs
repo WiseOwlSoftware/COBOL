@@ -19,7 +19,7 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
     private readonly Dictionary<CobolName, List<Condition88>> _conditionNames = [];
 
     /// <summary>Index a level-88 condition-name in the table of the source element that owns its conditional variable's record
-    /// (<paramref name="method"/>'s when it is a method's; kb/Work PB3192).</summary>
+    /// (<paramref name="method"/>'s when it is a method's).</summary>
     internal void DeclareConditionName(Condition88 cond, OoMethodDataScope? method)
     {
         var table = method is null ? _conditionNames : tiers.Of(method).ConditionNames;
@@ -67,7 +67,7 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
     /// restricted pointer's prototype from its item (section 6.7.1, "A name a SYMBOL carries is resolved by the table from the
     /// symbol"), in the scope that owns the record (<c>DataBinder.ScopeOf</c> of its root) through the one condition lookup
     /// <see cref="TryResolveCondition"/>: a method's own LOCAL-STORAGE or LINKAGE record names the method's own level-88, which
-    /// hides the object's of the spelling (§2023:11.7.4 GR5; kb/Work PB6276). Empty when the record has no SELECT WHEN condition-name.</summary>
+    /// hides the object's of the spelling (§2023:11.7.4 GR5). Empty when the record has no SELECT WHEN condition-name.</summary>
     internal IReadOnlyList<Condition88> SelectWhenConditionsOf(DataItem record) =>
         record.SelectWhen is { ConditionName: { } name } && TryResolveCondition(NameKeys.Key(name), scopeOf(record.Root), out var list) ? list : [];
 }

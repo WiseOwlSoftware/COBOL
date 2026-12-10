@@ -41,12 +41,12 @@ public sealed class NumericByteFormDriftTests
             [Usage.BinaryShort] = (NumericByteForm.Binary, NumericTruncation.BinaryCapacity),
             [Usage.BinaryLong] = (NumericByteForm.Binary, NumericTruncation.BinaryCapacity),
             [Usage.BinaryDouble] = (NumericByteForm.Binary, NumericTruncation.BinaryCapacity),
-            // ── USAGE INDEX (the R40 owner decision, 2026-08-30): the occurrence number as an 8-byte
+            // ── USAGE INDEX (the R40 owner decision): the occurrence number as an 8-byte
             // BIG-ENDIAN two's-complement binary — the documented 64-bit carrier's bytes in the byte order
             // every other pinned form uses (A.1 item 211), so an INDEX-leaf group crosses images/CALL/MOVE/
             // DISPLAY. §2023:13.18.60.3 SR10 still restricts what may REFERENCE the item. ──
             [Usage.Index] = (NumericByteForm.Binary, NumericTruncation.DigitCount),
-            // ── The float family (kb/Work PB164 wave 2): the IEEE 754 interchange forms — binary32 for the
+            // ── The float family: the IEEE 754 interchange forms — binary32 for the
             // 4-byte usages, binary64 for the 8-byte ones (§2023:13.18.60.4 GR14/GR15 pin the FLOAT-BINARY formats;
             // GR13/GR21 leave the rest to the implementor, one encoding serving both). EmitProfiles emits
             // float profiles; the byte ORDER is the profile's FloatLittleEndian axis (§2023:11.9.8), not a row here. ──
@@ -62,7 +62,7 @@ public sealed class NumericByteFormDriftTests
             [Usage.FloatBinary128] = (NumericByteForm.None, NumericTruncation.DigitCount),
             [Usage.FloatDecimal16] = (NumericByteForm.None, NumericTruncation.DigitCount),
             [Usage.FloatDecimal34] = (NumericByteForm.None, NumericTruncation.DigitCount),
-            // ── USAGE NATIONAL is ZONED, exactly as DISPLAY is (data-model design D-N7, kb/Work PB646). A
+            // ── USAGE NATIONAL is ZONED, exactly as DISPLAY is (data-model design D-N7). A
             // national-form numeric item is its DISPLAY twin COMPOSED with the one national byte transform:
             // §2023:13.18.40.4 GR1 — "When the usage of the subject of the entry is national, each symbol
             // representing a character position defines a national character position" — makes its digits, its
@@ -79,7 +79,7 @@ public sealed class NumericByteFormDriftTests
             [Usage.Pointer] = (NumericByteForm.None, NumericTruncation.DigitCount),
             [Usage.ProgramPointer] = (NumericByteForm.None, NumericTruncation.DigitCount),
             [Usage.FunctionPointer] = (NumericByteForm.None, NumericTruncation.DigitCount),
-            // ── USAGE MESSAGE-TAG (kb/Work PB487, bound since kb/Work PB4740): it has no numeric byte form and
+            // ── USAGE MESSAGE-TAG: it has no numeric byte form and
             // cannot acquire one: §2023:13.18.60.4 GR9 — "The class and category of a message-tag data item are message-tag" — so the
             // item is not of class numeric at all, and None states that rather than defaulting to a lie. ──
             [Usage.MessageTag] = (NumericByteForm.None, NumericTruncation.DigitCount),
@@ -199,14 +199,14 @@ public sealed class NumericByteFormDriftTests
         // TWO'S COMPLEMENT, not magnitude (the R40 review fleet — an unsigned profile over the signed long
         // carrier encoded |value| and decoded zero-extended, so the codec was not an involution and a group
         // MOVE of HIGH-VALUES rewrote the index window where §2023:14.9.25.4 GR4 requires a representation copy):
-        // −1 is eight 0xFF bytes (each imaged U+FFFF by the storage-byte law, kb/Work PB1759), and those bytes
+        // −1 is eight 0xFF bytes (each imaged U+FFFF by the storage-byte law), and those bytes
         // parse back to −1.
         string neg = CobolNum.FormatImage(-1L, profile);
         for (int i = 0; i < 8; i++) Assert.Equal(StorageByte.ToChar(0xFF), neg[i]);
         Assert.Equal(-1, (long)CobolNum.ParseImage(neg, profile));
     }
 
-    /// <summary>The FLOAT-BINARY endianness axis (§2023:13.18.60.4 GR19 + §2023:11.9.8, kb/Work PB164 wave 2), applied
+    /// <summary>The FLOAT-BINARY endianness axis (§2023:13.18.60.4 GR19 + §2023:11.9.8), applied
     /// ONCE in <see cref="PicInfo.FloatItem"/>: an effective HIGH-ORDER-RIGHT flips the profile's
     /// <c>FloatLittleEndian</c> for the STANDARD binary float usages ONLY — the implementor-defined usages
     /// (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED) are pinned big-endian regardless (GR13/GR21; GR19c scopes

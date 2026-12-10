@@ -22,19 +22,19 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <para>
 /// A completion metric that nothing audits is a self-report. Every row of the inventory's view
 /// (<see cref="TraceabilityInventory"/>: the catalog joined with <c>tests/version-matrix/inventory/&lt;rule-id&gt;.json</c>, one
-/// file per adjudicated rule, kb/Work PB4148, PB4992) claims three things — that a rule was located in the
+/// file per adjudicated rule) claims three things — that a rule was located in the
 /// code, that a verdict was reached against the spec text, and that a spec-derived test covers it — and each of
 /// those claims is cheap to write and expensive to earn. These tests make the cheap version fail:
 /// <c>state</c> is computed here by a second engine and held to the Python view's, a <c>code-location</c> must name a file and a symbol that
 /// still exist IN THAT FILE'S CODE (<see cref="SymbolResolves"/>: a comment does not count), a <c>test-ref</c> must
 /// resolve to a test that is really on disk, and every <c>path#Symbol</c> a row's <c>notes</c> prose spells must
-/// resolve as a <c>code-location</c> does (kb/Work PB762: <c>notes</c> was the one adjudicated field no gate read,
-/// so a rename re-pointed the field the gate checks and left the prose narrating the dead name). What it does NOT
+/// resolve as a <c>code-location</c> does (<c>notes</c> is an adjudicated field, so
+/// a rename that re-points the field the gate checks cannot leave the prose narrating the dead name). What it does NOT
 /// check is a BARE identifier in prose (<c>ReadLockGovern became ReadKeyedShared</c>): prose also narrates history
 /// and the standard's own words, so no resolver can tell a stale name from a deliberate one; the writer's side of
 /// the rule (<c>record_verdicts.py</c>: a retirement must restate prose that still names the symbol) is what
 /// reaches it. The one bare identifier a gate CAN decide is a grammar rule a retirement mark already records as
-/// deleted (<see cref="RetiredGrammarRulesNamedInProse"/>, kb/Work PB3848): the writer's rule is per row, a
+/// deleted (<see cref="RetiredGrammarRulesNamedInProse"/>): the writer's rule is per row, a
 /// grammar restructure retires only the witnesses of the rows that cited the rule, and every other row that
 /// described the mechanism through it kept naming it.
 /// </para>
@@ -76,7 +76,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// <summary>The grammar a row's prose describes: every committed <c>.g4</c> of the frontend (the tracked tree, so the
     /// ANTLR task's build copies under <c>obj/</c> are not read twice), and the two recognizers' hand-written superclasses,
     /// which hold the members a grammar's actions and predicates call (a <c>CobolLexer.g4#Member</c> witness names a member
-    /// that moved there with the lexer's <c>@members</c>, kb/Work PB2726: moved, not deleted).</summary>
+    /// that moved there with the lexer's <c>@members</c>: moved, not deleted).</summary>
     private static readonly TreeScope GrammarSources = new(Under: ["src/WiseOwl.Cobol.Frontend/Grammar/", "src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs", "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs"], Kinds: [".g4", ".cs"]);
 
     /// <summary>The compiler's C# sources: the population the two resolvers' declared names are compared over.</summary>
@@ -117,14 +117,14 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// <remarks>
     /// The code exists so <see cref="TheDerivationRule_AgreesWithTheFixtureAndWithPython"/> can compare what the
     /// two engines REFUSED, not merely that they refused: two evaluators rejecting one row for two different
-    /// reasons look identical under a boolean, and that is precisely the shape <c>kb/Work/PB315</c>'s
-    /// disagreement hid behind for months.
+    /// reasons look identical under a boolean, and that is precisely the shape in which a writer's and a gate's
+    /// disagreement hides.
     /// </remarks>
     private sealed record Refusal(string Code, string Message);
 
     /// <summary>
     /// <c>derivation</c> in the schema — §1.1's signed ALTERNATIVE to a spec-derived test, for a rule
-    /// that carries no observable obligation (owner decision <c>kb/Work/PB386</c>, 2026-09-03). The twin of
+    /// that carries no observable obligation (owner decision <c>kb/Work/PB386</c>). The twin of
     /// <c>inventory_schema.Derivation</c>.
     /// </summary>
     /// <param name="Field">the inventory field carrying the claim</param>
@@ -411,7 +411,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         // computed anchor must be present (a determination filed under another item is not evidence for this
         // row), and something in the compiler must implement it. A DOC row whose only location is its own §7
         // anchor therefore stays a GAP — closing it would widen the design doc §1(a) definition of DONE, which
-        // is the owner's to widen and not an agent's (kb/Work PB280 Q2, answered NO on 2026-09-02). ⚠ Both costs
+        // is the owner's to widen and not an agent's (kb/Work PB280 Q2: answered NO). ⚠ Both costs
         // are charged only to a row with a determination to point at: a DOC row an A.4 module WITHDREW has no §7
         // row to anchor and nothing implemented to observe (A.1 preamble). It still owes its WITNESS test, which
         // is what keeps such a row a GAP here. A row that is DOCUMENTED-NON-SUPPORT because the OPTIONAL element
@@ -423,7 +423,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// A row's state at its OWN edition (DESIGN-spec-conformance-review.md §10.2 and §10.6, kb/Work PB4994, PB5675, PB5822):
+    /// A row's state at its OWN edition (DESIGN-spec-conformance-review.md §10.2 and §10.6, PB5675, PB5822):
     /// the newest edition's, and an older row not of the chained (KEPT) kind, by <see cref="DerivedState"/>; a KEPT row's is
     /// its chain's (<see cref="ChainClosed"/>) AND its own-edition evidence: a spec-derived test-ref of its own (the LINEAGE
     /// READS audit holds it to a suite case that runs at this edition), or, for a rule no program can witness, a derivation
@@ -504,7 +504,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// <remarks>
     /// ⛔ ONE PREDICATE, TWO CALLERS ON EACH SIDE: <c>record_verdicts.validate</c> prints these reasons at record
     /// time and <see cref="DerivedState"/> asks only whether the list is empty. Writing the bounds twice is how a
-    /// writer and a gate come to disagree about one rule — the entire content of <c>kb/Work/PB315</c>.
+    /// writer and a gate come to disagree about one rule.
     /// </remarks>
     /// <param name="r">the row</param>
     /// <param name="s">the schema</param>
@@ -777,7 +777,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// row unconditionally.
     /// </para>
     /// <para>
-    /// ⛔ THE EXEMPTION IS KEYED ON "HAS A §7 ROW", NOT ON THE VERDICT (kb/Work PB280 Q1, 2026-09-02).
+    /// ⛔ THE EXEMPTION IS KEYED ON "HAS A §7 ROW", NOT ON THE VERDICT (kb/Work PB280 Q1).
     /// DOCUMENTED-NON-SUPPORT has two grounds on a DOC row and they differ exactly here. An item an A.4 module
     /// WITHDREW — the conditioning facility is not implemented, so A.1's preamble makes it "not required if the
     /// optional or processor-dependent feature is not implemented" — has no §7 row, and nothing to anchor. An
@@ -913,8 +913,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>
     /// Why an <c>editions</c> field is not legal, or <see langword="null"/>: the C# twin of
-    /// <c>inventory_schema.Schema.editions_error</c>, read from the same schema entry (kb/Work PB3172;
-    /// DESIGN-conformance-suite.md §6 step 0). Legal is exactly the editions it names, each once, in the schema's
+    /// <c>inventory_schema.Schema.editions_error</c>, read from the same schema entry (DESIGN-conformance-suite.md
+    /// §6 step 0). Legal is exactly the editions it names, each once, in the schema's
     /// ascending order, joined by its separator with no spaces; non-empty when the schema's <c>required</c> says
     /// so, and a run of the editions ending at the last one when <c>run-through-last</c> says so (kb/Work PB3173).
     /// </summary>
@@ -1062,7 +1062,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// facility exists: the edition <see cref="ReservedWords"/> first reserves SCREEN at, which the standard's own text
     /// ties to the SCREEN SECTION (§2002:F.2 item 1). No rule of the screen section, the screen description entry or the
     /// ACCEPT/DISPLAY/SET screen statements exists at an edition without the facility, so a per-edition suite built from
-    /// such a band would include a rule no source of that edition can write (kb/Work PB3319: 161 rows started at 85).
+    /// such a band would include a rule no source of that edition can write.
     /// A CONFORMS row that names A.4.2 states a rule shared with data and report items and is not the module's.
     /// </summary>
     /// <param name="rows">the inventory rows</param>
@@ -1164,12 +1164,11 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// number: it survives every edit that does not delete the thing it names, which is the only event this gate
     /// should go red for. In a C# file a SIMPLE name must be in the file's CODE (<see cref="CSharpSymbols.Code"/>: its
     /// tokens, so a string literal that anchors a construct id counts, and a reference counts because the citing row
-    /// names the file that USES it) and not merely in a comment, a doc comment or a disabled region (kb/Work PB762:
-    /// the word search ran over the whole body, so <c>FileRegistry.cs#ReadLockGovern</c> resolved on three CONFORMS
-    /// rows for as long as a comment narrated the method's removal). A DOTTED name is a QUALIFIED NAME —
+    /// names the file that USES it) and not merely in a comment, a doc comment or a disabled region (a word search over the whole body would resolve <c>FileRegistry.cs#ReadLockGovern</c> on a CONFORMS
+    /// row for as long as a comment narrated the method's removal). A DOTTED name is a QUALIFIED NAME —
     /// <c>PictureAnalyzer.Analyze</c> is the member <c>Analyze</c> OF <c>PictureAnalyzer</c>, DECLARED in this file
-    /// (<see cref="CSharpSymbols.Paths"/>), not two identifiers somewhere in it (kb/Work PB3278: a member of ANOTHER
-    /// type resolved it). In any other file the symbol is a literal anchor (<c>DOC-A.1-19</c>) found in its code
+    /// (<see cref="CSharpSymbols.Paths"/>), not two identifiers somewhere in it (a member of ANOTHER
+    /// type does not resolve it). In any other file the symbol is a literal anchor (<c>DOC-A.1-19</c>) found in its code
     /// (<see cref="CodeText"/>) and stays whole.
     /// </summary>
     private static bool SymbolResolves(string file, string symbol)
@@ -1240,7 +1239,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// Every <c>path#Symbol</c> spelling in a row's PROSE that no longer resolves. The writer
+    /// Every <c>path#Symbol</c> spelling in a row's PROSE that does not resolve. The writer
     /// appends a retired witness to the notes behind a mark (<see cref="ProseOf"/>), and that history may name a
     /// symbol that is gone; the prose above it is what a reader takes for the present state of the code.
     /// </summary>
@@ -1273,7 +1272,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>
     /// Every row whose PROSE names a grammar rule that some row's retirement mark records as retired and that
-    /// no grammar file declares any more. The writer's side of kb/Work PB762 is per ROW: retiring a
+    /// no grammar file declares any more. The writer's side of this rule is per ROW: retiring a
     /// witness obliges the prose of the row that CITED it, and a grammar restructure that deletes a rule retires
     /// the witnesses of the rows that cited the rule and nothing else, so another row's prose that described the
     /// mechanism through the same rule kept naming it — ten rows named the three per-statement phrase rules
@@ -1411,7 +1410,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>
     /// An OLDER edition's rule has the state of its KEPT chain, evaluated at its own edition (DESIGN-spec-conformance-review.md
-    /// §10.2, kb/Work PB4994): every held edition's views hold the same rules in both languages, and each rule's state as
+    /// §10.2): every held edition's views hold the same rules in both languages, and each rule's state as
     /// this engine computes it (<see cref="StatesOf"/>) is the state the Python view computes
     /// (<c>inventory_view.py --states --edition</c>). The newest edition's is <see cref="EveryRuleState_AgreesWithThePythonView"/>.
     /// </summary>
@@ -1438,7 +1437,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>
     /// The C# view reads every field each held edition's store file holds: <c>inventory-schema.json</c>'s
-    /// <c>editions.of</c>, the one list (kb/Work PB4992, branch review R1-6), which the Python store and view read too.
+    /// <c>editions.of</c>, the one list, which the Python store and view read too.
     /// A store record carrying a distinct value in each field is joined through the view's own reader
     /// (<see cref="TraceabilityInventory.RowOf"/>), and each field must come back through <c>Row.Field</c>: a field added
     /// to the schema and not to the view throws or comes back empty, so it is never read by one language only.
@@ -1493,8 +1492,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>
     /// Every <c>editions</c> field is its ONE spelling: the editions the compiler implements, each once, ascending,
-    /// comma-separated with no spaces (kb/Work PB3172; until then 645 rows used <c>", "</c> and 37 were out of
-    /// order, so every reader parsed the field its own way). It is never empty, and it is a run from the rule's
+    /// comma-separated with no spaces (<c>", "</c> or an unsorted list would make
+    /// every reader parse the field its own way). It is never empty, and it is a run from the rule's
     /// introducing edition through 2023 (kb/Work PB3173: 148 rows were empty, and 20 wrote a start edition alone,
     /// endpoints or a band stopping at 2014, so no per-edition suite could tell whether a rule belonged to it).
     /// </summary>
@@ -1583,7 +1582,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>
     /// Every rule of the screen-handling module (Annex A.4.2) starts no earlier than the facility: its band's first
-    /// edition is at or after the edition that first reserves SCREEN (kb/Work PB3319; the twin of
+    /// edition is at or after the edition that first reserves SCREEN (the twin of
     /// <see cref="EveryFunctionRule_StartsNoEarlierThanItsFunction"/>). The edition is read from
     /// <see cref="ReservedWords"/>, so a moved introduction needs no list here.
     /// </summary>
@@ -1678,8 +1677,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// <para>
     /// <c>kb/Work/PB386</c>'s third stated cost: "every existing CONFORMS-but-untested row becomes a candidate
     /// for the escape, so the population must be MEASURED before the door opens, not after." It was — eight
-    /// rows, the whole CONFORMS-but-untested band except <c>DOC-A.1-93</c>, which is a real defect
-    /// (<c>kb/Work/PB383</c>). This list is the measurement, held.
+    /// rows, the whole CONFORMS-but-untested band except <c>DOC-A.1-93</c>, which is a real defect.
+    /// This list is the measurement, held.
     /// </para>
     /// <para>
     /// ⚖ THIS IS THE ONE HAND LIST IN THE MECHANISM, AND IT IS DELIBERATE. Every CHECKER above is data-driven —
@@ -1693,27 +1692,26 @@ public sealed class SpecTraceabilityInventoryDriftTests
     {
         string[] population =
         [
-            // ⚙ GR-14.9.30.4-23 LEFT on 2026-09-24 (wave 59 H, kb/Work R43 item 3): the READ reel-swap rule takes
+            // ⚙ GR-14.9.30.4-23 is not in this list (kb/Work R43 item 3): the READ reel-swap rule takes
             // its WRITE twin GR-14.9.51.4-24's disposition — DOCUMENTED-NON-SUPPORT, because its trigger exists
             // only for a multi-reel/unit file no connector is — and its §8 derivation was retired with it.
             "DOC-A.1-19", "GR-14.9.11.4-11", "GR-14.9.30.4-20", "GR-14.9.30.4-3",
             "GR-14.9.34.4-2", "GR-14.9.5.4-11", "RV-15.50.4-9",
-            // ⚙ The NINTH, GR-14.9.6.4-L2.1 (kb/Work PB235, 2026-09-05) — §2023:14.9.6.4 GR3 symbol e's unit-media
-            // branch 1 — LEFT on 2026-10-15 (kb/Work PB55, THE RULE IS THE UNIT): it was a nested sub-item the
-            // transcription had flattened into a row of its own. Indented at its printed level it is the body of
+            // ⚙ GR-14.9.6.4-L2.1 (§2023:14.9.6.4 GR3 symbol e's unit-media
+            // branch 1) is not in this list (THE RULE IS THE UNIT): it is a nested sub-item the
+            // transcription flattens into a row of its own. Indented at its printed level it is the body of
             // GR-14.9.6.4-3, which closes on its own spec-derived test, and a derivation stands in place of a
             // WHOLE row's test, never beside one; the owner-signed determination (unit media unreachable, forced by
-            // §2023:9.1.13.2 GR6) moved verbatim into that row's notes, and CloseTable14Tests still reds if the
+            // §2023:9.1.13.2 GR6) lives in that row's notes, and CloseTable14Tests still reds if the
             // medium placement ever changes.
-            // ⚙ The TENTH, ELEVENTH and TWELFTH, added deliberately (owner decisions Q25–Q27, 2026-09-09, after a
-            // plain-language brief; DEVLOG 1577). GR-14.9.27.4-12: OPEN's rewindable-medium rule, arm
+            // ⚙ Rows added by owner decisions Q25–Q27. GR-14.9.27.4-12: OPEN's rewindable-medium rule, arm
             // unpopulatable-antecedent over the SAME closed medium set as §2023:14.9.6.4 GR3e.1) (§2023:14.9.27.4 GR11 and GR12
-            // partition the media; every connector answers non-unit, forced by §2023:9.1.13.2 GR6; kb/Work PB317).
+            // partition the media; every connector answers non-unit, forced by §2023:9.1.13.2 GR6).
             // GR-14.9.20.4-9 and GR-14.9.28.4-2: the MECHANICAL undefined-A.2 arm — Annex A.2 items 20
             // (INITIALIZE onto overlapping storage) and 37 (overlapping PERFORM ranges) resolve to exactly these
             // rule-ids, so no expected value exists to test for.
             "GR-14.9.27.4-12", "GR-14.9.20.4-9", "GR-14.9.28.4-2",
-            // ⚙ The THIRTEENTH, added deliberately (kb/Work PB245, wave 40, 2026-09-19) — and it is the first
+            // ⚙ A deliberate row, and the first
             // whose vacuity is the STANDARD'S rather than this implementation's. RV-15.4.1-4 is §2023:15.4.1 NOTE 1
             // item 4, "The result is explicitly implementor-defined", whose normative twin is the same clause's
             // rule 2 c). NOTE 1's own lead-in scopes item 4 to *the result of an equivalent arithmetic
@@ -1730,15 +1728,13 @@ public sealed class SpecTraceabilityInventoryDriftTests
             // and the row is re-adjudicated by construction. docs/CONFORMANCE.md §8 DRV-RV-15.4.1-4 carries the
             // enumeration itself so the argument is re-checkable rather than believed.
             "RV-15.4.1-4",
-            // ⚙ The FOURTEENTH and FIFTEENTH, added deliberately (owner decision kb/Work R43 item 4, 2026-09-24,
-            // extending PB386; answers PB468 Q9) — the first rows of the NEW `definitional` arm. §2023:4.4 1) and 2)
+            // ⚙ Two deliberate rows (owner decision kb/Work R43 item 4): the first rows of the `definitional` arm. §2023:4.4 1) and 2)
             // DEFINE the conforming run unit, a property of the USER's program: their subject is the run unit,
             // they contain no "shall", and every obligation they allude to is its own inventory row. They are the
             // only such rows in the catalog (§2023:4.3, the conforming compilation group, has none).
             "GR-4.4-1", "GR-4.4-2",
-            // ⚙ The SIXTEENTH to FORTY-SEVENTH, added deliberately as ONE batch (owner decision kb/Work PB1636,
-            // 2026-10-08, answer "Sign all 32", signature `owner: 2026-10-08`): the golden-lane-2 rows no test can
-            // close, each drafted and re-probed (w1040) before the signing. By arm — undefined-A.2 (Annex A.2
+            // ⚙ The golden-lane-2 rows no test can
+            // close, each owner-signed after it was drafted and re-probed. By arm — undefined-A.2 (Annex A.2
             // items 39, 52 and 60, item 60 having left, below):
             "GR-14.2.3-7", "GR-14.9.40.4-4",
             // (GR-14.9.43.4-10 LEFT this list with kb/Work PB1908: STRING overlap is documented and pinned by
@@ -1760,26 +1756,25 @@ public sealed class SpecTraceabilityInventoryDriftTests
             "GR-13.18.10.4-3", "GR-13.18.10.4-4", "GR-7.3.4-4", "GR-8.1.3.2-5",
             "GR-9.1.13.3-1", "GR-13.18.49.4-4", "DOC-A.1-169", "SR-8.4.2.3.3-7", "GR-8.5.1.11.3-1",
             "GR-14.9.51.4-16",
-            // ⚙ GR-12.4.6.4.4-3, added deliberately (kb/Work PB3539, owner decision 2026-10-23): its
+            // ⚙ GR-12.4.6.4.4-3 (kb/Work PB3539): its
             // owner-signed §8 determination is DRV-GR-12.4.6.4.4-3 in docs/CONFORMANCE.md.
             "GR-12.4.6.4.4-3",
-            // ⚙ GR-12.4.5.9.4-2, added deliberately (kb/Work PB1636, owner signature 2026-10-23): its
+            // ⚙ GR-12.4.5.9.4-2: its
             // owner-signed §8 determination is DRV-GR-12.4.5.9.4-2 in docs/CONFORMANCE.md.
             "GR-12.4.5.9.4-2",
-            // ⚙ The first rows of an older edition, added deliberately (kb/Work PB5373 class 1, signature
-            // `claude: 2026-11-12`): three 1985 rules whose own text declares the result undefined, each closed on
+            // ⚙ The first rows of an older edition (kb/Work PB5373 class 1): three 1985 rules whose own text declares the result undefined, each closed on
             // the mechanical arm `undefined-in-rule` (§8 DRV-1985-GR-XIV.2.2.4-7, -29, DRV-1985-GR-XIV.3.6.4-5).
             "1985-GR-XIV.2.2.4-7", "1985-GR-XIV.2.2.4-29", "1985-GR-XIV.3.6.4-5",
-            // ⚙ The first ARGUED 1985 rows, added deliberately (kb/Work PB5373 class 2, signature `claude: 2026-11-14`):
+            // ⚙ The first ARGUED 1985 rows (kb/Work PB5373 class 2):
             // `unpopulatable-antecedent` (no device superimposes), standing on the UPHELD record of the orchestrator's
-            // cobol-refuter pass, tests/version-matrix/derivation-refutations/pb5373-class2.jsonl. (1985-GR-VI.3.4.4-1 stood here until
-            // kb/Work PB5923: its antecedent, no source listing, is a nonconformance at 1985, not a closed set.)
+            // cobol-refuter pass, tests/version-matrix/derivation-refutations/pb5373-class2.jsonl. (1985-GR-VI.3.4.4-1 is not here: its antecedent,
+            // no source listing, is a nonconformance at 1985, not a closed set.)
             "1985-GR-XIV.3.6.4-16",
             // ⚙ Two more, added deliberately (records-85-held, the same signature): GR17 and GR18 restated on GR2 (no WiseOwl
             // device is line-oriented, section 3.3), each on the UPHELD record of
             // tests/version-matrix/derivation-refutations/records-85-held-send-gr17-gr18.jsonl.
             "1985-GR-XIV.3.6.4-17", "1985-GR-XIV.3.6.4-18",
-            // ⚙ Twelve more, added deliberately (kb/Work PB5822, signature `claude: 2026-11-16`): the first derivations on
+            // ⚙ Twelve rows (kb/Work PB5822): the first derivations on
             // chained rows, each argued one standing on the UPHELD record of an independent cobol-refuter pass,
             // tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl (§8 DRV-1985-… and DRV-1989-RV-…).
             // Eleven remain: 1989-RV-A.2.46.3-3 left the list when the listing populated its antecedent and the
@@ -1787,44 +1782,43 @@ public sealed class SpecTraceabilityInventoryDriftTests
             "1985-GR-VI.6.17.4-7", "1985-GR-XI.4.4.4-4", "1985-GR-VI.6.25.4-12", "1985-GR-VI.6.27.4-21",
             "1985-GR-VI.6.10.4-10", "1989-RV-A.2.11.3-2", "1989-RV-A.2.11.3-3", "1989-RV-A.2.22.4-3",
             "1985-GR-XI.4.1.4-10", "1985-GR-XIII.3.21.4-1", "1989-RV-A.2.19.4-3",
-            // ⚙ Five more, added deliberately (kb/Work PB5822 and PB5831, signature `claude: 2026-11-16`): two on
+            // ⚙ Five rows (kb/Work PB5822): two on
             // `unpopulatable-antecedent` over one physical extent, one on D-MEDIUM-85, and two on the sixth arm
             // `unfalsifiable-under-determination` (DOC-A.1-197), each on the UPHELD record of the second and third refuter passes,
             // tests/version-matrix/derivation-refutations/pb5822-1985-kept-2.jsonl and pb5822-1985-kept-3.jsonl (and, for the first two, pb5822-1985-kept.jsonl).
             "1985-GR-VII.4.3.4-22", "1985-GR-XIII.4.5.4-15", "1985-GR-XIII.4.5.4-9",
             "1985-GR-VI.5.13.4-3", "1985-GR-VI.5.13.4-4",
-            // ⚙ Two more, added deliberately (kb/Work PB5791 and PB5792, signature `claude: 2026-11-16`): 1985-GR-X.2.3.3-3 on
+            // ⚙ Two rows (kb/Work PB5791): 1985-GR-X.2.3.3-3 on
             // `unpopulatable-antecedent` (no program can observe a contained program's object code) and 1985-GR-IV.4.4.2-L2.1 on
             // `definitional`, each standing on the UPHELD record of tests/version-matrix/derivation-refutations/pb5791-pb5792-1985.jsonl.
             "1985-GR-X.2.3.3-3", "1985-GR-IV.4.4.2-L2.1",
-            // ⚙ One more, added deliberately (kb/Work PB5822 and PB5729, signature `claude: 2026-11-16`): 1985-GR-XIII.3.14.4-2 on
+            // ⚙ One row (kb/Work PB5822): 1985-GR-XIII.3.14.4-2 on
             // `unpopulatable-antecedent` (no 1985 program can read a report group's area after another group was built), standing on
-            // the UPHELD record of tests/version-matrix/derivation-refutations/pb5822-1985-kept-4.jsonl; its chain closed when PB5729 made GR-13.18.33.4-3 CONFORMS.
+            // the UPHELD record of tests/version-matrix/derivation-refutations/pb5822-1985-kept-4.jsonl; its chain closes because GR-13.18.33.4-3 is CONFORMS.
             "1985-GR-XIII.3.14.4-2",
-            // ⚙ Thirteen more, added deliberately (kb/Work PB5453 and decision PB6003, signature `claude: 2026-11-21`): the
+            // ⚙ Thirteen rows (kb/Work PB6003): the
             // first derivations from the 1985 reads, each a minted row with no other record, written by
             // `audit_batch.py derivation-batch` on the UPHELD record of its slice's derivation refuter
             // (tests/version-matrix/derivation-refutations/lineage-reads-1985-<slice>.jsonl).
             "1985-GR-IV.4.2.2.1.1-15", "1985-SR-IV.4.2.2.1.1-L2.12", "1985-GR-IV.4.2.2.1.2-3", "1985-GR-IV.4.2.2.1.3.3-1",
             "1985-GR-IV.4.2.2.1.3.3-2", "1985-GR-IV.4.3.7-p3", "1985-GR-IV.6.3.1-p1", "1985-GR-IV.6.4.2-p1",
             "1985-GR-IV.6.4.2-p2", "1985-SR-IV.5.1-p1", "1985-GR-IV.7.4-p5", "1985-GR-VI.2.1-p1", "1985-GR-VII.1.3.3-p1",
-            // ⚙ Eleven more, added deliberately (kb/Work PB6012, the `informative` arm, signature `claude: 2026-11-21`): the
+            // ⚙ Eleven rows (kb/Work PB6012, the `informative` arm): the
             // s-99 presentation rows read again under the arm (tests/version-matrix/lineage-reads-1985/s-100.json), each
             // written by `audit_batch.py derivation-batch` on the UPHELD record of
             // tests/version-matrix/derivation-refutations/lineage-reads-1985-s-100.jsonl.
             "1985-GR-IV.1-p1", "1985-SR-IV.2.1.1-p1", "1985-GR-IV.2.1.5-p1", "1985-GR-IV.3.1-p1", "1985-GR-IV.3.2-p1",
             "1985-GR-IV.4.3.7-p2", "1985-GR-VI.6.3.4-p2", "1985-GR-VI.6.4-p1", "1985-GR-XIII.3.10.2-p1",
             "1985-GR-XIII.3.10.2-p3", "1985-GR-XIII.3.10.3-p1",
-            // ⚙ Two more, added deliberately (kb/Work PB5453, the rows pass w20262131i; decision PB6003, signature
-            // `claude: 2026-11-21`): undefined-in-rule derivations the import refused for an unquoted Names cell and no code
+            // ⚙ Two rows (kb/Work PB6003): undefined-in-rule derivations the import refused for an unquoted Names cell and no code
             // location, read again in s-100 (superseding s-12 and s-16) with both; a mechanical arm, its checker the reader.
             "1985-GR-VI.6.4.5-p1", "1985-GR-X.4.1-p6",
-            // ⚙ Two more, added deliberately (kb/Work PB5453's last two rows, decision PB6003, signature `claude: 2026-11-21`):
+            // ⚙ Two rows (kb/Work PB6003):
             // `unpopulatable-antecedent` (every reading SourceTextDecoder.Decode gives a source or library text represents all
             // 78 characters of the 1985 COBOL character set), read in s-101 (superseding s-99 and s-01), standing on the UPHELD
             // records of tests/version-matrix/derivation-refutations/lineage-reads-1985-s-101.jsonl.
             "1985-GR-IV.4.1-p2", "1985-SR-IV.4.1-p3",
-            // ⚙ Fifty-nine more, added deliberately (kb/Work PB5453 and decision PB6003, signature `claude: 2026-11-21`): the
+            // ⚙ Fifty-nine rows (kb/Work PB6003): the
             // §1985:III.2 glossary rows the 85w mint added, read in slices g-01..g-07 and g-99, each written by
             // `audit_batch.py derivation-batch` on the UPHELD record of its slice's derivation refuter
             // (tests/version-matrix/derivation-refutations/lineage-reads-1985-g-NN.jsonl); five of them (p91, p196, p198, p200, p220) on the informative arm
@@ -1843,19 +1837,19 @@ public sealed class SpecTraceabilityInventoryDriftTests
             "1985-GR-III.2-p252", "1985-GR-III.2-p256", "1985-GR-III.2-p284", "1985-GR-III.2-p301",
             "1985-GR-III.2-p304", "1985-GR-III.2-p305", "1985-GR-III.2-p313", "1985-GR-III.2-p315",
             "1985-GR-III.2-p324", "1985-GR-III.2-p325", "1985-GR-III.2-p326",
-            // ⚙ Eighteen more, added deliberately (kb/Work PB5453, decision PB6003, signature `claude: 2026-11-21`): the 85w
-            // derivations the import left with no code location, each now given the member where the compiler gives the defined
-            // term its meaning (the controller's ruling of wave 20262131, group x); the three B.2.1 list introductions on the
+            // ⚙ Eighteen rows (kb/Work PB6003): the 85w
+            // derivations, each given the member where the compiler gives the defined
+            // term its meaning; the three B.2.1 list introductions on the
             // informative arm (kb/Work PB6012); p169 on the second read g-98, whose derivation refuter the controller ran.
             "1985-GR-III.2-p28", "1985-GR-III.2-p40", "1985-GR-III.2-p61", "1985-GR-III.2-p71", "1985-GR-III.2-p85",
             "1985-GR-III.2-p87", "1985-GR-III.2-p88", "1985-GR-III.2-p89", "1985-GR-III.2-p113", "1985-GR-III.2-p166",
             "1985-GR-III.2-p169", "1985-GR-III.2-p178", "1985-GR-III.2-p197", "1985-GR-III.2-p218", "1985-GR-III.2-p248",
             "1985-GR-B.2.1-p1", "1985-GR-B.2.1-p2", "1985-GR-B.2.1-p3",
-            // ⚙ One more, added deliberately (kb/Work PB6032, decision PB6003, signature `claude: 2026-11-21`): Input-Output
+            // ⚙ One row (kb/Work PB6003): Input-Output
             // Statement, the definitional derivation of read g-03 on its UPHELD refuter record, located at the edition's own
-            // set (InputOutputStatementSet) once PB6032 made the 1985 fifteen a fact of the edition.
+            // set (InputOutputStatementSet), the edition's own fifteen.
             "1985-GR-III.2-p139",
-            // ⚙ One more, added deliberately (kb/Work PB6001 and PB6012, the `informative` arm, signature `claude: 2026-11-21`):
+            // ⚙ One row (kb/Work PB6012, the `informative` arm):
             // §1985:VI.6.18.5 p1, the preamble of the INSPECT examples, read in e-01 (tests/version-matrix/lineage-reads-1985/e-01.json)
             // after its refuter OVERTURNED the definitional proposal (derivation-refutations/w20262132a-1985-p1-definitional.jsonl),
             // written by `audit_batch.py derivation-batch` on the UPHELD record of
@@ -1885,9 +1879,9 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <c>kb/Work/PB315</c> is the note recording what happens when <c>Schema.state_for</c> and
-    /// <see cref="DerivedState"/> read one rule differently: the disagreement was UNOBSERVABLE until a row first
-    /// exercised the divergent branch, and it then looked exactly like a correct batch. The owner's first stated
+    /// The failure guarded against is <c>Schema.state_for</c> and
+    /// <see cref="DerivedState"/> reading one rule differently: the disagreement is UNOBSERVABLE until a row
+    /// exercises the divergent branch, and it then looks exactly like a correct batch. The owner's first stated
     /// cost for opening this door was that both engines learn the evidence kind in the same change set — this
     /// is what makes that claim falsifiable rather than a sentence in a commit message.
     /// </para>
@@ -1949,7 +1943,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         }
 
         // …and the OTHER engine, run for real rather than assumed. A fixture both sides are compared against is
-        // only half the check: this is the half that would have caught PB315.
+        // only half the check: this is the half that catches a writer and a gate that disagree.
         var run = PythonInstrument.Run(ObservationBudget.OneProcess, TestRepo.Scripts("spec", "audit_derivations.py"), "--parity", "--json");
         string? line = run.Stdout.Split('\n').Select(l => l.Trim())
             .FirstOrDefault(l => l.StartsWith("JSON ", StringComparison.Ordinal));
@@ -2040,8 +2034,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>Every traceability link of EVERY edition's store still points at code that exists — the link is the whole point
     /// of it. The 1985 and 2002 stores are rows of the same schema whose code-locations name the same tree, so a member renamed
-    /// or moved breaks their links exactly as it breaks the 2023 store's (kb/Work PB5932 review round 2 R2-2: reading the newest
-    /// store alone, a branch that moved the resolver out of DataBinder left 15 dead links in 10 older-edition rows green).</summary>
+    /// or moved breaks their links exactly as it breaks the 2023 store's (reading the newest
+    /// store alone, a branch that moves the resolver out of DataBinder leaves dead links in older-edition rows green).</summary>
     [Fact]
     public void EveryCodeLocation_ResolvesInTheTree()
     {
@@ -2397,7 +2391,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
                 + "    /* GoneInBlockComment */\n"
                 + "    public void Run() { }\n"
                 + "}\n"
-                // PB3278: names that are in the file's tokens but are not DECLARED there — a call site, a local, and a
+                // Names that are in the file's tokens but are not DECLARED there — a call site, a local, and a
                 // member that belongs to the OTHER type.
                 + "public sealed class Other\n"
                 + "{\n"
@@ -2410,7 +2404,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
                 UnresolvedCodeLocations([Base("X-PB762") with { CodeLocation = string.Join(s.CodeLocationSeparator, refs) }], s, fixture);
 
             // The negatives: a name that is only a comment (line, doc, block) in C#, only a comment in a grammar,
-            // a member of a type that does not have it (never declared, and declared on the OTHER type: kb/Work PB3278).
+            // a member of a type that does not have it (never declared, and declared on the OTHER type).
             Assert.Equal(8, Locs("src/Live.cs#GoneInLineComment", "src/Live.cs#GoneInDocComment",
                 "src/Live.cs#GoneInBlockComment", "src/Rules.g4#lineRule", "src/Rules.g4#blockRule",
                 "src/Live.cs#Live.NoSuchMember", "src/Live.cs#Live.Elsewhere", "src/Live.cs#Other.Run").Count);
@@ -2543,9 +2537,8 @@ public sealed class SpecTraceabilityInventoryDriftTests
         //
         // ⛔ A DOC row a DECLINED module WITHDRAWS has no determination to anchor and nothing implemented to
         // observe: A.1's own preamble makes the item "not required if the optional or processor-dependent
-        // feature is not implemented". Found only by landing the A.1 lane and the derived-verdict lane onto one
-        // tree (2026-09-02): the derived lane stamps items 84, 85, 173 and 86 DOCUMENTED-NON-SUPPORT, and the
-        // anchor rule — written where every DOC row was a determination — refused the whole 308-record batch.
+        // feature is not implemented". An anchor rule written where every DOC row is a determination would refuse a batch in which the derived
+        // lane stamps items 84, 85, 173 and 86 DOCUMENTED-NON-SUPPORT.
         //
         // ⛔ AND THE DISCRIMINATOR IS THE §7 ROW, NOT THE VERDICT (kb/Work PB280 Q1). Both cases below carry
         // DOCUMENTED-NON-SUPPORT and differ ONLY in whether the register documents the item, so a predicate
@@ -2674,7 +2667,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         Assert.Equal(["not-computed-anchor"], Codes(DerivationRefusals(
             Derived("GR-14.9.5.4-11") with { Derivation = "docs/CONFORMANCE.md#DRV-GR-14.9.5.4-14" }, ds)));  // citation-audit: example
         Assert.Equal(["bad-signature"], Codes(DerivationRefusals(Derived("GR-14.9.5.4-18"), ds)));
-        // ✔ …and EVERY signature the schema lists is accepted (kb/Work PB1636: one dated owner decision each), so
+        // ✔ …and EVERY signature the schema lists is accepted (one owner decision each), so
         // a check that compared against one literal would fail here on the later batch's rows.
         foreach (string signature in d.Signatures)
         {

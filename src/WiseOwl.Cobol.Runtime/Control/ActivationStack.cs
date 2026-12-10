@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// THE RUN UNIT'S EXECUTION STACK — the one runtime resource an activation needs that the host can run out of
-/// (kb/Work PB2659; DESIGN-runtime-library §2.1 "The run unit's thread and the activation resource check";
+/// (DESIGN-runtime-library §2.1 "The run unit's thread and the activation resource check";
 /// docs/CONFORMANCE.md DOC-A.1-14, DOC-A.1-89, DOC-A.1-102).
 /// <para>Every COBOL activation — a CALL, a user-defined function reference, an INVOKE or an inline method invocation —
 /// is a chain of .NET frames on the thread that runs the run unit, so the depth a RECURSIVE program can reach is the
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static class ActivationStack
 {
     /// <summary>The stack the run unit's thread is given: 384 MiB of reserved address space, which the operating system
-    /// commits only as deep as the run unit actually goes. Chosen from measurement (kb/Work PB2659; the table is in
+    /// commits only as deep as the run unit actually goes. Chosen from measurement (the table is in
     /// DESIGN-runtime-library §2.1): the target is the depth GnuCOBOL 3.2 reaches on its default 8 MB stack with a
     /// minimal self-CALLing program (74,687 activations, after which it dies of SIGSEGV), reached by the SAME program
     /// under its most expensive frame shape here, <c>&gt;&gt;TURN EC-ALL CHECKING ON</c>, about 3.9 KB per activation
@@ -105,7 +105,7 @@ public static class ActivationStack
     public static void RequireForMethod(string method, string className)
     {
         if (!IsAvailable())
-            throw ExceptionState.OoMethodViolation(   // checking-gated, kb/Work PB6353
+            throw ExceptionState.OoMethodViolation(   // checking-gated
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
                 + "(ISO §2023:14.9.23.4 GR7b; docs/CONFORMANCE.md DOC-A.1-102)");
     }

@@ -52,7 +52,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain(never, error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB5667: a function-identifier in SEND WITH at 85 is one fault (COBOL-85 has no function-identifier
+    /// <summary>A function-identifier in SEND WITH at 85 is one fault (COBOL-85 has no function-identifier
     /// outside an arithmetic expression, §1985:IV.4.3.8.3.3 SR4), so the operand draws the placement refusal alone and not
     /// also SR2's "one-character integer" (§1985:XIV.3.6.3 SR2).</summary>
     [Fact]
@@ -76,7 +76,7 @@ public sealed class EditionCitationTests
         Assert.Contains("COBOL0900", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB5636: a 19-digit VALUE literal at 85 is refused as a literal (§1985:IV.4.2.2.2.2 "The implementor
+    /// <summary>A 19-digit VALUE literal at 85 is refused as a literal (§1985:IV.4.2.2.2.2 "The implementor
     /// must allow for numeric literals of 1 through 18 digits in length", this compiler's limit there: COBOL0802), and the
     /// VALUE clause's PICTURE range is not asked of it as well.</summary>
     [Fact]
@@ -96,7 +96,7 @@ public sealed class EditionCitationTests
         Assert.Contains("COBOL0802", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB5905, PB5920: a literal written as SOURCE-COMPUTER's computer-name reads as an unrecognized paragraph,
+    /// <summary>A literal written as SOURCE-COMPUTER's computer-name reads as an unrecognized paragraph,
     /// which heads no area-A item, so no area-A message (COBOL3734) joins it, and it is refused as what the user wrote, a
     /// computer-name that is no system-name (COBOL7654), not as "a paragraph of the CONFIGURATION SECTION" (COBOL1971).</summary>
     [Fact]
@@ -117,7 +117,7 @@ public sealed class EditionCitationTests
         Assert.Contains("§1985:VI.4.3.3 SR1", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB5906: LINAGE-COUNTER OF a file of the containing program that is not GLOBAL names a file this program
+    /// <summary>LINAGE-COUNTER OF a file of the containing program that is not GLOBAL names a file this program
     /// cannot reference; the message says that, citing the 1985 rule of local names (§1985:II.6.2.1 "A local name, however,
     /// may be used only to refer to the object with which it is associated from within the program in which the local name
     /// is declared"), and not that the file lacks the LINAGE clause it has.</summary>
@@ -158,7 +158,7 @@ public sealed class EditionCitationTests
         Assert.Contains("§1985:II.6.2.1", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB5916, the report twin of PB5906: PAGE-COUNTER OF a report of the containing program that is not GLOBAL
+    /// <summary>PAGE-COUNTER OF a report of the containing program that is not GLOBAL
     /// names a report this program cannot reference; the message says that and cites the rule of local names of the edition in
     /// force, and not that the qualifier fails to name a report description entry it does name.</summary>
     [Theory]
@@ -206,7 +206,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("the qualifier shall name a report", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB6713: LINE-COUNTER and PAGE-COUNTER OF a FILE-name draw COBOL2729 worded as "a file-name cannot qualify
+    /// <summary>LINE-COUNTER and PAGE-COUNTER OF a FILE-name draw COBOL2729 worded as "a file-name cannot qualify
     /// the counter; only a report-name can" (§1985:XIII.3.5.3 SR3 at 85, the edition's qualification rule otherwise), never the
     /// GLOBAL report-scope explanation.</summary>
     [Theory]
@@ -242,7 +242,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB6762, the sibling sweep of PB6713: LINE-COUNTER OF a visible data-name, condition-name, index-name or
+    /// <summary>LINE-COUNTER OF a visible data-name, condition-name, index-name or
     /// paragraph-name says only a report-name qualifies the counter, never the GLOBAL report-scope explanation.</summary>
     [Theory]
     [InlineData(85, "WS-X", "a data item")]
@@ -279,7 +279,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB6772: the same wrong-kind explanation when the counter is written in a REPORT SECTION clause, which binds
+    /// <summary>The same wrong-kind explanation when the counter is written in a REPORT SECTION clause, which binds
     /// once the procedure-names are collected: a paragraph-name or section-name qualifier is "a procedure-name", never the GLOBAL
     /// report-scope explanation.</summary>
     [Theory]
@@ -313,7 +313,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB6751: LINAGE-COUNTER OF a REPORT-name or a DATA-name draws COBOL0863 worded as "a report-name (data-name)
+    /// <summary>LINAGE-COUNTER OF a REPORT-name or a DATA-name draws COBOL0863 worded as "a report-name (data-name)
     /// cannot qualify LINAGE-COUNTER; only a file-name whose entry has a LINAGE clause can", never the GLOBAL file-scope explanation.</summary>
     [Theory]
     [InlineData(85, "R1", "a report-name")]
@@ -366,8 +366,8 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 
-    /// <summary>The programs of kb/Work PB6010, each refused at every edition by one code, each once citing the wrong edition's
-    /// rule (or the wrong 1985 module) at 85. Keyed by a name; the source is in <see cref="Pb6010Source"/>.</summary>
+    /// <summary>The programs each refused at every edition by one code, each citing at 85 the rule of the 1985 text and not
+    /// another edition's rule (or the wrong 1985 module). Keyed by a name; the source is in <see cref="Pb6010Source"/>.</summary>
     public static TheoryData<string, string, string, string> Pb6010Cases => new()
     {
         // §1985:X.4.6.3 SR1 "The GLOBAL clause may be specified only in data description entries whose level-number is 01 in
@@ -476,7 +476,7 @@ public sealed class EditionCitationTests
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "no such PB6010 program"),
     };
 
-    /// <summary>kb/Work PB6010: at <c>--std 85</c> each refusal cites the rule of the 1985 text (the module of the file it names,
+    /// <summary>At <c>--std 85</c> each refusal cites the rule of the 1985 text (the module of the file it names,
     /// for a USE), never another edition's clause; from 2002 the same refusal cites the 2023 rule it always did.</summary>
     [Theory]
     [MemberData(nameof(Pb6010Cases))]
@@ -490,7 +490,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain(never, error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB6009: an out-of-order comment-entry paragraph is quoted by its header as written, never with the
+    /// <summary>An out-of-order comment-entry paragraph is quoted by its header as written, never with the
     /// period the reference-format conversion writes for its discarded entry (<c>'AUTHOR. .'</c>).</summary>
     [Fact]
     public void OutOfOrderCommentParagraph_At85_IsQuotedByItsHeader()
@@ -511,7 +511,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain(". .'", error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB5985, PB6011: a reserved word written where computer-name-1 stands is the name written as something that
+    /// <summary>A reserved word written where computer-name-1 stands is the name written as something that
     /// is none (COBOL7654), at every edition, citing the computer-name rule and the reserved-word rule of the edition in force:
     /// §1985:VI.4.4.3 SR1 / §1985:VI.4.3.3 SR1 "Computer-name is a system-name" and §1985:III.2 (a reserved word "must not appear
     /// in the program as user-defined words or system-names"); §2023:8.3.2.1 SR1 "Reserved words shall not be used as
@@ -538,7 +538,7 @@ public sealed class EditionCitationTests
         Assert.Contains(reservedRule, error, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB6498, PB6488: a paragraph qualified by a section-name declared twice, under both of which the paragraph
+    /// <summary>A paragraph qualified by a section-name declared twice, under both of which the paragraph
     /// lies, is a nonunique reference no qualifier separates; the refusal names the qualification rule of the edition in force:
     /// §1985:IV.4.3.8.1 SRL2.1 "uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of
     /// reference"; §2002:8.4.1.1.2 SR1 and §2014:8.4.1.1.2 SR1 "uniqueness shall be established through a sequence of qualifiers

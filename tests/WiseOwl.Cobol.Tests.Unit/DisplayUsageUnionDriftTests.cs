@@ -7,18 +7,18 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE HAND-ROLLED DISPLAY-ONLY UNION INVENTORY (kb/Work PB164, the Step D review).
+/// ⛔ THE HAND-ROLLED DISPLAY-ONLY UNION INVENTORY (the Step D review).
 /// <para>
 /// <c>{ Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display }</c> is the shape a predicate takes
 /// when it was written before the byte forms existed. Sometimes it is exactly right — the question really IS
 /// "is this a zoned USAGE DISPLAY item?" — and sometimes it is DRIFT: the question is "does this leaf have a
 /// character image?", which <see cref="WiseOwl.Cobol.Compiler.Binding.Model.DataItem.ElementImageCapable"/> and
 /// <c>PicInfo.HasImageByteForm</c> answer for every consumer, and which every numeric usage now satisfies
-/// (V59 pinned BINARY/PACKED, PB164 wave 1 COMP-5/BINARY-*, wave 2 the IEEE float family, R40 USAGE INDEX).
+/// (BINARY/PACKED, COMP-5/BINARY-*, the IEEE float family, USAGE INDEX).
 /// </para>
 /// <para>
-/// The drift instance that motivated this test: the UDF binder's RETURNING screen (deleted by kb/Work PB1419)
-/// screened a GROUP RETURNING
+/// The drift instance that motivates this test: a UDF binder RETURNING screen
+/// that screened a GROUP RETURNING
 /// item's leaves with this union and rejected a COMP-5 leaf as having "no shared character image across the
 /// activation boundary" — years after the group codec started emitting exactly that image. It rejected
 /// conforming source (ISO §2023:14.2.2 SR5 places NO category restriction on a RETURNING item), and nothing failed,
@@ -95,8 +95,8 @@ public sealed class DisplayUsageUnionDriftTests
             // keeps MarkImageLeaves DISPLAY-only does not reach it.
 
             // DISPLAY-ONLY (2) — both are the CARRIAGE question, and deliberately NOT
-            // PicInfo.IsCharacterFormNumeric's IMAGE-FORM one (kb/Work PB646; each site says so). They moved out of
-            // DataBinder.cs with their passes and are listed below:
+            // PicInfo.IsCharacterFormNumeric's IMAGE-FORM one (each site says so). They live in
+            // their own passes, not DataBinder.cs, and are listed below:
             //  MarkImageLeaves — which leaves must be STORED AS their image. Promotion pins the carrier at
             //        ImageWidth CHARACTER positions, a DISPLAY leaf's whole storage and HALF a national one's
             //        (D-N1), and promoting a national-form numeric leaf was MEASURED to corrupt a plain
@@ -108,19 +108,19 @@ public sealed class DisplayUsageUnionDriftTests
             // PAIR (1) — WithInheritedSign, the ONE rule by which an item acquires an ancestor's SIGN clause
             //        (§2023:13.18.52.4 GR1 inheritance and the §2023:13.18.49.4 GR5 SAME-AS transform both reach it through
             //        ApplyEffectiveSign, and a report group entry's inherited clause through
-            //        ReportPrintablePicture, kb/Work PB493), and §2023:13.18.52.3 SR2 names exactly that pair: "The
+            //        ReportPrintablePicture), and §2023:13.18.52.3 SR2 names exactly that pair: "The
             //        usage of an elementary item for which the SIGN clause is specified shall be display or
             //        national".
             //
-            // ⛔ WAS 7, THEN 4. THREE WERE DELETED by kb/Work PB495 — the USAGE half of §2023:13.18.60.4 GR1 group
+            // ⛔ WAS 7, THEN 4. THREE WERE DELETED by the USAGE half of §2023:13.18.60.4 GR1 group
             // inheritance, each asking "is this leaf still at the default DISPLAY usage?" beside its own
             // hand-written set of inheritable usages, which is the WRONG question (GR1 applies a group's clause
             // to EVERY elementary item under it); they became ONE derivation feeding ONE screen
             // (DescriptionInheritance.ApplyEffectiveUsage → PictureAnalyzer.ScreenUsageAgainstPicture), drift-tested over
-            // the whole Usage enum by UsageInheritanceDriftTests. ⛔ THE FOURTH WENT THE SAME WAY with PB646:
-            // ExpandSameAs carried a SECOND copy of the SIGN transform and kept a DISPLAY-only guard after the
-            // pair landed, so `01 TN USAGE NATIONAL SIGN IS LEADING SEPARATE. 05 TNE PIC S9(3). 01 SNX SAME AS
-            // TNE.` MEASURED LENGTH 3 / BYTE-LENGTH 6 / [04N] against the inheritance route's 4 / 8 / [-045].
+            // the whole Usage enum by UsageInheritanceDriftTests. ⛔ THE FOURTH IS THE SAME CASE:
+            // ExpandSameAs must not carry a SECOND copy of the SIGN transform or a DISPLAY-only guard beside the
+            // pair, or `01 TN USAGE NATIONAL SIGN IS LEADING SEPARATE. 05 TNE PIC S9(3). 01 SNX SAME AS
+            // TNE.` would measure LENGTH 3 / BYTE-LENGTH 6 / [04N] against the inheritance route's 4 / 8 / [-045].
             // One method (WithInheritedSign), one guard, and that is the remaining PAIR count below.
             ["Binding/DescriptionInheritance.cs"] = (0, 1),   // WithInheritedSign moved here with the walks
             ["Binding/Passes/MarkFileRecordImageLeavesPass.cs"] = (1, 0),
@@ -129,19 +129,18 @@ public sealed class DisplayUsageUnionDriftTests
             // PAIR — SPEC-REQUIRED, and it is the spec's own pair. §2023:8.4.3.3.3 SR1 admits reference modification
             // of "a numeric data item of usage display or national that is not subordinate to a strongly-typed
             // group item", so this site enforces the standard. MEASURED: `MOVE NB(1:1) TO X` over a COMP-5 item
-            // draws COBOL1647 citing that rule. ⛔ WAS 4 DISPLAY-ONLY: the other three asked the IMAGE-FORM
-            // question (the RefMod view's wrap gate and the two RENAMES span arms) and now read
-            // PicInfo.IsCharacterFormNumeric — before PB646 the view's gate named DISPLAY while the exclusion
-            // above it already admitted the pair, so `RM(2:3)` over a national-form numeric passed the
-            // exclusion and fell to a Tier-C runtime loud.
+            // draws COBOL1647 citing that rule. The RefMod view's wrap gate and the two RENAMES span arms ask the IMAGE-FORM
+            // question and read PicInfo.IsCharacterFormNumeric; a gate that named DISPLAY while the exclusion
+            // above it admitted the pair would let `RM(2:3)` over a national-form numeric pass the
+            // exclusion and fall to a Tier-C runtime loud.
             ["Binding/RefModBinder.cs"] = (0, 1),
 
-            // (Binding/Passes/StorageFormPass.cs LEFT THE INVENTORY — kb/Work PB1466.) Its last display-only site,
+            // (Binding/Passes/StorageFormPass.cs is not in the inventory.) Its last display-only site,
             //      the whole-group / character-channel promotion (IsImagePromotable), now asks
-            //      PicInfo.HasImageByteForm minus the national-form numeric (PB646's carriage exclusion) and USAGE
+            //      PicInfo.HasImageByteForm minus the national-form numeric (the carriage exclusion) and USAGE
             //      INDEX: a BINARY or PACKED leaf a group MOVE, a READ or a BY REFERENCE crossing reaches holds
             //      content its native carrier cannot, and the numeric class condition (§2023:8.8.4.4.4 GR3n.1.c)
-            //      must read that content. UnifyCrossing had left with kb/Work PB187 on the same predicate.
+            //      must read that content. UnifyCrossing reads the same predicate.
 
             // PAIR (1) — CARRIAGE (DataBindState.ImageForcedItems), the ONE eligibility (IsCharacterImageNumeric) of both of
             //      this file's image marks:
@@ -189,22 +188,22 @@ public sealed class DisplayUsageUnionDriftTests
             // KEEPER — D-U6a's UNIVERSAL box bridge: OoUnivImageBridged asks whether the canonical box is the ZONED
             // display image over a NATIVE local, which is genuinely the DISPLAY-only question. Its twin for every
             // other byte form (native box over an IMAGE local) is OoUnivNativeBoxOverImage, which reads
-            // HasImageByteForm — kb/Work PB187.
+            // HasImageByteForm.
             ["Verbs/OoEmitter.cs"] = (1, 0),
 
-            // ⛔ TWO FILES LEFT THIS INVENTORY WITH kb/Work PB646, both because the question they ask is the
+            // ⛔ TWO FILES ARE NOT IN THIS INVENTORY, both because the question they ask is the
             // IMAGE-FORM one and it now has a single definition:
-            //  Verbs/StringEmitter.cs of the C# back end (was 1) — WriteImage's guard read PicInfo.IsCharacterFormNumeric until
-            //      kb/Work PB4089 deleted the arm (a numeric receiver is a character channel, promoted to its image).
-            //  DataDivision/GroupValueSlicer.cs of the C# back end (was 2) — its member placement (MemberFromSlice since kb/Work PB5851) reads it
-            //      too, and that was a LIVE silent wrong answer rather than a tidy-up: §2023:13.18.63.3 SR14's
+            //  Verbs/StringEmitter.cs of the C# back end — WriteImage's guard reads PicInfo.IsCharacterFormNumeric, and there is no
+            //      DISPLAY-only arm (a numeric receiver is a character channel, promoted to its image).
+            //  DataDivision/GroupValueSlicer.cs of the C# back end — its member placement (MemberFromSlice) reads it
+            //      too, and a DISPLAY-only reading there is a silent wrong answer, not a tidy-up: §2023:13.18.63.3 SR14's
             //      usage-DISPLAY requirement is written about items "subordinate to an alphanumeric group
             //      item" and does not reach a GROUP-USAGE NATIONAL group, whose subordinates §2023:13.18.29.3 SR3
-            //      requires to be usage national and contemplates as numeric by name. MEASURED:
-            //      `01 NG GROUP-USAGE NATIONAL VALUE N"AB123". 05 NGA PIC N(2). 05 NGB PIC 9(3).` deposited
+            //      requires to be usage national and contemplates as numeric by name. A DISPLAY-only reading:
+            //      `01 NG GROUP-USAGE NATIONAL VALUE N"AB123". 05 NGA PIC N(2). 05 NGB PIC 9(3).` would deposit
             //      NOTHING — `NGA=[  ] NGB=[000]` — where its alphanumeric twin gives `[AB]` / `[123]`.
-            //      (PB184's separate GR5 question — whether a group VALUE should reach BYTE-form leaves at
-            //      all — is untouched and still open.)
+            //      (The separate GR5 question — whether a group VALUE should reach BYTE-form leaves at
+            //      all — is not decided here.)
         };
 
         var actual = new Dictionary<string, (int DisplayOnly, int Pair)>();

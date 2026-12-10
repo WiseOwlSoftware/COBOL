@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// rewriter moved text to because it is not the program's COBOL —
 /// <list type="bullet">
 /// <item><c>ABSENT_DEBUG_LINE</c>: a fixed-form debugging line whose source unit has no WITH DEBUGGING MODE, a comment
-/// (<see cref="DebuggingLineRewriter"/>, kb/Work PB1705);</item>
+/// (<see cref="DebuggingLineRewriter"/>);</item>
 /// <item><c>EMBEDDED_BLOCK_TEXT</c>: the text of an embedded precompiler block, another language
-/// (<see cref="EmbeddedBlockReading"/>, kb/Work PB4341). Its period in <c>T.A</c> is no COBOL period, and its comma in
+/// (<see cref="EmbeddedBlockReading"/>). Its period in <c>T.A</c> is no COBOL period, and its comma in
 /// <c>(A,B)</c> no COBOL comma.</item>
 /// </list>
 /// </summary>

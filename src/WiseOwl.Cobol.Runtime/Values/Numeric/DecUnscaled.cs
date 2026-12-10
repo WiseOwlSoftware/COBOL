@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The ONE home of the unscaled-decimal REDUCTIONS over a significand-and-exponent pair (kb/Work PB2657; the
+/// The ONE home of the unscaled-decimal REDUCTIONS over a significand-and-exponent pair (the
 /// <c>DecUnscaled</c> target of DESIGN-architecture-review §8.3's <c>Runtime.CobolDec</c> row), beside <see cref="Pow10"/>,
 /// whose table both read. Before this, the divide-by-ten loop was spelled six times in <c>CobolDec</c> (two
 /// <c>DigitCount</c> overloads, the SQRT digit count, the binary64 lift's trailing-zero strip, <c>TryIntegerValue</c> and

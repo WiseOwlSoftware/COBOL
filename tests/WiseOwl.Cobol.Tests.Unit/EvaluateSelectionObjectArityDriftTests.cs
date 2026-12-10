@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN EVALUATE WHEN GROUP HOLDS EXACTLY ONE SELECTION OBJECT, AND THE UNLICENSED REPETITION SILENTLY
-/// MISCOMPILED LEGAL SOURCE (fix-queue PB45).
+/// MISCOMPILED LEGAL SOURCE.
 ///
 /// <para><b>ISO §2023:14.9.13.2</b>'s general format is
 /// <c>{ { WHEN selection-object [ ALSO selection-object ] … } … imperative-statement-1 } …</c> — selection objects
@@ -35,13 +35,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// express. The subject-dependent half lives in <c>WhenPhraseBinder.BindWhenItem</c> via
 /// <c>ConditionBinder.BareOperandAsCondition</c>. Both facts are pinned below.</para>
 ///
-/// <para>⛔ <b>THE BRACKETED NOT BELONGS TO THE FIVE ALTERNATIVES THAT PRINT IT, NEVER TO THE WHOLE OBJECT (kb/Work
-/// PB2722).</b> §2023:14.9.13.2's figure note: "The bracketed `NOT` applies only to the first five alternatives, exactly as
-/// stacked". The NOT was once hoisted over every alternative (<c>NOT? evaluateWhenItem</c>), and because ANTLR enters a
-/// greedy <c>?</c> whenever both readings are viable it stole the leading NOT of every condition-2 and
-/// partial-expression-1, which own their own NOT: <c>WHEN NOT A &gt; B AND A &gt; B</c> bound as
+/// <para>⛔ <b>THE BRACKETED NOT BELONGS TO THE FIVE ALTERNATIVES THAT PRINT IT, NEVER TO THE WHOLE OBJECT.</b> §2023:14.9.13.2's figure note: "The bracketed `NOT` applies only to the first five alternatives, exactly as
+/// stacked". A NOT hoisted over every alternative (<c>NOT? evaluateWhenItem</c>) would, because ANTLR enters a
+/// greedy <c>?</c> whenever both readings are viable, steal the leading NOT of every condition-2 and
+/// partial-expression-1, which own their own NOT: <c>WHEN NOT A &gt; B AND A &gt; B</c> bind as
 /// <c>NOT (A &gt; B AND A &gt; B)</c> instead of §2023:8.8.4.11.3's <c>(NOT A &gt; B) AND A &gt; B</c> — a silent wrong
-/// answer — and <c>WHEN NOT ANY</c> compiled clean. So <c>NOT?</c> stands on the operand alternatives (plus TRUE/FALSE
+/// answer — and <c>WHEN NOT ANY</c> compile clean. So <c>NOT?</c> stands on the operand alternatives (plus TRUE/FALSE
 /// and ANY, parsed only to be refused by name as COBOL3710), never on <c>condition</c> or <c>partialExpression</c>,
 /// and never outside the object.</para>
 /// </summary>
@@ -90,7 +89,7 @@ public sealed class EvaluateSelectionObjectArityDriftTests
             .Select(a => (Regex.IsMatch(a, @"\bNOT\?"), Regex.Replace(Regex.Replace(a, @"\bNOT\?\s*", ""), @"\s+", " ").Trim()))
             .ToArray();
 
-    /// <summary>⛔ kb/Work PB2722 — the bracketed NOT stands on exactly the alternatives §2023:14.9.13.2 prints it on (the
+    /// <summary>⛔ the bracketed NOT stands on exactly the alternatives §2023:14.9.13.2 prints it on (the
     /// four operand shapes that spell identifier-2 / literal-2 / arithmetic-expression-2 / boolean-expression-2 /
     /// range-expression) plus the two words parsed only so COBOL3710 can refuse them by name — and on NEITHER
     /// <c>condition</c> nor <c>partialExpression</c>, whose own parse owns their leading NOT. A <c>NOT?</c> on either of
@@ -134,7 +133,7 @@ public sealed class EvaluateSelectionObjectArityDriftTests
             + "the selection-object WORD (§2023:14.9.13.2), not a one-word condition; got [" + string.Join(" | ", alts) + "]");
     }
 
-    /// <summary>⛔ kb/Work PB2722 end-to-end at the PARSE level: whose NOT is it? On a bare operand, a range or a word
+    /// <summary>⛔ End-to-end at the PARSE level: whose NOT is it? On a bare operand, a range or a word
     /// it is the selection object's bracketed NOT; at the head of a condition or a partial expression it is that
     /// parse's own, and the object carries none.</summary>
     [Theory]

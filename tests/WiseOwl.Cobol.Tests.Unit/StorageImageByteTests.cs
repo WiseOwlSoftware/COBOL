@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// DOC-A.1-31, -33), one byte per position at every byte channel (DOC-A.1-209, ISO/IEC 1989:2023 §2023:8.1.2 GR1: the storage
 /// image a REDEFINES view reads (§2023:13.18.44.4 GR1: one storage area) must give every character the same number of bytes,
 /// so a character above U+00FF other than HIGH-VALUE reads as <c>?</c> (0x3F) and sets EC-DATA-CONVERSION (DOC-A.1-46:
-/// "visible under checking, never silent"), the disposition decided for CONVERT's byte legs. Before PB547 the national,
-/// bit and numeric views cast the code unit to a byte: U+20AC read as 0xAC, so a national view of "€ABC" held U+AC41 and
-/// a write back through it turned the euro into U+00AC. Code units are spelled as numbers, never as characters, so no
+/// "visible under checking, never silent"), the disposition decided for CONVERT's byte legs. A view that casts
+/// the code unit to a byte (national, bit, numeric) reads U+20AC as 0xAC, so a national view of "€ABC" holds U+AC41 and
+/// a write back through it turns the euro into U+00AC. Code units are spelled as numbers, never as characters, so no
 /// editor or tool can fold one into another.</summary>
 public sealed class StorageImageByteTests
 {
@@ -67,7 +67,7 @@ public sealed class StorageImageByteTests
     }
 
     /// <summary>A write back through the national view restores the bytes it read, so the euro becomes the '?' its
-    /// storage image was (DOC-A.1-33's decided disposition) — and no longer the unrelated U+00AC.</summary>
+    /// storage image was (DOC-A.1-33's decided disposition) — not the unrelated U+00AC.</summary>
     [Fact]
     public void NatReadWindow_ThenNatWriteWindow_RoundTripsTheSubstitutedImage()
     {

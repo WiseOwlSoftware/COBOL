@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// has its file renamed to the final name with <see cref="File.Move(string, string)"/>, which the same class witnesses on each OS (the renamed
 /// file reaches the listener; the old name finds none). A file under <c>s/</c> or <c>p/</c> therefore always belonged to a listening socket, and a connect to it
 /// that is refused means its owner has ended: <b>the refusal rule</b> deletes the file (a file already gone is skipped).</para>
-/// <para><b>Events.</b> Pumps and accept loops run on threads of their own (<see cref="MessagingThreads"/>, kb/Work PB6789: none waits on the thread pool) and only post <see cref="TransportEvent"/>s to a queue and call the wake action the
+/// <para><b>Events.</b> Pumps and accept loops run on threads of their own (<see cref="MessagingThreads"/>: none waits on the thread pool) and only post <see cref="TransportEvent"/>s to a queue and call the wake action the
 /// peer waits on; every member below runs on the run unit's thread, as <see cref="IPeerTransport"/> requires. A <see cref="LinkLost"/> is taken once, and
 /// then the link's entry is dropped.</para>
 /// <para><b>Ends.</b> <see cref="Dispose"/> is the run unit's normal end (links closed, listeners unpublished, their files deleted); <see cref="Abort"/> is a
@@ -83,7 +83,7 @@ internal sealed class SocketTransport : IPeerTransport
     /// transport has ended. The loop waits for the task's result, so the default is the synchronous accept, which needs no pool thread to complete.</summary>
     internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, _) => ValueTask.FromResult(socket.Accept());
 
-    /// <summary>Where this transport's threads report an exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule, kb/Work PB6921): the process's
+    /// <summary>Where this transport's threads report an exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule): the process's
     /// standard error by default; a test replaces it to see the report.</summary>
     internal Action<string, Exception> Fault { get; set; } = MessagingThreads.ReportFault;
 
@@ -250,7 +250,7 @@ internal sealed class SocketTransport : IPeerTransport
 
     /// <summary>Connects to the socket file <paramref name="path"/>. Null when its owner has ended: a refused connect deletes the file and a file already gone is skipped
     /// (the refusal rule, design 5.4.1). Any other failure is an <see cref="IOException"/>, a path no AF_UNIX socket can hold among them (<see cref="McsSocketDirectory.EndPointOf"/>),
-    /// and so is a connect still unfinished after <see cref="ConnectBound"/> (kb/Work PB6798: a listener that is stopped or hung leaves its backlog full, and a blocking connect would wait for ever).</summary>
+    /// and so is a connect still unfinished after <see cref="ConnectBound"/> (a listener that is stopped or hung leaves its backlog full, and a blocking connect would wait for ever).</summary>
     private Socket? ConnectTo(string path)
     {
         var endPoint = McsSocketDirectory.EndPointOf(path);
@@ -289,7 +289,7 @@ internal sealed class SocketTransport : IPeerTransport
     /// backlog answers <see cref="SocketError.WouldBlock"/> (Linux) or <see cref="SocketError.NoBufferSpaceAvailable"/> (Windows), and a Windows connect answers WouldBlock even with
     /// room, so a poll that reports writable decides only after a zero-byte send finds the socket connected; the connect is issued again otherwise. A writable
     /// answer on a socket the send finds unconnected says nothing (Linux reports POLLOUT|POLLHUP at once on an AF_UNIX socket whose connect was refused for room), so the rest
-    /// of the slice is waited out before the connect is issued again: every attempt costs at least one slice, never a busy spin (kb/Work PB6798 review R1-1).
+    /// of the slice is waited out before the connect is issued again: every attempt costs at least one slice, never a busy spin.
     /// Throws <see cref="TimeoutException"/> when <paramref name="bound"/> passes.</summary>
     private void ConnectWithin(Socket socket, EndPoint endPoint, TimeSpan bound)
     {
@@ -401,7 +401,7 @@ internal sealed class SocketTransport : IPeerTransport
             catch (Exception e)
             {
                 // Every fault, not a named few: this loop runs on a thread of its own, and an exception it does not catch aborts the whole process (the CLR's unhandled-exception
-                // abort, 134 on Linux, kb/Work PB6887) however far the run unit has got. Only the listener's close ends it; a fault that is no socket's end is named.
+                // abort, 134 on Linux) however far the run unit has got. Only the listener's close ends it; a fault that is no socket's end is named.
                 if (stop.IsCancellationRequested) return;
                 MessagingThreads.Sort(e, $"messaging accept {listener.Path}", Fault);
                 if (stop.WaitHandle.WaitOne(AcceptRetryDelay)) return;
@@ -418,7 +418,7 @@ internal sealed class SocketTransport : IPeerTransport
             }
             catch (Exception e)
             {
-                // A connection that cannot be adopted (a stream over a socket that is no longer connected is an IOException) is dropped alone. Leaving the loop here would leave
+                // A connection that cannot be adopted (a stream over a socket that has become disconnected is an IOException) is dropped alone. Leaving the loop here would leave
                 // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good.
                 MessagingThreads.Sort(e, $"messaging adoption {listener.Path}", Fault);
                 accepted.Dispose();

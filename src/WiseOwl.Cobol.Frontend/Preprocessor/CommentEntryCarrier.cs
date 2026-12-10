@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// HOW A CANDIDATE COBOL-85 COMMENT-ENTRY LINE TRAVELS from the §2023:6.5 logical conversion to the stage that decides it
-/// (<see cref="CommentEntryResolver"/>; docs/CONFORMANCE.md D-CE2; kb/Work PB4281).
+/// (<see cref="CommentEntryResolver"/>; docs/CONFORMANCE.md D-CE2).
 /// <para>Whether a line such as <c>AUTHOR. Pat O'Brien.</c> is a comment-entry paragraph or the program's own paragraph
 /// depends on the division the TEXT stands in, and "the text" is what the stages between the conversion and the parse
 /// leave: §2023:6.5 converts "before the application of replacing and conditional compilation actions", so the conversion has
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// quotation mark), so it must stay out of every scanner until the decision is made.</para>
 /// <para>The carrier is the same device as <see cref="TextCarrier.DebugLine.Text"/> (a fixed-form
 /// debugging line, whose reading the unit's WITH DEBUGGING MODE decides further down the text): a line the conversion
-/// cannot yet classify, kept as an inert slot of the logical text. Layout after its carrier (<see cref="TextCarrier.CommentEntry"/>, kb/Work PB6443):
+/// cannot yet classify, kept as an inert slot of the logical text. Layout after its carrier (<see cref="TextCarrier.CommentEntry"/>):
 /// <c>H|B</c> (the header line of the paragraph, or a line of its entry), <c>F|R</c> (fixed or free reference format),
 /// <c>1|0</c> (the NIST CCVS indicator dialect), the inclusion of the text the line was read in
 /// (<see cref="CommentEntryPin.Inclusion"/>), <c>:</c>, the file's own line number, <c>;</c>, the column map of a line that

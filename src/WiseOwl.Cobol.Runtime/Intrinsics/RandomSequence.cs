@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The run unit's ONE current FUNCTION RANDOM pseudo-random sequence (ISO §2023:15.75; kb/Work PB307). An instance lives
+/// The run unit's ONE current FUNCTION RANDOM pseudo-random sequence (ISO §2023:15.75). An instance lives
 /// on <see cref="RunUnit"/> beside the other run-unit-lifetime stores, because §2023:15.75.3 AR4 scopes the implementor
 /// seed to "the first reference to this function in the run unit" — so run unit #2 in one process begins the
 /// implementor's sequence rather than CONTINUING run unit #1's (the defect when this state was a process-global

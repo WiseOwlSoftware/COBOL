@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE PAGE I/O OF ONE STORE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.11; kb/Work PB6609): the
+/// <summary>⛔ THE PAGE I/O OF ONE STORE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.11): the
 /// <see cref="IPageMedium"/>, the page cache, the counters a witness reads, and the one mapping of every refusal of the medium
 /// to a status. <see cref="PagedFile"/> owns one and every engine of the store reads and writes through it; nothing else of
 /// the store touches the medium.</summary>
@@ -117,7 +117,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         return check;
     }
 
-    /// <summary>⛔ Read a TREE NODE through a stamped pointer (2.2.1.6 R3; kb/Work PB6551): what <see cref="Read"/> would
+    /// <summary>⛔ Read a TREE NODE through a stamped pointer (2.2.1.6 R3): what <see cref="Read"/> would
     /// answer, and on <see cref="PageCheck.Whole"/> the node the page decodes to (<see cref="BTreeNodeCodec.Decode"/>; null
     /// for a body that is not a node: damage). The node is decoded once per cached page and generation and served from the
     /// page cache after that, so a walk over cached pages allocates nothing; it carries <paramref name="pointer"/> as its

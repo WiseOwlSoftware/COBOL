@@ -13,25 +13,23 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// The §2023:13.18.63.3 SR13/SR14 group-level VALUE subordinate screen. Placed HERE because SR14's "explicitly or IMPLICITLY described with usage DISPLAY" needs UsageInheritancePass to have propagated a group-level USAGE down to the leaves (§2023:13.18.60.4 GR1) — an inherited COMP must be caught exactly as a written one is — and nothing later than that: it reads only declared shape.
 /// </para>
 /// <para><b>The rule this pass enforces.</b></para>
-/// THE group-level VALUE declaration screen (ISO §2023:13.18.63.3 SR13/SR14; kb/Work PB184) — the syntax rules that
+/// THE group-level VALUE declaration screen (ISO §2023:13.18.63.3 SR13/SR14) — the syntax rules that
 /// restrict what may sit UNDER an entry carrying a group-level VALUE clause (<see cref="DataItem.HasGroupValue"/>), run
 /// as this declared pass (see <c>BindPipeline</c>).
 ///
-/// <para><b>Why this exists as its own pass.</b> Three rules, all with the same subject, and NONE of them was
-/// written down anywhere in the compiler — the inverse of the usual [[one_rule_one_place]] finding, where a rule
-/// is written twice. Measured on 99bc08c8, every one of these compiled clean and ran:</para>
+/// <para><b>Why this exists as its own pass.</b> Three rules share one subject, and no other code states them, so a
+/// source that violates them is caught only here. Without this screen each of these compiles clean and runs:</para>
 /// <list type="bullet">
 ///   <item><c>01 GV VALUE "40537". 05 GB PIC 9 COMP-5 OCCURS 5.</c> — every occurrence initialized ZERO (the
-///     group VALUE dropped on the floor). This is kb/Work PB184's measured symptom.</item>
+///     group VALUE dropped on the floor).</item>
 ///   <item><c>01 GJ VALUE "ABCD". 05 J1 PIC X(2) JUSTIFIED RIGHT.</c> — accepted silently.</item>
 ///   <item><c>01 GV VALUE "ABCD". 05 B PIC X(2) VALUE "ZZ".</c> — accepted silently, B's own VALUE discarded.</item>
 /// </list>
 ///
-/// <para><b>⚠ PB184's premise, corrected.</b> The note registered PB184 as a §2023:13.18.63.4 GR5 DISTRIBUTION gap —
-/// GR5 initializes "the group area … without consideration for the individual elementary or group items
-/// contained within this group", so (the reasoning went) a COMP-5 leaf should take its slice of the literal's
-/// BYTES and the <c>GroupValueSlicer</c> screen that excludes byte-form leaves was predicate drift left over
-/// from the Tier-C boundary. SR14 refutes that premise: an alphanumeric group item is a group for which no
+/// <para><b>Not a §2023:13.18.63.4 GR5 distribution gap.</b> GR5 initializes "the group area … without
+/// consideration for the individual elementary or group items contained within this group", which could suggest
+/// that a COMP-5 leaf takes its slice of the literal's BYTES and that the <c>GroupValueSlicer</c> screen that
+/// excludes byte-form leaves is predicate drift. SR14 refutes that reading: an alphanumeric group item is a group for which no
 /// GROUP-USAGE clause is specified or implied, that is not strongly typed and is not a variable-length group
 /// (§2023:13.18.29.4 GR3; §2023:8.5.2.1 — "an alphanumeric group item has class and category alphanumeric"), and SR14
 /// requires EVERY data item subordinate to such a group carrying a VALUE to be usage
@@ -82,7 +80,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// (A SAME AS entry can never carry its OWN VALUE — §2023:13.16.3 SR12, enforced as COBOL1555 — so the SAME AS
     /// population is covered entirely by its target.) That holds for SR13 and SR14 — properties of the entry that
     /// wrote the clause — and NOT for SR1, a property of what the subject IS, which a TYPE reference can compose
-    /// out of a template that conforms alone (<see cref="ScreenAssumedGroupValueSubject"/>, kb/Work PB2517).</para>
+    /// out of a template that conforms alone (<see cref="ScreenAssumedGroupValueSubject"/>).</para>
     ///
     /// <para><b>SR1, both SR14 conjuncts, and SR13's second sentence.</b> SR14 is a single sentence carrying TWO
     /// independent restrictions and this repo's most reproducible defect shape is a two-arm rule with one arm
@@ -129,16 +127,15 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // one verdict — the outer subject's walk reaches the whole subtree.
             if (AncestorIsGroupValueSubject(item)) continue;
 
-            // ⛔ NO BIT-PACKED REFUSAL HERE ANY MORE (kb/Work PB207, landed). A group with a USAGE BIT
-            // descendant used to be rejected by name, COBOL0899, on the ground that §2023:13.18.63.4 GR5 had no
-            // area to deposit into. It has one, in the OTHER UNIT: §2023:13.18.29.4 GR1b makes a bit group an as-if
-            // `PICTURE 1(m)` item, so its area is m BOOLEAN POSITIONS from the §2023:8.5.1.6.3 walk, and
-            // GroupValueSlicer.AreaOf now composes it for both initializer lanes.
-            // ⚠ AND THE REFUSAL SAT IN FRONT OF THE RULE THAT ACTUALLY GOVERNED THE OTHER HALF OF ITS
-            // POPULATION: `01 G VALUE "AB". 05 B1 PIC 1(8) USAGE BIT.` is an ALPHANUMERIC group item with a
-            // subordinate that is not usage DISPLAY — an SR14 violation, reported below — and it was told
-            // instead that the compiler had not implemented something. Non-conforming source named as a
-            // compiler gap is the worse of the two errors; the SR14 arm now sees it.
+            // ⛔ NO BIT-PACKED REFUSAL HERE. A group with a USAGE BIT descendant is not rejected by name on the
+            // ground that §2023:13.18.63.4 GR5 has no area to deposit into. It has one, in the OTHER UNIT:
+            // §2023:13.18.29.4 GR1b makes a bit group an as-if `PICTURE 1(m)` item, so its area is m BOOLEAN
+            // POSITIONS from the §2023:8.5.1.6.3 walk, and GroupValueSlicer.AreaOf composes it for both
+            // initializer lanes.
+            // ⚠ A refusal here would also sit in front of the rule that governs the other half of that
+            // population: `01 G VALUE "AB". 05 B1 PIC 1(8) USAGE BIT.` is an ALPHANUMERIC group item with a
+            // subordinate that is not usage DISPLAY — an SR14 violation, reported below. Non-conforming source
+            // named as a compiler gap is the worse of the two errors, so the SR14 arm sees it.
 
             // ── §2023:13.18.63.3 SR13 sentence 1 + SR4/SR5/SR10 (their group sentences) — the LITERAL, screened
             //    against the SUBJECT'S OWN category and size. A group HAS both: §2023:8.5.2.1 gives
@@ -195,9 +192,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // (§2023:13.18.29.4 GR3; the last two are unreachable here, SR1 rejected them above, and the predicate
             // states the rule rather than the residue). A national group's / bit group's subordinates take
             // usage NATIONAL / BIT by their OWN rules (§2023:13.18.29.3), which is why §2023:13.18.63.3 SR14 names only the
-            // alphanumeric one. THE predicate is ItemCategory's — this file used to keep a private second copy
-            // of GR3; the one in ItemCategory was the incomplete half, which is the drift a
-            // rule written down twice always produces.
+            // alphanumeric one. THE predicate is ItemCategory's: a private second copy of GR3 here would drift
+            // from it.
             bool alphanumericGroup = ItemCategory.IsAlphanumericGroup(item);
 
             foreach (var sub in DataItem.DescendantsOf(item))
@@ -205,8 +201,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 // Anchor at the offending entry — except where that entry is a CLONE of a type declaration's (or a
                 // SAME AS target's) member: its DeclaredAt points into the declaration, which is legal on its own,
                 // and the violation exists only at the reference site that added the VALUE. Anchor there instead —
-                // the ONE answer is DataItem.ReferenceSite, which this site used to ask of the TYPE
-                // clause alone, so a SAME AS copy was still positioned at its source.
+                // the ONE answer is DataItem.ReferenceSite, which covers the TYPE
+                // clause and a SAME AS copy alike.
                 using var _ = binder.Edition.At(sub.ReferenceSite);
                 string name = sub.CobolName ?? "FILLER";
 
@@ -285,8 +281,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// group, the cloned member it reproduces, or the SAME AS target (§2023:13.18.57.4 GR1, §2023:13.18.58.4 GR1,
     /// §2023:13.18.49.4 GR1).
     ///
-    /// <para>⛔ <b>Suppress only a predicate the source could already answer</b> (kb/Work PB2517; PB2071's same
-    /// hazard). SR13 and SR14 are properties of the entry that wrote the clause and the entries under it, and the
+    /// <para>⛔ <b>Suppress only a predicate the source could already answer</b> (the same hazard
+    /// as for a TYPEDEF template member). SR13 and SR14 are properties of the entry that wrote the clause and the entries under it, and the
     /// source answered for them. SR1 is a property of what the subject IS, and §2023:8.5.3.1 makes a group strongly
     /// typed only when it is described with, or subordinate to an item described with, a TYPE clause naming a
     /// STRONG declaration — so the group inside <c>01 U IS TYPEDEF STRONG. 05 G VALUE "AB".</c> conforms (a

@@ -6,8 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A LEVEL-66 ENTRY HAS A PLACE IN THE PLACE TABLE, SO EVERY CLAUSE THAT NAMES ONE BY ITEM FINDS ITS STORAGE (kb/Work
-/// PB5801). A level-66 entry is a data item with the attributes of what it renames — "all of the data attributes of
+/// ⛔ A LEVEL-66 ENTRY HAS A PLACE IN THE PLACE TABLE, SO EVERY CLAUSE THAT NAMES ONE BY ITEM FINDS ITS STORAGE . A level-66 entry is a data item with the attributes of what it renames — "all of the data attributes of
 /// data-name-2 become the data attributes for data-name-1" (§1985:VI.5.11.4 GR2; §2023:13.18.45.4 GR1) — so FILE STATUS,
 /// RELATIVE KEY, LINAGE and its FOOTING/TOP/BOTTOM, RECORD VARYING DEPENDING ON, ASSIGN USING and a report's CONTROL may
 /// name one. Those clauses ask <c>PlaceTable</c> by item, and the table's item set (<c>DataBinder.PlaceableItems</c>)

@@ -8,8 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The §2023:12.4.5.3 GR1 identity of an EXTERNAL file connector's file control entry, built at the end of the bind
 /// (<c>BackendAnswers</c>) into <see cref="FileModel.SelectFingerprint"/>: it describes each record key with the binder's one
-/// description builder (<see cref="ActivationDescriptions"/>), so the backend renders a value and asks no binder rule
-/// (kb/Work PB2403).</summary>
+/// description builder (<see cref="ActivationDescriptions"/>), so the backend renders a value and asks no binder rule.</summary>
 internal static class FileEntryIdentity
 {
     // §2023:12.4.5.3 GR1 j)/k) "The same data description entry for data-name-… as well as their relative location
@@ -17,7 +16,7 @@ internal static class FileEntryIdentity
     // elementary/group shape and byte extent, its §2023:14.8 conformance description (category, usage, PICTURE clause
     // identity, sign) and its byte offset within the record area (RecordLayout.OffsetOf, the same offset the
     // connector registers the key window at).
-    // At COBOL-2002 the key may be written subscripted (§2002:5.1.3; kb/Work PB5602): K(1) and K(2) are two keys, so the written
+    // At COBOL-2002 the key may be written subscripted (§2002:5.1.3): K(1) and K(2) are two keys, so the written
     // subscripts are part of the name and the occurrence's offset is the location.
     private static string KeyEntry(string name, DataItem? item, IReadOnlyList<int> subscripts) => item is null ? CobolNames.UpperFold(name)
         : $"{CobolNames.UpperFold(name)}{(subscripts.Count == 0 ? "" : $"({string.Join(",", subscripts)})")}"
@@ -46,11 +45,10 @@ internal static class FileEntryIdentity
     /// their number), l) sharing mode, m) lock mode. h) RELATIVE KEY and i) FILE STATUS are the §2023:14.8.4.2 external-item
     /// references the descriptor carries beside it (<c>RelativeKeyRef</c> / <c>FileStatusRef</c>). The split-key
     /// <c>SOURCE IS</c> operands of j)/k) ("each data-name-6" / "each data-name-3") enter as the record-key-name
-    /// followed by each operand's own entry in order (kb/Work PB1099). Every segment is built from the bound <see cref="FileModel"/>; kb/Work
-    /// PB1079 measured c), d), g), j)'s and k)'s descriptions and locations, and k)'s SUPPRESS WHEN missing from it,
+    /// followed by each operand's own entry in order (kb/Work PB1099). Every segment is built from the bound <see cref="FileModel"/> measured c), d), g), j)'s and k)'s descriptions and locations, and k)'s SUPPRESS WHEN missing from it,
     /// so a mismatch in any of them ran the activated program with no condition.
     /// <para>⛔ The SAME segments decide the rule at compile time for the describers of one compilation group
-    /// (<see cref="ExternalFileConnectorRules"/>, COBOL6847, kb/Work PB5069), so the compile-time and the run-time checks
+    /// (<see cref="ExternalFileConnectorRules"/>, COBOL6847), so the compile-time and the run-time checks
     /// cannot disagree on what "the same specification" is, and a segment added here is checked by both.</para></summary>
     public static IReadOnlyList<FileEntrySegment> Segments(FileModel f)
     {
@@ -58,7 +56,7 @@ internal static class FileEntryIdentity
         // key-level clause's alphabet-name-3 against the KEY POSITION it names (P = the prime key, A:<name> = the
         // alternate that key names, never its place among the ALTERNATE RECORD KEY clauses: their order is not part of the specification), so the rule compares what the clause says about the file's keys; sorted, because the clauses'
         // order in the entry is not part of their specification.
-        // The operand is matched by the key ITEM the binder resolved it to (kb/Work PB1075 — a qualified operand).
+        // The operand is matched by the key ITEM the binder resolved it to (a qualified operand).
         string KeyPosition(CollatingKeyOperand k)
         {
             if (k.Key is not null && ReferenceEquals(f.PrimeKey, k.Key)) return "P";
@@ -82,8 +80,8 @@ internal static class FileEntryIdentity
                 CobolNames.UpperFold(string.Join(" OF ", new[] { f.AssignUsingOperand?.Name ?? "" }.Concat(f.AssignUsingOperand?.Qualifiers ?? [])))),
             // c) "Either the STANDARD-1 phrase or a consistent value of feature-name-1" (§1985:VII.2.8.4 GR6: "the same
             // specifications"): the clause's WRITTEN arm, STANDARD-1 or the implementor-name, which names its method one to one
-            // (RecordDelimiterNames; docs/CONFORMANCE.md DOC-A.1-149, kb/Work PB5844), or null when the entry writes no clause.
-            // Its agreement is NOT an equality: an omitted clause agrees with every arm (kb/Work PB5311: it has the implementor's
+            // (RecordDelimiterNames; docs/CONFORMANCE.md DOC-A.1-149), or null when the entry writes no clause.
+            // Its agreement is NOT an equality: an omitted clause agrees with every arm (it has the implementor's
             // method, which STANDARD-1 leaves in force and BINARY-SEQUENTIAL names), while STANDARD-1 and an implementor-name
             // disagree. So it is the one OmittedAgrees segment, compared pairwise by ExternalFileDescriptor.RecordDelimitersAgree and
             // carried beside the fingerprint (Of leaves it out) as the descriptor's own RecordDelimiter. An omitted RESERVE is
@@ -94,7 +92,7 @@ internal static class FileEntryIdentity
             new("ORG", "the organization", $"{f.Organization}"),
             new("ACC", "the access mode", $"{f.AccessMode}"),
             new("COLL", "the COLLATING SEQUENCE clauses", $"{fileColl};{keyColl}"),
-            // ⛔ A KEY CLAUSE REFUSED WHERE IT IS WRITTEN SPECIFIES NO KEY TO AGREE WITH (kb/Work PB6041 review R1-1): its entry is
+            // ⛔ A KEY CLAUSE REFUSED WHERE IT IS WRITTEN SPECIFIES NO KEY TO AGREE WITH: its entry is
             // UNDECIDED (null in Entries), which agrees with any one entry of the other describer, so the refusal is not reported a
             // second time as a disagreement, while every key the entry did specify is still compared.
             new("KEY", "the RECORD KEY clause", primeKey ?? "", Entries: primeKey is null ? [] : [f.PrimeKeyClauseRefused ? null : primeKey]),
@@ -105,8 +103,7 @@ internal static class FileEntryIdentity
                 Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(a))]),
             new("SHARE", "the sharing mode", $"{f.Sharing}"),
             new("LOCK", "the lock mode", f.LockMode is { } lm ? $"{lm.Kind},{lm.Multiple}" : ""),
-            // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1h) "The same specification of the PADDING CHARACTER clause" (kb/Work
-            // PB5069): literal-1's character, or data-name-1's corresponding external data item (its identity, the
+            // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1h) "The same specification of the PADDING CHARACTER clause": literal-1's character, or data-name-1's corresponding external data item (its identity, the
             // RELATIVE KEY rule's reading of "the same"). Empty where no clause is written, so the editions that have no
             // such clause (2014 and later) compare equal.
             new("PAD", "the PADDING CHARACTER clause", f.Padding switch
@@ -132,8 +129,8 @@ internal static class FileEntryIdentity
 /// <summary>One §2023:12.4.5.3 GR1 item of an external file control entry's identity: its key in the fingerprint, the
 /// clause it is (for a diagnostic), and its value as the entry specifies it. <paramref name="OmittedAgrees"/> marks the
 /// item whose clause, when the entry omits it (a null value), agrees with every specification of it: GR1 c), the RECORD
-/// DELIMITER clause (kb/Work PB5844). <paramref name="Entries"/>, when set, is the item as an unordered set of clause entries, one per
-/// key clause the entry writes, null for a clause refused where it is written (kb/Work PB6041 review R1-1): two sets agree when they
+/// DELIMITER clause. <paramref name="Entries"/>, when set, is the item as an unordered set of clause entries, one per
+/// key clause the entry writes, null for a clause refused where it is written: two sets agree when they
 /// have as many entries and every decided entry of each is matched by an equal entry of the other or by one of its undecided
 /// entries. Every other item agrees by equality.</summary>
 internal readonly record struct FileEntrySegment(string Key, string Clause, string? Value, bool OmittedAgrees = false,

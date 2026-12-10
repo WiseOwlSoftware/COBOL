@@ -192,7 +192,7 @@ public sealed class RecordImageCodecTests
     }
 
     /// <summary>Every character the codec emits is a byte image under the storage-byte law (U+0000–U+00FE and U+FFFF
-    /// for 0xFF, kb/Work PB1759) — any other character would be a byte the framing cannot write.</summary>
+    /// for 0xFF) — any other character would be a byte the framing cannot write.</summary>
     [Theory]
     [MemberData(nameof(Grid))]
     public void EveryEmittedCharIsAByte(Usage usage, int digits, bool signed)

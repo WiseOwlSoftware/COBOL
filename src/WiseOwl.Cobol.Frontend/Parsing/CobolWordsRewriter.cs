@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// The <c>&gt;&gt;COBOL-WORDS</c> token retype (ISO §2023:7.3.10.4 GR2/GR3/GR4), applied by the lexer to each token as it
-/// is emitted (<see cref="Plan"/>, kb/Work PB1372) per the <see cref="CobolWordsMap"/>, so the static ANTLR lexer
+/// is emitted (<see cref="Plan"/>) per the <see cref="CobolWordsMap"/>, so the static ANTLR lexer
 /// needs no per-group regeneration (the owner's recorded direction) and every lexer decision keyed on a keyword —
 /// PIC's mode switch, the FUNCTION argument region, the SUBSCRIPT trigger — reads the word the DIRECTIVE made of it.
 /// Two disjoint retypes: a synonym (EQUATE literal-2 / SUBSTITUTE literal-5) becomes its canonical keyword's token
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// reach a word the lexer makes a keyword TOKEN; a word that lexes as a plain IDENTIFIER has no token type to
 /// retype, so the retype is a silent no-op for it in BOTH directions. Measured against ISO §2023:8.9 ∪ §2023:8.10, 88 words
 /// are in that class — ANYCASE and LOCALE among them, which is why <c>&gt;&gt;COBOL-WORDS EQUATE "LOCALE" …</c>
-/// used to make TEST-NUMVAL-C reject legal source. Those words, and every intrinsic-function name, are reached at
+/// must not make TEST-NUMVAL-C reject legal source. Those words, and every intrinsic-function name, are reached at
 /// the by-name classification points through <see cref="CobolWordsMap.Resolve"/> — the ONE rule both halves
 /// share. <see cref="CobolWordsMap.Empty"/> ⇒ a no-op (byte-identical token stream). Design SSOT:
 /// <c>docs/rearchitecture/DESIGN-cobol-words-directive.md</c>.</para>

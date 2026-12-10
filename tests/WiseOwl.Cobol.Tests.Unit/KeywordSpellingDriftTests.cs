@@ -11,8 +11,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <b>ONE TOKEN PER RESERVED WORD</b> and the §2023:13.18.40.3 SR7 separator-period rule (kb/Work
-/// PB569) — the two places the lexer used to erase a distinction the standard draws.
+/// <b>ONE TOKEN PER RESERVED WORD</b> and the §2023:13.18.40.3 SR7 separator-period rule —
+/// the two places where the lexer must keep a distinction the standard draws.
 /// <para>The lexer folded ZERO/ZEROS/ZEROES (and each figurative singular/plural pair) into one token, so every
 /// general format that prints ONE of them as a keyword (§2023:5.2.2) — BLANK WHEN ZERO (§2023:13.18.8.2), the sign
 /// condition's ZERO (§2023:8.8.4.7.2), OPTIONS INITIALIZE's BINARY ZEROES / HIGH-VALUES / LOW-VALUES / SPACES

@@ -14,7 +14,7 @@ internal readonly record struct ClauseReceiver(Place Place, string Written);
 internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers);
 
 /// <summary>
-/// ⛔ A GLOBAL RECORD'S DEFAULT AND DESTINATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN (kb/Work PB5577 review R2-1). A data description
+/// ⛔ A GLOBAL RECORD'S DEFAULT AND DESTINATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN. A data description
 /// entry's clause operands are references written in the source element that declares the entry, so they name what that element sees: a
 /// non-global item of its own (§2002:13.16.16.2 has no global-name rule for DEFAULT), or a name a program it contains re-declares
 /// (§2023:8.4.6.2.1 GR3a governs a reference written in the contained program, not one written in the container). A program contained in

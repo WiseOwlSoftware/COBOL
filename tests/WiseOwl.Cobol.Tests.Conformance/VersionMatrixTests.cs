@@ -76,7 +76,7 @@ internal static class VersionMatrixCatalogue
     }
 
     /// <summary>Every (removed construct × edition ≥ removedIn) cell. A DECLINED row is not among them: the implementation
-    /// does not provide it (the ENTER statement, kb/Work PB5308), so there is no pre-removal meaning for
+    /// does not provide it (the ENTER statement), so there is no pre-removal meaning for
     /// <c>--permissive</c> to preserve.</summary>
     internal static IEnumerable<object[]> RemovedMatrix()
     {
@@ -126,7 +126,7 @@ internal static class VersionMatrixCatalogue
                 e.TryGetProperty("obsoleteIn", out var o) && o.ValueKind != JsonValueKind.Null ? o.GetInt32() : null,
                 e.TryGetProperty("expectDiagnosticBelow", out var db) ? db.GetString() : null,
                 // A row whose program COPYs library text carries that text (file name -> content): it is staged
-                // beside the program and named as a --copy directory (kb/Work PB1355 — a missing text is CBL3620).
+                // beside the program and named as a --copy directory (a missing text is CBL3620).
                 e.TryGetProperty("copybooks", out var cb)
                     ? cb.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!, StringComparer.Ordinal)
                     : null,
@@ -439,8 +439,8 @@ public sealed class VersionMatrixTests
         var (ok, diagnostics) = EditionHarness.CompileNist("ST101A", 2023);
         Assert.False(ok, "ST101A's removed '85 elements must be rejected at COBOL-2023 strict");
         Assert.Contains(diagnostics, d => d.Contains("COBOL0902"));   // the FD LABEL RECORDS gate
-        // Both removed elements surface in the ONE validator pass now that the SD DATA RECORDS 0873 gate
-        // migrated validator-side (P2.6 / Table-7 row 7.1 — the fail-fast no longer hides it behind Emit).
+        // Both removed elements surface in the ONE validator pass because the SD DATA RECORDS 0873 gate
+        // is validator-side (Table-7 row 7.1): the fail-fast does not hide it behind Emit.
         Assert.Contains(diagnostics, d => d.Contains("COBOL0873"));
     }
 }

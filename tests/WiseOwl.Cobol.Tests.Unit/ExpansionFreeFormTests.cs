@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FREE-FORM LINES OF AN EXPANSION'S TEXT (ISO §2023:6.4.2 "Continuation of lines"; DESIGN-external-repository §10.5; kb/Work PB4456).
+/// ⛔ THE FREE-FORM LINES OF AN EXPANSION'S TEXT (ISO §2023:6.4.2 "Continuation of lines"; DESIGN-external-repository §10.5).
 /// §2023:6.4.2: "At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on
 /// the continued line and on each continuation line", and "A pair of quotation symbols indicating a single quotation symbol within a
 /// literal shall be specified on the same line". The writer (<see cref="ExpansionAssemblies.FreeForm"/>) must therefore leave no continued

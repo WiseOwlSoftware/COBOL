@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>PhysicalFileTable</c>, so Table 19's in-memory arbitration cannot be what answers, and not a host handle,
 /// so a host share mode cannot be what answers for the host that cannot express the rule — and the file lock is
 /// the only thing standing between them.</para>
-/// <para>⛔ THE PAIRS ARE PARTITIONED (<see cref="TestPartitioning"/>; kb/Work PB4325): as one class the pairs ran
-/// serially, 773 cases that took 108 s on Windows CI (13 s on a quiet local host), the longest class of the Unit
+/// <para>⛔ THE PAIRS ARE PARTITIONED (<see cref="TestPartitioning"/>): as one class the pairs would run
+/// serially, 773 cases that take 108 s on Windows CI (13 s on a quiet local host), the longest class of the Unit
 /// assembly there. <see cref="Partitions"/> classes run in parallel, each its even share of the pairs
 /// (<see cref="TestPartitionAudit"/> refuses a lost pair); the cases that are not a pair are
 /// <see cref="RunUnitFileLockDriftTests"/>.</para>
@@ -63,7 +63,7 @@ public abstract class RunUnitFileLockPairDriftTestsBase<TSlot>
             var runUnit1 = new FileRegistry();
             var runUnit2 = new FileRegistry();
             // Each connector is declared as a program that OPENs it in its mode declares it: EXTEND is sequential access's
-            // (§2023:14.9.27.3 SR2; kb/Work PB3479).
+            // (§2023:14.9.27.3 SR2).
             FileHarness.Register(runUnit1, "A", host, org, sa, access: FileHarness.AccessFor(ma));
             FileHarness.Register(runUnit2, "B", host, org, sb, access: FileHarness.AccessFor(mb));
 

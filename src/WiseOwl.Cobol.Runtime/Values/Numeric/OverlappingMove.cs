@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>⛔ <b>ISO §2023:14.6.10 GR1 — AN OVERLAPPING MOVE'S RECEIVER IS WRITTEN WHILE ITS SENDER IS STILL BEING READ —
-/// WHAT WISEOWL COBOL DOES, WRITTEN ONCE</b> (kb/Work PB1910, PB1907; docs/CONFORMANCE.md §3 D-OVL2).
+/// WHAT WISEOWL COBOL DOES, WRITTEN ONCE</b> (kb/Work PB1907; docs/CONFORMANCE.md §3 D-OVL2).
 /// <para>"When the data items are not described by the same data description entry, the result of the statement is
 /// undefined" (§2023:14.6.10 GR1; Annex A.2 item 36), so the result is the implementor's, and CLAUDE.md rule 1 settles it:
 /// follow GnuCOBOL. GnuCOBOL's <c>libcob</c> converts a numeric DISPLAY or alphanumeric sender into a numeric DISPLAY or
@@ -247,7 +247,7 @@ public static class OverlappingMove
         public SignEncoding Encoding => P.SignEncoding;
     }
 
-    // ⛔ THE PUNCHED CHARACTERS ARE ZonedSign's (kb/Work PB803): this lane reads and writes them through
+    // ⛔ THE PUNCHED CHARACTERS ARE ZonedSign's: this lane reads and writes them through
     // ZonedSign.Table / TryUnpunch, never a copy, and names no convention. What is its own is libcob's handling of what
     // the tables do not settle, and libcob has two algorithms, told apart by the SHAPE of the convention's table:
     //  * a SIGN-IN-ZONE convention (every punched character keeps its digit in its low nibble, each sign one zone): the

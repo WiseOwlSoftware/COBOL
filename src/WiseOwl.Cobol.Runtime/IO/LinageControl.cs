@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// ⛔ THE LINAGE LOGICAL PAGE OF ONE SEQUENTIAL FILE CONNECTOR (ISO §2023:13.18.34 / §2023:14.9.51.4 GR25g, GR26–28): the
 /// page model, the LINAGE-COUNTER register, the end-of-page condition of the current WRITE, the §2023:13.18.34.4 GR6b 2
 /// latch, and the ONE decision of how a WRITE moves the device on the page. Extracted from
-/// <see cref="SequentialConnector"/> (kb/Work PB2306; docs/rearchitecture/DESIGN-architecture-review.md §8.3), which owns
+/// <see cref="SequentialConnector"/> (docs/rearchitecture/DESIGN-architecture-review.md §8.3), which owns
 /// one of these and keeps the record I-O, the file position and the §2023:9.1.13 I-O status: this type sets no status. It
 /// reaches the medium only through <see cref="IDevice"/>, the connector's two travel primitives, so a margin line, a
 /// page-fill line and an ADVANCING line stay the same bytes the connector writes for a file with no logical page.
@@ -91,8 +91,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// 26b, the EC-I-O-EOP exception condition is set to exist."</i> The two arms are told apart HERE, where
     /// <see cref="PositionOnLogicalPage"/> decides them, so the name cannot be re-derived from a counter later and
     /// disagree; the connector's successful WRITE reports it beside the SUCCESSFUL status GR27 prescribes ("the WRITE
-    /// statement is successful"), exactly as §2023:13.18.34.4 GR6b 2's EC-I-O-LINAGE rides its status (kb/Work
-    /// PB854 — both names were catalogued with no mask bit and no raise site, so neither ever existed).</summary>
+    /// statement is successful"), exactly as §2023:13.18.34.4 GR6b 2's EC-I-O-LINAGE rides its status.</summary>
     internal string? EndOfPageCondition { get; private set; }
 
     /// <summary>⛔ THE §2023:13.18.34.4 GR6b 2 LATCH — <i>"the LINAGE-COUNTER is set to 0 and remains at that value

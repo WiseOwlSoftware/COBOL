@@ -9,7 +9,7 @@ public enum CobolWordsAction
 {
     /// <summary>EQUATE literal-1 WITH literal-2 — literal-2 becomes a synonym for literal-1 (GR2).</summary>
     Equate,
-    /// <summary>UNDEFINE literal-3 — literal-3 is no longer reserved/restricted (GR3).</summary>
+    /// <summary>UNDEFINE literal-3 — literal-3 ceases to be reserved/restricted (GR3).</summary>
     Undefine,
     /// <summary>SUBSTITUTE literal-4 BY literal-5 — literal-5 takes over literal-4's role; literal-4 becomes a
     /// user word (GR4).</summary>
@@ -135,7 +135,7 @@ public sealed class CobolWordsMap
     /// <summary>The map as the <c>&gt;&gt;COBOL-WORDS</c> directive lines that state it (ISO §2023:7.3.10.2), one per operation in source
     /// order, each ending in a line feed; empty for <see cref="Empty"/>. A skeleton publishes it (<c>CompileState.CobolWordsMap</c>,
     /// DESIGN-external-repository §6.1) and a compilation that expands the skeleton elsewhere reads it with the one directive
-    /// processor (<c>CobolWordsDirectiveProcessor.ReadRecorded</c>, kb/Work PB6422), so the words mean the same there and the
+    /// processor (<c>CobolWordsDirectiveProcessor.ReadRecorded</c>), so the words mean the same there and the
     /// directive's syntax has one parser.</summary>
     public string DirectiveText => string.Concat(Ops.Select(op => op.AsWritten + "\n"));
 
@@ -148,7 +148,7 @@ public sealed class CobolWordsMap
 
     /// <summary>The existing word <paramref name="written"/> is a synonym for (EQUATE literal-2 → literal-1, SUBSTITUTE
     /// literal-5 → literal-4), or null when it is not a synonym: the ONE question "did the user write the word itself or its
-    /// synonym" that a diagnostic asks to name the word as written (ISO §2023:7.3.10.4 GR2, GR4; kb/Work PB4573).
+    /// synonym" that a diagnostic asks to name the word as written (ISO §2023:7.3.10.4 GR2, GR4).
     /// <paramref name="written"/> is the word as the SOURCE writes it, never a retyped token's text, which is already
     /// the original's.</summary>
     public string? SynonymOf(string written) => _synonyms.GetValueOrDefault(written);
@@ -167,7 +167,7 @@ public sealed class CobolWordsMap
     /// <summary>The directive that DE-RESERVED <paramref name="written"/> (the UNDEFINE or SUBSTITUTE naming it as
     /// literal-3 / literal-4), or null when no directive removed it: the question <see cref="Resolve"/> answers with a
     /// null, asked for the directive itself, so a diagnostic names the cause and cites its
-    /// <see cref="CobolWordsOp.At"/> (ISO §2023:7.3.10.4 GR3/GR4; kb/Work PB4309). SR5 (§2023:7.3.10.3) forbids the same COBOL
+    /// <see cref="CobolWordsOp.At"/> (ISO §2023:7.3.10.4 GR3/GR4). SR5 (§2023:7.3.10.3) forbids the same COBOL
     /// word in more than one directive of a compilation group, so there is at most one.</summary>
     public CobolWordsOp? RemovedBy(string written) => _removedBy.GetValueOrDefault(written);
 
@@ -175,7 +175,7 @@ public sealed class CobolWordsMap
     /// overlay reads this so a use as a user-defined word is COBOL0901-rejected.</summary>
     public IReadOnlySet<string> Reserved => _reserved;
 
-    /// <summary>⛔ A SYNONYM OF A RESERVED WORD IS RESERVED (ISO §2023:7.3.10.4 GR2, GR4; kb/Work PB4488): a fresh user word
+    /// <summary>⛔ A SYNONYM OF A RESERVED WORD IS RESERVED (ISO §2023:7.3.10.4 GR2, GR4): a fresh user word
     /// (EQUATE literal-2 / SUBSTITUTE literal-5) → the §2023:8.9 reserved word it stands for, for every synonym whose original
     /// word §2023:8.9 reserves at <see cref="DirectiveEdition"/>. It is "treated as a synonym for" that word, and "Reserved words
     /// shall not be used as user-defined words or system-names" (§2023:8.3.2.1 SR1). The lexer's retype
@@ -256,7 +256,7 @@ public sealed class CobolWordsMap
     /// does not tokenize — the SET-statement locale categories, the ALPHABET coded-set names, CALL … AS NESTED.
     /// <para>The comparison with the keyword is on the BASIC LETTERS ALONE (<see cref="CobolKeywords.Same"/>; ISO
     /// §2023:8.1.3.2 3) a), 4): the Annex C fold governs user-defined words only), so a word written with an extended letter is
-    /// not a keyword (<c>CLASSİFİCATİON</c>, U+0130, is no CLASSIFICATION; kb/Work PB4240, PB4420).
+    /// not a keyword (<c>CLASSİFİCATİON</c>, U+0130, is no CLASSIFICATION, PB4420).
     /// Allocation-free (it never takes <see cref="Resolve"/>'s spelled copy): these run inside ANTLR's speculative prediction.</para>
     /// </summary>
     /// <remarks>⛔ Give this a word AS WRITTEN, and only for a word the LEXER does not tokenize (the

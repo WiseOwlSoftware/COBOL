@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The identity of each append-only fact set of <see cref="DataBindState"/>
-/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), kb/Work PB2352): the name a pass uses to DECLARE that it appends to, reads early or reads whole one of them
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): the name a pass uses to DECLARE that it appends to, reads early or reads whole one of them
 /// (<see cref="PassViews"/>), which <c>BindPipeline.ValidateDag</c> checks against <see cref="FactSetContract"/> and
 /// <see cref="AppendGate"/> checks against what the pass really does.</summary>
 public enum FactSetKind

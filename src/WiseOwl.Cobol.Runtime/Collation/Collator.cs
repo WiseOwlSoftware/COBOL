@@ -279,7 +279,7 @@ public sealed class Collator
     }
 
     /// <summary>⛔ THE PREFIX SHAPE of <paramref name="text"/> (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4, the
-    /// partial-key START; kb/Work PB3332): how far the level-1 weights of a LEADING PART of the text, walked on its own,
+    /// partial-key START): how far the level-1 weights of a LEADING PART of the text, walked on its own,
     /// can fall short of its length, and how far one mapping can reach across a cut — the two numbers that bound which
     /// level-1 weights of a text its truncation keeps (<see cref="PrefixShape"/>). A CUT is a position of the text that no
     /// mapping straddles — UTS #10 S2.1's single code point, Hangul syllable or longest contraction, a discontiguous one

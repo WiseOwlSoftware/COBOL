@@ -4,8 +4,8 @@ using System.ComponentModel;
 
 namespace WiseOwl.Cobol.Runtime.Repository;
 
-// ⛔ THE SIGNATURE HALF OF THE REPOSITORY SCHEMA (ISO §2023:8.13; docs/rearchitecture/DESIGN-external-repository.md §6.2;
-// kb/Work PB2100). A module compiled with --repository-update on carries, beside every unit's [CobolUnit], the
+// ⛔ THE SIGNATURE HALF OF THE REPOSITORY SCHEMA (ISO §2023:8.13; docs/rearchitecture/DESIGN-external-repository.md §6.2)
+// A module compiled with --repository-update on carries, beside every unit's [CobolUnit], the
 // description of its formals and returning item (on the host entry's Call parameters and return value) and the rows of
 // the record's own tables (type declarations, dynamic-length structures, referenced prototypes) on the host-entry class;
 // a class's or an interface's methods carry [CobolMethod] and the same formal and returning attributes on the CLR methods

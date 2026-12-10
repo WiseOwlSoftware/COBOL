@@ -19,8 +19,8 @@ using WiseOwl.Cobol.Runtime;
 /// PROGRAM-ID) and binds RESUME (§2023:14.9.33) and SET LAST EXCEPTION TO OFF (§2023:14.9.39 F13). State lives on
 /// <see cref="BinderContext.EcState"/> (shared with the Declaratives half) and the bind cursor on
 /// <see cref="BinderContext.BindCursor"/>. The rest of the EC binding is five types beside it
-/// (DESIGN-architecture-review §8.3, kb/Work PB2312): <see cref="EcNameSetBinder"/> (the per-statement TurnState fold,
-/// deep-dive D10, over the names <see cref="StatementRaiseDeclarations"/> declares, kb/Work PB3102), <see cref="RaisingBinder"/>
+/// (DESIGN-architecture-review §8.3): <see cref="EcNameSetBinder"/> (the per-statement TurnState fold,
+/// deep-dive D10, over the names <see cref="StatementRaiseDeclarations"/> declares), <see cref="RaisingBinder"/>
 /// (RAISE and the GOBACK / EXIT RAISING phrase), <see cref="ExceptionPerformBinder"/> (the Format-3 PERFORM) and
 /// <see cref="OmittedArgumentBinder"/> (the *-ARG-OMITTED rule's bind half).
 /// </summary>
@@ -50,12 +50,12 @@ internal sealed class EcBinder(BinderContext ctx)
         // SR1 — RESUME may appear in a declarative OR a WHEN phrase of an exception-checking PERFORM (§2023:14.9.33.3
         // SR1). In a WHEN phrase it shall specify NEXT STATEMENT (XS-RESUME-OPERAND, COBOL1610) — the
         // ResumeSignal(targetPc) pc-jump path is bound ONLY for a declarative RESUME AT procedure-name.
-        // ⛔ BOTH POSITIONS COME FROM THE ONE BIND-POSITION PROBE (kb/Work PB403/PB404): `ctx.Enclosing` answers
+        // ⛔ BOTH POSITIONS COME FROM THE ONE BIND-POSITION PROBE: `ctx.Enclosing` answers
         // "am I in a WHEN phrase?" and "which declarative am I in?" for EVERY placement rule, so RESUME's rule
         // and the EXIT / GOBACK rules that state the same two positions cannot drift apart — which they had,
         // RESUME being the only one of the family that asked at all.
         var where = ctx.Enclosing;
-        // SR2 — not in a GLOBAL-phrase declarative — IS ASKED FIRST (kb/Work PB1160), the order
+        // SR2 — not in a GLOBAL-phrase declarative — IS ASKED FIRST, the order
         // PlacementRules.RefusedInGlobalDeclarative gives GOBACK and EXIT. SR2 is a flat prohibition ("shall not be
         // specified in a declarative procedure for which the GLOBAL phrase is specified"): it has no exception for a
         // statement nested in a WHEN phrase inside that declarative, so the WHEN-phrase arm below must never be
@@ -86,14 +86,14 @@ internal sealed class EcBinder(BinderContext ctx)
         // SR3 — procedure-name-1 shall be in the NONdeclarative portion.
         var pn = r.procedureName()!;
         // An unresolvable procedure-name is the ONE operand resolution's verdict, reported at COMPILE time
-        // (kb/Work PB390) — never a BoundUnsupported claiming WiseOwl COBOL has not implemented RESUME.
+        // — never a BoundUnsupported claiming WiseOwl COBOL has not implemented RESUME.
         if (ctx.Table.ResolveProcedureOperand(pn, "RESUME AT", kind: ProcedureReferenceKind.Resume) is not { } target)
             return BoundRejected.Reported(ctx.Edition);
-        // ⛔ THE RESOLUTION CARRIES THE SECTION, SO THE RULE ASKS THE RULE'S OWN QUESTION (kb/Work PB433).
-        // This used to read `target.Start < ctx.Table.EntryPc` — pc arithmetic re-deriving "is this procedure
-        // declarative?" from the layout choice that declarative paragraphs occupy the low pcs. §2023:14.9.33.3 SR3
-        // is written about the PORTION a procedure is in, which is a property of its SECTION (§2023:14.3: the
-        // declaratives portion consists of sections), and that is now what the resolution hands over.
+        // ⛔ THE RESOLUTION CARRIES THE SECTION, SO THE RULE ASKS THE RULE'S OWN QUESTION.
+        // §2023:14.9.33.3 SR3 is written about the PORTION a procedure is in, which is a property of its SECTION
+        // (§2023:14.3: the declaratives portion consists of sections), so the resolution hands over the section; pc
+        // arithmetic such as `target.Start < ctx.Table.EntryPc` would re-derive "is this procedure declarative?" from the
+        // layout choice that declarative paragraphs occupy the low pcs.
         if (target.IsDeclarative)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ResumeAtDeclarativeProcedure, $"RESUME AT '{ProcedureNameShape.AsWritten(pn)}': the procedure shall be in the "

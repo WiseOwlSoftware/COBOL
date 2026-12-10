@@ -124,11 +124,11 @@ internal readonly struct StatementPosition
 /// ⛔ THE SEQUENCE-PLACEMENT ASKERS — one ROW per rule stated over a statement sequence, one check
 /// (<see cref="RefusedOutOfSequence"/>) asked of every statement by the statement funnel. A verb
 /// binder never asks it: the funnel is the one place every statement passes through, so a rule added as a row
-/// cannot be missed by a verb that forgets to ask, which is how three rules came to be enforced nowhere.
+/// cannot be missed by a verb that forgets to ask.
 ///
 /// <para>An X3.23-1985 rule of this shape is a row too, naming the construct row of the statement it governs so it is
 /// asked only where that statement exists: §1985:VI.6.15.3 SR3's single-statement paragraph of the target-less GO TO
-/// (<see cref="BareGoToAlone"/>, kb/Work PB5087).</para>
+/// (<see cref="BareGoToAlone"/>).</para>
 ///
 /// <para>The next rule of this shape — §2023:14.9.19's required consequent, an EXIT PROGRAM or GOBACK sequence rule an
 /// older edition states — is a row: a statement-shape probe, a descriptor, and a predicate over

@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE RUN UNIT'S COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half"; kb/Work
-/// PB3338) — the one place the COMMIT and ROLLBACK statements, the activation of an APPLY COMMIT clause and §2023:14.6.13.1.3
+/// ⛔ THE RUN UNIT'S COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half")
+/// — the one place the COMMIT and ROLLBACK statements, the activation of an APPLY COMMIT clause and §2023:14.6.13.1.3
 /// item 8's unconditional ROLLBACK meet. The FILES' half is the keyed store engine's, reached through
 /// <see cref="TransactionCoordinator.Commit"/> and <see cref="TransactionCoordinator.Rollback"/>; the DATA ITEMS' half is
 /// here: every activated APPLY COMMIT clause is a <see cref="Participant"/> whose emitted <c>save</c> and <c>restore</c>
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// to and from an image the runtime element keeps.
 /// <para><b>Active, and deactivated.</b> A clause becomes active when its runtime element is activated (§2023:12.4.6.3.4
 /// GR5) and is a participant from then on. A CANCEL of the element, or the return of an INITIAL program (whose
-/// implicit CANCEL ends the instance), RETIRES it (<see cref="Retire"/>): its data items are no longer restored
+/// implicit CANCEL ends the instance), RETIRES it (<see cref="Retire"/>): its data items stop being restored
 /// (§2023:14.9.36.4 GR4/GR5) and the next COMMIT or ROLLBACK deactivates it (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR6). An EXTERNAL item
 /// still described by another active clause is restored through that clause, which is GR4/GR5's exception.</para>
 /// <para><b>Run-unit scope.</b> A COMMIT or ROLLBACK acts on every active clause of the run unit whichever element
@@ -46,7 +46,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
 
     /// <summary>§2023:9.1.18.7's "under the control of a recursive runtime element, or … the MERGE or SORT file statements".
     /// A recursive runtime element (§2023:8.6.6) is a RECURSIVE program, a function or a method, and the run unit's module
-    /// stack holds the frame of each kind while it runs (<see cref="ModuleStack.AnyRecursive"/>; kb/Work PB3540: a method
+    /// stack holds the frame of each kind while it runs (<see cref="ModuleStack.AnyRecursive"/>: a method
     /// is no <see cref="ProgramTable"/> node, so asking the table missed it).</summary>
     private bool FlowForbidden(out string why)
     {
@@ -62,7 +62,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
 
     /// <summary>⛔ ACTIVATE an APPLY COMMIT clause (§2023:12.4.6.3.4 GR5) — emitted at the activation of a runtime element that
     /// contains one, once per element instance. <paramref name="fileNames"/> are the file connectors the clause names (every
-    /// organization §2023:9.1.18.2 admits: the keyed ones and, kb/Work PB3340, the sequential ones),
+    /// organization §2023:9.1.18.2 admits: the keyed ones and, the sequential ones),
     /// put under commit control here (<see cref="FileRegistry.RegisterCommitControl"/>); <paramref name="save"/> runs at
     /// once, because a ROLLBACK before the first COMMIT restores the state "at the start of the run unit" (§2023:14.9.36.4 GR3),
     /// which for an element activated later is its state at activation. Returns false — and activates nothing — when
@@ -90,9 +90,9 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     }
 
     /// <summary>The element instance <paramref name="owner"/> has been canceled or, an INITIAL program, has returned
-    /// (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6): its data items are no longer restored, and the next COMMIT or ROLLBACK
+    /// (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6): its data items stop being restored, and the next COMMIT or ROLLBACK
     /// deactivates its clause. Its files stay under commit control until then (a CLOSE under commit control keeps the
-    /// transaction, kb/Work PB3480).</summary>
+    /// transaction).</summary>
     public void Retire(object owner)
     {
         foreach (var p in _participants)
@@ -180,7 +180,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// STATUS item — false when no element describing the file writes a FILE STATUS clause for it, which is DOC-A.1-103's
     /// "nothing covers this status". A QUESTION, so it stores nothing: asked after §2023:14.6.13.1.3 GR8's ROLLBACK has
     /// restored the FILE STATUS items, a second store would put the refusal's '30' back over the
-    /// restored value, and a participant the ROLLBACK deactivated would no longer be asked.</summary>
+    /// restored value, and a participant the ROLLBACK deactivated would not be asked again.</summary>
     public bool HasStatusItem(string name) => _toldByStatusItem.GetValueOrDefault(name);
 
     private void RestoreData()
@@ -193,8 +193,8 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>⛔ DEACTIVATE the retired clauses — §2023:14.9.7.4 GR3, <i>"The COMMIT statement also deactivates any APPLY COMMIT
     /// clauses in exited initial programs and canceled runtime elements"</i>, and §2023:14.9.36.4 GR6 for the ROLLBACK — and take
     /// out of commit control every file connector a deactivated clause named that no remaining active clause names
-    /// (<see cref="FileRegistry.ReleaseCommitControl"/>; kb/Work PB3541): §2023:12.4.6.3.4 GR5 makes a clause active only
-    /// until that deactivation, so the file's later changes are no ROLLBACK's and §2023:14.6.13.1.3 GR8 no longer applies to
+    /// (<see cref="FileRegistry.ReleaseCommitControl"/>): §2023:12.4.6.3.4 GR5 makes a clause active only
+    /// until that deactivation, so the file's later changes are no ROLLBACK's and §2023:14.6.13.1.3 GR8 ceases to apply to
     /// it. An EXTERNAL file connector another active clause still names stays under commit control through that clause.</summary>
     private void DeactivateRetired()
     {

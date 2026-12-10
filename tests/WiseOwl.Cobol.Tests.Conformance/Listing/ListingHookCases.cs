@@ -49,8 +49,7 @@ internal sealed class ListingHookCases(string dir, int edition)
 
     private string ProgramId => "L" + edition.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>The program shell's head every case of this edition writes (and an edition's own cases, through this one body: listing
-    /// step 4b review lead R1-2).</summary>
+    /// <summary>The program shell's head every case of this edition writes (and an edition's own cases, through this one body).</summary>
     public string[] Prologue =>
     [
         "       IDENTIFICATION DIVISION.",

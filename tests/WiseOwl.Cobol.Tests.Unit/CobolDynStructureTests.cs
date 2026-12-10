@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE DYNAMIC LENGTH STRUCTURE IN A RECORD IMAGE (ISO §2023:12.3.7.4 GR18 + GR19; docs/CONFORMANCE.md §3 determination
-/// D-DL3; kb/Work PB1094). A dynamic-length item that names a structure occupies, in the record a file carries, its
+/// D-DL3). A dynamic-length item that names a structure occupies, in the record a file carries, its
 /// data PREFIXED by a binary length field and FOLLOWED by a binary-zero delimiter — and every expected string below is
 /// written out character by character from those two rules, never read back from the codec: GR18's table fixes the
 /// length field's width (four characters for PREFIXED, two for SHORT PREFIXED) and this implementation's binary byte

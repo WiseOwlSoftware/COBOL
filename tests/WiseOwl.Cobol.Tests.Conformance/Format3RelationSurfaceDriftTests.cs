@@ -5,19 +5,18 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE DRIFT TEST FOR "ONE RELATION CHECKPOINT" (kb/Work PB399).
+/// ⛔ THE DRIFT TEST FOR "ONE RELATION CHECKPOINT".
 /// <para>ISO §2023:8.8.4.2's operand rules belong to the relation CONDITION, not to the statement that writes one.
-/// For EVALUATE, §2023:14.9.13.3 SR7a) delegates to §2023:8.8.4.2 by name (kb/Work PB1468 removed a "§2023:14.9.13.4 GR2"
-/// quotation here that is in no clause of the standard): the selection
+/// For EVALUATE, §2023:14.9.13.3 SR7a) delegates to §2023:8.8.4.2 by name: the selection
 /// objects "shall be valid operands for comparison to the corresponding operand in the set of selection
 /// subjects in accordance with 8.8.4.2, Simple relation conditions."</para>
-/// <para>The §2023:8.8.4.2.2 Format 3 band (message-tag / object / pointer operands) used to be written inside
+/// <para>The §2023:8.8.4.2.2 Format 3 band (message-tag / object / pointer operands) is not written inside
 /// <c>RelationConditionBinder.BindComparison</c>'s relation arm — ONE caller of the
-/// <c>StatementValidation.CheckRelationalOperands</c> checkpoint — so it screened the pair written as an IF and
-/// said nothing about the identical pair written as an EVALUATE selection object, an EVALUATE range, a SEARCH
-/// WHEN condition or a PERFORM UNTIL condition. Measured before the move: <c>EVALUATE WS-P WHEN WS-X</c>
-/// compiled clean and failed in the BACKEND as a raw C# <c>CS1503</c>, and <c>EVALUATE WS-P WHEN WS-Q THRU
-/// WS-R</c> emitted code that ordered raw addresses.</para>
+/// <c>StatementValidation.CheckRelationalOperands</c> checkpoint — which would screen the pair written as an IF and
+/// say nothing about the identical pair written as an EVALUATE selection object, an EVALUATE range, a SEARCH
+/// WHEN condition or a PERFORM UNTIL condition: <c>EVALUATE WS-P WHEN WS-X</c>
+/// would compile clean and fail in the BACKEND as a raw C# <c>CS1503</c>, and <c>EVALUATE WS-P WHEN WS-Q THRU
+/// WS-R</c> would emit code that orders raw addresses.</para>
 /// <para>⛔ WHAT THIS TEST EXISTS TO CATCH is not the bug — the negative corpus holds one case per surface for
 /// that — but the REFACTOR that quietly puts the rule back in one caller. Every surface here lowers to the same
 /// <c>BoundRelational</c> construction, so they either all report or the checkpoint has moved. It flips the
@@ -108,7 +107,7 @@ public sealed class Format3RelationSurfaceDriftTests
 
     /// <summary>ISO §2023:14.9.13.3 SR2's two directions, and the shape that made only one of them reportable: the
     /// count is a property of the two SETS, not something a pairing loop notices when it runs out of subjects.
-    /// The FEWER direction had no diagnostic at any stage before kb/Work PB399.</summary>
+    /// The FEWER direction needs its own diagnostic at some stage.</summary>
     [Theory]
     [InlineData("PB399C1", "    EVALUATE WS-N WHEN 1 ALSO 2 CONTINUE END-EVALUATE.")]
     [InlineData("PB399C2", "    EVALUATE WS-N ALSO WS-M WHEN 1 CONTINUE END-EVALUATE.")]
@@ -133,7 +132,7 @@ public sealed class Format3RelationSurfaceDriftTests
     }
 
     /// <summary>The count rule is edition-INVARIANT: EVALUATE and its ALSO phrase are COBOL-85 constructs and
-    /// no edition relaxes SR2, so the diagnostic is owed at every edition (kb/Work PB399 measured the defect at
+    /// no edition relaxes SR2, so the diagnostic is owed at every edition (at
     /// <c>--std 85</c> and at 2023 alike). A screen accidentally gated to one edition is the
     /// feedback_edition_gate_sweep shape.</summary>
     [Theory]
@@ -166,8 +165,8 @@ public sealed class Format3RelationSurfaceDriftTests
     /// <summary>ISO §2023:14.9.13.3 SR9 keys on §2023:8.5.1.12.1's definition of a variable-length group — "a group item
     /// whose data description has at least one dynamic-length elementary item or dynamic-capacity table as a
     /// subordinate item" — and an OCCURS DEPENDING ON group is NOT one, its size being its maximum.
-    /// <para>⛔ THIS IS THE PREMISE LEG. kb/Work PB399's own repro program used an ODO group and called it a
-    /// variable-length group; a screen written from that repro would have rejected legal source and left the
+    /// <para>⛔ THIS IS THE PREMISE LEG. An ODO group is not a
+        /// variable-length group; a screen written as if it were would reject legal source and leave the
     /// shape the rule actually names untouched. Both directions are asserted here so the screen cannot drift
     /// onto the wrong definition.</para></summary>
     [Fact]

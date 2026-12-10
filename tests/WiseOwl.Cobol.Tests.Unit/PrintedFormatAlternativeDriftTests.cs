@@ -163,10 +163,10 @@ public sealed class PrintedFormatAlternativeDriftTests
     /// LAST does not. §2023:5.2.3 makes a non-underlined uppercase word an OPTIONAL word, so <c>RAISING LAST</c> is
     /// legal at every one of those sites, and §2023:7.3.21.4 GR2 is the standard citing itself — the PROPAGATE
     /// rule writes the phrase back as "as though a GOBACK RAISING LAST statement were executed".
-    /// <para>This is stated over the GRAMMAR TEXT rather than over one rule because the defect recurred by
-    /// COPY: PB407 relaxed the shared <c>raisingPhrase</c>, and <c>messagingSendStatement</c>'s inline spelling of the
+    /// <para>This is stated over the GRAMMAR TEXT rather than over one rule because the defect recurs by
+    /// COPY: relaxing the shared <c>raisingPhrase</c> leaves <c>messagingSendStatement</c>'s inline spelling of the
     /// same two words — a rule that cannot share <c>raisingPhrase</c>, because SEND's brace prints two
-    /// alternatives where GOBACK's prints three — kept the falsely-restrictive form and went on rejecting
+    /// alternatives where GOBACK's prints three — in the falsely-restrictive form, rejecting
     /// <c>SEND … RAISING LAST</c>. A fourth site tomorrow, sharing or inline, fails here.</para></summary>
     [Fact]
     public void EveryPrintedLastExceptionSpelling_MakesTheSecondExceptionOptional()
@@ -269,24 +269,24 @@ public sealed class PrintedFormatAlternativeDriftTests
 
         // Format 7's outer `…` is on the RECEIVING OPERAND rather than on a whole TO-group, so its repeated
         // unit is a receiver rule rather than a phrase rule — but it is a NAMED rule all the same, and the
-        // statement holds ONE alternative because the printed figure is one figure (kb/Work PB450 half 2;
-        // before it, two fixed productions split on the SENDER's spelling each hard-coded arity one). The one
-        // setToStatement rule carries it, and every other SET … TO shape, since kb/Work PB4231.
+        // statement holds ONE alternative because the printed figure is one figure (two fixed productions split on
+        // the SENDER's spelling would each hard-code arity one). The one setToStatement rule carries it, and every
+        // other SET … TO shape.
         Assert.Matches(@"^\s*:?\s*SET\s+setToReceiver\+\s+TO\s+setToSender\s*$",
                        RuleBody("setToStatement").Trim());
     }
 
     /// <summary>⛔ <c>setToSender</c>'s ARMS ARE NULL, THEN ADDRESS OF, THEN THE ARITHMETIC EXPRESSION, AND NOTHING
-    /// ELSE (kb/Work PB4231; feedback_grammar_precedence — ANTLR takes the first matching alternative).
+    /// ELSE (feedback_grammar_precedence — ANTLR takes the first matching alternative).
     /// <para>§2023:14.9.39.3 SR19 lets Format 7's identifier-6 be "the predefined address NULL", and Format 5's sender may
     /// be the predefined object reference NULL, so <c>SET X TO NULL</c> is token-identical in both and only the
     /// RECEIVER's category tells them apart — <c>SetFormatSelection</c>'s question, asked at BIND. The grammar
     /// therefore has ONE <c>setToStatement</c>, and its sender decides its arm at the left edge: NULL FIRST, because
     /// the arithmetic arm also starts with NULL (an object-view <c>NULL AS c</c>, an invocation <c>NULL :: "m"</c>)
     /// and, listed first, would claim the bare NULL too. No <c>objectReference</c> arm: the arithmetic expression
-    /// derives every object-reference shape but the bare NULL, so such an arm could never be chosen, and kb/Work
-    /// PB450's arithmetic-before-object order is kept by there being no second arm to order. Splitting the shape
-    /// across several setStatement alternatives again is what made SLL bail on every <c>SET x TO NULL</c>
+    /// derives every object-reference shape but the bare NULL, so such an arm could never be chosen, and the
+    /// arithmetic-before-object order is kept by there being no second arm to order. Splitting the shape
+    /// across several setStatement alternatives makes SLL bail on every <c>SET x TO NULL</c>
     /// (<c>SetToStatementSllDriftTests</c> measures that half).</para>
     /// <para>The invariant is stated over the rule bodies, and it asserts it found each rule before it compares
     /// them, so a renamed rule fails loudly instead of passing vacuously (feedback_green_gates_arent_evidence).</para></summary>

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// now reports every lexer error into the compilation's diagnostics (<see cref="LexerErrorListener"/>, COBOL5704). The
 /// suite-wide half of the rule, no lexer error on any suite source, where a mode that is not total shows first, is held
 /// by <see cref="LexerDfaCacheDriftTests.ReLexingTheSuiteSources_TakesOnlyCachedDfaEdges"/>'s warm-up lex, which lexes
-/// the same corpus through the same listener (branch review R1-2: a third lex of the corpus for this question alone was
+/// the same corpus through the same listener (a third lex of the corpus for this question alone would be
 /// repeated whole-population work); these cases hold the PICMODE period and the listener itself.
 /// </summary>
 public sealed class LexerTotalityDriftTests
@@ -42,10 +42,10 @@ public sealed class LexerTotalityDriftTests
             $"'{tokens[^1].Text}' after the separator period was lexed as a picture character-string");
     }
 
-    /// <summary>The IS after PIC / PICTURE is a word of the source, written at most once (kb/Work PB5213; §2023:13.18.40.2
+    /// <summary>The IS after PIC / PICTURE is a word of the source, written at most once (§2023:13.18.40.2
     /// prints <c>{PICTURE | PIC} IS character-string-1</c>): the first is the IS token the parser takes or refuses, and a
-    /// second is the character-string, which ends the mode, so a third is lexed in DEFAULT mode. The mode used to skip every
-    /// IS, so <c>PIC IS IS IS X(4)</c> lexed as <c>PIC X(4)</c>.</summary>
+    /// second is the character-string, which ends the mode, so a third is lexed in DEFAULT mode. The mode does not skip every
+    /// IS: that would lex <c>PIC IS IS IS X(4)</c> as <c>PIC X(4)</c>.</summary>
     [Theory]
     [InlineData("01 X PIC IS X(4).\n", "X(4)", new[] { "PIC", "IS", "X(4)", "." })]
     [InlineData("01 X PICTURE IS\n    IS.\n", "IS", new[] { "PICTURE", "IS", "IS", "." })]
@@ -64,7 +64,7 @@ public sealed class LexerTotalityDriftTests
     }
 
     /// <summary>A comma or semicolon IMMEDIATELY FOLLOWED BY A SPACE between PIC / PICTURE (and its IS) and the
-    /// character-string is the separator space (kb/Work PB5867; §1985:IV.4.2.1 SR2, §2023:8.3.5 SR2: such a separator
+    /// character-string is the separator space (§1985:IV.4.2.1 SR2, §2023:8.3.5 SR2: such a separator
     /// "may be used anywhere the separator space is used"), so the string is the one after it. The test is the following
     /// space: in <c>PIC ,999</c> and <c>PIC IS ,999</c> the comma is the string's first character, and a second IS with
     /// its separator is still the character-string, which ends the mode.</summary>

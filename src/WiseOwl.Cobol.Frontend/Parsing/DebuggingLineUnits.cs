@@ -2,7 +2,7 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⭐ THE UNITS A DEBUGGING-LINE DIRECTION CAN CHANGE (§1985:VI.7.3, kb/Work PB6814). The "with or without" check
+/// <summary>⭐ THE UNITS A DEBUGGING-LINE DIRECTION CAN CHANGE (§1985:VI.7.3). The "with or without" check
 /// parses the program again with its debugging lines read the other way. A debugging line is part of one source unit's text,
 /// and the other reading changes the tokens of that line only, so a source unit (a top-level program, class or interface of
 /// the compilation group, with the programs nested in it) that holds none of those lines parses to the same tree in both

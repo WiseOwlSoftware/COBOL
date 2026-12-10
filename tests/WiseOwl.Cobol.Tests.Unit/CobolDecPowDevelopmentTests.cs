@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The §2023:8.8.1.5.4 GR2e DEVELOPMENT (owner decision D-C, 2026-08-30; kb/Work PB167). r2e leaves the equivalent
+/// The §2023:8.8.1.5.4 GR2e DEVELOPMENT (owner decision D-C; kb/Work PB167). r2e leaves the equivalent
 /// arithmetic expression for a non-integer exponent to the implementor but constrains how it is developed:
 /// "Operands used in the development of that value shall be in SDIDI form. All additions, subtractions,
 /// multiplications and divisions performed in the development of the result shall be performed in accordance
@@ -34,7 +34,7 @@ public sealed class CobolDecPowDevelopmentTests
     /// <para>⛔ WHAT IT PROVES, AND WHAT IT DOES NOT. It proves ONE thing: none of the
     /// spellings below appears in <c>CobolDec.cs</c>'s non-comment text. It is NOT equivalent to "no binary64
     /// is reachable from <c>Pow</c>" — reachability is a property of the CALL GRAPH and no substring scan can
-    /// decide it, and the comment here used to claim that equivalence outright. Two premises it does not
+    /// decide it, and a comment must not claim that equivalence outright. Two premises it does not
     /// enforce: that a binary64 step would be spelled one of these ways (`Math.Log2(` slips through
     /// `Math.Log10(`+`Math.Log(`; `using M = System.Math;` slips through all of them), and that the
     /// development lives entirely in this one file — <c>CobolIntrinsics.RealArgs.cs</c> already contains
@@ -117,7 +117,7 @@ public sealed class CobolDecPowDevelopmentTests
     [InlineData("2", "0.5")]        // the SQRT arm — r3 reaches it through the same one reciprocal
     [InlineData("2", "3")]          // an INTEGER exponent inside the loop bound
     [InlineData("1.0000001", "500000")]   // …at the loop bound
-    [InlineData("1.0000001", "600001")]   // …and past it, where r3 used to be discontinuous
+    [InlineData("1.0000001", "600001")]   // …and past it, where r3 must stay continuous
     public void NegativeExponent_IsR3sReciprocalOfTheSameDevelopment(string b, string e)
     {
         var bb = Parse(b);
@@ -129,14 +129,14 @@ public sealed class CobolDecPowDevelopmentTests
 
     /// <summary>⛔ THE EXPONENT PAST THE LONG RANGE IS THE WRITTEN ONE. <c>TryIntegerValue</c>
     /// clamps its magnitude to <see cref="long.MaxValue"/> for the loop-bound test, and the past-bound escape
-    /// used to rebuild the exponent from that clamp — so every exponent past 2⁶³−1 was silently replaced by
-    /// 9223372036854775807 and the answer was for a different expression than the one written. Here the base
+    /// must not rebuild the exponent from that clamp — every exponent past 2⁶³−1 would be silently replaced by
+    /// 9223372036854775807 and the answer would be for a different expression than the one written. Here the base
     /// is 1 + 10⁻³³ (the closest SDIDI value to one) and the exponent 10²⁰: the value is
     /// exp(10²⁰ × ln(1 + 10⁻³³)) = 1.000000000000100000000000005, where the clamped probe gave
     /// 1.0000000000000092 — equal in the first thirteen fraction digits, so it stored a silent 1.0000000000000.
     /// <para>⚠ This case is also why the disposition cannot be "a clamped exponent with |base| ≠ 1 is out of
-    /// range": the value is perfectly representable, and that screen is the spurious size error PB145
-    /// removed.</para></summary>
+    /// range": the value is perfectly representable, and that screen would be a spurious size error.
+    /// </para></summary>
     [Fact]
     public void PastLongRangeExponent_UsesTheOperand_NotTheClampedBoundProbe()
     {
@@ -199,10 +199,10 @@ public sealed class CobolDecPowDevelopmentTests
         AssertSignificantDigits(expected, got, 30);
     }
 
-    /// <summary>The past-loop-bound INTEGER escape now enters the SAME development (there used to be two, and
-    /// they disagreed), and a negative base keeps the sign its exponent's exact parity gives it — the old
-    /// <c>PowByLogs</c> took log10|b| and never restored it, so an ODD exponent answered POSITIVE
-    /// (measured at HEAD before D-C: (−1.0000001) ** 600001 = +1.06183664958…).</summary>
+    /// <summary>The past-loop-bound INTEGER escape enters the SAME development (there is one, not two that
+    /// could disagree), and a negative base keeps the sign its exponent's exact parity gives it — a
+    /// <c>PowByLogs</c> that takes log10|b| and never restores it would answer POSITIVE for an ODD exponent
+    /// ((−1.0000001) ** 600001 is not +1.06183664958…).</summary>
     [Fact]
     public void PastLoopBoundEscape_KeepsTheNegativeBasesParitySign()
     {

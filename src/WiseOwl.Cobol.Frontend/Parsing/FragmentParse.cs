@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// ⭐ THE ONE FRAGMENT RE-PARSE. A place that must isolate a run of SOURCE TEXT re-parses it through an isolated
 /// fragment entry rule rather than growing a second expression compiler: today the compile-time directive expression
 /// (<see cref="DirectiveExpressionFragment"/>). (The D2 keyword-omitted argument list and the D18 subscript /
-/// reference-modifier segment were the others until kb/Work PB2113 and PB2151 made them parse nodes of the main tree,
-/// bound where they were parsed.) Each needs the SAME five steps — lex the text, prime the lexer
+/// reference-modifier segment are parse nodes of the main tree,
+/// bound where they are parsed, not fragments.) Each needs the SAME five steps — lex the text, prime the lexer
 /// for its region, normalize the token stream, parse at an edition, and return null on any syntax error — and
 /// each had its own copy. The first four are now the whole parse's own, <see cref="CobolTokenStream"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ THE COPIES DISAGREED, AND BOTH DISAGREEMENTS WERE DEFECTS (fix-queue PB50 + PB54). Exactly one of the
+/// ⛔ THE COPIES DISAGREED, AND BOTH DISAGREEMENTS WERE DEFECTS. Exactly one of the
 /// three applied <see cref="ZeroTokenRewriter"/>, which is what turns a figurative <c>ZERO</c> adjacent to an
 /// arithmetic operator into the <c>ZERO_ARITH</c> token <c>arithmeticExpression</c> can match (§2023:8.8.1.1 admits
 /// "the figurative constant ZERO" as an arithmetic operand). The two that did not:
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <list type="bullet">
 /// <item><b>Subscript / ref-mod</b> — <c>E(ZERO + 1)</c> could not parse, so the D18 route returned null and the
 /// reference ABORTED AT RUN TIME on legal source. The queue entry blamed a missing arm in
-/// the subscript token renderer's switch; PB42 had already widened that switch's <c>default:</c> to route
+/// the subscript token renderer's switch; had already widened that switch's <c>default:</c> to route
 /// everything unrenderable here, so the arm was not the cause — this omission was.</item>
 /// <item><b>Keyword-omitted arguments</b> — <c>MIN(ZERO + 5, 2)</c> returned <b>0</b> while
 /// <c>FUNCTION MIN(ZERO + 5, 2)</c> returned 2, because the un-rewritten <c>ZERO</c> ended one argument and
@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// safe for an argument-list fragment despite §2023:8.4.3.2.3 SR6: the rewriter keys on adjacency to an arithmetic
 /// operator or a PLAIN paren, and a fragment's text is the content BETWEEN its delimiters, so a bare <c>ZERO</c>
 /// argument has no adjacent operator and keeps the figurative identity §2023:8.3.3.6.4 GR4 requires the BINDER to
-/// resolve by the function's §2023:15.3 argument type (the PB48 rule).
+/// resolve by the function's §2023:15.3 argument type (the rule).
 /// </para>
 /// </remarks>
 public static class FragmentParse
@@ -53,8 +53,8 @@ public static class FragmentParse
     /// (<c>CompilationUnitContext.TokenRetypes</c>) — so the fragment reads every word exactly as the tree does: a
     /// §2023:8.9 word the program declared where the edition frees it and a <c>&gt;&gt;COBOL-WORDS</c>
     /// synonym or de-reserved word (ISO §2023:7.3.10.4) are the same tokens here as there.</param>
-    /// <param name="trailingSeparatorIsError">The fragment is a compiler-directive operand that ends its line (kb/Work
-    /// PB5736): the lexer hides a ';' with no space after it (<c>SEMICOLON</c>, so SeparatorRule can see it), and nothing
+    /// <param name="trailingSeparatorIsError">The fragment is a compiler-directive operand that ends its line:
+    /// the lexer hides a ';' with no space after it (<c>SEMICOLON</c>, so SeparatorRule can see it), and nothing
     /// in the grammar then notices one that ends the text, so <c>&gt;&gt;IF 1 = 1;</c> parsed while the comma twin
     /// <c>&gt;&gt;IF 1 = 1,</c> was a syntax error. §2023:7.3.3 SR3 lets a compiler directive be followed only by space
     /// characters and an optional inline comment, and a semicolon is none: with this set a trailing one is a syntax error,
@@ -89,7 +89,7 @@ public static class FragmentParse
     /// definition's own lines and columns, so a diagnostic raised while binding the result points at the definition's
     /// own source; one of a definition read from the repository carries the EXPANDS entry's line and the column of the
     /// token in the recorded text, and its diagnostics are printed at the entry (<c>OoExpansion.SubstitutedTokens</c>,
-    /// <c>DiagnosticRegion</c>; kb/Work PB4483).</summary>
+    /// <c>DiagnosticRegion</c>).</summary>
     public static T? ParseTokens<T>(IList<IToken> tokens, EditionInfo edition, CobolWordsMap words,
         System.Func<CobolParserCore, T> rule) where T : class
     {
@@ -100,7 +100,7 @@ public static class FragmentParse
 
     /// <summary>⛔ Re-parse SOURCE TEXT that already went through text manipulation as a COMPILATION UNIT, under the words map and
     /// the edition it was written under — the entry for a parameterized definition a skeleton published to the external repository
-    /// (DESIGN-external-repository §10.5; kb/Work PB2104). It is the whole-group parse of the frontend in miniature: the lexer is
+    /// (DESIGN-external-repository §10.5). It is the whole-group parse of the frontend in miniature: the lexer is
     /// primed with the <c>&gt;&gt;COBOL-WORDS</c> decisions, the figurative ZERO next to a sign is settled, and the §2023:8.9 reservation
     /// gate and the ZERO-sign round run to their fixpoint (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, whose every round is the
     /// group's own pass, <see cref="CobolTokenStream.ParsePass"/>: the same recovery, so the same offenders free the same words), after which the

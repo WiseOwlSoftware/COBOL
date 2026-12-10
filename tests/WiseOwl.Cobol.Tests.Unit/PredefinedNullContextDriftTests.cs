@@ -12,19 +12,19 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PREDEFINED NULL HAS ONE OPERAND MODEL, AND ONLY A §2023:8.4.3.10.3 SR1 CONTEXT MAY PRODUCE IT (kb/Work PB1427).
+/// ⛔ THE PREDEFINED NULL HAS ONE OPERAND MODEL, AND ONLY A §2023:8.4.3.10.3 SR1 CONTEXT MAY PRODUCE IT.
 /// NULL is an IDENTIFIER — §2023:8.4.3.1.2 Format 8 (predefined-address) and the NULL arm of Format 6 (predefined-object)
 /// — and §2023:8.4.3.10.3 SR1 enumerates every context it may be written in: "as a sending operand in an INITIALIZE or a
 /// SET statement; as an argument in a program-prototype format CALL statement, a function-prototype format function
-/// activation, or a method invocation; or in a pointer-or-object-reference relation condition". While the grammar
-/// carried it as a <c>figurativeConstant</c> arm it bound to <c>BoundFigurative('N')</c>, which every generic
-/// figurative consumer read as LOW-VALUE, so STRING, INSPECT, UNSTRING and FUNCTION LENGTH ran it, and the refusal
-/// was re-stated per verb (MOVE, DISPLAY, the termination status) wherever someone had thought to write one.
+/// activation, or a method invocation; or in a pointer-or-object-reference relation condition". A
+/// <c>figurativeConstant</c> arm would bind to <c>BoundFigurative('N')</c>, which every generic figurative consumer
+/// reads as LOW-VALUE, so STRING, INSPECT, UNSTRING and FUNCTION LENGTH would run it, and the refusal would have to be
+/// re-stated per verb (MOVE, DISPLAY, the termination status).
 /// <para>The shape these tests pin: the token is spelled by ONE grammar rule (<c>predefinedNull</c>; the only other
 /// mention is the reserved-word gate that lets COBOL-85 use NULL as a user word); the bound node has ONE producer
 /// (<c>ExpressionBinder.NullAdmittingOperand</c>); and every caller of that producer is an SR1 context, named here
 /// with the context it implements. A new caller fails the test until it states which SR1 context it is — and an
-/// allowance that no longer has a caller fails it too, so the list cannot rot into a superset.</para>
+/// allowance without a caller fails it too, so the list cannot rot into a superset.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class PredefinedNullContextDriftTests
@@ -35,7 +35,7 @@ public sealed class PredefinedNullContextDriftTests
         ["CallBinder.cs"] = "an argument in a program-prototype format CALL statement",
         ["OoBinder.cs"] = "an argument in a method invocation",
         // EVALUATE's selection subject/object pair (§2023:14.9.13.3 SR7a) binds through ConditionBinder's one comparison
-        // operand dispatch since kb/Work PB1935 deleted EvaluateBinder's copy of it.
+        // operand dispatch (EvaluateBinder has no copy of it).
         ["RelationConditionBinder.cs"] = "a pointer-or-object-reference relation condition, including an EVALUATE selection "
             + "subject/object pair (§2023:14.9.13.3 SR7 a))",
         ["ReplacingPhraseBinder.cs"] = "a sending operand in an INITIALIZE statement (its REPLACING phrase)",
@@ -106,8 +106,8 @@ public sealed class PredefinedNullContextDriftTests
     }
 
     /// <summary>The §2023:8.4.3.10.3 SR1 refusal has ONE text: every COBOL2576 report goes through
-    /// <c>PredefinedNullRule.Report</c> (kb/Work PB1427's wave-69 finisher — the operand binder and the concatenation
-    /// folder each carried their own wording, and the literal decoders outside the operand model carried none).</summary>
+    /// <c>PredefinedNullRule.Report</c>: the operand binder, the concatenation
+    /// folder and the literal decoders outside the operand model share that one wording.</summary>
     [Fact]
     public void TheRefusal_IsReportedOnlyThroughPredefinedNullRule()
     {
@@ -120,9 +120,9 @@ public sealed class PredefinedNullContextDriftTests
 
     /// <summary>Files outside the PROCEDURE DIVISION operand model that decode a <c>nonNumericLiteral</c> by its
     /// arms, and why each is exempt from deciding the <c>predefinedNull</c> arm itself. Every other such file must
-    /// name it, because NULL used to BE one of the figurative arms these decoders read: when it became its own arm,
-    /// the constant entry's decoder took it for the boolean arm and threw, and the VALUE screen counted it a literal
-    /// and stored LOW-VALUE (kb/Work PB1427).</summary>
+    /// name it, because NULL is its own arm, not one of the figurative arms these decoders read: a decoder
+    /// that ignores it takes it for the boolean arm and throws, and the VALUE screen counts it a literal
+    /// and stores LOW-VALUE.</summary>
     private static readonly Dictionary<string, string> LiteralDecodersExempt = new()
     {
         ["OptionsBinder.cs"] = "the INITIALIZE fill literal must be a one-byte X\"nn\" (§2023:11.9.10.3 SR1); NULL is not one",
@@ -167,9 +167,9 @@ public sealed class PredefinedNullContextDriftTests
     };
 
     /// <summary>⛔ A PROCEDURE DIVISION classifier that reads a <c>valueOperand</c> as "a literal" by the presence of its
-    /// <c>nonNumericLiteral</c> node also decides the <c>predefinedNull</c> arm (kb/Work PB1682). NULL rides that node
-    /// only as the parse carrier; EVALUATE's Table 15 once took the presence for a LITERAL, so
-    /// <c>EVALUATE NULL WHEN "A"</c> drew a false "the selection subject is a literal" beside the true COBOL0869.
+    /// <c>nonNumericLiteral</c> node also decides the <c>predefinedNull</c> arm. NULL rides that node
+    /// only as the parse carrier; EVALUATE's Table 15 must not take the presence for a LITERAL, or
+    /// <c>EVALUATE NULL WHEN "A"</c> draws a false "the selection subject is a literal" beside the true COBOL0869.
     /// The decoder fact above keys on the figurative arm and could not see this classifier.</summary>
     [Fact]
     public void EveryProcedureLiteralClassifier_DecidesTheNullArm()

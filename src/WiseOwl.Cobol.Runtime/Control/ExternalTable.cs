@@ -35,7 +35,7 @@ public sealed class ExternalTable
     }
 
     /// <summary>The same cell, created by <paramref name="create"/> when the run unit first names it — the form a
-    /// cell with a SEEDED dynamic-length half needs (kb/Work PB1026), since its seed must run once, at creation,
+    /// cell with a SEEDED dynamic-length half needs, since its seed must run once, at creation,
     /// and never again on a later describer's access.</summary>
     public StorageCell Cell(string name, Func<StorageCell> create)
     {

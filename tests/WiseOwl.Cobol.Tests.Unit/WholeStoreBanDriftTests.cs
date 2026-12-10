@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ NO STATEMENT READS OR WRITES THE WHOLE FILE: THE KEYED STORE IS READ AND WRITTEN ONE PAGE AT A TIME, IN ONE PLACE
-/// (DESIGN-runtime-library.md 2.2.1.11 witness (d) and 2.2.1.13, in docs/rearchitecture; kb/Work PB3330, PB3335). The
-/// owner's bar for the keyed store engine: <i>"no statement reads or writes the whole file"</i>. Before the
-/// engine a keyed connector loaded the whole physical file into memory at OPEN and wrote it back whole at CLOSE (and,
-/// for a file another run unit could write, at every statement), so a statement on a large shared file cost O(file).
+/// (DESIGN-runtime-library.md 2.2.1.11 witness (d) and 2.2.1.13, in docs/rearchitecture).
+/// The bar for the keyed store engine: <i>"no statement reads or writes the whole file"</i>. A keyed connector that
+/// loaded the whole physical file into memory at OPEN and wrote it back whole at CLOSE (and,
+/// for a file another run unit could write, at every statement) would make a statement on a large shared file cost O(file).
 /// The shape that made that possible is what this test bans, measured three ways:
 /// <list type="bullet">
 ///   <item>Positional host I/O (<c>RandomAccess.Read</c>/<c>Write</c>/<c>GetLength</c>/<c>SetLength</c>/<c>FlushToDisk</c>)

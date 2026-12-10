@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// </summary>
 public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
 {
-    /// <summary>The shapes the writer reads without a parse (<see cref="LexicalLine"/>; kb/Work PB6822): each is the parser's answer, point
+    /// <summary>The shapes the writer reads without a parse (<see cref="LexicalLine"/>): each is the parser's answer, point
     /// and droppable locals alike. A shape the reading answers differently from Roslyn would place a point the build never keeps.</summary>
     [Theory]
     [InlineData("    B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));")]
@@ -90,7 +90,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
     [InlineData("int[] a = null;")]                  // an array type
     [InlineData("string? s = null;")]                // a nullable type
     [InlineData("long a = 1, b = 2;")]               // two variables
-    [InlineData("var r = 1..2;")]                    // a range, not a literal (review R1-1)
+    [InlineData("var r = 1..2;")]                    // a range, not a literal
     [InlineData("var m = 2.x;")]                     // a member of a number
     [InlineData("int[ ] a = null;")]                 // an array type with a space inside its brackets
     [InlineData("x = y is 1 and 2;")]                // a pattern combinator
@@ -119,7 +119,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
     [InlineData("bool f = false;\ny = o.f;", true)]
     [InlineData("bool f = false;\nbool ff = false;\nff = true;", false)]
     [InlineData("bool f = false;\nif (f == g) { }", true)]
-    [InlineData("bool f = false;\ntry { p->f = 1; }", true)]   // a member of a pointed-to object (review R1-1)
+    [InlineData("bool f = false;\ntry { p->f = 1; }", true)]   // a member of a pointed-to object
     [InlineData("bool f = false;\ntry { a::f = 1; }", true)]
     [InlineData("bool f = false;\ntry { (f) = true; }", true)]
     [InlineData("bool f = false;\nif (g) f = true;\nelse f = false;", false)]
@@ -129,7 +129,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         if (!mayBeRead) Assert.False(CSharpDirectiveWriter.KeptByParse(text, ["f"]));
     }
 
-    /// <summary>A line that continues a statement an earlier line began (kb/Work PB5925 review R1-1: an EVALUATE's second WHEN compiles to
+    /// <summary>A line that continues a statement an earlier line began (an EVALUATE's second WHEN compiles to
     /// an <c>else if (...)</c> line, which a parse of the line alone reads as no statement) is read as Roslyn compiles it: the expected point
     /// is the first visible sequence point Roslyn itself writes on that line, in an optimized build with a portable PDB, read back here with
     /// <c>System.Reflection.Metadata</c>; none when Roslyn writes none.</summary>
@@ -199,7 +199,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
     /// <summary>The brace that ends a try, catch, finally, lock or using block is a sequence point of an optimized build (the leave, the
     /// release, the dispose), which a reading of the line alone cannot tell from an if's; the writer reads it from the blocks its lines
     /// opened. A statement that writes such a block around a nested statement owns that code: the brace takes the statement's point once
-    /// more, after the nested statement's (kb/Work PB5925 review R1-1's sweep). After an if block, nothing of the statement's follows.</summary>
+    /// more, after the nested statement's point. After an if block, nothing of the statement's follows.</summary>
     [Theory]
     [InlineData("try", "finally { G = 2; }", true)]
     [InlineData("lock (typeof(C))", "", true)]
@@ -237,8 +237,8 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         if (resumed) Assert.True(atInner.Offset < atOuter[1].Offset && atOuter[1].EndColumn < atOuter[0].EndColumn);   // the later point spans the verb
     }
 
-    /// <summary>A statement whose C# begins with a local declared with a constant (an ADD ON SIZE ERROR's <c>bool __sizeErr0 = false;</c>,
-    /// kb/Work PB5925 review R2-1), which an optimized build keeps or drops as the code after it reads the local: either way the statement's
+    /// <summary>A statement whose C# begins with a local declared with a constant (an ADD ON SIZE ERROR's <c>bool __sizeErr0 = false;</c>),
+    /// which an optimized build keeps or drops as the code after it reads the local: either way the statement's
     /// first point is at its first code, so the statement before it holds its own code alone (a call, five bytes of IL), and where the writer
     /// can show the store kept (the local read, and used in a try or catch block, an if's body or a loop) the statement has one point; with a nested statement, the
     /// statement's own first code is a call too, and so is the nested one's. The expected points are the
@@ -320,7 +320,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         Assert.Equal(expected, string.Join(" ", WiseOwl.Cobol.Compiler.Listing.ObjectCodeMapBuilder.Copies(ends, lines)));
     }
 
-    /// <summary>The reviewer's hand-written shapes (kb/Work PB6822 review R1-1; <c>Fixtures/LexicalLines.txt</c>, one C# line each): on
+    /// <summary>The reviewer's hand-written shapes (<c>Fixtures/LexicalLines.txt</c>, one C# line each): on
     /// every one the reading refuses or gives the parser's answer, point and droppable locals alike.</summary>
     public static TheoryData<int> HandWrittenLines() => [.. Enumerable.Range(0, Fixture("LexicalLines.txt").Split('\n').Length)];
 

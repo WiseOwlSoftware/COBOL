@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB3981, PB4120 — <see cref="ZeroSignReading"/>, the parse-informed second round of the question the token
+/// <see cref="ZeroSignReading"/>, the parse-informed second round of the question the token
 /// rewriter answers from characters: is this figurative ZERO an arithmetic operand? A ZERO followed by a sign touching its
 /// literal (<c>ZERO -1</c>) is an operand-list item, unless the grammar wants an arithmetic expression there, which the
 /// parse shows by failing at the sign (§2023:8.7.1 then refuses the operator by name, as it refuses <c>Y -1</c>); and a BARE
@@ -152,8 +152,7 @@ public sealed class ZeroSignReadingTests
         + "       01 TB.\n          05 TE PIC X OCCURS 4 INDEXED BY IX.\n"
         + "       PROCEDURE DIVISION.\n";
 
-    /// <summary>⛔ THE SLOTS THAT TAKE ONLY AN ARITHMETIC EXPRESSION TAKE A BARE ZERO (kb/Work PB4120; PB4172 named the same
-    /// slots). ISO §2023:8.8.1.1: "An arithmetic expression may be [...] the figurative constant ZERO (ZEROS, ZEROES)", and each
+    /// <summary>⛔ THE SLOTS THAT TAKE ONLY AN ARITHMETIC EXPRESSION TAKE A BARE ZERO. ISO §2023:8.8.1.1: "An arithmetic expression may be [...] the figurative constant ZERO (ZEROS, ZEROES)", and each
     /// position below is an arithmetic expression: SET Formats 1 and 2 (§2023:14.9.39.2), CONTINUE AFTER (§2023:14.9.9.2), ALLOCATE
     /// (§2023:14.9.3.2), and the RETRY phrase, START's LENGTH phrase and the B-SHIFT operand, which the grammar types
     /// arithmeticExpression alone. No neighbour of the ZERO shows it, so these parsed only once the parse itself was asked;

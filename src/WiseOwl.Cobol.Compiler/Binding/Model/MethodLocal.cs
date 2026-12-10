@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE IDENTITY OF A METHOD LOCAL, NEVER ITS NAME (kb/Work PB4321; DESIGN-backend-abstraction.md §1.2, §1.3 L8). A
+/// ⛔ THE IDENTITY OF A METHOD LOCAL, NEVER ITS NAME (DESIGN-backend-abstraction.md §1.2, §1.3 L8). A
 /// statement-local value the generated method holds — a loop counter, a hoisted identification, an index vector — is
 /// referenced from the model and the bound tree by WHO DECLARES IT, and each backend names it where it declares it:
 /// the Roslyn backend spells a C# identifier (<c>Lowering.Roslyn.LocalNames</c>), a CIL backend allocates a slot. A local's
@@ -48,7 +48,7 @@ public enum StatementLocalRole
     HeldTableAllIndices,
 
     /// <summary>The index vector of a WHOLE-TABLE reference (a table written without the subscripts of its own level: SEARCH's
-    /// identifier-1, a Format-2 table SORT's data-name-2 and its key data-names; kb/Work PB4855), which a debugging section's DEBUG-CONTENTS enumerates; the ordinal is the referenced item's
+    /// identifier-1, a Format-2 table SORT's data-name-2 and its key data-names), which a debugging section's DEBUG-CONTENTS enumerates; the ordinal is the referenced item's
     /// <see cref="DataItem.Uid"/>.</summary>
     WholeTableIndices,
 
@@ -57,8 +57,8 @@ public enum StatementLocalRole
     ReportVaryingCounter,
 
     /// <summary>A METHOD's carrier-resident formal's carrier (ISO §2023:14.2.3 GR8: "the activated runtime element operates as
-    /// if the formal parameter occupies the same storage area as the argument"; <see cref="FormalCarrier.Local"/>,
-    /// kb/Work PB4380): the method-local <c>ManagedPointer&lt;T&gt;</c> every reference to the formal reads and writes
+    /// if the formal parameter occupies the same storage area as the argument"; <see cref="FormalCarrier.Local"/>):
+    /// the method-local <c>ManagedPointer&lt;T&gt;</c> every reference to the formal reads and writes
     /// through. The ordinal is the formal's <see cref="DataItem.Uid"/>.</summary>
     MethodFormalCarrier,
 }
@@ -68,8 +68,7 @@ public enum StatementLocalRole
 /// declaration and every read name the one local.</summary>
 public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : MethodLocal;
 
-/// <summary>⛔ THE STORAGE OF A METHOD'S LEVEL-1 DATA ROOT, a local of the generated method (kb/Work PB4416;
-/// DESIGN-backend-abstraction §1.2, §1.3 L8): a LOCAL-STORAGE root, whose items "are automatic items. Their storage is
+/// <summary>⛔ THE STORAGE OF A METHOD'S LEVEL-1 DATA ROOT, a local of the generated method (DESIGN-backend-abstraction §1.2, §1.3 L8): a LOCAL-STORAGE root, whose items "are automatic items. Their storage is
 /// allocated and set to initial state each time the runtime element containing them is activated" (ISO §2023:8.6.4), and a
 /// LINKAGE root that holds its own copy for the activation (a formal copied in, the RETURNING item, an unattached record).
 /// <paramref name="Root"/> is the root itself, so the identity is the root's and two references to it are equal values
@@ -79,7 +78,7 @@ public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : Meth
 public sealed record MethodDataLocal(DataItem Root) : MethodLocal;
 
 /// <summary>The ONE character-string backing of a METHOD's Tier-B REDEFINES class whose canonical is a level-1 method root
-/// (<see cref="RedefinesClass.BackingLocal"/>; kb/Work PB4416): the class's storage area, held by the activation as a local
+/// (<see cref="RedefinesClass.BackingLocal"/>): the class's storage area, held by the activation as a local
 /// of the generated method exactly as the root's own storage would be (<see cref="MethodDataLocal"/>), every member a
 /// window over it.</summary>
 public sealed record MethodRedefinesBackingLocal(RedefinesClass Class) : MethodLocal;

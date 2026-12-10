@@ -24,7 +24,9 @@ import tokenize
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "spec"))
 import csharp_lexer  # noqa: E402
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 from standard_streams import ensure_utf8  # noqa: E402
 
 SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".js", ".sh"}
@@ -35,9 +37,48 @@ PATTERNS = (
     ("date", re.compile(r"\b20\d\d-[01]\d-[0-3]\d\b")),
     ("wave/run number", re.compile(r"\b(?:wave|run|train|gate run)s? \d{6,}", re.I)),
     ("review round id", re.compile(r"\b(?:review )?R\d+-\d+\b")),
-    ("past tense of the code", re.compile(r"\b(?:used to|no longer|until PB\d+|before PB\d+|since PB\d+)\b", re.I)),
+    ("past tense of the code", re.compile(r"\b(?:used to|no longer(?! than\b)|until PB\d+|before PB\d+|since PB\d+)\b", re.I)),
 )
 NOTE_ID = re.compile(r"\bPB(\d{2,5})\b")
+PAST = "past tense of the code"
+#: the standards' own text: a comment that quotes it keeps its words verbatim, so its past tense is never history
+SPECS = tuple(spec_pdf.markdown(edition) for edition in sorted(spec_pdf.EDITIONS))
+QUOTE_WORDS = 5
+COMMENT_MARKER = re.compile(r"^(?:#:?|///?|/\*+|\*/?)$")
+
+
+def _norm(s: str) -> str:
+    """Words only: quotation marks and XML documentation tags (`<i>`, `</c>`) are not the standard's text."""
+    return re.sub(r"\s+", " ", re.sub(r"[\"“”'’`]|</?[A-Za-z]+>", "", s)).strip().lower()
+
+
+@functools.cache
+def spec_text() -> str:
+    """Every edition's transcription, normalized for a verbatim search; a missing one stops the scan."""
+    missing = [str(p) for p in SPECS if not p.is_file()]
+    if missing:
+        raise SystemExit("comment_history: no spec transcription at " + ", ".join(missing))
+    return _norm(" ".join(p.read_text(encoding="utf-8") for p in SPECS))
+
+
+def quotes_the_standard(line: str, m: re.Match, quoted: bool) -> bool:
+    """The match sits inside a quotation (`quoted`: inside quotation marks, which may open on an earlier line of the same
+    comment) and inside a run of QUOTE_WORDS or more words that a standard prints verbatim. Both are required: a run
+    the standard happens to contain, written outside quotation marks, is the comment's own sentence."""
+    if not quoted:
+        return False
+    words = [w for w in line.split() if not COMMENT_MARKER.match(w)]
+    at = len([w for w in line[:m.start()].split() if not COMMENT_MARKER.match(w)])
+    span = len(m.group(0).split())
+    for lo in range(max(0, at + span - QUOTE_WORDS), at + 1):
+        hi = lo + QUOTE_WORDS
+        if hi <= len(words) and (run := _norm(" ".join(words[lo:hi]))) and run in spec_text():
+            return True
+    return False
+
+
+#: the marks that open and close a quotation in a comment: the straight double quote and the curly pair
+QUOTE_MARKS = re.compile('["\u201c\u201d]')
 
 
 @functools.cache
@@ -103,10 +144,17 @@ def violations(path: pathlib.Path) -> list[tuple[int, str, str]]:
     except (UnicodeDecodeError, OSError):
         return []
     found = []
+    open_quote, last = False, None
     for n, line in comment_lines(path, text):
+        if last is None or n != last + 1:
+            open_quote = False  # a quotation does not run across code or a blank line
+        last = n
         for what, rx in PATTERNS:
-            if m := rx.search(line):
-                found.append((n, what, m.group(0)))
+            for m in rx.finditer(line):
+                quoted = open_quote ^ (len(QUOTE_MARKS.findall(line[:m.start()])) % 2 == 1)
+                if not (what == PAST and quotes_the_standard(line, m, quoted)):
+                    found.append((n, what, m.group(0)))
+        open_quote ^= len(QUOTE_MARKS.findall(line)) % 2 == 1
         for m in NOTE_ID.finditer(line):
             kind = note_kind(f"PB{m.group(1)}")
             if kind not in RULE_KINDS:
@@ -128,6 +176,10 @@ def generated(p: pathlib.Path) -> bool:
 
 def files(paths: list[str]) -> list[pathlib.Path]:
     roots = [REPO / p for p in (paths or DEFAULT_ROOTS)]
+    missing = [str(r) for r in roots if not r.exists()]
+    if missing:
+        # a path that names nothing would scan as zero marks, a false GREEN
+        raise SystemExit("comment_history: no such path: " + ", ".join(repr(m) for m in missing))
     out = []
     for r in roots:
         cands = [r] if r.is_file() else r.rglob("*")

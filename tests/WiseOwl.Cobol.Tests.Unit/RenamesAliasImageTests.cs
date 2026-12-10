@@ -80,10 +80,10 @@ public sealed class RenamesAliasImageTests
         Assert.False(Item(d, "R-B").StoreAsImage);
     }
 
-    /// <summary>⛔ THE LEAF'S CLASS DOES NOT DECIDE (kb/Work PB3563, review round 1): a numeric leaf that is the
+    /// <summary>⛔ THE LEAF'S CLASS DOES NOT DECIDE : a numeric leaf that is the
     /// canonical member of a REDEFINES class is promoted by the alias exactly as the leaf of a plain group is, because
-    /// arm (4) of the promotion union (the elementary character channel) once skipped every class member while arm (3)
-    /// (the whole group) never did. ISO 13.18.45.4 GR2 and 14.9.25.4 GR4 do not exempt a redefined item.</summary>
+    /// arm (4) of the promotion union (the elementary character channel) must not skip class members when arm (3)
+    /// (the whole group) does not. ISO 13.18.45.4 GR2 and 14.9.25.4 GR4 do not exempt a redefined item.</summary>
     [Theory]
     [InlineData("MOVE \"XXXXXXX\" TO R-AC")]
     [InlineData("DISPLAY R-AC")]

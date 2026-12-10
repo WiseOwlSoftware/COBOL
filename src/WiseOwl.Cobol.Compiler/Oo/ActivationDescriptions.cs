@@ -10,16 +10,16 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// ⛔ THE ONE BUILDER OF <see cref="ActivationDescription"/> (kb/Work PB480 / PB1780): the description of an operand
+/// ⛔ THE ONE BUILDER OF <see cref="ActivationDescription"/>: the description of an operand
 /// crossing a UNIVERSAL object-reference dispatch, built from its data description entry for both sides — the caller's
 /// argument and RETURNING item (<c>OoBinder.OoBindUniversalInvoke</c>) and the method's formals and returning item
 /// (<c>OoEmitter.EmitCobolInvokeCase</c>) — so the two descriptions a run-time relation compares were derived by the
 /// same code. The relations themselves (§2023:9.3.6 MATCH, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) are
 /// <see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>, in the runtime.
-/// <para>It replaced <c>OoConformance.ConformanceDescriptor</c>, a string compared for equality that could not express
-/// either relation: a group keyed like a <c>PIC X(n)</c> of its width matched one (§2023:9.3.6 3 e) says it does not), a
-/// smaller formal group did not match a larger argument (§2023:14.8.2.2 SR1 admits it), a national, boolean or
-/// numeric-edited operand had no key at all and was refused at bind (COBOL0866), and an ACTIVE-CLASS formal was keyed
+/// <para>It is no string compared for equality, which could not express
+/// either relation: a group keyed like a <c>PIC X(n)</c> of its width would match one (§2023:9.3.6 3 e) says it does not), a
+/// smaller formal group would not match a larger argument (§2023:14.8.2.2 SR1 admits it), a national, boolean or
+/// numeric-edited operand would have no key at all and be refused at bind (COBOL0866), and an ACTIVE-CLASS formal would be keyed
 /// by its containing class where §2023:9.3.6 3 d) 4. asks a question of the argument's run-time object.</para>
 /// </summary>
 public static class ActivationDescriptions
@@ -27,7 +27,7 @@ public static class ActivationDescriptions
     /// <summary>The description of <paramref name="item"/>, or null when the item has no universal crossing form — a
     /// group with neither a character image, a variable-length carrier nor (strongly typed) a leaf vector, or a
     /// PICTURE-less elementary item. An object reference carries its class facts from <paramref name="classes"/>, the
-    /// group's class table (<see cref="ObjectReferenceFacts.SetOperand"/>; kb/Work PB2463), which §2023:9.3.6 match rule 6 and the
+    /// group's class table (<see cref="ObjectReferenceFacts.SetOperand"/>), which §2023:9.3.6 match rule 6 and the
     /// SET conformance of §2023:14.8.2.3.3 / §2023:14.8.3.3 relate at run time; with no table it carries none.</summary>
     public static ActivationDescription? Of(DataItem item, OoClassTable? classes)
     {
@@ -48,9 +48,9 @@ public static class ActivationDescriptions
         // NOTE), of class and category boolean / national (§2023:8.5.2.1) — and "treated as though it were an elementary data
         // item of usage bit … described with PICTURE 1(m)" / "of usage national … described with PICTURE N(m)"
         // (§2023:13.18.29.4 GR1b / GR2 b)), so match rule 3 e) compares THAT picture: a national group matches an
-        // elementary PIC N(m) USAGE NATIONAL of its length and no national group of another length (kb/Work PB2077 —
-        // the typed lane's answer, §2023:14.8.2.3.2 "Additionally" b) / c); this description carried no clauses, so the
-        // universal lane refused the first pair and matched the second).
+        // elementary PIC N(m) USAGE NATIONAL of its length and no national group of another length
+        // (the typed lane's answer, §2023:14.8.2.3.2 "Additionally" b) / c); a description without clauses would make the
+        // universal lane refuse the first pair and match the second).
         if (item.IsAsIfElementary)
         {
             var asIf = item.AsIfPic!;
@@ -72,7 +72,7 @@ public static class ActivationDescriptions
         // ⛔ The CATEGORY question "is this a group item?" (ItemCategory.IsGroupItem), never the structural IsGroup: a
         // level-66 THROUGH alias has no subordinate entries and carries a composed alphanumeric PICTURE for its carrier,
         // yet §2023:13.18.45.4 GR2 makes it "an alphanumeric group item" — so it is described, matched and conformed as one
-        // (its atoms are the elementary items it includes, VariableLengthCompatibility.GroupAtoms; kb/Work PB3101).
+        // (its atoms are the elementary items it includes, VariableLengthCompatibility.GroupAtoms).
         if (ItemCategory.IsGroupItem(item))
         {
             // §2023:8.5.2.1: "an alphanumeric group item has class and category alphanumeric". A group carries none of the
@@ -146,18 +146,18 @@ public static class ActivationDescriptions
     /// GR6 makes "an elementary data item without the JUSTIFIED clause" of identifier-1's class, category and usage
     /// (alphanumeric- and national-edited, numeric and numeric-edited read as alphanumeric or national; alphabetic and
     /// boolean kept — the ONE GR6 reader, <see cref="ItemCategory.CategoryName(Place)"/>). It is described by no PICTURE
-    /// clause and none of §2023:9.3.6 match rule 3 e)'s other clauses (kb/Work PB3098), so it matches only a formal that has
+    /// clause and none of §2023:9.3.6 match rule 3 e)'s other clauses, so it matches only a formal that has
     /// none of them either — a group of its class — and §2023:14.8.2.2 SR1 then compares its length. At run time that is
     /// the EVALUATED length (GR5 c)), which the universal call site sets from the slice it boxes
     /// (<see cref="CobolInvokeArg.ReferenceModified"/>). At compile time it is the length when that is static
     /// (<see cref="RefModPlace.StaticLength"/>), otherwise the slice's MAXIMUM extent — identifier-1's positions from a
     /// static leftmost position on, or all of them — the measure §2023:14.8.2.2 gives the other argument whose length moves
-    /// at run time, "the maximum length is used" for an occurs-depending group (docs/CONFORMANCE.md D-RM1 a); kb/Work
-    /// PB2077). identifier-1's positions are the ONE readers' (<see cref="RefModPlace.StaticInnerPositions"/> for the
+    /// at run time, "the maximum length is used" for an occurs-depending group (docs/CONFORMANCE.md D-RM1 a).
+    /// identifier-1's positions are the ONE readers' (<see cref="RefModPlace.StaticInnerPositions"/> for the
     /// exact length, <see cref="RefModPlace.MaximumInnerPositions"/> for the bound), so a slice of an alphanumeric group,
     /// whose length is static, is measured too, and so is a slice of an item whose own length is a run-time value: a
     /// DYNAMIC LENGTH item's slice by its §2023:8.5.1.10.1 maximum size, an ANY LENGTH item's by the carrier's ceiling, which
-    /// every group formal fits (§2023:13.18.2.4 GR1b — its length is the argument's; kb/Work PB3128).</summary>
+    /// every group formal fits (§2023:13.18.2.4 GR1b — its length is the argument's).</summary>
     public static ActivationDescription OfReferenceModification(RefModPlace r) => new()
     {
         Shape = ActivationShape.Elementary,
@@ -192,13 +192,13 @@ public static class ActivationDescriptions
     /// <summary>The description of a PLACE an activation names — an argument or a RETURNING item: a reference-modified
     /// operand is the unique data item §2023:8.4.3.3.4 GR5 creates (<see cref="OfReferenceModification"/>), any other place
     /// the item whose description it has (<see cref="Of"/> of <see cref="Place.DescribedItem"/>: a level-66 alias has the
-    /// renamed item's, §2023:13.18.45.4 GR1, kb/Work PB5335). Null for a place that describes no item and is not
+    /// renamed item's, §2023:13.18.45.4 GR1). Null for a place that describes no item and is not
     /// reference-modified.</summary>
     public static ActivationDescription? OfPlace(Place p, OoClassTable? classes) =>
         p is RefModPlace r ? OfReferenceModification(r) : p.DescribedItem is { } item ? Of(item, classes) : null;
 
-    /// <summary>⛔ THE DESCRIPTION OF ONE CALL ARGUMENT whose activated program is located by name at run time (kb/Work
-    /// PB165) — what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
+    /// <summary>⛔ THE DESCRIPTION OF ONE CALL ARGUMENT whose activated program is located by name at run time:
+    /// what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
     /// (<c>ArgumentConformance.CallArgumentViolation</c>). An identifier is described as the place it is
     /// (<see cref="OfPlace"/>), an address-identifier as the unique pointer item it creates (<see cref="OfAddress"/>;
     /// <paramref name="programRestriction"/> is a program-address-identifier's prototype's two restrictions), and a BY
@@ -219,13 +219,13 @@ public static class ActivationDescriptions
     /// §2023:14.8.2.3.3 rule 2 names — the one description the relation (<c>ArgumentConformance.CallArgumentViolation</c>) is
     /// asked of, at bind time (<c>ParameterConformance.ContentConformanceReason</c>) and at run time alike: a nonnumeric literal is its category's Table 16 row; a
     /// numeric literal the numeric row of its own digits (the binder binds every written one, BY VALUE included, as a
-    /// <see cref="BoundNumericLiteral"/>, §2023:14.9.4.4 GR8, so a computed operand is never one: <c>(3)</c> is an expression, kb/Work PB3760);
+    /// <see cref="BoundNumericLiteral"/>, §2023:14.9.4.4 GR8, so a computed operand is never one: <c>(3)</c> is an expression);
     /// a figurative constant or an ALL literal an alphanumeric value of any category, ZERO also a numeric COMPUTE sender
     /// (§2023:8.8.1.1), and the §2023:14.9.25.3 SR5 / SR6 / SR7 senders read apart (SPACE; ZERO; an ALL literal of boolean
     /// characters); a
     /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes;
     /// an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
-    /// noninteger row (it carries no compile-time integer guarantee, kb/Work PB1946); NULL a SET sender only. Null for a
+    /// noninteger row (it carries no compile-time integer guarantee); NULL a SET sender only. Null for a
     /// shape none of these names.</summary>
     public static ActivationDescription? OfValue(BoundOperand value) => value switch
     {
@@ -241,8 +241,8 @@ public static class ActivationDescriptions
         // ⛔ A NUMERIC FUNCTION'S VALUE IS A VALUE A MOVE SENDS, NOT AN ARITHMETIC EXPRESSION: §2023:15.4 puts the returned
         // value in "a temporary elementary data item", and a function-identifier is a MOVE sending operand (§2023:14.9.25.4 GR1: "identifier-1 ... is a function-identifier"), so §2023:14.8.2.2
         // rule 2's "the same as for a MOVE statement with the argument as the sending operand" admits it opposite a plain-group formal,
-        // where its digits are what GR4's move stores (docs/CONFORMANCE.md D-B4). It used to share the arithmetic expression's
-        // shape, which a group formal refuses (an expression is no MOVE sender), and refused legal source.
+        // where its digits are what GR4's move stores (docs/CONFORMANCE.md D-B4). It does not take the arithmetic expression's
+        // shape: a group formal refuses it (an expression is no MOVE sender), and that would refuse legal source.
         // The value of FUNCTION LENGTH of a variable-length group is the same function lowered to a BoundBinary sum
         // (IntrinsicBinder.VariableLengthGroupSum): BoundComputedOperand.FunctionValue says it is no arithmetic expression.
         BoundComputedOperand { IsNumericFunctionValue: true } function =>
@@ -285,7 +285,7 @@ public static class ActivationDescriptions
             return Pointer(ActivationCategory.DataPointer, Restriction(type), Restriction(type),
                 PointerPhrase(Usage.Pointer, TypePhrase(type)));
         }
-        // The restrictions are IDENTITIES (the prototype's folded name, its signature class's, kb/Work PB2103 / PB4107); the
+        // The restrictions are IDENTITIES (the prototype's folded name, its signature class's); the
         // phrase a reader sees names the prototype the identifier wrote (§2023:8.4.3.13.4 GR3: "a program-pointer restricted to
         // program-prototype-name-1").
         return Pointer(ActivationCategory.ProgramPointer, programRestriction?.Named ?? ActivationDescription.Unrestricted,
@@ -314,7 +314,7 @@ public static class ActivationDescriptions
 
     /// <summary>The §2023:8.5.3.1 type identity of a RESTRICTED class-pointer item that is typed — the key of the type
     /// declaration its TYPE clause references (<see cref="StrongTypeModel.TypedItemType"/>), which §2023:14.8.2.3.2's "of the
-    /// same type" compares (<see cref="ActivationDescription.PointerType"/>; kb/Work PB4107). Null for an untyped item, an
+    /// same type" compares (<see cref="ActivationDescription.PointerType"/>). Null for an untyped item, an
     /// unrestricted pointer and an item of another class.</summary>
     private static string? PointerTypeOf(DataItem item, PicInfo p, string clauses) =>
         p.Category is PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer
@@ -338,7 +338,7 @@ public static class ActivationDescriptions
     /// <see cref="StrongTypeModel.TypeRestriction.Key"/> — the §2023:8.5.3.1 identity of the declaration (so two
     /// non-equivalent declarations of one type-name in two source elements are two restrictions), and for the address
     /// of a strongly-typed group SUBORDINATE to a type declaration its position and length (§2023:8.4.3.11.4 GR2 "restricted to the
-    /// type of identifier-1", kb/Work PB1408) — so that address never matches a formal restricted to the whole
+    /// type of identifier-1") — so that address never matches a formal restricted to the whole
     /// record's type. A program- or function-pointer's USAGE clause names its prototype
     /// (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), and what it may contain is the prototype's signature
     /// class (<see cref="PrototypeSignatures.SignatureRestriction"/>).</summary>
@@ -353,7 +353,7 @@ public static class ActivationDescriptions
     /// (DECIMAL-POINT IS COMMA) carried by the PICTURE clause's ONE identity (<see cref="PictureClauseIdentity"/>) and
     /// 3. a. (the LOCALE phrase's SIZE) here, 3. b. (its external identification) in
     /// <see cref="ActivationDescription.LocaleExternal"/>. Every relation reads these facts here and nowhere else (the
-    /// <c>DataItem</c> comparator that compared them a second time is deleted, kb/Work PB3101), so the §2023:9.3.6 match and the
+    /// <c>DataItem</c> compares none of them a second time), so the §2023:9.3.6 match and the
     /// pair-mode identity agree — held by
     /// <c>PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair</c>. A
     /// class pointer's USAGE clause carries its TO phrase, by what it names: a data-pointer's type identity, a program- or
@@ -416,7 +416,7 @@ public static class ActivationDescriptions
     /// phrase — every clause the key holds, so two descriptions whose keys differ name the clause they differ in. Two
     /// facts are named by presence only: an EDITING phrase's rules and a LOCALE phrase's own picture, so a pair that
     /// differs only there names no clause and its refusal cites the rule alone. Built beside the key from the same
-    /// item, never parsed back out of it (kb/Work PB2077 review).</summary>
+    /// item, never parsed back out of it.</summary>
     private static string[] PhrasesOf(DataItem item, PicInfo p, IEnumerable<string> picture)
     {
         List<string> phrases = [.. picture];

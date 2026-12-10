@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <summary>
 /// ⛔ THE NAMESPACE <c>Binding.NameTables</c> IS THE ONE STORE OF THE PROGRAM'S NAMES (docs/rearchitecture/DESIGN-listing.md
 /// section 6.7.1; kb/Work PB5932, listing step 6b; the unit is the namespace, not the type <c>SymbolTable</c>, since
-/// DESIGN-architecture-review section 8.3 (10), kb/Work PB6476, PB6258). The listing's cross-reference is complete only if every written name reaches its
+/// DESIGN-architecture-review section 8.3 (10)). The listing's cross-reference is complete only if every written name reaches its
 /// symbol through a recording point: <c>SymbolTable.Identify</c> for an element's names, and the compilation group tier's
 /// twin, <c>ObjectClassNames.Lookup</c>, for an object-class-name or interface-name (only the table makes either's answer,
 /// <c>IdentifiedName</c> or <c>OoNameResult</c>). A list of resolve paths was incomplete twice
@@ -22,9 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// red by what it is. Two committed classifications hold what is not a resolution, each entry with its reason, and may
 /// only shrink: <c>string-parameter-members.json</c> (a member whose <c>string</c> is no COBOL name) and
 /// <c>name-comparisons.json</c> (a comparison of class KEYWORD, SAMESYMBOL, EXTERNAL or MESSAGE).
-/// <para>Step 6b landed by name class behind a temporary shrink-only baseline of the findings its slices had not yet moved
-/// (kb/Work/PB5932/2026-11-18-land-by-class.md); its last slice (remainder slice 5) emptied the baseline and deleted it with the code
-/// that read it, so all five rules are green with no exceptions, as the design asks (DESIGN-listing.md section 11, step 6b).</para>
+/// <para>All five rules are green with no exceptions, as the design asks (DESIGN-listing.md section 11, step 6b).</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class NameTableOwnershipDriftTests
@@ -38,40 +36,13 @@ public sealed class NameTableOwnershipDriftTests
     /// entry may carry.</summary>
     private static readonly string[] StayingClasses = ["KEYWORD", "SAMESYMBOL", "EXTERNAL", "MESSAGE"];
 
-    /// <summary>The classifications only shrink: a new entry raises its ceiling here, in review's sight. (Step 6b, slice 4: 122 -> 123.
-    /// A lookup a slice converts takes the written word as its parser context and keeps the diagnostic's strings, so it leaves the
-    /// baseline and enters this classification; slice 4 converted <c>CodedCharacterSetOf</c> and <c>ResolveLocaleName</c> so, made
-    /// <c>TryResolveRangeAlphabet</c> answer the carrier it registers, and dropped two entries whose string was an alphabet-name or
-    /// class-name now carried as its context: +3 -2. Slice 5: 123 -> 125. <c>ReportGroupResolution.Resolve</c> takes the written
-    /// report-group reference as its context and keeps the diagnostic's site; <c>DataBinder.ReportPrintablePicture</c>, which the
-    /// first measurement counted as a report lookup, resolves no name: its strings word the item in a diagnostic. The OO names' lane:
-    /// 125 -> 123 -> 125. <c>MethodRoster.Find</c> and <c>OoInterfaceSymbol.FindOwnPrototype</c> take the roster key's own type (-2);
-    /// the four external-repository members moved into <c>ObjectClassNames</c> with their reason (-4 +4); and
-    /// <c>OoNameResolution.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
-    /// keep the diagnostic's strings (+2). The comparisons: 86 -> 81, the five the tier now makes. The closing slice: 81 -> 91, ten sites the first measurement left in
-    /// the baseline that resolve no written name: five words of the standard or the implementor (KEYWORD) and five externalized or
-    /// compilation-variable names (EXTERNAL). Remainder slice 2: 125 -> 128. <c>DataBinder.ResolveClauseOperand</c>,
-    /// <c>ReportSectionBinder.ReportItemOperandRefused</c> and <c>ReportNames.SumCounterOperand85</c> take the clause's written operand
-    /// (<c>WrittenDataName</c>) and keep the diagnostic's words (the clause face, the reference's subject): each left the baseline.
-    /// The comparisons, remainder slice 4: 91 -> 92, <c>LinkageBinder.CheckExternalizedNameUniqueness</c>'s comparer, which compares
-    /// the externalized names of EXTERNAL subjects as the run-unit store keys them (EXTERNAL), left the baseline. Remainder slice 5,
-    /// review round 1: 128 -> 129, <c>FunctionUnitNames.FunctionsNamed</c>, the group tier's keyed answer the repository's word
-    /// search now reads in place of a linear scan with a per-unit name equality. kb/Work PB3221: 129 -> 130,
-    /// <c>PictureComposition.Validate</c> returns the <c>PictureShape</c> it resolves where it returned a bool; its strings are the
-    /// PICTURE character-string, its expansion and the diagnostic's site, as <c>PictureAnalyzer.Analyze</c>'s are. kb/Work PB2725:
-    /// 130 -> 128, <c>ExpressionBinder.NationalLiteralOperand</c> and <c>BooleanLiteralOperand</c> became <c>QuotedLiteralOperand</c>,
-    /// which takes the one <c>QuotedLiteral</c> reader's value, not a string. kb/Work PB3230: 128 -> 127,
-    /// <c>OoBinder.OoApplyObjectView</c> takes identifier-1's written reference, not its text. kb/Work PB2341 and PB2345: 127 -> 129,
-    /// <c>SortMergePhraseBinder.SortRange</c> and <c>UseStatementBinder.DeclBindUse</c>, private members of <c>SortBinder</c> and
-    /// <c>ProcedureTableBuilder</c> that the extracts made internal so their old owner can call them; their strings word the
-    /// diagnostic (the phrase, the format clause, the declarative section), as <c>ResolveProcedureOperand</c>'s do. kb/Work PB6446:
-    /// 129 -> 133, the constant-entry binder's extract: <c>ConstantLengthOperand.BindConstantLength</c> and
-    /// <c>ConstantOperandEvaluator.BindConstantFrom</c>, <c>BindConstantStringLiteral</c> and <c>BindConstantArithmetic</c>, private
-    /// members the extract made internal so the binder can call them; their strings are the entry being defined and the
-    /// diagnostic's words, and their operand is the parser context. kb/Work PB2313: 133 -> 135, the
-    /// ConditionBinder Extract made two members a part calls across the seam internal, so the scan now sees them:
-    /// <c>RelationConditionBinder.WrittenRelational</c> (its string is the relational operator) and
-    /// <c>AbbreviatedConditionBinder.RefuseAbbreviationAfterBooleanRelation</c> (its string words the diagnostic); neither is new.)</summary>
+    /// <summary>The classifications only shrink: a new entry raises its ceiling here, in review's sight. An entry of
+    /// <c>string-parameter-members.json</c> is a member whose <c>string</c> is no COBOL name: the diagnostic's words (the phrase, the
+    /// format clause, the declarative section, the relational operator), the PICTURE character-string and its expansion, the entry
+    /// being defined, or an alphabet-name or class-name carried as its context. A lookup that takes the written word as its parser
+    /// context and keeps only the diagnostic's strings belongs here, not in the table. An entry of the comparisons file resolves no
+    /// written name: a word of the standard or the implementor (KEYWORD), an externalized or compilation-variable name (EXTERNAL),
+    /// or one of the other staying classes.</summary>
     private const int StringMembersCeiling = 135;
     private const int ComparisonsCeiling = 93;   // PB6912: CarrierTypes.Of maps the universal object reference to the runtime root, the twin of OoEmitter.OoReturnClrType's comparison
 
@@ -200,8 +171,8 @@ public sealed class NameTableOwnershipDriftTests
 
     /// <summary>The planted failure: the same five rules over a small compilation report exactly the violations planted in
     /// it, one of each way a name can bypass the table, and nothing for the same code inside the table. So each rule is
-    /// shown able to fail. Rule (5) includes the two ways a caller can make one of the table's own equalities its comparison
-    /// (step 6b-r5 review round 1, lead R1-2): a binder symbol's name handed to it as a string (TABLEARG), and a per-symbol
+    /// shown able to fail. Rule (5) includes the two ways a caller can make one of the table's own equalities its comparison:
+    /// a binder symbol's name handed to it as a string (TABLEARG), and a per-symbol
     /// equality applied to each element of a collection, in a lambda or a <c>foreach</c> (TABLESEARCH); <c>Outside.One</c>, the
     /// same equality asked of one symbol the caller already holds, is no finding. The store is a NAMESPACE (kb/Work PB6476):
     /// <c>SiblingNames</c>, a sibling type of it, holds a table and <c>internal</c> lookups by <c>CobolName</c> (admitted, and so is
@@ -361,7 +332,7 @@ public sealed class NameTableOwnershipDriftTests
     }
 
     /// <summary>The classification's two reds shown able to fire: over the planted findings, a classification missing one finding
-    /// reports that finding, and a classification naming a site no longer found reports it stale.</summary>
+    /// reports that finding, and a classification naming a site that is not found reports it stale.</summary>
     [Fact]
     public void TheClassification_ReportsAFindingItLacks_AndAnEntryNoLongerFound()
     {

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// simple case mapping and disagrees with C.2 exactly on the extended letters: it makes final sigma (U+03C2) the same
 /// letter as sigma and a lowercase Cherokee syllable the same as its capital (C.2 lists neither; Annex G.2 item 2
 /// explains the Cherokee omission).</para>
-/// <para><b>The determination (kb/Work PB4420, owner decision 2026-11-01, "Follow gnucobol").</b> 4) b) names the
+/// <para><b>The determination (kb/Work PB4420, owner decision, "Follow gnucobol").</b> 4) b) names the
 /// corresponding lowercase EXTENDED letter, so the fold applies a pair only when both of its letters are basic or both
 /// extended. The pairs Annex C.2 and Annex E.2 item 14 list that cross from an extended letter to a basic one,
 /// (0130,0069) LATIN CAPITAL LETTER I WITH DOT ABOVE to <c>i</c>, (0131,0069) the dotless i to <c>i</c> (a pair of the
@@ -97,7 +97,7 @@ public static partial class CobolNames
     /// a-z then written A-Z. Two spellings of one COBOL word give one string, so it is the key a
     /// table compared by ordinal, a derived C# identifier or an externalized name the compiler forms reads (a word
     /// compared with a KEYWORD is compared on its basic letters alone, by <c>WiseOwl.Cobol.Editions.CobolKeywords</c>:
-    /// §2023:8.1.3.2 GR4 folds extended letters in user-defined words only, kb/Work PB4240). It replaces the host's <c>ToUpperInvariant</c>, which is not the
+    /// §2023:8.1.3.2 GR4 folds extended letters in user-defined words only). It replaces the host's <c>ToUpperInvariant</c>, which is not the
     /// standard's mapping: at COBOL 2023 it writes the dotless i U+0131 as <c>I</c> and final sigma U+03C2 as sigma's
     /// capital, joining words Annex C keeps apart (Annex E.2 item 14). Only the basic letters are raised, because only their upper case is the standard's
     /// (§2023:8.1.3.1 Table 1: the basic letters A to Z are the "Latin capital letters (uppercase letters)"); an extended

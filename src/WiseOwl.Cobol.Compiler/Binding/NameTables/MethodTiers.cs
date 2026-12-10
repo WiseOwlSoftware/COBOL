@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>
 /// ⛔ ONE SOURCE ELEMENT'S METHOD TIERS, BY THE METHOD'S NAME SCOPE (docs/rearchitecture/DESIGN-architecture-review.md section
-/// 8.3 (10), "The method tier"; kb/Work PB6275): each method's own tables of every name class (<see cref="MethodTier"/>), made on
+/// 8.3 (10), "The method tier"): each method's own tables of every name class (<see cref="MethodTier"/>), made on
 /// its first declaration, and THE ONE ANSWER to "does this method declare this word?" (<see cref="Declares(OoMethodDataScope,
 /// CobolName)"/>). §2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in
 /// the data division of the containing object definition, the use of that word in this method refers to the declaration in this

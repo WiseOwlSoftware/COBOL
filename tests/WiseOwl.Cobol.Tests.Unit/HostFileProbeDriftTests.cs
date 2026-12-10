@@ -21,13 +21,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The write-capability rule exists because §2023:14.9.27.4 GR16 and §2023:9.1.13.6 item 6 a) name no organization:
 /// a file that <i>"will not support write operations"</i> is '37' whichever organization is reading it. Asked
 /// inside an organization's OPEN arm it is asked only by the organizations that happen to touch a stream —
-/// which is what kb/Work PB328 was, and why <c>PermitsWrite</c> may be called only from <c>FileConnector</c>.
+/// which is why <c>PermitsWrite</c> may be called only from <c>FileConnector</c>.
 /// </para>
-/// <para>⛔ NEITHER IS HYPOTHETICAL, AND NEITHER IS A ONE-OFF. The DELETE FILE presence arm was fixed in
-/// kb/Work PB140 with a comment naming the exact mechanism; the OPEN arm of the same sweep was never done and
-/// kept answering '35'/'05' in THREE connectors for another five months. PB328 is the same
-/// shape one question over: the sequential arm answered '37' for a read-only file and the two keyed arms
-/// answered '00' (the repo's most reproducible defect shape — a dispatch with two arms, only one of them
+/// <para>⛔ NEITHER IS HYPOTHETICAL, AND NEITHER IS A ONE-OFF. A presence question fixed in the DELETE FILE arm but not in the OPEN arm answers '35'/'05'
+/// inconsistently across THREE connectors. The write-capability question has the same
+/// shape one question over: a sequential arm answering '37' for a read-only file while the two keyed arms
+/// answer '00' (the repo's most reproducible defect shape — a dispatch with two arms, only one of them
 /// fixed). A hand-written probe is cheap to add and invisible in review, so the guard is structural: there is
 /// one place each question is asked, and it is named.</para>
 /// </summary>
@@ -97,7 +96,7 @@ public sealed class HostFileProbeDriftTests
     /// <summary>⛔ §2023:14.9.27.4 GR16 IS AN OPEN-CONTRACT RULE, NOT AN ORGANIZATION'S RULE. GR16 and §2023:9.1.13.6
     /// item 6 a) name no organization, so the question <i>"will this file support write operations?"</i> has to
     /// be asked once, above <c>OpenCore</c>, or it is asked only by whichever organizations happen to open a
-    /// stream — which is exactly what kb/Work PB328 was: the sequential arm's I-O and EXTEND streams ARE write
+    /// stream — which is this case: the sequential arm's I-O and EXTEND streams ARE write
     /// opens, so a read-only file answered '37' there, while the relative and indexed arms only read their
     /// store and answered '00' on the SAME file, believed the success, and surfaced the loss as a '30' at CLOSE.
     /// A future fourth organization inherits the answer only for as long as nobody re-asks it locally.</summary>

@@ -207,8 +207,8 @@ public static class MoveValidity
     /// ALL literal is exempt only when every one of its characters is a boolean character.</item>
     /// </list>
     /// The ONE copy both the compiler's MOVE chain (<c>MoveTable16</c>) and the activation relations
-    /// (<see cref="ArgumentConformance"/>, a figurative argument BY CONTENT, §2023:14.8.2.3.3 rule 2 d)) ask (kb/Work
-    /// PB3101).</summary>
+    /// (<see cref="ArgumentConformance"/>, a figurative argument BY CONTENT, §2023:14.8.2.3.3 rule 2 d)) ask.
+    ///</summary>
     /// <param name="sender">Which of the figurative senders the rules tell apart.</param>
     /// <param name="receiver">The receiving operand's heading.</param>
     /// <param name="cites">The citations of the edition in force; the run time passes <see cref="MoveCitations.Iso2023"/>.</param>

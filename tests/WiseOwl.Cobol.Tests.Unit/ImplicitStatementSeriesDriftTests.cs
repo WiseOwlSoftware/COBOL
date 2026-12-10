@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PER-IMPLICIT-STATEMENT RESUMPTION BOUNDARY STAYS AUTOMATIC (kb/Work PB419, CLAUDE.md rule 5).
+/// ⛔ THE PER-IMPLICIT-STATEMENT RESUMPTION BOUNDARY STAYS AUTOMATIC (CLAUDE.md rule 5).
 /// <para>The standard states ONE rule SEVEN times, once per multi-operand verb: "the result of executing this …
 /// statement is the same as if a separate … statement had been written for each … in the same order", followed by
 /// "If an implicit … statement results in the execution of a declarative procedure that executes a RESUME
@@ -117,14 +117,14 @@ public sealed class ImplicitStatementSeriesDriftTests
             code);
 
         // The enabled set of a series is the UNION over its members (one written statement, one >>TURN scope): the ONE
-        // enumeration, StatementRaiseDeclarations.DeclaredRaisableNames (kb/Work PB3102), reads every member.
+        // enumeration, StatementRaiseDeclarations.DeclaredRaisableNames, reads every member.
         string declarations = CodeOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "StatementRaiseDeclarations.cs"));
         Assert.Matches(new Regex(@"series\.Members\.SelectMany\(\w+ => DeclaredRaisableNames\(\w+, scope\)\)"), declarations);
     }
 
     /// <summary>A bind-time desugar (the user-function activation hoist, the OO property pre-op triple) wraps the
     /// statement in a <c>BoundSequence</c>. Applied to a series that would bury it, and <c>EcWrap</c> — which only
-    /// distributes over a series it can SEE — would go back to enclosing it: the PB419 defect would return for
+    /// distributes over a series it can SEE — would go back to enclosing it: the defect would return for
     /// exactly the statements carrying a function-identifier or a property reference, and nothing would say so.
     /// The desugars therefore go through <c>BoundImplicitSeries.Rewrap</c>, which keeps the series outermost.</summary>
     [Fact]

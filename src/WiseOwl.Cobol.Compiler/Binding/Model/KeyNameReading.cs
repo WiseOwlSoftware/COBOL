@@ -9,8 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// qualification "unless … No other name has the identical spelling", and §2023:8.4.2.2.3 SR1 makes a reference that
 /// qualification leaves non-unique non-conforming. So every reading counts in ONE
 /// <see cref="NameCandidates{T}"/> set and meets the one ambiguity verdict
-/// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>) — never "the record-key-name first" (kb/Work PB1099 review
-/// R1-2, the PB978 first-candidate shape).</summary>
+/// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>) — never "the record-key-name first" (a first-candidate pick).</summary>
 public closed record KeyNameReading
 {
     private KeyNameReading() { }

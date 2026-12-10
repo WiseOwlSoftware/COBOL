@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <summary>
 /// Renders the class condition (ISO §2023:8.8.4.4): the standard class tests over an item's storage, the floating-point
 /// class tests, FARTHEST-FROM-ZERO / NEAREST-TO-ZERO and IN ARITHMETIC RANGE, and their computed forms over an
-/// arithmetic operand. One of the two parts <see cref="ConditionRenderer"/> composes (DESIGN-architecture-review §8.3,
-/// kb/Work PB2330); the visitor dispatch stays there.
+/// arithmetic operand. One of the two parts <see cref="ConditionRenderer"/> composes (DESIGN-architecture-review §8.3);
+/// the visitor dispatch stays there.
 /// </summary>
 internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ctx, ConditionRenderer cond)
 {
@@ -29,7 +29,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// <para>⛔ A WINDOWED numeric leaf tests through <c>CobolNum.IsNumericImage</c> over its RAW WINDOW — the ONE
     /// §2023:8.8.4.4.4 GR3 n)1 predicate, which §2023:14.6.13.2 GR2's checked sending read also calls, because the standard
     /// defines rule 2's test BY REFERENCE to this one ("would evaluate to false in a numeric class condition").
-    /// Writing that rule twice is how the two answers drift, so it is written once (kb/Work PB230).</para>
+    /// Writing that rule twice is how the two answers drift, so it is written once.</para>
     /// <para>THE RAW WINDOW IS THE POINT, and it is what the previous form could not reach: <c>arg</c> is
     /// <c>OperandText.AsString</c>, which for a NON-ZONED window DECODES the bytes and re-renders them as a
     /// DISPLAY image — so <c>IsNumeric(arg)</c> was asking whether a reformatted image is all digits, which it
@@ -37,25 +37,25 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// PICTURE's range, were both reported NUMERIC; GR3 n)1.c asks instead for "a valid representation for the
     /// usage" and "the numeric value is within the range of values implied by the PICTURE clause", and only the
     /// undecoded bytes can answer either. The ZONED case is unchanged in behaviour: there the window IS its text,
-    /// and the predicate delegates straight back to the same two <c>CobolClass</c> helpers this arm used to
-    /// spell inline — so the sign-aware answer NC174A pins is the same code it always was.</para>
+    /// and the predicate delegates straight back to the same two <c>CobolClass</c> helpers that spell the
+    /// sign-aware answer NC174A pins.</para>
     /// <para>⛔ WHICH of GR3 n)'s two tests applies is decided by the OPERAND's category, read through THE ONE
     /// operand-category reader (<see cref="StringCategoryOf"/>), never by the ITEM's picture and never by a
-    /// place-kind exclusion (kb/Work PB823). §2023:8.4.3.3.4 GR6c makes a reference-modified numeric item "class and
+    /// place-kind exclusion. §2023:8.4.3.3.4 GR6c makes a reference-modified numeric item "class and
     /// category alphanumeric" (national when its usage is national) and <c>RefModPlace.Category</c> is where that
     /// rewrite lives, so <c>S (1:4)</c> over <c>PIC S9(4)</c> reaches n) 2.'s all-digits test and the over-punched
-    /// image "123M" is NOT numeric. The previous chain excluded the ref-mod shape from the WINDOWED arm only and
-    /// then asked the ITEM's picture, so the slice fell into the typed-field fold (<c>true</c>) or, over a
+    /// image "123M" is NOT numeric. Excluding the ref-mod shape from the WINDOWED arm only and
+    /// then asking the ITEM's picture would send the slice into the typed-field fold (<c>true</c>) or, over a
     /// StoreAsImage base, a sign-admitting n) 1. test — both answers about the item, not the operand.</para></summary>
     internal string RenderClass(BoundClassCondition c)
     {
-        // §2023:8.8.4.4.4 GR3n.1 versus n) 2. is a question about the OPERAND's category (kb/Work PB823): a
+        // §2023:8.8.4.4.4 GR3n.1 versus n) 2. is a question about the OPERAND's category: a
         // reference-modified slice answers alphanumeric / national here (§2023:8.4.3.3.4 GR6c), whatever its base
         // item is, and a bit / national group answers its as-if category (§2023:13.18.29.4 GR1b/GR2 b), never numeric.
-        // ⛔ ASKED OF EVERY OPERAND SHAPE, NOT ONLY A DATA-ITEM REFERENCE (kb/Work PB1401 / PB1466): §2023:8.5.2.12 items
+        // ⛔ ASKED OF EVERY OPERAND SHAPE, NOT ONLY A DATA-ITEM REFERENCE: §2023:8.5.2.12 items
         // 3–7 make the three counter registers and every numeric / integer function category-numeric data items,
-        // and they bind as COMPUTED operands. This renderer used to ask the category of a BoundFieldOperand only,
-        // so a register was sent down the n) 2. string arm (a run-time NotImplemented) and FARTHEST-FROM-ZERO /
+        // and they bind as COMPUTED operands. Asking the category of a BoundFieldOperand only
+        // would send a register down the n) 2. string arm (a run-time NotImplemented) and FARTHEST-FROM-ZERO /
         // NEAREST-TO-ZERO / IN-ARITHMETIC-RANGE dereferenced a null field (a compiler crash), while
         // `FUNCTION NUMVAL("1.5") IS NUMERIC` applied n) 2.'s all-digits test to the text "1.5" and answered FALSE.
         bool numericCategory = ConditionRenderer.StringCategoryOf(c.Operand) is PicCategory.Numeric;
@@ -72,10 +72,10 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         // group-aliased StoreAsImage leaf), which is tested at run time by the ONE n) 1. predicate over the raw
         // window — its NumProfile carries the item's sign presentation and the compilation's --sign-encoding, so
         // no sign convention is re-spelled here.
-        // ⛔ THE FOLD IS SOUND ONLY BECAUSE A NATIVE CARRIER IS NEVER WRITTEN BY A CHARACTER CHANNEL (kb/Work
-        // PB1466): StorageFormPass.IsImagePromotable image-stores every DISPLAY, BINARY and PACKED leaf that a group
+        // ⛔ THE FOLD IS SOUND ONLY BECAUSE A NATIVE CARRIER IS NEVER WRITTEN BY A CHARACTER CHANNEL:
+        // StorageFormPass.IsImagePromotable image-stores every DISPLAY, BINARY and PACKED leaf that a group
         // MOVE, a READ or a BY REFERENCE crossing reaches, so the only content a native leaf can hold is a value a
-        // numeric store put there. It used to promote DISPLAY alone, and this fold answered TRUE over a packed field
+        // numeric store put there. Promoting DISPLAY alone would let this fold answer TRUE over a packed field
         // READ with nibbles A–F. (A national-form numeric leaf is not yet promoted — the carriage question that
         // method records.)
         bool windowedNumeric = numericCategory && (fld!.Place is RedefViewPlace || fld.Place.Item.StoreAsImage);
@@ -85,7 +85,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         string arg = OperandText.AsString(c.Operand, num, sending: SendingRef.ClassCondition);
         string numericTest = numericCategory
             // §2023:8.8.4.4.4 GR3n.1.b — "If the usage … is any standard floating-point usage, the condition is true
-            // only if the content … represents a finite numeric value" (kb/Work PB225): a FLOAT-BINARY-64 holding
+            // only if the content … represents a finite numeric value": a FLOAT-BINARY-64 holding
             // an infinity or a NaN is NOT numeric, so the typed-field fold below would answer it wrongly.
             ? IsStandardFloat(fld!) ? FloatTest(fld!, WiseOwl.Cobol.Runtime.FloatClassTest.Finite)
             : windowedNumeric
@@ -96,10 +96,10 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
             // with no operational sign admitted.
             : RuntimeApi.ClassIsNumeric(arg);
         // ALPHABETIC / -UPPER / -LOWER under a CHARACTER CLASSIFICATION (ISO §2023:8.8.4.4.4 GR3 b1/c1/d1 — the classification
-        // locale's LC_CTYPE, resolved at the module's activation into __CLASSIFY; kb/Work PB64 T5); without one the
+        // locale's LC_CTYPE, resolved at the module's activation into __CLASSIFY); without one the
         // coded-character-set rule (b2/c2/d2 — the closed Latin set) stands, exactly as before.
         // WHICH of the two classifications (§2023:12.3.6.4 GR5 a)–e) alphanumeric, f)–j) national) is asked of the
-        // ONE selector GR7 a)'s consumer, UPPER-CASE / LOWER-CASE, also calls (kb/Work PB760) — never a local test.
+        // ONE selector GR7 a)'s consumer, UPPER-CASE / LOWER-CASE, also calls — never a local test.
         string classify = ctx.Data.Configuration.Classification is not null ? ObjectComputerEmit.ClassificationArg(c.Operand) : "";
         string test = c.ClassKind switch
         {
@@ -113,7 +113,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
             // boolean category, and the boolean values are the two characters of the D-B1 substrate, not a
             // locale's letters. CobolClass.IsBoolean is that scan, with §2023:8.8.4.4.4 GR1's zero-length FALSE on
             // it — the same predicate §2023:14.6.13.2 GR1 reads through HasNonBooleanPosition, which is why the
-            // two do not share an answer at zero length (kb/Work PB590).
+            // two do not share an answer at zero length.
             'B' => RuntimeApi.ClassIsBoolean(arg),
             // §2023:8.8.4.4.4 GR3 h)–k) — the four IEEE special-value tests, over a standard floating-point operand
             // (SR7 has screened every other usage out at bind). Decided on the carrier's raw bits (CobolFloatClass).
@@ -147,7 +147,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// <summary>ISO §2023:8.8.4.4.4 GR3g FARTHEST-FROM-ZERO — "the numeric value farthest from zero that may be
     /// contained in that data item, whether that value is positive or negative" — and m) NEAREST-TO-ZERO, "the
     /// nonzero numeric value nearest to zero that may be contained in that data item, whether that value is positive
-    /// or negative" (kb/Work PB225).
+    /// or negative".
     /// <para>⛔ THE EXTREMES ARE <see cref="AlgebraicRanges"/>'s, NOT A THIRD COPY. The same quantity already has
     /// two surfaces — the §2023:15.43/§2023:15.83 HIGHEST-/SMALLEST-ALGEBRAIC intrinsics and SET Format 15's
     /// FARTHEST-FROM-ZERO / NEAREST-TO-ZERO (§2023:14.9.39.4 GR32a/GR36 a), which Annex D.32 equates) — and the class
@@ -184,7 +184,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
 
     /// <summary>ISO §2023:8.8.4.4.4 GR3l IN-ARITHMETIC-RANGE — "the numeric content of the data item referenced by
     /// identifier-1 is neither farther from zero nor closer to zero than is permitted for the form of an intermediate
-    /// data item appropriate to the mode of arithmetic in effect" (kb/Work PB225).
+    /// data item appropriate to the mode of arithmetic in effect".
     /// <para>The mode's intermediate extremes are <see cref="ArithmeticModes.IntermediateExtremes"/> — the table
     /// SET Format 15's IN-ARITHMETIC-RANGE phrase (§2023:14.9.39.4 GR32b/GR36 b)) already clamps against — and the
     /// item's own are <see cref="AlgebraicRanges"/>'s. Where the item's whole range lies inside the intermediate's
@@ -211,8 +211,8 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     }
 
     /// <summary>The numeric class conditions over a COMPUTED category-numeric operand — a LINAGE-COUNTER,
-    /// LINE-COUNTER or PAGE-COUNTER register, or a numeric / integer function-identifier (ISO §2023:8.5.2.12 items 3–7;
-    /// kb/Work PB1401, PB1466). Such an operand has a VALUE and no storage, so every question is asked of the value,
+    /// LINE-COUNTER or PAGE-COUNTER register, or a numeric / integer function-identifier (ISO §2023:8.5.2.12 items 3–7).
+    /// Such an operand has a VALUE and no storage, so every question is asked of the value,
     /// and of that value ONCE — the runtime helpers take it as one argument, so a function with an effect (RANDOM's
     /// seed, an EC-ARGUMENT-FUNCTION raise) runs exactly as often as it is written, which a pair of relation
     /// conditions over the operand would not guarantee.

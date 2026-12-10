@@ -99,7 +99,7 @@ public sealed class DeclinedFacilityDriftTests
     }
 
     /// <summary>The set of contexts the pass refuses WHOLE — which other passes consult through
-    /// <c>DeclinedFacilityPass.IsDeclined</c> (the §2023:8.9 funnel's walk does not enter one: kb/Work PB764, PB6819) — is
+    /// <c>DeclinedFacilityPass.IsDeclined</c> (the §2023:8.9 funnel's walk does not enter one) — is
     /// exactly the grammar's entry points, so a new declined construct cannot be refused here yet diagnosed inside
     /// by another pass.</summary>
     [Fact]
@@ -113,8 +113,7 @@ public sealed class DeclinedFacilityDriftTests
         Assert.Equal(fromGrammar, fromPass);
     }
 
-    /// <summary>⛔ The §2023:8.9 funnel's walk (<c>VersionConformancePass.ParseArm</c>) enters NO declined root (kb/Work PB764,
-    /// PB6819): its <c>VisitChildren</c> skips every node <c>DeclinedFacilityPass.IsDeclined</c> answers for, and no override
+    /// <summary>⛔ The §2023:8.9 funnel's walk (<c>VersionConformancePass.ParseArm</c>) enters NO declined root: its <c>VisitChildren</c> skips every node <c>DeclinedFacilityPass.IsDeclined</c> answers for, and no override
     /// of a root's own <c>VisitXxx</c> in the arm reaches <c>base.VisitChildren</c> (which would bypass that skip). Derived from
     /// <c>DeclinedConstructRoots</c>, so a new declined grammar rule is covered with no edit here; were it entered, a reserved
     /// keyword inside it (FORMAT) would draw COBOL0901 beside the decline's COBOL1708.</summary>
@@ -356,7 +355,7 @@ public sealed class DeclinedFacilityDriftTests
     /// that language element is claimed", so accepting a declined element's syntax is itself the
     /// non-conformance. It is also what makes the rows WITNESSABLE: the negative corpus asserts a failing
     /// compile, and the whole 1560/1578/1579/1580 warning band has no assertion mechanism at all — the reason
-    /// every A.4.2 screen row in kb/Work PB260 is still open.</summary>
+    /// every A.4.2 screen row is open.</summary>
     [Fact]
     public void TheDeclinedBand_IsErrorSeverity_AndSharesOneSuppressKey()
     {
@@ -370,9 +369,9 @@ public sealed class DeclinedFacilityDriftTests
         }
     }
 
-    /// <summary>The band's code is 1708 and nothing else carries it — the allocation this cluster claimed. A
-    /// collision is how the shipped COBOL1573 two-meanings defect happened. COBOL1709 (the declined SEQUENTIAL operand of
-    /// APPLY COMMIT) is RETIRED since kb/Work PB3340 provided the sequential transaction journal: no descriptor carries it,
+    /// <summary>The band's code is 1708 and nothing else carries it — the allocation this cluster claims. A
+    /// collision gives one code two meanings. COBOL1709 (the declined SEQUENTIAL operand of
+    /// APPLY COMMIT) is RETIRED because the sequential transaction journal is provided: no descriptor carries it,
     /// and it is never reallocated.</summary>
     [Fact]
     public void TheDeclinedBand_OwnsItsCodesExclusively()

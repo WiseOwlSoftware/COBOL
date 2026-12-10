@@ -81,7 +81,7 @@ public sealed class ReferenceCompositionRecoveryTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL2150");
     }
 
-    /// <summary>⛔ The recovery drops the DESCRIPTION clauses and KEEPS the ROLE clauses (review R1-1, kb/Work PB4602):
+    /// <summary>⛔ The recovery drops the DESCRIPTION clauses and KEEPS the ROLE clauses:
     /// SR12 refuses TYPEDEF and BASED beside SAME AS and reports it once, but the entry stays a type declaration / a
     /// based template, so references to it draw nothing further.</summary>
     [Fact]
@@ -92,9 +92,9 @@ public sealed class ReferenceCompositionRecoveryTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1555");
     }
 
-    /// <summary>⛔ A kept TYPEDEF entry whose SAME AS names a GROUP expands it (kb/Work PB4638, ISO §2023:13.18.49.4 GR1):
-    /// <c>ExpandTemplate</c> expanded the declaration's TYPE clause and its members, never its own SAME AS, so the
-    /// subordinates of the group never reached the type and every qualified reference to one drew COBOL1639 beside the
+    /// <summary>⛔ A kept TYPEDEF entry whose SAME AS names a GROUP expands it (ISO §2023:13.18.49.4 GR1):
+    /// <c>ExpandTemplate</c> expands the declaration's TYPE clause, its members and its own SAME AS, so the
+    /// subordinates of the group reach the type and no qualified reference to one draws COBOL1639 beside the
     /// one real refusal. The strong form and a target that is itself a SAME AS subject are the same arm; a SAME AS held by
     /// a MEMBER of a declaration is the arm that already worked.</summary>
     [Theory]

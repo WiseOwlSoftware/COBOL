@@ -25,29 +25,29 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // us, documented as CONFORMANCE.md A.1 item 57: the generated CurrentImage() — fixed
         // members by the record-image member law, dynamic members at their CURRENT extent, following the
         // §2023:15.50.4 RV7 LENGTH-sum geometry, so LENGTH(G) equals the displayed width (a NATIONAL member contributes
-        // the two bytes it occupies — D-N1; kb/Work PB327 dissolved the old one-character divergence. An ODO table
+        // the two bytes it occupies — D-N1 dissolved the old one-character divergence. An ODO table
         // beside a dynamic member displays at its CURRENT count, and a table of variable-length elements - OCCURS
         // DEPENDING or dynamic-capacity, in a declared group or a CELL-BACKED one - shows each
         // occurrence's own current image: the gate is CurrentExtentTransferImageCapable, the one-way twin of the
-        // carrier's CurrentExtentImageCapable that also admits a class pointer/object leaf - kb/Work PB3358; a
-        // WRITE / RELEASE of such a record reads it back and asks the carrier's - kb/Work PB2497).
+        // carrier's CurrentExtentImageCapable that also admits a class pointer/object leaf; a
+        // WRITE / RELEASE of such a record reads it back and asks the carrier's).
         // ⛔ `vp is not RedefViewPlace`: a Tier-B class-tier VIEW's Read() is its string WINDOW — spelling
-        // .CurrentImage() on it is CS1061 on `string` (the PB176 skeptic round; whether a dynamic-length
-        // member under REDEFINES is even legal is kb/Work PB177's screen question — the emitter defends
+        // .CurrentImage() on it is CS1061 on `string` (whether a dynamic-length
+        // member under REDEFINES is even legal is a screening question — the emitter defends
         // regardless, per the GroupImage doc's own law about window shapes).
-        // A CELL-BACKED variable-length group view (an EXTERNAL record, an ADDRESS-OF-taken record — kb/Work
-        // PB1026) is the exception: its view composes the same current-extent image from the cell, through the
+        // A CELL-BACKED variable-length group view (an EXTERNAL record, an ADDRESS-OF-taken record)
+        // is the exception: its view composes the same current-extent image from the cell, through the
         // same dispatcher (PlaceRenderer.VarGroupCurrentImage).
         // A strongly-typed group with a class pointer/object leaf: a legal identifier-1
         // (§2023:14.9.11.3 SR1 bars only an item OF class pointer/object; a strongly-typed group's class is its
         // type-name, §2023:8.5.2.1) whose GR1 device conversion is ours to define — CONFORMANCE.md A.1 item 56:
-        // its STORAGE image, each such leaf as its 8 positions (a pointer's storage image, kb/Work PB1071; an object's reserved placeholder, D-SLOT). The ONE-WAY
+        // its STORAGE image, each such leaf as its 8 positions (a pointer's storage image an object's reserved placeholder, D-SLOT). The ONE-WAY
         // transfer reader (OperandText.AsTransferString), so comparison and read-back keep refusing a
         // non-injective, non-invertible image; an intrinsic function's string argument asks the same reader. The
         // variable-length arm described above lives in that reader too, so DISPLAY and a function
         // argument cannot answer "what are this group's characters" differently.
         // A fixed-point numeric item is DISPLAY's GR1 device conversion, in the form the compilation selected
-        // (--numeric-display, kb/Work PB3505, DOC-A.1-56); every other operand is the transfer reader's, as above.
+        // (--numeric-display DOC-A.1-56); every other operand is the transfer reader's, as above.
         // The statement is nodes when every operand is a shape DisplayNodes builds (kb/Work PB6892), and this text otherwise; the option is read
         // here, once, and handed to both paths.
         if (DisplayNodes.TryBuild(ctx, d, ctx.NumericDisplay, num.UnitDecimalPointIsComma, out var node))
@@ -78,7 +78,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// EXACTLY n characters (left-aligned, space-padded, excess ignored), so each receiver shape stores it whole:
     /// a character group distributes via <c>FromImage</c>; an elementary string field takes it directly; a native
     /// numeric receiver converts per the compile option <c>--numeric-display</c> (GR1 — conversion is
-    /// implementor-defined, kb/Work PB3513): <c>decimal</c> (the default) reads DISPLAY's own decimal form back
+    /// implementor-defined): <c>decimal</c> (the default) reads DISPLAY's own decimal form back
     /// (<c>AcceptSource.DeviceNumeric</c>), <c>digits</c> decodes the zoned/separate-sign image per the receiver's
     /// profile through <c>ParseDisplay</c>, non-digits contributing no digit.</summary>
     private void EmitAcceptDevice(Place target)
@@ -88,7 +88,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
 
         // A ref-modified receiver: the slice length IS the transfer size; the splice left-justifies/space-fills
         // into the slice (§2023:8.4.3.3.4 GR6), which coincides with the GR4 left-aligned store.
-        // ⛔ THE OMITTED-LENGTH WIDTH READS OperandPic, NOT RAW Pic — the THIRD arm of kb/Work PB173's pad family
+        // ⛔ THE OMITTED-LENGTH WIDTH READS OperandPic, NOT RAW Pic — the THIRD arm of the pad family
         // (the other two are PlaceRenderer.Write's boolean ref-mod pad and MoveEmitter.SliceStore's figurative
         // fill). §2023:8.4.3.3.4 GR5c: "If length is not specified, the unique data item extends from and includes the
         // position identified by leftmost-position up to and including the rightmost POSITION of the data item
@@ -103,7 +103,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         {
             // The transfer width is a host `int` (AcceptSource.Device): the slice's evaluated length, the ONE renderer
             // (PlaceRenderer.SliceLength) a CALL / INVOKE argument's area extent takes too — identifier-1's positions
-            // through the ONE reader, never re-spelled here as its PICTURE length (kb/Work PB3128: one position for a
+            // through the ONE reader, never re-spelled here as its PICTURE length (one position for a
             // DYNAMIC LENGTH or ANY LENGTH identifier-1, whose length is a run-time value, and one short of a SIGN
             // SEPARATE item). The slice write below raises EC-BOUND-REF-MOD for an out-of-range start or length
             // (§2023:8.4.3.3.4 GR5c), naming the position's exact value.
@@ -116,8 +116,8 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // receiving data item", and an ANY LENGTH receiver's size is its carrier's (§2023:13.18.2.4 GR1b), never the one
         // symbol its PICTURE spells (§2023:13.18.2.3 SR1). Every arm below, the group arm included, reads this ONE
         // expression (ReceivingStore.CharacterPositions — a group's is its character positions, a bit / national
-        // group's its as-if positions); each used to read the declared width, so an ANY LENGTH receiver bound to a
-        // 6-character argument stored ONE character of the record.
+        // group's its as-if positions); each reads the character positions, never the declared width, which would store ONE character of the
+        // record for an ANY LENGTH receiver bound to a 6-character argument.
         string size = ReceivingStore.CharacterPositions(target);
 
         if (item.IsGroup)
@@ -126,7 +126,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
             // group's character image (§2023:14.9.25.4 GR4), and for a BIT / NATIONAL group the ELEMENTARY item of its
             // as-if PICTURE (§2023:13.18.29.4 GR1b/GR2b) — m boolean or m national positions, converted exactly as the
             // elementary arms below convert them, NOT m characters poured through the 2m-byte / ceil(m/8)-byte
-            // storage image (kb/Work PB1653: `ACCEPT NG` of "HELLO" into a national group stored five characters as
+            // storage image (`ACCEPT NG` of "HELLO" into a national group stored five characters as
             // ten UTF-16BE bytes and read back as five CJK characters).
             string device = item.GroupUsage is GroupUsage.Bit
                 ? $"{RuntimeApi.Access.AcceptSourceDeviceBoolean}({size})"
@@ -144,11 +144,11 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // stores TWO bytes (V59). EVERY numeric receiver converts (§2023:14.9.1.4 GR1 — the documented
                 // determination this emitter's own doc states: decode the typed characters per the
                 // receiver's profile), then an image-stored/windowed receiver re-encodes through the ONE
-                // byte-form recipe. ⛔ kb/Work PB180: the old image arm stored the DEVICE CHARACTERS RAW
+                // byte-form recipe. ⛔ the old image arm stored the DEVICE CHARACTERS RAW
                 // ("the characters ARE the storage") — true only of the pre-V59 zoned windows; against a
                 // V59 byte-form window it spliced DisplayTextWidth characters into a StorageWidth window
                 // (PIC 9(4) COMP under REDEFINES: "1234" became the two bytes 31 32 = 12594).
-                // The conversion is the form the compilation selected (--numeric-display, kb/Work PB3513, DOC-A.1-1): under
+                // The conversion is the form the compilation selected (--numeric-display DOC-A.1-1): under
                 // `decimal` the inverse of DISPLAY's decimal form (CobolNum.ParseDeviceDecimal — a decimal point, a leading
                 // sign), under `digits` the digit window decoded as the item's own display image.
                 string converted = ctx.NumericDisplay is NumericDisplayForm.Decimal
@@ -160,10 +160,10 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
             case { Category: PicCategory.Numeric } fpic:   // COMP-1/COMP-2/FLOAT-* — a float receiver
                 // §2023:14.9.1.4 GR1 leaves the device conversion to the implementor, and §2023:14.9.1.3 SR1 does not
                 // exclude a float receiver, so this is legal source with a DOCUMENTED conversion (CONFORMANCE.md §7
-                // DOC-A.1-1; kb/Work PB887 — this arm was a run-time LoudStmt that aborted the run unit): ONE
+                // DOC-A.1-1 — this arm was a run-time LoudStmt that aborted the run unit): ONE
                 // record read as the inverse of the DISPLAY image (AcceptSource.DeviceFloat — the NUMVAL-F format;
                 // a non-conforming record is zero). The value lands in the receiver's carrier by a plain cast of a
-                // value already converted ONCE into the receiver's own format (§2023:14.6.8.3 GR2; kb/Work PB1110:
+                // value already converted ONCE into the receiver's own format (§2023:14.6.8.3 GR2;
                 // DeviceFloat(single) — a binary32 receiver is never rounded through binary64). This is the device
                 // conversion, NOT a MOVE (GR1–GR4 are explicitly not the MOVE rules), so no EC-DATA-OVERFLOW; a
                 // WINDOWED receiver re-encodes its IEEE window bytes.
@@ -175,7 +175,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // AcceptSource.DeviceBoolean — each transferred '1' converts to boolean one, EVERY other
                 // character (a '0', a pad space, any device character) to boolean zero, so the §2023:13.18.40.4
                 // GR14 '0'/'1' representation invariant holds for any input (the old default-arm raw store put
-                // pad SPACES into boolean storage — kb/Work PB139).
+                // pad SPACES into boolean storage).
                 w.Line(PlaceRenderer.Write(target, $"{RuntimeApi.Access.AcceptSourceDeviceBoolean}({size})"));
                 return;
             default:
@@ -184,8 +184,8 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // GR1 conversion is DEFINED as the identity on the UTF-16 character substrate — one device
                 // character per national position, so Device(pic.Length) is exact.
                 // A DYNAMIC-LENGTH receiver's size is its MAXIMUM size (D-DL2), and the transferred characters
-                // become its content through the ONE receiving store (§2023:8.5.1.10.4; kb/Work PB871) — the PICTURE's
-                // single symbol (§2023:13.18.19.3 SR1) used to make every ACCEPT store one character. An ANY LENGTH
+                // become its content through the ONE receiving store (§2023:8.5.1.10.4) — the PICTURE's
+                // single symbol (§2023:13.18.19.3 SR1) must not limit an ACCEPT to one character. An ANY LENGTH
                 // receiver takes exactly its carrier's length of characters.
                 w.Line(PlaceRenderer.Write(target, item.IsDynamicLength
                     ? ReceivingStore.Characters(item, $"{RuntimeApi.Access.AcceptSourceDevice}({size})", "")
@@ -198,7 +198,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// ACCEPT's: the clock reading fills the GR7–GR12 conceptual item (an unsigned integer of usage display, the
     /// binder's compiler temp <see cref="BoundAccept.Conceptual"/>), then GR6's transfer "according to the rules for
     /// the MOVE statement" is the BOUND implicit MOVE <see cref="BoundAccept.Store"/>, rendered by the MOVE emitter.
-    /// ⛔ This method carries no receiver-category arm: it used to write its own numeric / edited /
+    /// ⛔ This method carries no receiver-category arm: it does not write its own numeric / edited /
     /// alphanumeric / national / float / group stores — a second copy of <c>MoveEmitter.ConvertSource</c> — and
     /// <c>ImplicitMoveConstructionDriftTests.TheAcceptTemporalTransfer_IsTheMoveEmitters</c> keeps it that way.</summary>
     private void EmitAcceptTemporal(BoundAccept a)

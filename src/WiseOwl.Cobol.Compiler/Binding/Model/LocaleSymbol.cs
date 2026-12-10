@@ -36,7 +36,7 @@ public sealed record LocaleSymbol(string Name, string External, bool FromLiteral
 }
 
 /// <summary>One locale-phrase of the OBJECT-COMPUTER CHARACTER CLASSIFICATION clause (ISO §2023:12.3.6.2 —
-/// <c>locale-name-n | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT</c>; §2023:12.3.6.4 GR5; kb/Work PB64 T5): which locale's LC_CTYPE
+/// <c>locale-name-n | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT</c>; §2023:12.3.6.4 GR5): which locale's LC_CTYPE
 /// classifies the class's characters. <see cref="Kind"/> <see cref="LocalePhraseKind.Named"/> carries the SPECIAL-NAMES
 /// symbol (§2023:12.3.6.3 SR3); the other kinds resolve at the module's activation (GR8; §2023:14.6.6 GR2).</summary>
 public sealed record LocalePhrase(WiseOwl.Cobol.Runtime.Globalization.LocalePhraseKind Kind, LocaleSymbol? Symbol)
@@ -54,7 +54,7 @@ public sealed record LocalePhrase(WiseOwl.Cobol.Runtime.Globalization.LocalePhra
     };
 }
 
-/// <summary>The CHARACTER CLASSIFICATION clause of a source unit (ISO §2023:12.3.6.2; kb/Work PB64 T5): the alphanumeric
+/// <summary>The CHARACTER CLASSIFICATION clause of a source unit (ISO §2023:12.3.6.2): the alphanumeric
 /// and national locale-phrases — either may be absent (§2023:12.3.6.4 GR5 e/j: the coded character set's classification);
 /// inherited by contained units (§2023:12.3.6.4 GR1). The emitter resolves it at each activation of the module
 /// (<c>CharacterClassification.Resolve</c> — GR8 / §2023:14.6.6 GR2).</summary>
@@ -90,7 +90,7 @@ public readonly record struct LocaleRef(LocaleSymbol? Named)
     public override string ToString() => Named is null ? "LOCALE (current)" : $"LOCALE {Named.Name} ({Named.Tag})";
 }
 
-/// <summary>A PICTURE format 2 item's locale-edit identity (ISO §2023:13.18.40.2; kb/Work PB64 T6): the LOCALE
+/// <summary>A PICTURE format 2 item's locale-edit identity (ISO §2023:13.18.40.2): the LOCALE
 /// phrase's named-else-current locale (§2023:13.18.40.5 GR11 — resolved at each edit/de-edit, never at bind), the SIZE
 /// phrase's integer-1 (§2023:13.18.40.4 GR17 — the item's ONLY size input), and the canonical expanded
 /// character-string-1 (uppercased, repeats unrolled, the currency symbol canonicalized to <c>$</c> — the shape

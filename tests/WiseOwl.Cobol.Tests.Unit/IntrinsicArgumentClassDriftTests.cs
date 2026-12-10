@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// Keeps the ISO §2023:15.3 argument-class table WIRED IN (fix-queue PB1).
+/// Keeps the ISO §2023:15.3 argument-class table WIRED IN.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// restructuring stick: "pair it with a drift test so 'automatic' stays true".
 /// </para>
 /// <para>
-/// ⛔ kb/Work PB6475 deleted the catalog's column: a position's class is declared ONCE, as an <c>ArgClass</c> in the
+/// ⛔ The catalog has no class column: a position's class is declared ONCE, as an <c>ArgClass</c> in the
 /// function's <c>IntrinsicArgumentRules.Verified</c> schema, and every reader asks it
 /// (<see cref="TheCatalog_DeclaresNoArgumentClassColumn"/>).
 /// </para>
@@ -109,7 +109,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         Assert.True(at > 0, "IntrinsicArgumentRules.Verified is gone");
         string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
 
-        // ⚠ THE ROW SHAPE IS NOW A SCHEMA, NOT A KIND (fix-queue PB12): `Uniform(ArgClass.Numeric, "§…")` for the common
+        // ⚠ THE ROW SHAPE IS NOW A SCHEMA, NOT A KIND: `Uniform(ArgClass.Numeric, "§…")` for the common
         // one-class-per-position rule and `Schema("§…", [ArgClass…], …)` for a mixed-class one. Both carry the
         // clause in the SAME position — the first string literal — so this guard reads either without caring
         // which. A regex that still required the old tuple would have silently matched nothing and passed.
@@ -174,7 +174,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// EVERY bespoke binder that <c>return</c>s before the generic path's screen calls the screen ITSELF.
     /// </summary>
     /// <remarks>
-    /// ⛔ THE COMMENT ON <c>CheckArgumentClasses</c> CLAIMED THIS PROPERTY AND IT WAS FALSE (fix-queue PB12).
+    /// ⛔ THE COMMENT ON <c>CheckArgumentClasses</c> CLAIMED THIS PROPERTY AND IT WAS FALSE.
     /// It read: "It sits HERE — after arity, before every per-function arm — so a new catalog row is screened
     /// the day it is added rather than the day someone remembers to write its arm." Eight functions
     /// (TRIM, FIND-STRING, SUBSTITUTE, CONVERT, MODULE-NAME, LENGTH, NUMVAL-C, EXCEPTION-FILE) bind through a
@@ -185,8 +185,8 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// binder that grows a new early return, or loses its screen call, fails HERE with the reason.
     /// </para>
     /// <para>⛔ AND THE SCREEN IS NOW ONE TAIL: each phrase arm ends in <c>PhraseCall</c>, which screens the
-    /// operands, resolves the §15.x.1 result type and builds the node, so an arm writes neither the screen nor the node. Every
-    /// arm once wrote its own, and the drifts PB12, PB15 (twice) and PB247 were recorded. LENGTH and BYTE-LENGTH fold to a
+    /// operands, resolves the §15.x.1 result type and builds the node, so an arm writes neither the screen nor the node. An arm that writes
+    /// its own drifts from the others. LENGTH and BYTE-LENGTH fold to a
     /// literal and build no call, so their arm screens directly.</para>
     /// </remarks>
     [Theory]
@@ -220,7 +220,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             $"{method} screens its operands itself, beside the tail that screens them; delete the second screen.");
     }
 
-    /// <summary>The LOCALE functions' arity is the catalog row's (kb/Work PB6380: <c>BindLocaleFunction</c> asks
+    /// <summary>The LOCALE functions' arity is the catalog row's (<c>BindLocaleFunction</c> asks
     /// <c>RowArityRefused</c>), and the row must say what the arm's walk reads: the schema's operands, then one optional
     /// locale-name (§2023:15.3 argument type 8).</summary>
     [Theory]
@@ -251,7 +251,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     }
 
     /// <summary>A schema with a cross-argument rule cites the clause that rule came from — the same
-    /// spec-derived-not-guessed bar every per-position kind carries (fix-queue PB31).</summary>
+    /// spec-derived-not-guessed bar every per-position kind carries.</summary>
     [Fact]
     public void EveryCrossArgumentRule_CitesItsClause()
     {
@@ -279,9 +279,9 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// usage member must not silently inherit its storage category's answer. An index data item's PicInfo
     /// carries category NUMERIC for the storage model, so before the usage-keyed arm it passed every
     /// class-numeric screen and <c>FUNCTION INTEGER(IX)</c> computed the occurrence number silently. USAGE
-    /// MESSAGE-TAG is Table 2's other unexpressed class, and it LANDED as a <c>Usage</c> member with kb/Work
-    /// PB487 — which is this fact doing its job: it went red the moment the member appeared, and stayed red
-    /// until the disposition below was decided and recorded. Its answer is "no usage-keyed arm, and none can be
+    /// MESSAGE-TAG is Table 2's other unexpressed class, and a <c>Usage</c> member for it
+    /// turns this fact red the moment the member appears, and keeps it red
+    /// until the disposition below is decided and recorded. Its answer is "no usage-keyed arm, and none can be
     /// needed", argued at the row.</summary>
     [Fact]
     public void EveryUsageMember_HasATable2ClassDisposition()
@@ -369,7 +369,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         }
     }
 
-    /// <summary>kb/Work PB58 — the "absent row" class of gap dies structurally: EVERY catalogued function has a
+    /// <summary>The "absent row" class of gap dies structurally: EVERY catalogued function has a
     /// row in <c>Verified</c> (a screened schema) or in <c>DeliberatelyUnscreened</c> (a read rule with the reason
     /// it is not a class screen). Before this, six functions (the date family, NUMVAL, NUMVAL-F) had neither, and
     /// <c>CheckArgumentClasses</c> returned at its <c>TryGetValue</c> guard for them — no rule enforced, and
@@ -387,7 +387,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             + "read the function's §15.x.3 argument rule, cite it, and add its row (or its reason).");
     }
 
-    /// <summary>kb/Work PB2079 — a function with a <c>Verified</c> schema is NOT also listed as deliberately
+    /// <summary>A function with a <c>Verified</c> schema is NOT also listed as deliberately
     /// unscreened. BASECONVERT and CONCAT were in both: the second table kept saying "an axis this ordinal table
     /// cannot express" about positions the first one screened, so argument-2/-3 of BASECONVERT lost their class
     /// screen to a sentence that was only true of argument-1. A position a class cannot carry is DECLARED with
@@ -406,7 +406,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             + "ArgClass.Unscreened); DeliberatelyUnscreened is for a function with NO class rule.");
     }
 
-    /// <summary>kb/Work PB2079, PB6475 — a DECLARED position whose class has no <c>Admissible</c> set and is no name is owned
+    /// <summary>A DECLARED position whose class has no <c>Admissible</c> set and is no name is owned
     /// by a bespoke binder arm, and each such position names its owner here rather than appearing silently: BASECONVERT's
     /// argument-1 (USAGE, <c>CheckBaseConvertArgs</c>) and the ALGEBRAIC family's argument-1 (a category rule,
     /// <c>BindAlgebraicFold</c>).</summary>
@@ -446,8 +446,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     }
 
     /// <summary>
-    /// ⛔ EVERY 'i' ARGUMENT POSITION REJECTS A FLOATING-POINT ITEM, at every floating-point usage (kb/Work
-    /// PB248). This is the drift test the fix is paired with, and it is written over the SCHEMA TABLE rather
+    /// ⛔ EVERY 'i' ARGUMENT POSITION REJECTS A FLOATING-POINT ITEM, at every floating-point usage. This is the drift test, and it is written over the SCHEMA TABLE rather
     /// than over a list of functions, so a new <c>Uniform('i', …)</c> or <c>Schema(… ['i','i','i'])</c> row is
     /// swept the day it is added and a new float <see cref="Usage"/> member the day it is modelled.
     /// </summary>
@@ -537,7 +536,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             (CobolClass.Alphabetic,
                 new PicInfo(PicCategory.Alphanumeric, Usage.Display, 4, 0, 0, false) { IsAlphabetic = true }),
             // PIC ZZ9 — category numeric-edited, usage display: §2023:8.5.2.1 Table 2 class ALPHANUMERIC, and the
-            // refined member the lattice reports for it. THIS is the witness kb/Work PB305 turns on.
+            // refined member the lattice reports for it. THIS is the witness.
             (CobolClass.NumericEditedDeEditing, new PicInfo(PicCategory.NumericEdited, Usage.Display, 3, 3, 0, false)),
             (CobolClass.National, new PicInfo(PicCategory.National, Usage.National, 4, 0, 0, false)),
             // PIC ZZ9 USAGE NATIONAL — Table 2 splits the numeric-edited row on usage: class NATIONAL.
@@ -642,10 +641,10 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <c>IntrinsicArgumentRules.ByClass</c> honest — a hand-edit back to a literal member list fails here.
     /// </summary>
     /// <remarks>
-    /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE. The one kind that used to
-    /// be exempt ('t', the NUMVAL / FORMATTED-* family) was a hand-listed CATEGORY set that admitted the edited items
+    /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE. A kind exempt from it
+    /// (as 't', the NUMVAL / FORMATTED-* family, would be) would be a hand-listed CATEGORY set that admits the edited items
     /// its own clauses ("of category alphanumeric or national", §2023:15.68.3 AR1) exclude. A category-worded position is
-    /// now the derived class set plus an <c>ArgPredicateKind.CharacterCategory</c> predicate, so every kind is a
+    /// the derived class set plus an <c>ArgPredicateKind.CharacterCategory</c> predicate, so every kind is a
     /// class set and this closure holds for all of them; a new kind with a literal member list turns this red.
     /// </remarks>
     [Fact]
@@ -681,15 +680,15 @@ public sealed class IntrinsicArgumentClassDriftTests
 
     /// <summary>
     /// ⛔ A FUNCTION'S STRING-ARGUMENT RULE IS WORDED CATEGORY OR CLASS, AND THE ROW CARRIES THE <c>CharacterCategory</c>
-    /// PREDICATE EXACTLY WHEN THE CLAUSE SAYS CATEGORY (kb/Work PB658 — §2023:8.5.2.1's closing sentence: "Use of the name of
+    /// PREDICATE EXACTLY WHEN THE CLAUSE SAYS CATEGORY (§2023:8.5.2.1's closing sentence: "Use of the name of
     /// a data class or data category in the rules of COBOL refers to the category unless class is specifically
     /// indicated"). The wording table is declared HERE, beside the clause text it was read from, and the clause text
     /// is checked against the specification on every build, so a re-worded or mis-attributed row fails.
     /// </summary>
     /// <remarks>
-    /// Two mechanisms used to answer §2023:15.68.3 AR1: the generic string set admitted a numeric-edited item and a bespoke
-    /// IntrinsicBinder arm rejected it for NUMVAL-C alone, so which one bit was an accident of call order, and NUMVAL
-    /// and NUMVAL-F (the same category wording) screened nothing finer than the class. The bespoke arm is deleted; the
+    /// Two mechanisms must not answer §2023:15.68.3 AR1: a generic string set that admits a numeric-edited item beside a bespoke
+    /// IntrinsicBinder arm that rejects it for NUMVAL-C alone make which one bites an accident of call order, and NUMVAL
+    /// and NUMVAL-F (the same category wording) screen nothing finer than the class. The
     /// predicate is the one owner, and this test is what keeps the wording table and the rows in agreement.
     /// </remarks>
     [Fact]
@@ -742,7 +741,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// NUMVAL-C say "alphanumeric data item" there (§1989:A.2.29.3 AR1, §1989:A.2.30.3 AR1), the category, so their predicate
     /// holds from 85. Every CharacterCategory row of a function the 1989 module has is listed with its 1989 rule and the edition
     /// its predicate must start in, and a 1985 function's category row missing from the list fails. (The quotations are held to
-    /// the standard by the CITATIONS audit, never by a compiler test opening the Markdown, kb/Work PB4453.)
+    /// the standard by the CITATIONS audit, never by a compiler test opening the Markdown.)
     /// </summary>
     [Fact]
     public void CategoryPredicates_StartInTheEditionWhoseRuleSaysCategory()

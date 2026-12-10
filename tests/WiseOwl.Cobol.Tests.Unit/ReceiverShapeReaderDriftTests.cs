@@ -16,14 +16,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// given function within a single execution of the runtime element so long as the value and order of the arguments, the
 /// collating sequence, and the locale are unchanged" opens "When standard-decimal arithmetic or standard-binary arithmetic is
 /// in effect", and for native arithmetic it leaves "the characteristics and representation of the returned value" to the
-/// implementor. The receiver is none of the listed inputs, and this compiler's determination for NATIVE (owner, kb/Work
-/// PB3839; CLAUDE.md "consistent with ourselves") is the same: one reference, one value, whatever receives it.
-/// NUMVAL-F broke it for months because its arm tested the receiver
+/// implementor. The receiver is none of the listed inputs, and this compiler's determination for NATIVE (owner decision;
+/// CLAUDE.md "consistent with ourselves") is the same: one reference, one value, whatever receives it.
+/// A NUMVAL-F arm that tests the receiver
 /// (<c>Receiver.Real || Receiver.Receiverless</c>) to choose between a binary64 and an <c>Int128</c> parse truncated at the
-/// receiver-capped working scale: <c>DISPLAY</c> and a COMP-2 got the full value, a fixed-point receiver got nine places and
-/// then rounded them again, and ROUNDED MODE AWAY-FROM-ZERO of NUMVAL-F("0.12340000000001") into a <c>PIC 9V9(4)</c> stored
-/// 0.1234 where NUMVAL stored 0.1235. MAX and MIN had the sibling: a selected value truncated at a coarser receiver's scale
-/// before the receiver's ROUNDED phrase saw it, and MEAN a quotient cut at the receiver's scale. No runtime test can see a function that reads its receiver and happens to
+/// receiver-capped working scale breaks it: <c>DISPLAY</c> and a COMP-2 get the full value, a fixed-point receiver gets nine
+/// places and then rounds them again, and ROUNDED MODE AWAY-FROM-ZERO of NUMVAL-F("0.12340000000001") into a <c>PIC 9V9(4)</c>
+/// stores 0.1234 where NUMVAL stores 0.1235. MAX and MIN have the sibling: a selected value truncated at a coarser receiver's
+/// scale before the receiver's ROUNDED phrase sees it, and MEAN a quotient cut at the receiver's scale. No runtime test can see a function that reads its receiver and happens to
 /// agree for ordinary pictures; this reads the renderer.
 /// </para>
 /// <para>
@@ -78,7 +78,7 @@ public sealed class ReceiverShapeReaderDriftTests
 
     /// <summary>The functions whose value is the exact parse of their argument
     /// (<see cref="IntrinsicCarrierRules.ExactParseFunctions"/>) or the SDIDI quotient of their equivalent arithmetic expression
-    /// (<see cref="IntrinsicCarrierRules.SdidiQuotientFunctions"/>, kb/Work PB3860) have no <c>RenderNum</c> arm of their own - an
+    /// (<see cref="IntrinsicCarrierRules.SdidiQuotientFunctions"/>) have no <c>RenderNum</c> arm of their own - an
     /// arm is where a receiver test lives - and an SDIDI body in every mode in their <c>IntrinsicCarrierBodies</c> row, the one body every mode, channel and receiver
     /// shares.</summary>
     [Fact]

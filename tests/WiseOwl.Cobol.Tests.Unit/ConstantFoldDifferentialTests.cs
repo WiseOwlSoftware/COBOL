@@ -13,8 +13,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL CHANGES NO OUTPUT (kb/Work PB6898; owner 2026-12-07: "the compiler should fold anything it can
-/// at compile time, rather than do it at runtime"; docs/INTRINSICS_DESIGN.md, "Compile-time fold").
+/// ⛔ THE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL CHANGES NO OUTPUT (the compiler folds anything it can
+/// at compile time, rather than at run time; docs/INTRINSICS_DESIGN.md, "Compile-time fold").
 /// </summary>
 /// <remarks>
 /// <para>The fold changes the generated program on purpose, so the proof is the program's behaviour: every call of
@@ -223,7 +223,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     }
 
     /// <summary>A folded call stands where the run-time call stood in every consumer: an IF condition, a reference modification, a MOVE to an alphanumeric, a national and a
-    /// numeric item that truncates, a ROUNDED COMPUTE, and a binary64 body folded to a literal (kb/Work PB6898 review R1-2).</summary>
+    /// numeric item that truncates, a ROUNDED COMPUTE, and a binary64 body folded to a literal ).</summary>
     [Fact]
     public void AFoldedCall_StandsInEveryConsumerOfTheCall()
     {

@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ERROR STRATEGY IS THE ANTLR OVERRIDE SURFACE, AND EACH CONCERN IT USED TO HOLD HAS ONE HOME (kb/Work PB6453, PB6455,
-/// PB6456, PB6457; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (11)). <c>CobolErrorStrategy</c> was a 4,000-line
+/// ⛔ THE ERROR STRATEGY IS THE ANTLR OVERRIDE SURFACE, AND EACH CONCERN IT HOLDS HAS ONE HOME
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (11)). <c>CobolErrorStrategy</c> must not be one
 /// class whose re-simulation engine, offending-position facts, left-statement bookkeeping and hint catalogue shared one
 /// private state bag; they are now <c>ResimulationWalk</c>, <c>OffendingPosition</c>, <c>RecoveryLedger</c>,
 /// <c>UnitTailDiscard</c> and <c>ParseErrorDiagnoses</c> (declared in the strategy's file until the stored 1985 code reads

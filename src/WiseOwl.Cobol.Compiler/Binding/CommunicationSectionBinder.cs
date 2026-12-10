@@ -115,11 +115,11 @@ internal static class CommunicationFormats
 }
 
 /// <summary>
-/// ⛔ THE COMMUNICATION SECTION (ISO/IEC 1989:2002 Annex A.1; docs/rearchitecture/DESIGN-communication-facility.md §3; kb/Work PB4677). Each CD
+/// ⛔ THE COMMUNICATION SECTION (ISO/IEC 1989:2002 Annex A.1; docs/rearchitecture/DESIGN-communication-facility.md §3). Each CD
 /// becomes a <see cref="CommunicationDescription"/> whose <see cref="CommunicationDescription.Area"/> is the record A.1.2.3 prints as the entry's
 /// "IMPLICIT DESCRIPTION", built here from <see cref="CommunicationFormats"/>; every record the program writes after the CD that has a character
 /// window joins one redefinition class with it (the FD's implicit record area, <see cref="RedefinitionKind.ImplicitCommunicationRecord"/>), and an
-/// out-of-line record (a pointer-class, dynamic-length or variable-length one, which has no window to share) joins no class (kb/Work PB5604). The
+/// out-of-line record (a pointer-class, dynamic-length or variable-length one, which has no window to share) joins no class. The
 /// class's anchor is the FIRST written record WITH a character window when there is one, because "only the first redefinition may contain VALUE
 /// clauses" (A.1.2.2 SR5, SR9, SR14) and a class's seed is its anchor's; CCVS-85 CM201M writes `02 FILLER PIC 9999 VALUE 1` there. The items are
 /// static like working-storage's (ISO/IEC 1989:2002 8.6.3).
@@ -184,7 +184,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
 
     /// <summary>Each CD's records and its interface area share one area (§2002:A.1.2.2 SR9). A record with no character window, a pointer-class
     /// item or a dynamic-length or variable-length one (RecordLayout.IsOutOfLineRecord, D-FRA), is no implicit redefinition: it has no image to overlay,
-    /// as in an FD. Asked of the COMPOSED record, as the FD's linker asks it (<see cref="FileControlBinder.LinkRecordAreas"/>, kb/Work PB5761): a
+    /// as in an FD. Asked of the COMPOSED record, as the FD's linker asks it (<see cref="FileControlBinder.LinkRecordAreas"/>): a
     /// record described through a TYPE clause (<c>01 CP TYPE PTR-T.</c>) has its category only once the composition has run, so this runs in
     /// <see cref="Passes.LinkImplicitRecordAreasPass"/>.</summary>
     internal void LinkRecordAreas()
@@ -269,7 +269,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         return names;
 
         // Record the data-name a clause or a series member gives a field. A name another field already carries is refused AT
-        // THE OCCURRENCE that repeats it (kb/Work PB5090): the clause or the series member the cursor stands on.
+        // THE OCCURRENCE that repeats it: the clause or the series member the cursor stands on.
         void Record(CommunicationField field, string name)
         {
             if (CommunicationNames.CdEntryNamesElsewhere(names, field, name))
@@ -376,7 +376,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
     /// CD "shall describe a record of exactly" 87 or 33 "alphanumeric character positions" (the storage width), which the 1985 text words as "standard data format
     /// characters" (§1985:XIV.2.2.3 SR5 and SR14, sized by §1985:IV.4.3.4: <see cref="ItemLength.StandardDataFormatCharacters"/>, never the storage a COMP item
     /// occupies, so at --std 85 only); and SR5, SR9, SR14, "only the first redefinition
-    /// may contain VALUE clauses", where a condition-name entry is a VALUE clause too (kb/Work PB5290).</summary>
+    /// may contain VALUE clauses", where a condition-name entry is a VALUE clause too.</summary>
     internal void CheckRecords()
     {
         foreach (var cd in host.State.Communication.Declared)

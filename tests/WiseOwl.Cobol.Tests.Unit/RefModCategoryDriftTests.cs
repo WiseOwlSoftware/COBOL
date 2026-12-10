@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ REFERENCE MODIFICATION PRESERVES THE CATEGORY (ISO §2023:8.4.3.3.4 GR6) — fix-queue PB20.
+/// ⛔ REFERENCE MODIFICATION PRESERVES THE CATEGORY (ISO §2023:8.4.3.3.4 GR6).
 /// <para>
 /// The rule reads: "The unique data item has the same class, category, and usage as that defined for
 /// identifier-1, except that: a) the category alphanumeric-edited is considered class and category alphanumeric,
@@ -17,16 +17,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// considered class and category alphanumeric."
 /// </para>
 /// <para>
-/// It was implemented THREE TIMES and none was right — <c>IntrinsicArgumentRules.ClassOfPlace</c> returned
-/// alphanumeric unconditionally, <c>ExpressionBinder</c> said the same in prose, and <c>MoveBinder</c> carried a
-/// partial map that preserved national and boolean but still flattened a national-usage numeric item. **All three
-/// cited "ISO §8.4.2.4", a clause that does not exist** — 21 occurrences across 14 files, which is CLAUDE.md
-/// rule 1's inherited-citation failure at scale.
+/// It is implemented ONCE: a class-of-place answer that returns alphanumeric unconditionally, or a partial map that
+/// preserves national and boolean but flattens a national-usage numeric item, is wrong.
+/// "ISO §8.4.2.4" names a clause that does not exist (CLAUDE.md rule 1's inherited-citation failure); the scan below refuses it.
 /// </para>
 /// <para>
 /// These are table-driven over the rule itself rather than through a compiled program on purpose: the effect is
 /// currently LATENT (no rule that the §2023:15.3 screen consults today demands class boolean, so the corrected
-/// categories change no accepted/rejected verdict yet) and it exists to UNBLOCK PB19's INTEGER-OF-BOOLEAN row.
+/// categories change no accepted/rejected verdict yet) and it exists to UNBLOCK the INTEGER-OF-BOOLEAN row.
 /// A behavioural golden would therefore pin nothing; the rule is a pure function, so it is tested as one.
 /// </para>
 /// </summary>
@@ -36,9 +34,9 @@ public sealed class RefModCategoryDriftTests
     private static PicInfo Pic(PicCategory cat, Usage usage = Usage.Display) =>
         new(cat, usage, Length: 8, Digits: 0, Scale: 0, Signed: false);
 
-    /// <summary>GR6 BASE — the category is PRESERVED. These are the arms the three old copies did not have, and
-    /// boolean is the one that blocks PB19: a ref-modified boolean item is class BOOLEAN, which is why a naive
-    /// screen over the old always-alphanumeric answer would have rejected the standard's own Annex D example
+    /// <summary>GR6 BASE — the category is PRESERVED. These are the arms a copy that always answers alphanumeric lacks, and
+    /// boolean is the one that matters for INTEGER-OF-BOOLEAN: a ref-modified boolean item is class BOOLEAN, which is why a naive
+    /// screen over an always-alphanumeric answer would reject the standard's own Annex D example
     /// <c>FUNCTION INTEGER-OF-BOOLEAN (bit-item (1:6))</c>.</summary>
     [Theory]
     [InlineData(PicCategory.Alphanumeric)]
@@ -58,7 +56,7 @@ public sealed class RefModCategoryDriftTests
 
     /// <summary>⛔ NO REF-MOD RESULT IS EVER CATEGORY NUMERIC — GR6c rewrites numeric away in both directions.
     /// This is what makes the §2023:8.8.1.1 bar on a reference-modified ARITHMETIC operand correct as it stands, so
-    /// PB20 deliberately did NOT touch that screen's verdict (only its citation). Asserted rather than assumed,
+    /// that screen's verdict stays as it is. Asserted rather than assumed,
     /// because "the arithmetic bar is still right" is exactly the kind of claim that rots silently.</summary>
     [Theory]
     [InlineData(PicCategory.Alphanumeric)]
@@ -93,8 +91,7 @@ public sealed class RefModCategoryDriftTests
             string text = File.ReadAllText(f);
             // (?<![.0-9]) keeps §2023:8.8.4.2.4 — a real clause — from matching. The clause is absent from 2023 alone: ISO/IEC
             // 1989:2002 and the 2014 text number the inline method invocation 8.4.2.4, so a citation that names another edition
-            // (`§2002:8.4.2.4`, the kb/Work PB4887 form scripts/spec/cite.py checks in its own edition) is no offender (kb/Work PB5598,
-            // PB5603).
+            // (`§2002:8.4.2.4`, the form scripts/spec/cite.py checks in its own edition) is no offender.
             foreach (Match m in Regex.Matches(text, @"(?<![.0-9])(?<!§(?!2023)[0-9]{4}:)8\.4\.2\.4(?![0-9])"))
             {
                 // The deliberate references that NAME the bad citation in order to warn about it are exempt:
@@ -114,8 +111,7 @@ public sealed class RefModCategoryDriftTests
             + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ AN OPERAND RULE THAT NAMES CLASS NUMERIC ASKS THE OPERAND AS REFERENCED, NEVER THE BASE ITEM'S PICTURE (kb/Work PB5859,
-    /// PB5734). A reference-modified numeric item is class and category alphanumeric (§2023:8.4.3.3.4 GR6; §1985:IV.4.3.8.4.4 GR5),
+    /// <summary>⛔ AN OPERAND RULE THAT NAMES CLASS NUMERIC ASKS THE OPERAND AS REFERENCED, NEVER THE BASE ITEM'S PICTURE . A reference-modified numeric item is class and category alphanumeric (§2023:8.4.3.3.4 GR6; §1985:IV.4.3.8.4.4 GR5),
     /// so <c>place.Item.Pic is { Category: PicCategory.Numeric }</c> over a PLACE is the base item's answer and sees through the slice:
     /// STRING / UNSTRING and then INSPECT TALLYING took <c>N (1:2)</c> as a numeric counter and the generated C# did
     /// not compile. The verbs and the statement validation ask <c>ItemCategory.IsElementaryNumericReference</c> /

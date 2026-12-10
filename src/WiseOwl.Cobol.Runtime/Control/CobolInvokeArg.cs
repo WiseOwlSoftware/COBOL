@@ -110,8 +110,7 @@ public static class UniversalGroupCarrier
 
     /// <summary>The argument box after the FIXED-length group formal's image <paramref name="image"/> is stored back
     /// over it: the formal's positions replace the argument's leading ones and the rest survives. <paramref name="received"/>
-    /// is the receiving references the method made through the formal (<see cref="VarGroupConversion.Overlay"/>; kb/Work
-    /// PB2690).</summary>
+    /// is the receiving references the method made through the formal (<see cref="VarGroupConversion.Overlay"/>).</summary>
     [GeneratedCodeCallable]
     public static object WriteBackFixed(object? box, ActivationDescription argument, ActivationDescription formal,
         string image, ReceivingReferences? received)

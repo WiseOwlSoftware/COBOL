@@ -95,7 +95,7 @@ public sealed class EvaluateOperandCombinationsDriftTests
 
     /// <summary>Table 15's two axes NAME THE SAME OPERAND KINDS, and the compiler's row→column mapping says so
     /// — derived from the spec's own labels rather than asserted from the enum spellings.
-    /// <para>⛔ This is the structural half of kb/Work PB400. The binder classifies a selection subject and a
+    /// <para>⛔ This is the structural half of the operand-combination rule. The binder classifies a selection subject and a
     /// selection object with ONE function and maps the result across the axes through
     /// <c>AsSubjectOperand</c>; two independently written classifiers is what let the object side recognise a
     /// switch-status condition-name while the subject side did not. If a future edition adds a row that is also
@@ -142,7 +142,7 @@ public sealed class EvaluateOperandCombinationsDriftTests
     [Fact]
     public void TheConsequencesThatMatter_AreWhatTheTableSays()
     {
-        // A TRUE/FALSE subject admits ONLY a condition, TRUE/FALSE, or ANY — this is the PB45/PB47 row.
+        // A TRUE/FALSE subject admits ONLY a condition, TRUE/FALSE, or ANY — this is that row.
         Assert.True(EvaluateOperandCombinations.IsPermitted(EvaluateSubjectOperand.TrueOrFalse, EvaluateObjectOperand.Condition, 2023));
         Assert.True(EvaluateOperandCombinations.IsPermitted(EvaluateSubjectOperand.TrueOrFalse, EvaluateObjectOperand.TrueOrFalse, 2023));
         Assert.True(EvaluateOperandCombinations.IsPermitted(EvaluateSubjectOperand.TrueOrFalse, EvaluateObjectOperand.Any, 2023));

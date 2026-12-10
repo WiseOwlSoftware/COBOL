@@ -76,7 +76,7 @@ public sealed class DiagnosticRecordsTests
 
     /// <summary>The listing prints each diagnostic's severity in the word the compiler's own diagnostic line prints it in (DESIGN-listing.md
     /// section 6.3: the inline row and the summary repeat the record the compiler printed), so a word changed in one place and not the
-    /// other is red here (listing step 3 review lead R1-2). The words are the ones the compiler's diagnostic line is documented with.</summary>
+    /// other is red here. The words are the ones the compiler's diagnostic line is documented with.</summary>
     [Fact]
     public void TheSeverityWords_AreTheCompilersWords()
     {

@@ -6,8 +6,7 @@ using Antlr4.Runtime.Tree;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// THE OBSERVER OF EVERY READING OF COBOL TEXT, the test seam of the token-stream and parse-tree differential (kb/Work
-/// PB2350; docs/rearchitecture/DESIGN-architecture-review.md §4.2, §4 item 3). A grammar or lexer wave is proven neutral by
+/// THE OBSERVER OF EVERY READING OF COBOL TEXT, the test seam of the token-stream and parse-tree differential (docs/rearchitecture/DESIGN-architecture-review.md §4.2, §4 item 3). A grammar or lexer wave is proven neutral by
 /// showing that every lexer and parser input the suites use still lexes to the same tokens and parses to the same tree
 /// shape, so for one compile the observer hears the token stream each reading PREPARED (<see cref="CobolTokenStream.Prepare"/>:
 /// the last lex of the reading and the rewriters after it), the errors that lexer reported, and every tree each parser

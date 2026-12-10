@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ THE PAGED STORE'S BYTES ARE THE LAYOUT OF docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4, AND EVERY PAGE
-/// IS VERIFIED BY ITS CHECKSUM, ITS SELF AND ITS STAMP (2.2.1.6 R3; kb/Work PB3331). The expected bytes below are read
+/// IS VERIFIED BY ITS CHECKSUM, ITS SELF AND ITS STAMP (2.2.1.6 R3). The expected bytes below are read
 /// off the design's PAGE and META tables, offset by offset, never off the encoder: an empty relative store and an empty
 /// two-key indexed store (the three meta pages), the checksum detecting one flipped bit anywhere in every page kind,
 /// <c>self</c> catching a page read from the wrong offset and the stamp catching an older version of a page.
@@ -232,7 +232,7 @@ public sealed class PageLayoutGoldenTests
         Assert.True(page.AsSpan(157, PagePointer.Bytes).IndexOfAnyExcept((byte)0) < 0);       // holdings root
     }
 
-    /// <summary>The PRODUCTION medium's length is the file's length in BYTES (finding R2-1): over a 5 000-byte file — a
+    /// <summary>The PRODUCTION medium's length is the file's length in BYTES: over a 5 000-byte file — a
     /// format-5 whole store, not a whole number of pages — <see cref="HandlePageMedium.Length"/> is 5 000, a read of the
     /// partly held page serves its bytes then zeros, and <see cref="HandlePageMedium.SetLength"/> after a write past the
     /// end gives the file back exactly its 5 000 bytes — what a refused creation's undo relies on (§2023:14.9.27.4 GR25,

@@ -13,7 +13,7 @@ public sealed class ThreadPoolStarvationCollection
 }
 
 /// <summary>
-/// kb/Work PB6706: a child's redirected output is read on a thread of its own (<see cref="StreamPump"/>), so a starved thread
+/// A child's redirected output is read on a thread of its own (<see cref="StreamPump"/>), so a starved thread
 /// pool (a test host's normal state: parallel tests blocking their pool threads, many on one shared observation) can never
 /// leave the child blocked in a full pipe. Both tests read the whole tracked tree, so they live in RepoDrift.
 /// </summary>
@@ -40,7 +40,7 @@ public sealed class StreamPumpDriftTests
 
         // Every blocker touches both events, so both outlive the last blocker: the finally releases them and then waits until
         // each has run. A blocker the pool starts after the method returned would otherwise wait on a disposed event and throw
-        // on a pool thread, which ends the test host (train 20261203T021901Z: ObjectDisposedException at release.Wait()).
+        // on a pool thread, which ends the test host (ObjectDisposedException at release.Wait()).
         // The drain also returns the pool to the next test unstarved.
         using var release = new ManualResetEventSlim(false);
         using var drained = new CountdownEvent(Blockers);

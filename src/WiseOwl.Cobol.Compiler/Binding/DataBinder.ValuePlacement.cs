@@ -6,8 +6,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ THE §2023:13.18.63.3 VALUE-CLAUSE PLACEMENT SCREEN — the rules that ask not what a VALUE clause's literal
-/// is, but WHERE in the record the clause may be written, for every format that has such a rule, in one place
-/// (kb/Work PB550 + PB551).
+/// is, but WHERE in the record the clause may be written, for every format that has such a rule, in one place.
 ///
 /// <para><b>The rules.</b> §2023:13.18.63.3 SR12 (format 1): "The VALUE clause shall not be specified in a data
 /// description entry that contains a REDEFINES clause or in an entry that is subordinate to an entry containing a

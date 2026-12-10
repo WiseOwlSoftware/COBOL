@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6821 — <b>the emitted size of a COBOL-85 arithmetic statement is what its dispositions need and no more.</b>
+/// <b>The emitted size of a COBOL-85 arithmetic statement is what its dispositions need and no more.</b>
 /// A statement without a SIZE ERROR phrase "continues" past a size error (§1985:VI.6.4.2 p3; the emitter's
 /// <c>catchesEveryCondition</c>), so nothing reads its outcome: it is each receiver's own try and two catches. The statement's flag
 /// (<c>bool __sizeErrN</c>) exists only where a store consults it (a REMAINDER store, a SIZE ERROR phrase), and its outer try only

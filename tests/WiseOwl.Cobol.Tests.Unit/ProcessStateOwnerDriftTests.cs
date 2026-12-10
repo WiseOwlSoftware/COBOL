@@ -7,14 +7,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PROCESS'S OWN STATE (ITS EXIT CODE AND ITS CONSOLE) IS WRITTEN ONLY BY AN ENTRY THAT IS THE PROCESS (kb/Work
-/// PB3163, PB3193; docs/CONFORMANCE.md DOC-A.1-167, DOC-A.1-59): the <c>cobol</c> CLI's <c>Main</c> and
+/// ⛔ THE PROCESS'S OWN STATE (ITS EXIT CODE AND ITS CONSOLE) IS WRITTEN ONLY BY AN ENTRY THAT IS THE PROCESS (docs/CONFORMANCE.md
+/// DOC-A.1-167, DOC-A.1-59): the <c>cobol</c> CLI's <c>Main</c> and
 /// <c>ProgramTable.RunModule</c>, the generated <c>Main</c>'s one statement. A host that embeds a run unit
 /// (through a program's generated host entry, <c>Cobol.&lt;assembly&gt;.&lt;NAME&gt;.Call</c>, or <c>RunUnit.Run</c>; a CALL into a module) owns its process, and no statement the run
 /// unit executes may change what the host set.
-/// <para>Both defects had the same shape and neither was visible to a corpus golden, because every golden's activator
-/// is the operating system, where the run unit and the process are one: the <c>RunUnit.ExitStatus</c> setter wrote
-/// <c>Environment.ExitCode</c>, and every <c>RunMain</c> called <c>StandardStreams.EnsureUtf8</c>, which set
+/// <para>The two writes have the same shape and neither is visible to a corpus golden, because every golden's activator
+/// is the operating system, where the run unit and the process are one: a <c>RunUnit.ExitStatus</c> setter that wrote
+/// <c>Environment.ExitCode</c>, or a <c>RunMain</c> that called <c>StandardStreams.EnsureUtf8</c>, would set
 /// the host's console to UTF-8 or replaced its writers. The behavioural witnesses are
 /// <c>RunUnitHostExitCodeTests</c> and <c>RunUnitHostConsoleTests</c> (Conformance), each a real host in its own
 /// process. This sweep is what keeps the NEXT host entry from reaching either write: each process-owned write is
@@ -77,7 +77,7 @@ public sealed class ProcessStateOwnerDriftTests
             "A process-owned write outside the entry that IS the process (kb/Work PB3163, PB3193): a host that embeds the "
             + "run unit would find its exit code or its console changed. Move the write to ProgramTable.RunModule (or the "
             + "CLI's Main), or into StandardStreams for the console. Offending sites:\n  " + string.Join("\n  ", offenders));
-        // A row whose owner no longer makes its write is a stale row: the table must describe the tree.
+        // A row whose owner does not make its write is a stale row: the table must describe the tree.
         var stale = Owners.Select((o, k) => (o, k)).Where(r => r.o.File.Length > 0 && !seen.Contains(r.k))
             .Select(r => $"{r.o.File} {string.Join("/", r.o.Members)}: {r.o.What}").ToList();
         Assert.True(stale.Count == 0, "Owner rows that no longer match a write in the tree:\n  " + string.Join("\n  ", stale));

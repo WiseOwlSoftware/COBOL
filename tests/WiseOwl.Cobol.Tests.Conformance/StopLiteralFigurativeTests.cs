@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// and literal-1 is communicated to the operator", and a figurative constant represents a value, not its spelling
 /// (§1985:IV.4.2.2.2.3: ZERO "Represents the numeric value '0', or one or more of the character '0' from the computer's
 /// character set", SPACE "Represents one or more of the character space from the computer's character set"). STOP ZERO
-/// used to communicate the word ZERO. The operator channel
+/// does not communicate the word ZERO. The operator channel
 /// is standard error (<c>StatementEmitter.Visit(BoundStopLiteral)</c>), which the conformance-suite <c>.out</c>
 /// files do not read, so the witness is here. The run continues after each STOP literal (the statement suspends,
 /// GR4), which the trailing DISPLAY proves.

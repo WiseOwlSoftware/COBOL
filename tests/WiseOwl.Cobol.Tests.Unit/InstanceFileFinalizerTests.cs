@@ -9,16 +9,16 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1532 — AN UNREACHABLE OBJECT'S INSTANCE FILES ARE CLOSED IN THE RUN UNIT THAT CREATED IT.
+/// AN UNREACHABLE OBJECT'S INSTANCE FILES ARE CLOSED IN THE RUN UNIT THAT CREATED IT.
 /// <para>ISO §2023:9.3.14.3 (cite.py --check OK): "An instance object is destroyed either when it is determined that the
 /// object cannot take part in the continued execution of the run unit, or when the run unit terminates, whichever
 /// occurs first", and §2023:9.1.4's implicit-CLOSE list (cite.py --check OK): "For file connectors in an object when the
 /// object is deleted." docs/CONFORMANCE.md DOC-A.1-113 determines the timing: the .NET garbage collector decides
 /// unreachability, and the finalizer closes the object's files "in the run unit that created the object".</para>
 /// <para>The finalizer runs on the GC finalizer thread, where the ambient <see cref="RunUnit.Current"/> (an
-/// AsyncLocal) is empty. It used to resolve the registry there, so the close was queued on a fresh ORPHAN run unit
-/// that nothing drains, the file stayed open, and the next OPEN OUTPUT of the same physical file in the creating run
-/// unit reported 61 (file sharing conflict). Expected, derived: once the object is unreachable and finalized, the
+/// AsyncLocal) is empty. Resolving the registry there would queue the close on a fresh ORPHAN run unit
+/// that nothing drains: the file would stay open, and the next OPEN OUTPUT of the same physical file in the creating run
+/// unit would report 61 (file sharing conflict). Expected, derived: once the object is unreachable and finalized, the
 /// creating run unit's next OPEN drains the close, so a second connector's OPEN OUTPUT of the same file is 00.</para>
 /// </summary>
 public sealed class InstanceFileFinalizerTests

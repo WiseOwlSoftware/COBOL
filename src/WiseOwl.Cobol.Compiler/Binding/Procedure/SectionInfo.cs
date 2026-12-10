@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// <para>A section with ZERO paragraphs is legal (ISO §2023:14.4.2 — "a section header followed by zero, one, or more
 /// successive paragraphs"), and its range is <see cref="PcRange.IsEmpty"/>: there is no first statement to
 /// transfer to. That is a CARRIED bit, never <c>EndPc &lt; StartPc</c> arithmetic — a legal inverted THRU range
-/// produces the same numbers (kb/Work PB440; see <see cref="PcRange"/>).</para></summary>
+/// produces the same numbers (see <see cref="PcRange"/>).</para></summary>
 /// <param name="isDeclarative">True for a section of the DECLARATIVES portion (ISO §2023:14.3). It is a property of
 /// the section, not of its pc numbers: the declarative sections share the ONE pc space with the ordinary
 /// procedure division (they are entered by the USE dispatch or an explicit PERFORM — ISO §2023:14.9.49.3 SR4), so "is this pc

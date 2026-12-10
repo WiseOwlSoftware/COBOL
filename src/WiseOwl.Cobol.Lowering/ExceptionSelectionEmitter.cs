@@ -15,8 +15,8 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// key <c>__f</c> (null for a condition with no file). Two selectors use it: the USE Format-3 selector <c>__EcDispatch</c>
 /// (<see cref="EcEmitter.EmitDispatchSelector"/>) and the Format-3 PERFORM's WHEN matcher (<c>ControlFlowEmitter</c>), because
 /// §2023:14.9.28.4 GR17 makes the WHEN match the USE rule: "The rules for determining a match are specified in General rules 3a
-/// to 3g of the USE statement". Each used to write the tier tests itself, the second "mirroring" the first by a comment, and
-/// the two already disagreed on a name the catalog does not resolve. The TIER is the bound operand's
+/// to 3g of the USE statement". Neither writes the tier tests itself: a second copy "mirroring" the first by a comment would
+/// disagree on a name the catalog does not resolve. The TIER is the bound operand's
 /// (<see cref="BoundExceptionSelector.Tier"/>, decided at bind from the catalog level); this type renders it. The Format-1
 /// file-name and open-mode tiers of a USE declarative are the I-O hook's switch (<see cref="UseTierEmitter"/>), which runs
 /// only for an I-O condition and so needs no exception-name test; its open-mode switch selects on
@@ -36,7 +36,7 @@ internal static class ExceptionSelectionEmitter
         () => $"{RuntimeApi.Access.ExceptionCatalogUnderLevel2}(__ec, {CsLiteral(s.Ec!)})",
         () => "true");
 
-    /// <summary>The node form of <see cref="Test(BoundExceptionSelector)"/> (kb/Work PB6908, <c>__EcDispatch</c>), over the hook's <paramref name="ec"/> and <paramref name="file"/>
+    /// <summary>The node form of <see cref="Test(BoundExceptionSelector)"/> (<c>__EcDispatch</c>), over the hook's <paramref name="ec"/> and <paramref name="file"/>
     /// operands; <paramref name="self"/> is the unit type an object file's key is read through.</summary>
     public static EmitExpr Test(EmitBuilder b, BoundExceptionSelector s, Func<EmitExpr> ec, Func<EmitExpr> file, ModuleType? self)
     {
@@ -50,7 +50,7 @@ internal static class ExceptionSelectionEmitter
             () => b.Constant(new PrimitiveType(Primitive.Boolean), true));
     }
 
-    /// <summary>The ONE tier rule both forms render (kb/Work PB6908): which of the GR3 tests a tier conjoins, in which order. A switch over the
+    /// <summary>The ONE tier rule both forms render: which of the GR3 tests a tier conjoins, in which order. A switch over the
     /// <see cref="ExceptionSelectionTier"/> enum, a partial function on purpose: GR3 b)'s <see cref="ExceptionSelectionTier.OpenMode"/> has no
     /// exception-name test (it is <see cref="OpenModeTest"/>, an I-O hook switch), and an enum's unnamed values no switch can exclude.</summary>
     private static T Select<T>(BoundExceptionSelector s, Func<T, T, T> and, Func<T> isIoName, Func<T> ofFile, Func<T> isName, Func<T> underLevel2, Func<T> always) => s.Tier switch
@@ -70,10 +70,9 @@ internal static class ExceptionSelectionEmitter
     /// (<c>OpenModeMachine.UseModeView</c>). A file is in a mode's scope when it is "open in the input mode or in the process of
     /// being opened in the input mode" (§2023:14.9.49.4 GR6, b) to e) alike), so an OPEN refused '41' on a file open in
     /// another mode meets two modes; where both are declared the text names no order and the open mode's runs, as GnuCOBOL's
-    /// does (kb/Work PB5878, docs/conformance/3/D-USE-OPEN-MODE-BOTH.md). Both selectors of the tier use this one expression,
+    /// does (docs/conformance/3/D-USE-OPEN-MODE-BOTH.md). Both selectors of the tier use this one expression,
     /// the USE Format-1 switch (<see cref="UseTierEmitter"/>) and a Format-3 PERFORM's WHEN EXCEPTION INPUT | OUTPUT | I-O |
-    /// EXTEND arms (<see cref="OpenModeTest"/>), because §2023:14.9.28.4 GR17 makes the WHEN match the USE rule (kb/Work
-    /// PB2723 review R1-1: the WHEN arms once tested the attempted OR the opened mode and so ran the first-written phrase).</summary>
+    /// EXTEND arms (<see cref="OpenModeTest"/>), because §2023:14.9.28.4 GR17 makes the WHEN match the USE rule (a WHEN arm that tested the attempted OR the opened mode would run the first-written phrase).</summary>
     public static string OpenModeSelected(int declaredModes) => RuntimeApi.FileUseModeOf("__f", declaredModes);
 
     /// <summary>The bit mask of <c>FileOpenMode</c> ordinals <see cref="OpenModeSelected"/> takes.</summary>

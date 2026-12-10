@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ THE BODY BUILDER TYPES THE EVALUATION STACK (kb/Work PB6939, plan r2 P3; the back end's CIL0002, <see cref="IlStackTypeException"/>). Each body below breaks one rule
+/// ⛔ THE BODY BUILDER TYPES THE EVALUATION STACK (plan r2 P3; the back end's CIL0002, <see cref="IlStackTypeException"/>). Each body below breaks one rule
 /// of ECMA-335 III.1.5 or III.1.8.1.2.3 that the runtime's JIT would refuse (<c>InvalidProgramException</c>) or ILVerify would report, and the builder reports it when the
 /// body is built, naming the instruction. Each well-typed twin builds: the rule is the operand types, not the instruction.
 /// </summary>
