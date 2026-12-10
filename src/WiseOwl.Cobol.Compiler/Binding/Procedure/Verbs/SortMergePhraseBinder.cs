@@ -537,7 +537,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     internal SortVaryingInfo? SortVaryingOf(FileModel file)
     {
         if (!file.RecordSizeVaries) return null;   // an explicit variable-length RECORD clause, or D-FRA's implied Format 2 (kb/Work PB981)
-        Place? dep = file.VaryingDependingItem is { } d ? ctx.Refs.Places.ResolveItem(d) : null;
+        Place? dep = file.VaryingDependingItem is { } d
+            ? ctx.Refs.Places.ResolveOccurrence(d, file.Varying?.DependingSubscripts ?? []) : null;
         return new SortVaryingInfo(dep, file.VaryMin, file.VaryMax);
     }
 
