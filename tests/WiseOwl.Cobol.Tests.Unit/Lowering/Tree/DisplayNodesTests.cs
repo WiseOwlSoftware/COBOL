@@ -160,4 +160,44 @@ public sealed class DisplayNodesTests
         Assert.Contains("global::System.Console.WriteLine(\"LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(global::WiseOwl.Cobol.Runtime.IO.CobolFile.LinageCounter(\"DCOUNT::PRTF\")), 2));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
+
+    private const string ReportCounterSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. DRCOUNT.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT RFIL ASSIGN TO "DRCOUNT.TXT"
+                       ORGANIZATION IS LINE SEQUENTIAL.
+               DATA DIVISION.
+               FILE SECTION.
+               FD RFIL REPORT IS RPT.
+               REPORT SECTION.
+               RD RPT PAGE LIMIT 20 LINES.
+               01 DL TYPE DETAIL LINE PLUS 1.
+                  05 COLUMN 1 PIC X(5) VALUE "LINE".
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   OPEN OUTPUT RFIL.
+                   INITIATE RPT.
+                   GENERATE DL.
+                   DISPLAY "PC=" PAGE-COUNTER " LC=" LINE-COUNTER OF RPT.
+                   TERMINATE RPT.
+                   CLOSE RFIL.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ PAGE-COUNTER and LINE-COUNTER "reference temporary unsigned integer data items" maintained for each report (§2023:8.4.3.15.4 GR1), read from the report's engine
+    /// field: DISPLAY shows each as an unsigned integer item of its implicit description's ten digits, its <c>long</c> widened to the <c>Int128</c> parameter (B2), in a Display
+    /// statement node with no hole (kb/Work PB6895).</summary>
+    [Fact]
+    public void TheReportCounters_AreShownAsUnsignedIntegerItems_InADisplayNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ReportCounterSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var display = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display);
+        Assert.True(display.Holes.IsDefaultOrEmpty);
+        Assert.Contains("global::System.Console.WriteLine(\"PC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.PageCounter), 10) + \" LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.LineCounter), 10));",
+            CSharpPrinter.Print(module), StringComparison.Ordinal);
+    }
 }
