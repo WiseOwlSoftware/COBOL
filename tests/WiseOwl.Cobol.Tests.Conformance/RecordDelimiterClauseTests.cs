@@ -158,15 +158,20 @@ public sealed class RecordDelimiterClauseTests
             body: "           OPEN INPUT F1\n           READ F1 AT END CONTINUE END-READ\n           CLOSE F1\n"), 85);
     }
 
-    /// <summary>A line sequential file has no backward walk (§2023:14.9.30.3 SR7 denies it the PREVIOUS phrase), so OPEN
-    /// REVERSED, which COBOL-85 admits for a record sequential file, is refused on a file made line sequential at --std 85
-    /// (COBOL2210), and still compiles on its BINARY-SEQUENTIAL twin.</summary>
+    /// <summary>A file made line sequential by its RECORD DELIMITER is a sequential file (§1985:VII.2.8.4 GR1 and GR3), so OPEN
+    /// REVERSED (§1985:VII.4.3.3 SR1) compiles on it at --std 85 as on its BINARY-SEQUENTIAL twin, with only the
+    /// obsolete-element warning COBOL0903; at run time REVERSED is ignored (§1985:VII.4.3.4 GR10, the determination
+    /// docs/conformance/3/D-REVERSED-LINE-DELIMITED-85.md).</summary>
     [Fact]
-    public void LineSequentialByDelimiter_At85_RefusesReversed()
+    public void LineSequentialByDelimiter_At85_AdmitsReversed()
     {
         const string body = "           OPEN INPUT F1 REVERSED\n           CLOSE F1\n";
-        AssertRefused(Program("               RECORD DELIMITER IS LINE-SEQUENTIAL", "", body: body), 85, "COBOL2210");
-        AssertCompiles(Program("               RECORD DELIMITER IS BINARY-SEQUENTIAL", Varying, body: body), 85);
+        foreach (string select in new[] { "               RECORD DELIMITER IS LINE-SEQUENTIAL", "               RECORD DELIMITER IS BINARY-SEQUENTIAL" })
+        {
+            var (ok, errors, warnings) = EditionHarness.CompileFull(Program(select, select.EndsWith("LINE-SEQUENTIAL", StringComparison.Ordinal) ? "" : Varying, body: body), 85);
+            Assert.True(ok, $"--std 85 {select.Trim()}: {string.Join("\n", errors)}");
+            Assert.Single(warnings, w => w.Contains("COBOL0903", StringComparison.Ordinal));
+        }
     }
 
     /// <summary>Neither name is a reserved word (§1985:IV.4.2.2.1, §2023:8.3.2.1 SR4: a system-name and a user-defined
