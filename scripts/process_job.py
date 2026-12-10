@@ -772,22 +772,19 @@ def _self_test() -> int:
         # process's creation. One sweep of an Unthrottler watching that job alone must reach the child; the members
         # alone (`_job_pids`) would miss it.
         with tempfile.TemporaryDirectory(prefix="process-job-walk-") as d:
-            kidfile, script = os.path.join(d, "kid"), os.path.join(d, "parent.py")
+            script = os.path.join(d, "parent.py")
             with open(script, "w", encoding="utf-8", newline="\n") as f:
-                f.write("import os, subprocess, time\n"
+                f.write("import subprocess, time\n"
                         f"c = subprocess.Popen({sleeper!r}, stdin=subprocess.DEVNULL)\n"
-                        f"open({kidfile + '.tmp'!r}, 'w', encoding='utf-8').write(str(c.pid))\n"
-                        f"os.replace({kidfile + '.tmp'!r}, {kidfile!r})\n"
+                        "print(c.pid, flush=True)\n"
                         "time.sleep(600)\n")
-            parent = subprocess.Popen([sys.executable, script], stdin=subprocess.DEVNULL)
+            # the child's pid comes back on the parent's stdout: a line, or end of file if the parent died first
+            parent = subprocess.Popen([sys.executable, script], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                      text=True)
             late, kid = _k32.CreateJobObjectW(None, None), None
             try:
                 _check(late)
-                bound = time.monotonic() + 30   # a hang bound, never a judgement on speed
-                while not os.path.exists(kidfile) and parent.poll() is None and time.monotonic() < bound:
-                    time.sleep(0.05)
-                with open(kidfile, encoding="utf-8") as f:
-                    kid = int(f.read())
+                kid = int(parent.stdout.readline())
                 handle = _k32.OpenProcess(_PROCESS_TERMINATE | _PROCESS_SET_QUOTA, False, parent.pid)
                 _check(handle)
                 try:
