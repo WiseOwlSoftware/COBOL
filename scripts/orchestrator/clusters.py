@@ -30,7 +30,7 @@ import coord  # noqa: E402
 import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocked_by:)
 from work import parse_frontmatter  # noqa: E402  (the ONE frontmatter reader, with its C# parity twin)
 from reports import FINISH_STATUSES, Report  # noqa: E402
-from inflight import LANDED_CLASSES, Claim, InFlight, changed_files, collision, collision_set, waits  # noqa: E402
+from inflight import LANDED_CLASSES, Claim, InFlight, changed_files, collision_set, hold, waits  # noqa: E402
 
 REPO = coord.REPO
 FIX_CLUSTERS = REPO / "tools" / "claude-skills" / "skills" / "agent-fleet" / "references" / "fix_clusters.py"
@@ -277,90 +277,51 @@ def _merged(parts: list[Mapping[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _split_by_member(union: list[dict[str, Any]], notes_limit: int) -> list[list[dict[str, Any]]]:
-    """Split an oversize file-union BY MEMBER (pack_by_cost step 1): its clusters are joined into MEMBER UNITS (clusters
-    whose claims meet by inflight.collision, transitively: same member, or a whole-file claim, stay together), and the units
-    fill groups first-fit, the largest first, so a group is as full as the cap allows. A unit over the cap is a group of its
-    own (a cluster is never split). Groups of one split share the file but, where the members are known, never a member.
-    The clusters are all FREE: running work holds none of their notes (without_held), so no bin can park one."""
-    n = len(union)
-    parent = list(range(n))
-
-    def find(i: int) -> int:
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    for i in range(n):
-        for j in range(i + 1, n):
-            if collision(cluster_claim(union[i]), cluster_claim(union[j])):
-                parent[find(i)] = find(j)
-    units: dict[int, list[dict[str, Any]]] = {}
-    for i, c in enumerate(union):
-        units.setdefault(find(i), []).append(c)
-    bins: list[list[dict[str, Any]]] = []
-    for unit in sorted(units.values(), key=lambda u: -sum(len(c["notes"]) for c in u)):
-        size = sum(len(c["notes"]) for c in unit)
-        home = next((b for b in bins if sum(len(c["notes"]) for c in b) + size <= notes_limit), None)
-        if home is None:
-            bins.append(list(unit))
-        else:
-            home.extend(unit)
-    return bins
+def member_units(clusters: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """THE ONE HARD RULE OF GROUPING (the owner's rule, kb/Work PB6517: only a shared MEMBER makes two pieces of work
+    one): the clusters, in order, joined into MEMBER UNITS, transitively: a cluster whose claim meets a unit's
+    (inflight.hold, a member of one matching a member of the other) joins it, and one that meets several fuses them, at
+    the place of the first. A shared FILE, or a file either claim names whole (an unknown claim), joins nothing."""
+    units: list[list[dict[str, Any]]] = []
+    for c in clusters:
+        claim = cluster_claim(c)
+        met = [k for k, u in enumerate(units) if any(hold(claim, cluster_claim(x)) for x in u)]
+        if not met:
+            units.append([c])
+            continue
+        units[met[0]] = [x for k in met for x in units[k]] + [c]
+        units = [u for k, u in enumerate(units) if k not in met[1:]]
+    return units
 
 
 def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: int) -> list[dict[str, Any]]:
     """THE FIX LANE'S GROUPING BY COST (kb/Work PB6357 item 2, owner correction 2026-11-28: "whatever best gets the work
-    done at lowest cost"; kb/Work/PB6357/2026-11-28-grouping-by-cost.md). The clusters are the planner's units after
-    declare_fix_lane (each carries its DECLARED claim, `files` and `members`). Two steps, in the order given:
-      1. THE HARD INVARIANT. Clusters whose claims share a FILE are one group, whatever members they edit (transitively:
-         A shares with B and B with C is one group). A union of more than `notes_limit` notes is split BY MEMBER, never
-         by file: its clusters fill groups in order, each into the group holding a cluster whose members meet its own
-         (inflight.collision, so same-member work stays together), else the first group with room; groups of one split
-         share a file but never a member, which the planner then holds as its overflow (plan_wave, kb/Work PB4452).
-      2. THE PACKING. Groups of one AREA (the `area:` their notes share; never an empty one) merge, in order, while the
-         union stays within `notes_limit` notes and `files_limit` files: fewer, larger groups while they stay reviewable,
-         because the fixed cost per group (orientation, spec, build, report) dominates the fix.
-    It takes only FREE clusters (without_held cut the notes running work holds before any grouping), so no group it
-    returns holds a note: a union of free claims holds nothing a free claim does not.
+    done at lowest cost"; kb/Work/PB6357/2026-11-28-grouping-by-cost.md, PB6985). The clusters are the planner's units
+    after declare_fix_lane (each carries its DECLARED claim, `files` and `members`) and without_held (running work
+    holds none of their notes). Two steps:
+      1. THE RULE: the member units (member_units): clusters that share a member are one unit, never split, so no two
+         groups of the wave edit one member (check_practices.py O2) and no group overflows into another.
+      2. THE PACKING, a PREFERENCE: each unit, in order, joins the first packed group it fits (the union within
+         `notes_limit` notes and `files_limit` files) that shares a FILE with it (one step per file, kb/Work PB4396),
+         else the first it fits whose AREA it shares (the `area:` most of their notes name; never an empty one), else
+         opens a group: fewer, larger groups while they stay reviewable, because the fixed cost per group
+         (orientation, spec, build, report) dominates the fix. A unit over `notes_limit` is a group of its own.
+    No group it returns holds a note, as a union of free claims holds nothing a free claim does not.
     `notes_limit` is never above what one implementer holds (notes_cap: the turn prediction is the diff estimate), and is
-    the measured cap (measured_params.pack_cap). A cluster is never split (its notes ride on one file already)."""
-    n = len(clusters)
-    parent = list(range(n))
-
-    def find(i: int) -> int:
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    owner: dict[str, int] = {}
-    for i, c in enumerate(clusters):
-        for f in cluster_claim(c).files:
-            parent[find(i)] = find(owner.setdefault(f, i))
-    unions: dict[int, list[int]] = {}
-    for i in range(n):
-        unions.setdefault(find(i), []).append(i)
-    groups: list[list[dict[str, Any]]] = []
-    for idx in unions.values():
-        union = [clusters[i] for i in idx]
-        if sum(len(c["notes"]) for c in union) <= notes_limit:
-            groups.append(union)
-            continue
-        groups += _split_by_member(union, notes_limit)
-
+    the measured cap (measured_params.pack_cap)."""
     packed: list[list[dict[str, Any]]] = []
-    for g in groups:
-        area = group_area(_merged(g))
-        host = next((h for h in packed if area
-                     and group_area(_merged(h)) == area
-                     and sum(len(c["notes"]) for h_ in (h, g) for c in h_) <= notes_limit
-                     and len(set().union(*(cluster_claim(c).files for h_ in (h, g) for c in h_))) <= files_limit), None)
+    for unit in member_units(clusters):
+        files = set().union(*(cluster_claim(c).files for c in unit))
+        area, size = group_area({"notes": [n for c in unit for n in c["notes"]]}), sum(len(c["notes"]) for c in unit)
+        roomy = [g for g in packed if sum(len(c["notes"]) for c in g) + size <= notes_limit
+                 and len(files.union(*(cluster_claim(c).files for c in g))) <= files_limit]
+        host = (next((g for g in roomy if any(files & cluster_claim(c).files for c in g)), None)
+                or next((g for g in roomy if area and group_area({"notes": [n for c in g for n in c["notes"]]}) == area),
+                        None))
         if host is None:
-            packed.append(list(g))
+            packed.append(list(unit))
         else:
-            host.extend(g)
+            host.extend(unit)
     return [_merged(g) if len(g) > 1 else g[0] for g in packed]
 
 
