@@ -16,3 +16,8 @@ measure at both census commits found every new pair already listed with its remo
 PB6902's ObjectComputerEmit → AlphabetDef), so only the census counts lagged; this change sets them to the measure and
 files kb/Work PB6991 for the hole: nothing re-measures a row's `uses` when a landing admits a pair into it.
 
+
+The review lane's tick returned silently when all its agent slots were busy, so a branch WAITING FOR REVIEW looked
+stalled to anyone reading a lanes log (account 1 read c5e-10 that way: 3 of 3 slots held by account 2's reviews and
+finishers). The tick now says so and names the branches that wait (`review_lane.py --self-test`: GREEN, the cap arm
+asserts the message).
