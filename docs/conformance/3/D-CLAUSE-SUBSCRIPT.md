@@ -7,7 +7,7 @@
   only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted
   (§2002:8.4.1.2.2 SR5, §2023:8.4.2.3.3 SR5), so where a clause's rule refuses no subscript, `RELATIVE KEY IS RK(2)` (2002) or
   `ASSIGN USING F-NAME(2)` (2002, 2014, 2023) is the way a table element is named, and §2023:8.4.2.3.3 SR2/SR3/SR5 and
-  §2023:8.4.2.3.4 GR2 (their 2002 and 2014 counterparts §8.4.1.2.2 and §8.4.1.2.3) judge the subscripts (COBOL2096, COBOL2097,
+  §2023:8.4.2.3.4 GR2 (their 2002 and 2014 counterparts §2002:8.4.1.2.2, §2014:8.4.1.2.2 and §2002:8.4.1.2.3, §2014:8.4.1.2.3) judge the subscripts (COBOL2096, COBOL2097,
   COBOL2270, COBOL7355).
   **Edition scope, clause by clause** (the determination with its citations: `kb/Work/PB6984/2026-12-10-determination.md`):
   - COBOL-2002: FILE STATUS (§2002:12.3.4.7.2 SR1), RECORD KEY (§2002:12.3.4.12.2 SR1), ALTERNATE RECORD KEY (§2002:12.3.4.5.2

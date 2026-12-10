@@ -1307,7 +1307,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// PB6993), asked once the operand has resolved to <paramref name="item"/>, in the rules of the edition in force:
     /// §2023:8.4.2.3.3 SR2 (a subscript only on a table element), SR3 (one subscript for each OCCURS clause, outermost first)
     /// and §2023:8.4.2.3.4 GR2 (the occurrence number lies between 1 and the OCCURS clause's maximum); COBOL-2002 and COBOL-2014
-    /// number them §8.4.1.2.2 and §8.4.1.2.3. An operand written WITHOUT a subscript that names a table element is SR5's
+    /// number them §2002:8.4.1.2.2 / §2014:8.4.1.2.2 and §2002:8.4.1.2.3 / §2014:8.4.1.2.3. An operand written WITHOUT a subscript that names a table element is SR5's
     /// omitted-subscript reference, which none of the clauses that call this lists as an exception.
     /// Reports and returns false; the cursor is the caller's.</summary>
     internal static bool ScreenOperandOccurrence(DataItem item, IReadOnlyList<int> subscripts, string face, string written,
