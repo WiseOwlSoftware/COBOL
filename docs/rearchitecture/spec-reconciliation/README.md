@@ -40,7 +40,7 @@ came from the Message Batches passes and a merge would overwrite its decisions.
 
 ## Running a 2002 range (kb/Work PB5255)
 
-The decisions (the project owner's controller, 2026-11-11, kb/Work PB4813's addendum `2026-11-11-reconcile-route.md`):
+The decisions (the project owner's controller):
 the 2002 reconciliation runs through this Workflow on the plan's quota, never Message Batches; its agents are Opus at
 effort medium; all 882 pages are reconciled, the flagged batches (the 57 ambiguous pages, §2002:11.1.1 and
 §2002:13.14.1) and the figure batches first; every claim is verified by its own adversarial agent; the refuter pass
@@ -66,7 +66,7 @@ over every drawn figure is the campaign's second phase.
    `workDir` is the run's own scratch directory (name it after the run), so two fleets on one machine never share
    their renders. A gap in `pages` starts a new batch, so each batch of the plan is one Compare agent and its file is
    `compare-p<first>-p<last>.json` after the plan's batch.
-   THE FILE IS THE RECORD (kb/Work PB5255 review R3-1). An agent writes its file and its return separately and can
+   THE FILE IS THE RECORD. An agent writes its file and its return separately and can
    retype one differently, so nothing the run counts or a verifier copies is an agent's retyping. Each compare agent
    writes its file, then runs `merge_reconciliation.py --compare-summary <its file>` (the file read by the merge's own
    rules) and returns that line. Each verify agent runs `merge_reconciliation.py --claim-key <compare file> <claim id>`
@@ -100,7 +100,7 @@ Workflow({ scriptPath: ".claude/workflows/spec-reconcile.js", args: { pages: "<t
 The Workflow does not look at the disk, so it recomputes every batch it is given: give it only the batches with no
 valid compare file, or with unread pages.
 
-THE RE-RUN RULE (kb/Work PB5255 review R2-1): a re-run batch replaces its earlier files as a unit, and the run on disk
+THE RE-RUN RULE: a re-run batch replaces its earlier files as a unit, and the run on disk
 wins. Its compare file replaces the earlier one under the same name, and it numbers its claims afresh, so an id such as
 `p5-1` can now mean another claim. FIRST delete that batch's `compare-p<first>-p<last>.json` and every
 `verify-p<page>-<n>.json` of its pages on the re-run's branch. If one is left behind, the merge refuses it by name: each
@@ -161,7 +161,7 @@ structural, 4 cosmetic), 40 refuted, each with its own adversarial verdict. Ever
 edits, made from the rendered page, and each repair's siblings are recorded as the ledger's
 `sweeps`. `LEDGER-2002.json` is in `verify_publishable.LEDGER`, so `verify_publishable.py --edition 2002` holds the
 transcription to it (every claim decided, every repair and sweep on its page). The refuter pass over every drawn
-figure (the campaign's second phase) is still open: kb/Work PB4813.
+figure (the campaign's second phase) has not run.
 
 ## 2023 STATUS: sweep COMPLETE — repairs pending
 

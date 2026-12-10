@@ -139,7 +139,7 @@ they cover ~70% of real dialect collisions and exercise all five gating patterns
   is the INV-1-strong leg's own red. The one member is NC201A (row 7.53: the 1985 order of a PERFORM VARYING AFTER
   step at 85, the 2002 order from 2002, whose CCVS check then FAILs).
 - **The conformance suite** (`conformance-suite/`, `docs/rearchitecture/DESIGN-conformance-suite.md`, approved by
-  the owner decision, kb/Work PB3160, revision 3 2026-11-04): one tree of tests filed by ISO clause (`cases/<clause>-<Name>/<id>.cob`
+  the owner decision, kb/Work PB3160): one tree of tests filed by ISO clause (`cases/<clause>-<Name>/<id>.cob`
   + `<id>.out`; WiseOwl's own behaviour under `wiseowl/cases/`), each opening with a metadata header that names its
   `rules` and the editions it is accepted at (`accept`). `conformance-suite/harness/generate.py` reads the headers
   and generates the per-edition suites and WiseOwl's manifest; `ConformanceSuiteTests` (32 partitions,
@@ -149,7 +149,7 @@ they cover ~70% of real dialect collisions and exercise all five gating patterns
   `conformance-suite/wiseowl/diagnostics/<id>.json` gives the editions it is refused at (`refuse-at`) and the code or
   message it reports (`expect`), and `ConformanceSuiteTests` requires the front end or the binder to refuse it so.
 - **Behavior-variant:** a per-edition `<id>.<edition>.out` (only where INV-3 actually applies).
-- ⚠ **The migrated tests** of the former per-edition corpus (`tests/conformance/`, moved by kb/Work PB3177) are
+- ⚠ **The migrated tests** (`tests/conformance/`) are
   `portable: unverified` and accepted only at the edition their old directory named, so no edition's suite is
   complete yet: each clause pass (design §6 step 2) runs its tests at every later edition and decides each
   difference from the standard.
@@ -294,7 +294,7 @@ GO TO), 0882 (CALL ON OVERFLOW).
 
 ### P2.3a A diagnostic cites the rule of the edition in force (kb/Work PB4950)
 
-The owner's decision of 2026-11-07: "a diagnostic cite the rule of the edition the program was compiled under", in both
+The owner's decision: "a diagnostic cite the rule of the edition the program was compiled under", in both
 directions: a construct valid in 1985 and 2023 cites the 2023 rule under `--std 2023` and the 1985 rule under `--std 85`. Where
 the edition in force has no such rule, the message cites the edition where the rule begins.
 
@@ -304,9 +304,8 @@ the edition in force has no such rule, the message cites the edition where the r
   at a site (a local or constant passed twice), never twice. A site never spells its own `DialectLevel < 2002 ? …` between two
   texts. THE BUILD REFUSES IT: `EditionCiteAnalyzer` (`src/WiseOwl.Cobol.Analyzers`, a Roslyn analyzer every `src/` project but the
   analyzer project itself loads through `src/Directory.Build.props`, that one named by its path) runs over the REAL compilation MSBuild builds (its sources,
-  every generator's output, the SDK's included, its references), and its finding is a build error, `WOCA0001`. (Until PB4950 round 7
-  a Unit test rebuilt each compilation by hand, and every change to how main builds broke the copy: project paths, a new project,
-  the System.Text.Json generator.) With the semantic model it computes the EDITION-DERIVED values as a fixed point across the
+  every generator's output, the SDK's included, its references), and its finding is a build error, `WOCA0001`. (A Unit test that rebuilt each compilation by hand
+  would break on every change to how main builds: project paths, a new project, the System.Text.Json generator.) With the semantic model it computes the EDITION-DERIVED values as a fixed point across the
   compilation's files: the seeds are `EditionInfo`'s public instance `int` properties and `bool`-of-`int` methods (read from its
   symbol), `DialectLevel` and `Std`; a `bool` or `int` local, field, property, method or local function whose initializer or return
   expression reads one is derived, a method only when every parameter carries an edition (one that also takes the program's data
@@ -344,8 +343,7 @@ the edition in force has no such rule, the message cites the edition where the r
   (`§1985:VII.2.7.3 SR1`), because the 1985 text this compiler reads is ANSI X3.23-1985. `EditionInfo.CiteRule(y1985,
   later, ...)` is `Designated(Cite(...))`, the form a message uses for a rule chosen by edition. `StandardDesignationDriftTests`
   (RepoDrift) refuses any literal `ISO §1985` in `src/` and any `ISO {` or `ISO " +` before a computed citation outside
-  `EditionInfo.cs` (the runtime, which has no edition, is outside the computed half); the 439 lines it counted on 2026-11-21 are
-  all moved.
+  `EditionInfo.cs` (the runtime, which has no edition, is outside the computed half).
 - **A construct COBOL-85 lacks.** A message about a construct COBOL-2002 introduced (a RAISING phrase, the >>TURN directive, the
   BASED clause) that also speaks at 85, beside the construct gate's refusal, cites the 2002 rule through
   `EditionInfo.CiteRuleFrom2002(y2002, later, y2014)` (`CiteFrom2002` for message text), never an empty `y1985`:
@@ -354,7 +352,7 @@ the edition in force has no such rule, the message cites the edition where the r
   A rule COBOL-2014 introduced (a repeated parameter-name in a USING clause, §2014:11.3.2 SR9) is cited through
   `EditionInfo.CiteRuleFrom2014(y2014, later)`; its dialect behavior decides whether the message is reported below 2014.
   A construct COBOL-2014 removed (the PADDING CHARACTER clause, the communication facility) cites its own rule at 85 and 2002 and, at
-  2014 and 2023 whose texts no longer state it, the 2014 text that records the removal (`§2014:E.2 item 19`), through
+  2014 and 2023 whose texts do not state it, the 2014 text that records the removal (`§2014:E.2 item 19`), through
   `EditionInfo.CiteRuleRemoved2014(y1985, y2002, removedIn2014)` (`CiteRemoved2014` for message text), never the 2002 rule as though it
   still governed. `CiteRuleArgumentDriftTests` (RepoDrift) refuses a `CiteRule` call with an empty edition text, and
   refuses any `Cite`, `CiteRule` or `CiteFrom*` / `CiteRule*` call whose constant citation for an edition begins with another edition's
@@ -382,7 +380,7 @@ the edition in force has no such rule, the message cites the edition where the r
   `§2023:` at 2014, or the prose form) and none of its own edition fails, unless it is an edition gate naming the edition it
   targets ("(targeting COBOL-2002)"). It is laid as a RATCHET: `tests/WiseOwl.Cobol.Tests.Conformance/edition-citation-sweep.json`
   holds, per edition, the codes whose message still cites only a later rule somewhere (525 codes and 3395 lines at 2002, 536 codes
-  and 3146 lines at 2014, measured 2026-11-24), and the sweep of kb/Work PB6118 empties it a code at a time; no code joins. A run
+  and 3146 lines at 2014), and the sweep empties it a code at a time; no code joins. A run
   with `WISEOWL_COBOL_RECORD_CITATION_SWEEP=<directory>` writes every remaining offence to `<directory>/<edition>.txt` and asserts
   nothing: the sweep's measure. An intrinsic function's argument rules are the first family it emptied: `IntrinsicCitations.Clause`
   turns each §2023:15.n.3 rule into the function's own `15.m.2` clause of the edition (`IntrinsicCatalog.Paragraph` numbers m, the
@@ -507,7 +505,7 @@ refused at every edition (COBOL7240).
 85→2002 removals — `Removed` ≥2002 (VCR Table 7 grows a row per item): LABEL RECORDS (FD,
 Core/CobolData.g4:106; 0902) · VALUE OF (:118; 0902) · DATA RECORDS FD+SD (:111; **0873** — the DataBinder.cs:322
 SD gate MIGRATES into the validator, one enforcement site; Table 7 row 7.1's recorded follow-up) · MEMORY SIZE,
-SEGMENT-LIMIT (the modelled `memorySizeClause` / `segmentLimitClause`, CobolParserCore.g4 — kb/Work PB830; 0902) ·
+SEGMENT-LIMIT (the modelled `memorySizeClause` / `segmentLimitClause`, CobolParserCore.g4; 0902) ·
 WITH DEBUGGING MODE (the modelled `debuggingModeClause`; NOT a 2002 removal — obsolete from 85 with 0903 (§1985:p.XVII-86 (obsolete list item 18) names the Debug module an obsolete element), removed 2014,
 owner decision kb/Work R61, row `debugging-mode-removed-2014`) · MULTIPLE FILE [TAPE] (CobolIO.g4:170; 0902) · the five identification comment
 paragraphs AUTHOR/INSTALLATION/DATE-WRITTEN/DATE-COMPILED/SECURITY (0902) · REMARKS (0902 at EVERY
@@ -583,7 +581,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > PICTURE symbol is loud (new COBOL0808 invalid-PICTURE-symbol; §2023:13.18.40.3 SR2 whitelist honoring the
 > program currency symbol). `UsageKeyword` reads tokens, not stripped text (bare `BINARY-CHAR SIGNED` gates
 > identically to the full form). Skeleton enum members (PicCategory.National/.Boolean + 11 Usage members) throw
-> loud from every storage-mapping member if reached. `CallCollectUnits` no longer silently drops a
+> loud from every storage-mapping member if reached. `CallCollectUnits` does not silently drop a
 > `classDefinition` (0899, Phase 3). ⚠ This exposed the allocate/free/invoke matrix rows as DOUBLE-silent-hole
 > false-greens (pointer usage misbound to Display + statements bind BoundUnsupported) — flipped to pending
 > until Phase 4b/3.
@@ -704,7 +702,7 @@ latitude, read from each edition's own text (P2.9):
 | Diagnostic-assertion harness | legacy `DiagnosticTestBase.GetDiagnostics/AssertHasDiagnostic` |
 | 85 positive + differential | `NistDifferentialTests` + the `ICompilerUnderTest` differential harness (add a dialect param) |
 
-## 10. Decisions (owner-resolved 2026-06-09 + remaining defaults)
+## 10. Decisions (owner-resolved + remaining defaults)
 
 1. **Removed-construct outcome — RESOLVED:** **ERROR under a strict `--std NNNN`; WARNING under the permissive
    `Default`/`--nist` mode** (mirrors legacy `FlagsFeaturesRemovedAfter85`). The matrix's reject cells for removed

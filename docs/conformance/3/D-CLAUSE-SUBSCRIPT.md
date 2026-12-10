@@ -9,13 +9,12 @@
   `ASSIGN USING F-NAME(2)` (2002, 2014, 2023) is the way a table element is named, and §2023:8.4.2.3.3 SR2/SR3/SR5 and
   §2023:8.4.2.3.4 GR2 (their 2002 and 2014 counterparts §2002:8.4.1.2.2, §2014:8.4.1.2.2 and §2002:8.4.1.2.3, §2014:8.4.1.2.3) judge the subscripts (COBOL2096, COBOL2097,
   COBOL2270, COBOL7355).
-  **Edition scope, clause by clause** (the determination with its citations: `kb/Work/PB6984/2026-12-10-determination.md`):
+  **Edition scope, clause by clause** (the determination with its citations: `kb/Work/PB6984`):
   - COBOL-2002: FILE STATUS (§2002:12.3.4.7.2 SR1), RECORD KEY (§2002:12.3.4.12.2 SR1), ALTERNATE RECORD KEY (§2002:12.3.4.5.2
     SR1), RELATIVE KEY (§2002:12.3.4.13.2 SR1), key-level COLLATING SEQUENCE (§2002:12.3.4.6.2 SR4), CONTROL and its TYPE CH/CF and
     RESET ON twins (§2002:13.16.15.2 SR3), the READ and START KEY phrase (§2002:14.8.29.2 SR11), ASSIGN USING (§2002:12.3.4.2 SR8)
     and RECORD VARYING DEPENDING ON (§2002:13.16.41.2 SR5) admit the subscript, each saying only that the operand "may be qualified"
-    or printing no rule about it. (LINAGE, OCCURS DEPENDING ON, PADDING CHARACTER, SAME AS and the SORT table key admit it too and
-    are kb/Work PB5658's.)
+    or printing no rule about it. (LINAGE, OCCURS DEPENDING ON, PADDING CHARACTER, SAME AS and the SORT table key admit it too.)
   - COBOL-2014 and COBOL-2023: ASSIGN USING (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7) and RECORD VARYING DEPENDING ON
     (§2014:13.18.43.2 SR5, §2023:13.18.43.3 SR6) admit it, no rule of either clause refusing a subscript. The other clauses above
     refuse it: COBOL-2014 by "shall not be subscripted" (§2014:13.18.16.2 SR3, §2014:12.4.4.11.2 SR1), COBOL-2023 by "shall not be

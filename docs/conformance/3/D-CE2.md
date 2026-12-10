@@ -48,8 +48,7 @@
   (an unexpanded COPY), so the resolver does not convert it late: it NAMES the EARLIEST such candidate of the finished
   text by its physical line in its inclusion (`CommentEntryResolver.Resolution.ProgramText`, a `CommentEntryPin`), and
   `Frontend.RunTextStages` runs the text stages AGAIN with that line pinned as program text (`CommentEntryPins`, read by
-  the two converters where the division is not known), to a fixed point. **One pin per run, the earliest (kb/Work
-  PB4487):** reading a pinned candidate as program text changes the text AFTER it (its COPY statements bring library text
+  the two converters where the division is not known), to a fixed point. **One pin per run, the earliest:** reading a pinned candidate as program text changes the text AFTER it (its COPY statements bring library text
   in, its REPLACE statements and directives act on what follows) and never the text before it, so the earliest
   program-text candidate, and every comment-entry before it, was decided on text no later pin can change; a LATER
   candidate was decided with that one still hidden, and a COPY in its paragraph may bring in the IDENTIFICATION DIVISION

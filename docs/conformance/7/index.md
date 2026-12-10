@@ -2,7 +2,7 @@
 heading: "## 7. Annex A.1 — implementor-defined language element register (§2023:4.2.5 / §2023:4.2.16)"
 columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 ---
-> **STATUS: every documentation obligation is discharged (2026-09-25, doc-rows-2) — but a documented determination is
+> **STATUS: every documentation obligation is discharged — but a documented determination is
 > not always what the compiler does yet: a row whose ⚠ names a kb/Work note states the INTENDED behaviour, and its
 > traceability-inventory verdict (DIVERGES / PARTIAL / NOT-IMPLEMENTED) is held open by that note.**
 > Annex A.1 lists **222** implementor-defined language elements: **164 required · 30 optional · 27
@@ -11,13 +11,12 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > implementor's user documentation"** and 23 explicitly do not. §2023:4.2.5 requires the implementor to *specify*
 > every element identified as required and to *document* every element identified as requiring documentation;
 > D13 makes those 199 part of the definition of done.
-> **MEASURED 2026-09-25 — this register discharges 182 of the 182 in scope, and 0 obligations remain**;
+> **MEASURED — this register discharges 182 of the 182 in scope, and 0 obligations remain**;
 > 205 items carry a determination, twenty-three of them (**35**, **60**, **61**, **63**, **69**, **81**, **90**, **92**,
 > **104**, **113**, **118**, **119**, **123**, **125**, **138**, **144**, **169**, **170**, **186**, **194**, **200**,
 > **201**, **220**) documented voluntarily where A.1 does not require it. ⚙ **The numbers and the item list are `python scripts/spec/audit_annex_a1.py`'s
-> output, not a hand count — run it rather than trusting this sentence.** An enumeration of the discharged items
-> used to live in this paragraph and it rotted twice: stale by three when item 50 landed, and by three again by
-> 2026-09-02. The script prints the list (`--json`'s `filed`), the gate audit ANNEX A.1 REGISTER (`audit_annex_a1.py --check`) runs it
+> output, not a hand count — run it rather than trusting this sentence.** No enumeration of the discharged items
+> is kept here. The script prints the list (`--json`'s `filed`), the gate audit ANNEX A.1 REGISTER (`audit_annex_a1.py --check`) runs it
 > every build, and a list here could only ever be a second answer to a question one artifact already owns.
 > The rows below are the register itself, and they are what the script reads. Notable among them are the
 > **storage-representation items 205–209, 211 and 215** that V59 pinned (BINARY · the BINARY-CHAR family ·
@@ -30,8 +29,8 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > (BACKGROUND-COLOR), **27** (color number), **41** (CRT status), **45** (cursor), **83** (FOREGROUND-COLOR), **91**
 > (function keys), **172** (SECURE), **199** (terminal screen) and **28** (commit and rollback) — and, by owner
 > decision R43, the two items of declined PROCESSOR-DEPENDENT facilities: **47** (default encoding for the
-> standard decimal floating-point usages, Annex A.3 items 13 and 19). (Item **212**, USAGE MESSAGE-TAG, was withdrawn while the
-> asynchronous messaging facility of A.3 item 4 was declined and is documented again since kb/Work PB4740: it is §7's item 212.) Annex A.1's own preamble is the licence, not an inference from the Annex A.4 modules' §2023:4.2.7 non-claim: *"Required: The
+> standard decimal floating-point usages, Annex A.3 items 13 and 19). (Item **212**, USAGE MESSAGE-TAG, belongs to the
+> asynchronous messaging facility of A.3 item 4 and is documented as §7's item 212.) Annex A.1's own preamble is the licence, not an inference from the Annex A.4 modules' §2023:4.2.7 non-claim: *"Required: The
 > element shall be provided by the implementor. **When the element is part of a feature that is optional or
 > processor-dependent, the item is not required if the optional or processor-dependent feature is not
 > implemented.**"* A.4.2, A.4.8 and A.4.14 are Not claimed (§5), and A.3 items 4, 13 and 19 are Not claimed
@@ -40,26 +39,25 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > negative golden that diagnoses its declined construct. ⚠ The exclusion is **derived, not listed**:
 > `audit_annex_a1.py` reads the same `derived-verdicts` selectors the inventory batch and the C# drift test read,
 > so the next declined module is handled with no edit here — and, more to the point, this counter and the
-> inventory can never give two answers about one item, which is what they did before 2026-09-02.
-> ⚠ The MODULE-NAME row was filed under item **213** (which is USAGE NATIONAL) from 2026-08-05 until
-> 2026-08-08 — the audit's number/element cross-check caught it; its true item is **135** (§2023:15.65.4 RV4).
+> inventory can never give two answers about one item.
+> ⚠ The MODULE-NAME row is item **135** (§2023:15.65.4 RV4); item **213** is USAGE NATIONAL, and the audit's
+> number/element cross-check refuses a row filed under the wrong item.
 > ⚠ **The two item-92 rows are VOLUNTARY**, and each has its OWN key: the row keyed by the item's bare id is the
 > returned value's characteristics, representation and text image, and the row keyed with the suffix `b` is the evaluation
 > of an exact-family function whose argument is floating-point. A row key is unique (`audit_annex_a1.py` refuses a repeat, and a lettered key whose item
 > has no row of its own); a second determination of any item takes the item's id plus a letter, so a code comment that
 > cites a determination names one row. A.1-92 is one of the 23 elements the standard says need *not* be
 > documented. They are kept because the determination is load-bearing for users, but they discharge no
-> obligation. (Their DISPLAY-conversion half was subsumed when A.1-56 was completed — kb/Work PB148.)
+> obligation.
 > Driving this register's rows to CONFORMS is **PHASE-14 Step 0** work — the four-edition traceability inventory
 > enumerates every A.1 row and drives it to zero-GAP. A row documents the INTENDED determination and never the
 > wrong behaviour (kb/Work PB1535): where today's compiler differs, the row's ⚠ says how and names the kb/Work
 > note that owns the fix — an undocumented determination and a wrongly-documented one are both non-conformance,
 > and the second is worse.
-> ⛔ **That last sentence earned itself on 2026-08-03**: the §2023:15.3.3.2 fractional-seconds determination had been
-> filed under **item 87**, which is *FORMATTED-CURRENT-DATE (accuracy of returned time)* — a different, still
-> undocumented obligation. It belongs to **item 202**. The number was inherited and never re-derived, exactly
-> the failure mode CLAUDE.md rule 1 names. `audit_annex_a1.py --check` now re-derives every number here against
-> the catalog parsed straight out of Annex A.1, so it cannot recur silently.
+> ⛔ A determination is filed under the item its clause names, never under a number inherited from a note (CLAUDE.md
+> rule 1): the §2023:15.3.3.2 fractional-seconds determination is **item 202**, not item 87 (*FORMATTED-CURRENT-DATE
+> (accuracy of returned time)*). `audit_annex_a1.py --check` re-derives every number here against the catalog parsed
+> straight out of Annex A.1, so a misfiled row cannot pass silently.
 >
 > ⚙ **THE ITEM KEY IS THE INVENTORY RULE-ID, AND THAT IS WHAT MAKES A ROW ADDRESSABLE.** Each row's first cell is
 > `DOC-A.1-<n>` — the `rule-id` of the P14 traceability-inventory row for A.1 item *n* — because that row's
@@ -81,7 +79,7 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > the row stays a GAP until a golden pins it.
 >
 > ⚙ **A determination may cite the document that governs it, but it shall also STATE THE VALUE** — owner
-> decision, `kb/Work/PB280` Q3, 2026-09-02. §2023:4.2.16 permits an implementor to meet a documentation requirement
+> decision, `kb/Work/PB280` Q3. §2023:4.2.16 permits an implementor to meet a documentation requirement
 > "by reference to other documents", and A.1's own preamble likewise allows a row to "reference other
 > documentation that fulfills this requirement"; this register takes the narrower path deliberately, because a
 > by-reference row states no value, so **no test can pin it** and the gate can only check that a row exists —
@@ -90,8 +88,7 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > value is what the `Pinned by` golden asserts.
 >
 > ⚙ **An element the standard marks OPTIONAL that we do not provide is recorded here as `Not provided.` and
-> carries DOCUMENTED-NON-SUPPORT in the traceability inventory** — owner decision, `kb/Work/PB280` Q1,
-> 2026-09-02. A.1's preamble conditions the duty on provision ("Documentation required: **If the element is
+> carries DOCUMENTED-NON-SUPPORT in the traceability inventory** — owner decision, `kb/Work/PB280` Q1. A.1's preamble conditions the duty on provision ("Documentation required: **If the element is
 > provided by the implementor**, the implementor's user documentation shall document the element…") read with §2023:4.2.5
 > ¶1, the clause that governs the A.1 list (*"The provisions of this clause apply to required normative elements … and
 > to optional language elements for which an implementor claims support"*), so stating the non-provision IS the
@@ -99,10 +96,7 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > which is why the row stays here rather than being withdrawn the way the four items above are. The verdict is
 > applied by a predicate, not row by row: `inventory-schema.json` → `derived-verdicts.a1-optional-not-provided`
 > selects on the requirement class plus this cell's opening words, so writing `Not provided.` into an optional
-> item's row turns the drift gate red until the batch is re-run. Items **7**, **64**, **106**, **127**, **143**, **150**, **193** and **196** today. Item **206** LEFT the set on
-> 2026-09-09, which is this paragraph's own promise running forwards: owner decision Q30 replaced its
-> cell with a `Provided` determination, the selector stopped selecting it, and the row was re-verdicted CONFORMS by
-> a batch.
+> item's row turns the drift gate red until the batch is re-run. Items **7**, **64**, **106**, **127**, **143**, **150**, **193** and **196** today.
 >
 > ⚙ **An element the standard marks CONDITIONALLY REQUIRED whose condition does not exist in WiseOwl COBOL is recorded
 > here as `Condition absent.` and carries DOCUMENTED-NON-SUPPORT in the traceability inventory** — owner decision

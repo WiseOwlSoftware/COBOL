@@ -1,5 +1,4 @@
-- **D-UN3 — which side of UNSTRING's all-national rule a NUMERIC receiver stands on** (2026-09-22; kb/Work
-  PB980, row `SR-14.9.48.3-3`). §2023:14.9.48.3 SR3 is category-worded: *"If any of identifier-1, identifier-2,
+- **D-UN3 — which side of UNSTRING's all-national rule a NUMERIC receiver stands on** (row `SR-14.9.48.3-3`). §2023:14.9.48.3 SR3 is category-worded: *"If any of identifier-1, identifier-2,
   identifier-3, identifier-4, identifier-5, literal-1, or literal-2 are of category national, then all shall be of
   category national."* SR4 then admits identifier-4 *"as usage display and category alphabetic, alphanumeric, or
   numeric; or as usage national and category national or numeric"*. A numeric receiver is never category national,

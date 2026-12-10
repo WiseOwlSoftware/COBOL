@@ -4,6 +4,6 @@
   is refused (`§1985:VI.6.13.3 SR4`). The 1985 text gives SPACE the category alphabetic in the MOVE statement only
   (`§1985:VI.6.19.4 GR3`); GnuCOBOL makes no class test there; IBM Enterprise COBOL treats SPACE as an alphanumeric literal.
   Decided by the precedence of CLAUDE.md rule 1: the text does not decide it, GnuCOBOL has no rule here, and the vendor
-  manual decides. Source: `kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-16.md`, mechanism 4. Witnesses:
+  manual decides. Witnesses:
   `conformance:cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_class_accepted` and
   `conformance:cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_class_refused`.

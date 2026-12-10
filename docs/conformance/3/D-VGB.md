@@ -6,13 +6,12 @@
   corresponding table"), and the callee may subscript it up to its own count. A store to an occurrence past the
   argument's current capacity is therefore a receiving reference to the dynamic-capacity table whose subscript "exceeds
   the current capacity of the table", and §2023:8.5.1.9.3 says what that does: "a new element is automatically created and the
-  capacity of the table is increased to the value given by the subscript" (intermediate occurrences too). Until
-  kb/Work PB2690 the store was dropped silently and the argument kept its capacity. The occurrences it creates are
+  capacity of the table is increased to the value given by the subscript" (intermediate occurrences too). The occurrences it creates are
   initialized: §2023:8.5.1.9.5, with INITIALIZED, "any elementary items not referenced as receiving operands in a statement
   that creates new elements in that table are first initialized as though they had been the subject of a statement of the
   form INITIALIZE ... WITH FILLER ALL TO VALUE THEN TO DEFAULT", so the intermediate occurrences and every item of a
   created one the callee did not store hold the element's VALUE, exactly as the same store made in the caller leaves them
-  (until the second PB2690 landing they came back space filled). **Determination (the latitude the standard leaves):** a
+  **Determination (the latitude the standard leaves):** a
   copy of the argument crosses the boundary and only the finished view comes back, so (i) the formal VIEWS an occurrence
   the argument lacks, when the table writes INITIALIZED, as the occurrence the table creates, the §2023:8.5.1.9.5 NOTE's
   "functionally identical to one where the intermediate occurrences are physically allocated and, if specified,

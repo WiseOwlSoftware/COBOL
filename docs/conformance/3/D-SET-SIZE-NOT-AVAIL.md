@@ -10,14 +10,9 @@
   generated code. The condition is raised ONCE per statement: a request that already took the clamp leg has set it
   to exist. Goldens `2023/ec_storage_not_avail` (a LIMIT-phrase item) and `2023/pb463_dyn_implementor_maximum` (an
   item with none).
-  ⚠ **This row used to pin the opposite** — "a dynamic-length elementary item is a managed .NET `System.String`,
-  always allocatable within the runtime string limit, so the … branch is unreachable" — and that was a claim about
-  code nobody had checked. It was false in both directions: the item's maximum size was the LIMIT
-  phrase with `-1` meaning "no phrase", the clamp SKIPPED that sentinel, and so an item written without a LIMIT had
-  no bound at all — a SET SIZE request of 2³²+k silently wrapped to k, and one between `int.MaxValue` and 2³² threw
-  a raw `ArgumentOutOfRangeException` out of generated code. The maximum size is now computed by the one producer
+  The maximum size is computed by the one producer
   `CobolDynString.MaxSizeOf` for EVERY dynamic-length item (A.1 item 62 below), which makes the clamp the one
   path for an over-large request and the narrowing exact by construction rather than by inspection. The integer-2
-  literal form is compile-time bounded by SR34 (`SetCapacityBinder.BindSetSize` over `SetLiteralAmount`, COBOL2113 —
-  kb/Work PB458; the sentence stood here for a screen nobody had written until then), so its out-of-range
+  literal form is compile-time bounded by SR34 (`SetCapacityBinder.BindSetSize` over `SetLiteralAmount`, COBOL2113),
+  so its out-of-range
   cases are compile diagnostics, not this runtime EC.

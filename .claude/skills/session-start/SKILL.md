@@ -21,12 +21,12 @@ The other views are subcommands, each with `--json` and `--top N`: `work.py bloc
 set) · `analyses` · `landed` (finished defects and the rows each closed) · `upstream` · `stats`. `next` (Fix next) =
 open, not process-only, not blocked, and carrying a harm flag (`work.HARM_FLAGS`: wrong answer, crash, rejects legal
 source, under-rejects, misleading diagnostic), or a ready prerequisite of such a note, which carries the harm it unblocks
-(`work.inherited_harm`) — ranked by what a defect DOES to a user's program, never by its severity label. PB24 and PB39
-are both `[MAJOR]` and only one of them returns a wrong answer.
+(`work.inherited_harm`) — ranked by what a defect DOES to a user's program, never by its severity label. Two defects can both be
+`[MAJOR]` and only one of them returns a wrong answer.
 
 ⛔ **KEEP IT CURRENT IN THE SAME CHANGE SET AS THE WORK.** A landed fix flips its note's `status` in the commit
 that lands it. A newly found defect becomes a `kb/Work/` note *before* it becomes a DEVLOG paragraph. **Do not
-start a list anywhere else** — five registers accumulated by 2026-08-04 and three each claimed to be canonical.
+start a list anywhere else** — overlapping registers drift apart and each claims to be canonical.
 
 ## 2. Read plan §0 — live state, gates and owner decisions
 
@@ -65,7 +65,7 @@ Reading its output:
 
 `scripts/hooks/tooling_check.py` checks every adopted capability instead of assuming it: the Workflow opt-in, the
 role agents and skills (every `.claude/agents/`, `skills/` and `commands/` frontmatter must PARSE as YAML and name
-itself, or Claude Code never loads it: kb/Work PB3097), the guard hook, the telemetry sink, the C# LSP and the
+itself, or Claude Code never loads it), the guard hook, the telemetry sink, the C# LSP and the
 weekly `/skill-doctor` review. Each line is `OK`, `REPAIRED` (fixed automatically, no permission needed), `N/A`, or
 **`ASK-OWNER`** — ⛔ **ask the owner about every `ASK-OWNER` line NOW, one bare AskUserQuestion each; never skip one**
 (owner decision: permission-gated features must trigger a query, not silently go unused). Rerun it by hand with

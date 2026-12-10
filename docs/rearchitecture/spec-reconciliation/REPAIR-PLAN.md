@@ -10,8 +10,7 @@
 >   `sweep_figures.py --check`, clean on 483 of 484 with one documented exception). Brackets, braces, choice
 >   indicators and underlining are all MEASURED off the page rather than transcribed, so the figure classes —
 >   including *"Lost outer brackets — 6 findings, OUTSTANDING"* and the residual underlining findings — cannot
->   survive by construction. Repairing them individually would have been repairing an input that is no longer
->   read.
+>   survive by construction. Repairing them individually would be repairing an input that is not read.
 > - **PAGES WERE REMOVED from the transcription** (owner directive: a page has no meaning in Markdown). That
 >   retires *"Anchors / TOC folios — ~24 findings, OUTSTANDING"* entirely — those were `#page-NNN` links with a
 >   +30 folio/PDF offset, and there are no page anchors any more. The batch note below anticipated exactly this
@@ -47,7 +46,7 @@ printed page open.
 | missing-figure | — | 1 | — | 1 |
 | summarised-not-transcribed | — | 1 | — | 1 |
 
-## ⛔ The method changed on 2026-07-26 — MEASURE the page, do not squint at it
+## ⛔ MEASURE the page, do not squint at it
 
 The PDF's text layer was never obfuscated: 16 of 26 fonts were Identity-H subsets carrying **no `/ToUnicode`
 CMap**, so extractors emitted raw glyph indices. That is fixed (`scripts/spec/pdf_deobfuscate.py`), and the
@@ -169,8 +168,8 @@ so the change is reviewable and re-runnable.
    by printed folio while body anchors used PDF page, so every TOC `#page-NNN` was off by the +30 front-matter
    offset. This note said to sequence the repair after Batch 5 and decide whether the links survive at all —
    they did not. Pages were removed, and the TOC, the lists of tables and figures and the index are all CLAUSE
-   links now, verified at zero dangling. Repairing the folios one by one would have been repairing links that
-   no longer exist.
+   links now, verified at zero dangling. Repairing the folios one by one would be repairing links that
+   do not exist.
 3. **Duplicated blocks — ✅ DONE, and the estimate was wrong in the other direction.** Estimated ~8; exactly **one**
    was real (printed page 546 emitted twice, duplicating four section anchors). Four look-alikes were inspected and
    REJECTED as legitimate repetition — the standard restates identical conditions under different rules, and
@@ -205,9 +204,9 @@ Current furniture in a 53,163-line file: **1,261 page anchors · 1,233 `## Page 
 headers**, plus the `---` rules around each. The `## Page N` headings are the worst of it — they sit in the heading
 hierarchy that batch 2 just spent 2,039 edits making correct.
 
-**Why this runs LAST, not now.** The anchors are load-bearing today: five tools map markdown to PDF page through
-them (`render-spec-page.py`, `page_workunit.py`, `extract_rule_catalog.py`, `tracker_section.py`,
-`fix_spec_pagebreaks.py` — ⚠ `tracker_section.py` was **DELETED 2026-08-04**, its tracker folded into `kb/Work/`), all 3,790 catalog rules carry a `page` field, and **every open finding is keyed by
+**Why this runs LAST, not now.** The anchors are load-bearing today: four tools map markdown to PDF page through
+them (`render-spec-page.py`, `page_workunit.py`, `extract_rule_catalog.py`,
+`fix_spec_pagebreaks.py`), all 3,790 catalog rules carry a `page` field, and **every open finding is keyed by
 page**. Stripping the anchors mid-repair would destroy the ability to locate the work still outstanding.
 
 **What makes it safe.** ISO citations are by CLAUSE, not page — the whole project cites `§14.9.24.3 GR5`. Page

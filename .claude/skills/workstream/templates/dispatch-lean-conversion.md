@@ -1,4 +1,4 @@
-<!-- The default dispatch for one hand-dispatched emit-tree conversion row (kb/Work/PB6885/2026-12-07-runs-4-5.md).
+<!-- The default dispatch for one hand-dispatched emit-tree conversion row (kb/Work/PB6885).
 Dispatch it as a `general-purpose` agent (no `model`: it inherits the session's Opus), NOT `cobol-implementer`, whose
 frontmatter pins Sonnet at medium effort and whose standing rules (StructuredOutput as the result, no alloc.py) contradict
 this prompt. That bundle, agent type plus prompt, is what five paired runs measured; the prompt alone was not isolated.

@@ -1,8 +1,7 @@
 ---
 heading: "### 3.3 The communication facility at COBOL-85 and 2002"
 ---
-WiseOwl COBOL implements the facility ISO/IEC 1989:2002 Annex A prints as optional and obsolete and COBOL-85 prints as its communication module (owner decision 12 of PB4614,
-2026-11-04), with a message control system of its own. `docs/rearchitecture/DESIGN-communication-facility.md` is the design and the user's reference for `mcs.json`. At 2002 each construct
+WiseOwl COBOL implements the facility ISO/IEC 1989:2002 Annex A prints as optional and obsolete and COBOL-85 prints as its communication module (owner decision), with a message control system of its own. `docs/rearchitecture/DESIGN-communication-facility.md` is the design and the user's reference for `mcs.json`. At 2002 each construct
 draws the obsolete-element warning COBOL0903; from 2014 it is removed, COBOL0902. These are its determinations:
 
 | Item | Determination |

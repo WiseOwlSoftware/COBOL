@@ -1,8 +1,7 @@
 ---
 order: 22
 ---
-> ⚖ **DETERMINATIONS — three points the LINE clause's NEXT PAGE phrase leaves open** (2026-09-22; kb/Work
-> PB1001). **(1) Where a bare `ON NEXT PAGE` operand places.** §2023:13.18.35.2 Format 1 prints it as a third operand
+> ⚖ **DETERMINATIONS — three points the LINE clause's NEXT PAGE phrase leaves open**. **(1) Where a bare `ON NEXT PAGE` operand places.** §2023:13.18.35.2 Format 1 prints it as a third operand
 > form with no integer, and §2023:13.18.35.4 GR5 places a first line only from integer-1 or integer-2. WiseOwl COBOL reads it
 > as a relative clause (GR4c's "relative … without the NEXT PAGE phrase" names the combination) whose integer-2 is
 > never read where the phrase applies. A body group advances (GR4a) and is then the first body group on its page,

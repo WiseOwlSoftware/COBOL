@@ -1,5 +1,5 @@
 - **D-DL1 — §2023:14.9.20.4 GR7's length-zeroing is the GR6c arm's rule, not a post-pass over all three
-  sending-operand arms** (2026-09-20, rows `GR-14.9.20.4-7` and `SR-14.9.20.3-8`).
+  sending-operand arms** (rows `GR-14.9.20.4-7` and `SR-14.9.20.3-8`).
   GR7 is printed without a condition — *"When a dynamic-length elementary item is initialized, its length is
   set to zero"* — and read that way it erases the sending operand GR6a and GR6b have just designated, so
   `INITIALIZE D ALL TO VALUE` would not restore D's VALUE and `INITIALIZE D REPLACING ALPHANUMERIC DATA BY

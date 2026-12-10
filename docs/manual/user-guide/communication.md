@@ -18,7 +18,7 @@ the environment variable `WISEOWL_COBOL_MCS`, or the current directory when that
 | File | What it is |
 |---|---|
 | `mcs.json` | Your definitions: the symbolic names of the queues, sources, destinations and terminals |
-| `mcs.store` | The MCS's store: the messages it holds and which paths are enabled. A changed `mcs.json` is read in by the next run unit: an endpoint it still names keeps its enabled state and its messages, a new one starts as defined, and one it no longer names is dropped with its messages. To start again from your definitions, delete the store while no run unit has it open |
+| `mcs.store` | The MCS's store: the messages it holds and which paths are enabled. A changed `mcs.json` is read in by the next run unit: an endpoint it still names keeps its enabled state and its messages, a new one starts as defined, and one it does not name is dropped with its messages. To start again from your definitions, delete the store while no run unit has it open |
 | `<name>.out` | A destination's or terminal's device: each complete message, one per line |
 
 With no `mcs.json`, every symbolic name is unknown: the statements run and their status keys say so (20 or 21).

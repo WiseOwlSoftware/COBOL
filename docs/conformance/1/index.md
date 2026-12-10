@@ -8,12 +8,12 @@ except the optional/processor-dependent facilities listed as **not supported** b
 optional-element dispositions are §5 (only Claimed/Partial rows there are claimed). Per §2023:4.2.6, an
 implementation need not implement processor-dependent elements for which support is not claimed; per §2023:4.2.7, an
 optional element is implemented only when support is claimed. The **documented non-support facilities**
-(§4; the asynchronous messaging facility left them with kb/Work PB4744, which provides it) are recognized at compile time with a NAMED diagnostic.
+(§4; the asynchronous messaging facility is provided and is not one of them) are recognized at compile time with a NAMED diagnostic.
 The VALIDATE facility is built in stages (§4 item 3): its statement runs and its clauses, until their stage lands, are refused by name (**COBOL1708**). **SCREEN handling is a REFUSAL** —
 **COBOL1560** (the data / environment surface) and **COBOL1707** (the procedure surface), both Errors,
 at every edition where the words are reserved — because Annex A.4.1 admits an optional element's syntax
 "only when support for that language element is claimed", which is a prohibition on ACCEPTING and not a
-licence to accept-and-flag. The A.4.13 module (WRITE / REWRITE FILE, **Claimed**: kb/Work PB5579) is provided. The A.4.8 module (FORMAT / SELECT WHEN) is **Partial** from kb/Work PB5578: provided except for the two record shapes §5 names. Commit and rollback (A.4.3, **Claimed**) is
+licence to accept-and-flag. The A.4.13 module (WRITE / REWRITE FILE, **Claimed**) is provided. The A.4.8 module (FORMAT / SELECT WHEN) is **Partial**: provided except for the two record shapes §5 names. Commit and rollback (A.4.3, **Claimed**) is
 **provided for every organization §2023:9.1.18.2 admits** — RELATIVE and INDEXED files in the keyed store engine, SEQUENTIAL
 and LINE SEQUENTIAL files (the print stream included) in a transaction journal — complete for the sequential
 and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXED file, a DELETE FILE that removes one and an OPEN that creates one are journaled in the same transaction journal (the keyed CAPTURE of DESIGN-runtime-library.md 2.2.2.14), so a ROLLBACK restores such a file as at the last COMMIT (§2023:14.9.36.4 GR3; the NOTE under §2023:14.9.10.4 GR15) and a DELETE FILE after a CLOSE under commit control proceeds (§5, A.4.3; §4 item 2).
@@ -26,9 +26,9 @@ and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXE
 > reading — so warning on the A.4.14 VALIDATE statement is a choice we owe an explanation for, and it is below.
 > **The 1578–1580 band warns** because those facilities are *additive*: a program with a SEND, a COMMIT or a
 > VALIDATE has a well-defined meaning with the facility inert, and the rest of the program is unaffected.
-> Compiling and running it is more useful than refusing it. **SCREEN handling left that band on 2026-09-02**
+> Compiling and running it is more useful than refusing it. **SCREEN handling is not in that band**
 >: it is not additive in practice — `ACCEPT screen-name-1` and `DISPLAY screen-name-1` are
-> token-identical to their format-1 DEVICE forms, so "inert" meant *silently binding the other statement* and
+> token-identical to their format-1 DEVICE forms, so "inert" would mean *silently binding the other statement* and
 > moving the wrong data — and A.4.1's licence for an unclaimed OPTIONAL module reads the other way from
 > §2023:4.2.6's for a PROCESSOR-DEPENDENT one. A.4 unclaimed ⇒ the syntax is not accepted at all.
 > **`ARITHMETIC IS STANDARD-BINARY` is a hard error (COBOL0806)** because it is *pervasive*: §2023:8.8.1.4.1 makes

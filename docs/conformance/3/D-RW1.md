@@ -11,15 +11,14 @@
   **COMP-1, COMP-2, COMP-3, COMP-4, COMP-5, COMPUTATIONAL-1, COMPUTATIONAL-2, COMPUTATIONAL-3,
   COMPUTATIONAL-4, COMPUTATIONAL-5, END-JSON, END-XML, ENTRY, JSON, XML**. Each is a reserved word of GnuCOBOL 3.2
   (`cobc/reserved.c`, no context test). CHANNEL, END-INVOKE, END-MERGE, END-METHOD, END-SORT, GENERIC, PACKED and
-  REMARKS were on this list until 2026-09-29 and are NOT reserved: ISO §2023:8.9 does not reserve them, GnuCOBOL 3.2
+  REMARKS are NOT reserved: ISO §2023:8.9 does not reserve them, GnuCOBOL 3.2
   has no entry (REMARKS: a context test normal code never meets), so they are user-defined words and the vendor
   constructs they spell are recognized by position (owner: follow ISO) — except CHANNEL, whose vendor SPECIAL-NAMES entry `CHANNEL integer IS mnemonic-name` (and its `RESERVE integer [CHANNELS]` twin) no ISO format prints and nothing implements, so it is refused as a syntax error and CHANNEL is a user word everywhere, and END-INVOKE, END-SORT and
   END-MERGE, which spell NO construct at all: Table 12 (§2023:14.5.1) gives INVOKE, SORT and MERGE no explicit scope
   terminator (`cite.py --check 14.5.1 "Statement names are identified in Table 12"` → OK; §2023:14.9.23.2's INVOKE format
   ends at `[ RETURNING identifier-4 ]`), so `INVOKE … END-INVOKE`, `SORT … END-SORT` and `MERGE … END-MERGE` are
   not recognized — the word is an ordinary user word in the position after the statement (a syntax error after
-  INVOKE, an undefined GIVING file after SORT/MERGE) — and none of the three has a lexer token (kb/Work PB758,
-  decision R58 for END-INVOKE and the same ISO text for the other two; negatives
+  INVOKE, an undefined GIVING file after SORT/MERGE) — and none of the three has a lexer token (decision R58 for END-INVOKE and the same ISO text for the other two; negatives
   `pb758-invoke-end-invoke-after-returning`, `pb758-invoke-end-invoke-after-using-returning`,
   `pb758-sort-end-sort-is-not-a-terminator` and `pb758-merge-end-merge-is-not-a-terminator`). The single source is
   `tests/version-matrix/cobol-words.json` `extensionReserved`; `CobolWordsDriftTests` fails when this list, that array and the lexer disagree,

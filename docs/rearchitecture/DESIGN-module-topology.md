@@ -89,10 +89,10 @@ the parse-layer metadata copy and the two preprocessor severity copies in one mo
 
 ### 2.2 Namespace policy — complete the rename NOW (do not wait for G8)
 
-> **Superseded 2026-10-07 (owner, kb/Work PB2118 question 1):** every root becomes its project's name
+> **Owner decision:** every root is its project's name
 > (`WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Runtime` at P15 Cut 3, `WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Cli`);
-> the flips were `DESIGN-architecture-review.md` §8.2's waves PB2412–PB2415, the compiler's last. The table
-> below is the state now: each root is its csproj's `RootNamespace`, and each folder adds its name (`DESIGN-architecture-review.md` §8.2 rule 1).
+> the flips are `DESIGN-architecture-review.md` §8.2's waves. The table
+> below is the current state: each root is its csproj's `RootNamespace`, and each folder adds its name (`DESIGN-architecture-review.md` §8.2 rule 1).
 
 **Decision: adopt `WiseOwl.Cobol.*` as the real namespace root across the greenfield tree as the FIRST mechanical step of the
 rearchitecture, decoupled from the G8 legacy retirement.** The G8 "big-bang namespace rename" premise assumed the legacy
@@ -263,7 +263,7 @@ Passes (names fixed here for the manifest): `ExpandTypesPass`, `ResolveUsageMark
 `InheritUsageClauses`), `InheritSignPass`, `ResolveRedefinesPass`, `ClassifyRedefinesPass`, `CheckStrongTypesPass`,
 `OoRouteMethodRedefinesPass`, `OdoResolvePass`, `DynamicResolvePass`, `ResolveFilesPass`, `GateNationalPass`,
 `ResolveReportsPass`, `ExternalGlobalPass`, `PointerBindPass`, `StorageFormPass` (NEW — §2.7), `UsageCollectionPass`
-(NEW — collects `WholeGroupReferenced` *after* procedure binding, so the binder no longer gains facts from downstream).
+(NEW — collects `WholeGroupReferenced` *after* procedure binding, so the binder gains no facts from downstream).
 
 ### 2.6 One canonical mechanism per job (topology of the de-duplication)
 
@@ -288,7 +288,7 @@ The critique's duplication findings each resolve to a **single owning file** in 
 Replace the scattered `(Pic, StoreAsImage, Class.Tier, IsDynamicTable)` inference with ONE sealed discriminator
 `Model/StorageForm.cs`: `NativeLong | Int128 | Float | Double | StringImage | TierBWindow | TierCByte | DynTable |
 ObjectRef | Pointer`. It is computed **once** in `StorageFormPass` (after `UsageCollectionPass` so whole-group use is
-known) and stored **init-only** on `DataItem`. CodeGen reads it and can no longer mutate it — the emitter's cross-layer
+known) and stored **init-only** on `DataItem`. CodeGen reads it and cannot mutate it — the emitter's cross-layer
 write (`CSharpEmitter.cs:50-68`) is deleted. `DataItem`'s recursive computed properties
 (`IsCharacterImage`/`ImageWidth`/`StrongRoot`) become init-only fields set by this bottom-up O(n) pass (also the
 efficiency MEDIUM fix).
@@ -396,7 +396,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 9 | S | `Binding/DataBinder.cs` (1723) | `Binding/DataDivision/DataBinder.cs` (thin) + `EntryTreeBuilder.cs` + `Passes/*Pass.cs` | Orchestrator vs builder vs passes |
 | 10 | S/M | `Binding/DataBinder.Switches.cs` | `Binding/SpecialNamesBinder*.cs` (landed; flat in `Binding/`, one partial per clause family) | ENV-division concern, not DATA |
 | 11 | S/M | `DataBinder.Reports.cs` | `Binding/ReportSectionBinder.cs` + `Binding/ReportScope.cs` + `Binding/ReportModel.cs` (the binders sit flat in `Binding/`, as `InheritStep.cs` and `DataBindState.cs` do) | Self-contained |
-| 12 | S/M | (`DataBinder.Linkage.cs`, done: kb/Work PB2359) | `Binding/LinkageBinder.cs` (the folder move waits for the namespace-layout wave) | |
+| 12 | S/M | (`DataBinder.Linkage.cs`, done) | `Binding/LinkageBinder.cs` (the folder move waits for the namespace-layout wave) | |
 | 13 | S/M | `DataBinder.Ptr.cs` | `Binding/DataDivision/PointerBinder.cs` | |
 | 14 | S/M | `DataBinder.Oo.cs` | `Oo/OoMethodDataBinder.cs` | One OO home |
 | 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder*.cs` (FILE-CONTROL and I-O-CONTROL landed; flat in `Binding/`; `ResolveFiles` and the FD/SD binding still in DataBinder) | Extract file concern |
@@ -506,8 +506,8 @@ the topology work as **behavior-preserving mechanical steps**, each independentl
    because `OoDriver` depends on the Bind phase already existing.
 9. **Wave 8 — Backend split + de-dup helpers** (changes 44–45, 52, 23, 30) and the driver pipeline (changes 50–51).
 10. **Legacy retirement (G8, out of this dimension's critical path).** Once the greenfield tree is fully `WiseOwl.Cobol.*` and
-    the differential oracle is no longer needed, delete `src/Legacy.*`. The namespace rename done in Wave 0 means G8
-    is now *just a deletion*, not a rename big-bang.
+    the differential oracle is not needed, delete `src/Legacy.*`. The namespace rename done in Wave 0 makes G8
+    *just a deletion*, not a rename big-bang.
 
 **Discipline per commit:** guard-fast + greenfield suites green; a shared-`.g4` change (waves 1) runs the FULL legacy
 guard; each extracted class ships with the header block; DEVLOG entry per landing on main.

@@ -1,4 +1,4 @@
-- **D-DEBUG-STORE — a program's store into DEBUG-ITEM or a member** (review round 2 R2-3). General rule 11 says how the facility
+- **D-DEBUG-STORE — a program's store into DEBUG-ITEM or a member**. General rule 11 says how the facility
   updates the members "immediately before control is passed to that debugging section"; no rule of the 1985 Debug module bars a program's own
   store (it states the bar where it means one: LINAGE-COUNTER may be changed only by the input-output control system), and syntax rule 11 restricts
   only where the register is referenced, within a debugging section. **Determination (ISO silent, so GnuCOBOL 3.2, which compiles and stores):**

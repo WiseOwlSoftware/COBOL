@@ -6,6 +6,5 @@
   and the choice conforms at 85: argument-1's formats put `[space]` around cs, so every argument-1 that conforms with cs `$  `
   also conforms with cs `$` and has the same value (`$  123.45` is 123.45 at either reading). The two readings differ only on
   an argument-1 that does not comply with cs `$  `, such as `$123.45`, and "the result of such a reference is undefined"
-  (`§1989:A.1.2.2`). GnuCOBOL 3.2 trims too (`-std=cobol85`). Decided by the controller (account 2) on 2026-11-21 from the
-  adjudication of wave 20262131 (decisions6). The test is
-  `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/pb5344-numval-c-argument-2-edge-spaces-85`. Source: `kb/Work/PB5344.md`.
+  (`§1989:A.1.2.2`). GnuCOBOL 3.2 trims too (`-std=cobol85`). Decided by the controller. The test is
+  `conformance-suite/cases/A.2.30@1985-NUMVAL-C-FUNCTION/pb5344-numval-c-argument-2-edge-spaces-85`.

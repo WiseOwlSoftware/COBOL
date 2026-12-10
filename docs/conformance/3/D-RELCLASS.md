@@ -6,9 +6,7 @@
   expression or a numeric, integer or index intrinsic function-identifier against an operand of class alphanumeric,
   alphabetic or national is an **ERROR, COBOL2532**, and `--permissive` keeps it as a warning evaluated as the
   character comparison of the value's text — the DA6 disposition every §2023:8.8.1.1 / §2023:15.3 class screen follows. **An
-  INTEGER function-identifier is no longer admitted as the integer operand (owner decision; the first
-  wave of this determination admitted it as the Table-16 Integer row of the A.1 item 92 determination, which moves such
-  a function to an alphanumeric receiver in its literal text form): see D-FNUSE's relation-condition paragraph.**
+  INTEGER function-identifier is not admitted as the integer operand (owner decision): see D-FNUSE's relation-condition paragraph.**
   **§2023:8.8.4.2.13** ("Relation tests
   may be made only between" two index-names; an index-name and a numeric data item or numeric literal; an index data
   item and an index-name or another index data item) is an **unconditional ERROR, COBOL2533** — the pairs outside

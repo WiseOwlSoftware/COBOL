@@ -26,5 +26,4 @@
   need not refuse the program. Witnessed by the accepted 85 tests `conformance:cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-2`,
   `…/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-2`, `…/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-2`,
   `…/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-GR-XIII_4_8_4-2` and
-  `…/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-1`. The warning's own pins wait on kb/Work PB5461:
-  the suite cannot yet pin a warning on a program it accepts.
+  `…/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-1`.

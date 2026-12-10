@@ -9,11 +9,7 @@ order: 9
 > clause supplies the fill. No clause → space (GR8's "undefined", the conformant choice). INITIALIZED always
 > wins with binary zeros (GR6). Pinned by `2023/pb151_options_fill` and, against the other two consuming arms,
 > by `2023/pb152_options_initialize_arm_agreement`.
-> ⛔ **CORRECTED 2026-09-02 — this paragraph used to state the fill map itself, and it was
-> WRONG in two ways.** It said a literal fill takes its "first character", which admitted spellings
-> §2023:11.9.10.3 SR1 forbids (see the §2023:11.9.10 determination below); and it said HIGH-VALUES is U+FFFF, while every
-> other HIGH-VALUE in this compiler was then the program collating sequence's highest character (§2023:8.3.3.6.4 GR6),
-> U+00FF under the native sequence (U+FFFF since owner decision kb/Work R52). That second answer existed only because the ALLOCATE arm carried a PRIVATE
-> copy of the §2023:11.9.10.4 GR5 map. There is now ONE resolution of the specified-fill-character
-> (`InitialStateBackground`, over `FigurativeConstants.FillChar`) shared by all three arms, and this document
-> no longer restates the map.
+> The specified-fill-character is resolved ONCE (`InitialStateBackground`, over `FigurativeConstants.FillChar`) and shared by all three
+> arms (§2023:11.9.10.4 GR5's map); a literal fill is held to §2023:11.9.10.3 SR1's spellings (see the §2023:11.9.10 determination
+> below), and HIGH-VALUES is the program collating sequence's highest character (§2023:8.3.3.6.4 GR6), U+FFFF under the native sequence
+> (owner decision kb/Work R52). This document does not restate the map.

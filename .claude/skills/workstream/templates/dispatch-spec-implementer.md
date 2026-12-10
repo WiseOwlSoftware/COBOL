@@ -7,7 +7,7 @@ Base: your worktree is cut from current main ({base}). Where the standard leaves
 precedence decides it (ISO → GnuCOBOL → IBM/Micro Focus), and the owner's decision named below is the answer.
 
 Codes allocated: {codes}, in order; list the ones you use and RETURN the ones you do not.
-Report: {reports}\{slug}-{lead}-report.md   (the ONE reports directory the enqueue unit reads, whatever this wave's scratch: kb/Work PB2980; wave-prefixed, so a later agent never overwrites an earlier report)
+Report: {reports}\{slug}-{lead}-report.md   (the ONE reports directory the enqueue unit reads, whatever this wave's scratch; wave-prefixed, so a later agent never overwrites an earlier report)
 ⛔ WRITE THE REPORT WITH THE Write TOOL, never a shell redirect or heredoc: the report lies outside your
 worktree, and the worktree-isolation guard REFUSES a shell command that writes there. A refused command did not run. Then
 `test -f` the report path, and return only once it exists.

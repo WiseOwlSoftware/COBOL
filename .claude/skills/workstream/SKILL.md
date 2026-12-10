@@ -5,7 +5,7 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 
 > **THE OVERLAY, IN PROJECT TERMS.** This skill carries what is specific to WiseOwl COBOL — commands, paths, kb/Work, the merge
 > queue, the owner's dated decisions and measurements — and wins on conflict with its public base `brent-tools:agent-fleet`
-> (pinned **brent-tools 1.22.0**, `tools/claude-skills`, kb/Work/PB1699). It does NOT order the base's load: a
+> (pinned **brent-tools 1.22.0**, `tools/claude-skills`). It does NOT order the base's load: a
 > unit that loaded the base paid its 4.5K tokens on each of about 45 turns for general text this file states in project terms.
 > Read the file the job needs, once (`git submodule update --init tools/claude-skills` if a base path is missing). The base's:
 > `tools/claude-skills/skills/agent-fleet/references/orchestrator-loop.md` when you resume or supervise the loop,
@@ -19,8 +19,8 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 
 # Workstream — token-frugal, restart-safe orchestration
 
-> ⛔ **THE MANDATORY PRACTICES ARE IN ONE FILE — `templates/MANDATORY-PRACTICES.md` — AND ARE ENFORCED.** Owner
-> 2026-09-23: "All these best practices must be durably recorded for all future to must use." Every brief points at
+> ⛔ **THE MANDATORY PRACTICES ARE IN ONE FILE — `templates/MANDATORY-PRACTICES.md` — AND ARE ENFORCED.** Owner:
+> "All these best practices must be durably recorded for all future to must use." Every brief points at
 > it; implementer/finisher dispatch specs are RENDERED by `make_dispatch_specs.py <groups.json>` from
 > `templates/dispatch-spec-implementer.md` (never hand-written in a scratch directory); `check_practices.py` must print
 > `=== PRACTICES CHECK: GREEN ===` over the briefs and over every rendered spec before a Workflow call. A new
@@ -46,7 +46,7 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 > - **The context policy**: past the soft cap (200k) a unit gets `STOP-UNIT` only, so a running fleet finishes
 >   and no new one launches (`dispatch_guard.py` refuses it); the fleet stop comes only with `STOP` or the hard cap (500k).
 > - **The planner** (`plan_wave.py`) plans from branches and worktrees, never from remembered reports; the quota estimate is
->   `budget.py`. `-BorrowDays` is passed only on a grant the owner made for that run; none stands since 2026-11-11
+>   `budget.py`. `-BorrowDays` is passed only on a grant the owner made for that run; none stands
 >   (kb/Work PB5357: no borrowed days on either account, each waits for its day line).
 
 The orchestrator (the session model) dispatches, reconciles, gates and commits; every other job — probe, implement,
@@ -78,8 +78,7 @@ effort, turn cap, 1-hour prompt cache and — for the read-only roles — a hook
 `Workflow({scriptPath: ".claude/skills/workstream/templates/wf_rolling_wave.js", args})`, planned by `plan_wave.py` and rendered by
 `make_dispatch_specs.py <groups.json>`, which records each group in the dispatch ledger once `check_practices.py` is GREEN. `concurrency` workers pull groups from one
 queue and a freed slot refills at once; each READY or DONE return wakes the landing driver, which reviews and lands it only when
-stamped `Review: CLEAN` at its head; one file's work is ONE group, its overflow continued on its branch and landed once (kb/Work PB4396); a dependency successor (`after:`) merges its predecessor's branch; no lander exists (kb/Work PB3023,
-PB3381); its args and the return-payload caps are in `references/rolling-wave.md`. `check_practices.py
+stamped `Review: CLEAN` at its head; one file's work is ONE group, its overflow continued on its branch and landed once (kb/Work PB4396); a dependency successor (`after:`) merges its predecessor's branch; no lander exists (kb/Work PB3023); its args and the return-payload caps are in `references/rolling-wave.md`. `check_practices.py
 <groups.json>` refuses two groups that edit the same member, `after:` or not (`inflight.hold`); a shared file alone never refuses a pair (multiple editors per file).
 **Read `references/rolling-wave.md`** before you plan a chain, a successor, a campaign (`plan_wave.py --cluster <lead>`: a campaign is planned, never
 hand-picked), a review round or a spec render: it holds the review loop's rules, the findings-file reader, the successor chain and the renderer's full text.

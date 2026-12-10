@@ -13,7 +13,7 @@
 
   GnuCOBOL decides the same way (CLAUDE.md rule 1: the text leaves the choice, and GnuCOBOL decides). `cobc -std=cobol85`
   refuses a group of one `PIC 99 COMP` ("FILE STATUS 'FSC' must be 2 characters long") and accepts a group of one
-  `PIC 9(4) COMP`, as this compiler does with COBOL2455. Run 2026-12-03, probes `fs2.cob` and `fs4.cob` in
+  `PIC 9(4) COMP`, as this compiler does with COBOL2455. Probes `fs2.cob` and `fs4.cob` in
   `E:/COBOL-coord/scratch/reread-1985-pb6745/gc/`. That a group is admitted at all is D-85-GROUP-CATEGORY. The refuter's probes
   are `f8_grp_comp.cob`, `f8b`, `f8c_grp_comp.cob`, `f8d` and `f8e` under
   `E:/COBOL-coord/scratch/reread-1985-pb6745/out/refute-1985-p6745-a/src/`.

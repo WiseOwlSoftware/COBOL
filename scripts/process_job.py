@@ -13,8 +13,7 @@
 ⛔ WHY. On Windows a kill reaches one process: `subprocess.run(timeout=)` kills a self-test's `pwsh` and nothing it
 has started, so `orchestrate.ps1` test supervisors run on after their gates, and one that holds the runner's stdout pipe
 makes `subprocess.run`'s post-kill `communicate()` (no timeout on Windows) wait on it, so the gate's HANG detector itself
-hangs. `taskkill /T` walks
-the tree by PARENT id, so it cannot reach a grandchild whose parent has already exited.
+hangs. `taskkill /T` walks the tree by PARENT id, so it cannot reach a grandchild whose parent has already exited.
 
 THE MECHANISM.
   * Windows: the root starts SUSPENDED, joins a fresh Job object with KILL_ON_JOB_CLOSE, and only then resumes, so no
@@ -24,7 +23,7 @@ THE MECHANISM.
     gate_slot's own job works.
   * POSIX: the root leads a new session (`start_new_session`); `kill` is `killpg(SIGKILL)` and `alive` probes the group.
   * Windows: no process of the tree is execution-speed throttled (EcoQoS): the root opts out before it resumes, and
-    every later member when the sweep (`_Unthrottler`) finds it in the job (kb/Work PB6992). `unthrottle_tree` does the
+    every later member when the sweep (`_Unthrottler`) finds it in the job. `unthrottle_tree` does the
     same for the calling process and everything it starts (the gate).
   * Both: `kill` returns only once EVERY member is gone, so the caller may then delete the files the tree held
     (`ProcessJob.kill`); a member that outlives the bound fails it loudly, naming the pid.

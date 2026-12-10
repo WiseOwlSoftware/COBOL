@@ -1,5 +1,5 @@
 - **D-RM1 — a reference-modified argument passed BY REFERENCE to a method, a prototyped program, a program the NESTED phrase activates or a function**
-  (decision PB3098, 2026-10-12). §2023:8.4.3.3.4 GR5/GR6 define the unique data item with class, category,
+  (decision PB3098). §2023:8.4.3.3.4 GR5/GR6 define the unique data item with class, category,
   usage and no JUSTIFIED clause — and no PICTURE clause; §2023:9.3.6 match rule 3 e) and §2023:14.8.2.3.2 rule 2 require "the
   same … PICTURE … clauses". So BY REFERENCE the slice matches and conforms only to an alphanumeric group formal of no
   more bytes (3 c), §2023:14.8.2.2 SR1), on the typed lane (a compile-time refusal, COBOL0828) and the universal lane
@@ -9,8 +9,7 @@
   static leftmost position on, or all of them, where identifier-1's positions are at their bound when its own length
   is a run-time value — a DYNAMIC LENGTH item's §2023:8.5.1.10.1 maximum size (so a slice of a `LIMIT 3` item never fits a
   4-byte group formal), and for an ANY LENGTH item, whose description fixes no bound (§2023:13.18.2.4 GR1b: its length
-  is the argument's), the largest character string the run time holds, so every group formal is admitted (kb/Work
-  PB3128) — and by its evaluated length at the boundary: the universal lane raises
+  is the argument's), the largest character string the run time holds, so every group formal is admitted — and by its evaluated length at the boundary: the universal lane raises
   EC-OO-UNIVERSAL when it is shorter than the group formal; the typed lane's formal holds the slice padded to the
   formal's width and writes back through the slice, truncated to it. Such a slice states its storage area WITH its
   evaluated length (`CellPointer.Extent`), so a formal is laid over a slice at least as long as itself (§2023:14.2.3 GR8: a

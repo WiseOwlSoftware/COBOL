@@ -94,16 +94,15 @@ is this closed, documented set:
    the <2002 keyword-omitted FUNCTION routing gate (`IntrinsicBinder` — §2023:8.4.3.2.3 SR2 routing is inert below
    2002), its program twin, the <2002 program-prototype-name routing (`CallBinder.ProgramPrototypeNamesExist`,
    row program-prototype-name-2002: below 2002 a bare word after CALL or CANCEL is identifier-1, never §2023:14.9.4.2
-   Format 2's bracket-omitted spelling, and the same read is what judges a CALL's argument spellings up front,
-   kb/Work PB4503), and the ≥2002 MOVE CORRESPONDING pair-selection window (`CorrespondingBinder` — the
+   Format 2's bracket-omitted spelling, and the same read is what judges a CALL's argument spellings up front), and the ≥2002 MOVE CORRESPONDING pair-selection window (`CorrespondingBinder` — the
    Table-16 NE row).
 4. **The bind-time `Check` for SYNCHRONIZED on a group item** (`DataBinder.GateSynchronizedGroup`, row
-   sync-on-group-2023; asked of every group entry that WROTE the clause, a TYPEDEF's included — kb/Work PB494): a group/elementary distinction the parse tree does not carry — whether the entry HAS
+   sync-on-group-2023; asked of every group entry that WROTE the clause, a TYPEDEF's included): a group/elementary distinction the parse tree does not carry — whether the entry HAS
    subordinates is known only once the hierarchy is resolved — so this introduction fires at bind, through the
    canonical `ConstructRegistry.Check` funnel like every other. It is an ERROR ON BOTH AXES.
    ⛔ It was, until CA14, a manual `Edition.Removed`-severity emission chosen for accept-inert
    continuity; that made it the sole site contradicting `EditionSeverityPolicy.For(NotYetIntroduced) => Error`
-   and the `EditionContext.Permissive` contract. **The exception is retired: there is no longer any site where
+   and the `EditionContext.Permissive` contract. **There is no exception: there is no site where
    an introduction is lenient.**
 
 Any OTHER `DialectLevel` comparison appearing in `Binding/**` is a defect: relocate it into the pass.
@@ -133,7 +132,7 @@ after parsing — never by a grammar action or a side table keyed on the parse n
 - **Syntactic gates → the parse-tree arm re-recognizes the construct.** The `ParseArm` visitor descends the raw
   compilation unit and, at each version-gated grammar rule, recognizes the construct from its OWN parse context (its
   rule type and tokens) and routes it through the one `Check`. Superset parsing (§2.1) is what makes this reliable:
-  with the alternative no longer edition-gated, the rule is matched **deterministically**, so the parse node is
+  with the alternative not edition-gated, the rule is matched **deterministically**, so the parse node is
   present exactly when the construct is genuinely present. No hoisted `{…}?` gating predicate is needed — such a
   predicate is evaluated *speculatively* by ANTLR during failing prediction (the trap that killed the earlier
   forward-stamp attempt); recognition here happens post-parse over a fully-built tree.
@@ -146,8 +145,7 @@ after parsing — never by a grammar action or a side table keyed on the parse n
   separates `SET × UP BY n`'s index form from its pointer form, the resolved category that re-routes a generic
   `SET a TO b` onto Format 5 or Format 16 — rather than mere presence, the bound-tree arm switches on the bound
   node instead.
-- **The test is "WHICH RESOLVED FACT?", and a self-identifying bound-node TYPE is NOT an answer** (kb/Work
-  PB353). That was the original wording, and it is what put five gates on the wrong arm: `BoundKeyedStart.Mode`,
+- **The test is "WHICH RESOLVED FACT?", and a self-identifying bound-node TYPE is NOT an answer.** The wording "a self-identifying type is an answer" puts five gates on the wrong arm: `BoundKeyedStart.Mode`,
   `BoundKeyedStart.Length`, the READ nodes' `Kind` and `AdvancingOnLock`, and `BoundInvoke` are all
   self-identifying, and all five are assigned from a PARSE fact and nothing else — so the bound-tree home bought
   no precision and cost the diagnostic on every path that returned `BoundUnsupported`/`BoundNop` before the node
@@ -215,7 +213,7 @@ folding an orthogonal rule into the edition pass silently widens a charter that 
 |---|---|---|---|---|
 | `FlagConformancePass` | migration flagging (§2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) | always Warning | the user's `>>FLAG` directive state, regardless of `--std` | post-bind |
 | `ExpressionFormationPass` | non-edition SYNTAX-RULE conformance (§2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4; the identifier's suffix order, §2023:8.4.2.3.2 / §2023:8.4.3.1.2 Format 3 — COBOL2776) | Error | the parse tree alone — no edition, no directive state | post-bind |
-| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `BinderDriver` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit, kb/Work PB1616 — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155 — kb/Work PB1445); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind since kb/Work PB5416, when a statement-scoped version-pass arm let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal — kb/Work PB1393; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
+| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `BinderDriver` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind: a statement-scoped version-pass arm would let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
 | `DeclinedFacilityPass` | Annex A.4 optional elements this implementation does not claim | Error | the claim register (`docs/CONFORMANCE.md` §5), not the edition | post-bind |
 | `ClosedFormatPass` | a CLOSED general format's residue (§2023:4.2.2 — every error production, `unrecognizedClause` or `unrecognizedDataClause`, the grammar reached, COBOL1941/1970/1971, named by its format and § from `ClosedFormats.ByContext`) | Error | the parse tree alone, at every edition and strictness | post-bind |
 | `LevelNumberPass` | the level-number's own syntax rules (§2023:13.18.33.3 SR2/4/5/6, §2023:13.18.33.4 GR2, §2023:13.16.3 SR1/SR2) | Error | the parse tree alone — the entry's SECTION ancestry and its BODY | **pre-bind** |
@@ -229,7 +227,7 @@ under whatever entry preceded it, so every later reference mis-qualified and the
 makes it impossible for a bind-time failure on the malformed structure to preempt the diagnostic that explains it.
 
 **The raw-tree screens share ONE walk.** A walk of the generated visitor costs a generic-virtual `Accept`, a base
-`VisitXxx` virtual and the cursor's push and pop per rule node, and the binder used to make seven or more whole-tree walks per text.
+`VisitXxx` virtual and the cursor's push and pop per rule node, so seven or more whole-tree walks per text would be costly.
 `FusedRuleWalk` (`Binding/FusedRuleWalk.cs`, in the binding layer beside `EditionContext`, whose lanes it fills, so the driver and the screens both depend down on it) walks a text ONCE for every screen that is independent of the others and of the binder:
 each screen is an `IRuleWalkParticipant` that registers handlers by context type (`On<T>`), for every rule (`OnEveryRule`) or for every
 terminal (`OnTerminal`); a handler returns `false` to prune its own screen's subtree. Two fused walks remain, each over independent
@@ -242,7 +240,7 @@ screens only:
 
 **Diagnostic order is preserved, not assumed.** Interleaving the screens in one walk would reorder the log, so each screen reports into a
 lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was reported at) and `BinderDriver` replays the lanes
-(`EditionContext.Replay`) at the place each separate walk used to report, with the screens that are not rule walks (the literal and
+(`EditionContext.Replay`) at the place each separate walk would report, with the screens that are not rule walks (the literal and
 word-character token screens) between them. The architecture oracle (`scripts/arch/capture_oracle.py`, over the corpus, the NIST programs and the matrix cells) is byte-identical before and after.
 
 **What stays a separate walk, and why.** `VersionConformancePass.ParseArm` is the group tail's terminal pass: it reads the bound model through
@@ -318,9 +316,9 @@ FLAG windows), or `stage` (a named downstream stage parses it: TURN, the FLAG pa
 conditional-compilation driver's own expression operands). ⛔ Whether the choice is omissible is read off the
 PRINTED UNDERLINING, never the braces: §2023:7.3.24.2 underlines FIXED and FREE so `>>SOURCE FORMAT` alone is
 malformed, while §2023:7.3.17.2/§2023:7.3.18.2/§2023:7.3.21.2/§2023:7.3.23.2 leave `ON` un-underlined, so a bare `>>LEAP-SECOND` is
-conforming (§2023:5.2.3). Before PB794 this rule was written in six stages with six codes and not at all for the seven
-directives the driver consumes, so `>>SOURCE FORMAT UNKNOWN`, `>>LISTING GARBAGE` and `>>PUSH GARBAGE` compiled
-in silence. **COBOL0883 and COBOL1576 are RETIRED** by that consolidation; COBOL1650 keeps only
+conforming (§2023:5.2.3). A rule written per stage (six stages, six codes, none for the seven
+directives the driver consumes) would let `>>SOURCE FORMAT UNKNOWN`, `>>LISTING GARBAGE` and `>>PUSH GARBAGE` compile
+in silence, so it is written once, in the driver. COBOL0883 and COBOL1576 do not exist; COBOL1650 keeps only
 §2023:7.3.17.3 SR1's placement rule.
 
 **And the directive LINE has one parse.** `CompilerDirectiveLine` (`WiseOwl.Cobol.Editions`) owns the indicator with
@@ -337,11 +335,10 @@ times — this funnel in five downstream stages, a hand-rolled `if (dialectLevel
 more (`>>TURN`/COBOL0875, `>>PROPAGATE`/COBOL0883), and, for a flat `KnownIgnoredDirectives` name set with
 no edition column, nowhere at all. Eleven ISO directives compiled clean at `--std 85`, an edition that has no
 compiler directives whatsoever, and nothing could have failed, because a name set cannot be wrong about an edition
-it does not record. Consolidating deleted the two bespoke gates (COBOL0875 is RETIRED; COBOL0883 kept only
-its §2023:7.3.21.2 malformed-operand half, until PB794 retired that too), deleted four byte-identical `BagSink`
-copies, and removed `dialectLevel`/`permissive` from four stage signatures that no longer ask an edition
-question. PB794 then removed the diagnostic channel itself from the PROPAGATE and REF-MOD-ZERO-LENGTH stages,
-which no longer report anything at all.
+it does not record. The consolidation has no bespoke gates (COBOL0875 and COBOL0883 do not exist), no duplicated `BagSink`
+copies, and no `dialectLevel`/`permissive` in stage signatures that do not ask an edition
+question. The PROPAGATE and REF-MOD-ZERO-LENGTH stages have no diagnostic channel
+and report nothing at all.
 
 **`>>SOURCE FORMAT` is the documented exception, and there is exactly one — and it is gated by the driver like its
 siblings.** `LogicalLineConverter` consumes the line wherever the edition has compiler directives
@@ -353,7 +350,7 @@ At an edition without directives (`--std 85`) `FormatSegments` recognizes NO dir
 line is ordinary text there, so pseudo-text may begin with one), the line reaches the conditional-compilation driver,
 and the driver emits the introduction gate (COBOL0900) and the operand check as for every other directive word. The
 COBOL0900 edge is therefore asked in ONE place, the driver; `OnSourceFormatDirective` never gates at 85 because it is
-not reached there, and a drift test that exempted SOURCE from the driver gate would reintroduce the PB725 under-rejection. `CompilerDirectiveCatalogDriftTests` re-derives the roster from the
+not reached there, and a drift test that exempted SOURCE from the driver gate would reintroduce an under-rejection. `CompilerDirectiveCatalogDriftTests` re-derives the roster from the
 `#### 7.3.N <WORD> directive` headings of `specs/ISO_COBOL_2023.md`, checks each row cites its own clause, asserts
 `Frontend.LeftDirectives` is a subset of the catalog, and drives the real stage to prove every recognized word is
 rejected at 85 — so "one site, complete roster" stays true rather than being remembered.
@@ -369,9 +366,7 @@ the new and old edges' citations, a title) asked through the one predicate `Dial
 `cite.py --check`; the `<!-- behavior:id -->` anchor held by `DialectBehaviorRegistryDriftTests` and the DOC AUDITS). A
 site never writes `Edition.DialectLevel < 2002`, `edition.Year >= 2014`, a switch arm `< 2002 =>` or `Year is 2002`:
 the RepoDrift test `InlineEditionComparisonDriftTests` counts every such comparison in `src/` and holds the files that
-still carry them to a list that ratchets down only (155 comparisons in 61 files when PB6031 measured them; 116 in 56
-after its first slices moved the Report Writer's 26 and 13 of the data, file, statement, comparison and currency rules
-into 25 members, VCR rows 7.92 to 7.116). A move is behaviour-neutral by construction when the member's `ChangedIn` is
+still carry them to a list that ratchets down only). A move is behaviour-neutral by construction when the member's `ChangedIn` is
 the year the site compared with; a window that is not one edge (`is2023 || DialectLevel < 2002`) is two members.
 
 ### 2.5 Bind/emit phase separation (the "no codegen on errors" fix)
@@ -466,7 +461,7 @@ finally funnels every bind-time `Check` into the one pass.
   bound-tree arm. No `.Syntax`/parse back-reference is added to a bound node to bridge the two (the BoundTree
   invariant); a misassigned syntactic gate would silently drop its diagnostic on a semantic-error path.
   **This risk MATERIALIZED for five gates and is now mechanically closed**: the misassignment is
-  no longer a review question but two CI facts — `EditionGateArmDriftTests` requires every BOUND-arm construct to
+  not a review question but two CI facts — `EditionGateArmDriftTests` requires every BOUND-arm construct to
   name the resolved fact that keeps it there (and forbids an unadjudicated construct gated from both arms), and
   its survival theory recompiles every gated construct's own `constructs/` program with the
   procedure-division operands broken, requiring the edition diagnostic to outlive the bind.

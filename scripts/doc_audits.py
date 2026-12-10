@@ -40,7 +40,7 @@ from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
 #: The modules of scripts/docchecks/, in the order the audit reports them.
-MODULES = ("register", "design", "facts", "vcr", "manual", "inventory", "tree")
+MODULES = ("register", "design", "facts", "vcr", "manual", "inventory", "tree", "rules")
 VERDICT = "=== DOC AUDITS: "
 
 

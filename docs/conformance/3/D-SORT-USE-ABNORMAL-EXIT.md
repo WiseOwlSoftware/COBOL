@@ -12,7 +12,7 @@
   of the procedure, of an element the range activated, of the sequence phase or of the output procedure runs, and a
   RESUME AT NEXT STATEMENT (or a not-normal fall-off) lands after the SORT statement, as it does for the implicit
   transfers: GR2 a) yields "unless general rules associated with the applicable statement specify otherwise", and the
-  next statement of a terminated SORT's range is no longer part of an executing statement (the rejected reading —
+  next statement of a terminated SORT's range is outside any executing statement (the rejected reading —
   continue the procedure with the SORT ended — runs RELEASE/RETURN statements that GR1 of each then refuses, and the
   procedure's inserted return would hand control back into a statement that has ended). A RESUME AT procedure-name of
   the SORT's OWN program instance is a GO TO (GR3) taken after the SORT has ended, never from inside the procedure with

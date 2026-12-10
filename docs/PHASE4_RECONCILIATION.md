@@ -26,12 +26,12 @@ NOT-STARTED = no greenfield surface; OBSOLETE = superseded by a ratified decisio
 
 | ItemId | Title | CatalogMark | GreenfieldStatus | Evidence | Phase4Track | Notes |
 |---|---|---|---|---|---|---|
-| M2-UDF-1 | Inline UDF invocation FUNCTION user-name(args) | done | **LANDED** (+ the **category-carrying RETURNING channel**, P10 Step 9 2026-07-16: alphanumeric/edited/national/character-form-group results; the per-shape 1510 residues (float/boolean/pointer-class + strong-typed/REDEFINES/variable-length groups) were discharged by kb/Work PB1419) | UdfBinder.cs (Binding/Procedure/Verbs/; bind → hoisted CALL…RETURNING over a §2023:8.4.3.2.4 GR1 result temp — a GROUP model deep-clones via the unregistered `CloneTempNode`); 6 udf_* runtime goldens ENABLED byte-exact (invocation, inline_expression, value_args, recursion, nested_args, returning_categories); UdfInvocationTests; user-function-invocation-2002 registry+matrix row | none | As-built + adversarial-review notes below (the two-phase bind was REALIZED, not found; the non-numeric-RETURNING finding is RESOLVED — see the review note). |
+| M2-UDF-1 | Inline UDF invocation FUNCTION user-name(args) | done | **LANDED** (+ the **category-carrying RETURNING channel**, P10 Step 9: alphanumeric/edited/national/character-form-group results; the per-shape 1510 residues (float/boolean/pointer-class + strong-typed/REDEFINES/variable-length groups) were discharged) | UdfBinder.cs (Binding/Procedure/Verbs/; bind → hoisted CALL…RETURNING over a §2023:8.4.3.2.4 GR1 result temp — a GROUP model deep-clones via the unregistered `CloneTempNode`); 6 udf_* runtime goldens ENABLED byte-exact (invocation, inline_expression, value_args, recursion, nested_args, returning_categories); UdfInvocationTests; user-function-invocation-2002 registry+matrix row | none | As-built + adversarial-review notes below (the two-phase bind was REALIZED, not found; the non-numeric-RETURNING finding is RESOLVED — see the review note). |
 | M2-UDF-2 | Literal/arith args to a UDF | done | **LANDED (DEVLOG 615)** | §2023:8.4.3.2.4 GR5b private-copy cells conformed by CobolArgAdapt; udf_value_args ENABLED byte-exact (LIT/ARI) | none | Folded into M2-UDF-1 as designed. |
 | M2-UDF-3 | Separate-compilation function prototypes (§2023:8.13 / §2023:11.5 Format 2) | open | **LANDED (DEVLOG 624)** | `FUNCTION-ID … IS PROTOTYPE` parses (PROTOTYPE token, `functionIdParagraph` tail, 0900 at 85); a prototype registers a signature but emits no runtime module (CallUnit.IsPrototype filters CallEmitProgramClass/Register); cross-assembly resolution reuses the sibling probe (§2023:12.3.8.4 GR11c); EC-FUNCTION-NOT-FOUND (Fatal) on a locate miss. Golden `udf_prototype` (P=000049, GreenfieldOnly) + 2 cross-assembly tests + 5 UdfInvocationTests | (c) | AS-BUILT below. Runtime half was free (D1). |
 | M2-UDF-4 | Bind REPOSITORY FUNCTION specifiers (ALL INTRINSIC / named) | open | **LANDED (DEVLOG 626)** | `FUNCTION ALL INTRINSIC` (GR14) + `FUNCTION name INTRINSIC` now BIND (DataBinder.RepositoryAllIntrinsic / RepositoryIntrinsics, inherited into contained programs); the §2023:8.4.3.2.3 SR2 **FUNCTION-keyword-omitted** reference form is LIVE bind-side (D2 — the ONE dataReference→Bound* chokepoints RefExpr/FieldOperand re-route `name(args)` to BindIntrinsicCore when the head is a repository intrinsic/ALL/user-function, SR6; data-item-wins guard). Gated ≥2002. Golden `udf_keyword_omitted` (MAX/MIN/MOD without FUNCTION, GreenfieldOnly) + 5 UdfInvocationTests | (c) | AS-BUILT below. GR12 named-specifier leg landed with UDF-1. |
 
-### M2-UDF-1 — DECISION-COMPLETE DESIGN (recon workflow wf_a1e33856-215, 2026-07-05; ready to implement)
+### M2-UDF-1 — DECISION-COMPLETE DESIGN (ready to implement)
 
 > Scope: the three whole-source corpus programs `udf_invocation` / `udf_inline_expression` / `udf_value_args`
 > (each a `PROGRAM-ID` caller + a sibling `FUNCTION-ID DOUBLER` with `PROCEDURE DIVISION USING L-X RETURNING L-R`
@@ -87,7 +87,7 @@ NOT-STARTED = no greenfield surface; OBSOLETE = superseded by a ratified decisio
   (IntroducedIn 2002) + a version-matrix row per feedback_conformance_tests_per_feature; a dedicated
   `UdfInvocationTests` (no-arg/ref/content/nested-in-expr). Unblocks M2-UDF-2 (folds in) and EXIT FUNCTION (M2-PROC-6).
 
-#### M2-UDF-1 — AS BUILT (DEVLOG 615, 2026-07-05; all three goldens byte-exact on first run)
+#### M2-UDF-1 — AS BUILT (all three goldens byte-exact on first run)
 
 Landed exactly on the design's lowering (temp + hoisted `BoundCallProgram` + `BoundSequence`; zero new emit
 surface; no grammar change), with these deviations/realizations — recorded per the process rule:
@@ -164,7 +164,7 @@ The 4-lens find→2-skeptic-verify workflow (wf_e38982d1-0d2) over the landed di
   Guarded loud: `UdfGuardConditionalOperand` at BindFlatSequence + `BoundEvaluate` in the 1509 shape check.
 - **§2023:12.3.4 GR1 configuration inheritance (major).** A contained program (which cannot own a CONFIGURATION
   SECTION, §2023:12.3.3 SR1) now inherits the containers' `UserFunctionNames` — conforming references bound,
-  the misleading add-a-REPOSITORY hint can no longer fire there. (The same inheritance for PROPERTY
+  the misleading add-a-REPOSITORY hint cannot fire there. (The same inheritance for PROPERTY
   specifiers is a pre-existing hole, noted for the OO track.)
 - **§2023:8.4.6.6 self-name (major).** A function's OWN name is referable with no repository entry
   (self-recursion; §2023:12.3.8.4 GR11 makes a present self-entry a no-op) — `UdfSelfName` threaded per unit;
@@ -179,7 +179,7 @@ The 4-lens find→2-skeptic-verify workflow (wf_e38982d1-0d2) over the landed di
   (`CobolArgAdapt.StoreReturn(string)`). The relation chokepoint (`ComparisonOperandOf`) routes its
   computed fallback through `OperandOf` for exactly this. The staged-loud COBOL1510 shapes (FLOAT, BOOLEAN,
   pointer / object / index classes, strong-typed / REDEFINES / variable-length groups) were all DISCHARGED by
-  kb/Work PB1419 — every RETURNING category is carried, the boolean channel reads a boolean-returning user
+  every RETURNING category is carried, the boolean channel reads a boolean-returning user
   function, and the residue list is deleted. Golden: `udf_returning_categories`.
 - **Honest argument diagnostics (minor).** A ref-mod/figurative/unresolvable argument now reports ITS
   actual staged shape in COBOL1506, never a message claiming a legal form is illegal.
@@ -205,16 +205,16 @@ The 4-lens find→2-skeptic-verify workflow (wf_e38982d1-0d2) over the landed di
   carries state across activations; the conforming split (shared static WS + per-activation
   automatic/LOCAL-STORAGE/formals) is a named follow-up on the interprogram track.
 
-### M2-UDF-3 + M2-UDF-4 — DECISION-COMPLETE DESIGN (recon 2026-07-06, four parallel readers; grammar pre-authorized; M2-UDF-3 IMPLEMENTED — see AS-BUILT)
+### M2-UDF-3 + M2-UDF-4 — DECISION-COMPLETE DESIGN (grammar pre-authorized; M2-UDF-3 IMPLEMENTED — see AS-BUILT)
 
-> **M2-UDF-3 AS BUILT (DEVLOG 624, 2026-07-06; landed exactly on the design's D1/D2/D3/D4).** The design's seams
+> **M2-UDF-3 AS BUILT (landed exactly on the design's D1/D2/D3/D4).** The design's seams
 > held with no material deviation. Notes: (1) the `CallProgram` EC-name distinction is a trailing optional param
 > `notFoundEc` (default `"EC-PROGRAM-NOT-FOUND"`), set by `CallEmitCall` when `BoundCallProgram.IsFunction`; (2)
 > `RunMain` targets the first top-level PROGRAM unit (`units.FirstOrDefault(u => u.Parent is null && !u.IsFunction)`)
 > — a function/prototype-only module emits `Register()` and NO `RunMain` (a callable library); (3) the §2023:10.6.2 SR3
 > pair check is COBOL1513 (arity only — full §2023:8.13 conformance staged); (4) the prototype-at-85 clean 0900 is a
 > new `EditionGateHints.FunctionPrototype` gate recognizing the `IS`/`PROTOTYPE` token inside `functionIdParagraph`.
-> **M2-UDF-4 AS BUILT (DEVLOG 626, 2026-07-06; landed on the design's D2).** `FUNCTION ALL INTRINSIC` (GR14) and
+> **M2-UDF-4 AS BUILT (landed on the design's D2).** `FUNCTION ALL INTRINSIC` (GR14) and
 > `FUNCTION name INTRINSIC` are collected into `DataBinder.RepositoryAllIntrinsic`/`RepositoryIntrinsics` (and
 > inherited into contained programs alongside `UserFunctionNames`, §2023:12.3.4 GR1). The keyword-omitted form landed
 > exactly as D2 prescribed — **bind-side, no grammar change**: `KeywordOmittedFunction(dref)` re-routes `name(args)`
@@ -258,7 +258,7 @@ The 4-lens find→2-skeptic-verify workflow (wf_e38982d1-0d2) over the landed di
   3. **`functionIdParagraph`** (`CobolParserCore.g4:186`): `FUNCTION_ID DOT programName ({is2002()}? IS? PROTOTYPE)? DOT` — a LOCAL rule reached only from `identificationBody` (NOT a shared expression/statement core), optional tail with a unique leading token `PROTOTYPE`, hard-`DOT`-bounded — the same shape as `programIdParagraph`'s existing `(IS? programIdAttributes PROGRAM?)?` tail. **LOW hazard.**
   4. **`FUNCTION ALL INTRINSIC` / `FUNCTION functionName INTRINSIC?`** — already parse (`repositoryEntry:449–450`). **No grammar change** for UDF-4; binder-only.
   5. **Keyword-omitted reference** — **No grammar change** (D2, bind-side).
-  6. **`AS literal`** on FUNCTION-ID / REPOSITORY (the externalized-name phrase) — **LANDED**: FUNCTION-ID's `AS literal-1` with PB303 (the shared `externalizedNamePhrase`), and every REPOSITORY specifier's `[ AS literal-n ]` with kb/Work PB974 — a `FUNCTION name AS literal-5` specifier resolves to the function whose externalized name is literal-5 (`BinderDriver.UserFunctionsOf`, §2023:12.3.8.4 GR11 NOTE 2). Without AS the externalized name is the function-prototype-name.
+  6. **`AS literal`** on FUNCTION-ID / REPOSITORY (the externalized-name phrase) — **LANDED**: FUNCTION-ID's `AS literal-1` (the shared `externalizedNamePhrase`), and every REPOSITORY specifier's `[ AS literal-n ]` — a `FUNCTION name AS literal-5` specifier resolves to the function whose externalized name is literal-5 (`BinderDriver.UserFunctionsOf`, §2023:12.3.8.4 GR11 NOTE 2). Without AS the externalized name is the function-prototype-name.
   7. **Regen both OSes** (`Generated/` is build output); **FULL `scripts/guard.sh`** on the grammar-touching commit (85 surface must be byte-invariant — PROTOTYPE behaves as a user word at `--nist`).
 
 - **Reserved-word funnel** (`EditionValidator.cs`): ADD `CobolLexer.PROTOTYPE` to `CheckedTokenTypes` (:268–295) — position-blind-safe (PROTOTYPE appears only in the FUNCTION-ID slot at 2002+, never a name slot); the table row (:340) drives 0901. No `reserved-words.json` / drift-test change.
@@ -295,11 +295,11 @@ The 4-lens find→2-skeptic-verify workflow (wf_e38982d1-0d2) over the landed di
 |---|---|---|---|---|---|---|
 | M2-DATA-1 | USAGE BINARY-CHAR/SHORT/LONG/DOUBLE [SIGNED\|UNSIGNED] | done | **LANDED (DEVLOG 614)** | PICTURE-less native 1/2/4/8-byte two's-complement integers (SIGNED default / UNSIGNED widens) on the COMP-5 BinaryCapacity discipline: `PicInfo.BinaryItem` + `Usage.BinaryChar/Short/Long/Double` un-skeletoned; `CobolNum.WrapBinary`/`InBinaryRange` implement the byte-width wrap + SIZE-ERROR range check (was a documented stub); `binary_usage.cob` ENABLED byte-exact; PICTURE prohibited COBOL0870 (§2023:13.16.3 SR8); +24 BinaryCapacityTests unit + BinaryUsageDataTests end-to-end + DataSkeleton/LoudGuard/VersionMatrix flips | none | Implied DISPLAY width 3/5/10/19·20 (GR21 implementor choice); 0900 below 2002. |
 | M2-DATA-2 | USAGE FLOAT-SHORT/LONG/EXTENDED | done | STAGED-LOUD | PicInfo.cs:75-81 skeleton → 0899; ConstructDialectStatus 114-115 "Phase 6"; float_usage.cob PENDING | phase 6 | IEEE-float families deferred to Phase 6 (D16). |
-| M2-DATA-3 | National data — USAGE NATIONAL + PIC N | done | **LANDED (Phase 4a track (a), 2026-07-05)** | One UTF-16 char per national position (D-N1) on the string substrate; SR13a implied usage; Table 16 MOVE legality (0819) incl. the sanctioned-narrowing reject; §2023:8.8.4.2.9 ordinal comparison (no alphanumeric PCS); byte-surface guards (REDEFINES/cells/FD records/SORT keys → 0899, D-N2); N"…" literals at every funnel (0814 band); `national_data` ENABLED (N2A leg re-baselined per Table 16 + full-width §2023:14.9.11.4 GR6 — LegacyDivergent) | none (residue in the design section) | national-edited LANDED 2026-09-12 (kb/Work PB492 - category National carrying an EditMask, D-N6; GR10's character-1 leg included); the national-form NUMERIC / NUMERIC-EDITED / BOOLEAN shapes of §2023:13.18.60.3 SR12 LANDED 2026-09-13 (kb/Work PB646 — design D-N7: the DISPLAY twin's carrier and character image composed with the ONE national byte transform; the four COBOL0899 staging arms are gone and all five SR12 picture shapes are live); **P10 wave 2026-07-16: DISPLAY-OF/NATIONAL-OF (§2023:15.26/§2023:15.66) LANDED as Runtime rows (both argument forms — argument-2 is a substitution character in the 2023 text) and the non-Latin-1 N"…" guard LIFTED (full UTF-16 repertoire, D-N1; substitution + EC-DATA-CONVERSION via the ONE CONVERT translator; `national_intrinsics` ENABLED, COBOL1546 negatives)**; **P10 Step 11: the remaining -N legs LANDED — CHAR-NATIONAL §2023:15.16 (`CharNational`, the native national PCS = UTF-16 order) + ORD-over-national §2023:15.70.4 RV2 (`char_national` ENABLED), EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31 (`EcFunctions.FileN/LocationN` via the ONE `NationalOf` translator; `exception_file_n` ENABLED)**. |
-| M2-DATA-4 | Boolean & bit — USAGE BIT + PIC 1 | done | **LANDED (Phase 4a track (a), 2026-07-05)** | One '0'/'1' char per boolean position for BOTH usages (GR14 R14, D-B1); zero-fill stores (§2023:14.6.8.6) via the CobolString pad params; equality-only relations (0844, CheckedRelational); VALUE/level-88 validation (0898); figurative SR7 (0819); `boolean_data` ENABLED byte-exact | increment 2 = the B-AND/B-OR/B-XOR/B-NOT operator leg (design below; grammar grant 2026-07-05) | True bit-packing stays an optional residue (never required — R14). |
+| M2-DATA-3 | National data — USAGE NATIONAL + PIC N | done | **LANDED (Phase 4a track (a))** | One UTF-16 char per national position (D-N1) on the string substrate; SR13a implied usage; Table 16 MOVE legality (0819) incl. the sanctioned-narrowing reject; §2023:8.8.4.2.9 ordinal comparison (no alphanumeric PCS); byte-surface guards (REDEFINES/cells/FD records/SORT keys → 0899, D-N2); N"…" literals at every funnel (0814 band); `national_data` ENABLED (N2A leg re-baselined per Table 16 + full-width §2023:14.9.11.4 GR6 — LegacyDivergent) | none (residue in the design section) | national-edited LANDED (category National carrying an EditMask, D-N6; GR10's character-1 leg included); the national-form NUMERIC / NUMERIC-EDITED / BOOLEAN shapes of §2023:13.18.60.3 SR12 LANDED (design D-N7: the DISPLAY twin's carrier and character image composed with the ONE national byte transform; the four COBOL0899 staging arms are gone and all five SR12 picture shapes are live); **P10 wave: DISPLAY-OF/NATIONAL-OF (§2023:15.26/§2023:15.66) LANDED as Runtime rows (both argument forms — argument-2 is a substitution character in the 2023 text) and the non-Latin-1 N"…" guard LIFTED (full UTF-16 repertoire, D-N1; substitution + EC-DATA-CONVERSION via the ONE CONVERT translator; `national_intrinsics` ENABLED, COBOL1546 negatives)**; **P10 Step 11: the remaining -N legs LANDED — CHAR-NATIONAL §2023:15.16 (`CharNational`, the native national PCS = UTF-16 order) + ORD-over-national §2023:15.70.4 RV2 (`char_national` ENABLED), EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31 (`EcFunctions.FileN/LocationN` via the ONE `NationalOf` translator; `exception_file_n` ENABLED)**. |
+| M2-DATA-4 | Boolean & bit — USAGE BIT + PIC 1 | done | **LANDED (Phase 4a track (a))** | One '0'/'1' char per boolean position for BOTH usages (GR14 R14, D-B1); zero-fill stores (§2023:14.6.8.6) via the CobolString pad params; equality-only relations (0844, CheckedRelational); VALUE/level-88 validation (0898); figurative SR7 (0819); `boolean_data` ENABLED byte-exact | increment 2 = the B-AND/B-OR/B-XOR/B-NOT operator leg (design below; grammar grant) | True bit-packing stays an optional residue (never required — R14). |
 | M2-DATA-5 | Pointers & based addressing (POINTER/NULL/SET/BASED/ADDRESS OF) | partial | **LANDED (increments 1+2, DEVLOG 613/617)** | Increment 1: USAGE POINTER + SET TO NULL/pointer + [NOT] EQUAL. Increment 2: ADDRESS OF / BASED / SET ADDRESS OF / F10 arithmetic on the StorageCell+CellPointer window model (structural §2023:8.8.4.2 equality; the deref bridge makes §2023:13.18.5.4 GR3/GR4 loud); based_pointer/pointer_alloc/pointer_arith ENABLED byte-exact; 6 negative cases; CobolPtrTests ×6; 0869/0881 bands; set-address-2002 + pointer-arithmetic-2002 rows | none (residue named in the as-built) | CALL-boundary pointers, restricted `POINTER TO`, FUNCTION/PROGRAM-POINTER stay staged (M3-4 leg). |
 
-### M2-DATA-5 / M2-PROC-5 — increment 2 (ADDRESS OF / BASED / SET ADDRESS OF / ALLOCATE-FREE) — DECISION-COMPLETE DESIGN (recon wave 2026-07-05; ready to implement)
+### M2-DATA-5 / M2-PROC-5 — increment 2 (ADDRESS OF / BASED / SET ADDRESS OF / ALLOCATE-FREE) — DECISION-COMPLETE DESIGN (ready to implement)
 
 > Scope: the three PENDING corpus programs (tests/conformance/2002/manifest.json:44-49) — `based_pointer`
 > (`SET P TO ADDRESS OF X` / `SET ADDRESS OF B TO P` / read+write aliasing through an elementary BASED item;
@@ -433,9 +433,7 @@ The 4-lens find→2-skeptic-verify workflow (wf_e38982d1-0d2) over the landed di
   (GR18 null ⇒ EC-DATA-PTR-NULL throw; GR20's implementor data-pointer range is the CARRIER's — the signed
   64-bit interval of character-position displacements, recorded as DOC-A.1-216 in `docs/CONFORMANCE.md` §7.
   An address INSIDE it but outside the addressed cell is a legal pointer VALUE and surfaces at deref as
-  EC-BOUND-PTR; an address OUTSIDE it is GR20's own EC-RANGE-PTR with identifier-9 unchanged. kb/Work PB465
-  corrected the earlier "unbounded" wording, which the carrier contradicted: the displacement WRAPPED at 2^63
-  and `SET P UP BY 18446744073709551618` moved the pointer by 2).
+  EC-BOUND-PTR; an address OUTSIDE it is GR20's own EC-RANGE-PTR with identifier-9 unchanged. The displacement does not wrap: `SET P UP BY 18446744073709551618` is out of range, not a move by 2).
 - **EXACT SEAMS (all confirmed by reading — turn-key).** (1) Pre-scan + late hook: `PtrBindAddressables(program)`
   beside `CallBindExternalAndGlobal(program)` at DataBinder.cs:187 (post-`ClassifyRedefinesClasses` :183 —
   the proven tier-overwrite point); factor `ForceStringCanonical` out of `CallMakeExternal`
@@ -537,7 +535,7 @@ The 4-lens find→2-skeptic-verify workflow (wf_e38982d1-0d2) over the landed di
   for set-address/pointer-arithmetic rows is 2002 by catalog+corpus placement, but no in-repo text can prove
   2002-vs-2014 (Annex E only covers 2014→2023); if matrix authority is required, source the 1989:2002 text.
 
-#### Increment 2 — AS BUILT (DEVLOG 617, 2026-07-05; all three goldens byte-exact)
+#### Increment 2 — AS BUILT (all three goldens byte-exact)
 
 Landed on the design's storage decision exactly (StorageCell + CellPointer + the CobolPtr helpers; the
 Holder→StorageCell unification; the deref-bridge BASED realization over the UNCHANGED Tier-B machinery;
@@ -556,7 +554,7 @@ zero grammar change). Deviations/realizations, recorded per the process rule:
    pointer operand misused in MOVE/DISPLAY/arithmetic today fails at the Roslyn level (a loud CS error over
    the ManagedPointer field — never silent), not with a named 0869; the total operand-context sweep is
    follow-up. The `move_pointer` negative case is dropped with it.
-4. **ALLOCATE based-item INITIALIZED — LANDED (P10 Step-6 slice, 2026-07-16, DEVLOG 858):** the §2023:14.9.3.4 GR7
+4. **ALLOCATE based-item INITIALIZED — LANDED (P10 Step-6 slice):** the §2023:14.9.3.4 GR7
    lowering binds the allocation + EXACTLY the spec's `INITIALIZE data-name-1 WITH FILLER ALL TO VALUE THEN
    TO DEFAULT` expansion (`InitializeBinder.BindAllocateInitialized` → a `BoundSequence`; the ONE INITIALIZE
    mechanism, no new emitter leg); witness = the ENABLED `2002/allocate_initialized` golden (GR7 + GR6
@@ -567,7 +565,7 @@ zero grammar change). Deviations/realizations, recorded per the process rule:
 6. **Diagnostics:** the SR checks landed on 0869 (statement band) + the NEW 0881 (declaration band:
    PIC-with-POINTER, BASED level/REDEFINES/VALUE); EcWrap gained the BoundFree arm (EC-STORAGE-NOT-ALLOC
    family selection). GR20's data-pointer range is the CARRIER's signed 64-bit displacement interval
-   (DOC-A.1-216; kb/Work PB465 — EC-RANGE-PTR raises at SET time for an address outside it, with identifier-9
+   (DOC-A.1-216; EC-RANGE-PTR raises at SET time for an address outside it, with identifier-9
    unchanged, while out-of-cell-but-representable addressing still surfaces at deref as EC-BOUND-PTR).
 7. **Residue (named):** pointers across the CALL boundary (CobolArgAdapt/CallEmitArg legs, LINKAGE POINTER
    formals), the general data-address-identifier as an operand (relations/args — `ADDRESS` exists only in
@@ -590,8 +588,8 @@ The 4-lens find→2-skeptic-verify workflow (wf_4c49e522-ec0) over the landed di
 - **GR19 was a silent truncation (major)** — `SET P UP BY 2.5` moved by 2 via the Align(…, 0) rescale, and
   the shipped registry/matrix text falsely claimed a bind-time reject. Realized EXACTLY now:
   `CobolPtr.UpByAmount(p, scaledValue, scale, down)` — the divisibility test IS §2023:14.9.39.4 GR19's integer-VALUE
-  rule (2.0 moves by 2; 2.5 → EC-SIZE-ADDRESS fatal); registry + matrix text corrected. kb/Work PB465 then split
-  GR20's RANGE test out of it: a magnitude no address can hold is EC-RANGE-PTR, never GR19's condition. This SUPERSEDES the
+  rule (2.0 moves by 2; 2.5 → EC-SIZE-ADDRESS fatal); registry + matrix text corrected. GR20's RANGE test is split
+  out of it: a magnitude no address can hold is EC-RANGE-PTR, never GR19's condition. This SUPERSEDES the
   design's "statically integer-typed 0869" plan — GR19 is a value rule, and the runtime check is strictly
   more conformant than a static-type reject.
 - **BASED+EXTERNAL undetected (§2023:13.16.3 SR5)** — both mechanisms would emit a bridge under the ONE
@@ -600,7 +598,7 @@ The 4-lens find→2-skeptic-verify workflow (wf_4c49e522-ec0) over the landed di
   half**)** — the carrier-resident CsName rewrite would poison the based BackingCsName into invalid C#;
   0889 now covers both clauses.
 - **BASED/ADDRESS OF in a CLASS unit → CS0103** — class binders ran the pointer pass but the OO emitter has
-  no cell/bridge loops; staged loud (0899) until kb/Work PB956 — the OO type-halves now render the SAME
+  no cell/bridge loops; the OO type-halves render the SAME
   members through `OoEmitter.EmitPointerBackings`, with method LOCAL-STORAGE members per activation.
 - **FREE's nonfatal EC set never ran the declarative** — the checked leg now emits the §2023:14.6.13.1.3 #5
   sequence (status set → F3 selection → RESUME-AT honored, no-handler continues).
@@ -623,7 +621,7 @@ own where-texts), the ALLOCATE legs (fractional round-up / INITIALIZED / form-2 
 FREE under >>TURN'd checking (both emit legs compile), subordinate-of-BASED; CobolPtrTests +1 (UpByAmount
 both ways); negative corpus +1 (based-level-05).
 
-### M2-DATA-3 / M2-DATA-4 — track (a) NATIONAL + BOOLEAN data (data-model legs only) — DECISION-COMPLETE DESIGN (synthesis 2026-07-05; ready to implement)
+### M2-DATA-3 / M2-DATA-4 — track (a) NATIONAL + BOOLEAN data (data-model legs only) — DECISION-COMPLETE DESIGN (ready to implement)
 
 > Scope: the COMPLETE ISO data-model semantics for category **national** (§2023:8.5.2.10) and category **boolean**
 > (§2023:8.5.2.5) — classification (PIC N / PIC 1 / USAGE NATIONAL / USAGE BIT), N"…"/B"…" literal binding, VALUE,
@@ -631,7 +629,7 @@ both ways); negative corpus +1 (based-level-05).
 > ref-mod, group images — implemented to spec+design, never to the goldens (tests VERIFY, not SCOPE). Every leg
 > the spec defines but this increment stages is NAMED with its § and a loud guard (RESIDUE list). **Grammar is
 > UNTOUCHED**: the bit-operator leg (B-AND/B-OR/B-XOR/B-NOT, §2023:8.8.2) stays OUT of THIS increment
-> (residue #1 — UNBLOCKED by the owner's 2026-07-05 blanket grammar grant; queued as track (a) increment 2 with its
+> (residue #1 — UNBLOCKED by the owner's blanket grammar grant; queued as track (a) increment 2 with its
 > own recon), as does every other .g4-requiring leg (INITIALIZE REPLACING BOOLEAN/NATIONAL category words,
 > ALL N"…"/ALL B"…", NX"/BX", GROUP-USAGE, IS BOOLEAN class test — all named residue). Deliverables: both
 > pending goldens ENABLED (`conformance-suite/cases/13.18.40-PICTURE/national_data`, `boolean_data`), the national golden
@@ -714,17 +712,17 @@ both ways); negative corpus +1 (based-level-05).
   IS code-unit order — §2023:8.5.1.4 recognizes no surrogate pairs), and UTF-8/UTF-16 name coded character sets
   only (GR7 Table 6 — referencing them as a collating sequence is the 0898 reject). The NATIVE-default
   HIGH/LOW-VALUE in national (and alphanumeric) contexts is U+FFFF/U+0000, the native sequence's extremes
-  (owner decision kb/Work R52 retired the former U+00FF pin — kb/Work PB1093).
+  (owner decision kb/Work R52: no U+00FF pin).
   **D-N4 Repertoire**: the FULL national repertoire — one UTF-16 code unit per position (the Latin-1-only
   0814 guard was LIFTED with the P10 Step-5 DISPLAY-OF/NATIONAL-OF wave). The alphanumeric↔national
   correspondence is the TOTAL UTF-16 IDENTITY in both directions (Annex A.1 item 33, CONFORMANCE.md §7 —
-  the PB59 landing 2026-08-09 retired the interim Latin-1 NAT→ANUM cut and its '?'+EC substitution). A→N
+  there is no interim Latin-1 NAT→ANUM cut and no '?'+EC substitution). A→N
   widening and 9→N digit imaging are ≤U+00FF by construction.
 
 - **PicInfo (the M2-DATA-1 BinaryItem un-skeleton recipe, adapted).** ⛔ **THE RECIPE BELOW IS THE PLAN THAT WAS
   EXECUTED, NOT A DESCRIPTION OF THE TREE** — the live status is the M2-DATA-3 row above. Every "SR12-legal but
-  STAGED … 0899 Phase 4a residue" it names is GONE: national-edited landed with kb/Work PB492 and the
-  national-form numeric / numeric-edited / boolean shapes with PB646 (design D-N7), so all five §2023:13.18.60.3 SR12
+  STAGED … 0899 Phase 4a residue" it names is GONE: national-edited and the
+  national-form numeric / numeric-edited / boolean shapes (design D-N7) are implemented, so all five §2023:13.18.60.3 SR12
   picture shapes bind and `ProfileInitializer` is reached by them. (1) **Classification**
   (`PicInfo.Analyze`, PicInfo.cs:314–444): remove `hasN`/`has1` from the gate block :372–387 (keep `hasE` +
   `invalid`); add a national/boolean classification block BEFORE the `anyAlpha`/`anyEdit` branches — expanded
@@ -981,8 +979,8 @@ both ways); negative corpus +1 (based-level-05).
   (feedback_scan_all_similar).
 
 - **STAGED RESIDUE (named, loud — each with § + guard).** (1) **Bit operators** B-AND/B-OR/B-XOR/B-NOT/
-  B-SHIFT-* + boolean COMPUTE (§2023:8.8.2 :9323–9420) — GRAMMAR; approval GRANTED 2026-07-05 (blanket grammar
-  grant) — queued as track (a) increment 2 (own recon/design); no lexer tokens ⇒ parse error today. (2) ~~**NATIONAL-EDITED** pictures (§2023:13.18.40.4 GR10; §2023:8.5.2.11)~~ — **LANDED 2026-09-12, kb/Work PB492**: the category is `{ Category: National, EditMask: not null }` (data-model design D-N6), rendered by the ONE Table-7 simple-insertion formatter, and the old
+  B-SHIFT-* + boolean COMPUTE (§2023:8.8.2 :9323–9420) — GRAMMAR; approval GRANTED (blanket grammar
+  grant) — queued as track (a) increment 2 (own recon/design); no lexer tokens ⇒ parse error today. (2) ~~**NATIONAL-EDITED** pictures (§2023:13.18.40.4 GR10; §2023:8.5.2.11)~~ — **LANDED**: the category is `{ Category: National, EditMask: not null }` (data-model design D-N6), rendered by the ONE Table-7 simple-insertion formatter, and the old
   `national-edited-2002` pending row is ACTIVE. (3) **NX"…"/BX"…"** (§2023:8.3.3.5.2/§2023:8.3.3.4.2) — no lexer
   rules (CobolLexer.g4 comments name it); parse error. (4) **Non-Latin-1 national content** (§2023:8.3.3.5.3 SR2,
   MOVE GR6 correspondence + EC-DATA-CONVERSION :28919) — 0814 at literal bind. (5) **National collating
@@ -994,7 +992,7 @@ both ways); negative corpus +1 (based-level-05).
   USAGE NATIONAL, §2023:13.18.60.3 SR12) — direct 0899 in Analyze. (9) **FD/SD national records** (§2023:8.1.2 +
   Latin-1 codec posture) — 0899 record gate. (10) **REDEFINES / EXTERNAL / ADDRESS-OF / BASED over national**
   (RESIDUE-11) — ⛔ **DISCHARGED**, and with it the "USAGE BIT in cells" half
-  discharged a day earlier (kb/Work PB203 for the REDEFINES surface, PB231 for the EXTERNAL / ADDRESS-OF /
+  discharged earlier (the REDEFINES surface, the EXTERNAL / ADDRESS-OF /
   BASED cells): a USAGE BIT run rides every byte-window surface on the §2023:8.5.1.6.3 packing the class offset
   walk already lays out, and a NATIONAL leaf rides it on its §2023:13.18.60.4 GR8 two-bytes-per-position storage
   extent — which is exactly the "per-item byte offsets + UTF-16BE cell images" this ledger entry named as the
@@ -1009,10 +1007,10 @@ both ways); negative corpus +1 (based-level-05).
   of its `ByteWidth`, and `Place.SlotWindow` (the third `WindowCoding`) reads/writes the slot through
   `CobolPtr.SlotRead`/`SlotWrite` — see **D-SLOT** in `DATA_MODEL_DESIGN.md`. §2023:14.9.3.4 GR9's
   null-seeding is satisfied by construction (an unwritten slot reads null). Positive witness
-  `conformance:cases/14.9.3-ALLOCATE/pb231_based_pointer_leaf`; the two NONCONFORMING shapes the residue diagnostic used to
-  reject for the wrong reason now draw their own rules (COBOL1797 = §2023:13.18.5.3 SR1, COBOL1796 =
+  `conformance:cases/14.9.3-ALLOCATE/pb231_based_pointer_leaf`; the two NONCONFORMING shapes the residue diagnostic would
+  reject for the wrong reason draw their own rules (COBOL1797 = §2023:13.18.5.3 SR1, COBOL1796 =
   §2023:13.18.22.3 SR4). **The byte-window carriage gate has no residue left.** ✅ Item (9), the FD/SD
-  national record gate, was discharged next, by kb/Work PB327: the record codec IS the byte
+  national record gate, was discharged next: the record codec IS the byte
   channel — `AsImage()`/`FromImage()` ships a national leaf's two UTF-16BE bytes, `GateNationalRecords` became
   `GateFileRecordByteSurface` asking the ONE byte-window predicate, and D-N5 in
   `DATA_MODEL_DESIGN.md` records the discharge. Witnesses
@@ -1051,7 +1049,7 @@ both ways); negative corpus +1 (based-level-05).
   error site (group-fixup pass, DataBinder.cs:855 area) is the one anchor taken from the briefs without a
   direct read this session — verify at implementation.
 
-#### M2-DATA-3/4 — AS BUILT (2026-07-05, same day; deviations + notes)
+#### M2-DATA-3/4 — AS BUILT (deviations + notes)
 
 - Implemented exactly per the design with these adjudications: (1) **Call.cs:68/:183 are NOT decode arms** —
   CALL/CANCEL literal targets must be alphanumeric (§2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR1); the existing loud
@@ -1060,7 +1058,7 @@ both ways); negative corpus +1 (based-level-05).
   plan named two) — all three per-layer twins now strip the N/B prefix; found via the boolean golden probing
   raw `B"01` stores. (3) **SUB-mode literal tokens added** (SUB_NATLIT/SUB_BOOLLIT, CobolLexer.g4 SUBSCRIPT
   mode): in SUBSCRIPT mode `N"AB"` lexed as SUB_IDENTIFIER('N') + SUB_STRINGLIT — FUNCTION LENGTH(N"AB")
-  misbound; the proper-token rule (feedback_proper_fixes) under the 2026-07-05 blanket grammar grant.
+  misbound; the proper-token rule (feedback_proper_fixes) under the blanket grammar grant.
   (4) **The boolean relation checkpoint is ONE factory** — CheckedRelational at every BoundRelational site
   (IF / EVALUATE pairing + THRU ranges / UNTIL / SEARCH), which also discharges §2023:14.9.13.3 SR4 (boolean THRU
   range) for free. (5) **The national golden was re-baselined twice-in-one**: the N2A leg deleted (Table 16
@@ -1120,7 +1118,7 @@ self-adjudicated-real fixed SAME change set; the rest refuted or staged:**
 - Battery (post-review): conformance **1776** · unit **159** · legacy ConformanceTests **55** ·
   FULL legacy guard on the subToken .g4 change.
 
-#### M2-DATA-4 increment 2 — AS BUILT (2026-07-05, DEVLOG 621) — LANDED
+#### M2-DATA-4 increment 2 — AS BUILT — LANDED
 
 The boolean operators B-AND/B-OR/B-XOR/B-NOT are LIVE in **COMPUTE Format 2** (byte-exact vs the ISO Annex A
 Table A.2 oracle `1100 B-AND 0101 = 0100 / B-OR 1101 / B-XOR 1001 / B-NOT 0011`), including **nesting/precedence
@@ -1164,7 +1162,7 @@ binding. Guard re-green (556 integration, the 31 all pass). As-built vs the desi
   **187** (incl. CobolBool ×28) · legacy ConformanceTests green (`boolean_ops` GreenfieldOnly — legacy has no
   boolean expressions) · FULL legacy guard on the .g4 change.
 
-### M2-DATA-4 / track (a) — increment 2: BOOLEAN OPERATORS B-AND / B-OR / B-XOR / B-NOT — DECISION-COMPLETE DESIGN (recon wave 2026-07-05; grammar pre-authorized; ready to implement AFTER the boolean-data increment)
+### M2-DATA-4 / track (a) — increment 2: BOOLEAN OPERATORS B-AND / B-OR / B-XOR / B-NOT — DECISION-COMPLETE DESIGN (grammar pre-authorized; ready to implement AFTER the boolean-data increment)
 
 > Scope: the ISO §2023:8.8.2 boolean-expression machinery over the boolean-DATA substrate the parallel M2-DATA-4
 > increment lands FIRST (PIC 1 / USAGE-BIT-as-display items stored as '0'/'1' strings, `B"…"` literals,
@@ -1497,8 +1495,8 @@ binding. Guard re-green (556 integration, the 31 all pass). As-built vs the desi
 | M2-PROC-1 | INITIALIZE …TO VALUE/DEFAULT/WITH FILLER | done | LANDED | **Verified:** InitializeBinder.cs (Binding/Procedure/Verbs/) + InitializeEmitter.cs (Backend.CSharp/Verbs/); initialize_phrases.cob ENABLED | none | Re-implemented greenfield; pre-85 phrases gated 0830-0835. |
 | M2-PROC-2 | INSPECT …BACKWARD | done | LANDED | **Verified:** InspectBinder.cs (Binding/Procedure/Verbs/) Backward flag, gated 2023 via COBOL0845; inspect_backward.cob ENABLED (2023 manifest) | none | Gated 2023 (not 2002); ISO annex E.3.3 #34. |
 | M2-PROC-3 | VALIDATE statement + validation clauses | open | OBSOLETE | **Verified:** zero VALIDATE grammar hits; council decision-3 = documented non-support is conformance-legal (F.2 #5 obsolete) | phase 7 | By design. Residual = a flag-obsolete WARNING row (Phase 7). Currently bare parse error. |
-| M2-PROC-4 | Exception handling (RAISE/EC/>>TURN/RESUME/USE AFTER EXCEPTION) | open | LANDED | **Verified:** EcBinder.cs (Binding/Procedure/Verbs/), TurnState.cs (Binding/), EcEmitter.cs (Backend.CSharp/); oo_ec_* ENABLED | none | Catalog stale-open; landed post-catalog. **The -N EC twins LANDED (P10 Step 11, 2026-07-16):** EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31 (the ONLY two ISO defines) = `EcFunctions.FileN/LocationN`, the base renderings through the ONE `NationalOf` repertoire translator, result category National; `exception_file_n` ENABLED + `exception-file-n-2002` matrix row + the 85-window negative; the 2023 optional-argument form stays loud (VCR rows 68/69 → PHASE-13 Step 9). |
-| M2-PROC-5 | ALLOCATE / FREE (based storage) | open | **LANDED (DEVLOG 617; GR7 complete DEVLOG 858)** | Both ALLOCATE formats (GR1 round-up / GR2 ≤0→NULL / GR6 zero-fill / GR3-GR4 based) + FREE's GR1 three-way (nonfatal EC-STORAGE-NOT-ALLOC through the TurnState-gated block; dangling aliases loud at Deref); pointer_alloc + allocate_initialized ENABLED byte-exact; allocate-2002/free-2002 matrix rows ACTIVE | none | **The based INITIALIZED GR7 lowering LANDED (P10 Step-6 slice, 2026-07-16):** the spec's INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT expansion via `InitializeBinder.BindAllocateInitialized` (a BoundSequence after the allocation); GR6/GR4b now runtime-byte-verified by `allocate_initialized`. |
+| M2-PROC-4 | Exception handling (RAISE/EC/>>TURN/RESUME/USE AFTER EXCEPTION) | open | LANDED | **Verified:** EcBinder.cs (Binding/Procedure/Verbs/), TurnState.cs (Binding/), EcEmitter.cs (Backend.CSharp/); oo_ec_* ENABLED | none | Catalog stale-open; landed post-catalog. **The -N EC twins LANDED (P10 Step 11):** EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31 (the ONLY two ISO defines) = `EcFunctions.FileN/LocationN`, the base renderings through the ONE `NationalOf` repertoire translator, result category National; `exception_file_n` ENABLED + `exception-file-n-2002` matrix row + the 85-window negative; the 2023 optional-argument form stays loud (VCR rows 68/69 → PHASE-13 Step 9). |
+| M2-PROC-5 | ALLOCATE / FREE (based storage) | open | **LANDED (DEVLOG 617; GR7 complete DEVLOG 858)** | Both ALLOCATE formats (GR1 round-up / GR2 ≤0→NULL / GR6 zero-fill / GR3-GR4 based) + FREE's GR1 three-way (nonfatal EC-STORAGE-NOT-ALLOC through the TurnState-gated block; dangling aliases loud at Deref); pointer_alloc + allocate_initialized ENABLED byte-exact; allocate-2002/free-2002 matrix rows ACTIVE | none | **The based INITIALIZED GR7 lowering LANDED (P10 Step-6 slice):** the spec's INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT expansion via `InitializeBinder.BindAllocateInitialized` (a BoundSequence after the allocation); GR6/GR4b now runtime-byte-verified by `allocate_initialized`. |
 | M2-PROC-6 | GOBACK RETURNING (done); EXIT variants; CONTINUE AFTER (deferred) | partial | LANDED (+ EXIT FUNCTION) | **Verified:** BoundGoback ReturningSource+Raising (CallBinder.cs, Binding/Procedure/Verbs/), CallEmitGoback; goback_returning.cob ENABLED. **EXIT FUNCTION leg LANDED (Phase 4c):** UdfBindExitFunction → BoundGoback (the §2023:14.9.18.4 GR5 function-return synonym; RAISING tail rides GOBACK's), 0827 placement band, the exit-function-window matrix row flipped ACTIVE with a conforming FUNCTION-ID witness (expectDiagnosticBelow 0900 / 0902 at 2023); udf_exit_function golden proves the early return (X=0014) | phase 7 residue | EXIT SECTION → BoundUnsupported. CONTINUE AFTER not in grammar → Phase 7. |
 
 ## M2-PRE — preprocessor
@@ -1510,7 +1508,7 @@ binding. Guard re-green (556 integration, the 31 all pass). As-built vs the desi
 
 ## M2-FILE — file I/O
 
-### M2-FILE-1 — SHARING / LOCK MODE / RETRY / UNLOCK — ⛔🎉 LANDED (Phase 4d, DEVLOG 623, 2026-07-06)
+### M2-FILE-1 — SHARING / LOCK MODE / RETRY / UNLOCK — ⛔🎉 LANDED (Phase 4d)
 
 > **AS-BUILT (deviations from the design below, each keeping the deep-dive current per feedback_follow_design_docs_and_spec):**
 > **(1)** The default sharing posture is **"outside the subsystem unless a SHARING/LOCK MODE clause is declared"** (a
@@ -1539,7 +1537,7 @@ binding. Guard re-green (556 integration, the 31 all pass). As-built vs the desi
 > Runtime: `src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs` + `IO/Sharing/PhysicalFileTable.cs` (the P8 homes — the
 > SSOT for this subsystem).
 
-### M2-FILE-1 — SHARING / LOCK MODE / RETRY / UNLOCK — DECISION-COMPLETE DESIGN (synthesis 2026-07-06; grammar pre-authorized; IMPLEMENTED — see AS-BUILT above)
+### M2-FILE-1 — SHARING / LOCK MODE / RETRY / UNLOCK — DECISION-COMPLETE DESIGN (grammar pre-authorized; IMPLEMENTED — see AS-BUILT above)
 
 > Scope: the ISO-2002 file-sharing / record-locking subsystem end-to-end — the `SHARING` file-control clause + the `OPEN SHARING` phrase (§2023:12.4.5.15 / §2023:14.9.27), the `LOCK MODE` clause (§2023:12.4.5.9), the `RETRY` phrase (§2023:14.7.9) on OPEN/READ/WRITE/REWRITE/DELETE, the READ record-lock phrases `WITH LOCK` / `WITH NO LOCK` / `IGNORING LOCK` / `ADVANCING ON LOCK` (§2023:14.9.30) + `WITH [NO] LOCK` on WRITE/REWRITE (§2023:14.9.51/§2023:14.9.35), the `UNLOCK` statement (§2023:14.9.47), the six new I-O statuses **51/52/53/54/61/62** (§2023:9.1.13.8/9), and their edition gate + the `COBOL1512` SR band. **SYNTHESIS DECISION D1 (below): build the sharing/locking machinery FOR REAL, not stubbed** — §2023:9.1.13.9 defines 61/62 over *"another file connector"* (not another run unit), and two `SELECT`s bound to the same physical file are a realizable, deterministic in-process scenario (§2023:9.1.15 note, spec :11729) — so the physical-file registry, Table-19 open-conflict (61), record-operation-conflict (51), self re-access, single/multiple release, the RETRY loop, UNLOCK, IGNORING/ADVANCING LOCK, and the 53/54 limits are all exercised in one run unit. The genuinely-unrealizable legs (cross-OS-process/cross-run-unit locks, wall-clock RETRY, APPLY COMMIT) are named single-run-unit no-ops with loud guards. The EC/USE/FILE-STATUS machinery downstream is ALREADY complete (the 5x/6x → EC bridge — no catalog change). **No 2023-removal here; this is pure 2002 introduction, gated `{is2002()}?`.**
 
@@ -1753,7 +1751,7 @@ REPORT/SCREEN sections + SORT/MERGE SD in an object/factory (their own legs); me
 
 ### M2-OO-1i — the OBJECT/FACTORY ENVIRONMENT + FILE division (files referenceable from methods) — DECISION-COMPLETE DESIGN
 
-*Recon workflow wf_5d22beb6-140 (4 readers + xhigh synthesis, 2026-07-06). **All 7 load-bearing spec citations
+*Recon workflow wf_5d22beb6-140 (4 readers + xhigh synthesis). **All 7 load-bearing spec citations
 verified verbatim in-session** (§2023:12.4.3 SR1 :14920 · §2023:13.4.3 SR1 :16184 · §2023:13.5.3 SR1 :16461 · §2023:13.6.3 SR1 :16513 ·
 §2023:13.18.27.3 SR4 :19038 · §2023:9.1.4 :11206-11218 · §2023:11.7.4 GR5 :13281) and the code gates/reparent/grammar confirmed by
 reading (CSharpEmitter.Oo.cs:87-90/108-111/144-164, CobolOO.g4:31/50).*
@@ -1906,14 +1904,14 @@ Excludes 13 LANDED and 1 OBSOLETE-by-design (M2-PROC-3, warning-row only). 24 ro
    BoundUnsupported; M2-PROC-3 VALIDATE zero grammar; PicInfo 19 skeleton-usage hits for DATA-1..5)
    all match the audit. The audit rows are trustworthy for wave planning.
 
-## GreenfieldStatus@P10 (2026-07-16 — the PHASE-10 Step-1 reconciliation audit)
+## GreenfieldStatus@P10 (the PHASE-10 Step-1 reconciliation audit)
 
 The M2 non-OO tracks were re-audited against the POST-REARCHITECTURE tree (StorageForm / FileConnector /
 ManagedPointer / RunUnit) by 13 parallel file:line-citing auditors; the authoritative per-track verdict table +
 evidence lives in `docs/rearchitecture/PHASE-10-m2-residual-catalog.md` §Step-1 AUDIT RESULT. Headline: NO track
 is fully confirmed end-to-end; 9 are PARTIAL (UDF, national, boolean, pointers, allocate, file-sharing,
 line-seq, arithmetic-standard, typedef-residue), 3 were NOT-STARTED (the & concatenation operator — since
-LANDED, P10 Step 14 2026-07-16, as the compile-time `ConcatFolder` fold per §2023:8.8.3.3 GR3 — CONSTANT
+LANDED, P10 Step 14, as the compile-time `ConcatFolder` fold per §2023:8.8.3.3 GR3 — CONSTANT
 entries/records, Report Writer 2002 additions), and the EC `-N` twins were STAGED-LOUD blocked on the national
-intrinsics (since LANDED — P10 Step 11, 2026-07-16). The stale ☑/◐ marks in this file's older tables are
+intrinsics (since LANDED — P10 Step 11). The stale ☑/◐ marks in this file's older tables are
 SUPERSEDED by that section.

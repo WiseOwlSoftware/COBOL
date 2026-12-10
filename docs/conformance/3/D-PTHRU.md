@@ -10,14 +10,14 @@
   GOBACK statement without any optional phrases is executed") can be read two ways here: P2 IS in the PERFORM's range, so
   the sentence's first case does not literally fire and the standard names no next statement; or running off the source
   element is the implicit GOBACK whatever is active. The standard does not decide, so CLAUDE.md rule 1 takes GnuCOBOL
-  3.2, which ends the activation after P2 (measured 2026-10-22 for kb/Work PB3511, `cobc -x -free -std=cobol2014`, with
+  3.2, which ends the activation after P2 (measured, `cobc -x -free -std=cobol2014`, with
   its `-Wsuspicious-perform-thru` warning). **Determination:** the implicit GOBACK, the same as when a GO TO has left the range (where §2023:14.6.3 does
   decide): `DispatchEmitter.EmitDispatchMethod`'s end-of-element arm throws the element's return signal from whatever
   nested dispatch reaches it. Witness: `conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_perform_thru_inverted`.
   A SORT input or output procedure is the same question: a GO TO that leaves the named procedure for the source
   element's last paragraph stays in the procedure's range (§2023:14.9.40.4 GR13: "The range includes all statements that are
   executed as the result of a transfer of control in the range of the output procedure") but never reaches its return
-  mechanism (GR11, GR14), and GnuCOBOL 3.2 ends the activation there too (measured 2026-10-22, `cobc -x -free
+  mechanism (GR11, GR14), and GnuCOBOL 3.2 ends the activation there too (measured, `cobc -x -free
   -std=cobol2002`), so the same determination applies; the SORT never passes control to the statement after it.
   Witnesses: `pb3511_implicit_goback_sort_input_procedure` and `pb3511_implicit_goback_sort_output_procedure` in the same
   directory. A MERGE output procedure is the same question again (§2023:14.9.24.4 GR8, GR9), and in a called program the

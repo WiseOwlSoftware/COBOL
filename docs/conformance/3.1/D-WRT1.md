@@ -28,8 +28,7 @@
   fill is the standard's own, §2023:14.9.30.4 GR15, `…/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill`).
   **Where the rule does not apply, because nothing is left undefined:** (1) a variable-length file WITHOUT a
   DEPENDING ON item transfers record-name-1 itself (§2023:13.18.43.4 GR13 b)/c)), except at `--std 85` a format 3
-  record of an indexed or sort-merge file whose current size is below the key minimum x (`FileModel.ReleaseFloor`,
-  kb/Work PB6827): the WRITE, REWRITE and RELEASE transfer x, so the key contents the program set in the area are in
+  record of an indexed or sort-merge file whose current size is below the key minimum x (`FileModel.ReleaseFloor`): the WRITE, REWRITE and RELEASE transfer x, so the key contents the program set in the area are in
   the record (§1985:IX.4.9.4 GR11), and the positions past record-name-1 are the area's by this determination; (2) a LINE SEQUENTIAL file's transfer
   is defined outright — a WRITE drops the spaces right of the rightmost non-space character (§2023:14.9.51.4 GR21,
   `--check 14.9.51.4 "any spaces to the right of the rightmost non-space character are not transferred to
@@ -42,8 +41,7 @@
   area, so it is sent at its own image and the positions past it are spaces. The predicate is
   `FileModel.TransfersPastRecord`, asked by the one image helper `ReleasedRecordEmitter.SentRecordImage` for the
   sequential and the keyed WRITE and REWRITE emitters; the runtime's `RecordArea.Stored` cuts the image to the
-  transferred length or pads it, unchanged. **The area is read WHOLE** (`ReleasedRecordEmitter.RecordAreaSendImage`,
-  kb/Work PB5217): when the widest record holds an OCCURS DEPENDING ON table, that table's DEPENDING item sizes that
+  transferred length or pads it, unchanged. **The area is read WHOLE** (`ReleasedRecordEmitter.RecordAreaSendImage`): when the widest record holds an OCCURS DEPENDING ON table, that table's DEPENDING item sizes that
   record (§2023:13.18.43.4 GR13c), never the area or another record, so a shorter record-name-1 is followed by the
   area's positions up to the transferred length, and an OCCURS DEPENDING record-name-1 below its maximum transfers
   past its own end too (its current size is the fixed portion and the occurrences at the time of execution), its
@@ -58,7 +56,7 @@
   for the content agrees with this rule. IBM Enterprise COBOL 6.4 documents the length as ISO does and is silent on
   the content. Micro Focus Visual COBOL 7.0, WRITE statement, Format 1 general rules: *"When the file contains
   fixed-length records, the entire record area is written to the file"*, the rule extended here to
-  variable-length records so that one rule decides both. Before PB1907 the bytes past record-name-1 were spaces.
+  variable-length records so that one rule decides both.
   **A file with no RECORD clause** is the implied Format 1 of D-FRA (`--check 13.18.43.4 "If format 1 is implied,
   integer-1 shall be the record size of the largest record description entry in this file description entry"` → OK
   5) a)), so a short record of a multi-01 FD of fixed shape is sent at the largest record's length too; the NIST
@@ -68,12 +66,11 @@
   Pinned by `conformance:cases/14.9.51-WRITE/pb1907_write_past_record`, `conformance:cases/14.9.35-REWRITE/pb1907_keyed_rewrite_past_record` (relative,
   indexed, REWRITE, WRITE FROM and REWRITE FROM) and `conformance:cases/14.9.35-REWRITE/pb1907_past_record_whole_record` (the cases
   above where nothing is left undefined).
-  **RELEASE is the same case** (§2023:14.9.32.4 GR6, Annex A.2 item 45; kb/Work PB322 F): `cite.py --check 14.9.32.4 "If the
+  **RELEASE is the same case** (§2023:14.9.32.4 GR6, Annex A.2 item 45): `cite.py --check 14.9.32.4 "If the
   number of bytes to be released to the sort operation is greater than the number of bytes in record-name-1, the
   content of the bytes that extend beyond the end of record-name-1 are undefined."` → OK 6). The sort-merge file with no
   RECORD clause is the implied Format 1 of D-FRA, whose integer-1 is the largest record description entry's size
   (§2023:13.18.43.4 GR5a), so `RELEASE A` of a 4-byte description A beside a 10-byte B releases 10 bytes — A's four
   followed by the area's last six, which are B's — through the same helper (`ReleasedRecordEmitter.SentRecordImage`) and the
   same predicate (`FileModel.TransfersPastRecord`); an SD with a DEPENDING ON item releases that many bytes of the same
-  image. Before PB322 F a RELEASE sent record-name-1's own size, so ONE SD held records of two sizes and a GIVING file
-  received `AAAA` followed by spaces. Pinned by `conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd`.
+  image. Pinned by `conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd`.

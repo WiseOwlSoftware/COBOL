@@ -1,5 +1,5 @@
 - **D-ODO1 — how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the
-  VALUE phrase is what qualifies them** (2026-09-20, row `GR-13.18.63.4-6`). Two rules answer and
+  VALUE phrase is what qualifies them** (row `GR-13.18.63.4-6`). Two rules answer and
   they do not agree. §2023:13.18.63.4 GR6 says *"the initialization of the associated data item behaves as if the
   value of the data item referenced by the DEPENDING phrase … is set to the maximum number of occurrences"*, and
   §2023:13.18.63.4 GR4c makes the execution of an INITIALIZE statement one of the two occasions a VALUE clause takes

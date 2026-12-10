@@ -9,9 +9,8 @@
   identified and evaluated once, up front, in statement order (its arguments and reference modifiers range-tested then, so an
   EC-BOUND-REF-MOD in the sender precedes an EC-BOUND-SUBSCRIPT in identifier-3 as §2023:14.6.4 GR7 and §2023:14.9.49.4 GR11
   require; `conformance:cases/14.9.43-STRING/pb1908_string_function_order`); FUNCTION RANDOM and a user-defined
-  function run once like the rest. **This reverses the determination this entry held until PB4973**, which followed GnuCOBOL (cobc
-  3.2.0 evaluates a function in the argument list of `cob_string_append`, when its transfer begins, giving `xyXYCDEF` and `z12.......`):
-  the standard controls (CLAUDE.md rule 1), and GnuCOBOL's behaviour for this case is a divergence, as for INSPECT (D-INS1).
+  function run once like the rest. The standard controls (CLAUDE.md rule 1), and GnuCOBOL's behaviour for this case is a divergence, as for INSPECT (D-INS1): cobc
+  3.2.0 evaluates a function in the argument list of `cob_string_append`, when its transfer begins, giving `xyXYCDEF` and `z12.......`.
   Only a DATA-ITEM sender or delimiter that can share identifier-3's storage (D-STR1, D-STR2) is read again at its transfer.
   Pinned by `conformance:cases/14.9.43-STRING/pb1908_string_overlap_function` and held by `unit:StringLiveReadDriftTests`
   (`FunctionOverTheReceiver_IsEvaluatedOnceUpFront_AndNeverStoresBetween`, `RandomOverTheReceiver_IsEvaluatedOnce`).

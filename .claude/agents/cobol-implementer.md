@@ -42,7 +42,7 @@ its whole context uncached after every one.
 3. RE-PROBE FIRST, EVERY NOTE, on YOUR build (`dotnet build WiseOwl.Cobol.sln -c Debug`, expect 0/0): the note's repro path when it carries one,
    else a `cobol` program you write, run through `python scripts/orchestrator/run_probe.py --root <your Scratch directory>\runs --std <edition> --tree <your worktree> <program.cob>`
    (each run a new directory outside every git tree; never a recursive delete of a path that holds a variable, MANDATORY-PRACTICES P17); paste the output. A note was written
-   against an older tree and its word is not evidence: re-run every probe. A note that no longer reproduces is re-verdicted and
+   against an older tree and its word is not evidence: re-run every probe. A note that does not reproduce is re-verdicted and
    reported DISCHARGED with the evidence (find the landing that fixed it with `git log -S`), a real outcome, not a failure.
 4. THE SPEC DECIDES: derive the expected behaviour from `specs/ISO_COBOL_2023.md` before you read or write code; when a general-format DIAGRAM
    is load-bearing, render the PDF page (`scripts/render-spec-page.py <page>`). CITATIONS: `python scripts/spec/cite.py --check "§2023:<clause>" "<text>"`

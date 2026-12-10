@@ -21,7 +21,7 @@ order: 16
 > whichever phrase is written first (COBOL0861). **The surveyed implementation does not split this from the
 > text:** GnuCOBOL 3.2 accepts the NOT-only form and runs its imperative after ADVANCING PAGE, but it also runs a NOT
 > END-OF-PAGE imperative after an `ADVANCING 9 LINES` write that overflows a 5-line page with no FOOTING phrase, a
-> case no reading of GR26 a) allows, so its end-of-page signal is not a witness here (probe 2026-10-16). **What a
+> case no reading of GR26 a) allows, so its end-of-page signal is not a witness here (probe). **What a
 > declarative reads mid-statement:** when GR6 b) 2's re-evaluation during the ADVANCING PAGE write violates GR6 b)'s
 > value rules, the write is unsuccessful (no end-of-page condition) and the USE procedure, run "after completion of
 > the standard input-output exception routine" (§2023:14.9.49.4 GR6), reads GR6 b) 2's counter value 0, never the

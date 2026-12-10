@@ -70,7 +70,7 @@ The conditional-compilation stage (§2023:7.2 text-manipulation) has two differe
         │  → compileTimeOperandFragment / constantConditionalExpressionFragment tree
         ▼
    LiteralScreen (every literal TOKEN of the fragment: its own §2023:8.3.3 rules, always; the edition gates of its
-        │         FORMAT in a compiled branch — kb/Work PB1616) — an unsound literal has no value: the fragment is null
+        │         FORMAT in a compiled branch) — an unsound literal has no value: the fragment is null
         ▼
    CompileTimeExpressionEvaluator (walks CobolParserCore.*Context; boolean via BooleanExpressionResolver)
         │  injected: edition (→ arithmetic mode + literal capacity) · name resolver · code-preserving diag sink ·
@@ -187,15 +187,15 @@ cceRelationOrBoolean
   binding fact).
 * **Edition gate.** A compile-time boolean expression is formed per §2023:8.8.2 OF THE TARGETED EDITION, so each
   evaluated fragment asks the ONE boolean-operator introduction gate (`BooleanOperatorGate`, shared with
-  `VersionConformancePass`): a `B-SHIFT-*` below 2023 is COBOL0900, exactly as its runtime twin (kb/Work
-  PB1370; `BooleanExpressionGateSiteDriftTests` pins both fragment sites). The evaluator
+  `VersionConformancePass`): a `B-SHIFT-*` below 2023 is COBOL0900, exactly as its runtime twin
+  (`BooleanExpressionGateSiteDriftTests` pins both fragment sites). The evaluator
   dispatches on **which operand sub-node parsed**, not a token guess — necessary because `booleanExpression →
   valueOperand` would otherwise match every arithmetic/non-numeric operand.
 * **`DEFINED`** is not reserved in the source language — a token only inside the fragment via a primed lexer flag
   `PrimeDirectiveExpr()` (`DEFINED : {_primeDirectiveExpr}? 'DEFINED' ;`), the `PrimeFunctionArgs()` pattern.
   Zero global blast radius.
 * **Relops** reuse `comparisonOperator` as it stands — the printed §2023:8.8.4.2.2 Format 1 set, each NOT part of its
-  alternative (the rule used to write a free `IS? NOT?` before the operator, a second unscreened NOT that let
+  alternative (a free `IS? NOT?` before the operator would be a second, unscreened NOT that lets
   `>>IF X NOT >= 3` through). The non-numeric `=`/`<>` restriction (§2023:7.3.8.2 SR1a.2) is enforced in
   the evaluator. Abbreviated combined relations are not admitted (§2023:7.3.8.2 SR1d).
 
@@ -317,8 +317,8 @@ mechanism.** A CFG cannot express context-dependent precedence, so `BooleanExpre
   (rule 7b tail). So `A B-AND B B-SHIFT-L 2` → `(A B-AND B) B-SHIFT-L 2`; `A B-OR B B-SHIFT-L 2` →
   `(A B-OR B) B-SHIFT-L 2`; `A B-SHIFT-L 2 B-AND C` → `(A B-SHIFT-L 2) B-AND C`. **Negation is an operation in
   that ladder (rule 7b 1st)**, so a `B-NOT` operand makes the following shift take negation's precedence:
-  `A B-AND B-NOT B B-SHIFT-R 1` → `A B-AND ((B-NOT B) B-SHIFT-R 1)` (kb/Work PB1370 — the resolver tracked only
-  binary operators and shifted `(A B-AND B-NOT B)`). Pinned by `BooleanExpressionFormationTests` and
+  `A B-AND B-NOT B B-SHIFT-R 1` → `A B-AND ((B-NOT B) B-SHIFT-R 1)`, never a shift of `(A B-AND B-NOT B)` (a resolver
+  that tracks only binary operators would shift that). Pinned by `BooleanExpressionFormationTests` and
   `conformance/2023/boolean_expression_formation` (both lanes).
 * `Resolve<T>` is **generic over the combine operations** (leaf / not / binary / shift callbacks), so the SAME
   grouping serves the compile-time evaluator (`T = BitString`, folds) and the runtime `COMPUTE` Format-2 boolean
@@ -434,27 +434,16 @@ or quoted form is then evaluated by the same `EvaluateOperandText` path a litera
 the value (the `CtNumeric` carrier, never System.Decimal), the §2023:8.3.3.3.2 digit capacity and the literal screening are
 that path's and cannot disagree with it; the classification does not depend on the edition's arithmetic mode.
 
-## 10. Legacy-oracle safety — ONE mechanism, behavior-preserving
+## 10. One evaluator
 
-`ConditionalCompilationProcessor.Process` has two callers: greenfield `Frontend.cs` and the legacy differential
-oracle `Compilation.cs:345` (frozen until G8). Both route through the SAME shared evaluator — the hand-rolled
-`Tokenize`/`CondParser`/`Value`/`Relate` engine is **deleted** (the singular-pattern rule: one mechanism, the best
-one). The design's earlier "greenfield-only path" posture is superseded by reality: the legacy caller IS exercised
-with directives (`legacy-integration-tests/SpecFixTests.cs` CC1–CE3 run `>>DEFINE`/`>>IF`/`>>EVALUATE`
-end-to-end through `Compilation.cs`). The shared evaluator REPRODUCES the old single-token-operand behavior
-(single literal, defined-condition, relation, THROUGH range, compound cce) exactly, so those tests stay green;
-the rewrite only ADDS correct multi-token evaluation (the closed defect) and loud COBOL1619 rejects. The
-`directive_expressions` 2002 conformance golden passes BOTH the greenfield `CorpusRunnerTests` and the legacy
-`ConformanceTests` (its cce directives fold to a DISPLAY-only surviving program both pipelines compile
-identically), so no `GreenfieldOnly` exclusion is needed. **Gate:** the full legacy guard (`scripts/guard.sh`)
-`=== ALL GREEN ===` before commit (not guard-fast — the shared `.g4` changed). One behavior note: the deleted
-tokenizer accepted `_` in a compilation-variable name and ANTLR does not, so a test using an underscore
-name was written hyphenated. ⛔ **THE LEXER IS THE ONE THAT IS WRONG, AND THE OLD WORDING HERE CALLED IT
-CORRECT while citing a clause that does not exist (§8.3.1.2 — kb/Work PB159/PB290).** §2023:8.3.2.1 reads
+`ConditionalCompilationProcessor.Process` evaluates every directive expression through the ONE shared evaluator;
+there is no second, hand-rolled tokenizer or condition parser (the singular-pattern rule: one mechanism, the best
+one). The evaluator handles a single-token operand (a literal, a defined-condition, a relation, a THROUGH range, a
+compound cce) and a multi-token expression alike, and refuses what it cannot evaluate loudly (COBOL1619). A
+compilation-variable name is a COBOL word, so §2023:8.3.2.1 decides its characters:
 "Each character of a COBOL word that is not a special character word shall be selected from the set of
 basic letters, basic digits, extended letters, and the basic special characters hyphen and underscore",
-so an underscore-bearing user-defined word is legal from COBOL-2002 on; `CobolLexer.g4`'s `NAME_BODY`
-admits no underscore in any alternative. Tracked as a REJECTS-LEGAL-SOURCE defect, not a doc note.
+and `CobolLexer.g4`'s `NAME_TAIL` admits the underscore.
 
 ## 11. Test plan (ships in the change set)
 
@@ -472,9 +461,8 @@ admits no underscore in any alternative. Tracked as a REJECTS-LEGAL-SOURCE defec
   `>>EVALUATE 1 + 1` selects `WHEN 2`; `>>IF A + 1 = B`; boolean DEFINE + `>>IF`; `>>IF NAME = "ABC"`;
   `A IS NOT = 1`; `((A = 1))`; category-mismatch reject; THRU-non-numeric reject; loud COBOL1619; existing
   PARAMETER/OFF/OVERRIDE/SR2-1618 still green.
-* **Runtime COMPUTE-F2** — the mixed shift-with-binary forms now accepted and evaluated per rule 7b (was
-  COBOL1569); goldens for the grouping.
+* **Runtime COMPUTE-F2** — the mixed shift-with-binary forms accepted and evaluated per rule 7b; goldens for the grouping.
 * **Conformance** — a 2002 `>>DEFINE`/`>>IF`/`>>EVALUATE` program (arithmetic + boolean literal operands), `.out` golden; the
   boolean-expression DEFINE operand is 2023 (`pb5601_define_boolean_expression`, refused below).
 * **Regression** — CONSTANT-entry goldens (`constant_entry.cob`) for the operand-source-clause wording;
-  characterization; full legacy guard green.
+  characterization.

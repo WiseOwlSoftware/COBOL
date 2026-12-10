@@ -2,7 +2,7 @@
 order: 25
 ---
 > ⚖ **DETERMINATION — a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END
-> phrase (§2023:14.9.30.4 GR21 → GR24)** (2026-09-22; kb/Work PB810). GR21 sets '46' when "the previous READ or START
+> phrase (§2023:14.9.30.4 GR21 → GR24)** . GR21 sets '46' when "the previous READ or START
 > statement for the file connector was unsuccessful" and says execution "proceeds as indicated in General rule 24".
 > Read as "all of GR24", the pointer would run the AT END imperative and also overwrite GR21's own '46' with GR24
 > a)'s '10'. **WiseOwl COBOL does not read it that way.** GR24's actions are conditioned on its own first words — "If,

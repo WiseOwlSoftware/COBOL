@@ -3,7 +3,7 @@
 > **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 and S2 BUILT, S3 to S5 NOT YET.**
 > The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
 > the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
-> Work register: kb/Work PB5577 (the 2002 rows) with the 2023 rows of the same clauses.
+> Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
 
 ## 1. Why the decline ends
 
@@ -14,7 +14,7 @@ Standard"` (OK) makes VALIDATE, its statement (§2002:14.8.46) and its data-desc
 decline rested on §2023:A.4.1's optional-module licence, which 2002 does not have (PB5574 decision 1: a 2002 rule is judged
 on the 2002 text).
 
-**Decision (this design, owner-delegated 2026-11-10): the facility is IMPLEMENTED at every edition that has it (2002, 2014,
+**Decision (this design, owner-delegated): the facility is IMPLEMENTED at every edition that has it (2002, 2014,
 2023) and claimed in `docs/CONFORMANCE.md` section 5 as such.** A per-edition split (working at 2002, declined at 2023) would
 keep two answers to one construct in the compiler for the sake of a licence the user never asked us to use; 2023
 marks the facility obsolete (Table 13 NOTE), which is an obsolescence warning (COBOL0903) the version matrix carries,
@@ -74,7 +74,7 @@ array, stack-allocated for a fixed table, pooled for ODO). The indicator is not 
    moved, READ, REDEFINES) one is tested on its characters. A failing item is InvalidFormat and its content is not changed (GR5). NOT YET:
    the format check of an EDITED picture (numeric-edited and alphanumeric-edited: insertion characters present, the locale's monetary
    specification, §2023:13.18.40.4 GR19) needs a picture-conformance predicate the runtime does not have (the de-editing of §2023:14.6.13.2
-   rule 4 is a MOVE-time decode, not a validator); it belongs with S4 and is registered in kb/Work PB5577; until then an operand holding an edited item is refused (COBOL7363), never reported valid. The DEFAULT
+   rule 4 is a MOVE-time decode, not a validator); it belongs with S4 and is registered in the work register; until then an operand holding an edited item is refused (COBOL7363), never reported valid. The DEFAULT
    value is established for every item §2002:13.16.16 covers, even with no DEFAULT clause. EC-DATA-INCOMPATIBLE raised by
    the format test is non-fatal inside VALIDATE (GR6).
 2. **Input distribution.** DESTINATION receivers get the item by an implicit MOVE: the existing MOVE path.
@@ -116,8 +116,7 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.CertainlyOverlap`: the operand as subscripted against
   the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
   disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). A contained program
-  validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`, kb/Work
-  PB5577 review R2-1): the declaring element's `ValidateBinder.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
+  validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`): the declaring element's `ValidateBinder.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
   every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
   reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
