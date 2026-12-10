@@ -43,7 +43,7 @@ internal static class BackendContract
             "Model.UsageFamilies.HyphenateEnumName()", "Model.UsageFamilies.UsageWord()",
             // a data division clause's data-name-n operand as written (kb/Work PB5932, listing step 6b remainder slice 2)
             "Model.WrittenDataName.Name", "Model.WrittenDataName.Qualifiers", "Model.WrittenDataName.Written",
-            // ... and the same words as the programmer wrote them, which a listing and a diagnostic print (kb/Work PB6176)
+            // ... and the same words as the programmer wrote them, which a listing and a diagnostic print
             "Model.WrittenDataName.NameAsWritten", "Model.WrittenDataName.QualifiersAsWritten", "Model.WrittenDataName.SpelledName",
             "Model.CommunicationDescription.WrittenName", "Model.Condition88.WrittenName", "Model.DataItem.IndexNamesWritten",
             "Model.DataItem.WrittenName", "Model.FileModel.WrittenName", "Model.IndexDeclaration.WrittenName",
