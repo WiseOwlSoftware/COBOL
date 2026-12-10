@@ -25,7 +25,7 @@
 > **The diagnostic band of §7** starts at COBOL1662 (`scripts/session_probe.py` is the authority on the next free code).
 
 
-Status: **IMPLEMENTED (§12 describes the seven increments).** Owns `kb/Work/PB64.md` and its 42 traceability-inventory rows.
+Status: **IMPLEMENTED (§12 describes the seven increments).** Owns its 42 traceability-inventory rows.
 Repo path: `docs/rearchitecture/DESIGN-locale-facility.md`; registered in `docs/DESIGN.md` §0.5 and
 `docs/DOC_INDEX.md` (CLAUDE.md rule 6).
 

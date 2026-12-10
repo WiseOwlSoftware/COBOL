@@ -1183,12 +1183,12 @@ definitions"):
   `ClassRecord.FactorySuperSearches`; schema version 4, the SUPER contract of DESIGN-external-repository §6.2), so an
   importing compilation sees an imported class's whole lineage and where its module emitted each copy, types a reference to
   an imported carried class by its class interfaces, and overrides the imported class's SUPER entries.
-- **One narrow shape not built** (decisions in kb/Work/PB5580):
+- **One narrow shape not built:**
   a lineage no one class's lineage holds every no-source class of, in the subclass's order (two imported classes on
   two lineages; BASE alone always serves, so only an imported class reaches it), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
   into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes). Its design is the next paragraph.
 
-#### A copy of an imported class (PROPOSED, reviewed: accepted with amendments; not built; kb/Work/PB6969)
+#### A copy of an imported class (PROPOSED, reviewed: accepted with amendments; not built)
 
 §2002:11.2.3 GR2 makes the INHERITS clause name classes "inherited by class-name-1 according to 9.3.9", and §2002:9.3.9 says "Each
 instance object has its own copy of inherited data", the NOTE reading that as if "their source code had a copy of the superclass

@@ -26,10 +26,10 @@ format (§2023:7.3.10.2), exactly one option:
 
 Semantics (§2023:7.3.10.4 GRs):
 - **EQUATE lit1 WITH lit2** (GR2): lit2 becomes a **synonym** for lit1 — usable in any syntax requiring lit1.
-- **UNDEFINE lit3** (GR3): lit3 is **no longer reserved/restricted** — usable as any user-defined word; the
-  syntax requiring lit3 is no longer available.
+- **UNDEFINE lit3** (GR3): lit3 is **not reserved or restricted** — usable as any user-defined word; the
+  syntax requiring lit3 is unavailable.
 - **SUBSTITUTE lit4 BY lit5** (GR4): lit5 **takes over lit4's role** in the syntax; lit4 becomes a user word
-  and is no longer reserved.
+  and is not reserved.
 - **RESERVE lit6** (GR5): lit6 **shall not be used as a user-defined word** (a new reserved word).
 - GR6: `>>COBOL-WORDS` does **not** affect compiler-directing statements or directives. The directing statements are
   exactly COPY and REPLACE (§2023:7.2.2.2; `CobolWordsMap.CompilerDirectingStatementWords`, the one owner of the pair), and the
@@ -76,7 +76,7 @@ that no DEFAULT-mode keyword rule carries a mode command.
 | Option | Token action (Frontend) | Reserved-set action (Compiler) | Intrinsic action (Compiler) |
 |---|---|---|---|
 | EQUATE lit1←lit2 | retype `IDENTIFIER("lit2")` → lit1's keyword token type (if lit1 has one) | — | if lit1 is intrinsic: lit2 resolves to lit1's sig |
-| UNDEFINE lit3 | retype lit3-keyword-type tokens → `IDENTIFIER` | force `RejectsAt(lit3)=false` | if lit3 is intrinsic: lit3 is no longer a function |
+| UNDEFINE lit3 | retype lit3-keyword-type tokens → `IDENTIFIER` | force `RejectsAt(lit3)=false` | if lit3 is intrinsic: lit3 is not a function |
 | SUBSTITUTE lit4←lit5 | retype lit4-keyword-type → `IDENTIFIER`; retype `IDENTIFIER("lit5")` → lit4's type | force `RejectsAt(lit4)=false` | if lit4 is intrinsic: lit5 resolves to lit4's sig; lit4 not a function |
 | RESERVE lit6 | — (lit6 stays `IDENTIFIER`) | add lit6 as high-confidence reserved-at-edition ⇒ `RejectsAt(lit6)=true` | — |
 

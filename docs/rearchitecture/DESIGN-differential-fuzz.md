@@ -248,7 +248,7 @@ project and "maintained automatically as an artifact of each fuzz testing run", 
   name the harness gives a run directory (`fuzz-<yyyymmdd>-<hhmmss>`, `RUN_ID`), which states its date, so one whose directory
   was named by hand is not found. Only compiler bugs reach the totals; the
   per-night chart holds the nights; the table lists all four kinds. A GnuCOBOL record counts when the fuzzing produced it (its
-  `source` names the fuzz triage or the upstream-harvest plan's id, the literal `PB3838` that `from_fuzzing` matches) and it is not retired (`from_fuzzing`).
+  `source` names the fuzz triage or the upstream-harvest plan's id, the fuzz-triage note's id, the literal `from_fuzzing` matches) and it is not retired (`from_fuzzing`).
 - **Two renderings of one text, written together,** by `scripts/fuzz_history.py`'s one writer `write_ledger` (`render`, and
   `history --write`): the HTML page for the Artifact (`<coord>/scratch/fuzz-summary.html`, or `--out`) and `FUZZ-LEDGER.md` at
   the repository root with its chart files in `docs/fuzz-ledger/*.svg`, which GitHub renders in place. There is no way to

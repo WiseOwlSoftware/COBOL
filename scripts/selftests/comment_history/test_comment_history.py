@@ -221,6 +221,13 @@ def case_170_doc_pointers(expect):
                        'cells: ["A.1", "**Partial**"]'])
 
 
+def case_175_a_json_cell_quotation_is_green(expect):
+    cell = b'cells: ["A", "a record \\"can no longer be accessed\\" says GR5, and this method used to read the default value"]\n'
+    rc, lines = _landing({"docs/c.md": b"x\n"}, {"docs/c.md": b"x\n" + cell}, ["docs"])
+    expect.equal("an escaped quotation in a JSON cell is a quotation; the code's own past tense after it is red", (rc, lines),
+                 (1, ["docs/c.md:2: past tense of the code: used to"]))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

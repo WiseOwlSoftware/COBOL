@@ -215,8 +215,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
   major. The emitted assembly's simple name is the output file's base name
   (`CompilerDriver.Compile`); `BackendOptions.AssemblyName`'s remark "(the COBOL PROGRAM-ID)" is wrong and is
   corrected (§12).
-- **Support policy** (dotnet.microsoft.com): .NET 10 LTS 2025-11-11 → 2028-11-14; .NET 9 STS → 2026-11-10; .NET 8 LTS →
-  2026-11-10; .NET 11 RC1 go-live 2026-09-08; "LTS releases get free support and patches for three years. STS releases
+- **Support policy** (dotnet.microsoft.com): .NET 10 is LTS; .NET 9 is STS; .NET 8 is LTS; "LTS releases get free support and patches for three years. STS releases
   get free support and patches for two years".
 - **Measured — assemblies (scratchpad `circ/`, csc 10.0.401, runtime 10.0.12):** circular assembly references compile
   and run (two-pass build); mutual inheritance across assemblies runs; a second `LoadFromAssemblyPath` of one simple
