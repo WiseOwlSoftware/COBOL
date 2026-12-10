@@ -965,10 +965,7 @@ public static class CobolArgAdapt
 
     /// <summary>Adapt argument <paramref name="i"/> to a NUMERIC formal described by <paramref name="formal"/>
     /// (the callee's profile) at <paramref name="formalScale"/>. GENERIC over the formal's CARRIER
-    /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c> — <c>PicInfo.Carrier</c>'s integer set;
-    /// the wide and unsigned tiers are not routed onto a STRING crossing, whose write half is
-    /// not implemented (the generated C# would not compile), nor onto a callee side that hardcodes a
-    /// <c>ManagedPointer&lt;long&gt;</c> cell its own carrier-typed reads cannot use). A same-carrier
+    /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c> — <c>PicInfo.Carrier</c>'s integer set). A same-carrier
     /// same-scale argument aliases directly; a different scale or different carrier gets a converting view over
     /// the SAME storage (§2023:14.2.3 GR8); a character carrier gets the zoned decode/encode view through the
     /// callee's profile — the D5 boundary. Conversions ride the Int128 lane with the R10 bits contract at the

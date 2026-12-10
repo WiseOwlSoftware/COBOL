@@ -86,7 +86,7 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
     /// (ISO §2023:13.18.60.4 GR23) to its <see cref="PicInfo.RestrictedTypeDecl"/>. Runs at the TAIL of
     /// <see cref="Run"/>, so every template's own nested TYPE / SAME AS references are already expanded
     /// and the declaration it attaches is the complete one.
-    /// <para>The restriction's carried identity is not the NAME alone, which decides correctly WITHIN a
+    /// <para>The restriction's carried identity is more than the NAME: the name alone decides correctly WITHIN a
     /// source element (§2023:8.3.2.2 lets a user-defined word be only one type of user-defined word there) and wrongly ACROSS them: two elements may each
     /// declare a non-equivalent type under one name, and §2023:8.5.3.1 makes equivalence — not the spelling — the
     /// test §2023:14.9.39.3 SR19, §2023:14.9.3.3 SR4/SR5 and §2023:14.8.2.3.2 spend. No diagnostic is

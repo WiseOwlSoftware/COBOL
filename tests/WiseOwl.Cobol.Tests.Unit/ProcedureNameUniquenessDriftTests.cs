@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///
 /// <para><b>Why a drift test and not just the goldens.</b> The failure is not a wrong branch, it is a
 /// DESTROYED FACT: a scope that registers its names with <c>Dictionary.TryAdd</c>, whose documented contract
-/// is to keep the first and discard the rest, leaves nothing to say, when a GO TO asks whether <c>DUP-P</c> is
-/// ambiguous, that the multiplicity existed. A conformance golden can only prove that
+/// is to keep the first and discard the rest, leaves no trace that the name was declared twice by the time a
+/// GO TO asks whether <c>DUP-P</c> is ambiguous. A conformance golden can only prove that
 /// today's scopes behave; it cannot stop a further scope from being added next year with the same
 /// one-line habit, and that scope's programs would compile silently wrong. So the shape
 /// itself is pinned here, over the source of the procedure-binding files, and the behaviour is pinned beside

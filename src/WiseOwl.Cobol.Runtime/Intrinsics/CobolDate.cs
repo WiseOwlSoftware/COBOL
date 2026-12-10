@@ -593,10 +593,9 @@ public static class CobolDate
     /// <summary>§2023:15.41.3 AR3 / §2023:15.40.3 AR4: the seconds argument "shall be a value in STANDARD NUMERIC TIME FORM".
     /// The §2023:7.3.17 LEAP-SECOND directive defines that range — GR5 (OFF, the implied default): "greater than or
     /// equal to zero and less than 86,400"; GR4 (ON): "less than 86,401" — the compilation group's directive state
-    /// arrives as <paramref name="leapSecond"/> (before it OFF was the only mode this compiler
-    /// supported). The bound is tied to the directive rather than to the number of seconds in a day, which is why
+    /// arrives as <paramref name="leapSecond"/>. The bound is tied to the directive rather than to the number of seconds in a day, which is why
     /// it is cited here rather than written as a bare 86400.
-    /// <para>Unenforced before this: a seconds argument of, say, 100000 produced <c>hh = 27</c> — a fabricated
+    /// <para>Without this screen a seconds argument of, say, 100000 would produce <c>hh = 27</c> — a fabricated
     /// time with no exception condition, the same failure mode as the offset bound below.</para>
     /// <para>⛔ The comparison is exact and is asked on the DECIMAL carrier:
     /// <c>CobolDec.Compare</c> aligns at either operand's own exponent, so neither side is rescaled. It does not

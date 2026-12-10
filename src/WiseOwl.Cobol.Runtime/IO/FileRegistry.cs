@@ -1049,7 +1049,7 @@ public sealed class FileRegistry
             : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
     }
 
-    /// <summary>⛔ DELETE FILE OF A FILE UNDER COMMIT CONTROL, OF EITHER ORGANIZATION (DESIGN-runtime-library.md 2.2.2.9, 2.2.2.14;
+    /// <summary>⛔ DELETE FILE OF A FILE UNDER COMMIT CONTROL, OF EITHER ORGANIZATION (DESIGN-runtime-library.md 2.2.2.9, 2.2.2.14).
     /// The NOTE under §2023:14.9.10.4 GR15: <i>"Such files can still be deleted, however if they are, then in the event of a rollback
     /// they will be restored to the state they were in at the last commit or, if none, the start of the run unit"</i> — and
     /// GR15's conflict is a file <i>"locked by another file connector"</i>, which the connector's own kept handle is not. Under
@@ -1183,7 +1183,7 @@ public sealed class FileRegistry
     /// shared lock, every other mode an exclusive one; CLAUDE.md rule 1 takes it because ISO leaves the choice to
     /// the implementor). Because it is a real mode, every arbitration is the plain <see cref="Table19"/> lookup:
     /// there is no undetermined side and no quantifier.</para>
-    /// <para>⛔ DO NOT hard-code a mode at a call site instead. A call site that does splits one determination into three arms: a LOCK-MODE-only SELECT
+    /// <para>⛔ DO NOT hard-code a mode at a call site instead. Hard-coding a mode at a call site splits one determination into three arms: a LOCK-MODE-only SELECT
     /// registered as ALL OTHER by the emitter, a RETRY-phrase-only OPEN registered as ALL OTHER here,
     /// and a clause-less file not registered at all — two of the three arms would
     /// silently answer it. The default is applied at ONE read, <see cref="SharedOpenAttempt"/>,
@@ -1857,7 +1857,7 @@ public sealed class FileRegistry
     /// the holdings test applies it, 2.2.1.10) and cleared by the disposal.</summary>
     private GovernedScope EnterGoverned(string name, FileRetryKind kind, long amount)
     {
-        var c = Require(name);   // unregistered = compiler defect, never an invented '30' (/)
+        var c = Require(name);   // unregistered = compiler defect, never an invented '30'
         var statement = c.BeginStatement();   // one step to every other run unit
         c.StatementRetry = (kind, amount);
         return new GovernedScope(c, statement);

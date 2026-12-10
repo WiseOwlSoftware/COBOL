@@ -324,7 +324,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// 6) c) only feeds the remainder). A floating-point identifier-3 stores the quotient with all its digits and
     /// exponent, and its subsidiary quotient is the shape arm's (<see cref="FloatEditedSubsidiary"/>,
     /// <see cref="BinaryFloatSubsidiary"/>).</para>
-    /// <para>⛔ NO SENDER IS QUANTIZED BEFORE THE DIVISION The native lane does not land such a sender
+    /// <para>⛔ NO SENDER IS QUANTIZED BEFORE THE DIVISION. The native lane does not land such a sender
     /// TRUNCATED at the receiver's float working scale first, because the ROUNDED decision would then see a value already cut:
     /// <c>DIVIDE FL BY 1 GIVING Q ROUNDED MODE AWAY-FROM-ZERO REMAINDER R</c> with FL = 0.12340000000001 must store 0.1235,
     /// as the same statement without REMAINDER does (§2023:14.7.4.3 GR3), not 0.1234, and <c>DIVIDE 0.09 BY FB GIVING Q

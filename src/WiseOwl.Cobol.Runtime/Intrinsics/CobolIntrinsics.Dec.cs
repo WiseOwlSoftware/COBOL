@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// operand must not LAND to unscaled Int128 at ws = max(receiver scale, 6) with truncation BEFORE the exact
 /// body sees it, since <c>FUNCTION SIGN(A − 0)</c> of a 1e-9 operand would return 0 where §2023:15.81.4 RV1a and
 /// §2023:15.4.1 r1 ("the returned value shall equal the value of the equivalent arithmetic expression") require
-/// +1. Any fixed working scale is the same defect at a smaller epsilon, so the fix is structural: the EAE
+/// +1. Any fixed working scale is the same defect at a smaller epsilon, so the remedy is structural: the EAE
 /// evaluates here on the SDIDI carrier and no argument is ever quantized. The dispatch is
 /// <c>IntrinsicRenderer.RenderNum</c>'s standard-mode arm; an all-fixed-point argument list stays on the
 /// exact Int128 family (documented equivalence — <c>NUMERIC_DESIGN.md</c> D3).</para>
@@ -234,7 +234,7 @@ public static partial class CobolIntrinsics
         return r;
     }
 
-    /// <summary>§2023:15.86 STANDARD-DEVIATION under STANDARD-DECIMAL (the native value is <see cref="StdDevExact"/>'s
+    /// <summary>§2023:15.86 STANDARD-DEVIATION under STANDARD-DECIMAL (the native value is <see cref="StdDevExact"/>'s)
     /// — §2023:15.86.4 RV1's equivalent arithmetic expression, which is literally
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so the two FUNCTION bodies are composed and
     /// §2023:15.84.4 RV2's own "absolute value … rounded to 34 digits" is inherited from the ONE SQRT body rather than

@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// spelled its own lane choice, so a lane added to the one reader reached neither.
 /// <para>A DRIFT test by name, so the drift-rule index (<c>scripts/spec/drift_rules.py</c>) reads its back-end scope and
 /// the gate runs it for every change, as it runs the whole population. Kept inside <c>SortNumericKeyLaneTests</c> it
-/// was in no index, so a change it governs would meet it late, at a whole gate or only in a Linux leg.</para></summary>
+/// would be in no index, so a change it governs would meet it late, at a whole gate or only in a Linux leg.</para></summary>
 [Trait("Sweep", "tree")]
 public sealed class NumericImageDecodeSiteDriftTests
 {

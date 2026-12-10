@@ -171,8 +171,8 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
 
     /// <summary>the <c>-u-</c> keys and the rules-text brackets read ONE settings vocabulary
     /// (<c>CldrSettings.With</c>), so every value one form accepts the other accepts, and a value neither names is
-    /// reported, never taken as a default: a misspelt <c>-u-ka-shifte</c> never becomes non-ignorable and
-    /// <c>-u-kf-foo</c> never becomes case-first off, silently, while <c>[caseFirst foo]</c> is refused.</summary>
+    /// reported, never taken as a default: a misspelt <c>-u-ka-shifte</c> is not taken as non-ignorable and
+    /// <c>-u-kf-foo</c> is not taken as case-first off, just as <c>[caseFirst foo]</c> is refused.</summary>
     [Theory]
     [InlineData("ks", "strength", "level1")]
     [InlineData("ks", "strength", "1")]

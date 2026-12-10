@@ -57,7 +57,8 @@ public sealed class DispatchResultProtocolDriftTests
     /// <summary>The protocol has exactly one definition: no other type redefines a dispatch-result constant, and the
     /// alternative names for it (<c>ResumeSignal.NextStatement</c>/<c>HandledNonfatal</c>,
     /// <c>ExceptionState.DeclarativeCompleted</c>/<c>NoDeclarative</c>, and the exception-checking PERFORM's second and
-    /// third "nothing selected" encodings, <c>PerformFrame.NoMatch</c> and <c>RunTopFrame</c>'s <c>out bool handled</c>) are absent from every source.</summary>
+    /// third "nothing selected" encodings, <c>PerformFrame.NoMatch</c> and <c>RunTopFrame</c>'s <c>out bool handled</c>) are absent from every
+    /// source.</summary>
     [Fact]
     public void TheProtocolHasOneDefinition()
     {

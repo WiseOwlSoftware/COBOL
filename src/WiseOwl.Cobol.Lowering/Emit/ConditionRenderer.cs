@@ -148,7 +148,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
         // associated data item"'s size, which for both ends of a range is the item being tested). It is rendered
         // through the SAME producer the figurative relation uses — <see cref="FigSeed"/>, so HIGH-/LOW-VALUE is
         // the tested category's own collating extreme — and SIZED by the runtime, which is the only place the
-        // width is known when the tested operand is a ref-mod slice with computed bounds ). A ONE-CHARACTER seed would make `EVALUATE X WHEN LOW-VALUE THRU
+        // width is known when the tested operand is a ref-mod slice with computed bounds. A ONE-CHARACTER seed would make `EVALUATE X WHEN LOW-VALUE THRU
         // "AA"` over PIC X(2) LOW-VALUES answer the OPPOSITE of the identical relation pair, whenever EC
         // checking or an IN phrase routes it here.
         static bool IsFigSeed(BoundOperand o) => o is BoundFigurative or BoundAllLiteral;
@@ -176,7 +176,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
     public string Visit(BoundUserClassCondition n) => n.Negated
         ? "!" + RuntimeApi.ClassIsInClass(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), EmitText.CsLiteral(n.Members))
         : RuntimeApi.ClassIsInClass(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), EmitText.CsLiteral(n.Members));
-    // An alphabet-name class (§2023:8.8.4.4.4 GR3a: membership of the alphabet's coded character set
+    // An alphabet-name class (§2023:8.8.4.4.4 GR3 a): membership of the alphabet's coded character set
     // (routed through the RuntimeApi façade — the P7 Step 4b ratchet forbids NEW bare runtime accesses here).
     public string Visit(BoundCodedSetClassCondition n) => n.Negated
         ? $"!{RuntimeApi.ClassInCodedSet(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), n.Kind)}"

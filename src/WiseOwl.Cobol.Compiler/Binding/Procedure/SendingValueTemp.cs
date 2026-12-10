@@ -766,8 +766,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // sender's, and §2023:14.9.25.4 GR1 requires the sender's. Measured on this tree with a 3-of-5 occurs-depending
         // group into a JUSTIFIED PIC X(5) receiver: the current-extent answer is "  125" (§2023:13.18.38.4 GR8a)'s
         // extent, right-aligned by §2023:13.18.34) and a maximum-extent intermediate gives "125  ".
-        // <para>So THIS shape is left UN-MATERIALIZED — its sending operand is still re-read per receiver, the
-        // un-materialized state — and is recorded as the residual on row GR-14.9.25.4-1 rather than papered over.
+        // <para>So THIS shape is left UN-MATERIALIZED — its sending operand is re-read per receiver — and is recorded as the residual on row GR-14.9.25.4-1 rather than papered over.
         // The OCCURS DEPENDING shape does not share this arm: its control value IS
         // representable, and <see cref="FreezeOdoExtent"/> freezes it.</para>
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))

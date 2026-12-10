@@ -162,8 +162,8 @@ internal static class FileKeyMatching
     /// key's leftmost character position, <b>b) 2.</b> which has the same class, category and usage as that
     /// record key, and <b>b) 3.</b> whose length is not greater than that key's. All three conditions are
     /// conjunctive; omitting b) 2. would let a
-    /// <c>PIC 9(4) COMP-3</c> item stand in for an <c>X(6)</c> key and be compared on an incommensurable basis
-    /// (b) 2. and b) 3. are addressed by their printed path on <c>SR-14.9.41.3-6</c>).
+    /// <c>PIC 9(4) COMP-3</c> item stand in for an <c>X(6)</c> key and be compared on an incommensurable basis;
+    /// b) 2. and b) 3. are addressed by their printed path on <c>SR-14.9.41.3-6</c>.
     /// <para>b) 1. also requires the key to be <i>"defined without the SOURCE phrase"</i>: a SOURCE-form key
     /// (kb/Work PB1099) has no data item of its own to coincide with, and <see cref="KeyIndexAtOffset"/> passes
     /// over it — the same exclusion START's §2023:14.9.41.3 SR6a and READ's §2023:14.9.30.3 SR11 get, since a SOURCE-form

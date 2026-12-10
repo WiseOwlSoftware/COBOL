@@ -35,8 +35,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// here, against <see cref="WiseOwl.Cobol.Editions.CompilerDirectiveCatalog"/> (the <c>directiveWords</c> column of
 /// <c>constructs/</c>, inverted). It answers for the consumed directives, the ones a downstream stage owns,
 /// and the conditional-compilation directives alike. The roster has an edition column, so a directive word is refused
-/// at an edition that lacks it (at <c>--std 85</c>, an edition with no compiler directives at all, every one is), and
-/// no stage keeps its own gate. <c>&gt;&gt;SOURCE FORMAT</c> is
+/// at an edition that lacks it (at <c>--std 85</c>, an edition with no compiler directives at all, every one is).
+/// <c>&gt;&gt;SOURCE FORMAT</c> is
 /// gated here too: at an edition without compiler directives <see cref="LogicalLineConverter"/> recognizes no
 /// directive line, so the line reaches this driver; from 2002 that stage consumes it and checks the operand.
 ///

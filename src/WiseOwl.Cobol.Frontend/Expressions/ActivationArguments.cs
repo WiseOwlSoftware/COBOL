@@ -51,7 +51,7 @@ public static class ActivationArguments
     /// <para>It is written once: a second copy in <c>CallBinder.Gr8Classify</c> or an inline block in
     /// <c>OoBinder.OoBindInvocationArg</c> would let CALL and INVOKE disagree on whether a sole numeric literal folds. Pure: it reads
     /// parse contexts, resolves nothing and reports nothing. It has NO bound-tree twin, and must not regain one:
-    /// the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression took
+    /// the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression would take
     /// <c>(3)</c> for the literal 3. Each lane binds the <see cref="ArgumentOperand.SoleNumericLiteral"/> this answers as the
     /// literal operand (<c>-1.5E-3</c>, which the expression binder takes as a negation, included).</para>
     /// <para>⛔ THE REDUCTION NEVER CROSSES A GROUPING PARENTHESIS. A condition may unwrap one (§2023:8.8.4.2.1: parentheses

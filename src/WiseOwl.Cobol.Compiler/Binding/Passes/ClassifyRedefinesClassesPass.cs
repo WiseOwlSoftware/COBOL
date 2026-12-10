@@ -150,7 +150,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // and a data-name-2 the source does not contain.
             bool implicitArea = cls.Members.Any(m => m.RedefinesImplicitly);
             // ⛔ THE CITATION IS TWO-SIDED, AND THIS SCREEN COVERS THE SUBJECT SIDE ONLY. Three cases:
-            //  1. SR5 is not cited for BOTH sides.
+            //  1. One citation of SR5 does not serve BOTH sides.
             //  2. SR5's FOURTH sentence ("Neither the original definition nor the redefinition
             //     shall include an occurs-depending table" — COBOL0855's rule) does not make the whole rule
             //     about something else: "no syntax rule literally names" holds ⛔ ONLY FOR THE SUBJECT SIDE.

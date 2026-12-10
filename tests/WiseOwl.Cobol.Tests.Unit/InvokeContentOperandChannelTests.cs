@@ -131,9 +131,9 @@ public sealed class InvokeContentOperandChannelTests
     /// operator is consumed and the whole thing is ONE boolean-expression argument; under BY VALUE it is not
     /// consumed at all, and at COBOL-2023 <c>B-AND</c> then stands where only an identifier or literal may stand,
     /// which §2023:8.9 reserves — so the statement is refused by name with COBOL0901 rather than parsed.
-    /// <para>⚠ THAT LAST HALF IS NOT "spills into further argument positions", as it would be if the
-    /// §2023:8.9 reservation gate on <c>cobolWord</c> were silently INOPERATIVE for every hyphenated word: the
-    /// generator emitting <c>userWordHere("B_AND")</c>, the ANTLR token name, into a predicate that looks its
+    /// <para>⚠ THAT LAST HALF DOES NOT "spill into further argument positions". It would, were the
+    /// §2023:8.9 reservation gate on <c>cobolWord</c> silently INOPERATIVE for every hyphenated word, as it would be if the
+    /// generator emitted <c>userWordHere("B_AND")</c>, the ANTLR token name, into a predicate that looks its
     /// argument up in <c>reserved-words.json</c> by SPELLING. With the gate working the operand
     /// list stops at the reserved word and the error strategy's §2023:8.9 report names it — the same sentence
     /// the funnel produces, at the offending token.</para></summary>

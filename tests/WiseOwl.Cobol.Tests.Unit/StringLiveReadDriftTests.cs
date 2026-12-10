@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// This class reads the EMITTED C# over each arm of the predicate (the same record, REDEFINES, LINKAGE, a level-66
 /// alias) and over the operands that are never in reach (a literal, a sibling field, a function and its arguments, the first
 /// sending), so a new arm that forgets the re-read fails here even if no golden crosses it. (3) Every function
-/// operand is identified up front in statement order (§2023:14.6.4 GR7, so its range tests precede
-/// identifier-3's, and is evaluated ONCE there (D-STR4, kb/Work PB4973): a function-identifier references a temporary
+/// operand is identified up front in statement order (§2023:14.6.4 GR7), so its range tests precede
+/// identifier-3's, and is evaluated ONCE there (D-STR4): a function-identifier references a temporary
 /// item (§2023:8.4.3.2.4 GR1) that no transfer stores into, so only a data-item operand is ever read again.</para>
 /// </summary>
 public sealed class StringLiveReadDriftTests

@@ -110,8 +110,8 @@ public sealed class LoudGuardTests
     /// external-float form above, its introduction gate (COBOL0900 below 2002) is the post-bind
     /// <c>VersionConformancePass</c> GateData enumerator's, so <c>Analyze</c> at 85 emits NO picture-layer
     /// diagnostic and CLASSIFIES: category national (§2023:8.5.2.1 Table 2 — class national), carrying the edit mask
-    /// that Table 7's "Simple insertion" renders through. It is no loud staged skeleton whose category is
-    /// RECOVERED to alphanumeric, which would let no such item be defined at any edition.</summary>
+    /// that Table 7's "Simple insertion" renders through. A loud staged skeleton that RECOVERED its
+    /// category to alphanumeric would let no such item be defined at any edition.</summary>
     [Fact]
     public void Analyze_NationalEdited_At85_ClassifiesSilently()
     {

@@ -69,7 +69,8 @@ public sealed partial class FileControlBinder
         if (program.environmentDivision() is not { } env
             || env.inputOutputSection()?.fileControlParagraph() is not { } fc) return;
         // A class-level input-output section (the class definition's own binder binds it, OoDriver.BindClassData) is
-        // outside §2023:12.4.5.2's "factory, function, object, or program" and is forbidden by §2023:12.4.3 SR1, so SR2 and SR3 do not screen its entries.
+        // outside §2023:12.4.5.2's "factory, function, object, or program" and is forbidden by §2023:12.4.3 SR1, so SR2
+        // and SR3 do not screen its entries.
         bool screened = env.Parent is not Core.ClassDefinitionContext;
         foreach (var grp in fc.fileControlClauseGroup())
         {

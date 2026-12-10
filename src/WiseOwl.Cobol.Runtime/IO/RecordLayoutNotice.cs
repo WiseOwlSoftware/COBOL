@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// mechanism, on either side of that line.
 /// </para>
 /// <para>
-/// It is also what REMAINS under owner decision (kb/Work PB802, "no sidecar of any type") for the case the
+/// It is also what REMAINS under owner decision ("no sidecar of any type") for the case the
 /// catalog would answer: a RELATIVE or INDEXED store reopened through a SEQUENTIAL description opens '00'
 /// — the sequential format states nothing for the store to contradict — and this notice is what tells the user
 /// on stderr that the byte count and the record description disagree.

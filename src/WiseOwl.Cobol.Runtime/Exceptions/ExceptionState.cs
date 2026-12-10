@@ -232,7 +232,7 @@ public sealed class ExceptionEngine
     /// <para>⛔ THIS DOES NOT CALL <see cref="Set"/>: that would make the returning element update the
     /// run unit's last exception status for a condition §2023:14.6.13.1.1 raises only "if checking for [it] is
     /// enabled" — in the OTHER element. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands the RAISING statement contributes
-    /// (kb/Work R07) now travel WITH the staged condition and are applied by the raise, so they still reach the
+    /// travel WITH the staged condition and are applied by the raise, so they still reach the
     /// activator's declarative; they do not pre-empt the enablement question.</para></summary>
     public void SetPropagating(string name, bool fatal, string? statement = null, string? location = null)
     {
@@ -447,8 +447,8 @@ public sealed class ExceptionEngine
     // is THAT ONE rule applied to ONE (ambient checking flag, exception-name) pair, so the rule lives here and each
     // helper is a single expression naming its pair.
     //
-    // ⛔ WHY THIS IS A METHOD AND NOT A SHAPE TO COPY. The rule is never transcribed by hand once
-    // per condition — twenty-two fatal copies of the identical five-line
+    // ⛔ WHY THIS IS A METHOD AND NOT A SHAPE TO COPY. The rule is not transcribed by hand once
+    // per condition, which would mean twenty-two fatal copies of the identical five-line
     // `if (<X>Checking) { Set("<EC>", fatal: true); throw new CobolFatalException("<EC>", detail); }` plus two
     // nonfatal ones. A copy written with the wrong `fatal:` argument, a missing `Set`, or a NEIGHBOUR's checking
     // flag reads exactly like its twenty-one siblings, and the last of those is silent in BOTH directions: the

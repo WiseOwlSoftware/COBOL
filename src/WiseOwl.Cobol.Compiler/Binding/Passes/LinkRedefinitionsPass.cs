@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// bit group would be placed at bit 0 of a byte instead of its target's bit. The SR8 size screen and the other entry rules still run in
 /// <see cref="ResolveRedefinesPass"/>, after the size limit, because measuring an over-limit item narrows a size that no admitted item
 /// has; the link measures nothing, so it runs first and every measure reads a linked overlay.</para>
-/// <para>⛔ <b>LINK, THEN CLEAR, ONE ITEM AT A TIME</b> A clause whose data-name-2 names
+/// <para>⛔ <b>LINK, THEN CLEAR, ONE ITEM AT A TIME</b>. A clause whose data-name-2 names
 /// no preceding entry is reported HERE (COBOL1577 for a method's level-01 entry, otherwise the unresolved-target error, COBOL1654)
 /// and its written name cleared before the next item is linked: "no half-state, an unresolved redefiner is an ordinary entry".
 /// <see cref="DataItem.RedefinedEntry"/> picks the nearest candidate that is no redefinition by reading each candidate's

@@ -216,8 +216,8 @@ internal static class ReceivingStore
     /// rather than over a MOVE — ACCEPT format 1 (§2023:14.9.1.4 GR3/GR4: "the same size as the receiving data item"),
     /// and UNSTRING's examined size (<see cref="ExaminationSize"/>, which is this less a separate sign's position).
     /// ⛔ ACCEPT sizes its device window from the size at execution, never the DECLARED width, so an ANY LENGTH receiver — whose PICTURE
-    /// is one symbol (§2023:13.18.2.3 SR1) — does not take just ONE character of the record whatever argument it is bound to,
-    /// as UNSTRING's examined size.
+    /// is one symbol (§2023:13.18.2.3 SR1) — does not take just ONE character of the record whatever argument it is bound to.
+    /// UNSTRING's examined size is sized the same way.
     /// <list type="bullet">
     /// <item>a reference-modified receiver — §2023:8.4.3.3.4 GR6's unique data item, the evaluated slice's length;</item>
     /// <item>an occurs-depending group whose data-name-1 lies outside it — its CURRENT extent in characters

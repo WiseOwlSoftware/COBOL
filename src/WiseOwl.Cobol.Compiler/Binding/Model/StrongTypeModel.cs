@@ -296,7 +296,7 @@ public static class StrongTypeModel
     /// relation compares it and how the key renders it. <see cref="SameAnalyzedProfile"/> compares each
     /// <see cref="ProfileCompare.Value"/> member and <see cref="AnalyzedProfileKey"/> renders each slot from the same
     /// answers, so a member joins the relation and the key together or not at all; a new <see cref="PicInfo"/> property
-        /// cannot join every emitted key silently, and <c>AnalyzedProfileMembersDriftTests</c> fails until it is listed
+    /// cannot join every emitted key silently, and <c>AnalyzedProfileMembersDriftTests</c> fails until it is listed
     /// here or in that test's not-essential list.
     /// <para>The values are in <see cref="PicInfo"/>'s declaration order and spell the key text the record's synthesized
     /// <c>ToString</c> gave before this list existed, the computed properties included, so every type-identity key a
@@ -631,9 +631,9 @@ public static class StrongTypeModel
     /// so no LEAF subordinate to a strong group has a restricted address — and none may have an address at all:
     /// §2023:8.4.3.11.3 SR2 forbids <c>ADDRESS OF</c> an elementary item subordinate to a strongly-typed group item
     /// (<c>AddressOfOperandScreen</c>), so a strong record's only address is the group's own, the
-    /// restricted data-pointer this method returns for it. (A leaf's address is never "UNRESTRICTED and
-        /// legal": that is the opposite of SR2 and would let a strong-record leaf be addressed through an
-        /// untyped BASED view.)</para>
+    /// restricted data-pointer this method returns for it. (Treating a leaf's address as "UNRESTRICTED and
+    /// legal" would contradict SR2 and let a strong-record leaf be addressed through an
+    /// untyped BASED view.)</para>
     /// <para>⛔ "THE TYPE OF identifier-1" IS THE OPERAND'S OWN TYPE, AND NEVER WHAT IT POINTS TO OR ENCLOSES. A
     /// restricted data-pointer RP is a typed item whose type is the TYPEDEF it was declared with (§2023:13.18.60.3
     /// SR18 admits the restriction only in a type declaration, so RP always carries a TYPE clause: <c>01 RP TYPE

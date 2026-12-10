@@ -91,10 +91,10 @@ public sealed class IntrinsicRealArgDriftTests
     /// numeric-edited / national) and <c>'b'</c> (boolean) — are not exempted here on the reasoning that
     /// they "reject a float at bind time, so no <c>…Real</c> body can be reached". <b>⛔ THAT PREMISE HOLDS ONLY
     /// UNDER STRICT CONFORMANCE.</b> <c>CheckArgumentClasses</c> WARNS under <c>--permissive</c>
-    /// and binds the call anyway, so those functions reached the renderer with a float after all and the float
-    /// dispatch named bodies that do not exist: <c>OrdReal</c>, <c>TestNumvalReal</c>,
-    /// <c>IntegerOfBooleanReal</c>, <c>FindStringReal</c> — four measured CS0117s the exemption made invisible.
-    /// The exemption is now a DERIVATION rather than a claim about the binder:
+    /// and binds the call anyway, so those functions reach the renderer with a float after all and the float
+    /// dispatch would name bodies that do not exist: <c>OrdReal</c>, <c>TestNumvalReal</c>,
+    /// <c>IntegerOfBooleanReal</c>, <c>FindStringReal</c> — four CS0117s the exemption would make invisible.
+    /// The exemption is a DERIVATION rather than a claim about the binder:
     /// <c>IntrinsicArgumentRules.ArgumentRunIsAllNumeric</c> is the precondition the renderer's float dispatch
     /// itself tests, so a function it excludes cannot reach the lane in ANY mode and genuinely owes no
     /// <c>…Real</c> body. <c>IntegerOfBooleanReal</c> stays unwritten for that reason, and

@@ -94,8 +94,8 @@ public sealed class ClassClauseForPhraseTests
 
     /// <summary>(SR17 c) 4. (row SR-12.3.7.3-17 includes row SR-12.3.7.3-L7.4): SR17 c4 is a rule about NATIONAL LITERALS ("Each national literal, when a THROUGH phrase is specified,
     /// shall be one character in length"); a NUMERIC literal is an ordinal, names one character of its set by construction, and is held to c2's range rule. The one-character test is asked of the operand
-    /// AS WRITTEN, so an ordinal under <c>IN</c> UCS-4 that names a SUPPLEMENTARY character (two UTF-16 code units) is no
-    /// longer refused under c4. What a THROUGH phrase needs of it is a position in the NATIVE set (§2023:12.3.7.4 GR12:
+    /// AS WRITTEN, so an ordinal under <c>IN</c> UCS-4 that names a SUPPLEMENTARY character (two UTF-16 code units) is not
+    /// refused under c4. What a THROUGH phrase needs of it is a position in the NATIVE set (§2023:12.3.7.4 GR12:
     /// "the contiguous characters in the native character set beginning with … literal-5 … ending with … literal-6"),
     /// which a character of two code units has none in — refused under that rule's own message (implementor-defined,
     /// DOC-A.1-188). The BMP ordinals of the same IN alphabet, and a supplementary ordinal OUTSIDE a THROUGH phrase, are

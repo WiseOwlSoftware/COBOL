@@ -127,8 +127,8 @@ public sealed class ArithmeticModeTableTests
         // existed were found only because a survey happened to read both files. 6145 is the SDIDI's STRICT
         // UPPER DECADE BOUND — the exponent its all-nines maximum 9.999…E+6144 = (1 − 10⁻³⁴)·10^6145 sits just
         // under, which is the quantity the caller's over-approximated `intDigits + MaxExp` is compared against
-        // (decimal128's ADJUSTED exponent bound is 6144, a different number). It appears nowhere else in the compiler; if it does, the mode set has been
-        // written down again.
+        // (decimal128's ADJUSTED exponent bound is 6144, a different number). It appears nowhere else in the compiler;
+        // if it does, the mode set has been written down again.
         var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")

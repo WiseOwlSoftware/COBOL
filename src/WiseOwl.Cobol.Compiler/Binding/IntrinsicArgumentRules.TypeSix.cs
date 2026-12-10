@@ -242,7 +242,7 @@ internal static partial class IntrinsicArgumentRules
         public readonly bool DecimalEngine = ArithmeticModes.IsDecimalEngine(arithmetic);
 
         /// <summary>The lanes the code generator may evaluate <paramref name="e"/> on: <see cref="NumericLanes.LaneOf"/>, the one function
-        /// of the bound node the renderer asserts its carrier against), for an argument (no receiver).</summary>
+        /// of the bound node the renderer asserts its carrier against, for an argument (no receiver).</summary>
         public IReadOnlySet<NumericLane> LanesOf(BoundExpr e) => NumericLanes.LaneOf(e, LaneContext.Argument(arithmetic)).Lanes;
 
         public bool IsReal(int atom) => !Atoms[atom].Integer;

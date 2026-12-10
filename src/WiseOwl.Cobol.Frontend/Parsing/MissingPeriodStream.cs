@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <c>P1.</c> has lost its period before P1.</item>
 /// </list>
 /// The parse does not refuse such a token at every operand position with a left-edge <c>{!nextEntryOpensHere()}?</c>, which
-/// made every decision whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Here the stream
+/// would make every decision whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Here the stream
 /// carries ONE virtual separator period immediately before the opening, so the entry or sentence ends there by the grammar's
 /// own rule, and the missing period is reported once (<see cref="Violations"/>), where the reference format says it is
 /// missing. A token of the virtual period is told by its empty span (<see cref="IsVirtual"/>); the error listener hears no

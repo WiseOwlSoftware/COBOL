@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>And the non-phrase implicit moves.</b> Three more are bound now —
 /// MOVE CORRESPONDING's per-pair moves, INITIALIZE's §2023:14.9.20.4 GR4 stores and GOBACK RETURNING's move — and this
 /// class does not NAME them in a dictionary, where their count could only go down. A green test that enumerates known
-/// holes is a decision, not a gate: <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> aborts the run unit
+/// holes is a decision, not a gate: <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> would abort the run unit
 /// behind it. All three are bound, and the gate below says the number is ZERO.</para>
 /// </summary>
 [Trait("Sweep", "tree")]

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ ONE TYPE DECLARATION OF A RESTRICTED PROGRAM-POINTER IS ONE TYPE IN EVERY COMPILATION THAT DECLARES IT (Two separately compiled modules each declare <c>TB TYPEDEF USAGE PROGRAM-POINTER TO
+/// ⛔ ONE TYPE DECLARATION OF A RESTRICTED PROGRAM-POINTER IS ONE TYPE IN EVERY COMPILATION THAT DECLARES IT). Two separately compiled modules each declare <c>TB TYPEDEF USAGE PROGRAM-POINTER TO
 /// P4107X</c> and a strong group <c>TG</c> holding one <c>TB</c>; one module holds P4107X's prototype, the other names it in
 /// its REPOSITORY paragraph only, so its details are "taken from the external repository" (ISO §2023:12.3.8.4 GR10c), cite.py
 /// OK 12.3.8.4 10) c)) — the prototype's own module, P4107X.dll, compiled first (DESIGN-external-repository §8.2 step 3). A BY REFERENCE argument of type TB is "of the same type" as a formal of type TB (§2023:14.8.2.3.2, OK

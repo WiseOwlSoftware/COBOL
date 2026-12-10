@@ -92,8 +92,8 @@ internal static class IntrinsicCarrierRules
     /// 31-digit integer beside a scale-18 item needs 49 digits, so <c>NumericRenderer.Align</c>'s per-argument
     /// escape raises EC-SIZE-OVERFLOW where the SDIDI holds the answer exactly. That makes "does this arm
     /// cross-align?" the exact test for "must this arm be on the Dec lane under a standard mode".</para>
-    /// <para>⛔ Built one arm at a time it would leave arms unswept: the summing family for MEAN's <c>MEAN(10³⁰, 2.0)</c> and MOD and REM are the SAME clause, the SAME
-    /// mechanism, and an unswept arm is a wrong answer. It is a SET rather than an <c>is … or …</c>
+    /// <para>⛔ A set built one arm at a time leaves arms unswept (the summing family for MEAN's <c>MEAN(10³⁰, 2.0)</c>, MOD and REM
+    /// are the SAME clause and the SAME mechanism), and an unswept arm is a wrong answer. It is a SET rather than an <c>is … or …</c>
     /// pattern so that <c>ExactCarrierBoundaryDriftTests</c> can hold it against the switch itself: the test reads
     /// <c>IntrinsicRenderer.cs</c>, collects the case labels of every arm whose body calls
     /// <c>IntrinsicRenderer.AlignedArgs</c> or <c>NumericRenderer.Align(x, s)</c> against a

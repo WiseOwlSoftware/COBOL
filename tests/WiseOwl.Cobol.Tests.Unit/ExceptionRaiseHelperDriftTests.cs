@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// that helper raises.</b>
 ///
 /// <para><b>Why this test exists.</b> The rule is one sentence — "if checking for an exception that occurs is not
-/// enabled, no exception condition is raised" — but it is applied once per (flag, name) pair, and the pair must not be
+/// enabled, no exception condition is raised" — but it is applied once per (flag, name) pair, and the pair is
 /// transcribed twice: once in <c>EcEmitter</c>'s gate table (which flag the statement guard sets when a TURN
 /// enables the name) and once by hand in the helper body (which flag the raise site tests). Nothing compared them.
 /// A helper written with a NEIGHBOUR's checking flag — one word, in a body identical to its twenty-one siblings —

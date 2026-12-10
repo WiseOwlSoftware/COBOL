@@ -698,7 +698,7 @@ internal sealed record BitFiller(BitFillerKind Kind, DataItem Subject, string Cl
     /// elementary bit data item"): a nameless boolean item of <see cref="Bits"/> positions whose <see cref="DataItem.ClrName"/>
     /// is the filler's own hidden field (<see cref="ClrName"/>), so a statement that walks a group's elementary items
     /// as receivers (INITIALIZE ... WITH FILLER, §2023:14.9.20.4 GR5a.2) reaches it through the ordinary place cursor and the ordinary MOVE, with no
-    /// second storage law). It is in no <c>Children</c> list: the owner's layout is the
+    /// second storage law. It is in no <c>Children</c> list: the owner's layout is the
     /// <see cref="BitLayout.FillersOf"/> list's, never this item's.</summary>
     public DataItem Item => _item ??= new DataItem
     {

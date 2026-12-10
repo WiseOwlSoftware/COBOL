@@ -286,8 +286,8 @@ public sealed class FloatIntegerArgumentPermissiveTests
 
     /// <summary>
     /// A FRACTIONAL float at a §2023:15.3 type-6 position, on each of the three lanes a call with one can take:
-        /// MOD's exact arm (which must drop the fraction, not align it), COMBINED-DATETIME (which must not move to the
-        /// binary64 lane), and ANNUITY (a §2023:15.4.1 float-family function, whose body takes the double as it stands).
+    /// MOD's exact arm (which must drop the fraction, not align it), COMBINED-DATETIME (which must not move to the
+    /// binary64 lane), and ANNUITY (a §2023:15.4.1 float-family function, whose body takes the double as it stands).
     /// docs/CONFORMANCE.md DOC-A.1-124: with EC-ARGUMENT-FUNCTION checking off the truncated integer is the result, so
     /// each answers exactly what its integer answers.
     /// </summary>
@@ -330,8 +330,8 @@ public sealed class FloatIntegerArgumentPermissiveTests
 
     /// <summary>
     /// A float whose integer lies PAST the <c>Int128</c> carrier (±1.7e38) at a §2023:15.3 type-6
-        /// position. The position intake does not CLAMP it to the carrier's extreme, which answers for a different integer:
-        /// <c>MOD(1.0E39, 7)</c> would answer 1, the remainder of 2¹²⁷ − 1, with no exception condition. A function whose
+    /// position. The position intake does not CLAMP it to the carrier's extreme, which answers for a different integer:
+    /// <c>MOD(1.0E39, 7)</c> would answer 1, the remainder of 2¹²⁷ − 1, with no exception condition. A function whose
     /// value depends on the integer keeps it or says it cannot — EC-ARGUMENT-FUNCTION, here handled by a declarative
     /// that resumes, so the receiver keeps its 9999 — while the two TOTAL functions whose answer is the same for every
     /// integer past a bound (TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1, FIND-STRING argument-3) still answer,

@@ -311,7 +311,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // RECEIVER being restricted, and identifier-7 is a `{ } ...` list: each restricted receiver is compared with
         // the sender on its own, so the verdict cannot depend on which receiver was written first. (The first
         // receiver standing for the list would let an unrestricted one make every compare vacuous, and
-        // `SET UPP RP TO ADDRESS OF PROGRAM OTHER` compile while `SET RP UPP TO ...` drew COBOL1959.)
+        // `SET UPP RP TO ADDRESS OF PROGRAM OTHER` compile while `SET RP UPP TO ...` draw COBOL1959.)
         // SR22 also binds the receivers to ONE sender, so two receivers restricted to differently-signed
         // prototypes cannot both conform to it — the SR20 argument on the function twin, verbatim.
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.ProgramSignatureOf) is { } clash)

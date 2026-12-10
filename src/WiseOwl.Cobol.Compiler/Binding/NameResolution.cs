@@ -65,8 +65,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // what it IS. "Not defined" would send the user hunting a declaration that is right there.
         var nonData = data.Symbols.Declared.OtherThanData(name, qualifiers, data.ActiveScope);
         // A SCREEN SECTION name. The section itself is REFUSED (COBOL1560), so the
-                // reference is to a REFUSED declaration (COBOL2364); this arm reports it, so the
-                // statement never binds a run-time NotImplemented announced as a WiseOwl COBOL gap.
+        // reference is to a REFUSED declaration (COBOL2364); this arm reports it, so the
+        // statement never binds a run-time NotImplemented announced as a WiseOwl COBOL gap.
         if (nonData is { Kind: DeclarationKind.ScreenEntry })
         {
             ReportRefusedDeclaration(dref, name, "a SCREEN SECTION entry — COBOL1560");
@@ -122,7 +122,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // ⛔ A DECLARED CONDITION-NAME: one qualified by a data-name it is NOT subordinate to (`IS-A OF
         // H1`, H1 an unrelated record; `IS-A OF G1 OF S`, real ancestors in reversed order) is worded by the one
         // misqualified-condition text. Every other kind — an alphabet-name (GnuCOBOL's INSPECT CONVERTING
-                // alphabet is an extension no edition admits), a constant-name (`ADDRESS OF C`), a type-name or
+        // alphabet is an extension no edition admits), a constant-name (`ADDRESS OF C`), a type-name or
         // a type declaration's member (§2023:13.18.58.4 GR1/GR2) — identifies no data item (§2023:8.4.2.1).
         // ⛔ BUT AT COBOL-85 A CONDITION-NAME THE QUALIFIERS ALSO REACH BESIDE A DATA ITEM IS THE AMBIGUITY ITSELF:
         // condition-names, data-names and record-names are one disjoint set (§1985:IV.4.2.2.1.1), so the reference names neither.
@@ -229,8 +229,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// the statement"). The OCCURS DEPENDING ON object of a table on or beneath the operand contributes to every
     /// statement that identifies it, since it fixes the operand's length (§2023:13.18.38.4 GR8): so an operand whose
     /// extent is read from a LINKAGE item the header does not admit references that item within the procedure division,
-    /// which §1985:X.5.1 GR4 / §2023:13.7.3 SR4 forbid, and the program would compile and read storage the caller never
-        /// passed (the length taken as zero). The objects asked are the ones the operand's PLACE evaluates
+    /// which §1985:X.5.1 GR4 / §2023:13.7.3 SR4 forbid, and without this screen the program would compile and read
+    /// storage the caller never passed (the length taken as zero). The objects asked are the ones the operand's PLACE evaluates
     /// (<see cref="OdoDependence.ExtentObjects"/>), the reads the generated code makes; a reference already refused by
     /// <see cref="ScreenLinkageReference"/> is not refused twice. A table no statement references is not refused.</summary>
     internal void ScreenImplicitLinkageReferences(Core.DataReferenceContext dref, Place operand)
@@ -346,8 +346,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// when one is (<see cref="ScreenLinkageReference"/>) — what <see cref="Identify"/> asks for every identifier, for the
     /// two references that name a TABLE and not a place (the SEARCH / SORT table operand and the table(ALL) intrinsic
     /// argument), which read their own subscripts. Resolving without this screen would let `SEARCH L-TABLE`
-        /// and `FUNCTION SUM (L-TABLE (ALL))` over a LINKAGE table the procedure division may not reference compile clean
-        /// while `MOVE L-TABLE (1) TO X` drew COBOL2746. <paramref name="written"/> is <paramref name="dref"/>'s name as the caller
+    /// and `FUNCTION SUM (L-TABLE (ALL))` over a LINKAGE table the procedure division may not reference compile clean
+    /// while `MOVE L-TABLE (1) TO X` draws COBOL2746. <paramref name="written"/> is <paramref name="dref"/>'s name as the caller
     /// read it. Null having reported.</summary>
     internal DataItem? FindReportedItem(Core.DataReferenceContext dref, WrittenQualifiedName written)
     {
@@ -391,8 +391,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// (ISO §2023:8.4.2.2.2 Format 3) — for EVERY position that admits one: a subscript (the position walk) and the
     /// identifier positions of SET, PERFORM / SEARCH VARYING and the relation condition (through
     /// <c>ExpressionBinder.IndexFieldOf</c>). A lookup of the bare spelling in a
-        /// <c>name → cell</c> map would call a qualified reference "not defined" and read a duplicated one silently from the
-        /// cell the two tables shared.
+    /// <c>name → cell</c> map would call a qualified reference "not defined" and read a duplicated one silently from the
+    /// cell the two tables shared.
     /// <para>The candidate set is the symbol table's (<see cref="SymbolTable.IdentifyIndexName"/>);
     /// <paramref name="writtenAt"/> is the written node each report about this reference is keyed and positioned by (the
     /// <c>dataReference</c>, or the subscript's name token); the count is §2023:8.4.2.2.3 SR1's

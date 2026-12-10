@@ -77,8 +77,8 @@ public sealed class TypeSameAsCompositionTests : WiseOwlCobolTestBase
     }
 
     /// <summary>§2023:13.18.57.4 GR3's first sentence with §2023:13.18.63.3 SR2 and SR4: the subject's own literal is
-    /// screened against the COMPOSED (here explicit) PICTURE. Both are refused: compiling would store a truncated value
-    /// (<c>345</c>, <c>AB</c>) if the entry had no PICTURE when BindEntry screens it.</summary>
+    /// screened against the COMPOSED (here explicit) PICTURE. Both are refused rather than stored truncated
+    /// (<c>345</c>, <c>AB</c>): BindEntry screens them against the composed PICTURE.</summary>
     [Fact]
     public void TypeSubjectOwnValue_IsScreenedAgainstTheComposedExplicitPicture()
     {

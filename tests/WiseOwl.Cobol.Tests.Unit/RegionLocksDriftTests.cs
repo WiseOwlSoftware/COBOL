@@ -245,7 +245,7 @@ public sealed class RegionLocksDriftTests
     /// publication made it again after that CLOSE (a directory at the name), and both are answered as success, as .NET
     /// answers them on Windows; only a FILE at the name keeps the failure, and so does any other errno. The race itself
     /// lies between two calls inside .NET that no test can hold apart, so the decision is asked directly, of the four
-    /// states the name can be in when .NET throws (the directory-again arm does not throw, and
+    /// states the name can be in when .NET throws (the directory-again arm must not throw, and
     /// <see cref="TwoWaitingHoldsBothGetTheByteInTurn"/> cannot reach it).</summary>
     [Theory]
     [InlineData("nothing", 17, true)]

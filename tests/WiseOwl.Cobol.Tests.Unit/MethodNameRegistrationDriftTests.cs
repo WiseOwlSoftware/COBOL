@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A NAME JOINS THE NAME INDEX OF THE SOURCE ELEMENT THAT OWNS ITS RECORD, AT EVERY REGISTRATION. A
 /// method definition is a source element of its own, and its data-names, condition-names, index-names and type-names are
 /// local names (ISO §2023:8.4.6.2.2; §2023:13.18.27.3 SR4) that hide its object's of the spelling inside the method (§2023:11.7.4 GR5).
-/// A name does not join the CLASS's maps as it is bound to move to the method's scope only after the whole method has
-/// bound (<c>OoScopeSubtree</c>), and type-names do not stay behind: a method constant's <c>LENGTH OF W</c> would measure the
+/// A name is not added to the CLASS's maps as it is bound and moved to the method's scope only after the whole method has
+/// bound (<c>OoScopeSubtree</c>), and type-names are not left behind: with that move a method constant's <c>LENGTH OF W</c> would measure the
 /// object's <c>W</c>, a method's <c>TYPEDEF</c> spelled like its object's would draw "duplicate type-name", and the members of a
 /// TYPE copy composed after the move would leak to every sibling method (the backend then fails CS0103). Every registration
 /// asks <c>NameScopeOf</c> (the owner of the item's root, recorded when a method's entry opens the record) — so a

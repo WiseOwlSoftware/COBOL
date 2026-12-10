@@ -49,7 +49,7 @@ public sealed class CobolWordsDriftTests
     /// used as user-defined words or system-names" — and <c>cobolWord</c> IS the user-defined-word slot, so an
     /// ungated admission lets an operand list absorb the word at the editions that reserve it.
     /// <para>Recomputed from <c>reserved-words.json</c> rather than read off a flag ON PURPOSE: a gate that is
-    /// a hand-set <c>reservationGated</c> row property can miss §2023:8.9-straddling words (fifty-one had none), so
+    /// a hand-set <c>reservationGated</c> row property can miss §2023:8.9-straddling words, so
     /// this test would assert the mistake against itself.</para>
     /// <para>⛔ WITH NO EXCLUSION. LENGTH, NATIONAL and BIT were exempt as "function names" and so
     /// were names in every slot at every edition; ISO §2023:8.3.2.1 SR5 names LENGTH among the intrinsic function names that

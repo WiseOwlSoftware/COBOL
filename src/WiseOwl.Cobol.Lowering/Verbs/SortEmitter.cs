@@ -891,7 +891,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // exception condition from the statement guard.
         // GR20 — only the CURRENT occurrences are sorted and placed back (GR24): an OCCURS DEPENDING table's
         // data-name-1 count (clamped, EC-BOUND-ODO outside — §2023:13.18.38.4 GR7), a dynamic-capacity table's current
-        // capacity, a fixed table's whole array (the physical array is not what is sorted).
+        // capacity, a fixed table's whole array.
         string occurrences = ts.Count is AllCount.Capacity
             ? RuntimeApi.TableCurrentOccurrences($"__ta{id}", null)
             : RuntimeApi.TableCurrentOccurrences($"__ta{id}", PlaceRenderer.OccurrenceCount(ts.Count));

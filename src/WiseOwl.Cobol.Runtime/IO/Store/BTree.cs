@@ -471,7 +471,7 @@ internal abstract class BTree
             if (top.Bytes > PageHeader.BodyBytes)
             {
                 var (separator, right) = Split(top, append);
-                top.Marks = default;                                  // the root is the new node (StampRoot marks it)
+                top.Marks = default;                                  // top is not the root (StampRoot marks the new one)
                 var root = new BTreeNode(leaf: false);
                 root.Children.Add(new BTreeChild(PagePointer.None, top));
                 root.Keys.Add(separator);

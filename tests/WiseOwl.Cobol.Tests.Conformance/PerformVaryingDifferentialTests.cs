@@ -14,8 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>⛔ THESE TESTS DO NOT MEASURE THE RESET/AUGMENT ORDERING.
 /// Every FROM operand below is a LITERAL, and GR13 e) 2's order — reset the inner induction variable, THEN
 /// augment the one to its left — is invisible unless an AFTER level's FROM READS the level to its left. The
-/// claim stood over a body of <c>AssertMatchesGolden</c> differentials for as long as the emitter implemented the
-/// opposite order. The ordering is measured by the spec-derived golden
+/// order is invisible to a body of <c>AssertMatchesGolden</c> differentials over literal operands. The ordering is measured by the spec-derived golden
 /// <c>conformance:cases/14.9.28-PERFORM/pb436_varying_after_from_outer</c>, which writes <c>AFTER B FROM A</c> in both the inline
 /// and out-of-line spellings, at two and three levels, with index-name levels, and pins the TEST AFTER arm
 /// (GR13 c) 4, the opposite order) beside it.</para>

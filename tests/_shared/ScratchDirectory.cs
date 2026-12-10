@@ -6,7 +6,7 @@ using System.Runtime.Loader;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE ONE WAY A TEST MAKES AND REMOVES A SCRATCH DIRECTORY (<see cref="Create"/>,
+/// ⛔ THE ONE WAY A TEST MAKES AND REMOVES A SCRATCH DIRECTORY: <see cref="Create"/>,
 /// <see cref="Remove"/>, and <see cref="LoadAssembly"/> for a compiled program a test runs
 /// in its own process.
 ///

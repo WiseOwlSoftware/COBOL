@@ -47,8 +47,8 @@ public static partial class CobolEdit
     /// symbol or a fixed insertion symbol, the size of literal-1 is counted in the size of the item. … For
     /// floating inserting, one occurrence of literal-2 or literal-3 is counted in the size of the item plus one
     /// character for each repetition of character-1." A literal of up to 50 characters is legal (SR9), so the
-    /// render is VARIABLE-WIDTH and the 1:1 mask model cannot carry it — which is why both shapes are not
-    /// mask positions (Annex D.24 demonstrates both). They are
+    /// render is VARIABLE-WIDTH and the 1:1 mask model cannot carry it — which is why a 1:1 mask model would have to reject
+    /// both shapes, although Annex D.24 demonstrates both. They are
     /// rendered by the SAME logical-image-then-materialize mechanism the multi-character currency string uses
     /// (<see cref="Materialize"/>): the editing rules still edit one position per symbol, and the one pass that
     /// knows a symbol's physical width expands it.</para>

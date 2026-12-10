@@ -146,9 +146,9 @@ public sealed class CobolTimingTests
         Assert.Empty(suspensions);
     }
 
-    /// <summary>The UNSIGNED-WIDE lane (R10): a 16-byte unsigned COMP-5 item at or above 2^127 must not
-    /// reach the runtime through an <c>(Int128)</c> cast that is NEGATIVE there, so the largest possible interval
-    /// suspend 0 s.</summary>
+    /// <summary>The UNSIGNED-WIDE lane (R10): a 16-byte unsigned COMP-5 item at or above 2^127 does not
+    /// reach the runtime through an <c>(Int128)</c> cast that is NEGATIVE there, which would suspend the largest possible
+    /// interval for 0 s.</summary>
     [Theory]
     [InlineData("340282366920938463463374607431768211455", 0)]   // 2^128 - 1
     [InlineData("170141183460469231731687303715884105728", 0)]   // 2^127

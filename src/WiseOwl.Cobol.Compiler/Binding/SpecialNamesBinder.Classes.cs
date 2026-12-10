@@ -59,9 +59,9 @@ public sealed partial class SpecialNamesBinder
     /// equals <c>"A" THRU "D"</c>).
     /// <para>⛔ THE FOR PHRASE IS READ ONCE, HERE, AND EVERY §2023:12.3.7.3 SR17 RULE KEYS ON THAT ONE READING. Were it
     /// ignored, the whole class-dependent half of SR17 — b1/c1 the IN alphabet's
-    /// class, b3/c3 each noninteger literal's class, b4/c4 one character under THROUGH — went unenforced:
+    /// class, b3/c3 each noninteger literal's class, b4/c4 one character under THROUGH — would go unenforced:
     /// <c>CLASS C IS N"0" THRU N"9"</c> and <c>CLASS C FOR NATIONAL IS 1 THRU 5 IN an-alphanumeric-alphabet</c>
-    /// compiled clean. SR17 a — "<i>When neither the ALPHANUMERIC phrase nor the NATIONAL phrase is specified, the
+    /// would compile clean. SR17 a — "<i>When neither the ALPHANUMERIC phrase nor the NATIONAL phrase is specified, the
     /// ALPHANUMERIC phrase is implied</i>" — is the default below. The operand rules are the ONE decoder the ALPHABET
     /// clause uses (<see cref="LiteralPhraseOperand"/>), under the CLASS clause's own rule numbers
     /// (<see cref="LiteralPhraseRules.Class"/>).</para></summary>
@@ -73,7 +73,7 @@ public sealed partial class SpecialNamesBinder
         string name = cd.cobolWord(0).GetText();
         _host.Words.DeclareUserWord(name, UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel
         bool national = ForPhraseIsNational(cd.specialNamesForPhrase(), cd.misplacedSpecialNamesForPhrase());
-        // The IN phrase (ISO §2023:12.3.7.4 GR12a: a NUMERIC literal is the ordinal of a character
+        // The IN phrase (ISO §2023:12.3.7.4 GR12 a): a NUMERIC literal is the ordinal of a character
         // within the character set referenced by alphabet-name-4 — not the native set. SR17 d (a LOCALE alphabet)
         // and an undeclared name refuse through the ONE resolver; the clause then binds no class (its references
         // stay loud) rather than silently reverting to native ordinals.

@@ -264,7 +264,7 @@ public sealed class CatalogCoverageDriftTests
             + string.Join("\n  ", interior.Select(h => $"line {h.Line} in §{h.Clause}: {h.Text}")));
     }
 
-    /// <summary>⛔ AN FMT ROW IS A FORMAT THE STANDARD PRINTS The extractor must not emit
+    /// <summary>⛔ AN FMT ROW IS A FORMAT THE STANDARD PRINTS. The extractor must not emit
     /// one for any heading titled "General formats": §2023:5.2 — the description-techniques clause ABOUT general
     /// formats, whose body is only its sub-clause §2023:5.2.1 — would manufacture FMT-5.2, a permanent GAP row whose text
     /// is a bare anchor. A row with neither a diagram nor a Format label is that shape again, or a format whose

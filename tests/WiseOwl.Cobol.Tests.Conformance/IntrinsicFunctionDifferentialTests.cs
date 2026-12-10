@@ -905,9 +905,10 @@ public sealed class IntrinsicFunctionDifferentialTests
     public void ModuleName_StackFromNestedProgram_2023()
     {
         // ⛔ §2023:15.65.4 RV9 — STACK LISTS RUNTIME ELEMENTS, so a CONTAINED program yields its outermost name TWICE.
-        // STACK does not collapse same-unit frames to ONE runtime element: that collapse cannot represent RECURSION, since three nested
-                // activations of one RECURSIVE program would report a SINGLE entry, while ACTIVATING in the same frame
-                // correctly names the program — STACK and ACTIVATING would contradict each other on plain COBOL.
+        // STACK does not collapse same-unit frames to ONE runtime element: that collapse cannot represent
+        // RECURSION, since three nested activations of one RECURSIVE program would report a SINGLE entry, while
+        // ACTIVATING in the same frame correctly names the program — STACK and ACTIVATING would contradict each
+        // other on plain COBOL.
         //
         // The duplicate is r9's own composition, not a defect: r9 builds the list from the other keywords, and
         // its first entry is CURRENT (r7 — OUTERMOST granularity) while every entry after it is the ACTIVATING
@@ -1018,8 +1019,8 @@ public sealed class IntrinsicFunctionDifferentialTests
     {
         // §2023:15.3 type 11 — "An object reference shall be specified; the predefined object reference SUPER shall not be
         // specified". The refusal is not structural (AR-15.3-11): SELF
-                // and [object-class-name-1 OF] SUPER ARE identifiers there (§2023:8.4.3.1.2 Format 6, §2023:8.4.3.1.3 SR1), so
-                // LENGTH(SELF) in a method is the legal type-11 argument, and SUPER is refused BY THE RULE that
+        // and [object-class-name-1 OF] SUPER ARE identifiers of the expression tier (§2023:8.4.3.1.2 Format 6,
+        // §2023:8.4.3.1.3 SR1), so LENGTH(SELF) in a method is the legal type-11 argument, and SUPER is refused BY THE RULE that
         // forbids it as any operand but an invocation's or a property's object — §2023:8.4.3.8.3 SR3, COBOL2900, the
         // same verdict §2023:15.3 type 11 asks for. Pinning the code, not a parse error, is what keeps the refusal a
         // rule's rather than ANTLR's recovery choice.
@@ -1032,9 +1033,9 @@ public sealed class IntrinsicFunctionDifferentialTests
         // §2023:8.4.3.8.3 SR3 — "SUPER may be specified only as the object in an object-property identifier or as
         // the object used to invoke a method with the INVOKE statement or an inline invocation of a method."
         // A COMPLETE `SUPER :: "M"` is that permitted use and is an identifier (§2023:8.4.3.1.2 Format 4), so it is
-                // not the parser's business to refuse it — and it must still be GOVERNED. Outside a method
+        // not the parser's business to refuse it — and it must still be GOVERNED. Outside a method
         // definition there is no current object for SUPER to name, and the compiler says so by name. Without this
-                // assertion the whole receiver surface would be pinned by nothing here.
+        // assertion the whole receiver surface would be pinned by nothing here.
         var (okInline, _, detailInline) = new WiseOwlCobolCompiler(2023).CompileAndRun(
             Program("01 R PIC 9(4).", "    COMPUTE R = FUNCTION LENGTH(SUPER :: \"M\").\n    DISPLAY R."));
         Assert.False(okInline, "SUPER outside a method definition must not compile (§2023:8.4.3.8)");

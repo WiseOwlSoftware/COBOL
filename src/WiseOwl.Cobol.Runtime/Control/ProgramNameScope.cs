@@ -24,8 +24,8 @@ public enum ProgramNameArm
 /// modules at run time), so arm 4 is the caller's.
 /// <para>Three readers ask it and must agree: the run-time resolver (<see cref="ProgramTable"/>'s <c>ResolveVisible</c>), the
 /// compiler's literal-target scope (<c>BinderDriver.ProgramVisibleFrom</c>, which the listing's CALL graph reads) and the AS NESTED
-/// callee table (<c>BinderDriver.NestedCallablesOf</c>, §2023:14.9.4.3 SR15, arms 1 and 3). Each writing the arms itself would let the bind-time and run-time
-/// copies drift, so an arm reordered or dropped in one
+/// callee table (<c>BinderDriver.NestedCallablesOf</c>, §2023:14.9.4.3 SR15, arms 1 and 3). Each reader writing the arms itself would let the bind-time and run-time
+/// copies drift: an arm reordered or dropped in one
 /// copy would list an edge the run time refuses with every listing test green. The containment tree is a parameter:
 /// each side has its own.</para>
 /// </summary>

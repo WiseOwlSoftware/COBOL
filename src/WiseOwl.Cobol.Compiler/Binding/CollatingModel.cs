@@ -300,8 +300,8 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
     /// <summary>⛔ THE ONE ANSWER to "what does §2023:13.18.13.4 GR6 have to DO to a record described with this coded
     /// character set on the storage medium?" — asked by the CODE-SET binder and by nothing else, so the A.3
     /// item 27 refusal is a PROPERTY OF THE SET rather than a list of phrase names in the file-description
-    /// binder: spelling it as <c>Table is not null || Phrase is "UTF-8" or "UCS-4"</c>, which would
-    /// refuse every code-name set that gains a table).</summary>
+    /// binder: spelling it as <c>Table is not null || Phrase is "UTF-8" or "UCS-4"</c> would
+    /// refuse every code-name set that gains a table.</summary>
     public CodeSetMedium Medium => MediumNotProvided ? CodeSetMedium.NotProvided
         : MediumCorrespondence is null ? CodeSetMedium.Identity : CodeSetMedium.Translated;
 

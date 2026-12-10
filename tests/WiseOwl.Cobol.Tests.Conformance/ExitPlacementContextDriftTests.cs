@@ -56,7 +56,7 @@ public sealed class ExitPlacementContextDriftTests
     // preceding, and as yet unterminated, inline PERFORM statement") — either way it is inside one.
     [InlineData("PBEP04", "PERFORM 2 TIMES\n    PERFORM 2 TIMES\n        EXIT PERFORM\n    END-PERFORM\nEND-PERFORM")]
     // ⛔ EVERY FORMAT-3 ROW BELOW WRITES A BARE `PERFORM` HEAD, AND HAS TO. A row spelling
-    // `PERFORM UNTIL W-N > 2 … WHEN EC-SIZE …` would be wrong: it §2023:14.9.28.2 Format 3 does not print: its head is
+    // `PERFORM UNTIL W-N > 2 … WHEN EC-SIZE …` would be wrong, because §2023:14.9.28.2 Format 3 does not print it: its head is
     // [ WITH LOCATION ] and nothing else, so an exception-checking PERFORM carries NO loop-control phrase. The
     // until-phrase would be incidental scaffolding — these rows measure where EXIT PERFORM and RESUME may be written,
     // not how the PERFORM repeats — and the Format-3 binder refuses a control phrase (COBOL2118). imperative-statement-1 is

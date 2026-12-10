@@ -139,7 +139,7 @@ public sealed class BoundaryImageChannelTests
     /// SENDING occurs-depending group uses only its current-count part; only a depending-INSIDE group as a
     /// RECEIVING operand takes the maximum. The ref-mod READ arm does not spell its own
     /// <c>OdoGroupPlace { DependingInside: false }</c> test, which would read the MAXIMUM image of a depending-inside group,
-    /// while the plain MOVE path (through <c>SendingGroupImage</c>) is right — one rule, two spellings, one wrong.
+    /// while the plain MOVE path (through <c>SendingGroupImage</c>) is right — two spellings of one rule would disagree.
     /// So: no <c>DependingInside</c> pattern anywhere in the renderer but <c>UsesCurrentExtent</c>; the ref-mod read
     /// arm is the SENDING view; and the ref-mod RECEIVER's splice base is the RECEIVING view on every channel (its
     /// sending-direction read truncated a depending-inside national group under the maximum-length store).</summary>

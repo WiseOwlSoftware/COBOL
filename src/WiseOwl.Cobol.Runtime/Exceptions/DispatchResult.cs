@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
-/// ⛔ THE DECLARATIVE DISPATCH-RESULT PROTOCOL, AS ONE NAMED TYPE (Task A). Every selection
+/// ⛔ THE DECLARATIVE DISPATCH-RESULT PROTOCOL, AS ONE NAMED TYPE. Every selection
 /// path — <c>__RunUse</c>, <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__EcObjDispatch</c>, <c>__IoCheck</c>,
 /// <c>__IoCheckEc</c>, <c>__RunGlobalUse</c>, <c>INonfatalSelector.NonfatalDispatch</c>, and the exception-checking
 /// PERFORM's <see cref="PerformFrame.Matcher"/> and <see cref="ExceptionEngine.RunTopFrame"/> — answers the raise site with

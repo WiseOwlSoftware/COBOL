@@ -642,7 +642,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// </summary>
     /// <remarks>
     /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE. A kind exempt from it
-    /// (as 't', the NUMVAL / FORMATTED-* family, would be) is a hand-listed CATEGORY set that admits the edited items
+    /// (as 't', the NUMVAL / FORMATTED-* family, would be) would be a hand-listed CATEGORY set that admits the edited items
     /// its own clauses ("of category alphanumeric or national", §2023:15.68.3 AR1) exclude. A category-worded position is
     /// the derived class set plus an <c>ArgPredicateKind.CharacterCategory</c> predicate, so every kind is a
     /// class set and this closure holds for all of them; a new kind with a literal member list turns this red.

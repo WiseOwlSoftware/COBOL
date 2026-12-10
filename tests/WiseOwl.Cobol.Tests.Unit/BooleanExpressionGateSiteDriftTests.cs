@@ -42,8 +42,8 @@ public sealed class BooleanExpressionGateSiteDriftTests
 
     /// <summary>⛔ THE DIRECTIVE-FRAGMENT SITES ARE GATED, NOT EXEMPT. These rules are reachable
     /// only from the conditional-compilation stage's fragment re-parse, which the <c>VersionConformancePass</c>
-    /// walk never reaches — and that reachability fact is not a reason to list a name in <see cref="Exempt"/> as if it were a reason
-    /// for NO gate, so <c>&gt;&gt;DEFINE G AS B"1100" B-SHIFT-L 1</c> compiled clean at 2002 and 2014. A compile-time
+    /// walk never reaches — and that reachability fact is no reason for NO gate:
+    /// listing such a name in <see cref="Exempt"/> would let <c>&gt;&gt;DEFINE G AS B"1100" B-SHIFT-L 1</c> compile clean at 2002 and 2014. A compile-time
     /// boolean expression is "formed in accordance with 8.8.2" (ISO §2023:7.3.7.2 SR1) of the targeted edition, so each
     /// rule is gated by the frontend helper that evaluates its fragment, keyed here by that helper's name.</summary>
     private static readonly Dictionary<string, string> DirectiveGated = new(StringComparer.Ordinal)

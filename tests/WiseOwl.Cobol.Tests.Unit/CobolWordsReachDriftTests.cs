@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   <item>the NAME-LEVEL resolution (<see cref="CobolWordsMap.Resolve"/> / <see cref="CobolWordsMap.Is"/>), the
 ///   only mechanism that can reach the §2023:8.9/§2023:8.10 words the lexer leaves as bare IDENTIFIERs.</item>
 /// </list>
-/// <para>The class summary of <c>CobolKeywordTokens</c> cannot ASSERT the first half's completeness — "Every
-/// reserved word and context-sensitive word is a literal lexer token" — with nothing measuring it, and the claim
+/// <para>The class summary of <c>CobolKeywordTokens</c> must not ASSERT the first half's completeness — "Every
+/// reserved word and context-sensitive word is a literal lexer token" — with nothing measuring it, because the claim
 /// is false for 17 words whose lexer rule carries several spellings (<c>PIC : 'PICTURE' | 'PIC'</c> publishes no
 /// ANTLR literal NAME) and for 88 more that are no token at all. These tests are that measurement.
 /// Content-filter rule: report counts and at most a few offending words, never a list.</para>

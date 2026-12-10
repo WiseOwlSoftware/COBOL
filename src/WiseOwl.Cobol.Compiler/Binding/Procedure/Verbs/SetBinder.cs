@@ -180,9 +180,9 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
     /// SELECTED ONCE, FROM EVERY RECEIVING OPERAND (§2023:14.9.39.2; <see cref="SetFormatSelection"/>).
     /// Formats 1, 5, 7, 8, 9, 14 and 16 all reach this grammar rule, and each of their receiving braces is
     /// written <c>{ … } …</c>, so the whole list decides — never <c>receivers[0]</c>, and never the SENDER.
-    /// <para>The sender is not half the sniff: that is what would let <c>SET U TO 5</c> escape every rule:
+    /// <para>The sender is not half the sniff. Were it so, <c>SET U TO 5</c> would escape every rule:
     /// the Format-5 re-route's precondition would be "the sender is exactly one bare data reference", a literal is
-    /// not one, so the re-route decline and an object reference land in the Format-1 arithmetic store. Instead
+    /// not one, so the re-route would decline and an object reference would land in the Format-1 arithmetic store. Instead
     /// the receivers select Format 5 whatever the sender looks like, and SR9 refuses the literal by name.</para></summary>
     private BoundStatement BindSetTo(Core.DataReferenceContext[] recvs, Core.ArithmeticExpressionContext amount)
     {

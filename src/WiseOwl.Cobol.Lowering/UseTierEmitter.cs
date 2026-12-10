@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// action (<c>return X;</c> / <c>__sel = X;</c> and leave the switch / <c>X; return true;</c>) and in the precondition
 /// carried into the mode tier. Three copies of one rule is this repo's most reproducible defect shape. The
 /// callers now hand in their action; the RULE is written once, as emit-tree nodes (kb/Work PB6908).</para>
-/// <para>⛔ <b>BOTH TIERS ARE EDITION-INVARIANT, and that is a DETERMINATION, not an omission</b> (Annex E.2 item 19 a)/b) records that an unphrased invalid key condition, and a READ exception that
+/// <para>⛔ <b>BOTH TIERS ARE EDITION-INVARIANT, and that is a DETERMINATION, not an omission</b>. Annex E.2 item 19 a)/b) records that an unphrased invalid key condition, and a READ exception that
 /// is neither an invalid key nor an at end condition, did not reach an open-mode declarative before this
 /// edition. It is INFORMATIVE, it speaks of exactly one prior edition (§2023:E.1, "a list of the substantive changes
 /// between the previous COBOL standard and this Working Draft International Standard" — the Introduction names

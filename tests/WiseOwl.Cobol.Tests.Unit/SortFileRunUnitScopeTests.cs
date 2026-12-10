@@ -7,7 +7,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>the sort-merge file stores belong to the RUN UNIT that executes the SORT/MERGE
+/// <summary>The sort-merge file stores belong to the RUN UNIT that executes the SORT/MERGE
 /// statement (ISO §2023:14.6.1: "A run unit is an independent entity that may be executed without communicating with, or
 /// being coordinated with, any other run unit except that it may communicate via messages with other run units,
 /// process files, and set and test switches" — a sort-merge file is none of those). The store is not one

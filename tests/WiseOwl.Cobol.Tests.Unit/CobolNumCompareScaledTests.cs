@@ -59,7 +59,7 @@ public sealed class CobolNumCompareScaledTests
         Assert.Equal((Int128)123000, CobolNum.RescaleStoreCap(123, 0, 3, CobolRounding.Truncation));
     }
 
-    /// <summary>⛔ <c>Int128.Abs</c> THROWS on <c>Int128.MinValue</c>, so neither widening sibling may call it
+    /// <summary>⛔ <c>Int128.Abs</c> THROWS on <c>Int128.MinValue</c>, so neither widening sibling may call it.
     /// The value is reachable: <c>CobolArgAdapt.ReadNumericCell</c>'s R10 bits
     /// contract delivers a 16-byte unsigned carrier's top-half content as exactly that <c>Int128</c>, and the
     /// CALL landing widens through <c>RescaleStoreCap</c> on every access. The store-semantics arm must

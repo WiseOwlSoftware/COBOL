@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// describers compare for EC-EXTERNAL-FILE-MISMATCH) is the WHOLE of ISO §2023:12.4.5.3 GR1: §2023:14.8.4.4 says "the rules
 /// specified in 12.4.5, File control entry General rule 1 apply", and GR1 lists a) through m). The fingerprint must not
 /// omit c) RECORD DELIMITER, d) RESERVE, g) COLLATING SEQUENCE and k)'s SUPPRESS WHEN phrase, so an entry differing
-/// only in one of them activated with no condition. Each row below changes ONE clause-level GR1 item on an otherwise
+/// only in one of them would activate with no condition. Each row below changes ONE clause-level GR1 item on an otherwise
 /// identical entry and must change the identity; the key items' descriptions and relative locations (j/k), which need
 /// a bound record, are held by the golden <c>wiseowl/cases/12.4.5-File-control/w68r_pb1079_external_entry_identity</c> (each called program its own compilation unit).
 /// </summary>

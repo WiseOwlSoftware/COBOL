@@ -34,7 +34,7 @@ public sealed partial class FileControlBinder
     /// <see cref="ScreenMultipleFileClause"/> has resolved its file list, and so is the
     /// X3.23-1985 RERUN clause (deleted by ISO 2002, 0902-gated ≥2002 by the version-conformance pass, VCR Table 7 row 7.15):
     /// its integer-1 RECORDS form is the one form provided, recorded on the file by <see cref="ScreenRerunClauses"/> for the
-    /// connector to write (§1985:VII.2.12.4 GR2d, after it has asked the clause's format and its five syntax
+    /// connector to write (§1985:VII.2.12.4 GR2 d), after it has asked the clause's format and its five syntax
     /// rules, after the whole paragraph because SR4 and SR5 compare its clauses —
     /// both skip SAME's screens through a <c>continue</c> below by design. The APPLY COMMIT clause (§2023:12.4.6.3) is the one
     /// other arm that is not a no-op here: <see cref="BindApplyCommitClause"/>.
@@ -446,21 +446,21 @@ public sealed partial class FileControlBinder
     /// <summary>⛔ AN OPERAND OF THE CLAUSE THAT NAMES A FILE OR RECORD AREA OF A CONTAINING ELEMENT IS SR1's OR SR11's
     /// VIOLATION, never an undefined data-name nor an SR3 item. <see cref="BindApplyCommitClause"/> takes
     /// a bare word for file-name-1 only when this element's own FILE-CONTROL paragraph selects it; every other word is
-    /// identifier-1. A container's GLOBAL file must not draw COBOL1639 "no declaration in this source element gives the
-    /// name" — false: it is visible here (§2023:13.18.27.4 GR1) — and the clause's own rule would go unreported.
-    /// <para>⛔ THE OPERAND IS DECIDED BY THE ELEMENT THAT DECLARES WHAT IT NAMES, never by whether a name table holds it
-    /// (a container's GLOBAL record is inherited into this unit's data-name index with its depth
-    /// (<see cref="DataBinder.InheritContainerGlobalData"/>), so "the lookup found it" does not mean "declared here"). The one
+    /// identifier-1. A container's GLOBAL file is not told COBOL1639 "no declaration in this source element gives the
+    /// name" — false: it is visible here (§2023:13.18.27.4 GR1) — and the clause's own rule is reported.
+    /// <para>⛔ THE OPERAND IS DECIDED BY THE ELEMENT THAT DECLARES WHAT IT NAMES, never by whether a name table holds it:
+    /// a container's GLOBAL record is inherited into this unit's data-name index with its depth
+    /// (<see cref="DataBinder.InheritContainerGlobalData"/>), so "the lookup found it" does not mean "declared here". The one
     /// data-name lookup (<c>SymbolTable.IdentifyDataName</c>, qualification first, then the nearest declaring element) and the
     /// depths of the other declarations the word can name are set side by side, and the NEAREST is the referenced item
     /// (§2023:8.4.6.2.1 GR3a): "If the name is declared in source element B, the item in source element B is the referenced
     /// item"; b): otherwise the nearest containing element's):</para>
     /// <list type="bullet">
     /// <item>A data item this element declares, or another kind of name (a constant, an alphabet, an index, a
-    /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="DeclarationFact.Depth"/>): identifier-1 as written.</item>
+    /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="DeclarationFact.Depth"/>):
+    /// identifier-1 as written.</item>
     /// <item>A report entry nearer than any data item or file of the spelling (this element's own, against a container's
-    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>;
-    /// the order on this arm).</item>
+    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>).</item>
     /// <item>A container's GLOBAL file, bare and no farther than any data item of the spelling: SR11 — <i>"Where a file or
     /// record area is declared with the GLOBAL clause, it may only be specified in the APPLY COMMIT clause of the same
     /// source element"</i>; the file is outside this element's FILE-CONTROL paragraph too, so SR1 is broken with it, in

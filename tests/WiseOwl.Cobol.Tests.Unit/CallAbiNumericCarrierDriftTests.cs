@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CallAbiNumericCarrierDriftTests
 {
     /// <summary>The carried description of an UNSIGNED DISPLAY argument of <paramref name="digits"/> digits at
-    /// <paramref name="scale"/> — the description of a (digits, scale) pair.</summary>
+    /// <paramref name="scale"/> — the shape a (digits, scale) pair describes.</summary>
     private static NumProfile Meta(int digits, int scale) => new()
     {
         Digits = digits,

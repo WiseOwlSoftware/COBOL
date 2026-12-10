@@ -1730,14 +1730,14 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>Stage a <c>RAISING</c> phrase's exception condition for the ACTIVATOR (ISO §2023:14.9.18.4 GR1b) /
     /// §2023:14.9.14.4 GR3 — consumed by the activating statement's pickup; the staging names the activating
-    /// ACTIVATION, so when that activator emitted no pickup nothing else can take it).
+    /// ACTIVATION, so when that activator emitted no pickup nothing else can take it.
     /// Staging is UNCONDITIONAL and raises nothing here.
     /// <para>⛔ IT DOES NOT BRANCH ON A BIND-TIME <c>Enabled</c> FLAG: THAT FLAG IS THIS ELEMENT'S OWN
     /// <c>&gt;&gt;TURN</c> STATE. GR1 b) names one element and it is the other one: "an exception
     /// condition is raised in the activating runtime element if checking for that exception condition is enabled
     /// in the activating runtime element". A branch on it would make a declarative in an activator that enables the condition never
     /// run when the callee has it off, and one in an activator that DISABLES it run when the callee has it
-    /// on — possible in both directions inside a single compilation group, which §2023:7.3.25.4 GR6/GR8 make possible
+    /// on — both directions occur inside a single compilation group, which §2023:7.3.25.4 GR6/GR8 allow
     /// because a TURN directive scopes to the statements that FOLLOW IT IN THE COMPILATION GROUP. The disabled +
     /// fatal arm would additionally terminate the run unit from inside the CALLEE citing §2023:14.6.13.1.3 #8; that rule's
     /// latitude governs a fatal condition that already EXISTS, and GR1 b) stops one coming into existence in an

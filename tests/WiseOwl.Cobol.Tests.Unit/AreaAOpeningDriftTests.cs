@@ -9,7 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY OPERAND YIELDS TO THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER, AND NO OPERAND RULE ASKS. In the COBOL-85 reference format a sentence or entry is continued in area B (§1985:IV.7.2.2: "Any sentence, entry,
+/// ⛔ EVERY OPERAND YIELDS TO THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER, AND NO OPERAND RULE ASKS.
+/// In the COBOL-85 reference format a sentence or entry is continued in area B (§1985:IV.7.2.2: "Any sentence, entry,
 /// phrase, or clause may be continued by starting subsequent line(s) in area B"), so a token that begins its fixed-form line in
 /// area A is no more of what stands before it: in the data division an integer there is the next entry's level-number
 /// (§1985:IV.7.4), and in a sentence of the procedure division a word or integer there that writes a header is the next

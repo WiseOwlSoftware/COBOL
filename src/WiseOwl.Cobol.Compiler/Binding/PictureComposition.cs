@@ -410,8 +410,9 @@ internal static class PictureComposition
         // control symbols may be used in character-string-1." A symbol is an OCCURRENCE — a FLOATING string of one
         // extended character-1 is the single floating insertion symbol rule 6 makes of it (Annex D.24's
         // `PIC LLLL9.99F` uses TWO) — so the count is the floating strings plus the non-floating occurrences. It
-        // lives here, over the picture, and not over the EDITING phrases (a check there would miss a repeated fixed `L9L9L` under ONE phrase), and it is also the bound that keeps the
-        // position-ambiguous role search below at 2^4 assignments.
+        // lives here, over the picture, and not over the EDITING phrases (a check there would miss a repeated fixed
+        // `L9L9L` under ONE phrase), and it is also the bound that keeps the position-ambiguous role search below at
+        // 2^4 assignments.
         int extendedFixed = 0;
         var extendedFloating = new HashSet<char>();
         for (int r = 0; r < runs; r++)

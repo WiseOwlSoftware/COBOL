@@ -215,7 +215,8 @@ public sealed class CompileTimeExpressionEvaluator
                 if (pe.numericLiteral() is { } num) return ParseLiteral(num.GetText(), where);
                 // ⛔ The figurative ZERO (the ZERO_ARITH token ZeroTokenRewriter mints next to an arithmetic operator)
                 // is NOT a numeric literal: §2023:7.3.6.2 SR1b admits only fixed-point numeric literals, and §2023:13.10.3 SR6
-                // adds that none of the literals of arithmetic-expression-1 shall be a figurative constant (an arm that returned 0 would let `AS ZERO + 1` compile). The rule lives HERE, in the one
+                // adds that none of the literals of arithmetic-expression-1 shall be a figurative constant (an arm that returned 0 would let
+                // `AS ZERO + 1` compile). The rule lives HERE, in the one
                 // raw-value recursion, so every consumer of an arithmetic operand inherits it; the directive entry's
                 // earlier §2023:7.3.3 SR10 scan states that master constraint under its own code and stays in front.
                 if (pe.ZERO_ARITH() is not null)
@@ -312,7 +313,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// <c>- -5</c> — an operand that does not CONSIST OF a single literal — as the literal 5. The shared descent
     /// applies §2023:8.3.3.3.2 SR2's contiguity test instead, so exactly one ADJACENT sign is part of the literal
     /// and everything else is an arithmetic-expression operand (and is therefore §2023:7.3.6.3 GR3-truncated, which
-    /// the toggling version silently skipped).</para></summary>
+    /// a toggling walk would silently skip).</para></summary>
     private static string? SoleNumericLiteral(Core.ArithmeticExpressionContext expr) => SoleOperand.NumericLiteral(expr);
 
     // ══ Directive-context operand dispatch (§2023:7.3.3 SR10 master constraint) ═══════════════════════════════════════

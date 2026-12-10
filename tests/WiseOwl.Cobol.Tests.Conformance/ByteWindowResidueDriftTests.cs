@@ -66,10 +66,9 @@ public sealed class ByteWindowResidueDriftTests
         // 2n is what the REDEFINES spelling needs and what §2023:14.9.3.4 GR3 allocates.
         { "BWR09", "PIC N(4)", 8, true },
         // ⛔ AND THE OTHER FOUR SPELLINGS §2023:13.18.60.3 SR12 ADMITS — ROWS AT LAST. The
-        // national-form NUMERIC, NUMERIC-EDITED and BOOLEAN forms are rows because the staging that made them
-        // non-rows is gone: `PictureAnalyzer` staged each loud at COBOL0899 before storage classification
-        // ran, so the gate's arm for them was a derived answer nothing could contradict
-        // ([[a_dead_lookup_is_also_unverified]]). The staging is gone and the arm is now MEASURED on all four
+        // national-form NUMERIC, NUMERIC-EDITED and BOOLEAN forms are rows: a `PictureAnalyzer` stage that made each loud at COBOL0899 before storage
+        // classification ran would leave the gate's arm for them a derived answer nothing could contradict
+        // ([[a_dead_lookup_is_also_unverified]]), so the arm is MEASURED on all four
         // surfaces. The BYTES column is the §2023:13.18.60.4 GR8 / D-N1 determination applied to §2023:13.18.40.4 GR1's
         // count of NATIONAL character positions: three digits → 6, a three-symbol edited mask → 6, four boolean
         // positions → 8. A SIGN IS SEPARATE position counts too (§2023:13.18.52.4 GR6a — a character position that
@@ -133,8 +132,8 @@ public sealed class ByteWindowResidueDriftTests
     /// <item><c>USAGE POINTER EXTERNAL</c> is REFUSED, by §2023:13.18.22.3 SR4 ("The EXTERNAL clause shall not be
     /// specified for a data item of class object or pointer") — COBOL1796.</item>
     /// </list>
-    /// <para>Parts 2 and 3 are the ones opening the gate could most easily break: both shapes are
-    /// rejected by the residue diagnostic COBOL1695 without them, so opening the gate would turn two
+    /// <para>Parts 2 and 3 are the ones opening the gate could most easily break: without their own
+    /// refusals the residue diagnostic COBOL1695 is all that rejects both shapes, so opening the gate would turn two
     /// NONCONFORMING programs into clean compiles — an under-rejection created by a fix. The asymmetry between
     /// them (BASED bars only class object; EXTERNAL bars class object AND class pointer) is the standard's own,
     /// and asserting BOTH is what keeps a future "simplification" from unifying the two lists.</para></summary>

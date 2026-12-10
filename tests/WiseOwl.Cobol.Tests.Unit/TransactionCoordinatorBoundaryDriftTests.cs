@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (DESIGN-architecture-review §8.3's FileRegistry row). Kept in <c>FileRegistry</c>,
 /// a CLOSE-under-commit rule would be edited in the type that holds the OPEN arbitration and the record locks. The registry keeps
 /// the table and reaches the transactions only through its <c>Transactions</c> member; none of the coordination's state or
-/// steps is declared in it again.
+/// steps is declared in it.
 /// </summary>
 public sealed class TransactionCoordinatorBoundaryDriftTests
 {

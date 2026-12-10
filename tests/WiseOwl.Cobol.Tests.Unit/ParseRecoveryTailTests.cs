@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// An explicit scope terminator is optional (ISO §2023:14.5.3.2), so a statement ends wherever its next token is not its own
 /// and the refusal is deferred to the sentence's period. By then the IF around <c>IF c MOVE 1 TO N END-ADD MOVE 2 TO N
 /// END-IF.</c> is closed, and ANTLR's recovery must not parse the rest of the sentence as new statements of a sentence the IF
-/// does not belong to, where its END-IF would meet no IF, and the one stray END-ADD would draw a true COBOL0306 and a false one. A
+/// is no part of: its END-IF would meet no IF, and the one stray END-ADD would draw a true COBOL0306 and a false one. A
 /// phrase no statement owns (§2023:14.5.3.3: a second <c>ON OVERFLOW</c>, an <c>ON EXCEPTION</c> on a format that prints
-/// none) did the same with the tail of its statement (its <c>NOT ON …</c> phrase, its END-x). The recovery of such a
-/// fault now stops only at the sentence's separator period (<c>CobolErrorStrategy.ConsumeUntil</c>), so each draws
+/// none) is the same with the tail of its statement (its <c>NOT ON …</c> phrase, its END-x). The recovery of such a
+/// fault stops only at the sentence's separator period (<c>CobolErrorStrategy.ConsumeUntil</c>), so each draws
 /// exactly the diagnostic of the fault.
 /// <para>Like <see cref="ParseRecoveryParenGroupTests"/>, these assert the COUNT: a fixture that carries such a source
 /// asserts that its code is PRESENT, never that it is the only one.</para>

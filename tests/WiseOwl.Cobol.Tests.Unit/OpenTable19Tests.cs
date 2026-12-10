@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ISO §2023:14.9.27.4 <b>Table 19</b> as a checked STRUCTURE — the OPEN sibling of
-/// <see cref="CloseTable14Tests"/>. Three things have to hold and none of them is expressible as a predicate chain:
+/// <see cref="CloseTable14Tests"/>. Three things have to hold, and each is checked:
 /// every one of the 35 printed cells is transcribed, the arbitration is TOTAL over all 144
 /// (sharing, mode)² connector pairs, and the two prose readings of the same rule agree with the table.
 ///

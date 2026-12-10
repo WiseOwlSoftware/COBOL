@@ -184,8 +184,8 @@ public abstract class FileConnector
     /// statement must still be
     /// unsuccessful with the file untouched (GR15 / GR14): <see cref="RefusedAtCommit"/> is therefore asked once, by
     /// each organization's WRITE and REWRITE, at the instant before it first changes the physical file or its
-    /// store. The registry does not test the ceiling BEFORE calling the organization: a record that breaks GR14's
-    /// size rule, '91' or a key rule answers '54' (DOC-A.1-104 (2): among unsuccessful values the statement's own
+    /// store. The registry does not test the ceiling BEFORE calling the organization: testing first would make a record that breaks GR14's
+    /// size rule, '91' or a key rule answer '54' (DOC-A.1-104 (2): among unsuccessful values the statement's own
     /// rules come first). Cleared by the registry when the statement ends.</summary>
     internal Func<string?>? CommitGate { get; set; }
 
@@ -905,7 +905,7 @@ public abstract class FileConnector
     /// status in the rewrite file connector is set to '49'"</i>) and §2023:14.9.10.4 GR1 settle the statement before any
     /// record is reached, so the registry's §2023:9.1.16 conflict check has nothing to ask. The keyed arms do not name
     /// the record in the key area whatever the open state: a REWRITE through a CLOSED connector of a record
-    /// another connector held locked answered '51' where '49' is the only applicable status: with no open mode no
+    /// another connector holds locked would answer '51' where '49' is the only applicable status: with no open mode no
     /// sharing mode is in effect, and the lock rule presupposes one (§2023:9.1.15).</para></summary>
     public string MutationTargetRecordId(string recordImage, RecordExtents? recordExtents) =>
         MutationOpenModeGuard() is null ? MutationTargetRecordIdCore(recordImage, recordExtents) : "";
@@ -1358,8 +1358,8 @@ public abstract class FileConnector
     /// OPEN statement. The validation of fixed-file attributes may vary depending on the organization or storage
     /// medium of the file." — so the variation lives in the OVERRIDES, each beside the format it reads, and an
     /// organization added later brings its own answer instead of needing a row in a switch. (It is not a
-    /// hand-kept <c>MediumFixesRecordLayout</c> classification over one uniform sidecar catalog; owner decision
-    /// kb/Work PB802 keeps the file's own bytes instead of a catalog.) The determination is
+    /// hand-kept <c>MediumFixesRecordLayout</c> classification over one uniform sidecar catalog: the
+    /// file's own bytes carry the layout.) The determination is
     /// documented at <c>docs/CONFORMANCE.md</c> row <c>DOC-A.1-129</c> and designed in
     /// <c>docs/FILES_DESIGN.md</c> D10.</para>
     /// <para>THE BASE ANSWER IS "NO", and it is the honest one for a format that records nothing — a

@@ -89,7 +89,7 @@ internal static class OptionsBinder
     ///
     /// <para>⛔ THE CLAUSE HAS NO MODEL FIELD. A clause that passes this screen says COBOL, which is
     /// also the convention when the clause is absent (§2023:11.9.7.4 GR4c), so it can change nothing; a field
-        /// holding the written name would be read by nobody. Should an entry-convention-name ever be defined, its field
+    /// holding the written name would be read by nobody. Should an entry-convention-name ever be defined, its field
     /// arrives WITH its consumer (<c>OptionsModelConsumerDriftTests</c>).</para>
     ///
     /// <para>§2023:11.9.7.3 SR1 — "The ENTRY-CONVENTION clause may be specified only in a class definition, a function
@@ -141,10 +141,10 @@ internal static class OptionsBinder
     /// <summary>The ARITHMETIC clause's mode — AND the one place WiseOwl COBOL declines STANDARD-BINARY.
     ///
     /// <para>⛔ THE SCREEN LIVES HERE BECAUSE THIS IS THE SINGLE CONSTRUCTION POINT. It does not live in
-        /// <c>DataBinder</c>, which binds programs, functions and the class/factory/object skeletons but NOT a
+    /// <c>DataBinder</c>, which binds programs, functions and the class/factory/object skeletons but NOT a
     /// method's or an interface's OPTIONS paragraph — so <c>METHOD-ID … OPTIONS. ARITHMETIC IS STANDARD-BINARY.</c>
-        /// would compile with NO diagnostic at all at <c>--std 2014</c>, and the
-        /// INTERFACE-ID arm would be hollow the same way. Six grammar productions carry <c>optionsParagraph?</c>
+    /// would compile with NO diagnostic at all at <c>--std 2014</c>, and the
+    /// INTERFACE-ID arm would be hollow the same way. Six grammar productions carry <c>optionsParagraph?</c>
     /// (identificationParagraph · classDefinition · factoryParagraph · objectParagraph · interfaceDefinition ·
     /// methodDefinition) and every one of them reaches THIS method, so screening the clause where it is READ
     /// makes the next options-bearing production automatic instead of adding a seventh place to remember.
@@ -183,8 +183,8 @@ internal static class OptionsBinder
     /// provided (A.3 item 19, refused COBOL1564 in <c>PictureAnalyzer.ParseUsage</c>). Every rule the clause
     /// states implies a phrase for "any data item described with a standard decimal floating-point usage"
     /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: a field this method
-        /// filled would be read by nobody, which is what an inert clause's model looks like when it
-        /// is honest about it.</summary>
+    /// filled would be read by nobody, which is what an inert clause's model looks like when it
+    /// is honest about it.</summary>
     private static OptionsModel DeclineFloatDecimal(OptionsModel m, Core.FloatDecimalClauseContext clause,
         EditionContext? edition)
     {
@@ -296,7 +296,7 @@ internal static class OptionsBinder
     /// single alternative … only once" (in any order): the grammar's <c>optionsInitializeSection+</c> is the
     /// any-order half and each alternative's once-only half is read by the ONE reader,
     /// <see cref="ChoiceIndicators.AtMostOnce{T}"/> (COBOL2104; a bitwise OR would fold
-        /// <c>WORKING-STORAGE WORKING-STORAGE</c> into one target in silence). The first occurrence of each is bound.</summary>
+    /// <c>WORKING-STORAGE WORKING-STORAGE</c> into one target in silence). The first occurrence of each is bound.</summary>
     private static OptionsSections SectionsOf(Core.OptionsInitializeTargetContext target, EditionContext? edition)
     {
         var sections = OptionsSections.None;
@@ -327,7 +327,7 @@ internal static class OptionsBinder
     /// and WORKING-STORAGE apply") names three targets of which TWO are supported, so <c>INITIALIZE ALL SECTION
     /// TO SPACES</c> stays fully legal — refusing it would reject legal source over a section the program does
     /// not have. A SCREEN leg that parsed, set a flag, and was read by nothing would be a declined
-        /// facility a program could write and get a clean compile out of.</para></summary>
+    /// facility a program could write and get a clean compile out of.</para></summary>
     private static OptionsSections SectionOf(Core.OptionsInitializeSectionContext s, EditionContext? edition)
     {
         if (s.LOCAL_STORAGE() is not null) return OptionsSections.LocalStorage;
