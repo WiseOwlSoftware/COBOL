@@ -799,6 +799,15 @@ public enum DialectBehavior
     /// VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
     /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
     NumvalFExponentRules = 85,
+    /// <summary>§1985:VII.3.8.4 GR3 — a Format 1 RECORD clause makes EVERY record of the file integer-1 character positions long
+    /// ("Integer-1 specifies the number of character positions contained in each record in the file"; §1985:II.2.1.4.1: "All
+    /// input-output operations on the file can process only this one record size"), so the record a sequential REWRITE releases
+    /// is the file's fixed width and §1985:VII.4.5.4 GR10's size test ("is not equal to the number of character positions in the
+    /// record being replaced") is met by a record description shorter than integer-1. §2002:14.8.33.3 GR16 counts "the number of bytes
+    /// ... in ... the record referenced by record-name-1" (§2014 and §2023 the same), and kb/Work PB1168 takes that as the
+    /// description's own size: a shorter description is refused '44' from 2002 (kb/Work PB6966; VCR row 7.142). The consumer is
+    /// <c>WriteEmitter.RewriteLengthArg</c>.</summary>
+    FixedFileRewriteCountsFileRecordSize = 86,
 }
 
 /// <summary>
@@ -1213,6 +1222,10 @@ public static class DialectBehaviors
             "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
             + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
             + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
+        new(DialectBehavior.FixedFileRewriteCountsFileRecordSize, "fixed-file-rewrite-counts-file-record-size", 2002,
+            "7.142", "§2002:14.8.33.3 GR16", "§1985:VII.3.8.4 GR3",
+            "a sequential REWRITE of a record description shorter than the fixed record size of its file is refused '44' only from "
+            + "COBOL-2002; COBOL-85 makes every record of the file integer-1 positions, so the record released equals the one replaced"),
     ];
 
     static DialectBehaviors()

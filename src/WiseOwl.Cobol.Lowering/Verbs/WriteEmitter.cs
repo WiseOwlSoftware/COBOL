@@ -133,9 +133,13 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// <para>⛔ A VARIABLE-LENGTH record-name-1 in a FIXED-length file (D-FRA (vi), <see cref="FileModel.FixedFormRecords"/>)
     /// is the size it occupies in the fixed form — every member at its maximum, <see cref="RecordLayout.MaxRecordSize"/>
     /// (the sum §2023:13.18.43.4 GR8b states) — never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's FIXED run:
-    /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para></summary>
-    private static string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
-        dependingArg ?? (rw.File.RecordSizeVaries ? "-1"
+    /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para>
+    /// <para>⛔ BEFORE 2002 A FIXED-LENGTH FILE'S RECORD IS integer-1 POSITIONS WHATEVER ITS DESCRIPTION (kb/Work PB6966,
+    /// <see cref="DialectBehavior.FixedFileRewriteCountsFileRecordSize"/>): §1985:VII.3.8.4 GR3 and §1985:II.2.1.4.1 make every
+    /// record the one size, so §1985:VII.4.5.4 GR10's equality holds for a shorter description and the length is the
+    /// runtime's −1, the file's fixed record width, which pads the image as WRITE does.</para></summary>
+    private string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
+        dependingArg ?? (rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? "-1"
             : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
                 : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString());
 
