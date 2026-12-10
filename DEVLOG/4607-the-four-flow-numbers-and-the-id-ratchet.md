@@ -1,4 +1,4 @@
-## The four flow numbers and the id ratchet
+## Entry 4607 — 2026-12-09 23:51 PST — The four flow numbers and the id ratchet
 
 The tooling review (REPORT section 4) found no throughput goal against which a tooling change could be refused. Two pieces
 land (kb/Work PB6987, adopted in PB6982).
@@ -21,3 +21,4 @@ self-test case fails unless the count equals `id_ratchet.json`; `--lower` record
 Cases: `scripts/selftests/orchestrator/flow_numbers/` (the landing parse, the compiler/process split, the filed-date hours,
 the planner's waiting line, the cached brief reading, each UNMEASURED reason) and `.../id_ratchet/`. Documented in
 DESIGN-orchestrator-loop.md section 18 and the DOC_INDEX row of the loop.
+
