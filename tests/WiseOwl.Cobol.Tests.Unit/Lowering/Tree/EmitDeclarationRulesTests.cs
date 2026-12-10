@@ -50,12 +50,12 @@ public sealed class EmitDeclarationRulesTests
         Assert.Empty(EmitTreeChecker.Check(module));
     }
 
-    /// <summary>A module of the types <paramref name="build"/> makes, every node under one family.</summary>
+    /// <summary>A module of the types <paramref name="build"/> makes, every node under one family, named so its namespace is the one <see cref="EmitTreeSamples.CSharpErrors"/> compiles in.</summary>
     private static EmitModule Module(Func<EmitBuilder, ImmutableArray<TypeDecl>> build)
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.ProgramShell);
-        return new EmitModule([], b.Stamp(new ModuleDecl("M", build(b), [])));
+        return new EmitModule([], b.Stamp(new ModuleDecl("T", build(b), [])));
     }
 
     private static ModuleType M(string name) => new(name);
@@ -204,6 +204,9 @@ public sealed class EmitDeclarationRulesTests
         { "B9e", "a null test of a value of type this:Prog.Rec, which is no reference" },
         { "B8", "two labels of this body are named 'next'" },
         { "B8b", "the label name 'a b' is no C# identifier" },
+        { "B12", "a by-reference return returns the local 'x', which ends with the call" },
+        { "B12b", "the field 'n' of a value of this:R ends with the call" },
+        { "B12c", "a by-reference return returns a Load, which is no ref of a place" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -396,6 +399,16 @@ public sealed class EmitDeclarationRulesTests
         "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
         "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
+        // B12 (kb/Work PB6902): a by-reference return hands back a place that outlives the call: never a local (CS8168), a field of a struct's this (CS8170), or a value (CS8150)
+        "B12" => Module(b =>
+        {
+            var x = b.NewLocal("x", Int);
+            return [RecordOf(b, "C", TypeDeclKind.SealedClass, Property(b, "P", RefInt, getter: b.Block(b.LocalDecl(x, K(b, 0)), b.Return(b.AddressOf(b.LocalAt(x))))))];
+        }),
+        "B12b" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int),
+            Property(b, "P", RefInt, getter: b.Block(b.Return(b.AddressOf(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "n", Int, false)))))))]),
+        "B12c" => Module(b => [RecordOf(b, "C", TypeDeclKind.SealedClass, FieldOf(b, "n", Int),
+            Property(b, "P", RefInt, getter: b.Block(b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(M("C"))), new FieldRef(M("C"), "n", Int, false)))))))]),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
 
@@ -423,6 +436,46 @@ public sealed class EmitDeclarationRulesTests
     private static ConstructorDecl Ctor(EmitBuilder b, params ParameterDecl[] parameters) => Ctor(b, [.. parameters], b.Block());
 
     private static ConstructorDecl Ctor(EmitBuilder b, ImmutableArray<ParameterDecl> parameters, Block body) => b.Stamp(new ConstructorDecl(parameters, Visibility.Public, body));
+
+    private static readonly ByRefType RefInt = new(Int, EmitRefKind.Ref);
+
+    /// <summary>B12's sound counterpart (kb/Work PB6902, a contained program's GLOBAL bridges): a by-reference property returns a place that outlives the call: an instance
+    /// field of its class, a static field, an array element, and the variable another type's by-reference property returns. The nested class aliases its container's static
+    /// field under the field's own name, so the printer must root the container's static at the module's namespace there (a bare name would bind to the alias itself and recurse): the module is
+    /// clean, prints that name qualified, and compiles.</summary>
+    [Fact]
+    public void AByReferenceProperty_OverStorageThatOutlivesTheCall_IsClean_PrintsTheContainersStaticQualified_AndCompiles()
+    {
+        var prog = M("Prog");
+        var inner = M("Prog.Inner");
+        var ints = new ArrayType(Int);
+        var module = Module(b =>
+        [
+            TypeOf(b, "Prog",
+                fields: [FieldOf(b, "count", Int), FieldOf(b, "total", Int, isStatic: true), FieldOf(b, "items", ints)],
+                properties:
+                [
+                    Property(b, "Count", RefInt, getter: b.Block(b.Return(b.AddressOf(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
+                    Property(b, "First", RefInt, getter: b.Block(b.Return(b.AddressOf(b.ElementAt(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "items", ints, false))), K(b, 0)))))),
+                ],
+                nested:
+                [
+                    TypeOf(b, "Inner", fields: [FieldOf(b, "outer", prog)],
+                        properties:
+                        [
+                            Property(b, "total", RefInt, getter: b.Block(b.Return(b.AddressOf(b.FieldAt(null, new FieldRef(prog, "total", Int, true)))))),
+                            Property(b, "Count", RefInt, getter: b.Block(b.Return(b.AddressOf(b.DerefAt(b.Call(
+                                new MethodRef(prog, "get_Count", [], RefInt, false, 0, MethodRole.Getter, [], false), b.Load(b.FieldAt(b.Load(b.ThisAt(inner)), new FieldRef(inner, "outer", prog, false))))))))),
+                        ]),
+                ]),
+        ]);
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Contains("public ref int total", text, StringComparison.Ordinal);
+        Assert.Contains("return ref global::Cobol.T.Prog.total;", text, StringComparison.Ordinal);
+        Assert.Contains("return ref outer.Count;", text, StringComparison.Ordinal);
+        Assert.Empty(CSharpErrors(text));
+    }
 
     /// <summary>A get-only property whose getter returns the default of its type.</summary>
     private static PropertyDecl Property(EmitBuilder b, string name, EmitType type, bool isStatic = false, Visibility visibility = Visibility.Public, Block? getter = null) =>
@@ -494,6 +547,9 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D20h", "CS1604")]
     [InlineData("D20i", "CS1605")]
     [InlineData("B1l", "CS0266")]
+    [InlineData("B12", "CS8168")]
+    [InlineData("B12b", "CS8170")]
+    [InlineData("B12c", "CS8150")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 
