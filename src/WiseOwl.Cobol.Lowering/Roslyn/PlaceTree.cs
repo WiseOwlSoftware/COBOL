@@ -48,19 +48,23 @@ internal sealed class PlaceTree
     private readonly IReadOnlySet<string> _staticRootFields;
     private readonly IReadOnlySet<string> _staticIndexCells;
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
+    private readonly IReadOnlySet<string> _referenceBridges;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
     /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
-    /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.</summary>
+    /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
+    /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
+    /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902).</summary>
     public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
-        IReadOnlyDictionary<string, string> profileOwners)
+        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges)
     {
         _b = builder;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
         _staticIndexCells = staticIndexCells;
         _profileOwners = profileOwners;
+        _referenceBridges = referenceBridges;
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
@@ -169,10 +173,16 @@ internal sealed class PlaceTree
         OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO classes carry no tree)"),
     };
 
-    private Access RootField(RootFieldSegment root)
+    private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
+
+    /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the
+    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2). Both print as the member's name.</summary>
+    private EmitPlace Member(string name, EmitType type, IReadOnlySet<string> statics)
     {
-        bool isStatic = _staticRootFields.Contains(root.MemberClrName);
-        return Placed(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, root.MemberClrName, StorageTypes.Of(root.Type), isStatic)), root);
+        if (_referenceBridges.Contains(name))
+            return _b.DerefAt(_b.Call(new MethodRef(_self, "get_" + name, [], new ByRefType(type, EmitRefKind.Ref), false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))));
+        bool isStatic = statics.Contains(name);
+        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, isStatic));
     }
 
     /// <summary>The value a carrier holds: the getter of its <c>Value</c>, with the carrier kept as the receiver of the setter a store calls.</summary>
@@ -363,11 +373,7 @@ internal sealed class PlaceTree
 
     /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index IS its 1-based occurrence number), as a place: the field a position reads
     /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
-    public EmitPlace IndexCellPlace(string cell)
-    {
-        bool isStatic = _staticIndexCells.Contains(cell);
-        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, cell, Long, isStatic));
-    }
+    public EmitPlace IndexCellPlace(string cell) => Member(cell, Long, _staticIndexCells);
 
     private EmitExpr LocalPosition(PositionLocal l)
     {

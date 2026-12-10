@@ -136,7 +136,7 @@ public sealed class EmitTreeLoweringTests
                     PropertyDecl property => new[] { $"^.*\\b{Regex.Escape(property.Name)}$", "^\\{$", "^get$", "^\\{$" }.Concat(Body(property.Getter, selfType, module)).Concat(["^\\}$", "^\\}$"]),
                     ConstructorDecl ctor => new[] { $"^public {Regex.Escape(type.Name)}\\(.*\\)$", "^\\{$" }.Concat(Body(ctor.Body, selfType, module)).Append("^\\}$"),
                     UnconvertedMembers door => Recorded(door.Recording, selfType, module),
-                    TypeDecl nested => Declared(nested, selfType, module),
+                    TypeDecl nested => Declared(nested, selfType + "." + nested.Name, module),   // a nested type's members print with it as their type (kb/Work PB6902)
                     _ => throw new InvalidOperationException($"the probe's class declares no {m.GetType().Name}"),
                 })))
                 .Append("^\\}$");

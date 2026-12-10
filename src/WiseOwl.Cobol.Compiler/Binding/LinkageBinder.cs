@@ -284,9 +284,10 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         if (g.Class is { Tier: RedefinesTier.StringCanonical } cls)
         {
-            yield return new(cls.BackingClrName, CallBridgeKind.Backing, null);
+            // the root rides the backing and the cell, so the emitter reads the class's form (cell-backed or not, its cell a field or computed) off the model, not the name
+            yield return new(cls.BackingClrName, CallBridgeKind.Backing, g);
             if (cls.IsCellBacked)
-                yield return new(cls.BackingCellClrName, CallBridgeKind.Cell, null);
+                yield return new(cls.BackingCellClrName, CallBridgeKind.Cell, g);
             // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too.
             if (cls.BasedPointerField is { } addr)
                 yield return new(addr, CallBridgeKind.Address, null,
