@@ -1,7 +1,7 @@
 ## Stage 4, tenth step: the Sequential I-O module (2026-12-09, wave 20262431 group A)
 
 The 484 open units of SQ101M to SQ303M (407 under no ANSI-REFERENCE, 6 OBSOLETE flags of SQ302M and SQ303M) are adjudicated:
-465 to `rows`, 19 `excluded` (`ccvs-scaffolding`). Design §6.3 carries the paragraph "Stage 4, tenth step: the Sequential I-O
+468 to `rows`, 16 `excluded` (`ccvs-scaffolding`). Design §6.3 carries the paragraph "Stage 4, tenth step: the Sequential I-O
 module".
 
 **Re-probe** (main b34f044b7d). `crosswalk.py`: `=== CROSSWALK 85: 5376 of 6685 ISO-language units owed (6896 units in 459
@@ -21,14 +21,26 @@ VII rows of the unit's own reference. Two differences from the ninth step, both 
 - in a declarative region, the statements on CCVS's report file are CCVS's (the declarative copy of PRINT-DETAIL and
   WRITE-LINE); before this was read, 19 declarative units carried the WRITE rows of those routines.
 
+**A check in a USE procedure** (branch review round 1, R1-1). A region with no check of its own whose sequential-file
+statement a USE procedure follows (one applying to its file or open mode) is checked by that procedure when the procedure
+reads the file's FILE STATUS item and performs a PASS or FAIL itself; the procedure's reads then count as the region's. The
+first application excluded three such tests as `ccvs-scaffolding` because their golden never reports them: SQ129A's
+OPEN-TEST-01 (OPEN INPUT of an absent file, status 35, the program's one test) and SQ212A's REWRITE-44-1 and 44-2 (REWRITE of
+a shorter and a longer record of the RECORD VARYING file SQ-VS7, status 44; unreported because the conforming run stops after
+its first status-44 WRITE, kb/Work PB367). They map to rows now. The sibling sweep found four reported tests of the same shape
+without the I-O status rows: SQ125A SEQ-TEST-OP-02 (status 41), SQ147A READ-TEST-01, SQ151A WRITE-TEST-01 (status 48) and
+SQ229A READ-TEST-01; each gains §1985:VII.1.3.5. A procedure that reads no status and only fails an entry it did not expect
+(SQ139A's and SQ140A's NOT-DECL-9) checks no statement, so those two setup steps stay excluded.
+
 **Refuter.** A second extraction sharing no code with the adjudicator: 484 checked, 0 refuted. Controls: rows swapped for
 another proposal's, 484 of 484 refuted; one row dropped, 484 of 484; disposition flipped, 484 of 484. The adjudicator, refuter
-and controls are `E:\COBOL-coord\scratch\w20262431a\sq_adjudicate.py`, `sq_refute.py` and `sq_perturb.py` (scratch, as the
-earlier tranches' were); `dump.txt` lists every unit's region, statements and row count.
+and controls are `E:\COBOL-coord\scratch\findings-train-20261209T231843Z\sq_adjudicate.py`, `sq_refute.py` and
+`sq_perturb.py` (scratch, as the earlier tranches' were; run on the base tree b34f044b7d); `dump.txt` lists every unit's region,
+statements and row count. Given the first application's proposals, the refuter refuted exactly the 7 units R1-1 changed.
 
-**Result** (`crosswalk.py`): `=== CROSSWALK 85: 5355 of 6666 ISO-language units owed (6896 units in 459 programs: mapped 3036,
-ambiguous 2210, unmapped 1414, excluded 236; 6 unenumerated sites) ===`; `=== SUITE 85: INCOMPLETE — rows 777 · points 1006 ·
-NIST 5355 · second compiler 0 · transcription 0 ===`. `--build` keeps 2,166 adjudicated entries verbatim, 0 conflicts;
+**Result** (`crosswalk.py`): `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459 programs: mapped 3039,
+ambiguous 2210, unmapped 1414, excluded 233; 6 unenumerated sites) ===`; `=== SUITE 85: INCOMPLETE — rows 777 · points 1006 ·
+NIST 5358 · second compiler 0 · transcription 0 ===`. `--build` keeps 2,166 adjudicated entries verbatim, 0 conflicts;
 `--check` GREEN.
 
 **What remains** (3,624 open): NC 2,400, IX 517, SG 345, DB 219, IC 92, OB 51; the 16 `nist:` test-refs and the NIST axis. IX
