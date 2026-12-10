@@ -56,7 +56,7 @@ public sealed class TwoArmCiteRatchetDriftTests
         @"^\s*(?:(?:public|internal|private|protected|static|sealed|override|virtual)\s+)+[\w<>?,\s\[\]]+?\s+(?:Cite|CiteRule|CiteByChain|CiteRuleByChain)\s*\(",
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Multiline);
 
-    /// <summary>⛔ THE SCAN NAMES <c>EditionInfo</c>'s CALLS BY THEIR METHOD NAME, so no other type may declare one (kb/Work PB6488).
+    /// <summary>⛔ THE SCAN NAMES <c>EditionInfo</c>'s CALLS BY THEIR METHOD NAME, so no other type may declare one.
     /// A wrapper named <c>Cite</c> taking an edition and one rule (as <c>EcRaiseSite</c> and <c>SpecialNamesBinder</c>'s literal
     /// rules did) is counted as a two-arm call it is not, and the baseline then cannot reach zero.</summary>
     [Fact]
