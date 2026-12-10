@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pathlib
 import sys
-import tempfile
 
+import scratch_repo
 import selftest_cases
 from standard_streams import ensure_utf8
 
@@ -21,7 +21,7 @@ def _same(name: str, old: str, new: str) -> bool:
 
 
 def case_010_the_marks(expect):
-    tmp = pathlib.Path(tempfile.mkdtemp()) / "x.py"
+    tmp = pathlib.Path(scratch_repo.scratch_dir("comment-history-")) / "x.py"
     tmp.write_text('def f():\n    """Done 2026-11-30, wave 20262384; it used to fail (R1-3)."""\n    return 1  # fine\n',
                    encoding="utf-8", newline="\n")
     kinds = sorted({what for _, what, _ in ch.violations(tmp)})
@@ -66,7 +66,7 @@ def case_060_no_proof_no_edit(expect):
 
 
 def case_070_strip(expect):
-    root = pathlib.Path(tempfile.mkdtemp())
+    root = pathlib.Path(scratch_repo.scratch_dir("comment-history-"))
     p = root / "s.py"
     p.write_text("x = 1  # the value (kb/Work PB11, R1-2).\n# (PB22) leads a line\n"
                  "# a sentence ends here\n# (PB33). next\n", encoding="utf-8", newline="\n")

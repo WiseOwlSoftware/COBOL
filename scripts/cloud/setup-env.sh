@@ -17,7 +17,7 @@
 # prompts disabled". `claude --cloud` attaches ONE repository; the claude.ai/code page attaches both ("+" beside the
 # repo chip, or the link https://claude.ai/code?repositories=WiseOwlSoftware/COBOL,BrentRector/COBOL-private).
 #
-# What the VM lacks that this repo needs, every one at the version toolchain.env names (CI and every
+# What the VM lacks that this repo needs, every one at the version toolchain.env names (kb/Work PB4007: CI and every
 # host run the same, latest versions), installed the way CI installs it (scripts/install-tool.sh's block below):
 #   * the .NET SDK — the version CI builds with (global.json's 11.0.100 and rollForward latestMinor accept it)
 #   * the JDK      — the Frontend's ANTLR generation (the image's own java 21 stays behind it on PATH)
@@ -32,21 +32,21 @@
 # here: this script's result is SNAPSHOTTED and reused while the repo is cloned fresh per session, so the
 # SessionStart hook (scripts/hooks/session_start.py) does it on every cloud session. What this script owns is making
 # that hook RUN: with two repositories attached (COBOL + COBOL-private — see above) Claude
-# Code starts in their PARENT, /home/user, so the repo's .claude/settings.json never loads and no hook fires ("Found 0 total hooks in
-# registry"). The user-level SessionStart hook installed below closes
+# Code starts in their PARENT, /home/user, so the repo's .claude/settings.json never loads and no hook fires (cloud
+# smoke #2, 2026-09-24: "Found 0 total hooks in registry"). The user-level SessionStart hook installed below closes
 # that gap, and the corpus tarball is pre-cached here so the hook's per-clone fetch is a local copy.
 #
 # Constraints: must exit 0 (non-zero fails the session start) and finish in ~5 minutes.
 set -uo pipefail
 
 # Everything this script prints is ALSO kept in the snapshot: the platform shows setup stdout nowhere a session can
-# read it, so without this copy no session can verify a `[setup-env]` line.
+# read it, so without this copy no session can verify a `[setup-env]` line (cloud smoke #3, 2026-09-24).
 SETUP_LOG=/var/log/wiseowl-cobol-setup-env.log
 exec > >(tee "$SETUP_LOG") 2>&1
 
 log() { echo "[setup-env] $*"; }
-# The installers' downloads and logs: a directory of this run's own, never fixed names in the machine-wide /tmp.
-# Each failure prints its log's tail above, so the directory goes when the script ends.
+# The installers' downloads and logs: a directory of this run's own, never fixed names in the machine-wide /tmp (kb/Work
+# PB2922). Each failure prints its log's tail above, so the directory goes when the script ends.
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/setup-env.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -87,7 +87,7 @@ tool_version() {
 # tool_spec <tool>: this host's release of <tool>, as TOOL_V (the version), TOOL_FEEDS (the publisher's bases, in
 # order), TOOL_ASSET (the file to download), TOOL_PATH (its path under a feed), TOOL_SUMS (the path, under the same feed,
 # of the checksum file that names it), TOOL_ALGO (sha256 or sha512) and TOOL_EXE (the executable the install provides).
-# Each asset name is the publisher's own (checked against its release). The host is bash's own OSTYPE and
+# Each asset name is the publisher's own (checked against its release on 2026-10-28). The host is bash's own OSTYPE and
 # HOSTTYPE (linux-gnu or msys, x86_64 or aarch64). A non-zero return names a host no release serves.
 tool_spec() {
   local tool="$1" os arch ext exe="" triple
@@ -246,7 +246,7 @@ export DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 EOF
 
 # ── python = toolchain.env's CPython, uv-managed. The image's own /usr/local/bin/python{,3} → python3.11 sits AHEAD of
-#    /usr/bin on PATH (Unit tests fail on it), so both names in /usr/local/bin
+#    /usr/bin on PATH (the first smoke session, 2026-09-24, failed 3 Unit tests on it), so both names in /usr/local/bin
 #    point at the manifest's interpreter, and the repo's only third-party imports (PyMuPDF for the spec renderers,
 #    fontTools, PyYAML for tooling_check.py) go into it. No other interpreter stands in when the install fails: the
 #    gate scripts accept only the manifest's (scripts/python-resolve.sh). ─────────────────────────────────────────────
