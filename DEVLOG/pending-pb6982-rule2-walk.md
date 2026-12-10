@@ -8,6 +8,8 @@ and an estimate of the loss, or proposed retiring it with the evidence: fixed or
 duplicate, a deleted mechanism, or no measurable loss. A second, adversarial reader then tried to overturn each proposed
 retirement. It overturned 22, which stay open. One retirement went unchallenged and stays open as well.
 
-The result is 434 notes retired and 140 kept. `kb/Work/PB6982/2026-12-10-rule2-walk.md` lists every kept note with its
-loss and every retired note with its evidence. A retired note carries `status: retired`, RETIRED in its heading, and a
+Rule 2 decides workflow-tooling notes only: 23 notes in those areas whose open problem lies in the compiler's own record
+(a spec citation in src/, tests/ or docs, an inventory, lineage or code-read record, a conformance or design doc) keep
+their status. The result is 411 notes retired, 140 kept and 23 outside the rule. `kb/Work/PB6982/2026-12-10-rule2-walk.md` lists every kept note with its
+loss, every note outside the rule with why, and every retired note with its evidence. A retired note carries `status: retired`, RETIRED in its heading, and a
 `closes_rows_reason` that names the walk. A retired note comes back only through a new note that states its loss.
