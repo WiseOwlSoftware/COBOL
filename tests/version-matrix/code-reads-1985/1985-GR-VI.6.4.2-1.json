@@ -100,5 +100,17 @@
   "evidence": "Re-ran at the pin (--std 85, runs under E:/COBOL-coord/scratch/w20262147a/runs) the first refuter's probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-194/src/re1.cob: V1 SE X=+00007.0000 / V2 SE X=+00007.0000 / V3 2.0000 / V4 0.0000 / V5 -19.6830 / V6 CONTINUED / V7 END, each what it printed at the first read; and the reader's ex1/ex2/ex3 (T1-T11, C1-C2, U1-U4 unchanged) and the witness g85_f04_03 (stdout equals its .out). CobolPower.ScreenRule6 is the body that stood in CobolIntrinsics.CheckPowRule6 with the same two legs (a zero base with an exponent not greater than zero; a negative base with a non-integer exponent, which at 85 is never asked: CobolPower.Binary64(double, CobolExact) asks it only for a non-negative base). cite.py: OK §1985:VI.6.4.2 GR1; OK §1985:VI.6.2.3 GR5a; OK §1985:VI.6.2.3 GR5c.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "a830e55244ba279a5b6ed16b63e7ee9d9e0111653e788b6d4a05d7495b7af123"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Power",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power",
+   "digest": "0b3854da72f3482b2d25a1d80aa6ced2d83bbc76cfc16ea37f0af32a7cabea3f"
+  }
+ ]
 }

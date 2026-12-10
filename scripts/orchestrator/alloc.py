@@ -88,9 +88,9 @@ def wave_top(repo: pathlib.Path, cdir: pathlib.Path) -> int:
     train is labelled with the wave number, so a train label counts as taken too (kb/Work PB2562: trains 1035 and 1036
     came from waves 1031 and 1032, the planner proposed wave 1035, and "Train 1034" had already landed twice). A wave
     planned but with no report yet (another session's, awaiting the operator's GO) is taken as well, or the next wave
-    reuses its number and overwrites its specs (kb/Work PB2806). A number HANDED OUT but not yet written anywhere is the
+    reuses its number and overwrites its specs. A number HANDED OUT but not yet written anywhere is the
     reservation's (`alloc.json`, `peek`/`allocate`), which is how a hand dispatch's wave stays taken until its report
-    exists (kb/Work PB3700)."""
+    exists."""
     seen = [int(m.group("wave")) for p in coord.reports_dir(str(cdir)).glob("w*-PB*-report.md")
             if (m := coord.REPORT_NAME.match(p.name))]
     seen += [int(g["wave"]) for g in coord.ledger_groups(cdir)]

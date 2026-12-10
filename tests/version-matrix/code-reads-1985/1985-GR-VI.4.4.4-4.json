@@ -2,67 +2,72 @@
  "rule-id": "1985-GR-VI.4.4.4-4",
  "rule-digest": "c9b20ee742a5",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-190",
+  "pin": "c55b046b5400d69830b43d3051c00fda31420c9f",
+  "slice": "1985-pb6902",
   "sources": {
-   "reader": "9f84612e1446d04f92a3e05be9d85915c1ae8946ea67fbf9f11ec70e8c6d13a0",
-   "refuter": "d420eaba9d38718a153d905d95f312f4181bc8113eb6a67dba76c88228f581f8"
+   "reader": "d0b14d21adecd3b2f8f254a0f9d25f7af652e2b25ae9234b2dd1e126210935c9",
+   "refuter": "f89909c01f28b8ba107ff6e02b4375b073b9929f699e3096ebb3df88aed16c88"
   },
   "imported": {
-   "reader": "afcab3ffe2403b0f836b178489be677f5d4d1afc562582195e714871e9c7350e",
-   "refuter": "bca7f306955e8cdd20ed07b1fd85ca4a9efa7662cdd23bf851349b149cedc517"
+   "reader": "2b3d0a9a2802ce910a1c7a69bc502ea1bb06e1de4cbfefe0328bcbc9b01ea84e",
+   "refuter": "2344b70a2a762f2a89a862bd29d084c360cd3bbfda1b0ec2d7a70eec5dac432a"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.4.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a bare OBJECT-COMPUTER header (the whole bracketed entry, computer-name included, omitted) must be accepted and the program run on the implementor's object computer, which DOC-A.1-126 documents as the one .NET runtime with the native collating sequence; the second period without an entry and a clause without computer-name lie outside the 1985 format and must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#objectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit",
+  "requirement": "At --std 85 an OBJECT-COMPUTER paragraph written as the bare header (no object-computer-entry, the whole bracketed entry including computer-name and its period omitted) is accepted and the program runs on the implementor-defined object computer, which the implementor documents; forms outside the 1985 format (a clause without computer-name, a lone second period) are not this rule's and are refused.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#CollateArg",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph",
-    "switches": "ComputerNameOptional2002: a clause without computer-name-1 is refused below 2002; a header-only paragraph is not gated",
+    "switches": "Constructs.ComputerNameOptional2002: a clause without computer-name refused below 2002 (COBOL0900); the bare header is not gated",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod",
-    "switches": "ConfigurationParagraphLonePeriod2002: OBJECT-COMPUTER. . refused below 2002 (the 1985 format prints the period inside the bracket)",
+    "switches": "Constructs.ConfigurationParagraphLonePeriod2002: OBJECT-COMPUTER. . refused below 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateComputerName",
+    "switches": "Year < 2002: computer-name may not be an implementor-name (not reached by the bare header)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of Edition/DialectLevel/CobolVersion in ObjectComputerEmit.cs, ConfigurationStep.cs and the grammar rule: none; the two gates above are in VersionConformancePass",
-  "behaviour-differs-by-edition": "yes: at 85 OBJECT-COMPUTER. . and a clause with no computer-name are refused (2002 relaxations); the header-only form behaves the same at every edition",
-  "witnesses-cover": "part: g85_f06_02 covers the bare header; the refusal edges (second period, clause without name) and native order in a contained program are not exercised",
+  "edition-search": "grep Edition|CobolVersion|DialectLevel|Year over ObjectComputerEmit.cs, CollationEmit.cs, ConfigurationStep.cs, ConditionRenderer.cs: none; the lowering of a header-only paragraph declares no carrier (Configuration.Collating null) at every edition.",
+  "behaviour-differs-by-edition": "yes: only the surrounding syntax (2002 admits a clause without computer-name and a lone second period); the bare header's meaning (implementor-defined object computer = the .NET runtime, DOC-A.1-126) is the same at every edition",
+  "witnesses-cover": "part: g85_f06_02 checks the bare header translates and runs; the refusal of non-1985 forms and the native ordering under the bare header are not exercised by it",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4a.cob",
-    "printed": "A<B YES / Z>A YES / a>Z YES / 1<A YES / I Z>A YES (contained program)",
-    "expected": "bare header accepted; native (ASCII) collating sequence, also in the contained program (GR3/GR2)"
+    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_02.cob",
+    "printed": "OBJECT-COMPUTER HEADER ONLY / N= 42 (EXPECT MATCH)",
+    "expected": "header alone is a complete paragraph; program runs"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/g4_bare.cob",
+    "printed": "a>B YES",
+    "expected": "accepted; implementor object computer, native order: 'a'(x61) > 'B'(x42)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/g4_bare_sn.cob",
+    "printed": "a>B YES",
+    "expected": "bare header followed by SPECIAL-NAMES with an unreferenced ALPHABET: accepted, native order"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4b.cob",
-    "printed": "COBOL0900 OBJECT-COMPUTER followed by a second separator period and no entry requires COBOL-2002",
+    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/r_lone.cob",
+    "printed": "error COBOL0900 ... OBJECT-COMPUTER followed by a second separator period and no entry requires COBOL-2002",
     "expected": "refused: §1985:VI.4.4.2 prints the period inside the bracket"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4c.cob",
-    "printed": "COBOL0900 an OBJECT-COMPUTER clause without computer-name-1 requires COBOL-2002",
-    "expected": "refused: the 1985 format hangs PROGRAM COLLATING SEQUENCE inside the computer-name bracket"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4d.cob",
-    "printed": "Z>A YES (MEMORY SIZE 8000 CHARACTERS accepted)",
-    "expected": "1985-only MEMORY SIZE clause accepted at 85"
-   },
-   {
-    "class": "b",
-    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_02.cob",
-    "printed": "MATCH",
-    "expected": "OBJECT-COMPUTER HEADER ONLY / N=042"
+    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/r_noname.cob",
+    "printed": "error COBOL0900: an OBJECT-COMPUTER clause without computer-name-1 requires COBOL-2002",
+    "expected": "refused: §1985:VI.4.4.2 prints computer-name ahead of every clause"
    }
   ],
   "citations": [
@@ -71,7 +76,7 @@
     "check": "OK  §1985:VI.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "The grammar makes computer-name and clauses optional; VersionConformancePass refuses only the 2002 relaxations. The implementor definition is DOC-A.1-126 (one object computer, native sequence), and the bare header binds no Collating, so ObjectComputerEmit emits no __COLLATE and comparisons use the native order.",
+  "notes": "The implementor's definition is documented in docs/conformance/7/DOC-A.1-126.md (one object computer, the .NET runtime, whether the name is present or the entry omitted). The PB6902 rewrite (ObjectComputerEmit.Members as FieldDecl nodes) emits no member for a header-only paragraph, so the program class carries no collating carrier and comparisons take the native two-argument path.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -84,8 +89,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.4.4.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "r44a-002: OBJECT-COMPUTER. header with no entry, followed directly by INPUT-OUTPUT SECTION (no SOURCE-COMPUTER, no SPECIAL-NAMES) at --std 85 compiles and runs: LOW-VALUE < 'Z' < 'a' < HIGH-VALUE holds (native order, DOC-A.1-126) and a SORT with no COLLATING SEQUENCE returns 1, Z, a (native). Reader's oc4b/oc4c cover the 2002 relaxations refused at 85. cite.py: OK  §1985:VI.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4",
+  "classes": "b,c",
+  "evidence": "Read ObjectComputerEmit.Members: when Configuration.Collating is null it emits no carrier, so a header-only paragraph gets native order (the reader's g4_bare). Class c: E:/COBOL-coord/scratch/w20262408a/reread/out/refute-1985-pb6902/src/x4_nested.cob puts CONFIGURATION SECTION. OBJECT-COMPUTER. (header only) in a contained program. It is refused with COBOL1643 citing §1985:VI.4.2 (runs/x4_nested-001), as that clause requires. Class b: E:/COBOL-coord/scratch/w20262408a/reread/out/refute-1985-pb6902/src/x5_seq.cob 'OBJECT-COMPUTER. XX MEMORY SIZE 8 MODULES SEQUENCE R.' is accepted with only the COBOL0903 obsolete warning and prints B<A YES (runs/x5_seq-001). cite.py: OK §1985:VI.4.4.4 GR4 'the object computer is defined by the implementor'; OK §1985:VI.4.2 'The Configuration Section must not be stated in a program which is contained directly or indirectly within another program'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -120,6 +120,7 @@
        01 AA REDEFINES A.
           05 FILLER PIC X.
           05 A2 PIC 9(2).
+       01  NR-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE X(1:5) TO X(2:5)
@@ -147,7 +148,8 @@
            MOVE JR(1:2) TO JR
            DISPLAY "JUST-SELF=[" JR "]"
            MOVE NR(1:3) TO NR
-           DISPLAY "NUM-SELF=[" NR "]"
+           MOVE NR TO NR-E
+           DISPLAY "NUM-SELF=[" NR-E "]"
            MOVE QGG TO QJ
            DISPLAY "JUST-GRP=[" Q "]"
            MOVE K1(2:2) TO K2

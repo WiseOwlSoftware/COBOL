@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.27.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5073 - the LEGAL side of the global-name uniqueness rule. 1985:IV.4.3.8.1 and 2023:8.4.2.1 forbid one name for
       *> a global item AND another data item of its source element; a NON-global name two items share stays legal, told apart

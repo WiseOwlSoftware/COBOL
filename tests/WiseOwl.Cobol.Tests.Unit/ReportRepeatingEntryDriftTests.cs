@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ REPETITION IN A REPORT GROUP IS A SUBTREE REPLAY, AND EVERY CLAUSE RIDES IT FOR FREE (kb/Work PB565).
+/// ⛔ REPETITION IN A REPORT GROUP IS A SUBTREE REPLAY, AND EVERY CLAUSE RIDES IT FOR FREE.
 /// ISO §2023:13.18.38.4 GR10 says a repeating entry "causes the entry to define integer-2 distinct report items" and
 /// GR11 says every clause has "the same effect on each repetition as they would on a single data item without
 /// the OCCURS clause" — so the ONE correct shape is to bind the entry's subtree once per repetition, not to
@@ -34,14 +34,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class ReportRepeatingEntryDriftTests
 {
-    private static string BinderText() => File.ReadAllText(
-        Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "ReportSectionBinder.cs"));
+    private static string BinderText() => TestRepo.ReportSectionText();
 
     private static string ModelText() => File.ReadAllText(
         Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "ReportModel.cs"));
 
     private static string EmitterText() => File.ReadAllText(
-        Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "CodeGen", "Verbs", "ReportWriterEmitter.cs"));
+        TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ReportWriterEmitter.cs"));
 
     /// <summary>The replay is ONE call site. A second place that multiplies a report entry by an OCCURS count
     /// would be a second copy of GR10, and the two would drift the day GR11, GR12 or GR13 changed.</summary>
@@ -127,7 +126,11 @@ public sealed class ReportRepeatingEntryDriftTests
     public void EveryLinePlacementKind_IsDeclaredByBothTheModelAndTheEngine()
     {
         string binder = BinderText(), modelText = ModelText();
-        string runtime = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Runtime"), "IO", "ReportWriter.cs"));
+        // The engine is CobolReport over its collaborators: the line kinds are declared in ReportWriter.cs
+        // and read by the group presentation, which owns the line placement this guard is about.
+        string io = Path.Combine(TestRepo.Src("WiseOwl.Cobol.Runtime"), "IO");
+        string presentationText = File.ReadAllText(Path.Combine(io, "ReportGroupPresentation.cs"));
+        string runtime = File.ReadAllText(Path.Combine(io, "ReportWriter.cs")) + presentationText;
         // The members are read OFF the declaration — a new kind fails here until both declarations name it,
         // rather than being compared against a list this test would have to be taught about.
         var model = Regex.Matches(
@@ -147,16 +150,16 @@ public sealed class ReportRepeatingEntryDriftTests
         // presentations share (it was four copies of `LineCounter + l.Value` before PB565's vertical axis). Since
         // kb/Work PB1272 the four presentations share ONE line loop too, `PresentLines`, so the rule has exactly
         // one call site and every presentation reaches it through that loop — never a loop of its own.
-        Assert.Contains("private long SubsequentTarget(ReportGroupLine l)", runtime, StringComparison.Ordinal);
+        Assert.Contains("private long SubsequentTarget(ReportGroupLine l)", presentationText, StringComparison.Ordinal);
         Assert.Single(Regex.Matches(runtime, @"SubsequentTarget\(l\)"));
         foreach (string presentation in new[] { "PresentBody", "PresentPageHeading", "PresentPageFooting", "PresentHeadingFooting" })
         {
-            // PresentBody answers whether the group presented (kb/Work PB5246); the other three return nothing.
-            var declaration = Regex.Match(runtime, $@"private (void|bool) {presentation}\(");
+            // PresentBody answers whether the group presented; the other three return nothing.
+            var declaration = Regex.Match(presentationText, $@"(private|internal) (void|bool) {presentation}\(");
             int start = declaration.Success ? declaration.Index : -1;
-            Assert.True(start >= 0, $"{presentation} is no longer an engine method — re-derive this guard");
-            int end = runtime.IndexOf("\n    }", start, StringComparison.Ordinal);
-            Assert.Contains("PresentLines(", runtime[start..end], StringComparison.Ordinal);
+            Assert.True(start >= 0, $"{presentation} is no longer a presentation method — re-derive this guard");
+            int end = presentationText.IndexOf("\n    }", start, StringComparison.Ordinal);
+            Assert.Contains("PresentLines(", presentationText[start..end], StringComparison.Ordinal);
         }
     }
 
@@ -166,7 +169,7 @@ public sealed class ReportRepeatingEntryDriftTests
     /// the recurrence §2023:13.18.64.3 SR3 creates ("may be referenced in arithmetic-expression-2 of the same VARYING
     /// clause"): a BY naming a counter of its own entry is not FROM + n × BY, so only a counter the binder marked
     /// <c>Recurrent</c> is advanced step by step — and it is advanced from FROM afresh in every placement's block,
-    /// so it too is a function of the occurrence number and never of the replay's state (kb/Work PB1306).</summary>
+    /// so it too is a function of the occurrence number and never of the replay's state.</summary>
     [Fact]
     public void TheVaryingCounter_IsClosedFormOverTheOccurrenceNumber()
     {

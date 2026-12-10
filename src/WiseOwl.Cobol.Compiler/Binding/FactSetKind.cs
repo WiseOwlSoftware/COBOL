@@ -22,6 +22,8 @@ public enum FactSetKind
     NumericStores,
     /// <summary><see cref="DataBindState.RangeCollations"/>.</summary>
     RangeCollations,
+    /// <summary><see cref="DataBindState.ResolvedOperands"/>.</summary>
+    ResolvedOperands,
 }
 
 /// <summary>When each fact set may be appended to, and when it is complete: the contract a pass's declared
@@ -34,20 +36,26 @@ public static class FactSetContract
     /// <see cref="IPassInfo.Produces"/>.</summary>
     public static IReadOnlyList<PassPhase> AppendPhases(FactSetKind kind) => kind switch
     {
-        // Group items used as a whole character image: the FILE record areas at FilesResolved
+        // Group items used as a whole character image: the FILE record areas at FileRecordImageLeavesMarked
         // (MarkFileRecordImageLeaves), the boundary formals and the bound tree's whole-group operands at UsageCollected.
-        FactSetKind.WholeGroupReferenced => [PassPhase.FilesResolved, PassPhase.UsageCollected],
+        FactSetKind.WholeGroupReferenced => [PassPhase.FileRecordImageLeavesMarked, PassPhase.UsageCollected],
         // Elementary items forced to their character image: the Tier-B REDEFINES leaves at RedefinesClassified
-        // (ClassifyRedefinesClasses), FILE record leaves, report print faces and CALL cells at FilesResolved, the
+        // (ClassifyRedefinesClasses), the report print faces at ReportsResolved (ResolveReports), the CALL cells at
+        // ExternalAndGlobalBound (CallBindExternalAndGlobal), the claimed BASED and addressable cells at StorageCellsClaimed
+        // (PtrBindBasedAndAddressables), the FILE record leaves at FileRecordImageLeavesMarked (MarkFileRecordImageLeaves), the
         // figurative-fill and ref-mod-store receivers while the procedure division binds (ProcedureBound).
-        FactSetKind.ImageForcedItems => [PassPhase.RedefinesClassified, PassPhase.FilesResolved, PassPhase.ProcedureBound],
+        FactSetKind.ImageForcedItems => [PassPhase.RedefinesClassified, PassPhase.ReportsResolved, PassPhase.ExternalAndGlobalBound,
+            PassPhase.StorageCellsClaimed, PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound],
         FactSetKind.CharacterChannelItems => [PassPhase.UsageCollected],
         FactSetKind.ActivationSites => [PassPhase.ProcedureBound],
         FactSetKind.NumericStores => [PassPhase.UsageCollected],
-        // The THROUGH range carriers (kb/Work PB3214): a level-88 VALUE THROUGH ... IN alphabet-name-1 makes one in the ENTRY
+        // The THROUGH range carriers: a level-88 VALUE THROUGH ... IN alphabet-name-1 makes one in the ENTRY
         // WALK, before the first resolve pass (PassPhase.None: no pass runs there, so the walk declares no view), and an
         // EVALUATE WHEN range in procedure binding; code generation reads the set whole, after binding.
         FactSetKind.RangeCollations => [PassPhase.None, PassPhase.ProcedureBound],
+        // What each procedure-division operand resolved to and each source element's procedure state: recorded
+        // at the procedure binder's identification steps, read whole by the post-bind flag pass.
+        FactSetKind.ResolvedOperands => [PassPhase.ProcedureBound],
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a fact set kind has no contract row"),
     };
 

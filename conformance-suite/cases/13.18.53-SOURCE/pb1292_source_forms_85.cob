@@ -4,7 +4,6 @@
       *>    FMT-13.18.53.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1292 - the SOURCE clause's identifier-1 in the forms the '85 report writer already has (ISO
       *> 13.18.53), at the rule's INTRODUCING edition: a SUBSCRIPTED identifier, a REFERENCE-MODIFIED identifier and

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// GR2), SELECTED ONCE PER EDITION by <see cref="For"/> — the one selection every consumer of the shared
 /// <see cref="CompileTimeExpressionEvaluator"/> (a constant entry's <c>AS</c>, <c>&gt;&gt;DEFINE</c>,
 /// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c>) reaches, because the evaluator asks it and nothing else does
-/// (kb/Work PB1592).
+///.
 /// <para>⛔ THREE MODES, BECAUSE THE STANDARD HAS THREE RULES. §2002:7.2.5.2 GR1 says "Standard arithmetic shall be
 /// used for all arithmetic operations" — <see cref="Standard2002"/>: the 2002 standard intermediate data item of 32
 /// significant digits, each operation's result TRUNCATED to 32 (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the
@@ -28,22 +28,24 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// <para>Values travel in the mode-independent carrier (<see cref="CtNumeric"/>); a mode governs only what happens
 /// to a value that ENTERS an arithmetic expression and each operation on such values.</para>
 /// </summary>
-public abstract class CompileTimeArithmetic
+public closed class CompileTimeArithmetic
 {
     private CompileTimeArithmetic() { }
 
     /// <summary>COBOL-2002's standard arithmetic — the mode ISO/IEC 1989:2002 prescribes for compile-time arithmetic
     /// expressions (§2002:7.2.5.2 GR1): a standard intermediate data item of 32 significant digits whose every operation
     /// result is the exact result TRUNCATED to 32 digits (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5), magnitude 10^-999
-    /// through 10^1000 - 10^968 (§2002:8.8.1.3.1.1), a value outside it a size error (§2002:8.8.1.3.1 r2; at compile
+    /// through 10^1000 - 10^968 (§2002:8.8.1.3.1.1), a value outside it a size error (§2002:8.8.1.3.1 GR2; at compile
     /// time the caller's range diagnostic).</summary>
     public static readonly CompileTimeArithmetic Standard2002 = new Standard2002Mode();
 
     /// <summary>The mode ISO/IEC 1989:2014 prescribes for compile-time arithmetic expressions (§2014:7.3.5.2 GR1: "as if
     /// ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"), on the SDIDI decimal engine (§2023:8.8.1.5: 34
     /// significant digits, the decimal128 range) with the standard-decimal default intermediate rounding,
-    /// NEAREST-AWAY-FROM-ZERO (§2023:11.9.11.2 GR3a) — a compile-time expression has no OPTIONS paragraph to name
-    /// another).</summary>
+    /// NEAREST-AWAY-FROM-ZERO, which 2014's own rule states: "If the INTERMEDIATE ROUNDING clause is not specified, the
+    /// NEAREST-AWAY-FROM-ZERO phrase is implied" (§2014:11.9.9.2 GR4a; §2023:11.9.11.2 GR3a the same) — a compile-time expression
+    /// has no OPTIONS paragraph to name another. The informative §2014:D.16.1 calls TRUNCATION the default of standard-decimal
+    /// arithmetic; the normative rule controls (kb/Work PB5655, docs/conformance/7/DOC-A.1-29.md).</summary>
     public static readonly CompileTimeArithmetic StandardDecimal = new StandardDecimalMode();
 
     /// <summary>The COBOL-2023 implementor-defined mode (§2023:7.3.6.3 GR2; docs/CONFORMANCE.md DOC-A.1-29): .NET
@@ -86,15 +88,15 @@ public abstract class CompileTimeArithmetic
             + "through 10^1000 - 10^968 — ISO §2002:8.8.1.3.1.1, prescribed for compile-time arithmetic by §2002:7.2.5.2 GR1)";
 
         /// <summary>An operand not already in a standard intermediate data item is converted into one
-        /// (§2002:8.8.1.3.1 r1); a 2002 fixed-point numeric literal has at most 31 digits, so the truncation only
+        /// (§2002:8.8.1.3.1 GR1); a 2002 fixed-point numeric literal has at most 31 digits, so the truncation only
         /// serves a value that arrives wider. The item is <see cref="CobolDec.ToSidi"/>, the ONE spelling of the model that
-        /// ARITHMETIC IS STANDARD runs at run time too (kb/Work PB5575).</summary>
+        /// ARITHMETIC IS STANDARD runs at run time too.</summary>
         public override CobolDec? Enter(CobolDec value) => Guard(() => value.ToSidi());
 
         /// <summary>Each sum, product and quotient is the exact result truncated to 32 significant digits
         /// (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) and a subtraction is the sum with the negated second operand
         /// (§2002:8.8.1.3.3). The engine truncates to its own 34 digits first; truncation composes, so cutting that to 32
-        /// is the exact result's 32-digit truncation. A result outside the range is §2002:8.8.1.3.1 r2's size error
+        /// is the exact result's 32-digit truncation. A result outside the range is §2002:8.8.1.3.1 GR2's size error
         /// ("Underflow is treated as a SIZE ERROR and is not rounded to zero"), the caller's range diagnostic here.</summary>
         public override CobolDec? Apply(char op, CobolDec left, CobolDec right) => Guard(() => (op switch
         {

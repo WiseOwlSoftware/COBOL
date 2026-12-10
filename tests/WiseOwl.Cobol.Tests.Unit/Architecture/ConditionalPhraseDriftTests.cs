@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ A NOT PHRASE'S BODY IS EMITTED BY THE ONE CONDITIONAL-PHRASE RENDERER (kb/Work PB3238). The NOT ON SIZE ERROR, NOT ON
+/// ⛔ A NOT PHRASE'S BODY IS EMITTED BY THE ONE CONDITIONAL-PHRASE RENDERER. The NOT ON SIZE ERROR, NOT ON
 /// OVERFLOW, NOT INVALID KEY, NOT AT END, NOT AT END-OF-PAGE and NOT ON EXCEPTION imperatives run when the statement completes
 /// successfully and no handled nonfatal condition interrupted it (§2023:14.6.13.1.4 GR3), and <c>ConditionalPhrase</c> renders
 /// that once. Five verb emitters used to write the pair themselves, with four ways of composing the NOT test, and one copy lost
@@ -22,7 +22,7 @@ public sealed class ConditionalPhraseDriftTests
     [Fact]
     public void NotPhraseBodies_AreEmittedOnlyByConditionalPhrase()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
         string owner = Path.Combine("Verbs", "ConditionalPhrase.cs");
         Assert.True(File.Exists(Path.Combine(root, owner)), "ConditionalPhrase moved: update this guard");
         var offenders = new List<string>();

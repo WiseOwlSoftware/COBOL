@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A SYNTHESIZED C# NAME THAT EMBEDS A USER-DEFINED WORD COMES FROM A TAGGED FAMILY IN
-/// <see cref="NamingConvention"/>, AND NO EMITTER-FIXED <c>__X</c> NAME ENTERS A FAMILY (kb/Work PB973).
+/// <see cref="NamingConvention"/>, AND NO EMITTER-FIXED <c>__X</c> NAME ENTERS A FAMILY.
 /// The emitter declares its own members in the <c>__</c> space (<c>__N</c> the paragraph count, <c>__pc</c>,
 /// <c>__V</c>, <c>__NEW</c>, …). A method formal's parameter was once <c>"__" + WORD</c> — an EMPTY tag — so a
 /// LINKAGE formal named N became <c>__N</c> and shadowed the paragraph-count constant (Roslyn CS1628 on a legal
@@ -37,15 +37,15 @@ public sealed class SynthesizedNameFamilyDriftTests
     private static readonly Dictionary<string, (int Count, string Reason)> InterpolatedStemSites =
         new(StringComparer.Ordinal)
     {
-        [Path.Combine("CodeGen", "Emit", "EmitCore.cs")] =
+        [Path.Combine("Emit", "EmitCore.cs")] =
             (1, "SendOnce: the stem is the calling statement's fixed lowercase word, then a store-temp serial"),
-        [Path.Combine("CodeGen", "Verbs", "SetEmitter.cs")] =
+        [Path.Combine("Verbs", "SetEmitter.cs")] =
             (1, "LandAmount: the prefix is a fixed lowercase stem (set / cap / pv), then a SET serial"),
     };
 
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains("Generated", StringComparison.Ordinal)

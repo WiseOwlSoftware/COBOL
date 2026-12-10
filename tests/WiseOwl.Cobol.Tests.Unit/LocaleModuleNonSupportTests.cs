@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -43,7 +44,7 @@ public sealed class LocaleModuleNonSupportTests
                 + "       01 R PIC X(20).\n       01 S PIC 9(8) VALUE 3600.\n"
                 + "       PROCEDURE DIVISION.\n       MAIN.\n" + procedureBody + "           STOP RUN.\n");
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "a49.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline)).Errors;
+                src, EditionInfo.Of(edition), Path.Combine(dir, "a49.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Errors;
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -82,7 +83,7 @@ public sealed class LocaleModuleNonSupportTests
         if (gated) Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains("LOCALE phrase"));
         else Assert.DoesNotContain(errors, e => e.Contains("COBOL0900"));
         // Below 2014 the gate is the one report: the locale-name rule is the 2014 phrase's, not asked where the edition has no
-        // phrase (kb/Work PB6028).
+        // phrase.
         if (gated) Assert.DoesNotContain(errors, e => e.Contains("COBOL1664"));
         else Assert.Contains(errors, e => e.Contains("COBOL1664"));
     }

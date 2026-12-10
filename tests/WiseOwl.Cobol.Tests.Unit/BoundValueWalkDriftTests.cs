@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -11,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY OPERAND POSITION OF THE BOUND TREE IS WALKED BY ONE GENERATED WALK, AND A NEW SHAPE THE GENERATOR CANNOT READ
-/// FAILS HERE (kb/Work PB6223, PB6328). ISO §2023:15.3 AR14 attaches EC-ARGUMENT-FUNCTION to the function REFERENCE, so
+/// FAILS HERE. ISO §2023:15.3 AR14 attaches EC-ARGUMENT-FUNCTION to the function REFERENCE, so
 /// whether a statement's guard is emitted must not depend on WHERE in the tree the reference is held. Two hand-written or
 /// partial walks said otherwise: <c>OwnValueParts</c> did not enter a value tuple (a function-identifier CANCEL target,
 /// <c>BoundCancel.Targets</c>), and <c>EcBinder.CondHasIntrinsic</c> was a switch with a `_ => false` default that missed a
@@ -55,7 +56,7 @@ public sealed class BoundValueWalkDriftTests
     /// itself, a collection of one, a tuple holding one, or a record of the compiler assembly holding one? The types of the report
     /// description (<see cref="ReportValueWalkDriftTests.ReportModelTypes"/>) are not among them: a statement holds the model by
     /// reference, it is a cycle-safe graph the generator does not enter, and <see cref="ReportValueWalk"/> reads it under
-    /// <see cref="ReportValueWalkDriftTests"/> (kb/Work PB6349).</summary>
+    /// <see cref="ReportValueWalkDriftTests"/>.</summary>
     private static bool Mentions(Type t, int depth, HashSet<Type> seen)
     {
         if (depth > MaxDepth + 1 || !seen.Add(t)) return false;
@@ -213,7 +214,7 @@ public sealed class BoundValueWalkDriftTests
     [MemberData(nameof(Positions))]
     public void AFunctionReferenceInAnyOperandPositionDeclaresEcArgumentFunction(string position, Func<BoundStatement> build)
     {
-        var names = EcBinder.OperandRaisableNames(build()).ToList();
+        var names = StatementRaiseDeclarations.OperandRaisableNames(build()).ToList();
         Assert.True(names.Contains("EC-ARGUMENT-FUNCTION"), $"{position}: the statement declares {string.Join(",", names)} but not EC-ARGUMENT-FUNCTION");
     }
 }

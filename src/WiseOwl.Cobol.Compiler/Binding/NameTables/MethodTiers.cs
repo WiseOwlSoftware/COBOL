@@ -29,7 +29,7 @@ internal sealed class MethodTiers
     internal MethodTier? Find(OoMethodDataScope method) => _tiers.GetValueOrDefault(method);
 
     /// <summary>Does the method declare <paramref name="word"/> in any class: one of its tables, its constant entries, or a data
-    /// description entry of its data division declared before any entry binds (kb/Work PB3164, PB3192, PB2402, PB5932)?</summary>
+    /// description entry of its data division declared before any entry binds (kb/Work PB5932)?</summary>
     internal bool Declares(OoMethodDataScope method, CobolName word) => _tiers.TryGetValue(method, out var tier) && tier.Declares(word);
 
     /// <summary>The same question of a word the binder holds as written (<c>OoDataBinder.ActiveMethodDeclares</c>).</summary>

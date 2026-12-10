@@ -1,0 +1,202 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE FIXED-POINT NUMERIC MOVE INTO A NATIVE CARRIER IS EMIT-TREE NODES (kb/Work PB6872). Each MOVE of the class is one recorded statement node of family
+/// <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the receiver's store of a numeric sender (§2023:14.9.25.4 GR6d.2), aligned by
+/// decimal point (§2023:14.6.8.2 GR4): <c>CobolNum.Store</c> of the sender's unscaled value at its scale through the receiver's profile, narrowed to the receiver's
+/// carrier. Every
+/// numeric MOVE outside the class keeps the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is
+/// unchanged by the conversion (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// </summary>
+public sealed class NumericMoveTests
+{
+    private const string Source = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMOVE.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A PIC 9(5)V99 VALUE 12.34.
+               01 B PIC 9(3).
+               01 W PIC 9(20)V9(4).
+               01 C PIC 9(4) COMP.
+               01 T.
+                  05 TE PIC 9(3) OCCURS 4.
+               01 I PIC 9 VALUE 2.
+               01 K PIC 9 VALUE 3.
+               01 F COMP-2.
+               01 F2 COMP-2.
+               01 E PIC ZZ9.99.
+               01 X PIC X(3) VALUE "123".
+               01 U USAGE BINARY-DOUBLE UNSIGNED.
+               01 S1 COMP-1.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE A TO B.
+                   MOVE 123.456 TO A.
+                   MOVE A TO W.
+                   MOVE W TO A.
+                   MOVE ZERO TO B.
+                   MOVE ALL "5" TO C.
+                   MOVE TE(I) TO TE(K).
+                   MOVE 12345678901234567890 TO W.
+                   MOVE A TO F.
+                   MOVE A TO E.
+                   MOVE X TO B.
+                   MOVE A TO U.
+                   MOVE U TO B.
+                   MOVE F TO F2.
+                   MOVE A TO S1.
+                   MOVE B TO F.
+                   MOVE F TO B.
+                   STOP RUN.
+        """;
+
+    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    {
+        var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        return (recorded, CSharpPrinter.Print(module));
+    }
+
+    /// <summary>The sixteen MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the one other stays a line of text.</summary>
+    [Fact]
+    public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
+    {
+        var (recorded, _) = Lower();
+        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
+        Assert.Equal(16, nodes.Count);
+        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
+        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+    }
+
+    /// <summary>The printed statements are the receiver's store (§2023:14.9.25.4 GR6d.2; §2023:14.6.8.2 GR4): the sender's unscaled value widened to <c>Int128</c> (a literal
+    /// past 18 digits parsed as one), its scale and the receiver's profile, narrowed back to a <c>long</c> or <c>ulong</c> carrier and left as it is for an <c>Int128</c> one;
+    /// a fill that sends a number stores its repeated digits
+    /// (§2023:14.9.25.4 GR6d.3.b); an alphanumeric sender is its characters read as an unsigned integer (GR6d.3, checked by GR6d.1, kb/Work PB6886); a floating-point
+    /// item of the receiver's own usage is copied on its carrier without change (GR6c); a floating-point receiver takes a fixed-point sender's algebraic value (GR6d.4), a
+    /// binary64 one correctly rounded (an integer converted by C#), a binary32 one in one rounding and checked; a numeric-edited receiver takes the sender's value edited by
+    /// its mask (GR6, §2023:14.6.8.2 GR5); two run-time identifications keep GR1's order through a local.</summary>
+    [Fact]
+    public void TheConvertedMoves_PrintAsTheReceiversStore()
+    {
+        var (_, printed) = Lower();
+        string[] expected =
+        [
+            "B = (long)(CobolNum.Store((Int128)(A), 2, _P_",
+            "A = (long)(CobolNum.Store((Int128)(123456L), 3, _P_",
+            "W = CobolNum.Store((Int128)(A), 2, _P_",
+            "A = (long)(CobolNum.Store(W, 4, _P_",
+            "B = (long)(CobolNum.Store((Int128)(0L), 0, _P_",
+            "C = (long)(CobolNum.Store((Int128)(5555L), 0, _P_",
+            "long __sending = (long)(CobolNum.Store((Int128)(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
+            "W = CobolNum.Store(Int128.Parse(\"12345678901234567890\"), 0, _P_",   // a member of a primitive is declared by the primitive (kb/Work PB6906)
+            "U = (ulong)(CobolNum.Store((Int128)(A), 2, _P_",
+            "B = (long)(CobolNum.Store((Int128)(U), 0, _P_",
+            "B = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(X), 0, _P_",
+            "F2 = F;",
+            "E = CobolEdit.Format((Int128)(A), 2, \"ZZ9.99\");",
+            "F = (double)(CobolFloat.ScaledToDouble((Int128)(A), 2));",
+            "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(A), 2));",
+            "F = (double)((double)(B));",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+        // GR1: the sender is identified before the receiver, so the receiver's subscript is read after the sending value
+        int local = printed.IndexOf("long __sending = ", StringComparison.Ordinal);
+        int store = printed.IndexOf(") = __sending;", StringComparison.Ordinal);
+        Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
+    }
+
+    private const string ContainedSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMOUTER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 GN PIC 9(4) GLOBAL VALUE 12.
+               PROCEDURE DIVISION.
+                   CALL "NMINNER".
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMINNER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 LN PIC 9(4) VALUE 7.
+               PROCEDURE DIVISION.
+                   MOVE LN TO GN.
+                   GOBACK.
+               END PROGRAM NMINNER.
+               END PROGRAM NMOUTER.
+        """;
+
+    /// <summary>A GLOBAL item of a containing program (§2023:13.18.27.4 GR2) is a receiver of the class: its profile is the container's field, named by the class that declares it
+    /// (kb/Work PB6886), so the contained program's MOVE into it is a MOVE statement node with no hole.</summary>
+    [Fact]
+    public void AMoveIntoAContainersGlobalItem_IsAMoveStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ContainedSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var move = Assert.Single(moves);
+        Assert.True(move.Holes.IsDefaultOrEmpty);
+        Assert.Contains("GN = (long)(CobolNum.Store((Int128)(LN), 0, _P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
+    }
+
+    /// <summary>A floating-point sender into a fixed-point receiver is not the class: it stays the text its emitter writes (the float lane of <c>NumericRenderer</c>, kb/Work
+    /// PB6886 states why).</summary>
+    [Fact]
+    public void TheOtherMoves_KeepTheirText()
+    {
+        var (recorded, _) = Lower();
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("B = ", StringComparison.Ordinal));
+    }
+
+    private const string EditedSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMEDIT.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   CURRENCY SIGN IS "EUR " WITH PICTURE SYMBOL "U"
+                   DECIMAL-POINT IS COMMA.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A PIC 9(4)V99 VALUE 1234,5.
+               01 M PIC U.UU9,99.
+               01 Z PIC ZZ9 BLANK WHEN ZERO.
+               01 FE PIC +9,99E+99.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE A TO M.
+                   MOVE 0 TO Z.
+                   MOVE A TO FE.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A numeric-edited receiver edited by its fixed-point mask (§2023:14.9.25.4 GR6; §2023:14.6.8.2 GR5) is a Move statement node whose <c>CobolEdit.Format</c> call
+    /// carries the receiver's editing configuration as typed constants: its currency string (§2023:12.3.7.4 GR13), DECIMAL-POINT IS COMMA (GR14) and BLANK WHEN ZERO
+    /// (§2023:13.18.8.4 GR1); the currency symbol is the parameter's default. A floating-point edited receiver (<c>CobolEdit.FormatFloatStore</c>) keeps its text (kb/Work
+    /// PB6886).</summary>
+    [Fact]
+    public void AMaskEditedReceiver_IsAMoveStatementNode_WithItsEditingConfiguration()
+    {
+        var module = EmitTreeLoweringTests.Lowered(EditedSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(2, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.Contains("M = CobolEdit.Format((Int128)(A), 2, \"$.$$9,99\", false, '$', true, null, \"EUR \");", printed, StringComparison.Ordinal);
+        Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, \"ZZ9\", true);", printed, StringComparison.Ordinal);
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("FE = CobolEdit.FormatFloatStore(", StringComparison.Ordinal));
+    }
+}

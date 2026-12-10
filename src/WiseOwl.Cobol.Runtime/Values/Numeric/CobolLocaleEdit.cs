@@ -24,6 +24,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (EC-LOCALE-MISSING / EC-LOCALE-INVALID). The ONE EC-LOCALE-SIZE raise site in the compiler is
 /// <see cref="Format"/>'s r14 b) branch.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolLocaleEdit
 {
     /// <summary>The compile-time shape of a format-2 picture (parsed from the canonical character-string —
@@ -83,6 +84,7 @@ public static class CobolLocaleEdit
     /// <param name="localeTag">locale-name-1's L1-normalized tag, or null for the current LC_MONETARY locale.</param>
     /// <param name="size">integer-1 — the item's character positions (§2023:13.18.40.4 GR17).</param>
     /// <param name="blankWhenZero">The BLANK WHEN ZERO clause (r10).</param>
+    [GeneratedCodeCallable]
     public static string Format(Int128 unscaled, int valueScale, string picture, string? localeTag, int size,
         bool blankWhenZero = false)
     {
@@ -94,7 +96,7 @@ public static class CobolLocaleEdit
         // Done over the digit STRING so a wide rescale cannot overflow the carrier. ⛔ HOISTED ABOVE r10 and
         // r15 b), because both ask what is BEING STORED (§2023:13.18.8.4 GR1 "the value being stored"; r15 b) "the
         // value of the data to be stored") and after r14's truncation that is not always the SENDING value — 0.4
-        // into a format-2 item with no fraction digit positions stores zero (kb/Work PB566). The alignment reads
+        // into a format-2 item with no fraction digit positions stores zero. The alignment reads
         // only the PICTURE, never the locale, so r10 below still decides before any locale is consulted.
         string digits = mag.ToString();
         if (digits.Length <= valueScale) digits = new string('0', valueScale - digits.Length + 1) + digits;
@@ -107,11 +109,11 @@ public static class CobolLocaleEdit
         string F = fracPart.Length >= p.DigitsRight
             ? fracPart[..p.DigitsRight]                                     // silent low-order truncation
             : fracPart + new string('0', p.DigitsRight - fracPart.Length);
-        // The value the item is left holding — what §2023:13.18.8.4 GR1 and r15 b) both test (kb/Work PB566).
+        // The value the item is left holding — what §2023:13.18.8.4 GR1 and r15 b) both test.
         bool storesZero = I.AsSpan().IndexOfAnyExcept('0') < 0 && F.AsSpan().IndexOfAnyExcept('0') < 0;
         // GR18 '+' — absent ⇒ unsigned, |v|. The sign is the STORED value's, never the sending one's: a sending
         // -0.001 truncated to zero is zero, "considered a unique value regardless of the sign" (§2023:8.8.4.2.4), and
-        // takes the nonnegative layout exactly as CobolEdit.Format's fixed editing signs do (kb/Work PB3664).
+        // takes the nonnegative layout exactly as CobolEdit.Format's fixed editing signs do.
         bool negative = p.HasPlus && unscaled < 0 && !storesZero;
 
         if (blankWhenZero && storesZero) return new string(' ', size);      // r10 — before any locale consult
@@ -192,6 +194,7 @@ public static class CobolLocaleEdit
     /// CAPACITY — EC-SIZE-TRUNCATION under EC checking) is DISTINCT from EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b's
     /// CHARACTER truncation in the layout's move into the SIZE-declared item): both can arise on one store, and a
     /// capacity-clean value can still lose a currency character to a small SIZE — Format raises that one.</summary>
+    [GeneratedCodeCallable]
     public static bool TryFormat(Int128 unscaled, int valueScale, string picture, string? localeTag, int size,
         out string edited, bool blankWhenZero = false)
     {
@@ -235,6 +238,7 @@ public static class CobolLocaleEdit
     /// would silently swallow the r4 condition. The returned value is unscaled at the PICTURE's scale
     /// (digits right of '.'), which the caller knows statically; "which may be signed" (GR6 d 1) — negative only
     /// when the picture has a '+', since <see cref="Format"/> can never have written a negative layout otherwise.</summary>
+    [GeneratedCodeCallable]
     public static Int128 DeEdit(string content, string picture, string? localeTag, bool blankWhenZero = false)
     {
         var p = Parse(picture);

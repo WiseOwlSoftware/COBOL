@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ "DESCRIBED IMPLICITLY OR EXPLICITLY AS USAGE DISPLAY OR NATIONAL" IS ONE PREDICATE, AND IT LIVES IN
-/// <c>ItemCategory</c> BESIDE <c>UsageOf</c> (kb/Work PB3228). ISO §2023:14.9.43.3 SR1 (STRING: "all identifiers, except
+/// <c>ItemCategory</c> BESIDE <c>UsageOf</c>. ISO §2023:14.9.43.3 SR1 (STRING: "all identifiers, except
 /// identifier-4, shall be described implicitly or explicitly as usage display or national") and §2023:14.9.22.3 SR1/SR2
 /// (INSPECT: "an elementary item described implicitly or explicitly as usage display or national") state one sentence.
 /// STRING used to re-derive it from <c>Pic.Usage</c> guarded by <c>!IsGroup</c> beside a post-bind <c>StoreAsImage</c>
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// group refused at identifier-1, -2 and -3, the alphanumeric and national groups still admitted) is the conformance
 /// goldens <c>pb3228-string-bit-group-*</c> and <c>pb3228_string_group_usage_controls</c>.</para>
 /// <para>The sentence is stated a third time by §2023:8.8.4.2.5 for the numeric integer operand of a relation with a
-/// character operand (kb/Work PB3691), asked of the same function reader.</para>
+/// character operand, asked of the same function reader.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class DisplayOrNationalUsagePredicateDriftTests
@@ -101,7 +101,7 @@ public sealed class DisplayOrNationalUsagePredicateDriftTests
     {
         var definitions = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string sep = Path.DirectorySeparatorChar.ToString();
             if (file.Contains($"{sep}obj{sep}", StringComparison.Ordinal)) continue;
@@ -122,7 +122,7 @@ public sealed class DisplayOrNationalUsagePredicateDriftTests
     {
         var definitions = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string sep = Path.DirectorySeparatorChar.ToString();
             if (file.Contains($"{sep}obj{sep}", StringComparison.Ordinal)) continue;

@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.22.2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1125 - ISO 14.9.22.2 general formats, read from the rendered PDF (folio 643-644): the printed shapes
       *> are the ones the grammar now spells, and every LEGAL shape must still parse and run.
@@ -33,21 +32,28 @@
        01 X PIC X(8).
        01 N PIC 99 VALUE 0.
        01 M PIC 99 VALUE 0.
+       01  N-E PIC Z9.
+       01  M-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "AABBCCAB" TO X.
            INSPECT X TALLYING N FOR ALL "A" "C".
-           DISPLAY "T1=" N.
+           MOVE N TO N-E
+           DISPLAY "T1=" N-E.
            MOVE 0 TO N.
            INSPECT X TALLYING N FOR ALL "B" BEFORE "C" "A" AFTER "C".
-           DISPLAY "T2=" N.
+           MOVE N TO N-E
+           DISPLAY "T2=" N-E.
            MOVE 0 TO N.
            INSPECT X TALLYING N FOR CHARACTERS BEFORE "B"
                                 M FOR ALL "C".
-           DISPLAY "T3=" N "/" M.
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "T3=" N-E "/" M-E.
            MOVE 0 TO N.
            INSPECT X TALLYING N FOR CHARACTERS AFTER "C" ALL "B".
-           DISPLAY "T4=" N.
+           MOVE N TO N-E
+           DISPLAY "T4=" N-E.
            INSPECT X REPLACING ALL "A" BY "Z" ALL "B" BY "Y".
            DISPLAY "R1=" X.
            MOVE "AABBCCAB" TO X.

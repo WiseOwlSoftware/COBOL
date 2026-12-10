@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// CURRENT, ACTIVATING, NESTED, STACK, TOP-LEVEL, the LC_ categories, UCS-4/UTF-8/UTF-16, …): those are
 /// unreachable BY CONSTRUCTION here — no token type exists to retype — and are reached instead at the by-name
 /// classification points through <see cref="WiseOwl.Cobol.Editions.CobolWordsMap.Resolve"/>. The two mechanisms
-/// partition the population; neither alone covers it (kb/Work PB250).</para>
+/// partition the population; neither alone covers it.</para>
 /// <para><b>The derivation is mechanical, so the next multi-spelling token is automatic</b> (no hand-maintained
 /// list): the vocabulary walk is the fast path, and a miss falls back to <see cref="LexProbe"/> — running the
 /// real lexer over the word itself and reading the type it produces. That is the same question asked of the same
@@ -74,7 +74,7 @@ public static class CobolKeywordTokens
         lock (Probed)
         {
             if (Probed.TryGetValue(word, out int cached)) return cached;
-            // Memoized for the process, so the probe is no reading of the compile that first asks it (kb/Work PB2350).
+            // Memoized for the process, so the probe is no reading of the compile that first asks it.
             int t = IReadingObserver.Unobserved(() => LexProbe(word));
             Probed[word] = t;
             return t;
@@ -86,7 +86,7 @@ public static class CobolKeywordTokens
     /// produces, or 0 when the word is not a keyword token. This is what reaches a keyword whose lexer rule
     /// carries several spellings (<c>PIC : 'PICTURE' | 'PIC'</c>) and therefore publishes no literal
     /// name for the vocabulary walk to find — the alternative was a hand-maintained list of such rules, which is
-    /// exactly the shape that rots (kb/Work PB250).
+    /// exactly the shape that rots.
     /// <para>Conditions for an answer to count, all checked: the lexer consumed the WHOLE word as ONE
     /// default-channel token, reported no error, and produced something other than <c>IDENTIFIER</c>. Anything
     /// else (a word that lexes as two tokens, a literal, an error) answers 0 — the conservative direction, since

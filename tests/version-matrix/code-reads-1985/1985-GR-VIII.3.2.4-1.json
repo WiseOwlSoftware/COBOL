@@ -2,74 +2,63 @@
  "rule-id": "1985-GR-VIII.3.2.4-1",
  "rule-digest": "f5573691ab4a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-130",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-008",
   "sources": {
-   "reader": "82310cf41338ae9e7c482c179d67010eaf9e7e6d944aefbc8817fd8fb807316d",
-   "refuter": "3d556626bd58f455ba5b06e4a7e057b06372450d68af16a584207b701c1e7e2f"
+   "reader": "54ba0ca8e3eee8cc623414bf790a6e8d3d56c6c8db53d9b14b6b92baa9797d01",
+   "refuter": "5b0c6cd27feae79493ae3acac17bc86c93b0edbcc3b4fc62a43f4d15a16241ff"
   },
   "imported": {
-   "reader": "d977009e18da091a8e92a70637f4ad400a5220b746072ce88d5aa24148e3426d",
-   "refuter": "003b9488456231ddc17832dfb7185e0133114ee3bca855a128a739ba61268cbe"
+   "reader": "a046d054235e418b6b7e3913ed272e822433a93f529177b429b7d9ea534ed0e2",
+   "refuter": "76ca8b18c1402acdce46169d52c90907914e3f520003bb36faeb0f7a25368c40"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VIII.3.2.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, each relative file's FD must associate its file-name with its own file connector: one FD per SELECTed file, followed by one or more record descriptions that share its record area, each connector's open state and position independent of every other file-name's, including a file-name in another program.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#DescriptionRepeated; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterRelative",
+  "requirement": "Each relative-file FD associates its file-name-1, which a SELECT names, with its own file connector. Every statement that names file-name-1 acts through that connector, independent of any other file-name, even one on the same physical file.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#DescriptionRepeated; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenSelectsHaveDescriptions; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterRelative",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord",
-    "switches": "below 2002 an FD with no record description entry is refused (COBOL1837, §1985:VIII.3.2.3 SR3); 2002+ builds the implied record",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted",
+    "switches": "FileDescriptionFormats row.FormatsIn(edition): the 1985 relative FD format admits only EXTERNAL, GLOBAL, BLOCK, RECORD, LABEL, DATA RECORDS and VALUE OF",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-    "switches": "passes the program's --std to the connector (FileConnector.Edition), read by the sharing and CLOSE WITH LOCK DialectBehaviors; the connector itself is the same",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+    "switches": "stores DialectLevel on the RelativeConnector (Edition) for later status and behaviour switches",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+    "switches": "citation text only (CiteRule 1985 vs 2023)",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|DialectLevel over FileControlBinder.FileSection.cs, KeyedIoEmitter.cs#EmitRegistration, FileRegistry.cs#RegisterRelative.",
-  "behaviour-differs-by-edition": "yes: at 85 a record-less FD is refused (2023 compiles it with an implied record); the association of file-name to connector is the same code",
-  "witnesses-cover": "part: the witness has two relative FDs with separate connectors; it does not exercise the FD/SELECT correspondence refusals, two record descriptions of one FD, a same-named file in another program, or statements after a failed OPEN",
+  "edition-search": "grep Edition in FileControlBinder.FileSection.cs and KeyedIoEmitter.cs",
+  "behaviour-differs-by-edition": "no: the association takes the same arm; only the admissible FD clauses come from a per-edition table",
+  "witnesses-cover": "part: the witness writes and reads two relative files through their FDs. It does not cover two file-names on one physical file, a not-open sibling connector, a failed OPEN, or the FD/SELECT correspondence refusals",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-130/src/pconn.cob",
-    "printed": "B RX 47 / B OPEN 35 / B RY 47 / A W2 00 / A R2 00 A2XY XY",
-    "expected": "PCONNB's own R1 is a separate connector: READ unopened 47, OPEN of a missing non-OPTIONAL file 35, READ after the failed OPEN 47; PCONNA's R1 stays open, and its second record description R1-ALT writes through the same area: matches"
+    "class": "a,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-008/src/fdrel.cob",
+    "printed": "OPEN-RA 00 / RB-NOTOPEN 47 RA 00 / WRITE-RA 00 / WRITE-RA2 00 / OPEN-RB 00 / RB1 03XYZ L=05 00 / RB2 100123456789 L=12 00 / RB-EOF / RB3 10 / OPEN-RM 35 / READ-RM 47",
+    "expected": "RA and RB (one physical file) have separate connectors; ODO records travel through RECORD VARYING; READ after a failed OPEN gives '47'"
    },
    {
     "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-130/src/fd_norec.cob",
-    "printed": "85: error COBOL1837 ... §1985:VIII.3.2.3 SR3; 2023: EXIT 0",
-    "expected": "refused at 85"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-130/src/fd_nosel.cob; fd_nofd.cob; fd_twice.cob",
-    "printed": "COBOL2636 FD names a file no file control entry specifies; COBOL2635 SELECT has no FD; COBOL4250 file-name described a second time",
-    "expected": "refused (§1985:VIII.2.3.3 SR2)"
-   },
-   {
-    "class": "witness",
-    "file": "conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "its .out"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-008/src/fdref.cob",
+    "printed": "COBOL2604 LINAGE and CODE-SET are not clauses of the 1985 relative FD; COBOL4250 second FD for RA; COBOL2636 FD RZ with no SELECT; COBOL2635 SELECT RC with no FD",
+    "expected": "all refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.3.2.4 GR1",
-    "check": "python scripts/spec/cite.py --check \"§1985:VIII.3.2.4 GR1\" \"A file description entry associates file-name-1 with a file connector\" -> OK  §1985:VIII.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1"
-   },
-   {
-    "cite": "§1985:VIII.3.2.3 SR3",
-    "check": "python scripts/spec/cite.py --check \"§1985:VIII.3.2.3 SR3\" \"One or more record description entries must follow the file description entry\" -> OK  §1985:VIII.3.2.3 SR3  (3.2.3 Syntax Rules)  the text is in SR3"
+    "check": "OK  §1985:VIII.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "BindFileSection attaches each FD to its SELECT's FileModel, and emission registers one connector per file key (per program). Connectors stay independent across programs and after failed statements.",
+  "notes": "BindFileSection attaches the FD to the FileModel its SELECT declared, and KeyedIoEmitter.EmitRegistration registers one RelativeConnector per file-name. The FD-side refusals (no SELECT, a repeated FD, a SELECT without an FD) and the 1985 clause table all hold.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -82,9 +71,11 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.3.2.4-1",
   "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "fd_ext.cob: two separately described programs with FD XR IS EXTERNAL share one connector: PXA opens I-O, PXB READs record 2 (B 00 EXT2 2) and WRITEs record 3 without opening, PXA then READs 3 (A 00 EXT3). keyglob_a.cob: a GLOBAL FD used by a contained program reaches the container's open connector. Together with the reader's pconn (non-external same-named files are separate connectors). cite.py: OK §1985:VIII.3.2.4 GR1.",
-  "edition-sites-missed": [],
+  "classes": "b,c,e",
+  "evidence": "1985 forms the reader did not try. fdx.cob at --std 85: relative FD IS EXTERNAL shared by two separately compiled programs, plus FD IS GLOBAL used by a contained program -> 'MAIN OPEN 00 00 / SUB WRITE 00 / NEST WRITE 00 / MAIN CLOSE RX 00 / MAIN READ SSSS 00 / MAIN READ RG GGGG 00'. That is one connector per external file-name across the run unit, and the global one is reached from the nested program. fdc3.cob uses every clause of the §1985:VIII.3.2.2 relative FD format (DATA RECORDS, VALUE OF FILE-ID, LABEL RECORDS STANDARD/OMITTED, RECORD CONTAINS 4 TO 10, RECORD IS VARYING ... DEPENDING ON, BLOCK CONTAINS 10 TO 100 CHARACTERS / 2 RECORDS): accepted (COBOL0903 obsolete warnings only); 'RB R2 LLLLLLLLLL L=10 00', 'RB R1 SSSS L=04 00'. fdr.cob FD of a relative file with REPORT IS -> COBOL2604 (not a 1985 relative FD clause). Observation: OPEN INPUT RB while RA, another connector on the same physical file, is open -> '41', and RB is not left open (it reopens 00 after CLOSE RA). FileRegistry.cs#SharedOpenAttempt documents this as the 1985 physical-file reading of '41' (§1985:II.2, owner decision of 2026-11-24). That is the OPEN rule's business, not this one: the connectors stay separate. cite.py: OK §1985:VIII.3.2.4 GR1; OK §1985:VIII.4.4.4 GR2 'only one record area associated with the file connector for the run unit'.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt: !c.SharingFacilityInEffect (1985) makes a second connector's OPEN of an open physical file '41' instead of Table 19 arbitration"
+  ],
   "corrected": ""
  }
 }

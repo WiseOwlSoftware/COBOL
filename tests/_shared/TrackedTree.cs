@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// list, needs that list because gitignored corpora (<c>tests/external/gnucobol/</c>) carry marker-shaped lines and
 /// binary bytes as TEST DATA, whereas <c>git ls-files</c> excludes them structurally.
 /// <para>
-/// ⛔ A sweep reads the tree ONLY through a declared <see cref="TreeScope"/> (kb/Work PB3531): <c>scripts/spec/drift_rules.py</c>
+/// ⛔ A sweep reads the tree ONLY through a declared <see cref="TreeScope"/>: <c>scripts/spec/drift_rules.py</c>
 /// reads the same declaration from the test's source, so <c>drift_rules.py &lt;file&gt;</c> names the sweep for every file
 /// it reads. A sweep that filtered the whole list in code was invisible to it, and one such sweep stopped PB3523's
 /// landing on Linux after the Windows gate (which then ran a selection) had left it out.
@@ -47,7 +47,7 @@ internal static class TrackedTree
 }
 
 /// <summary>
-/// ⛔ WHAT A SWEEP OF THE COMMITTED TREE READS, DECLARED AS DATA (kb/Work PB3531): the tracked paths under one of
+/// ⛔ WHAT A SWEEP OF THE COMMITTED TREE READS, DECLARED AS DATA: the tracked paths under one of
 /// <see cref="Under"/>, under none of <see cref="Except"/>, and ending in one of <see cref="Kinds"/> when it is given.
 /// <list type="bullet">
 /// <item><see cref="Under"/>: path prefixes, compared ordinally; <c>""</c> is the whole tree, and a directory ends in

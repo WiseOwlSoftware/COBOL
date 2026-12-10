@@ -2,68 +2,66 @@
  "rule-id": "1985-GR-IX.4.6.4-17",
  "rule-digest": "21876b921ed5",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-098",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-012",
   "sources": {
-   "reader": "788e53558b4381cf255d9c081677dac47f052321951ca850fbebdef13de861c5",
-   "refuter": "9dff07812fb3aee109baad25f5bafc9a55d5800dcadb6114d238b8a540a8d55b"
+   "reader": "034a7428aa255762efec3210b446aa740b0dce675ac10f9ac6c9d000a80e24eb",
+   "refuter": "d657ce9dfe8ba75c81299b5ce8485a75db628a30e22e3901944f9560522aa97c"
   },
   "imported": {
-   "reader": "850656b913bf8d521f2046d4e1229db049b5bd5ab210112364d6a9b06e257931",
-   "refuter": "a04deda07262c164b554524fd38475ef1243e0244135c237f8a9890a2ef93a6c"
+   "reader": "d87ffbe692a8aa54f94e8d59bae947cfd9e76406f28b4f4e493103f0e5e7a6db",
+   "refuter": "4b351158279c983e30ba11f859b1a58763e45aed05a8c75ab75fdeeabd3d542f"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.4.6.4-17",
   "verdict": "CONFORMS",
-  "requirement": "When REWRITE meets an invalid key condition it is unsuccessful: the file is not updated, the record area keeps its content, and the I-O status shows the cause (21, 22 or 23), with control passing per the INVALID KEY phrase.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+  "requirement": "At 85, when a REWRITE of an indexed file meets the invalid key condition (sequential prime key change 21, random/dynamic record not found 23, duplicate non-DUPLICATES alternate key 22), the REWRITE is unsuccessful, the file is not updated, the record area is unchanged and the I-O status gives the cause.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement",
-    "switches": "refusal of 2002+ REWRITE phrases at 85",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the FILE STATUS item receives IoStatus1985.Report(condition, Indexed) (the condition, or its 1985 value / 9x); at 2023 the condition itself",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "sharing/lock arms of the governed REWRITE (inert with one connector)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+    "switches": "passes ctx.Data.DialectLevel into FileRegisterIndexed, which sets the connector's Edition read by the runtime arms",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep over the REWRITE path (IndexedConnector, FileConnector, FileRegistry, KeyedIoEmitter): the invalid key returns precede IndexedStore.Replace and consult no edition; the record area is never written back by the keyed REWRITE emitter (the released-record store runs only on success).",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f16_07 covers 21/23/22 with the area and file checked; not RANDOM mode, REWRITE FROM before an invalid key, or a SAME RECORD AREA peer",
+  "edition-search": "IndexedConnector#Rewrite has no edition test (the two DialectBehaviors in IndexedConnector are READ's); the status reaches the program through ProgramStatus",
+  "behaviour-differs-by-edition": "no: 21, 22, 23 are in the 1985 indexed list and are reported unchanged",
+  "witnesses-cover": "part: g85_f16_07; the alternate-key duplicate (22), the sequential key change (21), a variable-length record and the SAME RECORD AREA peer staying unchanged were probed here",
   "probes": [
    {
     "class": "b",
-    "file": "work-1985-098/p2key.cob",
-    "printed": "R1 AREA K009U09D09ZZZZ (23); R3 AREA K001U02D09BAD1 (22); CHK K001 never shows BAD1",
-    "expected": "area unchanged, file unchanged, status the cause"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-012/src/p4sra.cob",
+    "printed": "RW3 INVALID 23 with IA-R=79229999 unchanged; RW4 INVALID 22 (alternate dup) IA-R=71235555 unchanged; then FILE 71 71225555 00, FILE 72 72236666 00 (file not updated)",
+    "expected": "23 / 22, record area unaffected, update does not take place"
    },
    {
-    "class": "d",
-    "file": "work-1985-098/p6elem.cob",
-    "printed": "E2 IK 21; AREA A00900000+ (the FROM move); file A00200002+ unchanged",
-    "expected": "the FROM move (GR5a) happened, the failed REWRITE leaves the area and file alone"
-   },
-   {
-    "class": "e",
-    "file": "work-1985-098/p3sra.cob",
-    "printed": "RW2 INVALID 21; XA2=K996OLDAA2; FIL K026OLDAA2 unchanged",
-    "expected": "no update after 21 with a SAME RECORD AREA"
+    "class": "a,b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-012/src/p5seqrw2.cob",
+    "printed": "sequential access, key changed: RW2 INVALID 21, IV-R=K95ABCDE SB-R=K95ABCDE; file still K25ABCDE (F2); the next REWRITE 43",
+    "expected": "21, record area unaffected, file unchanged"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.4.6.4 GR17",
-    "check": "OK  §1985:IX.4.6.4 GR17  (4.6.4 General Rules)  the text is in GR17"
+    "check": "OK  §1985:IX.4.6.4 GR17  the text is in GR17  (cite.py --check \"§1985:IX.4.6.4 GR17\" \"the content of the record area is unaffected\")"
+   },
+   {
+    "cite": "§1985:IX.4.6.4 GR16",
+    "check": "OK  §1985:IX.4.6.4 GR16  the text is in GR16  (cite.py --check \"§1985:IX.4.6.4 GR16\" \"the value of the prime record key of the record to be replaced is not equal\")"
    }
   ],
-  "notes": "The connector validates every invalid key condition before IndexedStore.Replace and returns the status; the emitter stores the status and runs the INVALID KEY branch, and does not write to the record area afterwards. Probes cover all three causes, random/dynamic/sequential, REWRITE FROM.",
+  "notes": "Rewrite validates (21/23/22) before any tree change and never writes the record area; the SAME RECORD AREA store is guarded by a successful status. Identical output at --std 2023 (runs/p4sra-002).",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same output",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -72,8 +70,8 @@
  "refuter": {
   "rule-id": "1985-GR-IX.4.6.4-17",
   "refutation": "UPHELD",
-  "classes": "b,d,e",
-  "evidence": "q2alt.cob A2: sequential-access 22 with a SAME RECORD AREA peer -> area (and the peer, the same storage) keep the program's content K002U03D0Q, file unchanged, INVALID KEY branch taken and no USE run. q3sra.cob (q3sra-001): RANDOM access REWRITE FROM to absent key -> RW2 INVALID 23, area holds the FROM move (GR5a, cite OK) and is not changed after, file keeps K013NEWAB1. q1col.cob C1/C2: 21 and 23 leave the file unchanged. cite.py: 'OK  §1985:IX.4.6.4 GR17  (4.6.4 General Rules)  the text is in GR17'; 'OK  §1985:IX.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5'.",
+  "classes": "b,d",
+  "evidence": "Attacked the FROM arm (GR5: MOVE identifier-1 TO record-name-1, then REWRITE) under the invalid key, in RANDOM access: r4rw.cob (runs/r4rw-001) REWRITE IA-R FROM WS-X with an absent key -> 23, record area = 41CC4444 (the MOVE took effect, the REWRITE left it as is), peers equal; REWRITE FROM with a duplicate non-DUPLICATES alternate key -> 22, then READ of key 11 shows 11AA1111 00: the file is not updated. cite.py: OK §1985:IX.4.6.4 GR17 'the updating operation does not take place, the content of the record area is unaffected'; OK §1985:IX.4.6.4 GR5 'MOVE identifier-1 TO record-name-1'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

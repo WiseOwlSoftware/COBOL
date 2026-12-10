@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="MaxInlineValueBytes"/> and its whole entry fits half a page body, otherwise it is an OVERFLOW chain
 /// (<see cref="OverflowChain"/>) — so any two entries fit one page and a split always yields two pages. A node splits when
 /// it passes a page body and is merged with, or borrows from, a sibling when it falls below a quarter of one.</para>
-/// <para><b>Two arrangements, one engine (kb/Work PB6545).</b> This type is the edit engine both share; what differs is whether
+/// <para><b>Two arrangements, one engine.</b> This type is the edit engine both share; what differs is whether
 /// a flushed node stays in memory (<see cref="Retained"/>). A <see cref="PagedTree"/> reads the nodes a walk needs and keeps
 /// none past a flush; a <see cref="ResidentTree"/> holds every node in memory — the LEDGER, read whole at every adoption
 /// anyway. The page codec is <see cref="BTreeNodeCodec"/>, the values and their overflow chains <see cref="ValueStore"/>, and
@@ -334,16 +334,17 @@ internal abstract class BTree
     private List<(BTreeNode Node, int Index)> PathTo(ReadOnlySpan<byte> key, out bool found)
     {
         var path = new List<(BTreeNode Node, int Index)>();
+        var probe = new KeySearch.KeyProbe(_order, key, prefix: false);   // one probe for every level of the descent
         var node = Load(_root);
         while (!node.IsLeaf)
         {
             if (path.Count > MaxDepth) throw new TornPage(PageCheck.ChecksumFails);
-            int child = KeySearch.Bound(node.Keys, new KeySearch.KeyProbe(_order, key, prefix: false), orEqual: true);
+            int child = KeySearch.Bound(node.Keys, probe, orEqual: true);
             path.Add((node, child));
             node = Load(node.Children[child]);
         }
-        int at = KeySearch.Bound(node.Keys, new KeySearch.KeyProbe(_order, key, prefix: false), orEqual: false);
-        found = at < node.Keys.Count && _order.Compare(node.Keys[at], key) == 0;
+        int at = KeySearch.Bound(node.Keys, probe, orEqual: false);
+        found = at < node.Keys.Count && probe.Against(node.Keys[at]) == 0;
         path.Add((node, at));
         return path;
     }

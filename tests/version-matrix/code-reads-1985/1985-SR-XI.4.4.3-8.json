@@ -2,91 +2,76 @@
  "rule-id": "1985-SR-XI.4.4.3-8",
  "rule-digest": "9ed71280003d",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-072",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-b",
   "sources": {
-   "reader": "8faa70c91ba153e9fc27714fcad9447dad30c11e0b562ea1fe2b33095d82bb38",
-   "refuter": "374d4dcf956d6db7060749dc5aef8f8b5af8b3397717b588079502f13202a76d"
+   "reader": "b72d2c552fbae01132544e094bde23e5e4dd4e0084a54e8391999876dbd0d231",
+   "refuter": "a80971354656e5bd3d6bc835e8a3431d935692a68ee85aa6443f790d992329da"
   },
   "imported": {
-   "reader": "2da6f54e386a4ea584d38def7b4b018c85c5c61f58baa819d890105aef8e9b4a",
-   "refuter": "b3ba9e7483ec34a07267f3fe6c4782165469c69eb9e08a2512596e6a85295ac1"
+   "reader": "522d88cc913f712f1fa9d74e7926195eeaf92db79d6652692d57826d13186f80",
+   "refuter": "3d619218e4285fd5ace7d39fac8f2e8e704414b4263af22ea14f8a2e70c435ed"
   }
  },
  "reader": {
-  "rule-id": "1985-SR-XI.4.4.3-8",
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when any GIVING file-name-3 of a SORT is an indexed file, the compiler must refuse the SORT unless the first KEY data-name is under an ASCENDING phrase and occupies the same character positions in its record as the prime record key of that file (same start and same length); a DESCENDING later key, or a first key in another record description of the SD at those positions, stays legal.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#ScreenIndexedGivingKey; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFile",
+  "rule-id": "1985-SR-XI.4.4.3-8",
+  "requirement": "When a SORT GIVING file-name-3 is indexed, the compiler must refuse the SORT unless the first key data-name is in an ASCENDING phrase and occupies exactly the character positions of that file's prime record key.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFileOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenIndexedGivingKey; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#ScreenSameClauses",
-    "switches": "Year < 2002: SAME RECORD AREA bar on GIVING files (SR9, a different rule) on the same bind path",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSortStatement",
-    "switches": "Format-2 table SORT gate, not reached by a Format-1 SORT with GIVING",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenIndexedGivingKey",
+    "switches": "diagnostic citation only (§1985:XI.4.4.3 SR8 vs §2023:14.9.40.3 SR9)",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "ScreenIndexedGivingKey itself consults no edition; grep Edition in SortBinder.cs gives only ScreenSameClauses",
+  "edition-search": "grep of ScreenIndexedGivingKey for Edition/DialectBehavior: only Edition.Cite in the message.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness exercises only the legal half (ASCENDING key on the prime key's bytes); none of the refusals",
+  "witnesses-cover": "part: pb994 covers a conforming keyed USING/GIVING; not the refusal arms or multiple GIVING files",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/pb994_sort_merge_keyed_using_giving-001",
-    "printed": "EXPECT: MATCH (1 IX A1yy ... 3 REL 05 D4dd)",
-    "expected": "ASCENDING key at the prime key's positions, indexed GIVING written in key order"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/SRTIDX.cob",
+    "printed": "SORT DONE / OPEN IX 00 / aaAAA002 / mmBBB003 / zzCCC001",
+    "expected": "conforming ASCENDING key on the prime key positions accepted and indexed file loaded"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k1desc.cob",
-    "printed": "error COBOL1757: ... the first specification of data-name-1 is associated with a DESCENDING phrase",
-    "expected": "refused: first key must be ASCENDING"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/SRTIDXD.cob",
+    "printed": "error COBOL1757 ... the first specification of data-name-1 is associated with a DESCENDING phrase (§1985:XI.4.4.3 SR8)",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k2offset.cob",
-    "printed": "error COBOL1757: ... the first key occupies bytes 3..4 ... prime record key 'IK' occupies bytes 1..2",
-    "expected": "refused: not the same character positions"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/SRTIDXP.cob",
+    "printed": "error COBOL1757 ... first key occupies bytes 1..2 ... prime record key 'IX-KEY' occupies bytes 3..5",
+    "expected": "refused (different positions)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k3short.cob",
-    "printed": "error COBOL1757: ... bytes 1..1 ... prime ... 1..2",
-    "expected": "refused: shorter key at same start"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k7long.cob",
-    "printed": "error COBOL1757: ... bytes 1..4 ... prime ... 1..2",
-    "expected": "refused: group key covering more positions"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k5firstphrase.cob",
-    "printed": "error COBOL1757: ... DESCENDING phrase",
-    "expected": "refused: first data-name-1 (in a DESCENDING phrase) though a later ASCENDING phrase names the prime key"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k4second.cob",
-    "printed": "IX A0ww / IX A1yy / IX B2zz / IX C3xx (exit 0)",
-    "expected": "legal: first key ASCENDING on prime positions, second key DESCENDING"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k6otherrec.cob",
-    "printed": "IX A0ww / IX A1yy / IX B2zz / IX C3xx (exit 0)",
-    "expected": "legal: key in the SD's second record description at the same positions (SR4d)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/SRTIDXL.cob",
+    "printed": "error COBOL1757 ... first key occupies bytes 3..4 ... prime 3..5",
+    "expected": "refused (same start, shorter)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/k8twogiving.cob",
-    "printed": "error COBOL1757 on 'IXF' (the second GIVING file)",
-    "expected": "refused: the indexed file is any of the GIVING files"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/SRTIDXM.cob",
+    "printed": "error COBOL1757 for GIVING SQ2 IX with the first key off the prime key",
+    "expected": "refused for the indexed file among several GIVING files"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/SRTIDXR.cob",
+    "printed": "SORT DONE / OPEN IX 00 / three records in key order",
+    "expected": "first key named in a second SD record description at the same positions accepted (SR4d)"
    }
   ],
   "citations": [
@@ -95,21 +80,13 @@
     "check": "OK  §1985:XI.4.4.3 SR8  (4.4.3 Syntax Rules)  the text is in SR8"
    }
   ],
-  "notes": "One screen compares keys[0]'s direction, record offset and length with the prime key's window for every indexed GIVING file; it consults no edition and the 1985 'same character positions' reading matches. At --std 85 the COBOL1757 message cites 'ISO §2023:14.9.40.3 SR9' rather than the 1985 rule number, a citation-only blemish.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "ScreenIndexedGivingKey checks every indexed GIVING file: DESCENDING first key, non-contiguous prime key, and offset/length mismatch are refused; the window comes from RecordLayout.KeyWindowOf, so a key in another record description at the same positions is accepted. All arms probed."
  },
  "refuter": {
   "rule-id": "1985-SR-XI.4.4.3-8",
   "refutation": "UPHELD",
   "classes": "b,d,e",
-  "evidence": "K1alt-001: first key on the ALTERNATE key's bytes 1..2, prime IK at 3..4, DYNAMIC access: refused COBOL1757. K4fdrec2-001: prime key in the FD's second 01 at bytes 3..4, SD key at 3..4: compiled, GIVING file read back in key order (A0ww C3xx A1yy B2zz by bytes 3..4). K5fdrec2bad-001: same FD, SD key at 1..2: refused COBOL1757. K3bgroup-001: group prime key over two PIC X, elementary qualified 'SK OF SR': legal, ordered. K6redef-001: key a REDEFINES of bytes 1..2 with 'ON ASCENDING SK' (KEY omitted): legal, ordered. K2bclass-001: SD key PIC 99 over prime PIC XX positions: compiles (positions only). K3group-001 (RANDOM access) refused for the separate 1985 ACCESS MODE IS RANDOM rule, not this one. ScreenIndexedGivingKey consults no edition. cite.py: OK §1985:XI.4.4.3 SR8 the text is in SR8. Only blemish (already noted by reader): message cites §2023:14.9.40.3 SR9 at --std 85.",
+  "evidence": "Read ScreenIndexedGivingKey: keys[0] direction and its (Offset,Length) against the prime key's KeyWindowOf run, every indexed GIVING file. Probe E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/SRTIXG.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/runs/SRTIXG-001, EXPECT MATCH): first key a GROUP item (9 + XX) on exactly the bytes of an elementary X(3) prime key, accepted and the file loads aa1ZZy/mm2BBz/zz3AAx (the 1985 rule is character positions only, not class). E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/SRTIXH.cob: ASCENDING KEY S-K1 S-KG where the prime-key-matching item is only the SECOND specification: refused COBOL1757 'the first key occupies bytes 3..3 ... prime record key IX-KEY occupies bytes 3..5 (§1985:XI.4.4.3 SR8)'. cite.py --check: OK §1985:XI.4.4.3 SR8 (the text is in SR8).",
   "edition-sites-missed": [],
   "corrected": ""
  }

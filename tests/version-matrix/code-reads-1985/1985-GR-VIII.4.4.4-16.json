@@ -2,71 +2,101 @@
  "rule-id": "1985-GR-VIII.4.4.4-16",
  "rule-digest": "85f0596f7215",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-133",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-009",
   "sources": {
-   "reader": "8c88ffe28e2472ad4ab2c358fa8e0582bac02f3729ba242a4c6d66454a28e31e",
-   "refuter": "ef7a10a801de3da8a44b31d0304eebb4cbbc57407e0c57d79715b2567e47bf8b"
+   "reader": "3bf1f7402ab571e46dda03110dd709168b6953da40f30348ed2b04fb7acf736f",
+   "refuter": "7e7f24d3dd525c63a3fb0b69c54f335114a80de8926f2d4d9350a768502347be"
   },
   "imported": {
-   "reader": "e13fd1e258bc53628d2b1740804a757dfd553dde36ab243b224984910ad754d8",
-   "refuter": "c50d697ea78e3781b6dd05e980a0bc52882f79b6db7a35897a48441f6aa15acf"
+   "reader": "6ce004dda7f9c95ef954a3fa8920843dc3e4874f03e00cbfdaabad69c81ca781",
+   "refuter": "50ffe6c7105606b4f53eecdfca6fdc6e89aa2ca1f424af976862990863016b94"
   }
  },
  "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
   "rule-id": "1985-GR-VIII.4.4.4-16",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 every execution of an OPEN on a relative file, successful or not, updates the file's I-O status to the VIII.1.3.4 value for its outcome: 00, 05 (absent optional), 35 (absent non-optional INPUT/I-O/EXTEND), 37, 38 (closed with lock), 39 (attribute conflict), 41 (already open), and never a status the 1985 list lacks (no 61).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+  "requirement": "Every execution of an OPEN of a relative file, in each of INPUT, OUTPUT, I-O and EXTEND and successful or not, must store into the file's I-O status the §1985:VIII.1.3.4 value for its outcome (00, 05, 30, 35, 37, 38, 39, 41).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnce; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus; src/WiseOwl.Cobol.Runtime/IO/IoStatus1985.cs#Report",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
-    "switches": "host sharing refusal answers 30 at 85 (SharingFacilityInEffect false), 61 from 2002",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the runtime condition is projected through IoStatus1985.Report onto the Relative I-O list of §1985:VIII.1.3.4 (00, 05, 35, 38, 41, 42 pass through unchanged); at 2023 the condition itself",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
-    "switches": "Table 19 61 only when FileSharingFacility is active (2002+)",
+    "switches": "FileConnector.SharingFacilityInEffect (DialectBehavior.FileSharingFacility): at 85 an OPEN of a physical file another connector of the run unit holds open answers 41 with no Table 19 arbitration; from 2002 Table 19 arbitrates and 61 is the refusal",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
-    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: at 85 the physical file is locked (38 through any file-name), from 2002 the file connector",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: at 85 CLOSE WITH LOCK locks the physical file (38 on any later OPEN of it through any file-name), from 2002 the file connector; FileRegistry.CloseWithLock writes under the same switch",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-    "switches": "passes ctx.Data.DialectLevel as the relative connector's Edition",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
+    "switches": "the implementor default sharing mode by edition (FileSharingFacility off at 85)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/Constructs.g.cs#FileSharingClause2002",
+    "switches": "VersionConformancePass construct gate: the OPEN SHARING phrase requires 2002 (COBOL0900 at 85)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#TerminateOnUncoveredFatalStatus",
+    "switches": "ExceptionState.IsCobol85: an uncovered critical status ends the run unit as an implementor action naming no EC at 85; a fatal EC-I-O from 2002",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of Runtime/IO for SharingFacilityInEffect|DialectBehavior|Edition, and of the emitter for EditionArg/DialectLevel on RegisterRelative.",
-  "behaviour-differs-by-edition": "yes: at 85 no OPEN answers 61 (a sharing conflict is 30) and CLOSE WITH LOCK locks the physical file; the per-outcome status values this rule updates are otherwise the same",
-  "witnesses-cover": "part: l1_open_status_updated drives 00/41/35/05 on SEQUENTIAL files only; no relative-file OPEN status, and not 37, 38 or 39",
+  "edition-search": "grep Edition|Dialect|IsCobol85 in FileRegistry, FileConnector, CobolFile and OpenCloseEmitter",
+  "behaviour-differs-by-edition": "yes: at 85 the value is projected onto the Relative I-O list, a second file-name's OPEN of an open physical file is 41 (Table 19's 00 or 61 from 2002), and CLOSE WITH LOCK's 38 is per physical file",
+  "witnesses-cover": "part: l1_open_status_updated covers a subset of the values; 05 for I-O and EXTEND of an absent optional file, 35 for I-O and EXTEND, 38 and the physical-file 41 are covered only by the probes; 37 and 39 were read in OpenOnceEntered but not probed",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-133/runs/gr16_status-001",
-    "printed": "RA OUTPUT 00 / RA OUTPUT AGAIN 41 / RA INPUT WHILE OPEN 41 / RA CLOSE 00 / RB I-O ABSENT NONOPT 35 / RB INPUT ABSENT NONOPT 35 / RBO INPUT ABSENT OPT 05 / RBO AT END 10 / RC I-O ABSENT OPT 05 / RCN INPUT NOW PRESENT 00 / RCN CLOSE CLOSED 42 / RW INPUT 9-BYTE OVER 4-BYTE 39 / RA I-O 00 / RA CLOSE LOCK 00 / RA INPUT AFTER LOCK 38 (USE entered on each unsuccessful one)",
-    "expected": "VIII.1.3.4: 00, 41, 35, 05, 39, 38 in turn, the USE procedure run after each unsuccessful OPEN (GR19)"
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/openst-001/openst.cob",
+    "printed": "IO-OPTIONAL-ABSENT=05 IO-AGAIN=41 IN-AFTER-CREATED=00 EXTEND-OPTIONAL-ABSENT=05 EXTEND-WRITE=00 EXTEND-NONOPT-ABSENT=35 OUTPUT=00 EXTEND-PRESENT=00 IO-NONOPT-ABSENT=35",
+    "expected": "§1985:VIII.1.3.4: 05 (absent optional file; I-O and EXTEND create it), 41 (open mode), 35 (absent non-optional INPUT / I-O / EXTEND), 00 otherwise"
+   },
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/closest-001/closest.cob",
+    "printed": "CLOSE-NEVER-OPENED=42 OPEN-OUT=00 CLOSE-OK=00 CLOSE-AGAIN=42 READ-AFTER-CLOSE=47 WRITE-AFTER-CLOSE=48 REOPEN-IN=00 S2-OPEN-WHILE-S-OPEN=41 CLOSE-IN=00 S2-OPEN-AFTER-S-CLOSE=00 S2-CLOSE=00 OPEN-IO=00 CLOSE-LOCK=00 OPEN-AFTER-LOCK=38 CLOSE-AFTER-LOCKED-OPEN=42; random R: 00 00 00 00, READ after CLOSE 47; dynamic D: 00 00 00 00; M-OPEN-MISSING=35 M-CLOSE-AFTER-FAILED-OPEN=42; G-OPEN-OPTIONAL=05 G-CLOSE=00 G-CLOSE-AGAIN=42",
+    "expected": "§1985:VIII.1.3.4: 00 for a successful CLOSE or OPEN, 42 for a CLOSE of a file not in the open mode, 47/48 for READ/WRITE of a closed file, 41 for an OPEN of a file in the open mode, 38 after CLOSE WITH LOCK, 35 for an absent non-optional INPUT, 05 for an absent optional INPUT; GR4 the absent optional file's CLOSE 00"
+   },
+   {
+    "class": "b,c,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/multi-001/multi.cob",
+    "printed": "1 OPEN OUTPUT A B C: 00 00 00; 2 CLOSE A B C: 00 00 00; 3 OPEN INPUT A A: USE A=41; 4 CLOSE A A: USE A=42; 5 CLOSE A B C with only B open: USE A=42 B=** C=**, then USE A=42 B=00 C=42, final 42 00 42; 6 CLOSE B again 42; 7 OPEN INPUT A A2 (same ASSIGN): A=00 A2=41; 8 OPEN INPUT A2 A: A=41 A2=00; 9 OPEN INPUT M B (M missing): USE M=35 B=**, final M=35 B=00; 10 OPEN INPUT A OUTPUT C I-O B: 00 00 00; 11 CLOSE B WITH LOCK A C: 00 00 00; 12 OPEN INPUT A B: A=00 B=38",
+    "expected": "GR7 / GR17: each file-name handled as a separate statement in written order; a failure on one does not stop the next; a repeated file-name sees the first's effect (41 / 42); SR2: mixed organizations and access modes in one statement accepted"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-133/runs/gr13_readonly-003",
-    "printed": "I-O READONLY 37",
-    "expected": "37 (VIII.1.3.4 4)c.2)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/ref_ext-001/ref_ext.cob",
+    "printed": "error COBOL2372: OPEN EXTEND 'R' — the file's access mode is RANDOM; EXTEND requires sequential access (§1985:VIII.4.4.3 SR1)",
+    "expected": "refused (§1985:VIII.4.4.3 SR1)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-133/runs/gr17_order-001",
-    "printed": "OUTPUT QA INPUT QB 00 00 (two file-names, one physical file)",
-    "expected": "no 61 at 85: the 1985 status list has no sharing conflict; at --std 2023 the same program prints 00 61 (gr17_order-002)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/ref_share-001/ref_share.cob",
+    "printed": "error COBOL0900: the SHARING clause / OPEN SHARING phrase requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "refused: the 1985 OPEN format has no SHARING phrase"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-133/runs/l1_open_status_updated-001",
-    "printed": "EXPECT: MATCH (l1_open_status_updated.out)",
-    "expected": "the witness's .out"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/ref_retry-001/ref_retry.cob",
+    "printed": "error COBOL2269: unexpected '3'. The OPEN statement ends before this token",
+    "expected": "refused: the 1985 OPEN format has no RETRY phrase"
    }
   ],
   "citations": [
@@ -77,23 +107,19 @@
    {
     "cite": "§1985:VIII.1.3.4",
     "check": "OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.1c"
+   },
+   {
+    "cite": "§1985:VIII.1.3.4",
+    "check": "OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.4d"
    }
   ],
-  "notes": "OpenOnceEntered ends with Status = s on every path and EmitOpen stores the FILE STATUS item after each file's OPEN, before its USE hook. The 85 arms (no 61, physical-file lock for 38) are each what the 1985 text asks.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "EmitOpen stores the FILE STATUS after each per-file open inside its scope, and the runtime sets Status on every exit of Open, OpenOnce and SharedOpenAttempt. Probed 00, 05 (INPUT, I-O and EXTEND of an absent optional file, the last two creating it), 35 (INPUT, I-O and EXTEND of an absent non-optional file), 41 and 38, each as §1985:VIII.1.3.4 lists."
  },
  "refuter": {
   "rule-id": "1985-GR-VIII.4.4.4-16",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Checked the 1985 relative status list (VIII.1.3.4: 00 02 04 05 30 35 37 38 39 41-49 9x, no 61). Probes: runs/r16_ro-001 OUTPUT/EXTEND/I-O on a read-only file each 37 with the USE procedure entered after the status was stored; runs/r17_useopen-001 a 35 then a 41 within one OPEN, each stored before its USE ran; runs/r18_implicit-001 39 on EXTEND and on random I-O. Grep of FileConnector/KeyedConnector/RelativeConnector/FixedFileAttributes for Edition|DialectLevel|SharingFacilityInEffect found only the sites the reader listed (the sharing arms at FileConnector lines 274/288/410/1301, RelativeConnector.AttachStore) plus RelativeConnector line 349, which is a WRITE arm and not OPEN. cite.py: OK  §1985:VIII.4.4.4 GR16  (4.4.4 General Rules)  the text is in GR16",
+  "evidence": "ro37-001 (relative file made by mkro-003, then attrib +R): OPEN INPUT 00, READ 00; OPEN I-O 37, OPEN EXTEND 37, OPEN OUTPUT 37, each with the USE procedure seeing 37 and the following CLOSE 42; the file's record survived (RO-AFTER-ALL=00 REC00001); CLOSE Q WITH LOCK on an unopened file 42 and the next OPEN OUTPUT Q 00 (no lock taken by the failed CLOSE); conf39-001: OPEN INPUT with FD record 40 on a file created with record 8 gave 39 (GR8 leaves the validated attributes to the implementor), READ 47, CLOSE 42; mixed-001: OPEN OUTPUT IX RS SQ I-O RR (indexed dynamic, relative sequential, sequential, relative random non-optional absent) compiled and gave 00 00 00 and RR=35; OPEN EXTEND RS SQ IX2 INPUT IX I-O RR gave 00 00 05(optional indexed created) 00 35; CLOSE RR WITH LOCK IX2 SQ WITH LOCK IX RS gave RR=42 others 00; OPEN INPUT SQ RR IX2 RS IX gave SQ=38 RR=35 others 00, USE fired per file in written order. OK  §1985:VIII.4.4.4 GR16; OK §1985:VIII.1.3.4 (GRL2.4c, 37 'that file will not support the open mode specified'); OK §1985:VIII.1.3.4 (GRL2.4e, 39); OK §1985:VIII.4.4.4 GR8 'The implementor defines which of the fixed file attributes are validated'. The two values the reader did not probe (37, 39) are produced as listed.",
   "edition-sites-missed": [],
   "corrected": ""
  }

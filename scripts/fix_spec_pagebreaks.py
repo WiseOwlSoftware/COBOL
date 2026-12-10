@@ -29,7 +29,7 @@ from __future__ import annotations
 import argparse, re, sys
 from standard_streams import ensure_utf8
 sys.path.append(str(__import__('pathlib').Path(__file__).resolve().parent / 'spec'))
-import spec_pdf  # the one edition table (kb/Work PB4815)
+import spec_pdf  # the one edition table
 
 ANCHOR = re.compile(r'^<a id="page-(\d+)"></a>$')
 PAGE_H = re.compile(r'^#+\s*Page\s+\d+$')

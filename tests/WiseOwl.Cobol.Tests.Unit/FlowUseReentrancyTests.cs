@@ -5,11 +5,12 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ISO §2023:14.9.49.4 GR2 — THE USE-PROCEDURE RE-ENTRANCY CONDITION, EVERY ARM (kb/Work PB368).
+/// ⛔ ISO §2023:14.9.49.4 GR2 — THE USE-PROCEDURE RE-ENTRANCY CONDITION, EVERY ARM.
 ///
 /// <para>GR2 reads "During the execution of a USE procedure, if a statement raises an exception condition that
 /// would cause the execution of a USE procedure that had previously been activated and had not yet returned
@@ -141,7 +142,7 @@ public sealed class FlowUseReentrancyTests : WiseOwlCobolTestBase
         Assert.Equal(["F3-HANDLER", "D1-ENTER", "FLOW-USE EC-FLOW-USE", "D1-EXIT", "AFTER"],
             stdout.Split("\r\n").Select(l => l.TrimEnd()).ToArray());
         // Two declaratives (D1, DFU) + one handler slot ⇒ the guard carries the id test, naming the boundary.
-        Assert.Contains("if (__id < 2) ExceptionState.FlowUseError(", Generated(src, 2023), StringComparison.Ordinal);
+        Assert.Matches(@"if \(__id < 2\)\s*\{\s*global::WiseOwl\.Cobol\.Runtime\.Exceptions\.ExceptionState\.FlowUseError\(", Generated(src, 2023));   // nodes (kb/Work PB6906)
     }
 
     /// <summary>§2023:14.9.49.4 GR4 b — the declarative is reached by the OUTWARD walk into a containing program's
@@ -260,7 +261,7 @@ public sealed class FlowUseReentrancyTests : WiseOwlCobolTestBase
         string srcPath = Path.Combine(TempDir, "gen.cob");
         File.WriteAllText(srcPath, source);
         var r = CompilerDriver.Compile(
-            new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), Path.Combine(TempDir, "gen.dll"), SourceFormat: TestSourceFormat.Inline));
+            new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), Path.Combine(TempDir, "gen.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r.Success, string.Join("\n", r.Errors));
         return File.ReadAllText(r.GeneratedCsPath!);
     }

@@ -3,7 +3,6 @@
       *> rules: [SR-13.4.6.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1291 - ISO 13.4.6.3 SR4: "A record description entry associated with file-name-1 shall not
       *> be specified in an input-output statement other than following the word FROM or the word INTO."

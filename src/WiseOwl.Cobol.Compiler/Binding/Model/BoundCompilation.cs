@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="Units">Program units in emission order (containers precede containees).</param>
 /// <param name="ClassUnits">CLASS-ID units (each carrying its OBJECT + FACTORY halves).</param>
 /// <param name="Interfaces">The interfaces the group defines (the pass-1 class table's, OO deep-dive D1), in definition order;
-/// each is emitted where its expansion lives. The table itself stays with the binder (kb/Work PB2403): every answer the backend
+/// each is emitted where its expansion lives. The table itself stays with the binder: every answer the backend
 /// reads of it is written into this record or the nodes it carries.</param>
 /// <param name="InterfaceData">What each interface's data binding hands a backend (its prototype LINKAGE formals;
 /// <see cref="DataBindResult"/>, kb/Work PB2361) for interface emission.</param>
@@ -40,7 +40,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="PublishesSignatures">Whether the compilation updates the external repository (<c>--repository-update on</c>,
 /// DESIGN-external-repository §9.1) and bound without an error (a refused group is never emitted): the module states <c>HasSignatures</c>, every skeleton carries its <c>[CobolSkeleton]</c>, and
 /// every published unit carries its record (<see cref="BoundUnit.Record"/>, <see cref="OoClassUnit.Record"/>,
-/// <paramref name="InterfaceRecords"/>), written at bind time (kb/Work PB4319).</param>
+/// <paramref name="InterfaceRecords"/>), written at bind time.</param>
 /// <param name="InterfaceRecords">The record of each interface this module emits (ISO §2023:8.13), under
 /// <paramref name="PublishesSignatures"/>; empty otherwise.</param>
 internal sealed record BoundCompilation(
@@ -58,4 +58,15 @@ internal sealed record BoundCompilation(
     ExpansionPlacements Expansions,
     IReadOnlyList<BoundUnit> EntryUnits,
     bool PublishesSignatures,
-    IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> InterfaceRecords);
+    IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> InterfaceRecords)
+{
+    /// <summary>⛔ THE RUN-UNIT MAIN of the compilation group: its first top-level PROGRAM definition (§2023:8.3.1), or null for a
+    /// group with none, a LIBRARY (DESIGN-external-repository §7.2), which every back end builds with no entry point and no
+    /// <c>runtimeconfig.json</c>, reached through its host entries (§2023:4.3) and, by a COBOL CALL, through
+    /// <c>EnsureRegistered()</c> from the sibling probe. A prototype precedes every other unit (§2023:10.6.2 SR1), so the first
+    /// unit may be a prototype; a PROGRAM prototype (§2023:11.10.2 Format 2, kb/Work PB894) is not a program definition and has
+    /// no body (§2023:10.6.2 SR4f), so it is never the main, the same exclusion the registration applies. One answer, read by
+    /// every back end for its entry point and its output kind, so the two cannot disagree and two back ends cannot either
+    /// (kb/Work PB6834).</summary>
+    public BoundUnit? MainUnit => Units.FirstOrDefault(static u => u is { Parent: null, IsFunction: false, IsPrototype: false });
+}

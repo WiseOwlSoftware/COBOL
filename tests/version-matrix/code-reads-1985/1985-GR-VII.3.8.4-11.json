@@ -2,38 +2,80 @@
  "rule-id": "1985-GR-VII.3.8.4-11",
  "rule-digest": "8945a54081b4",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-197",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-004",
   "sources": {
-   "reader": "359c0ab0e8cbd5c307a03768823e69fdf2f0764e839a7c394dc5c248940caff3",
-   "refuter": "14dbb44353cc61e0ef0d20861d6dba71f6a4ac39506967ccce5af27ba08d26c0"
+   "reader": "ab435cf5e92aea48ee8e79cc71da08c782770f7453f3578577cc458cd20e8e8b",
+   "refuter": "5da79435951a3e5ca21a84ec70dbaa218fc7d520f9ec38f622a1a516b0e5c79d"
   },
   "imported": {
-   "reader": "2373ac474c3e79536cbbbb333c88b61d6157bb06ca270d05e760bafbee468637",
-   "refuter": "1328f54bfdfa79f54d3ca4bdb72fa4172711070e59c94205401d9efd105682cb"
+   "reader": "c48fdb8e3a8c5ea5a0dea264e1ec58fff305afccd50c8c43b93bff578a660ec6",
+   "refuter": "757d7094a3525ccb8dd0b5116c566cc419bd47f30f78fb7567ffbe9a19d48cf6"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.8.4-11",
   "verdict": "CONFORMS",
-  "requirement": "For a file (FD of any organization, or SD via RETURN) whose RECORD IS VARYING clause names DEPENDING ON data-name-1, every SUCCESSFUL READ or RETURN must leave in data-name-1 the number of character positions of the record just read; an unsuccessful one leaves it unchanged (GR9).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingDepending; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitReturn; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#NoteRecordRead; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#LastReadLength; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#LastReturnedLength",
-  "edition-consulted": [],
-  "edition-search": "grep -n 'Edition|CobolVersion|DialectBehavior' over SequentialIoEmitter.cs, KeyedIoEmitter.cs, SortEmitter.cs: the only hit is DialectBehavior.SelectWhenOnlyForFilePhraseStatements (SequentialIoEmitter line 593), which selects a file-phrase record and is not on the length-store path; FileConnector.NoteRecordRead (the one writer of LastReadLength) has no edition test. The store is edition-neutral.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness pb339_into_current_record_2023 exercises a sequential READ INTO; relative, indexed, SD RETURN, ODO records and the unsuccessful-READ leg are not exercised by it",
+  "requirement": "With DEPENDING ON data-name-1, after each successful READ (sequential, relative or indexed, random or NEXT, with or without INTO) or RETURN of the file, the compiler must set data-name-1 to the number of character positions in the record just read.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitReadLengthStore; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingDepending; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#LastReadLength; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LastReadLength; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#LastReturnedLength",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#OdoRecordExceedsMaximum",
+    "switches": "DialectLevel < 2023 returns null: before 2023 a READ landing a record whose ODO count makes it too long stays successful (no '34'), so the DEPENDING length store runs; at 2023 the READ is unsuccessful and the store is skipped",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of DialectBehaviors.IsActive|DialectLevel|Edition. over EmitReadLengthStore, ReadEmitter.EmitRead, KeyedIoEmitter.EmitRead, SortEmitter.EmitReturn and RecordArea/CobolSort: the store itself is edition-free; ReadEmitter#OdoRecordExceedsMaximum is the one consult, deciding before 2023 that such a READ is successful (so the store runs).",
+  "behaviour-differs-by-edition": "no for the store; at 2023 an ODO-too-long READ is unsuccessful ('34') and does not store, at 85 it is successful and stores",
+  "witnesses-cover": "part: pb339_into_current_record_2023 and g85_f18_03 cover sequential READ/READ INTO and RETURN INTO; relative and indexed READ (random and NEXT) and a Linkage COMP data-name-1 are only in the probes",
   "probes": [
    {
-    "class": "a,e,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-197/rcv11.cob",
-    "printed": "S1 LEN=05 ST=00 / S2 LEN=20 ST=00 / S3 LEN=01 ST=00 / S AT END / S4 LEN=77 ST=10 / R-RAND LEN=13 / R-RAND LEN= 2 / R-NEXT LEN=13 / R INVALID / R-FAIL LEN=13 ST=23 / X-RAND LEN=003 / X-RAND LEN=010 / X-NEXT LEN=003 / W1 LEN=09 A / W2 LEN=05 B / W AT END / W3 LEN=55",
-    "expected": "sequential, relative (random and NEXT), indexed (random and NEXT) and SD RETURN each store the just-read length (5,20,1 at min..max bounds; 13,2,13; 3,10,3; 9,5); the at-end READ, invalid-key READ and at-end RETURN leave the item unchanged (77, 13, 55)"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd1.cob",
+    "printed": "--std 85 sequential (run vd1-001): W1 00 WL=03, W2 00 WL=07, W3 00 WL=10, W4 (WL 12) 44 WL=12, W5 (WL 1) 44 WL=01; the file holds records of 3, 7 and 10 chars; R1 00 WL=03 [AAA], R2 INTO 00 WL=07, R3 00 WL=10, R4 AT-END 10 WL=55 (unchanged); OPEN I-O: U1 00 WL=03, REWRITE U2 00 WL=03, U3 READ WL=07, REWRITE with WL 5 U4 44 WL=05; re-read V1 [ZZZ] WL=03; READ of a file never opened N1 47 WN=44; OPEN INPUT of a missing file N2 35 WN=44",
+    "expected": "GR8/GR10a: the WRITE/REWRITE length is data-name-1; GR9: WRITE, REWRITE and a failed READ leave it; GR11: a successful READ sets it to the record length"
    },
    {
-    "class": "a,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-197/rcv11b.cob",
-    "printed": "O1 LEN=04 N=3 / O2 LEN=10 N=9 / OPEN NF ST=35 / NF READ ST=47 LEN=42",
-    "expected": "a record with OCCURS DEPENDING ON and no FROM/TO reads back lengths 4 and 10; a READ after a failed OPEN (35 then 47) leaves data-name-1 at 42"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd2.cob",
+    "printed": "--std 85 relative (run vd2-001): RW1 00 WL=04, RW2 00 WL=09, RW3 (11) 44 WL=11; READ key 2 00 WL=09; START 00 WL=51 (unchanged); READ NEXT 00 WL=04; READ key 8 23 WL=52; START key 8 23 WL=53; REWRITE 00 WL=06; DELETE 00 WL=54; READ key 2 00 WL=06 [QQQQQQ]. Indexed: IW1 00 WL=05, IW2 00 WL=12, IW3 (2 below FROM 3) 44 WL=02; READ K02 00 WL=12; START 00 WL=61; READ NEXT 00 WL=05; READ K09 23 WL=62; START K09 23 WL=63; REWRITE 00 WL=07; DELETE 00 WL=64; READ K02 00 WL=07 [K02wwww]; READ NEXT at end 10 WL=66",
+    "expected": "GR9: DELETE, START, REWRITE, WRITE and a failed READ leave data-name-1; GR11: a successful READ (random and NEXT) sets it"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd3.cob",
+    "printed": "--std 85 SD (run vd3-001): RELEASE with 6, 3, 10, 11 leaves WL 06/03/10/11; RETURN 1 WL=03 [AAy], RETURN INTO WL=06 [BBxxxx], RETURN 3 WL=10, RETURN at end AT-END WL=93 (the out-of-range RELEASE was unsuccessful). --std 2023 (vd3-002): the same until RET4 WL=11 (the 11-char record was released with checking off)",
+    "expected": "GR9/GR11 for RELEASE and RETURN; GR10's last paragraph: the out-of-range RELEASE is unsuccessful at 85"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd4a.cob",
+    "printed": "vd4a (PIC S99), vd4b (PIC XX), vd4c (PIC 9V9), vd4d (item in the File Section): each COBOL2922 '... data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section (§1985:VII.3.8.3 SR4)'",
+    "expected": "SR4 refusals"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd5.cob",
+    "printed": "--std 85 (run vd5-002): data-name-1 PIC 9(4) COMP in the LINKAGE SECTION of a called program: R1 00 WL=0002, R2 00 WL=0008 [12345678], R3 at end 10 WL=0007 (unchanged); the caller sees 0007",
+    "expected": "GR11/GR9 for a binary Linkage item"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd4d.cob",
+    "printed": "a DEPENDING item in the File Section is refused at 85 with COBOL2922",
+    "expected": "SR4 at 1985: Working-Storage or Linkage only"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd1.cob",
+    "printed": "lengths at the bounds: 10 (= TO) accepted; 12 and 1 (outside FROM 2 TO 10) give 44 with the item unchanged; the maximum 10 reads back as WL=10",
+    "expected": "GR10's last paragraph (Amendment 2) and GR9"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/vd1.cob",
+    "printed": "RECORD IS VARYING ... DEPENDING ON is the variable-length form; probes vd1 to vd5 all use it",
+    "expected": "n/a"
    }
   ],
   "citations": [
@@ -42,12 +84,16 @@
     "check": "OK  §1985:VII.3.8.4 GR11  (3.8.4 General Rules)  the text is in GR11"
    },
    {
-    "cite": "§1985:VII.3.8.4 GR9",
-    "check": "OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9"
+    "cite": "§1985:VII.3.8.4 GR10",
+    "check": "OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10"
+   },
+   {
+    "cite": "§1985:VII.3.8.3 SR4",
+    "check": "OK  §1985:VII.3.8.3 SR4  (3.8.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "The DEPENDING item is stored from the runtime's LastReadLength (sequential/relative/indexed, via KeyedIoEmitter.EmitRead and SequentialIoEmitter.EmitRead inside the success branch) and from CobolSort.LastReturnedLength for RETURN. All six probe legs printed the record lengths and left the item unchanged on every unsuccessful READ/RETURN. The 2023 rerun of rcv11b was refused only for LABEL RECORDS (COBOL0902), unrelated to this rule.",
   "seeded": true,
+  "notes": "EmitReadLengthStore stores FileLastReadLength (RecordArea.LastReadLength, the physical record length capped at the VARYING maximum) into data-name-1 in READ's success arm for every organization; RETURN stores SortLastReturnedLength. Every successful READ/RETURN in vd1, vd2, vd3 and vd5, with data-name-1 pre-seeded with another value, set it to the length written.",
   "harm": "",
   "cause": "",
   "at-2023": "",
@@ -59,8 +105,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.8.4-11",
   "refutation": "UPHELD",
-  "classes": "a,b,d,e,f",
-  "evidence": "Read §1985:VII.3.8.4 GR4-GR12 and READ GR13 (record length conflict: READ successful, 04). Read FileConnector.NoteRecordRead (LastReadLength = delivered length, clamped to VaryMax on truncation), SequentialIoEmitter.EmitRead (length store in the success branch, before the USE hook, so a 04 READ also stores) and SortEmitter.EmitReturn. Probe refute-1985-197/gr11c.cob at --std 85 (runs/gr11c-002): one physical file written through an FD of 1..30 and read through an FD of 5..10 DEPENDING ON a qualified PACKED-DECIMAL item: 'C1 LEN=10 ST=04' (30-char record truncated, successful), 'C2 LEN= 2 ST=04' (below minimum, successful), 'C3 LEN= 7 ST=00', 'C4 LEN=10 ST=04' (READ NEXT RECORD); MERGE of two varying USING files into an OUTPUT PROCEDURE with a BINARY/DISPLAY DEPENDING item: 'M A LEN=05 / M B LEN=12 / M C LEN=03 / M D LEN=02 / M AT END 02' (at-end RETURN leaves the item unchanged per GR9). cite.py: 'OK  §1985:VII.3.8.4 GR11  (3.8.4 General Rules)  the text is in GR11'; 'OK  §1985:VII.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13'; 'OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9'. The one reading taken: on a truncated (04) record 'the record just read' is the record as delivered (max size); the code records it as kb/Work PB5480 and it is the only reading consistent with GR13's truncation. No edition site on the path; none missed.",
+  "classes": "a,d,e",
+  "evidence": "rv1.cob --std 85 (run rv1-001): PACKED-DECIMAL L1 set to 3/8/5 by the reads; COMP L3 on F3 (FROM 5 TO 10) reading a file written with lengths 2, 15, 7 through another FD: R3 FS=04 L3=002 (shorter than the minimum: actual length), R3 FS=04 L3=010 (15 truncated to the maximum per VII.4.4.4 GR13, so the record just read has 10 positions: OK  §1985:VII.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13), R3 FS=00 L3=007; F4 READs after SORT GIVING set L4 05/08/03. cite: OK  §1985:VII.3.8.4 GR11  (3.8.4 General Rules)  the text is in GR11 ('the number of character positions in the record just read'). The cap at the maximum rests on reading 'the record just read' as the GR13-truncated record.",
   "edition-sites-missed": [],
   "corrected": ""
  }

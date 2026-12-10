@@ -27,7 +27,10 @@
   `conformance:wiseowl/cases/14.9.51-WRITE/pb1880_national_pad_record_sequential_and_relative`; the LINE SEQUENTIAL
   fill is the standard's own, §2023:14.9.30.4 GR15, `…/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill`).
   **Where the rule does not apply, because nothing is left undefined:** (1) a variable-length file WITHOUT a
-  DEPENDING ON item transfers record-name-1 itself (§2023:13.18.43.4 GR13 b)/c)); (2) a LINE SEQUENTIAL file's transfer
+  DEPENDING ON item transfers record-name-1 itself (§2023:13.18.43.4 GR13 b)/c)), except at `--std 85` a format 3
+  record of an indexed or sort-merge file whose current size is below the key minimum x (`FileModel.ReleaseFloor`,
+  kb/Work PB6827): the WRITE, REWRITE and RELEASE transfer x, so the key contents the program set in the area are in
+  the record (§1985:IX.4.9.4 GR11), and the positions past record-name-1 are the area's by this determination; (2) a LINE SEQUENTIAL file's transfer
   is defined outright — a WRITE drops the spaces right of the rightmost non-space character (§2023:14.9.51.4 GR21,
   `--check 14.9.51.4 "any spaces to the right of the rightmost non-space character are not transferred to
   file-name-1"` → OK 21)) or, with DEPENDING ON, fills with spaces (GR22, `--check 14.9.51.4 "the record area is,
@@ -37,9 +40,9 @@
   record it replaces is unsuccessful, `'44'` (§2023:14.9.35.4 GR16, PB1168), so no byte is sent; (4) an out-of-line
   record-name-1 (D-FRA: a variable-length group, a dynamic-length or pointer-class record) has no window over the
   area, so it is sent at its own image and the positions past it are spaces. The predicate is
-  `FileModel.TransfersPastRecord`, asked by the one image helper `SequentialIoEmitter.SentRecordImage` for the
-  sequential and the keyed WRITE and REWRITE emitters; the runtime's `FileConnector.Stored` cuts the image to the
-  transferred length or pads it, unchanged. **The area is read WHOLE** (`SequentialIoEmitter.RecordAreaSendImage`,
+  `FileModel.TransfersPastRecord`, asked by the one image helper `ReleasedRecordEmitter.SentRecordImage` for the
+  sequential and the keyed WRITE and REWRITE emitters; the runtime's `RecordArea.Stored` cuts the image to the
+  transferred length or pads it, unchanged. **The area is read WHOLE** (`ReleasedRecordEmitter.RecordAreaSendImage`,
   kb/Work PB5217): when the widest record holds an OCCURS DEPENDING ON table, that table's DEPENDING item sizes that
   record (§2023:13.18.43.4 GR13c), never the area or another record, so a shorter record-name-1 is followed by the
   area's positions up to the transferred length, and an OCCURS DEPENDING record-name-1 below its maximum transfers
@@ -70,7 +73,7 @@
   content of the bytes that extend beyond the end of record-name-1 are undefined."` → OK 6). The sort-merge file with no
   RECORD clause is the implied Format 1 of D-FRA, whose integer-1 is the largest record description entry's size
   (§2023:13.18.43.4 GR5a), so `RELEASE A` of a 4-byte description A beside a 10-byte B releases 10 bytes — A's four
-  followed by the area's last six, which are B's — through the same helper (`SequentialIoEmitter.SentRecordImage`) and the
+  followed by the area's last six, which are B's — through the same helper (`ReleasedRecordEmitter.SentRecordImage`) and the
   same predicate (`FileModel.TransfersPastRecord`); an SD with a DEPENDING ON item releases that many bytes of the same
   image. Before PB322 F a RELEASE sent record-name-1's own size, so ONE SD held records of two sizes and a GIVING file
   received `AAAA` followed by spaces. Pinned by `conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd`.

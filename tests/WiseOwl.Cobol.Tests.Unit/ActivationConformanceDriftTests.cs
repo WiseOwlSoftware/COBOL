@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -181,23 +182,25 @@ public sealed class ActivationConformanceDriftTests
     /// than an arithmetic or boolean expression" was written twice: <c>CallBinder.Gr8Classify</c> and an inline block in
     /// <c>OoBinder.OoBindInvocationArg</c>, which alone folded a sole numeric literal. The CALL copy once recovered only the
     /// arithmetic leg of an operator-free boolean node (PB238), and CALL's keyword-less boolean arm passed the identifier
-    /// it recovered BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes BY REFERENCE. So <c>ConditionBinder.ReduceArgument</c> is
+    /// it recovered BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes BY REFERENCE. So <c>ActivationArguments.Reduce</c> is
     /// the one reduction, both activating binders ask it, and no other verb binder unwraps a boolean node to an argument
     /// operand itself.</summary>
     [Fact]
     public void TheArgumentReduction_IsWrittenOnce()
     {
         foreach (string file in new[] { "CallBinder.cs", "OoBinder.cs" })
-            Assert.True(Verb(file).Contains("ConditionBinder.ReduceArgument(", System.StringComparison.Ordinal),
-                $"{file} no longer asks ConditionBinder.ReduceArgument — its arguments would be reduced by a private copy "
+            Assert.True(Verb(file).Contains("ActivationArguments.Reduce(", System.StringComparison.Ordinal),
+                $"{file} no longer asks ActivationArguments.Reduce — its arguments would be reduced by a private copy "
                 + "of §2023:14.9.4.4 GR8 the other activating statement does not share (kb/Work PB613).");
         var offenders = Directory.EnumerateFiles(VerbsDir, "*.cs", SearchOption.AllDirectories)
-            .Where(f => Path.GetFileName(f) != "ConditionBinder.cs")
+            // The condition binder family owns the unwrapping: the boolean part writes it, the dispatch's bare-operand reader
+            // (ConditionBinder.BareOperandOf) asks it (kb/Work PB2313 split the one file that held both).
+            .Where(f => Path.GetFileName(f) is not ("BooleanExpressionBinder.cs" or "ConditionBinder.cs"))
             .Where(f => Regex.IsMatch(CodeOf(f), @"\bUnwrapBareBool\s*\(|\bGr8Classify\b"))
             .Select(Path.GetFileName)
             .ToList();
         Assert.True(offenders.Count == 0,
-            "A verb binder reduces an argument's boolean node itself instead of asking ConditionBinder.ReduceArgument "
+            "A verb binder reduces an argument's boolean node itself instead of asking ActivationArguments.Reduce "
             + "(kb/Work PB613): " + string.Join(", ", offenders));
     }
 
@@ -233,7 +236,7 @@ public sealed class ActivationConformanceDriftTests
         // No DataItem comparator survives beside the relation (CLAUDE.md rule 4: deleted, not shimmed).
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string sep = Path.DirectorySeparatorChar.ToString();
-        var comparators = Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories)
+        var comparators = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(sep + "obj" + sep) && !f.Contains(sep + "bin" + sep))
             .Where(f => Regex.IsMatch(CodeOf(f),
                 @"\b(DescriptionMismatch|AsIfElementaryGroupMismatch|CategoryArmMismatch|PrototypeBisimulation)\b"))

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE CHARACTER IMAGE OF A NUMERIC FUNCTION'S RETURNED VALUE IS THE LITERAL FORM IN THE PROGRAM'S DECIMAL
-/// SEPARATOR (kb/Work PB2507). §2023:14.9.11.4 GR1 leaves the device conversion to the implementor (CONFORMANCE.md
+/// SEPARATOR. §2023:14.9.11.4 GR1 leaves the device conversion to the implementor (CONFORMANCE.md
 /// DOC-A.1-92 fixes the form: the literal form of the value, exactly the result's scale), and §2023:12.3.7.4 GR14a
 /// makes the comma "the character written in numeric literals to represent the decimal separator" under
 /// DECIMAL-POINT IS COMMA, so the image carries the comma — which is GnuCOBOL 3.2's separator for these values too
@@ -58,8 +58,8 @@ public sealed class FunctionTextDecimalPointTests
     public void UnderDecimalPointIsComma_TheFrozenTemporaryAndTheCallAgree_OnTheComma()
     {
         // One receiver renders the call; two receivers freeze it into the §2023:15.4 temporary first. The temporary
-        // is a 9-fraction-digit working item, so its literal form carries nine digits (PB1007) — in the comma. DISPLAY of the
-        // call is the device form of ABS(N)'s temporary, a copy of N's signed item holding the magnitude (PB3514): +1,50.
+        // is a 9-fraction-digit working item, so its literal form carries nine digits — in the comma. DISPLAY of the
+        // call is the device form of ABS(N)'s temporary, a copy of N's signed item holding the magnitude: +1,50.
         Assert.Equal("[1,50        ]\n[1,500000000 ][1,500000000 ]\n+1,50\n", Run(comma: true));
     }
 

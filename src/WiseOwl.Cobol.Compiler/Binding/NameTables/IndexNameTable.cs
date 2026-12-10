@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// VISIBLE there, each tagged with the nesting distance of the source element that declares it (0 = this one; n = the n-th
 /// containing program, whose GLOBAL tables §2023:8.4.6.2.3 makes visible: "the scope of an index-name is identical to that of
 /// the data-name that names the table"). Keyed by the declaration (the pair name and table, <see cref="IndexDeclaration"/>),
-/// never by spelling alone: two tables that each declare <c>INDEXED BY IX</c> are two declarations (kb/Work PB919).</summary>
+/// never by spelling alone: two tables that each declare <c>INDEXED BY IX</c> are two declarations.</summary>
 internal sealed class IndexNameTable
 {
     private readonly Dictionary<CobolName, List<(IndexDeclaration Decl, int Depth)>> _byName = [];
@@ -30,7 +30,7 @@ internal sealed class IndexNameTable
     /// to source element B … a) If the name is declared in source element B, the item in source element B is the referenced
     /// item", else the nearest containing element that declares it, 3 b). So the survivors at the NEAREST depth are the set
     /// (two there are still ambiguous), and <paramref name="nearestDepth"/> is that depth (<see cref="int.MaxValue"/> when none
-    /// survive), which <see cref="IndexNames.IndexCandidates"/> weighs against a same-spelled DATA-name's (kb/Work PB1047).</summary>
+    /// survive), which <see cref="IndexNames.IndexCandidates"/> weighs against a same-spelled DATA-name's.</summary>
     public NameCandidates<IndexDeclaration> Candidates(CobolName name, Func<IndexDeclaration, bool> qualifies, out int nearestDepth)
     {
         nearestDepth = int.MaxValue;

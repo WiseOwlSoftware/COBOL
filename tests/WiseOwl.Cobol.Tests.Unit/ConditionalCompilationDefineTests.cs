@@ -5,6 +5,7 @@ using System.Linq;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -93,7 +94,7 @@ public sealed class ConditionalCompilationDefineTests
         finally { Environment.SetEnvironmentVariable("CN-CC-TEST-SPELLING", null); }
     }
 
-    [Theory] // DOC-A.1-49 (kb/Work PB1533, PB1626): the value's CATEGORY is SYNTACTIC, as GnuCOBOL 3.2 classifies it — NUMERIC
+    [Theory] // DOC-A.1-49: the value's CATEGORY is SYNTACTIC, as GnuCOBOL 3.2 classifies it — NUMERIC
              // exactly when the text is the spelling of a fixed-point numeric literal (§2023:8.3.3.3.2: an optional leading sign,
              // digits, at most one decimal point that is not the rightmost character), a quoted value is that ONE literal,
              // and every other text is ALPHANUMERIC exactly as given. §2023:7.3.8.2 SR1a: a relation's operands are of the same
@@ -125,7 +126,7 @@ public sealed class ConditionalCompilationDefineTests
         finally { Environment.SetEnvironmentVariable(name, null); }
     }
 
-    [Theory] // §2023:7.3.11.4 GR4 (kb/Work PB1626): "If no value is made available from the operating environment, compilation-variable-name-1
+    [Theory] // §2023:7.3.11.4 GR4: "If no value is made available from the operating environment, compilation-variable-name-1
              // is not defined." GnuCOBOL 3.2 reads an empty value, one that begins with a space, and an improperly quoted one as
              // no value — here a quoted value is held to ONE literal, so a quoted value followed by more text is no value too.
     [InlineData("")]

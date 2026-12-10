@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// characters a position, <c>NationalImage.Bytes</c>), so the runtime's two image-side rules that were stated in characters
 /// are stated in positions of the component's own unit: the layout code that carries the unit
 /// (<see cref="CobolDynStructure.PlainCode"/>), the space a fixed-length file pads a member with and trims from it
-/// (<see cref="CobolVarGroup.SpacesFor"/>, ISO §2023:13.18.43.4 GR6 fixed-length records; the national space is the pair 00 20,
+/// (<see cref="NationalImage.SpacesFor"/>, ISO §2023:13.18.43.4 GR6 fixed-length records; the national space is the pair 00 20,
 /// never the byte 0x20 twice, which is U+2020), and the space an excess-part table element is filled with (§2023:14.6.9.4).
 /// </summary>
 public sealed class NationalDynamicComponentImageTests
@@ -37,15 +37,15 @@ public sealed class NationalDynamicComponentImageTests
     [Fact]
     public void TheSpaceOfANationalMember_IsTheNationalSpace_AndTrimmingTakesWholePositions()
     {
-        Assert.Equal(Nat("   "), CobolVarGroup.SpacesFor(6, 2));
-        Assert.Equal("   ", CobolVarGroup.SpacesFor(3, 1));
-        Assert.Equal(Nat("ab"), CobolVarGroup.TrimTrailingSpaces(Nat("ab") + Nat("  "), 2));
+        Assert.Equal(Nat("   "), NationalImage.SpacesFor(6, 2));
+        Assert.Equal("   ", NationalImage.SpacesFor(3, 1));
+        Assert.Equal(Nat("ab"), NationalImage.TrimTrailingSpaces(Nat("ab") + Nat("  "), 2));
         // U+2020 is the pair 20 20: two spaces of an alphanumeric item, one CHARACTER of a national one - data, not padding
-        Assert.Equal(Nat("†"), CobolVarGroup.TrimTrailingSpaces(Nat("†") + Nat(" "), 2));
-        Assert.Equal("", CobolVarGroup.TrimTrailingSpaces(Nat("   "), 2));
+        Assert.Equal(Nat("†"), NationalImage.TrimTrailingSpaces(Nat("†") + Nat(" "), 2));
+        Assert.Equal("", NationalImage.TrimTrailingSpaces(Nat("   "), 2));
         // not whole positions: nothing of it is padding
-        Assert.Equal(Nat("a") + "\0", CobolVarGroup.TrimTrailingSpaces(Nat("a") + "\0", 2));
-        Assert.Equal("ab", CobolVarGroup.TrimTrailingSpaces("ab  ", 1));
+        Assert.Equal(Nat("a") + "\0", NationalImage.TrimTrailingSpaces(Nat("a") + "\0", 2));
+        Assert.Equal("ab", NationalImage.TrimTrailingSpaces("ab  ", 1));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class NationalDynamicComponentImageTests
     public void AStructuredNationalMemberOfAGroup_CountsItsLengthFieldInPositions_AndTakesItBack()
     {
         // ISO §2023:12.3.7.4 GR18: SHORT PREFIXED is a two-byte length field in CHARACTER POSITIONS (DOC-A.1-205: most
-        // significant byte first), so N"AB" - two positions, four bytes - is framed 00 02 | 00 41 00 42 (kb/Work PB3441).
+        // significant byte first), so N"AB" - two positions, four bytes - is framed 00 02 | 00 41 00 42.
         var shortPrefixed = new CobolDynStructure(2, delimited: false, unit: 2);
         var layout = new CobolContiguousLayout(2, [2], [2], [5L], [shortPrefixed.Code]);
         string image = "KK" + Nat("AB");

@@ -19,7 +19,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> —
     /// ISO §2023:14.9.39.2 Format 8 with the §2023:8.4.3.12 function-address-identifier as its sender. Without this the
-    /// category has no non-NULL value it can ever hold (kb/Work PB452).
+    /// category has no non-NULL value it can ever hold.
     /// <para>Both braced arms arrive as ONE <c>dataReference</c> and are told apart HERE, where the facts exist:
     /// §2023:8.4.3.12.3 SR2 makes the prototype arm a REPOSITORY function-specifier (plus §2023:8.4.6.6's containing-
     /// function spelling), and SR1 makes the identifier arm "of category alphanumeric or national". The
@@ -47,7 +47,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             }
             targets.Add(tp);
         }
-        // ⛔ SR20 IS ASKED OF EVERY RECEIVER, NEVER OF A REPRESENTATIVE ONE (kb/Work PB3224) — see the program twin.
+        // ⛔ SR20 IS ASKED OF EVERY RECEIVER, NEVER OF A REPRESENTATIVE ONE — see the program twin.
         // SR20 applies to the receivers among themselves too — identifier-13 is ONE sender, so two receivers
         // restricted to differently-signed prototypes cannot both conform to it.
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.FunctionSignatureOf) is { } clash)
@@ -63,7 +63,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // is suppressed (ExpectedFormalsOf).
         int expectedFormals = ExpectedFormalsOf(targets.Select(t => ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item)).FirstOrDefault(s => s is not null));
 
-        // The receiving operands AS WRITTEN — every echo of the statement below names them (kb/Work PB388).
+        // The receiving operands AS WRITTEN — every echo of the statement below names them.
         string written = SetFormatSelection.Written(drefs);
         // ⛔ identifier-1 AS A FUNCTION-IDENTIFIER OR AN INLINE METHOD INVOCATION (§2023:8.4.3.1.3 SR1 — "that other
         // identifier may be any of the formats for an identifier"; kb/Work PB1452's sibling sweep). Neither can be a
@@ -182,7 +182,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> — ⛔ THE MICRO FOCUS / IBM VENDOR
     /// SPELLING, NOT AN ISO FORMAT. This doc comment used to call it "ISO §2023:14.9.39 Format 9 with the §2023:8.4.3.13
-    /// program-address-identifier sender" and it is neither (kb/Work PB549): the words <c>TO ENTRY</c> occur
+    /// program-address-identifier sender" and it is neither: the words <c>TO ENTRY</c> occur
     /// nowhere in ISO/IEC 1989:2023. The ISO surface is <see cref="BindSetProgramAddress"/>
     /// (<c>SET pp … TO ADDRESS OF PROGRAM …</c>). What IS shared is the SEMANTICS, and they are the
     /// standard's: every target shall be category program-pointer (§2023:14.9.39.3 SR21), and the operand names the
@@ -191,8 +191,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     /// surfaces reach it, rather than each carrying its own copy of SR21.</summary>
     internal BoundStatement BindSetEntry(Core.SetEntryStatementContext se)
     {
-        // The LAST dataReference is the ENTRY identifier operand when no literal is present — the grammar
-        // shape is `SET dataReference+ TO ENTRY (nonNumericLiteral | dataReference)`.
+        // `drefs` IS the receiving-operand list and nothing else: the grammar is `SET setReceivingIdentifier+ TO ENTRY
+        // (nonNumericLiteral | dataReference)`, so the ENTRY operand is the context's own dataReference, never a receiver.
         var drefs = SetFormatSelection.Receivers(se.setReceivingIdentifier());
         // ⛔ The words `TO ENTRY` occur nowhere in ISO/IEC 1989 (the grammar's own note; kb/Work PB549) — a Micro Focus /
         // IBM spelling this compiler accepts for its program-pointer semantics, so the §2023:4.2.10 warning names it.
@@ -201,14 +201,13 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         ProgramNameOperand? entryLiteral = se.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
             : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Expr, entryRef)
             : null;
-        int targetCount = drefs.Length;
-        if (targetCount < 1)
+        if (drefs.Length < 1)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ENTRY with no receiving operand (ISO §2023:14.9.39.2)");
-        if (BindProgramAddressTargets(drefs, targetCount, "SET … TO ENTRY") is not { } targets)
+        if (BindProgramAddressTargets(drefs, "SET … TO ENTRY") is not { } targets)
             return BoundRejected.Reported(ctx.Edition);
-        // The receiving operands AS WRITTEN — a statement ECHO names them (kb/Work PB388); only the FORM
+        // The receiving operands AS WRITTEN — a statement ECHO names them; only the FORM
         // reference passed to BindProgramAddressTargets above keeps the general format's own `…`.
-        string written = SetFormatSelection.Written(drefs[..targetCount]);
+        string written = SetFormatSelection.Written(drefs);
         if (entryLiteral is { } lit)
         {
             // The ONE program-name reader the ISO surface uses (§2023:8.4.3.13.3 SR2): an alphanumeric or national literal
@@ -224,7 +223,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                 : new BoundSetEntry(targets, entryName, null);
         }
         // The resolver reported (or defers) the reference; "the ENTRY identifier is unresolvable" on top named
-        // no rule the program broke (kb/Work PB1030).
+        // no rule the program broke.
         if (host.Expr.ResolveSending(se.dataReference()) is var entryAnswer && entryAnswer.Place is not { } namePlace)
             return entryAnswer.Refusal(ctx.Edition);
         return RestrictedReceiverRefusesEntry(targets, written, WrittenSource.Of(se.dataReference()))
@@ -250,15 +249,15 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             + "establishes (ISO §2023:8.4.3.13.4 GR3)");
 
     /// <summary>§2023:14.9.39.3 SR21's receiving half — "Identifier-7 shall reference a data item of category
-    /// program-pointer" — over the first <paramref name="count"/> of <paramref name="drefs"/>. ONE screen for
+    /// program-pointer" — over every one of <paramref name="drefs"/>. ONE screen for
     /// the two surfaces that assign a program address (the ISO <c>ADDRESS OF PROGRAM</c> form and the vendor
     /// <c>TO ENTRY</c> form), so the rule cannot be enforced in one and forgotten in the other. Returns null
     /// having reported.</summary>
     private List<Place>? BindProgramAddressTargets(
-        Core.DataReferenceContext[] drefs, int count, string where)
+        Core.DataReferenceContext[] drefs, string where)
     {
-        var targets = new List<Place>(count);
-        for (int i = 0; i < count; i++)
+        var targets = new List<Place>(drefs.Length);
+        for (int i = 0; i < drefs.Length; i++)
         {
             if (host.Expr.ResolveReceiving(drefs[i]) is not { } tp || tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
@@ -276,7 +275,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     /// program-prototype-name-1 }</c> — ISO §2023:14.9.39.2 Format 9 with the §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER
     /// as its sender, the ONLY standard syntax that puts a program's address into a program-pointer. It had no
     /// grammar at any edition, so the conforming spelling was a bare parse error and the vendor
-    /// <c>TO ENTRY</c> extension was the only route in (kb/Work PB549).
+    /// <c>TO ENTRY</c> extension was the only route in.
     /// <para>Three braced operand arms, three syntax rules, all on
     /// <see cref="DiagnosticCatalog.ProgramAddressOperand"/>: §2023:8.4.3.13.3 SR1 "Identifier-1 shall be of
     /// category alphanumeric or national", SR2 "Literal-1 shall be an alphanumeric or national literal whose
@@ -297,18 +296,18 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var operandRef = pai.dataReference();
         // ⚠ `drefs` IS the receiving-operand list and nothing else. The program-address-identifier is its own
         // grammar RULE (§2023:8.4.3.13.2 is an identifier format, not a statement phrase), so its operand lives
-        // under `pai`, not flattened into this context's dataReference list — unlike the FUNCTION twin, whose
-        // sender phrase is written inline in setFunctionAddressStatement and therefore has to drop the last
-        // element. Getting that wrong is silent: the last receiver is simply never screened or stored.
+        // under `pai`, not flattened into this context's dataReference list — as the FUNCTION twin's sender is under its
+        // own functionAddressIdentifier rule (setFunctionAddressStatement). Dropping a "last element" here would be
+        // silent: the last receiver would simply never be screened or stored.
         if (drefs.Length < 1)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ADDRESS OF PROGRAM with no receiving operand (ISO §2023:14.9.39.2)");
-        if (BindProgramAddressTargets(drefs, drefs.Length, "SET … TO ADDRESS OF PROGRAM") is not { } targets)
+        if (BindProgramAddressTargets(drefs, "SET … TO ADDRESS OF PROGRAM") is not { } targets)
             return BoundRejected.Reported(ctx.Edition);
         // The receiving operands AS WRITTEN — every echo of the statement below names them, and the two
-        // helpers this arm delegates to take it as a parameter rather than re-eliding it (kb/Work PB388).
+        // helpers this arm delegates to take it as a parameter rather than re-eliding it.
         string written = SetFormatSelection.Written(drefs);
 
-        // ⛔ SR22 IS ASKED OF EVERY RECEIVER, NEVER OF A REPRESENTATIVE ONE (kb/Work PB3224). Its condition is the
+        // ⛔ SR22 IS ASKED OF EVERY RECEIVER, NEVER OF A REPRESENTATIVE ONE. Its condition is the
         // RECEIVER being restricted, and identifier-7 is a `{ } ...` list: each restricted receiver is compared with
         // the sender on its own, so the verdict cannot depend on which receiver was written first. (The first
         // receiver used to stand for the list; an unrestricted one made every compare vacuous, and
@@ -329,7 +328,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         {
             // GR3: this identifier is a program-pointer RESTRICTED to `word`. SR22 then requires each restricted
             // receiver's prototype to have the same signature — an unrestricted receiver meets no condition. The pair
-            // is asked of the ONE program-pointer store predicate (kb/Work PB6342).
+            // is asked of the ONE program-pointer store predicate.
             foreach (var t in targets)
             {
                 if (t.Item.Pic?.RestrictedPrototypeName is not { } receiverProto
@@ -357,7 +356,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             : new BoundSetEntry(targets, operand.NameLiteral, operand.NamePlace);
     }
 
-    /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER OPERAND (kb/Work PB239) — the SET
+    /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER OPERAND — the SET
     /// Format-9 sender and the CALL argument (§2023:14.9.4.3 SR3/SR4, an address-identifier being §2023:8.4.3.1.2
     /// identifier Format 9) both bind through it, so the three braced arms and their three syntax rules are
     /// stated once. <paramref name="site"/> is the statement text that precedes the identifier in a message
@@ -390,7 +389,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         string word = operandRef.GetText();
         string wordWritten = WrittenSource.Of(operandRef);
         // ── ARM 3: program-prototype-name-1 (§2023:8.4.3.13.3 SR3) — GR2's EXTERNALIZED program-name, never the
-        //    source word (kb/Work PB303). ──
+        //    source word. ──
         if (ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
             return new BoundProgramAddress(proto.ExternalizedName, null, word);
 
@@ -399,7 +398,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         //    declaration gives the name" to a word that IS declared, is not asked. ──
         if (ctx.Refs.Probe(operandRef) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
-            if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(word) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, word)) return null;   // reported at the specifier (kb/Work PB4936)
+            if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(word) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, word)) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
                 + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word)} (ISO §2023:8.4.3.13.3 SR3) — and no resolvable identifier (SR1)");
@@ -409,7 +408,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR3's reading.
         if (host.Expr.ResolveSending(operandRef) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
-            if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported (kb/Work PB1030)
+            if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is neither a program-prototype-name declared in "
                 + "the REPOSITORY paragraph (ISO §2023:8.4.3.13.3 SR3) nor a resolvable identifier (SR1)");
@@ -458,8 +457,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     private bool RestrictedReceiverNeedsPrototype(IReadOnlyList<Place> receivers, string statement, string why)
     {
         // The FIRST restricted receiver is named; one is enough to refuse, and which one is named is the only thing
-        // the order of the list decides (kb/Work PB3224).
-        // The receiver is asked against an UNRESTRICTED sender through the ONE program-pointer store predicate (kb/Work PB6342).
+        // the order of the list decides.
+        // The receiver is asked against an UNRESTRICTED sender through the ONE program-pointer store predicate.
         if (receivers.Select(r => r.Item.Pic?.RestrictedPrototypeName).FirstOrDefault(n => n is not null
                 && PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set, n, null, null, null)
                     is PrototypeSignatures.ProgramPointerStoreFault.ReceiverRestricted) is not { } receiverProto)
@@ -469,7 +468,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         return true;
     }
 
-    /// <summary>⛔ SR20 / SR22 AMONG THE RECEIVERS OF ONE ADDRESS SENDER, ORDER-FREE (kb/Work PB3224). The standard
+    /// <summary>⛔ SR20 / SR22 AMONG THE RECEIVERS OF ONE ADDRESS SENDER, ORDER-FREE. The standard
     /// binds every receiver to the ONE sender's signature, so two receivers restricted to prototypes of different
     /// signatures cannot both conform to it, whatever the sender. Every PAIR is compared (not each receiver against
     /// the first): <see cref="PrototypeSignatures.Differ"/> raises nothing for an unrestricted receiver (or one

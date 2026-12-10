@@ -26,7 +26,7 @@ internal sealed record ClassConfiguration(ConfigurationSlice Slice, SymbolTable 
 /// sealed records of an abstract record whose only constructor is private, so no other arm can exist;
 /// <see cref="ConfigurationStep.Produce"/> switches over them.
 /// </summary>
-internal abstract record ConfigurationSource
+internal closed record ConfigurationSource
 {
     private ConfigurationSource() { }
 
@@ -55,7 +55,7 @@ internal abstract record ConfigurationSource
 /// skeleton, the class definition's configuration for a half. What the unit's OWN CONFIGURATION SECTION and OPTIONS
 /// paragraph add is bound over the seeded slice by <c>DataBinder.BindDeclarations</c>.
 /// <para>The REPOSITORY class- and interface-specifiers (<see cref="Compiler.Oo.OoRepositoryScope"/>) are not in the slice:
-/// the class table resolves them in pass 1, before any binder exists (<c>OoClassTable.RepositoryScopeFor</c>), so that scope
+/// the class table resolves them in pass 1, before any binder exists (<c>SourceElementScopes.RepositoryScopeFor</c>), so that scope
 /// stays the pre-bind product of the source elements' parse trees.</para>
 /// </summary>
 internal static class ConfigurationStep
@@ -99,7 +99,7 @@ internal static class ConfigurationStep
     /// unit NUMVAL("123,45") valued 0 while NUMVAL("123.45") valued 123.45 — the exact inversion of §2023:15.67.3 AR5, with no
     /// diagnostic (AR-15.67.3-5). The SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11 a; §2023:8.4.6.1 lists
     /// symbolic-character among the names a configuration section declares for "any source element contained within that
-    /// source element") carry their containment distance (<see cref="SymbolTable.InheritedSymbolicDepths"/>), so a nearer
+    /// source element") carry their containment distance (<see cref="ConfigurationNames.InheritedSymbolicDepths"/>), so a nearer
     /// declaration of the spelling hides them (<c>InheritStep.DropShadowed</c>; kb/Work PB3154 review R1-1). The names a
     /// configuration section declares are the symbol table's, inherited beside this call (<see cref="SymbolTable.InheritConfigurationNames"/>).
     /// §2023:11.9.4 GR1's OPTIONS inheritance rides the same call: the container's model is the baseline the unit's own OPTIONS
@@ -121,7 +121,7 @@ internal static class ConfigurationStep
         into.DebuggingModeDeclared = from.DebuggingModeDeclared;
         // REPOSITORY (§2023:12.3.8). The containee's OWN specifier wins on a name clash — TryAdd, the sibling posture, and the one
         // §2023:12.3.8.3 SR15 shape that matters here (the containee may re-specify a name the container also declares).
-        // §2023:12.3.8.2's program-specifiers reach contained units on the same rule (kb/Work PB237): §2023:12.3.8.4 GR10 scopes
+        // §2023:12.3.8.2's program-specifiers reach contained units on the same rule: §2023:12.3.8.4 GR10 scopes
         // program-prototype-name-1 "throughout the scope of the containing environment division". They, and the user-defined-function
         // specifiers, are the symbol table's, inherited beside this call (SymbolTable.InheritConfigurationNames; DESIGN-listing.md
         // section 6.7.1, step 6b slices 6 and 7).

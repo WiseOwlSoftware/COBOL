@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO/IEC 1989:2023 §2023:8.8.2 boolean-expression FORMATION and PRECEDENCE, driven through the compile-time lane
 /// (§2023:7.3.7.2 SR1 "formed in accordance with 8.8.2"; §2023:7.3.7.3 GR1 "the order of precedence … shown in 8.8.2") —
 /// the directive fragment parse, the shared <see cref="BooleanExpressionResolver"/> and the shared
-/// <see cref="ArithmeticFormationRules"/> the runtime lane also uses (kb/Work PB1370, PB1413). The runtime twins
+/// <see cref="ArithmeticFormationRules"/> the runtime lane also uses. The runtime twins
 /// are pinned by <c>conformance-suite/cases/7.3.7-Compile-time-boolean-expressions/boolean_expression_formation</c> and the PB1413 negatives. Every
 /// expected value is derived from §2023:8.8.2 in the test's own comment.
 /// </summary>

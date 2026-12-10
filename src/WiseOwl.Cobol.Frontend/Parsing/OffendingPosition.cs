@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>⛔ THE PARSE AT THE OFFENDING TOKEN — what every hint that infers a cause from parser state reads
-/// (kb/Work PB3832). Every report but a failed adaptive prediction's stands AT its token, and there the parser's own
+///. Every report but a failed adaptive prediction's stands AT its token, and there the parser's own
 /// expected set and rule stack answer. A failed prediction reports the token where every alternative died while the
 /// parser stays at the decision's FIRST token: after an open <c>IF … ELSE IF … END-IF</c> the dangling END-IF
 /// decision looks ahead through the following statements, so <c>IF LENGTH OF X = 30</c> failed at OF with the parser
@@ -51,7 +51,7 @@ internal sealed class OffendingPosition
     /// or null; set by <see cref="Report"/>, which holds the records (<see cref="NameOfALeftStatementPrinting"/>).</summary>
     public Func<string?>? LeftStatementPrintingTheToken { get; set; }
 
-    /// <summary>Did an adaptive prediction fail AT the token, refused by a semantic predicate (kb/Work PB3391)?</summary>
+    /// <summary>Did an adaptive prediction fail AT the token, refused by a semantic predicate?</summary>
     public bool PredictionFailedAt { get; }
 
     /// <summary>The index of the token the parser stands at.</summary>
@@ -86,7 +86,7 @@ internal sealed class OffendingPosition
     /// construct's prediction names. A token the closed construct cannot take is the parser's fault where it
     /// stands; a re-simulation that reaches the separator period without dying names nothing, and the report
     /// stays. So does a prediction that failed AT the token (<see cref="IsPredictionFailedAt"/>): a semantic
-    /// predicate refused it (kb/Work PB3391), and the walk, which evaluates none, would take it where the parse
+    /// predicate refused it, and the walk, which evaluates none, would take it where the parse
     /// may not (<c>OBJECT-COMPUTER. XYZ FOO IS.</c> is the 0g refusal of FOO). <see cref="Report"/> carries a report
     /// only when no structural hint names the token where the parser stands: such a diagnosis is about the token as
     /// written, and outranks the furthest point some parse reached. The one structural hint that read token
@@ -123,13 +123,13 @@ internal sealed class OffendingPosition
     /// (<see cref="StatementBlockStart"/>) or an explicit scope terminator (<see cref="ScopeTerminatorTypes"/>: the
     /// END-PERFORM an inline PERFORM's body is waiting for once its last statement is complete)? False where the open
     /// statement still requires something (<c>DISPLAY</c> before its first operand), and where the expected set
-    /// cannot be computed (kb/Work PB4132).</summary>
+    /// cannot be computed.</summary>
     public bool AStatementMayEndBefore()
         => Expected() is { } expected
            && (expected.Contains(CobolLexer.DOT) || !expected.And(ParserGrammarFacts.StatementBlockStart).IsNil
                || ParserGrammarFacts.ScopeTerminators.Keys.Any(expected.Contains));
 
-    /// <summary>⛔ THE FOREIGN WORD RUN THE TOKEN ENDS (kb/Work PB4301): the error production's node (either form) the
+    /// <summary>⛔ THE FOREIGN WORD RUN THE TOKEN ENDS: the error production's node (either form) the
     /// parser stands inside (<c>SELECT F1 ASIGN TO</c>: the run ASIGN, which the TO the production cannot hold ends,
     /// reported by the loop's Sync) or has just completed (<c>01 B PIC 9 VALEU 5.</c>: the data form's run holds no
     /// integer, so it returned at the 5, which the entry then misses its period before); null otherwise.</summary>
@@ -154,7 +154,7 @@ internal sealed class OffendingPosition
     /// is the next entry's?</summary>
     public bool EndsARunBeforeTheNextSentence
         => ResidueRun is not null && APeriodLetsTheSentenceFollow()
-           // The comma decimal `1,5` heads a longer literal and is no level-number (kb/Work PB3390).
+           // The comma decimal `1,5` heads a longer literal and is no level-number.
            && CobolParserCoreBase.NumericLiteralWidth((ITokenStream)_recognizer.InputStream, Lookahead) <= 1;
 
     /// <summary>The run's opening item (the <c>residueOpening</c> or <c>residueInteger</c> node), the word
@@ -173,7 +173,7 @@ internal sealed class OffendingPosition
     /// re-simulation's expected set, <see cref="ClosedJustBefore"/>); null where no construct was closed there.</summary>
     public IntervalSet? ClosedConstructCouldTake() => ClosedJustBefore() is var (_, _, walk) ? walk.Expected() : null;
 
-    /// <summary>⛔ COULD A USER-DEFINED WORD STAND AT THE TOKEN (kb/Work PB4132)? The three readings the strategy
+    /// <summary>⛔ COULD A USER-DEFINED WORD STAND AT THE TOKEN? The three readings the strategy
     /// already makes of a refused token, each asked of the token read as a user-defined word (<c>IDENTIFIER</c>, the
     /// type the reservation gate retypes a word §2023:8.9 leaves free to): the parse where it stands takes one (an
     /// operand of the statement still open); the construct the parser closed just before it does
@@ -190,7 +190,7 @@ internal sealed class OffendingPosition
                || APeriodLetsTheSentenceFollow();
     }
 
-    /// <summary>⛔ WOULD THE SOURCE GO ON IF THE WORD WERE THE USER-DEFINED WORD IT STANDS FOR (kb/Work PB4218)? Does the
+    /// <summary>⛔ WOULD THE SOURCE GO ON IF THE WORD WERE THE USER-DEFINED WORD IT STANDS FOR? Does the
     /// parse, having taken an <c>IDENTIFIER</c> at the token, take the token after it? <c>PERFORM UNTIL RECEIVE = 1</c>
     /// does (the condition goes on with '='); <c>MOVE W-X TO SEND TO W-X.</c>, the receiver list of a MOVE the next
     /// statement's verb was taken for, does not, and its recovery is the resynchronization that consumes the word
@@ -291,7 +291,7 @@ internal sealed class OffendingPosition
     /// <summary>Does the parser stand AT the token?</summary>
     private bool ParserIsThere => !CarriedForward && ParserTokenIndex == Token.TokenIndex;
 
-    /// <summary>⛔ IS THE ENTRY'S OWN NAME DUE AT THE TOKEN (kb/Work PB4604)? The token is the first word after the
+    /// <summary>⛔ IS THE ENTRY'S OWN NAME DUE AT THE TOKEN? The token is the first word after the
     /// level-number of a data description entry that has written no data-name, so it is read two ways at once, as the
     /// entry-name and as the first clause (<see cref="ClosedFormats.EntryAwaitingItsName"/>). False where the report was
     /// carried forward, a name or a clause stands between, or the slot yields to what follows the entry
@@ -306,7 +306,7 @@ internal sealed class OffendingPosition
     /// and no clause.</summary>
     public bool EntrySlotYields => FollowsALevelNumber && (WritesAHeader || PeriodIsMissingBeforeTheEntrySlot);
 
-    /// <summary>⛔ IS THE WORD AFTER THE LEVEL-NUMBER WHAT THE ENTRY'S MISSING PERIOD RAN INTO (kb/Work PB4646, PB4706): do a
+    /// <summary>⛔ IS THE WORD AFTER THE LEVEL-NUMBER WHAT THE ENTRY'S MISSING PERIOD RAN INTO: do a
     /// period, the token and the word after it read on (<c>01</c> then <c>LINKAGE SECTION.</c>, <c>END PROGRAM P.</c>)?
     /// Two tokens, because the first alone cannot tell <c>01 LINKAGE SECTION.</c> from <c>01 LINKAGE PIC X.</c>, a name
     /// written, and the sentence after them holds faults of its own, reported after the period's
@@ -321,7 +321,7 @@ internal sealed class OffendingPosition
 
     private bool? _periodIsMissingBeforeTheEntrySlot;
 
-    /// <summary>⛔ DOES THE TOKEN BEGIN ITS FIXED-FORM LINE IN AREA A (kb/Work PB6011)? The reference format's own fact
+    /// <summary>⛔ DOES THE TOKEN BEGIN ITS FIXED-FORM LINE IN AREA A? The reference format's own fact
     /// (<see cref="CobolParserCoreBase.OpensAreaA"/>), not a guess: in the COBOL-85 reference format only an area-A item or
     /// a level-number begins its line there, and the entry or sentence before it, continued on a later line, goes on in
     /// area B (§1985:IV.7.3.3), so such a token begins what FOLLOWS a separator period, never more of the construct before
@@ -329,24 +329,43 @@ internal sealed class OffendingPosition
     /// stand alone.</summary>
     public bool OpensAreaA => _recognizer is CobolParserCoreBase parser && parser.OpensAreaA(Token);
 
-    /// <summary>⛔ IS THE SEPARATOR PERIOD BEFORE AN AREA-A OPENING MISSING (kb/Work PB6011)? The token begins its line in
+    /// <summary>⛔ IS THE SEPARATOR PERIOD BEFORE AN AREA-A OPENING MISSING? The token begins its line in
     /// area A (<see cref="OpensAreaA"/>) and a period lets the sentence that starts at it follow
-    /// (<see cref="APeriodLetsTheSentenceFollow"/>). The parse refuses such a token as an operand
-    /// (<c>CobolParserCoreBase.nextEntryOpensHere</c>), so <c>01 A PIC X VALUE "A"</c> then <c>01 B PIC X.</c> fails a
-    /// prediction AT the 01, whose expected set (predicate-blind) still holds the integer the predicate refused: the
-    /// expected-set reading of hint 14 cannot see the period there, and the area says it is missing. Where the token is
-    /// the one the parse itself yielded to (<see cref="OpensTheNextEntry"/>) no walk is asked: the reference format has
-    /// already said the entry or sentence before it ends there, so its period is missing whatever state the statement
-    /// before it was left in (<c>GO TO P2</c> then <c>P1.</c> fails inside GO TO's Format 2, kb/Work PB6018).</summary>
+    /// (<see cref="APeriodLetsTheSentenceFollow"/>). The token stream already holds the period before an opening of the
+    /// shapes <c>MissingPeriodStream</c> knows, so a fault AT an opening is one the stream did not name: the
+    /// expected-set reading of hint 14 cannot see the period there, and the area says it is missing. Where the token is one
+    /// the reference format puts after a separator period (<see cref="OpensTheNextEntry"/>) no walk is asked: the entry or
+    /// sentence before it ends there, so its period is missing whatever state the statement before it was left in
+    /// (<c>GO TO P2</c> then <c>P1.</c> fails inside GO TO's Format 2, kb/Work PB6018).</summary>
     public bool PeriodIsMissingBeforeAnAreaAOpening => OpensAreaA && (OpensTheNextEntry || APeriodLetsTheSentenceFollow());
 
-    /// <summary>⛔ IS THE TOKEN THE NEXT ENTRY'S LEVEL-NUMBER OR THE NEXT PROCEDURE HEADER'S NAME (kb/Work PB6011, PB6018)?
-    /// The very fact the parse's left-edge predicate yields to (<see cref="CobolParserCoreBase.OpensTheNextEntry"/>,
-    /// <c>nextEntryOpensHere</c>): an integer that begins its line in area A in the data division, or a token that begins
+    /// <summary>⛔ IS THE TOKEN THE NEXT ENTRY'S LEVEL-NUMBER OR THE NEXT PROCEDURE HEADER'S NAME?
+    /// The fact the token stream's virtual period stands for (<see cref="CobolParserCoreBase.OpensTheNextEntry"/>,
+    /// <c>MissingPeriodStream</c>), read where the parse stands: an integer that begins its line in area A in the data division, or a token that begins
     /// its line in area A in a sentence and writes a header (§1985:IV.7.3.3, §1985:IV.7.3.2). The kind-refusal (hint 0i)
     /// and the ended-statement diagnosis yield to it: what the position expected is no fault of a token the reference
     /// format puts after a separator period.</summary>
     public bool OpensTheNextEntry => _recognizer is CobolParserCoreBase parser && parser.OpensTheNextEntry(Token);
+
+    /// <summary>⛔ IS THE TOKEN WHAT FOLLOWS A WORD THAT ENDS IN A HYPHEN? §1985:IV.4.2.2.1: "the hyphen may not
+    /// appear as the first or last character in such words", and the lexer cuts <c>A-</c> into the word <c>A</c> and a MINUS that
+    /// touches it (<see cref="WordCharacterScreen"/> joins them back and refuses the word, COBOL2773). The parse then takes that
+    /// MINUS for an operator or a clause word and dies at the token after it (<c>SOURCE-COMPUTER. A-.</c> dies at the period): a
+    /// consequence of the one fault the word screen reports, never a second one. True when the token is such a MINUS or comes
+    /// right after one, the MINUS touching the word-character token before it and no word character after it.</summary>
+    public bool FollowsAHyphenEdgeWord
+    {
+        get
+        {
+            var stream = (ITokenStream)_recognizer.InputStream;
+            var minus = Token.Type == CobolLexer.MINUS ? Token : TokenSpan.PreviousDefault(stream, Token.TokenIndex);
+            if (minus is not { Type: CobolLexer.MINUS } || TokenSpan.PreviousDefault(stream, minus.TokenIndex) is not { } word
+                || word.StopIndex + 1 != minus.StartIndex || !WordCharacterScreen.IsWordCharacters(word))
+                return false;
+            var after = TokenSpan.NextDefault(stream, minus.TokenIndex);
+            return after is null || after.StartIndex != minus.StopIndex + 1 || !WordCharacterScreen.IsWordCharacters(after);
+        }
+    }
 
     /// <summary>Is the token the first word after the level-number of an entry that has written no name? The parser
     /// stands inside the entry (its context holds the level-number, <see cref="ClosedFormats.EntryAwaitingItsName"/>), or
@@ -363,12 +382,12 @@ internal sealed class OffendingPosition
 
     private bool? _followsALevelNumber;
 
-    /// <summary>⛔ DO THE TOKEN AND ITS NEIGHBOUR WRITE A SECTION OR DIVISION HEADER (kb/Work PB4706): the token is SECTION
+    /// <summary>⛔ DO THE TOKEN AND ITS NEIGHBOUR WRITE A SECTION OR DIVISION HEADER: the token is SECTION
     /// or DIVISION (<see cref="CobolParserCoreBase.ClosesAHeader"/>), or the word before one? Such a run is a STRUCTURE fault
     /// wherever it stands, a header out of order or after a missing period, never a clause or an entry-name.</summary>
     public bool WritesAHeader => HeaderOpening is not null;
 
-    /// <summary>⛔ THE WORD THAT OPENS THE HEADER THE TOKEN AND ITS NEIGHBOUR WRITE (kb/Work PB4706, PB4770): the token when
+    /// <summary>⛔ THE WORD THAT OPENS THE HEADER THE TOKEN AND ITS NEIGHBOUR WRITE: the token when
     /// the word after it is SECTION or DIVISION, the word before it when the token is that closing word; null when they
     /// write no header. A foreign run that begins BEFORE this word is a run the header merely ended (named, PB4301); a
     /// run that begins AT it is the header's own name (<c>PIC X MAIN SECTION.</c>), a structure fault.</summary>
@@ -387,7 +406,7 @@ internal sealed class OffendingPosition
     public bool RunIsTheHeadersName(ParserRuleContext run)
         => HeaderOpening is { } opening && run.Start.TokenIndex >= opening.TokenIndex;
 
-    /// <summary>⛔ THE NAME OF THE ENTRY THE REPORT STANDS IN (kb/Work PB4645): <see cref="ClosedFormats.OwnerName"/> of the
+    /// <summary>⛔ THE NAME OF THE ENTRY THE REPORT STANDS IN: <see cref="ClosedFormats.OwnerName"/> of the
     /// parser's context, and, where a prediction failed AHEAD of the parser (<c>01 W-A MOVE.</c>: the decision at the
     /// entry's optional name looked past W-A and died at MOVE, with the parser still before the name) the data-name
     /// has not been attached to that context, so the name is the word written after the level-number when that word can
@@ -427,7 +446,7 @@ internal sealed class OffendingPosition
     private Admitted? _admitted;
     private bool _admittedAsked;
 
-    /// <summary>⛔ MAY A SENTENCE BEGIN AT THE TOKEN, WHICH A SEPARATOR PERIOD PRECEDES (kb/Work PB4425)? A literal
+    /// <summary>⛔ MAY A SENTENCE BEGIN AT THE TOKEN, WHICH A SEPARATOR PERIOD PRECEDES? A literal
     /// written where the next sentence would begin (<c>DISPLAY "A". "B".</c>) fails where the parser has left every
     /// sentence, paragraph and section that might have taken it: the procedure division's lists end where their
     /// next token is not their own, and the error surfaces at the program's end, whose expected set (END PROGRAM, the
@@ -459,7 +478,7 @@ internal sealed class OffendingPosition
     /// A(1)</c>: one may end the entry after A) is not enough (kb/Work PB3832, review R2-1), and neither is a
     /// period that lets the TOKEN follow: a word several context-sensitive words may be spelled (IGNORING, RETRY,
     /// PREVIOUS …) is a legal paragraph-name, so <c>WRITE R IGNORING LOCK.</c> took the period as missing because
-    /// <c>. IGNORING</c> parses, and the LOCK after it, which no paragraph header takes, decides it (kb/Work PB906).
+    /// <c>. IGNORING</c> parses, and the LOCK after it, which no paragraph header takes, decides it.
     /// Both readings rest on the word before the token being a
     /// word, so one whose characters no edition's Annex B permits makes neither a reading
     /// (<see cref="CobolCharacterRepertoire.IsWordAtSomeEdition"/>): the lexer takes a line holding only U+00A0 for a

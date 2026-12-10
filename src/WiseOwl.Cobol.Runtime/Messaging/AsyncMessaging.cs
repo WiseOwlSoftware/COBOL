@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Runtime.Messaging;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>How a RECEIVE waits (ISO §2023:14.9.31.4 GR2; docs/rearchitecture/DESIGN-message-control.md §0 Q5).</summary>
+[GeneratedCodeCallable]
 public enum MessageWaitKind
 {
     /// <summary>No CONTINUE phrase: until a message or an exception arrives.</summary>
@@ -19,6 +20,8 @@ public enum MessageWaitKind
 }
 
 /// <summary>How long a RECEIVE waits for a message (§2023:14.9.31.4 GR2).</summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
 {
     internal static readonly MessageWait Forever = new(MessageWaitKind.Forever, 0);
@@ -37,9 +40,10 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
 /// of a reply that raised, or of a message longer than identifier-1, still carries its message, §0 Q6, Q7); <see cref="Length"/> is what data-name-2 receives, or
 /// null when it stays unchanged; <see cref="Tag"/> is the server tag a SEND Format 1 returns or the requestor tag a RECEIVE reports.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly record struct MessageOutcome(
-    bool Successful, MessageTag Tag, string? Image, RecordExtents? Extents, MessageSlot[]? Slots, long? Length,
-    string? Raised, bool RaisedFatal, string? Detail);
+    [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, RecordExtents? Extents, MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
+    [property: GeneratedCodeCallable] string? Raised, bool RaisedFatal, string? Detail);
 
 /// <summary>
 /// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY'S STATEMENTS, AS GENERATED CODE CALLS THEM (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE;
@@ -52,27 +56,32 @@ public readonly record struct MessageOutcome(
 /// (<c>IProfiledStatement</c>), as an activating statement does for a name <c>GOBACK … RAISING LAST</c> stages. A level-1 or level-2 name a server forwards
 /// sets nothing (Q6: "Only the lowest level exception-names are associated with exception status indicators", §2023:14.6.13.1.1).</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class AsyncMessaging
 {
     /// <summary>SEND Format 1 (§2023:14.9.38.4 GR4 to GR6): offers the message image to the run unit that serves <paramref name="server"/> and waits until one takes it.</summary>
+    [GeneratedCodeCallable]
     public static MessageOutcome SendToServer(string server, string image, RecordExtents? extents, MessageSlot[] slots, string checking) =>
         Outcome(RunUnit.Current.Messaging.Send(server, MessageBody.Carrying(image, extents, slots)), checking);
 
     /// <summary>SEND Format 2 (§2023:14.9.38.4 GR7, GR8): answers the requestor <paramref name="to"/> names. <paramref name="raising"/> is the written
     /// exception-name, <paramref name="raisingLast"/> the LAST phrase, which sends "the name of the last exception raised in the current run unit" or none.</summary>
+    [GeneratedCodeCallable]
     public static MessageOutcome SendResponse(MessageTag to, string image, RecordExtents? extents, MessageSlot[] slots, string? raising, bool raisingLast, string checking) =>
         Outcome(RunUnit.Current.Messaging.SendResponse(to, MessageBody.Carrying(image, extents, slots), raisingLast ? LastExceptionName() : raising), checking);
 
     /// <summary>The capacity of a message area that holds an OCCURS DYNAMIC table: it has no allocated maximum (§2023:8.5.1.9.1 - the number of occurrences is the implementor's
-    /// maximum), and a RECEIVE recreates the table to the message, so no message is too long for it (kb/Work PB4744). The size the area then took, which the run unit's end
+    /// maximum), and a RECEIVE recreates the table to the message, so no message is too long for it. The size the area then took, which the run unit's end
     /// answers an unanswered message with (§2023:14.6.11 GR7), is stated by the program after its store (<see cref="Received"/>).</summary>
     public const int UnboundedCapacity = int.MaxValue;
 
     /// <summary>After a successful RECEIVE into an area of <see cref="UnboundedCapacity"/> has stored the message: the area is <paramref name="size"/> character positions, the
     /// temporary's size an implicit SEND at the run unit's end uses for the message <paramref name="tag"/> names (ISO §2023:14.6.11 GR7, §2023:14.6.12).</summary>
+    [GeneratedCodeCallable]
     public static void Received(MessageTag tag, int size) => RunUnit.Current.Messaging.Received(tag, size);
 
     /// <summary>RECEIVE (§2023:14.9.31.4): <paramref name="capacity"/> is identifier-1's maximum length in character positions, or <see cref="UnboundedCapacity"/>.</summary>
+    [GeneratedCodeCallable]
     public static MessageOutcome Receive(MessageTag from, int capacity, MessageWait wait, string checking) =>
         Outcome(RunUnit.Current.Messaging.Receive(from, capacity, wait), checking, lessThanZero: wait.Kind == MessageWaitKind.Seconds && wait.Seconds < 0);
 
@@ -80,6 +89,7 @@ public static class AsyncMessaging
     /// DESIGN-message-control.md section 4.4; kb/Work PB4957): one for every message tag that is not NULL in <paramref name="area"/> - an elementary message tag, or a
     /// group's leaf vector (<c>AsLeaves</c>: a nested group is a nested vector, a table an array of its occurrences) - each beside the token its positions hold in the
     /// image, the one <see cref="MessageTagImage.Of"/> renders. A NULL tag's positions are eight X"00", which decode to NULL with no slot. Every other leaf is image.</summary>
+    [GeneratedCodeCallable]
     public static MessageSlot[] SlotsOf(object? area)
     {
         var slots = new List<MessageSlot>();
@@ -110,6 +120,7 @@ public static class AsyncMessaging
     /// <summary>A received message area's leaf vector with every message tag <see cref="Resolve"/>d against the message's <paramref name="slots"/>: the vector of the
     /// area just stored from the image, whose tags hold what their positions decode to (a record struct's <c>FromImage</c>; a storage cell's positions,
     /// <c>PlaceRenderer.ImagedGroupLeaves</c>).</summary>
+    [GeneratedCodeCallable]
     public static object?[] Resolved(object?[] leaves, MessageSlot[]? slots)
     {
         return (object?[])Replace(leaves)!;
@@ -128,6 +139,7 @@ public static class AsyncMessaging
 
     /// <summary>The content of an ELEMENTARY message tag a message was received into: its 8 positions of the message <paramref name="image"/> (a shorter message
     /// leaves the rest spaces, §2023:14.9.31.4 GR1b, as a group move does), decoded and <see cref="Resolve"/>d as a group's tag is.</summary>
+    [GeneratedCodeCallable]
     public static MessageTag TagOf(string image, MessageSlot[]? slots) =>
         Resolve(MessageTagImage.TagOf(image.Length >= PointerImage.Width ? image[..PointerImage.Width] : image.PadRight(PointerImage.Width)), slots);
 

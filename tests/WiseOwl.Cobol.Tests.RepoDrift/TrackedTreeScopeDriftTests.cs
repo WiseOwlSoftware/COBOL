@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
+using System.Runtime.Loader;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -9,11 +10,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ EVERY SWEEP OF THE COMMITTED TREE IS IN THE DRIFT-RULE INDEX, FOR EVERY FILE IT READS (kb/Work PB3531): every
+/// ⛔ EVERY SWEEP OF THE COMMITTED TREE IS IN THE DRIFT-RULE INDEX, FOR EVERY FILE IT READS: every
 /// <c>TrackedTree.Files</c> call in a test names a <c>TreeScope</c> field its drift-test class declares, and
 /// <c>scripts/spec/drift_rules.py</c> reads every such declaration exactly as the compiler builds it and applies it
 /// exactly as <c>TreeScope.Holds</c> does — so <c>drift_rules.py &lt;file&gt;</c> lists the sweep for each file it scans,
-/// and every gate runs it, the whole population being the gate's selection (kb/Work PB4328).
+/// and every gate runs it, the whole population being the gate's selection.
 /// </summary>
 /// <remarks>
 /// Why: a sweep that read <c>git ls-files</c> and filtered it in code named no path, so the index could not see it.
@@ -24,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class TrackedTreeScopeDriftTests
 {
-    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c> (kb/Work PB3814), never a walk
+    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c>, never a walk
     /// of the directory from the file system, which enters every running test host's <c>bin/</c> and <c>obj/</c>.</summary>
     private static readonly TreeScope TestSources = new(Under: ["tests/"], Kinds: [".cs"]);
 
@@ -64,9 +65,17 @@ public sealed class TrackedTreeScopeDriftTests
             .Select(s => s[1]).ToHashSet(StringComparer.Ordinal);
         foreach (string project in declaring.Order(StringComparer.Ordinal))
         {
-            Assembly assembly = project == self.GetName().Name ? self
-                : ScratchDirectory.LoadAssembly(TestRepo.Tests(project, "bin", TestRepo.Configuration, TestRepo.TargetFramework, project + ".dll"));
-            foreach (Type t in assembly.GetTypes())
+            string output = TestRepo.Tests(project, "bin", TestRepo.Configuration, TestRepo.TargetFramework);
+            Assembly assembly = project == self.GetName().Name ? self : ScratchDirectory.LoadAssembly(Path.Combine(output, project + ".dll"));
+            // A type of the loaded project may name an assembly only that project references (the Unit project's IlVerifier
+            // implements ILVerification's IResolver, kb/Work PB6846): it resolves from the project's own build output.
+            Func<AssemblyLoadContext, AssemblyName, Assembly?> fromOutput = (_, name) =>
+                Path.Combine(output, name.Name + ".dll") is var dll && File.Exists(dll) ? ScratchDirectory.LoadAssembly(dll) : null;
+            AssemblyLoadContext.Default.Resolving += fromOutput;
+            Type[] types;
+            try { types = assembly.GetTypes(); }
+            finally { AssemblyLoadContext.Default.Resolving -= fromOutput; }
+            foreach (Type t in types)
             {
                 Type top = t;
                 while (top.DeclaringType is { } outer) top = outer;

@@ -10,8 +10,8 @@ is an edit to the SAME region. The partition's key is therefore the UNIT a chang
 of the file (a name survives the lines moving under it), never a line number:
 
   * C# (`.cs`): a member (method, constructor, property, indexer, operator, event, field, delegate, a nested type's
-    member) named `Type.Member` (nested types `Outer.Inner.Member`, overloads one unit), an enum or a body-less
-    record as one unit, the lines of a type that lie in no member (its header, its closing brace, the trivia after its
+    member) named `Type.Member` (nested types `Outer.Inner.Member`, overloads one unit), each entry of an enum
+    `Enum.Entry` (with its doc comment, kb/Work PB6740), a body-less record as one unit, the lines of a type that lie in no member (its header, its closing brace, the trivia after its
     last member) as the unit `Type.<own>` (so a change there meets a claim on the whole type, never one on a
     member of it), and the file's own lines outside every type as `<header>` (before the first type)
     and `<footer>` (after the last). A member's leading trivia (its doc comment, its attributes, the blank lines before
@@ -351,11 +351,12 @@ def _cs_body(toks: list[tuple[str, int]], i: int, prefix: str, out: list[tuple[s
                     name = _type_name(head, kw)
                     if kw == "enum":
                         k = _skip_group(toks, j)
+                        _enum_entries(toks, j + 1, k, prefix + name + ".", out)
                     else:
                         k = _cs_body(toks, j + 1, prefix + name + ".", out)
                         if k >= n:
                             raise _Unbalanced(f"an unclosed type {name}")
-                    out.append((prefix + name, toks[start][1], toks[k][1], kw != "enum"))
+                    out.append((prefix + name, toks[start][1], toks[k][1], True))
                     i = k + 1 + (k + 1 < n and toks[k + 1][0] == ";")
                     break
                 k = _skip_group(toks, j)
@@ -375,6 +376,27 @@ def _cs_body(toks: list[tuple[str, int]], i: int, prefix: str, out: list[tuple[s
             head.append(t)
             j += 1
     return n
+
+
+def _enum_entries(toks: list[tuple[str, int]], i: int, end: int, prefix: str,
+                  out: list[tuple[str, int, int, bool]]) -> None:
+    """Append (name, first line, last line, False) for each entry of the enum body toks[i:end] (`end` is its `}`): an
+    entry runs from its first token (an attribute included) through its separating `,`, and is named by its first
+    identifier outside a bracketed group. Each entry is a unit of its own: two branches that edit
+    different entries of one enum (a doc comment here, an entry appended there) merge without conflict, so they must
+    not meet; only an edit to the same entry does."""
+    while i < end:
+        start, j, name = i, i, None
+        while j < end and toks[j][0] != ",":
+            if toks[j][0] in "([":
+                j = _skip_group(toks, j) + 1
+                continue
+            if name is None and _ID.fullmatch(toks[j][0]):
+                name = toks[j][0]
+            j += 1
+        if name is not None:
+            out.append((prefix + name, toks[start][1], toks[min(j, end - 1)][1], False))
+        i = j + 1
 
 
 def _type_name(head: list[str], kw: str) -> str:
@@ -507,7 +529,7 @@ _PS_FUNCTION = re.compile(r"(?i)(?:function|filter)[ \t]+(?:(?:global|script|loc
 
 
 def powershell_units(text: str) -> list[Unit] | None:
-    """A top-level `function`/`filter` (kb/Work PB3797) is a unit named by its name, from its declaration to the closing
+    """A top-level `function`/`filter` is a unit named by its name, from its declaration to the closing
     brace that returns the brace depth to zero, with the comment lines straight above it (its help block: `<# … #>` or
     `#`) as its leading trivia. The reading tracks what a brace may hide in: `#` and `<# … #>` comments, `'…'` and `"…"`
     strings (a doubled quote or a backtick escapes, a string may span lines) and `@'…'@` / `@"…"@` here-strings (closed by
@@ -755,7 +777,8 @@ def self_test() -> int:
     expect("C#: every member, nested type member, enum, operator, indexer, ctor and record is a unit",
            sorted(first_line), sorted(["<header>", "<footer>", "DataBinder.<own>", "DataBinder._count", "DataBinder.Text",
                                        "DataBinder.Bind", "DataBinder.Count", "DataBinder.operator==",
-                                       "DataBinder.this[]", "DataBinder.Kind", "DataBinder.Inner.<own>",
+                                       "DataBinder.this[]", "DataBinder.Kind.<own>", "DataBinder.Kind.A",
+                                       "DataBinder.Inner.<own>",
                                        "DataBinder.Inner.Deep", "DataBinder.DataBinder", "Point"]))
     lines = CS_SAMPLE.split("\n")
     expect("C#: a member's doc comment and attribute are its own (leading trivia)",
@@ -782,6 +805,23 @@ def self_test() -> int:
            "tuple type argument each name their member",
            [u.name for u in units("x.cs", shapes) or []],
            ["A.<own>", "A.Width", "A.Render", "A.Gates", "A.Twice", "A.Pair", "A.<own>", "<footer>"])
+    # kb/Work PB6740: an enum's entries are units, so a doc-comment edit to one entry and an entry appended at the end
+    # (DialectBehavior: branch c0a-5's comments, branch 47d-1's new entry, which git merges cleanly) never meet
+    en = chr(10).join((
+        "public enum E", "{",
+        "    /// <summary>First.</summary>",
+        "    First = 1,",
+        "    [Obsolete(\"x, y\")]",
+        "    Second = 2,",
+        "    Third = 3,",
+        "}", ""))
+    eu = units("x.cs", en) or []
+    expect("C#: each enum entry is a unit, its doc comment and attribute its own",
+           [names_at(eu, [n]) for n in (1, 3, 4, 5, 6, 7, 8)],
+           [{"E.<own>"}, {"E.First"}, {"E.First"}, {"E.Second"}, {"E.Second"}, {"E.Third"}, {"E.<own>"}])
+    expect("C#: two edits to different entries of one enum do not meet; the same entry, or the whole enum, does",
+           (meet(["E.First"], ["E.Third"]), meet(["E.First"], ["E.First"]), meet(["E"], ["E.Third"])),
+           (None, "E.First", "E"))
     expect("C#: an unbalanced file has no units (the whole file)", units("x.cs", "class A { void M() { }"), None)
     expect("C#: an unterminated string has no units", units("x.cs", 'class A { string s = "abc\n; }'), None)
 

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 ///   XXXXX002     — Sequential file ASSIGN target (SOURCE-COBOL-PROGRAMS)
 ///   XXXXX051     — SPECIAL-NAMES implementor switch name 1
 ///   XXXXX052     — SPECIAL-NAMES implementor switch name 2
-///   XXXXX053     — Implementor's own I-O-CONTROL entry (the obsolete RERUN clause) — DELETED (kb/Work PB829)
+///   XXXXX053     — Implementor's own I-O-CONTROL entry (the obsolete RERUN clause) — DELETED
 ///   XXXXX055     — System printer file name (ASSIGN TO target for PRINT-FILE)
 ///   XXXXX056     — SPECIAL-NAMES display output device implementor-name
 ///   XXXXX057     — SPECIAL-NAMES accept input device implementor-name
@@ -22,19 +22,59 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 ///   XXXXX070     — RECORD DELIMITER clause implementor-name (→ BINARY-SEQUENTIAL)
 ///   XXXXX058     — Control card file ASSIGN target
 ///   XXXXX068     — OBJECT-COMPUTER MEMORY SIZE value (obsolete clause)
-///   XXXXX069     — Implementor's own ADDITIONAL FILE DESCRIPTION clause — DELETED (kb/Work PB829)
+///   XXXXX069     — Implementor's own ADDITIONAL FILE DESCRIPTION clause — DELETED
 ///   XXXXX081     — Non-COBOL characters string value
 ///   XXXXX030-043 — The MCS's symbolic names and passwords of the CM module (kb/Work PB4677; tests/nist/data/mcs.json defines them)
 ///   XXXXX082     — SOURCE-COMPUTER name
 ///   XXXXX083     — OBJECT-COMPUTER name
 ///   XXXXX075-079 — The VALUE OF clause's object (literal-1; kb/Work PB5070)
 ///   XXXXX084     — Implementor-specific label clause value (LABEL RECORDS)
-///   XXXXX086-088 — Implementor's own DATA DESCRIPTION of a file/label identifier item (kb/Work PB487)
+///   XXXXX086-088 — Implementor's own DATA DESCRIPTION of a file/label identifier item
 ///   XXXXX090     — CLASS definition: single character value ("A")
 ///   XXXXX091     — CLASS definition: character range end value ("D")
 /// </summary>
-public static class NistPreprocessor
+public static partial class NistPreprocessor
 {
+    // Every pattern is source-generated: nothing is parsed or compiled when the process starts or a program is preprocessed.
+    [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX065(?![A-Za-z0-9])")]
+    private static partial Regex Xxxxx065();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX063(?![A-Za-z0-9])")]
+    private static partial Regex Xxxxx063();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX064(?![A-Za-z0-9])")]
+    private static partial Regex Xxxxx064();
+
+    [GeneratedRegex(@"(?m)^ *SELECT\b(?:\*>[^\n]*\n|[^.])*\.")]
+    private static partial Regex SelectEntry();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX07[5-9](?![A-Za-z0-9])")]
+    private static partial Regex Xxxxx075To079();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX08[678](?![A-Za-z0-9])")]
+    private static partial Regex Xxxxx086To088();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX069(?![A-Za-z0-9])")]
+    private static partial Regex Xxxxx069();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX053(?![A-Za-z0-9])\s*\.")]
+    private static partial Regex Xxxxx053Period();
+
+    [GeneratedRegex(@"XXXXD(\d+)")]
+    private static partial Regex ConsumeCard();
+
+    [GeneratedRegex(@"XXXXP(\d+)")]
+    private static partial Regex ProduceCard();
+
+    [GeneratedRegex(@"(?<=ASSIGN\s+(?:TO\s+)?)XXXXX(\d+)")]
+    private static partial Regex PermanentAssign();
+
+    [GeneratedRegex(@"\bSELECT\s+OPTIONAL\b")]
+    private static partial Regex OptionalSelect();
+
+    [GeneratedRegex(@"\b(RELATIVE|INDEXED)\b")]
+    private static partial Regex RelativeOrIndexed();
+
     /// <summary>
     /// Per-test allow-list of (NIST test name, X-card number) pairs whose SELECT OPTIONAL
     /// RELATIVE/INDEXED file's permanent <c>XXXXX###</c> ASSIGN target must STILL be mapped to the
@@ -85,7 +125,7 @@ public static class NistPreprocessor
         // both sides) — IX106A embeds the 5-char string "XXXXX065" inside a longer test-data literal
         // ("…XXXXXXXXXX065ALTKEY1…", i.e. preceded by 'X' and followed by 'A'); a plain .Replace would
         // corrupt that baselined literal, so the lookbehind/lookahead excludes it.
-        source = Rewrite(source, new Regex(@"(?<![A-Za-z0-9])XXXXX065(?![A-Za-z0-9])"), _ => "204");
+        source = Rewrite(source, Xxxxx065(), _ => "204");
 
         // XXXXX063: the implementor's native collating sequence as a 51-character nonnumeric literal — the
         // 51 distinct key characters the ST sort/merge tests use, listed in ascending native-collating order.
@@ -97,7 +137,7 @@ public static class NistPreprocessor
         // against (ST137A's SRT-TEST-003..005 fail). Token-boundary anchored so it never matches the embedded
         // "…XXXXXXXX063A…" inside IX106A's baselined test-data literal. A MatchEvaluator emits the literal
         // (its '$' characters are passed through verbatim, not interpreted as a replacement template).
-        source = Rewrite(source, new Regex(@"(?<![A-Za-z0-9])XXXXX063(?![A-Za-z0-9])"),
+        source = Rewrite(source, Xxxxx063(),
             _ => "\" $$()*+,-./0123456789;<=>ABCDEFGHIJKLMNOPQRSTUVWXYZ\"");
 
         // XXXXX064: the implementor's native collating sequence in DESCENDING order as a 51-character
@@ -107,7 +147,7 @@ public static class NistPreprocessor
         // the legacy's blank placeholder — ST144A re-baselined with this change, the ST137A/ST147A precedent,
         // DEVLOG ~293). Token-boundary anchored + MatchEvaluator exactly as for 063 (IX106A embeds "…064…"
         // inside a baselined test-data literal; '$' must not act as a replacement template).
-        source = Rewrite(source, new Regex(@"(?<![A-Za-z0-9])XXXXX064(?![A-Za-z0-9])"),
+        source = Rewrite(source, Xxxxx064(),
             _ => "\"ZYXWVUTSRQPONMLKJIHGFEDCBA>=<;9876543210/.-,+*)($$ \"");
 
         // Data-file ASSIGN targets shared across run units by X-card number, mapped (per SELECT…period
@@ -143,7 +183,7 @@ public static class NistPreprocessor
         //       run past the whole comment block into real code (no real period until then), and because the
         //       comment says INDEXED it would wrongly map the following SEQUENTIAL XXXXX001/014 — destroying
         //       the per-program isolation those absent-file status tests depend on.
-        source = RewriteRegions(source, new Regex(@"(?m)^ *SELECT\b(?:\*>[^\n]*\n|[^.])*\."),
+        source = RewriteRegions(source, SelectEntry(),
             region => MapSelectDataFiles(region, testName));
 
         // ── The CM module's message control system (ISO/IEC 1989:2002 E.5.1: the names are "defined by the user to the message control
@@ -208,8 +248,8 @@ public static class NistPreprocessor
         // XXXXX075-079: the VALUE OF clause's object, "REPLACE WITH VALUE CLAUSE OBJECT" (newcob.val: DB104A, IX302M, ST101A …),
         // after XXXXX074, the implementor-name, which stays a word. The object is data-name-1 or literal-1 (§1985:VII.3.9.2),
         // and a data-name would have to be a Working-Storage item the program does not describe (§1985:VII.3.9.3 SR2), so the
-        // card is a literal (kb/Work PB5070). Labels are not processed, so its value is never compared.
-        source = Rewrite(source, new Regex(@"(?<![A-Za-z0-9])XXXXX07[5-9](?![A-Za-z0-9])"), m => "\"" + m.Value + "\"");
+        // card is a literal. Labels are not processed, so its value is never compared.
+        source = Rewrite(source, Xxxxx075To079(), m => "\"" + m.Value + "\"");
 
         // XXXXX086/087/088: the implementor's own DATA DESCRIPTION of a file/label identifier item. The card is
         // written `01 IX-FD1-ID1` / `XXXXX086.` — the whole clause list is the X-card, and the implementor
@@ -223,7 +263,7 @@ public static class NistPreprocessor
         // items bound with no description at all and no diagnostic, which is the silent misbind that closing the
         // clause list exists to end. Token-boundary anchored, the XXXXX063/064/065 discipline (IX106A embeds
         // these digit runs inside a baselined test-data literal).
-        source = Rewrite(source, new Regex(@"(?<![A-Za-z0-9])XXXXX08[678](?![A-Za-z0-9])"), _ => "PICTURE X(10)");
+        source = Rewrite(source, Xxxxx086To088(), _ => "PICTURE X(10)");
 
         // XXXXX069 / XXXXX053: the two X-cards that name a construct WiseOwl COBOL DOES NOT PROVIDE, so the card is
         // DELETED — which is the CCVS-documented action for an optional card the implementor does not supply,
@@ -231,7 +271,7 @@ public static class NistPreprocessor
         //   • XXXXX069 — the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
         //     (*OPT G ONLY)" (DB104A, DB202A-204A), and the card sits inside an FD clause list (ST139A:147,
         //     ST147A:170, between BLOCK CONTAINS and RECORD CONTAINS). It is an IMPLEMENTOR'S OWN FILE
-        //     DESCRIPTION CLAUSE, and ISO §2023:13.4.5.2 is a CLOSED list (kb/Work PB829) with no slot for one.
+        //     DESCRIPTION CLAUSE, and ISO §2023:13.4.5.2 is a CLOSED list with no slot for one.
         //   • XXXXX053 — the whole I-O-CONTROL entry of IX302M:30 / RL302M:30 / SQ302M:29, written `XXXXX053.`
         //     with "Message expected for above statement: OBSOLETE" beneath it: the implementor's own RERUN
         //     clause, the obsolete §2023:12.4.6.2 entry removed at COBOL-2002. WiseOwl COBOL supplies none, and an empty
@@ -241,8 +281,8 @@ public static class NistPreprocessor
         // so an FD and an I-O-CONTROL paragraph bound a description the program never wrote and no diagnostic
         // said so — the same silent misbind PB487 found under XXXXX086-088. Token-boundary anchored, the
         // XXXXX063/064/065 discipline (IX106A embeds these digit runs inside a baselined test-data literal).
-        source = Rewrite(source, new Regex(@"(?<![A-Za-z0-9])XXXXX069(?![A-Za-z0-9])"), _ => "");
-        source = Rewrite(source, new Regex(@"(?<![A-Za-z0-9])XXXXX053(?![A-Za-z0-9])\s*\."), _ => "");
+        source = Rewrite(source, Xxxxx069(), _ => "");
+        source = Rewrite(source, Xxxxx053Period(), _ => "");
 
         // ── Literal values ──
 
@@ -263,15 +303,15 @@ public static class NistPreprocessor
     /// the call describe. Every substitution is mapped, so a diagnostic inside the entry names the user's column.</summary>
     private static MappedText MapSelectDataFiles(MappedText entry, string testName)
     {
-        var sel = Rewrite(entry, new Regex(@"XXXXD(\d+)"), m => "\"TF" + m.Groups[1].Value + "\"");
-        bool optional = Regex.IsMatch(sel.Text, @"\bSELECT\s+OPTIONAL\b");
+        var sel = Rewrite(entry, ConsumeCard(), m => "\"TF" + m.Groups[1].Value + "\"");
+        bool optional = OptionalSelect().IsMatch(sel.Text);
         if (!optional)
         {
-            sel = Rewrite(sel, new Regex(@"XXXXP(\d+)"), m => "\"TF" + m.Groups[1].Value + "\"");
-            if (Regex.IsMatch(sel.Text, @"\b(RELATIVE|INDEXED)\b"))
-                sel = Rewrite(sel, new Regex(@"(?<=ASSIGN\s+(?:TO\s+)?)XXXXX(\d+)"), m => "\"TF" + m.Groups[1].Value + "\"");
+            sel = Rewrite(sel, ProduceCard(), m => "\"TF" + m.Groups[1].Value + "\"");
+            if (RelativeOrIndexed().IsMatch(sel.Text))
+                sel = Rewrite(sel, PermanentAssign(), m => "\"TF" + m.Groups[1].Value + "\"");
         }
-        else if (Regex.IsMatch(sel.Text, @"\b(RELATIVE|INDEXED)\b"))
+        else if (RelativeOrIndexed().IsMatch(sel.Text))
         {
             // A SELECT OPTIONAL RELATIVE/INDEXED file normally keeps its implementor-name (so the
             // Binder qualifies it per program-id) — that isolation is REQUIRED by the self-producing
@@ -286,7 +326,7 @@ public static class NistPreprocessor
             // FAILs (ISO §2023:13.18.43 OPTIONAL phrase governs only presence semantics, not the physical
             // assignment target). The allow-list maps the OPTIONAL XXXXX### → "TF###" for exactly the
             // (test, X-card) pairs that are cross-program consumers, never touching the isolation family.
-            sel = Rewrite(sel, new Regex(@"(?<=ASSIGN\s+(?:TO\s+)?)XXXXX(\d+)"),
+            sel = Rewrite(sel, PermanentAssign(),
                 m => OptionalSharedAssign.Contains((testName, m.Groups[1].Value)) ? "\"TF" + m.Groups[1].Value + "\"" : m.Value);
         }
         return sel;
@@ -294,7 +334,7 @@ public static class NistPreprocessor
 
     /// <summary>Replace every match of <paramref name="pattern"/> in <paramref name="text"/> by the string
     /// <paramref name="replacement"/> yields (never a template — a <c>$</c> is a character), keeping the origin of every
-    /// character that stays and giving a replacement the position of the text it replaced (kb/Work PB2986).</summary>
+    /// character that stays and giving a replacement the position of the text it replaced.</summary>
     private static MappedText Rewrite(MappedText text, Regex pattern, Func<Match, string> replacement) =>
         RewriteMatches(text, pattern, (w, m) =>
         {
@@ -310,8 +350,26 @@ public static class NistPreprocessor
     /// <summary>Replace a literal placeholder token (an ordinal match, as <see cref="string.Replace(string, string)"/>).</summary>
     private static MappedText Literal(MappedText text, string token, string replacement) =>
         text.Text.Contains(token, StringComparison.Ordinal)
-            ? Rewrite(text, new Regex(Regex.Escape(token)), _ => replacement)
+            ? RewriteOrdinal(text, token, replacement)
             : text;
+
+    /// <summary>The ordinal form of <see cref="Rewrite"/>: every occurrence of <paramref name="token"/> is replaced by the
+    /// literal <paramref name="replacement"/>, written through the same <see cref="OriginWriter"/> mapping.</summary>
+    private static MappedText RewriteOrdinal(MappedText text, string token, string replacement)
+    {
+        int at = text.Text.IndexOf(token, StringComparison.Ordinal);
+        if (at < 0) return text;
+        var w = new OriginWriter();
+        int last = 0;
+        for (; at >= 0; at = text.Text.IndexOf(token, last, StringComparison.Ordinal))
+        {
+            w.AppendSlice(text, last, at - last);
+            if (replacement.Length > 0) w.Append(replacement, text.PointAt(at));
+            last = at + token.Length;
+        }
+        w.AppendSlice(text, last, text.Text.Length - last);
+        return w.Finish();
+    }
 
     /// <summary>THE mapped substitution loop: the text between matches is appended as a slice (it keeps its origins), each
     /// match is handed to <paramref name="write"/> to append what stands in its place. A pattern that matches nowhere

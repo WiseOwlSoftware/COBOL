@@ -9,17 +9,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-02",
@@ -28,17 +26,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-03",
@@ -47,17 +43,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-04",
@@ -66,17 +60,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-05",
@@ -85,17 +77,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-06",
@@ -104,17 +94,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-07",
@@ -123,17 +111,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-08",
@@ -142,17 +128,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-09",
@@ -161,17 +145,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-11",
@@ -180,17 +162,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-12",
@@ -199,17 +179,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-13",
@@ -218,17 +196,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-14",
@@ -237,17 +213,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-15",
@@ -256,17 +230,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-16",
@@ -275,17 +247,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-17",
@@ -294,17 +264,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-MEAN-18",
@@ -313,17 +281,15 @@
    ],
    "feature": "MEAN Function",
    "ansi": "See ref. A-53 2.24",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.24.1-p1",
     "1989-FMT-A.2.24.2",
     "1989-AR-A.2.24.3-1",
     "1989-RV-A.2.24.4-1",
     "1989-RV-A.2.24.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION MEAN, whose rules are the rows of A.2.24 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

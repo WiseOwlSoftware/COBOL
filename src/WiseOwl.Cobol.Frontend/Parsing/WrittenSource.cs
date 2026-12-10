@@ -8,15 +8,18 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<c>ArithmeticFormationRules</c>, run by the compile-time directive evaluator before any compiler pass exists)
 /// quotes source too, and every binder of the compiler quotes source back at the programmer through it (kb/Work PB399,
 /// PB983, PB5979), so there is one definition. <c>MessageOperandTextDriftTests</c> refuses a message built from <c>GetText()</c>.</summary>
-public static class WrittenSource
+public static partial class WrittenSource
 {
+    [System.Text.RegularExpressions.GeneratedRegex(@"\s*[\r\n]\s*")]
+    private static partial System.Text.RegularExpressions.Regex LineBreakRun();
+
     /// <summary>The source extent of <paramref name="ctx"/> as written. A node continued across source lines keeps
     /// ONE space per separator run, and a node with no complete source extent (an error-recovered one) falls back
     /// to its token text rather than throwing inside a diagnostic.
     /// <para>A COMMENT-ENTRY PARAGRAPH (<see cref="CommentEntryParagraph.Is"/>) is quoted by its header alone, <c>AUTHOR.</c>:
     /// the logical text holds the header and an implied terminating period the reference-format conversion writes for the
     /// discarded entry (<c>AUTHOR. .</c>, LogicalLineConverter.ConvertCommentEntryCandidate), so the extent after the
-    /// header's own period is not what the programmer wrote (kb/Work PB6009).</para></summary>
+    /// header's own period is not what the programmer wrote.</para></summary>
     public static string Of(Antlr4.Runtime.ParserRuleContext ctx)
     {
         if (ctx.Start is not { StartIndex: >= 0 } start || ctx.Stop is not { } stop || stop.StopIndex < start.StartIndex
@@ -26,7 +29,7 @@ public static class WrittenSource
             stop = headerPeriod;
         string raw = start.InputStream.GetText(new Antlr4.Runtime.Misc.Interval(start.StartIndex, stop.StopIndex));
         return raw.AsSpan().IndexOfAny('\r', '\n') < 0 ? raw
-            : System.Text.RegularExpressions.Regex.Replace(raw, @"\s*[\r\n]\s*", " ");
+            : LineBreakRun().Replace(raw, " ");
     }
 
     /// <summary><see cref="Of(Antlr4.Runtime.ParserRuleContext)"/> of an optional node: <paramref name="absent"/> when the program wrote none

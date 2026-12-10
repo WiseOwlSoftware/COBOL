@@ -33,7 +33,7 @@ internal static class DataMapBuilder
     internal readonly record struct DataMap(ListingDataMap Map, IReadOnlyDictionary<int, int> ItemIds);
 
     /// <summary>Whether the data map lists an entry of these attributes as a <see cref="ListingDataItem"/>: the one membership rule,
-    /// which <see cref="ItemIds"/> numbers by and <see cref="Build"/> lists by (kb/Work PB6325).</summary>
+    /// which <see cref="ItemIds"/> numbers by and <see cref="Build"/> lists by.</summary>
     private static bool Listed(SymbolAttributes attributes) => attributes is DataAttributes or ConditionAttributes or IndexAttributes
         or ConstantAttributes or ReportAttributes or CommunicationAttributes;
 

@@ -79,13 +79,13 @@ internal sealed record OperandPosition(
 /// the bound shape by its own binder). DESIGN-binder-bound-tree.md §3.6 lists every position of both kinds.</para></summary>
 internal static class OperandPositions
 {
-    /// <summary>ISO §2023:14.9.17.3 SR1 — GO TO … DEPENDING ON identifier-1 (kb/Work PB210).</summary>
+    /// <summary>ISO §2023:14.9.17.3 SR1 — GO TO … DEPENDING ON identifier-1.</summary>
     public static readonly OperandPosition GoToDependingSelector = new(
         "GO TO DEPENDING ON", "identifier-1", "§2023:14.9.17.3 SR1",
         "a numeric elementary data item that is an integer",
         OperandClasses.IntegerItem, DiagnosticCatalog.GoToDependingSelectorClass, Rule1985: "§1985:VI.6.15.3 SR1");
 
-    /// <summary>ISO §2023:14.9.37.3 SR5 first sentence — SEARCH … VARYING identifier-2 (kb/Work PB211). The rule's second
+    /// <summary>ISO §2023:14.9.37.3 SR5 first sentence — SEARCH … VARYING identifier-2. The rule's second
     /// sentence is a subscript prohibition, not a class, and is asked by <c>SearchBinder</c> under the same
     /// diagnostic.</summary>
     public static readonly OperandPosition SearchVaryingIdentifier = new(
@@ -94,7 +94,7 @@ internal static class OperandPositions
         OperandClasses.IntegerItem | OperandClasses.IndexDataItem, DiagnosticCatalog.SearchVaryingOperand,
         Rule1985: "§1985:VI.6.22.3 SR2");
 
-    /// <summary>ISO §2023:14.9.39.3 SR1 — the SET Format-1 receiving identifier-1 (kb/Work PB212). An index-name-1
+    /// <summary>ISO §2023:14.9.39.3 SR1 — the SET Format-1 receiving identifier-1. An index-name-1
     /// receiver is the brace's OTHER alternative and is not screened here.</summary>
     public static readonly OperandPosition SetIndexAssignmentReceiver = new(
         "SET TO (Format 1, index-assignment)", "identifier-1", "§2023:14.9.39.3 SR1",
@@ -116,7 +116,7 @@ internal static class OperandPositions
         "an integer data item",
         OperandClasses.IntegerItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule1985: "§1985:VI.6.21.3 SR7a");
 
-    /// <summary>ISO §2023:14.9.51.3 SR14 — WRITE … ADVANCING identifier-2 (kb/Work PB1023). The brace's OTHER
+    /// <summary>ISO §2023:14.9.51.3 SR14 — WRITE … ADVANCING identifier-2. The brace's OTHER
     /// alternative, integer-1 (SR15 — "positive or zero"), is a literal and is screened beside this row by
     /// <c>SequentialIoBinder.BindAdvancing</c> under the same diagnostic.</summary>
     public static readonly OperandPosition WriteAdvancingIdentifier = new(
@@ -133,26 +133,26 @@ internal static class OperandPositions
         "an elementary numeric integer data item without the symbol P",
         OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.25.3 SR5");
 
-    /// <summary>ISO §2023:14.9.48.3 SR6 — UNSTRING … WITH POINTER identifier-7 (kb/Work PB6384). Its size half is asked beside
+    /// <summary>ISO §2023:14.9.48.3 SR6 — UNSTRING … WITH POINTER identifier-7. Its size half is asked beside
     /// this row, as STRING's is.</summary>
     public static readonly OperandPosition UnstringPointer = new(
         "UNSTRING WITH POINTER", "identifier-7", "§2023:14.9.48.3 SR6",
         "an elementary numeric integer data item without the symbol P",
         OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR5");
 
-    /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-6 — UNSTRING … COUNT IN (kb/Work PB6384).</summary>
+    /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-6 — UNSTRING … COUNT IN.</summary>
     public static readonly OperandPosition UnstringCountIn = new(
         "UNSTRING COUNT IN", "identifier-6", "§2023:14.9.48.3 SR5",
         "an integer data item without the symbol P",
         OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR4");
 
-    /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-8 — UNSTRING … TALLYING IN (kb/Work PB6384).</summary>
+    /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-8 — UNSTRING … TALLYING IN.</summary>
     public static readonly OperandPosition UnstringTallying = new(
         "UNSTRING TALLYING IN", "identifier-8", "§2023:14.9.48.3 SR5",
         "an integer data item without the symbol P",
         OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR4");
 
-    /// <summary>ISO §2023:14.9.50.3 SR2 — VALIDATE identifier-1 (kb/Work PB6384), a closure written as the classes it EXCLUDES
+    /// <summary>ISO §2023:14.9.50.3 SR2 — VALIDATE identifier-1, a closure written as the classes it EXCLUDES
     /// ("shall not reference a data item of class index, message-tag, object, or pointer"), so the row admits every other
     /// class. VALIDATE is a COBOL-2002 statement, and 1985 has no rule to cite.</summary>
     public static readonly OperandPosition ValidateIdentifier = new(
@@ -179,7 +179,7 @@ internal static class OperandClassScreen
 {
     /// <summary>The enumerable classes <paramref name="p"/> belongs to. <see cref="OperandClasses"/> with every flag
     /// set when the class is not statically decidable (a recovery profile for an entry whose PICTURE was already
-    /// refused) — the screen FAILS OPEN there, as every screen over the Table-2 classifier does (kb/Work PB960),
+    /// refused) — the screen FAILS OPEN there, as every screen over the Table-2 classifier does,
     /// rather than re-diagnosing an item the compile has already reported.</summary>
     public static OperandClasses ClassesOf(Place p)
     {

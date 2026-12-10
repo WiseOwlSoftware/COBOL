@@ -2,63 +2,51 @@
  "rule-id": "1985-GR-IX.4.6.4-4",
  "rule-digest": "265809f157df",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-098",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-012",
   "sources": {
-   "reader": "788e53558b4381cf255d9c081677dac47f052321951ca850fbebdef13de861c5",
-   "refuter": "9dff07812fb3aee109baad25f5bafc9a55d5800dcadb6114d238b8a540a8d55b"
+   "reader": "034a7428aa255762efec3210b446aa740b0dce675ac10f9ac6c9d000a80e24eb",
+   "refuter": "d657ce9dfe8ba75c81299b5ce8485a75db628a30e22e3901944f9560522aa97c"
   },
   "imported": {
-   "reader": "e78d4a556e45a6dff59d45b04e4000feb67028ec688d2c91d257136e8adad7a3",
-   "refuter": "f800f437278c6ff2eb1654af0fdca0ee240a767b15f94e92f15e530cc9b76eeb"
+   "reader": "81d2881edbb96222a54329384816c3e0ad96562019c848955f90354689182b34",
+   "refuter": "e66497dcaa0dc2b68e5802a5a24b04a8adaf48ac58aca40539f126b3996bc7fb"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.4.6.4-4",
   "verdict": "CONFORMS",
-  "requirement": "After a successful REWRITE the record is no longer available in the record area, except that when the file is in a SAME RECORD AREA clause (level 2) the record is available as a record of every file in that clause and of its own file.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement",
-    "switches": "refusal of 2002+ REWRITE phrases at 85",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep -i 'edition|DialectBehavior' in SequentialIoEmitter.cs, KeyedIoEmitter.cs, FileModel.cs: the only hit on a write path is NamedRecordEntry (SELECT WHEN, sequential-organization REWRITE only, not reached by the keyed emitter); the released-record store is edition-free.",
+  "requirement": "At 85, after a successful REWRITE of an indexed record whose file is in a SAME RECORD AREA clause, the released record must remain in the record area and be available as a record of every other file of that clause (fixed, variable-length and elementary records alike); without the clause its content is not defined.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|CobolVersion|Dialect|IsActive over ReleasedRecordEmitter.cs, KeyedIoEmitter.cs#EmitRewrite and FileModel SameRecordAreaPeers/OutOfLineRecordsOfArea: none on this path",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf07_09 covers a RANDOM-access REWRITE FROM with a fixed-length peer; not sequential access, a variable-length (OCCURS DEPENDING ON, out-of-line) peer, or an unsuccessful REWRITE",
+  "witnesses-cover": "part: g85_bf07_09; an ODO peer record, an elementary numeric peer record, REWRITE FROM and a variable-length released record were probed here",
   "probes": [
    {
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-012/src/p4sra.cob",
+    "printed": "RW1 00 IA-R=71225555 SB-R=71225555 SB-N=71225555 SC-N=7 SC-T=1225555; REWRITE FROM: RW2 00 SB-R=72236666 SC-T=2236666",
+    "expected": "rewritten record available as SB-R, SB-N (elementary) and SC-R (ODO) of the SAME RECORD AREA files"
+   },
+   {
     "class": "a",
-    "file": "work-1985-098/p3sra.cob",
-    "printed": "ST=00 XA=K016NEWAB1 SB=K01/6NEWAB1 SC=K01/6/N1 (SC record has OCCURS 1 TO 6 DEPENDING ON SC-N, RECORD VARYING)",
-    "expected": "the released record is available as SB's and SC's record"
-   },
-   {
-    "class": "e",
-    "file": "work-1985-098/p3sra.cob",
-    "printed": "sequential-access XA: success 00 and peers populated; RW2 21 then XA2=K996OLDAA2",
-    "expected": "store only on success"
-   },
-   {
-    "class": "c",
-    "file": "work-1985-098/p3sra23.cob",
-    "printed": "identical at --std 2023",
-    "expected": "same"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-012/src/p5seqrw2.cob",
+    "printed": "variable-length IV-R (RECORD VARYING, ODO) rewritten to K16XYZUVW: RW1 00 SB-R=K16XYZUVW",
+    "expected": "released variable-length record available as SB-R"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.4.6.4 GR4",
-    "check": "OK  §1985:IX.4.6.4 GR4  (4.6.4 General Rules)  the text is in GR4"
+    "check": "OK  §1985:IX.4.6.4 GR4  the text is in GR4  (cite.py --check \"§1985:IX.4.6.4 GR4\" \"is no longer available in the record area\")"
    }
   ],
-  "notes": "Character-window records of the area share one backing, so they see the record at no cost; an out-of-line peer (ODO record) gets an emitted store guarded by a successful status. 'No longer available' without SAME RECORD AREA leaves content undefined; keeping it does not violate the rule.",
+  "notes": "Character-window records share one backing; out-of-line records (ODO, slot-carried elementary) receive an emitted store after a successful status only. Same output at --std 2023 (runs/p4sra-002).",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same output",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -67,8 +55,8 @@
  "refuter": {
   "rule-id": "1985-GR-IX.4.6.4-4",
   "refutation": "UPHELD",
-  "classes": "a,e",
-  "evidence": "q3sra.cob (q3sra-001): RANDOM-access indexed file in SAME RECORD AREA with a RECORD VARYING / OCCURS 1 TO 6 DEPENDING ON peer: successful REWRITE FROM -> ST=00, XA=K013NEWAB1, SC=K01/3/NW (the record is available as the peer's record); failed REWRITE (23) leaves the shared area as the FROM move made it. q2alt.cob: sequential access with a fixed peer, success A5 PEER K002U02D02. 'No longer available' without SAME RECORD AREA leaves content undefined, so keeping it does not contradict the rule. cite.py: 'OK  §1985:IX.4.6.4 GR4  (4.6.4 General Rules)  the text is in GR4'.",
+  "classes": "a,d",
+  "evidence": "r4rw.cob (runs/r4rw-001): SAME RECORD AREA FOR an indexed RANDOM file IA and a RELATIVE file RB, with out-of-line records on BOTH sides, including the released file's own other records (IA-N PIC 9(8), IA-O with OCCURS DEPENDING) and peer records RB-B PIC S9(8) BINARY and group RB-G. After the successful REWRITE (RW3 00), IA-N, IA-ON/IA-OT, RB-R, RB-G1/RB-G2 all show 11CC5555, and RB-B equals a WORKING-STORAGE BINARY REDEFINES of the same bytes ('BINARY SAME'). cite.py: OK §1985:IX.4.6.4 GR4 'as the associated I-O file, as well as the file associated with record-name-1'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

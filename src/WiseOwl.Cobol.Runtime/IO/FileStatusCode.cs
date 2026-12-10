@@ -28,7 +28,7 @@ public static class FileStatusCode
     /// <see cref="LineSequentialCharacterSet"/> (Annex A.1 item 115; docs/CONFORMANCE.md DOC-A.1-115), the SAME
     /// set the '71' WRITE/REWRITE rules below use. ⛔ GR16 is stated AFTER GR15 and its only condition is "the
     /// execution of the READ statement is successful", so it also lands on a truncated ('06') read: '09' is the
-    /// status a bad character produces whether or not the line was over-length (kb/Work PB329).</summary>
+    /// status a bad character produces whether or not the line was over-length.</summary>
     public const string LineRecordInvalidCharRead = "09";
     /// <summary>05 — successful completion, §2023:9.1.13.2 GR4: an OPEN of an OPTIONAL file whose physical file is not
     /// present (created on OUTPUT/EXTEND/I-O, EOF on INPUT) (a), or a DELETE FILE whose referenced file is not

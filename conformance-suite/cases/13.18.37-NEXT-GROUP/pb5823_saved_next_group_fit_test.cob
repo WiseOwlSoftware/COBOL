@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.37.4-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5823 - the group after a saved absolute NEXT GROUP integer. §2023:13.18.37.4 GR4a (cite.py: OK; the 2002 text,
       *> 13.16.35.3 GR4 a), the same): LINE-COUNTER is set to FOOTING, "causing a page advance to take place just before any other
@@ -37,6 +36,8 @@
        01  WS-K    PIC 9     VALUE 1.
        01  WS-LC   PIC 99.
        01  WS-PC   PIC 99.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RP CONTROL IS WS-K
                 PAGE LIMIT 15 LINES HEADING 1 FIRST DETAIL 3
@@ -61,4 +62,6 @@
        SHOW.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "PC " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "PC " WS-PC-E " LC " WS-LC-E.

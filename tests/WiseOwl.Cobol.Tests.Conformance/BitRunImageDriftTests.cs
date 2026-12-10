@@ -133,7 +133,7 @@ public sealed class BitRunImageDriftTests
         Assert.Equal(Normalize(outP), Normalize(outA));
     }
 
-    /// <summary>⛔ THE IMPLICIT FILLER OF A BIT RUN IS STORAGE ON BOTH LANES (kb/Work PB3564). §2023:8.5.1.6.3 "implicitly
+    /// <summary>⛔ THE IMPLICIT FILLER OF A BIT RUN IS STORAGE ON BOTH LANES. §2023:8.5.1.6.3 "implicitly
     /// describes" the bits that complete a byte, or lie between the occurrences of an ALIGNED table, "as a filler
     /// elementary bit data item", so a group move writes them and the group reads them back (§2023:14.9.25.4 GR4: the
     /// group is moved as an alphanumeric item, no conversion). The REDEFINES lane has always had them (its string
@@ -160,7 +160,7 @@ public sealed class BitRunImageDriftTests
     // A two-member run before an ALIGNED member in a bit group: the four filler bits follow the RUN, not each member.
     [InlineData("BFL07", 3,
         "05 M1 PIC X(1). 05 S GROUP-USAGE BIT. 10 Q1 PIC 1(2). 10 Q2 PIC 1(2). 10 Q3 PIC 1(2) ALIGNED.", "M1|Q1|Q2|Q3|S")]
-    // A bit group that begins MID-byte (PB3158): the gap inside it is measured from the record's byte, and the tail after
+    // A bit group that begins MID-byte: the gap inside it is measured from the record's byte, and the tail after
     // the enclosing run is the parent's.
     [InlineData("BFL08", 2,
         "05 BA PIC 1(2) USAGE BIT. 05 SUB GROUP-USAGE BIT. 10 SA PIC 1 USAGE BIT. 10 TA PIC 1(5) USAGE BIT ALIGNED.",
@@ -171,7 +171,7 @@ public sealed class BitRunImageDriftTests
     [InlineData("BFL10", 3,
         "05 S1 GROUP-USAGE BIT OCCURS 1. 10 Q1 PIC 1 USAGE BIT. 10 Q2 PIC 1(5) USAGE BIT ALIGNED. 05 X PIC X(1).",
         "Q1 (1)|Q2 (1)|X")]
-    // The canonical of a REDEFINES class inside the run (kb/Work PB3597): the record-struct twin holds the tail beside the
+    // The canonical of a REDEFINES class inside the run: the record-struct twin holds the tail beside the
     // class's backing, the aliased one holds it as bytes of the group's own class — the two must read the same.
     [InlineData("BFL11", 2,
         "05 M1 PIC 1(2) USAGE BIT. 05 M2 PIC 1(3) USAGE BIT. 05 M2R REDEFINES M2 PIC 1(2) USAGE BIT. 05 X PIC X(1).", "M1|M2|X")]
@@ -189,7 +189,7 @@ public sealed class BitRunImageDriftTests
         var (okP, outP, detailP) = compiler.CompileAndRun(plain);
         Assert.True(okA, detailA);
         Assert.True(okP, detailP);
-        string roundTrip = " ORD=" + string.Join(",", Enumerable.Repeat("000000091", width));   // ORD's temporary, DISPLAY's device form (PB3514)
+        string roundTrip = " ORD=" + string.Join(",", Enumerable.Repeat("000000091", width));   // ORD's temporary, DISPLAY's device form
         Assert.EndsWith(roundTrip + "]", Normalize(outP));
         Assert.EndsWith(roundTrip + "]", Normalize(outA));
         Assert.Equal(Normalize(outP), Normalize(outA));
@@ -203,16 +203,16 @@ public sealed class BitRunImageDriftTests
     [Fact]
     public void BothImageComposers_AskTheOneRunLaw()
     {
-        foreach (string rel in new[] { Path.Combine("CodeGen", "DataDivision", "PhysicalModel.cs"),
-                                       Path.Combine("CodeGen", "DataDivision", "ImageInitializer.cs") })
+        foreach (string rel in new[] { Path.Combine("DataDivision", "PhysicalModel.cs"),
+                                       Path.Combine("DataDivision", "ImageInitializer.cs") })
         {
-            string text = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", rel)));
+            string text = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Lowering", rel)));
             Assert.True(Regex.IsMatch(text, @"BitLayout\.RunsOf\s*\("),
                 $"{rel} composes a group image but no longer asks BitLayout.RunsOf (ISO §2023:8.5.1.6.3).");
         }
     }
 
-    /// <summary>⛔ THE §2023:8.5.1.6.3 CURSOR HAS ONE WALK (kb/Work PB1572). <c>BitLayout</c>'s private walk is the only
+    /// <summary>⛔ THE §2023:8.5.1.6.3 CURSOR HAS ONE WALK. <c>BitLayout</c>'s private walk is the only
     /// code that rounds a placement up to a byte or asks whether a member shares its predecessor's byte; the
     /// extent (<c>ExtentBits</c>), the in-group offset (<c>StartBitWithin</c>) and the REDEFINES-class offsets
     /// (<c>DataBinder.AssignClassBitOffsets</c>, through <c>ChildStarts</c>) all read it. The class walk once kept

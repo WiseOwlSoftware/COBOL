@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
 /// <summary>
-/// The <c>[import]</c> expansion of one CLDR collation (kb/Work PB6424): its rules with every <c>[import]</c> replaced by
+/// The <c>[import]</c> expansion of one CLDR collation: its rules with every <c>[import]</c> replaced by
 /// the imported collation's own rules, recursively, and the effective settings (the imports' first, the collation's own on
 /// top). An import that names no collation, and one that would expand a collation already being expanded, imports
 /// nothing and is listed in <c>unsupported</c> as a rule-level problem of that import.

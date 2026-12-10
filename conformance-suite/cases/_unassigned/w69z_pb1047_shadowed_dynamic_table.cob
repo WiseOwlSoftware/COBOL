@@ -23,8 +23,11 @@
       *> EXPECTED OUTPUT, DERIVED:
       *>   IN [    ]          W69ZDI's own D-TAB (PIC X(4)) is spaced.
       *>   MID [ZZ|ZZ]        the container's table is untouched.
-      *>   OUT [  |  ]        W69ZDJ declares no D-TAB, so its INITIALIZE
-      *>                      spaces the container's table elements.
+      *>   OUT [  |  ]        W69ZDJ declares no D-G, so its INITIALIZE of
+      *>                      the container's group spaces the table's
+      *>                      elements (§2023:14.9.20.4 GR10). An
+      *>                      unsubscripted INITIALIZE D-TAB there is refused
+      *>                      (§2023:8.4.2.3.3 SR5, COBOL2270; kb/Work PB6598).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W69ZDO.
        DATA DIVISION.
@@ -55,7 +58,7 @@
        PROGRAM-ID. W69ZDJ.
        PROCEDURE DIVISION.
        P-MAIN.
-           INITIALIZE D-TAB
+           INITIALIZE D-G
            GOBACK.
        END PROGRAM W69ZDJ.
        END PROGRAM W69ZDO.

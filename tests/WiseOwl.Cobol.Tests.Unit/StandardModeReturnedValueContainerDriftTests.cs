@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -25,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// paragraph exempts the VALUE (an implementor-defined approximation for a function with no equivalent
 /// arithmetic expression), never the CONTAINER.</para>
 ///
-/// <para><b>Why this test exists (kb/Work PB253).</b> <c>IntrinsicRenderer.RenderFloat</c> tested the RECEIVER
+/// <para><b>Why this test exists.</b> <c>IntrinsicRenderer.RenderFloat</c> tested the RECEIVER
 /// SHAPE before the arithmetic mode, so under <c>ARITHMETIC IS STANDARD-DECIMAL</c> the SDIDI arm was
 /// unreachable for every receiver-less or float-receiver reference and a raw binary64 escaped into the item-92
 /// text channel, the MOVE-source channel and the float-receiver channel. Measured: <c>DISPLAY FUNCTION
@@ -150,7 +151,7 @@ public sealed class StandardModeReturnedValueContainerDriftTests : WiseOwlCobolT
             """;
         string srcPath = Path.Combine(TempDir, programId + ".cob");
         File.WriteAllText(srcPath, source);
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline));
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(result.Success, $"[{programId}] {reference} must compile: {string.Join("\n", result.Errors)}");
         Assert.NotNull(result.GeneratedCsPath);
         return File.ReadAllText(result.GeneratedCsPath!);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of landing_driver.py (kb/Work PB6580): the driver's cycle runs the landing step and the review step back to back
+"""Cases of landing_driver.py: the driver's cycle runs the landing step and the review step back to back
 (the run record names the step BEFORE it runs), waits FAST_S while a path is in flight and IDLE_S when none is, ends under a
 stop, is ONE per coordination directory (an OS lock a dead process releases, so `ensure` resumes a dead driver and never
 starts a second), measures a wait between steps as a defect, names every path in flight with the step that moves it next
@@ -201,7 +201,7 @@ def case_090_the_wait_between_cycles_ends_within_a_poll_of_the_supervisor_exit(e
 def _survey(c: Path, *rows: tuple[str, str, str]) -> None:
     d = land_lane.lane_dir(c)
     d.mkdir(parents=True, exist_ok=True)
-    coord.write_json(d / land_lane.SURVEY, {"at": "2026-12-01T10:00:00+00:00",
+    coord.write_json(land_lane.survey_path(c), {"at": "2026-12-01T10:00:00+00:00",
                                             "rows": [{"name": n, "state": s, "tip": t} for n, s, t in rows]})
 
 
@@ -283,7 +283,7 @@ def case_120_findings_and_conflict_finishers_due_are_paths_in_flight_by_the_revi
     fp = _findings(c, "F", "a" * 40)
     d = land_lane.lane_dir(c)
     d.mkdir(parents=True, exist_ok=True)
-    coord.write_json(d / land_lane.SURVEY, {"at": "2026-12-01T10:00:00+00:00", "rows": [
+    coord.write_json(land_lane.survey_path(c), {"at": "2026-12-01T10:00:00+00:00", "rows": [
         {"name": "F", "state": "DECISION", "tip": "a" * 40, "findings_file": str(fp), "worktree": "w", "report": "r.md"},
         {"name": "K", "state": "STOPPED", "tip": "b" * 40, "worktree": "w2"}]})
     atts = d / land_lane.ATTEMPTS
@@ -322,7 +322,7 @@ def case_140_a_released_train_is_reviewed_in_the_same_cycle_and_a_clean_review_l
 
     def runner(argv: list[str], timeout: int) -> tuple[int, str]:
         name = Path(argv[1]).name
-        survey = coord.read_json(land_lane.lane_dir(c) / land_lane.SURVEY, {"rows": []})
+        survey = coord.read_json(land_lane.survey_path(c), {"rows": []})
         seen.append((name, [f"{r['name']}={r['state']}" for r in survey["rows"]]))
         if name == "land_lane.py" and len(seen) == 1:      # cycle 1: the train lane's step released train T (GREEN)
             _survey(c, ("train-T", "WAITING FOR REVIEW", "a" * 40))
@@ -351,7 +351,7 @@ def case_150_a_lane_record_the_reader_cannot_read_is_said_and_read_as_a_path_in_
     c = _cdir()
     d = land_lane.lane_dir(c)
     d.mkdir(parents=True, exist_ok=True)
-    coord.write_json(d / land_lane.SURVEY, {"at": "2026-12-01T10:00:00+00:00", "rows": [{"state": "READY", "tip": "a"}]})
+    coord.write_json(land_lane.survey_path(c), {"at": "2026-12-01T10:00:00+00:00", "rows": [{"state": "READY", "tip": "a"}]})
     said: list[str] = []
     wait = ld.cycle(c, Path("repo"), [], "t0", _sup(c), said.append, Runner(c))
     expect.equal("an unreadable record: the fast wait", wait, ld.FAST_S)

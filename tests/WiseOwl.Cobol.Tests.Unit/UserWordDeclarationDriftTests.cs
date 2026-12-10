@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// its <see cref="UserWordKind"/>, and this test keeps that total: the enum carries exactly the types §2023:8.3.2.2 lists
 /// (parsed from <c>specs/ISO_COBOL_2023.md</c>, never copied by hand), and every type is declared at some call site or
 /// carried below as a type this compiler never declares in a bound source element, with the reason.</para>
-/// <para>The same funnel asks §2023:8.3.2.2's other two rules about a word AS DECLARED (kb/Work PB990, PB1403): one TYPE per
+/// <para>The same funnel asks §2023:8.3.2.2's other two rules about a word AS DECLARED: one TYPE per
 /// word within a source element, except as the standard's three exceptions say, and a letter in every word but a
 /// section-name, paragraph-name or level-number. Both rule tables are DATA (<c>UserWordKinds</c>) rebuilt below from the
 /// standard's own text, so an edit to either, or to the standard's wording, cannot drift silently.</para>
@@ -59,7 +59,7 @@ public sealed class UserWordDeclarationDriftTests
     private static UserWordKind KindOfSpelling(string spelling) =>
         Enum.GetValues<UserWordKind>().Single(k => k.Spelling() == spelling);
 
-    /// <summary>⛔ THE ONE-TYPE-PER-WORD CENSUS IS THE STANDARD'S, NOT OURS (kb/Work PB990): which types may share a
+    /// <summary>⛔ THE ONE-TYPE-PER-WORD CENSUS IS THE STANDARD'S, NOT OURS: which types may share a
     /// word is written ONCE (<see cref="UserWordKinds.MayBeOneWord"/>) and this test rebuilds the whole 31 x 31 relation
     /// from §2023:8.3.2.2's own exceptions, parsed from <c>specs/ISO_COBOL_2023.md</c>, and fails on the first pair the two
     /// disagree about — so an edit to the sets, or to the standard's text, cannot drift silently.</summary>
@@ -92,7 +92,7 @@ public sealed class UserWordDeclarationDriftTests
             }
     }
 
-    /// <summary>⛔ THE COBOL-85 RELATION IS THE 1985 TEXT'S (kb/Work PB5972): §1985:IV.4.2.2.1.1 lists the disjoint sets of
+    /// <summary>⛔ THE COBOL-85 RELATION IS THE 1985 TEXT'S: §1985:IV.4.2.2.1.1 lists the disjoint sets of
     /// user-defined words, one type per set but the fourth, "condition-names, data-names, and record-names", and puts
     /// segment-numbers and level-numbers in no set. The multi-type set is parsed from <c>specs/ANSI_COBOL_1985.md</c> and the
     /// whole relation rebuilt at <c>--std 85</c>; before this the 2023 exceptions were asked at every edition, and a level-88
@@ -125,7 +125,7 @@ public sealed class UserWordDeclarationDriftTests
             }
     }
 
-    /// <summary>⛔ THE LETTERLESS TYPES ARE THE STANDARD'S (kb/Work PB1403): §2023:8.3.2.2 — "<i>With the exception of
+    /// <summary>⛔ THE LETTERLESS TYPES ARE THE STANDARD'S: §2023:8.3.2.2 — "<i>With the exception of
     /// section-names, paragraph-names, and level-numbers, each user-defined word shall contain at least one basic
     /// letter or extended letter</i>". <see cref="UserWordKinds.MayBeLetterless"/> is rebuilt from that sentence.</summary>
     [Fact]
@@ -145,7 +145,7 @@ public sealed class UserWordDeclarationDriftTests
     [Fact]
     public void TheCensus_IsAskedOnlyByTheOneDeclarationFunnel()
     {
-        var callers = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var callers = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(f => (File: f, Text: File.ReadAllText(f)))
             .Where(s => Regex.IsMatch(s.Text, @"(?<!void )CheckOneTypePerWord\("))
@@ -160,11 +160,11 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>§2023:8.3.2.2 says "used": a census is RECORDED from exactly two funnels, the declaration funnel
-    /// (<c>UserWordDeclarations.CheckOneTypePerWord</c>) and the reference funnel (<c>OoClassTable.RecordReferenceUse</c>, a
+    /// (<c>UserWordDeclarations.CheckOneTypePerWord</c>) and the reference funnel (<c>SourceElementScopes.RecordReferenceUse</c>, a
     /// method's reference to an object-class-name, interface-name or parameter-name its class declares, kb/Work PB3132),
     /// and the reference funnel is reached from two resolvers only: the one class-name resolver,
     /// <c>ObjectClassNames.Lookup</c> (the symbol table's compilation-group tier, listing step 6b), and the one recorder of a reference to a name a CONFIGURATION SECTION declares,
-    /// <c>UserWordDeclarations.RecordConfigurationNameUse</c> (kb/Work PB3153), which only <c>SymbolTable.Identify</c> calls, for a
+    /// <c>UserWordDeclarations.RecordConfigurationNameUse</c>, which only <c>SymbolTable.Identify</c> calls, for a
     /// configuration-section name it identifies with <c>report: true</c> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step
     /// 6b, slice 4"). A third recorder, or a resolution that bypassed them, would let a contained program or a method use a word
     /// as two types unseen.</summary>
@@ -172,7 +172,7 @@ public sealed class UserWordDeclarationDriftTests
     public void TheCensus_IsRecordedOnlyByTheDeclarationAndReferenceFunnels()
     {
         var sources = CompilerSources();
-        Assert.Equal(["OoClassTable.cs", "UserWordDeclarations.cs"],
+        Assert.Equal(["SourceElementScopes.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"(?:WordCensus|Words)\.Record\(")).Select(s => s.Name).Order());
         Assert.Equal(["ObjectClassNames.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordReferenceUse\(")).Select(s => s.Name).Order());
@@ -181,7 +181,7 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>⛔ EVERY TYPE §2023:8.4.6.1 SAYS A CONFIGURATION SECTION DECLARES HAS A TABLE WHOSE RESOLUTIONS ARE USES
-    /// (kb/Work PB3153). §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
+    ///. §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
     /// referenced only by statements and entries either in that source element that contains a configuration section or
     /// in any source element contained within that source element</i>": a contained program and a method resolve names
     /// no declaration of their own announced, so each type's token in <c>NameClasses</c> is read as a configuration-section word and
@@ -248,7 +248,7 @@ public sealed class UserWordDeclarationDriftTests
     /// COBOL2692. So every member under <c>Binding/Procedure</c> that resolves a configuration-section name
     /// (<c>SymbolTable.Identify</c> of a configuration-section class with <c>report: true</c>, or the mnemonic registry's
     /// <c>TryUse</c>) and handles a data reference
-    /// (a <c>DataReferenceContext</c>, <c>dataReference()</c> or <c>SoleDataRef…</c>) asks
+    /// (a <c>DataReferenceContext</c>, <c>dataReference()</c> or <c>SoleOperand.DataRef</c>) asks
     /// <c>DescribesOwnItem</c>. A member whose word arrives as a dedicated name token (ACCEPT FROM, the class
     /// condition's class-name, SET Format 3) handles no data reference, so the rule does not reach it.</summary>
     [Fact]
@@ -258,7 +258,7 @@ public sealed class UserWordDeclarationDriftTests
         string classes = string.Join("|", ConfigurationNameClasses(CompilerSources()));
         var lookup = new Regex($@"\bMnemonics\.TryUse\(|Identify\([^;]*?NameClasses\.(?:{classes}), report: true");
         var member = new Regex(@"^    (?:public|private|internal|protected)\b", RegexOptions.Multiline);
-        var dataReference = new Regex(@"DataReferenceContext\b|\.dataReference\(\)|\bSoleDataRef\w*\(");
+        var dataReference = new Regex(@"DataReferenceContext\b|\.dataReference\(\)|\bSoleOperand\.DataRef\(");
         int lookups = 0;
         var missing = new List<string>();
         foreach (var (name, text) in sources)
@@ -292,7 +292,8 @@ public sealed class UserWordDeclarationDriftTests
 
     private static int LineOf(string text, int index) => text[..index].Count(c => c == '\n') + 1;
 
-    private static List<(string Name, string Text)> CompilerSources() => CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler"));
+    private static List<(string Name, string Text)> CompilerSources() =>
+        [.. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler")), .. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Lowering"))];
 
     private static List<(string Name, string Text)> CompilerSources(string root) =>
         [.. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
@@ -341,7 +342,7 @@ public sealed class UserWordDeclarationDriftTests
     {
         string enumFile = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "UserWordKind.cs"));
         var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var cs in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (var cs in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (Path.GetFullPath(cs) == enumFile || cs.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (Match m in Regex.Matches(File.ReadAllText(cs), @"\bUserWordKind\.(\w+)"))

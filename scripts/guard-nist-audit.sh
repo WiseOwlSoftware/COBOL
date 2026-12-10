@@ -51,7 +51,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 audit() {
     # ⛔ WHICH `divergent` ROWS ARE WHICH KIND IS ASKED OF THE ONE SHELL READER (scripts/guard-population.sh), the
-    # same answer the two runners act on — never re-derived here (kb/Work PB898, PB1955).
+    # same answer the two runners act on — never re-derived here.
     local term
     term="$(guard_terminating "$CORPUS")" || return 2
     awk -v corpus="$CORPUS" -v validdir="$ROOT/tests/nist/valid" -v pop="$2" -v term="$term" '
@@ -176,7 +176,7 @@ self_test() {
     # declared exception.
     control() {
         printf '  AA1A: MATCH\n  AA2A: MATCH\n  AA3A: NO BASELINE (0 FAIL*)\n'
-        printf '  AA5A: TERMINATES EC-I-O-LOGIC-ERROR (run exited 1, as corpus.tsv declares)\n'
+        printf '  AA5A: TERMINATES EC-I-O-LOGIC-ERROR (run exited 1 on a 4x I-O status, as corpus.tsv declares)\n'
     }
 
     # $1 = case name, $2 = expected rc (0 pass / 1 fail), $3 = the finding text the case MUST produce.

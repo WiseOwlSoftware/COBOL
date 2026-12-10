@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-9]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5120 - an INSPECT operand with BOTH a BEFORE and an AFTER phrase: where its BEFORE delimiter
       *> is looked for.
@@ -19,12 +18,12 @@
       *>
       *> Derivation (positions from 0).
       *>  AYAAXAA, AFTER "X" BEFORE "Y": X at 4 gives AFTER [5,7); Y at 1.
-      *>    1985: BEFORE [0,1), the intersection is empty: 00, unchanged.
-      *>    2023: no Y from 5, so as if no BEFORE: [5,7): 02, AYAAXZZ.
-      *>  AYXAAYA: X at 2 gives [3,7); Y at 1 (1985: empty, 00); 2023: Y from 3 is at 5: [3,5), 02.
-      *>  AXAAYAA: X at 1 gives [2,7); Y at 4 either way: [2,4) at every edition, 02.
-      *>  BXAYBZ, CHARACTERS AFTER "A" BEFORE "B": A at 2 gives [3,6); B at 0 (1985: empty, 00, BXAYBZ);
-      *>    2023: B from 3 is at 4: [3,4), 01, BXA*BZ.
+      *>    1985: BEFORE [0,1), the intersection is empty: 0, unchanged.
+      *>    2023: no Y from 5, so as if no BEFORE: [5,7): 2, AYAAXZZ.
+      *>  AYXAAYA: X at 2 gives [3,7); Y at 1 (1985: empty, 0); 2023: Y from 3 is at 5: [3,5), 2.
+      *>  AXAAYAA: X at 1 gives [2,7); Y at 4 either way: [2,4) at every edition, 2.
+      *>  BXAYBZ, CHARACTERS AFTER "A" BEFORE "B": A at 2 gives [3,6); B at 0 (1985: empty, 0, BXAYBZ);
+      *>    2023: B from 3 is at 4: [3,4), 1, BXA*BZ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5120BA.
        DATA DIVISION.
@@ -32,17 +31,20 @@
        01  D7  PIC X(7).
        01  D6  PIC X(6).
        01  C1  PIC 99.
+       01  C1-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "AYAAXAA" TO D7.
            MOVE ZERO TO C1.
            INSPECT D7 TALLYING C1 FOR ALL "A"
                AFTER INITIAL "X" BEFORE INITIAL "Y".
-           DISPLAY "CROSSED " C1.
+           MOVE C1 TO C1-E
+           DISPLAY "CROSSED " C1-E.
            MOVE ZERO TO C1.
            INSPECT D7 TALLYING C1 FOR ALL "A"
                BEFORE INITIAL "Y" AFTER INITIAL "X".
-           DISPLAY "CROSSED-BA " C1.
+           MOVE C1 TO C1-E
+           DISPLAY "CROSSED-BA " C1-E.
            INSPECT D7 REPLACING ALL "A" BY "Z"
                AFTER INITIAL "X" BEFORE INITIAL "Y".
            DISPLAY "REPLACED " D7.
@@ -54,17 +56,20 @@
            MOVE ZERO TO C1.
            INSPECT D7 TALLYING C1 FOR ALL "A"
                AFTER INITIAL "X" BEFORE INITIAL "Y".
-           DISPLAY "REPEATED " C1.
+           MOVE C1 TO C1-E
+           DISPLAY "REPEATED " C1-E.
            MOVE "AXAAYAA" TO D7.
            MOVE ZERO TO C1.
            INSPECT D7 TALLYING C1 FOR ALL "A"
                AFTER INITIAL "X" BEFORE INITIAL "Y".
-           DISPLAY "ORDERED " C1.
+           MOVE C1 TO C1-E
+           DISPLAY "ORDERED " C1-E.
            MOVE "BXAYBZ" TO D6.
            MOVE ZERO TO C1.
            INSPECT D6 TALLYING C1 FOR CHARACTERS
                AFTER INITIAL "A" BEFORE INITIAL "B".
-           DISPLAY "CHARACTERS " C1.
+           MOVE C1 TO C1-E
+           DISPLAY "CHARACTERS " C1-E.
            INSPECT D6 REPLACING CHARACTERS BY "*"
                AFTER INITIAL "A" BEFORE INITIAL "B".
            DISPLAY "CHARS-REPLACED " D6.

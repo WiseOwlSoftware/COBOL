@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.19.3-3]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.19.3 SR3 (FORMAT 2) — "The ELSE NEXT SENTENCE phrase
       *> may be omitted if it immediately precedes the terminal

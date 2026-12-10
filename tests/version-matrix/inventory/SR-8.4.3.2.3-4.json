@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FunctionPointerNamed",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call",
  "editions": "2014,2023",
- "notes": "kb/Work PB847: function-pointer-name-1 is recognized exactly when the name resolves to ONE data item of category function-pointer (IntrinsicBinder.FunctionPointerNamed, asked by the FUNCTION-keyword and keyword-omitted forms alike); any other name takes the prototype / intrinsic paths and their diagnostics."
+ "notes": "kb/Work PB847: function-pointer-name-1 is recognized exactly when the name resolves to ONE data item of category function-pointer (IntrinsicBinder.FunctionPointerNamed, asked by the FUNCTION-keyword and keyword-omitted forms alike); any other name takes the prototype / intrinsic paths and their diagnostics.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

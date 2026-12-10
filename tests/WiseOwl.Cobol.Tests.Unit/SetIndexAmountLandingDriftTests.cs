@@ -10,12 +10,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT TEST for the SET-family AMOUNT landing and the guarded index store (kb/Work PB459).
+/// ⛔ THE DRIFT TEST for the SET-family AMOUNT landing and the guarded index store.
 /// <para>§2023:14.9.39.4 states the SAME integrality guard once per amount-taking format — GR2 a) 1. a (Format 1),
 /// GR3 (Format 2), GR19 (Format 10, the data pointer) and GR29 (Format 14, the dynamic capacity) — each time
 /// with the same three consequents (the condition is set to exist · the SET is unsuccessful · the receiving
 /// operand is unchanged) and only the exception-condition NAME differing. Exactly ONE of the four was
-/// implemented: the pointer arm kept its amount's fraction alive into <c>CobolPtr</c> (kb/Work PB151), while the
+/// implemented: the pointer arm kept its amount's fraction alive into <c>CobolPtr</c>, while the
 /// other three each rendered a bare <c>long __x = (long)(NumericRenderer.Align(…, 0))</c> at the emitter — a cast
 /// that TRUNCATES the fraction the guard tests for and WRAPS a magnitude the carrier cannot hold, so neither
 /// consequent could ever be reached. Measured: <c>SET IX UP BY 1.5</c> moved IX by 1; <c>SET CAP TO -3</c>
@@ -42,11 +42,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SetIndexAmountLandingDriftTests
 {
     private static readonly string SetEmitter =
-        Path.Combine("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SetEmitter.cs");
+        Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "SetEmitter.cs");
     private static readonly string ControlFlowEmitter =
-        Path.Combine("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "ControlFlowEmitter.cs");
+        Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "ControlFlowEmitter.cs");
     private static readonly string PtrEmitter =
-        Path.Combine("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "PtrEmitter.cs");
+        Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "PtrEmitter.cs");
 
     /// <summary>Every emitter method that evaluates a value destined for an INDEX, with the rule that governs it.
     /// The pointer arm is listed with its own landing because GR19 is the same guard over a different carrier —
@@ -131,8 +131,7 @@ public sealed class SetIndexAmountLandingDriftTests
         }
         // And the population is closed: no OTHER file calls the shared store/augment pair.
         foreach (string call in new[] { "StoreSetTarget(", "AugmentSetTarget(" })
-            foreach (string path in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                         SearchOption.AllDirectories))
+            foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
             {
                 if (path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                     || path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal))

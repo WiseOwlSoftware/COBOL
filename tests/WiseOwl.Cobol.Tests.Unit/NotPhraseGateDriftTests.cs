@@ -26,7 +26,7 @@ public sealed class NotPhraseGateDriftTests
     private static readonly Regex RendererCall = new(@"(?<!void\s)\b(EmitNotPhrase|EmitPhrasePair|EmitInvalid)\(([^;{]*);", RegexOptions.Compiled);
     private static readonly Regex HookArgument = new(@"(?<![.\w])hook(?![.\w])", RegexOptions.Compiled);
     private static readonly Regex HookConstruction = new(@"\bnew\s+(\w+\.)?UseHookResult\s*\(|\bdefault\s*\(\s*(\w+\.)?UseHookResult\s*\)", RegexOptions.Compiled);
-    private static readonly string[] IoEmitters = ["KeyedIoEmitter.cs", "SequentialIoEmitter.cs"];
+    private static readonly string[] IoEmitters = ["KeyedIoEmitter.cs", "SequentialIoEmitter.cs", "OpenCloseEmitter.cs", "ReadEmitter.cs", "WriteEmitter.cs"];
 
     private static string[] CodeLines(string file)
     {
@@ -41,7 +41,7 @@ public sealed class NotPhraseGateDriftTests
     [Fact]
     public void EveryNotPhraseReadInTheIoEmitters_ReachesAGatedRenderer()
     {
-        string verbs = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs");
+        string verbs = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs");
         var offenders = new List<string>();
         int reads = 0;
         foreach (string name in IoEmitters)
@@ -67,7 +67,7 @@ public sealed class NotPhraseGateDriftTests
     [Fact]
     public void EveryRendererCallInTheIoEmitters_PassesTheStatementsHook()
     {
-        string verbs = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs");
+        string verbs = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs");
         var offenders = new List<string>();
         int calls = 0;
         foreach (string name in IoEmitters)
@@ -89,10 +89,10 @@ public sealed class NotPhraseGateDriftTests
     [Fact]
     public void AUseHookResultIsBuiltOnlyByEmitUseHook()
     {
-        string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string owner = Path.Combine(compiler, "CodeGen", "Verbs", "SequentialIoEmitter.cs");
+        string owner = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs");
         var offenders = new List<string>();
         int inOwner = 0;
+        foreach (string compiler in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories))
         {
             string[] lines = CodeLines(file);

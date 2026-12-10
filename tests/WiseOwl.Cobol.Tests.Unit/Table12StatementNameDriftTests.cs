@@ -79,10 +79,10 @@ public sealed class Table12StatementNameDriftTests
     internal static List<string> ScrapeStatementAlternatives()
     {
         string grammar = File.ReadAllText(TestRepo.Src(
-            Path.Combine("WiseOwl.Cobol.Frontend", "Grammar", "CobolParserCore.g4")));
+            Path.Combine("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolProcedure.g4")));
         grammar = Regex.Replace(grammar, @"//[^\r\n]*", "");
         var m = Regex.Match(grammar, @"^statement\s*:(?<body>.*?);", RegexOptions.Multiline | RegexOptions.Singleline);
-        Assert.True(m.Success, "the `statement` rule is gone from CobolParserCore.g4 — this guard must follow it");
+        Assert.True(m.Success, "the `statement` rule is gone from CobolProcedure.g4 — this guard must follow it");
 
         var alternatives = new List<string>();
         foreach (string alt in m.Groups["body"].Value.Split('|'))
@@ -125,7 +125,7 @@ public sealed class Table12StatementNameDriftTests
     public void GoTo_ResolvesFromTheRule_NeverFromTokens()
         => Assert.Equal("GO TO", Table12StatementNames.NameOfRule("goToStatement"));
 
-    // ── The other two columns: conditional phrase and explicit scope terminator (kb/Work PB351) ─────────────
+    // ── The other two columns: conditional phrase and explicit scope terminator ─────────────
 
     /// <summary>Table 12's three columns per row — (statement name, conditional phrase, explicit scope terminator) —
     /// scraped the way <see cref="ScrapeTable12"/> scrapes the first. Internal: <c>ConditionalPhraseDriftTests</c>

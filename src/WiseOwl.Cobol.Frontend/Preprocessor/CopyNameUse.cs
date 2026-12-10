@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>The text-name or library-name a COPY statement wrote as a COBOL word (kb/Work PB5482): the word, whether it is
+/// <summary>The text-name or library-name a COPY statement wrote as a COBOL word: the word, whether it is
 /// the statement's library-name-1 rather than its text-name-1, and the file and physical line of the COPY statement. A name
 /// written as a literal is no user-defined word and is not recorded. Below COBOL-2002 each is a user-defined word of a disjoint
 /// set of its own, so the binder's one word-type funnel (<c>UserWordDeclarations.DeclareUserWord</c>) is told each of them

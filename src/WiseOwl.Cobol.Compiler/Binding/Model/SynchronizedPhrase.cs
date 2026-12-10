@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>Which of the three forms of the SYNCHRONIZED clause (ISO §2023:13.18.55.2:
 /// <c>{SYNCHRONIZED | SYNC} [LEFT | RIGHT]</c>) describes an item — <see cref="DataItem.Synchronized"/>, null when
 /// no clause describes it.
-/// <para>⛔ THE PHRASE IS RECORDED, NOT COLLAPSED (kb/Work PB538). The three forms LAY OUT identically here: the
+/// <para>⛔ THE PHRASE IS RECORDED, NOT COLLAPSED. The three forms LAY OUT identically here: the
 /// natural boundary WiseOwl COBOL recognizes is one byte (docs/CONFORMANCE.md DOC-A.1-197), so an item always begins
 /// at the left byte (§2023:13.18.55.4 GR4) and ends on the right byte (GR5) of the boundary it occupies, and the bare form's
 /// positioning (GR3) is that same one. But they are three different CLAUSES, and §2023:8.5.3.1 compares clauses: "Each pair

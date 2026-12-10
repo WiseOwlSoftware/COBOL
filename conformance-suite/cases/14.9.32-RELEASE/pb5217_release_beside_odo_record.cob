@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.32.4-2, GR-14.9.32.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5217 - a RELEASE into a sort file one of whose record
       *> descriptions holds an OCCURS DEPENDING ON table (the RELEASE arm

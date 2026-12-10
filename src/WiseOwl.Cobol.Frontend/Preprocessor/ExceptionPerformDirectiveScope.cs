@@ -36,7 +36,7 @@ public static class ExceptionPerformDirectiveScope
 {
     /// <summary>Every exception-checking PERFORM's implicit PUSH ALL / POP ALL in <paramref name="tree"/>, in
     /// source order.
-    /// <para><paramref name="tree"/> may be the parser's RECOVERED tree of a text that did not parse (kb/Work PB1066): the
+    /// <para><paramref name="tree"/> may be the parser's RECOVERED tree of a text that did not parse: the
     /// state a POP restores is what misreads the text after it — a handler's <c>&gt;&gt;SOURCE FORMAT</c> left in force
     /// turns END-PERFORM itself into a syntax error — so such a PERFORM reaches here with no END-PERFORM token.
     /// <paramref name="locateEndPerform"/> then names the RESULTANT line the phrase is written on, given the construct
@@ -52,11 +52,11 @@ public static class ExceptionPerformDirectiveScope
         // so AFTER its last token (b = token + 1); a POP is "immediately preceding" END-PERFORM, so BEFORE that token
         // (b = token). That orders an inner construct's POP before the outer PUSH when the inner END-PERFORM is the
         // very token that ends the outer imperative-statement-1 — a token-index key put the outer PUSH first, so the
-        // stack paired the inner POP with the outer PUSH and dropped the pair (kb/Work PB1066).
+        // stack paired the inner POP with the outer PUSH and dropped the pair.
         return [.. collector.Ops.OrderBy(o => o.Key).Select(o => o.Op)];
     }
 
-    /// <summary>⛔ THE ONE PAIRING of §2023:14.9.28.4 GR14's implicit ops (kb/Work PB6441): each POP of
+    /// <summary>⛔ THE ONE PAIRING of §2023:14.9.28.4 GR14's implicit ops: each POP of
     /// <paramref name="ops"/> — a list <see cref="ImplicitOps"/> returned, or a subsequence of it made of whole pairs —
     /// with the PUSH it closes, as index pairs in the order the POPs stand. The ops nest (every exception-checking PERFORM
     /// contributes a PUSH then a POP, in boundary order), so a stack pairs them; an op without its partner is a broken

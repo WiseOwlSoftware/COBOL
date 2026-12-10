@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -73,7 +74,7 @@ public sealed class NumericFunctionIdentifierDoorTests
             string src = Path.Combine(dir, "MAIN.cob");
             File.WriteAllText(src, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Fixed));
+                SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -117,7 +118,7 @@ public sealed class NumericFunctionIdentifierDoorTests
 
     /// <summary>A statement that gives a numeric function its OWN refusal at every edition draws the placement verdict too, at 85, and
     /// the two arrive in one order: the placement verdict (the cause: the function is written where an identifier stands) first,
-    /// the statement's rule after it (kb/Work PB5632). STRING draws only its own (COBOL1626) there.</summary>
+    /// the statement's rule after it. STRING draws only its own (COBOL1626) there.</summary>
     [Theory]
     [InlineData("INSPECT FUNCTION LENGTH (W) TALLYING C FOR ALL \"A\".", "COBOL1626")]
     [InlineData("CANCEL FUNCTION LENGTH (W).", "COBOL1696")]

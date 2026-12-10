@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ TWO QUESTIONS, TWO CLASSIFIERS — the guard that keeps them from being folded onto one again (kb/Work PB741).
+/// ⛔ TWO QUESTIONS, TWO CLASSIFIERS — the guard that keeps them from being folded onto one again.
 ///
 /// <para><b>What happened.</b> <c>CollatingSelection.Of(PicCategory?)</c> answers a ONE-OPERAND question: what
 /// class is this SORT/MERGE KEY, and which of §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5's two separately-determined
@@ -118,7 +118,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
         // CODE ONLY — the comments name these symbols too, and an index into the raw text would measure prose
         // order rather than execution order (this test caught exactly that on its first run).
         string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "ConditionRenderer.cs"))
+                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         int classify = src.IndexOf("CollatingSelection.ForComparison", StringComparison.Ordinal);
         Assert.True(classify > 0, "the relation renderer no longer calls the comparison-class rule");
@@ -279,7 +279,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
     public void EveryCollatingArgumentInTheRelationRenderer_ComesFromTheOnePairReader()
     {
         string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "ConditionRenderer.cs"))
+                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         var calls = System.Text.RegularExpressions.Regex
             .Matches(src, @"CollateArgFor\((?<args>[^)]*)\)")

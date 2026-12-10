@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// What a CONSTANT RECORD's SUBTREE may not contain — §2023:13.16.3 SR13, §2023:13.18.40.3 SR32, §2023:13.18.38.3 SR19/SR23/SR33 (kb/Work PB1262). Rules about an item's POSITION, so they are asked of the COMPOSED forest: immediately after ExpandTypes, which supplies the TYPE / SAME AS clones, and before anything clears a flag the rule reads.
+/// What a CONSTANT RECORD's SUBTREE may not contain — §2023:13.16.3 SR13, §2023:13.18.40.3 SR32, §2023:13.18.38.3 SR19/SR23/SR33. Rules about an item's POSITION, so they are asked of the COMPOSED forest: immediately after ExpandTypes, which supplies the TYPE / SAME AS clones, and before anything clears a flag the rule reads.
 /// </para>
 /// <para>
-/// What a CONSTANT RECORD's SUBTREE may not contain (kb/Work PB1262, PB487): §2023:13.16.3 SR13 (the excluded clauses),
+/// What a CONSTANT RECORD's SUBTREE may not contain: §2023:13.16.3 SR13 (the excluded clauses),
 /// §2023:13.18.40.3 SR32 (no format 2 PICTURE) and §2023:13.18.38.3 SR19 / SR23 / SR33 (the OCCURS formats). Every one is a rule
 /// about an item's POSITION — "any data item subordinate to" a CONSTANT RECORD — so it is a property of the COMPOSED
 /// entry, and the pass walks <see cref="DataBinder.CompositionForest"/> after <c>ExpandTypes</c>. The screens used to run at
@@ -39,6 +39,9 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.ConstantRecord;
+
     /// <summary>The subordinate screens of a CONSTANT RECORD, ONE walk. The record item itself is asked only SR33
     /// ("described with the CONSTANT RECORD clause or any data item subordinate to" one); every rule that says
     /// "subordinate" is asked of the descendants.</summary>
@@ -46,7 +49,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
     {
         foreach (var item in binder.CompositionForest())
         {
-            if (!binder.IsConstantRecordItem(item)) continue;
+            if (!item.IsWithinConstantRecord) continue;
             bool subordinate = !item.IsConstantRecord;
             using var _ = binder.Edition.At(item);
             string name = item.CobolName ?? "FILLER";

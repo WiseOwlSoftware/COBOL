@@ -2,53 +2,18 @@
  "rule-id": "1985-GR-VIII.4.2.4-6",
  "rule-digest": "39674770585b",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-028",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-009",
   "sources": {
-   "reader": "ecc6b3fea65b7e8f346e8afe9c69f717ee3390855a48f4828683119993b37cf6",
-   "refuter": "2e3ef5aa81e9ebe44f10c9b93e0a7c1fb1aae8ad67192c39e7bfeaaf6cc8e905"
+   "reader": "3bf1f7402ab571e46dda03110dd709168b6953da40f30348ed2b04fb7acf736f",
+   "refuter": "7e7f24d3dd525c63a3fb0b69c54f335114a80de8926f2d4d9350a768502347be"
   },
   "imported": {
-   "reader": "96d89af7f0271fad822510a215414465f3a7b41985c037bfcd1919a5a4b98e88",
-   "refuter": "52d52ece814e4b3f751ca73a261977acc2fc1904d35245c7265ae040ace50d03"
+   "reader": "af2a21faec0bf89375ca30400b241a42e8d216a56ab1556b1844b108319b1ba9",
+   "refuter": "c1758b0807ed795ff4890825f76d5bcfd02c2f4d1b80605faed2fd739dde3af2"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VIII.4.2.4-6",
-  "verdict": "CONFORMS",
-  "requirement": "At --std 85, after a successful CLOSE of a relative file (any access mode: sequential, random, dynamic; CLOSE and CLOSE WITH LOCK) the file is no longer in an open mode (every later READ/WRITE/REWRITE/DELETE is refused with the not-open logic status 47/48/49, a second CLOSE is 42, and a new OPEN is accepted rather than refused 41) and the connector is no longer associated with the physical file (another file connector on the same file may then open it). The witness exercises only a SEQUENTIAL-organization file; the relative organization, all three access modes, the dissociation and the after-failed-OPEN CLOSE are not exercised by it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
-    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: at 85 WITH LOCK locks the PHYSICAL FILE (ClosedWithLock on the physical-file state), from 2002 the connector; this is GR2 symbol B, not GR6, and the open-mode removal and SharedClose dissociation run before it identically",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep -n 'Edition|CobolVersion|Dialect' over src/WiseOwl.Cobol.Runtime/IO/*.cs and read FileRegistry.CloseCell/CloseByFormat/SharedClose, FileConnector.Close and SequentialIoEmitter.EmitClose: the plain CLOSE path (Table14 cell lookup, SharedClose's Open.Remove, _openMode=false, ModeKnown=false) consults no edition; only CloseWithLock's lock target does.",
-  "behaviour-differs-by-edition": "no (for GR6: the open-mode removal and dissociation are one code path at every edition; only what WITH LOCK locks differs, which is GR2 B)",
-  "witnesses-cover": "part: the witness is a sequential-organization file; the relative organization in random, dynamic and sequential access, dissociation from the connector (a second SELECT of the same file opening after the CLOSE), and CLOSE after a failed OPEN are exercised only by probe p1close",
-  "probes": [
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-028/p1close.cob",
-    "printed": "C1=00 READ-AFTER-CLOSE=47 WRITE-AFTER-CLOSE=48 REWRITE-AFTER-CLOSE=49 DELETE-AFTER-CLOSE=49 CLOSE-AGAIN=42 REOPEN-IO=00 READ2=00 REC-02 C2=00 R2-OPEN=00 R2-READ=00 REC-03 R2-REWRITE=00 R2-CLOSE=00 R2-READNEXT-AFTER-CLOSE=47 RS-OPEN=00 RS-READ3=00 NEW-03 RS-CLOSE=00 RS-READ-AFTER-CLOSE=47 RS-EXTEND=00 RS-WRITE=00 RS-CLOSE2=00 RS-WRITE-AFTER-CLOSE=48",
-    "expected": "after each successful CLOSE the file is not in an open mode: READ 47, WRITE 48, REWRITE/DELETE 49 (§1985:VIII.1.3.4 statuses), second CLOSE 42, re-OPEN succeeds 00 (not 41); a second connector (R2, dynamic) on the same physical file opens I-O 00 after R's CLOSE; same for random, dynamic and sequential access"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-028/p1close.cob",
-    "printed": "RX-OPEN-ABSENT=35 RX-CLOSE-AFTER-FAILED-OPEN=42 LOCK-CLOSE=00 OPEN-AFTER-LOCK=38",
-    "expected": "a failed OPEN (35, non-optional absent) leaves the file not open, so CLOSE is 42; CLOSE WITH LOCK removes the file from the open mode and a re-OPEN is 38 (§1985:VIII.1.3.4 status 38)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:VIII.4.2.4 GR6",
-    "check": "OK  §1985:VIII.4.2.4 GR6  (4.2.4 General Rules)  the text is in GR6"
-   }
-  ],
-  "notes": "The plain CLOSE path is edition-free: FileRegistry.CloseCell runs SharedClose (deregisters the connector from the physical file) then FileConnector.Close (clears _openMode and ModeKnown). Every verb after the CLOSE took its not-open status, re-OPEN succeeded, and a second SELECT on the same file opened after the CLOSE, for all three relative access modes.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -56,16 +21,74 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "rule-id": "1985-GR-VIII.4.2.4-6",
+  "verdict": "CONFORMS",
+  "requirement": "After a successful CLOSE of a relative file the file must no longer be in an open mode (a following CLOSE gives 42, READ 47, WRITE 48, and an OPEN succeeds rather than giving 41) and must no longer be associated with the file connector (another file-name of the same physical file can then be opened).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "FileConnector.SharingFacilityInEffect (DialectBehavior.FileSharingFacility): at 85 an OPEN of a physical file another connector of the run unit holds open answers 41 with no Table 19 arbitration; from 2002 Table 19 arbitrates and 61 is the refusal",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: at 85 CLOSE WITH LOCK locks the physical file (38 on any later OPEN of it through any file-name), from 2002 the file connector; FileRegistry.CloseWithLock writes under the same switch",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the runtime condition is projected through IoStatus1985.Report onto the Relative I-O list of §1985:VIII.1.3.4 (00, 05, 35, 38, 41, 42 pass through unchanged); at 2023 the condition itself",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/Constructs.g.cs#CloseWithLockRemoved2023",
+    "switches": "VersionConformancePass construct gate: CLOSE WITH LOCK accepted at 85 through 2014, refused COBOL0902 at 2023",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep CobolVersion|Edition|Dialect over FileRegistry, FileConnector and OpenCloseEmitter; DialectBehavior.cs rows",
+  "behaviour-differs-by-edition": "yes: at 85 the association is the physical file's, so while one file-name holds it open another file-name's OPEN answers 41, and 00 after the CLOSE; at 2002 the sharing facility admits the second INPUT open (00). The open-mode removal (Modes.Closed) is the same code",
+  "witnesses-cover": "part: pb140_close_status shows reopen 00 and a second CLOSE 42 for sequential access; dissociation from the connector (another file-name of the physical file) and READ/WRITE after the close are covered only by the probes",
+  "probes": [
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/closest-001/closest.cob",
+    "printed": "CLOSE-NEVER-OPENED=42 OPEN-OUT=00 CLOSE-OK=00 CLOSE-AGAIN=42 READ-AFTER-CLOSE=47 WRITE-AFTER-CLOSE=48 REOPEN-IN=00 S2-OPEN-WHILE-S-OPEN=41 CLOSE-IN=00 S2-OPEN-AFTER-S-CLOSE=00 S2-CLOSE=00 OPEN-IO=00 CLOSE-LOCK=00 OPEN-AFTER-LOCK=38 CLOSE-AFTER-LOCKED-OPEN=42; random R: 00 00 00 00, READ after CLOSE 47; dynamic D: 00 00 00 00; M-OPEN-MISSING=35 M-CLOSE-AFTER-FAILED-OPEN=42; G-OPEN-OPTIONAL=05 G-CLOSE=00 G-CLOSE-AGAIN=42",
+    "expected": "§1985:VIII.1.3.4: 00 for a successful CLOSE or OPEN, 42 for a CLOSE of a file not in the open mode, 47/48 for READ/WRITE of a closed file, 41 for an OPEN of a file in the open mode, 38 after CLOSE WITH LOCK, 35 for an absent non-optional INPUT, 05 for an absent optional INPUT; GR4 the absent optional file's CLOSE 00"
+   },
+   {
+    "class": "b,c,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/multi-001/multi.cob",
+    "printed": "1 OPEN OUTPUT A B C: 00 00 00; 2 CLOSE A B C: 00 00 00; 3 OPEN INPUT A A: USE A=41; 4 CLOSE A A: USE A=42; 5 CLOSE A B C with only B open: USE A=42 B=** C=**, then USE A=42 B=00 C=42, final 42 00 42; 6 CLOSE B again 42; 7 OPEN INPUT A A2 (same ASSIGN): A=00 A2=41; 8 OPEN INPUT A2 A: A=41 A2=00; 9 OPEN INPUT M B (M missing): USE M=35 B=**, final M=35 B=00; 10 OPEN INPUT A OUTPUT C I-O B: 00 00 00; 11 CLOSE B WITH LOCK A C: 00 00 00; 12 OPEN INPUT A B: A=00 B=38",
+    "expected": "GR7 / GR17: each file-name handled as a separate statement in written order; a failure on one does not stop the next; a repeated file-name sees the first's effect (41 / 42); SR2: mixed organizations and access modes in one statement accepted"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/multi-003/multi.cob",
+    "printed": "--std 2002: identical to --std 85 except 7 OPEN INPUT A A2 gives A=00 A2=00 (the sharing facility admits INPUT with INPUT); --std 2023 (multi-002): COBOL0902 the CLOSE WITH LOCK phrase was removed in COBOL-2023",
+    "expected": "at 85 the physical file is in the open mode (41, §1985:VIII.1.3.4); from 2002 the sharing facility arbitrates"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VIII.4.2.4 GR6",
+    "check": "OK  §1985:VIII.4.2.4 GR6  (4.2.4 General Rules)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:VIII.1.3.4",
+    "check": "OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.5a"
+   }
+  ],
+  "notes": "FileConnector.Close calls Modes.Closed in a finally and CloseCell calls SharedClose, which removes the connector from the physical file's open set. The probes show 42/47/48 after the close, a reopen at 00, and S2 (same ASSIGN) refused 41 while S was open but opened 00 after S's CLOSE."
  },
  "refuter": {
   "rule-id": "1985-GR-VIII.4.2.4-6",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-028/r6close.cob (run r6close-001, --std 85): EXTERNAL relative file (DYNAMIC) opened I-O in the main program and CLOSEd in a called program: SUB-CLOSE=00, SUB-READ-AFTER-CLOSE=47, main READ after the sub's CLOSE=47 (the shared connector left the open mode), main re-OPEN INPUT=00, READ=00; OPTIONAL absent file opened 05 then CLOSE 00, READ after 47, re-OPEN 05 (not 41), READ 10; CLOSE RA RO of two files (GR7 shape): WRITE RA after=48, READ RO after=47, OPEN I-O RA again=00. Grep of FileRegistry.cs and SequentialIoEmitter.EmitClose: only CloseWithLock (DialectBehavior.CloseWithLockLocksFileConnector) consults the edition on the CLOSE path, as the reader listed. cite.py: OK  §1985:VIII.4.2.4 GR6  (4.2.4 General Rules)  the text is in GR6.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect: DialectBehavior.FileSharingFacility (off at 85) governs how a second connector's OPEN after the CLOSE is arbitrated (FileRegistry.cs lines 2007/2053); it is on the reader's dissociation check, not on the CLOSE itself, and the probes show the 85 arm opens the second connector"
-  ],
+  "evidence": "ext-001: EXTERNAL relative file opened in main, closed in a contained program (00); the main program's CLOSE then 42 and a reopen 00 (the external file connector is no longer associated); ro37-001 (relative file made by mkro-003, then attrib +R): OPEN INPUT 00, READ 00; OPEN I-O 37, OPEN EXTEND 37, OPEN OUTPUT 37, each with the USE procedure seeing 37 and the following CLOSE 42; the file's record survived (RO-AFTER-ALL=00 REC00001); CLOSE Q WITH LOCK on an unopened file 42 and the next OPEN OUTPUT Q 00 (no lock taken by the failed CLOSE); mixed-001: OPEN OUTPUT IX RS SQ I-O RR (indexed dynamic, relative sequential, sequential, relative random non-optional absent) compiled and gave 00 00 00 and RR=35; OPEN EXTEND RS SQ IX2 INPUT IX I-O RR gave 00 00 05(optional indexed created) 00 35; CLOSE RR WITH LOCK IX2 SQ WITH LOCK IX RS gave RR=42 others 00; OPEN INPUT SQ RR IX2 RS IX gave SQ=38 RR=35 others 00, USE fired per file in written order. OK  §1985:VIII.4.2.4 GR6 'the file is removed from the open mode, and the file is no longer associated with the file connector'. The 85 reading that a second file-name of the same physical file is 'a file in the open mode' (41) is the reader's reading; the text does not contradict it.",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

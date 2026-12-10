@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE ONE CITATION FORMAT FOR EVERY EDITION OF THE COBOL STANDARD, AND ITS ONE PARSER (kb/Work PB4887).
+"""THE ONE CITATION FORMAT FOR EVERY EDITION OF THE COBOL STANDARD, AND ITS ONE PARSER.
 
 This docstring is the format's specification, and `cite.resolve` is the one checker of a citation's every part against
 its edition's transcription and rule catalog (the rule list, ordinal, sub-item path and quotation; kb/Work PB5317), which
@@ -28,15 +28,15 @@ THE FORMAT (owner 2026-11-06; the edition is MANDATORY):
   glued (`GR1`, `SR17`), and its sub-item path is glued after the number as the repository has always written it
   (`GR6d.2`, `SR3b`). `render` writes the glued form; `parse` also reads `GR 1`. A rule of a numbered list that restarts
   inside its block names its list: `GRL2.1` is rule 1 of the block's second list (`rule_designator`; the catalog's id
-  `-L2.1`), so no two rules of a catalog share a citation (kb/Work PB4969).
+  `-L2.1`), so no two rules of a catalog share a citation.
 - **Disambiguation.** `§` immediately followed by an edition token and a colon is a citation of the standard, and
   nothing else is: the repository's own documents keep their `§` sections ("plan §0", "DESIGN-locale-facility §4.4.3"). A `§` with
   four digits and a colon whose digits are not an edition (`§5000:`) is a MALFORMED citation, never prose. A placeholder
   in angle brackets after the colon (`§2023:<clause>`, the way a document shows the format), an interpolation hole
   (`$"ISO §2023:{clause}"`, the way the compiler composes a diagnostic) and a regex group (`@"§2023:([0-9.]+)"`, the
   way a test reads citations) are templates, not citations.
-- **A `§1985:` citation names the standard as amended, and an amendment's own text is cited by its own token**
-  (kb/Work PB5059). The transcription applies both amendments in place in the base text (kb/Work PB5045, each change
+- **A `§1985:` citation names the standard as amended, and an amendment's own text is cited by its own token**.
+ The transcription applies both amendments in place in the base text (kb/Work PB5045, each change
   marked), so `§1985:VI.5.3.2` names the amended rule wherever an amendment changed it; the 1985 universe ends at the
   first `# AMENDMENT` heading, and what only an amendment prints (Amendment 1's Section A and its pages, Amendment 2's
   pages) is `§1989:` or `§1993:`, never a `§1985:` page (`§1985:p.B-16` named Amendment 2's page and validated). (citation-audit: example)
@@ -49,9 +49,9 @@ rewritten once into the edition form, and the transition that read the bare form
 bare `§13.18.35.4 GR1`, naming the edition it lacks; `scan` does not read one unless asked (`bare=True`), which only
 the BARE refusal does: `audit_code_citations.py` refuses a bare `§N` that `bare_standard` classifies as a citation
 of the 2023 standard, and leaves a document's own section ("plan §0", "DESIGN-locale-facility §4.4.3") alone. The audit reads the
-whole repository, the tooling's scripts and their string literals included (kb/Work PB4911).
+whole repository, the tooling's scripts and their string literals included.
 
-THE ONE EXEMPTION: THE EXAMPLE MARKER (kb/Work PB4911). A line that shows the refused form ON PURPOSE (this module's
+THE ONE EXEMPTION: THE EXAMPLE MARKER. A line that shows the refused form ON PURPOSE (this module's
 own examples of a bare `§N`, an audit's planted test data, a malformed `§5000:` a self-test feeds a parser) carries the
 text `citation-audit: example` (`EXAMPLE_MARKER`), written in that line's comment or, inside a docstring, at the line's
 end. The audit reports nothing on a marked line, PHANTOM, CITATION and BARE alike, and reads only that line: the marker
@@ -118,7 +118,7 @@ _LOCATOR = {"clause": re.compile(_CLAUSE + r"\Z"), "section": re.compile(_SECTIO
 #: The NUMBERED RULE KINDS a citation's rule names, each the abbreviation of a rule block the standards head: a syntax
 #: rule and a general rule, and an intrinsic function's argument rule and returned-value rule (§2023:15.10.3 AR1; Amendment
 #: 1's Section A, §1989:A.2.5.3 AR1). The rule catalogs of both editions write their rows' citations with them
-#: (extract_rule_catalog.KINDS, the one kind table of both), so a catalog row's citation parses (kb/Work PB4886).
+#: (extract_rule_catalog.KINDS, the one kind table of both), so a catalog row's citation parses.
 RULE_KINDS = ("SR", "GR", "AR", "RV")
 #: A numbered rule's kind and ordinal (`GR6d.2` -> GR, 6): `_rule` canonicalizes its spelling with it (`GR 1` -> `GR1`);
 #: `cite.DESIGNATOR` is the checker's reading of the whole designator, its sub-item path included.
@@ -126,13 +126,18 @@ NUMBERED_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?(\d+)")
 #: The rule designator, after one space. Its glued sub-item path is `[a-z0-9.]` ending in a letter or digit, so a
 #: sentence's full stop is never part of it.
 #: A rule of a RESTARTED NUMBERED LIST inside its block names its list: `GRL2.1` is rule 1 of the block's second list
-#: (kb/Work PB4969), where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
+#:, where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
 #: §2); `rule_designator` is the one writer of the citation form.
 SUBLIST_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?L(\d+)\.(\d+)")
+#: ⛔ THE ONE GRAMMAR OF A TABLE'S PRINTED NUMBER: a body table's `12`, an annex table's `A.1` (§2002:A.1.2.4's caption
+#: "Table A.1 — Communication status key conditions"; kb/Work PB5456). The caption reader (`text_units.CAPTION`), the
+#: segmentation's unit labels (`T12.2`, `TA.1.3`), the checker's `Table n` and this parser all read it here, so a table
+#: its annex numbers is never a paragraph to one reader and a table to another.
+TABLE_NUMBER = r"(?:[A-Z]\.)?\d+"
 #: A UNIT OF UNNUMBERED TEXT (kb/Work PB5449, decision PB5448 point 5) is cited by its own designator: a margin paragraph
 #: `p<n>` (`§2023:8.4.2.1 p3`), a body row of a table `Table <t> row <r>` (`§2023:14.5.1 Table 12 row 2`, written before
 #: `Table <t>`, the whole table, so a scan takes the longer form).
-UNIT_RULE = r"p\d+|Table \d+ row \d+"
+UNIT_RULE = rf"p\d+|Table {TABLE_NUMBER} row \d+"
 #: A NUMBERED ITEM OF A LIST THE CLAUSE PRINTS that no rule designator names (kb/Work PB5449 item 4): `item <n>`, the
 #: item of a later list `item L<m>.<n>` (as `GRL2.1` names a restarted rule list; decision PB5448's `L<m>.<n>` labels),
 #: then the glued sub-item path of the numbered rule's grammar (`item 3c`, `item L2.3c`, `item 4d.2`). It names an
@@ -141,7 +146,7 @@ UNIT_RULE = r"p\d+|Table \d+ row \d+"
 #: catalog holds as a numbered rule (a rule block's, or an item row minted as one, `§1985:VI.6.4.4 SR2`) is cited by
 #: that rule's designator, ONE spelling per printed thing: `cite.resolve` refuses `item <n>` there and names the rule.
 ITEM_DESIGNATOR = r"item (?:L(?P<ilist>\d+)\.)?(?P<item>\d+)(?P<ipath>(?:\.?(?:[a-z]|\d+))*)"
-#: ⛔ THE ONE GRAMMAR OF A NUMBERED RULE DESIGNATOR (kb/Work PB5446): its kind, then the restarted list it names
+#: ⛔ THE ONE GRAMMAR OF A NUMBERED RULE DESIGNATOR: its kind, then the restarted list it names
 #: (`GRL2.4`) or its ordinal (`GR6`), then its glued SUB-ITEM PATH, letters and numbers, each optionally after a `.`
 #: (`GR6c`, `GR6d.2`, `GR3a1`, `GRL2.4d.1`). A path that opens with a number takes its `.` (`GR6.1`, never `GR61`;
 #: `cite.render_path`). The parser here (`RULE`), the checker's reading of its parts (`cite.DESIGNATOR`) and the writer
@@ -158,7 +163,7 @@ def _unnamed(pattern: str) -> str:
     return re.sub(r"\(\?P<\w+>", "(?:", pattern)
 
 
-RULE = rf"(?:{_unnamed(NUMBERED_DESIGNATOR)}|Format \d+|{UNIT_RULE}|{_unnamed(ITEM_DESIGNATOR)}|Table \d+)"
+RULE = rf"(?:{_unnamed(NUMBERED_DESIGNATOR)}|Format \d+|{UNIT_RULE}|{_unnamed(ITEM_DESIGNATOR)}|Table {TABLE_NUMBER})"
 _RULE = re.compile(RULE + r"\Z")
 
 #: THE ONE CITATION PATTERN. `edition`/`locator` are the edition form (the locator read loosely here, and per edition
@@ -168,7 +173,7 @@ _RULE = re.compile(RULE + r"\Z")
 PATTERN = (r"(?P<cite>§(?:(?P<edition>\d{4}):(?![<{(])(?P<locator>p\.[A-Z]+-\d+|[A-Z0-9]+(?:\.[A-Z0-9]+)*(?![a-z]))?"
            r"|\s?(?P<bare>(?:\d+|[A-Z])(?:\.\d+)+)(?![a-z]|\.[A-Z])))")
 _SCAN = re.compile(PATTERN + r"(?: (?P<rule>" + RULE + r"))?")
-#: ⛔ THE NON-CANONICAL DESIGNATOR SPELLINGS (kb/Work PB4976, PB6000). `scan` reads a citation's rule only in the one
+#: ⛔ THE NON-CANONICAL DESIGNATOR SPELLINGS. `scan` reads a citation's rule only in the one
 #: grammar, so a designator written another way stands after the citation UNREAD: `§2023:14.9.8.4 GR1 b)` is read as (citation-audit: example)
 #: GR1 and its sub-item is checked by nothing, `§2023:14.7.8 rule 2` and `§2023:9.1.13.6 item 1` as the bare clause. (citation-audit: example)
 #: `loose_designator` finds them; the citations audit refuses each (RESOLVE's `designator-not-canonical`).
@@ -430,7 +435,7 @@ SOURCE_EDITION = {1989: 1985, 1993: 1985}
 
 def printed_with(edition: int) -> tuple[int, ...]:
     """The edition tokens whose text `edition`'s transcription prints: the edition, then each amendment printed after it
-    (1985 -> 1985, 1989, 1993). `cite.py --find` searches them all, each hit cited by its own token (kb/Work PB5059)."""
+    (1985 -> 1985, 1989, 1993). `cite.py --find` searches them all, each hit cited by its own token."""
     source = SOURCE_EDITION.get(edition, edition)
     return (source, *sorted(e for e, s in SOURCE_EDITION.items() if s == source))
 
@@ -491,7 +496,7 @@ def regions_1985(lines: list[str], start: int = 0, end: int | None = None, secti
                 out.append((owner, "", owner_start, i))
             owner, para = None, None
             if i > start:
-                # ⛔ THE STANDARD ENDS AT THE FIRST AMENDMENT (kb/Work PB5059). Each amendment's lines are its own
+                # ⛔ THE STANDARD ENDS AT THE FIRST AMENDMENT. Each amendment's lines are its own
                 # edition's (`amendment_regions`, cited `§1989:` and `§1993:`), so the 1985 universe holds none of its
                 # folios: `§1985:p.B-16` named Amendment 2's page and validated. An amendment opens at `start` itself. (citation-audit: example)
                 return out
@@ -518,7 +523,7 @@ def regions_1985(lines: list[str], start: int = 0, end: int | None = None, secti
 
 #: The amendments the 1985 transcription prints after the standard, each under its own `# AMENDMENT n:` heading, and
 #: the edition token that cites it (`§1989:A.2.2`, `§1993:p.B-16`). Amendment 1 adds one lettered section, A; Amendment 2
-#: is a table of changes with no section of its own, so it is cited by its printed pages only (kb/Work PB5043).
+#: is a table of changes with no section of its own, so it is cited by its printed pages only.
 AMENDMENT_EDITIONS = {1989: (1, ("A",)), 1993: (2, ())}
 
 
@@ -565,7 +570,7 @@ def universe(edition: int, repo: pathlib.Path = spec_pdf.REPO) -> frozenset[str]
 def page_texts(edition: int, repo: pathlib.Path = spec_pdf.REPO) -> dict[str, tuple[str, ...]]:
     """The text of every printed page `edition`'s transcription keeps as a region (`p.VI-13`: the 1985 folios), by
     locator, one text per region; empty for an edition cited by clause. The dispositions audit reads it to resolve a
-    1985 pointer ("See page VI-13, The SPECIAL-NAMES Paragraph.") to what that page prints (kb/Work PB5998)."""
+    1985 pointer ("See page VI-13, The SPECIAL-NAMES Paragraph.") to what that page prints."""
     loaded = _loaded(edition, repo)
     out: dict[str, list[str]] = {}
     for locator, _title, start, end in (loaded[1] if loaded else ()):
@@ -670,7 +675,7 @@ def names_another_text(line: str, c: Citation, prev: str = "") -> bool:
     only when no rule follows it. ("plan §0" is not screened here: 0 is no clause of the standard, and "the plan's
     §13.18.63.4" in a code comment is the codegen plan citing the standard; citation-audit: example)
 
-    ⛔ THE CONTEXT CROSSES A LINE BREAK (kb/Work PB4911). Prose wraps, so a document's name may END the line above
+    ⛔ THE CONTEXT CROSSES A LINE BREAK. Prose wraps, so a document's name may END the line above
     (`prev`) while its section number OPENS this one ("... DESIGN-test-build-ci.md" / "# §3.14.1"). When nothing but a (citation-audit: example)
     comment's leader, gap punctuation and earlier members of a list of sections stand before `c` on its own line, the
     screen reads the line above, its own leader removed, as the text just left of it."""
@@ -799,6 +804,9 @@ def self_test() -> int:
         ("parses a glued rule path", parse("§2023:14.9.25.4 GR6d.2").rule == "GR6d.2"),
         ("parses Format n and Table n", parse("§2023:14.9.39 Format 4").rule == "Format 4"
          and parse("§2023:14.5.1 Table 12").rule == "Table 12"),
+        ("parses an annex table and its row (TABLE_NUMBER, kb/Work PB5456)",
+         parse("§2002:A.1.2.4 Table A.1").rule == "Table A.1"  # citation-audit: example
+         and parse("§2002:A.1.2.4 Table A.1 row 3").rule == "Table A.1 row 3"),  # citation-audit: example
         # kb/Work PB5449 item 4: a list item, of a later list, with its glued sub-item path; scanned in prose, its
         # path stops at a word, and a spelling outside the grammar is a loose designator naming the item.
         ("parses the item designator, its later list and its glued path",
@@ -932,7 +940,7 @@ def self_test() -> int:
 
 
 def _real_1985_heads() -> list[tuple[str, bool]]:
-    """The real 1985 transcription heads what the standard heads (kb/Work PB4886): every appendix the document names is a
+    """The real 1985 transcription heads what the standard heads: every appendix the document names is a
     region of the body with its first paragraph, and no section opens a region in the front matter (the contents pages
     name every section, and a contents line written as a heading would be a second, bogus region of that section)."""
     loaded = regions(1985)
@@ -961,7 +969,7 @@ def _real_1985_heads() -> list[tuple[str, bool]]:
 
 #: The comment that opens a PDF page the scan prints twice (PDF pages 527-528 repeat 525-526, folios X-11 and X-12;
 #: kb/Work PB4850): the transcription keeps both copies, as the scan has them, and a reader of the text cites the first,
-#: so the rule catalog reads no rule from the repeat (kb/Work PB4886).
+#: so the rule catalog reads no rule from the repeat.
 SCAN_REPEAT_85 = re.compile(r"^<!-- PDF page (\d+) repeats PDF page (\d+)\b")
 
 
@@ -969,7 +977,7 @@ def _orphan_paragraphs_85(regs) -> list[str]:
     """The paragraph regions (`VI.5.3.1`, never a page) whose parent paragraph (`VI.5.3`) is no region: a heading the
     transcription left as plain text, so the parent's text falls into its preceding sibling (kb/Work PB4886 review
     R1-1, `2. FILES` and the boxed `3. THE REPLACE STATEMENT`). A paragraph whose parent heading is on a printed page the
-    scan lacks has its parent too: the reconstruction of that page carries the heading (kb/Work PB4952)."""
+    scan lacks has its parent too: the reconstruction of that page carries the heading."""
     known = {loc for loc, _t, _s, _e in regs}
     return sorted({loc for loc, _t, _s, _e in regs
                    if not loc.startswith("p.") and (parent := loc.rpartition(".")[0]).count(".") >= 1

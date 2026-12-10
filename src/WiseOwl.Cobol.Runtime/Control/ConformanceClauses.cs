@@ -1,0 +1,157 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// ⛔ THE CLAUSES A CONFORMANCE REASON CITES, AS THE EDITION IN FORCE NUMBERS THEM: the one table the reasons of
+/// <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/> and <see cref="ActivationClauses"/> cite from, so a COBOL-2002
+/// or COBOL-2014 compile reports the rule of its own edition and not the 2023 number. The conformance chapter's rules are written
+/// alike in the three editions (§2002:14.7, §2014:14.8, §2023:14.8.2 and §2023:14.8.3), its rule numbers and "Additionally" letters
+/// agree, and only the clause designators and the list of clauses the elementary rule compares differ. The table carries the
+/// chapter's own clauses and every rule of another chapter a reason cross-references (type equivalence, variable-length groups,
+/// NULL, the group MOVE, the SET rules, arithmetic expressions, the universal INVOKE's conformance rule), so no reason writes a
+/// designator of its own. A rule an edition lacks (COBOL-2002 has no variable-length group: dynamic-length items and
+/// dynamic-capacity tables came with COBOL-2014) is cited at the edition that introduced it, never at COBOL-2023's number.
+/// The compiler picks its edition's instance (<c>ConformanceChapter.Of</c> in the compiler's binding model); the run time, which
+/// has no edition, asks <see cref="Iso2023"/>; the COBOL-2002 name-bound relation
+/// (<see cref="ArgumentConformance.NameBoundParameterViolation"/>) is §2002's by definition and asks <see cref="Iso2002"/>.
+/// </summary>
+[GeneratedCodeCallable]
+public sealed class ConformanceClauses
+{
+    private ConformanceClauses(string field, string parameters, string argumentCount, string groupItems, string byReference,
+        string byContent, string byReferenceClauses, string returning, string returningGeneral, string returningGroups,
+        string returningElementary, string typeEquivalence, string variableLengthGroups, string variableLengthGeneral,
+        string variableLengthMatching, string nullOperand, string groupMove, string setRules, string arithmeticExpressions,
+        string universalInvoke)
+    {
+        Field = field;
+        Parameters = parameters;
+        ArgumentCount = argumentCount;
+        GroupItems = groupItems;
+        ByReference = byReference;
+        ByContent = byContent;
+        ByReferenceClauses = byReferenceClauses;
+        Returning = returning;
+        ReturningGeneral = returningGeneral;
+        ReturningGroups = returningGroups;
+        ReturningElementary = returningElementary;
+        TypeEquivalence = typeEquivalence;
+        VariableLengthGroups = variableLengthGroups;
+        VariableLengthGeneral = variableLengthGeneral;
+        VariableLengthMatching = variableLengthMatching;
+        NullOperand = nullOperand;
+        GroupMove = groupMove;
+        SetRules = setRules;
+        ArithmeticExpressions = arithmeticExpressions;
+        UniversalInvoke = universalInvoke;
+    }
+
+    /// <summary>The name of the static field that holds this table (<see cref="Iso2002"/>, <see cref="Iso2014"/> or
+    /// <see cref="Iso2023"/>): the code generator names the table its compile chose in the emitted text, so the run time asks
+    /// the same edition's clauses without comparing an edition year.</summary>
+    public string Field { get; }
+
+    /// <summary>The parameters clause (§2023:14.8.2): the whole of the argument half of the chapter.</summary>
+    public string Parameters { get; }
+
+    /// <summary>The clause stating that the numbers of arguments and formal parameters are equal (§2023:14.8.2.1).</summary>
+    public string ArgumentCount { get; }
+
+    /// <summary>The group-items clause: rule 1 (BY REFERENCE), rule 2 (BY CONTENT) and the strongly-typed sentence.</summary>
+    public string GroupItems { get; }
+
+    /// <summary>The elementary-items-passed-by-reference clause.</summary>
+    public string ByReference { get; }
+
+    /// <summary>The elementary-items-passed-by-content-or-by-value clause.</summary>
+    public string ByContent { get; }
+
+    /// <summary>The clauses rule 2 of <see cref="ByReference"/> says the two definitions "shall have the same", as that edition
+    /// lists them.</summary>
+    public string ByReferenceClauses { get; }
+
+    /// <summary>The returning-items clause (§2023:14.8.3): the whole of the returning half of the chapter.</summary>
+    public string Returning { get; }
+
+    /// <summary>The returning-items general clause (§2023:14.8.3.1): a returning item in the activating element if and only if
+    /// one in the activated element. COBOL-2002 and COBOL-2014 state it in the clause's own text.</summary>
+    public string ReturningGeneral { get; }
+
+    /// <summary>The returning-items group-items clause (§2023:14.8.3.2): the alphanumeric group's length rule and the strongly-typed sentence.</summary>
+    public string ReturningGroups { get; }
+
+    /// <summary>The returning-items elementary-items clause (§2023:14.8.3.3): the object-reference rules and the clause identity.</summary>
+    public string ReturningElementary { get; }
+
+    /// <summary>Where "two typed items are of the same type" and two type declarations are equivalent (§2023:8.5.3.1).</summary>
+    public string TypeEquivalence { get; }
+
+    /// <summary>The variable-length groups clause, the compatibility the group rules ask (§2023:8.5.1.12).</summary>
+    public string VariableLengthGroups { get; }
+
+    /// <summary>The variable-length groups text that says such a group is compatible only with a group (§2023:8.5.1.12.1).</summary>
+    public string VariableLengthGeneral { get; }
+
+    /// <summary>The matching of corresponding tables, which gives the pair its lengths (§2023:8.5.1.12.3).</summary>
+    public string VariableLengthMatching { get; }
+
+    /// <summary>The syntax rule naming where the predefined address NULL may be written (§2023:8.4.3.10.3).</summary>
+    public string NullOperand { get; }
+
+    /// <summary>The MOVE general rule that defines an elementary move, so a move into or from a group is not one (§2023:14.9.25.4 GR4).</summary>
+    public string GroupMove { get; }
+
+    /// <summary>The SET statement's syntax-rules clause (§2023:14.9.39.3), the rules "as if a SET statement were performed"
+    /// reaches; <see cref="ObjectReferenceSet"/> holds the designators.</summary>
+    public string SetRules { get; }
+
+    /// <summary>The definition of an arithmetic expression's operands (§2023:8.8.1.1), the sending operand of rule 2 a)'s COMPUTE.</summary>
+    public string ArithmeticExpressions { get; }
+
+    /// <summary>The INVOKE general rule that applies the chapter to a method invoked through a universal object reference and
+    /// bans ANY LENGTH there (§2023:14.9.23.4 GR7c).</summary>
+    public string UniversalInvoke { get; }
+
+    /// <summary>COBOL-2002, §2002:14.7: "the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE, and SIGN clauses" (§2002:14.7.1.2.1).
+    /// COBOL-2002 has no variable-length group; those rules cite COBOL-2014, which introduced them.</summary>
+    [GeneratedCodeCallable]
+    public static readonly ConformanceClauses Iso2002 = new(
+        field: nameof(Iso2002), parameters: "§2002:14.7.1", argumentCount: "§2002:14.7.1",
+        groupItems: "§2002:14.7.1.1", byReference: "§2002:14.7.1.2.1", byContent: "§2002:14.7.1.2.2",
+        byReferenceClauses: "BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE",
+        returning: "§2002:14.7.2", returningGeneral: "§2002:14.7.2",
+        returningGroups: "§2002:14.7.2.1", returningElementary: "§2002:14.7.2.2",
+        typeEquivalence: "§2002:8.5.3",
+        variableLengthGroups: "§2014:8.5.1.9", variableLengthGeneral: "§2014:8.5.1.9", variableLengthMatching: "§2014:8.5.1.9.2",
+        nullOperand: "§2002:8.4.2.10.2", groupMove: "§2002:14.8.24.3 GR2", setRules: ObjectReferenceSet.Rules2002,
+        arithmeticExpressions: "§2002:8.8.1", universalInvoke: "§2002:14.8.22.3 GR7c");
+
+    /// <summary>COBOL-2014, §2014:14.8: "the same BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" (§2014:14.8.1.2.1).</summary>
+    [GeneratedCodeCallable]
+    public static readonly ConformanceClauses Iso2014 = new(
+        field: nameof(Iso2014), parameters: "§2014:14.8.1", argumentCount: "§2014:14.8.1",
+        groupItems: "§2014:14.8.1.1", byReference: "§2014:14.8.1.2.1", byContent: "§2014:14.8.1.2.2",
+        byReferenceClauses: "BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE",
+        returning: "§2014:14.8.2", returningGeneral: "§2014:14.8.2",
+        returningGroups: "§2014:14.8.2.1", returningElementary: "§2014:14.8.2.2",
+        typeEquivalence: "§2014:8.5.3",
+        variableLengthGroups: "§2014:8.5.1.9", variableLengthGeneral: "§2014:8.5.1.9", variableLengthMatching: "§2014:8.5.1.9.2",
+        nullOperand: "§2014:8.4.2.10.2", groupMove: "§2014:14.9.24.3 GR4", setRules: ObjectReferenceSet.Rules2014,
+        arithmeticExpressions: "§2014:8.8.1", universalInvoke: "§2014:14.9.22.3 GR7c");
+
+    /// <summary>COBOL-2023, §2023:14.8.2 and §2023:14.8.3: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,
+    /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>
+    [GeneratedCodeCallable]
+    public static readonly ConformanceClauses Iso2023 = new(
+        field: nameof(Iso2023), parameters: "§2023:14.8.2", argumentCount: "§2023:14.8.2.1",
+        groupItems: "§2023:14.8.2.2", byReference: "§2023:14.8.2.3.2", byContent: "§2023:14.8.2.3.3",
+        byReferenceClauses: "ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE",
+        returning: "§2023:14.8.3", returningGeneral: "§2023:14.8.3.1",
+        returningGroups: "§2023:14.8.3.2", returningElementary: "§2023:14.8.3.3",
+        typeEquivalence: "§2023:8.5.3.1",
+        variableLengthGroups: "§2023:8.5.1.12", variableLengthGeneral: "§2023:8.5.1.12.1", variableLengthMatching: "§2023:8.5.1.12.3",
+        nullOperand: "§2023:8.4.3.10.3", groupMove: "§2023:14.9.25.4 GR4", setRules: ObjectReferenceSet.Rules2023,
+        arithmeticExpressions: "§2023:8.8.1.1", universalInvoke: "§2023:14.9.23.4 GR7c");
+}

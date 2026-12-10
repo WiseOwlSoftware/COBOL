@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Editions;
 
@@ -46,7 +47,7 @@ public static partial class ReservedWords
         (_byWord ??= Entries.ToDictionary(e => e.Word, CobolNames.Comparer)).GetValueOrDefault(word);
 
     /// <summary>⛔ WHETHER A GENERAL FORMAT OF <paramref name="edition"/> CAN PRINT <paramref name="word"/> AS A KEYWORD
-    /// (kb/Work PB4174) — the question a diagnostic asks before it tells the user which words are EXPECTED. The grammar
+    /// — the question a diagnostic asks before it tells the user which words are EXPECTED. The grammar
     /// parses the superset of all editions, so at COBOL-85 its expected set holds the 2002 boolean operators and at
     /// every edition below 2023 the 2023 shift operators (<c>B-SHIFT-L</c>…); naming them sends the user to a word the
     /// targeted edition does not have (ISO §2023:8.3.2.1 1: "Reserved words shall not be used as user-defined words or
@@ -113,10 +114,10 @@ public sealed class ReservedWordSet
     // The view of this set without its de-reservations (see KeywordToken); null when there are none to drop.
     private readonly ReservedWordSet? _keywordToken;
 
-    /// <summary>⛔ THE SET A KEYWORD TOKEN IS ASKED OF (kb/Work PB4589). The lexer's retype has already applied the
+    /// <summary>⛔ THE SET A KEYWORD TOKEN IS ASKED OF. The lexer's retype has already applied the
     /// de-reservations to the token stream: a word UNDEFINE'd or SUBSTITUTE'd away (GR3, GR4) is an <c>IDENTIFIER</c>, so
     /// the only keyword token whose spelling is in the suppression set is a SYNONYM that stands for it (EQUATE literal-2,
-    /// SUBSTITUTE literal-5), carrying the original's text (kb/Work PB4573) and reserved with its original (GR2, GR4;
+    /// SUBSTITUTE literal-5), carrying the original's text and reserved with its original (GR2, GR4;
     /// §2023:8.3.2.1 SR1). Asking such a token of the suppressing set answers for the word the source no longer writes. This
     /// view keeps everything else the directive and §2023:8.9 say, RESERVE (GR5) included: a RESERVE of a word the lexer has a
     /// token for stays a keyword token and stays rejected as a user-defined word. <see cref="Default"/> is its own view.</summary>
@@ -175,7 +176,7 @@ public sealed class ReservedWordSet
         return ConstructAvailability.NotYetIntroduced;
     }
 
-    /// <summary>⛔ THE §2023:8.9 USER-DEFINED-WORD SLOT ADMISSION RULE (kb/Work PB693, PB792) — true when a compile at
+    /// <summary>⛔ THE §2023:8.9 USER-DEFINED-WORD SLOT ADMISSION RULE — true when a compile at
     /// <paramref name="edition"/> may read <paramref name="upperWord"/> as a user-defined word. The frontend's
     /// token-level reservation gate (<c>CobolParserCoreBase.userWordHere</c> → <c>ReservationGateRewriter</c>,
     /// kb/Work PB655) IS this predicate, so the gate and the §2023:8.9 funnel cannot disagree about which occurrences are names (§2023:8.3.2.1 SR1:
@@ -200,9 +201,9 @@ public sealed class ReservedWordSet
         => Find(upperWord) is not { } e
         || !e.IsReservedAt(edition.Year)
         || EditionSeverityPolicy.For(UserWordVerdictAt(upperWord, edition.Year), edition)
-           is not EditionSeverity.Error;
+           is not DiagnosticSeverity.Error;
 
-    /// <summary>⛔ THE ONE §2023:8.9 user-word-violation SENTENCE (kb/Work PB693). TWO stages report it and they must
+    /// <summary>⛔ THE ONE §2023:8.9 user-word-violation SENTENCE. TWO stages report it and they must
     /// say the same thing: the bound-tree funnel (<c>VersionConformancePass.FlagReservedUserWord</c>), and the
     /// PARSER's error listener for the occurrences the reservation gate makes unparseable — a REFERENCE to the
     /// word, where no name-slot alternative can match and a raw COBOL0001 would never name §2023:8.9. It lives here,
@@ -213,16 +214,14 @@ public sealed class ReservedWordSet
     /// literal-5) for a reserved word is named beside that word, since the user wrote a word §2023:8.9 does not list and "reserved
     /// in COBOL-2023" would be false of it (ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 SR1; kb/Work PB4488). The decision is the
     /// map's, <see cref="CobolWordsMap.SynonymOf"/>, so a synonym the lexer retyped to its original's token (whose text
-    /// is the original's) and one it left an identifier are one case (kb/Work PB4573).</param>
+    /// is the original's) and one it left an identifier are one case.</param>
     public static string UserWordViolationMessage(string written, CobolWordsMap words, int edition)
-        => words.SynonymOf(written) is not { } original
-            // The rule names both kinds of word it bars a reserved word from (§2023:8.3.2.1 SR1: "Reserved words shall not be used as
-            // user-defined words or system-names"; §1985:IV.4.2.2.1.3 says it of "user-defined words or system-names" too), and this
-            // sentence is reported at a system-name slot (OBJECT-COMPUTER, CLASS-ID) as at a user-defined-word one, so it names both.
-            ? $"'{written}' is a reserved word in COBOL-{edition} and cannot be used as a "
-              + "user-defined word or system-name (" + EditionInfo.Of(edition).CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.3.2.1 SR1",
-                  y2002: "§2002:8.3.1.1", y2014: "§2014:8.3.1.1") + ")"
-            : $"'{written}' is a synonym for the reserved word {original} (>>COBOL-WORDS, ISO §2023:7.3.10.4 GR2, GR4) and cannot be "
-              + "used as a user-defined word or system-name ("
-              + EditionInfo.Of(edition).CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.3.2.1 SR1", y2002: "§2002:8.3.1.1", y2014: "§2014:8.3.1.1") + ")";
+        // The rule names both kinds of word it bars a reserved word from (§2023:8.3.2.1 SR1: "Reserved words shall not be used as
+        // user-defined words or system-names"; §1985:IV.4.2.2.1.3 says it of "user-defined words or system-names" too), and this
+        // sentence is reported at a system-name slot (OBJECT-COMPUTER, CLASS-ID) as at a user-defined-word one, so it names both.
+        // The clause is the edition's one citation of that rule (EditionInfo.ReservedWordProhibitionRule, kb/Work PB6423).
+        => (words.SynonymOf(written) is not { } original
+                ? $"'{written}' is a reserved word in COBOL-{edition}"
+                : $"'{written}' is a synonym for the reserved word {original} (>>COBOL-WORDS, ISO §2023:7.3.10.4 GR2, GR4)")
+            + " and cannot be used as a user-defined word or system-name (" + EditionInfo.Of(edition).ReservedWordProhibitionRule + ")";
 }

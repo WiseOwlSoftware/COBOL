@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE COMPOSITION OF A DATA DESCRIPTION FROM ANOTHER (kb/Work PB6468): the TYPE clause (ISO §2023:13.18.57.1) and the
+/// ⛔ THE COMPOSITION OF A DATA DESCRIPTION FROM ANOTHER: the TYPE clause (ISO §2023:13.18.57.1) and the
 /// SAME AS clause (§2023:13.18.49.1), whose effect is "as though the data description identified by type-name-1 [data-name-1]
 /// had been coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1). It completes each type declaration as a
 /// declaration (<see cref="ExpandTemplate"/>), clones a declaration's subordinates, condition-names and RENAMES aliases onto
@@ -30,7 +30,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// absent — not started; false — in progress (its members are being expanded); true — complete.</summary>
     private readonly Dictionary<DataItem, bool> _templateComplete = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Complete one TYPE DECLARATION as a declaration (kb/Work PB1302): its own chained TYPE clause
+    /// <summary>Complete one TYPE DECLARATION as a declaration: its own chained TYPE clause
     /// (<c>01 TT TYPEDEF TYPE T.</c>), then every TYPE and SAME AS reference among its members, in source order,
     /// so the template a storage item copies is the whole description and no copy ever re-expands anything.
     /// Returns false when the declaration is still IN PROGRESS — the caller's TYPE clause is then part of this
@@ -38,7 +38,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// §2023:13.18.58.3 SR2 forbids. A GLOBAL declaration inherited from a containing program
     /// (the symbol table's inherited type-names, <c>TypeNames.InheritTypeDeclarations</c>) was completed by that program's own bind, which runs first.
     /// <para>§2023:13.18.58.3 SR1 — "If the subject of the entry is an elementary item, the STRONG phrase shall not be
-    /// specified" — is asked HERE, after the chained TYPE clause has composed the subject (kb/Work PB1301): by
+    /// specified" — is asked HERE, after the chained TYPE clause has composed the subject: by
     /// §2023:13.18.57.4 GR1 <c>01 T TYPEDEF STRONG TYPE E.</c> over an elementary E is an elementary subject exactly as
     /// <c>01 T TYPEDEF STRONG PIC X(3).</c> is, and the check that ran at registration saw no PICTURE yet.</para></summary>
     internal bool ExpandTemplate(DataItem template)
@@ -49,8 +49,8 @@ internal sealed class TypeExpansion(DataBinder data)
         // The declaration's own references, then its members' — the order ExpandTypesPass.Run gives every storage item
         // (TYPE, then SAME AS), by one walk over the declaration and its subtree. A SAME AS on the declaration itself
         // is a refused co-clause (§2023:13.16.3 SR12 lists no TYPEDEF) whose recovery keeps the role clause and the
-        // reference (kb/Work PB4602), so it is expanded here as a legal one would be (§2023:13.18.49.4 GR1): the
-        // references to the type then draw nothing further (kb/Work PB4638).
+        // reference, so it is expanded here as a legal one would be (§2023:13.18.49.4 GR1): the
+        // references to the type then draw nothing further.
         foreach (var member in DataItem.SelfAndDescendantsOf(template).ToList())
         {
             if (member.TypeRefName is not null) ExpandType(member);
@@ -93,7 +93,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5; kb/Work PB3192): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
         if (data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
-            && !(data.BindLaterTypeDeclaration(item, typeName) && (template = data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
+            && !(data.Demand.BindLaterTypeDeclaration(item, typeName) && (template = data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
         {
             data.Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': the type-name is not defined by any "
                 + "TYPEDEF entry (ISO §2023:13.18.57 / §2023:13.18.58)");
@@ -113,7 +113,7 @@ internal sealed class TypeExpansion(DataBinder data)
             AbandonComposition(item);
             return;
         }
-        // ⛔ ONE STRENGTH, read through the ONE predicate (kb/Work PB1301). §2023:13.18.57.4 GR1 makes the clause's
+        // ⛔ ONE STRENGTH, read through the ONE predicate. §2023:13.18.57.4 GR1 makes the clause's
         // effect "as though the data description identified by type-name-1 had been coded in place", so a
         // subject typed through `01 S2 TYPEDEF TYPE S.` (S STRONG) is described with `TYPE S` and is strongly
         // typed (§2023:8.5.3.1). This used to read template.TypedefStrong (false for S2) for SR6 while the copy below
@@ -128,7 +128,7 @@ internal sealed class TypeExpansion(DataBinder data)
         item.StrongType = strong;
         // §2023:13.18.57.4 GR2d: a GROUP type's subject "is aligned as though it were a level 1 item" — so a bit
         // group typed after a same-level bit item starts at the first bit of a byte (§2023:8.5.1.6.3), not inside the
-        // predecessor's byte (kb/Work PB1569). An ELEMENTARY type has no GR2, and its subject is placed by
+        // predecessor's byte. An ELEMENTARY type has no GR2, and its subject is placed by
         // §2023:8.5.1.6.3 exactly as written in place. Read by BitLayout.SharesByteWith, the one placement predicate.
         item.AlignedAsLevelOne = template.HasSubordinates;
 
@@ -142,7 +142,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // clause, OR the record of an EXTERNAL file (§2023:13.18.22.4 GR4b), which carries no clause and is exactly the
         // case the rule's NOTE names ("a file is declared as external and the associated record descriptions have TYPE
         // clauses") — and "any associated type declaration" reaches a TYPE clause on a subordinate entry too, so it
-        // is asked of the item's RECORD, not of the item alone (kb/Work PB1212). It is asked AFTER the copy below,
+        // is asked of the item's RECORD, not of the item alone. It is asked AFTER the copy below,
         // over every typed entry the composed subject holds: a member's own TYPE clause was expanded in its
         // declaration (ExpandTemplate) and is never re-expanded in a copy, so this site is the only one that sees
         // the record the copy lands in.
@@ -160,14 +160,14 @@ internal sealed class TypeExpansion(DataBinder data)
                 + $"with the EXTERNAL clause requires a TYPE clause naming a STRONGLY typed definition — "
                 + $"'{typeName}' is a weak (non-STRONG) typedef (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10; ≥2023)");
 
-        // The restrictions TYPE shares with SAME AS, each through the one screen both clauses read (kb/Work PB6469). A TYPE
+        // The restrictions TYPE shares with SAME AS, each through the one screen both clauses read. A TYPE
         // subject that breaks one is still composed (its compile has already failed); SAME AS abandons its copy.
         // §2023:13.18.57.3 SR7 (review fix #1) is version- AND strength-invariant: it applies to WEAK types too.
         RefusesLevel77(item, subject, template, typeName, CompositionClause.Type);
         ScreenSuperordinateRepresentation(item, subject, CompositionClause.Type);
         // §2023:13.18.57.3 SR6: strong typing always covers a WHOLE record, never a lone field in an ordinary group.
         if (strong) ScreenStrongPlacement(item, subject, $"references STRONG type '{typeName}'");
-        // §2023:13.18.57.3 SR8, the TYPE arm of the one prohibition (kb/Work PB545): the copy this clause makes lands
+        // §2023:13.18.57.3 SR8, the TYPE arm of the one prohibition: the copy this clause makes lands
         // in the file section but is pruned from ConformanceForest, and the declaration it copies is a legal
         // working-storage entry, so §2023:13.18.60.3 SR15's direct-USAGE screen (COBOL1725) never meets it — the
         // route is screened HERE, where it is expanded. The template is complete (ExpandTemplate above), so an object
@@ -188,7 +188,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // the content of the literal associated with that VALUE clause is used for the initial value associated
         // with the subject of the entry", and the subject IS the composed item, so its OWN literal answers to the
         // §2023:13.18.63.3 literal screen against the COMPOSED description — the template's PICTURE, written or
-        // SR9-implied (kb/Work PB1300). BindEntry could not ask it: the entry had no PICTURE until this copy, so
+        // SR9-implied. BindEntry could not ask it: the entry had no PICTURE until this copy, so
         // `01 W TYPE U VALUE "QRSTUV".` over a two-character U, and `01 M TYPE N VALUE 12345.` over a PIC 9(3)
         // N, compiled clean and stored a truncated value. A COPIED value (ValueCopiedFrom) is the template's, which
         // its own entry already answered for; a GROUP subject's own VALUE is the group-value screen's
@@ -221,7 +221,7 @@ internal sealed class TypeExpansion(DataBinder data)
 
     /// <summary>A clause that composes its subject from another description, "as though the data description identified by
     /// type-name-1 [data-name-1] had been coded in place" (§2023:13.18.57.4 GR1 TYPE; §2023:13.18.49.4 GR1 SAME AS), with the
-    /// code and rule each restriction the two clauses share is reported under (kb/Work PB6469). Each clause states the
+    /// code and rule each restriction the two clauses share is reported under. Each clause states the
     /// same restriction under its own number; one screen per restriction reads this row, so neither arm can omit one
     /// (PB889 and PB1300 each had to be fixed twice).</summary>
     private sealed record CompositionClause(string Keyword, string SourceNoun,
@@ -242,7 +242,7 @@ internal sealed class TypeExpansion(DataBinder data)
 
     /// <summary>§2023:13.18.57.3 SR5 / §2023:13.18.49.3 SR9: "No group item to which the subject of the entry is subordinate
     /// shall contain a GROUP-USAGE, SIGN, or USAGE clause" — any of the three would override the composed description's
-    /// representation. The set is the ONE predicate <see cref="SuperordinateWithRepresentationClause"/> (kb/Work PB889).</summary>
+    /// representation. The set is the ONE predicate <see cref="SuperordinateWithRepresentationClause"/>.</summary>
     private void ScreenSuperordinateRepresentation(DataItem item, string subject, CompositionClause clause)
     {
         if (SuperordinateWithRepresentationClause(item) is { } group)
@@ -261,7 +261,7 @@ internal sealed class TypeExpansion(DataBinder data)
     }
 
     /// <summary>§2023:13.18.57.3 SR8 / §2023:13.18.49.3 SR6: in the file section, the source's description (its subordinates
-    /// included) shall not contain a USAGE OBJECT REFERENCE data item (kb/Work PB545). True when it refused the entry.</summary>
+    /// included) shall not contain a USAGE OBJECT REFERENCE data item. True when it refused the entry.</summary>
     private bool RefusesObjectReferenceInFileSection(DataItem item, string subject, DataItem source, string sourceName, CompositionClause clause)
     {
         if (!item.IsInFileSectionRecord || !HasObjectReferenceLeaf(source)) return false;
@@ -292,7 +292,7 @@ internal sealed class TypeExpansion(DataBinder data)
                 + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (ISO §2023:13.18.57.3 SR6)");
     }
 
-    /// <summary>The composition's copy of the source's entry description (<see cref="CopyClauseDescription"/>) and the screen
+    /// <summary>The composition's copy of the source's entry description (<see cref="DataBinder.CopyClauseDescription"/>) and the screen
     /// a BASED clause the copy brought in owes (<see cref="ScreenComposedBased"/>); <paramref name="via"/> names the clause.</summary>
     private void CopyComposedDescription(DataItem source, DataItem item, DescriptionCopyScope scope, string via)
     {
@@ -323,7 +323,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// <summary>The nearest group SUPERORDINATE to <paramref name="subject"/> whose entry contains a GROUP-USAGE,
     /// SIGN, or USAGE clause, or null. ⛔ ONE PREDICATE FOR ONE SET: §2023:13.18.49.3 SR9 (SAME AS) and §2023:13.18.57.3 SR5
     /// (TYPE) each name exactly these three clauses, and the two ancestor walks that screened them each tested
-    /// two, so GROUP-USAGE — the clause both diagnostics already named — was screened by neither (kb/Work PB889).
+    /// two, so GROUP-USAGE — the clause both diagnostics already named — was screened by neither.
     /// <para>It reads <see cref="DataItem.GroupUsage"/>, which at <c>ExpandTypes</c> — the FIRST bind pass, and
     /// the only caller — holds only a WRITTEN (or description-copied) clause: the §2023:13.16.4 GR1/GR2 implication
     /// onto subordinate groups is applied later by the usage-inheritance walk, and an implied value can only
@@ -344,7 +344,7 @@ internal sealed class TypeExpansion(DataBinder data)
         r.Kind is ClausePlacementKind.Residence && r.Clauses == DataClauseKind.Based);
 
     /// <summary>The placement screen for a BASED clause a TYPE or SAME AS clause COMPOSED into
-    /// <paramref name="subject"/> (kb/Work PB1300). §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 make the clause's effect
+    /// <paramref name="subject"/>. §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 make the clause's effect
     /// "as though the data description identified by type-name-1 [data-name-1] had been coded in place", and
     /// neither excludes BASED, so the composed entry is held to the rules a written BASED clause is: §2023:13.16.3 SR16
     /// (level 1 or 77, in the linkage, working-storage or local-storage section — <see cref="BasedResidence"/>,
@@ -389,7 +389,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// ⛔ THE SOURCE IS COMPLETE: a template was completed by <see cref="ExpandTemplate"/> and a SAME AS target's
     /// subtree by <see cref="ExpandSameAs"/> before either is copied, so a source never carries a pending TYPE or
     /// SAME AS reference and a copy never re-expands one — re-expanding per copy is what made cycle detection
-    /// depend on which entry was expanded first (kb/Work PB1302). <paramref name="levelDelta"/>
+    /// depend on which entry was expanded first. <paramref name="levelDelta"/>
     /// renumbers the cloned subtree's level-numbers relative to the new subject (ISO §2023:13.18.49.4 GR2b — SAME AS
     /// splices a level-1 description under an arbitrary-level subject, and the adjusted levels may exceed 49,
     /// GR2c; TYPE expansion passes 0 — its templates clone level-verbatim, byte-stable).
@@ -400,7 +400,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// reproduces on a subordinate (the name, OCCURS, REDEFINES, a nested TYPE / SAME AS reference, the
     /// declaration cursor). Every actual clause goes through <c>DataBinder.CopyEntryDescription</c>, the ONE copy,
     /// so a clause cannot be present in one copier and absent from the other — which is precisely how
-    /// GROUP-USAGE, SYNCHRONIZED and ALIGNED were lost from this one (kb/Work PB522). Scope <c>Entry</c>:
+    /// GROUP-USAGE, SYNCHRONIZED and ALIGNED were lost from this one. Scope <c>Entry</c>:
     /// only §2023:13.18.57.4 GR1's TYPE SUBJECT excludes alignment; a reproduced subordinate carries its own entry's
     /// clauses whole.</para></summary>
     private DataItem CloneItem(DataItem src, DataItem newParent, int levelDelta = 0)
@@ -412,7 +412,7 @@ internal sealed class TypeExpansion(DataBinder data)
             Level = src.Level + levelDelta,
             DeclaredAt = src.DeclaredAt,
             CobolName = src.CobolName,
-            ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings (PB2093)
+            ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings
             Occurs = src.Occurs,
             // Clone the OccursSpec — never SHARE it: its Depending / CapacityRegister are RESOLVED per-clone by the
             // post-build OdoResolve / DynamicResolve, so a shared object would let two clones of the same group type
@@ -430,7 +430,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // The member's INDEXED BY names are part of the type (§2023:13.18.58.4 GR1). RegisterName re-declares them on
         // THIS clone with its own cells, so a type referenced twice yields two tables whose indexes are both named
         // IX — referenced as IX OF A / IX OF B (§2023:8.4.2.2.3 SR6). The former COBOL1531 stage refused the second
-        // reference only because the two shared one spelling-keyed cell; it is retired (kb/Work PB919).
+        // reference only because the two shared one spelling-keyed cell; it is retired.
         clone.IndexNames.AddRange(src.IndexNames);
         if (!DataBinder.InTypeDeclaration(newParent)) data.RegisterName(clone);
         foreach (var c88 in src.Own88s) CloneConditionOnto(clone, c88);   // §2023:13.18.58.4 GR1 — the 88s are part of the type (D17 inc 3)
@@ -448,7 +448,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// (ISO §2023:13.18.58.4 GR1 — the condition-names are part of the type): the clone's Parent is the target, its whole
     /// Format-3 state is copied by <see cref="Condition88.CopyOnto"/>, and — unlike the template's copy — it IS
     /// registered in the global by-name index (a clone's condition-names ARE referenceable). D17 inc 3.
-    /// <para>⛔ THE FIELD LIST LIVES ON THE MODEL, NOT HERE (kb/Work PB555). This method used to copy the VALUE set
+    /// <para>⛔ THE FIELD LIST LIVES ON THE MODEL, NOT HERE. This method used to copy the VALUE set
     /// and nothing else, so a clone silently lost the <c>IN alphabet-name-1</c> phrase — §2023:14.7.8 GR2's sequence
     /// fell back to the program default and every THRU range the clone tested could answer differently from the
     /// template's. One copier next to the state, with a drift test, is what stops the next added field from
@@ -514,19 +514,19 @@ internal sealed class TypeExpansion(DataBinder data)
         // Resolve data-name-1: an ordinary data-name reference (qualification narrows by ancestor names);
         // never subscripted — SR1 makes a table-subordinate target illegal anyway. TYPEDEF template members
         // are OFF ByName (§2023:13.18.58.4 GR1), so a type declaration's insides are unreachable here by design.
-        // ⛔ Through the ONE §2023:8.4.2.2 resolver and the ONE ambiguity verdict (kb/Work PB978): the private
+        // ⛔ Through the ONE §2023:8.4.2.2 resolver and the ONE ambiguity verdict: the private
         // qualifier matcher this used knew nothing of the file-name qualifier (§2023:8.4.2.2.2 Format 1's
         // file-report-qualifier), and its ambiguity sentence cited §2023:8.4.3.2, a clause about something else.
         // §2023:8.4.2.2.1 SR5's implicit qualifiers apply: SAME AS is a data description entry clause.
         // A subject expanded AHEAD of the pipeline (CompleteDescriptionAhead, kb/Work PB2465) may name an entry the
         // section walk has not reached: it is bound now, out of source order, as a length phrase's operand is. After
         // the walk nothing is described later and this is a no-op.
-        if (data.IsDescribedLater(targetName))
+        if (data.Demand.IsDescribedLater(targetName))
         {
-            data.BindLaterRecords(targetName);
-            data.BindLaterEntriesOfOpenRecord(targetName);
+            data.Demand.BindLaterRecords(targetName);
+            data.Demand.BindLaterEntriesOfOpenRecord(targetName);
         }
-        // In the element whose entry writes the clause (kb/Work PB3192): a METHOD's SAME AS names the method's own item
+        // In the element whose entry writes the clause: a METHOD's SAME AS names the method's own item
         // first (§2023:11.7.4 GR5) — it read program scope, so a method's `01 B SAME AS A.` copied its OBJECT's A.
         var candidates = data.Symbols.IdentifyEntryClauseOperand(item, operand, data.ScopeOf(item.Root));
         string writtenTarget = operand.Written;
@@ -540,7 +540,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (data.UniqueOrReportAmbiguous(candidates, $"'{subject}': SAME AS", writtenTarget, out bool _) is not { } target)
             return false;
 
-        // ⛔ §2023:13.18.49.3 SR3 AS ONE ORDER-INDEPENDENT TEST (kb/Work PB1302): "Neither the description of
+        // ⛔ §2023:13.18.49.3 SR3 AS ONE ORDER-INDEPENDENT TEST: "Neither the description of
         // data-name-1 nor the description of any data items subordinate to the subject of the entry shall directly
         // or indirectly contain a SAME AS clause that references the subject of the entry or any group item to
         // which this entry is subordinate." Every entry on `expanding` is a subject whose SAME AS chain led here,
@@ -580,7 +580,7 @@ internal sealed class TypeExpansion(DataBinder data)
         }
 
         // §2002:13.16.47.2 SR7 words the same four sections as §2023:13.18.49.3 SR7, and COBOL 2002's communication
-        // section is not one of them (kb/Work PB5606): a CD's record item or interface area is no SAME AS target.
+        // section is not one of them: a CD's record item or interface area is no SAME AS target.
         if (target.Section is EntrySection.Communication)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{targetName}' shall "
@@ -605,7 +605,7 @@ internal sealed class TypeExpansion(DataBinder data)
             return false;
         }
         // §2023:13.18.49.3 SR1: data-name-1 shall not be SUBJECT TO any OCCURS clause (no table ancestor — the
-        // reference is a bare data-name, never subscripted). RecordLayout.OccursSubjectOf asks it (kb/Work PB3217).
+        // reference is a bare data-name, never subscripted). RecordLayout.OccursSubjectOf asks it.
         if (target.Parent is { } parent && RecordLayout.OccursSubjectOf(parent) is not null)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS target "
@@ -638,7 +638,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60.4 GR1 discipline; only an ELEMENTARY target
         // can have ancestors — SR7). The subject's chain cannot see data-name-1's ancestors, so the transform
         // the InheritUsage/InheritSign passes would have applied is applied here, on the copied Pic.
-        // ⛔ EACH RULE NAMES THE GROUP KINDS IT TRANSFERS FROM, and the two sets differ (kb/Work PB1300): GR3 —
+        // ⛔ EACH RULE NAMES THE GROUP KINDS IT TRANSFERS FROM, and the two sets differ: GR3 —
         // "If an alphanumeric group item or strongly-typed group item to which data-name-1 is subordinate
         // contains a USAGE clause"; GR5 — "an alphanumeric group item, national group item, or strongly-typed
         // group item … contains a SIGN clause". A group of any other kind carries no clause across, so the walk
@@ -654,19 +654,19 @@ internal sealed class TypeExpansion(DataBinder data)
                     // ⛔ THE SAME transform §2023:13.18.60.4 GR1 applies to a subordinate leaf — one method, so this
                     // third acquisition route cannot drift from the other two (before PB495 it carried its own
                     // copy of the `Binary or Packed or Comp5` hand-list and silently dropped every other usage).
-                    data.ApplyEffectiveUsage(item, au);
+                    data.Inheritance.ApplyEffectiveUsage(item, au);
                     // ⛔ A PICTURE-LESS data-name-1 (`01 G USAGE BINARY-LONG. 05 E.`) has no profile to rewrite: its
                     // representation IS the group's clause, so the subject takes what the usage walk hands E — the profile
                     // entry bind synthesized for the group and its deferred NATIONAL / BIT mark (§2023:13.18.60.4 GR1; the
                     // elementary arm of UsageInheritanceWalk). Without them the subject holds a usage and no picture, which
-                    // the walk (it completes only an item with no usage of its own) never repairs (kb/Work PB3682).
-                    if (item.Pic is null && data.PictureAsWrittenOf(p) is var groupProfile
+                    // the walk (it completes only an item with no usage of its own) never repairs.
+                    if (item.Pic is null && data.Demand.PictureAsWrittenOf(p) is var groupProfile
                         && (groupProfile.UsageSynthesized || groupProfile.Pending is not PicPending.None))
                         groupProfile.GiveTo(item);
                     // The clause travels WHOLE: its WITH NO SIGN phrase (§2023:13.18.60.2) is not a separate clause,
                     // so GR3's "as though specified for the subject" carries it too. Recorded, not applied — the
                     // ONE adjudication site (ApplyEffectiveNoSign, from UsageInheritancePass) runs later in the
-                    // pipeline and would otherwise report §2023:13.18.40.3 SR31 twice on one entry (kb/Work PB570).
+                    // pipeline and would otherwise report §2023:13.18.40.3 SR31 twice on one entry.
                     item.OwnNoSign |= p.OwnNoSign;
                     break;
                 }
@@ -682,7 +682,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     // (it did: it kept a DISPLAY-only guard after PB646 widened the SR2 pair — see
                     // ApplyEffectiveSign). §2023:13.18.49.4 GR5 names "an alphanumeric group item, national group
                     // item, or strongly-typed group item to which data-name-1 is subordinate".
-                    DataBinder.ApplyEffectiveSign(item, asg);
+                    DescriptionInheritance.ApplyEffectiveSign(item, asg);
                     break;
                 }
         // GR2: a group data-name-1 → the subject becomes a group with the same subordinate names, descriptions,
@@ -724,7 +724,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// scope, by the one post-build RENAMES pass (<see cref="ResolveRedefinesPass.Run"/>) — so two groups of one type get two
     /// independent aliases over their own members, as the level-88 clones do (<see cref="CloneConditionOnto"/>).
     /// The target is ANY item a TYPE clause applies to, so its aliases ride <c>target.Renames66</c> whether it is a
-    /// record or a group inside one (kb/Work PB1304).</summary>
+    /// record or a group inside one.</summary>
     private void CloneRenamesOnto(DataItem target, DataItem src)
     {
         var info = src.Renames!;
@@ -734,7 +734,7 @@ internal sealed class TypeExpansion(DataBinder data)
             DeclaredAt = src.DeclaredAt,
             CobolName = src.CobolName,
             // A level-66 alias is no C# member (the place renderer composes it as a view over its span), so — as at
-            // its declaration — its ClrName is the word's and names nothing that could collide (kb/Work PB2093).
+            // its declaration — its ClrName is the word's and names nothing that could collide.
             ClrName = src.ClrName,
             Renames = new RenamesInfo
             {

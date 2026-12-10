@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD FOR THE GRAMMAR'S LAST TOTAL SINK (kb/Work PB829).
+/// ⛔ THE DRIFT GUARD FOR THE GRAMMAR'S LAST TOTAL SINK.
 ///
 /// <para><b>Why it exists.</b> The word run <c>genericClause</c> matches ANY run of words,
 /// so wherever it sits in an alternative list it swallows everything the named alternatives missed. It was ONE
@@ -27,14 +27,14 @@ using Core = CobolParserCore;
 /// <para><b>Both directions, and from two independent sources.</b> The GRAMMAR facts read the generated parser's ATN
 /// and require that the word run's pieces are called from the error production's two forms and nowhere else — a new
 /// catch-all cannot be built from them under a new name — and that each list writes the form its follow set calls for
-/// (kb/Work PB3390). The REFLECTION facts read the generated parser and require that every context type able to hold
+///. The REFLECTION facts read the generated parser and require that every context type able to hold
 /// the error production has a <see cref="ClosedFormats"/> row, and that every row names a context type the grammar
 /// still produces — a new closed format cannot parse into silence, and a stale row (a dead lookup, which this
 /// repository has learned is never contradicted) cannot linger.</para>
 /// </summary>
 public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
 {
-    /// <summary>The error production's two forms, by context type (kb/Work PB3390).</summary>
+    /// <summary>The error production's two forms, by context type.</summary>
     private static readonly Type[] ErrorProductionContexts =
         [typeof(Core.UnrecognizedClauseContext), typeof(Core.UnrecognizedDataClauseContext)];
 
@@ -65,7 +65,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ THE GRAMMAR OBLIGATION. The word run's pieces — the unbounded word-run matcher — may be called ONLY
     /// from the error production's two forms (and from one another: a tail item is an opening, or an `&amp;` operand).
     /// Any other call is a new total sink over some alternative list, which is the defect PB487 and PB829 each spent a
-    /// landing closing. And the two forms differ in ONE thing, the integer-led literals (kb/Work PB3390): only
+    /// landing closing. And the two forms differ in ONE thing, the integer-led literals: only
     /// <c>unrecognizedClause</c> calls <c>residueInteger</c>, and no FIRST set of the data form's run holds INTEGERLIT,
     /// so the data division's run can never swallow the next entry's level-number.
     /// <para>⚠ THE COMMENT-ENTRY SINK IS NOT THIS. <c>commentEntry</c> (the one body of the six identification comment
@@ -94,7 +94,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
             "unrecognizedClause cannot open at an unsigned integer: SOURCE-COMPUTER. XYZ 12. would misread XYZ");
     }
 
-    /// <summary>⛔ EACH LIST WRITES THE FORM ITS FOLLOW SET CALLS FOR (kb/Work PB3390). The data form exists because an
+    /// <summary>⛔ EACH LIST WRITES THE FORM ITS FOLLOW SET CALLS FOR. The data form exists because an
     /// unsigned integer after a list's separator period may be the next entry's level-number (ISO §2023:8.3.2.2.13); the
     /// general form holds the integer because nothing after the other lists begins with one. Read from the generated
     /// parser: from each call of the production, the separator periods reachable without consuming a token, and what
@@ -261,7 +261,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>⛔ THE PARSE LAYER'S KEY AGREES WITH THE TREE'S (kb/Work PB2533). <c>CobolErrorStrategy</c> refuses a
+    /// <summary>⛔ THE PARSE LAYER'S KEY AGREES WITH THE TREE'S. <c>CobolErrorStrategy</c> refuses a
     /// RESERVED word at a closed format's error production by the RULE INDEX of the alternative list the ATN walk finds
     /// calling the production (either form); <see cref="ClosedFormats.ByRuleIndex"/> must therefore hold every row, each
     /// under the rule whose generated context type is the row's key, and every rule that calls the production must be
@@ -286,7 +286,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
         Assert.Null(ClosedFormats.OfRule(Core.RULE_procedureDivision));   // the lookup can answer "none"
     }
 
-    /// <summary>⛔ THE RESIDUE'S LITERAL TOKENS ARE EVERY ONE-TOKEN LITERAL BUT THE UNSIGNED INTEGER (kb/Work PB3373).
+    /// <summary>⛔ THE RESIDUE'S LITERAL TOKENS ARE EVERY ONE-TOKEN LITERAL BUT THE UNSIGNED INTEGER.
     /// The run opens at a <c>residueLiteral</c>, so <c>SOURCE-COMPUTER. XYZ "LIT".</c> reads XYZ as the
     /// computer-name; the unsigned integer is left out because it may be the next data description entry's
     /// level-number (it is <c>residueInteger</c>'s, which only the general form holds: kb/Work PB3390). The set is read from the generated parser: the token edges of <c>nonNumericLiteral</c> and
@@ -309,7 +309,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
             + expected.ToString(Core.DefaultVocabulary));
     }
 
-    /// <summary>⛔ THE RUN HOLDS EVERY NUMERIC LITERAL SHAPE EXACTLY ONCE (kb/Work PB3390). <c>numericLiteralCore</c>'s
+    /// <summary>⛔ THE RUN HOLDS EVERY NUMERIC LITERAL SHAPE EXACTLY ONCE. <c>numericLiteralCore</c>'s
     /// alternatives are split between the run's opening — its one-token literals (<c>residueLiteral</c>) and the
     /// leading-comma decimal <c>,5</c>, which the opening writes itself because <c>numericLiteralCore</c> also holds the
     /// unsigned integer — and <c>residueInteger</c>, the INTEGERLIT-led ones. Read as token sequences from the
@@ -382,7 +382,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
         return seen;
     }
 
-    /// <summary>⛔ THE ENTRIES THAT BEGIN WITH A LEVEL-NUMBER ARE ONE LIST (kb/Work PB4788): the parser's context finds the entry
+    /// <summary>⛔ THE ENTRIES THAT BEGIN WITH A LEVEL-NUMBER ARE ONE LIST: the parser's context finds the entry
     /// whose name is still due by type (<see cref="ClosedFormats.EntryAwaitingItsName"/>), the walk by rule name
     /// (<see cref="ClosedFormats.LevelNumberEntryRules"/>), and both are the grammar's rules that call <c>levelNumber</c>
     /// before consuming a token. A new entry format that begins that way is in the list or this fails.</summary>
@@ -412,7 +412,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
                      DiagnosticCatalog.ClosedFormatUnrecognizedClause,
                      DiagnosticCatalog.ClosedFormatUnrecognizedParagraph,
                  })
-            Assert.Equal(Editions.EditionSeverity.Error, d.Severity);
+            Assert.Equal(Editions.Diagnostics.DiagnosticSeverity.Error, d.Severity);
 
         foreach (string code in new[] { "COBOL1941", "COBOL1970", "COBOL1971" })
             Assert.Single(DiagnosticCatalog.All, d => d.Code == code);

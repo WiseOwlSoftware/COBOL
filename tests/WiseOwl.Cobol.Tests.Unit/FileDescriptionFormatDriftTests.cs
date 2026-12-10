@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ EVERY FILE DESCRIPTION CLAUSE THE GRAMMAR PARSES HAS DECIDED WHICH §2023:13.4.5.2 FORMATS CONTAIN IT (kb/Work PB1238).
+/// ⛔ EVERY FILE DESCRIPTION CLAUSE THE GRAMMAR PARSES HAS DECIDED WHICH §2023:13.4.5.2 FORMATS CONTAIN IT.
 ///
 /// <para><b>Why it exists.</b> Until PB1238 no code decided which of ISO §2023:13.4.5.2's three formats an FD was, so
 /// every clause bound against every organization: LINAGE on a relative file, CODE-SET on an indexed one and LINAGE
@@ -69,7 +69,7 @@ public sealed class FileDescriptionFormatDriftTests
             }
     }
 
-    /// <summary>⛔ THE 1985 COLUMNS ARE THE 1985 PAGES' (kb/Work PB6027). ANSI X3.23-1985's report-file entry (§1985:XIII.3.2.2, and
+    /// <summary>⛔ THE 1985 COLUMNS ARE THE 1985 PAGES'. ANSI X3.23-1985's report-file entry (§1985:XIII.3.2.2, and
     /// §1985:X.4.2.2 Format 3 with EXTERNAL and GLOBAL, both rendered from the printed pages) prints BLOCK CONTAINS, RECORD, LABEL
     /// RECORDS, VALUE OF, CODE-SET and REPORT, and no DATA RECORDS clause, which the sequential and the relative-or-indexed entries
     /// print (§1985:X.4.2.2 Formats 1 and 2). Each row's 1985 admission is held to that list, so a row copied from the 2023 lists
@@ -105,7 +105,7 @@ public sealed class FileDescriptionFormatDriftTests
         FileOrganization organization, bool hasReport, string expected) =>
         Assert.Equal(Enum.Parse<FileDescriptionFormat>(expected), FileDescriptionFormats.Of(organization, hasReport));
 
-    /// <summary>⛔ THE LINAGE CLAIM IS HELD TO THE TABLE (kb/Work PB2503). Annex A.4.11 item 10 lists the LINAGE clause
+    /// <summary>⛔ THE LINAGE CLAIM IS HELD TO THE TABLE. Annex A.4.11 item 10 lists the LINAGE clause
     /// (§2023:13.18.34) among the optional Report Writer elements, and A.4.1 lets an implementation accept it "only when
     /// support for that language element is claimed". <c>docs/CONFORMANCE.md</c> §5's A.4.11 row says the clause is
     /// CLAIMED and that it is a Format 1 clause only; this reads that row and the table, so neither can change alone:
@@ -114,7 +114,7 @@ public sealed class FileDescriptionFormatDriftTests
     public void TheLinageClaim_AgreesWithTheFileDescriptionFormatTable()
     {
         // A.4.11's two sentences are held by scripts/docchecks/facts.py (linage_claim_findings); the table's side is here,
-        // so no compiler test opens the Markdown (kb/Work PB4453).
+        // so no compiler test opens the Markdown.
         Assert.Equal(FileDescriptionFormat.Sequential,
             FileDescriptionFormats.ByContext[typeof(Core.LinageClauseContext)].Formats);
     }

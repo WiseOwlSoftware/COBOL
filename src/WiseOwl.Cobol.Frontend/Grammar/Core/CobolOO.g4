@@ -5,10 +5,11 @@
 // §2023:11.7 METHOD-ID, §2023:11.8 OBJECT + §2023:14.9.23 INVOKE). This is a version-factored
 // fragment imported by CobolParserCore.g4 — OO rule BODIES live here; the minimal HOOK alternatives
 // (classDefinition in compilationGroup, invokeStatement in statement, objectReferenceUsage in usageKeyword) are added
-// to the core rules they extend, each parsing at every edition and introduction-gated after the parse through
+// to the rules they extend (CobolParserCore.g4, CobolProcedure.g4, CobolData.g4), each parsing at every edition and
+// introduction-gated after the parse through
 // ConstructRegistry (VersionConformancePass for the class/interface definitions and INVOKE, PicInfo.ParseUsage
 // for USAGE OBJECT REFERENCE) — no parse-time edition read (kb/Work PB2291).
-// Imported (no options block); shares CobolLexer's tokens and references core rules (environmentDivision, dataDivision,
+// Shares CobolLexer's tokens and references the other fragments' rules (environmentDivision, dataDivision,
 // procedureDivision, cobolWord, objectReference, literal, dataReference, arithmeticExpression).
 
 parser grammar CobolOO;
@@ -53,8 +54,8 @@ classIdParagraph
       (USING defOoParameterName1=ooParameterName+)?   // §2023:11.3.2 — a PARAMETERIZED class (kb/Work PB759; see ooParameterName)
       DOT
     ;   // [AS literal-1] sits between object-class-name-1 and [IS FINAL] per the §2023:11.3.2 format (kb/Work PB303); [IS FINAL] precedes INHERITS per the §2023:10.6 format (:12742-12744); a FINAL class shall not be a superclass (§2023:11.3.4 GR3; an INHERITS naming one is §2023:11.3.3 SR5 — bind-gated COBOL2791).
-        // INHERITS repetition PARSES per the §2023:11.3.2 format (superset parse — P3 doctrine); v1 REJECTS 2+ bases
-        // LOUDLY at pass-1 (COBOL0849; SSOT §18 #18 / A.4.10) — never a bare syntax error, never a silent drop.
+        // INHERITS repetition: multiple class inheritance (§2023:11.3.2 format; kb/Work PB5580), resolved by OoClassTable
+        // and emitted by the copy model (docs/OO_DESIGN.md).
 
 className
     : nameCobolWord1=cobolWord
@@ -144,7 +145,7 @@ endClassHeader
 
 // ── INVOKE statement (ISO §2023:14.9.23) ──
 // INVOKE {class-name | object-ref} "method" [USING …] [RETURNING id]. objectReference (dataReference | NULL_ | SELF |
-// SUPER) is the SET-pointer rule in CobolParserCore.g4; a class-name and an object reference are both data-references
+// SUPER) is the identifier rule in CobolExpressions.g4; a class-name and an object reference are both data-references
 // syntactically (the binder distinguishes them by resolved symbol kind).
 invokeStatement
     : INVOKE invokeTarget invokeMethodName invokeUsing? invokeReturning?
@@ -183,7 +184,7 @@ invokeUsing
 // boxes 325.97–336.30, 325.96–336.30 and 325.90–336.24 — NONE of them has a horizontal rule in its band,
 // while REFERENCE (96.3%), CONTENT (95.4%), VALUE (92.9%), OMITTED (95.0%), USING (92.8%) and RETURNING
 // (96.2%) all carry one. §2023:8.3.2.4.3. The same shape is already spelled `BY?` in CALL's three phrases
-// (CobolParserCore.g4 callByReference / callByValue / callByContent) and in the procedure-division header
+// (CobolProcedure.g4 callByReference / callByValue / callByContent) and in the procedure-division header
 // (CobolData.g4), so this brings the last copy into line rather than inventing a posture.
 // ⚠ NOTHING DOWNSTREAM KEYS ON `BY`: InvocationArg.OfInvokeArgument selects the passing mode from `arg.VALUE()`,
 // `arg.REFERENCE()` and `arg.CONTENT()` — the UNDERLINED words — and VersionConformancePass
@@ -222,14 +223,14 @@ invokeArgument
     // an expression written with no BY is a legal argument (§2023:14.9.23.4 GR6a 2 makes it BY CONTENT).
     // ⛔ A KEYWORD-LESS `N + 1` IS ONE ARGUMENT (decision R59, reversing PB130's list reading — see `callArgument`).
     // There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, which the binder recovers
-    // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through ConditionBinder.SoleDataReference, the path BY CONTENT
+    // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through SoleOperand.DataRef, the path BY CONTENT
     // already takes), so nothing wins the ambiguity over the greedy expression. The `literal` arm is guarded by
     // `numericLiteralIsLeftOperand()` for the numeric literal the spine also subsumes (`5 + 1`). The address-identifier
     // (§2023:14.9.23.3 SR9 / SR19 — a sending operand whatever the mode) is the brace's first arm.
     | expressionArgument
     ;
 
-// identifier-4 is a RECEIVING operand, so it is the one `receivingIdentifier` (CobolParserCore.g4): an object-view,
+// identifier-4 is a RECEIVING operand, so it is the one `receivingIdentifier` (CobolExpressions.g4): an object-view,
 // SELF, SUPER or NULL written there is refused by its own rule at the receiving chokepoint (kb/Work PB1425, PB1551).
 invokeReturning
     : RETURNING receivingIdentifier

@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ANNEX B AND ANNEX C TABLES ARE THE STANDARD'S, LIST FOR LIST (kb/Work PB1402). The characters of a COBOL word
+/// ⛔ THE ANNEX B AND ANNEX C TABLES ARE THE STANDARD'S, LIST FOR LIST. The characters of a COBOL word
 /// (Annex B.3's three position classes) and the case fold of a COBOL word (Annex C.2) are transcribed by
 /// <c>scripts/spec/gen_annex_bc.py</c> into <c>CobolCharacterRepertoire.Table.cs</c> and <c>CobolNames.Table.cs</c>,
 /// together with the Annex E lists that reverse them for COBOL 2002/2014 (E.2 items 4 and 14, E.3.3 items 4, 5 and 6).

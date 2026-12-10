@@ -5,7 +5,6 @@
       *>    1985-SR-XI.4.4.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB995 - THE RECORD SIZES OF A SORT-MERGE FILE AND OF THE FILES OF ITS USING AND GIVING PHRASES.
       *>   cite.py --check 14.9.40.3 "If the USING phrase is specified and the file description entry for file-name-1
@@ -97,6 +96,8 @@
        01 L2I PIC 99.
        01 L2O PIC 99.
        01 L3 PIC 99.
+       01  L2O-E PIC Z9.
+       01  L3-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT IN1
@@ -122,7 +123,8 @@
            OPEN INPUT OU2
            PERFORM 3 TIMES
                READ OU2 AT END CONTINUE END-READ
-               DISPLAY "2 [" O2A "] " L2O
+               MOVE L2O TO L2O-E
+               DISPLAY "2 [" O2A "] " L2O-E
            END-PERFORM
            CLOSE OU2
 
@@ -138,7 +140,8 @@
            OPEN INPUT MO
            PERFORM 4 TIMES
                READ MO AT END CONTINUE END-READ
-               DISPLAY "3 [" MOR "] " L3
+               MOVE L3 TO L3-E
+               DISPLAY "3 [" MOR "] " L3-E
            END-PERFORM
            CLOSE MO
            STOP RUN.

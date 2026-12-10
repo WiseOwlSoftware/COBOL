@@ -39,7 +39,7 @@ import gate_slot  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 from reports import Report, Review, load_reports, parse_report, parse_review, report_index, same_commit, status_line  # noqa: E402
 from inflight import (Claim, InFlight, IndexPolicy, branch_replays, changed_files, classify_inflight, collision,
-                      collision_hits, collision_set, declared_sets, hold, inflight_file_sets, inflight_units,
+                      collision_set, declared_sets, hold, inflight_file_sets, inflight_units,
                       unlanded_branch_notes)
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, closed_by_branch,
                       declare_fix_lane, fold_unsited, lift_tiers, load_fix_clusters, load_notes, notes_cap,
@@ -82,8 +82,8 @@ def case_000_wrapped_inventory_rows_counted(expect):
 def case_001_report_parse(expect):
     global r3
     r3 = next(r for r in reports if r.lead == "PB3")
-    expect.equal("report parse", (r3.status, r3.branch, r3.head, r3.not_started, r3.worktree),
-          ("SPLIT", "worktree-wf_bbb-2", "2222222bb", True, r"E:\COBOL\.claude\worktrees\wf_bbb-2"))
+    expect.equal("report parse", (r3.status, r3.branch, r3.head, r3.worktree),
+          ("SPLIT", "worktree-wf_bbb-2", "2222222bb", r"E:\COBOL\.claude\worktrees\wf_bbb-2"))
     expect.equal("status from **Status:** line", next(r for r in reports if r.slug == "w1013c").status, "DONE")
 
 
@@ -180,12 +180,12 @@ def case_008_max_groups(expect):
 
 def case_009_split_on_an_unlanded_branch_is_a_finishe(expect):
     global p5
-    # 6b. A SPLIT REPORT ON AN UNLANDED BRANCH IS A FINISHER, NOT "AWAITING LANDING" (kb/Work PB2575): a `land` unit lands
+    # 6b. A SPLIT REPORT ON AN UNLANDED BRANCH IS A FINISHER, NOT "AWAITING LANDING": a `land` unit lands
     #     only DONE branches, so holding it stranded the work (waves 1020 D and 1032 A). Its pred cherry-picks the branch.
     #     A DONE report that names a note NOT started still waits for its landing. Own reports, so check 8's golden holds.
     SPLIT_REPORTS = TMP / "reports-split"
     SPLIT_REPORTS.mkdir()
-    # The notes a report answers are the notes its group was DISPATCHED with (PB3473): wave 1020's group E held PB7 and PB12.
+    # The notes a report answers are the notes its group was DISPATCHED with: wave 1020's group E held PB7 and PB12.
     SPLIT_COORD = TMP / "coord-split"
     SPLIT_COORD.mkdir()
     record_dispatch(SPLIT_COORD, "1020", [{"letter": "e", "notes": ["PB7", "PB12"], "files": ["src/X/Emitter.cs"]}],
@@ -239,7 +239,7 @@ def case_011_a_findings_stamp_is_a_finisher_whose_pre(expect):
 
 
 def case_012_an_o11_header_s_branch_field_wins_over_t(expect):
-    # 6b''. THE BRANCH IS THE HEADER'S FIELD, NEVER A WORD OF THE REVIEW STAMP (kb/Work PB3077): review_findings.py
+    # 6b''. THE BRANCH IS THE HEADER'S FIELD, NEVER A WORD OF THE REVIEW STAMP: review_findings.py
     #       stamps the review one line under the Status line, ABOVE the Branch field of an O11 header, and its reviewer
     #       label `land-review-<branch>-r1` carries the branch name with a suffix. The header's first `worktree-…` word
     #       was that label: a branch that does not exist, ABSENT, so every reviewed branch read as landed, and wave
@@ -447,11 +447,11 @@ def case_023_a_findings_branch_that_closed_more_notes(expect):
 
 def case_024_the_successor_s_report_answers_what_it_c(expect):
     global pr_reports
-    # 6b'''00 (PB3508). A NOTE THE PREDECESSOR CLOSES IS NEVER ITS SUCCESSOR'S. fix-pb3504 (the successor) merged
+    # 6b'''00. A NOTE THE PREDECESSOR CLOSES IS NEVER ITS SUCCESSOR'S. fix-pb3504 (the successor) merged
     #         fix-pb3489 (the predecessor) at its reviewed head, so PB3489's flip to `landed` was in fix-pb3504's diff from
     #         main too. Credited to fix-pb3504's newer DONE report, PB3489 read `awaiting landing` with it, and PB3489's
     #         review finisher was never planned while the survey held fix-pb3504 for those findings: wave 1143 planned
-    #         nothing. Here the predecessor's FINDINGS report (PB13) keeps its finisher and the successor holds PB14 alone.
+    #         nothing. Here the predecessor's FINDINGS report keeps its finisher and the successor holds PB14 alone.
     PR_REPORTS = TMP / "reports-closes-pred"
     PR_REPORTS.mkdir()
     PR_COORD = TMP / "coord-closes-pred"
@@ -492,7 +492,7 @@ def case_025_the_predecessor_s_review_finisher_is_pla(expect):
 
 def case_026_an_unseen_lead_is_read_from_its_own_bran(expect):
     global DR, DR_CARRIER, DR_CLASS, dr_notes, dr_reports, first, hdr, name
-    # 6b'''. THE DRAIN AND THE UNSEEN LEAD (kb/Work PB3150). Wave 1075's drain plan (`--max-groups 2`) put the SPLIT of
+    # 6b'''. THE DRAIN AND THE UNSEEN LEAD. Wave 1075's drain plan (`--max-groups 2`) put the SPLIT of
     #        w1074a first, whose finisher would have started PB3101 (never started) and cherry-picked `…-e99-1` again
     #        though `…-e99-4` merged it, and never planned license-product-name's review finisher: its lead PB3146 is
     #        process_only and existed only on its branch. --drain plans the finishers of STARTED work only; a FINDINGS
@@ -576,7 +576,7 @@ def case_027_drain_only_the_finishers_of_started_work(expect):
             if not planned:
                 expect.equal(f"{'drain' if drain else 'normal'}: the waiting reason names the branch and the answers in progress",
                       all(w in pf1["waiting"].get("PB7", "") for w in ("worktree-wf_dr-2", "being answered")), True)
-        # a SPLIT report's branch IN FLIGHT is a different arm (kb/Work PB2974): untouched by this rule
+        # a SPLIT report's branch IN FLIGHT is a different arm: untouched by this rule
         pf2 = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
                       budget_points=100, drain=False, carrier=DR_CARRIER.get, owned={"worktree-wf_dr-3"})
         expect.equal("a SPLIT report's branch IN FLIGHT is the SPLIT arm's (PB2974), not this rule's",
@@ -712,10 +712,10 @@ def case_033_block(expect):
 
 def case_034_held_unanswered_groups_only_terminal_not(expect):
     global HD, name, nid, when
-    # 6c. A NOTE AN UNREPORTED DISPATCH HOLDS IS NOT PLANNED AGAIN, IN EITHER LANE (kb/Work PB2806): the fix lane read no
+    # 6c. A NOTE AN UNREPORTED DISPATCH HOLDS IS NOT PLANNED AGAIN, IN EITHER LANE: the fix lane read no
     #     ledger, and wave 1044 re-planned seven of the eight groups another session's recorded, unlaunched wave 1045 held.
     #     A report written since the dispatch answers it (steps 1 and 2 govern), a terminal note is never held, and a
-    #     retired hand entry (kb/Work PB3186) is no dispatch, however fresh.
+    #     retired hand entry is no dispatch, however fresh.
     HD = TMP / "held"
     HD_REPORTS = HD / "reports"
     HD_REPORTS.mkdir(parents=True)
@@ -743,7 +743,7 @@ def case_035_a_held_note_is_planned_in_no_group_and_w(expect):
     expect.equal("a held note is planned in no group and waits naming its dispatch",
           (any("PB5" in g.notes for g in p6["groups"]), "w1045a" in p6["waiting"].get("PB5", "")), (False, True))
     expect.equal("its cluster's other notes are still planned", any("PB2" in g.notes for g in p6["groups"]), True)
-    # R2-1 (kb/Work PB3150): an UNSEEN lead (PB77, process_only, its FINDINGS on owner-task) is held exactly as an open note
+    # R2-1: an UNSEEN lead (PB77, process_only, its FINDINGS on owner-task) is held exactly as an open note
     # is. Wave 1075 dispatched its review finisher, which has not reported: the next plan, normal or --drain, must not
     # plan a second finisher on the same findings (the hold once read `open_ids`, so PB77 was planned again).
     for drain in (False, True):
@@ -768,7 +768,7 @@ def case_036_an_unseen_lead_that_needs_the_owner_s_fr(expect):
 
 
 def case_037_a_body_that_names_mythos_beside_an_appro(expect):
-    # THE FIELD DECIDES, NEVER THE PROSE (kb/Work PB3941): PB3869's body recorded the owner's approval "in chat (Mythos session
+    # THE FIELD DECIDES, NEVER THE PROSE: PB3869's body recorded the owner's approval "in chat (Mythos session
     # ef566665): \"Approve fixing PB3869\"", and the body regex that decided the hold until then held that owner-approved
     # wrong-answer fix out of every wave. A note with no field is planned exactly as it would be with no such prose.
     fp_notes = dict(dr_notes)
@@ -791,7 +791,7 @@ def case_038_a_branch_naming_no_lead_is_a_judgment_ro(expect):
 
 def case_039_the_lead_of_a_split_report_is_read_from(expect):
     global first, hdr, name, sp_notes, sp_reports
-    # 6b''''. STARTED WORK IS FINISHED WHICHEVER LANE PLANNED IT (kb/Work PB3699). Wave 20261031's groups A, C and D (SPLIT
+    # 6b''''. STARTED WORK IS FINISHED WHICHEVER LANE PLANNED IT. Wave 20261031's groups A, C and D (SPLIT
     #         reports on committed branches, CHECK and UNLANDED) answered campaign notes, which are `process_only`, so no
     #         cluster of the fix lane holds them: `plan_wave.py --drain` listed their branches as judgment rows and planned
     #         nothing. A SPLIT / NOT STARTED report on a branch that is not on main is started work in every mode.
@@ -838,7 +838,7 @@ def case_041_unlanded_branch_notes_names_every_id_an(expect):
     _saved = (prune_worktrees.main_names, prune_worktrees.classify)
     prune_worktrees.main_names = lambda: set()
     prune_worktrees.classify = lambda b, _names, _graph: ("UNLANDED",)
-    # the subjects come from the ONE graph of the local branches (kb/Work PB3582), never a `git log` per branch
+    # the subjects come from the ONE graph of the local branches, never a `git log` per branch
     _ub_graph = git_batch.Ancestry.of(
         {"o2": ("o1",), "o1": (), "x1": ()}, names={"owner-task": "o2", "worktree-wf_x": "x1"},
         subjects={"o2": "PB77: answer review R1-1", "o1": "PB77: an owner task", "x1": "PB2, PB11: fix"})
@@ -852,7 +852,7 @@ def case_041_unlanded_branch_notes_names_every_id_an(expect):
 
 def case_042_pb2974_a_split_report_s_three_notes_are(expect):
     global UN, UN_CL, UN_NOTES, UN_REPORTS, un_plan
-    # 6d. A BRANCH'S WORK IS ONE UNIT (kb/Work PB2974). Wave 1053's SPLIT reports each covered one branch carrying several
+    # 6d. A BRANCH'S WORK IS ONE UNIT. Wave 1053's SPLIT reports each covered one branch carrying several
     #     notes; wave 1055's finishers were recorded in the dispatch ledger under only some of each branch's notes, and the
     #     wave 1056 plan made a second finisher, over the SAME branch, for the notes the ledger did not name. A report's
     #     notes now wait together while an unanswered dispatch holds any of them, through the real ledger and reader.
@@ -994,7 +994,7 @@ def case_052_renders_through_the_template(expect):
     global CFG77, FILES, e, gjson, specs
     # 7. the group JSON renders through the real template and passes check_practices' same-file rule
     gjson = [as_group_json(g, "77", notes, "COBOL0001-COBOL0003") for g in p["groups"]]
-    CFG77 = {"wave": "77", "base": "abc", "scratch": str(TMP), "stop_file": str(coord.fleet_stop(TMP, "w77"))}
+    CFG77 = {"wave": "77", "base": "abc", "scratch": str(TMP), "stop_file": str(coord.fleet_stop(TMP, "w77")), "account": "operator"}
     FILES = lambda g: sorted(mds.group_claim(g, lambda ids: Claim()).files)  # noqa: E731  (a fixture note declares no files)
     try:
         specs = [mds.render(CFG77, g, FILES(g)) for g in gjson]
@@ -1006,7 +1006,7 @@ def case_052_renders_through_the_template(expect):
 
 def case_053_a_rendered_spec_names_the_global_stop(expect):
     global spec_file
-    # 7b. THE STOP IS SCOPED (kb/Work PB2483): every spec names the owner's global stop and this fleet's own, and passes
+    # 7b. THE STOP IS SCOPED: every spec names the owner's global stop and this fleet's own, and passes
     #     check_practices' rendered-spec rule; a groups file without a fleet stop renders nothing
     spec_file = TMP / "msg-w77-x.txt"
     spec_file.write_text(specs[0] if specs else "", encoding="utf-8", newline="\n")
@@ -1017,7 +1017,7 @@ def case_053_a_rendered_spec_names_the_global_stop(expect):
 
 
 def case_054_a_rendered_spec_s_report_is_in_coord_rep(expect):
-    # 7c. THE ONE REPORTS DIRECTORY (kb/Work PB2980): the report path is coord.reports_dir() whatever the wave's scratch
+    # 7c. THE ONE REPORTS DIRECTORY: the report path is coord.reports_dir() whatever the wave's scratch
     #     (here TMP), and check_practices refuses a spec that writes its report under the scratch instead
     report_line = next((l for l in (specs or [""])[0].splitlines() if l.startswith("Report:")), "")
     expect.equal("a rendered spec's report is in coord.reports_dir(), not the wave's scratch",
@@ -1074,7 +1074,7 @@ def case_056_the_review_lane_s_prompts_are_pinned_to(expect):
 
 def case_057_a_rendered_spec_s_turn_cap_is_the_implem(expect):
     global IMPL_CAP, spec0
-    # 7c2. THE TURN CAP HAS ONE HOME (kb/Work PB3701). Expected from the rule: the implementer's cap is the `maxTurns` of
+    # 7c2. THE TURN CAP HAS ONE HOME. Expected from the rule: the implementer's cap is the `maxTurns` of
     #      .claude/agents/cobol-implementer.md (the number the harness enforces); a rendered spec says exactly it, in the one
     #      place the template names it (kb/Work PB6357 item 4 cut the second), and check_practices refuses a spec that says another, a statement elsewhere that
     #      differs from its role's maxTurns, a statement whose text is gone, and a spec template that types a number.
@@ -1098,7 +1098,7 @@ def case_058_and_refuses_it_when_it_says_220_the_reti(expect):
 
 def case_059_a_rendered_spec_states_no_sentence_twice(expect):
     spec_file.write_text(spec0, encoding="utf-8", newline="\n")
-    # 7c3. A SPEC SAYS EACH RULE ONCE (kb/Work PB3777). Expected from the rule: the implementer's instruction file is ONE file
+    # 7c3. A SPEC SAYS EACH RULE ONCE. Expected from the rule: the implementer's instruction file is ONE file
     #      whose paragraphs state each rule once, so a rendered spec repeats no sentence of SENTENCE_MIN characters or more and
     #      check_practices refuses a spec that does (the spec and brief it replaced carried the checkpoint protocol, the gate,
     #      the DEVLOG entry, I9, the citation rule and the STOP rule twice).
@@ -1123,7 +1123,7 @@ def case_062_pb4005_a_one_file_group_s_spec_ends_the(expect):
     # kb/Work PB4005: a one-file group ends both "THE GROUP IS ONE ROOT:" and "CODE SITES the notes name:" with its file, so the
     #      lone path is a "sentence" the spec states twice. It names data in two roles and states no rule: the once-check passes
     #      it (waves 20261751 and 20261755 rendered RED on PB4031's group, whose one file is this 62-character path).
-    ONE = "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs"
+    ONE = "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs"
     g1 = as_group_json(dataclasses.replace(p["groups"][0], file=ONE, files=[ONE], members={}), "77", notes, "COBOL0001-COBOL0003")
     one_spec = TMP / "msg-w77-one.txt"
     one_spec.write_text(mds.render(CFG77, g1, FILES(g1)), encoding="utf-8", newline="\n")
@@ -1158,7 +1158,7 @@ def case_063_a_copy_that_differs_a_copy_whose_text_is(expect):
 
 
 def case_064_the_real_workstream_overlay_orders_no_ba(expect):
-    # 7c4. THE LOOP UNITS LOAD THE OVERLAY ONLY (kb/Work PB3780). Expected from the rule: every unit loads the workstream overlay and
+    # 7c4. THE LOOP UNITS LOAD THE OVERLAY ONLY. Expected from the rule: every unit loads the workstream overlay and
     #      re-reads it on each of about 45 turns, so it must not order its base skill's load, must stay under SKILL_MAX_BYTES and
     #      must send a reader only to reference files that exist (the base's by its full submodule path, its own by references/<file>);
     #      the overlays loaded for one job each (gate, review, spec-lookup) still name their base. Each arm is seen refused on a plant.
@@ -1331,7 +1331,7 @@ def case_075_check_practices_o2_reads_the_whole_claim(expect):
 
 def case_076_default_plan_equals_the_pre_campaign_gol(expect):
     global JSON, fp
-    # 8. THE FIX LANE WITHOUT --cluster IS UNCHANGED (kb/Work PB2120): the whole plan of this fixture, every group's
+    # 8. THE FIX LANE WITHOUT --cluster IS UNCHANGED: the whole plan of this fixture, every group's
     #    rendered JSON included, equals the golden that the planner wrote BEFORE the campaign lane existed (committed
     #    alone in the PB2120 checkpoint before plan_wave.py changed). `--write-golden` rewrites it; only a deliberate
     #    change to the fix lane does that, and says so in its commit.
@@ -1388,7 +1388,7 @@ def case_077_cluster_members_open_any_kind_harm_flags(expect):
     cnote("PB902", body="**Code site.** scripts/gamma.py (its legacy legs)\n\nRewrite them.")
     cnote("PB903", blocked_by=("PB901",), body="### Code site\n\n`src/Lib/Beta.cs:12-40`\n\n### Fix\n\nThen delete it.")
     cnote("PB904", blocked_by=("PB901", "PB902"), body="- **Code site:** tests/Delta.Tests/DeltaTests.cs#Rename\n\nThen rename.")
-    # PB905 names no site in a site block: what its prose discusses, and its Gate: line, declare nothing (kb/Work PB3242)
+    # PB905 names no site in a site block: what its prose discusses, and its Gate: line, declare nothing
     cnote("PB905", blocked_by=("PB903",), body="Then sweep the docs; it discusses `src/Lib/Alpha.cs` and scripts/gamma.py.\n\n"
                                                "**Gate:** `python scripts/gamma.py --check`")
     cnote("PB906", body="Author = Mythos 5.1, only after the owner's explicit\napproval for this dispatch.", kind="analysis",
@@ -1468,7 +1468,7 @@ def case_078_computed_file_set_reads_a_note_s_addenda(expect):
 
 def case_079_cluster_order_tier_first_a_blocker_takes(expect):
     global bb, f, fp, free, nid, own, rel, site
-    # 9b. THE OWNER'S TIER RANKS A CAMPAIGN FIRST (kb/Work PB3423): wave 1129's dry plan gave five of its eight groups to
+    # 9b. THE OWNER'S TIER RANKS A CAMPAIGN FIRST: wave 1129's dry plan gave five of its eight groups to
     #     untiered PB3353 members because the planner ranked by rows and harm alone. Here the untiered notes carry the
     #     harm (wrong_answer) and the tiered ones none, so without the tier they would plan first.
     TW = TMP / "tiers" / "kb" / "Work"
@@ -1479,7 +1479,7 @@ def case_079_cluster_order_tier_first_a_blocker_takes(expect):
 
 
     def tnote(nid, tier=None, blocked_by=(), site="", wrong=False):
-        # one subsystem per note: a note with no site block (PB944, PB948) is UNKNOWN and is planned alone on its
+        # one subsystem per note: a note with no site block is UNKNOWN and is planned alone on its
         # subsystem (kb/Work PB3263, section 9g), which a shared area would turn into one chain and hide the tier order
         (TW / f"{nid}.md").write_text(
             f'---\ntitle: "{nid} — tiered step"\nid: {nid}\nkind: defect\nstatus: open\narea: runtime/{nid.lower()}\n'
@@ -1631,7 +1631,7 @@ def case_079_cluster_order_tier_first_a_blocker_takes(expect):
 
 def case_080_pb3638_a_tier_1_group_heads_its_file_s_w(expect):
     # 9c. THE PLACEMENT ORDER IS THE TIER, AND A WAVE RUNS ONE LINK PER CHAIN (kb/Work PB3638, the owner's fix-cycle bar).
-    #     Wave 20261029 chained two untiered FINISHERS (PB3112, PB2878) ahead of the tier-1 cluster PB3612 on one file,
+    #     Wave 20261029 chained two untiered FINISHERS ahead of the tier-1 cluster PB3612 on one file,
     #     because every finisher was placed before every cluster, and ran all three links in one wave: PB3612 started two
     #     hours in. Here F_BIND holds the cluster (PB2, PB5) and the tier-1 PB14; the base fixture's finishers are
     #     untiered. Under one step per file (kb/Work PB4396) the untiered cluster is the tier-1 group's work, never a link.
@@ -1762,7 +1762,7 @@ def case_089_pb4396_an_overflow_whose_group_this_wave(expect):
 
 def case_090_campaign_requirements_the_bullets_of_the(expect):
     global REQ_NOTE
-    # 9a. A CAMPAIGN'S STANDING REQUIREMENTS (kb/Work PB3359): the bullets of the campaign lead note's `## Standing
+    # 9a. A CAMPAIGN'S STANDING REQUIREMENTS: the bullets of the campaign lead note's `## Standing
     #     requirements` reach every group's spec body, check_practices.py and the branch reviewer's prompt. The owner's
     #     requirement lived only in a wave unit's hand edit of groups.json, and the reviewer never saw it.
     REQ_NOTE = ("# PB950\n\nprose\n\n## Standing requirements\n\nintro line, no bullet\n\n"
@@ -1873,7 +1873,7 @@ def case_098_pb4419_joining_any_two_kinds_of_pred_sta(expect):
     # sentence once, and a join loses nothing but a copy): joining ANY two kinds of pred, a kind with itself included, leaves
     # no sentence twice, every sentence either had still there, and every note either names.
     def _pred_report(n, review=None):
-        return Report(pathlib.Path(f"E:/s/w1x{n}-PB9{n}-report.md"), 1, f"w1x{n}", f"PB9{n}", "DONE", [f"PB9{n}"], False,
+        return Report(pathlib.Path(f"E:/s/w1x{n}-PB9{n}-report.md"), 1, f"w1x{n}", f"PB9{n}", "DONE", [f"PB9{n}"],
                       f"worktree-k{n}", f"E:/w/k{n}", f"abc{n}0000", review)
 
 
@@ -1957,7 +1957,7 @@ def case_101_pb4419_a_group_that_absorbed_another_joi(expect):
 
 
 def case_102_pb4419_the_drain_plan_s_absorbed_finishe(expect):
-    # The planner end to end: the drain plan's group of two finishers whose claims meet (PB4396), and the fix lane's two groups on
+    # The planner end to end: the drain plan's group of two finishers whose claims meet (kb/Work PB4396), and the fix lane's two groups on
     # the files of one finished branch, state no sentence twice.
     dr_pair = next(g for g in pd["groups"] if sorted(g.notes) == ["PB6", "PB7"])
     expect.equal("PB4419: the drain plan's absorbed finisher group states DRAIN once and no sentence twice",
@@ -1994,7 +1994,7 @@ def case_104_each_spec_is_checked_against_its_own_gro(expect):
 def case_105_mandatory_practices_i11_carries_the_owne(expect):
     global OWNER_SENTENCE
     # The owner's SORT and file I/O test sentence (2026-10-17 ~22:25) has ONE home, MANDATORY-PRACTICES I11, which every
-    # rendered spec and finisher brief points at (kb/Work PB3369). A campaign lead's `## Standing requirements` holds
+    # rendered spec and finisher brief points at. A campaign lead's `## Standing requirements` holds
     # campaign-specific cases only: a copy of the sentence in a lead is a second home that drifts from the first.
     OWNER_SENTENCE = "out test cases for sort and file i/o must cover"
     I11_ROW = next(l for l in (coord.REPO / ".claude" / "skills" / "workstream" / "templates" / "MANDATORY-PRACTICES.md")
@@ -2100,7 +2100,7 @@ def case_114_fix_lane_a_group_meeting_only_a_finished(expect):
     # PB2807: ONE rule for both lanes. The fix lane passes `busy` too (no deps): running work defers a group, a FINISHED
     # branch (a DONE report, no review findings) makes it that branch's CONTINUATION (merge it first, no `after:`), and the
     # group's own work never collides (the branch its pred continues; a dispatch of its own notes).
-    FIN = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], False, "worktree-done",
+    FIN = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], "worktree-done",
                     "E:/w/done", "abc1234")
     fl = pw.plan(notes, [cl(F_BIND, "PB5"), cl("src/X/Misc.cs", "PB9"), on_members("src/X/Other.cs", ["Other.Run"], "PB11")],
                  [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
@@ -2232,7 +2232,7 @@ def case_121_a_dispatched_worktree_with_no_commit_is(expect):
             self.stdout, self.returncode = out, rc
 
 
-    # every agent worktree has the harness's local settings modified (kb/Work PB3465): both fake worktrees do
+    # every agent worktree has the harness's local settings modified: both fake worktrees do
     SETTINGS_FILE = ".claude/settings.local.json"
 
 
@@ -2304,7 +2304,7 @@ def case_121_a_dispatched_worktree_with_no_commit_is(expect):
     # 9e. the group's file set (kb/Work PB3242; PB2118 Draft 8, the seventh refuter's J2): its notes' DECLARED sets, the
     #     structured sites (a bare type name in prose, "GammaState's", declares nothing) plus the callers the member index
     #     computes for the note (an injected function here; member_index.py's own self-test drives the computation), plus
-    #     the primary file; and the dispatch ledger has STRUCTURED writers only (kb/Work PB3186):
+    #     the primary file; and the dispatch ledger has STRUCTURED writers only:
     #     record_dispatch upserts on (wave, letter) and drops the retired hand entries, and make_dispatch_specs.py records
     #     every group it renders with its `file_set` list (or the set computed from its notes when a hand-built groups
     #     file carries none).
@@ -2479,7 +2479,7 @@ def case_130_make_dispatch_specs_records_every_render(expect):
     global MDS
     MDS = TMP / "coord-mds"
     MDS.mkdir()
-    MCFG = {"wave": "1070", "groups": [{"letter": "A", "slug": "w1070a", "notes": "PB970, PB971", "file_set": ["src/M.cs"],
+    MCFG = {"wave": "1070", "account": "operator", "groups": [{"letter": "A", "slug": "w1070a", "notes": "PB970, PB971", "file_set": ["src/M.cs"],
                                         "member_set": {"src/M.cs": ["T.M"]}},
                                        {"letter": "B", "slug": "w1070b", "notes": "PB972"}]}
     mds.record(MCFG, MDS, terminal=lambda i: False, claim_of=lambda ids: Claim.of({f"src/{i}.cs" for i in ids}))
@@ -2488,6 +2488,8 @@ def case_130_make_dispatch_specs_records_every_render(expect):
           [(g["slug"], g["notes"], g["files"], g["members"])
            for g in coord.read_json(MDS / coord.DISPATCH_LEDGER, {})["groups"]],
           [("w1070a", ["PB970", "PB971"], ["src/M.cs"], {"src/M.cs": ["T.M"]}), ("w1070b", ["PB972"], ["src/PB972.cs"], {})])
+    expect.equal("... under the groups file's dispatching account, the lane owner.py reads a branch's owner from (kb/Work PB6759)",
+                 [g.get("lane") for g in coord.read_json(MDS / coord.DISPATCH_LEDGER, {})["groups"]], ["operator", "operator"])
 
 
 def case_131_and_the_in_flight_enumeration_reads_a_re(expect):
@@ -2549,7 +2551,7 @@ def case_135_range_names_lists_every_path_of_the_rang(expect):
 
 def case_137_the_fix_lane_reads_the_open_harmed_notes(expect):
     global FL, bb, flags, kind, nid, status, view
-    # the fix lane's population is the ready notes (kb/Work PB3389) the fix lane works (work.fixable, kb/Work PB4951): the
+    # the fix lane's population is the ready notes the fix lane works (work.fixable, kb/Work PB4951): the
     # planner hands fix_clusters.py a directory of the harmed, not process_only notes that wait on nothing, whatever the kind
     FL = TMP / "fix-lane-register"
     FL.mkdir()
@@ -2584,7 +2586,7 @@ def case_139_a_chain_s_ready_root_joins_the_fix_lane(expect):
     global PQ, extra, nid, pv
     (FL / "PB801" / "2026-11-11-reopen.md").unlink()
     (FL / "PB801").rmdir()
-    # a ready process_only prerequisite of a harmed note joins the view with the harm it owes (kb/Work PB4769); one with no
+    # a ready process_only prerequisite of a harmed note joins the view with the harm it owes; one with no
     # harmed dependent stays hidden, and the register's own file is untouched
     PQ = TMP / "prereq-register"
     PQ.mkdir()
@@ -2811,7 +2813,7 @@ def case_155_2_a_sites_path_a_file_member_a_file_line(expect):
                                                             f"scripts/gamma.py")):
         want = ("src/Lib/Alpha.cs", "src/Lib/Beta.cs") if shape == "a heading section" else ("src/Lib/Alpha.cs",)
         expect.equal(f"(2) the site block as {shape} ends where the block ends", work.note_sites(text).paths, want)
-    # Branch review R1-1 (PB3670): the binding rule's site form (R3: the file, a `:line` optional, then a parenthesis of code
+    # Branch review R1-1: the binding rule's site form (R3: the file, a `:line` optional, then a parenthesis of code
     # spans) names MEMBERS, so a note filed by it partitions on them; a `:line` alone claims the file whole; and every text
     # that states the rule quotes the one example note_sites reads members from, so the rule and the parser cannot drift
     # apart again (R3 once prescribed `(file:line)` files only, which the member parser reads as whole files).
@@ -2942,7 +2944,7 @@ def case_164_fold_unsited_the_clusters_stay_first_and(expect):
         return {"file": "", "harm": 1, "files": [], "notes": [{"id": i, "area": "", "harm": 1, "title": ""} for i in ids]}
 
 
-    # AN UNSITED READY DEFECT IS A GROUP OF ITS OWN (kb/Work PB4566): fix_clusters lists a note whose sites resolve to no
+    # AN UNSITED READY DEFECT IS A GROUP OF ITS OWN: fix_clusters lists a note whose sites resolve to no
     # indexed source file under `unsited`, and the planner read `clusters` alone, so PB3600 (sited on the construct catalogue) and
     # PB3957 (reserved-words.json) were planned by no wave for two steered waves while the ledger counted them as groups.
     fu = fold_unsited({"clusters": [cl("src/X/Misc2.cs", "PB11")], "unsited": ["PB9"]}, notes)
@@ -3009,7 +3011,7 @@ def case_169_block(expect):
     global held, label, want
     # kb/Work PB3696: the in-wave rule asks the in-flight rule's question (collision) over EVERY file both groups claim, not
     # the primary file alone: two groups on different members of one primary file that both claim a third file whole, and two
-    # on different primary files that share one, are one group (PB4396); the same pair with nothing shared still runs side by
+    # on different primary files that share one, are one group (kb/Work PB4396); the same pair with nothing shared still runs side by
     # side
     SHARED = "src/X/Shared.cs"
 
@@ -3045,7 +3047,7 @@ def case_169_block(expect):
 
 def case_170_a_hold_s_plan_records_what_it_shared_the(expect):
     global mh
-    # kb/Work PB3695: real owner labels carry parentheses too (`worktree <name> (<branch>)`, `dispatched <slug> (PB547)`), so
+    # kb/Work PB3695: real owner labels carry parentheses too (`worktree <name> (<branch>)`, `dispatched <slug>`), so
     # what a hold SHARED is recorded as data (plan()'s `collided`), never parsed back out of its prose: the owners' branch
     # names and note ids are no "most named file"
     mh = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB9"), on_members(F_EMIT, ["Emitter.Emit"], "PB6")], [], [],
@@ -3358,8 +3360,8 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     # finishes a campaign's SPLIT branches (their notes are `process_only`: no fix-lane cluster holds them), so one directory
     # holds the campaign's reports, its dispatch-ledger entry and its running branches beside the fix lane's clusters. Planted
     # in one directory: a campaign branch (PB90, SPLIT, DECISION) holding F_CAMP; a campaign branch whose worktree a live
-    # agent holds (PB94); a campaign group dispatched and not yet answered (PB93, in the ledger) holding F_HELD; and the fix
-    # lane's clusters on F_CAMP (PB91), F_HELD (PB93, PB95) and a free file (PB92). Through the real ledger,
+    # agent holds; a campaign group dispatched and not yet answered (PB93, in the ledger) holding F_HELD; and the fix
+    # lane's clusters on F_CAMP, F_HELD and a free file. Through the real ledger,
     # inflight_file_sets and held_by_dispatch the one plan finishes each campaign branch ONCE, plans no fix-lane group beside
     # the branch on its file (the group FOLLOWS the finisher: a successor), holds the dispatched campaign's note and the file's
     # other notes, and plans the free file's group beside everything.
@@ -3420,10 +3422,6 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     expect.equal("hold vs collision: the same pair meets by collision (one step in a wave) on a whole claim and holds nothing",
           (collision(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"})), hold(C({"a.cs"}, {"a.cs": ["T.M"]}), C({"a.cs"}))),
           ("a.cs", None))
-    expect.equal("collision_hits names each owner's meeting by the rule it is given (hold, for the owners that hold a group)",
-          (inb.collision_hits(C({"a.cs"}, {"a.cs": ["T.M"]}), {"o1": C({"a.cs"}), "o2": C({"a.cs"}, {"a.cs": ["T.M"]})}),
-           inb.collision_hits(C({"a.cs"}, {"a.cs": ["T.M"]}), {"o1": C({"a.cs"}), "o2": C({"a.cs"}, {"a.cs": ["T.M"]})}, hold)),
-          ([("o1", "a.cs"), ("o2", "a.cs#T.M")], [("o2", "a.cs#T.M")]))
 
 
 def case_188_block(expect):
@@ -3559,7 +3557,7 @@ def case_195_pb3700_c_a_hand_dispatch_takes_its_wave(expect):
 
 
 def case_196_pb3114_d_make_dispatch_specs_py_records(expect):
-    # a hand-planned groups file whose practices check is RED: a standing requirement its spec body does not carry (PB3359)
+    # a hand-planned groups file whose practices check is RED: a standing requirement its spec body does not carry
     g3114 = json.loads((S3114 / "groups.json").read_text(encoding="utf-8"))["groups"][0]
     gred = TMP / "groups-3114-red.json"
     gred.write_text(json.dumps({"wave": "9115", "scratch": str(S3114), "base": "abc", "stop_file": str(S3114 / "STOP-x"),
@@ -3612,12 +3610,18 @@ def case_198_pb3528_reports_tied_on_wave_and_mtime_ar(expect):
 
 
 def case_199_pb3528_an_undecided_branch_this_wave_doe(expect):
-    # ... and a branch no group of this wave finishes still holds a group that meets it (the partition is unchanged)
-    pdl2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
-                   busy={"worktree dl-3 (worktree-dl-3)": running({F_BIND}, "worktree-dl-3", {F_BIND: ["Binder.Bind"]},
-                                                                    notes={"PB9"}, state="DECISION")})
-    expect.equal("PB3528: an undecided branch this wave does not finish still holds a group on its files",
-          ([g.notes for g in pdl2["groups"]], "PB5" in pdl2["waiting"]), ([], True))
+    # ... and a branch no group of this wave finishes still holds a group that meets it on a member while its work is ACTIVE
+    # (inflight.waits); one nobody is doing (a DECISION or BOUNCED branch, IDLE_STATES) holds nothing: a hold expires with
+    # its holder's activity (the tooling review of 2026-12-09, change 3)
+    def planned(state):
+        p2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
+                     busy={"worktree dl-3 (worktree-dl-3)": running({F_BIND}, "worktree-dl-3", {F_BIND: ["Binder.Bind"]},
+                                                                     notes={"PB9"}, state=state)})
+        return [g.notes for g in p2["groups"]], "PB5" in p2["waiting"]
+    expect.equal("PB3528: a branch IN FLIGHT this wave does not finish still holds a group on its member",
+          planned("IN FLIGHT"), ([], True))
+    expect.equal("a DECISION or a BOUNCED branch (nobody works on it) holds nothing: the group is planned",
+          (planned("DECISION"), planned("BOUNCED")), (([["PB5"]], False), ([["PB5"]], False)))
 
 
 def case_200_pb3528_r1_1_a_one_sided_meeting_between(expect):
@@ -3830,7 +3834,7 @@ def case_211_pb3170_a_in_a_successor_chain_every_carr(expect):
 
 def case_212_pb3170_b_x_is_replayed_by_y_when_y_has_a(expect):
     # (b) THROUGH THE PLANNER'S OWN WIRING (branch_replays: the reports' order is the rank, ABANDONED carries nothing)
-    rg_reports = [Report(pathlib.Path(f"{slug}-{lead}-report.md"), int(slug[1:5]), slug, lead, "SPLIT", [lead], False,
+    rg_reports = [Report(pathlib.Path(f"{slug}-{lead}-report.md"), int(slug[1:5]), slug, lead, "SPLIT", [lead],
                             branch, None, "7777777aa")   # oldest first: x's report, then y's
                   for slug, lead, branch in (("w1077b", "PB6", "x"), ("w1078b", "PB5", "y"))]
     rep_all = branch_replays(rg_reports, lambda b: "UNLANDED", {}, RG_GRAPH, set())
@@ -3935,7 +3939,7 @@ def case_220_pb3170_c_and_the_half_note_arm_resumes_f(expect):
 
 def case_221_pb3170_x_pb2974_a_dispatch_holding_the_c(expect):
     global hold
-    # (d) THE TWO RULES COMPOSE: a rider (PB3170) belongs to the replaying branch's UNIT (kb/Work PB2974). A dispatch holding
+    # (d) THE TWO RULES COMPOSE: a rider belongs to the replaying branch's UNIT. A dispatch holding
     # the carrier's note holds the rider too; the carrier's one finisher takes the rider AND the unreported notes its own
     # branch carries, naming the replayed commits once; a report-less branch's one finisher names its fresh commits.
     hold = plan3170("SPLIT", replay=FULL.get, held={"PB5": "dispatch w1080a"})
@@ -4001,6 +4005,23 @@ def case_224_block(expect):
           [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
                                     budget_points=100, locked={"worktree-wf_other-1": ""})["groups"] if "PB301" in g.notes],
           [["PB301", "PB303", "PB302"]])
+
+
+def case_224_pb6759_another_accounts_branch_gets_no_finisher(expect):
+    # PB6759: a SPLIT branch another account owns (prune_worktrees.foreign_rows) is held like a locked one: each
+    # account finishes its own branches, and the hold names why
+    LK = "worktree-wf_un-1"
+    why = "OTHER ACCOUNT: account lane `mythos` owns it (its report's account field (w1053b-PB301-report.md))"
+    fo = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
+                 foreign={LK: why})
+    expect.equal("PB6759: another account's SPLIT branch gets no finisher, and each note waits naming that account's ownership",
+                 ([g.notes for g in fo["groups"] if {"PB301", "PB303"} & set(g.notes)],
+                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` owns it" in fo["waiting"].get(i, ""))
+                   for i in ("PB301", "PB303")]), ([], [True, True]))
+    expect.equal("PB6759: a foreign entry for another branch holds nothing here",
+                 [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
+                                           budget_points=100, foreign={"worktree-wf_other-1": why})["groups"] if "PB301" in g.notes],
+                 [["PB301", "PB303", "PB302"]])
 
 
 def case_225_pb3653_and_an_unlanded_branch_with_no_re(expect):
@@ -4146,7 +4167,7 @@ def case_231_pb5100_a_planted_cap_of_3_with_an_idle_p(expect):
 
 def case_232_pb5100_plan_main_reads_the_gate_pool_bef(expect):
     # PB5100 R1-1: the pool is read BEFORE the first reservation, so a malformed slot settings file raises while the plan
-    # still changes no shared state (PB3114). Expected: in plan_main the pool read precedes alloc.allocate and the ledger render.
+    # still changes no shared state. Expected: in plan_main the pool read precedes alloc.allocate and the ledger render.
     _pm = pathlib.Path(pw.__file__).read_text(encoding="utf-8").split("def plan_main", 1)[1]
     expect.equal("PB5100: plan_main reads the gate pool before it reserves a wave number or codes",
           0 < _pm.index("GateSlots.for_repo") < _pm.index("alloc.allocate("), True)
@@ -4184,7 +4205,7 @@ def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
 def case_234_pb6578_findings_the_review_lane_answers(expect):
     # PB6578, PB6580: a FINDINGS branch the review lane answers (prune_worktrees.lane_findings_file, passed as
     # `lane_findings`) is planned NO finisher, and the planner says the lane answers it; the same branch the lane does not
-    # answer (handed back, capped) gets its finisher as before. No rolling wave answers findings any more (PB6580).
+    # answer (handed back, capped) gets its finisher as before. No rolling wave answers findings any more.
     for lane, says in ((["worktree-wf_dr-5"], "review lane's own finisher"), ([], None)):
         pl = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
                      budget_points=100, carrier=DR_CARRIER.get, owned=set(), lane_findings=lane)
@@ -4208,6 +4229,44 @@ def case_235_pb6580_no_instruction_surface_runs_the_in_wave_review(expect):
            check_practices.retired_wave_review_lines("docs/x.md", "the wave reviewer"),
            check_practices.retired_wave_review_lines(".claude/skills/workstream/check_practices.py", "reviewScratch")),
           ([1, 1, 1, 1, 1], [], [], []))
+
+
+def case_236_pb6952_a_landed_finished_reports_notes_are_the_clusters(expect):
+    # PB6952: a READY report whose branch LANDED named notes of three depths of one campaign chain it never started
+    # (wave 20262394's group A: PB4689, PB4696, PB4686, ...). Planned as ONE finisher group, never split, the group held
+    # PB61 and PB64 but not PB63, which waits on PB61 inside it while PB64 waits on PB63 outside it: nothing planned. A
+    # landed branch leaves nothing to continue, so its report's open notes are the clusters', planned by depth.
+    ids = ("PB61", "PB62", "PB63", "PB64")
+    ch_notes = {n: Note(n, "open", "process", f"{n} — a suite slice", [], "", 0) for n in ids}
+    ch_deps = {"PB62": ["PB61"], "PB63": ["PB61"], "PB64": ["PB63"]}
+    ch_clusters = [{**cl("docs/S.md", *c), "depth": d} for d, c in enumerate((("PB61",), ("PB62", "PB63"), ("PB64",)))]
+    landed = Report(TMP / "w2394a-PB60-report.md", 2394, "w2394a", "PB60", "READY", ["PB60", "PB61", "PB62", "PB64"],
+                    "worktree-landed", None, "abc1234")
+    cp = pw.plan(ch_notes, ch_clusters, [], [landed], lambda b: "LANDED", {}, RULES, budget_points=100, deps=ch_deps)
+    expect.equal("PB6952: a landed READY report plans no finisher; its notes' one-file chain is one cluster group from "
+                 "depth 0 (PB4396), and nothing waits",
+                 ([(g.kind, g.notes) for g in cp["groups"]], cp["waiting"]),
+                 ([("cluster", list(ids))], {}))
+
+
+def case_237_pb6955_a_branch_a_finished_one_replays_in_full_is_its_work(expect):
+    # kb/Work PB6955: a train merged a CLEAN chain link, so it holds every commit of the link under merge commits of its
+    # own and is no ancestor of it (`carrier` None). Read as RUNNING work, it held the link's own overflow every wave
+    # while the link waited for that overflow: a deadlock. Through `replay` it is the link's work, so the group meeting
+    # it continues the link; without the replay (the control) the train still holds it.
+    fin = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], "worktree-done",
+                 "E:/w/done", "abc1234")
+    member = {F_BIND: ["Bind.Run"]}
+    busy = {"worktree done (worktree-done)": running({F_BIND}, "worktree-done", member, finished=fin),
+            "worktree train-x (train-x)": running({F_BIND}, "train-x", member)}
+    replayed = {"train-x": prune.Replay("worktree-done", (), (("worktree-done", 3),))}
+    out = {}
+    for label, replay in (("replayed", replayed.get), ("control", None)):
+        ps = pw.plan(notes, [on_members(F_BIND, ["Bind.Run"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES,
+                     budget_points=100, busy=busy, replay=replay)
+        out[label] = ([(g.notes, g.continues) for g in ps["groups"]], "train-x" in ps["waiting"].get("PB5", ""))
+    expect.equal("PB6955: a group meeting a train its finished link replays in full continues the link; unreplayed, it waits",
+                 out, {"replayed": ([(["PB5"], ["worktree-done"])], False), "control": ([], True)})
 
 
 if __name__ == "__main__":

@@ -7,11 +7,12 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ §2023:9.1.15's FILE LOCK ACROSS A REAL PROCESS BOUNDARY (kb/Work PB2485): two compiled COBOL programs in two operating-system
+/// ⛔ §2023:9.1.15's FILE LOCK ACROSS A REAL PROCESS BOUNDARY: two compiled COBOL programs in two operating-system
 /// processes, one holding a file and the other asking for it. <see cref="RunUnitFileLockDriftTests"/> proves the
 /// lock's arbitration over every sharing and open mode with a second <see cref="FileRegistry"/> as the second run unit;
 /// that reaches the same host primitive, but it cannot see what only a process boundary has: a lock that dies with
@@ -55,7 +56,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
                 dll = Path.Combine(dir, name + ".dll");
                 File.WriteAllText(src, source);
                 var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                    src, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline));
+                    src, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
                 Assert.True(result.Success, $"{name} did not compile: {result.Status}: {string.Join("\n", result.Errors)}");
                 _built[name] = dll;
                 return dll;

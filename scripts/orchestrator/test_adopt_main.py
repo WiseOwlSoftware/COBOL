@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test for adopt_main.py (kb/Work PB2699): the loop adopts a landed main commit by itself, and only a stable one.
+"""Self-test for adopt_main.py: the loop adopts a landed main commit by itself, and only a stable one.
 
 AVAILABLE: the checkout fast-forwards to a fetched origin/main that is ahead of it; it does not move when it is ahead,
 diverged, off main, or has a tracked modification (the per-machine settings file excepted); an untracked file is no
@@ -206,7 +206,7 @@ check("without the GitHub CLI nothing is adopted: an unobserved CI is never a pa
 check("... and the line says why", "not on PATH" in out["line"], True)
 am.record(COORD, "e" * 40, base)
 # The planner's guard runs over the planner's own checkout (plan_wave.REPO). Pointed at the scratch repository for this one
-# call (kb/Work PB5227): run as a child over the real checkout, its `git merge-base` keyed this self-test's PASS on the
+# call: run as a child over the real checkout, its `git merge-base` keyed this self-test's PASS on the
 # whole tree's content and every gate re-ran it (848 s). The guard is the same code either way; only its checkout moves.
 import plan_wave as pw  # noqa: E402
 planned, pw.REPO = pw.REPO, REPO
@@ -219,7 +219,7 @@ finally:
 check("plan_wave.py refuses a checkout behind the adopted commit (exit 2)",
       (rc, "behind the commit the loop adopted" in said.getvalue()), (2, True))
 
-# 10. A FETCH RUNNING ELSEWHERE IN THE REPOSITORY (kb/Work PB4046): every worktree shares refs/remotes/origin/main, and a
+# 10. A FETCH RUNNING ELSEWHERE IN THE REPOSITORY: every worktree shares refs/remotes/origin/main, and a
 #     `git fetch` that is updating it holds its lock. The landing lane's survey fetched in this very checkout while the
 #     supervisor adopted, and the adoption lost the race ("cannot lock ref") and kept the old commit for a whole unit (CI
 #     merge-group runs 40918334805 and 40987962746). The adoption's own fetch writes only its private ref, so the shared

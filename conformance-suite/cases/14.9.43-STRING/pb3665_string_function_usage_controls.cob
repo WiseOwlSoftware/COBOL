@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3665 - THE POSITIVE CONTROL for the pb3665-string-*-function-* refusals. A refusal's failure
       *> mode is reaching source the rule ADMITS, so each function STRING admits is written here.

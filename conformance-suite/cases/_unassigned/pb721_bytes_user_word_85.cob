@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> THE OVER-REJECTION TWIN of the BYTES edition gate (kb/Work PB721).
       *> BYTES is a 8.10 CONTEXT-SENSITIVE word, not an 8.9 reserved word, at every

@@ -2,98 +2,73 @@
  "rule-id": "1985-GR-IX.2.5.4-4",
  "rule-digest": "142c9c985c3a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-092",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-010",
   "sources": {
-   "reader": "802346bf7c4f3075dd9e8af4a425b7a7f938f3455695110c87108b360860151f",
-   "refuter": "1db6eb72e0544f501bce746da16bb23083a2a78ea1f776434ccf6be424af4050"
+   "reader": "b6689eb2a5f39fa59725ac3f5ca06c43c02084102199b5a5edf4ceaab31bc809",
+   "refuter": "567bf11988a5087ecea442e2157f9418ba669b7775957ec6527dc9aec3d7ac58"
   },
   "imported": {
-   "reader": "b96dd38fe3907a49d527094df8083ea0e739ffcbd7ba93dfddbe14162e1f6cc7",
-   "refuter": "71a6e8a95d9821b11dc5b7e95ed77ce2816d57fc39d9833f84aab38ce7c139d3"
+   "reader": "9c281536d6433c792dcf686222ef171f25f9a27e37b380db14c59220c3189e0c",
+   "refuter": "dc06dddda5740ca0cc0b4a02d3810abc9d12b8f8abbeb2524451a901d0f16042"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.2.5.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, an ALTERNATE RECORD KEY data-name-1 described in only one record description of the FD must key every record of the file by the same character positions, whichever record description (group, elementary, ODO or variable-length) a WRITE, REWRITE, READ KEY or START names, with GR3's DUPLICATES rule applied to that key.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#AlternateRegistrations; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#KeyWindow; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RecordAreaSendImage; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AddAlternateKey; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf",
+  "requirement": "An ALTERNATE RECORD KEY data-name-1 described in one record description of an indexed file makes the same character positions the alternate key of every other record description of that file, so WRITE and REWRITE through any record, and READ KEY IS and START on the alternate key, use those positions whichever record names them, including a variable-length (ODO) record and a key WITH DUPLICATES.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#AlternateRegistrations; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeySegments; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyWindow; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#SentRecordImage; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#RecordAreaSendImage; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#WindowOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AreaKey",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-    "switches": "passes ctx.Data.DialectLevel into FileRegisterIndexed (the connector's Edition); the key byte windows are computed with no edition test",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize: at 85 a format 3 RECORD clause does not bind record size (BoundsEnforced false), which feeds FileModel.ReleaseFloor (a keyed record is sent no shorter than its keys, PB6827)",
+    "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
-    "switches": "DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly: at 85 a random READ of a duplicated alternate key answers 02 (§1985:IX.1.3.4); not the key-position semantics of GR4",
+    "switches": "DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly: '02' on a random READ of a duplicate alternate key at 85 only",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor",
-    "switches": "the syntax-rule screen table (Rules85 below 2002); syntax rules only",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitAlternateKeySuppressWhen",
-    "switches": "refuses the 2023 SUPPRESS WHEN phrase below 2023 (COBOL0900)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+    "switches": "ctx.Data.DialectLevel passed to RegisterIndexed as the connector's Edition",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel|CobolVersion|EditionContext|DialectBehaviors over KeyedIoEmitter.cs, FileControlKeyRules.cs, RecordLayout.cs, IndexedConnector.cs, FileRegistry.cs",
-  "behaviour-differs-by-edition": "no: the key-window path is edition-independent; only the 2023 SUPPRESS WHEN and 2002 SOURCE phrases are refused at 85, and the 02 status on a random duplicate read is the 1985 arm of a different rule",
-  "witnesses-cover": "part: g85_f17_07 covers a fixed group record written through a second fixed record and read by random READ KEY; not covered: an elementary, ODO or numeric-redescribed second record, RECORD VARYING, DUPLICATES and the 22 refusal through another record, START through another record's item, REWRITE through another record",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the key window is a byte offset in the record (KeyWindowOf/OffsetOf), applied to whichever record image is sent; the two edition arms on the path concern format 3 record length and the '02' duplicate status, not which positions are the key",
+  "witnesses-cover": "part: g85_f17_07 covers WRITE through a fixed second record and random READ by the alternate key; not REWRITE, START, DUPLICATES, an ODO second record, or a second record shorter than the key",
   "probes": [
    {
-    "class": "witness",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/g85_f17_07-001",
-    "printed": "MATCH",
-    "expected": "g85_f17_07.out"
-   },
-   {
-    "class": "b,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/alt4a-001",
-    "printed": "W1 00, W2 02, W3 IK 22, W4 IK 22, W5 00; R1 00 K002123411BTAIL2; R2 02 K001AAAA11; R3 00 K002...; S1 00 (START KEY = C-ALT of REC-C); R4 00 K005ZZZZCREST5; RW 00; R6 00 K002567811BTAIL2; R7 IK 23",
-    "expected": "REC-B's PIC 9(4) and REC-C's X(4) at positions 5-8 are the alternate key (GR4); a repeat without DUPLICATES is 22, with DUPLICATES 02 (§1985:IX.2.5.4 GR3, §1985:IX.1.3.4); REWRITE through REC-B rekeys"
-   },
-   {
     "class": "a,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/alt4v-001",
-    "printed": "W1 00, W2 00, W3 IK 22; R1 00 K002BBBBLONGTAIL 16; R2 00 K001AAAA 08; NOPEN 35; NR 47",
-    "expected": "RECORD VARYING 8 TO 16: a 16-character REC-B is keyed by positions 5-8; READ by alternate key after a failed OPEN is 47"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p5keyodo.cob",
+    "printed": "WDUP INV 22 / RB 00 K003BBBB1YXA / RB2 00 K002BBBB2 / RWB 00 / RALT 00 K002ZZZZ2XXA / DEL 00 / START 00 / NX 00 K003BBBB1YXA / Q1 K002ZZZZ2XXA / Q2 K003BBBB1YXA / EOF / Q3 10",
+    "expected": "REC-B (ODO) writes are keyed at ALT-A's positions 5-8 (BBBB, duplicates allowed); a REWRITE through REC-B moves the alternate key to ZZZZ and READ KEY IS ALT-A finds it; START KEY = ALT-A on BBBB reaches the REC-B record"
    },
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/key3o-001",
-    "printed": "W1 00 (ODO record), W2 00 (elementary 01), W3 IK 22, W4 00 (group with 99 and SIGN LEADING SEPARATE); R2 00 K002BBBBEEEEEEEE; R4 00 12GG-005REST",
-    "expected": "out-of-line (ODO, elementary) and numeric records are keyed by the same positions"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p10fmt3.cob",
+    "printed": "--std 85: COBOL0863 ALT-A bytes 5..8, minimum record size 6 (§1985:IX.2.5.3 SR5); --std 2002: runs, WB 44",
+    "expected": "at 85, a second record shorter than the alternate key's positions in a variable-length file is refused by SR5"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/alt4c-001",
-    "printed": "COBOL0900: the SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause requires COBOL-2023 (targeting COBOL-85)",
-    "expected": "§1985:IX.2.5.2 prints no SUPPRESS phrase: refused"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p6short.cob",
+    "printed": "WB 00 / WB2 00 / RALT 00 K002BBBBREST / RK 00 K001AAAAREST",
+    "expected": "a 6-character REC-B in a file with no RECORD clause (implementor choice: fixed) keys at 1-4 and 5-8; positions past REC-B are the area's content (D-WRT1)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.2.5.4 GR4",
     "check": "OK  §1985:IX.2.5.4 GR4  (║2.5.4 General Rules║)  the text is in GR4"
-   },
-   {
-    "cite": "§1985:IX.2.5.4 GR3",
-    "check": "OK  §1985:IX.2.5.4 GR3  (║2.5.4 General Rules║)  the text is in GR3"
-   },
-   {
-    "cite": "§1985:IX.4.7.3 SR4",
-    "check": "OK  §1985:IX.4.7.3 SR4  (║4.7.3 Syntax Rules║)  the text is in SR4"
    }
   ],
-  "notes": "The connector registers the alternate key as a byte window of the record area and every keyed verb sends the whole shared area image, so the key description's record is irrelevant to which record carries it. Out-of-line records (ODO, elementary 01) are spliced into the same area; all probes agree with the 1985 text.",
+  "notes": "Keys register as byte windows of the record area, and the runtime cuts the key out of whatever image a WRITE or REWRITE sends, so a record that does not describe the key is keyed at the same positions. A keyed READ or START takes its key from the whole area image (AreaKey), so a MOVE into the other record's positions also sets the key for the READ.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "p10fmt3 runs at 2002 (no SR5 refusal; format 3 binds the size: 44)",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -102,8 +77,8 @@
  "refuter": {
   "rule-id": "1985-GR-IX.2.5.4-4",
   "refutation": "UPHELD",
-  "classes": "b,d,e",
-  "evidence": "Attacked what the reader's probes did not try: non-DISPLAY usages overlaying the alternate key window in another record (implicit redefinition of the FD's records in the typed-native model). Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-092/kov-003 (src/kov.cob): REC-A carries ALT-A X(4) at 5-8 and ALT-D X(2) WITH DUPLICATES at 9-10; REC-B puts PIC S9(7) PACKED-DECIMAL (length 4) at 5-8, REC-E puts PIC S9(8) BINARY (length 4) at 5-8. Printed: W1 00, W2 00, W3 IK 22 (same packed +1234567 through REC-B, no DUPLICATES), W3B 02 (packed -1234567 is a distinct key; ALT-D 'RR' a duplicate), W6 00, W7 IK 22 (same binary 1 through REC-E), W8 02; R1 00 K001 +1234567 TAIL01 (READ KEY ALT-A with the bytes saved from ALT-A after writing REC-B), R3 00 K000 +00000001 EREST001; START ALT-D = 'QQ' then N1 02 K001, N2 02 <packed prime key>, N3 00 K00Y, N4 02 K002 RR: duplicates retrieved in release order across three record descriptions, 02 while the next record has the same key, 00 at the last. All as §1985:IX.2.5.4 GR4 and GR3 and §1985:IX.4.9.4 GR16 require. cite.py: 'OK  §1985:IX.2.5.4 GR4  (║2.5.4 General Rules║)  the text is in GR4'; 'OK  §1985:IX.2.5.4 GR3  (║2.5.4 General Rules║)  the text is in GR3'; 'OK  §1985:IX.4.9.4 GR16  (4.9.4 General Rules)  the text is in GR16'. Reader's edition sites (EmitRegistration, ReadRandom's 02 arm, FileControlKeyRules, SUPPRESS refusal) cover the path; I found no further edition switch on the key-window path.",
+  "classes": "b,c,e",
+  "evidence": "r1start.cob at --std 85 (runs/r1start-001): START KEY IS = B-ALT, B-ALT an item of REC-B (not named in the ALTERNATE RECORD KEY clause) at ALT-A's positions, which SR4b admits ('within a record of the file'): 'S1 00', 'N1 K003BBBBR003', 'N1B 00 K001CCCCR001' (key of reference is the alternate key, alternate-key order); START KEY NOT < C-ALT2 (a 2-character item of a third record, partial alternate key): 'N2 K002AAAAR002', 'N2B K003BBBBR003'. r2seq.cob (runs/r2seq-002): sequential-access WRITE REC-B with a duplicate alternate (no DUPLICATES) gives 22; REWRITE REC-B changing B-ALT to DDDD, then a second FD on the same physical file READ KEY IS Y-ALT = DDDD finds 'K002DDDDR001'. r6split/r7dup: 2002+ split key and RECORD KEY WITH DUPLICATES refused at 85. cite: OK  §1985:IX.2.5.4 GR4  (║2.5.4 General Rules║)  the text is in GR4; OK  §1985:IX.4.7.3 SR4  (║4.7.3 Syntax Rules║)  the text is in SR4",
   "edition-sites-missed": [],
   "corrected": ""
  }

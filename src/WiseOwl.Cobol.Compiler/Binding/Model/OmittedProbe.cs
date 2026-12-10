@@ -19,12 +19,18 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// by CALL and by INVOKE — reads THIS record, so a third activation ABI is one new case here and a compile error
 /// at every consumer's switch rather than a silently missing arm.</para>
 /// </summary>
-public abstract record OmittedProbe
+public closed record OmittedProbe
 {
     private OmittedProbe() { }
 
     /// <summary>The program/function arm: the formal's <c>ManagedPointer</c> carrier field (<c>__lnk{Uid}</c>).</summary>
-    public sealed record Carrier(string CarrierField) : OmittedProbe;
+    public sealed record Carrier(string CarrierField) : OmittedProbe
+    {
+        /// <summary>The <c>bool</c> member of the program class that reads this carrier's null state, which a guarded reference of the formal reads
+        /// (<see cref="OmittedFormalGuard"/>; kb/Work PB971): named from the Uid-keyed carrier, so a contained program's GLOBAL bridge of it cannot collide
+        /// with its own formals.</summary>
+        public string PresenceMember => $"{CarrierField}Omitted";
+    }
 
     /// <summary>The method arm: the name of the formal's <c>bool</c> omitted-presence parameter.</summary>
     public sealed record MethodFlag(string FlagParam) : OmittedProbe;

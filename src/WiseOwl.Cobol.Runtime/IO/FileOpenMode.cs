@@ -4,6 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The mode a file connector is opened in (ISO/IEC 1989:2023 §2023:14.9.27 OPEN).</summary>
+[GeneratedCodeCallable]
 public enum FileOpenMode
 {
     /// <summary>OPEN INPUT — read-only sequential access from the start.</summary>
@@ -24,6 +25,7 @@ public enum FileOpenMode
 /// independent parameter each entry point has to remember to thread. That is not a style preference — the
 /// second phrase was DROPPED for exactly as long as the first one had a parameter of its own (kb/Work PB668
 /// after kb/Work PB317).</para></summary>
+[GeneratedCodeCallable]
 public enum OpenTapePhrase
 {
     /// <summary>No tape phrase was written for this file-name.</summary>

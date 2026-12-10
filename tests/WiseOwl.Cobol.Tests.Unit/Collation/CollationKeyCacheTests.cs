@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// The collation key cache (Runtime/Collation/Cache/, kb/Work PB106): a cached key IS the collator's key (same
 /// object on a hit, equal order always); the counters count; LRU keeps the recently used and evicts the rest,
 /// size-based (FIFO) evicts the oldest; a disabled cache is a pass-through; over-long texts are built but not stored;
-/// concurrent callers get one key per text and the maximum is a real bound once they stop (kb/Work PB377); the
+/// concurrent callers get one key per text and the maximum is a real bound once they stop; the
 /// per-collator instances stay apart; and the consumers that compare the same values many times — SORT/MERGE key
 /// columns and the LOCALE key sequence — go through it and order exactly as the streaming comparison does.
 /// </summary>
@@ -46,6 +46,31 @@ public sealed class CollationKeyCacheTests
         cache.Clear();
         Assert.Equal(0, cache.Count);
         Assert.Equal(2, cache.Hits);                        // counters survive Clear (the second GetKey and the TryGet)
+    }
+
+    /// <summary>The lookup by a span of characters is the same map: a span finds the key a string built,
+    /// a string finds the key a span built, the counters count both, a disabled cache passes through, and a hit allocates
+    /// nothing.</summary>
+    [Fact]
+    public void GetKey_ByCharacters_IsTheSameMap_AndAHitAllocatesNothing()
+    {
+        var cache = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 100));
+        var byString = cache.GetKey("hello");
+        Span<char> buffer = ['x', 'h', 'e', 'l', 'l', 'o', 'y'];
+        Assert.Same(byString, cache.GetKey(buffer[1..6]));
+        var bySpan = cache.GetKey(buffer[..5]);              // "xhell": a miss, stored under its own string
+        Assert.True(cache.TryGet("xhell", out var found) && ReferenceEquals(found, bySpan));
+        Assert.Equal(0, bySpan.CompareTo(Collator.Root.GetKey("xhell")));
+        Assert.Equal(2, cache.Count);
+        Assert.Equal(2, cache.Misses);
+        Assert.Equal(2, cache.Hits);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 100; i++) cache.GetKey(buffer[1..6]);
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+
+        var off = new CollationKeyCache(Collator.Root, new CacheConfig(Enabled: false));
+        Assert.Equal(0, off.GetKey(buffer[1..6]).CompareTo(byString));
+        Assert.Equal(0, off.Count);
     }
 
     [Fact]
@@ -136,7 +161,7 @@ public sealed class CollationKeyCacheTests
         }
     }
 
-    /// <summary>The vocabulary over values as read (kb/Work PB5918), never through the process environment: an unreadable
+    /// <summary>The vocabulary over values as read, never through the process environment: an unreadable
     /// value set there would stop every run unit another test class starts meanwhile.</summary>
     [Theory]
     [InlineData(null, null, true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]
@@ -205,6 +230,7 @@ public sealed class CollationKeyCacheTests
         // while a pass is still in flight — the shape that fails. Against the pre-fix cache this failed 23 of 30
         // rounds; six rounds put a regression past 99.9% certain to be caught.
         const int max = 512;
+        // child-budget-exempt: in-process threads of a cache stress test, no child process.
         int threads = Math.Max(16, Environment.ProcessorCount * 2);
         string[] texts = [.. Enumerable.Range(0, 1600).Select(i => $"pb377-{i}")];
         for (int round = 0; round < 6; round++)

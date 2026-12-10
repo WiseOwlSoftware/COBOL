@@ -6,8 +6,8 @@ something it reads has changed (kb/Work PB2914; docs/rearchitecture/DESIGN-test-
     python scripts/self_test_inputs.py --self-test
 
 ⛔ WHY. A self-test whose inputs did not change cannot change its verdict, so a gate that re-runs it learns nothing and
-pays for it: every implementer gate ran all 68 (kb/Work PB2563), the slowest 4-8 minutes on a quiet host, and a fleet's
-gates ran them all at once until they passed the runner's time limit and failed every gate (kb/Work PB2914).
+pays for it: every implementer gate ran all 68, the slowest 4-8 minutes on a quiet host, and a fleet's
+gates ran them all at once until they passed the runner's time limit and failed every gate.
 scripts/self_tests.py therefore records, with each PASS, the CONTENT of everything the self-test read, and a
 gate reuses that PASS while all of it is unchanged (every gate, kb/Work PB3022). The gate runs the self-tests at all only
 for a change that TOUCHES TOOLING (scripts/inert_lane.py `Lane.tooling`, kb/Work PB4326): it is the tooling lane's, and
@@ -45,7 +45,7 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            `import`, raised before the search, so a failed import counts): a top-level name in every sys.path entry, a
            submodule's last name in each entry of its package's `__path__` (`import a.b` raises its event BEFORE `a`
            loads: the tracer holds the name until `a` is in sys.modules, or the process ends). The import system's own
-           directory listings (`FileFinder._fill_cache`) are NOT recorded as listings (kb/Work PB5227): read so, every
+           directory listings (`FileFinder._fill_cache`) are NOT recorded as listings: read so, every
            Python self-test that imports from scripts/ was keyed on every NAME in scripts/ and the repository root, and
            any new file there re-ran them all. The IMPORT KEY keeps only what an import can find: the entries of the
            searched directory that answer one of its names (`Tree.importable`: `name`, a package or namespace
@@ -90,7 +90,7 @@ import sys
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-import self_test_clock as clock  # this directory's: the shim every traced process starts with (kb/Work PB4358)
+import self_test_clock as clock  # this directory's: the shim every traced process starts with
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -324,7 +324,7 @@ class Tree:
     def under(self, d: str) -> list[str]:
         """Every tracked path under directory `d` (`""`: the whole tree). ⛔ `d` must be a repository-relative POSIX path:
         anything else (absolute, a drive, a backslash, `..`) names no place a tracked file can appear, so its key would
-        never change (kb/Work PB5227) — it is an error here, at the call, never an empty list."""
+        never change — it is an error here, at the call, never an empty list."""
         if d.startswith("/") or d.endswith("/") or "\\" in d or DRIVE_RE.match(d) or ".." in d.split("/") or d == ".":
             raise ValueError(f"{d!r} is not a repository-relative path: no key may be made of it")
         if not d:
@@ -560,7 +560,8 @@ def traced_env(env: dict[str, str], tracer_dir: Path, trace_out: Path, repo: Pat
 #: form not declared here is NOT UNDERSTOOD, and its read is UNKEYED: the runner fails the self-test (the owner
 #: 2026-11-10), never keys a guess. Declared: the subcommands the self-tests run in the real checkout (a traced run of
 #: the whole phase, 2026-11-11: `ls-files`, `rev-parse`; `ls-tree`, which ci_plan.py's self-test runs on the real
-#: HEAD's tree to plan the real targets file) and `log` and `grep`, cheap to model exactly.
+#: HEAD's tree to plan the real targets file), `log` and `grep`, cheap to model exactly, and `merge-base` and `show`
+#: (toolchain.expected, which gate_host.Host.toolchain runs on the real checkout: kb/Work PB5459).
 #:
 #: HISTORY. A command that reads history (`log`, `rev-parse <rev>`, a `<rev>:<path>`) answers from COMMITS, which no
 #: working-tree key holds, and a ref moves on every commit. Its read is keyed by what it names: each REVISION it
@@ -609,6 +610,11 @@ GIT_GRAMMAR = {
         "history", "tree-ish",
         flags=frozenset({"-r", "-t", "-d", "-z", "-l", "--long", "--name-only", "--name-status", "--object-only",
                          "--full-name", "--full-tree"})),
+    # `merge-base <a> <b>` and `show <rev>:<path>`: a function of the objects their revisions name, so keyed by them as
+    # `rev-parse` is (toolchain.expected reads the merge base with origin/main and the manifest at it, kb/Work PB5459).
+    "merge-base": GitGrammar("history", "revisions", flags=frozenset({"--all"})),
+    "show": GitGrammar("history", "revisions", flags=frozenset({"--no-color", "--no-patch", "-s"}),
+                       valued=frozenset({"--format", "--pretty"})),
     "log": GitGrammar(
         "history", "revisions",
         flags=frozenset({"--oneline", "--no-merges", "--reverse", "--first-parent", "-p", "--stat", "--name-only",
@@ -1242,7 +1248,7 @@ def self_test() -> int:
               "caches a listing of; a listing the code makes itself is still one (kb/Work PB5227)",
               (seen.saw("scripts/o/runner.py"), sorted(seen.dirs)), (True, ["scripts/o/testdata"]))
 
-        # THE IMPORT KEY (kb/Work PB5227): the names an import looked for, and the entries that could answer them
+        # THE IMPORT KEY: the names an import looked for, and the entries that could answer them
         keyed = root / "trace-import-key"
         keyed.mkdir()
         subprocess.run([sys.executable, "-c", "import sys\nsys.path.insert(0, 'scripts/o')\nimport runner, colorsys\n"

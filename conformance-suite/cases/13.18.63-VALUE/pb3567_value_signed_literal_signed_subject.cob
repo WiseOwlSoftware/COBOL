@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3567 - the over-rejection guard for the SR3 sign
       *> screen of pb3567-value-plus-literal-unsigned-subject.

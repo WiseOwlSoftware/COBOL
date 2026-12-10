@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The fatal default at an EMITTED raise site (kb/Work PB1549). ISO §2023:14.6.13.1.3 GR5: with checking enabled and an
+/// The fatal default at an EMITTED raise site. ISO §2023:14.6.13.1.3 GR5: with checking enabled and an
 /// applicable USE statement, "If execution of the declarative completes normally the execution of the run unit is
 /// terminated abnormally"; 7): with no handler, "If checking for the exception condition is enabled, execution of
 /// the run unit is terminated abnormally as specified in 14.6.12". Only a RESUME continues (NOTE 2).
@@ -111,7 +111,7 @@ public sealed class FatalRaiseSelectionTests
     /// <summary>kb/Work PB1453 — the relation-operand surface of §2023:8.4.3.13.4 GR4 + §2023:14.6.13.1.3 GR7: an ADDRESS OF PROGRAM
     /// operand in an IF's condition raised nothing (the carrying statement's enabled set never named
     /// EC-PROGRAM-NOT-FOUND), so the IF ran on with the GR4 NULL. The operand, not the statement kind, declares the raise
-    /// (<c>EcBinder.OperandRaisableNames</c>): no ON EXCEPTION, no declarative — the run unit terminates.</summary>
+    /// (<c>StatementRaiseDeclarations.OperandRaisableNames</c>): no ON EXCEPTION, no declarative — the run unit terminates.</summary>
     [Fact]
     public void RelationOperandAddressOfProgram_NotFound_NoHandler_TerminatesAbnormally()
     {
@@ -358,7 +358,7 @@ public sealed class FatalRaiseSelectionTests
         AssertAbnormal(exit, stdout, stderr, "BEFORE", "EC-FUNCTION-PTR-INVALID");
     }
 
-    /// <summary>§2023:14.6.13.1.5 EXIT/GOBACK item 4 with checking ENABLED in the activator (kb/Work PB1121): the GOBACK of an
+    /// <summary>§2023:14.6.13.1.5 EXIT/GOBACK item 4 with checking ENABLED in the activator: the GOBACK of an
     /// exception object no declarative takes "is as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase",
     /// §2023:14.9.18.4 GR1b raises it in the activating element because EC-OO-EXCEPTION checking is enabled THERE, and
     /// §2023:14.6.13.1.3 GR7 terminates the run unit (Table 13: fatal). The checking-OFF twin continues, and is golden

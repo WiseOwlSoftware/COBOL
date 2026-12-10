@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE RELATIVE ORGANIZATION ON THE KEYED STORE ENGINE, THROUGH ITS CONNECTOR (docs/rearchitecture/DESIGN-runtime-library.md
-/// section 2.2.1; kb/Work PB3333). The page layer's and the tree's own cases (PB3331, PB3332) run over an in-memory medium; these
+/// section 2.2.1; kb/Work PB3333). The page layer's and the tree's own cases run over an in-memory medium; these
 /// run the SAME rows through <see cref="RelativeConnector"/> and <see cref="FileRegistry"/> over a real file, with the
 /// fault injected under the connector's own handle (<see cref="PageMediumObserver"/>):
 /// <list type="bullet">
@@ -400,8 +400,8 @@ public sealed class RelativeEngineTests
                 r.SetPendingKey(key);
                 Assert.Equal("00", r.ReadRandom(out string got));
                 Assert.Equal(image, got[..image.Length]);
-                Assert.Equal(image.Length, r.LastReadLength);
-                Assert.Equal(ext?.Lengths, r.CurrentRecordExtents?.Lengths);
+                Assert.Equal(image.Length, r.Area.LastReadLength);
+                Assert.Equal(ext?.Lengths, r.Area.CurrentRecordExtents?.Lengths);
             }
             r.SetPendingKey(5);
             Assert.Equal("23", r.ReadRandom(out _));                // a gap: §2023:9.1.13.5 3 a)
@@ -616,7 +616,7 @@ public sealed class RelativeEngineTests
             var a = new FileRegistry();
             try
             {
-                FileHarness.Register(a, "A", host, FileOrg.Relative, sharing, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2 (kb/Work PB3479)
+                FileHarness.Register(a, "A", host, FileOrg.Relative, sharing, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2
                 FileHarness.Open(a, "A", mode);
                 Assert.Equal("00", a.Status("A"));
             }
@@ -669,7 +669,7 @@ public sealed class RelativeEngineTests
                 PageMediumObserver.Value = inner => RefusingPageMedium.AtOperation(inner, () => refuseAt, () => seen++, () => seen);
                 try
                 {
-                    FileHarness.Register(a, "A", host, FileOrg.Relative, sharing, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2 (kb/Work PB3479)
+                    FileHarness.Register(a, "A", host, FileOrg.Relative, sharing, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2
                     FileHarness.Open(a, "A", mode);
                     Assert.Equal("30", a.Status("A"));
                 }
@@ -726,7 +726,7 @@ public sealed class RelativeEngineTests
                 PageMediumObserver.Value = inner => new DyingPageMedium(inner) { DieAfter = dieAfter };
                 try
                 {
-                    FileHarness.Register(a, "A", host, FileOrg.Relative, sharing, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2 (kb/Work PB3479)
+                    FileHarness.Register(a, "A", host, FileOrg.Relative, sharing, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2
                     FileHarness.Open(a, "A", mode);   // what the dying run unit is told is not asked
                 }
                 finally { PageMediumObserver.Value = null; }

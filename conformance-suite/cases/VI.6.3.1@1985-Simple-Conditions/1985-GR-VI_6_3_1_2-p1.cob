@@ -4,6 +4,23 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> kb/Work PB6904: portable. Leg C6 copied the character bytes of the
+      *> signed item S3 (-123) into the unsigned U3 through two alphanumeric
+      *> REDEFINES and tested U3 NUMERIC. What those bytes hold for the
+      *> sign is the implementor's: "the implementor defines what
+      *> constitutes valid sign(s) for data items not described with the
+      *> SIGN IS SEPARATE clause" (§1985:VI.6.3.1.2 p5), so no portable
+      *> program observes C6 and the leg, with S3X and U3X, is removed. C5
+      *> stays: S3 is written only by the MOVE and tested NUMERIC, whose
+      *> result is T for a valid sign the MOVE put there. Legs H2 and H3
+      *> (review R1-4) tested "09AG" against HEXD, whose THRU phrases
+      *> name "the contiguous characters in the native character set"
+      *> (§1985:VI.4.5.4 GR10): whether G lies inside 0-9 or A-F is the
+      *> native set's, "The implementor-defined character set"
+      *> (§1985:III.2 p179). They now test HEXL, whose literal lists its
+      *> characters ("each character in the literal is included in the
+      *> set of characters identified by class-name-1", GR10), so G is
+      *> outside it under every native set. H1 reads only HEXD's ends.
       *> §1985:VI.6.3.1.2 p1; §1985:VI.6.3.1.2 p4; §1985:VI.6.3.1.2 p5;
       *> §1985:VI.6.3.1.2 p3 (Simple Conditions). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -18,14 +35,13 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CLASS HEXD IS "0" THRU "9" "A" THRU "F".
+           CLASS HEXD IS "0" THRU "9" "A" THRU "F"
+           CLASS HEXL IS "0123456789ABCDEF".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X4       PIC X(4).
        01  U3       PIC 9(3).
-       01  U3X REDEFINES U3 PIC X(3).
        01  S3       PIC S9(3).
-       01  S3X REDEFINES S3 PIC X(3).
        01  SS       PIC S9(3) SIGN LEADING SEPARATE.
        01  SSX REDEFINES SS PIC X(4).
        01  ST       PIC S9(3) SIGN TRAILING SEPARATE.
@@ -45,8 +61,6 @@
            IF U3 IS NUMERIC DISPLAY "C4 T" ELSE DISPLAY "C4 F".
            MOVE -123 TO S3.
            IF S3 IS NUMERIC DISPLAY "C5 T" ELSE DISPLAY "C5 F".
-           MOVE S3X TO U3X.
-           IF U3 IS NUMERIC DISPLAY "C6 T" ELSE DISPLAY "C6 F".
            MOVE "+123" TO SSX.
            IF SS IS NUMERIC DISPLAY "C7 T" ELSE DISPLAY "C7 F".
            MOVE "-123" TO SSX.
@@ -78,8 +92,8 @@
            MOVE "09AF" TO X4.
            IF X4 IS HEXD DISPLAY "H1 T" ELSE DISPLAY "H1 F".
            MOVE "09AG" TO X4.
-           IF X4 IS HEXD DISPLAY "H2 T" ELSE DISPLAY "H2 F".
-           IF X4 IS NOT HEXD DISPLAY "H3 T" ELSE DISPLAY "H3 F".
+           IF X4 IS HEXL DISPLAY "H2 T" ELSE DISPLAY "H2 F".
+           IF X4 IS NOT HEXL DISPLAY "H3 T" ELSE DISPLAY "H3 F".
            MOVE 0 TO N.
            IF ZG IS NUMERIC DISPLAY "Z1 T" ELSE DISPLAY "Z1 F".
            IF ZG IS ALPHABETIC DISPLAY "Z2 T" ELSE DISPLAY "Z2 F".

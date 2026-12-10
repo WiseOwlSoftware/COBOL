@@ -88,7 +88,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Assert.Equal(rejected ? 2 : 0, bag.Diagnostics.Count(d => d.Code == "COBOL0900"));
     }
 
-    [Theory] // constructs row replacing-partial-word-2002 (kb/Work PB1670): ONE gate for COPY and REPLACE, once per statement.
+    [Theory] // constructs row replacing-partial-word-2002: ONE gate for COPY and REPLACE, once per statement.
     [InlineData(85, 2)]
     [InlineData(2002, 0)]
     [InlineData(2014, 0)]
@@ -230,7 +230,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         {
             Clean(replace);
             // A library-text line this long is also over free form's 255 positions (COBOL2653, §2023:6.1 SR3a), which the
-            // copybook's conversion reports under the processor's edition (kb/Work PB6440): only the text-word rule is this test's.
+            // copybook's conversion reports under the processor's edition: only the text-word rule is this test's.
             Assert.DoesNotContain(copy.Diagnostics, d => d.Code == "COBOL2572");
             Assert.DoesNotContain(copyPseudo.Diagnostics, d => d.Code == "COBOL2572");
             return;

@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// The state of the directory a program under test runs in, taken BEFORE an attempt so that a RETRY of the same
-/// measurement starts from the same state the first attempt did (kb/Work PB3388).
+/// measurement starts from the same state the first attempt did.
 /// </summary>
 /// <remarks>
 /// <para>

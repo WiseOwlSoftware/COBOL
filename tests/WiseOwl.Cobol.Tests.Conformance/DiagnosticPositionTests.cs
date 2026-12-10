@@ -287,7 +287,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         AssertPositioned(lines, "f.cob", 9, "error COBOL1639");
     }
 
-    [Fact] // under --nist a CCVS archive marker line is blanked, not dropped — the physical numbering holds (kb/Work PB1803)
+    [Fact] // under --nist a CCVS archive marker line is blanked, not dropped — the physical numbering holds
     public void NistArchiveMarker_DoesNotShiftLaterLines()
     {
         Write("n.cob", "*HEADER,COBOL,PB82N\n" + Head + "       PROCEDURE DIVISION.\n           MOVE UNDEF TO W.\n           STOP RUN.\n");

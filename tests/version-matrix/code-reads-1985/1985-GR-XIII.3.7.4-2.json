@@ -57,5 +57,22 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r4ctl.cob (run r4ctl-002). The summary form GENERATE R1 tests the control items just as GENERATE D1 does: A3 breaks at KE, and A4 breaks at KN (the highest level) with CF-KE and then CF-KN. The CF sees the prior set saved at the last break (§1985:XIII.4.3.4 GR3), which is consistent with how GR2 saves and tests. After TERMINATE and a re-INITIATE with KS changed 2->5, the first GENERATE makes no break. That is the per-INITIATE reading of 'chronologically first GENERATE', and it is the one §1985:XIII.4.3.4 GR5 needs, since RH, PH and CH print again at that GENERATE. cite.py: `OK  §1985:XIII.4.3.4 GR3  ... the text is in GR3`; `OK  §1985:XIII.4.3.4 GR5  ... the text is in GR5`.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+   "digest": "d36bb1f971ec1e275bbb946beb458fb1843bc893d93e12732a39dcba515b7189"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SaveCurrentRestorePriors",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#SaveCurrentRestorePriors",
+   "digest": "f820ee823ef918550d23dd38fca980b80bcc919d88d70f9e8dcaa58bde60e94b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "a9e6f4db9a5230f63356640220c818cfb66b8846a2adc0c9f8da83939163d9d6"
+  }
+ ]
 }

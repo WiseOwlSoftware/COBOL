@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;                // ConditionalStatements, Table12StatementNames
 using WiseOwl.Cobol.Compiler.Binding.Procedure;      // ProcedureNameShape — the one reader of a procedure-name node
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; ConditionalPhrases, ConditionalPhraseAssociation
 
@@ -37,34 +37,40 @@ using Core = CobolParserCore;
 /// bracketed DECLARATIVES portion, and §2023:14.4.1 adds "If one paragraph is in a section, all paragraphs shall be in
 /// sections" — so once a division has a section (a DECLARATIVES portion is made of sections), a sentence or a paragraph
 /// outside every section is refused. §2023:14.3 groups the declarative sections "at the beginning of the procedure
-/// division", so a DECLARATIVES portion after a sentence, a paragraph or a section is refused by that rule (kb/Work PB5987).</item>
+/// division", so a DECLARATIVES portion after a sentence, a paragraph or a section is refused by that rule.</item>
 /// </list>
 /// </summary>
-internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edition) : CursorFollowingVisitor(sink)
+internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edition) : IRuleWalkParticipant
 {
-    /// <summary>Screen every procedure division in the group's raw parse tree.</summary>
-    internal static void Run(Core.CompilationUnitContext tree, IDiagnosticSink sink, EditionInfo edition) =>
-        new ProcedureFormatPass(sink, edition).VisitPositioned(tree);
+    private IDiagnosticSink Sink { get; } = sink;
+
+    /// <summary>The screen of every procedure division in the group's raw parse tree, for the fused pre-bind walk.</summary>
+    internal static ProcedureFormatPass For(EditionContext edition) => new(edition, edition.Edition);
+
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
+    {
+        // No statement and no procedure division header lives in these divisions; a nested program's or a method's
+        // procedure division is a sibling of them, never inside one.
+        rules.On<Core.IdentificationDivisionContext>(_ => false);
+        rules.On<Core.EnvironmentDivisionContext>(_ => false);
+        rules.On<Core.DataDivisionContext>(_ => false);
+        rules.On<Core.StatementBlockContext>(OnStatementBlock);
+        rules.On<Core.ProcedureDivisionContext>(OnProcedureDivision);
+    }
 
     /// <summary>The procedure division's two body formats, in the edition in force (kb/Work PB4950): §2023:14.2.1 prints
     /// the with-sections and the without-sections formats; §1985:IV.6.4.1.4.2 prints the same two as Format 1 and Format 2.</summary>
     private string Formats => edition.Cite("§1985:IV.6.4.1.4.2", "§2023:14.2.1");
 
-    // No statement and no procedure division header lives in these divisions; a nested program's or a method's
-    // procedure division is a sibling of them, never inside one.
-    public override object? VisitIdentificationDivision(Core.IdentificationDivisionContext ctx) => null;
-    public override object? VisitEnvironmentDivision(Core.EnvironmentDivisionContext ctx) => null;
-    public override object? VisitDataDivision(Core.DataDivisionContext ctx) => null;
-
     // ── §2023:14.5.1: an imperative-statement operand ───────────────────────────────────────────────────────────
 
-    public override object? VisitStatementBlock(Core.StatementBlockContext ctx)
+    private bool OnStatementBlock(Core.StatementBlockContext ctx)
     {
         if (ctx.Parent is not Core.IfStatementContext)
             foreach (var s in ctx.statement())
                 if (ConditionalStatements.IsConditional(s))
                     ReportConditionalOperand(ctx, s);
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     private void ReportConditionalOperand(Core.StatementBlockContext block, Core.StatementContext s)
@@ -84,7 +90,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
             : "";
         using var _ = Sink.At(s);
         Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ConditionalStatementAsImperative.Code,
-            EditionSeverity.Error, DiagnosticCatalog.ConditionalStatementAsImperative.Id,
+            DiagnosticSeverity.Error, DiagnosticCatalog.ConditionalStatementAsImperative.Id,
             $"{owner} {phrase}: this {name} statement is written without its explicit scope terminator END-{name}, "
             + "so it is a conditional statement, and the operand of this phrase is an imperative-statement — "
             + edition.CiteRule(
@@ -180,7 +186,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
 
     // ── §2023:14.2.1 / §2023:14.4.1: Format 1 versus Format 2 ────────────────────────────────────────────────────────
 
-    public override object? VisitProcedureDivision(Core.ProcedureDivisionContext ctx)
+    private bool OnProcedureDivision(Core.ProcedureDivisionContext ctx)
     {
         var declaratives = ctx.declarativePart();
         // §2023:14.3: "Declarative sections shall be grouped at the beginning of the procedure division". A portion written
@@ -221,7 +227,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
                     + edition.Cite("§1985:IV.6.4.1.2: \"If one paragraph is in a section, all paragraphs must be in sections\"",
                         "§2023:14.4.1: \"If one paragraph is in a section, all paragraphs shall be in sections\""));
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     /// <summary>Does <paramref name="portion"/> stand after a sentence, a paragraph or a section of <paramref name="ctx"/>
@@ -238,7 +244,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
     private void ReportFormat(ParserRuleContext at, string detail)
     {
         using var _ = Sink.At(at);
-        Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ProcedureDivisionFormatMixed.Code, EditionSeverity.Error,
+        Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ProcedureDivisionFormatMixed.Code, DiagnosticSeverity.Error,
             DiagnosticCatalog.ProcedureDivisionFormatMixed.Id,
             $"PROCEDURE DIVISION: {detail}.", "PROCEDURE DIVISION",
             DiagnosticCatalog.ProcedureDivisionFormatMixed.IsoSection));

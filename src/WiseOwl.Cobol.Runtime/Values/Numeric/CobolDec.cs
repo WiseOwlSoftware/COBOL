@@ -14,7 +14,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>The 256÷128 division uses a simple shift-subtract loop — exact and bounded (≤256 iterations); division
 /// is rare enough in COBOL flows that clarity wins until profiling says otherwise (commercial-bar note).</para>
 /// </summary>
-public readonly record struct CobolDec(Int128 Sig, int Exp)
+[GeneratedCodeCallable]
+public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 Sig, int Exp)
 {
     private static readonly Int128 Limit34 = Pow10.AsWide(34);
 
@@ -24,13 +25,14 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// on purpose (the native lane's round-to-odd bodies). A STANDARD-DECIMAL operand that may hold more digits — a
     /// 16-byte binary container owns 39 (a 16-byte COMP-5 item's full container, DOC-A.1-208; DOC-A.1-123) —
     /// is converted by <see cref="FromParsed"/> /
-    /// <see cref="FromUnsigned"/>, because §2023:8.8.1.5.2 GR1 ROUNDS it to the SDIDI's 34 digits (kb/Work PB2918).</summary>
+    /// <see cref="FromUnsigned"/>, because §2023:8.8.1.5.2 GR1 ROUNDS it to the SDIDI's 34 digits.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec From(Int128 unscaled, int scale) => new(unscaled, -scale);
 
     /// <summary>The ONE standard-decimal OPERAND conversion for a significand that may exceed the SDIDI's 34 digits:
     /// the value significand × 10^<paramref name="exp"/> — an exactly-parsed decimal (a NUMVAL-F argument,
     /// §2023:15.69.4 RV3, fix-queue PB60), a floating-point literal, or a signed binary container of up to 39 digits
-    /// (kb/Work PB2918) — lifted through the ONE rounding funnel. ISO §2023:8.8.1.5.2 GR1: "If the operand value cannot be
+    /// — lifted through the ONE rounding funnel. ISO §2023:8.8.1.5.2 GR1: "If the operand value cannot be
     /// expressed exactly in an SDIDI, the value is rounded according to the rules in 11.9.11, INTERMEDIATE ROUNDING
     /// clause". A ≤34-digit significand passes exactly (no rounding); a wider one rounds ONCE under
     /// <paramref name="mode"/> (PROHIBITED ⇒ EC-SIZE-TRUNCATION, §2023:11.9.11.2 GR3d). The §2023:8.8.1.5.2 GR2 range check
@@ -38,12 +40,14 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// range — a 4-digit E-exponent can (10^9999 ⇒ EC-SIZE-OVERFLOW; 10^-9999 rounds onto the 10^-6176 subnormal
     /// quantum under <paramref name="mode"/> and, at zero, EC-SIZE-UNDERFLOW). <c>Int128.MinValue</c> is a legal
     /// significand (its magnitude is read through <see cref="UAbs"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec FromParsed(Int128 sig, int exp, CobolRounding mode) => Round34(sig, exp, sticky: false, mode);
 
     /// <summary>The unsigned twin of <see cref="FromParsed"/> for a fixed-point operand (scale
     /// <paramref name="scale"/>) held in a 16-byte UNSIGNED binary container, whose range [0, 2^128) exceeds the
-    /// signed <see cref="Int128"/> the other lift takes (kb/Work PB2918): §2023:8.8.1.5.2 GR1 rounds it to 34 digits under
+    /// signed <see cref="Int128"/> the other lift takes: §2023:8.8.1.5.2 GR1 rounds it to 34 digits under
     /// <paramref name="mode"/> exactly as it does a signed one.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec FromUnsigned(UInt128 magnitude, int scale, CobolRounding mode) =>
         Round34Wide(0, magnitude, negative: false, -scale, mode);
 
@@ -52,13 +56,15 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// folds FUNCTION E to THIS constant and evaluates EXP's §2023:15.34.4 equivalent arithmetic expression
     /// (FUNCTION E ** argument-1) over it, so the function and its hand-written EAE agree by construction
     /// (§2023:15.4.1 r1).</summary>
-    public static readonly CobolDec E = new(Int128.Parse("2718281828459045235360287471352662"), -33);
+    [GeneratedCodeCallable]
+    public static readonly CobolDec E = new(Int128.Parse("2718281828459045235360287471352662", System.Globalization.CultureInfo.InvariantCulture), -33);
 
     /// <summary>FUNCTION PI under a standard arithmetic mode — the EXACT §2023:15.73.3 RV3 value
     /// (3.141592653589793238462643383279503; kb/Work R18 — the E sibling, same rule shape).</summary>
-    public static readonly CobolDec Pi = new(Int128.Parse("3141592653589793238462643383279503"), -33);
+    [GeneratedCodeCallable]
+    public static readonly CobolDec Pi = new(Int128.Parse("3141592653589793238462643383279503", System.Globalization.CultureInfo.InvariantCulture), -33);
 
-    /// <summary>⛔ THE ONE LIFT OF A FLOATING-POINT DATA ITEM'S VALUE INTO THE SDIDI (kb/Work PB1606) — the ISO §2023:8.8.1.5.1
+    /// <summary>⛔ THE ONE LIFT OF A FLOATING-POINT DATA ITEM'S VALUE INTO THE SDIDI — the ISO §2023:8.8.1.5.1
     /// implementor-defined conversion of a float-short / float-long / float-extended item, defined here as the
     /// binary64's EXACT algebraic value rounded ONCE to the SDIDI's 34 significant digits under
     /// <paramref name="mode"/> — the INTERMEDIATE ROUNDING mode, because §2023:8.8.1.5.2 GR1 says an operand value that "cannot be
@@ -79,6 +85,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// a rounding of it). The first 38 become the significand (an <see cref="Int128"/> holds them), the rest only the
     /// sticky bit, and <see cref="Round34"/> — the funnel every other lift ends in — does the rounding, so ties, PROHIBITED
     /// and the range clamp are decided in ONE place.</para></summary>
+    [GeneratedCodeCallable]
     public static CobolDec FromBinary64(double d, CobolRounding mode)
     {
         RejectNonFinite(d);
@@ -91,7 +98,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         return Round34(sig, exp, sticky, mode);
     }
 
-    /// <summary>A binary64's EXACT value as a ROUND-TO-ODD <see cref="Int128"/> significand of 38 digits (kb/Work PB1606):
+    /// <summary>A binary64's EXACT value as a ROUND-TO-ODD <see cref="Int128"/> significand of 38 digits:
     /// the first 38 digits of the expansion, made odd when anything nonzero was dropped, so a consumer that rounds to at
     /// most 36 digits itself, in any §2023:14.7.4.3 mode, and asks whether the value was exact (rule 7, PROHIBITED), sees the
     /// double's own value on the same side of every boundary: the lowering argument <see cref="FromWideToOdd"/> and
@@ -151,8 +158,9 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// ROUND-TRIP decimal of the IEEE value (.NET "R" — at most 17 significant digits, so it always fits the 34-digit
     /// significand and the conversion itself never rounds). It is what a reader of <c>FUNCTION SIN (1)</c> expects
     /// (0.8414709848078965, not the 34 digits of the double's binary expansion). A floating-point DATA ITEM is not an
-    /// approximation: its operand value is its exact binary value, lifted by <see cref="FromBinary64"/> (kb/Work PB1606).
+    /// approximation: its operand value is its exact binary value, lifted by <see cref="FromBinary64"/>.
     /// The same non-finite rules as <see cref="FromBinary64"/>.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec FromApproximation(double d)
     {
         RejectNonFinite(d);
@@ -186,11 +194,11 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     internal static void RejectNonFinite(double d)
     {
         if (double.IsNaN(d))
-            throw new CobolSizeError("NaN floating-point operand in standard-decimal arithmetic (ISO §2023:8.8.1.5.1 — "
-                + "the IEC 60559 invalid-operation state)", "EC-DATA-INCOMPATIBLE");
+            throw CobolSizeError.IncompatibleData("NaN floating-point operand in standard-decimal arithmetic (ISO §2023:8.8.1.5.1 — "
+                + "the IEC 60559 invalid-operation state)");
         if (double.IsInfinity(d))
-            throw new CobolSizeError("infinite floating-point operand exceeds the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("infinite floating-point operand exceeds the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
     }
 
     /// <summary>True when the VALUE has a nonzero digit right of the decimal point — the SDIDI spelling of
@@ -207,7 +215,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
 
     /// <summary>The integer part, truncated toward zero, AS AN SDIDI - the §2023:15.49.4 RV1 INTEGER-PART value, whose
     /// equivalent arithmetic expression is SIGN(x) * INTEGER(ABS(x)), exact and independent of the Int128
-    /// carrier (kb/Work PB2630): a value with a non-negative exponent is already an integer and comes back
+    /// carrier: a value with a non-negative exponent is already an integer and comes back
     /// unchanged, so 10^40 is not "landed" at scale 0 (which kept only its low-order digits and answered 0); any
     /// other value drops its <c>-Exp</c> fraction digits. The result's exponent is at least zero. This is the ONE
     /// integer-part rule: INTEGER-PART, FRACTION-PART, the standard-decimal MOD/REM equivalent expressions and the
@@ -219,7 +227,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         return new CobolDec(DivRemPow10(Sig, -Exp).Q, 0);
     }
 
-    /// <summary>The greatest integer not greater than the value, AS AN SDIDI - §2023:15.44.4 RV1 INTEGER (kb/Work PB2630),
+    /// <summary>The greatest integer not greater than the value, AS AN SDIDI - §2023:15.44.4 RV1 INTEGER,
     /// exact and independent of the Int128 carrier: <see cref="TruncateToInteger"/> lowered by one when a negative
     /// value dropped a nonzero fraction. A value with a non-negative exponent is an integer and comes back unchanged.</summary>
     public CobolDec FloorToInteger()
@@ -260,11 +268,12 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// §2002:8.8.1.3.4 multiplication, §2002:8.8.1.3.5 division; 2014 the same), whose magnitude must lie from 10^-999 through
     /// 10^1000 - 10^968 (§2002:8.8.1.3.1.1) — "if the value is too large or too small, respectively, to be contained in a
     /// standard intermediate data item" the size error condition is raised and EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW exists
-    /// (§2002:8.8.1.3.1 r2; "Underflow is treated as a SIZE ERROR and is not rounded to zero"). The engine's own operations are
+    /// (§2002:8.8.1.3.1 GR2; "Underflow is treated as a SIZE ERROR and is not rounded to zero"). The engine's own operations are
     /// asked to TRUNCATE to their 34 digits first; truncation composes, so cutting that to 32 is the exact result's 32-digit
     /// truncation. Zero is the unique in-range value of no magnitude. Under INTERMEDIATE ROUNDING IS PROHIBITED
     /// (<paramref name="intermediate"/>, §2014:8.8.1.3.1.3.3) a value that "cannot be represented exactly in a standard
     /// intermediate data item" is EC-SIZE-TRUNCATION.</summary>
+    [GeneratedCodeCallable]
     public CobolDec ToSidi(CobolRounding intermediate = CobolRounding.Truncation)
     {
         var cut = TruncateToSignificantDigits(SidiDigits);
@@ -273,11 +282,11 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         if (cut.Sig == 0) return cut;
         int adjusted = cut.AdjustedExponent;
         if (adjusted > SidiMaxAdjustedExp)
-            throw new CobolSizeError("standard intermediate data item exceeds its magnitude range "
-                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard intermediate data item exceeds its magnitude range "
+                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)");
         if (adjusted < SidiMinAdjustedExp)
-            throw new CobolSizeError("standard intermediate data item is below its magnitude range "
-                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)", "EC-SIZE-UNDERFLOW");
+            throw CobolSizeError.Underflow("standard intermediate data item is below its magnitude range "
+                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)");
         return cut;
     }
 
@@ -287,6 +296,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// expression, and the move to a resultant without ROUNDED. Rounding "may cause the size error condition to be raised or
     /// the EC-SIZE-OVERFLOW exception condition to exist": a 32-digit 9.99…E+999 rounds to 10^1000, outside the range.
     /// PROHIBITED rounds nothing (§2014:8.8.1.3.1.3.3): the value stays as the item holds it.</summary>
+    [GeneratedCodeCallable]
     public CobolDec ToSidiRounded(CobolRounding mode)
     {
         // PROHIBITED rounds nothing: §2014:8.8.1.3.1.3.3 lists no 31-digit rounding situation, and a 32-digit value is
@@ -297,8 +307,8 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         var (q, rem, den) = DivRemPow10(Sig, drop);
         var rounded = new CobolDec(RoundFromRemainder(q, rem, den, mode), Exp + drop);
         if (rounded.AdjustedExponent > SidiMaxAdjustedExp)
-            throw new CobolSizeError("standard intermediate data item exceeds its magnitude range after rounding "
-                + "(ISO §2002:8.8.1.3.1.3 situation 3)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard intermediate data item exceeds its magnitude range after rounding "
+                + "(ISO §2002:8.8.1.3.1.3 situation 3)");
         return rounded;
     }
 
@@ -312,11 +322,12 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// <paramref name="scale"/> fraction digits (the receiver's decimal point location), every integer digit kept: when no
     /// size error is raised the quotient fits identifier-3 and so has its digits already, and when one is raised with
     /// checking not enabled and the remainder is still stored, docs/CONFORMANCE.md DOC-A.1-70 follows GnuCOBOL 3.2, whose
-    /// subsidiary quotient is never cut to identifier-3's digits (kb/Work PB3975). GR7 then forms the remainder as the SDIDI expression dividend − (subsidiary-quotient ×
+    /// subsidiary quotient is never cut to identifier-3's digits. GR7 then forms the remainder as the SDIDI expression dividend − (subsidiary-quotient ×
     /// divisor). The result stays an SDIDI AT the quotient's own exponent (never re-expressed at <paramref name="scale"/>,
     /// which would put a 38-digit significand into a carrier whose invariant is 34): a quotient already coarser than the
     /// scale comes back with its significand untouched, so the Int128 carrier plays no part — a quotient near 4.86E+37
     /// (an unsigned 16-byte dividend, or a float past 1.7E+38) is as exact here as 7.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec SubsidiaryQuotient(CobolDec quotient, int scale)
     {
         Int128 sig = quotient.Sig;
@@ -349,11 +360,13 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// zero base with a non-positive exponent (§2023:8.8.1.2 GR6a), and a negative base with a non-integer exponent
     /// (§2023:8.8.1.2 GR6c), screened by the one <see cref="CobolPower.ScreenRule6(CobolDec, CobolDec, bool)"/>. Every step is range-checked at the decimal128 bounds (§2023:8.8.1.5.2 GR2, via the ONE
     /// <see cref="Round34Wide"/> clamp).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec Pow(CobolDec b, CobolDec e, CobolRounding mode) => PowDeveloped(b, e, mode, standardIntermediate: false);
 
     /// <summary><see cref="Pow"/> under ARITHMETIC IS STANDARD: every multiplication of an integer power's development is a
     /// standard intermediate data item, truncated to 32 digits (§2002:8.8.1.3.6 rules 2c and 2d, each multiplication per
     /// §2002:8.8.1.3.4; <see cref="MulStep"/>), so <c>B ** 3</c> is <c>(B * B) * B</c> (kb/Work PB5575 review finding R1-1).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec PowStandard(CobolDec b, CobolDec e, CobolRounding mode) => PowDeveloped(b, e, mode, standardIntermediate: true);
 
     private static CobolDec PowDeveloped(CobolDec b, CobolDec e, CobolRounding mode, bool standardIntermediate)
@@ -365,7 +378,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
             return eInt ? ZeroPower(b, eBoundProbe) : Zero(0);   // a non-integer power is a transcendental, never formed here
         if (e.Sig == 0) return One;                              // §2023:8.8.1.5.4 GR1: b ** 0 = 1 (b ≠ 0)
         // ⛔ §2023:8.8.1.5.4 GR3 IS THE OUTER CONSTRUCTION, IT IS WRITTEN HERE ONCE, AND NOTHING BELOW EVER SEES A
-        // NEGATIVE EXPONENT (kb/Work PB266). r3 is not implementor latitude — r2's latitude is scoped "When
+        // NEGATIVE EXPONENT. r3 is not implementor latitude — r2's latitude is scoped "When
         // the value of operand-2 is greater than zero" — it is an equivalence: "When operand-2 is less than
         // zero, the result shall be equivalent to the evaluation of the arithmetic expression
         // (1 / (operand-1 ** FUNCTION ABS (operand-2)))" (cite.py-verified, both halves). Under §2023:8.8.1.5.2's
@@ -411,7 +424,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
             // Past the loop bound the r2e equivalent expression takes over — the SAME SDIDI development the
             // non-integer arm uses (kb/Work PB167: there were two r2e sites and they were two different
             // approximations; there is now one). A negative base keeps its exact parity sign.
-            // ⛔ THE EXPONENT OPERAND, NEVER THE CLAMPED PROBE (kb/Work PB267). This used to rebuild the
+            // ⛔ THE EXPONENT OPERAND, NEVER THE CLAMPED PROBE. This used to rebuild the
             // exponent as `new CobolDec(±eBoundProbe, 0)`, so EVERY exponent past the long range was silently
             // replaced by 9223372036854775807 and the answer was for a different expression than the one
             // written: `(1 + 10⁻³³) ** 1.0E+20` answered 1.0000000000000 where 1.0000000000001 is owed, and
@@ -438,7 +451,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
 
     /// <summary>One multiplication of an integer power's development. Under ARITHMETIC IS STANDARD each multiplication of the
     /// equivalent expression is an operation whose result is a standard intermediate data item, TRUNCATED to 32 digits
-    /// (§2002:8.8.1.3.6 r2c/r2d name <c>(operand-1 * operand-1) * operand-1</c>, each multiplication per §2002:8.8.1.3.4), so
+    /// (§2002:8.8.1.3.6 GR2c/r2d name <c>(operand-1 * operand-1) * operand-1</c>, each multiplication per §2002:8.8.1.3.4), so
     /// <c>B ** 3</c> and <c>(B * B) * B</c> are the same value (kb/Work PB5575 review finding R1-1).</summary>
     private static CobolDec MulStep(CobolDec a, CobolDec b, CobolRounding mode, bool standardIntermediate)
     {
@@ -476,7 +489,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     //     development turns ABSOLUTE error in its argument into RELATIVE error in the result, so this driver
     //     IS inherent to the equivalent expression rather than to this coding of it (measured: 32.15 digits at
     //     |p·ln b| = 7.1, 31.12 at 69, 30.11 at 693, 28.78 at 13 863).
-    // ⛔ THERE WAS A SECOND DRIVER AND IT WAS NOT INHERENT — IT WAS THIS CODING (kb/Work PB269). A base near 1
+    // ⛔ THERE WAS A SECOND DRIVER AND IT WAS NOT INHERENT — IT WAS THIS CODING. A base near 1
     // lost the whole of b−1 into the LOGARITHM's three-square-root reduction: 26.6 correct digits at
     // 1.00001 ** 1000000, 18.5 at a 31-digit near-unit base, and 3.0 at (1+10⁻³³) ** 10³⁰, where the reduction
     // returned ln b = 0 exactly and the answer was a flat 1. Both this comment and CONFORMANCE.md §7 called
@@ -516,7 +529,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         var ln10 = Ln10(mode);
         var lnB = Ln(b, ln10, mode);
         // ⛔ THE PRODUCT p × ln b CAN ITSELF LEAVE THE DECIMAL128 RANGE, AND ITS OWN CLAMP WOULD THEN NAME THE
-        // WRONG CONDITION (kb/Work PB267). Mul lands through Round34Wide → Clamp, which raises
+        // WRONG CONDITION. Mul lands through Round34Wide → Clamp, which raises
         // EC-SIZE-OVERFLOW for any |p × ln b| past 9.999…E+6144 — whichever direction the RESULT is out of
         // range in; and when ln b < 0 the result is out of range DOWNWARD, which §2023:8.8.1.5.2 GR2 gives its own
         // name. It became reachable the moment the escape started carrying the exponent OPERAND rather than a
@@ -528,10 +541,10 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         // screens (which see the exact q) own the verdict, so this adds no second range authority.
         if (lnB.Sig != 0 && Order(p) + Order(lnB) > 6)
             throw lnB.Sig > 0
-                ? new CobolSizeError("standard-decimal exponentiation exceeds the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW")
-                : new CobolSizeError("standard-decimal exponentiation is below the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-UNDERFLOW");
+                ? CobolSizeError.Overflow("standard-decimal exponentiation exceeds the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2)")
+                : CobolSizeError.Underflow("standard-decimal exponentiation is below the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2)");
         return Exponential(Mul(p, lnB, mode), ln10, mode);
     }
 
@@ -540,19 +553,21 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     // series as every other logarithm — there is nothing here to transcribe wrongly and nothing to re-derive
     // when the development changes. It used to be re-developed on EVERY exponentiation: three BigInteger square
     // roots and ~20 series terms per call, and PowCore calls it once for the ln half and once for the exp half
-    // of the same expression, so a single `**` paid for six roots where three are owed (kb/Work PB268).
-    private static readonly Lazy<CobolDec> Ln10Nearest =
-        new(() => LnReduced(Ten, CobolRounding.NearestAwayFromZero));
-    private static readonly Lazy<CobolDec> Ln10NearestEven = new(() => LnReduced(Ten, CobolRounding.NearestEven));
-    private static readonly Lazy<CobolDec> Ln10Truncation = new(() => LnReduced(Ten, CobolRounding.Truncation));
+    // of the same expression, so a single `**` paid for six roots where three are owed.
+    // One holder class per mode: the type initializer runs on first use, once, thread-safely, and no delegate exists
+    // for the [CorrectlyRounded] walk to reject (kb/Work PB6898 decision 5: a delegate is a finding, and a
+    // Lazy field would put one in this type's own initializer).
+    private static class Ln10NearestHolder { internal static readonly CobolDec Value = LnReduced(Ten, CobolRounding.NearestAwayFromZero); }
+    private static class Ln10NearestEvenHolder { internal static readonly CobolDec Value = LnReduced(Ten, CobolRounding.NearestEven); }
+    private static class Ln10TruncationHolder { internal static readonly CobolDec Value = LnReduced(Ten, CobolRounding.Truncation); }
 
-    /// <summary>ln 10 under <paramref name="mode"/>. <see cref="Lazy{T}"/> because the PROHIBITED entry must
+    /// <summary>ln 10 under <paramref name="mode"/>. a holder class per mode, initialized on first use, because the PROHIBITED entry must
     /// THROW rather than hold a value, so no eager table can exist.</summary>
     private static CobolDec Ln10(CobolRounding mode) => mode switch
     {
-        CobolRounding.NearestAwayFromZero => Ln10Nearest.Value,      // the §2023:11.9.11 r3a default
-        CobolRounding.NearestEven => Ln10NearestEven.Value,
-        CobolRounding.Truncation => Ln10Truncation.Value,
+        CobolRounding.NearestAwayFromZero => Ln10NearestHolder.Value,      // the §2023:11.9.11 r3a default
+        CobolRounding.NearestEven => Ln10NearestEvenHolder.Value,
+        CobolRounding.Truncation => Ln10TruncationHolder.Value,
         // ⛔ PROHIBITED IS NEVER CACHED, AND MUST NOT BE. ln 10 has no exact SDIDI form, so §2023:11.9.11.2 GR3d
         // requires this development to RAISE EC-SIZE-TRUNCATION every time it is asked for — the raise IS the
         // observable, and a cached value would answer where the rule requires an exception.
@@ -600,7 +615,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
 
     /// <summary>ln of a value already in the reduction band, by the atanh series over one of TWO argument
     /// reductions. Also serves ln 10 itself (10 needs no band reduction: three roots take it to 1.334).
-    /// <para>⛔ THE NEAR-UNIT ARM IS NOT AN OPTIMIZATION — IT IS THE ACCURACY (kb/Work PB269). The three-root
+    /// <para>⛔ THE NEAR-UNIT ARM IS NOT AN OPTIMIZATION — IT IS THE ACCURACY. The three-root
     /// reduction shifts the whole of m−1 into the ROUNDING of u: for m = 1 + δ the three 34-digit-rounded
     /// roots put an absolute error of ~1.5×10⁻³⁴ into u while u−1 is only ≈ δ/8, so <c>Sub(u, One)</c> keeps a
     /// relative error of ~10⁻³³/δ and ln m loses log₁₀(1/δ) digits — measured 17.05 correct digits at the worst
@@ -657,11 +672,11 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         // n = nearest integer to q. Beyond the decimal128 exponent range the result cannot exist; say so with
         // r2's OWN names before the exponent arithmetic below could wrap.
         if (Compare(q, new CobolDec(MaxAdjustedExp + 2, 0)) > 0)
-            throw new CobolSizeError("standard-decimal intermediate exceeds the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard-decimal intermediate exceeds the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
         if (Compare(q, new CobolDec(MinExp - 36, 0)) < 0)
-            throw new CobolSizeError("standard-decimal intermediate is below the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-UNDERFLOW");
+            throw CobolSizeError.Underflow("standard-decimal intermediate is below the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
         int n = (int)ToRoundedIntegerValue(q);
         var r = Sub(x, Mul(new CobolDec(n, 0), ln10, mode), mode);
         CobolDec term = One, sum = One;
@@ -701,12 +716,12 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// range CLAMPS to <see cref="long.MaxValue"/>, which answers "past the caller's 500 000 loop bound" and
     /// nothing else. This doc used to say the loop bound "rejects it before the MAGNITUDE is used" — it does
     /// not, it only ROUTES it, and the escape then raised the base to the clamped magnitude as though it were
-    /// the written exponent (kb/Work PB267). The escape now carries the exponent OPERAND; the only consumer of
+    /// the written exponent. The escape now carries the exponent OPERAND; the only consumer of
     /// this number is the `&gt; LoopBound` comparison and the square-and-multiply loop below it, where by
     /// construction it has not clamped.</para>
     /// <para>The SIGN and the exact PARITY ride their own flags, computed on the Int128 value — never
     /// re-derived from the clamped long, whose fixed parity (long.MaxValue is odd) gave (−1) ** 10²⁰ the wrong
-    /// sign (kb/Work PB145).</para></summary>
+    /// sign.</para></summary>
     private static bool TryIntegerValue(CobolDec v, out long boundProbe, out bool negative, out bool even)
     {
         var (sig, exp) = DecUnscaled.StripTrailingZeros(v.Sig, v.Exp, 0);   // normalize trailing zeros into the exponent
@@ -741,16 +756,19 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// precision the compiler cannot know (<see cref="CobolDecWithPrecision.Own"/>), and the compiler computes the same for
     /// a floating-point literal. Counting the value's SIGNIFICANT fraction digits instead dropped a trailing zero, so
     /// `2.50E0` and `NUMVAL ("2.50")` had 1 where `2.50` has 2, and a quotient over them was truncated one place sooner
-    /// (R4-1). A significand the SDIDI has rounded has at most 34 digits, so the precision ends at most 33 places past the
+    ///. A significand the SDIDI has rounded has at most 34 digits, so the precision ends at most 33 places past the
     /// leading digit: it is bounded by the significand, never by the expression's depth.</summary>
     public static int FractionDigits(CobolDec value) => value.Exp < 0 ? -value.Exp : 0;
 
     /// <summary>The negation of <paramref name="value"/>, its operand evaluated once (the renderer spelled it
     /// <c>new CobolDec(-(x).Sig, (x).Exp)</c>, which evaluated the operand expression twice).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec Negate(CobolDec value) => new(-value.Sig, value.Exp);
 
+    [GeneratedCodeCallable]
     public static CobolDec Add(CobolDec a, CobolDec b, CobolRounding mode) => AddSigned(a, b, negateB: false, mode);
 
+    [GeneratedCodeCallable]
     public static CobolDec Sub(CobolDec a, CobolDec b, CobolRounding mode) => AddSigned(a, b, negateB: true, mode);
 
     private static CobolDec AddSigned(CobolDec a, CobolDec b, bool negateB, CobolRounding mode)
@@ -792,7 +810,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
             loExp += residual;
             Int128 near = hiSig + loSig;
             if (!dropped) return Round34(near, loExp, sticky: false, mode);
-            // ⛔ THE DROPPED TAIL IS A SIGNED QUANTITY, AND THE STICKY BIT IS NOT (kb/Work PB1510). C# division
+            // ⛔ THE DROPPED TAIL IS A SIGNED QUANTITY, AND THE STICKY BIT IS NOT. C# division
             // truncates toward zero, so the down-shifted low operand is always a little CLOSER TO ZERO than the
             // exact one: the exact sum is `near + tail` with |tail| < 1 unit and sign(tail) = sign(loOriginal).
             //   · tail and `near` of one sign — the exact magnitude is |near| + |tail|: `near` with sticky is the
@@ -823,15 +841,16 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     }
 
     /// <summary>Multiply: the exact 256-bit product reduces to 34 significant digits (§2023:8.8.1.5).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec Mul(CobolDec a, CobolDec b, CobolRounding mode)
     {
         bool negative = (a.Sig < 0) ^ (b.Sig < 0);
-        var (hi, lo) = Mul128(UAbs(a.Sig), UAbs(b.Sig));
+        var (hi, lo) = CobolWide.Mul128(UAbs(a.Sig), UAbs(b.Sig));
         return Round34Wide(hi, lo, negative, a.Exp + b.Exp, mode);
     }
 
     /// <summary>⛔ THE EXACT 256-BIT MAGNITUDE <paramref name="hi"/>:<paramref name="lo"/> × 10^<paramref name="exp"/>
-    /// (sign <paramref name="negative"/>) reduced to 34 significant digits by ROUND-TO-ODD (kb/Work PB1143) — the one reduction
+    /// (sign <paramref name="negative"/>) reduced to 34 significant digits by ROUND-TO-ODD — the one reduction
     /// <see cref="CobolWide.ToDec"/> makes of an exact product, sum or power. Native arithmetic rounds ONCE, at the final transfer
     /// (§2023:14.7 NOTE 1), and that transfer's mode has to see whether anything lay beyond the 34th digit — a bare truncation hid it (a
     /// product 1 + 2e-30 + 1e-60 under ROUNDED AWAY-FROM-ZERO stored …002 where …003 is owed; a product above a NEAREST-EVEN tie became
@@ -857,15 +876,16 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// store's own capacity rules then apply to. ROUNDED MODE IS PROHIBITED on an inexact product raises
     /// <see cref="CobolSizeError.ProhibitedInexact"/> in BOTH forms (§2023:14.7.4.3 GR7, kb/Work PB3990), as
     /// <see cref="CobolNum.Divide"/> does for a quotient.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 MulAtScale(Int128 a, int aScale, Int128 b, int bScale, int resultScale, CobolRounding mode,
                                     bool checkedTransfer)
     {
         if (a == 0 || b == 0) return 0;
-        var (hi, lo) = Mul128(UAbs(a), UAbs(b));
+        var (hi, lo) = CobolWide.Mul128(UAbs(a), UAbs(b));
         return TransferWide((a < 0) ^ (b < 0), hi, lo, aScale + bScale - resultScale, mode, checkedTransfer);
     }
 
-    /// <summary>⛔ THE ONE FINAL TRANSFER OF AN EXACT 256-BIT VALUE INTO THE <c>Int128</c> CARRIER (kb/Work PB1143, PB1900):
+    /// <summary>⛔ THE ONE FINAL TRANSFER OF AN EXACT 256-BIT VALUE INTO THE <c>Int128</c> CARRIER:
     /// the magnitude <paramref name="hi"/>:<paramref name="lo"/> (sign <paramref name="negative"/>) moves
     /// <paramref name="shift"/> decimal places down to the receiver's scale (a positive shift drops digits, a negative one
     /// appends zeros), rounded ONCE with the receiver's mode and landed with the two statement dispositions
@@ -875,47 +895,57 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     internal static Int128 TransferWide(bool negative, UInt128 hi, UInt128 lo, int shift, CobolRounding mode,
                                         bool checkedTransfer)
     {
-        UInt128 limit = (UInt128)Int128.MaxValue;
+        // Appending -shift zero digits is exact, never rounded: the carrier landing's own (Int128Landing.LandAppended).
+        if (shift < 0) return Int128Landing.LandAppended(negative, hi, lo, -shift, checkedTransfer, "the product");
         if (shift > 0)
         {
-            // Drop `shift` digits one at a time (the same walk Round34Wide takes), keeping the LAST dropped digit as the
-            // round digit and folding every earlier nonzero digit into the sticky bit.
             bool sticky = false;
             int roundDigit = 0;
-            for (int i = 0; i < shift; i++)
-            {
-                sticky |= roundDigit != 0;
-                if (hi == 0 && lo == 0) { roundDigit = 0; break; }   // only zero digits remain: the tail adds nothing
-                (hi, lo, roundDigit) = DivRem10_256(hi, lo);
-            }
+            (hi, lo) = DropDigits(hi, lo, shift, ref roundDigit, ref sticky);
             // The ONE rounding decision (RoundingRule), asked with the dropped run's round digit and sticky tail and the
             // kept magnitude's parity — the one fact of it NEAREST-EVEN reads. PROHIBITED raises in there.
             if ((roundDigit != 0 || sticky) && RoundingRule.BumpsOnDigit(mode, negative, (lo & 1) != 0, roundDigit, sticky))
                 if (++lo == 0) hi++;                                               // the magnitude grows by one unit
         }
-        else if (shift < 0)
+        return Int128Landing.Land(negative, hi, lo, checkedTransfer, "the product");
+    }
+
+    /// <summary>Drop the digits of <paramref name="hi"/>:<paramref name="lo"/> beyond 34 (<see cref="DropDigits"/>), raising
+    /// <paramref name="exp"/> by the count: the digit phase of <see cref="Round34Wide"/>.</summary>
+    internal static (UInt128 Hi, UInt128 Lo) DropTo34(UInt128 hi, UInt128 lo, ref int exp, ref int roundDigit, ref bool sticky)
+    {
+        while (hi != 0 || lo >= (UInt128)Limit34)
         {
-            // Append -shift zero digits: exact, never rounded. Past 2^128 (or 10^39) the value is past the carrier.
-            if (hi == 0 && -shift <= 38) (hi, lo) = Mul128(lo, (UInt128)Pow10.AsWide(-shift));
-            else
-            {
-                (UInt128 mh, UInt128 ml) = (hi, lo);
-                (hi, lo) = (1, 0);                                         // marks "past the carrier"; the low digits follow
-                if (!checkedTransfer)
-                {
-                    UInt128 low = LowOrder38(mh, ml);
-                    if (-shift >= 38) low = 0;
-                    else { var (h2, l2) = Mul128(low, (UInt128)Pow10.AsWide(-shift)); low = LowOrder38(h2, l2); }
-                    return negative ? -(Int128)low : (Int128)low;
-                }
-            }
+            // A magnitude of b bits has at least ⌊(b − 1)·log10 2⌋ + 1 digits (0.30102 < log10 2), so dropping that many
+            // beyond 34 never drops past the 34-digit significand; the loop drops the rest, if any, on its next turn.
+            int bits = hi != 0 ? 256 - (int)UInt128.LeadingZeroCount(hi) : 128 - (int)UInt128.LeadingZeroCount(lo);
+            int excess = Math.Max(1, (int)((bits - 1) * 30102L / 100000) + 1 - 34);
+            (hi, lo) = DropDigits(hi, lo, excess, ref roundDigit, ref sticky);
+            exp += excess;
         }
-        if (hi == 0 && lo <= limit) return negative ? -(Int128)lo : (Int128)lo;
-        if (checkedTransfer)
-            throw new CobolSizeError("the product is further from zero than any fixed-point receiver permits (ISO §2023:14.7.5 "
-                + "case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)", "EC-SIZE-TRUNCATION");
-        UInt128 kept = LowOrder38(hi, lo);                                 // the digits a ≤38-digit store could use
-        return negative ? -(Int128)kept : (Int128)kept;
+        return (hi, lo);
+    }
+
+    /// <summary>⛔ THE ONE DECIMAL-DIGIT DROP OF A 256-BIT MAGNITUDE: <paramref name="hi"/>:<paramref name="lo"/>
+    /// divided by 10^<paramref name="count"/>, the LAST (highest) dropped digit left in <paramref name="roundDigit"/> and every
+    /// earlier nonzero digit, with the round digit the caller brought in, folded into <paramref name="sticky"/> — the facts
+    /// <see cref="RoundingRule.BumpsOnDigit"/> reads. It drops up to 19 digits per division (<see cref="CobolWide.DivRemSmall"/>),
+    /// the round digit and the sticky tail read off the remainder, where it used to drop one digit per six divisions; a magnitude
+    /// that reaches zero stops it, as only zero digits remain.</summary>
+    internal static (UInt128 Hi, UInt128 Lo) DropDigits(UInt128 hi, UInt128 lo, int count, ref int roundDigit, ref bool sticky)
+    {
+        while (count > 0)
+        {
+            sticky |= roundDigit != 0;
+            if (hi == 0 && lo == 0) { roundDigit = 0; break; }   // only zero digits remain: the tail adds nothing
+            int k = Math.Min(count, 19);
+            ulong below = (ulong)Pow10.AsWide(k - 1);             // the place value of the chunk's highest digit
+            (hi, lo, ulong remainder) = CobolWide.DivRemSmall(hi, lo, below * 10);
+            sticky |= remainder % below != 0;
+            roundDigit = (int)(remainder / below);
+            count -= k;
+        }
+        return (hi, lo);
     }
 
     /// <summary>⛔ THE EXACT QUOTIENT <c>a × 10^exp / b</c> ROUNDED ONCE — the radix alignment of <see cref="CobolNum.Divide"/>
@@ -929,55 +959,40 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     {
         bool negative = (a < 0) ^ (b < 0);
         UInt128 den = UAbs(b);
-        var (hi, lo) = Mul128(UAbs(a), (UInt128)Pow10.AsWide(exp));
-        if (hi >= den) throw QuotientOverflow();             // the quotient would be 2^128 or more
-        var (q, rem) = DivRem256(hi, lo, den);
+        var (hi, lo) = CobolWide.Mul128(UAbs(a), (UInt128)Pow10.AsWide(exp));
+        if (hi >= den) throw CobolSizeError.QuotientOverflow();             // the quotient would be 2^128 or more
+        var (q, rem) = CobolWide.DivRem(hi, lo, den);
         // The rounding and the landing in Int128 are CobolNum.LandQuotient's: on MAGNITUDES, so a divisor of exactly
         // Int128.MinValue (magnitude 2^127, kb/Work PB2641's family) is a divisor like any other, and PROHIBITED with a
         // nonzero remainder raises from its one rounding decision (§2023:14.7.4.3 GR7, kb/Work PB3990).
         return CobolNum.LandQuotient(q, rem, den, negative, mode);
     }
 
-    /// <summary>The §2023:14.7.5 case-5 size error of a quotient the native <see cref="Int128"/> carrier cannot hold at the
-    /// result scale — the one error value of <see cref="QuotientAtScale"/> and <see cref="CobolNum.LandQuotient"/>.</summary>
-    internal static CobolSizeError QuotientOverflow() => new("the quotient exceeds the native Int128 carrier at the result scale "
-        + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
-        "EC-SIZE-OVERFLOW");
-
     /// <summary>Does <c>a × 10^exp / b</c> leave a remainder — the exact test <see cref="CobolNum.Divide"/>'s PROHIBITED
     /// check needs when the aligned dividend does not fit <c>Int128</c> and the quotient is formed on the SDIDI.</summary>
     public static bool QuotientHasRemainder(Int128 a, Int128 b, int exp)
     {
         // a × 10^exp mod |b|, one decimal digit at a time: the running remainder stays below |b| ≤ 2^127, so each step's
-        // product is below 2^131 and its quotient below 10 — inside DivRem256's precondition — for ANY exp, with no
+        // product is below 2^131 and its quotient below 10 — inside CobolWide.DivRem's bound — for ANY exp, with no
         // numerator wider than 256 bits to form.
         UInt128 den = UAbs(b), r = UAbs(a) % den;
         for (int i = 0; i < exp && r != 0; i++)
         {
-            var (hi, lo) = Mul128(r, 10);
-            r = DivRem256(hi, lo, den).Remainder;
+            var (hi, lo) = CobolWide.Mul128(r, 10);
+            r = CobolWide.DivRem(hi, lo, den).Remainder;
         }
         return r != 0;
-    }
-
-    /// <summary>The 256-bit magnitude <paramref name="hi"/>:<paramref name="lo"/> modulo 10^38 — the low-order 38 decimal
-    /// digits, the most a native Int128 store can use. Reducing <c>hi</c> first keeps the 256÷128 division's quotient
-    /// inside 2^128 (<see cref="DivRem256"/>'s precondition): after <c>hi %= 10^38</c> the dividend is below
-    /// 10^38 × 2^128.</summary>
-    private static UInt128 LowOrder38(UInt128 hi, UInt128 lo)
-    {
-        UInt128 m = (UInt128)Pow10.AsWide(38);
-        return DivRem256(hi % m, lo, m).Remainder;
     }
 
     /// <summary>Divide: the dividend pre-scales so the exact quotient carries ≥34 significant digits, the
     /// shift-subtract 256÷128 division yields quotient+remainder, and one rounding lands the SDIDI result.
     /// A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (§2023:14.7.5 case 2), checked or not — the SDIDI
     /// arm of the three value lanes' one zero-divisor rule.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec Div(CobolDec a, CobolDec b, CobolRounding mode) => Div(a, b, mode, jam: false);
 
     /// <summary>The quotient, reduced to 34 significant digits by ROUND-TO-ODD — <see cref="FromWideToOdd"/>'s sibling for
-    /// <c>CobolNum.Divide</c>'s alignment-past-the-carrier path (kb/Work PB1143): the remainder of the division and any
+    /// <c>CobolNum.Divide</c>'s alignment-past-the-carrier path: the remainder of the division and any
     /// digit dropped by the reduction make the result inexact, and an inexact result keeps an ODD last digit, so the
     /// caller's single rounding to the result scale (any mode, ≥ 2 digits coarser) equals rounding the exact quotient.</summary>
     public static CobolDec DivToOdd(CobolDec a, CobolDec b) => Div(a, b, CobolRounding.Truncation, jam: true);
@@ -989,10 +1004,11 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// an inexact quotient raises EC-SIZE-TRUNCATION), the one mode the jam would hide. The STANDARD-DECIMAL lane does not come here:
     /// its quotient IS an SDIDI value (§2023:8.8.1.5) and rounds at the program's mode.
     /// <para>⛔ <paramref name="floatSignificandDigits"/> is the significand of a FLOATING-POINT EDITED receiver (§2023:13.18.40.3 SR15; 0 for
-    /// any other), and the reduction then keeps that many digits plus two (kb/Work PB4975): round-to-odd at 34 digits serves the
+    /// any other), and the reduction then keeps that many digits plus two: round-to-odd at 34 digits serves the
     /// receiver's one rounding only while the receiver is at least two digits coarser, so a significand of 33 to 36 digits took
     /// <c>Div</c> at the program's mode, a 34-digit rounding the receiver rounded again. The wider quotient is a <see cref="CobolDec"/>
     /// of up to 38 digits that only the receiver's store reads (<c>CobolEdit.FormatFloatStore</c>), never another SDIDI operation.</para></summary>
+    [GeneratedCodeCallable]
     public static CobolDec DivFinal(CobolDec a, CobolDec b, CobolRounding mode, int floatSignificandDigits = 0) =>
         mode == CobolRounding.Prohibited || floatSignificandDigits <= 32
             ? Div(a, b, mode, jam: mode != CobolRounding.Prohibited)
@@ -1015,11 +1031,10 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         // (scaleUp 59) answered 0 under STANDARD-DECIMAL where 8.1E-25 is owed — wrong by 10^(scaleUp − 38).
         // ScaledQuotient applies it in full, in two exact steps.
         UInt128 num = UAbs(a.Sig);
-        int scaleUp = PreScale(num, den);
+        var (scaleUp, exp) = QuotientPlan(a, b, num, den);
         var (q, rem) = ScaledQuotient(num, scaleUp, den);
-        int exp = a.Exp - scaleUp - b.Exp;
 
-        // ⛔ AN EXACT QUOTIENT IS HELD AT THE PREFERRED EXPONENT, NOT PADDED TO 34 DIGITS (kb/Work PB3954). ISO §2023:8.8.1.5.3
+        // ⛔ AN EXACT QUOTIENT IS HELD AT THE PREFERRED EXPONENT, NOT PADDED TO 34 DIGITS. ISO §2023:8.8.1.5.3
         // performs division as ISO/IEC 60559:2020 5.4.1 does, whose exact result takes the exponent nearest the preferred
         // one that the format holds — the dividend's less the divisor's (the zero dividend above) — and only an INEXACT
         // quotient fills the 34 digits. The pre-scale gives q 34–36 digits whatever the value, so without this `6 / 3` is
@@ -1032,7 +1047,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         return Round34Wide(0, q, negative, exp, mode, extraSticky: rem != 0, jam: jam);
     }
 
-    /// <summary>⛔ THE ONE EXACT-RESULT REDUCTION (kb/Work PB3954): the exact magnitude <paramref name="mag"/> ×
+    /// <summary>⛔ THE ONE EXACT-RESULT REDUCTION: the exact magnitude <paramref name="mag"/> ×
     /// 10^<paramref name="exp"/> moves toward ISO/IEC 60559:2020 5.4.1's <paramref name="preferred"/> exponent by dropping
     /// trailing zero digits — exact, so the value is unchanged — and stops at the preferred exponent or at its last
     /// nonzero digit. An exact result whose exponent is already at or past the preferred one comes back untouched (the
@@ -1052,12 +1067,17 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     }
 
     /// <summary>The pre-scale <see cref="Div"/> gives the numerator so the integer quotient has 34–36 significant
-    /// digits.</summary>
-    private static int PreScale(UInt128 num, UInt128 den) => Math.Max(0, 34 + DecUnscaled.DigitCount(den) - DecUnscaled.DigitCount(num) + 1);
+    /// digits, and that quotient's exponent — the one plan <see cref="Div"/> and <see cref="DivTruncatedToOdd"/> share
+    ///, the second of which used to derive both again.</summary>
+    private static (int ScaleUp, int Exp) QuotientPlan(CobolDec a, CobolDec b, UInt128 num, UInt128 den)
+    {
+        int scaleUp = Math.Max(0, 34 + DecUnscaled.DigitCount(den) - DecUnscaled.DigitCount(num) + 1);
+        return (scaleUp, a.Exp - scaleUp - b.Exp);
+    }
 
     /// <summary>The integer quotient and remainder of <paramref name="num"/> × 10^<paramref name="up"/> by
-    /// <paramref name="den"/>, for any <paramref name="up"/> from 0 to <see cref="PreScale"/>'s (the quotient then has at
-    /// most 36 digits, inside <see cref="DivRem256"/>'s precondition).</summary>
+    /// <paramref name="den"/>, for any <paramref name="up"/> from 0 to <see cref="QuotientPlan"/>'s pre-scale (the quotient then has at
+    /// most 36 digits, inside <see cref="CobolWide.DivRem"/>'s bound).</summary>
     private static (UInt128 Quotient, UInt128 Remainder) ScaledQuotient(UInt128 num, int up, UInt128 den)
     {
         // The scale is applied in two exact steps: first inside the numerator's own Int128 headroom
@@ -1069,8 +1089,8 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         // far. The first step is clamped to zero; the second then carries the whole pre-scale.
         int k = Math.Max(0, Math.Min(up, 38 - DecUnscaled.DigitCount(num)));
         num *= (UInt128)Pow10.AsWide(k);                                    // exact — digits(num) + k ≤ 38 (k = 0 above it)
-        var (hi, lo) = Mul128(num, (UInt128)Pow10.AsWide(up - k));         // up − k ≤ 36
-        return DivRem256(hi, lo, den);
+        var (hi, lo) = CobolWide.Mul128(num, (UInt128)Pow10.AsWide(up - k));         // up − k ≤ 36
+        return CobolWide.DivRem(hi, lo, den);
     }
 
     /// <summary>⛔ A NESTED NATIVE QUOTIENT ON THE SDIDI (kb/Work PB3538 review finding R2-1; CONFORMANCE.md DOC-A.1-123):
@@ -1083,6 +1103,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// 2. Only the digits of the truncated quotient count: a remainder below 10^-<paramref name="scale"/> is not part of
     /// the value and never makes it inexact. A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5
     /// case 2), checked or not.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec DivTruncatedToOdd(CobolDec a, CobolDec b, int scale)
     {
         if (b.Sig == 0) throw CobolSizeError.ZeroDivide();
@@ -1091,8 +1112,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         if (a.Sig == 0) return Zero(-(long)scale);
         bool negative = (a.Sig < 0) ^ (b.Sig < 0);
         UInt128 num = UAbs(a.Sig), den = UAbs(b.Sig);
-        int scaleUp = PreScale(num, den);
-        int exp = a.Exp - scaleUp - b.Exp;                  // the exponent of Div's 34–36-digit quotient
+        var (scaleUp, exp) = QuotientPlan(a, b, num, den);  // Div's 34–36-digit quotient: its pre-scale and its exponent
         if (exp >= -scale)
         {
             // The truncated quotient has at least as many digits as Div's: its 34-digit truncation is Div's, and it is
@@ -1108,7 +1128,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         else if (-up > 38) truncated = 0;                   // the divisor × 10^-up is at least 10^39, past any significand
         else
         {
-            var (hi, lo) = Mul128(den, (UInt128)Pow10.AsWide(-up));
+            var (hi, lo) = CobolWide.Mul128(den, (UInt128)Pow10.AsWide(-up));
             truncated = hi != 0 ? 0 : num / lo;
         }
         return Round34Wide(0, truncated, negative, -scale, CobolRounding.Truncation, jam: true);
@@ -1120,12 +1140,13 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     {
         if (rem == 0 || places <= 0) return false;
         if (places > 38) return true;                       // rem ≥ 1 and 10^39 exceeds any divisor
-        var (hi, lo) = Mul128(rem, (UInt128)Pow10.AsWide(places));
+        var (hi, lo) = CobolWide.Mul128(rem, (UInt128)Pow10.AsWide(places));
         return hi != 0 || lo >= den;
     }
 
     /// <summary>Algebraic comparison (−1/0/+1) — exact: equal orders of magnitude align within the wide range;
     /// different orders decide by magnitude.</summary>
+    [GeneratedCodeCallable]
     public static int Compare(CobolDec a, CobolDec b)
     {
         int sa = a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
@@ -1147,9 +1168,10 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// a ≤38-digit store could use, which is the same high-order truncation the store then applies to a value
     /// that overflows its picture (§2023:14.9.25.4 GR6 for MOVE; the documented no-phrase disposition for arithmetic).
     /// The CHECKED transfer is <see cref="ToUnscaledChecked"/>.</summary>
+    [GeneratedCodeCallable]
     public Int128 ToUnscaled(int scale, CobolRounding mode) => ToUnscaledCore(scale, mode, checkedTransfer: false);
 
-    /// <summary>The SIZE-ERROR-CHECKED §2023:14.7 final transfer (kb/Work PB74): identical to <see cref="ToUnscaled"/>
+    /// <summary>The SIZE-ERROR-CHECKED §2023:14.7 final transfer: identical to <see cref="ToUnscaled"/>
     /// except that a magnitude the Int128 carrier cannot hold — which no fixed-point receiver can hold either —
     /// raises <see cref="CobolSizeError"/> EC-SIZE-TRUNCATION (§2023:14.7.5 case 3: "the result of an arithmetic
     /// statement is further from zero than permitted for the associated resultant data item"; no-phrase rule 4
@@ -1158,17 +1180,19 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// capacity-checked THAT 0 and stored it — under STANDARD-DECIMAL <c>COMPUTE X5 = 10 ** 100 ON SIZE ERROR</c>
     /// ran NOT ON SIZE ERROR and overwrote the receiver, where storing rule 1 requires it unchanged.
     /// <c>TryStore(CobolDec)</c> and the emitter's checked numeric-edited transfer ride this one.</summary>
+    [GeneratedCodeCallable]
     public Int128 ToUnscaledChecked(int scale, CobolRounding mode) => ToUnscaledCore(scale, mode, checkedTransfer: true);
 
-    /// <summary>The INTERMEDIATE landing (kb/Work PB69): an SDIDI value entering the native Int128 carrier as an
+    /// <summary>The INTERMEDIATE landing: an SDIDI value entering the native Int128 carrier as an
     /// argument, an arithmetic operand or a subscript — never a store. A magnitude the carrier cannot hold at
     /// <paramref name="scale"/> is the §2023:14.7.5 case-5 size error condition (the intermediate range is checked,
     /// A.1 item 179): EC-SIZE-OVERFLOW, never the low-order digits — a value-semantics consumer has no capacity
     /// check downstream to catch a truncated value (a native integer power past the window used to reach
     /// FUNCTION MOD as such digits, or, before that, as a saturated sentinel).</summary>
+    [GeneratedCodeCallable]
     public Int128 ToUnscaledIntermediate(int scale, CobolRounding mode) => ToUnscaledCore(scale, mode, checkedTransfer: true, intermediate: true);
 
-    /// <summary>⛔ THE UNSIGNED 16-BYTE LANDING (kb/Work PB2966): the value's MAGNITUDE as an unscaled integer at
+    /// <summary>⛔ THE UNSIGNED 16-BYTE LANDING: the value's MAGNITUDE as an unscaled integer at
     /// <paramref name="scale"/> in <c>[0, 2^128)</c>, rounded with the receiver's <paramref name="mode"/> — the §2023:14.7 final
     /// transfer into an UNSIGNED 16-byte binary container, whose range (DOC-A.1-208, kb/Work R10: the item owns
     /// its full container) reaches past <see cref="Int128.MaxValue"/>, the ceiling of <see cref="ToUnscaled"/> and
@@ -1183,7 +1207,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         int shift = Exp + scale;
         if (Sig != 0 && shift >= 0 && shift <= 38)
         {
-            var (hi, lo) = Mul128(UAbs(Sig), (UInt128)Pow10.AsWide(shift));
+            var (hi, lo) = CobolWide.Mul128(UAbs(Sig), (UInt128)Pow10.AsWide(shift));
             if (hi == 0) return lo;
         }
         return UAbs(ToUnscaledCore(scale, mode, checkedTransfer));
@@ -1196,24 +1220,18 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         if (shift >= 0)
         {
             Int128 sig = Sig;
-            // ⛔ THE CARRIER'S OWN FIT TEST, NOT A DIGIT COUNT (kb/Work PB2918): "at most 38 digits" refused every
+            // ⛔ THE CARRIER'S OWN FIT TEST, NOT A DIGIT COUNT: "at most 38 digits" refused every
             // 39-digit value although Int128 holds up to 1.7 × 10^38 — a standard-decimal result of about
             // -1.7014E+38 (inside the container of a 16-byte COMP-5 receiver) was a size error — and
             // Int128.Abs(MinValue) threw. CobolNum.WideningFits is the one predicate every widening shares.
             if (!CobolNum.WideningFits(sig, shift))
             {
                 if (intermediate)
-                    throw new CobolSizeError("an intermediate value exceeds the native Int128 carrier at this scale "
-                        + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
-                        "EC-SIZE-OVERFLOW");
-                if (checkedTransfer)
-                    throw new CobolSizeError("standard-decimal result is further from zero than any fixed-point "
-                        + "receiver permits (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)",
-                        "EC-SIZE-TRUNCATION");
-                // Widening: keep only digits a ≤38-digit store could ever use; the store's own capacity rules apply.
-                sig %= Pow10.AsWide(Math.Max(0, 38 - shift));
+                    throw CobolSizeError.IntermediateOverflow("an intermediate value exceeds the native Int128 carrier at this scale");
+                // Past the carrier: the one landing (checked: EC-SIZE-TRUNCATION; unchecked: the low-order digits a
+                // ≤38-digit store could ever use, to which the store's own capacity rules apply).
+                return Int128Landing.LandAppended(sig < 0, 0, UAbs(sig), shift, checkedTransfer, "standard-decimal result");
             }
-            if (sig == 0) return 0;                            // a far-out-of-range value keeps no store digits
             return sig * Pow10.AsWide(shift);
         }
         var (q, rem, den) = DivRemPow10(Sig, -shift);
@@ -1270,16 +1288,18 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// CORRECTLY-ROUNDED double, through the ONE scaled→double conversion (kb/Work PB115: the former
     /// <c>(double)Sig * Math.Pow(10, Exp)</c> rounded twice over an inexact power and overshot at scale 25,
     /// independently of the emit lane's sibling defect).</summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
     public double ToDouble() => CobolFloat.ScaledToDouble(Sig, -Exp);
 
     /// <summary>The CORRECTLY-ROUNDED binary32 of this value in one rounding — <see cref="CobolFloat.ScaledToSingle"/>
-    /// (kb/Work PB1110), never <see cref="ToDouble"/> narrowed.</summary>
+    ///, never <see cref="ToDouble"/> narrowed.</summary>
     public float ToSingle() => CobolFloat.ScaledToSingle(Sig, -Exp);
 
     /// <summary>The text image of an SDIDI intermediate used as an intrinsic function's returned value in a
     /// string context (DA2). An SDIDI carries its own exponent, so the fixed-point scale is <c>-Exp</c>; routing
     /// through <see cref="CobolNum.FormatFunctionText"/> rather than formatting here keeps ONE rendering rule for
     /// a function result, whichever arithmetic mode produced it (§2023:8.8.1.5 vs native, ISO §2023:15.4.1).</summary>
+    [GeneratedCodeCallable]
     public string ToFunctionText(bool deSign = false, bool commaMode = false) =>
         CobolNum.FormatFunctionText(Sig, -Exp, deSign, commaMode);
 
@@ -1293,20 +1313,16 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     }
 
     /// <summary>Reduce a 256-bit magnitude (<paramref name="hi"/>:<paramref name="lo"/>) to a ≤34-digit SDIDI
-    /// significand: divide by 10 until in range, capturing the LAST dropped digit (the round digit) and whether
-    /// any earlier dropped digit was nonzero (sticky); then apply the INTERMEDIATE ROUNDING mode (§2023:11.9.11 —
-    /// PROHIBITED ⇒ size error when anything was dropped).</summary>
+    /// significand: drop digits until in range (<see cref="DropDigits"/>, never more than the magnitude's bit length proves
+    /// it has beyond 34), capturing the LAST dropped digit (the round digit) and whether any earlier dropped digit was
+    /// nonzero (sticky); then apply the INTERMEDIATE ROUNDING mode (§2023:11.9.11 — PROHIBITED ⇒ size error when anything
+    /// was dropped).</summary>
     internal static CobolDec Round34Wide(UInt128 hi, UInt128 lo, bool negative, int exp, CobolRounding mode,
         bool extraSticky = false, bool jam = false)
     {
         bool sticky = extraSticky;
         int roundDigit = 0;
-        while (hi != 0 || lo >= (UInt128)Limit34)
-        {
-            sticky |= roundDigit != 0;
-            (hi, lo, roundDigit) = DivRem10_256(hi, lo);
-            exp++;
-        }
+        (hi, lo) = DropTo34(hi, lo, ref exp, ref roundDigit, ref sticky);
         Int128 sig = (Int128)lo;
         bool inexact = roundDigit != 0 || sticky;
         if (inexact && jam)
@@ -1323,9 +1339,9 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
             // undefined. The level-3 NAME travels with the raise (kb/Work PB74's sweep): a >>TURN EC-SIZE program
             // selecting on EXCEPTION-STATUS saw the default EC-SIZE-OVERFLOW here.
             if (mode == CobolRounding.Prohibited)
-                throw new CobolSizeError("INTERMEDIATE ROUNDING IS PROHIBITED: inexact standard-decimal intermediate "
-                    + "(ISO §2023:11.9.11.2 r3d — EC-SIZE-TRUNCATION)", "EC-SIZE-TRUNCATION");
-            // Every other mode is the ONE rounding decision (kb/Work PB2644): this walk was its own copy of the table and
+                throw CobolSizeError.Truncation("INTERMEDIATE ROUNDING IS PROHIBITED: inexact standard-decimal intermediate "
+                    + "(ISO §2023:11.9.11.2 r3d — EC-SIZE-TRUNCATION)");
+            // Every other mode is the ONE rounding decision: this walk was its own copy of the table and
             // rounded every mode but TRUNCATION and NEAREST-EVEN as NEAREST-AWAY-FROM-ZERO. Every caller passes the
             // INTERMEDIATE ROUNDING mode (§2023:11.9.11.1: NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, PROHIBITED or TRUNCATION,
             // each of which the old walk already rounded right) or TRUNCATION with the round-to-odd jam, never a
@@ -1370,14 +1386,14 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     {
         if (sig == 0) return Zero(exp);
         if (DecUnscaled.DigitCount(UAbs(sig)) + exp - 1 > MaxAdjustedExp)
-            throw new CobolSizeError("standard-decimal intermediate exceeds the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard-decimal intermediate exceeds the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
         if (exp < MinExp)
         {
             // Re-round onto the 10^−6176 quantum (drop exp − MinExp digits with the true remainder).
             var (q, rem, den) = DivRemPow10(sig, MinExp - exp);
             // Under INTERMEDIATE ROUNDING IS PROHIBITED the below-range re-round is still r2's TOO-SMALL
-            // condition — EC-SIZE-UNDERFLOW, never §2023:14.7.4.3 GR7's inexact-transfer TRUNCATION (kb/Work PB145).
+            // condition — EC-SIZE-UNDERFLOW, never §2023:14.7.4.3 GR7's inexact-transfer TRUNCATION.
             // ⚠ THE SCOPE OF THAT RULE IS THIS RE-ROUND, AND ONLY IT. PB145 established one name for one
             // OUT-OF-RANGE condition; it did not make EC-SIZE-TRUNCATION unreachable under PROHIBITED. An
             // in-range intermediate that simply cannot be held exactly in 34 digits is a different physical
@@ -1388,12 +1404,12 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
             // step, so `0.5 ** 600000` under PROHIBITED reports EC-SIZE-TRUNCATION and never gets far enough
             // to be out of range — correct, and not a breach of the rule this comment states.
             if (mode == CobolRounding.Prohibited && rem != 0)
-                throw new CobolSizeError("standard-decimal intermediate is below the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2; INTERMEDIATE ROUNDING IS PROHIBITED)", "EC-SIZE-UNDERFLOW");
+                throw CobolSizeError.Underflow("standard-decimal intermediate is below the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2; INTERMEDIATE ROUNDING IS PROHIBITED)");
             Int128 r = RoundFromRemainder(q, rem, den, mode);
             if (r == 0)
-                throw new CobolSizeError("standard-decimal intermediate is below the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-UNDERFLOW");
+                throw CobolSizeError.Underflow("standard-decimal intermediate is below the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2)");
             return new CobolDec(r, MinExp);
         }
         return new CobolDec(sig, exp);
@@ -1410,61 +1426,6 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
         return RoundingRule.Bumps(mode, negative, q % 2 != 0, Int128.Abs(rem), den) ? (negative ? q - 1 : q + 1) : q;
     }
 
-    // ── wide scratch primitives (256-bit as UInt128 hi:lo) ──────────────────────────────────────────────────
-
-    internal static (UInt128 Hi, UInt128 Lo) Mul128(UInt128 a, UInt128 b)
-    {
-        // Schoolbook over 64-bit limbs via Math.BigMul.
-        ulong a0 = (ulong)a, a1 = (ulong)(a >> 64);
-        ulong b0 = (ulong)b, b1 = (ulong)(b >> 64);
-        UInt128 p00 = (UInt128)Math.BigMul(a0, b0, out ulong p00lo) << 64 | p00lo;
-        // p00 = a0*b0 (exact 128); cross terms shift 64; top term shifts 128.
-        UInt128 cross1 = (UInt128)a0 * b1;
-        UInt128 cross2 = (UInt128)a1 * b0;
-        UInt128 top = (UInt128)a1 * b1;
-
-        UInt128 lo = p00;
-        UInt128 hi = top;
-        UInt128 mid = cross1 + cross2;
-        bool midCarry = mid < cross1;                     // 129th bit of the cross sum
-        UInt128 midLoPart = mid << 64;
-        lo += midLoPart;
-        if (lo < midLoPart) hi += 1;
-        hi += (mid >> 64) + (midCarry ? (UInt128)1 << 64 : 0);
-        return (hi, lo);
-    }
-
-    private static (UInt128 Hi, UInt128 Lo, int Digit) DivRem10_256(UInt128 hi, UInt128 lo)
-    {
-        UInt128 qHi = hi / 10;
-        UInt128 rHi = hi % 10;
-        // lo with the carried remainder: process as two 64-bit limbs to stay in UInt128 range.
-        UInt128 cur1 = (rHi << 64) | (lo >> 64);
-        UInt128 q1 = cur1 / 10, r1 = cur1 % 10;
-        UInt128 cur0 = (r1 << 64) | (ulong)lo;
-        UInt128 q0 = cur0 / 10, r0 = cur0 % 10;
-        return (qHi, (q1 << 64) | q0, (int)r0);
-    }
-
-    /// <summary>Exact 256 ÷ 128 by binary shift-subtract (≤256 iterations) — clarity over speed until profiled.</summary>
-    private static (UInt128 Quotient, UInt128 Remainder) DivRem256(UInt128 hi, UInt128 lo, UInt128 den)
-    {
-        if (hi == 0) return (lo / den, lo % den);
-        UInt128 q = 0, rem = 0;
-        for (int i = 255; i >= 0; i--)
-        {
-            rem <<= 1;
-            UInt128 word = i >= 128 ? hi : lo;
-            if (((word >> (i & 127)) & 1) != 0) rem |= 1;
-            if (rem >= den)
-            {
-                rem -= den;
-                if (i < 128) q |= (UInt128)1 << i;
-                // a set quotient bit at i ≥ 128 cannot occur: the caller bounds the quotient below 2^128
-            }
-        }
-        return (q, rem);
-    }
 
     /// <summary>Divide by 10^<paramref name="n"/> keeping the true remainder for the rounding decision. Past the
     /// Int128 carrier (<paramref name="n"/> &gt; 38) the quotient is 0 and the value is a NONZERO remainder that is

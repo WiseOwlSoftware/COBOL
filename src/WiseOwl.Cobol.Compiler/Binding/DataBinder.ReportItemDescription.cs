@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE DESCRIPTION OF A REPORT ITEM, READ FROM ITS ENTRY, NOT FROM THE REPORT WALK (kb/Work PB1941). An elementary
+/// ⛔ THE DESCRIPTION OF A REPORT ITEM, READ FROM ITS ENTRY, NOT FROM THE REPORT WALK. An elementary
 /// report item is described by the clauses §2023:13.15.4 GR2 makes "the same clauses" as a data description entry's — USAGE,
 /// PICTURE, BLANK WHEN ZERO and JUSTIFIED — with its SIGN clause, the VALUE literal §2023:13.15.3 SR14 implies a PICTURE
 /// from, and the USAGE written on an enclosing report group description entry (§2023:13.18.60.4 GR1: "If the USAGE clause
@@ -72,31 +72,18 @@ public sealed partial class DataBinder
                 // §2023:13.15.4 GR2 imports the PICTURE clause, and §2023:13.10.3 SR2 lets an integer constant-name specify
                 // repetition in a picture character-string: expanded before the analyzer reads it, exactly as BindEntry
                 // does for a data description entry (kb/Work PB1226's sibling sweep).
-                if (Symbols.Constants.UnitHasConstants) picText = Constants.ExpandPicConstants(pic.Symbol, where);
+                if (Symbols.Constants.UnitHasConstants) picText = IntegerOperands.ExpandPicConstants(pic.Symbol, where);
                 editing = BuildEditingSpecs(pc, $"report group entry '{entryName ?? "FILLER"}'");
                 // PICTURE format 2 in a REPORT GROUP entry (§2023:13.15.4 GR2 imports the PICTURE clause's own rules, so
                 // format 2 is LEGAL here; kb/Work PB113 — this arm used to ignore the phrase and analyze the picture as
                 // format 1: a silent wrong answer). ⛔ Do NOT pair it with a SIGN check: §2023:13.15.3 carries no twin of
                 // §2023:13.16.3 SR19 — the pair is legal here.
-                if (pc.pictureLocalePhrase() is { } rlp)
-                {
-                    var localeName = rlp.cobolWord();   // locale-name-1; LOCALE is the formatWord (kb/Work PB764)
-                    var localeRef = LocaleRef.Current;
-                    if (localeName is not null
-                        && SpecialNames.ResolveLocaleName(localeName, localeName.GetText(), $"{where} PICTURE LOCALE {localeName.GetText()}",
-                            Edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR31", "§2023:13.18.40.3 SR37", y2014: "§2014:13.18.40.2 SR34")
-                                + " — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph")
-                            is { } sym)
-                        localeRef = new LocaleRef(sym);
-                    int size = Math.Max(1, Constants.IntegerOperandValue(rlp.integerOperand(), $"{where} PICTURE LOCALE SIZE")
-                        ?? ConstantEntryBinder.RecoveredIntegerOperand);
-                    locale = new LocaleEditSpec(localeRef, size, "");
-                }
+                locale = PictureLocaleOf(pc, where);
             }
             else if (clause.usageClause() is { } usage)
             {
                 usageText = UsageKeyword(usage);
-                // ⛔ §2023:13.18.60.3 SR7 IS ABOUT THE CLAUSE, NOT ABOUT THE PRINTABLE LEAF (kb/Work PB541): "Only the DISPLAY
+                // ⛔ §2023:13.18.60.3 SR7 IS ABOUT THE CLAUSE, NOT ABOUT THE PRINTABLE LEAF: "Only the DISPLAY
                 // or NATIONAL phrase may be specified in any USAGE clause associated with a report group item." A USAGE
                 // clause on a GROUP entry is associated with the report group items under it (GR1), so it is screened
                 // HERE, where every entry's clause passes — before this, a group entry's `USAGE COMP` was captured and
@@ -112,7 +99,7 @@ public sealed partial class DataBinder
                 ScreenUsagePhrases(usage, resolved, usageText, where);
             }
             else if (clause.signClause() is { } sign)
-                ownSign = new SignSpec(sign.LEADING() is not null, sign.SEPARATE() is not null);
+                ownSign = SignSpecOf(sign);
             else if (clause.justifiedClause() is not null)
                 justified = true;
             else if (clause.blankWhenZeroClause() is not null)
@@ -120,7 +107,7 @@ public sealed partial class DataBinder
             // Format 4 (report-section), ISO §2023:13.18.63.2 — `{literal-1}…`, an operand LIST; the same ONE literal-position
             // reader as Format 1 per operand, so a non-literal operand is reported here too (kb/Work PB732: an undefined
             // word used to be written into the report as its own spelling, exit 0) and the operands are never glued
-            // (kb/Work PB506).
+            //.
             else if (clause.valueClause() is { } value && ExtractValueOperandList(value, where) is { } raws)
                 valueRaws.AddRange(raws);
         }
@@ -186,6 +173,6 @@ public sealed partial class DataBinder
                 : null;
         // §2023:13.18.52.4 GR1/GR3 — an enclosing entry's SIGN clause reaches the item when the item wrote none, through the
         // ONE rule every inherited SIGN clause takes (WithInheritedSign, shared with the data division's walk).
-        return d.OwnSign is null && d.InheritedSign is { } inherited ? WithInheritedSign(pic, inherited) : pic;
+        return d.OwnSign is null && d.InheritedSign is { } inherited ? DescriptionInheritance.WithInheritedSign(pic, inherited) : pic;
     }
 }

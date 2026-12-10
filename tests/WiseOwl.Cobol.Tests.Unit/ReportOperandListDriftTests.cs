@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A REPORT PRINTABLE ITEM'S VALUE/SOURCE OPERANDS ARE A LIST, CYCLED BY ONE READER, AND A VALUE IS NOT A
-/// MOVE (kb/Work PB506) — and this keeps all three true.
+/// MOVE — and this keeps all three true.
 ///
 /// <para>ISO writes the same two rules twice, once per clause: §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 (a
 /// multi-operand clause requires a repeating entry and an operand count that matches its repetitions) and
@@ -74,7 +74,7 @@ public sealed class ReportOperandListDriftTests
 
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains("Generated", StringComparison.Ordinal)) continue;

@@ -53,7 +53,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-FORMAT_VERSION = 3          # 3 (kb/Work PB107): + the decimal-digit runs; 2 (2026-08-19): + reordering groups; element flags bit 1 = uppercase (case bit)
+FORMAT_VERSION = 3          # 3: + the decimal-digit runs; 2 (2026-08-19): + reordering groups; element flags bit 1 = uppercase (case bit)
 PRIMARY_SHIFT = 4          # stored primaries are the raw 16-bit CLDR values; the runtime shifts them left by this
 MAGIC = b"CNCT"            # "WiseOwl COBOL Collation Table"
 

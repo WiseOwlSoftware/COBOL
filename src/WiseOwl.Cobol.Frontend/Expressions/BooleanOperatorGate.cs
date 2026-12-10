@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// with 8.8.2") is evaluated by the conditional-compilation stage, before any compiler pass exists, from a directive
 /// FRAGMENT parse the compilation-unit walk never reaches. The gate used to be a private body of
 /// <c>VersionConformancePass</c>, so <c>&gt;&gt;DEFINE G AS B"1100" B-SHIFT-L 1</c> compiled clean at 2002 and 2014
-/// while the runtime twin <c>COMPUTE B1 = B1 B-SHIFT-L 1</c> was COBOL0900 (kb/Work PB1370). Both lanes now call
+/// while the runtime twin <c>COMPUTE B1 = B1 B-SHIFT-L 1</c> was COBOL0900. Both lanes now call
 /// THIS body: the pass per grammar site, the directive stage per evaluated fragment.
 /// <c>BooleanExpressionGateSiteDriftTests</c> enumerates the grammar sites and pins that each is gated and that the
 /// body is written once.</para>
@@ -24,19 +24,34 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// </summary>
 public static class BooleanOperatorGate
 {
+    /// <summary>The operator constructs, each with the tokens that write it and the words its report names: the ONE table
+    /// <see cref="Check"/> reports from and <see cref="Refuses"/> reads, so the two cannot disagree.</summary>
+    private static readonly (string Construct, Func<int, bool> Writes, string What)[] OperatorConstructs =
+    [
+        (Constructs.BooleanOperators2002, BooleanOperatorTokens.IsBinaryOrNot, "the boolean operators (B-AND/B-OR/B-XOR/B-NOT)"),
+        (Constructs.BooleanShiftOperators2023, BooleanOperatorTokens.IsShift, "the boolean shift operators (B-SHIFT-L/R/LC/RC)"),
+    ];
+
     /// <summary>Report each boolean-operator construct <paramref name="operands"/> use that
     /// <paramref name="edition"/> has not introduced. The token classification is
-    /// <see cref="BooleanOperatorTokens"/>, the ONE list (kb/Work PB1412).</summary>
+    /// <see cref="BooleanOperatorTokens"/>, the ONE list.</summary>
     /// <param name="edition">The targeted edition.</param>
     /// <param name="sink">The caller's positioned diagnostic sink.</param>
     /// <param name="operands">The site's operand subtree(s); a null entry (an absent optional operand) is skipped.</param>
     public static void Check(EditionInfo edition, IDiagnosticSink sink, params IParseTree?[] operands)
     {
-        if (operands.Any(t => t is not null && BooleanOperatorTokens.Contains(t, BooleanOperatorTokens.IsBinaryOrNot)))
-            ConstructRegistry.Check(edition, sink, Constructs.BooleanOperators2002,
-                "the boolean operators (B-AND/B-OR/B-XOR/B-NOT)");
-        if (operands.Any(t => t is not null && BooleanOperatorTokens.Contains(t, BooleanOperatorTokens.IsShift)))
-            ConstructRegistry.Check(edition, sink, Constructs.BooleanShiftOperators2023,
-                "the boolean shift operators (B-SHIFT-L/R/LC/RC)");
+        foreach (var (construct, writes, what) in OperatorConstructs)
+            if (Writes(operands, writes))
+                ConstructRegistry.Check(edition, sink, construct, what);
     }
+
+    /// <summary>The quiet twin of <see cref="Check"/> (<see cref="ConstructRegistry.GateErrorCodeAt"/>, kb/Work PB6231): whether
+    /// <see cref="Check"/> reports an ERROR for <paramref name="operands"/> at <paramref name="edition"/>. A binder that finds a
+    /// construct its edition lacks reads it, and where it is true that report is the whole answer (kb/Work PB6868: below
+    /// COBOL-2002 a boolean-operator COMPUTE is no Format 2 the binder may ask rules of).</summary>
+    public static bool Refuses(EditionInfo edition, params IParseTree?[] operands) =>
+        OperatorConstructs.Any(c => Writes(operands, c.Writes) && ConstructRegistry.GateErrorCodeAt(edition, c.Construct) is not null);
+
+    private static bool Writes(IParseTree?[] operands, Func<int, bool> isOperator) =>
+        operands.Any(t => t is not null && BooleanOperatorTokens.Contains(t, isOperator));
 }

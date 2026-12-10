@@ -2,53 +2,72 @@
  "rule-id": "1985-SR-IX.4.4.3-2",
  "rule-digest": "09e3ec603188",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-155",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-011",
   "sources": {
-   "reader": "0de8f709c2b4ee3ffec721fd32c4bd152a11c5331bcb981f9d433bcb8682d5a8",
-   "refuter": "61677f953081c0603a4306d57d35c598bc4ebcb6f35cb94ba979f66aba39782c"
+   "reader": "585cbae5149c42956f8dfa087c836763f31807d000e1ad0695aab5665851eed6",
+   "refuter": "3fffdd097778718d1985de2a6e3eda2e574028f55b5004f07e13ebfdbef9f4e4"
   },
   "imported": {
-   "reader": "9207c0aedaa4cc7900fbc10b7f9b7b91174fae345db3a960613d4bf5a7f87c8e",
-   "refuter": "4d24c11d7a4bc751209c409688336a3325abf92982c86b58379e72fece2e24eb"
+   "reader": "aa53eb3afded1c2eb03435417b0d2309e01b5113b02b9f3317af7e83d61143c8",
+   "refuter": "58786264474367f5700420829c8de8b9f2e4283cde9f2e40ceb43aa4bfbfe248"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IX.4.4.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 one OPEN statement may name files of any mix of organization and access mode, across its INPUT, OUTPUT, I-O and EXTEND groups, and must compile and open each as a separate OPEN in written order (EXTEND still only for sequential access, SR1).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpenScope",
-  "edition-consulted": [],
-  "edition-search": "Read BindOpen, CheckOpenModeForFile and EmitOpen; grepped them for Edition/Year/CobolVersion/DialectBehavior. VersionConformancePass#VisitOpenStatement visits every OPEN but consults the edition only when a SHARING phrase is written (FileSharingClause2002), which a 1985 mixed-organization OPEN does not carry; CheckOpenModeForFile reads DialectLevel only to word a FORMAT-clause message.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf23_04 covers sequential/relative dynamic/indexed sequential in one OPEN OUTPUT and one OPEN INPUT; it does not mix several open-mode groups (I-O, EXTEND) in one statement, a random-access file, or a failed open inside the list",
+  "requirement": "At 1985 one OPEN statement may name files of different organizations and access modes, across its INPUT, OUTPUT, I-O and EXTEND groups, and the compiler must accept and execute it (subject only to the other syntax rules, e.g. EXTEND only for sequential access).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpenScope",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenStatement",
+    "switches": "OPEN SHARING phrase refused (COBOL0900) before 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
+    "switches": "REVERSED admitted at 85, removed 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile",
+    "switches": "citation text of the EXTEND access-mode refusal (§1985:IX.4.4.3 SR1 vs §2023)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "1985 status projection",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep VisitOpen* in VersionConformancePass; CiteRule in StatementValidation",
+  "behaviour-differs-by-edition": "no: a mixed list is accepted at every edition; only phrases (SHARING, REVERSED) are edition-gated",
+  "witnesses-cover": "part: g85_bf23_04 uses one mode per statement; no witness mixes modes (INPUT/OUTPUT/I-O/EXTEND) and organizations in one OPEN",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-155/runs/g85_bf23_04-001",
-    "printed": "EXPECT: MATCH (g85_bf23_04.out)",
-    "expected": "the witness .out"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-011/p4open.cob",
+    "printed": "OPEN INPUT RL OUTPUT XR SQ I-O XD EXTEND XS: O1 00 00 00 00 00; XD 01DDDD; RL RRRR; C1 00 x5; XS1 01SSSS; XS2 02EEEE; XR 05XXXX",
+    "expected": "accepted, each file opened in its own mode with status 00, records written/read through each"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-155/src/p2open.cob",
-    "printed": "OPEN-1 00 00 00 00 / USE-MS 35 XD=00 RR=99 XS=00 / OPEN-2 00 00 00 00 35 / XS 00 K001XXXX / XD 00 K001AAAA / SQ1 SSSSSSSS / SQ2 TTTTTTTT",
-    "expected": "OPEN I-O XD INPUT XS MS OUTPUT RR EXTEND SQ: each file opened in written order; missing MS gets 35 and its USE runs before RR is opened; the others 00 and usable; EXTEND appends to SQ (§1985:IX.4.4.4 GR17)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-155/src/p3openext.cob",
-    "printed": "error COBOL2372: OPEN EXTEND 'MS' - the file's access mode is RANDOM; EXTEND requires sequential access",
-    "expected": "refused by §1985:IX.4.4.3 SR1 inside a mixed list (SR2 does not lift SR1)"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-011/p6openref.cob",
+    "printed": "OPEN INPUT SQ EXTEND XR(random indexed): COBOL2372 §1985:IX.4.4.3 SR1, only on XR; OPEN ... SHARING WITH ALL OTHER: COBOL0900 requires COBOL-2002 (plus COBOL5994 citing §2023:14.9.27.3 SR8)",
+    "expected": "the mixed list is not what is refused; SR1 refuses EXTEND on random access; SHARING is a 2002 phrase"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.4.4.3 SR2",
     "check": "OK  §1985:IX.4.4.3 SR2  (4.4.3 Syntax Rules)  the text is in SR2"
+   },
+   {
+    "cite": "§1985:IX.4.4.4 GR17",
+    "check": "OK  §1985:IX.4.4.4 GR17  (4.4.4 General Rules)  the text is in GR17"
    }
   ],
-  "notes": "Permissive rule; BindOpen binds each file-name to its own BoundOpen and the emitter opens each with its own status store and USE hook, so organization and access never interact across files. The refusal probe shows the per-file SR1 screen still fires inside a mixed list. The SR1 message cites the 2023 rule number rather than the 1985 one (cosmetic, not this rule).",
+  "notes": "BindOpen resolves and checks each file-name per group with no cross-file organization check. The SHARING probe also drew COBOL5994 citing a 2023 rule at --std 85 beside the correct COBOL0900; that is a diagnosis nit outside this rule, not a defect of SR2.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -62,9 +81,11 @@
   "rule-id": "1985-SR-IX.4.4.3-2",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Probe r2open-001 at --std 85: OPEN OUTPUT XS RS SQ WITH NO REWIND SQ2 XR then OPEN EXTEND XS RS I-O XR INPUT SQ WITH NO REWIND EXTEND SQ2 (indexed and relative sequential access opened EXTEND in one list with a sequential INPUT NO REWIND and an indexed random I-O): OPEN-2 00 00 07 00 00 (07 for NO REWIND, §1985:VII.1.3.5), the EXTEND writes appended (XS2 K002BBBB, RS2 R2R2R2R2, SQ22 UUUUUUUU), XR readable. Probe r2crev-002: OPEN I-O XD INPUT SQ REVERSED RR (REVERSED is a 1985-only phrase) compiled; SQ read BBBBBBBB then AAAAAAAA (§1985:VII.4.3.4 GR12). Probe r2dshr-001 (class c refusal): OPEN I-O SHARING WITH NO OTHER XD INPUT SQ RR refused COBOL0900 requires COBOL-2002. Standalone r2bnorew-001 confirmed 07 for OPEN OUTPUT/INPUT NO REWIND (an apparent 00 in r2open was my probe displaying after a WRITE). cite.py: OK §1985:IX.4.4.3 SR2 the text is in SR2; OK §1985:VII.4.3.4 GR12 the text is in GR12.",
+  "evidence": "r1mix.cob: OPEN OUTPUT SQ WITH NO REWIND XD RL (sequential, indexed dynamic, relative sequential) and OPEN INPUT SQ REVERSED XD XO (an optional absent indexed random file, 05) are accepted and executed. r2ref.cob: OPEN INPUT SQ XD REVERSED -> COBOL2210 on XD; OPEN OUTPUT SQ XD WITH NO REWIND -> COBOL1802 on XD; the same on RL; the sequential operand is never refused. r7same.cob: OPEN INPUT XA(random) XB(sequential) on one physical file -> XB 41 at 85 (00 at 2023). That is the 1985 'file = physical file' reading of status 41 / GR5 (cite.py OK §1985:II.2), not a refusal of the mixed access. cite.py OK §1985:IX.4.4.3 SR2.",
   "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec: OPEN REVERSED removed 2002 (Constructs.OpenReversedRemoved2002); 85 admits it, a different arm from 2023, right at 85"
+   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect: DialectBehavior.FileSharingFacility off at 85, so a second connector's OPEN of a held physical file answers 41 instead of Table 19 arbitration",
+   "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing: FileSharingFacility default sharing per edition",
+   "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock: 85 physical-file lock checked on every OPEN"
   ],
   "corrected": ""
  }

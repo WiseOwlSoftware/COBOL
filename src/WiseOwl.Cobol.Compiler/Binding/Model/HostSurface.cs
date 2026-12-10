@@ -74,13 +74,13 @@ public static class HostSurface
         return pic.Category switch
         {
             PicCategory.Numeric when pic.Usage is Usage.Index => new HostType(HostTypeKind.Index, "long"),
-            PicCategory.Numeric when pic.IsFloat => new HostType(HostTypeKind.Float, pic.ClrType),
+            PicCategory.Numeric when pic.IsFloat => new HostType(HostTypeKind.Float, pic.Carrier.KeyText),
             PicCategory.Numeric => FixedPoint(pic),
-            _ when pic.IsStringCarrier => new HostType(HostTypeKind.Text, "string"),   // the ONE carrier decision (kb/Work PB3255)
+            _ when pic.IsStringCarrier => new HostType(HostTypeKind.Text, "string"),   // the ONE carrier decision
             PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer
-                => new HostType(HostTypeKind.Pointer, pic.ClrType),
-            PicCategory.ObjectReference => new HostType(HostTypeKind.ObjectReference, pic.ClrType),
-            PicCategory.MessageTag => new HostType(HostTypeKind.MessageTag, pic.ClrType),
+                => new HostType(HostTypeKind.Pointer, pic.Carrier.KeyText),
+            PicCategory.ObjectReference => new HostType(HostTypeKind.ObjectReference, pic.Carrier.KeyText),
+            PicCategory.MessageTag => new HostType(HostTypeKind.MessageTag, pic.Carrier.KeyText),
             _ => throw new InvalidOperationException(
                 $"HostSurface.TypeOf: '{description.CobolName}' is of category {pic.Category}, which has no host type"),
         };

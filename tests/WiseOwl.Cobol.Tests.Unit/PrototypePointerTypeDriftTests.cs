@@ -17,7 +17,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO RELATION COMPARES A RESTRICTED PROGRAM- OR FUNCTION-POINTER'S PROTOTYPE NAME AS WRITTEN (kb/Work PB2464, PB4107):
+/// ⛔ NO RELATION COMPARES A RESTRICTED PROGRAM- OR FUNCTION-POINTER'S PROTOTYPE NAME AS WRITTEN:
 /// each asks one of the pointer's two resolved restrictions.
 /// <para>What such a pointer may CONTAIN is fixed by the SIGNATURE of the prototype it names (ISO §2023:13.18.60.4 GR25 / GR26:
 /// "shall contain only … the address of a program with the same signature as that identified by the specified
@@ -29,8 +29,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// pair-mode checks of §2023:9.3.8.2.3 and the signature graph itself (§2023:13.7.3 SR2, kb/Work PB4491) — compare the USAGE clause's
 /// TO phrase by the prototype it NAMES, which is
 /// <c>PrototypeSignatures.NamedRestriction</c>: the folded EXTERNALIZED name, so neither a spelling's case nor a
-/// prototype's local word decides (kb/Work PB4107). A comparison of <c>PicInfo.RestrictedPrototypeName</c> itself is
-/// neither relation: it once refused two prototypes of one signature in a SET-governed relation (kb/Work PB2464), and
+/// prototype's local word decides. A comparison of <c>PicInfo.RestrictedPrototypeName</c> itself is
+/// neither relation: it once refused two prototypes of one signature in a SET-governed relation, and
 /// this test keeps the NEXT relation from comparing it again. Behaviour is pinned by
 /// <c>conformance:cases/_unassigned/pb2464_prototype_pointer_signature_type</c>,
 /// <c>conformance:cases/_unassigned/pb2464_function_pointer_signature_type</c>,
@@ -56,7 +56,7 @@ public sealed class PrototypePointerTypeDriftTests
     {
         var offenders = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                                  && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)))
         {
@@ -66,7 +66,7 @@ public sealed class PrototypePointerTypeDriftTests
                 string code = lines[i].TrimStart();
                 if (code.StartsWith("//", StringComparison.Ordinal)) continue;
                 if (NameComparison.IsMatch(code))
-                    offenders.Add($"{Path.GetRelativePath(root, file)}:{i + 1}  {code}");
+                    offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)}:{i + 1}  {code}");
             }
         }
         Assert.True(offenders.Count == 0,
@@ -81,13 +81,13 @@ public sealed class PrototypePointerTypeDriftTests
     /// projection, the shape that elides the members a record compare cannot carry.</summary>
     private static readonly Regex ProfileProjection = new(@"with\s*\{\s*EditingRules\s*=\s*null[^}]*\}", RegexOptions.Compiled);
 
-    /// <summary>The restricted-pointer names a <c>PicInfo</c> record compare must not read (kb/Work PB3120, PB4107): the
+    /// <summary>The restricted-pointer names a <c>PicInfo</c> record compare must not read: the
     /// prototype name as WRITTEN (a program- or function-pointer's TO phrase names the prototype by its folded externalized
     /// name, <c>PrototypeSignatures.NamedRestriction</c>) and the type-name (a data-pointer is typed by the DECLARATION it
     /// names, which the record compare elides).</summary>
     private static readonly string[] RestrictionNames = ["RestrictedPrototypeName", "RestrictedTypeName"];
 
-    /// <summary>⛔ A <c>PicInfo</c> RECORD COMPARE DOES NOT DECIDE A RESTRICTED POINTER'S TYPE (kb/Work PB3120, PB4107).
+    /// <summary>⛔ A <c>PicInfo</c> RECORD COMPARE DOES NOT DECIDE A RESTRICTED POINTER'S TYPE.
     /// <c>StrongTypeModel.SameAnalyzedProfile</c> compares two elementary items' analyzed profiles with <c>PicInfo</c>'s own
     /// record equality, which compares <c>RestrictedPrototypeName</c> and <c>RestrictedTypeName</c> by value — the words as
     /// WRITTEN, which §2023:8.5.3.1 does not compare: a prototype is named by its externalized name whatever its local word or
@@ -100,11 +100,11 @@ public sealed class PrototypePointerTypeDriftTests
     {
         var offenders = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                                  && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)))
             foreach (string missing in ProjectionsMissingARestrictedName(File.ReadAllText(file)))
-                offenders.Add($"{Path.GetRelativePath(root, file)}  {missing}");
+                offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)}  {missing}");
         Assert.True(offenders.Count == 0,
             "A PicInfo profile projection leaves a restricted-pointer name in the record compare, so a restricted pointer is "
             + "decided by its NAME (kb/Work PB3120) - elide it and ask the pointer's TYPE:\n  " + string.Join("\n  ", offenders));
@@ -128,9 +128,9 @@ public sealed class PrototypePointerTypeDriftTests
             "x with { EditingRules = null, RestrictedTypeName = null, RestrictedTypeDecl = null, RestrictedPrototypeName = null }"));
     }
 
-    /// <summary>⛔ EVERY GROUP-LEVEL SIGNATURE CHECK RUNS AFTER THE POINTER RESTRICTIONS ARE RESOLVED (kb/Work PB2495). A
+    /// <summary>⛔ EVERY GROUP-LEVEL SIGNATURE CHECK RUNS AFTER THE POINTER RESTRICTIONS ARE RESOLVED. A
     /// restricted program- or function-pointer formal is described by the EXTERNALIZED name of the prototype its TO phrase
-    /// names (kb/Work PB4107, PB4491), which <c>BinderDriver.ResolvePointerRestrictions</c> attaches; a check that runs before
+    /// names, which <c>BinderDriver.ResolvePointerRestrictions</c> attaches; a check that runs before
     /// it reads the word as written, so it refuses an override, an implementation or a §2023:10.6.2 SR2 prototype / definition
     /// pair whose two units name ONE prototype by two words (a REPOSITORY specifier's AS phrase, §2023:12.3.8.2). Being after the
     /// program units' DATA phase is not enough: the four OO checks once ran ahead of that phase, but
@@ -144,6 +144,7 @@ public sealed class PrototypePointerTypeDriftTests
     /// <c>conformance:cases/10.6-COBOL-compilation-group/pb4491_prototype_pointer_formal_one_prototype</c>.</para></summary>
     [Theory]
     [InlineData("CheckPrototypeSignaturePairs")]
+    [InlineData("ResolveInheritedPrototypes")]   // the §2023:11.6.3 SR5 choice compares signatures too
     [InlineData("ValidateInterfaceInheritance")]
     [InlineData("ValidateOverrideSignatures")]
     [InlineData("ValidatePropertyAccessorPairs")]
@@ -210,13 +211,13 @@ public sealed class PrototypePointerTypeDriftTests
 
     private static readonly string[] PinnedMethods =
     [
-        Resolver, "CheckPrototypeSignaturePairs", "ValidateInterfaceInheritance", "ValidateOverrideSignatures",
+        Resolver, "CheckPrototypeSignaturePairs", "ResolveInheritedPrototypes", "ValidateInterfaceInheritance", "ValidateOverrideSignatures",
         "ValidatePropertyAccessorPairs", "ValidateImplements",
     ];
 
     /// <summary>The compiler's sources that name a pinned method, parsed once for every case.</summary>
     private static readonly Lazy<SyntaxTree[]> CompilerSources = new(() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                         && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .Select(f => (Path: f, Text: File.ReadAllText(f)))
@@ -244,6 +245,10 @@ public sealed class PrototypePointerTypeDriftTests
                 return $"'{method}' is invoked {calls.Count} times in the compiler; the pin needs it exactly once, in BinderDriver.Bind";
             var call = calls[0];
             var statement = call.Ancestors().OfType<StatementSyntax>().FirstOrDefault();
+            // A guard `if (facilityPresent) Check(...);` with no else runs the check at the statement's place or not at all, so
+            // the guard's place is the check's (kb/Work PB6817: a group without classes does not enter the class checks).
+            if (statement is { Parent: IfStatementSyntax { Else: null } guard } && guard.Statement == statement && guard.Parent == body)
+                statement = guard;
             if (statement?.Parent != body
                 || call.Ancestors().TakeWhile(a => a != statement).Any(a => a is AnonymousFunctionExpressionSyntax))
             {
@@ -357,7 +362,7 @@ public sealed class PrototypePointerTypeDriftTests
         Assert.Equal(groupContent, PrototypeSignatures.SignatureRestriction(held));   // decoding moved no group pointer
     }
 
-    /// <summary>⛔ NO DESCRIPTION OF A SIGNATURE READS WHAT A POINTER MAY CONTAIN (kb/Work PB4442, PB4491). The pair-mode
+    /// <summary>⛔ NO DESCRIPTION OF A SIGNATURE READS WHAT A POINTER MAY CONTAIN. The pair-mode
     /// relation (<c>ActivationSignature.SignatureDifference</c>: an override, IMPLEMENTS, an interface pair, a property
     /// accessor pair AND §2023:13.7.3 SR2's prototype / definition pair) compares a restricted pointer's USAGE clause, its TO
     /// phrase by the prototype it names, and the signature's key (<c>PrototypeSignatures.SignatureKey</c> /

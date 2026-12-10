@@ -73,7 +73,7 @@ import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 #: THE repo-root locator every test project shares. Its path helpers are READ FROM ITS SOURCE (`test_repo`), never
 #: copied here: the hand copy this replaced lacked a helper (`Kb`, then), so no drift test reading kb/Work through it
-#: governed a note (kb/Work PB3247).
+#: governed a note.
 TEST_REPO = "tests/_shared/TestRepo.cs"
 #: `X(params string[] segments) => Path.Combine([Root, .. segments])`: the helper rooted at the repository itself.
 ROOT_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*params\s+string\[\]\s+segments\s*\)\s*=>\s*"
@@ -90,6 +90,10 @@ BESIDE_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+id\s*,\s*str
 WITHIN_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+directory\s*,\s*string\s+repoRelative\s*\)\s*=>")
 #: The trees `s_suiteCases` files a test id under: `s_suiteCases = new(() => new[] { Suite("cases"), ... }`.
 CASE_TREES = re.compile(r"\bs_suiteCases\s*=\s*new\([^{]*\{([^}]*)\}")
+#: `X() => [Src("a", "b.cs"), .. Directory.GetFiles(Src("a", "c"), ..)]`, or `Y() => .. X() ..`: a helper with no argument
+#: that names a FIXED SET of sources (kb/Work PB6669: `ReportSectionSources`, the report section's driver and its parts'
+#: folder): a call reads every path the prefix-helper calls of its body spell, and those of any set helper it calls.
+SET_HELPER = re.compile(r"\bpublic\s+static\s+(?:string|IReadOnlyList<string>)\s+(\w+)\(\s*\)\s*=>")
 PUBLIC_STRING = re.compile(r"\bpublic\s+static\s+string\s+(\w+)\s*\(")
 #: Where a test writes a repo path: a helper call `TestRepo.X(` (`X(` inside TestRepo itself: `BARE_CALL`) or a
 #: `Path.Combine(`. The arguments are read with balanced parentheses (`path_args`), never by a regex over them: an
@@ -113,7 +117,7 @@ STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 #: prose declares no type. Every test source uses a file-scoped namespace, so a TOP-LEVEL type (the helper classes a
 #: drift test may read the tree through, `Sources`, kb/Work PB3247) has no indent; a removed one, nested or not, is what
 #: a register's dotted citation can name (`declared_types`, kb/Work PB3131 review R1-1).
-#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from (kb/Work PB6170).
+#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from.
 _TYPE_MODIFIERS = csharp_modifiers.alternation(csharp_modifiers.TYPE)
 TYPE_DECL = re.compile(r"^([ \t]*)((?:" + _TYPE_MODIFIERS + r"[ \t]+)*)(?:class|struct|interface|enum|record(?:[ \t]+(?:struct|class))?)"
                        r"[ \t]+([A-Za-z_]\w*)", re.M)
@@ -181,12 +185,20 @@ def test_repo(root=ROOT):
         return '"bin"' in text[m.end():text.find(";", m.end())]
 
     within = [m.group(1) for m in WITHIN_HELPER.finditer(text)]
+    bodies = {m.group(1): BARE_CALL.findall(text[m.end():_statement_end(text, m.end())]) for m in SET_HELPER.finditer(text)}
+    sets: dict[str, list[str]] = {}
+    while ready := {n: [p for name, args in calls for p in ([prefixed(helpers, name, args)] if name in helpers else sets.get(name, []))
+                        if p is not None]
+                    for n, calls in bodies.items()
+                    if n not in sets and all(name in helpers or name in sets or name not in bodies for name, _ in calls)}:
+        sets.update(ready)
+    sets = {n: ps for n, ps in sets.items() if ps}
     unread = [m.group(1) for m in PUBLIC_STRING.finditer(text)
               if m.group(1) not in helpers and m.group(1) not in case and m.group(1) not in beside
-              and m.group(1) not in within and not builds(m)]
+              and m.group(1) not in within and m.group(1) not in sets and not builds(m)]
     if case and not trees:
         unread += [f"{c} (the trees s_suiteCases files an id under)" for c in case]
-    return {"helpers": helpers, "case": case, "beside": beside, "within": within, "trees": trees, "unread": unread}
+    return {"helpers": helpers, "case": case, "beside": beside, "within": within, "sets": sets, "trees": trees, "unread": unread}
 
 
 def prefixed(helpers, name, args):
@@ -319,12 +331,12 @@ class Sources:
 
     def constants(self, text):
         """{name: (segments, complete)} of the strings a source spells as a repo path: `static readonly string
-        GrammarDir = Path.Combine("src", ..)` read by `Path.Combine(TestRepo.Root, GrammarDir)` (kb/Work PB3112). Passes
+        GrammarDir = Path.Combine("src", ..)` read by `Path.Combine(TestRepo.Root, GrammarDir)`. Passes
         repeat until nothing changes, so a constant may name a later one however long the chain (a chain of n constants
         settles within n + 1 passes, which bounds the loop, and so a cycle of constants, which never settles). Each pass
         reads every declaration against the previous pass's resolved names. A name declared twice to different values
         IN THE SAME PASS is ambiguous in that pass and names nothing; the set is rebuilt every pass, so two declarations
-        whose partial values differ early and converge once a later constant resolves are no clash (kb/Work PB3645)."""
+        whose partial values differ early and converge once a later constant resolves are no clash."""
         helpers, resolved = self.repo["helpers"], {}
         decls = [(m.group(1), text[m.end():_statement_end(text, m.end())]) for m in STRING_DECL.finditer(text)]
         for _ in range(len(decls) + 1):
@@ -363,6 +375,8 @@ class Sources:
                 p = "/".join(([helpers[m.group(1)]] if helpers[m.group(1)] else []) + segs)
             elif m.group(1) in self.repo["within"]:   # the directory the call declares (its first argument)
                 p = "/".join(path_join(args[:1], consts, helpers)[0])
+            elif m.group(1) in self.repo["sets"]:   # a fixed set of sources: every path of it
+                calls += [(m.start(), after, q.strip("/")) for q in self.repo["sets"][m.group(1)]]
             elif m.group(1) in self.repo["case"] or m.group(1) in self.repo["beside"]:
                 program = self.case(segs[0]) if segs else None
                 p = program if program and m.group(1) in self.repo["case"] else (
@@ -566,7 +580,7 @@ def index(root=ROOT, sources=None):
 def blind(rows):
     """The drift tests that read the repository and name nothing the index can place: every call they read with spells
     no path segment (`TestRepo.At(tree)`), they read no helper class's paths and they declare no scope. Such a test
-    governs no file, so the gate leaves it to the cost cap and its red reaches the Linux gate (kb/Work PB3112)."""
+    governs no file, so the gate leaves it to the cost cap and its red reaches the Linux gate."""
     return [r for r in rows if r["unresolved"] and not reads(r) and not readable(r)]
 
 
@@ -615,7 +629,7 @@ def is_sweep(row):
     above SPECIFIC_DEPTH when one of its prefixes does. Only the class's OWN scan decides (the paths it names, its
     scopes), never a path it reads through a helper class (`Sources.inherited`): that closure is file-grained, so it
     governs a changed file (`governed`) but must not make a class a sweep, or a path literal added to one
-    helper would move the `Sweep` trait of every class that uses it (kb/Work PB3247)."""
+    helper would move the `Sweep` trait of every class that uses it."""
     return (any(len(p.split("/")) < SPECIFIC_DEPTH for p in row["paths"])
             or any(segments(u) < SPECIFIC_DEPTH for sc in readable(row) for u in sc["under"]))
 
@@ -1004,7 +1018,7 @@ def citing(rows, removals, read=None, tree=None):
 
 
 def self_test():
-    """Fire each arm of the index's reading of the test sources on a planted tree (kb/Work PB3247): TestRepo's helpers
+    """Fire each arm of the index's reading of the test sources on a planted tree: TestRepo's helpers
     read from its source (the real one, copied), a helper class's paths inherited transitively and only within the
     using test's project, a comment naming a helper is no use of it, a suite test resolved by its literal id, an
     inherited path never making a class a sweep, and an unreadable TestRepo helper reported."""
@@ -1081,6 +1095,9 @@ def self_test():
         check("TestRepo's helpers are read from its source, `Nist` among them, and every one is readable",
               repo["helpers"].get("Nist") == "tests/nist" and repo["helpers"].get("VersionMatrix") == "tests/version-matrix"
               and repo["case"] and repo["beside"] and not repo["unread"], repo)
+        section = ["src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs", "src/WiseOwl.Cobol.Compiler/Binding/ReportSection"]
+        check("a fixed-set helper reads every path its body spells, and a helper that calls it reads the same (kb/Work PB6669)",
+              repo["sets"].get("ReportSectionSources") == section and repo["sets"].get("ReportSectionText") == section, repo["sets"])
         rows = index(root)
         by = {r["test"]: r for r in rows}
 
@@ -1172,7 +1189,7 @@ def self_test():
         check("a TestRepo helper in a shape the index cannot read is reported (`--check` fails on it)",
               test_repo(root)["unread"] == ["Odd"], test_repo(root)["unread"])
 
-    # THE TRAIT RULES (kb/Work PB3022, PB4395), each on a planted tree: the shapes they refuse, and the shapes they must not.
+    # THE TRAIT RULES (kb/Work PB3022), each on a planted tree: the shapes they refuse, and the shapes they must not.
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         unit = f"tests/{WITNESS_PROJECT}"
@@ -1276,19 +1293,19 @@ def main(argv):
         if undocumented:   # a drift test's rule has ONE home, its <summary>; a test without one enforces an unwritten rule
             print(f"{len(undocumented)} drift test(s) state no rule — add a class <summary>: {', '.join(undocumented)}")
             return 1
-        # A scope the index cannot read leaves its sweep governing nothing here (kb/Work PB3531).
+        # A scope the index cannot read leaves its sweep governing nothing here.
         unreadable = [f"{r['test']}.{sc['name']}: {sc['error']}" for r in rows for sc in r["scopes"] if "error" in sc]
         if unreadable:
             print(f"{len(unreadable)} TreeScope declaration(s) the index cannot read:\n  " + "\n  ".join(unreadable))
             return 1
-        # A test that reads the repo and names nothing the index can place governs no file (kb/Work PB3112).
+        # A test that reads the repo and names nothing the index can place governs no file.
         unplaced = [f"{r['test']}: {'; '.join(r['unresolved'][:2])}" for r in blind(rows)]
         if unplaced:
             print(f"{len(unplaced)} drift test(s) read a repo path the index cannot place and name no other - spell the "
                   "path with literals (TestRepo.Src(\"a\", \"b\"), a constant, a wrapper's callers), so the gate can plan "
                   "the test for a change to it:\n  " + "\n  ".join(unplaced))
             return 1
-        # A TestRepo helper the index cannot read leaves every test calling it governing nothing (kb/Work PB3247).
+        # A TestRepo helper the index cannot read leaves every test calling it governing nothing.
         unread = test_repo()["unread"]
         if unread:
             print(f"{len(unread)} {TEST_REPO} path helper(s) the index cannot read (test_repo): {', '.join(unread)}")

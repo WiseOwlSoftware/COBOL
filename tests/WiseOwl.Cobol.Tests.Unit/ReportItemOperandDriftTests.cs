@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A CLAUSE ARM THAT NAMES A REPORT ENTRY TAKES THE EDITION'S OWN VERDICT (kb/Work PB5361). The refusal
+/// ⛔ A CLAUSE ARM THAT NAMES A REPORT ENTRY TAKES THE EDITION'S OWN VERDICT. The refusal
 /// <c>ReportSectionBinder.ReportEntryReferenceRefused</c> is §2023:13.8.6.2.3's section rule, which COBOL-85 does not have
 /// (§1985:XIII.3.9.3 SR10d lets a sum counter be referenced wherever it is written), so an arm that asked it directly refused a
 /// COBOL-85 program under a rule of another edition (LINAGE, RECORD DEPENDING ON, RECORD KEY and ALTERNATE RECORD KEY did, until
@@ -18,10 +18,16 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class ReportItemOperandDriftTests
 {
+    /// <summary>The key every file of the report section's binder is listed under: any of them may call the raw
+    /// refusal, its home and its one wrapper's.</summary>
+    private const string ReportSection = "the report section's binder (TestRepo.ReportSectionSources)";
+
+    private static readonly HashSet<string> ReportSectionFiles = TestRepo.ReportSectionSources().ToHashSet(StringComparer.Ordinal);
+
     /// <summary>File → why a direct call of the raw refusal is right there. A file is listed only with its reason.</summary>
     private static readonly Dictionary<string, string> RawCallers = new(StringComparer.Ordinal)
     {
-        ["Binding/ReportSectionBinder.cs"] = "the refusal's own home and its one wrapper, ReportItemOperandRefused",
+        [ReportSection] = "the refusal's own home and its one wrapper, ReportItemOperandRefused",
         ["Binding/NameResolution.cs"] = "a procedure division reference: a sum counter resolves there before name lookup fails (§2023:13.8.6.2.3 1)",
         ["Binding/Procedure/Verbs/ConditionBinder.cs"] = "a procedure division condition operand, the same reading",
         ["Binding/Passes/OdoResolvePass.cs"] = "OCCURS DEPENDING ON asks SumCounterOperand85 itself, on the line before, for its clone-by-clone tiers",
@@ -29,13 +35,15 @@ public sealed class ReportItemOperandDriftTests
 
     private static readonly Regex Call = new(@"\bReportEntryReferenceRefused\(", RegexOptions.Compiled);
 
+    private static readonly string[] Roots = [TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp")];
+
     private static IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        Roots.SelectMany(root => Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 
-    private static string Relative(string path) =>
-        Path.GetRelativePath(TestRepo.Src("WiseOwl.Cobol.Compiler"), path).Replace('\\', '/');
+    private static string Relative(string path) => ReportSectionFiles.Contains(path) ? ReportSection :
+        Path.GetRelativePath(Roots.First(root => path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal)), path).Replace('\\', '/');
 
     private static IEnumerable<string> CodeLinesWithCall(string path) =>
         File.ReadLines(path).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && Call.IsMatch(l));

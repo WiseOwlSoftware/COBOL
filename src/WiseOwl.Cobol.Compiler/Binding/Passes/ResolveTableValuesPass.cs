@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 ///
 /// <para><b>What stays at entry bind.</b> The ALL-FORMATS LITERAL SCREEN (SR2/SR3 and, through SR16, SR10–SR15)
 /// — <c>ValueLiteralScreen.ScreenTableValueLiterals</c>, which routes each occurrence-literal through the SAME
-/// <c>ScreenValueLiteral</c> funnel the Format-1 <see cref="DataItem.RawValue"/> takes (kb/Work PB208). It is a
+/// <c>ScreenValueLiteral</c> funnel the Format-1 <see cref="DataItem.RawValue"/> takes. It is a
 /// property of the literal and the subject's own PICTURE, so it belongs exactly where the Format-1 screen is, and
 /// keeping the two on one timeline is what
 /// <c>ValueFormat2Tests.Format1AndFormat2_ScreenTheSameLiteralAlike</c> pins.</para>
@@ -49,6 +49,9 @@ internal sealed class ResolveTableValuesPass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.TableValues;
 
     /// <summary>The §2023:13.18.63.3 SR18–SR23 screen plus the §2023:13.18.63.4 GR12–GR16 resolution, once per COMPOSED
     /// entry carrying a Format-2 (table) VALUE.

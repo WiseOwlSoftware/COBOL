@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
@@ -29,7 +30,7 @@ public sealed record Diagnostic(
     /// is part of the record, never of its line: <see cref="Render"/> prints the code and the message alone.</summary>
     public EditionFlag? Flag { get; init; }
 
-    /// <summary>The catalog descriptor this diagnostic was reported by, when its site reported it by one (kb/Work PB2652): the stable
+    /// <summary>The catalog descriptor this diagnostic was reported by, when its site reported it by one: the stable
     /// identity (<see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>) and family key that <see cref="WarningSuppression"/> names
     /// beside the code, which several descriptors share. Null for a diagnostic reported by its code alone. Like <see cref="Flag"/>, part
     /// of the record and never of its line.</summary>

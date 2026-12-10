@@ -1,9 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Runtime.Mcs;
 
 namespace WiseOwl.Cobol.Runtime.Communication;
@@ -11,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 /// <summary>
 /// ⛔ THE MESSAGE CONTROL SYSTEM (ISO/IEC 1989:2002 E.5.1), WiseOwl COBOL's own: "The structures, formats, and symbolic names of the
 /// queues are defined by the user to the message control system at some time prior to the execution of the run unit." The user defines
-/// them in the file <c>mcs.json</c> of the MCS directory (the environment variable <c>WISEOWL_COBOL_MCS</c>, else the current directory);
+/// them in the file <c>mcs.json</c> of the MCS directory, read by <see cref="McsDefinitionsFile"/> (the environment variable <c>WISEOWL_COBOL_MCS</c>, else the current directory);
 /// what the MCS holds lives beside it in the paged store <c>mcs.store</c> (<see cref="McsStore"/>), so run units on one machine communicate through it and a message
 /// outlives the run unit that sent it (E.5.5.1). docs/rearchitecture/DESIGN-communication-facility.md gives the file's format, and
 /// docs/CONFORMANCE.md the determinations: with no definition file every symbolic name is unknown (status 20 or 21); an unreadable
@@ -24,8 +22,6 @@ internal sealed class MessageStore : IDisposable
 {
     /// <summary>The environment variable that says what the MCS scheduled the run unit for (§2002:A.1.2.3 GR6, GR28).</summary>
     internal const string ScheduledVariable = "WISEOWL_COBOL_MCS_SCHEDULED";
-
-    private const string DefinitionFile = "mcs.json";
 
     /// <summary>The paged store of the MCS directory.</summary>
     internal const string StoreFile = "mcs.store";
@@ -60,15 +56,11 @@ internal sealed class MessageStore : IDisposable
     /// <summary>The store of one MCS directory. The definition file is read once: it is defined "prior to the execution".</summary>
     internal static MessageStore OpenAt(string root, string[] scheduled)
     {
-        string path = Path.Combine(root, DefinitionFile);
-        if (!File.Exists(path)) return new MessageStore(null, null, broken: false, scheduled);
         try
         {
-            byte[] bytes = File.ReadAllBytes(path);
-            using var reader = new StreamReader(new MemoryStream(bytes), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-            var json = MessageJson.Object(JsonNode.Parse(reader.ReadToEnd()));
-            var parsed = MessageDefinitions.Parse(json, DateTimeOffset.UnixEpoch);   // a definition that cannot be used is refused here, once
-            return new MessageStore(root, new DefinitionFile(json, SHA256.HashData(bytes), parsed), broken: false, scheduled);
+            if (McsDefinitionsFile.Read(root) is not { } file) return new MessageStore(null, null, broken: false, scheduled);
+            var parsed = MessageDefinitions.Parse(file.Root, DateTimeOffset.UnixEpoch);   // a definition that cannot be used is refused here, once
+            return new MessageStore(root, new DefinitionFile(file.Root, SHA256.HashData(file.Bytes), parsed), broken: false, scheduled);
         }
         catch (Exception e) when (IsUnusable(e))
         {

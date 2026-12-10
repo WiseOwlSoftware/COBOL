@@ -59,17 +59,28 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private const string ModelAttrNamespace = "WiseOwl.Cobol.Compiler.Binding.Model";
     private const string ModelAttrFullName = ModelAttrNamespace + "." + ModelAttrSimpleName;
 
+    /// <summary>The one assembly this generator serves. The analyzer assembly is also loaded by <c>WiseOwl.Cobol.Lowering</c> (for
+    /// <see cref="EmitNodeGenerator"/>, kb/Work PB6848), and a compilation that is not the compiler's gets nothing from this generator: its
+    /// marker attributes would otherwise be declared a second time, in an assembly that sees the compiler's internals.</summary>
+    private const string CompilerAssemblyName = "WiseOwl.Cobol.Compiler";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // The marker attribute lives in the compilation via post-init so the compiler can annotate its roots.
-        context.RegisterPostInitializationOutput(static ctx =>
-            ctx.AddSource("BoundNodeAttribute.g.cs", SourceText.From(AttributeSource, Encoding.UTF8)));
+        // The marker attributes are source of the compilation, like the visitors: an attribute the compiler's own types carry is bound against the generated
+        // declaration in the final compilation, and the roots are found below by the attribute's NAME, since the generator's own input compilation does not yet hold it.
+        var attributes = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == CompilerAssemblyName);
+        context.RegisterSourceOutput(attributes, static (spc, serves) =>
+        {
+            if (serves) spc.AddSource("BoundNodeAttribute.g.cs", SourceText.From(AttributeSource, Encoding.UTF8));
+        });
 
         // Regenerate from the whole compilation: the bound hierarchy is ~120 types, so a full-model pass every build
         // is negligible and keeps the discovery semantic (correctness over micro-incrementality).
-        var source = context.CompilationProvider.Select(static (compilation, _) => BuildSource(compilation));
+        var source = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == CompilerAssemblyName ? BuildSource(compilation) : "");
         context.RegisterSourceOutput(source, static (spc, text) =>
-            spc.AddSource("BoundVisitors.g.cs", SourceText.From(text, Encoding.UTF8)));
+        {
+            if (text.Length > 0) spc.AddSource("BoundVisitors.g.cs", SourceText.From(text, Encoding.UTF8));
+        });
     }
 
     /// <summary>Walk the compiler assembly's own types, group the non-abstract leaves under each [BoundNode] root
@@ -145,7 +156,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         // The statement's OWN value parts (fix-queue PB26) — the same completeness-by-construction technique
         // applied to the expression/operand/condition side of a statement instead of its nested statements.
         EmitOwnValueParts(sb, roots, allTypes);
-        // The state every node of the operand model holds (kb/Work PB6224): the walk a reference policy reads
+        // The state every node of the operand model holds: the walk a reference policy reads
         // (BoundReferences), so no consumer reads the tree's fields by reflection.
         EmitOperandWalk(sb, compilation, roots, allTypes);
         return sb.ToString();
@@ -227,7 +238,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         }
         sb.Append("        _ => Array.Empty<object>(),\n    };\n");
 
-        // ⛔ THE VALUE TREE'S OWN CHILD ENUMERATION (kb/Work PB6328): the value nodes each value node holds DIRECTLY, read
+        // ⛔ THE VALUE TREE'S OWN CHILD ENUMERATION: the value nodes each value node holds DIRECTLY, read
         // from every property by the very walk that reads a statement's, so the consumer that asks "does an operand
         // anywhere under this part carry X" recurses over THIS and keeps no hand-written switch with a `_ => false`
         // default. A leaf added tomorrow, or a new operand slot on an existing one, joins by existing.
@@ -288,7 +299,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
                 return;
             }
             // A list of a CONTAINER root's nodes (an INITIALIZE loop's body, a VALIDATE loop's steps): each element is walked
-            // THROUGH, as a single one is above (kb/Work PB6233).
+            // THROUGH, as a single one is above.
             if (containerRoots.FirstOrDefault(r => IsDerivedFrom(elem, r) || SymbolEqualityComparer.Default.Equals(elem, r))
                 is { } listRoot)
             {
@@ -541,10 +552,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private static bool CarriesModelAttribute(INamedTypeSymbol t, INamedTypeSymbol? modelAttr)
     {
         for (var c = t; c is not null; c = c.BaseType)
-            foreach (var a in c.GetAttributes())
-                if (modelAttr is not null ? SymbolEqualityComparer.Default.Equals(a.AttributeClass, modelAttr)
-                    : a.AttributeClass?.ToDisplayString() == ModelAttrFullName)
-                    return true;
+            if (WrittenWith(c, ModelAttrSimpleName)) return true;
         return false;
     }
 
@@ -560,7 +568,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// <summary>A non-Bound helper record in our assembly that transitively holds a value node — the value-side twin
     /// of <see cref="IsStatementBearing"/> (e.g. a Receiver holding a Place, a phrase record holding a condition). A member
     /// that holds a CONTAINER root's node (an <c>InitializeOccurrenceArm</c>'s action) bears what that container's walk
-    /// yields, so the record is walked too (kb/Work PB6233).</summary>
+    /// yields, so the record is walked too.</summary>
     private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots, List<INamedTypeSymbol> containerRoots,
         List<INamedTypeSymbol> roots) =>
         IsValueBearing(type, valueRoots, containerRoots, roots, new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default));
@@ -651,7 +659,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// <summary>A non-Bound helper record (in our assembly) that transitively holds statements — e.g. SizeErrorPhrase.
     /// Bound roots (Expr/Condition/Operand/…) are pruned (those hierarchies never contain statements); a visited set
     /// bounds the walk through cyclic data-model types (DataItem.Children → DataItem).
-    /// <para>⛔ A CONTAINER ROOT HOLDS NO NESTED STATEMENT, BY DECISION (kb/Work PB6233). The one container that holds a bound
+    /// <para>⛔ A CONTAINER ROOT HOLDS NO NESTED STATEMENT, BY DECISION. The one container that holds a bound
     /// statement is <c>InitializeAction</c>: an <c>InitializeStore</c>'s <c>BoundMove</c> is the implicit MOVE that IS the
     /// meaning of the one INITIALIZE statement (§2023:14.9.20.4 GR4), not a statement written inside it. Its validity is asked
     /// of the statement (§2023:14.9.20.3 SR4; <c>ImplicitMovePhrase.ValidityAskedByStatement</c>), and a walker recursing into
@@ -683,7 +691,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private static bool IsStatementLike(ITypeSymbol t, INamedTypeSymbol boundStatement) =>
         SymbolEqualityComparer.Default.Equals(t, boundStatement) || IsDerivedFrom(t, boundStatement);
 
-    /// <summary>⛔ THE MEMBERS A WALK READS (kb/Work PB6223): a tuple's ELEMENTS (a <c>ValueTuple</c> declares fields, no
+    /// <summary>⛔ THE MEMBERS A WALK READS: a tuple's ELEMENTS (a <c>ValueTuple</c> declares fields, no
     /// properties, so <see cref="InstanceProps"/> saw none and a value node held in a tuple, as
     /// <c>BoundCancel.Targets</c> holds its dynamic name, was invisible to every walk), otherwise the public instance
     /// properties. One enumeration for the statement walk and the value walk, so neither can skip a shape the other reads.</summary>
@@ -702,7 +710,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         t.GetMembers().OfType<IPropertySymbol>()
          .Where(p => !p.IsStatic && p.DeclaredAccessibility == Accessibility.Public && p.Parameters.Length == 0);
 
-    /// <summary>⛔ THE ONE COLLECTION RULE every walk this generator emits reads (kb/Work PB6224): a property or field declared
+    /// <summary>⛔ THE ONE COLLECTION RULE every walk this generator emits reads: a property or field declared
     /// <c>IReadOnlyList&lt;T&gt;</c>, <c>IEnumerable&lt;T&gt;</c> or <c>IReadOnlyCollection&lt;T&gt;</c> is a collection of
     /// <paramref name="element"/>, the shapes the bound tree declares its lists in. A concrete collection type (a <c>List&lt;T&gt;</c>, a
     /// set) is no collection here: the report description's mutable model declares those, and the walks do not enter it (kb/Work
@@ -743,16 +751,22 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             CollectNested(nested, into);
     }
 
-    private static bool HasBoundNodeAttribute(INamedTypeSymbol type, INamedTypeSymbol? attr)
+    private static bool HasBoundNodeAttribute(INamedTypeSymbol type, INamedTypeSymbol? attr) => WrittenWith(type, AttrSimpleName);
+
+    /// <summary>Whether <paramref name="type"/> is written with the attribute named <paramref name="attributeName"/> (with or without the <c>Attribute</c> suffix, any
+    /// qualification): read from the declaration's syntax, because the attribute's own declaration is generated into the final compilation only and is an unbound name here.</summary>
+    private static bool WrittenWith(INamedTypeSymbol type, string attributeName)
     {
-        foreach (var a in type.GetAttributes())
-        {
-            if (attr is not null && SymbolEqualityComparer.Default.Equals(a.AttributeClass, attr))
-                return true;
-            // Fallback (attr symbol not yet resolvable): match by full name.
-            if (attr is null && a.AttributeClass?.ToDisplayString() == AttrFullName)
-                return true;
-        }
+        string bare = attributeName.EndsWith("Attribute", System.StringComparison.Ordinal) ? attributeName.Substring(0, attributeName.Length - "Attribute".Length) : attributeName;
+        foreach (var reference in type.DeclaringSyntaxReferences)
+            if (reference.GetSyntax() is Microsoft.CodeAnalysis.CSharp.Syntax.BaseTypeDeclarationSyntax declaration)
+                foreach (var list in declaration.AttributeLists)
+                    foreach (var written in list.Attributes)
+                    {
+                        string name = written.Name.ToString();
+                        name = name.Substring(name.LastIndexOf('.') + 1);
+                        if (name == bare || name == attributeName) return true;
+                    }
         return false;
     }
 

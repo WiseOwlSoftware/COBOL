@@ -3,7 +3,6 @@
       *> rules: [SR-7.2.3.3-7, SR-7.2.4.3-4, 1985-SR-XII.2.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1353 - the operand rules REJECT only what they name;
       *> the legal operand forms stay legal. RULES (cite.py --check):

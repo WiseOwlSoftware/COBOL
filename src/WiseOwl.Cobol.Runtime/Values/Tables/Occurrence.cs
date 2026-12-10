@@ -5,8 +5,8 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ AN ORDINAL POSITION THAT MAY LEAVE <c>long</c> READS AS THIS — AN OCCURRENCE NUMBER (kb/Work PB2695) OR A
-/// REFERENCE-MODIFIER LEFTMOST POSITION OR LENGTH (kb/Work PB2938): the <c>long</c> every accessor positions by, plus —
+/// ⛔ AN ORDINAL POSITION THAT MAY LEAVE <c>long</c> READS AS THIS — AN OCCURRENCE NUMBER OR A
+/// REFERENCE-MODIFIER LEFTMOST POSITION OR LENGTH: the <c>long</c> every accessor positions by, plus —
 /// only when the item's value left <c>long</c>'s range — the value itself, for the diagnostic.
 /// <para>The narrowing to <c>long</c> SATURATES (<see cref="CobolNum.Position(Int128)"/>): ISO §2023:8.4.2.3.4 GR2 — "If the
 /// value of the subscript is not a positive integer or is less than one or is greater than the highest permissible
@@ -27,6 +27,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// allocation. The name is the subscript's, the first consumer: a reference modifier's position is an ordinal position
 /// of the same kind, and a second carrier type would be a second copy of this rule.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly struct Occurrence
 {
     private readonly string? _exact;
@@ -58,9 +59,11 @@ public readonly struct Occurrence
     internal Occurrence AtLeast(long floor) => Value >= floor ? this : new Occurrence(floor, ToString());
 
     /// <summary>A native <c>long</c> subscript, as the occurrence it is.</summary>
+    [GeneratedCodeCallable]
     public static implicit operator Occurrence(long value) => new(value);
 
     /// <summary>The position every non-raising consumer takes (saturated if the value left <c>long</c>).</summary>
+    [GeneratedCodeCallable]
     public static implicit operator long(Occurrence occurrence) => occurrence.Value;
 
     /// <summary>The occurrence number the program holds — the exact value even past <c>long</c> — for a diagnostic.</summary>
@@ -69,6 +72,7 @@ public readonly struct Occurrence
     /// <summary>The same position as an <see cref="Int128"/> — the host narrowings (<c>CobolNum.Position32</c>) take one,
     /// and <c>long</c> → <see cref="Int128"/> is itself a user-defined conversion, which C# does not chain after the
     /// conversion to <c>long</c> above.</summary>
+    [GeneratedCodeCallable]
     public static implicit operator Int128(Occurrence occurrence) => occurrence.Value;
 
     /// <summary>The occurrence <paramref name="unscaled"/> at <paramref name="scale"/> denotes
@@ -83,11 +87,12 @@ public readonly struct Occurrence
             : new Occurrence(position);
     }
 
-    /// <summary>The position an integer LITERAL of the program denotes when it left <c>long</c>'s range (kb/Work PB2938):
+    /// <summary>The position an integer LITERAL of the program denotes when it left <c>long</c>'s range:
     /// the compiler emits it for a literal subscript or reference-modifier position past <c>long</c>, as
     /// <paramref name="integer"/> — optional sign and decimal digits (at most 38: the compiler saturates a longer literal at
     /// <see cref="Int128.MaxValue"/>), which is what the program wrote. Saturated like every other carrier, and carrying
     /// the literal's value for the diagnostic.</summary>
+    [GeneratedCodeCallable]
     public static Occurrence OfLiteral(string integer)
     {
         Int128 value = Int128.Parse(integer, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);

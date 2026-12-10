@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// string literals (the C# hosts a test compiles) are. The documents a user reads — <c>README.md</c>,
 /// <c>docs/CONFORMANCE.md</c>, <c>docs/manual/</c> and <c>samples/</c> — are held to the same pattern (the one rule,
 /// <c>tests/doc-facts/untyped-host-routes.json</c>) by <c>scripts/docchecks/design.py</c>, because no compiler test opens a
-/// Markdown file (kb/Work PB4453). The generated code and the runtime are the
+/// Markdown file. The generated code and the runtime are the
 /// ABI's own home and are not scanned, and neither are the maintainer design documents, which describe that ABI, nor
 /// the history (<c>DEVLOG/</c>, <c>kb/</c>, <c>adjudication/</c>). The ABI's own tests — the classes that assert what
 /// generated code emits or that pin the boundary — are listed in <see cref="AbiTests"/>, each with its reason.</para>
@@ -39,10 +39,12 @@ public sealed class OneHostSurfaceDriftTests
     {
         ["HostEntryShapeDriftTests.cs"] = "asserts that a generated host entry's body makes exactly one boundary call and that its Cancel is one boundary cancel",
         ["RuntimeAbiPinDriftTests.cs"] = "pins the generated boundary's CallProgram and Register calls of the ABI fixture",
+        ["CilCalleeTests.cs"] = "maps every method a CIL back end emits, the explicit Activate implementation among them, to the test that runs it; it activates programs only through CALL and the host entry",
+        ["InterfaceImplementationRulesTests.cs"] = "asserts the C# the printer writes for the program class's explicit interface implementation of Activate, the declaration shape rule D16 holds the program class to; it activates no program",
         ["OperandActivationDriftTests.cs"] = "asserts which generated statements activate a program through the boundary",
     };
 
-    /// <summary>The COMMITTED C# under <c>tests/</c> (kb/Work PB3814): a build output (<c>bin/</c>, <c>obj/</c>) and the
+    /// <summary>The COMMITTED C# under <c>tests/</c>: a build output (<c>bin/</c>, <c>obj/</c>) and the
     /// compiler's generated C# the corpus runs write beside the tests (<c>tests/nist/output/</c> by the NIST guard, which the
     /// Linux gate runs in the same clone as this leg) are untracked, so a walk of the directory from the file system is
     /// never needed.</summary>

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.19.4-3, GR-14.9.19.4-5, GR-14.9.19.4-7]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.19.4 GR3, GR5 and GR7 — the FORMAT 2 (historic)
       *> rules. Format 2 has NO END-IF (§2023:14.9.19.2): the IF statement is
@@ -35,6 +34,7 @@
        WORKING-STORAGE SECTION.
        01 W-X PIC 9 VALUE 0.
        01 W-C PIC 9 VALUE 0.
+       01  W-C-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO W-X.
@@ -45,7 +45,8 @@
            ELSE
                DISPLAY "GR3-E1"
                ADD 5 TO W-C.
-           DISPLAY "GR3-C=" W-C.
+           MOVE W-C TO W-C-E
+           DISPLAY "GR3-C=" W-C-E.
            MOVE 0 TO W-X.
            MOVE 0 TO W-C.
            IF W-X = 1 THEN
@@ -55,11 +56,13 @@
                DISPLAY "GR5-E1"
                ADD 1 TO W-C
                DISPLAY "GR5-E2".
-           DISPLAY "GR5-C=" W-C.
+           MOVE W-C TO W-C-E
+           DISPLAY "GR5-C=" W-C-E.
            MOVE 0 TO W-X.
            MOVE 0 TO W-C.
            IF W-X = 1
                DISPLAY "GR7-T1"
                ADD 5 TO W-C.
-           DISPLAY "GR7-C=" W-C.
+           MOVE W-C TO W-C-E
+           DISPLAY "GR7-C=" W-C-E.
            STOP RUN.

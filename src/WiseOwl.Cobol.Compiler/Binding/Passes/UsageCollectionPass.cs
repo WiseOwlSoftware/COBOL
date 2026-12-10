@@ -88,7 +88,7 @@ internal static class UsageCollectionPass
         foreach (var lf in data.Linkage.Formals)
             if (!lf.CarrierResident && lf.Item.IsGroup) set.Add(lf.Item);
 
-        // ⛔ An ELEMENTARY BY REFERENCE formal is a character channel's far end (kb/Work PB992): ISO §2023:14.2.3 GR8 —
+        // ⛔ An ELEMENTARY BY REFERENCE formal is a character channel's far end: ISO §2023:14.2.3 GR8 —
         // "the activated runtime element operates as if the formal parameter occupies the same storage area as
         // the argument" — and a Format-1 activator's argument need only be "of the same length" (§2023:14.8.2.3.2
         // rule 1), so the characters the formal holds may be ones no numeric VALUE represents.
@@ -141,7 +141,7 @@ internal static class UsageCollectionPass
             foreach (var t in n.Targets) P(t);
             // ISO §2023:14.9.25.4 GR4: a group sender's move into an ELEMENTARY receiver "is treated exactly as if it
             // were an alphanumeric to alphanumeric elementary move, except that there is no conversion" — the
-            // receiver takes the sending CHARACTERS (kb/Work PB992). The node's own kind decides, per receiver.
+            // receiver takes the sending CHARACTERS. The node's own kind decides, per receiver.
             for (int i = 0; i < n.Targets.Count; i++)
                 if (n.Stores[i].Kind is MoveKind.GroupToElementary) Channel(n.Targets[i]);
             SignStores(n);
@@ -150,11 +150,11 @@ internal static class UsageCollectionPass
         public bool Visit(BoundExceptionPerform n) => false;   // no direct data operands; imp-1..5 walked via StatementChildren
         public bool Visit(BoundDisplay n) { foreach (var o in n.Operands) Op(o); return false; }
         public bool Visit(BoundAccept n) { P(n.Target); return false; }
-        public bool Visit(BoundCommunicationStatement n)   // the record-area image round trip (kb/Work PB4677)
+        public bool Visit(BoundCommunicationStatement n)   // the record-area image round trip
         {
             P(n.Area);
             if (n.Into is { } into) P(into);
-            // ⛔ THE MCS'S CHARACTERS ARE STORED INTO AN ELEMENTARY RECEIVER AS THEY ARE (kb/Work PB5489): RECEIVE transfers the
+            // ⛔ THE MCS'S CHARACTERS ARE STORED INTO AN ELEMENTARY RECEIVER AS THEY ARE: RECEIVE transfers the
             // message "to the receiving character positions" (§1985:XIV.3.5.4 GR3) and the CD's area takes the image the MCS
             // returns, none of it a numeric value, so `RECEIVE … INTO K-NUM` (or its reference-modified slice) over `PIC 9(4)
             // VALUE 1234` with the message AB holds AB34, which no native numeric carrier does (it kept the digits: 0034).
@@ -189,7 +189,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundStringStmt n)
         {
             P(n.Into); P(n.Pointer);
-            // ⛔ STRING IS A CHARACTER CHANNEL OF ELEMENTARY identifier-3 (kb/Work PB4089), the twin of INSPECT's above.
+            // ⛔ STRING IS A CHARACTER CHANNEL OF ELEMENTARY identifier-3, the twin of INSPECT's above.
             // §2023:14.9.43.3 SR1 admits a numeric item of usage display or national, and §2023:14.9.43.4 GR6 moves the characters
             // "one at a time" into its character positions while GR7 leaves every position not written as it was:
             // `STRING "AB" … INTO N` over `PIC 9(6) VALUE 123456` leaves the characters AB3456, which no native numeric
@@ -204,7 +204,7 @@ internal static class UsageCollectionPass
             foreach (var r in n.Receivers) { P(r.Target); P(r.DelimiterIn); P(r.CountIn); }
             return false;
         }
-        public bool Visit(BoundWrite n) { P(n.Record); return false; }   // FROM rides the child BoundMove (PB348)
+        public bool Visit(BoundWrite n) { P(n.Record); return false; }   // FROM rides the child BoundMove
         public bool Visit(BoundRewrite n) { P(n.Record); return false; }
         public bool Visit(BoundRead n) => false;   // INTO rides the child BoundMove, walked via StatementChildren
         public bool Visit(BoundKeyedRead n) => false;
@@ -214,9 +214,21 @@ internal static class UsageCollectionPass
         public bool Visit(BoundKeyedStart n) { P(n.Operand); return false; }
         public bool Visit(BoundKeyedDeleteFile n) => false;
         public bool Visit(BoundReturn n) { P(n.RecordArea); return false; }
-        public bool Visit(BoundRelease n) { P(n.Record); return false; }   // RELEASE record FROM x ≡ MOVE x TO record (§2023:14.9.32.4 GR4) — the MOVE is a CHILD node now (PB348), so Visit(BoundMove) collects both sides
+        public bool Visit(BoundRelease n) { P(n.Record); return false; }   // RELEASE record FROM x ≡ MOVE x TO record (§2023:14.9.32.4 GR4) — the MOVE is a CHILD node now, so Visit(BoundMove) collects both sides
         public bool Visit(BoundInitialize n) { foreach (var a in n.Actions) a.Accept(this); return false; }
-        public bool Visit(BoundValidate n) { foreach (var e in n.Elements()) Cond(e.FormatValid); return false; }
+        public bool Visit(BoundValidate n)
+        {
+            foreach (var e in n.Elements())
+            {
+                if (e.FormatValid is { } format) Cond(format);
+                if (e.DefaultApplies is { } applies) Cond(applies);
+                if (e.DefaultFromClause is { } fromClause) Visit(fromClause);   // stage one's default value into the default temporary
+                if (e.DefaultInitialize is { } init) Visit(init);
+                foreach (var m in e.FromActual ?? []) Visit(m);
+                foreach (var m in e.FromDefault ?? []) Visit(m);
+            }
+            return false;
+        }
         public bool Visit(BoundCorresponding n)
         {
             // ONLY the whole-moved group-side pairs are whole-group operands; the two statement OPERANDS are
@@ -231,7 +243,7 @@ internal static class UsageCollectionPass
             foreach (var a in n.Args)
             {
                 P(a.Place); Op(a.Value);
-                // §2023:14.2.3 GR8's shared storage — the formal's characters ARE the argument's (kb/Work PB992).
+                // §2023:14.2.3 GR8's shared storage — the formal's characters ARE the argument's.
                 if (a.Mode is WiseOwl.Cobol.Runtime.CobolPassMode.Reference && !a.Omitted) Channel(a.Place);
             }
             P(n.Returning);
@@ -317,9 +329,9 @@ internal static class UsageCollectionPass
         public bool Visit(BoundExitPerform n) => false;
         public bool Visit(BoundExitProgram n) => false;
         public bool Visit(BoundNop n) => false;
-        public bool Visit(BoundCommitRollback n) => false;   // CONTINUE-equivalent (kb/Work PB137)
+        public bool Visit(BoundCommitRollback n) => false;   // CONTINUE-equivalent
         public bool Visit(BoundContinueAfter n) => false;
-        public bool Visit(BoundSendToServer n) { Op(n.From); return false; }   // the message image round trip (kb/Work PB4743)
+        public bool Visit(BoundSendToServer n) { Op(n.From); return false; }   // the message image round trip
         public bool Visit(BoundSendResponse n) { Op(n.From); return false; }
         public bool Visit(BoundReceiveMessage n)
         {
@@ -356,9 +368,9 @@ internal static class UsageCollectionPass
         public bool Visit(BoundSelfReference n) => false;
         public bool Visit(BoundSetPointer n) => false;
         public bool Visit(BoundSetProgramPointer n) => false;   // program-pointer carriers never join a character image (P10 Step 7)
-        public bool Visit(BoundSetFunctionPointer n) => false;   // function-pointer carriers likewise (kb/Work PB452)
+        public bool Visit(BoundSetFunctionPointer n) => false;   // function-pointer carriers likewise
         public bool Visit(BoundSetFunctionAddress n) => false;
-        public bool Visit(BoundSetMessageTag n) => false;   // message-tag carriers never join a character image (kb/Work PB4740)
+        public bool Visit(BoundSetMessageTag n) => false;   // message-tag carriers never join a character image
         public bool Visit(BoundSetEntry n) => false;
         public bool Visit(BoundSetPointerUpDown n) => false;
         public bool Visit(BoundSetCapacity n) => false;
@@ -368,7 +380,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundAllocate n) => false;
         public bool Visit(BoundFree n) => false;
 
-        // ── the INITIALIZE expansion's steps, through the generated exhaustive action visitor (kb/Work PB6233) ──
+        // ── the INITIALIZE expansion's steps, through the generated exhaustive action visitor ──
         public bool Visit(InitializeStore x) { P(x.Target); Op(x.Source); SignStores(x.Move); return false; }
         public bool Visit(InitializeStoreValue x) { P(x.Target); return false; }
         public bool Visit(InitializeSetNull x) { P(x.Target); return false; }
@@ -414,7 +426,7 @@ internal static class UsageCollectionPass
                 case BoundCondition88 x: P(x.Parent); break;
                 case BoundClassCondition x: Op(x.Operand); break;
                 case BoundUserClassCondition x: Op(x.Operand); break;
-                case BoundCodedSetClassCondition x: Op(x.Operand); break;   // §2023:8.8.4.4.4 GR3 a (kb/Work PB109)
+                case BoundCodedSetClassCondition x: Op(x.Operand); break;   // §2023:8.8.4.4.4 GR3 a
                 default: break;   // sign/boolean/switch condition — numeric/boolean operand, no group
             }
         }
@@ -440,7 +452,7 @@ internal static class UsageCollectionPass
             if (t is SetPlaceTarget p) P(p.Place);
         }
 
-        /// <summary>Record the item a character channel writes through <paramref name="place"/> (kb/Work PB992).
+        /// <summary>Record the item a character channel writes through <paramref name="place"/>.
         /// A Tier-B REDEFINES window already IS a character image; every other place — a reference-modified view
         /// included, whose store splices into the item's own character positions (§2023:8.4.3.3.4 GR6), and an OCCURS
         /// DYNAMIC element (<see cref="DynTablePlace"/>), whose occurrence is promoted by the same rule
@@ -463,7 +475,7 @@ internal static class UsageCollectionPass
             if (place?.Item is { IsGroup: true } g) set.Add(g);
         }
 
-        /// <summary>⛔ A LEVEL-66 RENAMES ... THROUGH ALIAS IS A GROUP OPERAND TOO (kb/Work PB3563). ISO §2023:13.18.45.4 GR2 —
+        /// <summary>⛔ A LEVEL-66 RENAMES ... THROUGH ALIAS IS A GROUP OPERAND TOO. ISO §2023:13.18.45.4 GR2 —
         /// "data-name-1 defines an alphanumeric group item that includes all elementary items starting with
         /// data-name-2 …" — so every operand position of the alias is a whole-group position
         /// (<see cref="MoveClassifier"/> already answers so for a MOVE), and §2023:14.9.25.4 GR4 makes a group move "an

@@ -3,6 +3,7 @@
       *> rules: [1989-AR-A.2.14.3-1, 1989-AR-A.2.40.3-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6019 - at COBOL-85 an intrinsic argument whose
       *> value breaks its function's argument rules terminates the
@@ -11,9 +12,10 @@
       *>
       *> §1989:A.2.14.3 AR1 (cite.py --check): "Argument-1 must be
       *> an integer greater than or equal to zero." N - 5 is -4.
-      *> §1989:A.2.2 p3: if the arguments "do not have values that
-      *> comply with the specified constraints" the returned value
-      *> is undefined, and the Correction Amendment's clarification
+      *> §1989:A.2.2 p5: if the arguments do not comply with their
+      *> constraints "the result of the reference to the
+      *> function-identifier is undefined" (as Amendment 2 corrects
+      *> it, kb/Work PB5045), and the Correction Amendment's clarification
       *> "allows an implementation of amended third Standard COBOL
       *> to terminate processing" (§1993:p.B-46). The run unit is
       *> terminated with a message naming the function and the

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -9,6 +10,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>One EVALUATE WHEN phrase (kb/Work PB2338; docs/rearchitecture/DESIGN-architecture-review.md §8.3): its
 /// selection objects paired positionally with the statement's subject slots (§2023:14.9.13.3 SR2), each pair
@@ -47,7 +49,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         }
         for (int i = paired; i < objects.Length; i++)
             BindSurplusObject(objects[i]);
-        return terms.Count == 1 ? terms[0] : new BoundLogical("&&", terms);
+        return terms.Count == 1 ? terms[0] : new BoundLogical(LogicalOperator.And, terms);
     }
 
     /// <summary>Whether a selection object references a function anywhere in its operands (subscripts and reference modifiers
@@ -135,10 +137,10 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     {
         if (item.valueRange() is { } range) _ = BindRangeObject(range);
         else if (item.addressIdentifier() is { } address) _ = host.Ptr.AddressIdentifierOperand(address, "an EVALUATE selection object");
-        else if (item.partialExpression() is { } partial) host.Cond.BindPartialOperandsStandalone(partial);
+        else if (item.partialExpression() is { } partial) host.Cond.Abbreviated.BindPartialOperandsStandalone(partial);
         else if (item.condition() is { } cond)
         {
-            if (host.Cond.LeadingBareClassWord(cond) is not null) host.Cond.BindPartialOperandsStandalone(cond);
+            if (host.Cond.LeadingBareClassWord(cond) is not null) host.Cond.Abbreviated.BindPartialOperandsStandalone(cond);
             else _ = host.Cond.BindCondition(cond);
         }
         // ANY, TRUE and FALSE have no operand; an operator-bearing boolean expression was bound by the resolution.
@@ -266,7 +268,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             $"the WHEN phrase '{WrittenSource.Of(phrase)}' writes {objects} selection "
             + (objects == 1 ? "object" : "objects") + $" but the EVALUATE statement has {subjects} selection "
             + (subjects == 1 ? "subject" : "subjects")
-            + $"; {ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR5", "§2023:14.9.13.3 SR2")} requires the two counts to be equal (write ANY for a position the phrase "
+            + $"; {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR2")} requires the two counts to be equal (write ANY for a position the phrase "
             + "does not test — " + ctx.Edition.Edition.Cite("§1985:VI.6.13.3 SR6c", "SR7 c") + ")");
     }
 
@@ -323,7 +325,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                     $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
                     + $"{IntrinsicArgumentRules.ClassNameOf(lo, lc)} and class {IntrinsicArgumentRules.ClassNameOf(hi, hc)}; "
-                    + ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR4", "§2023:14.9.13.3 SR4")
+                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4")
                     + " requires them to be of the same class (" + ctx.Edition.Edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2") + " — CLASS, not "
                     + "category, so alphabetic and alphanumeric are two classes)");
             }
@@ -339,7 +341,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
                 + $"{IntrinsicArgumentRules.DescribeClasses(lo)} and class {IntrinsicArgumentRules.DescribeClasses(hi)}, "
                 + "which share no class; "
-                + ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR4", "§2023:14.9.13.3 SR4")
+                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4")
                 + " requires them to be of the same class (a figurative "
                 + "constant other than ZERO represents a character value, " + ctx.Edition.Edition.Cite("§1985:IV.4.2.2.2.3", "§2023:8.3.3.6.4 GR1") + ")");
         }
@@ -482,7 +484,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             if (pair.Object is EvaluateObjectOperand.Condition)
             {
                 if (ObjectAsCondition(item, pair, classifyMark) is { } objCond2)
-                    return new BoundNot(new BoundLogical("^", [subjCond, objCond2]));
+                    return new BoundNot(new BoundLogical(LogicalOperator.Xor, [subjCond, objCond2]));
             }
             return host.Cond.Refused($"EVALUATE condition-subject paired with non-boolean WHEN '{WrittenSource.Of(item)}'");
         }
@@ -553,14 +555,14 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             if (slot.Value is not { } subjValue || (subjOp is null && slot.OperatorBearingExpression is null))
                 return host.Cond.Refused("EVALUATE TRUE/FALSE paired with a value WHEN object");
             var content = slot.InPlaceValue is BoundFieldOperand inPlace ? inPlace : subjValue;
-            var spliced = new ConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
+            var spliced = new AbbreviatedConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
             var objMark = host.Window.Mark;
             var partialCond = item.partialExpression() is { } partial
-                ? host.Cond.BindPartialExpression(partial, spliced)
+                ? host.Cond.Abbreviated.BindPartialExpression(partial, spliced)
                 : item.condition() is { } leadingClass
-                    ? host.Cond.BindPartialExpression(leadingClass, spliced)
+                    ? host.Cond.Abbreviated.BindPartialExpression(leadingClass, spliced)
                 : pair.ObjectBare.ClassWord is { } classWord
-                    ? host.Cond.BindPartialClassName(classWord, spliced)
+                    ? host.Cond.Class.BindPartialClassName(classWord, spliced)
                     : host.Cond.Refused($"EVALUATE partial-expression '{WrittenSource.Of(item)}'");
             return host.Window.AttachPerEvaluation(partialCond, objMark);
         }
@@ -612,32 +614,32 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 && RelationPair.Classify(left, hi) is RelationPairShape.Flat;
             if (flatRange && (collation is not null || ecApplies))
                 return host.Window.AttachPerEvaluation(
-                    host.Cond.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation),
+                    host.Cond.Relation.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation),
                     objMark);
-            return host.Window.AttachPerEvaluation(new BoundLogical("&&",
-                [host.Cond.CheckedRelational(left, ">=", lo), host.Cond.CheckedRelational(left, "<=", hi)]),
+            return host.Window.AttachPerEvaluation(new BoundLogical(LogicalOperator.And,
+                [host.Cond.Relation.CheckedRelational(left, RelationalOperator.GreaterOrEqual, lo), host.Cond.Relation.CheckedRelational(left, RelationalOperator.LessOrEqual, hi)]),
                 objMark);
         }
         // boolean-expression-2 (§2023:14.9.13.4 GR4a.6): "selection-subject [NOT] = selection-object" with the object a
         // boolean expression — the boolean relation of §2023:8.8.4.2.2 Format 2, built through the ONE relation checkpoint
-        // exactly as the IF form `subject = A B-AND C` is (ConditionBinder.BindPrimaryBoolean). The expression was bound
+        // exactly as the IF form `subject = A B-AND C` is (BooleanExpressionBinder.BindPrimaryBoolean). The expression was bound
         // ONCE, by the classification, so this reads that node.
         if (BooleanOperatorBearing(item) is not null && pair.ObjectBare.Boolean is { } objectBoolean)
             return host.Window.AttachPerEvaluation(
-                host.Cond.CheckedRelational(left, "==", new BoundBoolOperand(objectBoolean)), classifyMark);
+                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, new BoundBoolOperand(objectBoolean)), classifyMark);
         // An address-identifier object (kb/Work PB1060): "selection-subject = selection-object" over two data
         // items of class pointer — §2023:8.8.4.2's pointer relation, screened by the ONE relation checkpoint.
         if (item.addressIdentifier() is { } oai)
         {
             var objMark = host.Window.Mark;
-            return host.Window.AttachPerEvaluation(host.Cond.CheckedRelational(left, "==",
+            return host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal,
                 host.Ptr.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
         }
         if (BareOperand(item) is { } v)
         {
             var objMark = host.Window.Mark;
             return host.Window.AttachPerEvaluation(
-                host.Cond.CheckedRelational(left, "==", EvaluateOperands.BindValueOperand(host, v)), objMark);
+                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v)), objMark);
         }
         return host.Cond.Refused($"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
     }
@@ -707,7 +709,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     {
         var hiNode = range.valueOperand(1);
         if (range.cobolWord() is { } written) return (EvaluateOperands.BindValueOperand(host, hiNode), written);
-        if (hiNode.arithmeticExpression() is { } expr && ConditionBinder.SoleDataRef(expr) is { } dref
+        if (hiNode.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref
             && dref.dataReferenceSuffix() is { Length: > 0 } suffixes
             && suffixes[^1].qualification() is { } q && q.IN() is not null && q.ChildCount == 2
             && ctx.Data.SpecialNames.IsAlphabetName(q.cobolWord().GetText()) && !ctx.Refs.DescribesOwnItem(dref))
@@ -733,5 +735,5 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A pair whose truth value is known at bind time: the empty conjunction is true (it renders as the
     /// constant true), its negation false.</summary>
     private static BoundCondition Constant(bool value) =>
-        value ? new BoundLogical("&&", []) : new BoundNot(new BoundLogical("&&", []));
+        value ? new BoundLogical(LogicalOperator.And, []) : new BoundNot(new BoundLogical(LogicalOperator.And, []));
 }

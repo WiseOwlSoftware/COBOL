@@ -26,7 +26,7 @@ public sealed class Ansi85AcceptanceTests
         Assert.Equal(CutRunner.Normalize(expected), stdout);
     }
 
-    // ── RERUN (row 7.15): the integer-1 RECORDS form writes rerun information onto its device (kb/Work PB5198); the I-O the program sees is unaffected ──
+    // ── RERUN (row 7.15): the integer-1 RECORDS form writes rerun information onto its device; the I-O the program sees is unaffected ──
 
     [Fact]
     public void Rerun_RecordsForm_At85_IoUnaffected() => AssertRuns("""
@@ -318,7 +318,7 @@ public sealed class Ansi85AcceptanceTests
     [InlineData("RERUN", 2002)]
     [InlineData("ENTER", 2002)]
     [InlineData("DEBUGGING", 2014)]
-    [InlineData("EVERY", 2002)]          // not on the 2002 §2002:8.9 list (kb/Work PB4297)
+    [InlineData("EVERY", 2002)]          // not on the 2002 §2002:8.9 list
     [InlineData("CLOCK-UNITS", 2002)]
     [InlineData("REFERENCES", 2002)]
     [InlineData("PROCEDURES", 2002)]

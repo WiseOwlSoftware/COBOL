@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// a base link (<see cref="OoClassSymbol.Base"/>), which is how its methods join a subclass's factory and instance
 /// interfaces (§2023:9.3.9: "The subclass has all the methods defined for the inherited class definition"). A class
 /// that does not inherit BASE has no New at all, which is what makes <c>INVOKE root-class "NEW"</c> the §2023:14.9.23.3
-/// SR3 violation it is (kb/Work PB1548).</para>
+/// SR3 violation it is.</para>
 /// </summary>
 public static class OoStandardClasses
 {
@@ -52,14 +52,14 @@ public static class OoStandardClasses
     /// <summary>The runtime member that implements New: the virtual <c>__New()</c> of <c>__FACTORY_BASE</c>, which
     /// creates through the covariant <c>__Create</c> every BASE-derived factory class overrides (OO deep-dive D4). It is
     /// NOT the uppercase method-name: a COBOL <c>METHOD-ID. NEW OVERRIDE.</c> in a BASE subclass adopts it as a C#
-    /// <c>override</c> (the override takes its base slot's ClrName, <c>OoClassTable.ResolveOverrides</c>), while a factory
+    /// <c>override</c> (the override takes its base slot's ClrName, <c>OverrideResolver.ResolveOverrides</c>), while a factory
     /// method NEW in a class outside BASE's hierarchy is an ordinary method emitted under its own name (kb/Work
     /// PB1582).</summary>
     public const string NewClrName = "__New";
 
     /// <summary>The runtime member that implements FactoryObject: the virtual <c>__FactoryObject()</c> of
     /// <c>WiseOwl.Cobol.Runtime.BASE</c>, which a COBOL <c>METHOD-ID. FactoryObject OVERRIDE.</c> adopts as a C#
-    /// <c>override</c> (its slot is named by <c>OoClassTable.NameMethodSlots</c>). It is NOT the uppercase method-name,
+    /// <c>override</c> (its slot is named by <c>OverrideResolver.NameMethodSlots</c>). It is NOT the uppercase method-name,
     /// for the reason <see cref="NewClrName"/> is not: a class named FactoryObject may override it, and a C# member may not
     /// be named like its enclosing type (CS0542; kb/Work PB3342), so the slot's name is one no class-name spells.</summary>
     public const string FactoryObjectClrName = "__FactoryObject";

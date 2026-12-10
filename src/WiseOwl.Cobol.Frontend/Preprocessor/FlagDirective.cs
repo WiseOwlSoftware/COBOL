@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>Which migration-flagging directive an option belongs to — <c>&gt;&gt;FLAG-02</c> (§2023:7.3.14, the
@@ -178,9 +179,40 @@ public static class FlagOptions
     /// <summary>Resolve a general-format option WORD to its option within <paramref name="directive"/>; null when the
     /// word is not a valid option of that directive. The word is a COBOL word, so it is keyed by the Annex C fold
     /// (<see cref="DirWordComparer"/>, ISO §2023:8.1.3.2 GR3b) — never by the host's case mapping, which would find an
-    /// option under a spelling Annex C does not give it (kb/Work PB2845).</summary>
+    /// option under a spelling Annex C does not give it.</summary>
     public static FlagOption? TryOption(FlagDirective directive, string word) =>
         ByWord.TryGetValue((directive, word), out var info) ? info.Option : null;
+
+    /// <summary>⛔ THE ONE WARNING a construct flagged by <paramref name="option"/> draws, whichever stage found
+    /// it — the compiler's <c>FlagConformancePass</c> for a construct of the parse tree, the conditional-compilation stage for the
+    /// frontend-inline FLAG-14 options b and c: the directive's one code, the option's construct id, its change summary named
+    /// with the directive and option words, and its GR4 citation. <paramref name="where"/> says what was flagged.</summary>
+    public static EditionDiagnostic Warning(FlagOption option, string where)
+    {
+        var info = Info(option);
+        string directive = FlagDirectiveLine.DirectiveWord(info.Directive);
+        return new EditionDiagnostic(WarningCode(info.Directive), DiagnosticSeverity.Warning, ConstructId(info, directive),
+            $"{info.Change} — flagged by >>{directive}" + (info.Word == directive ? "" : " " + info.Word),
+            where, info.Citation);
+    }
+
+    /// <summary>The Warning code a construct flagged by an option of <paramref name="directive"/> carries — one code per
+    /// directive, the option's identity riding in the message, citation and construct id.</summary>
+    private static string WarningCode(FlagDirective directive) => directive switch
+    {
+        FlagDirective.Flag02 => Editions.Diagnostics.DiagnosticCatalog.Flag02Warning.Code,
+        FlagDirective.Flag14 => Editions.Diagnostics.DiagnosticCatalog.Flag14Warning.Code,
+        FlagDirective.Flag85 => Editions.Diagnostics.DiagnosticCatalog.Flag85Warning.Code,
+        FlagDirective.FlagNativeArithmetic => Editions.Diagnostics.DiagnosticCatalog.FlagNativeArithmeticWarning.Code,
+        _ => throw new ArgumentOutOfRangeException(nameof(directive), directive, null),
+    };
+
+    /// <summary>The construct id of an option's warning: <c>flag-02-move-to-same-name</c>, <c>flag-85-numval</c>, … (the
+    /// directive's word, lower-cased, then the option's word; FLAG-NATIVE-ARITHMETIC has the one id of its word).</summary>
+    private static string ConstructId(FlagOptionInfo info, string directiveWord) =>
+        info.Directive == FlagDirective.FlagNativeArithmetic
+            ? directiveWord.ToLowerInvariant()
+            : $"{directiveWord.ToLowerInvariant()}-{info.Word.ToLowerInvariant()}";
 
     /// <summary>FLAG-14 b's construct test (ISO §2023:7.3.15.4 GR4 b; Annex E.2 item 6): "a compile-time arithmetic
     /// expression that could give a different result" — an expression that EVALUATES something, i.e. carries a binary
@@ -212,13 +244,20 @@ public static class FlagOptions
 /// <summary>One <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> toggle, anchored to its 1-based line in the FINAL
 /// preprocessed text (directly comparable to an ANTLR token's <c>Start.Line</c>). A directive applies to the text
 /// that FOLLOWS it (the <c>&gt;&gt;TURN</c> GR2 discipline). An empty <see cref="Options"/> list means the
-/// <c>ALL</c> selection — every option of <see cref="Which"/>. The compile-time <see cref="Binding.FlagState"/>
-/// folds these per option per source line.</summary>
-/// <param name="Line">1-based line of the directive in the final preprocessed text.</param>
-/// <param name="Which">Which directive (FLAG-02 / FLAG-14).</param>
+/// <c>ALL</c> selection — every option of <see cref="Which"/>. <see cref="FlagState"/> folds these per option.</summary>
+/// <param name="Line">1-based line of the directive in the final preprocessed text (in <see cref="FlagState.Scan"/>, its
+/// encounter ordinal).</param>
+/// <param name="Which">Which directive (FLAG-02 / FLAG-14 / FLAG-85 / FLAG-NATIVE-ARITHMETIC).</param>
 /// <param name="On">ON (enable flagging) vs OFF (disable) for the selected option(s).</param>
 /// <param name="Options">The selected options, or empty ⇒ ALL of <see cref="Which"/>.</param>
-public sealed record FlagEvent(int Line, FlagDirective Which, bool On, IReadOnlyList<FlagOption> Options);
+public sealed record FlagEvent(int Line, FlagDirective Which, bool On, IReadOnlyList<FlagOption> Options)
+{
+    /// <summary>Whether this toggle sets <paramref name="option"/>: an option of its own directive that it names, or any
+    /// option of its directive when it selects <c>ALL</c> (an empty <see cref="Options"/>) — the fan-out of
+    /// §2023:7.3.14.4 GR2 / §2023:7.3.15.4 GR2. A toggle of another directive never does.</summary>
+    public bool Affects(FlagOption option) =>
+        FlagOptions.Info(option).Directive == Which && (Options.Count == 0 || Options.Contains(option));
+}
 
 /// <summary>Parses the operand of a <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> directive line —
 /// <c>{ ALL | |option…| } { ON | OFF }</c> (ISO §2023:7.3.14.2 / §2023:7.3.15.2). Both directives print the SAME shape, and in
@@ -263,7 +302,7 @@ public static class FlagDirectiveLine
         var picked = new List<FlagOption>();
         for (int i = 0; i < end; i++)
         {
-            string w = CobolKeywords.Spelling(tokens[i]);   // the directive's words are keywords: the basic letters alone, never the host's case mapping (kb/Work PB2845, PB4240)
+            string w = CobolKeywords.Spelling(tokens[i]);   // the directive's words are keywords: the basic letters alone, never the host's case mapping
             if (w == "ALL")
             {
                 if (allWritten) { error = Repeated(tokens[i]); return false; }
@@ -325,24 +364,6 @@ public static class FlagDirectiveLine
         FlagDirective.FlagNativeArithmetic => Constructs.FlagNativeArithmeticDirectiveWindow,
         _ => throw new ArgumentOutOfRangeException(nameof(directive), directive, null),
     };
-
-    /// <summary>The Warning code a construct flagged by an option of <paramref name="directive"/> carries — one code per
-    /// directive, the option's identity riding in the message, citation and <see cref="ConstructId"/>.</summary>
-    public static string WarningCode(FlagDirective directive) => directive switch
-    {
-        FlagDirective.Flag02 => Editions.Diagnostics.DiagnosticCatalog.Flag02Warning.Code,
-        FlagDirective.Flag14 => Editions.Diagnostics.DiagnosticCatalog.Flag14Warning.Code,
-        FlagDirective.Flag85 => Editions.Diagnostics.DiagnosticCatalog.Flag85Warning.Code,
-        FlagDirective.FlagNativeArithmetic => Editions.Diagnostics.DiagnosticCatalog.FlagNativeArithmeticWarning.Code,
-        _ => throw new ArgumentOutOfRangeException(nameof(directive), directive, null),
-    };
-
-    /// <summary>The suppress-key of an option's warning: <c>flag-02-move-to-same-name</c>, <c>flag-85-numval</c>, …
-    /// (the directive's word, lower-cased, then the option's word; FLAG-NATIVE-ARITHMETIC has the one key of its word).</summary>
-    public static string ConstructId(FlagOptionInfo info) =>
-        info.Directive == FlagDirective.FlagNativeArithmetic
-            ? DirectiveWord(info.Directive).ToLowerInvariant()
-            : $"{DirectiveWord(info.Directive).ToLowerInvariant()}-{info.Word.ToLowerInvariant()}";
 
     /// <summary>The citation of the directive's general format — the clause a malformed operand violates, in the
     /// edition that prints it (FLAG-85 and FLAG-NATIVE-ARITHMETIC are printed by the 2002 and 2014 texts only).</summary>

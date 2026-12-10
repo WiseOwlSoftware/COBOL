@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The version-matrix construct catalogue's STORE: one JSON file per construct, and the only Python that reads or writes them
-(kb/Work PB5110).
+ (kb/Work PB5110).
 
     python scripts/spec/construct_store.py --self-test
 

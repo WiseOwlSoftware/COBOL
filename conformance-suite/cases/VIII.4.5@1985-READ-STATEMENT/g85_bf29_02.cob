@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VIII.4.5.4-4, 1985-GR-VIII.4.5.4-13]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       * §1985:VIII.4.5.4 GR4 - how the file position indicator picks the
       * record a format 1 READ makes available, every branch:

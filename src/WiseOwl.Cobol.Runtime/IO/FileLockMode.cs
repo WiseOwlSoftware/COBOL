@@ -4,6 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The record-locking mode of a connector (ISO §2023:12.4.5.9 LOCK MODE).</summary>
+[GeneratedCodeCallable]
 public enum FileLockMode
 {
     /// <summary>No LOCK MODE clause — no record locking (the implementor default, GR1).</summary>

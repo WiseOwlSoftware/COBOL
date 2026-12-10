@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""text_layer.py - the TEXT-LAYER backend of transcribe_pdf.py (kb/Work PB4813): one PDF page's own text layer to Markdown.
+"""text_layer.py - the TEXT-LAYER backend of transcribe_pdf.py: one PDF page's own text layer to Markdown.
 
 transcribe_pdf.py is THE converter; this module is its third backend, beside the Message Batches API and the local model,
 for an edition whose PDF carries a true text layer (2002). No model reads the page: the words, their fonts and their
@@ -44,7 +44,7 @@ from typing import Any, Callable, Iterable
 
 import figure_geometry  # noqa: E402  (`strokes`: THE reader of a page's vector drawing)
 from figure_extract import GLYPH_PIECES  # THE Symbol font's delimiter pieces: a row carrying one is a figure's, never prose
-from spec_headings import GENERAL_FORMAT_TITLE  # THE general-format heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_TITLE  # THE general-format heading
 
 #: The printed ligatures the text layer carries as one glyph (2002: "identiﬁer"), and their letters.
 LIGATURES = {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"}
@@ -188,15 +188,28 @@ def letters(text: str) -> str:
 
 
 def join_spans(spans: list[Span]) -> str:
-    """The spans of one row, left to right, a space between two that the page sets apart."""
+    """The spans of one row, left to right, a space between two that the page sets apart (`set_apart`), the ligatures
+    expanded and a dot leader written as `LEADER`."""
+    return DOT_LEADER.sub(LEADER, re.sub(r"\s+", " ", letters(set_apart(spans)))).strip()
+
+
+#: The gap between two spans of one row, in font sizes, over which the converter writes a space.
+WORD_GAP = 0.15
+
+
+def set_apart(spans: list[Span], gap: float = WORD_GAP) -> str:
+    """The spans of one row, left to right, as printed: a space only between two that the page sets apart (a gap wider
+    than `gap` font sizes), so a comma, a colon or `>>` set as a span of its own (a gap of 0.01 or less) stays on its
+    word. Nothing else is changed: the text-layer diff (text_layer_diff.py) reads a row's words with this, with a finer
+    gap than the converter's, and explains a ligature or a dot leader by a rule of its own."""
     out = ""
     prev: Span | None = None
     for s in spans:
-        if prev is not None and s.x0 - prev.x1 > 0.15 * s.size and not out.endswith(" ") and not s.text.startswith(" "):
+        if prev is not None and s.x0 - prev.x1 > gap * s.size and not out.endswith(" ") and not s.text.startswith(" "):
             out += " "
         out += s.text
         prev = s
-    return DOT_LEADER.sub(LEADER, re.sub(r"\s+", " ", letters(out))).strip()
+    return out
 
 
 def join_lines(parts: Iterable[str]) -> str:
@@ -281,7 +294,7 @@ def two_columns(spans: list[Span], width: float) -> bool:
     between them. A span is a word here (`read_layout`), so a single-column page leaves no span crossing the middle
     whenever a word gap falls there: the old test (no span crossing the middle) split 26 single-column 2002 pages, the
     contents and the program-prototype formats of folio 170 among them, whose clear gap at the middle is a word gap of
-    1.7 to 2.5 pt (kb/Work PB4813); the index's gutter is 14 to 111 pt."""
+    1.7 to 2.5 pt; the index's gutter is 14 to 111 pt."""
     mid = width / 2
     left = [s for s in spans if (s.x0 + s.x1) / 2 < mid]
     right = [s for s in spans if (s.x0 + s.x1) / 2 >= mid]
@@ -290,6 +303,12 @@ def two_columns(spans: list[Span], width: float) -> bool:
     # A column of running text has no column gap inside a row; an unruled TABLE does (the reserved-word list, three
     # columns to a page, folios 138-143), and is read whole by `unruled_tables`, never split at the middle.
     return not any(len(column_starts(r)) > 1 for side in (left, right) for r in rows_of(side))
+
+
+def split_columns(spans: list[Span], width: float) -> list[list[Span]]:
+    """A two-column page's spans as its left and right column (`two_columns` decides that the page has two)."""
+    mid = width / 2
+    return [[s for s in spans if s.x0 < mid - 5], [s for s in spans if s.x0 >= mid - 5]]
 
 
 def inside(s: Span, box: tuple[float, float, float, float]) -> bool:
@@ -380,26 +399,35 @@ class Block:
     text: str = ""
 
 
+def is_header(r: Row, height: float) -> bool:
+    """The running header: a row wholly inside the page's top HEADER_FRACTION. The one rule of it, for `convert` and for
+    the text-layer diff (scripts/spec/text_layer_diff.py), which compares a page's text with the Markdown this made of it."""
+    return r.y1 <= HEADER_FRACTION * height
+
+
+def footer_of(r: Row, height: float, lowest: bool) -> re.Match[str] | None:
+    """The footer's match (its folio in group a, b or c), or None for a body row: a FOOTER row in the foot band, or, on a
+    boxed page (the INCITS cover page, whose box ends above the band), the page's lowest printed row (`lowest`, the stamp
+    dropped) when it carries the copyright line; a bare number is a folio only inside the band."""
+    return FOOTER.match(r.text) if r.y0 >= FOOTER_FRACTION * height or (lowest and "©" in r.text) else None
+
+
 def convert(layout: Layout, pno: int, stamp: Callable[[str], bool], format_open: bool = False) -> Converted:
     """One page to Markdown (the module's rules). `stamp` says whether a row is the per-copy stamp; `format_open` whether the
     page begins inside a General format clause that an earlier page opened."""
     ambiguous: list[str] = []
     folio: str | None = None
-    head_y, foot_y = HEADER_FRACTION * layout.height, FOOTER_FRACTION * layout.height
     body: list[Span] = []
     printed = [r for r in rows_of(s for s in layout.spans if s.text.strip()) if not stamp(r.text)]
-    # The footer lies in the foot band, or, on a boxed page (the INCITS cover page, whose box ends above the band), it is
-    # the page's lowest printed row and carries the copyright line; a bare number is a folio only inside the band.
-    lowest = max(printed, key=lambda r: r.y0) if printed else None
+    lowest =max(printed, key=lambda r: r.y0) if printed else None
     # (a ruled table's cells are read from their spans by cell box, `table_markdown`, so its rows are not checked)
     free = [Row([s for s in r.spans if not any(inside(s, t.bbox) for t in layout.tables)]) for r in printed]
     ambiguous.extend(f"a one-glyph row inside another row's line (y {r.y0:.0f}: {r.text!r})"
                      for r in stray_glyphs([r for r in free if r.spans]))
     for r in printed:
-        t = r.text
-        if r.y1 <= head_y:
+        if is_header(r, layout.height):
             continue
-        m = FOOTER.match(t) if r.y0 >= foot_y or (r is lowest and "©" in t) else None
+        m = footer_of(r, layout.height, r is lowest)
         if m:
             folio = m.group("a") or m.group("b") or m.group("c") or folio
             continue
@@ -413,8 +441,7 @@ def convert(layout: Layout, pno: int, stamp: Callable[[str], bool], format_open:
 
     columns = [body]
     if two_columns([s for s in body if not any(inside(s, t.bbox) for t in layout.tables)], layout.width):
-        mid = layout.width / 2
-        columns = [[s for s in body if s.x0 < mid - 5], [s for s in body if s.x0 >= mid - 5]]
+        columns = split_columns(body, layout.width)
 
     blocks: list[Block] = []
     figures: list[tuple[float, float]] = []
@@ -650,6 +677,19 @@ def read_layout(doc: Any, pno: int) -> Layout:
     measured per glyph: a span of the text layer is not a printed run (the 2002 glossary sets each defined term in bold
     OVER the leading blanks of the regular span that follows it, and an unruled table's columns share one span)."""
     page = doc[pno - 1]
+    spans, images = read_spans(page)
+    with contextlib.redirect_stdout(io.StringIO()):   # the table finder prints an advertisement for another package
+        found = page.find_tables(strategy="lines")
+    strokes = tuple(figure_geometry.strokes(page))   # one path may hold a whole table's rules: each item is a stroke
+    tables = tuple(part for t in found.tables
+                   for part in ruled_parts(Table(tuple(t.bbox), tuple(tuple(tuple(c) if c else None for c in r.cells)
+                                                                      for r in t.rows)), strokes))
+    return Layout(page.rect.width, page.rect.height, tuple(spans), tables, images, strokes)
+
+
+def read_spans(page: Any) -> tuple[list[Span], int]:
+    """A PyMuPDF page's WORDS as spans (`read_layout`'s rule of a word), and the number of its images. The text-layer diff
+    (scripts/spec/text_layer_diff.py) reads a page's words with this, so it compares the words this converter read."""
     spans: list[Span] = []
     images = 0
     for b in page.get_text("rawdict")["blocks"]:
@@ -668,13 +708,7 @@ def read_layout(doc: Any, pno: int) -> Layout:
                         spans.append(Span("".join(c["c"] for c in word), s["font"], size, word[0]["bbox"][0],
                                           min(c["bbox"][1] for c in word), word[-1]["bbox"][2], max(c["bbox"][3] for c in word)))
                     word = [ch] if ch is not None and ch["c"].strip() else []
-    with contextlib.redirect_stdout(io.StringIO()):   # the table finder prints an advertisement for another package
-        found = page.find_tables(strategy="lines")
-    strokes = tuple(figure_geometry.strokes(page))   # one path may hold a whole table's rules: each item is a stroke
-    tables = tuple(part for t in found.tables
-                   for part in ruled_parts(Table(tuple(t.bbox), tuple(tuple(tuple(c) if c else None for c in r.cells)
-                                                                      for r in t.rows)), strokes))
-    return Layout(page.rect.width, page.rect.height, tuple(spans), tables, images, strokes)
+    return spans, images
 
 
 def ruled_parts(t: Table, strokes: tuple[tuple[float, float, float, float], ...]) -> list[Table]:

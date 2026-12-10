@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for budget.py: the week and day boundaries, fixed UTC instants read here in America/Los_Angeles across a
-daylight saving change (kb/Work PB4746), the anchor, the token-to-point
-conversion, each of the four decisions, borrowing, --record, and the ACCOUNT (kb/Work PB2478): each account's own
+daylight saving change, the anchor, the token-to-point
+conversion, each of the four decisions, borrowing, --record, and the ACCOUNT: each account's own
 weekly reset, readings and telemetry.
 Run: python scripts/orchestrator/test_budget.py   (no submodule, no build, no telemetry sink)."""
 import copy
@@ -165,7 +165,7 @@ r = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--accoun
                    capture_output=True, text=True)
 check("CLI: an account the table lacks is refused", r.returncode, 2)
 
-# 7. two accounts (kb/Work PB2478). Account 2's week resets Saturday 17:00 UTC, 10:00 Los Angeles in daylight saving time
+# 7. two accounts. Account 2's week resets Saturday 17:00 UTC, 10:00 Los Angeles in daylight saving time
 #    (2026-10-10 is a Saturday).
 check("account 2 week start, Saturday after 10:00", budget.week_start(at(2026, 10, 10, 11), RESET2), at(2026, 10, 10, 10))
 check("account 2 week start, Saturday before 10:00", budget.week_start(at(2026, 10, 10, 9), RESET2), at(2026, 10, 3, 10))
@@ -296,6 +296,37 @@ check("current PB5229: a reading measured after now is reported with both times,
       (skewed["weekly_est_pct"], "after the current time" in (skewed["live_problem"] or "")), (10.0, True))
 check("current PB5229: the note names the source and age", budget.anchor_note(old44, now),
       " (anchored on the status line's 29 % of 44 min ago + telemetry since)")
+
+# kb/Work PB6806: a figure the status line still showed bounds the estimate. 2026-12-05: 83 % measured at 22:40, still
+# shown at 08:00 the next morning, while the telemetry term added 14 points: the estimate read 96.9 % and work stopped.
+now = at(2026, 11, 3, 12, 30)
+m_at, s_at = now - dt.timedelta(hours=10), now - dt.timedelta(minutes=5)
+heavy = [ev(now - dt.timedelta(hours=h), "claude-opus-5-5", out=2_000_000, who=UUID1) for h in range(1, 10)]
+tap6806 = {"measured_at": m_at.astimezone(dt.timezone.utc).isoformat(), "session_id": "s",
+           "rate_limits": {"seven_day": {"used_percentage": 83, "resets_at": 1762596000}},
+           "sessions": {"s": {"rate_limits": {"seven_day": {"used_percentage": 83, "resets_at": 1762596000}},
+                              "measured_at": m_at.astimezone(dt.timezone.utc).isoformat(),
+                              "seen_at": s_at.astimezone(dt.timezone.utc).isoformat()},
+                        "old": {"rate_limits": {"seven_day": {"used_percentage": 83, "resets_at": 1761991200}},
+                                "measured_at": m_at.astimezone(dt.timezone.utc).isoformat(),
+                                "seen_at": now.astimezone(dt.timezone.utc).isoformat()}}}
+(A1.config_dir / budget.LIVE_FILE).write_text(json.dumps(tap6806), encoding="utf-8", newline="\n")
+live6806, _p = budget.live_reading(A1)
+(A1.config_dir / budget.LIVE_FILE).unlink()
+check("PB6806: the reading carries the last time a status line of THIS week still showed its figure",
+      live6806["seen_at"], s_at.astimezone(dt.timezone.utc).isoformat())
+unbounded = budget.estimate(now, [dict(live6806, seen_at=None)], source(heavy), FIXTURE, A1)
+bounded = budget.estimate(now, [live6806], source(heavy), FIXTURE, A1)
+check("PB6806: without the confirmation the telemetry term runs past the next percent (the defect's shape)",
+      unbounded["weekly_est_pct"] > 84.0, True)
+check("PB6806: a figure still shown 5 min ago holds the estimate under the next whole percent",
+      83.0 <= bounded["weekly_est_pct"] <= 84.0, True)
+late = [*heavy, ev(now - dt.timedelta(minutes=2), "claude-opus-5-5", out=2_000_000, who=UUID1)]
+after = budget.estimate(now, [live6806], source(late), FIXTURE, A1)
+check("PB6806: spend after the confirmation is still added on top of the bound",
+      after["weekly_est_pct"] > bounded["weekly_est_pct"], True)
+check("PB6806: the note says the figure is still shown", budget.anchor_note(bounded, now),
+      " (anchored on the status line's 83 % of 10.0 h ago, still shown 5 min ago + telemetry since)")
 
 for f in fails:
     print("FAIL:", f)

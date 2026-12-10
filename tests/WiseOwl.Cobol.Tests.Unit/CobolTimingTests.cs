@@ -2,8 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -30,7 +31,7 @@ public sealed class CobolTimingTests
     public void NaNInterval_CheckingOff_NoSuspension_NoReport()
     {
         var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: false)));
-        Assert.Empty(suspensions);   // no suspension at all — observed, not timed (kb/Work PB1590)
+        Assert.Empty(suspensions);   // no suspension at all — observed, not timed
     }
 
     /// <summary>⛔ kb/Work PB2841 — a NON-FINITE interval takes the rule of its kind, and never the fatal
@@ -103,7 +104,7 @@ public sealed class CobolTimingTests
         Assert.Equal([MaxMs], suspensions);
     }
 
-    /// <summary>The SCALED lane (kb/Work PB1529): a value at or past 2^63 saturates instead of wrapping — 2^64 used to
+    /// <summary>The SCALED lane: a value at or past 2^63 saturates instead of wrapping — 2^64 used to
     /// suspend 0 s and 2^64 + 3 suspended 3 s — at every scale, including the trailing-P negative scale (a stored
     /// 1 at scale -30 is 10^30).</summary>
     [Theory]
@@ -169,7 +170,7 @@ public sealed class CobolTimingTests
         Assert.Equal(expectedMs == 0 ? [] : new List<int> { expectedMs }, suspensions);
     }
 
-    /// <summary>The SDIDI lane (kb/Work PB1529): <c>CobolDec.ToUnscaled</c> keeps only the low-order digits a store
+    /// <summary>The SDIDI lane: <c>CobolDec.ToUnscaled</c> keeps only the low-order digits a store
     /// could use, so 10^40 landed as 0 and the program suspended 0 s. The interval is now read through the saturating
     /// <see cref="CobolNum.PositionOf(CobolDec)"/>: BIG * BIG (3.4 x 10^38), 10^40, 10^6000 and the largest 34-digit
     /// significand at the largest exponent are all above the maximum.</summary>
@@ -233,7 +234,7 @@ public sealed class CobolTimingTests
         }
     }
 
-    /// <summary>⛔ END TO END, NOT SLEEPING (kb/Work PB1529): a program whose intervals sit on every lane — a 2^64-second
+    /// <summary>⛔ END TO END, NOT SLEEPING: a program whose intervals sit on every lane — a 2^64-second
     /// literal, a PIC 9(20) item, a PIC 9(31) item, a scaled item, a product the planner lifts to the SDIDI
     /// (BIG * BIG = 2^128), a 16-byte unsigned COMP-5 item set to 2^128 - 1 through its alphanumeric image — is compiled
     /// and ACTIVATED IN PROCESS with the suspension observer installed, so the test sees every pause the run unit
@@ -309,7 +310,7 @@ public sealed class CobolTimingTests
             string src = Path.Combine(dir, "p.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, assemblyName + ".dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023), Path.Combine(dir, assemblyName + ".dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
             var assembly = ScratchDirectory.LoadAssembly(Path.Combine(dir, assemblyName + ".dll"));
             Type program = assembly.GetTypes().Single(t => typeof(ICobolProgram).IsAssignableFrom(t) && !t.IsAbstract);

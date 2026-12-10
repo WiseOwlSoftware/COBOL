@@ -11,7 +11,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// clause nor an OPEN SHARING phrase is given the implementor default of its open mode, itself one of the three
 /// (INPUT is READ ONLY, every other mode NO OTHER; see <see cref="FileRegistry.ImplementorDefaultSharing"/>, kb/Work
 /// PB322). Every connector
-/// takes part in the Table-19 arbitration whatever it declared (kb/Work PB321).</summary>
+/// takes part in the Table-19 arbitration whatever it declared.</summary>
+[GeneratedCodeCallable]
 public enum FileSharing
 {
     /// <summary>SHARING WITH NO OTHER — exclusive; no other connector may open the file (record locks ignored, GR3).</summary>

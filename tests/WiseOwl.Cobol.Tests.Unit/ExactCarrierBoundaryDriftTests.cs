@@ -3,7 +3,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -72,7 +72,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Int128)
                                                 || p.ParameterType == typeof(ReadOnlySpan<Int128>)))];
 
-    /// <summary>The date intrinsics' <see cref="Int128"/> entries (kb/Work PB6560). Each takes a date, a scale, a
+    /// <summary>The date intrinsics' <see cref="Int128"/> entries. Each takes a date, a scale, a
     /// format or a flag beside its carrier value, so <see cref="ExactCarrierEntries"/>' filter does not match them; but
     /// they return the SAME D1 carrier, and a product formed inside one is the same §2023:14.7.5 GR5 hazard:
     /// COMBINED-DATETIME multiplied the integer date by 10^(scale + 5) raw and wrapped modulo 2^128 through an
@@ -106,7 +106,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             CannotLeaveTheCarrier);
     }
 
-    /// <summary>The same completeness half over <see cref="CobolDate"/> (kb/Work PB6560): the exact-carrier filter
+    /// <summary>The same completeness half over <see cref="CobolDate"/>: the exact-carrier filter
     /// reflects over <see cref="CobolIntrinsics"/> alone, and COMBINED-DATETIME's unchecked product sat in that
     /// blind spot.</summary>
     [Fact]
@@ -164,16 +164,16 @@ public sealed class ExactCarrierBoundaryDriftTests
         "SUM" => CobolIntrinsics.SumScaled(Max / 2, Max / 2, Max / 2),
         // A positive maximum less a negative minimum — the difference is up to twice the larger operand.
         "RANGE" => CobolIntrinsics.RangeScaled(Max, Int128.MinValue + 1),
-        // The ×10 / ×5 that keeps the halving exact spends a decimal digit of headroom (PB32).
+        // The ×10 / ×5 that keeps the halving exact spends a decimal digit of headroom.
         "MEDIAN-ODD" => CobolIntrinsics.MedianScaled(Max / 2),
         "MEDIAN-EVEN" => CobolIntrinsics.MedianScaled(Max / 2, Max / 2),
         "MIDRANGE" => CobolIntrinsics.MidrangeScaled(Max / 2, Max / 2),
         // b × FUNCTION INTEGER(a/b) reaches |a| + |b| once the floor adjustment fires on opposite signs.
         "MOD" => CobolIntrinsics.ModScaled(Max, -(Max - 1)),
-        // -Int128.MinValue wraps to itself: the magnitude 2^127 is the one value past the carrier (kb/Work PB2698).
+        // -Int128.MinValue wraps to itself: the magnitude 2^127 is the one value past the carrier.
         "ABS" => CobolIntrinsics.AbsScaled(Int128.MinValue),
         // §2023:15.17.4 RV1 at seconds scale 27 is read at scale 32: the last integer date (3,067,671, §2023:15.5.2)
-        // × 10^32 is 3.07e38, past the carrier's 1.7e38 — the product the exact lane formed raw (kb/Work PB6560).
+        // × 10^32 is 3.07e38, past the carrier's 1.7e38 — the product the exact lane formed raw.
         "COMBINED-DATETIME" => CobolDate.CombinedDatetime(3067671, 0, 27),
         // Scale 34 + 5 is past the 10^38 power table; the date is at least 1, so the value is past the carrier too.
         "COMBINED-DATETIME-SCALE" => CobolDate.CombinedDatetime(1, 5, 34),
@@ -205,7 +205,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     // ── 2. Cross-aligning arms route to the SDIDI under a standard mode ────────────────────────────────────
 
     private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
 
     /// <summary>The native switch's BODY — comments stripped, bounded at its own <c>default:</c> label.</summary>
     /// <remarks>Strip EVERY <c>//</c> comment, trailing ones included: the switch's arms carry long trailing
@@ -227,7 +227,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     }
 
     /// <summary>The switch's arms, each as its LABELS and the code that follows them — the ONE reader of this
-    /// switch's shape, so the two guards below cannot disagree about what an arm is (kb/Work PB620).</summary>
+    /// switch's shape, so the two guards below cannot disagree about what an arm is.</summary>
     /// <remarks>⛔ <c>case "MOD":</c> sits ALONE above <c>case "RemScaled":</c> and their shared body — a
     /// chunk with no body of its own. Reading each chunk independently silently dropped MOD, which is the very
     /// arm invariant 2 exists to catch; the ≥ floors below are what surfaced it. Stacked labels are carried
@@ -258,7 +258,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     /// read from the switch itself.</summary>
     /// <remarks>AlignedArgs takes the LIST to one common scale; <c>NumericRenderer.Align(x, s)</c>
     /// is the pairwise form MOD/REM use. <c>RawArgPairs</c> is deliberately NOT here — it rescales each argument
-    /// to its OWN scale (an identity), which is why MAX/MIN/ORD-MAX/ORD-MIN are pure selection (PB65).</remarks>
+    /// to its OWN scale (an identity), which is why MAX/MIN/ORD-MAX/ORD-MIN are pure selection.</remarks>
     private static HashSet<string> CrossAligningArmsInTheSwitch() =>
         new(ArmsOf(ExactSwitchBody())
                 .Where(a => Regex.IsMatch(a.Body, @"\bAlignedArgs\(")
@@ -268,7 +268,7 @@ public sealed class ExactCarrierBoundaryDriftTests
 
     /// <summary>⛔ THE PB62/PB252 GUARD. Every arm that cross-aligns is the runtime body of a function in
     /// <c>CrossAligningFunctions</c>, and every function in that set still has such an arm. The set is keyed on the
-    /// function (kb/Work PB4370) and the switch on the Roslyn renderer's runtime body, so the two meet through the
+    /// function and the switch on the Roslyn renderer's runtime body, so the two meet through the
     /// catalog row (<see cref="IntrinsicCarrierRuleKeyDriftTests.KeyOf"/>). Adding an aligning arm without
     /// routing it fails here rather than eight months later on a user's program.</summary>
     [Fact]
@@ -331,20 +331,12 @@ public sealed class ExactCarrierBoundaryDriftTests
     private static readonly Regex FractionBearingIntake =
         new(@"\b(?:Arg|RawArg)\(ic,\s*\d+\)|\bAlignedArgs\(|\bRawArgPairs\(", RegexOptions.Compiled);
 
-    /// <summary>The arm labels of <c>RenderDec</c>'s expression switch — <c>"Name" =&gt;</c> and
-    /// <c>"Name" when … =&gt;</c> — read from the switch itself, bounded by its own <c>_ =&gt; null,</c>.</summary>
-    private static HashSet<string> DecArmLabels()
-    {
-        string src = RendererSource();
-        int from = src.IndexOf("return m switch", StringComparison.Ordinal);
-        Assert.True(from > 0, "IntrinsicRenderer.RenderDec no longer switches on m — this guard is blind");
-        int end = src.IndexOf("_ => null,", from, StringComparison.Ordinal);
-        Assert.True(end > from, "RenderDec's switch has no `_ => null,` arm — the scan has no end anchor");
-        string body = Regex.Replace(src[from..end], @"//[^\n]*", "");
-        return new HashSet<string>(
-            Regex.Matches(body, @"""(?<n>[A-Z0-9-]+)""\s*(?:when\b[^\n]*?)?=>").Select(m => m.Groups["n"].Value),
+    /// <summary>The functions with an SDIDI body under some arithmetic mode — <c>RenderDec</c>'s bodies, read from the carrier-body
+    /// table itself (<c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267).</summary>
+    private static HashSet<string> DecArmLabels() =>
+        new(IntrinsicCarrierBodies.Rows.Where(r => r.Value.SdidiFor(standard: false) is not null || r.Value.SdidiFor(standard: true) is not null)
+                                       .Select(r => r.Key),
             StringComparer.Ordinal);
-    }
 
     /// <summary>The detector, shared by the guard and its self-test — a self-test against a re-typed copy of the
     /// pattern would prove nothing about the pattern actually shipped.</summary>
@@ -394,7 +386,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             $"only {scanned.Count} fraction-bearing arms found ({string.Join(", ", scanned.Order())}) — the scan "
             + "has stopped seeing the exact switch and would pass with the Dec set empty");
         Assert.True(decArms.Count >= 20,
-            $"only {decArms.Count} RenderDec arms found — the Dec-switch scan has stopped seeing the switch");
+            $"only {decArms.Count} functions with an SDIDI body found in IntrinsicCarrierBodies.Rows — the table read is blind");
         Assert.Contains("COMBINED-DATETIME", scanned);            // the arm this invariant was bought with
 
         var offenders = ArmsWithNoDecBody(exact, decArms);
@@ -404,13 +396,13 @@ public sealed class ExactCarrierBoundaryDriftTests
             + "max(receiver scale, 6) — the returned value then depends on the shape of whatever consumes it, "
             + "and under a standard mode §2023:15.4.1 r1 requires it to EQUAL the function's equivalent arithmetic "
             + "expression (kb/Work PB620: COMBINED-DATETIME(1, WS-S + 0) lost two digits where "
-            + "COMBINED-DATETIME(1, WS-S) did not). Give the function a RenderDec arm over a `…Dec` body. "
+            + "COMBINED-DATETIME(1, WS-S) did not). Give the function an SDIDI body (a `…Dec` body) in its IntrinsicCarrierBodies row. "
             + "Offenders: " + string.Join(", ", offenders));
     }
 
     // ── 4. A unary arm decides whether its argument is an operand of an equivalent arithmetic expression ────
     //
-    // ⛔ THE FOURTH INVARIANT (kb/Work PB2965). Invariant 3 asks whether an arm HAS a Dec body; this asks when a
+    // ⛔ THE FOURTH INVARIANT. Invariant 3 asks whether an arm HAS a Dec body; this asks when a
     // fixed-point-only call may NOT use the exact Int128 body under STANDARD-DECIMAL. A function with an equivalent
     // arithmetic expression (§2023:15.4.1 r1) equals that expression evaluated in the SDIDI, whose operands are lifted
     // with the ROUNDING §2023:8.8.1.5.2 GR1 prescribes — so for an argument the lift would round (a 16-byte binary
@@ -442,16 +434,16 @@ public sealed class ExactCarrierBoundaryDriftTests
             $"only {unary.Count} unary arms found ({string.Join(", ", unary.Order())}) — the scan has stopped seeing the exact switch");
         foreach (string arm in unary)
         {
-            bool routed = IntrinsicRenderer.EquivalentExpressionUnaryArms.Contains(arm);
+            bool routed = IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(arm);
             bool exempt = UnaryArmsWithNoEquivalentExpression.Contains(arm);
             Assert.True(routed ^ exempt,
                 $"the unary arm {arm} is " + (routed ? "both routed and exempt" : "neither routed nor exempt")
                 + ": under ARITHMETIC IS STANDARD-DECIMAL a function whose returned value is an equivalent arithmetic "
                 + "expression (§2023:15.4.1 r1) reads its argument as an SDIDI operand, which ROUNDS past 34 digits "
-                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicRenderer.EquivalentExpressionUnaryArms with a RenderDec arm, or "
+                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicCarrierRules.EquivalentExpressionUnaryArms with an SDIDI body in its IntrinsicCarrierBodies row, or "
                 + "name it in UnaryArmsWithNoEquivalentExpression with the clause that gives it no expression (kb/Work PB2965).");
         }
-        foreach (string arm in IntrinsicRenderer.EquivalentExpressionUnaryArms)
+        foreach (string arm in IntrinsicCarrierRules.EquivalentExpressionUnaryArms)
         {
             Assert.Contains(arm, unary);                                // the set is not stale
             Assert.Contains(arm, DecArmLabels());                       // and the routed body exists
@@ -464,7 +456,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     public void ThePureSelectionArms_AreNotRoutedByTheirArgumentLift()
     {
         foreach (string sel in new[] { "MAX", "MIN", "ORD-MAX", "ORD-MIN", "INTEGER" })
-            Assert.False(IntrinsicRenderer.EquivalentExpressionUnaryArms.Contains(sel),
+            Assert.False(IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(sel),
                 $"{sel} returns a value defined without an equivalent arithmetic expression (§2023:15.59.4 r1, §2023:15.63.4 r1, "
                 + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so its argument is not an SDIDI operand and is not rounded (kb/Work PB2965)");
     }

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// kb/Work PB1616 — a literal in a COMPILER-DIRECTIVE operand obeys its own §2023:8.3.3 syntax rules and the edition gates of
-/// its format, exactly as the same literal written in the program text does (kb/Work PB1393, PB1545, PB895). The
+/// its format, exactly as the same literal written in the program text does. The
 /// directive operand is lexed apart from the unit, so the unit-tree screen never reached it: the evaluator asked the
 /// rules itself, under COBOL1619, along the one path it evaluated — an omitted branch, an operand a failed
 /// DEFINE left undefined and every edition gate of a literal FORMAT escaped. The conditional-compilation stage's three
@@ -136,7 +136,7 @@ public sealed class DirectiveLiteralScreenTests
     }
 
     /// <summary>The digit capacity of a numeric literal (§2023:8.3.3.3.2: an implementor shall allow 1 through 31 digits) is an
-    /// edition and implementor-limit question, not syntax, so it is asked in a COMPILED branch only (kb/Work PB5529): a
+    /// edition and implementor-limit question, not syntax, so it is asked in a COMPILED branch only: a
     /// 32-digit DEFINE value is refused where it is compiled and left alone in an omitted branch.</summary>
     [Theory]
     [InlineData(">>DEFINE Y AS 12345678901234567890123456789012", false)]

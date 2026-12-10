@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -22,7 +23,7 @@ public sealed record KeyedInvalidKey(
 /// <para>⛔ ONE ENUM FOR BOTH READ NODES. It was <c>KeyedReadKind</c>, reachable only from
 /// <see cref="BoundKeyedRead"/>, while the sequential-organization <c>BoundRead</c> had no direction member at
 /// all — so <c>READ … PREVIOUS</c> on a SEQUENTIAL file bound as a forward read and the COBOL0900 edition
-/// gate, which keyed on this enum, never fired (kb/Work PB334). Both nodes carry it now, and
+/// gate, which keyed on this enum, never fired. Both nodes carry it now, and
 /// <c>BoundIoPhraseConsumptionDriftTests</c> holds every READ phrase to a member the emitter reads; the edition
 /// gate keys on the parse fact (<c>VersionConformancePass.VisitReadDirection</c>, kb/Work PB353).</para>
 /// <para><see cref="Random"/> is unreachable on a sequential-organization file: §2023:12.4.5.5.2 SR2 ("The DYNAMIC
@@ -115,19 +116,19 @@ public sealed record BoundKeyedDeleteFile(
     /// file attributes are not checked"). The phrase parsed before this carrier existed and the binder dropped
     /// it, so GR18's distinction had no representation below the parse tree; with WiseOwl COBOL's validated
     /// fixed-file-attribute set EMPTY (kb/Work PB192, Annex A.1 item 50) the observable behaviour was right by
-    /// coincidence and would have gone silently wrong the moment anything was validated (kb/Work PB196).</summary>
+    /// coincidence and would have gone silently wrong the moment anything was validated.</summary>
     public bool Override { get; init; }
 }
 
 /// <summary><c>START file [FIRST|LAST|KEY rel-op k [WITH LENGTH n]] [INVALID KEY …]</c> (ISO §2023:14.9.41).
-/// <paramref name="Op"/> is the mapped C# relational operator (EQUAL when the KEY phrase or its operator is
+/// <paramref name="Op"/> is the relation (EQUAL when the KEY phrase or its operator is
 /// omitted, GR8/GR15; NOT EQUAL is rejected, SR3). <paramref name="KeyIndex"/> = −1 prime/relative, ≥0 alternate.
 /// <paramref name="Operand"/> is the comparison data item — the RELATIVE KEY item (SR5/GR10) or the (possibly
 /// generic, leftmost-coincident shorter) indexed key item (SR6) — and null when the KEY phrase names a
 /// record-key-name (<see cref="NamedKey"/>); <paramref name="Length"/> is the 2002+ WITH LENGTH partial-key
 /// character count (SR8/GR13–GR14, indexed only).</summary>
 public sealed record BoundKeyedStart(
-    FileModel File, KeyedStartMode Mode, string Op, int KeyIndex, Place? Operand, BoundExpr? Length,
+    FileModel File, KeyedStartMode Mode, RelationalOperator Op, int KeyIndex, Place? Operand, BoundExpr? Length,
     KeyedInvalidKey? InvalidKey) : BoundStatement, IBoundImplicitOperands
 {
     /// <summary>True when the START wrote no KEY phrase, so <see cref="Operand"/> is the RELATIVE KEY item §2023:14.9.41.4 GR8 substitutes — an

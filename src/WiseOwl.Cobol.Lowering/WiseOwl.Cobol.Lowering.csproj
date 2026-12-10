@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Lowering — the compiler's lowering (kb/Work PB6838, PB6839; docs/rearchitecture/DESIGN-backend-abstraction.md): it lowers
+    the bound compilation ONCE into the emit module every back end prints. Today the module holds the generated program as the recording of
+    its emitters' writer calls (CodeWriter, the migration hatch UnconvertedStatements); the C# printer (WiseOwl.Cobol.Backend.CSharp)
+    replays it verbatim. It references the compiler and the runtime and NO code-generation package: Microsoft.CodeAnalysis belongs to
+    Backend.CSharp alone (ArchitectureEdgesDriftTests).
+    RootNamespace is the project name and every namespace is it plus the folder path, as in every src project.
+  -->
+  <PropertyGroup>
+    <RootNamespace>WiseOwl.Cobol.Lowering</RootNamespace>
+    <AssemblyName>WiseOwl.Cobol.Lowering</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.CSharp" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.RepoDrift" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The bound tree and the back-end contract. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Build-time source generator: the exhaustive I{Root}Visitor<T> + Accept<T> and the EmitShape walk over the [EmitNode] roots of the
+         emit tree (kb/Work PB6848). Analyzer-only, never a runtime dependency. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The files of the Converted emit families, which live in this project alone. ConvertedFamilyRawTextAnalyzer
+         (src/WiseOwl.Cobol.Analyzers, kb/Work PB6857) refuses a text-recording call in each (WOCA0006), this compilation without the table
+         (WOCA0007) and an entry that names no file of it (WOCA0008). No other project holds a family, so no other project carries it. -->
+    <AdditionalFiles Include="Tree\ConvertedFamilySources.txt" />
+    <!-- The base-library members a converted family names (kb/Work PB6872): RuntimeMembersGenerator writes them into RuntimeRefs beside the runtime's own. -->
+    <AdditionalFiles Include="Tree\base-library.members.txt" />
+  </ItemGroup>
+
+</Project>

@@ -57,7 +57,7 @@ def gates_per_fix(trains: Sequence[Mapping[str, Any]]) -> float | None:
 
 
 def predicted_gates_per_fix(p: float, n: int) -> float:
-    """The owner's model of gates per fix at red chance `p` per READY branch and train size `n` (PB6357): a train reds with
+    """The owner's model of gates per fix at red chance `p` per READY branch and train size `n` (kb/Work PB6357): a train reds with
     1-(1-p)^n and a red costs about log2(n) bisect gates."""
     return (1 + (1 - (1 - p) ** n) * math.log2(n)) / n if n > 1 else 1.0
 

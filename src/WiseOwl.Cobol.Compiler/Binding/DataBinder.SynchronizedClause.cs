@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// item, it is treated as though it had instead been separately specified for each of the subordinate elementary items
 /// for which this clause is permitted." — and the COBOL-2023 edition gate that comes with it (§2023:E.3.2 item 6).
 ///
-/// <para><b>Why the flag is copied down (kb/Work PB539).</b> The clause changes no offset here (the one-byte natural
+/// <para><b>Why the flag is copied down.</b> The clause changes no offset here (the one-byte natural
 /// boundary, docs/CONFORMANCE.md DOC-A.1-195/197), so the LAYOUT half of GR1 holds by itself. The rules that ask
 /// whether an elementary item is "described with" the clause do not: the §2023:8.5.3.1 type-equivalence comparison
 /// (<see cref="StrongTypeModel"/>) compares each pair of corresponding elementary items' SYNCHRONIZED clauses, and with
@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// subject's own entry, but under GR1 above that clause was "instead" specified on the subordinate elementary items,
 /// whose descriptions the subject does copy. The storage forest takes it once every TYPE and SAME AS reference is
 /// expanded (<see cref="ExpandTypesPass.Run"/>), so a TYPE subject that writes the clause itself reaches the leaves it copied.
-/// The walk is idempotent, so a subtree completed ahead (<see cref="CompleteDescriptionAhead"/>) is safe to re-walk.</para>
+/// The walk is idempotent, so a subtree completed ahead (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>) is safe to re-walk.</para>
 /// </summary>
 public sealed partial class DataBinder
 {
@@ -55,7 +55,7 @@ public sealed partial class DataBinder
         GateSynchronizedGroup(item);
         // §2023:13.18.63.3 SR14 and §2023:13.16.3 SR13: below a group-level VALUE or a CONSTANT RECORD nothing is handed down,
         // not even a clause a subordinate group writes itself (that entry is refused by the rule it breaks).
-        permitted &= !HasGroupValue(item) && !item.IsConstantRecord;
+        permitted &= !item.HasGroupValue && !item.IsConstantRecord;
         var down = item.Synchronized ?? inherited;
         foreach (var c in item.Children) InheritSynchronized(c, down, permitted);
     }

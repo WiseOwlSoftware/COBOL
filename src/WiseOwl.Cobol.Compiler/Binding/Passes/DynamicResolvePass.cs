@@ -23,6 +23,9 @@ internal sealed class DynamicResolvePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.OccursDynamic;
+
     /// <summary>
     /// Post-build OCCURS DYNAMIC pass (ISO §2023:13.18.38 Format 4 / §2023:8.5.1.9; data-model D9): for each dynamic-capacity
     /// table carrying a <c>CAPACITY IN data-name-3</c> phrase, synthesize the IMPLICITLY-defined CAPACITY register
@@ -47,7 +50,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // §2023:8.5.1.9.1 SR3 (:8195) — a dynamic-capacity table "may be defined in any place, OTHER THAN the file
             // section" (its out-of-line CobolDynTable has no place in a record image). Reject a dynamic table whose
             // storage root is an FD/SD record.
-            // ⛔ A fault of PLACEMENT is positioned at the entry that placed it (kb/Work PB1629): a table that reaches the
+            // ⛔ A fault of PLACEMENT is positioned at the entry that placed it: a table that reaches the
             // record through a TYPE or SAME AS clause is legal in the declaration it is copied from, so the error is
             // at the clause's subject (DataItem.ReferenceSite) — the FD record or the group inside it — never at the
             // working-storage declaration, whose line the user would be told to change.
@@ -56,7 +59,7 @@ internal sealed class DynamicResolvePass : IBindPass
             {
                 using var __ = binder.Edition.At(item.ReferenceSite);
                 binder.Edition.Error(DiagnosticCatalog.DynamicCapacityTableInFileSection, $"OCCURS DYNAMIC on '{subject}': a dynamic-capacity table shall not be "
-                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + DataBinder.ViaReference(item));
+                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + item.ViaReference);
             }
 
             // SR28 (:19987): integer-4 (FROM) shall be nonnegative and integer-5 (TO), if both present, shall be
@@ -66,7 +69,7 @@ internal sealed class DynamicResolvePass : IBindPass
                     + $"capacity (TO integer-5) shall be greater than the minimum capacity (FROM integer-4) "
                     + "(ISO §2023:13.18.38.3 SR28)");
 
-            // ⛔ A TYPE DECLARATION DEFINES NO REGISTER (kb/Work PB2548): SR28 above is a fact of the written phrase and is
+            // ⛔ A TYPE DECLARATION DEFINES NO REGISTER: SR28 above is a fact of the written phrase and is
             // asked of the declaration too (§2023:4.3), but the CAPACITY register is "implicitly defined" by an OCCURS entry that
             // IS placed (SR30), and a type declaration has no storage (§2023:13.18.58.4 GR2) — each clone mints its own.
             if (DataBinder.InTypeDeclaration(item)) continue;
@@ -130,7 +133,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // variable-length group (§2023:15.50.4 RV7c / §2023:15.14.4 RV6c — "based on their current capacity"), whether or
             // not the program gave the register a name. An unnamed register has no CobolName and no
             // CapacityRegisters entry, so no COBOL reference can reach it.
-            // ⛔ IT CARRIES A REAL POSITION IN THE HIERARCHY (kb/Work PB457): §2023:13.18.38.3 SR30 — "If qualifiers are
+            // ⛔ IT CARRIES A REAL POSITION IN THE HIERARCHY: §2023:13.18.38.3 SR30 — "If qualifiers are
             // required for uniqueness, it shall be treated as though implicitly defined at the same level as the
             // entry containing the OCCURS clause" — so its Parent is the OCCURS entry's Parent, making it a SIBLING
             // of the table. That one assignment is what lets the ONE §2023:8.4.2.2 qualifier matcher
@@ -158,14 +161,14 @@ internal sealed class DynamicResolvePass : IBindPass
             // (InheritContainerGlobalData), and those are defined in ANOTHER source element — this element's own
             // declaration of the spelling hides them (§2023:8.4.6.2.1 GR3) — so only the depth-0 names and registers are the
             // duplicates SR30 forbids (DeclaresOwnDataName; DeclaringDepth).
-            // ⛔ "DEFINED ELSEWHERE" COMPARES DEFINITIONS, NOT EXPANSIONS (kb/Work PB2988): data-name-3 written once in a
+            // ⛔ "DEFINED ELSEWHERE" COMPARES DEFINITIONS, NOT EXPANSIONS: data-name-3 written once in a
             // type declaration (or under a SAME AS operand) is reproduced by every TYPE / SAME AS copy of its entry,
             // exactly as the table's own data-name is, and SR30's second sentence — "If qualifiers are required for
             // uniqueness, it shall be treated as though implicitly defined at the same level as the entry containing
             // the OCCURS clause" — is how those copies are told apart (`DC OF A`, `DC OF B`). So a register whose
             // table is a copy of the same written entry as every table already listed under the name joins them; only
             // a register of a DIFFERENT written entry, or an explicit data-name, is the duplicate SR30 forbids.
-            // ⛔ "THE SOURCE ELEMENT" OF A METHOD'S TABLE IS THE METHOD (kb/Work PB3165): a method definition is a source
+            // ⛔ "THE SOURCE ELEMENT" OF A METHOD'S TABLE IS THE METHOD: a method definition is a source
             // element of its own (§2023:10.5, the census of kb/Work PB2921), so its register is judged against ITS data-names
             // and registers only — never against the object's, which §2023:11.7.4 GR5 makes inaccessible to the method when a
             // word is declared in both, and never against a sibling method's. The name lands in the same scope.
@@ -180,7 +183,7 @@ internal sealed class DynamicResolvePass : IBindPass
             }
             // "Defined elsewhere" is any user-defined word of ANOTHER type too (§2023:8.3.2.2: a given user-defined word "may be
             // used as only one type of user-defined word"): the register IS a data-name (SR30 defines it as one), so it
-            // is announced through the ONE declaration funnel (kb/Work PB1264, PB1083), which holds it to the
+            // is announced through the ONE declaration funnel, which holds it to the
             // one-type-per-word rule against a file-name, an index-name, a condition-name, a section- or paragraph-name
             // declared before OR after it — the procedure-division binder declares those later and its declaration is
             // the one refused. This used to be a hand-written file-name scan beside the data-name test.

@@ -17,10 +17,10 @@ internal sealed record ListingWritten(ListingDocument Document, IReadOnlyList<st
 /// </summary>
 internal static class ListingWriter
 {
-    public static ListingWritten? Write(ListingFacts facts, ListingOutcome outcome)
+    public static ListingWritten? Write(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
     {
         if (facts.Frontend is null) return null;
-        var document = ListingBuilder.Build(facts, outcome);
+        var document = ListingBuilder.Build(facts, outcome, backend, backendReason);
         if (!facts.Request.WritesFiles) return new ListingWritten(document, [], []);
         string outputBase = facts.Request.OutputBase ?? Path.ChangeExtension(facts.OutputDll, null);
         List<string> files = [], errors = [];
@@ -31,7 +31,7 @@ internal static class ListingWriter
             {
                 // The DEFAULT place is the output assembly's own directory, which the backend makes when the compilation gets
                 // that far; a compilation that stops in the front end or the bind never does, and the listing is what such a
-                // compilation is read for (kb/Work PB5940). The user named no place, so the directory is the compilation's to
+                // compilation is read for. The user named no place, so the directory is the compilation's to
                 // make. An explicit --listing-output names the place: a missing directory there is a refused write, below.
                 if (facts.Request.OutputBase is null && Path.GetDirectoryName(Path.GetFullPath(path)) is { Length: > 0 } directory)
                     Directory.CreateDirectory(directory);
@@ -47,6 +47,6 @@ internal static class ListingWriter
         return new ListingWritten(document, files, errors);
     }
 
-    /// <summary>The bytes the file stream buffers before it writes: each format streams to its file (kb/Work PB5941).</summary>
+    /// <summary>The bytes the file stream buffers before it writes: each format streams to its file.</summary>
     private const int FileBufferSize = 64 * 1024;
 }

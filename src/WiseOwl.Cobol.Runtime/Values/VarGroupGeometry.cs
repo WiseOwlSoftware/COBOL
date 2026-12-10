@@ -1,0 +1,142 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.CompilerServices;
+
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// Where each atom of a §2023:8.5.1.12 layout lies in a <see cref="CobolVarGroup"/> carrier, and the correspondence of two
+/// compatible layouts (kb/Work PB6531: the geometry the conversion, <see cref="VarGroupConversion"/>, and the comparison,
+/// <see cref="VarGroupComparison"/>, both read). A component's ordinal in <see cref="CobolVarGroup.Components"/>, every other
+/// atom's character offset in <see cref="CobolVarGroup.Fixed"/> (components contribute nothing to the fixed run). The
+/// dependency runs one way: conversion and comparison read this, this reads <see cref="GroupCompatibility"/>, which reads
+/// <see cref="GroupAtom"/>.
+/// </summary>
+internal sealed class VarGroupGeometry
+{
+    private readonly GroupAtom[] _atoms;
+    private readonly int[] _fixedAt;
+
+    /// <summary>Each atom's component ordinal, -1 for an atom that is not a component.</summary>
+    public readonly int[] Ordinal;
+
+    private VarGroupGeometry(GroupAtom[] atoms)
+    {
+        _atoms = atoms;
+        _fixedAt = new int[atoms.Length + 1];
+        Ordinal = new int[atoms.Length];
+        int at = 0, ord = 0;
+        for (int i = 0; i < atoms.Length; i++)
+        {
+            _fixedAt[i] = at;
+            Ordinal[i] = atoms[i].IsComponent ? ord++ : -1;
+            if (!atoms[i].IsComponent) at += atoms[i].Chars;
+        }
+        _fixedAt[atoms.Length] = at;
+    }
+
+    /// <summary>The pair plans already worked out, keyed by the two atom arrays' REFERENCES (weakly: a plan lives as long as
+    /// both arrays do). The compiler states each distinct array once, as a static field (<c>GroupAtomTable</c>, kb/Work
+    /// PB2690), so a statement or a boundary that runs again meets the same two references and skips the §2023:8.5.1.12 walk.</summary>
+    private static readonly ConditionalWeakTable<GroupAtom[], ConditionalWeakTable<GroupAtom[], List<(int First, int Second)>>>
+        s_pairPlans = new();
+
+    /// <summary>The per-array geometry already worked out, keyed by the array's reference (see <see cref="s_pairPlans"/>).</summary>
+    private static readonly ConditionalWeakTable<GroupAtom[], VarGroupGeometry> s_geometries = new();
+
+    /// <summary>The geometry of <paramref name="atoms"/>, worked out once per array.</summary>
+    public static VarGroupGeometry Of(GroupAtom[] atoms) => s_geometries.GetValue(atoms, static a => new VarGroupGeometry(a));
+
+    /// <summary>The corresponding pairs of two compatible layouts, left to right — the segment boundaries of
+    /// <see cref="VarGroupConversion.Reshape"/>, <see cref="VarGroupConversion.Overlay"/> and
+    /// <see cref="VarGroupComparison.Compare"/>. Worked out once per pair of arrays (<see cref="s_pairPlans"/>); a pair that
+    /// is not compatible is never cached, it is the internal fault below.</summary>
+    public static List<(int First, int Second)> Correspondence(GroupAtom[] a, GroupAtom[] b)
+    {
+        var plans = s_pairPlans.GetValue(a, static _ => new());
+        if (plans.TryGetValue(b, out var known)) return known;
+        var pairs = new List<(int, int)>();
+        if (GroupCompatibility.Walk(a, b, pairs) is { } why)
+            throw new InvalidOperationException(
+                $"internal error: a variable-length group carrier was taken across an incompatible pair ({why.Kind}) — "
+                + "the §2023:8.5.1.12 relation should have refused it");
+        plans.TryAdd(b, pairs);
+        return pairs;
+    }
+
+    /// <summary>⛔ THE ONE TEST FOR A NESTED COMPONENT: a dynamic-capacity table whose element is
+    /// itself a variable-length group — its element atoms hold a component. The emitted composer carries exactly these
+    /// tables in <see cref="VarComponent.Elements"/> (<c>GroupImageCodec</c>'s nested arm, gated on the same declared shape).</summary>
+    public static bool IsNested(GroupAtom t) =>
+        t.Kind is GroupAtomKind.DynamicTable && t.Element is { } e && GroupCompatibility.HasComponent(e);
+
+    /// <summary>A table atom's element shape: its element's atoms, or one run of fixed material for an elementary element.</summary>
+    public static GroupAtom[] ElementShape(GroupAtom t) => t.Element ?? GroupCompatibility.FixedRun(t.ElementChars);
+
+    /// <summary>The fixed-run characters of atoms [<paramref name="from"/>, <paramref name="to"/>) — contiguous,
+    /// because the components among them contribute nothing to the fixed run.</summary>
+    public string FixedSlice(CobolVarGroup v, int from, int to)
+    {
+        int start = Math.Min(_fixedAt[from], v.Fixed.Length);
+        return v.Fixed[start..Math.Min(_fixedAt[to], v.Fixed.Length)];
+    }
+
+    /// <summary>The character count of atoms [<paramref name="from"/>, <paramref name="to"/>) in the fixed run.</summary>
+    public int FixedChars(int from, int to) => _fixedAt[to] - _fixedAt[from];
+
+    /// <summary>Where atom <paramref name="i"/> starts in the group's STORAGE — its fixed run with each dynamic-capacity
+    /// table's one-element reservation in place (§2023:8.5.1.12.3: such a table counts "the length of a single element";
+    /// <c>StorageCell.RunOf</c> cuts the reservations out of a cell's image): the positions a receiving reference is
+    /// recorded in (<see cref="ReceivingReferences"/>).</summary>
+    public int StorageAt(int i)
+    {
+        int at = 0;
+        for (int j = 0; j < i; j++) at += _atoms[j].Chars;
+        return at;
+    }
+
+    /// <summary>Atom <paramref name="i"/>'s content: a component's carried string (null when the carrier did not
+    /// carry it), a fixed table's characters of the fixed run. A NESTED component has no characters; read through a
+    /// shape that does not say so, its empty string would compare or move as if the table were empty — loud instead.</summary>
+    public string? Content(CobolVarGroup v, int i) =>
+        _atoms[i].IsComponent
+            ? !v.HasDyn(Ordinal[i]) ? null
+              : v.ElementsAt(Ordinal[i]) is not null && !IsNested(_atoms[i])
+                  ? NotImplemented.Value<string>("a table of variable-length elements inside a variable-length group "
+                      + "whose layout cannot be stated (a USAGE BIT leaf; ISO §2023:14.6.9.3; kb/Work PB2496)")
+              : v.Components[Ordinal[i]].Content
+            : FixedSlice(v, i, i + 1);
+
+    /// <summary>Table atom <paramref name="i"/>'s occurrences, each a carrier in the shape of the table's element
+    ///: a nested component's carried occurrence carriers; otherwise the table's characters
+    /// (<see cref="Content"/>) cut at one element's width, each the carrier of a fixed-length element. Null when the
+    /// sender did not carry the component.</summary>
+    public CobolVarGroup[]? Occurrences(CobolVarGroup v, int i)
+    {
+        if (_atoms[i].IsComponent && IsNested(_atoms[i]))
+            return v.HasDyn(Ordinal[i]) ? v.ElementCarriersAt(Ordinal[i]) : null;
+        return Content(v, i) is { } chars
+            ? Array.ConvertAll(CobolVarGroup.Occurrences(chars, _atoms[i].ElementChars), static x => CobolVarGroup.OfImage(x))
+            : null;
+    }
+
+    /// <summary>Atoms [<paramref name="from"/>, end) of <paramref name="v"/> as the characters they occupy in the
+    /// group's contiguous image (§2023:8.5.1.11.2): fixed material, each component's content, each nested table's
+    /// occurrences at their own extents — what the end of a §2023:8.8.4.2.17 comparison compares with the other group's
+    /// end, and with spaces where that one has ended.</summary>
+    public string Contiguous(CobolVarGroup v, int from)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = from; i < _atoms.Length; i++)
+        {
+            if (!_atoms[i].IsComponent) sb.Append(FixedSlice(v, i, i + 1));
+            else if (IsNested(_atoms[i]))
+            {
+                var shape = Of(ElementShape(_atoms[i]));
+                foreach (var e in Occurrences(v, i) ?? []) sb.Append(shape.Contiguous(e, 0));
+            }
+            else sb.Append(Content(v, i));
+        }
+        return sb.ToString();
+    }
+}

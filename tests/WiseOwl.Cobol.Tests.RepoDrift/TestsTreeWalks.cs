@@ -38,7 +38,7 @@ internal static class TestsTreeWalks
     /// <summary>A path below the repository root, one segment per element; a segment the file cannot evaluate is null.</summary>
     private sealed record Rel(IReadOnlyList<string?> Segments);
 
-    /// <summary>A directory under the host's temp directory, outside the repository (kb/Work PB5478): what
+    /// <summary>A directory under the host's temp directory, outside the repository: what
     /// <c>ScratchDirectory.Create</c> and <c>Path.GetTempPath</c> return, and any path built below one.</summary>
     private sealed record Outside;
 

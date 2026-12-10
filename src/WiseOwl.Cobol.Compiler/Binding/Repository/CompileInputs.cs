@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// type and <see cref="CompileState"/>: a new option or directive state is red until it is a field here or is named as
 /// changing no meaning.</para>
 /// </summary>
-internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words, TurnState Turn, PropagateState Propagate,
-    RefModZeroLengthState RefModZeroLength, LeapSecondState LeapSecond, DirectiveTimeline<CompilationVariableEvent> Variables)
+internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words, TurnState Turn, OnOffDirectiveState Propagate,
+    OnOffDirectiveState RefModZeroLength, OnOffDirectiveState LeapSecond, DirectiveTimeline<CompilationVariableEvent> Variables)
 {
     /// <summary>The state a source element beginning on <paramref name="line"/> (a resultant line, the parse tokens' frame) is
     /// compiled under.</summary>

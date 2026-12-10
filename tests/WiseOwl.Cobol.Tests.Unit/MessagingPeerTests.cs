@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Host", "ReFS")]
 public sealed class MessagingPeerTests : IDisposable
 {
-    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on the thread pool, so a fixed limit measures the host
+    /// <summary>Only ever the failure of a hang, and one harness unit: the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
     /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
@@ -33,24 +33,23 @@ public sealed class MessagingPeerTests : IDisposable
         ScratchDirectory.Remove(_work);
     }
 
-    private MessagingPeer Peer(string? served, TimeProvider? time = null, string? notify = null, Func<string, McsSocketDirectory>? sockets = null,
-        Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>>? read = null)
+    private MessagingPeer Peer(string? served, TimeProvider? time = null, string? notify = null, Func<string, McsSocketDirectory>? sockets = null)
     {
         var settings = new MessagingSettings { Directory = _work, ServedName = served, NotifyPath = notify, Time = time ?? TimeProvider.System };
-        var peer = new MessagingPeer(() => settings, sockets ?? McsSocketDirectory.Resolve) { ReadStreamAsync = read };
+        var peer = new MessagingPeer(() => settings, sockets ?? McsSocketDirectory.Resolve);
         _peers.Add(peer);
         peer.StartServing();
         return peer;
     }
 
-    /// <summary>Runs <paramref name="statement"/> on its own thread, never one of the pool's, because a statement blocks and the pumps it waits for need the pool;
+    /// <summary>Runs <paramref name="statement"/> on its own thread, never one of the pool's, because a statement blocks the thread that runs it;
     /// the task's result is the statement's, and a hang is the failure of the guard.</summary>
     private static Task<StatementResult> OnThread(Func<StatementResult> statement) =>
         Task.Factory.StartNew(statement, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).WaitAsync(Guard);
 
     private static StatementResult Result(Task<StatementResult> task) => task.GetAwaiter().GetResult();
 
-    /// <summary>Runs <paramref name="statement"/> under the guard and returns its result (kb/Work PB6486): every statement of this class waits on another
+    /// <summary>Runs <paramref name="statement"/> under the guard and returns its result: every statement of this class waits on another
     /// party, the transport's pumps at least, so none runs bare on the test's thread, where a regression would hang the host instead of failing one test.</summary>
     private static StatementResult Within(Func<StatementResult> statement) => Result(OnThread(statement));
 
@@ -81,6 +80,30 @@ public sealed class MessagingPeerTests : IDisposable
         var reply = Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever));
         Assert.True(reply.Successful);
         Assert.Equal("PONG", reply.Image);
+    }
+
+    [Fact]
+    public void ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere()
+    {
+        // kb/Work PB6789: a run unit's own blocking work (or a neighbouring test's) can hold every pool thread, and the pool injects a new one only about every half second.
+        // The transport's accept loops and pumps must not wait on the pool, or a SEND waits for the pool to grow by as many threads as the blockers queued before it.
+        var release = SocketTransportTests.BlockEveryPoolThread();
+        try
+        {
+            var server = Peer("STARVED");
+            var requestor = Peer(null);
+            var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
+            var sent = Within(() => requestor.Send("STARVED", MessageBody.Of("PING")));
+            Assert.True(sent.Successful);
+            var received = Result(served);
+            Assert.Equal("PING", received.Image);
+            Assert.True(Within(() => server.SendResponse(received.Tag, MessageBody.Of("PONG"), null)).Successful);
+            Assert.Equal("PONG", Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever)).Image);
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 
     [Fact]
@@ -196,21 +219,26 @@ public sealed class MessagingPeerTests : IDisposable
     }
 
     [Fact]
-    public void ARequestorWhoseReadsTheOsLeavesPendingStillTakesItsFramesAndSeesItsServerKilled()
+    public void AServerKilledWhileEveryThreadPoolThreadIsBlockedElsewhereIsAbnormalTerminationAtTheRequestor()
     {
-        // kb/Work PB6486: every other read this requestor's links issue is left pending (SocketTransportTests.LeftPending), as a gate's dump showed the OS leave
-        // the read that should have reported a killed server's end. Each frame the SEND takes, and that end at the RECEIVE, arrive only because the statement's
-        // wait issues its links' reads again (MessagingPeer.RearmInterval); without that, the SEND is the failure of the guard.
-        int reads = 0;
-        var server = Peer("PENDING");
-        var requestor = Peer(null, read: (stream, buffer, token) =>
-            Interlocked.Increment(ref reads) % 2 == 1 ? SocketTransportTests.LeftPending(token) : stream.ReadAsync(buffer, token));
+        // kb/Work PB6800: a gate's requestor never saw its killed server, its RECEIVE waiting out the unit guard. The end must reach the RECEIVE from the link's own
+        // pump, which holds no receive the OS can leave pending and waits on no pool thread (PeerLink), so it arrives with every pool thread held. A link read through
+        // an asynchronous receive here (the PB6486 seam's read) never ended within 20 s.
+        var server = Peer("KILLSTARVED");
+        var requestor = Peer(null);
         var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
-        var sent = Within(() => requestor.Send("PENDING", MessageBody.Of("Q")));
-        Assert.True(sent.Successful);
+        var sent = Within(() => requestor.Send("KILLSTARVED", MessageBody.Of("Q")));
         Assert.True(Result(served).Successful);
-        server.Abort();
-        Assert.Equal(ExceptionCatalog.McsAbnormalTermination, Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever)).ExceptionName);
+        var release = SocketTransportTests.BlockEveryPoolThread();
+        try
+        {
+            server.Abort();
+            Assert.Equal(ExceptionCatalog.McsAbnormalTermination, Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever)).ExceptionName);   // design 5.4.3
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 
     [Fact]
@@ -223,6 +251,39 @@ public sealed class MessagingPeerTests : IDisposable
         server.End(abnormal: true);
         Assert.False(File.Exists(SocketFile("s", "TIDY", runId)));
         Assert.Throws<ObjectDisposedException>(() => server.Receive(default, 1, MessageWait.Poll));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EndNeverThrows_AFaultInAStepIsReportedAndTheNextStepStillRuns(bool socketsEnd)
+    {
+        // kb/Work PB6887: End runs last in the run unit's end, so an exception out of it would turn the run unit's status into the CLR's abort (134 on Linux) and skip
+        // the transport's close. A deadline timer whose Dispose throws stands for any step's fault. The statement that armed it cancels it first and has a caller, so
+        // the exception leaves the RECEIVE and the timer stays armed; End's cancel then meets it again, before the transport's close, the step that must still run.
+        // A socket's end (ObjectDisposedException) is quiet; any other exception (InvalidCastException) is named.
+        Exception thrown = socketsEnd ? new ObjectDisposedException("timer") : new InvalidCastException("a fault that is no socket's end");
+        var time = new ManualTime { DisposeThrows = thrown };
+        var server = Peer("ENDFAULT", time);
+        var faults = new List<(string Where, Exception Fault)>();
+        server.Fault = (where, fault) => faults.Add((where, fault));
+        string runId = server.RunId!;
+        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5)));
+        Assert.True(time.Armed.Wait(Guard), "the deadline was never armed");
+        time.Advance();
+        Assert.Same(thrown, Assert.ThrowsAny<Exception>(() => Result(waiting)));      // the statement's own cancel: its caller sees it
+        server.End(abnormal: false);                                                  // throws nothing
+        Assert.False(File.Exists(SocketFile("s", "ENDFAULT", runId)));                // the transport's close, the step after the fault, ran
+        if (socketsEnd)
+        {
+            Assert.Empty(faults);
+        }
+        else
+        {
+            var (where, fault) = Assert.Single(faults);
+            Assert.Equal("the run unit's messaging end (cancelling the deadlines)", where);
+            Assert.IsType<InvalidCastException>(fault);
+        }
     }
 
     [Fact]
@@ -379,17 +440,21 @@ public sealed class MessagingPeerTests : IDisposable
             _state = state;
             Due = dueTime;
             Armed.Set();
-            return new Handle();
+            return new Handle(DisposeThrows);
         }
+
+        /// <summary>What the timer's Dispose throws, or null: a step of <see cref="MessagingPeer.End"/> that faults.</summary>
+        internal Exception? DisposeThrows { get; init; }
 
         internal void Advance() => _callback!(_state);
 
-        private sealed class Handle : ITimer
+        private sealed class Handle(Exception? disposeThrows) : ITimer
         {
             public bool Change(TimeSpan dueTime, TimeSpan period) => true;
 
             public void Dispose()
             {
+                if (disposeThrows is not null) throw disposeThrows;
             }
 
             public ValueTask DisposeAsync() => ValueTask.CompletedTask;

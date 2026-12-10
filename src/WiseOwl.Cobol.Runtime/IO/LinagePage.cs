@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The four LINAGE clause operand VALUES as the runtime element executing a statement sees them (ISO §2023:13.18.34
 /// GR6): page size (GR2), footing start (GR3 — <see langword="null"/> = the FOOTING phrase is absent, GR1), top
 /// margin (GR4) and bottom margin (GR5).
-/// <para>⛔ THE ABSENT FOOTING PHRASE IS ABSENT IN THE MODEL, NOT ZERO (kb/Work PB525). One integer slot cannot
+/// <para>⛔ THE ABSENT FOOTING PHRASE IS ABSENT IN THE MODEL, NOT ZERO. One integer slot cannot
 /// carry both "the footing start" and "there is no FOOTING phrase": with 0 encoding the second, GR6 b) 2's
 /// value rule — <i>"The footing start shall be greater than zero and not greater than the page size"</i> — can
 /// never be applied to the first, so a specified <c>WITH FOOTING AT</c> whose data item holds 0 was
@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the shape it replaced is kb/Work PB168's unguarded install).</para>
 /// <para>What the connector DOES keep is the page model most recently established — GR6's <i>"When a value is
 /// determined for the page size, top margin, footing start, and bottom margin, the value applies to the next
-/// logical page"</i> — see <see cref="SequentialConnector"/>'s <c>_pageBody</c> / <c>_footing</c> /
-/// <c>_top</c> / <c>_bottom</c>. That is a page property, not an operand source.</para>
+/// logical page"</i> — see <see cref="LinageControl"/>, the connector's logical page. That is a page property, not an
+/// operand source.</para>
 /// </summary>
 /// <param name="Body">Page size — the number of lines that may be written or spaced on the logical page
 /// (§2023:13.18.34.4 GR2, integer-1 / data-name-1).</param>
@@ -37,4 +37,6 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// exactly the distinction this nullability exists to make.</param>
 /// <param name="Top">The top margin (GR4, integer-3 / data-name-3); 0 when the phrase is absent (GR1).</param>
 /// <param name="Bottom">The bottom margin (GR5, integer-4 / data-name-4); 0 when absent (GR1).</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public readonly record struct LinagePage(int Body, int? Footing, int Top, int Bottom);

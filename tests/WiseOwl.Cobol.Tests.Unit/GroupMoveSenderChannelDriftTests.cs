@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ <b>EVERY CHANNEL THAT SENDS A VALUE INTO A PLAIN GROUP ASKS THE ONE SENDING CODEC FOR THE ALPHABET IT SENDS IN</b>
 /// (kb/Work PB3562, PB3570, PB3587; docs/CONFORMANCE.md D-B3, D-B4). §2023:14.9.25.4 GR4 makes a move to a group "an
 /// alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of internal
-/// representation to another", so what a sender deposits is decided by <c>OperandText.NonElementaryMoveSender</c> alone:
+/// representation to another", so what a sender deposits is decided by <c>StorageImage.GroupMoveSender</c> alone:
 /// a numeric literal's digits, a national value's UTF-16BE pairs, a bit value's packed bits, an item's storage image.
 /// A CALL that cannot see its formal (a Format-1 CALL, a CALL located at run time) cannot choose between the elementary
 /// formal's alphabet (characters) and the plain-group formal's (the representation), so each BY CONTENT argument states
@@ -33,7 +33,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         Regex.Replace(Regex.Replace(src, @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\n]*", "");
 
     private static IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 
@@ -71,19 +71,19 @@ public sealed class GroupMoveSenderChannelDriftTests
     }
 
     /// <summary>A numeric LITERAL, and a numeric FUNCTION value, sent to a group store their DIGITS only (D-B4):
-    /// <c>NonElementaryMoveSender</c> has an arm for each, ahead of the operand-text fallthrough that kept the sign and the
+    /// <c>StorageImage.GroupMoveSender</c> has an arm for each, ahead of the operand-text fallthrough that kept the sign and the
     /// decimal point (kb/Work PB3570, PB3613), and both arms read the ONE digits rule, <c>CobolNum.GroupDigits</c> - the
     /// compiler calls it on a literal's text, the emitted code on a function value's run-time text, so a function the compiler
     /// folded to a literal and the same call evaluated at run time send the same characters. The rule is written nowhere
     /// else in the compiler; both arms reach it through the façade (<c>RuntimeApi.NumGroupDigitsOf</c> at compile time,
     /// <c>RuntimeApi.NumGroupDigits</c> as emitted text; kb/Work PB2302).</summary>
     [Fact]
-    public void NonElementaryMoveSender_NumericValue_SendsItsDigitsOnly_ThroughTheOneRule()
+    public void GroupMoveSender_NumericValue_SendsItsDigitsOnly_ThroughTheOneRule()
     {
-        string src = Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs");
-        var body = Regex.Match(src, @"public\s+static\s+string\s+NonElementaryMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};",
+        string src = Src("WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs");
+        var body = Regex.Match(src, @"public\s+static\s+string\s+GroupMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
-        Assert.True(body.Success, "OperandText.NonElementaryMoveSender is no longer recognizable");
+        Assert.True(body.Success, "StorageImage.GroupMoveSender is no longer recognizable");
         string b = body.Groups["b"].Value;
         // The literal arm covers a function value folded to a literal too (no FunctionValue exemption).
         Assert.Matches(@"BoundNumericLiteral\s+\w+\s*=>\s*EmitText\.CsLiteral\(\s*RuntimeApi\.NumGroupDigitsOf\(", b);
@@ -112,20 +112,20 @@ public sealed class GroupMoveSenderChannelDriftTests
         foreach (string[] path in new[]
         {
             new[] { "WiseOwl.Cobol.Compiler", "Oo", "ActivationDescriptions.cs" },
-            new[] { "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "CallEmitter.cs" },
-            new[] { "WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs" },
+            new[] { "WiseOwl.Cobol.Lowering", "Verbs", "CallEmitter.cs" },
+            new[] { "WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs" },
             new[] { "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "OoBinder.cs" },
         })
             Assert.Contains("IsNumericFunctionValue: true", Src(path));
         // The INVOKE lane carries the fact from the binder to the emitter beside the expression it qualifies.
-        Assert.Contains("ContentFunctionValue", Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "OoEmitter.cs"));
+        Assert.Contains("ContentFunctionValue", Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
     }
 
     /// <summary>⛔ A PARENTHESIZED FUNCTION IS AN ARITHMETIC EXPRESSION, WHATEVER TREE IT BINDS TO (kb/Work PB3678). The expression
     /// binder drops grouping parentheses, so <c>(FUNCTION MIN(N 3))</c> binds to the sole call's own <c>BoundIntrinsicCall</c>; the
     /// property that tells a MOVE sender from an expression therefore reads ONLY the binder's statement
     /// (<c>BoundComputedOperand.FunctionValue</c>, plus the result category), never the tree's shape, and the CALL argument
-    /// binder wraps what is left after its sole-shape arms as the computed operand it is (<c>ConditionBinder.CompoundOperand</c>,
+    /// binder wraps what is left after its sole-shape arms as the computed operand it is (<c>RelationConditionBinder.CompoundOperand</c>,
     /// kb/Work PB1935) instead of mapping it back to the item or call it encloses.</summary>
     [Fact]
     public void ParenthesizedFunction_IsAnExpression_TheTreeShapeIsNeverAsked()
@@ -137,7 +137,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         Assert.Matches(@"^\s*FunctionValue\s*&&", body);
         Assert.DoesNotMatch(@"Expr\s+is\s+BoundIntrinsicCall\s+\w+\s*\?", body);
         string call = Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "CallBinder.cs");
-        Assert.Contains("host.Cond.CompoundOperand(ax)", call);
+        Assert.Contains("host.Cond.Relation.CompoundOperand(ax)", call);
         Assert.DoesNotContain("OperandOf(host.Expr.BindExpr(ax)", call);
     }
 
@@ -164,7 +164,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         string intrinsic = Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs");
         Assert.Matches(@"if\s*\(\s*activationArgument\s*&&\s*a\.arithmeticExpression\(\)\s*is\s*\{\s*\}\s*ax\s*\)", intrinsic);
         Assert.Contains("SoleOperand.NumericLiteral(ax)", intrinsic);
-        Assert.Contains("return host.Cond.CompoundOperand(ax);", intrinsic);
+        Assert.Contains("return host.Cond.Relation.CompoundOperand(ax);", intrinsic);
     }
 
     /// <summary>"Is this a group operation?" - a group that is not a bit or national group acting as an elementary item - is
@@ -183,26 +183,26 @@ public sealed class GroupMoveSenderChannelDriftTests
     }
 
     /// <summary>The usage-keyed codec (national through <c>NatBytes</c>, bit through <c>BitsPackAll</c>) is written ONCE, in
-    /// <c>RepresentationOfText</c>, and both <c>NonElementaryMoveSender</c> and the run-time converter
-    /// (<c>StorageImageConverter</c>, for an already-evaluated function value) read it through the one static-usage
+    /// <c>RepresentationOfText</c>, and both <c>StorageImage.GroupMoveSender</c> and the run-time converter
+    /// (<c>StorageImage.Converter</c>, for an already-evaluated function value) read it through the one static-usage
     /// reader (kb/Work PB3562, PB3587).</summary>
     [Fact]
     public void RepresentationCodec_IsWrittenOnce_AndReadByBothTheSenderAndTheConverter()
     {
-        string src = Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs");
+        string src = Src("WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs");
         var codec = Regex.Match(src, @"private\s+static\s+string\s+RepresentationOfText\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
-        Assert.True(codec.Success, "OperandText.RepresentationOfText is no longer recognizable");
+        Assert.True(codec.Success, "StorageImage.RepresentationOfText is no longer recognizable");
         Assert.Contains("IntrinsicArgumentRules.StaticUsageOf(op)", codec.Groups["b"].Value);
         Assert.Matches(@"Usage\.National\s*=>\s*RuntimeApi\.NatBytes\(", codec.Groups["b"].Value);
         Assert.Matches(@"Usage\.Bit\s*=>\s*RuntimeApi\.BitsPackAll\(", codec.Groups["b"].Value);
         // The sender and the converter both go through it, and neither spells the codec itself.
-        var sender = Regex.Match(src, @"public\s+static\s+string\s+NonElementaryMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};", RegexOptions.Singleline);
-        Assert.True(sender.Success, "OperandText.NonElementaryMoveSender is no longer recognizable");
+        var sender = Regex.Match(src, @"public\s+static\s+string\s+GroupMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};", RegexOptions.Singleline);
+        Assert.True(sender.Success, "StorageImage.GroupMoveSender is no longer recognizable");
         Assert.Matches(@"_\s*=>\s*RepresentationOfText\(op,", sender.Groups["b"].Value);
         Assert.DoesNotMatch(@"RuntimeApi\.(NatBytes|BitsPackAll)\(", sender.Groups["b"].Value);
-        var converter = Regex.Match(src, @"StorageImageConverter\(BoundOperand op\)(?<b>[^;]*);", RegexOptions.Singleline);
-        Assert.True(converter.Success, "OperandText.StorageImageConverter is no longer recognizable");
+        var converter = Regex.Match(src, @"Converter\(BoundOperand op\)(?<b>[^;]*);", RegexOptions.Singleline);
+        Assert.True(converter.Success, "StorageImage.Converter is no longer recognizable");
         Assert.Contains("RepresentationOfText(op,", converter.Groups["b"].Value);
         Assert.DoesNotMatch(@"RuntimeApi\.(NatBytes|BitsPackAll)\(", converter.Groups["b"].Value);
     }
@@ -224,7 +224,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     }
 
     /// <summary>Every call of the producers states its second alphabet EXPLICITLY - <c>image</c> (the variable
-    /// <c>OperandText.StorageImageIfDiffers</c> builds) or <c>image: null</c> for a sender whose characters ARE its
+    /// <c>StorageImage.IfDiffers</c> builds) or <c>image: null</c> for a sender whose characters ARE its
     /// representation (a figurative constant, a group), and <c>ArgWithValueSending</c> its converter or null - so the
     /// decision is visible at each producer (kb/Work PB3587).</summary>
     [Fact]
@@ -272,7 +272,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         Assert.Matches(@"BoundStringLiteral\?\s+StringLiteral\b", record);
         string binder = Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "OoBinder.cs");
         Assert.DoesNotMatch(@"new\s+BoundInvokeArg\([^;]*\.Value\s*,\s*WriteBack", binder);
-        string emitter = Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "OoEmitter.cs");
+        string emitter = Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs");
         Assert.DoesNotMatch(@"new\s+BoundStringLiteral\(\s*slit\s*\)", emitter);
     }
 }

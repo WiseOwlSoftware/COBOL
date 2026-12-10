@@ -12,10 +12,10 @@ internal enum PageKind : byte
     /// <summary>Pages 0 and 1 (the two COMMITTED slots) and page 2 (the WORK slot): <see cref="MetaPage"/>.</summary>
     Meta = (byte)'M',
 
-    /// <summary>A B+ tree internal page (kb/Work PB3332).</summary>
+    /// <summary>A B+ tree internal page.</summary>
     Internal = (byte)'I',
 
-    /// <summary>A B+ tree leaf page (kb/Work PB3332).</summary>
+    /// <summary>A B+ tree leaf page.</summary>
     Leaf = (byte)'L',
 
     /// <summary>A page of an overflow value's chain: 8 bytes of the next page's generation, then payload, chained by
@@ -59,9 +59,13 @@ internal enum PageCheck
 internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Entries, ulong Generation, uint Self, uint Next,
     TreeMarks Marks = default)
 {
-    /// <summary>The page size, a format constant (2.2.1.3 decision 2): the host's I/O block, the size the costs of
-    /// 2.2.1.2 were measured at, and <c>IoAreaSizing.InputOutputAreaBytes</c>.</summary>
-    public const int PageSize = IoAreaSizing.InputOutputAreaBytes;
+    /// <summary>⛔ THE PAGE SIZE, A WIRE VALUE (2.2.1.3 decision 2; kb/Work PB6543): every page offset, every checksum and
+    /// every body of every keyed store file ever written is laid out at it, so changing it makes each existing store
+    /// fail its checksums ('30') or read as foreign ('39'). It is the host's I/O block and the size the costs of 2.2.1.2
+    /// were measured at, and it is written here as the literal it is on disk. It is NOT the §2023:12.4.5.14.3 GR1 input-output
+    /// area (<c>IoAreaSizing.InputOutputAreaBytes</c>, docs/CONFORMANCE.md DOC-A.1-164), an implementor tunable it once
+    /// aliased: retuning the area must never move a page. <c>StorePageSizeDriftTests</c> pins both.</summary>
+    public const int PageSize = 4096;
 
     /// <summary>The header's size; the body starts here.</summary>
     public const int Bytes = 32;

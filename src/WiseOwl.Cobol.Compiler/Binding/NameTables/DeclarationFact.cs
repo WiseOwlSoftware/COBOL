@@ -54,20 +54,20 @@ internal enum DeclarationKind
 /// declaration itself was REFUSED and reported at its entry (a constant entry that yielded no value), so a reference to
 /// it is that one fault's consequence and its reader reports nothing more, and the <paramref name="Depth"/> of the
 /// source element that declares it (0 = this one, n = its n-th container, <see cref="ForestSlice.DeclaringDepth"/>'s
-/// measure), the tier ISO §2023:8.4.6.2.1 GR3 ranks it in against the other declarations of the spelling (kb/Work PB4219).
+/// measure), the tier ISO §2023:8.4.6.2.1 GR3 ranks it in against the other declarations of the spelling.
 /// <paramref name="Spelling"/> is the declaration's own spelling where a message quotes it (an inherited GLOBAL file-name, a report
 /// entry's data-name), and <paramref name="Report"/> the report-name of the report description a report entry belongs to.
 /// <paramref name="Line"/> is the source line of the declaring entry where a message names it (0 when none is known): a
 /// declaration of §1985:X.1.3.8.2 GR1's set that HIDES another of its spelling (<see cref="DeclarationKind.DataItem"/> among them)
-/// is a fact too, so a refusal can say what the reference names instead (kb/Work PB5975, PB5976). <paramref name="ReportFormat"/>
-/// is a report entry's report group description format, whose own data-name rule a COBOL-85 refusal cites (kb/Work PB6026).
+/// is a fact too, so a refusal can say what the reference names instead. <paramref name="ReportFormat"/>
+/// is a report entry's report group description format, whose own data-name rule a COBOL-85 refusal cites.
 /// The fact names no symbol: it answers a declaration question (<see cref="Declarations"/>), never a reference
 /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
 internal readonly record struct DeclarationFact(
     DeclarationKind Kind, string? TypeName = null, bool DeclarationRefused = false, int Depth = 0, string? Spelling = null,
     string? Report = null, int Line = 0, ReportEntryFormat? ReportFormat = null)
 {
-    /// <summary>⛔ THE ONE WORDING of what <paramref name="name"/> IS (kb/Work PB1906), completing a sentence whose subject
+    /// <summary>⛔ THE ONE WORDING of what <paramref name="name"/> IS, completing a sentence whose subject
     /// is the reference as <paramref name="written"/>: "'T' is declared as a type-name …". Every site that refuses a
     /// reference for naming no data item says this rather than "not defined", which would send the user hunting a
     /// declaration that is right there. Its citations are <paramref name="edition"/>'s own (<see cref="ClassPhrase"/>).</summary>
@@ -123,18 +123,17 @@ internal readonly record struct DeclarationFact(
         DeclarationKind.DataItem => "a data item",
         // OCCURS DYNAMIC begins in COBOL-2014; its edition gate refuses it before, so the earlier arms are never printed.
         DeclarationKind.CapacityRegister => "the CAPACITY register of an OCCURS DYNAMIC table (a CAPACITY IN phrase, "
-            + edition.CiteRule("§2023:13.18.38.3 SR30", "§2023:13.18.38.3 SR30", y2014: "§2014:13.18.38.2 SR30") + ")",
+            + edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")",
         _ => throw new System.Diagnostics.UnreachableException(Kind.ToString()),
     };
 
     /// <summary>The TYPEDEF clause's general rule <paramref name="rule"/> (GR1, the subordinate names; GR2, no storage) of
-    /// <paramref name="edition"/>, as a message prints it (kb/Work PB5978). COBOL-85 has no TYPEDEF clause and its edition gate
+    /// <paramref name="edition"/>, as a message prints it. COBOL-85 has no TYPEDEF clause and its edition gate
     /// refuses one, so its arm is never printed.</summary>
     private static string TypedefRule(EditionInfo edition, int rule) =>
-        edition.CiteRule($"§2023:13.18.58.4 GR{rule}", $"§2023:13.18.58.4 GR{rule}",
-            y2002: $"§2002:13.16.56.3 GR{rule}", y2014: $"§2014:13.18.58.3 GR{rule}");
+        edition.CiteRuleFrom2002($"§2002:13.16.56.3 GR{rule}", $"§2023:13.18.58.4 GR{rule}", $"§2014:13.18.58.3 GR{rule}");
 
-    /// <summary>The declaration as the subject of a hiding (kb/Work PB5976): <see cref="ClassPhrase"/>, the line of its entry when
+    /// <summary>The declaration as the subject of a hiding: <see cref="ClassPhrase"/>, the line of its entry when
     /// known, and the program that declares it, "this program" (depth 0) or a containing one.</summary>
     public string Placed(EditionInfo edition) =>
         ClassPhrase(edition) + (Line > 0 ? $" declared at line {Line}" : " declared")

@@ -24,6 +24,7 @@ public enum LocaleCategory
 /// carries choice indicators, so "one or more of the alternatives … each at most once … in any order" per §2023:5.2.6.4;
 /// DESIGN-locale-facility §4.3 — a scalar category would reject legal source). LC_ALL is every category
 /// (§2023:8.2.1's table: WiseOwl COBOL's locale exposes exactly these six).</summary>
+[GeneratedCodeCallable]
 [Flags]
 public enum LocaleCategorySet
 {
@@ -112,7 +113,7 @@ public static class LocaleIdentification
     /// the external-locale-name or literal value associated with a locale-name in the LOCALE clause" (ISO §2023:8.5.3.1
     /// "Additionally", §2023:9.3.6 match rule 3 e) 3. b., §2023:9.3.8.2.3 GR3 "Additionally", §2023:14.8.2.3.2 "Additionally" a),
     /// §2023:14.8.3.3 "Additionally" 1))? The identification AS WRITTEN — never the locale <see cref="Normalize"/> resolves it
-    /// to (kb/Work PB1166): <c>"en-US"</c> and <c>"en_US.UTF-8"</c> select one locale but are two literal values. A
+    /// to: <c>"en-US"</c> and <c>"en_US.UTF-8"</c> select one locale but are two literal values. A
     /// literal value compares character for character; an external-locale-name is a COBOL word, and COBOL basic letters
     /// outside a literal are case-insensitive (§2023:8.1.3.2 GR3a), so any pair involving one compares without regard to
     /// case. The ONE copy of the rule: the compiler's <c>LocaleSymbol</c> and the run-time universal-dispatch relation
@@ -183,6 +184,7 @@ public static class LocaleIdentification
 /// <c>ADDRESS OF</c> pointer or another run unit's handle is EC-LOCALE-INVALID-PTR and the statement is unsuccessful
 /// (GR21). Invariant 1: no address into a byte image.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class LocaleState
 {
     /// <summary>The environment variable naming the user default locale (Q2).</summary>
@@ -226,6 +228,7 @@ public sealed class LocaleState
     /// current for the categories. GR24 — an unavailable locale sets EC-LOCALE-MISSING (fatal when checking is on;
     /// the state is unchanged either way). <paramref name="external"/> is the SPECIAL-NAMES locale-name's external
     /// identification (any spelling L1 accepts).</summary>
+    [GeneratedCodeCallable]
     public void SetFromLocale(LocaleCategorySet categories, string external)
     {
         string tag = LocaleIdentification.Normalize(external);
@@ -240,6 +243,7 @@ public sealed class LocaleState
     /// <summary><c>SET LOCALE categories TO identifier</c> (GR23a with identifier-10 — a saved locale): the categories
     /// are taken from the saved snapshot. GR21 — a pointer that does not reference saved locale information of THIS
     /// run unit is EC-LOCALE-INVALID-PTR and the statement is unsuccessful.</summary>
+    [GeneratedCodeCallable]
     public void SetFromSaved(LocaleCategorySet categories, ManagedPointer? pointer)
     {
         if (!TryResolveSaved(pointer, "SET LOCALE", out var saved)) return;
@@ -247,13 +251,16 @@ public sealed class LocaleState
     }
 
     /// <summary><c>SET LOCALE categories TO USER-DEFAULT</c> (GR23b): the categories are taken from the user default.</summary>
+    [GeneratedCodeCallable]
     public void SetFromUserDefault(LocaleCategorySet categories) => _current = _current.With(categories, UserDefault);
 
     /// <summary><c>SET LOCALE categories TO SYSTEM-DEFAULT</c> (GR23c): the categories are taken from the system default.</summary>
+    [GeneratedCodeCallable]
     public void SetFromSystemDefault(LocaleCategorySet categories) => _current = _current.With(categories, SystemDefault);
 
     /// <summary><c>SET LOCALE USER-DEFAULT TO locale-name</c> (GR22): the user default becomes the named locale.
     /// GR24 applies (EC-LOCALE-MISSING; unchanged).</summary>
+    [GeneratedCodeCallable]
     public void SetUserDefaultFromLocale(string external)
     {
         string tag = LocaleIdentification.Normalize(external);
@@ -267,6 +274,7 @@ public sealed class LocaleState
 
     /// <summary><c>SET LOCALE USER-DEFAULT TO identifier</c> (GR22 with a saved locale): the user default becomes the
     /// saved snapshot. GR21 applies.</summary>
+    [GeneratedCodeCallable]
     public void SetUserDefaultFromSaved(ManagedPointer? pointer)
     {
         if (!TryResolveSaved(pointer, "SET LOCALE USER-DEFAULT", out var saved)) return;
@@ -278,6 +286,7 @@ public sealed class LocaleState
     /// <summary><c>SET identifier TO LOCALE LC_ALL</c> (GR26 — "the current locale is saved and a reference to the
     /// saved locale is placed into the pointer data item") / <c>… TO LOCALE USER-DEFAULT</c> (GR27 — the user
     /// default is saved): a NEW handle over an immutable snapshot, owned by this state.</summary>
+    [GeneratedCodeCallable]
     public SavedLocalePointer Save(bool userDefault) =>
         new(this, _nextHandle++, userDefault ? UserDefault : _current);
 

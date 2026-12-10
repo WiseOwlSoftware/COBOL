@@ -11,15 +11,20 @@ THE UNIT is NIST's own test (section 6.3): one paragraph-name test (a distinct `
 program, blanks trimmed) and one expected flag (a `Message expected for above statement:` comment) of the flagging
 programs. A paragraph move the tool cannot read as a literal (a table-driven name) is listed `unenumerated` and owed,
 never dropped. The 17 FIPS programs (the ones whose flags expect NON-CONFORMING STANDARD, decision 11) hold only flags,
-every one `excluded` with the reason `fips-pub-21-1`.
+every one `excluded` with the reason `fips-pub-21-1`. A program is its file's own source program: a later separately
+compiled program of the file that is a corpus program of its own (a chain's ST102A in ST101A.cob) is read in its own file
+alone (`own_program`).
 
 THE MAP is mechanical and says so (`basis: "mechanical"`): NIST's references seed it and never decide it (section 6.3).
 An entry whose basis is `adjudicated: <reason>` is an ADJUDICATION (Stage 4, PB4696; any other basis is refused): `--build` merges by unit name and keeps it verbatim,
 and reports it when a program fact it was decided on (its lines, FEATURE, ANSI-REFERENCE or flag) no longer holds or the
 program no longer has its unit; `--check` refuses a file in which a rebuild would change an adjudicated entry (kb/Work
 PB6131). A unit's `ANSI-REFERENCE` is the last one its program moved before the unit's `PAR-NAME` move, read as page and section
-tokens (`VI-106 6.19.4 GR1`) and resolved to the catalog's rows by the section's locator (`VI.6.19.4`). NIST's numbering
-is not the held text's after the ENTER statement (a MULTIPLY unit cites 6.19.4, which the held text gives to MOVE), so a
+tokens (`VI-106 6.19.4 GR1`) and resolved to the catalog's rows by the section's locator. NIST's numbering is not the held
+text's after the ENTER statement, which the held text prints as VI.6.12 and NIST's numbering omits, so a section the
+renumbering table names is first carried to the held text's number (`held`: NIST's MULTIPLY 6.19.4 is `VI.6.20.4`). A rule
+named with its kind (`GR10`, `SR5&6`) is that kind's rule even where NIST typed another subsection (`6.20.2 GR10` is the
+held PERFORM's GR10, in `6.21.4`); a parenthesised number (`4.6.4(5)`) takes the subsection's kind. A
 reference is believed only when it also agrees with the unit's own words: the FEATURE and paragraph-name words must
 begin or continue a word of the cited section's subject. A unit is
 
@@ -27,7 +32,7 @@ begin or continue a word of the cited section's subject. A unit is
                  (a format-keyed name `MPY-TEST-F1-n` adds the statement's FMT row)
     open         anything else, `resolution` `ambiguous` (candidate rows from the literal reference or from the one section
                  whose subject names the unit) or `unmapped` (none); Stage 4 (PB4696) adjudicates it with a refuter
-    excluded     with a reason, a FIPS flag
+    excluded     with a reason (`EXCLUSIONS`): a FIPS flag, CCVS's own machinery, a test NIST ships deleted
 
 A flag unit maps through Appendix C.1: the catalog marks each obsolete row `obsolete: C.1(n)`, and the flagged statement
 names the element n. An element with one row maps to it; one with several is `ambiguous`.
@@ -63,7 +68,9 @@ EDITION = "85"
 BASIS = "mechanical"
 #: the reasons a unit may be excluded (design 6.3); a reason this table lacks is refused
 EXCLUSIONS = {"fips-pub-21-1": "FIPS PUB 21-1 subset flagging (decision 11): a US federal layer with no ISO text",
-              "ccvs-scaffolding": "CCVS's own machinery"}
+              "ccvs-scaffolding": "CCVS's own machinery",
+              "nist-deleted": "a test NIST ships deleted: its golden reports it TEST DELETED, or control never reaches it, "
+                              "so it checks no statement"}
 #: the rows a `rows` unit is subsumed by: a cleared test, a determination, or a standing derivation settles the row
 MET = frozenset({"suite", "determination", "derivation"})
 DISPOSITIONS = ("rows", "open", "excluded")
@@ -115,8 +122,46 @@ class Program:
     unenumerated: list[tuple[int, str]] = field(default_factory=list)
 
 
-def parse_program(name: str, text: str) -> Program:
-    lines = source_lines(text)
+_PROGRAM_ID = re.compile(r"\bPROGRAM-ID\s*\.\s*(?P<name>[A-Z0-9][A-Z0-9-]*)", re.I)
+
+
+def separate_programs(lines: list[SourceLine]) -> list[tuple[str | None, int, int]]:
+    """The separately compiled programs of a file as (program-name, first line, last line). A file is a sequence of them,
+    each but the last ended by the end program header naming it (§1985:VI.2.3.3 GR2), the last by the end of the file
+    (§1985:VI.2.3.3 GR1c); a program one contains lies before its container's header and is part of it. A file naming no
+    program is one entry named None."""
+    code = [ln for ln in lines if not ln.comment]
+    out: list[tuple[str | None, int, int]] = []
+    first, at = 1, 0
+    while at < len(code):
+        named = _PROGRAM_ID.search("\n".join(ln.area for ln in code[at:]))
+        if not named:
+            break
+        end = re.compile(rf"\bEND\s+PROGRAM\s+{re.escape(named.group('name'))}\s*\.", re.I)
+        close = next((i for i in range(at, len(code)) if end.search(code[i].area)), len(code) - 1)
+        out.append((named.group("name").upper(), first, code[close].number))
+        first, at = code[close].number + 1, close + 1
+    if not out:
+        return [(None, 1, lines[-1].number if lines else 0)]
+    name, start, _ = out[-1]
+    out[-1] = (name, start, lines[-1].number)    # the lines after the last header (blank, comment) are the last program's
+    return out
+
+
+def own_program(lines: list[SourceLine], corpus: frozenset[str]) -> list[SourceLine]:
+    """The lines of the file's own source program. A NIST file of a chain (ST101A.cob holds ST101A, ST102A and ST103A;
+    IC101A.cob holds IC101A and the IC102A it calls) is a sequence of separately compiled programs (`separate_programs`),
+    and a later one that is a program of the corpus (`corpus`: the names of the corpus's programs, its files' stems) is
+    that file's, so its units and flags are read there alone. The file's own lines are its first program's, with each
+    later program the corpus holds no file of (IC222A's IC222A-1, a program IC222A calls)."""
+    programs = separate_programs(lines)
+    kept = [(start, end) for i, (name, start, end) in enumerate(programs) if i == 0 or name not in corpus]
+    return [ln for ln in lines if any(start <= ln.number <= end for start, end in kept)]
+
+
+def parse_program(name: str, text: str, corpus: frozenset[str]) -> Program:
+    """The units and flags of the program `name`, whose file's text is `text`, in the corpus of the programs `corpus`."""
+    lines = own_program(source_lines(text), corpus)
     code = [ln for ln in lines if not ln.comment]
     body = "\n".join(ln.area for ln in code)
     starts, pos = [], 0
@@ -194,10 +239,23 @@ def flagged_statement(code: list[str]) -> str:
 _REF_TOKEN = re.compile(r"""
     (?P<page>(?P<rom>[IVX1]+|[A-C])-(?P<pg>\d+)(?:/\d+)?)
   | (?P<sec>\d+(?:\.\d+)+)
-  | (?P<gr>GR\s*(?P<grn>\d+)(?:\s*-\s*(?P<grm>\d+))?)
-  | (?P<par>\((?P<parn>\d+)\))
+  | (?P<rule>(?P<kind>[GS]R)\s*(?P<numbers>\d+[A-Z]?(?:\s*[-,&]\s*\d+[A-Z]?(?![\d.]))*))
+  | (?P<par>\((?P<parnumbers>\d+(?:\s*[,&]\s*\d+)*)\))
   | (?P<alt>[/+](?P<altn>\d+))
     """, re.X)
+#: a rule list's separators (`GR1,2`, `GR 5 & 5B`, `(3,4)`) and one range (`GR1-5`)
+_RULE_SEPARATOR = re.compile(r"\s*[,&]\s*")
+_RULE_RANGE = re.compile(r"(\d+)[A-Z]?(?:\s*-\s*(\d+))?")
+
+
+def rule_numbers(text: str) -> list[int]:
+    """The rule numbers of a list: `1,2`, `9, 10`, `5 & 5B` (a lettered sub-rule is its rule), `1-5` a range."""
+    out: list[int] = []
+    for part in _RULE_SEPARATOR.split(text.strip()):
+        m = _RULE_RANGE.fullmatch(part.strip())
+        if m:
+            out += [n for n in range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1) if n not in out]
+    return out
 
 
 @dataclass
@@ -205,8 +263,10 @@ class Cite:
     roman: str
     page: int | None = None
     section: str | None = None
-    #: rule numbers the reference names (GR1, (5)); the kind comes from the section's last component
+    #: rule numbers the reference names (GR1, SR5&6, (5))
     rules: list[int] = field(default_factory=list)
+    #: the kind the reference names its rules by (`GR`, `SR`), else None and the section's last component decides
+    kind: str | None = None
 
     @property
     def locator(self) -> str | None:
@@ -227,14 +287,41 @@ def parse_reference(text: str) -> list[Cite]:
                 cites.append(Cite(cites[-1].roman if cites else "", None, m.group("sec")))
         elif not cites:
             continue
-        elif m.group("gr"):
-            cites[-1].rules += range(int(m.group("grn")), int(m.group("grm") or m.group("grn")) + 1)
+        elif m.group("rule"):
+            if cites[-1].kind not in (None, m.group("kind")):
+                cites.append(Cite(cites[-1].roman, None, cites[-1].section))
+            cites[-1].kind = m.group("kind")
+            cites[-1].rules += [n for n in rule_numbers(m.group("numbers")) if n not in cites[-1].rules]
         elif m.group("par"):
-            cites[-1].rules.append(int(m.group("parn")))
+            cites[-1].rules += [n for n in rule_numbers(m.group("parnumbers")) if n not in cites[-1].rules]
         elif m.group("alt") and cites[-1].section:
             head, _, _ = cites[-1].section.rpartition(".")
             cites.append(Cite(cites[-1].roman, None, f"{head}.{m.group('altn')}"))
     return [c for c in cites if c.roman]
+
+
+#: NIST's section numbers that are not the held text's (design section 6.3, kb/Work PB4696): (chapter, section) to the
+#: first subsection NIST numbers one short. CCVS85 numbers the Nucleus statements of chapter VI without the ENTER
+#: statement, which the held text prints as VI.6.12 (§1985:VI.6.12.1 p1, "The ENTER statement provides a means of
+#: allowing the use of more than one language in the same program"), so NIST's 6.12 is the held EVALUATE 6.13, its MOVE
+#: 6.18 the held 6.19 and its UNSTRING 6.26 the held 6.27. Measured over every NIST unit citing VI 6.n with n >= 12 (main
+#: 31e24061f4): 696 units' words name the held 6.(n+1), and the only four that name the held 6.n are INSPECT units citing
+#: 6.17, whose phrase INITIAL begins the held 6.17's INITIALIZE. Below 6.12 a unit's words name the section it cites (194
+#: units, none naming 6.(n+1)), and no other chapter shows the shift (the eleven that name the next section, ten of
+#: chapter VII and one of VI.5, cite a rule of their own section that their test also exercises: an OPEN test's CLOSE rule).
+RENUMBERED: dict[tuple[str, str], int] = {("VI", "6"): 12}
+
+
+def held(cite: Cite) -> Cite:
+    """`cite` in the held text's numbering: a section the renumbering table names is moved one on; any other is itself."""
+    if not cite.section:
+        return cite
+    head, _, rest = cite.section.partition(".")
+    number, dot, tail = rest.partition(".")
+    first = RENUMBERED.get((cite.roman, head))
+    if first is None or not number.isdigit() or int(number) < first:
+        return cite
+    return Cite(cite.roman, cite.page, f"{head}.{int(number) + 1}{dot}{tail}", list(cite.rules), cite.kind)
 
 
 # ── the catalog ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -299,13 +386,23 @@ def agrees(unit_words: set[str], subject: str) -> bool:
                for u in unit_words for s in words(subject))
 
 
+#: the kind of rule a statement's numbered subsection holds (`6.20.2` its format, `.3` syntax rules, `.4` general rules)
+_SUBSECTION_KIND = {"4": "GR", "3": "SR", "2": "FMT"}
+_KIND_SUBSECTION = {"GR": "4", "SR": "3"}
+
+
 def rule_rows(catalog: Catalog, cite: Cite) -> tuple[list[dict[str, Any]], bool]:
     """The rows a section cite names, and whether they are exactly the rules it names (a section alone is not exact)."""
     rows = catalog.under(cite.locator)
     if not cite.rules:
         return rows, len(rows) == 1
-    kind = {"4": "GR", "3": "SR", "2": "FMT"}.get(cite.section.rsplit(".", 1)[-1])
-    picked = [r for r in rows if r.get("ordinal") in cite.rules and kind in (None, r["kind"])
+    head, _, last = cite.section.rpartition(".")
+    kind = cite.kind or _SUBSECTION_KIND.get(last)
+    scope = rows
+    if cite.kind and rows and all(r["kind"] != cite.kind for r in rows):
+        # a kinded rule on another kind's subsection (`6.20.2 GR10`) names that statement's rule (design section 6.3)
+        scope = catalog.by_locator.get(f"{cite.roman}.{head}.{_KIND_SUBSECTION[cite.kind]}", [])
+    picked = [r for r in scope if r.get("ordinal") in cite.rules and kind in (None, r["kind"])
               and not _PARAGRAPH_ROW.search(r["rule-id"])]
     return (picked, True) if picked else (rows, False)
 
@@ -314,7 +411,7 @@ def resolve(catalog: Catalog, reference: str | None, unit_words: set[str]) -> di
     """Resolve a reference to {rows, exact, agrees, candidates}: the rows the literal reference names, whether every cite
     named its rules and found them, whether the cited sections' subjects agree with the unit's words, and (with no
     agreement) the one section whose subject names the unit, were there exactly one."""
-    cites = parse_reference(reference or "")
+    cites = [held(c) for c in parse_reference(reference or "")]
     ids: list[str] = []
     exact = bool(cites)
     subjects: list[str] = []
@@ -335,7 +432,7 @@ def resolve(catalog: Catalog, reference: str | None, unit_words: set[str]) -> di
 
 def by_name(catalog: Catalog, cites: list[Cite], unit_words: set[str]) -> list[str]:
     """The rows of the one section, in a cited chapter, whose subject names the unit, the cite's rule numbers applied to
-    it: NIST's numbering is one section short after ENTER, so the section it meant is the one the unit's words name."""
+    it: a reference whose held section (`held`) the unit's words do not name may still mean the section they do."""
     found: dict[str, str] = {}
     for cite in cites:
         if not cite.section:
@@ -349,10 +446,9 @@ def by_name(catalog: Catalog, cites: list[Cite], unit_words: set[str]) -> list[s
     out: list[str] = []
     for cite in cites:
         if cite.section and cite.section.count(".") >= 2:
-            tail = cite.section.rsplit(".", 1)[-1]
-            rows = catalog.under(f"{locator}.{tail}")
-            picked = [r for r in rows if r.get("ordinal") in cite.rules] if cite.rules else []
-            out += [r["rule-id"] for r in (picked or rows) if r["rule-id"] not in out]
+            roman, _, section = locator.partition(".")
+            moved = Cite(roman, None, f"{section}.{cite.section.rsplit('.', 1)[-1]}", list(cite.rules), cite.kind)
+            out += [r["rule-id"] for r in rule_rows(catalog, moved)[0] if r["rule-id"] not in out]
     return out
 
 
@@ -410,8 +506,8 @@ def map_flag(catalog: Catalog, line: int, kind: str, statement: str, fips: bool)
     return unit
 
 
-def build_program(catalog: Catalog, name: str, text: str) -> dict[str, Any]:
-    prog = parse_program(name, text)
+def build_program(catalog: Catalog, name: str, text: str, corpus: frozenset[str]) -> dict[str, Any]:
+    prog = parse_program(name, text, corpus)
     fips = any(kind == "NON-CONFORMING" for _, kind, _ in prog.flags)
     out: dict[str, Any] = {"program": name, "edition": EDITION}
     units = [map_unit(catalog, n, *rest) for n, rest in prog.units.items()]
@@ -497,7 +593,8 @@ def read_programs(directory: Path = PROGRAMS) -> dict[str, str]:
 
 
 def build_all(catalog: Catalog, programs: dict[str, str]) -> dict[str, dict[str, Any]]:
-    return {n: build_program(catalog, n, t) for n, t in programs.items()}
+    corpus = frozenset(n.upper() for n in programs)
+    return {n: build_program(catalog, n, t, corpus) for n, t in programs.items()}
 
 
 def read_file(path: Path) -> dict[str, Any] | None:

@@ -6,7 +6,7 @@
 //   (2) the orderer runs the named classes first, then longest first, and its output is a permutation of its input
 //   (4) every test project under tests/ that the gate runs links tests/_shared/Gate/
 //   (5) no discovered display name in a gated assembly contains the repository root
-// Arms (3) and (6), and the ONE SHAPE sweep, check the pipeline's SCRIPTS, so they are the scripts' own (kb/Work PB4395):
+// Arms (3) and (6), and the ONE SHAPE sweep, check the pipeline's SCRIPTS, so they are the scripts' own:
 // scripts/self_test_arms.py holds the arms gate.py's and test_population.py's self-tests declare, test_population.py's runs its caller, trx-writer
 // and trx-reader audits over the real tree, and `gate.py --audit-shape` is the gate's ONE SHAPE audit.
 
@@ -71,7 +71,7 @@ public sealed class GateLegDriftTests
             Reflector.Wrap(typeof(GateLegDriftTests).GetMethod(nameof(PlantedMethod),
                 BindingFlags.Instance | BindingFlags.NonPublic)!));
 
-    /// <summary>THE ORDER (kb/Work PB4328): the collections whose classes the gate names first, then longest first by the
+    /// <summary>THE ORDER: the collections whose classes the gate names first, then longest first by the
     /// weights (a collection weighs its classes' sum, an unnamed class the default), ties in xunit's order; the first
     /// classes come from the file <see cref="GateOrderer.FirstVariable"/> names, and none when it is unset.</summary>
     [Fact]
@@ -137,7 +137,7 @@ public sealed class GateLegDriftTests
         Assert.Equal(new[] { c, a, b, a }, GateOrder.Permutation(input, xs => [xs[2], xs[0], xs[1], xs[3]]));
     }
 
-    // ── CI's weighted shards (kb/Work PB4329): the shard variable, the weights file and the deal ───────────────────
+    // ── CI's weighted shards: the shard variable, the weights file and the deal ───────────────────
 
     [Fact]
     public void Shard_ReadsKOfN_AndRefusesEveryOtherSpelling()
@@ -156,7 +156,7 @@ public sealed class GateLegDriftTests
         }
     }
 
-    /// <summary>The deal of the design (kb/Work PB4329): every class the file names, of every assembly, heaviest first to
+    /// <summary>The deal of the design: every class the file names, of every assembly, heaviest first to
     /// the lightest shard so far (ties to the lowest), then this assembly's unnamed classes at the default weight in
     /// ordinal order. Worked by hand: A 50 to shard 1, X 40 (another assembly) to 2, B 30 to 3, C 20 to 3 (load 30), D 10
     /// to 2 (load 40), then New1 to 1 (50, 50, 50: the lowest) and New2 to 2 (55, 50, 50).</summary>
@@ -175,7 +175,7 @@ public sealed class GateLegDriftTests
         Assert.Throws<ArgumentOutOfRangeException>(() => weights.Deal(0, "Unit", ["A"], OneLegFamilies.None, "Linux"));
     }
 
-    /// <summary>A partitioned family is dealt BY COUNT (kb/Work PB6613): its partitions are equal shares of one body of
+    /// <summary>A partitioned family is dealt BY COUNT: its partitions are equal shares of one body of
     /// work whose wall in a shard follows how many of them the shard runs at once, so every shard holds the floor or the
     /// ceiling of the family over the count, whatever their weights. Worked by hand over 2 shards: F_P0 (100) to 1; F_P1,
     /// F_P2 and F_P3 (10 each) may each go only to a shard holding the fewest of the family, so F_P1 to 2, F_P2 to 2 (the
@@ -237,7 +237,7 @@ public sealed class GateLegDriftTests
         }
     }
 
-    // ── One-leg families (kb/Work PB6591, PB6592): the family is dealt to no shard of the other leg ──────────────
+    // ── One-leg families (kb/Work PB6591): the family is dealt to no shard of the other leg ──────────────
 
     private const string FamilyStem = "Fam.Drift_P";
 
@@ -468,7 +468,7 @@ public sealed class GateLegDriftTests
     /// <summary>The committed weights (tests/_shared/test-weights.json, embedded) deal the merge group's matrix evenly:
     /// the heaviest of the workflow's 8 Windows and 16 Linux shards carries at most 1.10 times the mean (PIPELINE-REVIEW
     /// section 4.2's "1.05 to 1.10x" over the weights), each leg dealt without the one-leg families declared for the
-    /// other (kb/Work PB6592). A regenerated file that deals worse is a design question, not a stale weight.</summary>
+    /// other. A regenerated file that deals worse is a design question, not a stale weight.</summary>
     [Fact]
     public void Shard_TheCommittedWeights_DealTheMatrixEvenly()
     {
@@ -497,7 +497,7 @@ public sealed class GateLegDriftTests
         }
     }
 
-    /// <summary>The committed weights deal every partitioned family of the merge group's matrix by count (kb/Work PB6613):
+    /// <summary>The committed weights deal every partitioned family of the merge group's matrix by count:
     /// on each leg every shard holds the floor or the ceiling of each family's dealt partitions over the shard count, so
     /// the Linux leg's 16 shards hold exactly two of the 32 <c>BothRunnersVerdictDriftTests</c> partitions each (DESIGN
     /// section 1.4's sizing rests on it), whatever the weights measured in a deal that put two or three in a shard.</summary>
@@ -545,18 +545,23 @@ public sealed class GateLegDriftTests
     public void Arm5_NoDiscoveredCase_CarriesTheRepositoryRoot() =>
         GateLegAudit.AssertNoCaseCarriesTheRoot(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>This assembly's test host is configured for Server GC (kb/Work PB2526); the Conformance and
+    /// <summary>This assembly's test host is configured for Server GC; the Conformance and
     /// Characterization assemblies' own GateLegDriftTests assert the same of theirs.</summary>
     [Fact]
     public void ThisTestHost_IsConfiguredForServerGc() =>
         GateLegAudit.AssertTestHostConfiguredForServerGc(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>This assembly embeds the weights CI's shards are dealt by (kb/Work PB4329).</summary>
+    /// <summary>This assembly's test host checks the emit tree of every compile (kb/Work PB6848).</summary>
+    [Fact]
+    public void ThisTestHost_ChecksTheEmitTree() =>
+        GateLegAudit.AssertTestHostChecksTheEmitTree(typeof(GateLegDriftTests).Assembly);
+
+    /// <summary>This assembly embeds the weights CI's shards are dealt by.</summary>
     [Fact]
     public void ThisAssembly_EmbedsTheShardWeights() =>
         GateLegAudit.AssertEmbedsTheWeights(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>The audit's witness, on EVERY host for EVERY root shape (kb/Work PB1719): a Windows root and a POSIX
+    /// <summary>The audit's witness, on EVERY host for EVERY root shape: a Windows root and a POSIX
     /// root, both matched as text on either OS, and <c>host</c>, this run's own <see cref="TestRepo.Root"/> — the
     /// form that is real where the test runs. It first planted only a Windows root, so on Linux it proved nothing
     /// and went red in CI (run 36533008383) while every Windows gate was green. The host root is resolved inside

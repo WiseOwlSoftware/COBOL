@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ RUN-UNIT TERMINATION'S IMPLICIT CLOSE IS THE CLOSE STATEMENT WITHOUT ANY PHRASES, EXECUTED FOR EVERY OPEN FILE
-/// AND ONLY FOR THE OPEN ONES, EVEN WHEN ONE OF THEM FAILS (kb/Work PB603). ISO §2023:14.6.11 GR2: <i>"An implicit CLOSE
+/// AND ONLY FOR THE OPEN ONES, EVEN WHEN ONE OF THEM FAILS. ISO §2023:14.6.11 GR2: <i>"An implicit CLOSE
 /// statement without any phrases is executed for each file that is in the open mode. These implicit close statements
 /// shall be executed for all open files in the run unit, even when an error occurs during the execution of one or
 /// more of the CLOSE statements."</i>
@@ -99,6 +99,54 @@ public sealed class RunUnitImplicitCloseDriftTests
         finally { foreach (string h in new[] { failing, indexed, sequential }) FileHarness.TryDelete(h); }
     }
 
+    /// <summary>§2023:14.6.11 GR2's "even when an error occurs" covers the termination COMMIT that runs before the closes
+    /// (§2023:9.1.18.5, kb/Work PB6521): a failure no I-O status describes, raised while the run unit's transaction on a file
+    /// under commit control is committed, used to leave <see cref="FileRegistry.CloseAll"/> before a single implicit CLOSE ran,
+    /// so a second open file's buffered record never reached the medium. Now every open file is still closed and the
+    /// failure still reaches the caller.</summary>
+    [Fact]
+    public void AFailingTerminationCommit_StillClosesEveryOpenFile_AndIsNotSwallowed()
+    {
+        string covered = FileHarness.Tmp("covered"), plain = FileHarness.Tmp("plain");
+        try
+        {
+            var injected = new InvalidOperationException("PB6521 probe: a commit-time failure no I-O status describes");
+            bool armed = false;
+            var medium = new FaultHostMedium
+            {
+                BeforeOperation = _ =>
+                {
+                    if (!armed) return;
+                    armed = false;   // one failure: the closes after it reach the medium
+                    throw injected;
+                },
+            };
+            var runUnit = new FileRegistry { Medium = medium };
+            RegisterSequential(runUnit, "C", covered);
+            runUnit.RegisterCommitControl("C");
+            RegisterSequential(runUnit, "S", plain);
+            foreach (string name in new[] { "C", "S" })
+            {
+                runUnit.OpenStatic(name, FileOpenMode.Output);
+                Assert.Equal("00", runUnit.Status(name));
+            }
+            Assert.Equal("00", Write(runUnit, "C", "COVERED1"));
+            Assert.Equal("00", Write(runUnit, "S", "SEQREC01"));
+
+            armed = true;
+            var escaped = Assert.Throws<InvalidOperationException>(runUnit.CloseAll);
+            Assert.Same(injected, escaped);
+            Assert.False(armed, "the probe's failure never fired: the termination COMMIT reached no medium operation");
+
+            foreach (string name in new[] { "C", "S" })
+                Assert.True(runUnit.OpenModeIfOpen(name) is null,
+                    $"'{name}' is still open after the run unit's implicit CLOSE — a failed termination COMMIT skipped "
+                    + "§2023:14.6.11 GR2's closes.");
+            Assert.Equal(["SEQREC01"], Records(plain, indexed: false));
+        }
+        finally { foreach (string h in new[] { covered, plain }) FileHarness.TryDelete(h); }
+    }
+
     /// <summary>§2023:14.6.11 GR2 closes each file "that is in the open mode" — and nothing else. A connector that was never
     /// opened, and one the program already CLOSEd, keep the I-O status they had: the implicit CLOSE of the run unit
     /// is not a CLOSE of a not-open file, which would be §2023:14.9.6.4 GR1's unsuccessful '42'.</summary>
@@ -162,7 +210,7 @@ public sealed class RunUnitImplicitCloseDriftTests
     /// <summary>⛔ THE STRUCTURAL HALF: the CLOSE dispatch is the only member of <see cref="FileRegistry"/> that calls
     /// a connector's own <c>Close()</c>. Every implicit close — run-unit termination (<c>CloseAll</c>), a new run
     /// unit's <c>Reset</c>, a displaced registration, a CANCEL's emitted <c>CobolFile.Close</c> behind
-    /// <c>CobolFile.IsOpen</c> (kb/Work PB5847), an object's <c>CloseAndDrop</c> — is an entry over it, so none can skip its guard or its lock release again. Before PB603
+    /// <c>CobolFile.IsOpen</c>, an object's <c>CloseAndDrop</c> — is an entry over it, so none can skip its guard or its lock release again. Before PB603
     /// three members (<c>CloseAll</c>, <c>Reset</c>, <c>CloseDisplaced</c>) each called <c>Close()</c> directly.</summary>
     [Fact]
     public void OnlyTheCloseDispatch_CallsAConnectorsOwnClose()

@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DATA-DESCRIPTION COPY IS DEFINED BY AN EXCLUSION LIST, SO ITS DEFAULT IS "CARRIED" (kb/Work PB522).
+/// ⛔ THE DATA-DESCRIPTION COPY IS DEFINED BY AN EXCLUSION LIST, SO ITS DEFAULT IS "CARRIED".
 ///
 /// <para><b>The rule.</b> ISO <b>§2023:13.18.57.4 GR1</b> — the TYPE clause's effect "is as though the data description
 /// identified by type-name-1 had been coded in place of the TYPE clause, <i>excluding</i> the level-number, name,
@@ -180,7 +180,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
 
     /// <summary>⛔ No COPIER spells a data description clause of its own. The defect was not that one list was
     /// wrong — it was that there were several, so a clause could be present in one and absent from another with
-    /// nothing to contradict it: <c>CloneItem</c> lost GROUP-USAGE, SYNCHRONIZED and ALIGNED (kb/Work PB522), and
+    /// nothing to contradict it: <c>CloneItem</c> lost GROUP-USAGE, SYNCHRONIZED and ALIGNED, and
     /// the compiler-temp pair <c>CompilerTemps.Create</c> / <c>CompilerTemps.CloneNode</c> — the third and fourth hand lists —
     /// lost them again (kb/Work PB888: ISO §2023:8.4.3.2.4 GR1 gives a function result's temporary "the description,
     /// class, and category" of the RETURNING item, and a GROUP-USAGE NATIONAL result measured 8 national-less
@@ -225,7 +225,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
     public void NoCodeOutsideTheOneCopy_HandCopiesTwoDescriptionClauses()
     {
         var root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var files = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var files = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                      && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .ToList();
@@ -322,7 +322,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
         if (Nullable.GetUnderlyingType(t) is { } inner) return Distinct(inner, current);
         if (t == typeof(bool)) return current is not true;
         if (t == typeof(string)) return Equals(current, "PB522") ? "PB522-2" : "PB522";
-        if (t == typeof(char)) return Equals(current, 'X') ? 'Y' : 'X';   // DataItem.FunctionValueSeparator (kb/Work PB2507)
+        if (t == typeof(char)) return Equals(current, 'X') ? 'Y' : 'X';   // DataItem.FunctionValueSeparator
         if (t.IsEnum)
             return Enum.GetValues(t).Cast<object>().FirstOrDefault(v => !Equals(v, current)) ?? current;
         if (t == typeof(int) || t == typeof(long) || t == typeof(short))

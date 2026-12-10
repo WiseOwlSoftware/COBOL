@@ -59,7 +59,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         return [.. rx.Matches(CatalogSource()).Select(m => m.Groups["n"].Value)];
     }
 
-    /// <summary>⛔ ONE DECLARATION OF AN ARGUMENT POSITION'S CLASS (kb/Work PB6475): the catalog row carries no argument-class
+    /// <summary>⛔ ONE DECLARATION OF AN ARGUMENT POSITION'S CLASS: the catalog row carries no argument-class
     /// column. The row's <c>ArgKinds</c> string was a second, unaudited declaration of what the <c>Verified</c> schema says,
     /// keyed by the same codes, and the two disagreed (BYTE-LENGTH "s" against §2023:15.14.3's any class; FIND-STRING's
     /// "sssii", its phrase words). A column re-added to the row would be that second copy again.</summary>
@@ -105,7 +105,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     public void EveryVerifiedRule_CitesItsClause()
     {
         string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", StringComparison.Ordinal);
+        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.True(at > 0, "IntrinsicArgumentRules.Verified is gone");
         string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
 
@@ -184,27 +184,70 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// ⚠ A claim about control flow is exactly the kind a comment cannot keep true. This asserts it instead: a
     /// binder that grows a new early return, or loses its screen call, fails HERE with the reason.
     /// </para>
+    /// <para>⛔ AND THE SCREEN IS NOW ONE TAIL: each phrase arm ends in <c>PhraseCall</c>, which screens the
+    /// operands, resolves the §15.x.1 result type and builds the node, so an arm writes neither the screen nor the node. Every
+    /// arm once wrote its own, and the drifts PB12, PB15 (twice) and PB247 were recorded. LENGTH and BYTE-LENGTH fold to a
+    /// literal and build no call, so their arm screens directly.</para>
     /// </remarks>
     [Theory]
+    [InlineData("BindExceptionFileArg")]
+    [InlineData("BindStandardCompare")]
+    [InlineData("BindLocaleFunction")]
+    [InlineData("BindCaseFunctionWithLocale")]
     [InlineData("BindTrim")]
     [InlineData("BindFindString")]
     [InlineData("BindSubstitute")]
     [InlineData("BindConvert")]
+    [InlineData("BindModuleName")]
     [InlineData("BindNumvalCFamily")]
     [InlineData("BindLengthFamily")]
-    [InlineData("BindStandardCompare")]
-    public void EveryBespokeBinder_CallsTheArgumentClassScreenItself(string method)
+    public void EveryPhraseArm_EndsInTheOneTail(string method)
+    {
+        string body = PhraseArmBody(method);
+        if (method == "BindLengthFamily")
+        {
+            Assert.True(body.Contains("CheckArgumentClasses(sig, operands)", StringComparison.Ordinal),
+                "BindLengthFamily folds before any call is built, so it screens its own operand list: add "
+                + "CheckArgumentClasses(sig, operands) after its arity check, or every Verified row for LENGTH is dead (PB12).");
+            return;
+        }
+        Assert.True(body.Contains("PhraseCall(sig, ", StringComparison.Ordinal),
+            $"{method} no longer ends in PhraseCall, the one tail of a phrase-bearing function (kb/Work PB6380): without it "
+            + "the §2023:15.3 screen and the §15.x.1 result type are each this arm's to remember again.");
+        Assert.False(body.Contains("new BoundIntrinsicCall(", StringComparison.Ordinal),
+            $"{method} builds its own BoundIntrinsicCall beside PhraseCall's; add its phrase facts to the tail's node with `with`.");
+        Assert.False(body.Contains("CheckArgumentClasses(", StringComparison.Ordinal),
+            $"{method} screens its operands itself, beside the tail that screens them; delete the second screen.");
+    }
+
+    /// <summary>The LOCALE functions' arity is the catalog row's (kb/Work PB6380: <c>BindLocaleFunction</c> asks
+    /// <c>RowArityRefused</c>), and the row must say what the arm's walk reads: the schema's operands, then one optional
+    /// locale-name (§2023:15.3 argument type 8).</summary>
+    [Theory]
+    [InlineData("LOCALE-COMPARE")]
+    [InlineData("LOCALE-DATE")]
+    [InlineData("LOCALE-TIME")]
+    [InlineData("LOCALE-TIME-FROM-SECONDS")]
+    public void EachLocaleFunctionRow_IsItsOperandsAndOneOptionalLocaleName(string name)
+    {
+        Assert.True(IntrinsicCatalog.TryGet(name, out var sig), $"{name} is no catalog function");
+        var schema = IntrinsicArgumentRules.SchemaOf(sig);
+        Assert.True(schema is { HasLocaleName: true }, $"{name} has no locale-name position");
+        Assert.Equal(schema.OperandCount, sig.MinArgs);
+        Assert.Equal(schema.OperandCount + 1, sig.MaxArgs);
+    }
+
+    /// <summary>The body of <paramref name="method"/> in IntrinsicBinder, to the next <c>private</c> member of the class.</summary>
+    private static string PhraseArmBody(string method)
     {
         string src = BinderSource();
         int at = src.IndexOf($"private BoundExpr {method}(", StringComparison.Ordinal);
         Assert.True(at > 0, $"{method} is gone from IntrinsicBinder — update this guard or restore the binder");
-        // The method body runs to the next `private BoundExpr Bind…(` declaration (or end of file).
-        int next = src.IndexOf("    private BoundExpr Bind", at + 10, StringComparison.Ordinal);
-        string body = next > 0 ? src[at..next] : src[at..];
-        Assert.True(body.Contains("CheckArgumentClasses(sig, operands)", StringComparison.Ordinal),
-            $"{method} returns before the generic §2023:15.3 screen and does not call it on its own operand list, so "
-            + "every IntrinsicArgumentRules.Verified row for that function is DEAD — the 'structurally "
-            + "unreachable' state PB12 recorded. Add CheckArgumentClasses(sig, operands) after its arity check.");
+        // The body ends at the next class member: its doc comment or, for one with none, its declaration.
+        int doc = src.IndexOf("\n    /// ", at + 10, StringComparison.Ordinal);
+        int member = src.IndexOf("\n    private ", at + 10, StringComparison.Ordinal);
+        int next = doc > 0 && (member < 0 || doc < member) ? doc : member;
+        return next > 0 ? src[at..next] : src[at..];
     }
 
     /// <summary>A schema with a cross-argument rule cites the clause that rule came from — the same
@@ -213,7 +256,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     public void EveryCrossArgumentRule_CitesItsClause()
     {
         string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", StringComparison.Ordinal);
+        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
         string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
         var withCross = Regex.Matches(table, @"CrossArgRule\.(?<r>\w+)");
         Assert.True(withCross.Count >= 4,
@@ -260,7 +303,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Pointer] = "category",
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.ProgramPointer] = "category",
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FunctionPointer] = "category",
-            // USAGE MESSAGE-TAG (kb/Work PB487, PB4740) — §2023:13.18.60.4 GR9 makes the class AND category of a message-tag
+            // USAGE MESSAGE-TAG — §2023:13.18.60.4 GR9 makes the class AND category of a message-tag
             // data item message-tag: PicCategory.MessageTag, whose ClassOfCategory row answers CobolClass.MessageTag, so
             // every screen over the lattice decides a message tag instead of failing open.
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.MessageTag] = "category",
@@ -291,7 +334,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// named non-set disposition (the negative-list Polymorphic, the no-argument None, the bespoke-owned Unscreened and
     /// NumericDataItem), or a row in <c>IntrinsicArgumentRules.NonOperandArgumentKinds</c> (a §2023:15.3 NAME type, resolved
     /// by the function's own binder). Without this, a new member is a declaration nothing reads and nothing can contradict
-    /// — the PB1 dead-column defect in its general form (kb/Work PB101, PB6475).
+    /// — the PB1 dead-column defect in its general form.
     /// </summary>
     [Fact]
     public void EveryArgClassMember_HasADisposition()
@@ -388,7 +431,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// §2023:15.3 type-6 screen sees for <c>FUNCTION CHAR(WS-F)</c>.</summary>
     private static BoundFieldOperand ItemOperand(Usage usage, PicInfo pic) =>
         new(new MemberPlace(
-            new AccessPath([new RootFieldSegment("WS_" + usage)]),
+            new AccessPath([TestSegments.RootField("WS_" + usage, new StorageType.Scalar(Carrier.Int64))]),
             new DataItem { Level = 1, CobolName = "WS-" + usage, ClrName = "WS_" + usage, Pic = pic }));
 
     /// <summary>Every <see cref="Usage"/> whose synthesized profile is a FLOATING-POINT item (§2023:14.6.8.3 plus the
@@ -497,7 +540,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             // refined member the lattice reports for it. THIS is the witness kb/Work PB305 turns on.
             (CobolClass.NumericEditedDeEditing, new PicInfo(PicCategory.NumericEdited, Usage.Display, 3, 3, 0, false)),
             (CobolClass.National, new PicInfo(PicCategory.National, Usage.National, 4, 0, 0, false)),
-            // PIC ZZ9 USAGE NATIONAL — Table 2 splits the numeric-edited row on usage: class NATIONAL (kb/Work PB1128).
+            // PIC ZZ9 USAGE NATIONAL — Table 2 splits the numeric-edited row on usage: class NATIONAL.
             (CobolClass.NumericEditedNational, new PicInfo(PicCategory.NumericEdited, Usage.National, 3, 3, 0, false)),
             (CobolClass.Numeric, new PicInfo(PicCategory.Numeric, Usage.Display, 4, 4, 0, false)),
             (CobolClass.Boolean, new PicInfo(PicCategory.Boolean, Usage.Bit, 8, 0, 0, false)),
@@ -528,7 +571,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         i < s.Positions.Length ? s.Positions[i] : s.Tail;
 
     /// <summary>
-    /// ⛔ EVERY CROSS-ARGUMENT RULE ACCEPTS TWO OPERANDS OF ONE §2023:8.5.2.1 TABLE-2 CLASS (kb/Work PB305). This is
+    /// ⛔ EVERY CROSS-ARGUMENT RULE ACCEPTS TWO OPERANDS OF ONE §2023:8.5.2.1 TABLE-2 CLASS. This is
     /// the drift test the fix is paired with, and it is written over the SCHEMA TABLE and the whole
     /// <see cref="CobolClass"/> lattice rather than over a list of functions, so a new cross rule is swept the
     /// day its row is added and a new refined class member the day it is modelled.
@@ -599,7 +642,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <c>IntrinsicArgumentRules.ByClass</c> honest — a hand-edit back to a literal member list fails here.
     /// </summary>
     /// <remarks>
-    /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE (kb/Work PB658). The one kind that used to
+    /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE. The one kind that used to
     /// be exempt ('t', the NUMVAL / FORMATTED-* family) was a hand-listed CATEGORY set that admitted the edited items
     /// its own clauses ("of category alphanumeric or national", §2023:15.68.3 AR1) exclude. A category-worded position is
     /// now the derived class set plus an <c>ArgPredicateKind.CharacterCategory</c> predicate, so every kind is a
@@ -692,7 +735,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     }
 
     /// <summary>
-    /// ⛔ A CATEGORY PREDICATE STARTS IN THE EDITION WHOSE RULE SAYS CATEGORY (kb/Work PB5162). The 1989 intrinsic function
+    /// ⛔ A CATEGORY PREDICATE STARTS IN THE EDITION WHOSE RULE SAYS CATEGORY. The 1989 intrinsic function
     /// module words ORD's argument by CLASS — §1989:A.2.31.3 AR1 "must be class alphabetic or alphanumeric" — and the 1985
     /// alphanumeric class holds the numeric edited and alphanumeric edited categories (§1985:IV.4.3.3), so a row that carried
     /// §2023:15.70.3 AR1's category wording at every edition refused a one-character PIC Z item at <c>--std 85</c>. NUMVAL and
@@ -733,7 +776,7 @@ public sealed class IntrinsicArgumentClassDriftTests
 
     /// <summary>
     /// ⛔ EVERY OPERAND POSITION THAT §2023:15.6 TABLE 21 TYPES <c>Int</c> AND NOTHING ELSE IS KIND <c>'i'</c> IN THE VERIFIED
-    /// TABLE (kb/Work PB1420). §2023:8.4.3.2.3 SR11 ("A numeric function shall not be specified where an integer operand is
+    /// TABLE. §2023:8.4.3.2.3 SR11 ("A numeric function shall not be specified where an integer operand is
     /// required") is only as complete as the table of integer positions, and that table was HAND-MAINTAINED: RANDOM's
     /// seed (Table 21: <c>Int1</c>) and COMBINED-DATETIME's argument-1 were typed class-numeric, so a numeric function
     /// stood where an integer is required. The positions are DERIVED from the standard's own table now, so the next

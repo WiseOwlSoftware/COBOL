@@ -56,7 +56,7 @@ def case_001_a_live_python_process_whose_command_line_cannot(expect):
     rec10b = {"id": "000001-x", "branch": "w10b", "_path": str(c10b / "attempts" / "000001-x.json")}
     # Each sleeper says `ready` once Python runs, and the check waits for it: Popen returns when execve closes the
     # child's close-on-exec pipe, before Linux has set the new image's argument area, so /proc/<pid>/cmdline can still
-    # read EMPTY (kb/Work PB3973), and an unreadable command line reads as alive: the stranger would look like a runner.
+    # read EMPTY, and an unreadable command line reads as alive: the stranger would look like a runner.
     sleeper = "import time; print('ready', flush=True); time.sleep(600)"
     stranger = subprocess.Popen([sys.executable, "-c", sleeper], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 text=True)
@@ -114,7 +114,7 @@ def case_003_a_train_refused_exit_6_releases_its_members(expect):
     member = rdir / "w1a-PB1-report.md"
     member.write_text("READY\n# PB1\n**Status:** READY · **branch:** `b-a` · **HEAD:** `1111111`\n", encoding="utf-8",
                       newline="\n")
-    ready = train.Ready("b-a", reports.parse_report(member), "11111119")
+    ready = train.Ready("b-a", reports.parse_report(member), "11111119", "operator")
     name, text = train.train_report("T5", "train-T5", str(wt), "f" * 40, "e" * 40, 1, "PB1", 1, [ready], {})
     released = rdir / name[:-len(train.PENDING)]
     released.write_text(text.replace(train.GATE_PLACEHOLDER, "GREEN: run 1"), encoding="utf-8", newline="\n")

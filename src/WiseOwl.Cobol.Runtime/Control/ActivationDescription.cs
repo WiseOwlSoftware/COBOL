@@ -35,7 +35,7 @@ public enum ActivationShape
     Literal,
     /// <summary>A BY CONTENT / BY VALUE argument that is an arithmetic expression: a numeric COMPUTE sender that is no MOVE
     /// sender, with no character image, so a group formal's §2023:14.9.25.4 GR4 character copy has nothing to copy
-    /// (kb/Work PB165, PB1946). A numeric FUNCTION's value is not one (<see cref="Literal"/>, kb/Work PB3613).</summary>
+    ///. A numeric FUNCTION's value is not one (<see cref="Literal"/>, kb/Work PB3613).</summary>
     Expression,
     /// <summary>The predefined NULL written as an argument (§2023:8.4.3.10.3 SR1a): an identifier whose category is the
     /// formal's class, so only a formal of class pointer or object reference takes it, by a SET (§2023:14.8.2.3.3).</summary>
@@ -90,10 +90,10 @@ public static class ActivationCategory
     public const string FigurativeZero = "figurative-zero";
     /// <summary>An ALL literal every one of whose characters is a boolean character ('0' or '1'; a
     /// <see cref="ActivationShape.Literal"/>): a <see cref="Figurative"/> that §2023:14.9.25.3 SR7 lets move to a boolean
-    /// receiver (kb/Work PB3101).</summary>
+    /// receiver.</summary>
     public const string FigurativeBoolean = "figurative-boolean";
     /// <summary>The figurative constant SPACE (a <see cref="ActivationShape.Literal"/>): a <see cref="Figurative"/> that
-    /// §2023:14.9.25.3 SR5 keeps out of a numeric or numeric-edited receiver at every edition (kb/Work PB3605).</summary>
+    /// §2023:14.9.25.3 SR5 keeps out of a numeric or numeric-edited receiver at every edition.</summary>
     public const string FigurativeSpace = "figurative-space";
 
     /// <summary>The figurative categories, each paired with the §2023:14.9.25.3 sender it stands for — the ONE table both
@@ -130,7 +130,7 @@ public static class ActivationCategory
 /// them — §2023:9.3.6's MATCH (resolution; a failure is EC-OO-METHOD after the INHERITS walk) and §2023:14.8.2 / §2023:14.8.3's
 /// CONFORMANCE (asked of the bound method by §2023:14.9.23.4 GR7c; a failure is EC-OO-UNIVERSAL): <see cref="ActivationMatch"/>
 /// and <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/>.
-/// <para>⛔ THE SAME DESCRIPTION CROSSES A CALL (kb/Work PB165). A CALL whose activated program is located by name at run
+/// <para>⛔ THE SAME DESCRIPTION CROSSES A CALL. A CALL whose activated program is located by name at run
 /// time has no compile-time formal to check an argument against — a dynamic Format-1 CALL, or a program-prototype whose
 /// details §2023:12.3.8.4 GR10c takes from the external repository — so §2023:14.9.4.4 GR3d's "rules for conformance specified
 /// in 14.8.2, Parameters and 14.8.3, Returning items" are asked at call initiation: the activating element states each
@@ -150,17 +150,25 @@ public static class ActivationCategory
 /// the run time knows — a reference-modified argument's evaluated length (<see cref="CobolInvokeArg.ReferenceModified"/>)
 /// — is set with <c>with</c>, never by a second field-by-field copy.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed record ActivationDescription
 {
-    /// <summary>The spelled OMITTED argument's description (kb/Work PB757).</summary>
+    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
+    [GeneratedCodeCallable]
+    public ActivationDescription() { }
+
+    /// <summary>The spelled OMITTED argument's description.</summary>
+    [GeneratedCodeCallable]
     public static ActivationDescription Omitted { get; } = new() { Shape = ActivationShape.Omitted };
 
     /// <summary>Which arm of the relations decides this operand.</summary>
+    [GeneratedCodeCallable]
     public ActivationShape Shape { get; init; }
 
     /// <summary>ISO §2023:9.3.6 match rule 3 c) "is the same class and category": the §2023:8.5.2 class and category of the
     /// item. A strongly-typed group's is its type-name (§2023:8.5.2.1), a bit / national group's is boolean / national,
     /// an alphanumeric group's alphanumeric.</summary>
+    [GeneratedCodeCallable]
     public string Category { get; init; } = "";
 
     /// <summary>The <see cref="Clauses"/> and the <see cref="ContentRestriction"/> of a class pointer described without a
@@ -176,16 +184,18 @@ public sealed record ActivationDescription
     /// the SET relation's question (<see cref="ContentRestriction"/>; docs/CONFORMANCE.md D-RP1, kb/Work PB4107: the standard
     /// lists exceptions for the clause texts that match on meaning, and none for the TO phrase); <see cref="Unrestricted"/>
     /// for none. The LOCALE phrase's external identification is not an identity (<see cref="LocaleExternal"/>).</summary>
+    [GeneratedCodeCallable]
     public string Clauses { get; init; } = "";
 
     /// <summary>ISO §2023:13.18.60.4 GR23 / GR25 / GR26 — what a restricted class pointer MAY CONTAIN, the restriction the SET
     /// relation compares (§2023:14.9.39.3 SR19 "a data-pointer restricted to the same type", SR20 / SR22 "the same signature")
     /// and with it every rule that sends to SET (§2023:14.8.2.3.3; §2023:9.3.6 match rules 4 c), 5 c) and 6): <c>TO</c> a
     /// data-pointer's TYPE identity (its <see cref="Clauses"/>), or the SIGNATURE class of a program- or function-pointer's
-    /// prototype (kb/Work PB2464) — every prototype has one, since a REPOSITORY specifier that no provider answers is refused
+    /// prototype — every prototype has one, since a REPOSITORY specifier that no provider answers is refused
     /// (REPO-1, DESIGN-external-repository §8.2) — and <see cref="Unrestricted"/> for an unrestricted pointer. Empty for every
     /// item that is not of class
     /// pointer.</summary>
+    [GeneratedCodeCallable]
     public string ContentRestriction { get; init; } = "";
 
     /// <summary>ISO §2023:14.8.2.3.2's class-pointer paragraph, "If either is a restricted pointer, both shall be restricted and
@@ -194,7 +204,8 @@ public sealed record ActivationDescription
     /// SR18 / SR19 require the TYPEDEF clause on every entry that restricts a data- or program-pointer, so such an item
     /// is always typed). Null for an untyped item — a FUNCTION-POINTER TO entry, which no TYPEDEF rule governs, or the
     /// unique item an address-identifier creates, each of the type its USAGE clause states, so that only the clauses are
-    /// compared opposite it — and for every item that is not a restricted pointer (kb/Work PB4107).</summary>
+    /// compared opposite it — and for every item that is not a restricted pointer.</summary>
+    [GeneratedCodeCallable]
     public string? PointerType { get; init; }
 
     /// <summary>The <see cref="Clauses"/> as a reader spells them: one phrase per clause the item is described with,
@@ -205,19 +216,23 @@ public sealed record ActivationDescription
     /// (<see cref="ActivationMatch.MatchViolation"/>) with these, so no identity key — a type declaration's
     /// layout, a PICTURE identity's packed fields — reaches a user's diagnostic (kb/Work PB2077 review). Null for a
     /// shape that is described by no clause.</summary>
+    [GeneratedCodeCallable]
     public string[]? ClausePhrases { get; init; }
 
     /// <summary>ISO §2023:9.3.6 match rule 3 e) 3. b.: the external identification of the PICTURE clause's LOCALE phrase —
     /// the external-locale-name or literal value as written — or null for a LOCALE phrase without a locale-name and
     /// for a picture with no LOCALE phrase (the presence and SIZE of the phrase are in <see cref="Clauses"/>).</summary>
+    [GeneratedCodeCallable]
     public string? LocaleExternal { get; init; }
 
     /// <summary>True when <see cref="LocaleExternal"/> came from a literal (compared character for character) rather
     /// than an external-locale-name word (§2023:8.1.3.2 GR3a, compared without regard to case).</summary>
+    [GeneratedCodeCallable]
     public bool LocaleFromLiteral { get; init; }
 
     /// <summary>True when the item is described with the ANY LENGTH clause (§2023:13.18.2) — §2023:14.9.23.4 GR7c bars it from
     /// a method bound through a universal receiver.</summary>
+    [GeneratedCodeCallable]
     public bool AnyLength { get; init; }
 
     /// <summary>The <see cref="Clauses"/> this elementary item would carry were it described with the ANY LENGTH clause —
@@ -228,16 +243,19 @@ public sealed record ActivationDescription
     /// (<see cref="ActivationMatch.MatchViolation"/>) compares this with the ANY LENGTH formal's <see cref="Clauses"/>
     /// (kb/Work PB2077; docs/CONFORMANCE.md D-RM1 b)). Null in a description an older compiler built, which reproduces
     /// the literal reading that description was compiled under.</summary>
+    [GeneratedCodeCallable]
     public string? AnyLengthClauses { get; init; }
 
     /// <summary>The item's CHARACTER positions: an alphanumeric group's image width (§2023:14.8.2.2 SR1 / §2023:14.8.3.2 compare
     /// it), a bit / national group's boolean / national positions (§2023:14.8.2.3.2 "Additionally" b) / c)). Zero for every
     /// other shape.</summary>
+    [GeneratedCodeCallable]
     public int Positions { get; init; }
 
     /// <summary>An elementary item's USAGE (the clause's name) — the half of §2023:14.8.3.3 "Additionally" 2) / 3) that pairs
     /// a bit group with an elementary item of usage BIT and a national group with one of usage NATIONAL; for a bit /
     /// national group, the usage its GROUP-USAGE gives its positions.</summary>
+    [GeneratedCodeCallable]
     public string Usage { get; init; } = "";
 
     /// <summary>The item's heading in ISO §2023:14.9.25.3 Table 16 — an elementary item's, a bit / national group's as-if
@@ -245,16 +263,19 @@ public sealed record ActivationDescription
     /// SR1 governs. §2023:9.3.6 match rule 7's "may be a sending item in a MOVE statement" reads it
     /// (<see cref="MoveValidity.Table16Refusal"/>; kb/Work PB2076). The compiler derives it through the ONE mapping its
     /// own MOVE screens use (<c>Table16Operand.Heading</c>).</summary>
+    [GeneratedCodeCallable]
     public Table16Category Table16 { get; init; }
 
     /// <summary>True when the item is described with usage binary-char, binary-short, binary-long or binary-double —
     /// §2023:14.9.25.3 SR8's antecedent, which a MOVE from it needs a numeric or numeric-edited receiver for
     /// (<see cref="MoveValidity.BinaryWidthRefusal"/>).</summary>
+    [GeneratedCodeCallable]
     public bool BinaryWidth { get; init; }
 
     /// <summary>A strongly-typed group's §2023:8.5.3.1 type identity — its type-name, STRONG and EXTERNAL presence and the
     /// position, length and clauses of every elementary item — so two descriptions name "the same type" exactly when
     /// these are equal (§2023:14.8.2.2 / §2023:14.8.3.2: "both shall be of the same type").</summary>
+    [GeneratedCodeCallable]
     public string? StrongType { get; init; }
 
     /// <summary>A group's ISO §2023:8.5.1.12 layout as positional atoms (<see cref="GroupAtom"/>: REDEFINES subtrees dropped,
@@ -263,52 +284,62 @@ public sealed record ActivationDescription
     /// (<see cref="UniversalGroupCarrier"/>). Null for a non-group, and for a group with a USAGE BIT leaf (§2023:8.5.1.6.3's
     /// shared-byte runs make a character position non-positional), which then stands as one run of
     /// <see cref="Positions"/>.</summary>
+    [GeneratedCodeCallable]
     public GroupAtom[]? Atoms { get; init; }
 
     /// <summary>An object reference's §2023:13.18.60.2 kind.</summary>
+    [GeneratedCodeCallable]
     public ObjectReferenceKind ObjectKind { get; init; }
 
     /// <summary>The class-name or interface-name of an object reference (folded; null for universal and
     /// ACTIVE-CLASS).</summary>
+    [GeneratedCodeCallable]
     public string? ObjectName { get; init; }
 
     /// <summary>The FACTORY phrase of an object reference.</summary>
+    [GeneratedCodeCallable]
     public bool Factory { get; init; }
 
     /// <summary>The ONLY phrase of an object reference.</summary>
+    [GeneratedCodeCallable]
     public bool Only { get; init; }
 
     /// <summary>True when <see cref="ObjectName"/> is a PARAMETER-NAME of the parameterized class or interface definition
-    /// being bound as itself (kb/Work PB2937), not a class-name or interface-name: ISO §2023:9.3.8.2.4 makes each expansion
+    /// being bound as itself, not a class-name or interface-name: ISO §2023:9.3.8.2.4 makes each expansion
     /// "treated as if the actual parameter classes or interfaces were substituted for the parameters throughout the class
     /// definition", so whether such a description names the same class as another one is each expansion's question. Only
     /// a skeleton's own binders describe one, and nothing emits a skeleton, so no run-time description carries it; the
     /// pair-mode identity reads it (<see cref="ActivationSignature.SignatureDifference"/>).</summary>
+    [GeneratedCodeCallable]
     public bool ObjectNameIsParameter { get; init; }
 
     /// <summary>The CLASSES an object-reference description's objects belong to, as ISO §2023:14.9.39.3 SR12 a) 2. / b) 2. and
     /// SR10 relate them (<see cref="ObjectReferenceOperand.Classes"/>): the class the description names — for
     /// ACTIVE-CLASS, "the class containing the data item" — followed by every class it inherits from, folded. Null for a
     /// universal or interface-name description and for an ACTIVE-CLASS one with no containing class. §2023:9.3.6 match rule
-    /// 6 reads it: a method returning an object of an UNRELATED class is not a match (kb/Work PB2463).</summary>
+    /// 6 reads it: a method returning an object of an UNRELATED class is not a match.</summary>
+    [GeneratedCodeCallable]
     public string[]? ObjectClasses { get; init; }
 
     /// <summary>The INTERFACES an object-reference description's objects implement, as ISO §2023:14.9.39.3 SR10 relates them
     /// (<see cref="ObjectReferenceOperand.Interfaces"/>): for an interface-name description that interface and every
     /// interface it inherits from; for an object-class-name or ACTIVE-CLASS description the §2023:11.8.4 GR2 closure of the
     /// class's IMPLEMENTS clauses (its factory definition's when the FACTORY phrase is written), folded. Null for a
-    /// universal description (kb/Work PB2463).</summary>
+    /// universal description.</summary>
+    [GeneratedCodeCallable]
     public string[]? ObjectInterfaces { get; init; }
 
     /// <summary>A FORMAL parameter described with the OPTIONAL phrase (§2023:9.3.6 match rules 1 and 3 b)).</summary>
+    [GeneratedCodeCallable]
     public bool Optional { get; init; }
 
     /// <summary>A FORMAL parameter specified BY VALUE — never a match for a universal invocation, every argument of
     /// which is BY REFERENCE (§2023:14.9.23.3 SR6; §2023:9.3.6 match rule 3 a)).</summary>
+    [GeneratedCodeCallable]
     public bool ByValue { get; init; }
 
     /// <summary>How the description reads in a refusal — an EC-OO-UNIVERSAL or CALL-lane message at run time and the
-    /// typed INVOKE's compile-time COBOL0828, which quote one relation's text (kb/Work PB2077).</summary>
+    /// typed INVOKE's compile-time COBOL0828, which quote one relation's text.</summary>
     public override string ToString() => Shape switch
     {
         ActivationShape.Omitted => "OMITTED",

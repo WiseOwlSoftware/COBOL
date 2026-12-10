@@ -85,7 +85,7 @@ from collections import OrderedDict
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "scripts", "spec"))
 import work  # noqa: E402 — named_missing_paths: the one rule that a path a note names exists
-import work_editions  # noqa: E402 — a filed note declares the editions it blocks (kb/Work PB5995)
+import work_editions  # noqa: E402 — a filed note declares the editions it blocks
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 NOTES_DIR = os.path.join(REPO, "kb", "Work")
@@ -683,7 +683,7 @@ def scan_r2(notes_dir):
         also = {m.group(1): m.group(2) for m in re.finditer(
             r"^\*\*Also found as\*\* `([^`]+)` \(pair [^,]+, R2 at ([0-9a-f]{7,40});", text, re.M)}  # merge_into_note's
         for line in text.splitlines():
-            if line.startswith("**Rule it breaks:** "):   # the statements that say WHICH mechanism (PB3259)
+            if line.startswith("**Rule it breaks:** "):   # the statements that say WHICH mechanism
                 note["rule"] = line[len("**Rule it breaks:** "):]
             elif line.startswith("**Target:** "):
                 note["target"] = line[len("**Target:** "):]
@@ -736,7 +736,7 @@ def whole_span(span: str, path: str, why: str) -> str:
 
 
 def site_line(span: str, path: str, sym: str | None, repo: pathlib.Path | None = None) -> str:
-    """One bullet of an R2 note's `**Sites:**` block in the form `work.note_sites` reads (kb/Work PB4080): the path (with
+    """One bullet of an R2 note's `**Sites:**` block in the form `work.note_sites` reads: the path (with
     its `:lines`) in a code span, then a parenthesis that OPENS with the member names each in a code span of its own
     (`work.member_name` is the one definition of a name; the finder's remaining words follow them as prose). A finder's
     symbol that names no member, and a code file named with no symbol, claim the file whole with the reason the register
@@ -942,7 +942,7 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
                     skipped.setdefault("already-filed", []).append(i)
         elif into:
             if notes[into]["status"] in work.TERMINAL_STATUSES:
-                # a finding of the same mechanism as a closed note is named with that note, never dropped unseen (PB3259):
+                # a finding of the same mechanism as a closed note is named with that note, never dropped unseen:
                 # the landing may predate the pin (a residual the note did not fix) or follow it (stale)
                 if by_id:
                     skipped.setdefault("already-filed (its note is %s)" % notes[into]["status"], []).extend(new_ids)
@@ -1100,7 +1100,7 @@ def self_test_r2():
         assert not w3 and tail3 == ["PB9106"] and s3["merged into an existing note"] == ["s9--duplication--f1#7 -> PB9101"], s3
         assert "r2_ids: s1--architecture--f1#1, s1--architecture--f2#1, s9--duplication--f1#7" in a2 and \
             "**Also found as** `s9--duplication--f1#7`" in a2, a2
-        # a QUOTED terminal status is terminal, as work.py reads it (kb/Work PB3196): the later finding is not merged
+        # a QUOTED terminal status is terminal, as work.py reads it: the later finding is not merged
         # into a note the register calls landed
         with open(os.path.join(nd, "PB9101.md"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(a2.replace("\nstatus: open\n", '\nstatus: "landed"\n', 1))
@@ -1231,7 +1231,7 @@ def self_test():
             with open(os.path.join(nd, n + ".md"), encoding="utf-8", newline="") as fh:
                 return fh.read().replace("\r\n", "\n")
         g = read("PB9004")
-        assert 'blocked_by: ["PB9100", "R69"]' in g and "\nblocked:" not in g, g[:900]   # derived, never stored (PB3389)
+        assert 'blocked_by: ["PB9100", "R69"]' in g and "\nblocked:" not in g, g[:900]   # derived, never stored
         assert "**Seam:** S." in g and "T1; T2" in g and "census_ids: R0-9003" in g and "Extract:" in g
         assert "**Blocked by:** PB9100, R69 (" in g          # body and frontmatter come from one list
         u = read("PB9005")
@@ -1252,7 +1252,7 @@ def self_test():
         assert not w4 and not r4 and len(s4["already-filed"]) == 5, (w4, s4, r4)
         gt["designed"][0]["seam"] = "W2"
         gt["targets"]["R0-9003"]["blocked_by"] = ["PB9100"]
-        # a QUOTED `status: "open"` is open, as work.py reads it (kb/Work PB3196): the note is re-rendered, not skipped
+        # a QUOTED `status: "open"` is open, as work.py reads it: the note is re-rendered, not skipped
         quoted = read("PB9008").replace("\nstatus: open\n", '\nstatus: "open"\n', 1)
         assert '\nstatus: "open"\n' in quoted, quoted[:400]
         with open(os.path.join(nd, "PB9008.md"), "w", encoding="utf-8", newline="\n") as fh:
@@ -1275,7 +1275,7 @@ def self_test():
             bare =work.note_sites(read(name[:-3]), roots=("src",)).unnamed
             assert not bare, (name, bare)
 
-        # DESIGN-architecture-review §8.2 rules 2-3 (kb/Work PB2351): one note per (kind, folder), filed only with
+        # DESIGN-architecture-review §8.2 rules 2-3: one note per (kind, folder), filed only with
         # --targets, a claimed file skipped as claimed-by-design, and a claim on a path the tree lacks refused.
         def layout(rid, kind, path):
             return {"kind": kind, "wave": "move-rename", "site": {"files": [path], "types": ["N.A", "N.B"]},

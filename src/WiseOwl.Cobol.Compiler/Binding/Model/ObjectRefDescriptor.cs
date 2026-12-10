@@ -42,7 +42,7 @@ public enum ObjectRefKind
 /// (<see cref="Kind"/> × <see cref="Factory"/> × <see cref="Only"/> × <see cref="Name"/>), carried on
 /// <see cref="PicInfo.ObjectRef"/> for every category-<c>ObjectReference</c> item.
 /// <para>
-/// It replaced a single nullable <c>string? ObjectClassName</c> (kb/Work PB389). That scalar could spell only
+/// It replaced a single nullable <c>string? ObjectClassName</c>. That scalar could spell only
 /// "universal" (null) and "some name" (non-null): ACTIVE-CLASS and ONLY had no grammar alternative and were
 /// REJECTED OUTRIGHT as legal COBOL-2002+ source, FACTORY OF was loud-staged, and the KIND was re-derived
 /// downstream by asking the class table twice — so every one of §2023:14.9.39.3's SET Format-5 rules that
@@ -86,7 +86,7 @@ public enum ObjectRefKind
 /// were substituted for the parameters throughout the class definition"). So every question about the description that
 /// turns on WHICH class or interface it names is the expansion's, and every other one (the alternative itself, the FACTORY
 /// and ONLY axes, the identity of two references to one parameter-name) is asked of the skeleton. Only a skeleton's own
-/// binders produce one: an expansion's re-parsed text has every formal replaced (kb/Work PB759), and nothing emits a
+/// binders produce one: an expansion's re-parsed text has every formal replaced, and nothing emits a
 /// skeleton.</param>
 /// <param name="Identity">The EXTERNALIZED name of the class or interface <paramref name="Name"/> resolved to where the
 /// description was written (ISO §2023:11.3.4 GR1, §2023:11.6.4 GR1: the name "that is externalized to the operating environment";
@@ -102,8 +102,14 @@ public enum ObjectRefKind
 /// upper-case fold (<c>DataItem.WordIdentifier</c>) for a class of the compilation group, so null stands for it, and the FULL
 /// name under <c>global::</c> for one IMPORTED from another assembly (DESIGN-external-repository §10.1). Like
 /// <paramref name="Identity"/> a function of <paramref name="Name"/> over the class table, so not part of the equality.</param>
+/// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>; kb/Work PB5580): an
+/// object of it may be of a class that carries its definitions as a copy and does not derive from its emitted type, so a
+/// reference that admits a subclass is typed by the class's interface (<see cref="ClrTypeName"/>). A function of
+/// <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
+/// <param name="Standard">The class <paramref name="Name"/> names is the standard class BASE (<c>OoSymbolOrigin.Standard</c>, §2023:16.1), which the runtime declares:
+/// a function of <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
 public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Name, bool Factory, bool Only,
-    bool Formal = false, string? Identity = null, string? ClrName = null)
+    bool Formal = false, string? Identity = null, string? ClrName = null, bool Carried = false, bool Standard = false)
 {
     /// <summary>Equality over the four ISO axes and the formal marker; <see cref="Identity"/> is excluded (see its parameter).</summary>
     public bool Equals(ObjectRefDescriptor other) =>
@@ -158,22 +164,39 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// behind <c>NamingConvention.FactoryClassName</c> when FACTORY OF was written, because a factory object's emitted
     /// type is the sibling singleton class (design D11), not the instance class. ACTIVE-CLASS emits its
     /// CONTAINING class: GR22 e) admits that class or, through inheritance of the method, a subclass — both of
-    /// which are assignable to it, so the containing class is the sound static bound.</summary>
-    public string ClrTypeName => Kind is ObjectRefKind.Universal || Name is null
-        ? UniversalClrName
-        : Factory ? NamingConvention.FactoryClassName(ClrName ?? DataItem.WordIdentifier(Name)) : ClrName ?? DataItem.WordIdentifier(Name);
+    /// which are assignable to it, so the containing class is the sound static bound. A <see cref="Carried"/> class's
+    /// reference that admits a subclass (all but ONLY, GR22 d)2.) is its class or factory INTERFACE, which every class
+    /// carrying a copy of it implements.</summary>
+    public string ClrTypeName
+    {
+        get
+        {
+            if (Kind is ObjectRefKind.Universal || Name is null) return UniversalClrName;
+            string cls = ClrName ?? DataItem.WordIdentifier(Name);
+            if (IsCarriedInterface)
+                return Factory ? NamingConvention.FactoryInterfaceName(cls) : NamingConvention.ClassInterfaceName(cls);
+            return Factory ? NamingConvention.FactoryClassName(cls) : cls;
+        }
+    }
+
+    /// <summary>True when <see cref="ClrTypeName"/> is a carried class's interface (see <see cref="Carried"/>).</summary>
+    private bool IsCarriedInterface => Carried && !Only && Kind is ObjectRefKind.ObjectClass or ObjectRefKind.ActiveClass;
 
     /// <summary>The emitted C# type of a universal object reference (D-U1) — the runtime root every emitted class derives
     /// from. The ONE spelling <see cref="ClrTypeName"/> and the method ABI's return-type projection
     /// (<c>OoEmitter.OoReturnClrType</c>, kb/Work PB1499) both read.</summary>
     public const string UniversalClrName = "CobolObject";
 
+    /// <summary>The class a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>): its emitted type name, and which runtime type of the
+    /// standard class BASE it is when <see cref="Standard"/>.</summary>
+    public ClassRef Class => new(ClrTypeName, !Standard ? StandardClass.None : Factory ? StandardClass.BaseFactory : StandardClass.Base);
+
     /// <summary>True when the emitted C# type is an INTERFACE (<c>OoEmitter.EmitInterfaceUnit</c>) — the one description
     /// kind C# cannot convert to <see cref="UniversalClrName"/> without a cast (a class type converts up implicitly; an
     /// interface type to a class type does not, CS0266), and so the one a COVARIANT RETURN needs the explicit
     /// conversion for: §2023:9.3.8.2.3 GR5a admits ANY object reference where interface-2's returning item is
-    /// universal (kb/Work PB1499).</summary>
-    public bool IsClrInterface => Kind is ObjectRefKind.Interface;
+    /// universal.</summary>
+    public bool IsClrInterface => Kind is ObjectRefKind.Interface || IsCarriedInterface;
 
     /// <summary>How the description reads back in a diagnostic — the phrases as written, so a message never
     /// has to say "universal" about a typed reference (the PB389 misdiagnosis). The ONE spelling is the run-time

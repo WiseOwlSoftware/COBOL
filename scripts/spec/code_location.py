@@ -26,7 +26,7 @@ its CODE:
   - a grammar (`.g4`) file: a whole word of its text with `//` and `/* */` comments removed;
   - any other file: a whole word of its text.
 
-A MOVE IS ASKED SEPARATELY (kb/Work PB6212). `symbol_resolves` accepts a mention, a call site included, because a row may cite
+A MOVE IS ASKED SEPARATELY. `symbol_resolves` accepts a mention, a call site included, because a row may cite
 the file that USES a name or the string literal that anchors it; so it cannot say that a member left the file whose caller stayed.
 `Tree.symbol_declared` is the declaration question and `location_moved` the change's: the landing refuses a read whose entry
 the base DECLARES and the head only mentions.
@@ -34,6 +34,7 @@ the base DECLARES and the head only mentions.
 from __future__ import annotations
 
 import argparse
+import collections
 import dataclasses
 import hashlib
 import json
@@ -45,7 +46,9 @@ from typing import Callable, Iterable
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import grammar_source  # noqa: E402  (THE grammar reader: a rule's declaration and text, kb/Work PB3204, PB6683)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
+import git_batch  # noqa: E402  (scripts/: one git process for many objects; a partial clone's blobs in one fetch)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ANCHOR_KINDS = REPO / "tests" / "doc-facts" / "inventory-anchor-kinds.json"
@@ -63,6 +66,8 @@ true try typeof unchecked unsafe using virtual volatile while""".split())
 #: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py, kb/Work PB6170).
 MODIFIERS = csharp_modifiers.DECLARATION
 LOCAL_MODIFIERS = csharp_modifiers.LOCAL_FUNCTION
+#: The accessibility modifiers: no part of a member's text digest (`CSharpSymbols.member_digest`, kb/Work PB6669).
+ACCESS = csharp_modifiers.ACCESS
 #: The contextual words of a pattern: `(1, true) or (3, true) => ...` in a switch expression is an arm, never a local function.
 PATTERN_WORDS = frozenset(("and", "or", "not", "when"))
 #: The two-character operators kept whole (never `>>`: a generic argument list closes one `>` at a time).
@@ -418,6 +423,9 @@ class _Declarations:
         self.kind = [x.kind for x in toks]
         self.n = len(self.t)
         self.paths: set[str] = set()
+        #: Every parameter name of a method, constructor, indexer or local function (a declaration the rename rule of a re-site
+        #: asks, `CSharpSymbols.declares`; never a scope path, so no location resolves to one).
+        self.parameter_names: set[str] = set()
         #: Every name declared, each as its full scope path in declaration order, and the token span [start, end) of each
         #: member's declaration and body by its dotted path (the text a RE-SITE compares, kb/Work PB6614).
         self.declared: list[tuple[str, ...]] = []
@@ -561,16 +569,18 @@ class _Declarations:
                 continue
             if self.tok(self.close(j) + 1) in ("{", "=>", "where"):
                 self.declare(scope, name)
+                self.parameters(j, self.parameter_names.add)
 
-    def parameters(self, k: int, scope: list[str]) -> None:
-        """Each parameter name of the list opening at `k` (`(`): the last name before its `=` or its end."""
+    def parameters(self, k: int, declare: Callable[[str], None]) -> None:
+        """Each parameter name of the list opening at `k` (`(` or `[`), handed to `declare`: the last name before its `=` or
+        its end."""
         end = self.close(k)
         j, depth, last, in_default = k + 1, 0, None, False
         while j <= end:
             x = self.t[j]
             if j == end or (x == "," and depth == 0):
                 if last:
-                    self.declare(scope, last)
+                    declare(last)
                 last, in_default = None, False
             elif x in ("(", "[", "{"):
                 j = self.close(j)
@@ -677,7 +687,7 @@ class _Declarations:
                 inner = scope + [name]
                 j = self.skip_angle(j + 1)
                 if head == "record" and self.tok(j) == "(":
-                    self.parameters(j, inner)
+                    self.parameters(j, lambda name: self.declare(inner, name))
                     j = self.close(j) + 1
                 while j < end and self.t[j] not in ("{", ";"):
                     if self.t[j] in ("(", "["):
@@ -715,6 +725,7 @@ class _Declarations:
                 continue
             if self.is_type_start(j) and self.tok(j + 1) == "(":   # a constructor
                 self.declare(scope, head)
+                self.parameters(j + 1, self.parameter_names.add)
                 k = self.rest(j + 1)
                 self.locals_in(j, k, scope)
                 continue
@@ -730,6 +741,8 @@ class _Declarations:
             nxt = self.tok(nk)
             if nxt in ("(", "<") or (name == "this" and nxt == "[") or nxt in ("{", "=>"):
                 self.declare(scope, name)
+                if self.tok(opens := self.skip_angle(nk)) in ("(", "["):
+                    self.parameters(opens, self.parameter_names.add)
                 k = self.rest(nk)
                 self.locals_in(nk, k, scope)
             elif nxt in ("=", ";", ",", "["):
@@ -748,21 +761,41 @@ class CSharpSymbols:
     #: The tokens, and each declared member's token spans by its dotted path (`member_digest`).
     tokens: tuple[str, ...] = ()
     spans: dict[str, frozenset[tuple[int, int]]] = dataclasses.field(default_factory=dict)
+    #: Every parameter name a method, constructor, indexer or local function of the file declares (`_Declarations`).
+    parameters: frozenset[str] = frozenset()
 
     def member_keys(self, symbol: str) -> list[str]:
         """The dotted paths `symbol` names: the one itself, or every path that ends in `.symbol`."""
         return sorted(k for k in self.spans if k == symbol or k.endswith("." + symbol))
 
+    def declares(self, name: str) -> bool:
+        """Does this file DECLARE the simple name `name`: a type, a member, a field, an enum member, a local function, or a
+        parameter of any of them (the declarations whose rename a re-site may carry, kb/Work PB6839)? A local variable is no
+        declaration here, so its rename is an edit."""
+        return name in self.paths or name in self.parameters
+
+    def member_tokens(self, symbol: str) -> list[str] | None:
+        """The tokens `member_digest` hashes, in order (every outermost span of `symbol`, accessibility modifiers left out), for
+        a comparison token by token (the rename rule of a re-site, kb/Work PB6839); None when the file declares no such name."""
+        spans = self._outermost(symbol)
+        return [t for a, b in spans for t in self.tokens[a:b] if t not in ACCESS] if spans else None
+
+    def _outermost(self, symbol: str) -> list[tuple[int, int]]:
+        spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
+        return [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
+
     def member_digest(self, symbol: str) -> str | None:
         """THE DIGEST OF A MEMBER'S TEXT (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
         every span the declared name `symbol` has in this file (overloads and partial parts alike, the outermost span of each),
         declaration and body, attributes included, as the lexer reads them: comments, white space, indentation and line endings
-        are no token, so they cannot change it and nothing else can. None when the file declares no such name."""
-        spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
-        spans = [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
+        are no token, so they cannot change it. Nor can an ACCESSIBILITY modifier (`ACCESS`: public, private, protected and
+        internal, reserved words that stand nowhere else): a member moved out of the type it was private to must widen its
+        access to be called from the type it left, and access does not change what the member computes, which is what the read
+        judged. Nothing else can. None when the file declares no such name."""
+        spans = self._outermost(symbol)
         if not spans:
             return None
-        body = "\n".join(" ".join(self.tokens[a:b]) for a, b in spans)
+        body = "\n".join(" ".join(t for t in self.tokens[a:b] if t not in ACCESS) for a, b in spans)
         return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
     def words(self) -> list[str]:
@@ -779,7 +812,33 @@ def csharp_symbols(src: str) -> CSharpSymbols:
     d = _Declarations(toks)
     d.members(0, d.n, [])
     return CSharpSymbols(" ".join(t.text for t in toks), frozenset(d.paths), tuple(d.t),
-                         {k: frozenset(v) for k, v in d.spans.items()})
+                         {k: frozenset(v) for k, v in d.spans.items()}, frozenset(d.parameter_names))
+
+
+# -- a grammar rule's text -------------------------------------------------------------------------------------
+
+def grammar_rule_digest(text: str, rule: str) -> str | None:
+    """The SHA-256 of the tokens of the rule `rule` a grammar file's `text` declares (`grammar_source.rule_tokens`: comments
+    and white space are no token, actions and predicates are), or None unless the file declares it exactly once (a rule declared
+    twice has no one text) or the file does not parse as rules (`grammar_source.parse` refuses a rule with no `;`)."""
+    return grammar_rule_digests(grammar_declared(text)).get(rule)
+
+
+def grammar_rule_digests(rules: list["grammar_source.Rule"]) -> dict[str, str | None]:
+    """Every rule name of a parsed grammar file (`grammar_declared`) mapped to its text's digest (`grammar_rule_digest`), None
+    for a name declared more than once. One parse serves every rule of the file: `Tree` keeps it per path, so a sweep over a
+    file's rules (`Tree.equal_members`) is linear in the file, not quadratic (kb/Work PB6683 review R1-1)."""
+    counts = collections.Counter(r.name for r in rules)
+    return {r.name: hashlib.sha256(" ".join(grammar_source.rule_tokens(r)).encode("utf-8")).hexdigest()
+            if counts[r.name] == 1 else None for r in rules}
+
+
+def grammar_declared(text: str) -> list["grammar_source.Rule"]:
+    """The rules a grammar file's `text` declares (`grammar_source.parse`, THE grammar reader), none when it does not parse."""
+    try:
+        return grammar_source.parse(text, pathlib.Path("<tree>"))
+    except ValueError:
+        return []
 
 
 # -- the predicate ------------------------------------------------------------------------------------------------------------
@@ -791,6 +850,8 @@ class Tree:
         self._read, self.label = read, label
         self._texts: dict[str, str | None] = {}
         self._cs: dict[str, CSharpSymbols] = {}
+        self._g4: dict[str, list["grammar_source.Rule"]] = {}
+        self._g4_digests: dict[str, dict[str, str | None]] = {}
 
     def text(self, path: str) -> str | None:
         if path not in self._texts:
@@ -801,6 +862,18 @@ class Tree:
         if path not in self._cs:
             self._cs[path] = csharp_symbols(self.text(path) or "")
         return self._cs[path]
+
+    def grammar_rules(self, path: str) -> list["grammar_source.Rule"]:
+        """The rules the grammar file `path` declares (`grammar_declared`), parsed once per path."""
+        if path not in self._g4:
+            self._g4[path] = grammar_declared(self.text(path) or "")
+        return self._g4[path]
+
+    def rule_digests(self, path: str) -> dict[str, str | None]:
+        """Each rule `path` declares mapped to its text's digest (`grammar_rule_digests`), computed once per path."""
+        if path not in self._g4_digests:
+            self._g4_digests[path] = grammar_rule_digests(self.grammar_rules(path))
+        return self._g4_digests[path]
 
     def symbol_resolves(self, path: str, symbol: str) -> bool:
         """THE PREDICATE (`SymbolResolves`): is `symbol` in the CODE of `path`, which exists?"""
@@ -816,7 +889,7 @@ class Tree:
         return whole_word(symbol).search(declared.code) is not None
 
     def symbol_declared(self, path: str, symbol: str) -> bool:
-        """Is `symbol` DECLARED in `path` (kb/Work PB6212)? `symbol_resolves` accepts any mention in a C# file's code, a call
+        """Is `symbol` DECLARED in `path`? `symbol_resolves` accepts any mention in a C# file's code, a call
         site included, because an inventory row may cite the file that USES a name or the string literal that anchors it; so
         a member that moved while its caller stayed behind still resolves in the file it left. A C# file DECLARES a simple or a
         dotted name when it is a suffix of a declared scope path (`CSharpSymbols.paths`). Any other file has no declaration
@@ -825,17 +898,32 @@ class Tree:
             return self.symbol_resolves(path, symbol)
         return symbol in self.symbols(path).paths
 
-    def member_digest(self, path: str, symbol: str) -> str | None:
-        """The digest of the text of the member `symbol` declared in the C# file `path` (`CSharpSymbols.member_digest`), or None
-        when the file is no C# file, is absent or declares no such name: only a declaration has a text of its own."""
+    def member_tokens(self, path: str, symbol: str) -> list[str] | None:
+        """The tokens of the C# member `symbol` declared in `path` (`CSharpSymbols.member_tokens`); None for any other file
+        or no such declaration. A grammar rule has no rename rule (kb/Work PB6839), so it has no tokens here."""
         if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
             return None
+        return self.symbols(path).member_tokens(symbol)
+
+    def member_digest(self, path: str, symbol: str) -> str | None:
+        """The digest of the text of the member `symbol` declared in `path`: a C# member (`CSharpSymbols.member_digest`) or a
+        grammar rule (`grammar_rule_digest`, kb/Work PB6683). None when the file is absent, is of another kind, or declares no
+        such name: only a declaration has a text of its own."""
+        suffix = pathlib.PurePosixPath(path).suffix.lower()
+        if suffix not in (".cs", ".g4") or self.text(path) is None:
+            return None
+        if suffix == ".g4":
+            return self.rule_digests(path).get(symbol)
         return self.symbols(path).member_digest(symbol)
 
     def equal_members(self, path: str, digest: str) -> list[str]:
-        """Every location `path#Symbol` in the C# file `path` whose member text digests to `digest`: each declared dotted
-        path, named by its shortest suffix that digests so (the simple name unless another declaration shares it)."""
-        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
+        """Every location `path#Symbol` in `path` whose member text digests to `digest`: in a C# file each declared dotted
+        path, named by its shortest suffix that digests so (the simple name unless another declaration shares it); in a grammar
+        file each rule it declares once."""
+        suffix = pathlib.PurePosixPath(path).suffix.lower()
+        if suffix == ".g4" and self.text(path) is not None:
+            return [f"{path}#{name}" for name, d in sorted(self.rule_digests(path).items()) if d == digest]
+        if suffix != ".cs" or self.text(path) is None:
             return []
         symbols, found = self.symbols(path), []
         for key in sorted(symbols.spans):
@@ -864,6 +952,7 @@ class PinnedTree(Tree):
 
     def __init__(self, root: pathlib.Path, pin: str):
         self._proc: subprocess.Popen[bytes] | None = None
+        self._ahead: dict[str, str] = {}   # path -> blob id, named by `read_ahead` and not yet in hand (`take_ahead`)
         self.root, self.pin = root, pin
         super().__init__(self._cat, f"the pin {pin[:10]}")
 
@@ -872,19 +961,69 @@ class PinnedTree(Tree):
             self._proc = subprocess.Popen(["git", "-C", str(self.root), "cat-file", "--batch"],
                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         assert self._proc.stdin is not None and self._proc.stdout is not None
-        self._proc.stdin.write(f"{self.pin}:{path}\n".encode("utf-8"))
-        self._proc.stdin.flush()
-        header = self._proc.stdout.readline().decode("utf-8").split()
-        if len(header) != 3 or header[1] != "blob":
-            return None   # `<object> missing`, or a tree
-        data = self._proc.stdout.read(int(header[2]))
-        self._proc.stdout.read(1)   # the newline after the object
+        spec = f"{self.pin}:{path}"
+        try:
+            self._proc.stdin.write(f"{spec}\n".encode("utf-8"))
+            self._proc.stdin.flush()
+        except OSError:   # BrokenPipeError; EINVAL on Windows
+            raise self._died(spec) from None
+        line = self._proc.stdout.readline()
+        if not line.endswith(b"\n"):
+            raise self._died(spec)
+        if line.rstrip(b"\n").endswith((b" missing", b" ambiguous")):
+            return None   # the pin has no such path
+        header = line.split()
+        if len(header) != 3 or header[1] != b"blob":
+            return None   # a tree or a submodule's commit: no file
+        size = int(header[2])
+        data = self._proc.stdout.read(size)
+        if len(data) != size or self._proc.stdout.read(1) != b"\n":
+            raise self._died(spec)
         return _decode(data)
+
+    def _died(self, spec: str) -> git_batch.GitError:
+        """The error of a `git cat-file` that stopped answering: an unanswered read is never "no such file".
+        In a partial clone it fetches an absent blob by itself, and a failed fetch ends it; git's own message is on stderr."""
+        assert self._proc is not None
+        if self._proc.stdin is not None:
+            try:
+                self._proc.stdin.close()
+            except OSError:   # BrokenPipeError; EINVAL on Windows
+                pass   # the process is gone: there is nothing left to tell it
+        code = self._proc.wait()
+        self._proc = None
+        return git_batch.GitError(f"git cat-file --batch in {self.root} ended (exit {code}) before answering {spec}: "
+                                  "its own message is above (a partial clone's lazy fetch of an absent blob failing ends it)")
+
+    def read_ahead(self, paths: Iterable[str]) -> list[str]:
+        """The blob ids of the files `paths` names at the pin that no read has asked for yet, each path's text cached
+        through `git_batch.path_ids` (trees only: no blob is fetched) once its blob is in hand: the caller reads the blobs
+        of many pins in ONE `git_batch.blobs` (`PinnedTrees.read_ahead`). A path the pin lacks is cached as None now."""
+        asked = [p for p in dict.fromkeys(paths) if p not in self._texts]
+        if not asked:
+            return []
+        ids = git_batch.path_ids(self.root, self.pin, asked)
+        if ids is None:
+            raise git_batch.GitError(f"the pin {self.pin} is no commit of the repository at {self.root}")
+        for p in asked:
+            if p not in ids:
+                self._texts[p] = None
+        self._ahead.update({p: ids[p] for p in asked if p in ids})
+        return [ids[p] for p in asked if p in ids]
+
+    def take_ahead(self, data: dict[str, bytes]) -> None:
+        """Cache the text of every path `read_ahead` named from the blobs read for it (`data`, by blob id)."""
+        for p, oid in self._ahead.items():
+            self._texts[p] = _decode(data[oid])
+        self._ahead = {}
 
     def close(self) -> None:
         if self._proc is not None:
             assert self._proc.stdin is not None
-            self._proc.stdin.close()
+            try:
+                self._proc.stdin.close()
+            except OSError:   # BrokenPipeError; EINVAL on Windows
+                pass   # it ended already; a read that it left unanswered raised then (`_died`)
             self._proc.wait()
             self._proc = None
 
@@ -908,6 +1047,22 @@ class PinnedTrees:
         if pin not in self._trees:
             self._trees[pin] = PinnedTree(self.root, pin)
         return self._trees[pin]
+
+    def read_ahead(self, wanted: Iterable[tuple[str, str]]) -> None:
+        """Read every `(pin, path)` a caller is about to ask for, the blobs of all the pins in ONE `git_batch.blobs`.
+       CI checks out a `filter: blob:none` partial clone, and a `PinnedTree` read fetches each absent
+        blob by itself, one round trip per blob: the ledger's re-read plan read 608 blobs that way, and one failed fetch
+        ended the reader mid-audit (merge-group run 47489961478). Read ahead, the absent blobs come in one request
+        (`git_batch.fetch_missing`) and the reads after it touch no network. A pin that is no commit is left to the
+        caller's own `is_commit` refusal."""
+        paths: dict[str, list[str]] = {}
+        for pin, path in wanted:
+            paths.setdefault(pin, []).append(path)
+        trees = [self.at(pin) for pin in paths if self.is_commit(pin)]
+        oids = [oid for t in trees for oid in t.read_ahead(paths[t.pin])]
+        data = dict(git_batch.blobs(self.root, oids))
+        for t in trees:
+            t.take_ahead(data)
 
     def close(self) -> None:
         for t in self._trees.values():
@@ -936,7 +1091,7 @@ def location_problem(location: str, tree: Tree, pattern: re.Pattern[str], kinds:
 
 
 def location_moved(location: str, head: Tree, base: Tree, pattern: re.Pattern[str], kinds: frozenset[str]) -> str | None:
-    """Why the change from `base` to `head` MOVED the code `location` names, or None (kb/Work PB6056, PB6212). The code moved
+    """Why the change from `base` to `head` MOVED the code `location` names, or None. The code moved
     when the entry resolved in `base` and does not resolve in `head`, or when `base` DECLARES the symbol in that file and
     `head` only mentions it there (`Tree.symbol_declared`): the member moved to another file and the file it left still calls it,
     which the resolving predicate alone reads as unmoved (PB2314 moved `BindSetCondition` out of `SetBinder.cs`, whose call

@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// ⛔ THE ONE READER OF THE ASSIGN CLAUSE'S TO-PHRASE LIST — ISO/IEC 1989:2023 §2023:12.4.5.1 (every format writes
 /// <c>ASSIGN [TO] {device-name-1 | literal-1} …</c>, the ellipsis on the inner brace pair) under WiseOwl COBOL's
-/// §2023:12.4.5.2 SR5 determination, <c>docs/CONFORMANCE.md</c> §7 row <c>DOC-A.1-71</c> (kb/Work PB829).
+/// §2023:12.4.5.2 SR5 determination, <c>docs/CONFORMANCE.md</c> §7 row <c>DOC-A.1-71</c>.
 /// <para><b>What the standard leaves open.</b> SR5: "The meaning and rules for the allowable specification of
 /// device-name-1 and the value of literal-1 are defined by the implementor." The general format admits a LIST,
 /// and SR5 is the only rule that says which lists are allowable and what one means — so a list the determination
@@ -35,11 +35,11 @@ using WiseOwl.Cobol.Runtime;
 ///   <item>Anything else — three or more operands, a literal before another operand, or a leading word that
 ///   is not a provided device class — is COBOL2256.</item>
 /// </list>
-/// <para>⛔ THREE OF THE REFUSALS ARE DEFERRED, NOT REPORTED (kb/Work PB5587): the figurative-constant and numeric-literal arms of SR4 and the list
+/// <para>⛔ THREE OF THE REFUSALS ARE DEFERRED, NOT REPORTED: the figurative-constant and numeric-literal arms of SR4 and the list
 /// of COBOL2256 are the 2023 rules of an entry whose format the 1985 sort-merge entry does not share — §1985:XI.2.3.2
 /// prints <c>ASSIGN TO {implementor-name-1 | literal-1} …</c> and §1985:XI.2.3.3 carries no restriction of literal-1 — and
 /// whether the entry is a sort-merge file's is known only when its SD is read, after this reader has run. They are
-/// recorded on <see cref="FileModel.EntryShapeFindings"/> and <see cref="FileControlKeyRules.Screen"/>, which knows the kind and
+/// recorded on <see cref="FileModel.EntryShapeFindings"/> and <see cref="FileControlKeyScreen.Screen"/>, which knows the kind and
 /// the edition, reports them.</para>
 /// </summary>
 internal static class AssignTargetRule
@@ -47,7 +47,7 @@ internal static class AssignTargetRule
     /// <summary>The device classes a two-operand TO phrase may lead with. Each denotes a file of the host file
     /// system named by the operand that follows. KEYBOARD / DISPLAY-style console devices are NOT provided: a
     /// file connector here is always a host file, so such a word would promise a device it cannot deliver. Each is an
-    /// implementor-name, so the table is a source of <see cref="ImplementorNameRegistry"/> (kb/Work PB5884).</summary>
+    /// implementor-name, so the table is a source of <see cref="ImplementorNameRegistry"/>.</summary>
     internal static readonly IReadOnlySet<string> DeviceClasses =
         new HashSet<string>(CobolNames.Comparer) { "DISK", "PRINTER" };
 
@@ -91,14 +91,14 @@ internal static class AssignTargetRule
         if (t.numericLiteral() is { } num)
         {
             // A numeric literal is no alphanumeric literal (SR4), and like the figurative constant that refusal belongs to the
-            // entry's FORMAT: §1985:XI.2.3.3 has no rule making literal-1 nonnumeric, so Screen decides (kb/Work PB5587).
+            // entry's FORMAT: §1985:XI.2.3.3 has no rule making literal-1 nonnumeric, so Screen decides.
             using (edition.At(num))
                 file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignLiteralShape, edition.Cursor,
                     $"ASSIGN TO {WrittenSource.Of(num)}: literal-1 shall be an alphanumeric literal (", Sr4Later, ")"));
             return "";
         }
         if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord(), CobolWordRule.WrittenText(t.cobolWord()));
-        // ⛔ NULL IS A RESERVED WORD ONLY WHERE THE EDITION RESERVES IT (kb/Work PB5802). The grammar parses the token as the
+        // ⛔ NULL IS A RESERVED WORD ONLY WHERE THE EDITION RESERVES IT. The grammar parses the token as the
         // predefined NULL at every edition, but where it is free (COBOL-85: §1985:IV.4.2.2.1, reserved words and system-names
         // form disjoint sets, and NULL is not in the 1985 reserved-word list) it is implementor-name-1, a system-name whose
         // allowable content the implementor defines (§1985:VII.2.3.3 SR3) — the word reads as any other, so NULL names the
@@ -145,7 +145,7 @@ internal static class AssignTargetRule
         return value;
     }
 
-    /// <summary>⛔ ONE WORD, TWO ADMISSIBLE READINGS (kb/Work PB2500). A word at an ASSIGN operand is device-name-1 — a
+    /// <summary>⛔ ONE WORD, TWO ADMISSIBLE READINGS. A word at an ASSIGN operand is device-name-1 — a
     /// system-name — and is ALSO literal-1 when it names a constant entry (§2023:13.10.3 SR2: "constant-name-1 may be used
     /// anywhere that a format specifies a literal of the class and category of constant-name-1"). §2023:8.3.2.1 SR4 lets one
     /// word be a system-name and a user-defined word, and §2023:12.4.5.2 SR5 leaves "the meaning and rules for the allowable
@@ -188,12 +188,12 @@ internal static class AssignTargetRule
 
     private const string Sr4Later = "§2023:12.4.5.2 SR4";
 
-    /// <summary>⛔ THE 1985 RULE OF THE ASSIGN CLAUSE IS ITS MODULE'S (kb/Work PB6029): §1985:VII.2.3.3 SR3 for a sequential file,
+    /// <summary>⛔ THE 1985 RULE OF THE ASSIGN CLAUSE IS ITS MODULE'S: §1985:VII.2.3.3 SR3 for a sequential file,
     /// §1985:VIII.2.3.3 SR3 for a relative and §1985:IX.2.3.3 SR3 for an indexed one, each "Literal-1 must be a nonnumeric literal
     /// and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value
     /// of literal-1 are defined by the implementor." It was §1985:VII.2.3.3 SR3 for every organization. The organization is
     /// known when the entry has been read, which is why a format-level finding records the text around its rule and the
-    /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyRules.Screen"/>).</summary>
+    /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyScreen.Screen"/>).</summary>
     internal static string Rule1985Of(FileOrganization organization) => organization switch
     {
         FileOrganization.Relative => "§1985:VIII.2.3.3 SR3",

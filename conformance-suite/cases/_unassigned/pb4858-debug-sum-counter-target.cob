@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4858. X3.23-1985 USE FOR DEBUGGING syntax rule 9:
       *> "Identifier-1 must not reference any data item defined in the

@@ -55,15 +55,20 @@ internal sealed class BoundUnit
     /// run (<c>ElementBinders.Freeze</c>; kb/Work PB2361). The binding phases read the unit's binders through
     /// <c>BindSession.Binders</c>, never through the bound unit.</summary>
     public DataBindResult Data = null!;
+    /// <summary>Whether the unit is compiled under an edition before 2002, which it says at the activation boundary
+    /// (<c>ICobolProgram.IsCobol85</c>): its intrinsic argument that breaks the function's argument rules terminates the
+    /// run unit (§1989:A.2.2 p3; kb/Work PB6019). Every back end emits the member from this one test.</summary>
+    [WiseOwl.Cobol.Runtime.EditionDerived]
+    public bool IsCobol85Element => Data.DialectLevel < 2002;
     /// <summary>The Places of this unit's data items, built once binding is done (<c>PlaceTablePass</c>) - what the code
-    /// generator reads in place of asking the resolver (kb/Work PB2375).</summary>
+    /// generator reads in place of asking the resolver.</summary>
     public PlaceTable Places = null!;
     public BoundProgram Bound = null!;
     public List<CallBridge> Bridges = [];
     /// <summary>The unit's external-repository record (ISO §2023:8.13; DESIGN-external-repository §6.1), written by the binder at
     /// the end of the bind for every unit the compilation publishes (<see cref="BoundCompilation.EntryUnits"/>) when the
     /// compilation updates the repository (<see cref="BoundCompilation.PublishesSignatures"/>); null otherwise. A backend
-    /// transcribes it and never encodes one (kb/Work PB4319).</summary>
+    /// transcribes it and never encodes one.</summary>
     public RepositoryRecord? Record;
 
     /// <summary>The §2023:14.8.2 description of each FORMAL, in <c>Linkage.Formals</c> order, and the §2023:14.8.3 description of the
@@ -98,13 +103,13 @@ internal sealed class BoundUnit
     /// <summary>The run-unit-unique registry key, the program table's containment path id (§2023:8.4.6.3, the scope of
     /// program-names), formed by the run-time table's own two formers: an outermost unit's is rooted at its EXTERNALIZED
     /// name, which alone identifies it in a run unit (§2023:8.3.2.2 2), so two separately compiled modules declaring the same
-    /// program-name never share one (kb/Work PB2843). A run-time datum, never C# text (DESIGN-backend-abstraction §1.1).</summary>
+    /// program-name never share one. A run-time datum, never C# text (DESIGN-backend-abstraction §1.1).</summary>
     public string RegistryKey => Parent is null
         ? WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(ExternalizedName)
         : WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(Parent.RegistryKey, Name);
 
     /// <summary>The FORMAL PARAMETERS of containing programs that this unit sees as GLOBAL names (ISO §2023:13.18.27.4 GR2),
-    /// read off the bridges that reach them (kb/Work PB2096). Their member names are Uid-keyed and bridged under the same
+    /// read off the bridges that reach them. Their member names are Uid-keyed and bridged under the same
     /// names, so a contained program renders them as the container does: a forward of one BY REFERENCE passes on the
     /// incoming carrier, its presence (§2023:8.8.4.8.4 GR1c) and the argument area it occupies (§2023:14.2.3 GR8).</summary>
     public IEnumerable<LinkageFormal> InheritedFormals => Bridges.Select(b => b.Formal).OfType<LinkageFormal>().Distinct();
@@ -113,7 +118,7 @@ internal sealed class BoundUnit
 /// <summary>One inherited-GLOBAL bridge a nested class emits: a property aliasing the containing instance's
 /// member (ISO §2023:13.18.27.4 GR2 — the name is visible in every contained program; the STORAGE stays the
 /// container's). Built ONLY by <c>LinkageBinder.GlobalBridgesOf</c>, the one list of the members a reference to a
-/// global root can render (kb/Work PB1009). <paramref name="Formal"/> is set when the bridged member belongs to a
+/// global root can render. <paramref name="Formal"/> is set when the bridged member belongs to a
 /// FORMAL PARAMETER of the container — its carrier (<see cref="CallBridgeKind.Carrier"/>, whose cell type the emitter
 /// derives from it), its argument area (<see cref="CallBridgeKind.ArgumentArea"/>) or an area formal's data-address
 /// pointer (<see cref="CallBridgeKind.Address"/>) — so the contained program knows the GLOBAL formals in its scope
@@ -124,10 +129,10 @@ internal sealed class BoundUnit
 internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, CallBridgeKind Kind, DataItem? Item,
     LinkageFormal? Formal = null);
 
-/// <summary>The member shape a <see cref="CallBridge"/> aliases (kb/Work PB1009).</summary>
+/// <summary>The member shape a <see cref="CallBridge"/> aliases.</summary>
 internal enum CallBridgeKind
 {
-    /// <summary>A global root's own typed field (<c>ref {ElementType}</c>).</summary>
+    /// <summary>A global root's own typed field (<c>ref {the element type}</c>).</summary>
     Field,
     /// <summary>A Tier-B class's string backing (<c>ref string</c>).</summary>
     Backing,

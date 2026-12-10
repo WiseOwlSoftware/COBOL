@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.24.3-8, GR-14.9.24.4-3, GR-14.9.24.4-4]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.24.4 GR3/GR4 + §2023:14.9.24.3 SR8 — MERGE key order
       *> (major-to-minor, ASCENDING/DESCENDING transitive, KEY-phrase
@@ -95,6 +94,7 @@
        01  EOF-SW        PIC X.
        01  D-B           PIC -9.
        01  CNT           PIC 99.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM BUILD-FILES.
@@ -103,14 +103,16 @@
                     ON DESCENDING KEY S-B S-C
                USING F1 F2 F3
                OUTPUT PROCEDURE IS OP-START THRU OP-END.
-           DISPLAY "COUNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "COUNT=" CNT-E.
            DISPLAY "M2 THROUGH".
            MERGE SM ASCENDING KEY S-A
                     DESCENDING KEY S-B
                     DESCENDING KEY S-C
                USING F1 F2 F3
                OUTPUT PROCEDURE IS OP-START THROUGH OP-END.
-           DISPLAY "COUNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "COUNT=" CNT-E.
            STOP RUN.
        OP-START.
            MOVE "N" TO EOF-SW.

@@ -81,7 +81,7 @@ public sealed class DeclinedFacilityDriftTests
     }
 
     /// <summary>⛔ THE OBLIGATION. Every entry-point rule of the declined-facility grammar has a
-    /// <c>VisitXxx</c> override in <see cref="WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass"/>. Adding a declined
+    /// handler registered (<c>rules.On&lt;XxxContext&gt;(</c>) in <see cref="WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass"/>. Adding a declined
     /// construct's SYNTAX without adding its REFUSAL would make the compiler PARSE the construct and then
     /// silently ignore it — strictly worse than the generic parse error it replaced, because the program would
     /// compile and run with the declined semantics simply absent (the new-construct skill's "parsing something
@@ -91,7 +91,7 @@ public sealed class DeclinedFacilityDriftTests
     {
         string pass = File.ReadAllText(PassPath);
         var missing = EntryPointRules()
-            .Where(r => !pass.Contains($"Visit{char.ToUpperInvariant(r[0])}{r[1..]}(", StringComparison.Ordinal))
+            .Where(r => !pass.Contains($"rules.On<CobolParserCore.{char.ToUpperInvariant(r[0])}{r[1..]}Context>(", StringComparison.Ordinal))
             .ToList();
         Assert.True(missing.Count == 0,
             "declined-facility grammar rule(s) with NO refusal override in DeclinedFacilityPass — the compiler "
@@ -99,8 +99,8 @@ public sealed class DeclinedFacilityDriftTests
     }
 
     /// <summary>The set of contexts the pass refuses WHOLE — which other passes consult through
-    /// <c>DeclinedFacilityPass.EnclosingDeclinedConstruct</c> (the §2023:8.9 funnel since kb/Work PB764) — is exactly
-    /// the grammar's entry points, so a new declined construct cannot be refused here yet diagnosed inside
+    /// <c>DeclinedFacilityPass.IsDeclined</c> (the §2023:8.9 funnel's walk does not enter one: kb/Work PB764, PB6819) — is
+    /// exactly the grammar's entry points, so a new declined construct cannot be refused here yet diagnosed inside
     /// by another pass.</summary>
     [Fact]
     public void TheDeclinedRoots_AreTheGrammarsEntryPoints()
@@ -113,7 +113,32 @@ public sealed class DeclinedFacilityDriftTests
         Assert.Equal(fromGrammar, fromPass);
     }
 
-    // ── EVERY PRINTED KEYWORD IS AN ARM (kb/Work PB3831) ─────────────────────────────────────────────────────
+    /// <summary>⛔ The §2023:8.9 funnel's walk (<c>VersionConformancePass.ParseArm</c>) enters NO declined root (kb/Work PB764,
+    /// PB6819): its <c>VisitChildren</c> skips every node <c>DeclinedFacilityPass.IsDeclined</c> answers for, and no override
+    /// of a root's own <c>VisitXxx</c> in the arm reaches <c>base.VisitChildren</c> (which would bypass that skip). Derived from
+    /// <c>DeclinedConstructRoots</c>, so a new declined grammar rule is covered with no edit here; were it entered, a reserved
+    /// keyword inside it (FORMAT) would draw COBOL0901 beside the decline's COBOL1708.</summary>
+    [Fact]
+    public void ParseArm_SkipsEveryDeclinedRoot()
+    {
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Validation", "VersionConformancePass.cs"));
+        int arm = text.IndexOf("private sealed class ParseArm(", StringComparison.Ordinal);
+        Assert.True(arm >= 0, "the parse arm is gone from VersionConformancePass");
+        string armText = text[arm..];
+        Assert.Matches(new Regex(@"public override object\? VisitChildren\([^)]*IRuleNode node\)\s*=>\s*DeclinedFacilityPass\.IsDeclined\(node\)"), armText);
+        var roots = WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.DeclinedConstructRoots;
+        Assert.True(roots.Count >= 2, "the declined-root set is too small to be the grammar's entry points");
+        foreach (Type root in roots)
+        {
+            string visit = "Visit" + root.Name[..^"Context".Length] + "(CobolParserCore." + root.Name + " ";
+            int at = armText.IndexOf("public override object? " + visit, StringComparison.Ordinal);
+            if (at < 0) continue;   // no override: the default VisitXxx calls VisitChildren, which skips the node
+            int end = armText.IndexOf("\n        }", at, StringComparison.Ordinal);
+            Assert.DoesNotContain("VisitChildren", armText[at..end]);
+        }
+    }
+
+    // ── EVERY PRINTED KEYWORD IS AN ARM ─────────────────────────────────────────────────────
 
     /// <summary>A parser rule as written: its name, the <c>//</c> comment block directly above it, and its body
     /// with comments, semantic predicates and quoted text removed (a word inside <c>{userWordHere("X")}?</c> is
@@ -256,8 +281,8 @@ public sealed class DeclinedFacilityDriftTests
     /// fails INSIDE the declined construct and the error listener answers COBOL0901, "is a reserved word …
     /// cannot be used as a user-defined word" — false, because the format prints it as the clause's own word —
     /// where the declined-facility refusal COBOL1708 belongs. Three keywords did it, one at a time: the class
-    /// condition's BOOLEAN (kb/Work PB857), VALIDATE-STATUS's FORMAT (kb/Work PB693) and the CLASS clause's
-    /// BOOLEAN (kb/Work PB3831). The keyword list is DERIVED here from each rule's cited general format in
+    /// condition's BOOLEAN, VALIDATE-STATUS's FORMAT and the CLASS clause's
+    /// BOOLEAN. The keyword list is DERIVED here from each rule's cited general format in
     /// <c>specs/ISO_COBOL_2023.md</c>, and the arm list from the grammar, so the next one fails here.</summary>
     [Fact]
     public void EveryPrintedKeyword_IsAnArmOfItsRule()
@@ -317,12 +342,12 @@ public sealed class DeclinedFacilityDriftTests
     }
 
     /// <summary>Prove the guard above can FAIL (feedback_green_gates_arent_evidence): a rule name that is NOT
-    /// overridden must be reported. Run against a fabricated name rather than by mutating the real file.</summary>
+    /// registered must be reported. Run against a fabricated name rather than by mutating the real file.</summary>
     [Fact]
     public void TheRefusalObligation_CanFail()
     {
         string pass = File.ReadAllText(PassPath);
-        Assert.DoesNotContain("VisitNoSuchDeclinedClause(", pass, StringComparison.Ordinal);
+        Assert.DoesNotContain("rules.On<CobolParserCore.NoSuchDeclinedClauseContext>(", pass, StringComparison.Ordinal);
     }
 
     /// <summary>The declined-facility diagnostics are ERRORS, not warnings — the distinction that makes
@@ -340,7 +365,7 @@ public sealed class DeclinedFacilityDriftTests
                      DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
                  })
         {
-            Assert.Equal(Editions.EditionSeverity.Error, d.Severity);
+            Assert.Equal(Editions.Diagnostics.DiagnosticSeverity.Error, d.Severity);
             Assert.Equal(DiagnosticCatalog.DeclinedOptionalElement, d.ResolvedSuppressKey);
         }
     }

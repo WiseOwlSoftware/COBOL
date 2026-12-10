@@ -29,7 +29,7 @@
       *>     element if checking for that exception condition is enabled
       *>     in the activating runtime element", and it is
       *>     exception-name-1. Non-fatal with an applicable USE
-      *>     (§2002:14.5.12.1.3 item 2): "the associated declarative is
+      *>     (§2002:14.5.12.1.3 GR2): "the associated declarative is
       *>     executed". EXCEPTION-STATUS (§2002:15.28.2 RV1) is the
       *>     31-character left-justified name, moved to X(16).
       *>   AFTER - §2002:14.5.12.1.3: "If execution of the declarative

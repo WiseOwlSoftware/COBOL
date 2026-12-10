@@ -62,7 +62,7 @@ def convert(findings: list[dict], catalog: dict[str, dict], schema: Schema) -> t
     """(records, problems). A finding that cannot be converted is a PROBLEM, never a silently dropped row.
 
     A finding's `editions` (a string in any spacing or order, or a list) is written in the field's one spelling
-    by `Schema.spell_editions` (kb/Work PB3172); an edition the schema lacks or names twice is a problem.
+    by `Schema.spell_editions`; an edition the schema lacks or names twice is a problem.
     """
     records: list[dict] = []
     problems: list[str] = []
@@ -109,7 +109,7 @@ def convert(findings: list[dict], catalog: dict[str, dict], schema: Schema) -> t
                    "code-location": f.get("grammar_site", ""), "test-ref": "",
                    "editions": editions}
             # `notes` is named only when the finding has something to say: a record writing it empty would be refused
-            # over a row that already carries prose, and an omitted one keeps it (kb/Work PB3795).
+            # over a row that already carries prose, and an omitted one keeps it.
             if verdict == "DIVERGES":
                 rec["notes"] = (f"grammar {f.get('divergence_kind', 'other')}: "
                                 f"ISO requires {f.get('iso_syntax', '(unstated)')}; "
@@ -187,7 +187,7 @@ def self_test() -> int:
         if not ok:
             print(f"      records={len(recs)} (want {want_n})  problems={probs}")
             rc = 1
-    # a finding's editions, in any spacing, order or as a list, are written in the one spelling (kb/Work PB3172)
+    # a finding's editions, in any spacing, order or as a list, are written in the one spelling
     for given in ("2023, 2002, 2014", ["2023", "2002", "2014"]):
         recs, _ = convert([{**base, "verdict": "MATCHES", "rule_ids": ["SR-14.9.1.3-1"], "editions": given}],
                           cat, schema)
@@ -196,7 +196,7 @@ def self_test() -> int:
         if not ok:
             print(f"      got {[r['editions'] for r in recs]}")
             rc = 1
-    # a finding with nothing to say names no `notes`: written empty it would erase a row's prose (kb/Work PB3795)
+    # a finding with nothing to say names no `notes`: written empty it would erase a row's prose
     recs, _ = convert([{**base, "verdict": "MATCHES", "rule_ids": ["SR-14.9.1.3-1"]}], cat, schema)
     ok = len(recs) == 1 and "notes" not in recs[0]
     print(("  ok: " if ok else "  SELF-TEST FAILED: ") + "a MATCHES finding writes no notes")

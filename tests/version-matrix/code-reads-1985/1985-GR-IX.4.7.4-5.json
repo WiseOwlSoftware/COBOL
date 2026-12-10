@@ -63,5 +63,17 @@
   "evidence": "Probe src/s1.cob (s1-001), status preset to 99 before each START: after a FAILED OPEN (35) the START overwrote 35 with 47 (N-START=47); OUTPUT 47; dynamic I-O success 00; alternate-key no-match 23; optional-absent after a READ AT END (10) -> 23 for both GREATER and EQUAL (M1=23, M2=23); after CLOSE WITH LOCK 47. Every outcome replaced the preset. cite.py: 'OK  §1985:IX.4.7.4 GR5  (║4.7.4 General Rules║)  the text is in GR5'; 'OK  §1985:IX.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.3c.2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "digest": "7695d90425d47f896caf931e76f3b8f10d9e4434ec36b37d443c501743d37126"
+  }
+ ]
 }

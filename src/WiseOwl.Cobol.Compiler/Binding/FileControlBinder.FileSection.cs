@@ -78,10 +78,9 @@ public sealed partial class FileControlBinder
             }
             if (DescriptionRepeated(fdName, fd.Start, name, "file description entry")) continue;
             file.HasFd = true;
+            // The records' §2023:13.18.33.4 GR3 implicit redefinition is linked after TYPE and SAME AS composition, by
+            // LinkImplicitRecordAreasPass (kb/Work PB5761): which records have a character window is not known before.
             foreach (var record in records) file.AddRecord(record);
-            // §2023:13.18.33.4 GR3: "Multiple level 1 entries subordinate to a FD or SD entry represent implicit
-            // redefinitions of the same area" — an IMPLICIT redefinition, not a REDEFINES clause (kb/Work PB836).
-            LinkImplicitRecordArea(file);
             // §2023:13.4.5.3 SR5/SR7/SR8: the entry's format is decided ONCE, before any clause binds — from the SELECT's
             // organization and whether a REPORT clause is written ANYWHERE in the entry (SR2: any order). A clause
             // its format does not contain is refused and NOT bound (kb/Work PB1238).
@@ -187,8 +186,7 @@ public sealed partial class FileControlBinder
                         + "nothing for the KEY phrase to name.",
                         "(ISO §2023:13.4.6.3 SR2) — a SORT or MERGE key is a data item within a "
                         + "record of this file (§2023:14.9.40.3 SR6a), so there is nothing for the KEY phrase to name."));
-            foreach (var record in sdRecords) sdFile.AddRecord(record);
-            LinkImplicitRecordArea(sdFile);   // §2023:13.18.33.4 GR3 — the SD twin of the FD arm (kb/Work PB836)
+            foreach (var record in sdRecords) sdFile.AddRecord(record);   // linked as the FD's are, by LinkImplicitRecordAreasPass
             foreach (var clause in sd.sortMergeDescriptionClauses()?.sortMergeDescriptionClause() ?? [])
             {
                 if (clause.recordClause() is { } rc)
@@ -281,7 +279,7 @@ public sealed partial class FileControlBinder
     /// an unnamed level-01 group over one FILLER of the RECORD clause's maximum size.</para>
     /// <para>⛔ IT IS SYNTHESIZED HERE, NOT WORKED AROUND AT THE CONSUMERS, and that is the whole fix. Before it,
     /// <see cref="FileModel.AreaRecord"/> answered null and FIVE consumers each carried their own null arm:
-    /// <c>SequentialIoEmitter.EmitFileRegistration</c> registered the connector only when the FD hosted a REPORT,
+    /// <c>FileRegistrationEmitter.EmitFileRegistration</c> registered the connector only when the FD hosted a REPORT,
     /// <c>KeyedIoEmitter.EmitRegistration</c> returned outright, and the READ record-area store and implicit INTO
     /// move were both guarded on it — so every I-O verb on a legal record-description-less file either aborted the
     /// run unit ("file connector … was never registered") or, had registration alone been repaired, would have
@@ -398,12 +396,12 @@ public sealed partial class FileControlBinder
             // A constant-name stands for integer-1 (§2023:13.10.3 SR2) and is read by the ONE integer-n reader; a refused
             // one is reported there and leaves the width unset, so it cascades into no size diagnostic.
             if (rc.integerOperand() is { Length: > 0 } fixedOps)
-                file.RecordContains = _host.Constants.IntegerOperandValue(fixedOps[0], recWhere);
+                file.RecordContains = _host.IntegerOperands.IntegerOperandValue(fixedOps[0], recWhere);
             return;
         }
         var lits = rc.integerOperand();
-        int? lo = lits.Length > 0 ? _host.Constants.IntegerOperandValue(lits[0], recWhere) : null;
-        int? hi = lits.Length > 1 ? _host.Constants.IntegerOperandValue(lits[1], recWhere) : null;
+        int? lo = lits.Length > 0 ? _host.IntegerOperands.IntegerOperandValue(lits[0], recWhere) : null;
+        int? hi = lits.Length > 1 ? _host.IntegerOperands.IntegerOperandValue(lits[1], recWhere) : null;
         if (rc.TO() is not null && lits.Length == 1) { hi = lo; lo = null; }
         WrittenDataName? dep = null;
         Editions.DiagnosticCursor depAt = default;
@@ -437,7 +435,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(bc);
         var values = new List<long?>();
         foreach (var operand in bc.integerOperand())
-            values.Add(_host.Constants.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));
+            values.Add(_host.IntegerOperands.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));
         // ⛔ §2023:13.18.10.3 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1." The ORDERED-PAIR
         // rule RECORD CONTAINS / RECORD IS VARYING already states for their pairs (RecordClauseRules, SR5 / SR9), under
         // the same code: equal bounds break it as surely as inverted ones (kb/Work PB1217). An operand whose reading was
@@ -488,7 +486,7 @@ public sealed partial class FileControlBinder
             {
                 using var cst = Edition.At(d!);
                 return new LinageOperand(
-                    _host.Constants.ConstantOperandValue(d!, "LINAGE clause operand") ?? ConstantEntryBinder.RecoveredIntegerOperand, null) { At = Edition.Cursor };
+                    _host.IntegerOperands.ConstantOperandValue(d!, "LINAGE clause operand") ?? IntegerOperandConstants.RecoveredIntegerOperand, null) { At = Edition.Cursor };
             }
             var name = _host.ClauseDataName(d!, "LINAGE clause operand", _host.OperandSubscriptRule("", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
             using var _ = Edition.At(d!);
@@ -501,21 +499,39 @@ public sealed partial class FileControlBinder
             lc.linageLinesAtBottomPhrase() is { } b ? Operand(b.dataReference(), b.integerLiteral()) : null);
     }
 
-    /// <summary>⛔ THE ONE LINKER of a file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
+    /// <summary>⛔ THE ONE LINKER of each file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area". Every record
     /// with a CHARACTER WINDOW becomes an implicit redefinition of the first such record (the FD and SD arms used
-    /// to spell this loop twice). An OUT-OF-LINE record (<see cref="FileModel.IsOutOfLineRecord"/> — a
+    /// to spell this loop twice). An OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/> — a
     /// dynamic-length record, a variable-length group, a pointer-class record) is NOT linked: it has no window
     /// over the character area (§2023:8.5.1.10.3 lets its storage be "located elsewhere"; a pointer has no character
     /// image, CONFORMANCE.md A.1 item 216), and it shares the area at the transfer boundary instead
     /// (<see cref="FileModel.OutOfLineRecords"/> — determination D-FRA, kb/Work PB981). Linking it is what used to
-    /// stage such an FD loud as COBOL0899: the class model has no shape for a member without a window.</summary>
+    /// stage such an FD loud as COBOL0899: the class model has no shape for a member without a window.
+    /// <para>⛔ ASKED OF THE COMPOSED RECORD (kb/Work PB5761): a record whose description comes through a TYPE or SAME AS
+    /// clause (<c>01 RP TYPE PTR-T.</c>) has it only once the composition has run, "as though the data description identified
+    /// by type-name-1 had been coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), so the linker runs in
+    /// <see cref="Passes.LinkImplicitRecordAreasPass"/>, never while the FD binds: asked then, a TYPE-declared pointer record
+    /// had no PICTURE category yet, was linked into the class and was staged COBOL0899.</para>
+    /// <para>Then every record-area SAME clause (<see cref="LinkSameRecordArea"/>), over the files' character anchors this
+    /// walk settled.</para></summary>
+    internal void LinkRecordAreas()
+    {
+        foreach (var file in _host.State.Files.Declared) LinkImplicitRecordArea(file);
+        var linked = new HashSet<SameClause>(ReferenceEqualityComparer.Instance);
+        foreach (var file in _host.State.Files.Declared)
+            foreach (var clause in file.SameClauses)
+                if (clause.Kind == SameClauseKind.RecordArea && linked.Add(clause))
+                    LinkSameRecordArea(clause);
+    }
+
+    /// <summary>One FD's or SD's records, each with a character window linked to the first (§2023:13.18.33.4 GR3).</summary>
     private static void LinkImplicitRecordArea(FileModel file)
     {
         if (file.CharacterAnchor is not { } anchor) return;
         foreach (var record in file.Records)
             if (!ReferenceEquals(record, anchor) && record.RedefinesTarget is null
-                && !FileModel.IsOutOfLineRecord(record))
+                && !RecordLayout.IsOutOfLineRecord(record))
                 record.SetRedefinition(anchor, RedefinitionKind.ImplicitFileRecord);
     }
 
@@ -535,7 +551,7 @@ public sealed partial class FileControlBinder
             (fmt.NUMERIC().Length, WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric, "NUMERIC"),
         })
         {
-            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", "13.18.24.2");
+            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"), ConstructRegistry.Row(Constructs.FormatClause2002));
             if (written > 0) kinds |= kind;
         }
         file.Format = kinds;
@@ -564,7 +580,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(cs);
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, cs.codeSetForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), cs.cobolWord(),
-            $"file '{file.CobolName}' CODE-SET", "13.18.13.2");
+            $"file '{file.CobolName}' CODE-SET", "13.18.13.2", ConstructRegistry.Row(Constructs.CodeSetNational2002));
         string? alnumName = alnumWord is null ? null : WrittenSource.Of(alnumWord);
         string? natName = natWord is null ? null : WrittenSource.Of(natWord);
         var alnumSet = alnumWord is null ? null : _host.SpecialNames.CodedCharacterSetOf(alnumWord, $"CODE-SET {alnumName}",

@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE RECORD-SIZING MODEL, IN BYTES, READ BY EVERY CONSUMER (kb/Work PB1276, PB1277) — <see cref="FileModel"/>'s
+/// ⛔ ONE RECORD-SIZING MODEL, IN BYTES, READ BY EVERY CONSUMER — <see cref="FileModel"/>'s
 /// <see cref="FileModel.RecordWidth"/> (the record area, ISO §2023:13.18.43.4 GR2), <see cref="FileModel.VaryMin"/> /
 /// <see cref="FileModel.VaryMax"/> (GR9 / GR10) and the per-record <c>MinRecordSize</c> / <c>MaxRecordSize</c>
 /// (GR8 a / b) that §2023:13.18.43.3 SR3 / SR4 screen against.

@@ -5,7 +5,6 @@
       *>    1985-SR-XIII.2.3.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.2 SR1 — clauses after SELECT in any order
       *> Rule: "The SELECT clause shall be specified first in the file

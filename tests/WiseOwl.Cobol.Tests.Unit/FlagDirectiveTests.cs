@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -204,7 +205,7 @@ public sealed class FlagDirectiveTests
             string src = Path.Combine(dir, "flag.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "flag.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "flag.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("\n", r.Errors));
             return r.Warnings;
         }
@@ -597,7 +598,7 @@ public sealed class FlagDirectiveTests
                 "       >>FLAG-02 MOVE-TO-SAME-NAME ON\n", "MOVE X TO X."));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023, true), Path.Combine(dir, "flag.dll"), CheckOnly: true,
-                SourceFormat: TestSourceFormat.Inline));
+                SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.Equal(2, r.Warnings.Count(w => w.Contains("COBOL1639", StringComparison.Ordinal)));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -793,7 +794,7 @@ public sealed class FlagDirectiveTests
         // SET of a plain numeric item is not an index-assignment into an index — no flag. The sender is
         // index-name-2, the ONLY sender ISO §2023:14.9.39.3 SR4 admits for a numeric receiver ("If identifier-1
         // references a numeric data item, index-name-2 shall be specified"); this fixture used to write
-        // `SET N TO 3.`, source SR4 forbids and COBOL2326 now refuses (kb/Work PB212).
+        // `SET N TO 3.`, source SR4 forbids and COBOL2326 now refuses.
         var warnings = CompileWarnings(SetIndexProgram("       01 N PIC 9(4).\n",
             "       >>TURN EC-RANGE-INDEX CHECKING ON\n       >>FLAG-02 RANGE-EXCEPTION-FOR-INDEX ON\n", "SET N TO IDX."));
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1620", StringComparison.Ordinal));

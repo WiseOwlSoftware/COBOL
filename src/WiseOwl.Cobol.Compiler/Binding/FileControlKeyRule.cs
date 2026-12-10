@@ -50,7 +50,7 @@ internal sealed record FileControlKeyRule(
     /// carry that edition's window alone (<c>Rules1985</c>, <c>Rules2002</c>, <c>Rules2014</c>).</summary>
     public EditionWindow Window { get; init; } = new(85);
 
-    /// <summary>The <see cref="RuleId"/> of the 2023 rows a lower edition's row RESTATES (kb/Work PB5361, PB6072): the same obligation
+    /// <summary>The <see cref="RuleId"/> of the 2023 rows a lower edition's row RESTATES: the same obligation
     /// under that edition's numbering and wording, so the program is told the rule its edition prints and is not told twice.
     /// <c>FileControlKeyRules.RulesFor</c> drops, at an edition where this row is in force, the rows of that id REPORTED UNDER THE
     /// SAME <see cref="Diagnostic"/> (<see cref="Replaces"/>, kb/Work PB4950): one 2023 rule id can hold two arms under two codes
@@ -58,7 +58,7 @@ internal sealed record FileControlKeyRule(
     /// arm it restates.</summary>
     public string? Supersedes { get; init; }
 
-    /// <summary>The descriptor <see cref="FileControlKeyRules.Screen"/> reports this row under.</summary>
+    /// <summary>The descriptor <see cref="FileControlKeyScreen.Screen"/> reports this row under.</summary>
     public DiagnosticDescriptor Diagnostic => Code ?? DiagnosticCatalog.FileKeyClauseRule;
 
     /// <summary>Whether this row replaces the 2023 row <paramref name="row"/> where this row is in force: <see cref="Supersedes"/> names

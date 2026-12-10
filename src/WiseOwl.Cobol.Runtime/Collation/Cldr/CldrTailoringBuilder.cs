@@ -139,11 +139,11 @@ public static partial class CldrTailoringBuilder
 
             // ---- number the lines --------------------------------------------------------------------------
             // The digit zero's primary slot, when a rule inserted it, keeps the value below it free: that value is the
-            // numeric-ordering lead (CollationTable.NumericLead), a primary no character may carry (kb/Work PB4264).
+            // numeric-ordering lead (CollationTable.NumericLead), a primary no character may carry.
             if (_tailored.TryGetValue("0", out var zeroElements) && zeroElements is [{ P: { IsInserted: true } zeroPrimary }, ..])
                 zeroPrimary.ReservesValueBelow = true;
             // Numbering is the whole collation's, not one rule's: a line that cannot be numbered leaves no table to
-            // build, so it is the resolution failure (kb/Work PB2773), never an exception of another type.
+            // build, so it is the resolution failure, never an exception of another type.
             WeightMap? pMap, sMap, tMap, qMap;
             try
             {

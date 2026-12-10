@@ -19,7 +19,7 @@
       *> is one class throughout (numeric, alphanumeric, national),
       *> or the allowed alphabetic/alphanumeric mix; NATNUM mixes
       *> PIC 9 USAGE NATIONAL items with a display item - all class
-      *> numeric in 2002 (§2002:8.5.2.9 item 1, kb/Work PB5625
+      *> numeric in 2002 (§2002:8.5.2.9 GR1, kb/Work PB5625
       *> reading B) - so AR2 accepts it. Expected positions:
       *>   NUM    002  RV1: 1 is least, position 2
       *>   NEG    002  RV1: -10 < -9 < -5 algebraically

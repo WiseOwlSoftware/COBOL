@@ -703,7 +703,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
     /// changes the record's bytes and, under two alternate keys, one alternate tree.</summary>
     private static string Changed(int n) => $"{n:D8}{(n + 1) % 97:D8}{99_999_999 - n:D8}";
 
-    /// <summary>⛔ WITNESS (e) OF 2.2.1.11 (kb/Work PB3337): A TRANSACTION COSTS ITS OWN RECORDS ONLY. Run unit A under commit
+    /// <summary>⛔ WITNESS (e) OF 2.2.1.11: A TRANSACTION COSTS ITS OWN RECORDS ONLY. Run unit A under commit
     /// control REWRITEs m records of the loaded file and B, beside it, REWRITEs others. A's ROLLBACK writes at most
     /// m × ((k + 1) × d) + the HOLDINGS pages its entries sit on + the statement's own bookkeeping (the WRITE row's ledger
     /// path copy, FREE batch, page 2 and claim, which one statement pays once) — never a cost that grows with the file —
@@ -727,7 +727,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         int depth = Depths(store).Max(), holdings = TreePages(store, store.Meta.HoldingsRoot).Count;
         int bound = M * ((cell.AlternateKeys + 1) * depth) + holdings + WriteBound(cell, depth: 0, LedgerPages(store));
         var before = store.Counters;
-        Assert.Null(a.Rollback());
+        Assert.Null(a.Transactions.Rollback());
         var cost = Since(store, before);
         output.WriteLine($"{shape}: ROLLBACK of {M} records wrote {cost.PagesWritten} pages (d {depth}, holdings {holdings}, bound {bound})");
         Assert.InRange(cost.PagesWritten, 1, bound);
@@ -749,7 +749,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         int ledger = LedgerPages(store);
         store.DropCache();
         before = store.Counters;
-        Assert.Null(a.Commit());
+        Assert.Null(a.Transactions.Commit());
         cost = Since(store, before);
         // page 2 + the TRANSACTIONS tree (at most 2) + the UNDO tree once + the HOLDINGS pages the retirement edits + the
         // promotion's reads (both slots, the ledger, the FREE tree's path: 2.2.1.11's promotion row).

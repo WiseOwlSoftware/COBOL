@@ -89,5 +89,22 @@
   "evidence": "Probes under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-115/src, run with run_case.py --std 85. u2.cob: group senders whose image holds a PACKED-DECIMAL S999 (2 bytes), a BINARY S9(4) (2 bytes) and a SIGN TRAILING SEPARATE S99 (3 chars) leaf, DELIMITED BY \"C\": COUNT IN 04 / 04 / 05 and R1 [AB05-], so the sending area is the storage image, not a rendering of the leaf's value (LEN 06 06 07). u4.cob: a 66 RENAMES RA THRU RB sender gives [AB] 02. k_1: PIC N sender refused COBOL0900 (national requires 2002); k_2: FUNCTION TRIM sender refused COBOL1502; k_5: FUNCTION CURRENT-DATE sender (Amendment 1 alphanumeric function) DELIMITED BY \"1\" gives [2026]. The reader's ODO, subscript and refmod probes stand. cite.py: OK §1985:VI.6.27.4 GR2 (\"represents the sending area\"); OK §1985:VI.6.27.3 SR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#SenderText",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#SenderText",
+   "digest": "790e410289816d14207f1e690e5b9631b7ce11c0870f38395f27309eabd3bc5f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#IdentifyOperands",
+   "digest": "06f165490168ec735b7c606c275d4f003b719d4a8aa3436a50cbdc295ffcfb3c"
+  }
+ ]
 }

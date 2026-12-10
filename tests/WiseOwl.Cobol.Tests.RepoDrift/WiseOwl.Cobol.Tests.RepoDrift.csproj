@@ -25,8 +25,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Cli\WiseOwl.Cobol.Cli.csproj" />
+    <!-- The build's analyzers, as a library: UnconvertedCSharpRatchetDriftTests censuses raw text by the analyzer's own definition (kb/Work PB6957). Pinned to Release, as every reference to it is. -->
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Analyzers\WiseOwl.Cobol.Analyzers.csproj" SetConfiguration="Configuration=Release" />
     <!--
       BUILT FIRST, NEVER REFERENCED: TrackedTreeScopeDriftTests reads the TreeScope fields the compiler built in every
       test project that declares one, the Unit assembly's from its build output (ScratchDirectory.LoadAssembly), so a

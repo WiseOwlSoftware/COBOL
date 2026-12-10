@@ -6,13 +6,14 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A FLOATING-POINT OPERAND AT AN ISO §2023:15.3 TYPE-6 (INTEGER) POSITION, UNDER <c>--permissive</c>, ANSWERS AS THE
 /// INTEGER IT HOLDS — asserted over EVERY integer position of EVERY verified intrinsic argument schema, not over the
-/// functions a defect happened to name (kb/Work PB651).
+/// functions a defect happened to name.
 /// </summary>
 /// <remarks>
 /// <para><b>The rule.</b> ISO §2023:15.3 type 6: "An arithmetic expression that will always result in an integer value or
@@ -23,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// checking off a non-integer is TRUNCATED to the integer the implementor defines. So a <c>FLOAT-LONG</c> holding
 /// 5 and one holding 5.5 must both answer exactly what the integer literal 5 answers.</para>
 ///
-/// <para><b>Why a drift test and not more programs (kb/Work PB651).</b> PB248 moved a whole CLASS of source — a float
+/// <para><b>Why a drift test and not more programs.</b> PB248 moved a whole CLASS of source — a float
 /// at an integer position — out of the strict lane, and every mechanism reasoned "the binder rejects that, so this
 /// path is unreachable" became potentially wrong in the permissive lane, which nothing probed. PB635 measured it once:
 /// ten functions emitted calls to <c>…Real</c> bodies that did not exist (Roslyn CS0117 on a program the front end had
@@ -143,7 +144,7 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
         string dllPath = Path.Combine(TempDir, "pb651intpos.dll");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
 
         // ⛔ A BACKEND error is the PB635 signature: Roslyn refusing generated C# for source the front end accepted.
         Assert.True(compiled.Success,

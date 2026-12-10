@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-8, FMT-8.4.3.3.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB202. ISO 1989:2023 13.18.38.4 GR8 decides how much of an occurs-depending group an operation
       *> uses, and the two arms AGREE on the sending side: GR8a (data-name-1 outside the group) and GR8b (data-name-1

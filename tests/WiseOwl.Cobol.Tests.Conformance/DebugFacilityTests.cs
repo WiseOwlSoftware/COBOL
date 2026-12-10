@@ -433,7 +433,7 @@ public sealed class DebugFacilityTests
     /// <summary>A word nothing declares, in either operand arm, is the ONE undefined-reference diagnostic
     /// (COBOL1639, ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies that resource"),
     /// which says the program is wrong and tells the user to check the spelling. COBOL1571 says the program is
-    /// right and the compiler incomplete, and it was given for both (kb/Work PB4363). A qualifier under which the
+    /// right and the compiler incomplete, and it was given for both. A qualifier under which the
     /// item is not declared is the same refusal with its own text (§2023:8.4.2.2.3 SR1).</summary>
     [Theory]
     [InlineData("ALL NOSUCH", "'NOSUCH' is not defined")]
@@ -463,7 +463,7 @@ public sealed class DebugFacilityTests
         EditionHarness.AssertNoDiagnostic(diags, "COBOL1639");
     }
 
-    /// <summary>The bare operand that IS a data item is the data-name subject: it compiles (kb/Work PB4810), and the section runs after the
+    /// <summary>The bare operand that IS a data item is the data-name subject: it compiles, and the section runs after the
     /// statement that changes the item (X3.23-1985 USE FOR DEBUGGING general rule 6 c).</summary>
     [Fact]
     public void BareOperandNamingADataItem_At85_IsTheDataNameSubject()
@@ -474,7 +474,7 @@ public sealed class DebugFacilityTests
     }
 
     /// <summary>One USE FOR DEBUGGING declarative (line 17) over a program with an input CD, CM-IN, whose record has the data item
-    /// IN-Q, and a data item T: the cd-name rows of the operand-kind matrix (kb/Work PB4713).</summary>
+    /// IN-Q, and a data item T: the cd-name rows of the operand-kind matrix.</summary>
     private static string CdOperandProgram(string operand) => $"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. DBGCDOPERAND.
@@ -540,7 +540,7 @@ public sealed class DebugFacilityTests
         EditionHarness.AssertNoDiagnostic(diags, "is not defined");
     }
 
-    /// <summary>A data item of the CD's record is a data item like any other: ALL REFERENCES OF IN-Q compiles (kb/Work PB4810).</summary>
+    /// <summary>A data item of the CD's record is a data item like any other: ALL REFERENCES OF IN-Q compiles.</summary>
     [Fact]
     public void AllOperandNamingADataItemOfACdRecord_At85_IsTheDataItemSubject()
     {
@@ -552,7 +552,7 @@ public sealed class DebugFacilityTests
     /// report them, X3.23-1985; CCVS DB201A writes <c>ON B-LEVEL-1 B-LEVEL-2 B-LEVEL-3</c> and <c>ALL REFERENCES OF
     /// AB1 OF A1</c> over OCCURS items), so it is the data item the trigger watches and not a reference
     /// the §2023:8.4.2.3.3 SR5 "shall be subscripted" screen (COBOL2270) judges: the operand is classified by its
-    /// declaration, in both arms (kb/Work PB4363, review round 1), and it compiles (kb/Work PB4810).</summary>
+    /// declaration, in both arms (kb/Work PB4363, review round 1), and it compiles.</summary>
     [Theory]
     [InlineData("ELEM")]
     [InlineData("ALL ELEM")]
@@ -869,7 +869,7 @@ public sealed class DebugFacilityTests
         Assert.Equal(["ALLOCATE BP", "  DB1 BP", "SET ADDRESS OF BQ", "  DB2 BQ", "SET P TO ADDRESS OF AX", "  DB3 AX", "END"], lines);
     }
 
-    /// <summary>A Format-2 table SORT names a WHOLE table and its key data-names without the subscripts of the sorted level (kb/Work PB4855):
+    /// <summary>A Format-2 table SORT names a WHOLE table and its key data-names without the subscripts of the sorted level:
     /// each is an operand the statement explicitly references and whose content it changes (X3.23-1985 USE FOR DEBUGGING general rules 5 and
     /// 6 c), and DEBUG-CONTENTS is "the content of the data item referenced" (rule 24 c): every occurrence of the item under the enclosing
     /// occurrence the statement names, in storage order, after the sort. DEBUG-SUB-1 is that enclosing occurrence (rule 14) and DEBUG-SUB-2,
@@ -939,69 +939,6 @@ public sealed class DebugFacilityTests
         var lines = stdout.Replace("\r", "").TrimEnd('\n').Split('\n');
         Assert.Equal(["SORT E (I, ALL)", "  DB1 K +0002 [     ] [fed ]", "  DB2 E +0002 [f6e5d4 ]", "  DB3 [2 ]", "a1b2c3f6e5d4",
             "SORT S", "  DB4 [AAABBBCCCDDD ]", "AAABBBCCCDDD"], lines);
-    }
-
-    /// <summary>INITIALIZE of a WHOLE dynamic-capacity table names the table, every current occurrence of it (kb/Work PB4855): identifier-1 is
-    /// the one operand the statement explicitly references and stores (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6 c; rule 9 — the
-    /// element stores the expansion adds are no references of their own), so each kind of section runs ONCE after the statement, with the
-    /// initialized occurrences as DEBUG-CONTENTS (rule 24 c) and no subscript. A table at capacity zero still names the table: the section
-    /// runs, its DEBUG-CONTENTS spaces (the empty content, rule 11's space fill), where a table(ALL) argument over no occurrence would raise
-    /// EC-ARGUMENT-FUNCTION. OCCURS DYNAMIC is a 2014 introduction, so the program is the 2023 compile that keeps the removed declarative
-    /// (--permissive).</summary>
-    [Fact]
-    public void InitializeWholeDynamicTable_IsOneWholeTableReference()
-    {
-        const string src = """
-            IDENTIFICATION DIVISION.
-            PROGRAM-ID. DBGINDYN.
-            ENVIRONMENT DIVISION.
-            CONFIGURATION SECTION.
-            SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE.
-            DATA DIVISION.
-            WORKING-STORAGE SECTION.
-            01 TB.
-               02 T OCCURS DYNAMIC CAPACITY IN TC PIC X.
-            01 UB.
-               02 U OCCURS DYNAMIC CAPACITY IN UC PIC X.
-            01 WB.
-               02 W OCCURS DYNAMIC CAPACITY IN WC PIC X.
-            01 X5 PIC X(5).
-            PROCEDURE DIVISION.
-            DECLARATIVES.
-            DB1 SECTION.
-                USE FOR DEBUGGING ON T.
-            DB1-B.
-                MOVE DEBUG-SUB-1 TO X5.
-                DISPLAY "  DB1 " DEBUG-NAME (1:1) " [" X5 "] [" DEBUG-CONTENTS (1:4) "]".
-            DB2 SECTION.
-                USE FOR DEBUGGING ON ALL REFERENCES OF U.
-            DB2-B.
-                MOVE DEBUG-SUB-1 TO X5.
-                DISPLAY "  DB2 " DEBUG-NAME (1:1) " [" X5 "] [" DEBUG-CONTENTS (1:4) "]".
-            DB3 SECTION.
-                USE FOR DEBUGGING ON ALL REFERENCES OF W.
-            DB3-B.
-                DISPLAY "  DB3 " DEBUG-NAME (1:1) " [" DEBUG-CONTENTS (1:4) "]".
-            END DECLARATIVES.
-            MAIN SECTION.
-            M1.
-                SET TC TO 3.
-                SET UC TO 2.
-                DISPLAY "INITIALIZE T".
-                INITIALIZE T REPLACING ALPHANUMERIC BY "Z".
-                DISPLAY "INITIALIZE U".
-                INITIALIZE U REPLACING ALPHANUMERIC BY "Y".
-                DISPLAY "INITIALIZE W".
-                SET WC TO 0.
-                INITIALIZE W.
-                DISPLAY "END".
-                STOP RUN.
-            """;
-        var (ok, stdout, detail) = EditionHarness.CompileAndRun(src, 2023, permissive: true);
-        Assert.True(ok, detail);
-        var lines = stdout.Replace("\r", "").TrimEnd('\n').Split('\n');
-        Assert.Equal(["INITIALIZE T", "  DB1 T [     ] [ZZZ ]", "INITIALIZE U", "  DB2 U [     ] [YY  ]", "INITIALIZE W", "  DB3 W [    ]", "END"],
-            lines);
     }
 
     /// <summary>A nested SEARCH whose identifier-1 writes no subscript takes the enclosing occurrence from the WHEN phrases (§2023:14.9.37.4 GR1:

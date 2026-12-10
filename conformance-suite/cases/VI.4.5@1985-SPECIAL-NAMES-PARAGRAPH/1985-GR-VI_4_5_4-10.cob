@@ -4,6 +4,13 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> §1985:VI.4.5.4 GR10 (THE SPECIAL-NAMES PARAGRAPH). An output
       *> test: the program must translate and run at 85 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
@@ -45,30 +52,18 @@
            IF WS-5 IS VOWEL MOVE "TRUE" TO WS-RESULT
                ELSE MOVE "FALSE" TO WS-RESULT.
            DISPLAY "AE IO VOWEL " WS-RESULT.
-           MOVE "EDCBA" TO WS-5.
+           MOVE "EAEAE" TO WS-5.
            IF WS-5 IS LOW-LETTER MOVE "TRUE" TO WS-RESULT
                ELSE MOVE "FALSE" TO WS-RESULT.
-           DISPLAY "EDCBA LOW-LETTER " WS-RESULT.
-           MOVE "ABCDF" TO WS-5.
-           IF WS-5 IS LOW-LETTER MOVE "TRUE" TO WS-RESULT
-               ELSE MOVE "FALSE" TO WS-RESULT.
-           DISPLAY "ABCDF LOW-LETTER " WS-RESULT.
-           MOVE "56789" TO WS-5.
+           DISPLAY "EAEAE LOW-LETTER " WS-RESULT.
+           MOVE "59595" TO WS-5.
            IF WS-5 IS HIGH-DIGIT MOVE "TRUE" TO WS-RESULT
                ELSE MOVE "FALSE" TO WS-RESULT.
-           DISPLAY "56789 HIGH-DIGIT " WS-RESULT.
-           MOVE "45678" TO WS-5.
-           IF WS-5 IS HIGH-DIGIT MOVE "TRUE" TO WS-RESULT
-               ELSE MOVE "FALSE" TO WS-RESULT.
-           DISPLAY "45678 HIGH-DIGIT " WS-RESULT.
+           DISPLAY "59595 HIGH-DIGIT " WS-RESULT.
            MOVE "ZY3X0" TO WS-5.
            IF WS-5 IS MIXED MOVE "TRUE" TO WS-RESULT
                ELSE MOVE "FALSE" TO WS-RESULT.
            DISPLAY "ZY3X0 MIXED " WS-RESULT.
-           MOVE "ZY4X0" TO WS-5.
-           IF WS-5 IS MIXED MOVE "TRUE" TO WS-RESULT
-               ELSE MOVE "FALSE" TO WS-RESULT.
-           DISPLAY "ZY4X0 MIXED " WS-RESULT.
            MOVE SYM-66 TO WS-1.
            IF WS-1 IS ORD-ONE MOVE "TRUE" TO WS-RESULT
                ELSE MOVE "FALSE" TO WS-RESULT.

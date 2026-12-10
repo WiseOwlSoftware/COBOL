@@ -177,7 +177,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     public BoundStatement Bind(Core.MoveStatementContext move)
     {
         if (move.CORRESPONDING() is not null || move.CORR() is not null)   // Format 2 — BOTH tokens (§2023:14.9.25.3 SR11)
-            return corr.Bind(CorrVerb.Move, move.dataReference(), move.receivingIdentifier(), CobolRounding.Truncation, null);
+            return corr.Bind(CorrVerb.Move, move.dataReference(), move.receivingIdentifier(), CobolRounding.Truncation, rounded: false, null);
         // ⛔ THE MESSAGE NO LONGER NAMES "MOVE CORRESPONDING" (kb/Work PB421). It used to read "MOVE
         // CORRESPONDING / unsupported MOVE form", and that was the arm `MOVE <sending> CORRESPONDING id-3 TO
         // id-4` reached — a shape §2023:14.9.25.2 prints no format for, which `moveReceivingPhrase`'s deleted second
@@ -204,6 +204,16 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         int senderPreOpsEnd = ctx.Data.Procedure.PendingPreOps.Mark();
         List<Place> resolved = [.. targets.receivingIdentifier().Select(host.Expr.ResolveReceivingAtStore).OfType<Place>()];
         return BindMoveOf(source, resolved, senderPreOpsEnd: senderPreOpsEnd);
+    }
+
+    /// <summary>The §2023:14.9.25.3 screens <see cref="BindMoveOf"/> asks of a pair (SR1's class check, then the validity chain), asked of an
+    /// implicit move that a DATA DIVISION clause defines once per entry rather than once per statement that runs it: the DEFAULT and DESTINATION
+    /// clauses (<see cref="ImplicitMovePhrase.ValidateDefault"/>, <see cref="ImplicitMovePhrase.ValidateDestination"/>; kb/Work PB5577), whose
+    /// moves each VALIDATE statement then binds with <see cref="ImplicitMovePhrase.ValidityAskedByStatement"/>.</summary>
+    public void ScreenImplicitMove(BoundOperand source, IReadOnlyList<Place> targets, ImplicitMovePhrase implicitOf)
+    {
+        MoveOperandClassChecks(source, targets, implicitOf);
+        MoveCategoryLegality(source, targets, implicitOf);
     }
 
     /// <summary>
@@ -296,7 +306,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         bool receiverEvaluationOvertakesSender = senderPreOpsEnd is { } end
             && (ctx.Data.Procedure.PendingPreOps.AnyAfter(end)
                 || targets.Any(t => ReceiverOpensAtRunTime(ctx.Data.Procedure, t, BoundStores.WholeReceiverStore(t))))
-            && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(source);
+            && Bound.ItemIdentification.IdentifiesAtRunTime(source);
         if ((targets.Count > 1 || MoveClassifier.NeedsLengthFreeze(source, targets) || receiverEvaluationOvertakesSender)
             && host.SendingValue.Materialize(source, "move", senderPreOpsEnd, SendingValueTemp.ValueUse.MovedTo(targets)) is { } frozen)
             source = new BoundFieldOperand(frozen);
@@ -404,7 +414,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             if (ReferenceEquals(op.Temp, receiver.Item))
                 return op.Interleaved
                     && (op.Prelude.Count > 0
-                        || op.IdentifiedReceiver is { } identified && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(identified)
+                        || op.IdentifiedReceiver is { } identified && Bound.ItemIdentification.IdentifiesAtRunTime(identified)
                         || op.GetsBefore(kind));
         return false;
     }
@@ -820,7 +830,10 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     private void Table16Framing(BoundOperand source, Table16Operand receiverPos, bool receiverIsView, string where, string refusal)
     {
         Table16Operand senderPos = MoveTable16.SenderPosition(source);
-        bool senderIsFunction = source is BoundComputedOperand { Expr: BoundIntrinsicCall };
+        // A numeric function-identifier in ANY of its trees (unfolded, folded, the run-time LENGTH sum): the ONE reader, so a folded and an
+        // unfolded call of one function take one --permissive framing (kb/Work PB6377). A string-class function has no Noninteger row
+        // for the leniency to relax, so it needs no flag.
+        bool senderIsFunction = IntrinsicArgumentRules.NumericFunctionResult(source) is not null;
         bool senderIsView = source is BoundFieldOperand { Place: RefModPlace };
         if (ctx.Edition.Permissive
             && MoveValidity.Table16Refusal(Table16Operand.Lenient(senderPos, senderIsFunction, senderIsView).Heading,

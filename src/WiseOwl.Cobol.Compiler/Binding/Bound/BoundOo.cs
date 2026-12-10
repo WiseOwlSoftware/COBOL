@@ -25,9 +25,17 @@ public enum InvokeForm
     /// (§2023:8.4.3.8.4 GR2: a subclass override wins even when the SELF call sits in an inherited base method —
     /// oo_self_polymorphic). Never null — no guard (slice 3b).</summary>
     Self,
-    /// <summary><c>INVOKE SUPER "M" …</c> → <c>base.M(…)</c> — NON-virtual, resolution STARTS at the base
-    /// class (§2023:8.4.3.8.4 GR3 restricted search), so an override calling its base cannot recurse (slice 3b).</summary>
+    /// <summary><c>INVOKE SUPER "M" …</c>, an UNQUALIFIED SUPER: §2023:8.4.3.8.4 GR3 bases the restricted search on the methods of
+    /// the RUNTIME class, ignoring the containing class and its subclasses, so the call dispatches on the runtime class through
+    /// the containing class's SUPER ENTRY (<c>NamingConvention.SuperEntryName</c>), whose body reaches the selected method
+    /// non-virtually (a base call or a SUPER target) and which each runtime class whose answer differs overrides
+    /// (<c>OoClassSymbol.SuperEntryOverrides</c>; kb/Work PB5580). An override calling its superclass's method cannot recurse
+    /// (slice 3b).</summary>
     Super,
+    /// <summary><c>INVOKE object-class-name-1 OF SUPER "M" …</c>, a QUALIFIED SUPER: §2023:8.4.3.8.4 GR4 searches
+    /// object-class-name-1's methods alone, whatever the runtime class, so the call reaches the selected method non-virtually
+    /// (a base call or a SUPER target; kb/Work PB5580).</summary>
+    SuperOf,
     /// <summary><c>INVOKE class-name "M" …</c> (non-NEW) → <c>__FACTORY_CLS.__Instance.M(…)</c> — a FACTORY
     /// method through the class's factory singleton (§2023:11.4/§2023:9.3.6; brief D11 — never null, no guard;
     /// virtual, so an inherited factory override dispatches).</summary>
@@ -35,13 +43,16 @@ public enum InvokeForm
     /// <summary><c>INVOKE SELF "New" RETURNING r</c> inside a FACTORY method → <c>r = (T)this.__New()</c>
     /// (§2023:16.2.1.2 GR1 ACTIVE-CLASS creation: the covariant per-class <c>__Create</c> override makes an inherited
     /// factory MAKE create the RUNTIME factory's class — the canonical factory pattern). VIRTUAL, like every SELF
-    /// call: a subclass's <c>NEW OVERRIDE</c> runs (kb/Work PB1582).</summary>
+    /// call: a subclass's <c>NEW OVERRIDE</c> runs.</summary>
     NewSelf,
-    /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method → <c>r = (T)base.__New()</c> — the
-    /// standard class BASE's own New, reached NON-virtually exactly as every SUPER call is (§2023:8.4.3.8.4 GR3), so a
+    /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method: the standard class BASE's own New as
+    /// §2023:8.4.3.8.4 GR3 selects it on the runtime class (<see cref="Super"/>), reached NON-virtually from there, so a
     /// <c>NEW OVERRIDE</c> that delegates to it creates the object instead of recursing into itself (kb/Work
     /// PB1582). The object it creates is still the RUNTIME factory's class (the virtual <c>__Create</c>).</summary>
     NewSuper,
+    /// <summary><c>INVOKE object-class-name-1 OF SUPER "New" RETURNING r</c> inside a FACTORY method: New as GR4 selects it
+    /// (<see cref="SuperOf"/>), reached non-virtually.</summary>
+    NewSuperOf,
 }
 
 /// <summary>A bound INVOKE (ISO §2023:14.9.23; deep-dive D5): the RESOLVED call form plus everything the backend
@@ -50,11 +61,14 @@ public enum InvokeForm
 /// method name is the ROSTER's exact spelling — COBOL names compare case-insensitively, §2023:8.3.2.2, and the
 /// C# override chain must reuse one spelling — the legacy trap-#2 rule); <paramref name="Returning"/> receives
 /// the invocation result (NEW's created object, or the method's <paramref name="ReturningSource"/> item per
-/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6 — GR3).</summary>
+/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6 — GR3).
+/// <paramref name="Method"/> is the method the binder selected, when it selected one of a class: a SUPER call's code
+/// generator asks whether the emitted derivation reaches it by a base call (<c>OoClassSymbol.SuperCallReaches</c>;
+/// kb/Work PB5580).</summary>
 public sealed record BoundInvoke(
     InvokeForm Form, string? ClassClrName, Place? Receiver, string? MethodClrName, Place? Returning,
     IReadOnlyList<BoundInvokeArg>? Args = null, DataItem? ReturningSource = null,
-    string? OwnerClrName = null)
+    string? OwnerClrName = null, OoMethodSymbol? Method = null)
     : BoundStatement, IProfiledStatement
 {
     /// <inheritdoc/>
@@ -72,7 +86,7 @@ public sealed record BoundInvoke(
 /// so the crossing is type-preserving), the identifier source place OR the literal (the bound nonnumeric literal,
 /// which keeps its CATEGORY, or the raw numeric text), and whether the argument writes back (BY REFERENCE identifier —
 /// changes visible to the caller; BY CONTENT and the §2023:14.9.23.3 SR 10 object-data auto-CONTENT case do not).
-/// <para>⛔ THE NONNUMERIC LITERAL IS THE BOUND LITERAL, NOT ITS DECODED STRING (kb/Work PB3587): a national literal is
+/// <para>⛔ THE NONNUMERIC LITERAL IS THE BOUND LITERAL, NOT ITS DECODED STRING: a national literal is
 /// "usage NATIONAL" (§2023:8.3.3.5.4 GR3a), and the crossing into a plain-group formal is §2023:14.9.25.4 GR4's unconverted move,
 /// which sends the sender's representation - a fact the characters alone do not state. (A boolean literal rides
 /// <see cref="ContentBool"/>.)</para></summary>
@@ -91,7 +105,7 @@ public sealed record BoundInvokeArg(
 
     /// <summary>True when <see cref="ContentExpr"/> is a sole FUNCTION-IDENTIFIER's value rather than an arithmetic expression
     /// (<see cref="BoundComputedOperand.FunctionValue"/>): a MOVE sender (§2023:14.9.25.4 GR1) that crosses into a plain-group formal
-    /// as the digits GR4's move stores (kb/Work PB3613).</summary>
+    /// as the digits GR4's move stores.</summary>
     public bool ContentFunctionValue { get; init; }
 
     /// <summary>A BY CONTENT <b>boolean-expression-1</b> argument (ISO §2023:14.9.23.2; fix-queue PB46) — the third
@@ -114,7 +128,7 @@ public sealed record BoundInvokeArg(
     /// BY CONTENT by construction: a literal never meets SR9 (§2023:14.9.23.4 GR6a.2).</summary>
     public BoundOperand? ContentFill { get; init; }
 
-    /// <summary>The argument is OMITTED (kb/Work PB757): the OMITTED phrase was written (ISO §2023:14.9.23.2) or the
+    /// <summary>The argument is OMITTED: the OMITTED phrase was written (ISO §2023:14.9.23.2) or the
     /// argument is a trailing one omitted from the statement (§2023:14.8.2.1; §2023:9.3.6 match rule 1). It has no source and no literal;
     /// the omitted-argument condition for <see cref="Formal"/> shall be true in the invoked method (§2023:14.9.23.4
     /// GR9), and the binder has proved the formal OPTIONAL (§2023:14.9.23.3 SR18).</summary>
@@ -144,7 +158,7 @@ public sealed record BoundInvokeArg(
 /// carries its caller-side DESCRIPTION (<see cref="WiseOwl.Cobol.Runtime.ActivationDescription"/>, built by
 /// <see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions"/>), which the callee's generated switch hands to the run-time
 /// relations: no §2023:9.3.6 match is EC-OO-METHOD after the INHERITS walk, a bound method's §2023:14.8 violation is
-/// §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL (kb/Work PB1500, PB480). Every argument is BY REFERENCE (SR6 — implicit),
+/// §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL. Every argument is BY REFERENCE (SR6 — implicit),
 /// so every argument writes back through its box.</summary>
 public sealed record BoundInvokeUniversal(
     Place Receiver, string? MethodLiteral, Place? MethodSource,
@@ -173,7 +187,7 @@ public sealed record BoundInvokeUniversal(
 /// identifier-1 at the beginning of the statement (see <c>OoBinder.OoBindNullInvoke</c>).</summary>
 public sealed record BoundInvokeNull : BoundStatement;
 
-/// <summary>One universal-dispatch argument: the storage and its description (kb/Work PB480).</summary>
+/// <summary>One universal-dispatch argument: the storage and its description.</summary>
 public sealed record BoundUniversalArg(Place? Source, WiseOwl.Cobol.Runtime.ActivationDescription Description)
 {
     /// <summary>An ADDRESS-IDENTIFIER argument (ISO §2023:14.9.23.3 SR9; kb/Work PB1137): no <see cref="Source"/> — the
@@ -195,7 +209,7 @@ public sealed record BoundSetObjectRef(IReadOnlyList<Place> Targets, Place? Sour
 }
 
 /// <summary>⛔ AN OBJECT-VIEW (ISO §2023:8.4.3.5, identifier Format 5) — the statement pre-op that gives one written
-/// <c>identifier-1 AS …</c> its value (kb/Work PB1425). §2023:8.4.3.5.4 GR1: "This reference of identifier-1 is treated at
+/// <c>identifier-1 AS …</c> its value. §2023:8.4.3.5.4 GR1: "This reference of identifier-1 is treated at
 /// compile-time as though it had the description specified by the AS phrase", so the view IS a reference to
 /// identifier-1's object under <see cref="View"/>; the binder gives it that description by storing the reference
 /// into <see cref="Target"/>, a compiler temporary DESCRIBED <see cref="View"/>, and every object-reference position
@@ -225,7 +239,7 @@ public sealed record BoundSelfReference(Place Target) : BoundStatement;
 /// control to the INVOKE site — never the run unit (<see cref="BoundStop"/>) and never the program activation
 /// (<see cref="BoundGoback"/>). Rendered by <c>DispatchState.ReturnToActivator</c>: <c>ElementReturn.Returned</c> returned up
 /// the nested bounded <c>__MDispatch</c> frames an out-of-line PERFORM stacks, each of which tests for it, or, below a frame
-/// that does not, <c>throw new MethodReturn()</c>, caught at the method's public entry (kb/Work PB6140).</summary>
+/// that does not, <c>throw new MethodReturn()</c>, caught at the method's public entry.</summary>
 public sealed record BoundMethodReturn(BoundRaising? Raising = null) : BoundStatement, IBoundTransfersControl;
 // Raising: GOBACK/EXIT METHOD … RAISING from a method (§2023:14.9.18.4 GR1b; the EC-OO wave) — STAGED before
 // the method's return; the INVOKE site's pickup applies the §2023:14.6.13.1.5 activator rules AFTER the

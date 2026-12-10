@@ -26,7 +26,7 @@ public sealed class NistWrittenFilesTests
         return dir;
     }
 
-    /// <summary>⛔ THE ACCEPTANCE BASIS IS ONE RULE IN TWO LANGUAGES (kb/Work PB5460): <see cref="NistRunner.Normalize"/>
+    /// <summary>⛔ THE ACCEPTANCE BASIS IS ONE RULE IN TWO LANGUAGES: <see cref="NistRunner.Normalize"/>
     /// and <c>scripts/guard-verdict.sh</c>'s <c>guard_normalize_into</c> are each held to every case of
     /// <c>tests/nist/normalization-cases.json</c>, this test the C# arm and the parity witness of
     /// <c>scripts/guard-verify.sh --self-test</c> the shell arm. The two had disagreed on a form feed: the C# arm read
@@ -266,7 +266,7 @@ public sealed class NistWrittenFilesTests
     {
         var run = NistRunner.Run("ST146A");
         Assert.False(run.Ok);
-        Assert.Contains("EC-I-O-LOGIC-ERROR", run.Detail);
+        CorpusManifest.AssertAbnormalEndNames("EC-I-O-LOGIC-ERROR", run.Detail);
         Assert.Contains("xxxxx014.txt", run.Written.Keys);                           // SQ-FS1, closed before the end
         Assert.Contains("xxxxx015.txt", run.Written.Keys);                           // SQ-FS2, opened by the output procedure
         string real = NistOutputs.GoldenDir("ST146A");

@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.1-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.3.2.1 3) - "Context-sensitive words may be used as user-defined words
       *> and system-names in contexts other than the language construct in which they
@@ -24,11 +23,13 @@
        01  WS-T.
            05  PREVIOUS      PIC X(2) OCCURS 2.
        01  YYYYMMDD          PIC 9 VALUE 2.
+       01  YYYYMMDD-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "P1" TO PREVIOUS (1)
            MOVE "P2" TO PREVIOUS (YYYYMMDD)
            DISPLAY "S=" SIGNED " " RECURSIVE " " CYCLE
            DISPLAY "Q=" CYCLE OF WS-G
-           DISPLAY "P=" PREVIOUS (1) PREVIOUS (2) " Y=" YYYYMMDD
+           MOVE YYYYMMDD TO YYYYMMDD-E
+           DISPLAY "P=" PREVIOUS (1) PREVIOUS (2) " Y=" YYYYMMDD-E
            STOP RUN.

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -33,8 +33,8 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void LowOrderDigits_PastTheCarrier_AreTheExactExpansions()
     {
-        Assert.Equal(Int128.Parse("303786028427003666890752"), CobolFloat.LowOrderDigits(1.0e40, 0, CobolRounding.Truncation));
-        Assert.Equal(Int128.Parse("-155002161260194579873792"), CobolFloat.LowOrderDigits(-2.5e40, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("303786028427003666890752"), CobolBig.LowOrderDigitsOfBinary64(1.0e40, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("-155002161260194579873792"), CobolBig.LowOrderDigitsOfBinary64(-2.5e40, 0, CobolRounding.Truncation));
     }
 
     /// <summary>A landing scale multiplies the exact expansion (the fraction digits of an integer are zeros); an
@@ -42,8 +42,8 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void LowOrderDigits_AtScale_MultiplyTheExactExpansion()
     {
-        Assert.Equal(Int128.Parse("303786028427003666890752") * 1_000_000_000, CobolFloat.LowOrderDigits(1.0e40, 9, CobolRounding.Truncation) % Ten38);
-        Assert.Equal(Int128.Parse("5000000000000000000000000000000"), CobolFloat.LowOrderDigits(20000000.5, 31, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("303786028427003666890752") * 1_000_000_000, CobolBig.LowOrderDigitsOfBinary64(1.0e40, 9, CobolRounding.Truncation) % Ten38);
+        Assert.Equal(Int128.Parse("5000000000000000000000000000000"), CobolBig.LowOrderDigitsOfBinary64(20000000.5, 31, CobolRounding.Truncation));
     }
 
     /// <summary>The kernel is correct for EVERY finite double (so a future exact-everywhere determination is one
@@ -62,12 +62,12 @@ public sealed class CarrierLandingFormTests
     [InlineData(0.1, CobolRounding.Truncation, 0)]
     [InlineData(1.0e25, CobolRounding.Truncation, 10000000000000000905969664.0)]
     public void LowOrderDigits_InsideTheCarrier_RoundsExactlyPerMode(double v, CobolRounding mode, double expected) =>
-        Assert.Equal((Int128)expected, CobolFloat.LowOrderDigits(v, 0, mode));
+        Assert.Equal((Int128)expected, CobolBig.LowOrderDigitsOfBinary64(v, 0, mode));
 
     // ── the float family's two landings ───────────────────────────────────────────────────────────────────────
 
     /// <summary>A landing's answer as one comparable value: the landed integer, or §2023:14.7.4.3 GR7's raise, which every
-    /// form makes alike for a PROHIBITED value the scale cannot hold exactly (kb/Work PB3990).</summary>
+    /// form makes alike for a PROHIBITED value the scale cannot hold exactly.</summary>
     private static string Landed(Func<Int128> land)
     {
         try { return land().ToString(System.Globalization.CultureInfo.InvariantCulture); }
@@ -112,8 +112,8 @@ public sealed class CarrierLandingFormTests
     }
 
     /// <summary>The working-scale quantizer (<c>FromDouble</c>, the arithmetic-receiver landing) follows the same
-    /// two-form rule: checked RAISES (kb/Work PB2967), unchecked lands the low-order digits at the working scale.
-    /// <para>The value it lands is the APPROXIMATION's (kb/Work PB4516): 1.0e40 is the decimal 10^40, whose low-order
+    /// two-form rule: checked RAISES, unchecked lands the low-order digits at the working scale.
+    /// <para>The value it lands is the APPROXIMATION's: 1.0e40 is the decimal 10^40, whose low-order
     /// 38 digits at scale 9 (10^49) are all zero - not the binary expansion's 10000000000000000303786028427003666890752.
     /// 1.2345e39 at scale 0 is the decimal 12345 followed by 35 zeros, 40 digits, and its 38 low-order digits are
     /// 345 followed by 35 zeros.</para></summary>
@@ -134,7 +134,7 @@ public sealed class CarrierLandingFormTests
 
     /// <summary>NUMVAL-F("5E+30") at a working scale of 9 would be 5×10^39 — past the carrier, which is why the old
     /// scaled-<c>Int128</c> projection needed a checked and an unchecked landing form. There is no such projection now.
-    /// <para>⛔ THE WHOLE NUMVAL FAMILY HAS NO LANDING TO GET WRONG (kb/Work PB251, PB3839). §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix
+    /// <para>⛔ THE WHOLE NUMVAL FAMILY HAS NO LANDING TO GET WRONG. §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix
     /// the returned value of NUMVAL and NUMVAL-C with no arithmetic-mode qualification, and NUMVAL-F's §2023:15.69.4 RV2
     /// approximation is resolved to r3's exact value, so all three render on the SDIDI carrier, which holds every
     /// conforming argument exactly: a 31-digit significand that USED to keep only its low 29 digits × 10^9 is
@@ -153,7 +153,7 @@ public sealed class CarrierLandingFormTests
             CobolIntrinsics.NumvalCDec("$1234567890123456789012345678901", "$").ToUnscaled(0, CobolRounding.Truncation));
     }
 
-    // ── the NATIVE Int128 carrier's two landings (kb/Work PB639) ─────────────────────────────────────────────
+    // ── the NATIVE Int128 carrier's two landings ─────────────────────────────────────────────
 
     private static NumProfile Pic(int digits, int scale, bool signed = true,
         NumericTruncation truncation = NumericTruncation.DigitCount, int storage = 0) => new()
@@ -261,12 +261,12 @@ public sealed class CarrierLandingFormTests
     /// whose two arms are <c>RescaleStoreCap</c> and <c>RescaleChecked</c> — and <c>ArithmeticEmitter</c> renders
     /// nothing else. The plain-rescale helper (wrapping <c>CobolNum.Rescale</c>) carried a <c>checkedPath = false</c>
     /// DEFAULT, the arithmetic store's edited landing took it, and a widening past the carrier wrapped in binary before
-    /// any capacity rule ran (kb/Work PB639); the helper lost its last caller and was deleted (kb/Work PB2181). This is the same guard shape
+    /// any capacity rule ran; the helper lost its last caller and was deleted. This is the same guard shape
     /// <see cref="FloatToScaled_TakesTheLandingForm_WithNoDefault"/> puts on the float carrier.</summary>
     [Fact]
     public void EveryReceiverBoundAlignment_NamesItsLandingForm()
     {
-        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "RuntimeApi.cs"));
+        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "RuntimeApi.cs"));
         Assert.Matches(new Regex(@"public static string NumRescaleStore\(string value, string fromScale, "
             + @"string toScale, CobolRounding mode, bool checkedPath\)"), api);
         Assert.Contains("nameof(CobolNum.RescaleStoreCap)", api);
@@ -276,8 +276,8 @@ public sealed class CarrierLandingFormTests
         // The edited receiver's landing is ONE helper (kb/Work PB2163: the masked and LOCALE arms of StoreArith each
         // spelled the carrier switch): NumericRenderer.EditedLanding is the only receiver-bound rescale render, and
         // both edited arms, checked and unchecked, call it.
-        string ae = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "ArithmeticEmitter.cs"));
-        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string ae = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ArithmeticEmitter.cs"));
+        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
         Assert.DoesNotContain("RuntimeApi.NumRescaleStore(", ae);
         Assert.Single(Regex.Matches(nr, @"RuntimeApi\.NumRescaleStore\("));
         Assert.Equal(4, Regex.Matches(ae, @"NumericRenderer\.EditedLanding\(").Count);
@@ -286,15 +286,15 @@ public sealed class CarrierLandingFormTests
     /// <summary>Every fixed-point numeric store in the compiler funnels through the ONE landing
     /// (<c>NumericRenderer.StoreArgs</c> → <c>CobolNum.Store</c>/<c>TryStore</c>/<c>StoreU</c>/<c>TryStoreU</c>),
     /// so fixing the landing fixes the arithmetic store, the MOVE and the INVOKE BY CONTENT expression at once
-    /// (kb/Work PB84). A site that spelled its own <c>CobolNum.Store</c> would be a second copy of the
+    ///. A site that spelled its own <c>CobolNum.Store</c> would be a second copy of the
     /// determination — the shape PB639 had to repair in four places because the EDITED landing was a second copy.
     /// </summary>
     [Fact]
     public void NoEmitterSpellsItsOwnNumericStore()
     {
-        foreach (string file in new[] { "ArithmeticEmitter.cs", "MoveEmitter.cs", "OoEmitter.cs", "StringEmitter.cs" })
+        foreach (string file in new[] { "ArithmeticEmitter.cs", "MoveEmitter.cs", "MovedRecordBuilder.cs", "OoEmitter.cs", "StringEmitter.cs" })
         {
-            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", file));
+            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", file));
             Assert.DoesNotContain("nameof(CobolNum.Store)", src);
             Assert.DoesNotContain("CobolNum.Rescale(", src);
         }
@@ -306,7 +306,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void FloatToScaled_TakesTheLandingForm_WithNoDefault()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "RuntimeApi.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "RuntimeApi.cs"));
         var m = Regex.Match(src, @"public static string FloatToScaled\(string value, bool approximation, string scale, CobolRounding mode, bool checkedLanding\)");
         Assert.True(m.Success, "RuntimeApi.FloatToScaled must take `bool approximation` (kb/Work PB4516) and `bool checkedLanding` "
             + "(kb/Work PB77), both with NO default — the value's kind and the landing form are the caller's statements to make.");
@@ -321,7 +321,7 @@ public sealed class CarrierLandingFormTests
         Assert.Contains("nameof(CobolFloat.ToScaledApproximationIntermediate)", src);
     }
 
-    /// <summary>⛔ EVERY EMITTED FLOAT-TO-FIXED LANDING READS THE VALUE'S KIND OFF THE VALUE (kb/Work PB4516). An
+    /// <summary>⛔ EVERY EMITTED FLOAT-TO-FIXED LANDING READS THE VALUE'S KIND OFF THE VALUE. An
     /// APPROXIMATION and a floating-point DATA ITEM's content are two values at one binary64, so the landing a site emits is
     /// chosen by <c>NumX.Approximate</c> - the flag the producer set - and never by a literal the site wrote: a
     /// <c>FloatToScaled(…, false, …)</c> would put the float item's exact landing back under a function's returned value,
@@ -331,7 +331,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void EveryFloatToScaledSite_PassesTheValuesApproximateFlag()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
         int sites = 0;
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
@@ -350,19 +350,19 @@ public sealed class CarrierLandingFormTests
     /// <c>CheckedFlag</c> — <c>FromDouble</c> and native <c>**</c>. A site that renders <c>FromDouble(...)</c> without
     /// it lands a no-phrase store on the sentinel again.
     /// <para>⛔ THE NUMVAL FAMILY IS NOT ON THIS LIST, AND THE SECOND HALF ASSERTS IT DOES NOT COME BACK
-    /// (kb/Work PB251, PB3839). §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value of NUMVAL and NUMVAL-C with no
+    ///. §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value of NUMVAL and NUMVAL-C with no
     /// arithmetic-mode qualification, and NUMVAL-F's §2023:15.69.4 RV2 approximation is resolved to r3's exact value, so
     /// all three render on the SDIDI carrier in every mode and have no working scale to land at, which is a
     /// STRONGER statement than carrying the flag, because there is no landing left to get wrong.</para></summary>
     [Fact]
     public void EveryWorkingScaleRender_CarriesTheCheckedFlag()
     {
-        string ir = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
-        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string ir = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
+        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
         foreach (Match m in Regex.Matches(ir + nr, @"RuntimeApi\.Intrinsic\(""FromDouble"",[^;]*;"))
             Assert.True(m.Value.Contains("{CheckedFlag}", StringComparison.Ordinal),
                 $"a FromDouble render without the landing form (kb/Work PB77): {m.Value}");
-        // ⛔ NUMVAL / NUMVAL-C / NUMVAL-F HAVE NO WORKING-SCALE RENDER AT ALL (kb/Work PB251, PB3839). A
+        // ⛔ NUMVAL / NUMVAL-C / NUMVAL-F HAVE NO WORKING-SCALE RENDER AT ALL. A
         // `case "Numval"` here would mean a compile-time scale had come back for a value §2023:15.67.4 RV1 fixes, the defect
         // that printed 0.123456 for FUNCTION NUMVAL("0.1234567"); a `case "NumvalF"` would be the one that stored
         // 0.1234 for ROUNDED MODE AWAY-FROM-ZERO of NUMVAL-F("0.12340000000001") into 9V9(4). Asserting the ABSENCE is
@@ -372,9 +372,9 @@ public sealed class CarrierLandingFormTests
             Assert.DoesNotContain($"case \"{name}\":", ir, StringComparison.Ordinal);
     }
 
-    // ── ONE binary64, ONE landing: the EXACT value (kb/Work PB623) ───────────────────────────────────────────
+    // ── ONE binary64, ONE landing: the EXACT value ───────────────────────────────────────────
 
-    /// <summary>⛔ THE LANDING IS THE EXACT VALUE OF THE BINARY64, never a binary64 product of it (kb/Work PB623).
+    /// <summary>⛔ THE LANDING IS THE EXACT VALUE OF THE BINARY64, never a binary64 product of it.
     /// ISO §2023:14.6.8.2 GR1 — "If the sending operand is an intermediate data item or a data item described with a
     /// standard floating-point usage, the value is treated as if it had been converted to a fixed-point value" —
     /// and rule 4's "truncation on either end" of THAT value. Both entry points answer with it, which is what
@@ -409,7 +409,7 @@ public sealed class CarrierLandingFormTests
         Assert.Equal(want, CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Truncation));
     }
 
-    /// <summary>The arithmetic channel's quantizer is the SAME landing (kb/Work PB623): <c>CobolIntrinsics.FromDouble</c>
+    /// <summary>The arithmetic channel's quantizer is the SAME landing: <c>CobolIntrinsics.FromDouble</c>
     /// is where <c>COMPUTE r = FUNCTION …</c> lands its working scale, and it held its own <c>d × 10^scale</c>
     /// product until this. Its own mode is NEAREST-AWAY-FROM-ZERO (the working-scale rounding), so that is what it
     /// has to agree with — the VALUE is shared, only the mode and the past-carrier form are its own.
@@ -428,7 +428,7 @@ public sealed class CarrierLandingFormTests
     [InlineData(1.0e9, -2)]
     public void FromDouble_IsTheSameLandingAsTheMove(double v, int scale)
     {
-        // ⛔ THE MOVE OF A FUNCTION'S RETURNED VALUE LANDS THE APPROXIMATION (kb/Work PB4516): the value FromDouble lands is
+        // ⛔ THE MOVE OF A FUNCTION'S RETURNED VALUE LANDS THE APPROXIMATION: the value FromDouble lands is
         // an engine-produced approximation's shortest round-trip decimal, so its MOVE twin is ToScaledApproximationUnchecked
         // - a MOVE of a floating-point DATA ITEM, the exact expansion (ToScaledUnchecked), is the other landing, pinned by
         // BothLandings_AreTheExactValue_AtEveryScale. The sweep over every mode stands.
@@ -446,7 +446,7 @@ public sealed class CarrierLandingFormTests
     [InlineData(1.0e9, -2)]
     public void FromDouble_AgreesWithTheFloatItemLanding_WhereTheDecimalIsTheExpansion(double v, int scale)
     {
-        // ⛔ AND THE MODE IS NOW PART OF WHAT "THE SAME LANDING" MEANS (kb/Work PB647). Before it, this assertion
+        // ⛔ AND THE MODE IS NOW PART OF WHAT "THE SAME LANDING" MEANS. Before it, this assertion
         // could only be written at ONE mode, because the arithmetic quantizer hard-coded NEAREST-AWAY-FROM-ZERO
         // while the MOVE landing took the receiver's — so the two channels agreed on the VALUE and disagreed on
         // the ANSWER (`MOVE FUNCTION SQRT(3) TO S` 1.732050807 against `COMPUTE S = FUNCTION SQRT(3)`
@@ -457,7 +457,7 @@ public sealed class CarrierLandingFormTests
                          Landed(() => CobolIntrinsics.FromDouble(v, scale, mode)));
     }
 
-    /// <summary>⛔ AN APPROXIMATION LANDS BY ITS SHORTEST ROUND-TRIP DECIMAL, IN EVERY FORM AND EVERY MODE (kb/Work PB4516).
+    /// <summary>⛔ AN APPROXIMATION LANDS BY ITS SHORTEST ROUND-TRIP DECIMAL, IN EVERY FORM AND EVERY MODE.
     /// §2023:15.4: a function's evaluation "produces a returned value in a temporary elementary data item" - ONE value - and
     /// §2023:15.4.1 leaves its native representation to the implementor, whose determination (docs/CONFORMANCE.md "An
     /// implementor-defined APPROXIMATION is not a data item") is the decimal <c>CobolDec.FromApproximation</c> gives.
@@ -511,7 +511,7 @@ public sealed class CarrierLandingFormTests
 
     /// <summary>An approximation past the carrier keeps the landing's three forms (checked raises EC-SIZE-TRUNCATION,
     /// intermediate EC-SIZE-OVERFLOW, unchecked the low-order digits of the DECIMAL), and a non-finite value, which has no
-    /// decimal, keeps the binary64 dispositions of the landings it replaced (kb/Work PB4516).</summary>
+    /// decimal, keeps the binary64 dispositions of the landings it replaced.</summary>
     [Fact]
     public void ApproximationLanding_PastTheCarrier_AndNonFinite_KeepTheThreeForms()
     {
@@ -529,7 +529,7 @@ public sealed class CarrierLandingFormTests
         Assert.Equal("PROHIBITED-INEXACT", Landed(() => CobolFloat.ToScaledApproximationUnchecked(double.Epsilon, 9, CobolRounding.Prohibited)));
     }
 
-    /// <summary>THE DRIFT TEST for the carrier fast path (kb/Work PB623). <see cref="ExactOracle"/> below is a
+    /// <summary>THE DRIFT TEST for the carrier fast path. <see cref="ExactOracle"/> below is a
     /// deliberately separate, unoptimized <see cref="System.Numerics.BigInteger"/> implementation of "this
     /// double's exact value at this scale", so the sweep is a DIFFERENTIAL against the definition and not the
     /// landing agreeing with itself: the landing answers from an <see cref="Int128"/> multiply-and-shift whenever
@@ -634,7 +634,7 @@ public sealed class CarrierLandingFormTests
                 CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Prohibited));
     }
 
-    // ── the edited landing (kb/Work PB2163) ──────────────────────────────────────────────────────────────────
+    // ── the edited landing ──────────────────────────────────────────────────────────────────
 
     /// <summary>The numeric-EDITED receiver's landing (<c>NumericRenderer.EditedLanding</c>, the ONE carrier switch
     /// the masked and LOCALE arithmetic arms and the MOVE share) is TOTAL over <see cref="NumXCarrier"/> and always
@@ -672,7 +672,7 @@ public sealed class CarrierLandingFormTests
         }
     }
 
-    /// <summary>The two unsigned-wide edited kernels (kb/Work PB2163), against values derived by hand. The
+    /// <summary>The two unsigned-wide edited kernels, against values derived by hand. The
     /// container maximum 2^128 − 1 = 340282366920938463463374607431768211455 (39 digits) widened to scale 2 keeps
     /// its low-order 38 digits at that scale, the no-phrase disposition (DOC-A.1-70) and a MOVE's truncation; the
     /// checked kernel refuses it (§2023:14.7.5 case 3: past every edited receiver's capacity) and refuses a

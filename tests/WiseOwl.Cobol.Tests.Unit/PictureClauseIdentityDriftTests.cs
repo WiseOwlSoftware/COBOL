@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ "THE SAME PICTURE CLAUSE" HAS ONE IDENTITY, AND EVERY ASKER READS IT (kb/Work PB1166, PB3101). The standard asks for
+/// ⛔ "THE SAME PICTURE CLAUSE" HAS ONE IDENTITY, AND EVERY ASKER READS IT. The standard asks for
 /// identical elementary descriptions in five places — §2023:8.5.3.1 type equivalence, §2023:9.3.6 method matching, §2023:9.3.8.2.3
 /// interface conformance (overrides, IMPLEMENTS), §2023:14.8.2.3.2 BY REFERENCE arguments, §2023:14.8.3.3 returning items —
 /// each with the same two exceptions: currency symbols match only when their currency STRINGS do, and period /
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the activation / signature comparator compared a per-category subset of the picture — the edit mask text, or
 /// nothing — so a class under DECIMAL-POINT IS COMMA returned <c>Z9,99</c> into a non-DPC <c>Z9,99</c> receiver that
 /// then read 1234 for 12.34, <c>PIC A(5)</c> passed for <c>PIC X(5)</c>, and ALIGNED / DYNAMIC LENGTH were compared
-/// nowhere. That comparator is deleted (kb/Work PB3101): every question is asked of the
+/// nowhere. That comparator is deleted: every question is asked of the
 /// <see cref="ActivationDescription"/> <see cref="ActivationDescriptions"/> builds, whose clause key carries
 /// <see cref="PictureClauseIdentity"/>.
 /// <para>This pins the properties that keep the identity single: (1) the pair-mode relation
@@ -92,7 +92,7 @@ public sealed class PictureClauseIdentityDriftTests
         Assert.Contains("DYNAMIC LENGTH", Difference(dynamic, plain));
     }
 
-    /// <summary>The two halves of the one description identity agree (kb/Work PB480, PB3101): over every ordered pair of
+    /// <summary>The two halves of the one description identity agree: over every ordered pair of
     /// ELEMENTARY items drawn from a population that varies each axis the identity carries, §2023:9.3.6 match rule 3 e)
     /// (<see cref="ActivationMatch.Matches"/> over the descriptions <see cref="ActivationDescriptions"/> builds)
     /// holds exactly when the pair-mode relation finds the two descriptions the same — the national, boolean and
@@ -163,7 +163,7 @@ public sealed class PictureClauseIdentityDriftTests
         Assert.True(pairs > 250, $"only {pairs} pairs — the population no longer exercises the invariant");
     }
 
-    /// <summary>The ONE pair-mode question, <see cref="OoConformance.SignatureDifference"/> (kb/Work PB3101).</summary>
+    /// <summary>The ONE pair-mode question, <see cref="OoConformance.SignatureDifference"/>.</summary>
     private static string? Difference(DataItem first, DataItem second) =>
         OoConformance.SignatureDifference(first, second, "item", "corresponding item");
 }

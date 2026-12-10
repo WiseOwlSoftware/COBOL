@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN EVALUATE SELECTION OPERAND THAT CARRIES A BOOLEAN OPERATOR IS TABLE 15's BOOLEAN-EXPRESSION KIND, NOT A
-/// CONDITION (kb/Work PB1412). ISO §2023:14.9.13.2 prints <c>boolean-expression-1</c> as a selection subject and
+/// CONDITION. ISO §2023:14.9.13.2 prints <c>boolean-expression-1</c> as a selection subject and
 /// <c>[ NOT ] boolean-expression-2</c> as a selection object, and §2023:14.9.13.3 SR10's Table 15 has a Boolean-expression
 /// column and row. The grammar's <c>evaluateSubject</c> and <c>evaluateWhenItem</c> had no such alternative, so
 /// <c>EVALUATE A B-AND C WHEN B"1000"</c> parsed as a <c>condition</c> and was refused (COBOL1511 + COBOL1634) on
@@ -35,7 +35,7 @@ public sealed class EvaluateBooleanExpressionOperandDriftTests
     private static string Grammar() => Regex.Replace(File.ReadAllText(Path.Combine(TestRepo.Root,
         "src", "WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolControlFlow.g4")), @"//[^\r\n]*", "");
 
-    /// <summary>The binder that classifies and binds the rule's operand (kb/Work PB2338): a selection subject is
+    /// <summary>The binder that classifies and binds the rule's operand: a selection subject is
     /// <c>EvaluateSubjectBinder</c>'s, a selection object <c>WhenPhraseBinder</c>'s.</summary>
     private static string Binder(string rule) => File.ReadAllText(Path.Combine(TestRepo.Root,
         "src", "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", BinderFile(rule)));

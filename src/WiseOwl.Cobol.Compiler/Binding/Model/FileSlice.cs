@@ -21,7 +21,7 @@ public sealed class FileSlice
     public IReadOnlyList<FileModel> Declared => _files;
 
     /// <summary>Appends a file in the order declared: a SELECT entry's, or the model an FD or SD that no SELECT specified is
-    /// bound to so that its records still resolve. Its file-name joins the name table through <c>SymbolTable.Declare</c>, the
+    /// bound to so that its records still resolve. Its file-name joins the name table through <c>FileNames.Declare</c>, the
     /// one caller.</summary>
     internal void Declare(FileModel file) => _files.Add(file);
 }

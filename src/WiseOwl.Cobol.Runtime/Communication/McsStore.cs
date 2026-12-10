@@ -229,7 +229,7 @@ internal sealed class McsStore : IDisposable
     /// MCS ignores it (GR12). Each device's messages are written positionally at its committed end, <c>DeviceEnds</c>, and the file's length is set to the end of what was
     /// written, so any tail a dead or refused statement left past the committed end is overwritten or cut; the write is durable when it returns, which orders it before page 2;
     /// and the committed end moves in the same store statement.
-    /// <para>⛔ THE BARRIER IS A WRITE-THROUGH WRITE, NOT A FLUSH PER STATEMENT (kb/Work PB5147): the device is opened <see cref="FileOptions.WriteThrough"/>
+    /// <para>⛔ THE BARRIER IS A WRITE-THROUGH WRITE, NOT A FLUSH PER STATEMENT: the device is opened <see cref="FileOptions.WriteThrough"/>
     /// (<c>FILE_FLAG_WRITE_THROUGH</c> on Windows, <c>O_SYNC</c> elsewhere), so the write returns once its bytes AND the size change it makes are on the medium
     /// ("A write-through request via FILE_FLAG_WRITE_THROUGH also causes NTFS to flush any metadata changes ... that result from processing the request", CreateFile,
     /// "Caching Behavior"). A <c>FlushFileBuffers</c> after each write, the barrier this replaced, asks the volume to flush its whole write cache: on GitHub's Windows

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.5.4-1, 1985-GR-VI.6.5.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> stdin: g85_z05.in
       *>---
       *> §1985:VI.6.5.4 GR1 - ACCEPT transfers data from the device
@@ -31,6 +30,7 @@
        01  B10   PIC X(10) VALUE "YYYYYYYYYY".
        01  N3    PIC 9(3)  VALUE 999.
        01  C10   PIC X(10) VALUE "XXXXXXXXXX".
+       01  N3-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            ACCEPT A10.
@@ -38,9 +38,11 @@
            ACCEPT B10 FROM IN-DEV.
            DISPLAY "B[" B10 "]".
            ACCEPT N3.
-           DISPLAY "N[" N3 "]".
+           MOVE N3 TO N3-E
+           DISPLAY "N[" N3-E "]".
            ADD 1 TO N3.
-           DISPLAY "M[" N3 "]".
+           MOVE N3 TO N3-E
+           DISPLAY "M[" N3-E "]".
            ACCEPT C10.
            DISPLAY "C[" C10 "]".
            STOP RUN.

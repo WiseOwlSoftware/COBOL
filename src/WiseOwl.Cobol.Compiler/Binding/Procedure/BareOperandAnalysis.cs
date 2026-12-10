@@ -30,12 +30,12 @@ public enum BareOperandForm
     /// <summary>A class-name-1 or alphabet-name-1 declared in SPECIAL-NAMES — the user-defined-word alternatives of
     /// the class condition (ISO §2023:8.8.4.4.2). Not a condition by itself (the class condition's identifier is
     /// missing), and not a value either (§2023:8.3.2.2: the word is not a data-name); only EVALUATE gives the shape a
-    /// meaning, as §2023:14.9.13.3 SR5's "class condition without the identifier" (kb/Work PB843).</summary>
+    /// meaning, as §2023:14.9.13.3 SR5's "class condition without the identifier".</summary>
     ClassName = 4,
 }
 
 /// <summary>⛔ ONE resolution of a bare operand, carried so a caller that must CLASSIFY before it BINDS does not
-/// resolve the symbol twice (kb/Work PB400). Produced by <c>ConditionBinder.AnalyzeBareOperand</c>; turned into a
+/// resolve the symbol twice. Produced by <c>ConditionBinder.AnalyzeBareOperand</c>; turned into a
 /// condition — when the caller's clause says it is one — by <c>ConditionBinder.AsCondition</c>.</summary>
 /// <param name="Form">Which of the four shapes the operand is.</param>
 /// <param name="Condition">The bound condition for <see cref="BareOperandForm.ConditionName"/> and

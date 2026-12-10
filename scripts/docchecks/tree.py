@@ -1,4 +1,4 @@
-"""docchecks/tree.py — the byte-level facts about every tracked Markdown file (kb/Work PB4453).
+"""docchecks/tree.py — the byte-level facts about every tracked Markdown file.
 
 NulByteDriftTests swept the text kinds of src/, tests/ and conformance-suite/ for a NUL byte (kb/Work PB927: an agent's
 tool write once left NULs in a file), `.md` among them. A compiler test no longer reads a Markdown file, so the Markdown

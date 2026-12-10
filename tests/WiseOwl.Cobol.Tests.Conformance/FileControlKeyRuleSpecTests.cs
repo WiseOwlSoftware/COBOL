@@ -24,7 +24,7 @@ public sealed class FileControlKeyRuleSpecTests
 {
     private static readonly int[] AllEditions = [85, 2002, 2014, 2023];
 
-    /// <summary>The COBOL-85 text of a rule §1985 numbers and words itself (kb/Work PB5361): the SR2 rows of the two key clauses, which
+    /// <summary>The COBOL-85 text of a rule §1985 numbers and words itself: the SR2 rows of the two key clauses, which
     /// at <c>--std 85</c> cite §1985:IX.2.7.3 SR2 and §1985:IX.2.5.3 SR2 and say "the category alphanumeric" (COBOL-85 has no national
     /// category). A citation not listed is the 2023 text's at every edition.</summary>
     private static readonly Dictionary<string, string> Citations85 = new(StringComparer.Ordinal)
@@ -155,7 +155,7 @@ public sealed class FileControlKeyRuleSpecTests
         // §2023:12.4.5.1 Format 1 — the RECORD KEY clause is unbracketed, so it is required for an indexed file.
         d.Add("ix-no-record-key", "ISO §2023:12.4.5.1 Format 1", "        .|01 F-REC.\n   05 F-KEY PIC X(3).|");
         // §2023:12.4.5.12.3 SR2's CATEGORY arm — the prime key is inside the record (so the location arm is
-        // satisfied) but is category NUMERIC (kb/Work PB743). The two arms share a rule-id, so a case that
+        // satisfied) but is category NUMERIC. The two arms share a rule-id, so a case that
         // satisfied only one of them could not tell them apart; this one satisfies the location arm exactly.
         d.Add("ix-record-key-numeric", "category alphanumeric or category national", "        RECORD KEY IS F-KEY.|"
             + "01 F-REC.\n   05 F-KEY PIC 9(3).\n   05 F-D PIC X(4).|");
@@ -163,7 +163,7 @@ public sealed class FileControlKeyRuleSpecTests
         d.Add("ix-alternate-key-numeric", "category alphanumeric or national",
             "        RECORD KEY IS F-KEY\n        ALTERNATE RECORD KEY IS F-ALT.|"
             + "01 F-REC.\n   05 F-KEY PIC X(3).\n   05 F-ALT PIC 9(2).|");
-        // §2023:12.4.5.12.3 SR3 / §2023:12.4.5.6.3 SR3 — a key that is a dynamic-length elementary item (kb/Work PB1073). The
+        // §2023:12.4.5.12.3 SR3 / §2023:12.4.5.6.3 SR3 — a key that is a dynamic-length elementary item. The
         // alternate key is the LAST item, so the minimum-record-size rule has nothing to add and SR3 is the only
         // rule this entry breaks.
         d.Add("ix-record-key-dynamic-length", "§2023:12.4.5.12.3 SR3", "        RECORD KEY IS F-KEY.|"
@@ -196,7 +196,7 @@ public sealed class FileControlKeyRuleSpecTests
     /// <summary>⛔ §2023:12.4.5.2 SR8 / SR9, SENTENCE 1 — <i>"Format 1 shall be specified only for an indexed
     /// file"</i> / <i>"Format 2 shall be specified only for a relative file"</i>, over EVERY organization the
     /// clause is illegal on, INCLUDING the omitted ORGANIZATION clause that §2023:12.4.5.10.3 GR6 makes record
-    /// sequential — the shape the defect was actually reported on (kb/Work PB742).
+    /// sequential — the shape the defect was actually reported on.
     /// <para>⚠ THE AXIS IS FLIPPED DELIBERATELY. Every other test in this file holds the organization at INDEXED
     /// or RELATIVE and varies the operand; this one holds the CLAUSE fixed and varies the organization, which is
     /// the only way to see a rule whose subject is the disagreement between the two. The last row of each set is
@@ -265,7 +265,7 @@ public sealed class FileControlKeyRuleSpecTests
         {
             // COBOL-2002 prints no OCCURS ban on a key (§2002:12.3.4.12.2 SR1, §2002:12.3.4.5.2 SR1 say only "may be qualified"): its operand
             // names a table element by its subscripts (§2002:5.1.3), so the unsubscripted element is §2002:8.4.1.2.2 SR5's omitted
-            // subscript (kb/Work PB5602).
+            // subscript.
             string citation = edition == 2002 && name is "ix-record-key-occurs" or "ix-alternate-key-occurs"
                 ? "§2002:8.4.1.2.2 SR3, SR5"
                 : name is "ix-record-key-occurs" or "ix-alternate-key-occurs" ? OccursBanCitationAt(citation2023, edition) : CitationAt(citation2023, edition);
@@ -324,7 +324,7 @@ public sealed class FileControlKeyRuleSpecTests
                 Relative("DYNAMIC", "        RELATIVE KEY IS W-RK.", record, working, EntryOnlyBody), edition);
             // COBOL-2002 prints no OCCURS ban on the relative key (§2002:12.3.4.13.2 SR1 says only "may be qualified"), and its operand
             // names a table element by its subscripts (§2002:5.1.3): the unsubscripted element is §2002:8.4.1.2.2 SR5's omitted
-            // subscript (kb/Work PB5602).
+            // subscript.
             string expected = edition == 2002 && citation.EndsWith("SR1", StringComparison.Ordinal) ? "§2002:8.4.1.2.2 SR3, SR5"
                 : citation.EndsWith("SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : CitationAt(citation, edition);
             Assert.Contains(entryOnly, e => e.Contains(expected, StringComparison.Ordinal));
@@ -508,7 +508,7 @@ public sealed class FileControlKeyRuleSpecTests
     }
 
     /// <summary>⛔ §1985:XI.2.3.3 SR2 — "Since file-name-1 represents a sort or merge file, only the ASSIGN clause is permitted to
-    /// follow file-name-1 in the FILE-CONTROL paragraph." (kb/Work PB5071). At 85 every clause an SD's entry writes beyond
+    /// follow file-name-1 in the FILE-CONTROL paragraph.". At 85 every clause an SD's entry writes beyond
     /// ASSIGN, and the OPTIONAL phrase §1985:XI.2.3.2 does not print, is refused once, under the 1985 rule and not beside a 2023
     /// row; two clauses are two reports.</summary>
     [Theory]
@@ -576,7 +576,7 @@ public sealed class FileControlKeyRuleSpecTests
             }
     }
 
-    /// <summary>THE OVER-REJECTION GUARD ON THE CATEGORY ARM (kb/Work PB743). §2023:12.4.5.12.3 SR2 and §2023:12.4.5.6.3
+    /// <summary>THE OVER-REJECTION GUARD ON THE CATEGORY ARM. §2023:12.4.5.12.3 SR2 and §2023:12.4.5.6.3
     /// SR2 admit <i>category alphanumeric</i>, and §2023:13.18.29.4 GR3 makes a group with no GROUP-USAGE clause an
     /// ALPHANUMERIC GROUP ITEM — so a group key is legal and a category screen written as an elementary-PICTURE
     /// test would refuse it. The relative key beside it is the cross-role boundary: §2023:12.4.5.13.3 SR2 REQUIRES the
@@ -617,7 +617,7 @@ public sealed class FileControlKeyRuleSpecTests
     /// last sentence exempts the pair), and a COLLATING SEQUENCE naming the key by its record-key-name
     /// (§2023:12.4.5.7.3 SR5) — and draw COBOL0900 at 85, the edition that prints only data-name-1. ⛔ The absence of
     /// "has no RECORD KEY clause" is asserted at EVERY edition: a clause that names a record-key-name was once
-    /// reported missing (kb/Work PB358), and a count of "at least one error" at 85 would hide it.</summary>
+    /// reported missing, and a count of "at least one error" at 85 would hide it.</summary>
     [Theory]
     [InlineData("        RECORD KEY IS F-COMPOSITE SOURCE IS F-K1 F-K2.")]
     [InlineData("        RECORD F-COMPOSITE SOURCE F-K1 F-K2.")]
@@ -658,7 +658,7 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in SourceEditions)
         {
             // At COBOL-2002 a key's data-name-2 is a data-name-n that may be subscripted (§2002:12.3.4.12.2 SR1, §2002:5.1.3) and the OCCURS ban
-            // is not printed (kb/Work PB5602): an unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript (the golden
+            // is not printed: an unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript (the golden
             // pb5602-record-key-source-unsubscripted-table-element), so the SR1 rows are the 2014 and later editions'.
             if (edition == 2002 && citation.EndsWith(" SR1", StringComparison.Ordinal)) continue;
             string cited = citation.EndsWith(" SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : citation;

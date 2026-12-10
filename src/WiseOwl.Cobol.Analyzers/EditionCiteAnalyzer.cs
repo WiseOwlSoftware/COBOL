@@ -293,7 +293,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
                     // A hole that prints the compile edition itself (COBOL-{DialectLevel}) names it, and one that hands the edition to a
                     // helper as an argument (Format(DialectLevel, "SR1")) leaves the choice to the helper, which is read where it is written.
                     // A cast, a `!` and a `??` wrap the hole without changing what chooses it (HeadsOf); an INLINE int choice
-                    // (§{(edition.Year < 2002 ? 1985 : 2023)}:8.12) is the ternary itself, spliced, and is read like one (PB5935).
+                    // (§{(edition.Year < 2002 ? 1985 : 2023)}:8.12) is the ternary itself, spliced, and is read like one.
                     case InterpolationSyntax h when !PrintsTheEdition(h.Expression)
                         && (model.GetTypeInfo(h.Expression, cancel).Type?.SpecialType == SpecialType.System_String || SplicedIntoCitation(h)):
                         switch (Unwrap(h.Expression))
@@ -349,11 +349,11 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>Code that writes no message: generated code (a <c>Generated</c> directory, a <c>.g.cs</c> file), the build's own compile
-    /// items (<c>obj/</c>), and the code generator (<c>CodeGen</c>), whose strings are the C# it emits, which no reader of a diagnostic sees.</summary>
+    /// items (<c>obj/</c>), and the C# lowering (<c>WiseOwl.Cobol.Lowering</c>), whose strings are the C# it emits, which no reader of a diagnostic sees.</summary>
     private static bool IsOutsideTheMessages(string path)
     {
         string[] segments = path.Replace('\\', '/').Split('/');
-        return segments.Contains("Generated") || segments.Contains("obj") || segments.Contains("CodeGen")
+        return segments.Contains("Generated") || segments.Contains("obj") || segments.Contains("WiseOwl.Cobol.Lowering")
             || path.EndsWith(".g.cs", StringComparison.Ordinal);
     }
 

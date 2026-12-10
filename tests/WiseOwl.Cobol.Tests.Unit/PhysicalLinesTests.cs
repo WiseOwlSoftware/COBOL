@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The LINE-ENTRY stage of the reference-format pipeline (kb/Work PB1800, PB1586, PB1496, PB1803): where a text
+/// The LINE-ENTRY stage of the reference-format pipeline: where a text
 /// becomes lines. Every expectation is read off the rule it cites — docs/CONFORMANCE.md DOC-A.1-156 (terminators;
 /// ISO §2023:6.1 SR3b) and DOC-A.1-157 (a tab advances to the next tab stop — positions 1, 9, 17, …; §2023:6.1 GR1c) — never
 /// off a run.
@@ -45,7 +45,7 @@ public sealed class PhysicalLinesTests
     [InlineData("\"A\tB\"", "\"A      B\"")]      // inside a literal too (owner decision, kb/Work R55)
     public void ATabAdvancesToTheNextTabStop(string source, string expected) => Assert.Equal(expected, Texts(source)[0]);
 
-    [Fact] // the column map (kb/Work PB1801, PB2983): born here, present only on a line that held a tab or a
+    [Fact] // the column map: born here, present only on a line that held a tab or a
     // supplementary-plane character — on any other line an index of the text IS its character position.
     public void TheColumnMapIsPresentOnlyWhereATabOrASupplementaryCharacterWas()
     {
@@ -173,7 +173,7 @@ public sealed class PhysicalLinesTests
     }
 
     [Theory] // §2023:6.1 SR3a: "ranging from a minimum of 0 to a maximum of 255" — a free-form line of more than 255
-    // positions is COBOL2653, at every edition the free-form reading exists in (kb/Work PB1496).
+    // positions is COBOL2653, at every edition the free-form reading exists in.
     [InlineData(255, 0)]
     [InlineData(256, 1)]
     [InlineData(300, 1)]
@@ -213,7 +213,7 @@ public sealed class PhysicalLinesTests
     public void ALoneCr_DoesNotStartADirectiveLine()
     {
         var (text, bag) = Normalize("DISPLAY \"A\"\r>>SOURCE FORMAT FIXED\nX\n", InitialReferenceFormat.Free);
-        // one line, the format NOT switched; the `>>` follows program text, so §2023:7.3.3 SR2 names it (kb/Work PB1690)
+        // one line, the format NOT switched; the `>>` follows program text, so §2023:7.3.3 SR2 names it
         // The lone CR stays: it is no COBOL character space, so the cut before `>>` does not trim it (kb/Work PB1660; DOC-A.1-156
         // takes a lone CR as a character of the line).
         Assert.Equal("DISPLAY \"A\"\r", text.Split('\n')[0]);

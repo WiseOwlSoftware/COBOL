@@ -2,55 +2,96 @@
  "rule-id": "1985-GR-VIII.4.2.4-3",
  "rule-digest": "d92d716ec696",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-027",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-009",
   "sources": {
-   "reader": "fd23e0b0bc1d1d7c605b5f311a04e2b0993c86b5be3e5a258e565fef035f0a0a",
-   "refuter": "e4ba0104cfd61f9386e26ae9a7898ae75d668e9819c419c14a590a237f8f10f6"
+   "reader": "3bf1f7402ab571e46dda03110dd709168b6953da40f30348ed2b04fb7acf736f",
+   "refuter": "7e7f24d3dd525c63a3fb0b69c54f335114a80de8926f2d4d9350a768502347be"
   },
   "imported": {
-   "reader": "48df24ee91f74a9b4d1f739583f3edcfd5b872e9a423bc940cfd88b5c539fbbb",
-   "refuter": "fa79468d818a7075694dd1cfeaa4ce5bea3e41eb3f36f29ace49a26c18d673e9"
+   "reader": "49ea39b312801de24773bcca6ecb0afb6aa6cdd55efe3035cd5664d6f430a72d",
+   "refuter": "93d3deed4073e57b22f71107ace8a799e90b6805a1aded523fc73422b47f2741"
   }
  },
  "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
   "rule-id": "1985-GR-VIII.4.2.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 every CLOSE of a relative file (plain or WITH LOCK, successful or not) must update the file's I-O status with a value from the relative I-O status list (§1985:VIII.1.3.4): 00 on success, 42 for a file not in the open mode, 30 for a permanent error, and the value must be visible in the FILE STATUS item and to an applicable USE procedure.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MappedCloseCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+  "requirement": "Every execution of a CLOSE of a relative file (plain or WITH LOCK, any access mode, successful or not) must store into the file's I-O status the §1985:VIII.1.3.4 value for its outcome: 00 for a successful close (also of an absent optional input file), 42 for a file not in the open mode, 30 for a permanent error.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MappedCloseCore; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus; src/WiseOwl.Cobol.Runtime/IO/IoStatus1985.cs#Report",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
-    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: which object a successful WITH LOCK locks (physical file at 85); the status it sets is the plain CLOSE's on both arms",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the runtime condition is projected through IoStatus1985.Report onto the Relative I-O list of §1985:VIII.1.3.4 (00, 05, 35, 38, 41, 42 pass through unchanged); at 2023 the condition itself",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#ParseArm.VisitCloseOption",
-    "switches": "WITH LOCK accepted at 85, refused at 2023",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: at 85 CLOSE WITH LOCK locks the physical file (38 on any later OPEN of it through any file-name), from 2002 the file connector; FileRegistry.CloseWithLock writes under the same switch",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/Constructs.g.cs#CloseWithLockRemoved2023",
+    "switches": "VersionConformancePass construct gate: CLOSE WITH LOCK accepted at 85 through 2014, refused COBOL0902 at 2023",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose",
+    "switches": "ctx.Edition.Edition.CiteRule picks the 1985 citation for the COBOL1693 NO REWIND/REEL refusal on a relative file; the refusal itself is edition-independent",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#TerminateOnUncoveredFatalStatus",
+    "switches": "ExceptionState.IsCobol85: an uncovered critical status ends the run unit as an implementor action naming no EC at 85; a fatal EC-I-O from 2002",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition/DialectBehavior in FileConnector.Close, FileRegistry CloseCell/CloseByFormat and SequentialIoEmitter.EmitClose; the status-setting path consults no edition. The 07 status (CloseUnit/PhrasesIgnored cells) is unreachable for a relative file because BindClose refuses REEL/UNIT/NO REWIND on a non-sequential file (COBOL1693), matching the 1985 relative status list, which has no 07.",
-  "behaviour-differs-by-edition": "no: the statuses a relative CLOSE sets are the same at every edition; WITH LOCK itself is gone at 2023.",
-  "witnesses-cover": "part: pb141_close_forms and pb140_close_status are sequential; the relative organization, the USE procedure seeing the status, CLOSE WITH LOCK's status and the optional-file CLOSE are exercised by this slice's probes; 30 (a failing medium) is not probed",
+  "edition-search": "grep CobolVersion|Edition|Dialect|IsCobol85 over Runtime/IO, OpenCloseEmitter and SequentialIoBinder; ConstructRegistry.g.cs for close-*",
+  "behaviour-differs-by-edition": "yes: the program-visible value passes through the 1985 projection (identity for 00/42/38/30), CLOSE WITH LOCK locks the physical file at 85 (the connector from 2002) and is refused at 2023; the status store itself is the same code",
+  "witnesses-cover": "part: the witnesses exercise sequential access (00, 42, optional 00); random and dynamic access, CLOSE WITH LOCK and CLOSE after a failed OPEN are covered only by the probes; 30 (host close failure) was read in MappedCloseCore, not probed",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-027/clsrel.cob",
-    "printed": "CLOSE1=00, CLOSE2=42, AFTER-FAIL=42, MULTI=00 00, MULTI2=00 42, LOCK=00, LOCKED-CLOSE=42, USE-RC 42 then RC-NOTOPEN=42, RC-LOCK=00, RC-LOCK2=42",
-    "expected": "the I-O status is updated by every CLOSE: 00 success, 42 not open (§1985:VIII.1.3.4 (5) b), visible in FILE STATUS and to USE"
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/closest-001/closest.cob",
+    "printed": "CLOSE-NEVER-OPENED=42 OPEN-OUT=00 CLOSE-OK=00 CLOSE-AGAIN=42 READ-AFTER-CLOSE=47 WRITE-AFTER-CLOSE=48 REOPEN-IN=00 S2-OPEN-WHILE-S-OPEN=41 CLOSE-IN=00 S2-OPEN-AFTER-S-CLOSE=00 S2-CLOSE=00 OPEN-IO=00 CLOSE-LOCK=00 OPEN-AFTER-LOCK=38 CLOSE-AFTER-LOCKED-OPEN=42; random R: 00 00 00 00, READ after CLOSE 47; dynamic D: 00 00 00 00; M-OPEN-MISSING=35 M-CLOSE-AFTER-FAILED-OPEN=42; G-OPEN-OPTIONAL=05 G-CLOSE=00 G-CLOSE-AGAIN=42",
+    "expected": "§1985:VIII.1.3.4: 00 for a successful CLOSE or OPEN, 42 for a CLOSE of a file not in the open mode, 47/48 for READ/WRITE of a closed file, 41 for an OPEN of a file in the open mode, 38 after CLOSE WITH LOCK, 35 for an absent non-optional INPUT, 05 for an absent optional INPUT; GR4 the absent optional file's CLOSE 00"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-027/clsopt.cob",
-    "printed": "CLOSE=00, CLOSE2=00, CLOSELOCK=00, Q-CLOSE=00, Q-CLOSE2=42, Q-CLOSEIO=00",
-    "expected": "status updated to 00 for a successful CLOSE of an absent optional file, 42 once closed"
+    "class": "b,c,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/multi-001/multi.cob",
+    "printed": "1 OPEN OUTPUT A B C: 00 00 00; 2 CLOSE A B C: 00 00 00; 3 OPEN INPUT A A: USE A=41; 4 CLOSE A A: USE A=42; 5 CLOSE A B C with only B open: USE A=42 B=** C=**, then USE A=42 B=00 C=42, final 42 00 42; 6 CLOSE B again 42; 7 OPEN INPUT A A2 (same ASSIGN): A=00 A2=41; 8 OPEN INPUT A2 A: A=41 A2=00; 9 OPEN INPUT M B (M missing): USE M=35 B=**, final M=35 B=00; 10 OPEN INPUT A OUTPUT C I-O B: 00 00 00; 11 CLOSE B WITH LOCK A C: 00 00 00; 12 OPEN INPUT A B: A=00 B=38",
+    "expected": "GR7 / GR17: each file-name handled as a separate statement in written order; a failure on one does not stop the next; a repeated file-name sees the first's effect (41 / 42); SR2: mixed organizations and access modes in one statement accepted"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/varrel-001/varrel.cob",
+    "printed": "OPEN OUTPUT V W 00 00; WRITE 00; CLOSE W V 00 00; OPEN I-O V INPUT W 00 00; READ V=00 LEN=07; CLOSE V W V: USE V=42 W=00, final V=42 W=00",
+    "expected": "a RECORD VARYING DEPENDING ON relative file with an OCCURS DEPENDING ON record: OPEN and CLOSE statuses 00; the repeated V in one CLOSE gets 42"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-027/clsbad_norew.cob",
-    "printed": "error COBOL1693 (NO REWIND/REEL/UNIT refused on a relative file), so no 07 is reachable",
-    "expected": "the 1985 relative status list has no 07; the phrases are not in the relative CLOSE format"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/ref_norew-001/ref_norew.cob",
+    "printed": "error COBOL1693: CLOSE 'Q' with the NO REWIND phrase — the phrase may be used only with a sequential-organization file (§1985:VIII.4.2.2 and §1985:IX.4.2.2 ...)",
+    "expected": "refused: the relative CLOSE format prints WITH LOCK alone (§1985:VIII.4.2.2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/ref_none-001/ref_none.cob",
+    "printed": "error COBOL5506: unexpected '.'. The separator period ends the CLOSE statement where an operand is still due",
+    "expected": "refused: CLOSE requires at least one file-name-1"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/ref_sd-001/ref_sd.cob",
+    "printed": "error COBOL1692: CLOSE may not name the sort-merge file 'SF'",
+    "expected": "refused (§1985:XI.3.2.3 SR3)"
    }
   ],
   "citations": [
@@ -61,26 +102,19 @@
    {
     "cite": "§1985:VIII.1.3.4",
     "check": "OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.5b"
+   },
+   {
+    "cite": "§1985:VIII.4.2.4 GR1",
+    "check": "OK  §1985:VIII.4.2.4 GR1  (4.2.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "FileConnector.Close sets and returns the status on every path (42 guard, mapped CloseCore with 30 for an OS failure); the emitter stores it into the FILE STATUS item and calls the USE hook per file-name. The permanent-error 30 path was read, not probed (it needs a failing medium).",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": "",
-  "location-remarks": {
-   "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose": "EmitStoreFileStatus, EmitUseHook"
-  }
+  "notes": "EmitCloseStatement stores the FILE STATUS after every CLOSE runtime entry (FileRegistry.CloseCell / CloseWithLock to FileConnector.Close), and the stored value is ProgramStatus, which at 85 projects through IoStatus1985.Report onto the Relative I-O list. Every probed outcome (00, 42, 42 after a failed OPEN, 00 for an absent optional file, CLOSE WITH LOCK 00) matched §1985:VIII.1.3.4 for sequential, random and dynamic access."
  },
  "refuter": {
   "rule-id": "1985-GR-VIII.4.2.4-3",
   "refutation": "UPHELD",
-  "classes": "c,d,e",
-  "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-027/clsglob.cob (clsglob-001): FILE STATUS item SA inside a GLOBAL group (<SA>) preset to 99 before each CALL; a nested program's CLOSE RA WITH LOCK of the GLOBAL file updates it to <00>, then <42> the second time, visible in both programs. cls2.cob: every CLOSE (00, 42, inside USE) updates the status and the USE procedure sees 42. cite.py: OK §1985:VIII.4.2.4 GR3 the text is in GR3. Status 30 is not probeable without a failing medium (read only, as the reader said).",
+  "classes": "b,c,e",
+  "evidence": "ro37-001 (relative file made by mkro-003, then attrib +R): OPEN INPUT 00, READ 00; OPEN I-O 37, OPEN EXTEND 37, OPEN OUTPUT 37, each with the USE procedure seeing 37 and the following CLOSE 42; the file's record survived (RO-AFTER-ALL=00 REC00001); CLOSE Q WITH LOCK on an unopened file 42 and the next OPEN OUTPUT Q 00 (no lock taken by the failed CLOSE); mixed-001: OPEN OUTPUT IX RS SQ I-O RR (indexed dynamic, relative sequential, sequential, relative random non-optional absent) compiled and gave 00 00 00 and RR=35; OPEN EXTEND RS SQ IX2 INPUT IX I-O RR gave 00 00 05(optional indexed created) 00 35; CLOSE RR WITH LOCK IX2 SQ WITH LOCK IX RS gave RR=42 others 00; OPEN INPUT SQ RR IX2 RS IX gave SQ=38 RR=35 others 00, USE fired per file in written order; ref_reel/ref_unit (CLOSE R REEL / UNIT FOR REMOVAL): COBOL1693; ref_onorew (OPEN INPUT R WITH NO REWIND): COBOL1802; ref_rev (OPEN INPUT R REVERSED): COBOL2210; ref_olock (OPEN INPUT R WITH LOCK, a later edition's phrase): COBOL5506 parse refusal. OK  §1985:VIII.4.2.4 GR3 (the text is in GR3); OK §1985:VIII.1.3.4 (I-O status 42 list). Every CLOSE outcome probed (00, 42 after a failed OPEN of each mode, 42 for a failed CLOSE WITH LOCK) is the §1985:VIII.1.3.4 value; 30 (host close failure) not probeable.",
   "edition-sites-missed": [],
   "corrected": ""
  }

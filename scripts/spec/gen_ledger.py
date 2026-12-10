@@ -7,7 +7,7 @@
 
 ⭐ WHAT THE PAGE IS (kb/Work PB5994, owner 2026-11-20: the ledger "must be grossly out of date and likely needs
 replanning, relayout and rewriting"). The mission is four editions, 1985 first (owner 2026-11-15), and the ledger it
-replaces (kb/Work PB2912) measured one goal, 2023 v1.0, by the inventory's GAP, which counts neither the open notes nor
+replaces measured one goal, 2023 v1.0, by the inventory's GAP, which counts neither the open notes nor
 the normative text with no catalog row. So the page is now, in this order:
 
   1. THE EDITIONS: one line per edition in the owner's order (`ORDER`: 1985, 2002, 2023, 2014), its verdict and the
@@ -37,7 +37,7 @@ estimate (`ledger_plan.py`, deleted), the GAP burn-down and its trend series (`<
 read or written), the battery, the A.1/A.3/A.4 documentation posture, the suite and anchor counts.
 
 The URL is the running Claude account's (an artifact belongs to the account that published it): `ledger_state.py` keeps
-one per account in the coordination directory, and this script prints it after a render (kb/Work PB2481). The page is
+one per account in the coordination directory, and this script prints it after a render. The page is
 stamped with the last commit that touched an input it reports (`STAMP_PATHS`), which `ledger_state.py` reads to say
 whether a publish is owed.
 """
@@ -80,7 +80,7 @@ BRANCH_NOTE = re.compile(r"(?i)(?<![a-z0-9])pb(\d+)")
 #: unrelated commit cannot make a correct page look stale (ledger_state.py reads the same tuple). The inventory's stores
 #: and the files its view reads (part 1), the code-read stores (part 2), the register (part 3), the 1985 transcription
 #: and catalog (part 4: the catalog is one of the view's files). The view's files are the schema's (`view_files`) and the
-#: refuter records the register names (`refuter_files`), the list `inventory_schema.read_view_ahead` reads (kb/Work PB5374).
+#: refuter records the register names (`refuter_files`), the list `inventory_schema.read_view_ahead` reads.
 STAMP_PATHS = tuple(dict.fromkeys([
     *(ed.store for ed in inventory_schema.EDITIONS if ed.held),
     *inventory_schema.load_schema().view_files(),

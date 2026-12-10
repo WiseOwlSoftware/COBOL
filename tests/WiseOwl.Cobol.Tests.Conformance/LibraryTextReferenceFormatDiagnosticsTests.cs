@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ LIBRARY TEXT IS READ BY THE SAME §2023:6.5 WALKER AS THE SOURCE, WITH THE SAME DIAGNOSTICS (kb/Work PB1640).
+/// ⛔ LIBRARY TEXT IS READ BY THE SAME §2023:6.5 WALKER AS THE SOURCE, WITH THE SAME DIAGNOSTICS.
 /// ISO §2023:6.5 applies logical conversion to the lines "of source text and library text", so a rule of reference
 /// format broken in a copybook is reported exactly as it is in the main source — sited at the COPYBOOK's file and
 /// line — and a once-per-compilation gate fires once for the compilation, not once per file. Before, the copybook

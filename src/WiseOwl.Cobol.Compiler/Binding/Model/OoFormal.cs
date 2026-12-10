@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// formal (an elementary one no other LINKAGE entry REDEFINES and whose ADDRESS OF is not taken — the program arm's
 /// <c>LinkageBinder.FormalIsCarrierResident</c>) reads and writes through the carrier on every access: its access path
 /// starts at the method local <see cref="Carrier"/> (<see cref="DataItem.ResidentCarrier"/>) and steps through a
-/// <c>CarrierValueSegment</c>, while its <see cref="DataItem.ClrName"/> stays its name (kb/Work PB4320, PB4380). Every other
+/// <c>CarrierValueSegment</c>, while its <see cref="DataItem.ClrName"/> stays its name. Every other
 /// formal is an AREA formal when a cell
 /// can carry it (<see cref="IsArea"/>): its description is laid over the argument's area, as a BASED item's is.</para></summary>
 public sealed record OoFormal(DataItem Item, int Position, string ParamName, bool Optional = false, bool ByValue = false,

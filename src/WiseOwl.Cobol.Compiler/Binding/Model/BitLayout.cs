@@ -185,8 +185,8 @@ internal static class BitLayout
     /// required natural boundary for the next item within that group", and the last occurrence of a table has no
     /// next occurrence to align, so the padding §2023:13.18.1.4 GR2 ("applies to each occurrence of that item") gives an
     /// ALIGNED occurrence is not part of the extent (<see cref="StrideBits"/> carries the same remark). It was
-    /// written out THREE times — here, in <c>FileModel.MinExtent</c> and in
-    /// <c>SequentialIoEmitter.OdoRecordExceedsMaximum</c> — and the OCCURS DEPENDING LENGTH of a bit group needs it
+    /// written out THREE times — here, in <c>RecordLayout.MinExtent</c> and in
+    /// <c>ReadEmitter.OdoRecordExceedsMaximum</c> — and the OCCURS DEPENDING LENGTH of a bit group needs it
     /// as a fourth, so it is one method now (kb/Work PB3156).</para></summary>
     /// <para>⛔ An ITEM's size, so narrowed by <see cref="RecordLayout.ItemSize"/>: <paramref name="occurrences"/> is a count the table
     /// can hold (at most its maximum). A count past it — a search for the largest count a record length admits — is no item's
@@ -458,9 +458,8 @@ internal static class BitLayout
         if (item.IsAligned || item.AlignedAsLevelOne) return true;   // §2023:13.18.1.4 GR1 / GR2; §2023:13.18.57.4 GR2d
         if (!IsBitItem(item) || item.IsElementary) return false;
         DataItem? prev = null;
-        foreach (var c in item.Children)
+        foreach (var c in item.StorageChildren)                         // a redefiner overlays its target, places nothing (§2023:13.18.44)
         {
-            if (c.RedefinesTargetName is not null) continue;            // overlays its target, places nothing (§2023:13.18.44)
             if (!Continues(prev, c)) return true;                       // the walk rounds it up to a byte
             if (HoldsByteStart(c)) return true;
             prev = c;

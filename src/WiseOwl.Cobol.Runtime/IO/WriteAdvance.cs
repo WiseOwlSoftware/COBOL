@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// phrase, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` is one legal statement. This descriptor
 /// therefore RIDES WITH the record into the ONE governed entry (<see cref="CobolFile.WriteShared"/>); it never
 /// selects a separate ungoverned one. Three separate emitter arms used to, and the two advancing arms dropped
-/// the lock and RETRY phrases on the floor (kb/Work PB683).</para></summary>
+/// the lock and RETRY phrases on the floor.</para></summary>
 public enum WriteAdvanceKind : byte
 {
     /// <summary>No ADVANCING phrase — the plain record write.</summary>
@@ -24,7 +24,7 @@ public enum WriteAdvanceKind : byte
     Before,
     /// <summary>AFTER ADVANCING — the medium advances, then the record is presented.</summary>
     After,
-    // ⛔ A `BeforeAndAfter` MEMBER LIVED HERE AND IS GONE (kb/Work PB712). It carried a SECOND advance amount for
+    // ⛔ A `BeforeAndAfter` MEMBER LIVED HERE AND IS GONE. It carried a SECOND advance amount for
     // `WRITE … BEFORE ADVANCING n AFTER ADVANCING m` — a spelling §2023:14.9.51.2 Format 1 never prints. The printed
     // phrase has ONE `ADVANCING` operand and §2023:14.9.51.4 GR25a advances the page "the number of lines equal to
     // that value", once; the two WORDS only place that one advance (GR25 e)/f)), and the combined form places it
@@ -37,8 +37,11 @@ public enum WriteAdvanceKind : byte
 /// statement's BEFORE/AFTER words.</param>
 /// <param name="Lines">The phrase's single line count (§2023:14.9.51.4 GR25a–GR25d); <c>-1</c> is ADVANCING PAGE,
 /// which §2023:14.9.51.3 SR17 forbids when both words are written.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public readonly record struct WriteAdvance(WriteAdvanceKind Kind, int Lines)
 {
     /// <summary>A WRITE with no ADVANCING phrase.</summary>
+    [GeneratedCodeCallable]
     public static WriteAdvance None => default;
 }

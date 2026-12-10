@@ -23,10 +23,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// trailing-space truncation is §2023:8.8.4.2.11 sentence 1 verbatim; r4 the cultural ordering) plus the sign→character
 /// map of r5; it is deliberately NOT a second comparison implementation.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolLocale
 {
     /// <summary>⛔ THE SUBSTITUTED RESULT OF A REJECTED <c>LOCALE-DATE</c> / <c>LOCALE-TIME</c> /
-    /// <c>LOCALE-TIME-FROM-SECONDS</c> IS <b>ONE SPACE</b>, NOT A ZERO-LENGTH VALUE (kb/Work PB470) — the number
+    /// <c>LOCALE-TIME-FROM-SECONDS</c> IS <b>ONE SPACE</b>, NOT A ZERO-LENGTH VALUE — the number
     /// of character positions the three §2023:15.3 AR14 guards below hand back when EC-ARGUMENT-FUNCTION checking
     /// is off. The class and the length are decided HERE, once, and the guards cite this member.
     /// <para>⚖ The derivation, from docs/CONFORMANCE.md row <c>DOC-A.1-90</c>, which settles the class by asking
@@ -54,6 +55,7 @@ public static class CobolLocale
     /// <summary>LOCALE-COMPARE (§2023:15.51): '&lt;' / '=' / '&gt;' (r5; length 1, r6) for argument-1 against argument-2
     /// under the named (else current LC_COLLATE) locale's cultural ordering (r3/r4). Both arguments are UTF-16 text
     /// — r1's national conversion is the repertoire identity here.</summary>
+    [GeneratedCodeCallable]
     public static string Compare(string? a, string? b, string? localeTag)
     {
         var sequence = localeTag is null ? LocaleCollation.Current : Sequence(localeTag, "LOCALE-COMPARE");
@@ -66,6 +68,7 @@ public static class CobolLocale
     /// <c>d_fmt</c> (r2; L10: the culture's short date pattern). An invalid argument is EC-ARGUMENT-FUNCTION, and
     /// checking off the substituted result is ONE SPACE — see <see cref="LocaleSubstitutePositions"/>. The length
     /// depends on the locale (r3).</summary>
+    [GeneratedCodeCallable]
     public static string Date(string? argument, string? localeTag)
     {
         string s = (argument ?? "").TrimEnd(' ');
@@ -86,6 +89,7 @@ public static class CobolLocale
     /// — formatted per the locale's <c>t_fmt</c> (r2; L10: the culture's long time pattern, hours + minutes +
     /// seconds). An invalid argument is EC-ARGUMENT-FUNCTION, and checking off the substituted result is ONE SPACE
     /// — see <see cref="LocaleSubstitutePositions"/>.</summary>
+    [GeneratedCodeCallable]
     public static string Time(string? argument, string? localeTag)
     {
         string s = (argument ?? "").TrimEnd(' ');
@@ -110,6 +114,7 @@ public static class CobolLocale
     /// (r1; §2023:7.3.17's range, the same exact Int128 screen FORMATTED-TIME uses), as an unscaled value and scale —
     /// formatted per the locale's <c>t_fmt</c>. A nonzero scale carries its fraction into the seconds (Annex D.31.4.5's
     /// nanosecond note — a determination, D being informative), trimmed to the argument's scale.</summary>
+    [GeneratedCodeCallable]
     public static string TimeFromSeconds(Int128 secUnscaled, int secScale, string? localeTag, bool leapSecond = false)
     {
         // The predicate has already raised EC-ARGUMENT-FUNCTION (§2023:15.54.3 AR1 through §2023:7.3.17.4); this arm owes only
@@ -137,15 +142,18 @@ public static class CobolLocale
     /// culture case mapping. ⚖ DETERMINATION L9: the mapping is SIMPLE (one code unit to one — <see cref="TextInfo"/>),
     /// which §2023:15.97.4 RV5 admits and ISO 9945's LC_CTYPE toupper is; a letter without an uppercase correspondence is
     /// unchanged (r6). EC-LOCALE-MISSING / EC-LOCALE-INVALID as the other LOCALE functions.</summary>
+    [GeneratedCodeCallable]
     public static string UpperCase(string? s, string localeTag) => UpperCase(s, Facts(localeTag, LocaleCategory.Ctype, "UPPER-CASE"));
 
     /// <summary>LOWER-CASE with a LOCALE phrase (§2023:15.57.4 RV2) — the named locale's LC_CTYPE; L9 simple mapping; r6.</summary>
+    [GeneratedCodeCallable]
     public static string LowerCase(string? s, string localeTag) => LowerCase(s, Facts(localeTag, LocaleCategory.Ctype, "LOWER-CASE"));
 
     /// <summary>UPPER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.97.4 RV3 — a locale in effect for character
     /// classification; §2023:12.3.6.4 GR7a): <paramref name="facts"/> null is the coded character set's correspondence —
     /// the implementor's (r4), <see cref="string.ToUpperInvariant"/> — exactly what the function without any locale
     /// did before T5. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="CobolIntrinsics.UpperCase(string)"/>).</summary>
+    [GeneratedCodeCallable]
     public static string UpperCase(string? s, LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION UPPER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.97.4 r3 / §2023:12.3.6.4 GR7a");
@@ -155,6 +163,7 @@ public static class CobolLocale
 
     /// <summary>LOWER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.57.4 RV3; r4 when none). A zero-length
     /// argument violates §2023:15.57.3 AR1. The function's entry: an internal ANYCASE fold reads <see cref="FoldLower"/>.</summary>
+    [GeneratedCodeCallable]
     public static string LowerCase(string? s, LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION LOWER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.57.4 r3 / §2023:12.3.6.4 GR7a");

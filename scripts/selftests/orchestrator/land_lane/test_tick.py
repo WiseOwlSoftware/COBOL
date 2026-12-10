@@ -32,7 +32,6 @@ ATTEMPTS = ll.ATTEMPTS
 FREE = ll.FREE
 MAIN = ll.MAIN
 REARM = ll.REARM
-SURVEY = ll.SURVEY
 SURVEY_MAX_AGE_MIN = ll.SURVEY_MAX_AGE_MIN
 TICK_LOCK = ll.TICK_LOCK
 agent_work = ll.agent_work
@@ -64,7 +63,7 @@ def case_000_planted_survey_the_waiting_to_land_rows_start_in(expect):
 
 
 def case_001_the_tick_writes_the_survey_it_decided_from_surve(expect):
-    s = coord.read_json(lane_dir(c) / SURVEY, {})
+    s = coord.read_json(ll.survey_path(c), {})
     expect("the tick writes the survey it decided from (survey.json)",
            [r["name"] for r in s.get("rows", [])] == ["w1a", "w1b", "w1c", "w1d", "w1e"], str(s))
     expect("a second tick while both run starts nothing (being landed)", f.tick(c) == [], str(f.started))
@@ -212,7 +211,7 @@ def case_008_collect_clears_it_from_the_agent_work_and_it_sta(expect):
 
 
 def case_009_a_row_the_survey_reads_stopped_is_not_launched_a(expect):
-    f.rows[0] = row("w1a", "STOPPED", "a2")                   # the survey's own reading of that stop (PB3125)
+    f.rows[0] = row("w1a", "STOPPED", "a2")                   # the survey's own reading of that stop
     expect("a row the survey reads STOPPED is not launched, and once collected is no agent work again",
            f.tick(c) == [] and not any("w1a" in r for r in agent_work(c).reasons), str(agent_work(c).reasons))
 
@@ -277,7 +276,7 @@ def case_014_wait_free_for_exit_12_reads_the_gate_driver_s_ow(expect):
 
 
 def case_015_exit_12_for_a_gate_that_is_still_running_the_lan(expect):
-    # exit 12 for the branch's OWN gate not having written its verdict yet (kb/Work PB3662): the lane launched the
+    # exit 12 for the branch's OWN gate not having written its verdict yet: the lane launched the
     # landing beside the implementer's running gate (a resume merged main in, the gate started, the survey read the
     # new tip WAITING TO LAND). The same head must relaunch once the run writes its verdict, with no `rearm`.
     c3c = fresh("owed")
@@ -313,7 +312,7 @@ def case_015_exit_12_for_a_gate_that_is_still_running_the_lan(expect):
 
 
 def case_016_wait_free_for_exit_13_reads_enqueue_py_s_own_lan(expect):
-    # exit 13 (kb/Work PB3310): another `land` of the branch runs; the lane waits on the worktree's land lock, which
+    # exit 13: another `land` of the branch runs; the lane waits on the worktree's land lock, which
     # is enqueue.py's own (land_lock_path), exactly as it waits on the gate driver's for exit 12.
     land_held = ExclusiveLock.try_take(land_lock_path(lock_wt), "enqueue.py land x (pid 356317)")
     try:
@@ -329,7 +328,7 @@ def case_016_wait_free_for_exit_13_reads_enqueue_py_s_own_lan(expect):
 
 def case_017_exit_15_a_merged_predecessor_s_pull_request_is_s(expect):
     global github
-    # exit 15 (kb/Work PB3145): the branch merged a predecessor whose pull request (#701) is still open, so it adds the
+    # exit 15: the branch merged a predecessor whose pull request (#701) is still open, so it adds the
     # predecessor's stamped entry beside its own. The lane waits on enqueue.py's own reader (open_predecessors) and
     # relaunches the SAME head once no open pull request owns an entry the branch carries, with no rearm.
     pw = ScratchRepo.init(root / "wt-w2d")
@@ -413,7 +412,7 @@ def case_018_exit_9_is_retried_once_and_a_second_exit_2_at_th(expect):
 
 def case_019_a_launch_and_its_retry_in_one_stopped_clock_tick(expect):
 
-    # 4b. a branch's attempts are ordered by their NUMBERS, never the clock (kb/Work PB3536): with the clock STOPPED,
+    # 4b. a branch's attempts are ordered by their NUMBERS, never the clock: with the clock STOPPED,
     #     a launch and its retry in one clock tick are two records, in launch order. A stamp-named id gave both ONE
     #     file name, and the retry's record overwrote the first.
     c4b = fresh("one-tick")
@@ -497,8 +496,8 @@ def case_024_stop_unit_alone_the_soft_cap_the_waiting_to_land(expect):
             path(cs).parent.mkdir(parents=True, exist_ok=True)
             path(cs).write_text("", encoding="utf-8", newline="\n")
         expect(f"{name}: no attempt starts, and the survey is still written",
-               fs.tick(cs) == [] and (lane_dir(cs) / SURVEY).exists(), str(fs.said))
-    # 7b. STOP-UNIT alone is the SOFT context cap's signal to the running unit (kb/Work PB3402): the lane lands on.
+               fs.tick(cs) == [] and (ll.survey_path(cs)).exists(), str(fs.said))
+    # 7b. STOP-UNIT alone is the SOFT context cap's signal to the running unit: the lane lands on.
     cu = fresh("stop-unit-soft")
     fu = Fake([row("w6b", "WAITING TO LAND", "s2")])
     coord.stop_unit(str(cu)).write_text("", encoding="utf-8", newline="\n")
@@ -527,9 +526,9 @@ def case_026_collected_no_agent_work_is_left(expect):
 
 
 def case_027_a_survey_older_than_survey_max_age_min_is_report(expect):
-    old = coord.read_json(lane_dir(c8) / SURVEY, {})
+    old = coord.read_json(ll.survey_path(c8), {})
     old["at"] = (now_utc() - dt.timedelta(minutes=SURVEY_MAX_AGE_MIN + 5)).isoformat()
-    coord.write_json(lane_dir(c8) / SURVEY, old)
+    coord.write_json(ll.survey_path(c8), old)
     expect("a survey older than SURVEY_MAX_AGE_MIN is reported stale (the lane is not ticking)",
            agent_work(c8).survey_age_min > SURVEY_MAX_AGE_MIN and "STALE" in status_lines(c8)[0], status_lines(c8)[0])
 
@@ -579,9 +578,34 @@ def case_029_conflict_brief_a_queued_branch_whose_head_confli(expect):
            "".join(foreseen_out))
 
     # 13. the runner's launch (no window, outliving the tick) is scripts/detached.py's, with its own self-test
-    #     arms (kb/Work PB3117, PB3536): the tick starts every runner through it.
+    #     arms: the tick starts every runner through it.
     expect("the tick starts every runner through the one detached launch (scripts/detached.py)",
            tick.__kwdefaults__["start"] is spawn_detached)
+
+
+def case_030_a_survey_is_read_only_by_the_account_that_wrote_it(expect):
+    """kb/Work PB6956: the coordination directory is shared by both accounts and each row's state is judged FOR the
+    account that surveyed, so a survey written under one lane is invisible under the other (its review lane never acts
+    on the other account's view of its own branches as OTHER ACCOUNT)."""
+    c = fresh("survey-per-lane")
+    lane_dir(c).mkdir(parents=True, exist_ok=True)
+    rows = [{"name": "w1a", "state": "WAITING FOR REVIEW", "tip": "a1", "worktree": "wt"}]
+    coord.write_json(ll.survey_path(c, "operator"),
+                     {"at": now_utc().isoformat(timespec="seconds"), "rows": rows, "landing_order": []})
+    seen = {}
+    real = ll.owner.mine
+    try:
+        for lane in ("mythos", "operator"):
+            ll.owner.mine = lambda cdir, env=None, _l=lane: _l
+            seen[lane] = ll.view(c)
+    finally:
+        ll.owner.mine = real
+    expect("the two accounts' survey files differ", ll.survey_path(c, "mythos") != ll.survey_path(c, "operator"),
+           str(ll.survey_path(c, "mythos")))
+    expect("the account that wrote the survey reads its rows", [r["name"] for r in seen["operator"].rows] == ["w1a"],
+           str(seen["operator"].rows))
+    expect("the other account reads none of them (no survey yet)",
+           seen["mythos"].rows == [] and seen["mythos"].survey_at is None, str(seen["mythos"].rows))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Cli;
 /// severity axis (<c>--permissive</c>, orthogonal to <c>--std</c>/<c>--nist</c>: accept constructs the targeted edition removed,
 /// warning instead of rejecting — the documented migration mode, VERSION_TEST_MATRIX_DESIGN §10 #1; owner decision 4). Built by
 /// <see cref="Editions.EditionInfo.Of(int, bool)"/> where the command line is resolved, so it is a validated edition from here on
-/// (kb/Work PB2619).</param>
+///.</param>
 /// <param name="CopyPaths">COPY copybook search directories (<c>--copy</c>), in order.</param>
 /// <param name="Run">Run the compiled assembly after a successful compile (<c>--run</c>).</param>
 /// <param name="SignEncoding">The DISPLAY over-punch convention (<c>--sign-encoding</c>) for a signed item whose
@@ -41,6 +41,12 @@ namespace WiseOwl.Cobol.Cli;
 /// descriptor id or a family key (<see cref="WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression"/>). Null for none.</param>
 /// <param name="ConformanceChecking">Whether the compilation checks the conformance rules of ISO §2023:14.8.2, 14.8.3 and 9.3.8.2.3
 /// (<c>--conformance-checking on|off</c>; kb/Work PB6127, ISO §2023:4.2.2). Defaults to on.</param>
+/// <param name="Timings">Print the per-phase timing table after the compile (<c>--timings</c>; kb/Work PB6810).</param>
+/// <param name="Backend">The back end that generates the assembly (<c>--backend</c>, spelled by
+/// <see cref="WiseOwl.Cobol.Compiler.Backend.BackendNames"/>; kb/Work PB6834); <see cref="Backends.Create"/> constructs it. Defaults
+/// to <see cref="Backends.Default"/>, <c>auto</c> (a parameter default must be a constant, so it is spelled here too; the
+/// parser always passes the resolved value).</param>
+/// <param name="EmitTree">Write the lowered emit tree beside the assembly as <c>BASE.tree.txt</c> (<c>--emit-tree</c>, hidden; kb/Work PB6848); the C# back end only.</param>
 internal sealed record CliOptions(
     string SourcePath,
     string? OutputPath,
@@ -59,4 +65,7 @@ internal sealed record CliOptions(
     bool RepositoryCheck = true,
     WiseOwl.Cobol.Listing.ListingRequest? Listing = null,
     IReadOnlyList<string>? Suppress = null,
-    bool ConformanceChecking = true);
+    bool ConformanceChecking = true,
+    bool Timings = false,
+    WiseOwl.Cobol.Compiler.Backend.BackendId Backend = WiseOwl.Cobol.Compiler.Backend.BackendId.Auto,
+    bool EmitTree = false);

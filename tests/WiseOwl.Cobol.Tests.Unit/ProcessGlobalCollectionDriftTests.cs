@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY UNIT-TEST CLASS THAT READS THE SITE-DIRECTORY ENVIRONMENT VARIABLES NAMES <c>[Collection("process-globals")]</c>
-/// (kb/Work PB3947). <c>WISEOWL_COBOL_CLDR_DIR</c> and <c>WISEOWL_COBOL_COLLATION_DIR</c> are process-wide and every locale resolution
+///. <c>WISEOWL_COBOL_CLDR_DIR</c> and <c>WISEOWL_COBOL_COLLATION_DIR</c> are process-wide and every locale resolution
 /// reads them; <c>LocaleCollationFailureTests</c> sets them to a temporary site directory, so a class that resolves a
 /// locale in parallel with it (<c>CldrLocaleLoaderTests</c> was one) can read the other's directory: a race by
 /// construction that no local run reproduces. xUnit runs the classes of one collection one at a time, so the rule is
@@ -36,7 +36,7 @@ public sealed class ProcessGlobalCollectionDriftTests
     /// listing, the binder). <see cref="EveryRuntimeTypeNamingAResolver_IsClassified"/> requires every other one to be a resolver.</summary>
     private static readonly string[] NonResolvingTypes =
     [
-        "CldrLocaleData", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationEngine", "CollationTable", "Collator",
+        "CldrLocaleData", "CldrParser", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationEngine", "CollationTable", "Collator",
         "LocaleCollationException", "LocaleFacts", "LocaleTag", "ResolvedLocaleCollation", "RuntimeConfig", "SpecialNamesBinder", "UnicodeNormalizer",
     ];
 

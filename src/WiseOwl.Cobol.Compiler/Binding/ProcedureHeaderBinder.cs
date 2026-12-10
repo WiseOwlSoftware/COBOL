@@ -41,7 +41,7 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 }
 
 /// <summary>
-/// ⛔ THE ONE BINDING OF A PROCEDURE DIVISION HEADER (kb/Work PB3213). The USING and RETURNING phrases of a program, a
+/// ⛔ THE ONE BINDING OF A PROCEDURE DIVISION HEADER. The USING and RETURNING phrases of a program, a
 /// function and a method follow the same rules, so they are bound here once and each arm (<c>LinkageBinder.CallBindLinkage</c>,
 /// <c>OoDataBinder.BindMethodData</c>) only names the carrier of what this returns:
 /// <list type="bullet">
@@ -54,7 +54,7 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 /// <item>the ANY LENGTH placement sweep (§2023:13.18.2.3 SR2-SR4, COBOL1542 and its subject rule from one site each), whose
 /// only per-arm input is the <see cref="ProcedureHeaderOwner"/>.</item>
 /// </list>
-/// Until PB3213 each arm wrote all of this itself, and the area formal (PB2087), OPTIONAL (PB757) and BY VALUE (PB1051) each
+/// Until PB3213 each arm wrote all of this itself, and the area formal, OPTIONAL and BY VALUE each
 /// landed once per arm.
 /// </summary>
 internal static class ProcedureHeaderBinder
@@ -104,7 +104,7 @@ internal static class ProcedureHeaderBinder
                 {
                     // §2023:14.2.2 SR2: a BY VALUE formal is of class numeric, message-tag, object or pointer, the carried legs
                     // of the §2023:14.2.3 GR10 value copy.
-                    data.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed (kb/Work PB3222)
+                    data.Demand.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed
                     header.ByValueClass(pname, item);
                 }
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,
@@ -116,7 +116,7 @@ internal static class ProcedureHeaderBinder
         DataItem? returning = null;
         if (pd.returningClause()?.dataReference() is { } rref)
         {
-            using var returningAt = edition.At(rref);   // the RETURNING item's own position, as each USING parameter's (kb/Work PB2034)
+            using var returningAt = edition.At(rref);   // the RETURNING item's own position, as each USING parameter's
             // §2023:14.2.3 GR6: the returning item's storage is allocated IN THE ACTIVATED element; its value transfers out at
             // termination (GR7).
             returning = data.Symbols.IdentifyHeaderOperand(linkageRoots, rref);
@@ -145,7 +145,7 @@ internal static class ProcedureHeaderBinder
         foreach (var root in candidates)
         {
             if (!root.IsAnyLength) continue;
-            using var _ = edition.At(root);   // the entry's own position (kb/Work PB2034)
+            using var _ = edition.At(root);   // the entry's own position
             string where = $"{prefix}data item '{root.CobolName ?? "FILLER"}'";
             if (!linkageRoots.Contains(root))
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "

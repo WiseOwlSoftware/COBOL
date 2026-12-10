@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
@@ -21,6 +22,14 @@ internal sealed class BindSession
     public IReadOnlyList<Frontend.Preprocessor.DirectiveSite> DirectiveSites { get; init; } = [];
     public required OoClassTable OoClasses { get; init; }
 
+    /// <summary>The group's per-source-element working state, programs included (<see cref="SourceElementScopes"/>: the entry store,
+    /// the REPOSITORY scopes, the §2023:8.3.2.2 censuses), made before the class table and seeded into every binder.</summary>
+    public required SourceElementScopes Elements { get; init; }
+
+    /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers, over <see cref="OoClasses"/> and
+    /// <see cref="Elements"/>, seeded into every binder; <c>BinderDriver.Bind</c> asks SR16 once every roster is complete.</summary>
+    public required RepositorySpecifierAnswers RepositoryAnswers { get; init; }
+
     /// <summary>The COPY statements' text-names and library-names, assigned to the program unit each stands in (kb/Work PB5482;
     /// <see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>UserWordDeclarations.DeclareUserWord</c>.</summary>
     public CopyNameCensus CopyNames { get; init; } = CopyNameCensus.None;
@@ -28,13 +37,13 @@ internal sealed class BindSession
 
     /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23) — the per-line
     /// zero-length allowance fold every unit's <see cref="ReferenceResolver"/> queries when building a ref-mod
-    /// Place. Defaults to <see cref="RefModZeroLengthState.Empty"/> (the OFF default, no directive).</summary>
-    public RefModZeroLengthState RefModZeroLength { get; init; } = RefModZeroLengthState.Empty;
+    /// Place. Defaults to <see cref="OnOffDirectiveState.Empty"/> (the OFF default, no directive).</summary>
+    public OnOffDirectiveState RefModZeroLength { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21; kb/Work PB1119) — folded
     /// once per source element (<c>BinderDriver</c>: a program unit's <see cref="UnitChecking.AutomaticPropagation"/>,
     /// a method's <c>OoMethodSymbol.Checking</c>; both written by <c>CheckingFold</c>). Defaults to the §2023:7.3.21.4 GR4 OFF.</summary>
-    public PropagateState Propagate { get; init; } = PropagateState.Empty;
+    public OnOffDirectiveState Propagate { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the per-compilation-group
     /// reserved/context/intrinsic word-table modification. <see cref="VersionConformancePass"/> composes the
@@ -52,7 +61,7 @@ internal sealed class BindSession
     /// (§2023:15.3.3.3) and standard numeric time form is bounded at 86,401 (GR4). Every unit's
     /// <see cref="DataBinder.LeapSecond"/> carries the answer to the intrinsic renderer. Defaults to the §2023:7.3.17.4
     /// GR1 OFF.</summary>
-    public LeapSecondState LeapSecond { get; init; } = LeapSecondState.Empty;
+    public OnOffDirectiveState LeapSecond { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1; kb/Work PB1368) — what
     /// a constant entry's FROM phrase reads, as of the entry's own line. Every unit's
@@ -62,7 +71,7 @@ internal sealed class BindSession
 
     /// <summary>The compilation group's REPOSITORY specifier resolver (<see cref="RepositoryResolver"/>), built ONCE by
     /// <c>BinderDriver.Bind</c> after every DATA division has bound and before the FIRST procedure body binds —
-    /// a CLASS's method bodies as well as a program unit's (kb/Work PB1100). Reading it earlier is a driver-order
+    /// a CLASS's method bodies as well as a program unit's. Reading it earlier is a driver-order
     /// defect, so the getter throws rather than answering from an empty table.</summary>
     public RepositoryResolver Repository
     {
@@ -77,7 +86,7 @@ internal sealed class BindSession
     /// <see cref="RepositoryResolver"/>'s metadata provider searches and what <c>RepositoryCheck</c> compares against.</summary>
     public RepositorySearchSpace SearchSpace { get; init; } = RepositorySearchSpace.None;
 
-    /// <summary>The parse context each unit, class, interface and method was built from (kb/Work PB2398, PB2401): neither the bound
+    /// <summary>The parse context each unit, class, interface and method was built from: neither the bound
     /// compilation nor a symbol of the class table carries one, so the binders and the bind-time validation passes read a definition
     /// here.</summary>
     public required SourceMap Sources { get; init; }
@@ -89,25 +98,27 @@ internal sealed class BindSession
 
     /// <summary>The group's walk of the parse tree for storage-claim operands (<c>ADDRESS OF</c> heads, BY REFERENCE operands),
     /// done once and sliced per source element, because every unit's binder asks it about its own procedure division AND about each
-    /// program it contains (kb/Work PB4302). Every unit's <see cref="DataBinder.ClaimScans"/> is this one.</summary>
+    /// program it contains. Every unit's <see cref="DataBinder.ClaimScans"/> is this one.</summary>
     public StorageClaimScan ClaimScans { get; } = new();
 
-    /// <summary>⛔ THE ONE SEEDING OF A SOURCE ELEMENT'S <see cref="DataBinder"/> WITH THE SESSION'S FACTS (kb/Work PB2626): the class
+    /// <summary>⛔ THE ONE SEEDING OF A SOURCE ELEMENT'S <see cref="DataBinder"/> WITH THE SESSION'S FACTS: the class
     /// table, the element's own §2023:8.3.2.2 census (<paramref name="censusElement"/>, the node its class-name references record
     /// into; a null node gets a census of its own), &gt;&gt;REF-MOD-ZERO-LENGTH, &gt;&gt;COBOL-WORDS, the token retypes, the storage-claim
     /// walk, &gt;&gt;LEAP-SECOND at the element's first line (<paramref name="firstLine"/>) and the &gt;&gt;DEFINE timeline. A program unit
     /// (<c>BinderDriver.BindUnitData</c>) and each OO element (<c>OoDriver</c>) both build their binder here and pass only what is
     /// theirs as <paramref name="element"/>. The four initializers this replaced were kept in step by hand, and one missed
-    /// &gt;&gt;LEAP-SECOND (kb/Work PB1820): a method under it computed SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960") as 0.
+    /// &gt;&gt;LEAP-SECOND: a method under it computed SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960") as 0.
     /// A new session fact is added here once, and <c>DataBinderSeedDriftTests</c> refuses a construction anywhere else.</summary>
     internal DataBinder NewDataBinder(Antlr4.Runtime.RuleContext? censusElement, int firstLine, SourceElementFacts element) => new(Edition)
     {
         OoClasses = OoClasses,
-        OwnWords = OoClasses.CensusOf(censusElement) ?? new(),
+        Elements = Elements,
+        RepositoryAnswers = RepositoryAnswers,
+        OwnWords = Elements.CensusOf(censusElement) ?? new(),
         RefModZeroLength = RefModZeroLength,
         CobolWords = CobolWords,   // >>COBOL-WORDS intrinsic-function-name synonym/removal (§2023:7.3.10)
-        Retypes = Retypes,         // the fragment re-parses read words as the tree does (kb/Work PB655)
-        ClaimScans = ClaimScans,   // the group's one storage-claim walk, sliced per element (kb/Work PB4302)
+        Retypes = Retypes,         // the fragment re-parses read words as the tree does
+        ClaimScans = ClaimScans,   // the group's one storage-claim walk, sliced per element
         LeapSecond = LeapSecond.IsOnAt(firstLine),   // >>LEAP-SECOND ON at THIS element (§2023:7.3.17, §2023:7.3.4 GR5)
         CompilationVariables = CompilationVariables,   // CONSTANT … FROM reads the >>DEFINE table at its own line (§2023:7.3.11.4 GR1)
         OoRole = element.OoRole,

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>Which general format of ISO §2023:14.9.17.2 a parsed GO TO statement is — the ONE place that decision is
-/// written down (kb/Work PB412).</summary>
+/// written down.</summary>
 public enum GoToFormat
 {
     /// <summary>Format 1 (unconditional): <c>GO TO procedure-name-1</c> — exactly one procedure-name, no
@@ -24,7 +24,7 @@ public enum GoToFormat
 }
 
 /// <summary>
-/// ⛔ THE GO TO FORMAT DECISION, WRITTEN ONCE (kb/Work PB412).
+/// ⛔ THE GO TO FORMAT DECISION, WRITTEN ONCE.
 ///
 /// <para>§2023:14.9.17.2 prints exactly two general formats; the grammar rule <c>goToStatement</c> now carries one
 /// alternative per printed format plus the edition-gated ANSI-85 arm, so the three cases below are EXHAUSTIVE

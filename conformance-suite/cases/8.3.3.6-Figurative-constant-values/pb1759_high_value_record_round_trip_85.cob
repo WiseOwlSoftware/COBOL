@@ -60,6 +60,7 @@
        01 WREC.
           05 WA PIC X(3).
           05 WB PIC S9(4) COMP.
+       01  IB-E PIC +9999.
        PROCEDURE DIVISION.
        MAIN.
            MOVE HIGH-VALUES TO WREC.
@@ -109,10 +110,13 @@
                INVALID KEY CONTINUE END-START.
            READ IX NEXT RECORD AT END CONTINUE END-READ
            .
-           DISPLAY "IX-1=" IK " " IB.
+           MOVE IB TO IB-E
+           DISPLAY "IX-1=" IK " " IB-E.
            READ IX NEXT RECORD AT END CONTINUE END-READ
            .
-           IF IK = HIGH-VALUES DISPLAY "IX-2=HV " IB
+           IF IK = HIGH-VALUES
+           MOVE IB TO IB-E
+           DISPLAY "IX-2=HV " IB-E
            ELSE DISPLAY "IX-2=NOT-HV".
            MOVE HIGH-VALUES TO IK.
            READ IX KEY IS IK INVALID KEY CONTINUE END-READ

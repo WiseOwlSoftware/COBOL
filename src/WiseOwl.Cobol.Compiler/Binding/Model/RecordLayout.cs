@@ -91,7 +91,7 @@ internal static class RecordLayout
     /// <para>⛔ A computation over a HYPOTHETICAL count — a search for the largest count a record length admits, a maximum, a bound — is
     /// NOT an item's size and never asks this: it stays in 64 bits (<see cref="BitLayout.TableBitsAtCount"/>, <see cref="Product"/>,
     /// <see cref="Plus"/>) and, if the run time needs an int, goes through <see cref="SaturatedBound"/> (kb/Work PB5695 review R2-2:
-    /// <c>SequentialIoEmitter.OdoRecordExceedsMaximum</c>'s search reached it and a legal 2023 program crashed the compiler).</para></summary>
+    /// <c>ReadEmitter.OdoRecordExceedsMaximum</c>'s search reached it and a legal 2023 program crashed the compiler).</para></summary>
     public static int ItemSize(long measure) =>
         measure is >= 0 and <= MaxMeasure ? (int)measure
         : throw new InvalidOperationException(
@@ -135,8 +135,7 @@ internal static class RecordLayout
     public static long OverStorageChildren(DataItem group, Func<DataItem, long> perOccurrence)
     {
         long sum = 0;
-        foreach (var c in group.Children)
-            if (c.RedefinesTargetName is null) sum = Plus(sum, Times(perOccurrence(c), c));
+        foreach (var c in group.StorageChildren) sum = Plus(sum, Times(perOccurrence(c), c));
         return sum;
     }
 
@@ -291,7 +290,7 @@ internal static class RecordLayout
     ///     of the entry starts at the first bit of the data item referenced by data-name-2"), nothing.</item>
     ///   <item>Everything else: one occurrence's <see cref="PhysicalOccurrenceWidth"/> times its OCCURS count.</item>
     /// </list></summary>
-    private static long ExactPhysicalAdvance(DataItem child)
+    internal static long ExactPhysicalAdvance(DataItem child)
     {
         if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && cls.Members.Contains(child))
             return child.IsCanonical ? cls.Width : 0;
@@ -346,28 +345,83 @@ internal static class RecordLayout
     /// (<see cref="StorageExtent.OfEveryOccurrence"/>), each the walk's answer plus the occurrence strides.</summary>
     internal static int? OffsetInRootWithEveryIndexOne(DataItem item)
     {
-        if (item.Renames is { From: { } renamed }) return OffsetInRootWithEveryIndexOne(renamed);
-        DataItem root = item;
-        while (root.Parent is { } parent) root = parent;
-
+        var placed = PlacedSubject(item);
         long? found = null;
-        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
-        Walk(root, 0);
-        return found is { } at ? ItemSize(at) : null;
-
-        void Walk(DataItem node, long off)
+        WalkEveryIndexOne(RecordOf(placed), (node, off) =>
         {
-            if (found is not null) return;
+            if (!ReferenceEquals(node, placed)) return true;
+            found = off;
+            return false;
+        });
+        return found is { } at ? ItemSize(at) : null;
+    }
+
+    /// <summary>The item whose place <see cref="OffsetInRootWithEveryIndexOne"/> answers for <paramref name="item"/>: the item
+    /// itself, or for a level-66 alias data-name-2, whose storage the alias begins at (§2023:13.18.45.4 GR1, GR2). Asked by the one-item
+    /// answer and by <see cref="RecordOffsets"/>, so the two cannot place an alias two ways.</summary>
+    internal static DataItem PlacedSubject(DataItem item)
+    {
+        while (item.Renames is { From: { } renamed }) item = renamed;
+        return item;
+    }
+
+    /// <summary>The record <paramref name="item"/> lies in: the item at the top of its parent chain, the origin every offset of
+    /// <see cref="WalkEveryIndexOne"/> is measured from.</summary>
+    internal static DataItem RecordOf(DataItem item)
+    {
+        while (item.Parent is { } parent) item = parent;
+        return item;
+    }
+
+    /// <summary>The offset in <paramref name="record"/> of EVERY item of its tree at the item's occurrence whose every subscript
+    /// is 1: <see cref="OffsetInRootWithEveryIndexOne"/>'s answer for each item, from one walk, for a caller that places many
+    /// items of one record (the RENAMES window tiler, <c>RenamesWindowTiler</c>; kb/Work PB6667). A level-66 alias rides
+    /// <see cref="DataItem.Renames66"/>, not the children, and has no entry. <paramref name="record"/> has no parent.</summary>
+    internal static IReadOnlyDictionary<DataItem, int> OffsetsInRootWithEveryIndexOne(DataItem record)
+    {
+        if (record.Parent is not null)
+            throw new InvalidOperationException($"'{record.CobolName ?? "FILLER"}' is subordinate to '{record.Parent.CobolName ?? "FILLER"}': "
+                + "the offsets of a record's items are measured from the record");
+        return OffsetsInGroupWithEveryIndexOne(record);
+    }
+
+    /// <summary>The offset from <paramref name="group"/>'s own first byte of <paramref name="group"/> (0) and of every item beneath it, at
+    /// the item's occurrence whose every subscript is 1, within one occurrence of <paramref name="group"/>: the one walk
+    /// (<see cref="WalkEveryIndexOne"/>) rooted at the group, so an item's offset in an enclosing group is the difference of the two
+    /// items' entries. For a caller that lays out a group's own image (the standard-data-format layout, <c>ItemLength.StandardLayout</c>;
+    /// kb/Work PB6685); a record is the group <see cref="OffsetsInRootWithEveryIndexOne"/> measures from.</summary>
+    internal static IReadOnlyDictionary<DataItem, int> OffsetsInGroupWithEveryIndexOne(DataItem group)
+    {
+        var offsets = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
+        WalkEveryIndexOne(group, (node, off) =>
+        {
+            offsets[node] = ItemSize(off);
+            return true;
+        });
+        return offsets;
+    }
+
+    /// <summary>⛔ THE ONE OFFSET WALK of a record or group (kb/Work PB3256, PB6667, PB6685): visits <paramref name="origin"/> (at 0) and every item
+    /// beneath it in declaration order with the offset of its every-subscript-1 occurrence, until <paramref name="visit"/>
+    /// answers false. A REDEFINING child starts where its target does (§2023:13.18.44.4 GR1); the running position advances by
+    /// each child's <see cref="ExactPhysicalAdvance"/>, so the offsets and <see cref="PhysicalWidth"/> agree by construction.</summary>
+    private static void WalkEveryIndexOne(DataItem origin, Func<DataItem, long, bool> visit)
+    {
+        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
+        Walk(origin, 0);
+
+        bool Walk(DataItem node, long off)
+        {
             offsets[node] = off;
-            if (ReferenceEquals(node, item)) { found = off; return; }
+            if (!visit(node, off)) return false;
             long running = off;
             foreach (var c in node.Children)
             {
                 long cOff = c.RedefinesTarget is { } t && offsets.TryGetValue(t, out long tOff) ? tOff : running;
-                Walk(c, cOff);
-                if (found is not null) return;
+                if (!Walk(c, cOff)) return false;
                 running = Plus(running, ExactPhysicalAdvance(c));
             }
+            return true;
         }
     }
 
@@ -424,39 +478,172 @@ internal static class RecordLayout
         }
     }
 
-    // ── A key's window in a VARIABLE-LENGTH record (kb/Work PB1025; docs/CONFORMANCE.md §3 D-KWV) ────────────────
+    // ── The variable-length extent law of a record description (kb/Work PB6661): record geometry, which FileModel asks;
+    //    the layout type never asks the file type for it ─────────────────────────────────────────────────────────────────
 
-    /// <summary>A key's byte window in its record (<see cref="KeyWindowOf"/>): <paramref name="Offset"/> — the
-    /// record offset, or for a key a variable-length member precedes (<paramref name="FollowsVariable"/>) its
-    /// FIXED-run offset; <paramref name="Bytes"/> — its byte extent; <paramref name="MaxEnd"/> — the furthest byte
-    /// past its end in any record of the type, the quantity the minimum-record-size rules bound.</summary>
-    public readonly record struct KeyWindow(int Offset, int Bytes, bool FollowsVariable, long MaxEnd);
+    /// <summary>GR8 b)'s maximum for a record with variable-length members (kb/Work PB981): a dynamic-length
+    /// item contributes its MAXIMUM size (§2023:8.5.1.10.1 — <see cref="DataItem.DynMaxSize"/> characters, two bytes
+    /// each when national, D-N1). Every other member is <see cref="DataItem.ByteWidth"/>'s own sum, so this is
+    /// that sum with the variable-length members filled in, never a second layout.
+    /// <para>⛔ IT IS <see cref="DataItem.ByteWidth"/> PLUS THE DYNAMIC-LENGTH LEAVES, NEVER A RE-SUMMATION OF THE
+    /// OTHER LEAVES (kb/Work PB3253, the PB1277 shape): <see cref="DataItem.ByteWidth"/> already lays a bit-bearing
+    /// subtree out by the one §2023:8.5.1.6.3 walk (§2023:13.18.43.4 GR4: "the entire byte in which that data item ends") and
+    /// counts a dynamic-length leaf as zero bytes, so the maximum is that fixed part plus, for every dynamic-length leaf at
+    /// or beneath <paramref name="item"/> that is not a redefinition, its maximum extent
+    /// (<see cref="DynamicLeafMaximum"/>) times the occurrence counts between the leaf and the item
+    /// (<see cref="DynamicLeafSum"/>). The arm that summed each child's own <c>ByteWidth</c> gave every bit leaf a
+    /// byte of its own, so two <c>PIC 1(3) USAGE BIT</c> items beside a dynamic-length item had minimum 1 and
+    /// maximum 12 and a legal <c>RECORD CONTAINS 11</c> was refused.</para>
+    /// <para>⛔ A DYNAMIC-LENGTH ELEMENTARY ITEM IS THE ONLY VARIABLE-LENGTH MEMBER A RECORD CAN HOLD, so this
+    /// walk has no dynamic-capacity-table arm (kb/Work PB1604, discharged): a dynamic-capacity table "may be
+    /// defined in any place, other than the file section" (§2023:8.5.1.9.1 SR3), and COBOL1526
+    /// (<c>DynamicResolvePass</c>) refuses one under any FD / SD record — written there directly, or
+    /// arriving through a TYPE or SAME AS clause — so no record reaches this walk with one
+    /// (<c>OccursDynamicGuardTests.FileSectionDynamicTable_EveryRoute_Rejected1526</c> pins every route). Were
+    /// that rule ever relaxed, GR8 b)'s maximum for such a table is the implementor's MAXIMUM capacity
+    /// (§2023:8.5.1.9.1, DOC-A.1-60), never its TO phrase, which is only the EXPECTED capacity and "may be exceeded
+    /// with a nonfatal exception".</para></summary>
+    internal static long MaxDynamicExtent(DataItem item) =>
+        Times(Plus(ExactByteWidth(item), DynamicLeafSum(item, static leaf => DynamicLeafMaximum(leaf))), item);
 
-    /// <summary>⛔ THE ONE ANSWER TO "WHERE IS THIS KEY IN THE RECORD, AND HOW FAR CAN IT REACH?" — for a SORT/MERGE
-    /// key (§2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g) and an indexed RECORD KEY / ALTERNATE RECORD KEY (§2023:12.4.5.12.3
-    /// SR4 / §2023:12.4.5.6.3 SR5), whose rules are the same sentence: in a file of variable-length records every key
-    /// "shall be contained within the first n bytes of the record, where n equals the minimum record size".
-    /// <para>A variable-length record is sent and held as its CONTIGUOUS image (§2023:8.5.1.11.2 — "behaves in all
-    /// respects as though it were in fact contiguous with its neighbors"; determination D-FRA), so a key that a
-    /// dynamic-length item PRECEDES has no one position (a dynamic-capacity table cannot be in a record —
-    /// §2023:8.5.1.9.1 SR3, COBOL1526; <see cref="FileModel.MaxDynamicExtent"/>): it starts at its offset in the
-    /// record's FIXED run plus whatever those members hold in THIS record. Such a key is
-    /// <see cref="KeyWindow.FollowsVariable"/>, its <see cref="KeyWindow.Offset"/> is the FIXED-run offset the
-    /// record type's runtime layout (<c>CobolContiguousLayout.Position</c>) starts from, and its
-    /// <see cref="KeyWindow.MaxEnd"/> charges every preceding member its MAXIMUM extent (§2023:13.18.43.4 GR8b) — the
-    /// furthest byte the key can occupy in any record, which is what "contained within the first n bytes" has to
-    /// hold for. Every other key keeps <see cref="OffsetInRecord"/>'s fixed window, unchanged.</para>
-    /// <para>Null when the key does not lie in <paramref name="root"/>'s area, or is subject to OCCURS.</para></summary>
-    public static KeyWindow? KeyWindowOf(DataItem root, DataItem key, int bytes, IReadOnlyList<int> occurrence)
-    {
-        if (OffsetInRecord(root, key, occurrence) is not { } off) return null;
-        if (FileModel.IsVariableLengthRecord(root) && ContiguousPlaceOf(root, key) is { Preceding: > 0 } p)
-        {
-            int shift = OccurrenceDisplacement(key, occurrence);
-            return new KeyWindow(p.FixedOffset + shift, bytes, true, p.FixedOffset + shift + p.PrecedingMaxBytes + bytes);
-        }
-        return new KeyWindow(off, bytes, false, off + bytes);
-    }
+    /// <summary>A dynamic-length item's MAXIMUM extent in a record image: its maximum size in bytes (§2023:8.5.1.10.1 —
+    /// <see cref="DataItem.DynMaxSize"/> character positions of <see cref="DataItem.ImageUnit"/> bytes each)
+    /// plus its dynamic length structure (<see cref="StructureOverhead"/>).</summary>
+    private static long DynamicLeafMaximum(DataItem leaf) =>
+        (long)leaf.DynMaxSize * leaf.ImageUnit + StructureOverhead(leaf);
+
+    /// <summary>⛔ THE ONE WALK OVER THE DYNAMIC-LENGTH LEAVES OF A RECORD DESCRIPTION (kb/Work PB3253): the sum of
+    /// <paramref name="leafExtent"/> over every dynamic-length item at or beneath <paramref name="item"/> that is not
+    /// a redefinition (a redefining entry overlays its target and adds no storage, §2023:13.18.44), each leaf counted once
+    /// per occurrence of every table between it and <paramref name="item"/> — the child's own occurrence count,
+    /// never <paramref name="item"/>'s, which is the caller's to apply: <see cref="DataItem.Occurs"/> (the maximum)
+    /// or, <paramref name="atMinimum"/>, <see cref="DataItem.MinimumOccurrences"/>. It is the variable part both
+    /// GR8 sums add to <see cref="DataItem.ByteWidth"/>: <see cref="MaxDynamicExtent"/> with each leaf's maximum
+    /// extent at the maximum occurrence counts, <see cref="MinExtent"/> with each leaf's structure overhead alone
+    /// (the data itself is zero bytes at its minimum, §2023:8.5.1.10.1) at the minimum counts.</summary>
+    private static long DynamicLeafSum(DataItem item, Func<DataItem, long> leafExtent, bool atMinimum = false) =>
+        item.IsDynamicLength ? leafExtent(item)
+        : item.IsGroup ? item.StorageChildren
+            .Aggregate(0L, (sum, c) => Plus(sum, atMinimum
+                ? Product(DynamicLeafSum(c, leafExtent, atMinimum), c.MinimumOccurrences)
+                : Times(DynamicLeafSum(c, leafExtent, atMinimum), c)))
+        : 0;
+
+    /// <summary>The structure overhead of every dynamic-length item at or beneath <paramref name="item"/> that is
+    /// not a redefinition, at the minimum occurrence counts — <see cref="MinExtent"/>'s variable part.</summary>
+    internal static long MinimumStructureOverhead(DataItem item) =>
+        DynamicLeafSum(item, static leaf => StructureOverhead(leaf), atMinimum: true);
+
+    /// <summary>⛔ THE ONE READER OF THE DYNAMIC LENGTH STRUCTURE A DYNAMIC-LENGTH ITEM OCCUPIES IN A RECORD IMAGE
+    /// (ISO §2023:12.3.7.4 GR18 length field, GR19 delimiter; docs/CONFORMANCE.md §3 D-DL3; kb/Work PB1094): the runtime
+    /// layout of <paramref name="item"/>'s named structure over the item's image unit, or null for an item that names
+    /// none (§2023:13.18.19.3 SR3 — the implementor's structure, which is the bare data and the frame's extent table) or
+    /// is not dynamic-length. The record-image codec's component table, the size accounting
+    /// (<see cref="StructureOverhead"/>) and the elementary-record WRITE / READ arms all ask it, so what an item
+    /// occupies is written once.</summary>
+    internal static WiseOwl.Cobol.Runtime.CobolDynStructure? StructureOf(DataItem item) =>
+        item is { IsDynamicLength: true, DynStructure: { } s } ? s.Layout(item.ImageUnit) : null;
+
+    /// <summary>⛔ THE LAYOUT CODE OF ONE VARIABLE-LENGTH COMPONENT of a cell-backed group's window
+    /// (<c>VarGroupWindow.DynStructure</c>; kb/Work PB3441): the item's structure code (<see cref="StructureOf"/>) when its
+    /// clause names a structure, else the bare unit code of its data (<see cref="DataItem.ImageUnit"/>: two for a
+    /// national item); for a dynamic-capacity table the bare unit of its elements (two for a national one: what its
+    /// space-filled element is made of, ISO §2023:14.6.9.4), its layout unit being its element width. The cell's layout reads
+    /// each component's unit off it (<c>CobolContiguousLayout.Of</c>, the one layout builder, kb/Work PB2746); a declared group's
+    /// layout passes this same code for every variable-length component, a table included (<c>GroupImageCodec.ContiguousLayout</c>, kb/Work PB6138).</summary>
+    internal static int LayoutCodeOf(DataItem component) =>
+        component.IsDynamicTable ? WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(component.ImageUnit)
+        : StructureOf(component)?.Code ?? WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(component.ImageUnit);
+
+    /// <summary>The characters <paramref name="item"/>'s DYNAMIC LENGTH STRUCTURE adds around its data in a record
+    /// (length field + delimiter) — 0 for an item with none. Counted by <see cref="MaxDynamicExtent"/> and
+    /// <see cref="MinExtent"/>, because the record on the medium physically contains them (§2023:12.3.7.4 GR18: "data
+    /// described with dynamic-length-structure-name-1 is prefixed by a length field"), so §2023:13.18.43.4 GR8's size of
+    /// the record, and every bound derived from it, includes them.</summary>
+    internal static int StructureOverhead(DataItem item) => StructureOf(item)?.Overhead ?? 0;
+
+    /// <summary>Is any component of <paramref name="record"/>'s image laid out by a DYNAMIC LENGTH STRUCTURE — so its
+    /// MEDIUM image (what a file holds) is not its contiguous one (kb/Work PB1094)? The record itself when it is a
+    /// structured dynamic-length item, else a group with such a member that is not a redefinition (the members the
+    /// record-image layout lists). THE compile-time gate for every medium-form emit: a record that answers false
+    /// renders exactly as before.</summary>
+    internal static bool CarriesStructure(DataItem record) =>
+        record.IsDynamicLength ? StructureOf(record) is not null
+        : record.IsGroup && record.StorageChildren.Any(CarriesStructure);
+
+    /// <summary>A record description whose size varies at run time — a dynamic-length elementary item or a
+    /// variable-length group (§2023:8.5.1.12.1). The subset of <see cref="IsOutOfLineRecord"/> that makes the implied
+    /// RECORD clause Format 2 (<see cref="FileModel.ImpliesVariableFormat"/>).</summary>
+    public static bool IsVariableLengthRecord(DataItem record) =>
+        record.IsDynamicLength || (record.IsGroup && DataItem.HasVariableLengthSubordinate(record));
+
+    /// <summary>The MAXIMUM byte size of one record description (ISO §2023:13.18.43.4 GR8b): "The maximum number of
+    /// table elements described in the record is used in the summation above to determine the maximum number of
+    /// bytes associated with the record description" — the twin of <see cref="MinRecordSize"/>, and the quantity
+    /// §2023:13.18.43.3 SR3 and SR4's upper arm compare against.
+    /// <para>⛔ IT IS <see cref="DataItem.ByteWidth"/>, not a second summation, and this member exists to say so
+    /// ONCE: GR8's opening sentence is "the sum of the number of bytes in all elementary data items EXCLUDING
+    /// REDEFINITIONS AND RENAMINGS", which is exactly the sum <c>ByteWidth</c> already computes (it skips every
+    /// <c>RedefinesTargetName is not null</c> child, and lays a bit-bearing subtree out by the §2023:8.5.1.6.3 walk,
+    /// which is GR4's "the entire byte in which that data item ends"), and an occurs-depending table's
+    /// <see cref="DataItem.Occurs"/> is its MAXIMUM occurrence count, which is GR8 b)'s own choice.</para>
+    /// <para>⛔ IN BYTES, NEVER CHARACTER POSITIONS (kb/Work PB1277): GR3 sizes a record by "the number of bytes
+    /// required to store the logical record, regardless of the types of characters used". This read
+    /// <see cref="DataItem.ImageWidth"/> — the CARRIER's character positions, which count a national position
+    /// once where D-N1 stores two bytes — so a national record measured half its size against the RECORD
+    /// integers: legal source was refused and oversize source accepted.</para></summary>
+    internal static int MaxRecordSize(DataItem item) =>
+        IsVariableLengthRecord(item) ? SaturatedBound(MaxDynamicExtent(item)) : item.ByteWidth;
+
+    /// <summary>The MINIMUM byte size of one record description (ISO §2023:13.18.43.4 GR8a): "The minimum number of
+    /// table elements described in the record is used in the summation above to determine the minimum number of
+    /// bytes associated with the record description" — the twin of <see cref="MaxRecordSize"/> (a bare
+    /// <c>RECORD IS VARYING</c> over an ODO record — RL211A — has minimum 120, not its 140-byte maximum).
+    /// <para>⛔ It is <see cref="DataItem.ByteWidth"/> with the varying tables at their minimum, NOT a second
+    /// re-summation of leaves (kb/Work PB1277): wherever no table varies beneath an item, the item's minimum IS
+    /// its <c>ByteWidth</c> — BYTES (GR3, so a national position counts two, D-N1) laid out by the one
+    /// §2023:8.5.1.6.3 walk (GR4, so two 3-bit items share a byte). The re-summation this replaced counted each leaf
+    /// in character positions and rounded each bit leaf to a byte of its own, so a record of two
+    /// <c>PIC 1(3) USAGE BIT</c> items had minimum 2 and maximum 1 and no WRITE of it could succeed.</para></summary>
+    internal static int MinRecordSize(DataItem item) => SaturatedBound(MinExtent(item));
+
+    /// <summary>GR8 a)'s summation, per occurrence of <paramref name="item"/> (a parent multiplies by the item's
+    /// own <see cref="DataItem.MinimumOccurrences"/>). Three arms, the first two adding
+    /// <see cref="MinimumStructureOverhead"/> (a dynamic-length item is zero bytes at its minimum, but its length
+    /// field and delimiter are not, <see cref="StructureOverhead"/>):
+    /// <list type="bullet">
+    ///   <item>no table varies beneath the item — its <see cref="DataItem.ByteWidth"/>, the fixed GR8 sum;</item>
+    ///   <item>a bit-bearing subtree over an occurs-depending table — the §2023:8.5.1.6.3 placement of that table (the
+    ///         record's unique trailing variable part, §2023:13.18.38.3 SR22) plus its minimum run, rounded up to the
+    ///         byte it ends in (GR4) — counted in BITS for the reason <see cref="OdoModel.WrapGroup"/> gives: a
+    ///         character sum of shared-byte bit runs over-counts;</item>
+    ///   <item>otherwise the sum over the non-redefining children, each at its minimum occurrence count.</item>
+    /// </list></summary>
+    private static long MinExtent(DataItem item) =>
+        item.IsElementary || !DataItem.HasOdoBeneath(item)
+            ? Plus(ExactByteWidth(item), MinimumStructureOverhead(item))
+        : item.HasBitDescendant && DataItem.OdoTableBeneath(item) is { OccursSpec: { } os } table
+                && BitLayout.StartBitOf(item, table) is >= 0 and var start
+            ? BitLayout.Characters(start
+                + BitLayout.TableBits(table, os.Min)) + MinimumStructureOverhead(item)
+        : item.StorageChildren
+            .Aggregate(0L, (sum, c) => Plus(sum, Product(MinExtent(c), c.MinimumOccurrences)));
+
+    /// <summary>⛔ THE ONE "does this record have a fixed character window?" predicate — D-FRA
+    /// (docs/CONFORMANCE.md §3, kb/Work PB981). A record description that is a dynamic-length elementary item,
+    /// a variable-length group (§2023:8.5.1.12.1), or an elementary item of a pointer class is an OUT-OF-LINE record:
+    /// it does not overlay the file's character record area, so bind time does NOT make it an implicit
+    /// redefinition of the first record (§2023:13.18.33.4 GR3 / §2023:12.4.6.4.4 GR2).
+    /// <para>The standard permits exactly this placement: "Dynamic-length elementary items may be physically
+    /// located in memory within the record they are subordinate to, or they may be located elsewhere in the
+    /// computer's memory" (§2023:8.5.1.10.3), a dynamic-length item's internal structure is implementor-defined
+    /// (§2023:8.5.1.10.2), and a pointer-class item holds a managed reference with no character image
+    /// (CONFORMANCE.md A.1 items 210/216). The ONE area is realized at the transfer boundary, where it is
+    /// observable: a READ / RETURN makes the record available in EVERY record of the area
+    /// (<see cref="FileModel.OutOfLineRecords"/>), and a WRITE / REWRITE / RELEASE of an out-of-line record sends its
+    /// contiguous image (§2023:8.5.1.11.2).</para></summary>
+    public static bool IsOutOfLineRecord(DataItem record) =>
+        IsVariableLengthRecord(record) || (record.IsElementary && SlotWindow.CarriedBySlot(record));
 
     /// <summary>⛔ THE BYTES FROM A TABLE ELEMENT'S FIRST OCCURRENCE TO THE OCCURRENCE THE INTEGER-LITERAL SUBSCRIPTS SELECT
     /// (kb/Work PB5602): the sum, over the OCCURS levels of <paramref name="item"/> outermost first, of the occurrence number
@@ -495,130 +682,6 @@ internal static class RecordLayout
             ? first + OccurrenceDisplacement(target, occurrence) : null;
     }
 
-    /// <summary><see cref="KeyWindowOf"/> for a key of <paramref name="file"/>'s own file control entry — the form
-    /// every rule that reads a RECORD KEY or ALTERNATE RECORD KEY asks (§2023:12.4.5.12.3 SR4, §2023:12.4.5.6.3 SR4 and SR5):
-    /// the key's window in the record that holds it, null when <paramref name="key"/> is null, is not in a record of
-    /// the file (its SR2 reports that), or is subject to OCCURS (its SR1 reports that).</summary>
-    public static KeyWindow? KeyWindowInFile(FileModel file, DataItem? key, IReadOnlyList<int> occurrence)
-    {
-        if (key is null || !IsInRecordOfFile(file, key)) return null;
-        var root = key;
-        while (root.Parent is { } p) root = p;
-        return KeyWindowOf(root, key, key.ByteWidth, occurrence);
-    }
-
-    /// <summary>The walk behind <see cref="KeyWindowOf"/>: <paramref name="key"/>'s offset in
-    /// <paramref name="root"/>'s FIXED run (every variable-length member contributing ZERO — the §2023:8.5.1.12.3
-    /// accounting the emitted layout's <c>FixedAt</c> uses, flattened through nested variable-length groups the
-    /// same way), how many variable-length members precede it, and their summed MAXIMUM byte extents. The fixed
-    /// members advance by <see cref="ExactPhysicalAdvance"/>, as <see cref="OffsetOf"/> does (the codec basis), so the offset is the one the
-    /// layout's take step starts from.</summary>
-    private static (int FixedOffset, int Preceding, long PrecedingMaxBytes)? ContiguousPlaceOf(DataItem root, DataItem key)
-    {
-        // A level-66 alias is no child of the walk; its storage begins where data-name-2's does (§2023:13.18.45.4).
-        if (key.Renames is { From: { } renamed }) key = renamed;
-        int preceding = 0;
-        long maxBytes = 0;
-        long? found = null;
-        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
-        Walk(root, 0);
-        return found is { } f ? (ItemSize(f), preceding, maxBytes) : null;
-
-        // Returns the FIXED-run offset just past node.
-        long Walk(DataItem node, long start)
-        {
-            offsets[node] = start;
-            if (ReferenceEquals(node, key)) { found = start; return start; }
-            long running = start;
-            foreach (var c in node.Children)
-            {
-                if (found is not null) return running;
-                long cStart = c.RedefinesTarget is { } t && offsets.TryGetValue(t, out long tOff) ? tOff : running;
-                if (c.IsDynamicLength)
-                {
-                    if (ReferenceEquals(c, key)) { found = cStart; return running; }
-                    if (c.RedefinesTargetName is null) { preceding++; maxBytes += FileModel.MaxDynamicExtent(c); }
-                    continue;   // §2023:8.5.1.12.3 — contributes nothing to the fixed run
-                }
-                if (c.IsGroup && DataItem.HasVariableLengthSubordinate(c) && c.RedefinesTargetName is null)
-                {
-                    running = Walk(c, cStart);   // a nested variable-length group flattens in place
-                    continue;
-                }
-                Walk(c, cStart);
-                if (found is not null) return running;
-                running = Plus(running, ExactPhysicalAdvance(c));
-            }
-            return running;
-        }
-    }
-
-    // ── Key-of-reference operand screens (ISO §2023:14.9.41.3 SR6 · §2023:14.9.30.3 SR11 · §2023:12.4.5.12.4 GR4) ─────────────
-    //
-    // ⛔ TWO RULES, TWO ENTRY POINTS (kb/Work PB354). One method used to answer both, with the SR6 b) test —
-    // "leftmost position coincides AND no longer than the key" — standing in for BOTH the "this IS a record key"
-    // question READ asks and the "this is a legal GENERIC key" question START asks. That conflation is what let
-    // §2023:14.9.41.3 SR6b) 2.'s class/category/usage condition sit unimplemented behind a doc comment (it has no
-    // meaning for READ, so it could not be added to the shared body), and it made READ's §2023:14.9.30.3 SR11 — which
-    // carries NO generic-key arm at all — accept a short item where the rule names the key itself. The two rules
-    // now have one method each, and each names the clause it enforces.
-
-    /// <summary>ISO §2023:14.9.41.3 SR6a / §2023:14.9.30.3 SR11 — the operand IS a prime or alternate record key of
-    /// <paramref name="file"/> (−1 = prime, i = the i-th alternate, null = it is not a key of this file): the
-    /// declared key item itself, or the item occupying the IDENTICAL byte positions in another record
-    /// description entry of the same file. §2023:12.4.5.12.4 GR4 — <i>"the identical byte positions … in any one
-    /// record description entry are implicitly referenced as keys for all other record description entries"</i>
-    /// — is what makes the second form a key, and it is why the positional arm demands the SAME byte width
-    /// rather than a smaller one: GR4 promotes the key's whole span, never a prefix of it. A prefix is SR6 b)'s
-    /// generic key, which START admits and READ does not (see <see cref="GenericKeyIndex"/>).</summary>
-    public static int? KeyIndexOfKeyItem(FileModel file, DataItem operand, IReadOnlyList<int> occurrence)
-    {
-        if (file.PrimeKey is { } prime && prime.Names(operand, occurrence)) return -1;
-        for (int i = 0; i < file.AlternateKeys.Count; i++)
-            if (file.AlternateKeys[i].Key.Names(operand, occurrence)) return i;
-        // §2023:12.4.5.12.4 GR4's implicit keys — the same byte window in ANOTHER record description of the file
-        // (a same-position item in a secondary 01 — NOT a REDEFINES inside the key's own record, kb/Work PB5877). The operand shall live in a
-        // record description entry OF THIS FILE: GR4 speaks of the file's own record description entries, and
-        // without that test offset 0 in ANY 01 anywhere — WORKING-STORAGE included — collided with offset 0 in
-        // the record (kb/Work PB354 part 1).
-        if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence) is not { } off) return null;
-        // The implicit key is "specified as a record key" only if it can be one: the item shares the key's class,
-        // category and usage (§1985:IX.2.7.3 SR2 makes every key alphanumeric; §2023:14.9.41.3 SR6b), so a numeric
-        // item of the same width at the key's positions is no key (kb/Work PB5794).
-        // ⛔ GR4 reaches "all OTHER record description entries" only (§1985:IX.2.7.4 GR3, §2023:12.4.5.12.4 GR4): an item
-        // in the key's OWN record description entry that is not the key itself (a REDEFINES of it) is not specified as a
-        // record key, so it is no implicit key (kb/Work PB5877). Names() above already answered the key itself.
-        DataItem operandRecord = RootOf(operand);
-        return KeyIndexAtOffset(file, off,
-            key => !ReferenceEquals(RootOf(key), operandRecord) && key.ByteWidth == operand.ByteWidth && SameClassCategoryUsage(operand, key));
-    }
-
-    private static DataItem RootOf(DataItem item)
-    {
-        while (item.Parent is { } p) item = p;
-        return item;
-    }
-
-    /// <summary>ISO §2023:14.9.41.3 SR6b — START's GENERIC key: a data item that is not itself a record key but
-    /// <b>b) 1.</b> whose leftmost character position <i>within a record of the file</i> corresponds to a record
-    /// key's leftmost character position, <b>b) 2.</b> which has the same class, category and usage as that
-    /// record key, and <b>b) 3.</b> whose length is not greater than that key's. All three conditions are
-    /// conjunctive; b) 2. used to be omitted by an explicit doc-comment note, which let a
-    /// <c>PIC 9(4) COMP-3</c> item stand in for an <c>X(6)</c> key and be compared on an incommensurable basis
-    /// (kb/Work PB354 part 4; b) 2. and b) 3. are addressed by their printed path on <c>SR-14.9.41.3-6</c> since the
-    /// PB698 transcription repair returned them to their printed level).
-    /// <para>b) 1. also requires the key to be <i>"defined without the SOURCE phrase"</i>: a SOURCE-form key
-    /// (kb/Work PB1099) has no data item of its own to coincide with, and <see cref="KeyIndexAtOffset"/> passes
-    /// over it — the same exclusion START's §2023:14.9.41.3 SR6a and READ's §2023:14.9.30.3 SR11 get, since a SOURCE-form
-    /// key is named only by its record-key-name (§2023:14.9.41.3 SR7).</para></summary>
-    public static int? GenericKeyIndex(FileModel file, DataItem operand, IReadOnlyList<int> occurrence)
-    {
-        if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence) is not { } off) return null;   // b) 1.
-        return KeyIndexAtOffset(file, off,
-            key => SameClassCategoryUsage(operand, key)                                        // b) 2.
-                && operand.ByteWidth <= key.ByteWidth);                                        // b) 3.
-    }
-
     /// <summary>True when the item is <i>subject to an OCCURS clause</i> — it or any ancestor carries one. THE
     /// ONE predicate for that phrase (ISO §2023:14.9.41.3 SR4 <i>"Data-name-1 or record-key-name-1 shall not be
     /// subject to any OCCURS clauses"</i>; §2023:12.4.5.13.3 SR1, the RELATIVE KEY twin). Kept apart from
@@ -634,63 +697,4 @@ internal static class RecordLayout
     /// "subject to an OCCURS clause" rule (kb/Work PB1273's sweep; the CONTROL SR3 arm fell into the same trap).</summary>
     /// <remarks>The innermost of SR3's levels (<see cref="DataItem.SubscriptLevels"/>, the one walk, kb/Work PB877, PB3217).</remarks>
     public static DataItem? OccursSubjectOf(DataItem item) => item.SubscriptLevels() is [.., var innermost] ? innermost : null;
-
-    /// <summary>The item's 01 record description entry is one of <paramref name="file"/>'s records — ISO
-    /// §2023:14.9.41.3 SR6b 1.'s <i>"within a record of the file"</i>, and the same predicate the file control
-    /// entry's own key rules are stated on: §2023:12.4.5.12.3 SR2 and §2023:12.4.5.6.3 SR2 REQUIRE it of a record key,
-    /// §2023:12.4.5.13.3 SR3 FORBIDS it of the relative key. ONE predicate for all four (<c>FileControlKeyRules</c>).
-    /// <para>A null item is NOT in a record of the file — a data-name-1 that referenced nothing describable is a
-    /// violation of the two SR2s, and answering "false" is what lets one row state that rule.</para></summary>
-    public static bool IsInRecordOfFile(FileModel file, DataItem? item)
-    {
-        return item is not null && ReferenceEquals(RootOf(item).RecordOfFile, file);
-    }
-
-    /// <summary>The index of the record key whose leftmost byte position is <paramref name="off"/> and which
-    /// satisfies the caller's rule (−1 = prime, i = the i-th alternate, null = none). Positions are the PHYSICAL
-    /// codec layout via <see cref="OffsetOf"/> — the basis §2023:12.4.5.12.4 GR4 states the correspondence on.</summary>
-    private static int? KeyIndexAtOffset(FileModel file, int off, Func<DataItem, bool> admits)
-    {
-        // Only data-name-1 keys: a SOURCE-form key (Item null) is no data item, so no operand's byte positions are
-        // it (§2023:14.9.41.3 SR6b.1 "defined without the SOURCE phrase"; kb/Work PB1099).
-        if (file.PrimeKey is { Item: { } prime } primeKey && OffsetOf(prime, primeKey.Subscripts) == off && admits(prime)) return -1;
-        for (int i = 0; i < file.AlternateKeys.Count; i++)
-            if (file.AlternateKeys[i].Key is { Item: { } alt } altKey && OffsetOf(alt, altKey.Subscripts) == off && admits(alt)) return i;
-        return null;
-    }
-
-    /// <summary>ISO §2023:14.9.41.3 SR6b.2 — <i>"It has the same class, category, and usage as that record key."</i>
-    /// Class comes from the ONE §2023:8.5.2.1 Table-2 classifier (<see cref="IntrinsicArgumentRules.ClassOfItem"/>),
-    /// never a second copy of that table, and category from the ONE spelling of a Table 2 category
-    /// (<see cref="ItemCategory.CategoryName(PicInfo)"/>), which tells alphanumeric-edited and national-edited from
-    /// the plain categories the model folds them into (kb/Work PB850: compared as a bare <see cref="PicCategory"/>,
-    /// an alphanumeric-edited operand passed as the same category as an alphanumeric key).</summary>
-    private static bool SameClassCategoryUsage(DataItem operand, DataItem key) =>
-        IntrinsicArgumentRules.ClassOfItem(operand) == IntrinsicArgumentRules.ClassOfItem(key)
-        && CategoryOfItem(operand) == CategoryOfItem(key)
-        && UsageOfItem(operand) == UsageOfItem(key);
-
-    /// <summary>The item's §2023:8.5.2.1 Table 2 category name: its PICTURE's (or a bit/national group's as-if
-    /// PICTURE's), else — for an ordinary group, which has no PICTURE at all — category alphanumeric (§2023:13.18.29.4
-    /// GR3, "an alphanumeric group item"). A group key with an elementary operand at its leftmost position is
-    /// exactly the generic-key shape SR6 b) is written for, so the group arm may not answer "no category".
-    /// <para>⚠ NOT <see cref="Place.CategoryOf"/>, which looks similar and answers a DIFFERENT question: that is
-    /// §2023:8.4.3.3.4 GR6's rule for the category a REFERENCE-MODIFIED view takes (numeric becomes alphanumeric, and
-    /// so on). SR6 b) 2. compares the items' OWN categories, so folding the two would import a rule about
-    /// reference modification into a rule about record keys.</para></summary>
-    private static string CategoryOfItem(DataItem item) =>
-        item.OperandPic is { } pic ? ItemCategory.CategoryName(pic) : ActivationCategory.Alphanumeric;
-
-    /// <summary>The item's USAGE (ISO §2023:13.18.60), through THE ONE §2023:8.5.2.1 usage reader
-    /// (<see cref="ItemCategory.UsageOf"/>): the PICTURE's resolved usage for an elementary item, the as-if
-    /// PICTURE's for a bit / national group, and DISPLAY for an alphanumeric group — "An alphanumeric group item
-    /// is treated as though it had a usage of display" (kb/Work PB411's sibling sweep; the former
-    /// <c>?? item.OwnUsage</c> gave <c>01 G USAGE COMP.</c> the answer BINARY, which §2023:13.18.60.4 GR1 settles
-    /// outright — "Unless the GROUP-USAGE clause is also specified or implied, the USAGE clause applies only to
-    /// each elementary item in the group and not to the group itself"). The tail
-    /// survives for the group kinds §2023:3.11 excludes from "alphanumeric group item", where the standard states no
-    /// usage and SR6 b) 2. still has to compare something: the entry's own keyword, else DISPLAY — GR2's
-    /// standard data format, the usage an entry with no clause has.</summary>
-    private static Usage UsageOfItem(DataItem item) =>
-        ItemCategory.UsageOf(item) ?? item.OwnUsage ?? Usage.Display;
 }

@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.34.2, 1985-GR-XI.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.34.2 at --std 85 — the SAME mandatory AT END phrase, at the OLDEST edition WiseOwl COBOL
       *> compiles. The rule is a property of the printed general format, which brackets [ NOT AT END … ] and

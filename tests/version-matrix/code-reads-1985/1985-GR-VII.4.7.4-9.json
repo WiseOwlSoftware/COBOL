@@ -2,38 +2,66 @@
  "rule-id": "1985-GR-VII.4.7.4-9",
  "rule-digest": "141422042346",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-026",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-008",
   "sources": {
-   "reader": "a5dafe8cbf6657655f0147d0fac639f370dc4e2a76f6d0aaf2d89580888b6086",
-   "refuter": "c530e3e3d49cbc1fad9c047f19614425ee8fc3e797bca7ec429af4e4c7e9c7cc"
+   "reader": "54ba0ca8e3eee8cc623414bf790a6e8d3d56c6c8db53d9b14b6b92baa9797d01",
+   "refuter": "5b0c6cd27feae79493ae3acac17bc86c93b0edbcc3b4fc62a43f4d15a16241ff"
   },
   "imported": {
-   "reader": "f79d6b58c30399a654d3ce38b005a6ca42f49e2172105b017f721c0e39989163",
-   "refuter": "b08a75b97bc41877ce92053657633a5a68a03331493321184cded96cd168c1ff"
+   "reader": "7d474c43231f0132931b59beb36b367fed73cdef9bfd159e31a0fa46ab2b03f7",
+   "refuter": "0a620e9a8c5b0b30821a1b9a3e65e7aaf40923c55d6c9a626f800128d9d5ab87"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.7.4-9",
   "verdict": "CONFORMS",
-  "requirement": "On a LINAGE file, a WRITE with NOT END-OF-PAGE must run imperative-statement-2 after the record is written only when the WRITE succeeds and no end-of-page condition (footing reached, GR18) or page overflow (LINAGE-COUNTER would exceed the page body, including ADVANCING PAGE) occurs; an unsuccessful WRITE runs neither phrase.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write",
-  "edition-consulted": [],
-  "edition-search": "Read EmitWrite's END-OF-PAGE branch (the __wst success snapshot and FileEndOfPage test) and grepped 'Edition|IsActive|DialectBehavior' over SequentialConnector.cs: no edition test; NamedRecordEntry (SequentialIoEmitter) is the only edition site in EmitWrite and is not reached for a file without SELECT WHEN.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers AFTER 1 LINE and ADVANCING PAGE without FOOTING; the footing-area end-of-page, the automatic page overflow of a plain WRITE, BEFORE ADVANCING at the last line, ADVANCING 0, the AT/NOT pair together and an unsuccessful WRITE are not exercised",
+  "requirement": "On a LINAGE file, a SUCCESSFUL WRITE with NOT END-OF-PAGE (or NOT EOP) and no end-of-page condition transfers to imperative-statement-2 after the I-O operation and status update. Without FOOTING the page overflow is the only such condition (§1985:VII.3.7.4 GR1). An unsuccessful WRITE, or one that causes end-of-page or page overflow (ADVANCING PAGE included), does not transfer.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckWriteEopLinage; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckWriteEopAdvancingPage; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteSucceeded",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitConditionalPhrases",
+    "switches": "conditional-phrases-any-order-2002: NOT EOP written before AT EOP is refused at 85 (COBOL0900)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckWriteEopLinage",
+    "switches": "citation text only (CiteRuleByChain)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "the 1985 status projection; the success guard reads the connector's status snapshot",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition|Dialect in WriteEmitter.cs and LinageControl.cs (none); the EOP decision and the success guard take the same arm at every edition",
+  "behaviour-differs-by-edition": "yes: only the phrase order differs (85 requires AT EOP before NOT EOP); the transfer itself takes the same arm",
+  "witnesses-cover": "part: the witness covers NOT EOP without FOOTING across ADVANCING 1, ADVANCING PAGE and default advancing. It does not cover end-of-page in a FOOTING area, an unsuccessful WRITE, both phrases together, ADVANCING 0 or an identifier, or the status seen inside imperative-statement-2",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-026/eop1-001 (eop1.cob)",
-    "printed": "LINAGE 5 FOOTING 4, AT EOP + NOT AT EOP: W1 NOT (LC 2), W2 NOT (3), W3 EOP (4), W4 EOP (5), W5 EOP (overflow, LC 1), W6 NOT (2), W7 NOT (3); NOT alone BEFORE ADVANCING 1: N1 (to 4) and N2 (5) silent, N3 overflow silent (LC 1), N4/N5 NOT; ADVANCING 0 LINES at LC 3: Z0 NOT, LC 3",
-    "expected": "GR9: NOT phrase only when GR18's end-of-page (LINAGE-COUNTER equal or exceed integer-2) and the page overflow do not occur; GR16 c zero advance is no repositioning"
+    "class": "e,f,d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-008/src/w9neop2.cob",
+    "printed": "W0 ST=48 / W01 NOT-EOP 00 / W01 LC=02 / W02 NOT-EOP 00 / W02 LC=03 / W03 EOP 00 / W03 LC=04 / W04 EOP 00 / W04 LC=05 / W5 LC=01 / W6 NOT-EOP / W6 LC=02 / W7 NOT-EOP / W7 LC=02 / W8 ST=48",
+    "expected": "NOT EOP runs only on successful writes outside the footing area, with status 00 visible; it does not run on '48' writes, footing writes or the page-overflow write"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-008/src/w9neop.cob",
+    "printed": "error COBOL0900: a conditional phrase written after a phrase its general format prints after it requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "§1985:IV.2.1 phrase order: NOT EOP written before AT EOP is refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-026/eop1-001 (eop1.cob)",
-    "printed": "WRITE with NOT AT END-OF-PAGE on an unopened file: 'DECL 48', no 'U0 NOT-EOP'",
-    "expected": "GR9 (amended) 'during the successful execution' only; GR10 the USE procedure on the unsuccessful WRITE"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-008/src/w9ref.cob",
+    "printed": "error COBOL0860 (§1985:VII.4.7.3 SR8) for NOT EOP without LINAGE; error COBOL0861 (§1985:VII.4.7.3 SR7) for ADVANCING PAGE with END-OF-PAGE",
+    "expected": "both refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-008/src/w6use.cob",
+    "printed": "LP-NOT 00 / LP1 00 / LP2 90",
+    "expected": "an unsuccessful write (LINAGE value rule) runs no NOT EOP"
    }
   ],
   "citations": [
@@ -42,11 +70,15 @@
     "check": "OK  §1985:VII.4.7.4 GR9  (4.7.4 General Rules)  the text is in GR9"
    },
    {
-    "cite": "§1985:VII.4.7.4 GR18",
-    "check": "OK  §1985:VII.4.7.4 GR18  (4.7.4 General Rules)  the text is in GR18"
+    "cite": "§1985:VII.3.7.4 GR1",
+    "check": "OK  §1985:VII.3.7.4 GR1  (║3.7.4 General Rules║)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:VII.4.7.3 SR8",
+    "check": "OK  §1985:VII.4.7.3 SR8  (4.7.3 Syntax Rules)  the text is in SR8"
    }
   ],
-  "notes": "The NOT arm is guarded on a status snapshot taken before the FILE STATUS store and on the connector's end-of-page flag read in the if header, so a failed WRITE and both end-of-page shapes suppress it. The behaviour follows the Amendment 2 text of GR9, which the transcription applies in place.",
+  "notes": "The emitter snapshots the status after the WRITE. The NOT arm runs only when that status is successful and CobolFile.EndOfPage is false, after the FILE STATUS store and the USE hook. LinageControl treats page overflow as the end-of-page condition, which matches §1985:VII.3.7.4 GR1 when FOOTING is absent.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -58,10 +90,10 @@
  },
  "refuter": {
   "rule-id": "1985-GR-VII.4.7.4-9",
-  "refutation": "UPHELD",
-  "classes": "a,b,c,f",
-  "evidence": "reop1-001 (--std 85): LINAGE 3 with NO FOOTING -> A1 NOT (LC2), A2 NOT (LC3, last body line, no footing EOP per §1985:VII.3.7.4 GR1), A3 overflow EOP (LC1), A4 NOT; LINAGE DN1 FOOTING DN2 (DN2 4 at OPEN, set to 2 after) with LINES AT TOP/BOTTOM -> page 1 EOP from LC4 (footing fixed at OPEN), after overflow page 2 EOP from LC2 (DN2 re-read at page change, GR8); NOT-only WRITE AFTER 3 reaching the footing line -> silent; AFTER 0 LINES on the footing line LC5 -> EOP, NOT suppressed; AFTER 3 from LC5 -> overflow EOP; RECORD VARYING violation (44) on a LINAGE file -> DECL 44, neither phrase. reop2-002: WRITE AFTER ADVANCING PAGE NOT AT END-OF-PAGE compiles at 85 (SR7 bars only END-OF-PAGE) and the NOT phrase does NOT run: the compiler treats ADVANCING PAGE as page overflow (SequentialConnector#PositionOnLogicalPage, lines<0 arm). That reading holds in the 1985 text: §1985:VII.3.7.4 GR9c says during the reset 'LINAGE-COUNTER is implicitly incremented to exceed the value specified by integer-1', which is GR18's page overflow ('simultaneously exceed the value of both integer-2 ... and integer-1'), so the end-of-page condition occurs and imperative-statement-2 is not executed; the reader's requirement already names ADVANCING PAGE. cite.py: OK §1985:VII.4.7.4 GR9; OK GR18; OK §1985:VII.3.7.4 GR9c, GR1, GR8; OK §1985:VII.4.7.3 SR7.",
+  "refutation": "DOUBTFUL",
+  "classes": "a,b,c,e,f",
+  "evidence": "Probe r9a.cob at --std 85 (LINAGE IS LN LINES WITH FOOTING AT FT, data-names 6 and 3, a WRITE carrying ONLY the NOT END-OF-PAGE phrase): 'N01 NOT-EOP 00 / N01 LC=02', then N02..N05 (LC 3..6, inside the footing area, no page overflow) print no NOT-EOP; N06 overflow LC=01 none; N07 'NOT-EOP 00'. Data-name changes (LN=4, FT=2) apply only from the next logical page (M01..M04 EOP at LC 3..6, M05 overflow LC=01 EOP), per §1985:VII.3.7.4 GR7b/GR8. RECORD VARYING LINAGE file: failed WRITEs 'V1 ST=44', 'V2 ST=44' do not transfer; 'V3 NOT-EOP 00'. The verdict holds on the usual reading, but it rests on one: §1985:VII.4.7.4 GR18 defines the end-of-page condition only for 'a given WRITE statement with the END-OF-PAGE phrase', and 1985 names the END-OF-PAGE and NOT END-OF-PAGE phrases separately (SR8). Read literally, a WRITE with only NOT END-OF-PAGE that enters the footing area (N02..N05) has no end-of-page condition, so GR9 would transfer to imperative-statement-2, and the compiler does not. The compiler instead follows the intent stated in the 1985 summary of changes ('executed only upon successful execution of a WRITE statement in which the end-of-page condition does not occur'). The reader's notes do not address this. cite.py: OK §1985:VII.4.7.4 GR9; OK §1985:VII.4.7.4 GR18 'with the END-OF-PAGE phrase causes printing or spacing within the footing area'; OK §1985:VII.4.7.3 SR8 'If the END-OF-PAGE or the NOT END-OF-PAGE phrase is specified'; OK §1985:VII.3.7.4 GR8; OK §1985:VII.3.7.4 GR1.",
   "edition-sites-missed": [],
-  "corrected": ""
+  "corrected": "CONFORMS if GR18's 'END-OF-PAGE phrase' is read as either phrase (the evident intent and the compiler's behaviour); non-conforming (NOT EOP suppressed in the footing area) if GR18 is read literally."
  }
 }

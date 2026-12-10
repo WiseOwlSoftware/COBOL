@@ -103,7 +103,7 @@ internal sealed class McsSocketDirectory
     internal static string WindowsUserKey() =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(WindowsIdentity.GetCurrent().User!.Value)))[..16];
 
-    /// <summary>⛔ THE WINDOWS USER LEVEL IS THE USER'S ALONE (kb/Work PB4922), as the Unix one is mode 0700: <c>%ProgramData%</c> lets every user create a directory, so
+    /// <summary>⛔ THE WINDOWS USER LEVEL IS THE USER'S ALONE, as the Unix one is mode 0700: <c>%ProgramData%</c> lets every user create a directory, so
     /// the level is created owned by the user with a PROTECTED access list that grants the user alone full control (nothing inherited from <c>%ProgramData%</c>), and
     /// one that already exists is refused (<see cref="McsSocketDirectoryRefusedException"/>) unless the user owns it, its list is protected, and it allows no one else
     /// anything. Another user can therefore deny a user the fallback by making the directory first, but never read or plant a socket in it: the Unix posture under

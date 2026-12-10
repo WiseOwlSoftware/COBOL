@@ -37,7 +37,7 @@ ROLES = ["cobol-implementer", "cobol-finisher", "cobol-refuter", "cobol-adjudica
 #: Where Claude Code reads a definition from a markdown file's YAML frontmatter, and what each must name itself: an agent
 #: role's `name` is its file stem, a skill's is its directory. A frontmatter that does not parse is never loaded, and
 #: nothing says so: `Agent(subagent_type: "cobol-finisher")` answered "Agent type 'cobol-finisher' not found" while this
-#: check printed OK, because it asked only whether the file EXISTED (kb/Work PB3097).
+#: check printed OK, because it asked only whether the file EXISTED.
 FRONTMATTER_KINDS = (("agents", "agents/*.md", lambda p: p.stem),
                      ("skills", "skills/*/SKILL.md", lambda p: p.parent.name),
                      ("commands", "commands/*.md", None))   # a command's frontmatter is optional and names nothing
@@ -96,7 +96,7 @@ def load(p):
 # The permission mode the owner decided for sessions in this repository (owner decision 2026-09-20): scripts/start-session.ps1
 # starts every session with --dangerously-skip-permissions, which Claude Code records as `bypassPermissions`. A session
 # started any other way runs in its account's `permissions.defaultMode` (account 2's is "auto"), where the classifier
-# can refuse `enqueue.py land` (kb/Work PB2601). The self-test holds start-session.ps1 to the flag this constant stands for.
+# can refuse `enqueue.py land`. The self-test holds start-session.ps1 to the flag this constant stands for.
 OWNER_PERMISSION_MODE = "bypassPermissions"
 START_SESSION = REPO / "scripts" / "start-session.ps1"
 
@@ -128,7 +128,7 @@ def session_permission_mode(payload: dict | None) -> tuple[str | None, str]:
 
 
 def permission_mode_line(payload: dict | None, default_mode: str | None) -> tuple[str, str]:
-    """(status, detail) of the TOOLING line `permission mode` (kb/Work PB2601)."""
+    """(status, detail) of the TOOLING line `permission mode`."""
     mode, source = session_permission_mode(payload)
     fix = (f"the owner decided `{OWNER_PERMISSION_MODE}` for this repository (2026-09-20): restart the session with "
            "`pwsh scripts/start-session.ps1` (it passes --dangerously-skip-permissions), or the auto-mode classifier "
@@ -144,14 +144,17 @@ def permission_mode_line(payload: dict | None, default_mode: str | None) -> tupl
 
 
 def toolchain_line(run=None) -> tuple[str, str, str]:
-    """(status, what, detail) for every tool of toolchain.env on this host (scripts/toolchain.py check --scope host):
+    """(status, what, detail) for every tool of the toolchain.env the gate holds this host to (toolchain.expected: the
+    merged tree's, kb/Work PB5459) on this host (scripts/toolchain.py compare, the host scope):
     OK when each reports the manifest's version; ASK-OWNER naming each tool that is absent or of another version, since
     installing or upgrading a tool (winget on the Windows dev box) is the owner's machine to change; UNREAD naming each
     tool whose version the host could not read just now (toolchain.Reported.unread, kb/Work PB5616), which is no
     install for the owner to make and must not be reported as one."""
     import toolchain   # scripts/, on the path above
     try:
-        manifest = toolchain.load()
+        # The manifest the gate holds this host to (toolchain.expected, kb/Work PB5459): origin/main's unless this
+        # tree moves it, so a worktree cut before a bump that has landed is not reported as a host to change.
+        manifest = toolchain.expected().manifest
     except (OSError, ValueError) as exc:
         return "ASK-OWNER", "toolchain (toolchain.env)", f"the manifest cannot be read: {exc}"
     found = toolchain.compare(manifest, "host", *([run] if run else []))
@@ -160,16 +163,15 @@ def toolchain_line(run=None) -> tuple[str, str, str]:
     said = []
     if found.bad:
         said.append(f"{'; '.join(found.bad)} — the gate refuses this host (NOT RUN [toolchain]) while a tool it runs "
-                    "differs: ask the owner to install the manifest's versions (winget on the Windows dev box, "
-                    "scripts/wsl/setup-wsl.sh in WSL), or move toolchain.env forward if the installed one is a newer "
-                    "release (`python scripts/toolchain.py latest`)")
+                    "differs. A session installs nothing and edits no toolchain.env: a host's tools move only in a "
+                    "toolchain bump, the operator's unit (toolchain.env's header, kb/Work PB5459), so ask the owner")
     if found.unread:
         said.append(f"{'; '.join(found.unread)} — {toolchain.UNREAD_ADVICE}; the gate stops NOT RUN "
                     "[toolchain-unread] while a tool it runs is unread")
     return ("ASK-OWNER" if found.bad else "UNREAD"), "toolchain (toolchain.env)", " · ".join(said)
 
 
-#: The directory git runs this repository's hooks from (kb/Work PB6136): the tracked `.githooks/`, whose pre-push hook
+#: The directory git runs this repository's hooks from: the tracked `.githooks/`, whose pre-push hook
 #: refuses a push that would publish a per-copy licence stamp. Relative, so each worktree runs its own checkout's copy.
 #: Set in the repository's own config, which overrides a global `core.hooksPath` (this host's names a directory that
 #: does not exist, so until PB6136 git ran no hook here at all).
@@ -292,8 +294,8 @@ def check(payload: dict | None = None):
             + ("" if review.by == acct.name else f" under {review.by}, whose skill set contains this account's"))
     else:
         add("ASK-OWNER", "/skill-doctor", f"owner-only interactive command, due (weekly; no review in "
-            f"{account.SKILL_REVIEW_DAYS} days covers this account's skill set): ask the owner to run `/skill-doctor`, "
-            f"prune what it flags, then touch {(acct.config_dir / account.SKILL_REVIEW_STAMP).as_posix()}")
+            f"{account.SKILL_REVIEW_DAYS} days covers this account's skill set): ask the owner to open the Stats tab of `/plugin` "
+            f"(where `/skill-doctor` moved), prune what it flags, then touch {(acct.config_dir / account.SKILL_REVIEW_STAMP).as_posix()}")
 
     asks = sum(1 for l in out if "ASK-OWNER" in l)
     unread = sum(1 for l in out if l.lstrip().startswith("UNREAD"))
@@ -356,7 +358,7 @@ def registered_hooks_leave_wip_commits_alone() -> list[str]:
 
 def self_test() -> int:
     """The permission-mode line on each measured shape, start-session.ps1 still starting the owner's mode, the agent and
-    skill definitions, the toolchain line, and no registered hook asking for a DEVLOG entry on a WIP commit (PB2605)."""
+    skill definitions, the toolchain line, and no registered hook asking for a DEVLOG entry on a WIP commit."""
     import tempfile
     fails = []
     with tempfile.TemporaryDirectory() as d:
@@ -422,9 +424,10 @@ def self_test() -> int:
         fails.append(f"core.hooksPath is not repaired to {HOOKS_PATH} and then OK: {got}")
     # kb/Work PB4007: a tool reporting another version than toolchain.env's, or none, is ASK-OWNER naming it.
     import toolchain
-    manifest = toolchain.load()
+    manifest = toolchain.expected().manifest
     status, _, detail = toolchain_line(lambda command: toolchain.NotOnPath())
-    if status != "ASK-OWNER" or "absent (not on PATH) (toolchain.env" not in detail or "NOT RUN [toolchain]" not in detail:
+    if (status != "ASK-OWNER" or "absent (not on PATH) (toolchain.env" not in detail or "NOT RUN [toolchain]" not in detail
+            or "installs nothing and edits no toolchain.env" not in detail):   # kb/Work PB5459: no session's install
         fails.append(f"a host with no tools is not ASK-OWNER naming each: {status} — {detail}")
     # kb/Work PB5616: a tool that did not answer is no install to ask the owner for; it is named as what happened.
     status, _, detail = toolchain_line(lambda command: toolchain.TimedOut(toolchain.PROBE_LIMIT_S))

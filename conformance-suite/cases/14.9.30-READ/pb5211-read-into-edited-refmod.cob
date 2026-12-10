@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.30.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5211, the admitted twin of pb5211-read-into-alphabetic-refmod. The FD has two record
       *> descriptions, both alphanumeric groups, so READ ... INTO is admitted only when identifier-1 is a group item or

@@ -9,9 +9,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>The page layer's test caller and its AUDITOR (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12).
-/// <para>The caller writes records into the store's prime tree — the engine's own <see cref="BTree"/> (kb/Work PB3332)
+/// <para>The caller writes records into the store's prime tree — the engine's own <see cref="BTree"/>
 /// under the ordinal order, keyed by the record id (4 bytes big-endian) — one statement per record the way every
-/// connector will (PB3333): the coherent entry, the edit in memory, <see cref="PagedFile.Begin"/> sized to exactly the
+/// connector will: the coherent entry, the edit in memory, <see cref="PagedFile.Begin"/> sized to exactly the
 /// pages the edit will flush, the flush, the root, the completion. A record's value is its text (UTF-8, after a 2-byte
 /// length); a record of <c>blobPages</c> k &gt; 0 pads its value to k overflow pages' payload, so its statement writes k
 /// overflow pages beside the tree's path.</para>
@@ -19,6 +19,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// OVERFLOW layouts, never through the engine, to check R1 and R2 after the fact.</para></summary>
 internal static class StoreKit
 {
+    /// <summary><see cref="MetaPage.Describes"/> of the physical file at <paramref name="host"/>, read beside any run unit that
+    /// holds it open (the page layer reads the stream its caller opens, kb/Work PB6543).</summary>
+    public static StoreFormat DescribesAt(string host, out FixedFileAttributes? attributes)
+    {
+        using var stream = new FileStream(host, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return MetaPage.Describes(stream, out attributes);
+    }
+
     /// <summary>Whether page 2 of the physical file at <paramref name="host"/> carries PROMOTING (2.2.1.6 R5), read beside
     /// the run units that hold it open.</summary>
     public static bool PageTwoPromoting(string host)
@@ -152,7 +160,7 @@ internal static class StoreKit
             return begun;
         }
         var flushed = tree.Flush(st!, out var root);
-        st!.SetPrimeRoot(root);
+        st!.SetRoot(TreeChange.PrimeRoot, root);
         var completed = st.Complete();
         return flushed != StoreStatus.Ok && completed == StoreStatus.Ok ? StoreStatus.PermanentError : completed;
     }

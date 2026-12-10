@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -112,7 +113,7 @@ public sealed class DisplayDirectiveTests
         => Assert.Equal(["3 wd 1100"], Std(" >>DEFINE N AS 3\n >>DEFINE W AS \"wd\"\n >>DEFINE B AS B\"1100\"\n >>DISPLAY N W B\n"));
 
     [Fact] // §2023:7.3.11.4 GR2: after DEFINE … OFF the name "shall not be used except in a defined condition" — the DISPLAY
-           // operand is a use (kb/Work PB1368)
+           // operand is a use
     public void ANameAfterDefineOff_IsNotAnOperand()
     {
         var (output, bag) = Run(" >>DEFINE X AS 1\n >>DEFINE X OFF\n >>DISPLAY X\n");
@@ -198,7 +199,7 @@ public sealed class DisplayDirectiveTests
             string path = Path.Combine(dir, "d.cob");
             File.WriteAllText(path, "       >>DISPLAY \"to-stdout\" 1\n       >>DISPLAY \"to-stderr\" UPON SYSERR\n"
                 + "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB1538D.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
-            var result = WiseOwl.Cobol.Compiler.CompilerDriver.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(path, EditionInfo.Latest, CheckOnly: true));
+            var result = WiseOwl.Cobol.Compiler.CompilerDriver.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(path, EditionInfo.Latest, CheckOnly: true), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.Equal(
                 [new CompileOutputLine(CompileOutputStream.Listing, "to-stdout 1"), new CompileOutputLine(CompileOutputStream.Error, "to-stderr")],

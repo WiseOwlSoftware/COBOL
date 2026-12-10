@@ -1,0 +1,9 @@
+## Entry 4265 — 2026-12-02 00:27 PST — FLAG-NATIVE-ARITHMETIC asks an intrinsic argument only where it is an operand
+
+PB6647: `FUNCTION HIGHEST-ALGEBRAIC(B)` (B BINARY-LONG, `--std 2002`) gave COBOL7391. Re-probed by the unit witness before the fix: flagged. The text decides it: §2002:8.8.1.3 makes a native item an operand of "certain integer and numeric functions", the ones whose §15.3.1 rules "contain one or more equivalent arithmetic expressions"; §2002:15.33.3 RV1 gives HIGHEST-ALGEBRAIC none (it returns a value read from the PICTURE). PB6475 had kept the flag for the ALGEBRAIC trio by listing `ArgClass.NumericDataItem` in `FlagsAsArithmetic`; that arm is removed, so the three functions' argument is no arithmetic operand. Goldens: Flag85DirectiveTests `DoesNotFlag` rows for HIGHEST-ALGEBRAIC(B1) and LOWEST-ALGEBRAIC(F1).
+
+PB6648: the flag pass numbered a function argument by its written index, counting the grammar's `fnArgPhraseWord` nodes (TRIM LEADING, FIND-STRING LAST / START AFTER) that the intrinsic schema does not declare. `ArgumentPosition` now counts only non-phrase-word arguments (`OperandsBefore`), and a phrase word is itself no operand. Latent (no flagged function has a phrase word), so the witness `FlagArgumentPositionTests` asserts the positions on the parse tree: FIND-STRING(A B LAST START AFTER C) gives C position 2. Sibling sweep: the only other reader of an argument's index is the subscript-list arm of the same method, whose items carry no phrase words.
+
+Self-review: architecture (one position rule, the schema's), full code (cited text checked with cite.py), performance (an O(n) walk over a short list), duplication (no second numbering).
+Tests: Flag85DirectiveTests, FlagArgumentPositionTests, IntrinsicArgumentClassDriftTests, GroupTextScreenDriftTests: 129 passed, 0 failed.
+

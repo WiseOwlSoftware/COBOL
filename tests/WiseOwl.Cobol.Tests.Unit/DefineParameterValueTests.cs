@@ -41,7 +41,7 @@ public sealed class DefineParameterValueTests
     public void FixedPointLiteralForm_IsThe8_3_3_3_2_Spelling(string text, bool expected)
         => Assert.Equal(expected, NumericLiteral.IsFixedPointLiteralForm(text));
 
-    [Theory] // DOC-A.1-49 (kb/Work PB1626)
+    [Theory] // DOC-A.1-49
     [InlineData("", nameof(ParameterValueForm.NoValue))]
     [InlineData(" ", nameof(ParameterValueForm.NoValue))]
     [InlineData(" 7", nameof(ParameterValueForm.NoValue))]

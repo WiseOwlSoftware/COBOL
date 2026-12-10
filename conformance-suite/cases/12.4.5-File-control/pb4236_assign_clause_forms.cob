@@ -4,7 +4,6 @@
       *>    1985-GR-IX.2.3.4-6, 1985-FMT-IX.2.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.1 General formats - the ASSIGN clause is printed with
       *>   NO bracket around it in all four formats, and the figure notes

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// §2023:3.9): an integer-valued run-time address term — a subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>), a
 /// reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and the offsets and ordinals the place model
 /// computes from them. The binder builds STRUCTURE and the code generator renders it
-/// (<c>CodeGen.Roslyn.PositionRenderer</c>); no position travels between the two as C# text.
+/// (<c>Lowering.Roslyn.PositionRenderer</c>); no position travels between the two as C# text.
 /// <para>The node set is the set of shapes that render DIRECTLY as an ordinal. Every other arithmetic expression (a
 /// function-identifier, <c>/</c>, <c>**</c>, a decimal literal, a scaled operand inside a compound) is bound by the
 /// ONE expression binder into the §2023:15.4 position temporary and is then a
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// result.</para>
 /// </summary>
 [OperandModel]
-public abstract record Position
+public closed record Position
 {
     /// <summary>The value when this position is a single integer constant within the host's <c>int</c> — the
     /// structural "is it a literal" question a static reader asks (a slice's extent, a conformance proof); null for
@@ -42,7 +42,7 @@ public abstract record Position
 
     /// <summary>True when this position evaluates to itself at any time — a non-negative integer constant, or an offset
     /// with no subscript term over one. The structural test the §2023:14.6.4 GR7 evaluate-once identification asks before it
-    /// hoists a position into a statement local (<c>CodeGen.Roslyn.PlaceIdentification</c>); a term over a constant index
+    /// hoists a position into a statement local (<c>ItemIdentification</c>); a term over a constant index
     /// is still a term, so the identification keeps the address it would have computed.</summary>
     public bool IsSelfEvaluating => this switch
     {
@@ -52,7 +52,7 @@ public abstract record Position
     };
 
     /// <summary>⛔ TRUE WHEN THIS DIRECTLY RENDERED POSITION CANNOT BE EVALUATED IN THE HOST'S <c>long</c> (kb/Work
-    /// PB2616). <c>CodeGen.Roslyn.PositionRenderer</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
+    /// PB2616). <c>Lowering.Roslyn.PositionRenderer</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
     /// 1) b) makes the subscript "the result of the evaluation of arithmetic-expression-1" — the expression's value,
     /// not a 64-bit machine product that wraps — so an expression whose worst case does not fit the host's
     /// <c>long</c> is not a shape this carrier may render. The worst case is a COMPILE-TIME digit bound: a
@@ -80,7 +80,12 @@ public abstract record Position
                 bound = Int128.Abs(w.Value);   // never Int128.MinValue: a literal saturates at ±Int128.MaxValue
                 return false;
             case PositionItemRead { Item.Pic: { } pic } read:
-                bound = DigitsBound(read.Form == PositionReadForm.Digits ? pic.Length : pic.Digits + pic.TrailingPScaling);
+                // The carrier-bound fact PicInfo.UnscaledDigitBound states: a BinaryCapacity item owns its whole container
+                // range, values past its PICTURE digits legal, so the PICTURE alone undercounts it (kb/Work PB6662).
+                // Trailing P positions scale the VALUE the subscript reads by 10^P on top of the unscaled magnitude.
+                bound = DigitsBound(read.Form == PositionReadForm.Digits
+                    ? pic.Length
+                    : Math.Max(pic.UnscaledDigitBound, pic.Digits) + pic.TrailingPScaling);
                 return false;
             case PositionGroup g:
                 return Bound(g.Inner, out bound);

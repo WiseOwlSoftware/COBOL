@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ <b>FORMAT 1 AND FORMAT 4 GO IN THE SAME POSITIONS, AND THAT IS A RULE OF THE STANDARD RATHER THAN A
-/// CONVENTION OF THIS GRAMMAR</b> (kb/Work PB428).
+/// CONVENTION OF THIS GRAMMAR</b>.
 ///
 /// <para>ISO §2023:8.4.3.1.2 gives <i>identifier</i> eleven general formats. Two of them are not a data-name
 /// reference and therefore need their own grammar alternative at every operand site: Format 1, the
@@ -31,20 +31,20 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class InlineMethodInvocationOperandDriftTests
 {
-    /// <summary>⛔ EVERY PARSER GRAMMAR, READ FROM THE DIRECTORY, NEVER LISTED (kb/Work PB5603): a hand-kept list of six files left the
+    /// <summary>⛔ EVERY PARSER GRAMMAR, READ FROM THE DIRECTORY, NEVER LISTED: a hand-kept list of six files left the
     /// communication, report writer, screen, special-names, declined-facility and word grammars unscanned, so the communication SEND's
     /// operand rule offered a function-identifier and no inline method invocation and this guard never saw it.</summary>
     private static IEnumerable<string> GrammarFiles() => UserWordSlotDriftTests.ParserGrammars();
 
     /// <summary>The rule whose own DEFINITION is <c>functionCall</c>, the one that defines Format 4, and Format 4's
-    /// own receiver's TERM <c>objectReferenceTerm</c> (kb/Work PB1425) — a rule cannot be asked to offer itself as an
+    /// own receiver's TERM <c>objectReferenceTerm</c> — a rule cannot be asked to offer itself as an
     /// alternative, and the receiver cannot offer the inline form without indirect left recursion; the operand rule
     /// built on it (<c>objectReference</c>) offers both, and the pairing fact holds there.</summary>
     private static readonly string[] Definitions = ["functionCall", "inlineMethodInvocation", "objectReferenceTerm"];
 
     /// <summary>The rules whose slot ISO §2023:8.4.3.1.4 GR1's ORDER makes Format 4 unspellable in, each with that reason —
     /// not an exclusion rule but a precedence: a Format-4 operand written there belongs to an enclosing identifier.
-    /// <c>propertyObject</c> is Format 7's identifier-3 when a word cannot spell it (kb/Work PB1425): GR1 applies d) "OF
+    /// <c>propertyObject</c> is Format 7's identifier-3 when a word cannot spell it: GR1 applies d) "OF
     /// for object properties" BEFORE e) "the inline method invocation operator", so <c>P OF X :: "M"</c> is the
     /// invocation of M on the property <c>P OF X</c>, never the property P of <c>X :: "M"</c>.</summary>
     private static readonly string[] Format4UnspellableByOrder = ["propertyObject"];
@@ -99,7 +99,7 @@ public sealed class InlineMethodInvocationOperandDriftTests
     }
 
     /// <summary>⛔ EVERY OBJECT-REFERENCE POSITION TAKES THE ONE OBJECT-REFERENCE OPERAND RULE, AND THAT RULE TAKES BOTH
-    /// COMPUTED IDENTIFIER FORMATS (kb/Work PB1425, PB1197). §2023:14.9.23.3 SR1, §2023:14.9.29.3 SR2 and §2023:14.9.39.3 SR9 ask
+    /// COMPUTED IDENTIFIER FORMATS. §2023:14.9.23.3 SR1, §2023:14.9.29.3 SR2 and §2023:14.9.39.3 SR9 ask
     /// the identifier's class, so an inline invocation (Format 4) or a function-identifier (Format 1) whose item is an
     /// object reference is a legal INVOKE receiver, RAISE operand and SET Format 5 sender. They were parse errors
     /// because <c>objectReference</c> offered neither — a position that the functionCall pairing above cannot see,
@@ -117,7 +117,7 @@ public sealed class InlineMethodInvocationOperandDriftTests
         Assert.True(Mentions(atom, "objectReferenceTerm") && Mentions(term, "functionCall"),
             "objectReferenceAtom does not offer a function-identifier (ISO §2023:8.4.3.1.2 Format 1)");
         // Format 5, the object-view (§2023:8.4.3.5), is an atom: §2023:8.4.3.1.4 GR1c applies it before the inline
-        // invocation operator (e), so it is what an inline invocation's segments apply to (kb/Work PB1425).
+        // invocation operator (e), so it is what an inline invocation's segments apply to.
         Assert.True(Mentions(atom, "objectView"),
             "objectReferenceAtom does not offer an object-view (ISO §2023:8.4.3.1.2 Format 5)");
         foreach (string position in new[] { "invokeTarget", "raiseStatement" })
@@ -189,7 +189,7 @@ public sealed class InlineMethodInvocationOperandDriftTests
         Assert.Matches(@"COLONCOLON\s*:\s*'::'", lexer);
 
         // §2023:8.4.3.4.2's argument brace, all five forms (OMITTED is the one underlined word): OMITTED here, and the
-        // other four in the ONE expressionArgument brace the INVOKE statement's operand shares (kb/Work PB6437).
+        // other four in the ONE expressionArgument brace the INVOKE statement's operand shares.
         Assert.True(rules.TryGetValue("argument", out string? arg));
         Assert.Contains("OMITTED", arg);
         Assert.Contains("expressionArgument", arg);

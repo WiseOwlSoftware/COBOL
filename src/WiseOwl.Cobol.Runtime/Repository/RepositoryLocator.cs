@@ -113,7 +113,8 @@ public static class RepositoryLocator
     public const long MaxFileBytes = 256L * 1024 * 1024;
 
     /// <summary>What reading one file of a directory established, by the file's path, length and last write time (a different
-    /// length or time is another build of the file): the file is read once per process, not once per lookup (§7.4, §16).
+    /// length or time is another build of the file, and a build a caller proved gone is read again, <see cref="FindInFile"/>): the
+    /// file is read once per build, not once per lookup (§7.4, §16).
     /// <paramref name="Problem"/> is the reason the file is no entry, in words, and <paramref name="Failure"/> the same as a
     /// typed outcome.</summary>
     private sealed record FileFacts(string Path, long Length, DateTime LastWriteUtc, string? Problem,
@@ -168,10 +169,16 @@ public static class RepositoryLocator
     /// <param name="path">The assembly file.</param>
     /// <param name="kind">What the unit is.</param>
     /// <param name="externalizedName">The unit's externalized name.</param>
-    public static RepositoryFind FindInFile(string path, RepositoryUnitKind kind, string externalizedName)
+    /// <param name="replacedBuild">The module version id of a build the caller has PROVED the file no longer holds (it reopened
+    /// the file and read another id), or null. The facts this process holds for the file are keyed on its length and last write
+    /// time, and a replacement of the same length written inside one tick of the file system's clock keeps both; facts that
+    /// still name <paramref name="replacedBuild"/> are therefore read again from the file, never answered from (kb/Work
+    /// PB6652).</param>
+    public static RepositoryFind FindInFile(string path, RepositoryUnitKind kind, string externalizedName, Guid? replacedBuild = null)
     {
         string name = ExternalizedNames.Form(externalizedName);
-        return name.Length == 0 ? RepositoryFind.Miss(null) : InFile(path, f => RowOf(f, kind, name), $"the {KindWord(kind)} {name}");
+        return name.Length == 0 ? RepositoryFind.Miss(null)
+            : InFile(path, f => RowOf(f, kind, name), $"the {KindWord(kind)} {name}", replacedBuild);
     }
 
     /// <summary><see cref="FunctionByWord"/> over ONE named assembly file (the compiler's <c>--reference</c>).</summary>
@@ -189,9 +196,9 @@ public static class RepositoryLocator
     public static IReadOnlyList<string> SkippedForSize(string directory) =>
         Listing(directory).Where(path => FactsOf(path) is { Length: > MaxFileBytes }).ToList();
 
-    private static RepositoryFind InFile(string path, Func<FileFacts, RepositoryUnitRow?> carries, string what)
+    private static RepositoryFind InFile(string path, Func<FileFacts, RepositoryUnitRow?> carries, string what, Guid? replacedBuild = null)
     {
-        if (FactsOf(path) is not { } facts) return RepositoryFind.Miss($"'{path}' does not exist", RepositoryReadFailure.Unreadable);
+        if (FactsOf(path, replacedBuild) is not { } facts) return RepositoryFind.Miss($"'{path}' does not exist", RepositoryReadFailure.Unreadable);
         if (Carrying(facts, carries) is { } found) return found;
         var (reason, failure) = WhyNot(facts, what);
         return RepositoryFind.Miss(reason, failure);
@@ -329,8 +336,10 @@ public static class RepositoryLocator
     }
 
     /// <summary>What <paramref name="path"/> is, or null when there is no such file or it is not a plain file (a reparse point
-    /// is no repository entry, §2023:15.2).</summary>
-    private static FileFacts? FactsOf(string? path)
+    /// is no repository entry, §2023:15.2). The facts are read once per build of the file: an equal length and last write
+    /// time is taken as the same build, unless the cached facts are of <paramref name="replacedBuild"/>, which the caller has
+    /// proved gone (kb/Work PB6652: a stamp is no proof against a same-length replacement inside one clock tick).</summary>
+    private static FileFacts? FactsOf(string? path, Guid? replacedBuild = null)
     {
         if (path is null) return null;
         try
@@ -339,7 +348,8 @@ public static class RepositoryLocator
             long length = info.Length;                                  // throws for a missing file
             if ((info.Attributes & FileAttributes.ReparsePoint) != 0) return null;
             DateTime written = info.LastWriteTimeUtc;
-            if (Cache.TryGetValue(info.FullName, out var known) && known.Length == length && known.LastWriteUtc == written)
+            if (Cache.TryGetValue(info.FullName, out var known) && known.Length == length && known.LastWriteUtc == written
+                && (replacedBuild is not { } gone || known.Mvid != gone))
                 return known;
             FileFacts facts = Read(info.FullName, length, written);
             Cache[info.FullName] = facts;

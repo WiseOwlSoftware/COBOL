@@ -7,7 +7,8 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -24,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// returning item, the entry convention, DECIMAL-POINT IS COMMA, the currency symbols — and "The implementor shall provide a
 /// mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled".
 /// A module built with <c>--repository-update on</c> (the default) therefore carries, through
-/// <see cref="RepositoryAttributeRenderer"/>, a record that <see cref="RepositoryReader"/> reads back EQUAL to
+/// <c>RepositoryAttributes</c> (spelled by <see cref="RepositoryAttributeRenderer"/>), a record that <see cref="RepositoryReader"/> reads back EQUAL to
 /// <see cref="RepositoryCodec.Of"/> of every unit it publishes (a record is a value, so equality is every field); with
 /// <c>off</c> it carries none and the reader says so. §2023:6.2's encoding rules are pinned by fixtures that hold each structured
 /// value and lack it, and every refusal of §2023:15.3 is a typed outcome.
@@ -144,7 +145,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         false, false, false, false, false, 0, null, null, false, false, false, false, false, false, null, RepositoryGroupUsage.None, pic,
         RecordList<DescriptionRecord>.Empty);
 
-    private static readonly PicRecord Numeric = new(RepositoryCategory.Numeric, RepositoryUsage.Display, 5, 5, 2, true, "TrailingOverpunch",
+    private static readonly PicRecord Numeric = new(RepositoryCategory.Numeric, RepositoryUsage.Display, 5, 5, 2, true, NumericSign.TrailingOverpunch,
         false, null, null, null, null, false, false, false, null, null, null, false, null, null, null, null, ObjectReferenceKind.None, null,
         null, false, false, false);
 
@@ -237,13 +238,18 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     }
 
     /// <summary>§2023:15.3 for the OO records: a class whose unit names no factory type, a factory type the module does not hold, a
-    /// method on the factory type that does not say it is a factory method, and a formal on a CLR method that carries no
-    /// <see cref="CobolMethodAttribute"/> are each malformed.</summary>
+    /// method on the factory type that does not say it is a factory method, a formal on a CLR method that carries no
+    /// <see cref="CobolMethodAttribute"/>, and a class of fewer than two superclasses that names an emitted base (schema 4, kb/Work
+    /// PB5580: only a class of several superclasses derives from a class other than its first, and the importer would look for a
+    /// copied method's body in a type the class does not derive from) are each malformed. An emitted base that is no class of the
+    /// lineage is the importer's to refuse, once the lineage is complete.</summary>
     [Theory]
     [InlineData("", "public static class C { }", "names no factory type")]
     [InlineData(", FactoryType = \"F\"", "public static class C { }", "not in the module")]
     [InlineData(", FactoryType = \"F\"", "public static class C { } public static class F { [@M(\"N\", \"N\")] public static void N() { } }", "a factory method")]
     [InlineData(", FactoryType = \"F\"", "public static class C { public static void N([@F(0, \"E\")][@D(0, -1, Level = 1)] object e) { } } public static class F { }", "no [CobolMethod]")]
+    [InlineData(", FactoryType = \"F\", Superclasses = new[] { \"P\" }, EmittedBase = \"Z\"", "public static class C { } public static class F { }", "derives from 'Z', but it inherits one class")]
+    [InlineData(", FactoryType = \"F\", EmittedBase = \"Z\"", "public static class C { } public static class F { }", "derives from 'Z', but it inherits no class")]
     public void AClassRecordTheRendererCannotHaveWritten_IsMalformed(string unitArguments, string types, string detail)
     {
         string source = RepositoryAttributeRenderer.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
@@ -253,6 +259,24 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         var outcome = Read(source);
         Assert.Equal(RepositoryReadFailure.Malformed, outcome.Failure);
         Assert.Contains(detail, outcome.Detail, StringComparison.Ordinal);
+    }
+
+    /// <summary>The converse of the emitted-base refusal above: a class record of several superclasses whose emitted base is one of
+    /// them (here the second, the class carrying the first as a copy) or an ancestor the record does not name (BASE, reached through
+    /// a superclass; kb/Work PB5580) reads, and the record carries that base.</summary>
+    [Theory]
+    [InlineData("Q")]
+    [InlineData("BASE")]
+    public void AClassRecordOfSeveralSuperclassesWithAnEmittedBase_Reads(string emittedBase)
+    {
+        string source = RepositoryAttributeRenderer.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
+            + "[" + A("CobolUnit") + "(global::WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Class, \"C\", \"C\", EntryConvention = \"COBOL\", "
+            + "FactoryType = \"F\", Superclasses = new[] { \"P\", \"Q\" }, EmittedBase = \"" + emittedBase + "\")] public static class C { } public static class F { }";
+        var outcome = Read(source);
+        Assert.True(outcome.Failure == RepositoryReadFailure.None, outcome.Detail);
+        var record = Assert.Single(outcome.Records).Class!;
+        Assert.Equal(["P", "Q"], record.Superclasses);
+        Assert.Equal(emittedBase, record.EmittedBase);
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -281,13 +305,15 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         string path = Path.Combine(dir, "rtgroup.cob"), dll = Path.Combine(dir, "rtgroup.dll");
         File.WriteAllText(path, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, dll, SourceFormat: TestSourceFormat.Inline,
-            RepositoryUpdate: repositoryUpdate));
+            RepositoryUpdate: repositoryUpdate), new RoslynBackend());
         Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
         return (dll, RepositoryCodecTests.BindFile(path, 2023, TestSourceFormat.Inline), result.GeneratedCsPath!);
     }
 
     private static void AssertHostType(HostType type, string emitted, string at)
     {
+        // an OPTIONAL value formal prints as its Nullable<T> (the entry is a node, kb/Work PB6912), the description's host type as T
+        if (emitted.StartsWith("global::System.Nullable<", StringComparison.Ordinal)) emitted = emitted["global::System.Nullable<".Length..^1];
         if (type.CsType is { } cs) Assert.True(cs.TrimEnd('?') == emitted, $"{at}: the entry types it {emitted}, HostSurface.TypeOf of the decoded description {cs}");
         else Assert.True(type.Kind is HostTypeKind.Group && emitted.EndsWith("_Record", StringComparison.Ordinal),
             $"{at}: a group's entry type is its published record, not {emitted}");

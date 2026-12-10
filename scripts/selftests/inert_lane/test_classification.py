@@ -17,9 +17,9 @@ under = lane_classification.under
 real = CLASSIFICATION
 # The mechanics, on a planted classification with a READ entry.
 c = Classification(inert={"DEVLOG/": "", "kb/": "", "tools/pin": ""}, read={"kb/Work/": ""})
-tc = Classification(inert={"kb/": ""}, tooling_under=("scripts/",), tooling_suffixes=(".py",),
-                    tooling_reads={"data/a.json": "x", "lib/": "y"})
-# THE TOOLING LANE (kb/Work PB4395), on a planted classification: scripts/ and .github/ are tooling trees, one script
+tc = Classification(inert={"docs/": "", "kb/": ""}, tooling_under=("scripts/",), tooling_suffixes=(".py",),
+                    tooling_reads={"data/a.json": "x", "lib/": "y"}, corpora={"kb/": ""})
+# THE TOOLING LANE, on a planted classification: scripts/ and .github/ are tooling trees, one script
 # and one workflow are CODE_READS, and a .py file elsewhere is tooling by its suffix but in a compiler tree.
 tl = Classification(inert={"DEVLOG/": "", "kb/": ""}, tooling_under=("scripts/", ".github/", "toolchain.env"),
                     tooling_suffixes=(".py",), tooling_reads={"docs/CONFORMANCE.md": "x"},
@@ -27,18 +27,20 @@ tl = Classification(inert={"DEVLOG/": "", "kb/": ""}, tooling_under=("scripts/",
 
 
 def case_00_classification_kb_work_pb4453_devlog_entry_note(expect):
-    expect.equal("the classification (kb/Work PB4453): a DEVLOG entry, a note of the knowledge base (the register included), the "
-                 "documentation tree, a brief, a skill, a README and every other Markdown file are inert, wherever they lie; code, "
-                 "tests, the skills pin, a name that only starts like an inert directory, the ISO text (a READ entry) and the "
-                 "data files a compiler test reads under docs/ are not",
+    expect.equal("the classification (kb/Work PB4453, PB6899): a DEVLOG entry, a note of the knowledge base (the register "
+                 "included), the documentation tree, a README and every other Markdown file no self-test reads are inert, wherever "
+                 "they lie; code, tests, the skills pin, a name that only starts like an inert directory, the ISO text (a READ "
+                 "entry), the data files a compiler test reads under docs/, and a skill, an agent definition or a brief in a "
+                 "tooling tree (a script self-test reads them) are not",
                  [real.is_inert(p) for p in ("DEVLOG/2428-x.md", "kb/Work/PB1.md", "kb/Compiler/Pipeline.md", "docs/CONFORMANCE.md",
-                                              ".claude/skills/x/SKILL.md", "CLAUDE.md", "src/WiseOwl.Cobol.Runtime/README.md",
+                                              "CLAUDE.md", "src/WiseOwl.Cobol.Runtime/README.md",
                                               "docs/rearchitecture/evidence/x.json", "docs/manual/user-guide/files.md",
                                               "src/a.cs", "tests/b.cs", "tools/claude-skills", "DEVLOG", "DEVLOGX/a.cs", "kb",
                                               "kbx/a.cs", "specs/ISO_COBOL_2023.md", "docs/rearchitecture/spec-rule-catalog.json",  # spec_pdf: names-the-file
                                               "docs/rearchitecture/architecture-edges.json",
-                                              "docs/rearchitecture/evidence/arch-census/a.json")],
-                 [True] * 9 + [False] * 11)
+                                              "docs/rearchitecture/evidence/arch-census/a.json", ".claude/skills/x/SKILL.md",
+                                              ".claude/agents/cobol-implementer.md", "scripts/orchestrator/units/common.md")],
+                 [True] * 8 + [False] * 14)
 
 
 def case_01_entry_pattern_over_file_name_at_any(expect):
@@ -71,7 +73,7 @@ def case_06_one_path_test_may_read_makes_change(expect):
 
 
 def case_07_tooling_scripts_workflows_tools_agent_definitions_two(expect):
-    # The tooling flag (PB4326), on the real classification.
+    # The tooling flag, on the real classification.
     expect.equal("tooling: scripts, workflows, tools, the agent definitions, the two root files the self-tests read, any "
                  "Python, PowerShell or shell file anywhere, and the data the self-tests read (TOOLING_READS: the test helper "
                  "TestRepo.cs, the grammar, the agent-fleet settings, the inventory) are tooling; code, tests, the documents (inert "
@@ -94,7 +96,7 @@ def case_08_full_lane_change_touches_script_says_so(expect):
                  "a compiler change to only a file a script self-test reads (TestRepo.cs) runs no script "
                  "self-test (owner 2026-11-01)",
                  [real.classify(["src/a.cs", "scripts/x.py"]).tooling, real.classify(["src/a.cs", "docs/x.md"]).tooling,
-                  real.classify(["kb/x.py", "DEVLOG/a.md"]).tooling, real.classify(["kb/x.py", "DEVLOG/a.md"]).inert,
+                  real.classify(["kb/x.md", "DEVLOG/a.md"]).tooling, real.classify(["kb/x.md", "DEVLOG/a.md"]).inert,
                   real.classify(["tests/_shared/TestRepo.cs"]).tooling, real.classify(["src/a.cs", "tests/b.cs"]).tooling,
                   real.classify(["src/a.cs", "docs/CONFORMANCE.md"]).tooling],
                  [True, False, False, True, False, False, False])
@@ -102,7 +104,8 @@ def case_08_full_lane_change_touches_script_says_so(expect):
 
 def case_09_proof_flag_what_self_test_read_paths(expect):
     expect.equal("the proof of the flag: of what a self-test read, the paths neither tooling, nor a TOOLING_READS entry, nor "
-                 "inert are named, a directory read by git too; a directory listing and the whole tree are not judged",
+                 "under a CORPORA entry are named, an INERT path outside the corpora (docs/z.md) and a directory read by git "
+                 "too; a directory listing and the whole tree are not judged",
                  tc.unclassified_reads(["scripts/a.py", "data/a.json", "lib/x/y", "kb/Work/PB1.md", "docs/z.md", "src/q.cs"],
                                        ["paths:lib", "paths:other", "content:kb/Work", "entries:docs", "content:", "paths:"]),
                  ["docs/z.md", "other/", "src/q.cs"])
@@ -228,6 +231,50 @@ def case_24_every_category_is_kept_in_key_order(expect):
            len(found) == 2 and "INERT entries are not in key order: 'a/' sorts before 'b/'" in found[0]
            and "TOOLING_READS entries are not in key order: 'y' sorts before 'z'" in found[1], str(found))
     expect.equal("an empty category and a one-entry category are in order", Classification(inert={"a/": ""}).order_findings(), [])
+
+
+def case_25_a_path_a_self_test_reads_is_never_inert(expect):
+    # kb/Work PB6899: pb6885-lean-default changed .claude/skills/workstream/SKILL.md and kb/ and DEVLOG/ files; the gate
+    # called all five inert (the Markdown entry), ran no self-test, and the merge group (run 47944097130) was RED on
+    # plan_wave's test_planner.py, which reads SKILL.md and holds it under check_practices' size cap.
+    expect.equal("that change (a skill, a brief, a note, its finding, a DEVLOG entry) is the tooling lane: the self-tests run",
+                 [(lane.name, lane.tooling, lane.reads_tooling) for lane in (real.classify(
+                     [".claude/skills/workstream/SKILL.md", ".claude/skills/workstream/templates/dispatch-lean-conversion.md",
+                      "DEVLOG/4496-x.md", "kb/Work/PB6885.md", "kb/Work/PB6885/2026-12-07-runs-4-5.md"]),)],
+                 [("tooling", True, True)])
+    expect.equal("a change to only one file a self-test reads under an inert entry is the tooling lane, never the inert one: a "
+                 "skill, an agent definition, a loop unit's brief, the PR template (under .github/, a CODE_READS tree, but the "
+                 "watch proves no compiler test opens it), a register page under docs/conformance/, the CI design the bounds cite",
+                 [real.classify([p]).name for p in (".claude/skills/workstream/SKILL.md", ".claude/agents/cobol-clerk.md",
+                                                    "scripts/orchestrator/units/common.md", ".github/PULL_REQUEST_TEMPLATE.md",
+                                                    "docs/conformance/3/1.md", "docs/rearchitecture/DESIGN-test-build-ci.md")],
+                 ["tooling"] * 6)
+    expect.equal("... while a document no self-test reads, a note and a DEVLOG entry stay inert (the corpora: their audits run "
+                 "in every lane)",
+                 [real.classify([p]).name for p in ("docs/DESIGN.md", "README.md", "kb/Work/PB1.md", "DEVLOG/a.md")],
+                 ["inert"] * 4)
+    expect.equal("a data file both a compiler test and a self-test read (the 1985 rule catalog, the 1985 text) is the full "
+                 "lane that sets `reads_tooling`, so CI's Windows self-tests run",
+                 [(real.classify([p]).name, real.classify([p]).reads_tooling) for p in
+                  ("docs/rearchitecture/spec-rule-catalog-1985.json", "specs/ANSI_COBOL_1985.md")],  # spec_pdf: names-the-file
+                 [("full", True)] * 2)
+
+
+def case_26_the_rule_on_a_planted_classification(expect):
+    pc = Classification(inert={"**/*.md": "", "docs/": "", "kb/": ""}, read={"docs/oracle.md": ""},
+                        tooling_under=("scripts/", ".claude/"), tooling_suffixes=(".py",),
+                        tooling_reads={"docs/data/": ""}, code_reads={".claude/x/": ""}, corpora={"kb/": ""})
+    expect.equal("inert means no test of EITHER kind reads it: a tooling-tree Markdown file, a script file under an inert tree, "
+                 "a TOOLING_READS path under one and a Markdown file in a CODE_READS directory are the tooling lane and stay "
+                 "watched; a READ path is neither; a plain document and a corpus note are inert",
+                 [(pc.is_inert(p), pc.in_tooling_lane(p), pc.is_watched(p)) for p in
+                  (".claude/s/SKILL.md", "docs/x.py", "docs/data/a.json", ".claude/x/a.md", "docs/oracle.md", "docs/a.md",
+                   "kb/Work/PB1.md")],
+                 [(False, True, True)] * 4 + [(False, False, False), (True, False, True), (True, False, True)])
+    expect.equal("the proof names an INERT path a self-test read unless a CORPORA entry covers it",
+                 pc.unclassified_reads(["docs/a.md", "kb/Work/PB1.md", "docs/data/a.json", ".claude/s/SKILL.md", "README.md"],
+                                       ["content:docs/b", "content:kb/Work"]),
+                 ["README.md", "docs/a.md", "docs/b/"])
 
 
 if __name__ == "__main__":

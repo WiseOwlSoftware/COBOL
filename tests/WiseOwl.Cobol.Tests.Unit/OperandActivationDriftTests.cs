@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class OperandActivationDriftTests
 {
     private static string CodeGenFile(params string[] parts) =>
-        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "CodeGen", .. parts]));
+        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Lowering", .. parts]));
 
     private static string MethodBody(string file, string signaturePrefix)
     {
@@ -40,7 +40,7 @@ public sealed class OperandActivationDriftTests
         return m.Groups["b"].Value;
     }
 
-    /// <summary>ONE landing decides for every operand-evaluation step (kb/Work PB1432). The fact that a step
+    /// <summary>ONE landing decides for every operand-evaluation step. The fact that a step
     /// evaluates an OPERAND lives on the bound node (<c>BoundStatement.OperandEvaluation</c>, stamped at the two
     /// drain sites), the statement emitter opens the scope around such a step, and <c>DispatchState.ResumeTransfer</c>
     /// unwinds inside it — so no raise site chooses its own landing. Before PB1432 the choice was a per-emitter
@@ -58,7 +58,7 @@ public sealed class OperandActivationDriftTests
         Assert.Contains("InOperandEvaluation", resume);
         Assert.Contains("OperandEvaluationResume(", resume);
         string stmt = CodeGenFile("StatementEmitter.cs");
-        Assert.Contains("_dispatchState.EnterOperandEvaluation()", MethodBody(stmt, "internal bool EmitStatement("));
+        Assert.Contains("_dispatchState.EnterOperandEvaluation()", MethodBody(stmt, "public bool EmitStatement("));
         string ec = CodeGenFile("EcEmitter.cs");
         Assert.DoesNotContain("Func<string, string>? landing", ec);
         foreach (var drain in new[] {
@@ -75,7 +75,7 @@ public sealed class OperandActivationDriftTests
         string cond = CodeGenFile("Emit", "ConditionRenderer.cs");
         Assert.DoesNotContain("ProgramRegistry.CallProgram", cond);
         Assert.DoesNotContain("FunctionActivationText", CodeGenFile("Verbs", "CallEmitter.cs"));
-        Assert.Matches(@"private string PreOpText\(BoundStatement s\) => ctx\.Writer\.CaptureText\(\(\) => Statements\.EmitStatement\(s\)\);", cond);
+        Assert.Matches(@"private string PreOpText\(BoundStatement s\) => ctx\.Writer\.CaptureText\(\(\) => statements\.EmitStatement\(s\)\);", cond);
     }
 
     /// <summary>The emitted shape: a function referenced in a PERFORM UNTIL condition activates inside the
@@ -133,7 +133,7 @@ public sealed class OperandActivationDriftTests
         // object's USE AFTER EXCEPTION OBJECT declarative's RESUME) and the NAMED arm's (`__r`, rendered through
         // EcEmitter.EmitSelection since kb/Work PB1549). The item-4 conversion of an object no declarative took is no
         // selection of its own any more: it re-stages the NAMED EC-OO-EXCEPTION, which the named arm raises under the
-        // ACTIVATOR's checking (kb/Work PB1121) — so 2 × 1 `__r` and 2 × 1 `__or`.
+        // ACTIVATOR's checking — so 2 × 1 `__r` and 2 × 1 `__or`.
         Assert.Equal(2, Regex.Matches(cs, @"catch \(RaiseResumeSignal __as\d+\)").Count);
         Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__r\d+\)\) throw new RaiseResumeSignal\(__r\d+\);").Count);
         Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__or\d+\)\) throw new RaiseResumeSignal\(__or\d+\);").Count);
@@ -221,9 +221,8 @@ public sealed class OperandActivationDriftTests
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             // The >>TURN events ride frontend.Directives — without them every assertion passes for the wrong reason.
-            return emitter.EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

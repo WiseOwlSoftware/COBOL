@@ -5,7 +5,6 @@
       *>    1985-SR-VI.6.17.3-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB416 — the POSITIVE side of the four §2023:14.9.20.3 screens INITIALIZE never asked, at COBOL-85,
       *> where every one of the four rules already applies (INITIALIZE, its REPLACING phrase and the five classic
@@ -24,7 +23,7 @@
       *>         ALPHANUMERIC-EDITED BY "mn"   — Alphanumeric row x Alphanumeric column    -> AE = "mn   "
       *>                                         (PIC XXBXX: data positions 1,2,4,5 take "mn" then space fill,
       *>                                          the B inserts a space at position 3 — §2023:13.18.40.5 GR3)
-      *>         NUMERIC             BY 42     — Numeric/Integer row x Numeric column      -> NU = 042
+      *>         NUMERIC             BY 42     — Numeric/Integer row x Numeric column      -> NU =  42
       *>         NUMERIC-EDITED      BY 9      — Numeric/Integer row x Numeric column      -> NE = "   9"
       *>       IX is USAGE INDEX and is SUBORDINATE to identifier-1, so §2023:14.9.20.4 GR5a.1 excludes it from the
       *>       receiver set SILENTLY — that exclusion is NOT SR1 and must keep its silence; SR1 is a rule about
@@ -33,7 +32,7 @@
       *>       (alphabetic, alphanumeric, alphanumeric-edited) and ZEROES for numeric; the numeric-edited
       *>       receiver takes the figurative ZERO through the ordinary MOVE editing path, PIC ZZZ9 suppressing
       *>       the leading zeros -> "   0".
-      *>   T3  identifier-1 of CLASS NUMERIC — one of the eight classes SR1 admits (§2023:8.5.2.1 Table 2). -> 0000
+      *>   T3  identifier-1 of CLASS NUMERIC — one of the eight classes SR1 admits (§2023:8.5.2.1 Table 2). -> "   0"
       *>   T4  identifier-1 of CLASS ALPHABETIC — likewise admitted; GR6c fills it with SPACES. -> "    "
       *>   T5  identifier-1 that is a level-01 group with a level-66 RENAMES entry BESIDE it. SR5 forbids a
       *>       RENAMES clause in the data description entry of identifier-1, and REC's entry has none — the
@@ -56,6 +55,9 @@
           05 R1 PIC 9(3) VALUE 555.
           05 R2 PIC X(3) VALUE "def".
        66 R-BOTH RENAMES R1 THRU R2.
+       01  NU-E PIC ZZ9.
+       01  SOLO-NUM-E PIC ZZZ9.
+       01  R1-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INITIALIZE G REPLACING ALPHABETIC DATA BY "Q"
@@ -63,13 +65,17 @@
                                   ALPHANUMERIC-EDITED DATA BY "mn"
                                   NUMERIC DATA BY 42
                                   NUMERIC-EDITED DATA BY 9.
-           DISPLAY "T1=[" AB "][" AN "][" AE "][" NU "][" NE "]".
+           MOVE NU TO NU-E
+           DISPLAY "T1=[" AB "][" AN "][" AE "][" NU-E "][" NE "]".
            INITIALIZE G.
-           DISPLAY "T2=[" AB "][" AN "][" AE "][" NU "][" NE "]".
+           MOVE NU TO NU-E
+           DISPLAY "T2=[" AB "][" AN "][" AE "][" NU-E "][" NE "]".
            INITIALIZE SOLO-NUM.
-           DISPLAY "T3=[" SOLO-NUM "]".
+           MOVE SOLO-NUM TO SOLO-NUM-E
+           DISPLAY "T3=[" SOLO-NUM-E "]".
            INITIALIZE SOLO-ALPHA.
            DISPLAY "T4=[" SOLO-ALPHA "]".
            INITIALIZE REC.
-           DISPLAY "T5=[" R1 "][" R2 "]".
+           MOVE R1 TO R1-E
+           DISPLAY "T5=[" R1-E "][" R2 "]".
            STOP RUN.

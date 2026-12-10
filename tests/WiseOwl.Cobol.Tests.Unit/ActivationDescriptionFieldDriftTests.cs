@@ -14,12 +14,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// a group it admitted in another shape (<see cref="UniversalGroupCarrier"/>). A field that is built and carried but
 /// read by neither is a rule the relations silently skip — the shape of the string descriptor this replaced, which
 /// carried JUSTIFIED but no relation honoured the group prefix. So each public field must be read in the relations'
-/// or the carrier's source, and the compiler's one renderer (<c>RuntimeApi.ActivationDescriptionNew</c>, reflection over
+/// or the carrier's source, and the compiler's one node form (<c>ActivationDescriptionTree.Of</c>, reflection over
 /// the same properties) spells every one of them.
 /// </summary>
 public sealed class ActivationDescriptionFieldDriftTests
 {
-    /// <summary>The files of the relations over a pair of descriptions (kb/Work PB6606): the match, the pair-mode
+    /// <summary>The files of the relations over a pair of descriptions: the match, the pair-mode
     /// identity, the argument and the returning conformance, and the helpers more than one of them reads.</summary>
     internal static readonly string[] ActivationRelationFiles =
         ["ActivationMatch.cs", "ActivationSignature.cs", "ArgumentConformance.cs", "ReturningConformance.cs", "ActivationClauses.cs"];
@@ -51,7 +51,7 @@ public sealed class ActivationDescriptionFieldDriftTests
             Only = true, ObjectNameIsParameter = true, Optional = true, ByValue = true, ObjectClasses = ["c", "base"],
             ObjectInterfaces = ["i"],
         };
-        string text = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.RuntimeApi.ActivationDescriptionNew(d);
+        string text = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(WiseOwl.Cobol.Lowering.ActivationDescriptionTree.Of(d));
         foreach (var p in typeof(ActivationDescription).GetProperties(BindingFlags.Public | BindingFlags.Instance))
             Assert.Contains(p.Name + " = ", text);
     }

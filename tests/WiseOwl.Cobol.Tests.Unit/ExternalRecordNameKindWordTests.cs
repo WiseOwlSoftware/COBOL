@@ -5,11 +5,12 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// COBOL7282 names the source element that describes the external record (kb/Work PB5557). §2023:8.4.2.1 reaches every source
+/// COBOL7282 names the source element that describes the external record. §2023:8.4.2.1 reaches every source
 /// element of the run unit, and a user-defined function is one, so the message calls a function a function and a program a
 /// program.
 /// </summary>
@@ -66,7 +67,7 @@ public sealed class ExternalRecordNameKindWordTests
             string path = Path.Combine(dir, name + ".cob");
             File.WriteAllText(path, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Fixed));
+                SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             return Assert.Single(r.Errors, e => e.Contains("COBOL7282"));
         }
         finally { ScratchDirectory.Remove(dir); }

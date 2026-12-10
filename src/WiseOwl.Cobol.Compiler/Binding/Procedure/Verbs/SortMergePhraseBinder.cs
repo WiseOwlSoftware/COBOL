@@ -28,7 +28,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// from the bind position's own <see cref="EnclosingContext.InDeclarative"/>; it holds at every edition (Annex
     /// E.2 item 20 changed only the SORT/MERGE-procedure half of MERGE's rule, at 2023). The statement is reported
     /// and the bind continues, so one compile reports every violation it can see. The other two regions are the
-    /// exception-checking PERFORM's (<c>EcBinder.CheckCrossStatementBans</c>, parse-tree) and the sort-merge
+    /// exception-checking PERFORM's (<c>ExceptionPerformBinder.CheckCrossStatementBans</c>, parse-tree) and the sort-merge
     /// procedures' (<c>VersionConformancePass.GateSortMergeProcedures</c>, over the bound paragraphs).</summary>
     internal void ScreenDeclarativePlacement(bool merge)
     {
@@ -164,22 +164,22 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // compared EQUAL, which is a stable sort returning the release order.
             int len = item.IsGroup ? Model.RecordLayout.AreaWidth(item) : item.ByteWidth;
             if (len <= 0) return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' has no character image");
-            // ⛔ THE KEY'S WINDOW IN ITS RECORD, AND HOW FAR IT CAN REACH (kb/Work PB1025): RecordLayout.KeyWindowOf
+            // ⛔ THE KEY'S WINDOW IN ITS RECORD, AND HOW FAR IT CAN REACH (kb/Work PB1025): FileKeyMatching.KeyWindowOf
             // is the ONE answer the indexed key rules read too. A key a dynamic-length item or a dynamic-capacity
             // table precedes has no fixed position in the contiguous image the store holds (§2023:8.5.1.11.2), so it
             // carries its record's layout and is located per record at run time (D-KWV); it used to be refused by
             // name here (kb/Work PB981), which rejected legal source whenever trailing fixed material kept it
             // within the minimum record size.
-            if (Model.RecordLayout.KeyWindowOf(root, item, len, []) is not { } win)
+            if (Model.FileKeyMatching.KeyWindowOf(root, item, len, []) is not { } win)
                 return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' — key data-names shall not be subject to any OCCURS "
                     + $"clause ({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.Occurs(ctx.Edition.Edition)})");
             // §2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g: with variable-length records every key lies within the first
             // n bytes, n the minimum record size — for ANY record, so a key that follows a variable-length member is
             // measured at its furthest reach (every preceding member at its maximum). ⛔ The minimum is the file's
-            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.RecordSizeRange, which sizes a format 3 record at its maximum at 85, §1985:VII.3.8.4 GR15), and the rule applies to
+            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.SpecifiedMinRecordSize; at 85 the smaller of a format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14, kb/Work PB6682, PB6770), and the rule applies to
             // every file whose records vary, including the implied Format 2 of a variable-length record (D-FRA);
             // it used to fire only when a RECORD clause wrote integer-2.
-            if (file.RecordSizeVaries && file.RecordSizeRange.Min is var min && win.MaxEnd > min)
+            if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
                 ctx.Edition.Error(DiagnosticCatalog.SortKeyBeyondMinimumRecord, $"SORT/MERGE key '{WrittenSource.Of(dref)}' "
                     + (win.FollowsVariable
                         ? $"follows a variable-length member of record '{root.CobolName}' and can reach byte {win.MaxEnd}"
@@ -231,7 +231,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
 
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(ctx.Edition, c.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), c.cobolWord(),
-            "SORT/MERGE COLLATING SEQUENCE", clauses.Format);
+            "SORT/MERGE COLLATING SEQUENCE", clauses.Format, ConstructRegistry.Row(Constructs.SortCollatingNational2002));
         // The written names are the phrase's §2023:8.3.2.2 uses (kb/Work PB3153); the screens below read the definitions.
         foreach (var word in new[] { alnumWord, natWord }.OfType<Antlr4.Runtime.ParserRuleContext>()) ctx.Data.SpecialNames.UseAlphabetName(word);
 
@@ -379,7 +379,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             for (int i = 0; i < prime.Segments.Count; i++)
             {
                 var s = prime.Segments[i];
-                if (Model.RecordLayout.KeyWindowOf(SortRootOf(s), s, s.ByteWidth, prime.OccurrenceOf(i)) is not { } w) return (false, null);
+                if (Model.FileKeyMatching.KeyWindowOf(SortRootOf(s), s, s.ByteWidth, prime.OccurrenceOf(i)) is not { } w) return (false, null);
                 contiguous &= run is not { } r || w.Offset == r.End;
                 run = (run?.Offset ?? w.Offset, w.Offset + w.Bytes);
             }

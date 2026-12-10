@@ -16,11 +16,12 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 [CmdletBinding()]
 param(
-    # Default: all nine parser fragments imported by CobolParserCore.g4 (the CobolLexer fragment is tokens, not
-    # syntax; CobolParserCore itself is the root). Override to regenerate a subset, e.g. -Fragments CobolData.
+    # Default: the parser fragments imported by CobolParserCore.g4 (the CobolLexer fragment is tokens, not syntax;
+    # CobolParserCore itself is the root, the compilation-group skeleton). Override to regenerate a subset, e.g.
+    # -Fragments CobolData.
     [string[]]$Fragments = @(
-        'CobolWords', 'CobolExpressions', 'CobolData', 'CobolSpecialNames',
-        'CobolControlFlow', 'CobolIO', 'CobolReportWriter', 'CobolScreen', 'CobolOO'),
+        'CobolWords', 'CobolIdentification', 'CobolEnvironment', 'CobolData', 'CobolProcedure', 'CobolExpressions',
+        'CobolControlFlow', 'CobolIO', 'CobolReportWriter', 'CobolScreen', 'CobolOO', 'CobolDeclined', 'CobolCommunication'),
     # Wrap threshold (px) handed to rr's -width: rules wider than this break into multiple stacked rows. The
     # threshold stays high to avoid needlessly fragmenting rules in a wide viewer. A few rules (e.g. performStatement,
     # ~1397px) have a single unbreakable row that rr won't wrap below their natural width regardless. Lower this
@@ -50,7 +51,7 @@ New-Item -ItemType Directory -Path $outDir | Out-Null
 # freshly written file in %TEMP% is a file ANY process on the host may open (a real-time scanner, an indexer): with
 # write access held by such a process, File.ReadAllText's FileShare.Read open fails with a sharing violation. The
 # 10-attempt, 2.25 s backoff kb/Work PB44 put around the read only narrowed that window; on 2026-11-12 a full gate
-# (witnesses-85m, two test hosts plus other gates' slots) outlasted it on CobolWords.md (kb/Work PB5447). A pipe has
+# (witnesses-85m, two test hosts plus other gates' slots) outlasted it on CobolWords.md. A pipe has
 # no name another process can open, so the handoff cannot be locked — the failure is excluded, not retried.
 # java's own exit code and stderr are rr's verdict: a nonzero exit fails the run and prints what rr said.
 function Invoke-Rr([string]$frag, [string]$ebnf) {
@@ -82,6 +83,9 @@ function Convert-G4ToEbnf([string]$g4) {
     foreach ($m in [regex]::Matches($g, '([A-Za-z_]\w*)\s*:(.*?);', 'Singleline')) {
         $name = $m.Groups[1].Value
         $body = [regex]::Replace($m.Groups[2].Value, '\b[A-Z][A-Z0-9_]*\b', { param($t) '"' + $t.Value + '"' })
+        # ANTLR's token complement `~DOT` ("any token but DOT", commentEntry's run) has no EBNF spelling in rr: it is
+        # drawn as the one terminal "~DOT", which reads the same.
+        $body = [regex]::Replace($body, '~\s*"([A-Z][A-Z0-9_]*)"', '"~$1"')
         $body = ([regex]::Replace($body, '\s+', ' ')).Trim()
         [void]$sb.AppendLine("$name ::= $body")
     }

@@ -6,12 +6,13 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE INTERMEDIATE THAT HANDS A NUMERIC FUNCTION'S VALUE TO SEVERAL USES IS DESCRIBED FOR THAT VALUE, NEVER A FIXED
-/// S9(21)V9(9) (kb/Work PB3268): the §2023:15.4.1 float family is held on a binary64 under native arithmetic and on a
+/// S9(21)V9(9): the §2023:15.4.1 float family is held on a binary64 under native arithmetic and on a
 /// fixed-point item under a decimal-engine mode, over EVERY <c>Float: true</c> catalog row, and
 /// <c>SendingValueTemp.FunctionValuePic</c> is read only by the question asked of the nominal returned-value item (IN-ARITHMETIC-RANGE).
 /// </summary>
@@ -74,7 +75,7 @@ public sealed class FunctionValueIntermediateDriftTests : WiseOwlCobolTestBase
             + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ THE BINARY64 INTERMEDIATE OF A FLOAT-FAMILY VALUE IS READ AS THE APPROXIMATION IT HOLDS (kb/Work PB1606).
+    /// <summary>⛔ THE BINARY64 INTERMEDIATE OF A FLOAT-FAMILY VALUE IS READ AS THE APPROXIMATION IT HOLDS.
     /// A floating-point data item is read by its exact value and an approximation by its shortest round-trip decimal
     /// (docs/CONFORMANCE.md), and the binary64 cell cannot say which it holds; the intermediate is the returned value
     /// (§2023:14.9.25.4 GR1), so each floating-point numeric-edited receiver edits it through <c>CobolDec.FromApproximation</c>,
@@ -108,7 +109,7 @@ public sealed class FunctionValueIntermediateDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ AN EXACT VALUE WHOSE EVERY RECEIVER IS FLOATING-POINT IS HELD IN THE RECEIVERS' OWN BINARY FORMAT, AND A
     /// BINARY32 SET NEVER ON A BINARY64 (kb/Work PB3268, review R2-1). ISO §2023:14.6.8.3 GR2 converts the value to a
     /// binary32 receiver "in a manner consistent with the specifications of ISO/IEC 60559" — one rounding; a binary64
-    /// intermediate narrowed into a binary32 receiver is two (kb/Work PB1110). A binary32 receiver beside a binary64 one,
+    /// intermediate narrowed into a binary32 receiver is two. A binary32 receiver beside a binary64 one,
     /// and a floating-point receiver beside a fixed-point one, have no float format that converts once for both and no
     /// fixed-point window that holds the float receiver's range, so those sets are held on the 36-digit decimal
     /// floating-point item (a <c>string</c> field; kb/Work PB3268 review round 3, R1-1 and R1-2: a 12-integer-digit
@@ -140,7 +141,7 @@ public sealed class FunctionValueIntermediateDriftTests : WiseOwlCobolTestBase
     public void TheReturnedValueItemDescription_IsReadOnlyByTheQuestionsAskedOfTheItem()
     {
         // FunctionValuePic is the NOMINAL §2023:15.4 returned-value item whose extremes IN-ARITHMETIC-RANGE reads. FUNCTION LENGTH and
-        // BYTE-LENGTH do NOT read it: they measure the temporary DISPLAY shows, FunctionValueField (kb/Work PB3951), so the
+        // BYTE-LENGTH do NOT read it: they measure the temporary DISPLAY shows, FunctionValueField, so the
         // IntrinsicBinder is no longer a reader. A statement's intermediate is SendingValueTemp.IntermediatePic's.
         var allowed = new[]
         {
@@ -148,7 +149,7 @@ public sealed class FunctionValueIntermediateDriftTests : WiseOwlCobolTestBase
             Path.Combine("Binding", "AlgebraicRange.cs"),
         };
         var readers = new List<string>();
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
@@ -200,7 +201,7 @@ public sealed class FunctionValueIntermediateDriftTests : WiseOwlCobolTestBase
             + "           STOP RUN.\n";
         string srcPath = Path.Combine(TempDir, programId + ".cob");
         File.WriteAllText(srcPath, source);
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline));
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(result.Success, $"[{programId}] {reference} must compile: {string.Join("\n", result.Errors)}");
         Assert.NotNull(result.GeneratedCsPath);
         return File.ReadAllText(result.GeneratedCsPath!);

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE §2023:15.5 DATE FORMS ARE SPELLED IN ONE TYPE (kb/Work PB2634): the integer-date-form ceiling 3,067,671, the
+/// ⛔ THE §2023:15.5 DATE FORMS ARE SPELLED IN ONE TYPE: the integer-date-form ceiling 3,067,671, the
 /// 1601-01-01 epoch and the Gregorian calendar predicates live in <c>IntegerDateForm</c>, and every date intrinsic and
 /// LOCALE-* body asks it. Before it the ceiling was a bare literal at six sites and the day-number conversion was written
 /// out at five, and a forgotten copy had already cost two defects (kb/Work R25, PB23). A runtime or compiler source that

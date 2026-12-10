@@ -3,7 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -104,9 +104,8 @@ public sealed class Format4UseObjectSelectorDriftTests
             var diags = new DiagnosticBag();
             var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             var comp = new BinderDriver().Bind(tree!, new EditionContext(2002));
-            return (emitter.EmitBound(comp, "DRIFTPROBE"), comp);
+            return (RoslynBackend.Render(comp, "DRIFTPROBE"), comp);
         }
         finally { FileHarness.TryDelete(path); }
     }
@@ -121,7 +120,7 @@ public sealed class Format4UseObjectSelectorDriftTests
     }
 
     /// <summary>Every C# type the backend emits FOR a COBOL class is one this class symbol's census names.
-    /// No COBOL-derived name begins with `__` (kb/Work PB2921), so `F4CBASE` and a `NamingConvention` prefix family
+    /// No COBOL-derived name begins with `__`, so `F4CBASE` and a `NamingConvention` prefix family
     /// over it (`__FACTORY_F4CBASE`) are exactly that class's emitted halves — the census must equal them, in both
     /// directions.</summary>
     [Fact]

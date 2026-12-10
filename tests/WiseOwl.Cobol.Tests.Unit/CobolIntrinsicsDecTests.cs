@@ -53,7 +53,7 @@ public sealed class CobolIntrinsicsDecTests
     public void FloorTruncFraction_NegativeNonIntegral_DifferByOne()
     {
         AssertDec(D(-3, 0), CobolIntrinsics.FloorDec(D(-25, 1)));           // INTEGER(−2.5) = −3
-        AssertDec(D(-2, 0), CobolIntrinsics.TruncDec(D(-25, 1)));           // INTEGER-PART(−2.5) = −2
+        AssertDec(D(-2, 0), CobolIntrinsics.TruncDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(-25, 1)));           // INTEGER-PART(−2.5) = −2
         AssertDec(D(2, 0), CobolIntrinsics.FloorDec(D(2, 0)));              // integral fixed point
         AssertDec(D(75, 2), CobolIntrinsics.FractionPartDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(275, 2)));
     }
@@ -198,7 +198,7 @@ public sealed class CobolIntrinsicsDecTests
     public void NumvalCDec_ConsumesCurrencyAndGrouping_Exactly()
     {
         AssertDec(D(12345678901234, 10), CobolIntrinsics.NumvalCDec("$1,234.5678901234", "$"));   // §2023:15.68.4 RV2
-        AssertDec(D(-12345, 2), CobolIntrinsics.NumvalCDec("R123.45CR", "R"));                    // the r4a position (PB60)
+        AssertDec(D(-12345, 2), CobolIntrinsics.NumvalCDec("R123.45CR", "R"));                    // the r4a position
         AssertDec(D(-12345, 2), CobolIntrinsics.NumvalCDec("usd 123.45-", "USD", anycase: true)); // r4f
     }
 
@@ -218,7 +218,7 @@ public sealed class CobolIntrinsicsDecTests
 
     /// <summary>The drift half for this family: on the shared fixed-point domain the three SDIDI projections
     /// are digit-identical, and there is no second (scaled-<c>Int128</c>) projection left to disagree with
-    /// (kb/Work PB251, PB3839): the arithmetic modes read ONE scan and cannot disagree about a conforming argument's
+    ///: the arithmetic modes read ONE scan and cannot disagree about a conforming argument's
     /// value.</summary>
     [Theory]
     [InlineData("12.5")]
@@ -228,7 +228,7 @@ public sealed class CobolIntrinsicsDecTests
     [InlineData(" + 7 ")]
     public void NumvalFamily_IsOneProjection_OnTheSharedDomain(string text)
     {
-        // ⛔ NO MEMBER OF THE FAMILY HAS A NATIVE TWIN TO AGREE WITH (kb/Work PB251, PB3839): §2023:15.67.4 RV1 /
+        // ⛔ NO MEMBER OF THE FAMILY HAS A NATIVE TWIN TO AGREE WITH: §2023:15.67.4 RV1 /
         // §2023:15.68.4 RV1 fix the returned value of NUMVAL and NUMVAL-C with no arithmetic-mode qualification, and NUMVAL-F's
         // §2023:15.69.4 RV2 approximation is resolved to r3's exact value, so ONE projection serves every mode and the
         // agreement question is answered by construction. What is still worth asserting is that the three read one

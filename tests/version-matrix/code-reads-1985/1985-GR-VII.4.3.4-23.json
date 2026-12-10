@@ -2,60 +2,65 @@
  "rule-id": "1985-GR-VII.4.3.4-23",
  "rule-digest": "4c2378651470",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-123",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-005",
   "sources": {
-   "reader": "2a038aa4eda79245e44f17a46396a0d07259a19a45f018cc546b0a2da6fe34e4",
-   "refuter": "682fc1281745e66c275b93fc2f52298f7014de67670a15739aebe068fe2e0f23"
+   "reader": "2177688b01cef30a47821fcd4f069d97b3d921f5fb6f1adaac5e08bada34c874",
+   "refuter": "71d98f8da0126014602b799a12e66a42c7517a45473f01567ac3129338fb641a"
   },
   "imported": {
-   "reader": "9afdf459991938a461cf2c88ff1b0ca8155f46063db93f437fdc5904cede5054",
-   "refuter": "e06ea45849902465051d41275bd57efaa3595f96f461a0a5e100e850c78d1c98"
+   "reader": "b5d003e704ef27ad7f63435dbd3401ad89fcccaf13dbd73f499ce8a68d541535",
+   "refuter": "590a7c7a99ebff6d27ab37ce9b93ba6a4db6c89c562857db4e84af4a2b3aec54"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.3.4-23",
   "verdict": "CONFORMS",
-  "requirement": "Every execution of an OPEN, successful or not, on a file of any organization sets the file's I-O status to the VII.1.3.5 value for its outcome (00, 05, 07, 35, 37, 38, 39, 41, 30), and the FILE STATUS item receives it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenArbitrated; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RefusedAsAlreadyOpen; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore",
+  "requirement": "At 85 every OPEN execution, successful or not, in every mode and on every organization, must store the resulting 1985 I-O status into the file's FILE STATUS item (00, 05, 07, 35, 37, 38, 39, 41, 30) before any USE procedure runs.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus; src/WiseOwl.Cobol.Runtime/IO/IoStatus1985.cs#Report",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "DialectBehavior.FileSharingFacility (2002+): at 85 no Table 19 arbitration in FileRegistry#SharedOpenAttempt and a host sharing refusal is '30' not '61'",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the runtime condition is reported through IoStatus1985.Report (the 1985 module lists and the 9x table); at 2002/2014 IoStatus2002.Report; at 2023 the condition itself. Every status OPEN/CLOSE produced in the probes (00 05 07 35 38 39 41 42) is in the 1985 Sequential/Relative/Indexed lists, so the 85 arm passes them through unchanged",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
+    "switches": "DialectBehavior.FileSharingFacility: no file sharing facility at 85, so an OPEN is never arbitrated to 61/97",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen: at 85 a LINAGE value violation refuses the OPEN (status 90) instead of leaving the file open",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
-    "switches": "DialectBehavior.CloseWithLockLocksFileConnector (2002+): at 85 the physical file is locked ('38' through any file-name), from 2002 the file connector",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: the reopen-after-lock test that yields status 38",
     "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
-    "switches": "the connector's Edition (FileConnector#Edition) is handed down from the compiled --std; read only by the two DialectBehavior questions above",
-    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior over Runtime/IO/{FileConnector,FileRegistry,SequentialConnector,KeyedConnector}.cs; the status path itself (FileConnector#Status setter) is edition-free",
-  "behaviour-differs-by-edition": "yes: at 85 a second connector on an open physical file opens 00 (no '61'), and CLOSE WITH LOCK gives '38' to every file-name of the physical file",
-  "witnesses-cover": "part: the witness is sequential only (00, 41, 35, 05); not exercised: relative and indexed, EXTEND/I-O of an absent file, NO REWIND '07', '38' after CLOSE WITH LOCK",
+  "edition-search": "grep Edition|Dialect over OpenCloseEmitter, SequentialIoEmitter#EmitStoreFileStatus, FileConnector, FileRegistry open path",
+  "behaviour-differs-by-edition": "no for the values probed: the 85 projection leaves 00/05/07/35/38/39/41 unchanged; a sharing conflict (61) cannot arise at 85 because the sharing facility is off",
+  "witnesses-cover": "part: the witness covers sequential 00/41/35/05; not relative/indexed, I-O/EXTEND of absent files, 07, 38, 39, or the status seen by a USE procedure",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-123/p23_status.cob",
-    "printed": "SX-EXTEND-ABSENT=35 SX-IO-ABSENT=35 SO-IO-OPT-ABSENT=05 SO-IN-CREATED=00 SE-EXT-OPT-ABSENT=05 SQ-OUT=00 SQ2-IN-WHILE-SQ-OPEN=00 SQ-NOREWIND=07 SQ-CLOSE-LOCK=00 SQ-AFTER-LOCK=38 SQ2-AFTER-LOCK=38 RL-IN-ABSENT=35 RL-OUT=00 RL-AGAIN=41 RL-IO=00 IX-IO-ABSENT=35 IX-OUT=00 IX-AGAIN=41 IX-IN=00",
-    "expected": "VII.1.3.5: 35 non-optional absent INPUT/I-O/EXTEND, 05 optional absent (created for I-O/EXTEND), 07 NO REWIND on non-reel, 38 after CLOSE WITH LOCK, 41 already open, 00 otherwise; every FILE STATUS item started at '99'"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p2stat.cob",
+    "printed": "C-NOTOPEN 42 42 42 / O-ABSENT 35 35 35 / O-ABS-IO 35 35 35 / O-ABS-EX 35 / R-AFTER-FAIL 47 47 / C-AFTER-FAIL 42 42 42 / O-OPT-IN 05 05 05 / C-OPT 00 00 00 / O-OUT 00 00 00 / O-AGAIN 41 41 41 / C-TWICE 42 / O-TWICE 41 / C-REEL 07 / W-AFTER-REEL 00 / C-UNIT-RM 07 / C-OK 00 00 00 / O-NOREW 07 / C-LOCK 00 / O-LOCKED 38 / C-LOCKED 42",
+    "expected": "each OPEN/CLOSE sets the named file's status: 42 not open, 35 absent non-optional, 05 absent optional, 41 already open, 07 tape phrase on disk, 38 locked, 00 otherwise; the statement after a failed OPEN gets 47/42"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-123/p23_status.cob",
-    "printed": "SQ2-IN-WHILE-SQ-OPEN=00",
-    "expected": "85 defines no '61': a second file-name opening the same physical file is a normal open"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p5attr.cob",
+    "printed": "USE 99 39 / USE 39 39 / O-CONFLICT 39 39 (an existing sequential file opened INPUT as indexed and as relative)",
+    "expected": "39 file attribute conflict, placed before the USE procedure runs (GR26 a then b), files in written order (GR24)"
    },
    {
-    "class": "b",
-    "file": "conformance-suite/cases/14.9.27-OPEN/l1_open_status_updated.cob",
-    "printed": "EXPECT: MATCH (A-OUT=00 A-AGAIN=41 B-IN=35 C-IN=05 A-IN=00)",
-    "expected": "the witness .out"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p2stat.cob (at --std 2002)",
+    "printed": "at --std 2002 p1mixb and p2stat print the same lines as at 85",
+    "expected": "same statuses"
    }
   ],
   "citations": [
@@ -64,11 +69,19 @@
     "check": "OK  §1985:VII.4.3.4 GR23  (4.3.4 General Rules)  the text is in GR23"
    },
    {
+    "cite": "§1985:VII.4.3.4 GR26",
+    "check": "OK  §1985:VII.4.3.4 GR26  (4.3.4 General Rules)  the text is in GR26"
+   },
+   {
     "cite": "§1985:VII.1.3.5",
     "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4a"
+   },
+   {
+    "cite": "§1985:VII.4.3.4 GR24",
+    "check": "OK  §1985:VII.4.3.4 GR24  (4.3.4 General Rules)  the text is in GR24"
    }
   ],
-  "notes": "Every OPEN outcome passes the one FileConnector#Status setter and EmitOpen stores it into the FILE STATUS item after each file's open. At 85 the two edition arms (no sharing facility, physical-file lock) give the 85 statuses, as probed.",
+  "notes": "EmitOpen emits the status store right after the runtime open and before the USE hook, on both the plain and shared arms, so the FILE STATUS item gets each OPEN's value. Probes show 35/05/41/07/38/39/00 on sequential, relative and indexed files, and a USE procedure sees the status already stored (39) in written order.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -81,8 +94,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.3.4-23",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "Read §1985:VII.4.3.4 GR23 (cite.py: OK  §1985:VII.4.3.4 GR23 the text is in GR23) and the whole OPEN status list of §1985:VII.1.3.5 (00, 05, 07, 30, 35, 37, 38, 39, 41, 9x). Attacked what the reader did not reach: 37, and a 2023-only OPEN status leaking at 85. r23_perm.cob, a read-only ro.dat: RO-OUTPUT=37 RO-EXTEND=37 RO-IO=37, then RO-INPUT=00 RO-READ=00 ABCD, so the file was untouched (GR26). This is VII.1.3.5 3d 1 (cite.py: OK §1985:VII.1.3.5, it lies in GRL2.3d.1). OPEN OUTPUT on a directory gave 37 and OPEN INPUT on a directory gave 35; where more than one value applies the implementor chooses (cite.py: OK §1985:VII.1.3.5, it lies in GR5). Class c: the runtime's only 2023-only OPEN status, '31' (FileConnector#AssociationFailure), is reachable only through ASSIGN USING. r23_using.cob is refused at --std 85 with COBOL0900. In r23_dyn.cob, ASSIGN TO WS-NAME with WS-NAME = SPACES opened 00 with no '31'. The reader's probe already showed no '61' at 85.",
+  "classes": "b,e,f",
+  "evidence": "cite.py OK §1985:VII.4.3.4 GR23, GR26 ('A value is placed in the I-O status associated with file-name' before the USE procedure) and §1985:VII.1.3.5 37 ('that file will not support the open mode specified'). Ran at --std 85 E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r3ro.cob on read-only sequential, relative and indexed files: OPEN INPUT 00 00 00; OPEN OUTPUT/I-O/EXTEND -> 37 on each organization, each USE procedure seeing its own file's 37 already stored in written order; r2opt.cob OPEN EXTEND/I-O of absent OPTIONAL sequential, relative and indexed files -> 05 and the file created (records read back); r9dir.cob OPEN INPUT of a directory path 35, OPEN OUTPUT 37; r7ext.cob OPEN EXTEND of an EXTERNAL file already open -> 41 into the opening program's own status item only.",
   "edition-sites-missed": [],
   "corrected": ""
  }

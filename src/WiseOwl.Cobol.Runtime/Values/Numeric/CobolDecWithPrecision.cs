@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// formed on the SDIDI, a function's returned value. Such a value's precision is the places it is HELD at
 /// (<see cref="Own"/>, <see cref="CobolDec.FractionDigits"/>): a NUMVAL value's written places (`NUMVAL ("2.50")` has 2, as
 /// `2.50` does), a computed value's as its operation formed it — never a count of the value's significant digits, which
-/// dropped the trailing zero (R4-1). This pair carries it through the sums, differences,
+/// dropped the trailing zero. This pair carries it through the sums, differences,
 /// products, negations and quotients above it by the same rules the compiler applies to a known precision (the larger for
 /// a sum, difference or quotient, the sum for a product), so a quotient's precision is never its guard digits and the
 /// working scale does not grow with the expression's depth. Before it, such an operand was given the precision 0, and
@@ -21,31 +21,39 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 /// <param name="Value">The SDIDI value.</param>
 /// <param name="Precision">The fraction digits its operands carry (never a quotient's guard digits).</param>
-public readonly record struct CobolDecWithPrecision(CobolDec Value, int Precision)
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
+public readonly record struct CobolDecWithPrecision([property: GeneratedCodeCallable] CobolDec Value, int Precision)
 {
     /// <summary>A value whose precision is the fraction digits it is held at (<see cref="CobolDec.FractionDigits"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolDecWithPrecision Own(CobolDec value) => new(value, CobolDec.FractionDigits(value));
 
     /// <summary>The sum at the INTERMEDIATE ROUNDING <paramref name="mode"/> (<see cref="CobolDec.Add"/>); the larger
     /// precision.</summary>
+    [GeneratedCodeCallable]
     public static CobolDecWithPrecision Add(CobolDecWithPrecision a, CobolDecWithPrecision b, CobolRounding mode) =>
         new(CobolDec.Add(a.Value, b.Value, mode), Math.Max(a.Precision, b.Precision));
 
     /// <summary>The difference (<see cref="CobolDec.Sub"/>); the larger precision.</summary>
+    [GeneratedCodeCallable]
     public static CobolDecWithPrecision Sub(CobolDecWithPrecision a, CobolDecWithPrecision b, CobolRounding mode) =>
         new(CobolDec.Sub(a.Value, b.Value, mode), Math.Max(a.Precision, b.Precision));
 
     /// <summary>The product (<see cref="CobolDec.Mul"/>); the sum of the precisions, as a product's scale is.</summary>
+    [GeneratedCodeCallable]
     public static CobolDecWithPrecision Mul(CobolDecWithPrecision a, CobolDecWithPrecision b, CobolRounding mode) =>
         new(CobolDec.Mul(a.Value, b.Value, mode), a.Precision + b.Precision);
 
     /// <summary>The negation (<see cref="CobolDec.Negate"/>); the same precision.</summary>
+    [GeneratedCodeCallable]
     public static CobolDecWithPrecision Negate(CobolDecWithPrecision a) => new(CobolDec.Negate(a.Value), a.Precision);
 
     /// <summary>The NESTED native quotient: truncated at <see cref="CobolNum.NestedQuotientScale"/> of
     /// <paramref name="receiverScale"/> and the operands' larger precision, held to the SDIDI's 34 significant digits by
     /// round-to-odd (<see cref="CobolDec.DivTruncatedToOdd"/>), carrying that precision (not the working scale) to the
     /// operations above it. A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).</summary>
+    [GeneratedCodeCallable]
     public static CobolDecWithPrecision DivTruncatedToOdd(CobolDecWithPrecision a, CobolDecWithPrecision b, int receiverScale)
     {
         int precision = Math.Max(a.Precision, b.Precision);

@@ -9,42 +9,9 @@
    ],
    "feature": "TAPE BEING BUILT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "SORT-TEST-1",
-   "lines": [
-    724
-   ],
-   "feature": "SORT, USING-OUTPROC",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "SORT-TEST-2",
-   "lines": [
-    784
-   ],
-   "feature": "LAST SORTED RECORD",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "SORT-TEST-3",
-   "lines": [
-    795
-   ],
-   "feature": "LAST SORTED RECORD",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (WRITE-COUNTER, counted per SORTOUT-REC); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   }
  ]
 }

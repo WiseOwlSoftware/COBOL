@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EXTENT OF N OCCURRENCES OF A BIT TABLE IS ONE RULE IN ONE PLACE, AND ITS LAST OCCURRENCE CARRIES NO TRAILING
-/// FILLER (kb/Work PB3156). §2023:13.18.1.4 GR2 puts every occurrence of an ALIGNED table at the first bit of a byte, so the
+/// FILLER. §2023:13.18.1.4 GR2 puts every occurrence of an ALIGNED table at the first bit of a byte, so the
 /// occurrences sit one STRIDE apart; §2023:8.5.1.6.3 generates implicit filler only "as needed to advance alignment to a
 /// required natural boundary for the next item", and the last occurrence has no next one, so the table's extent is
 /// <c>stride × (n − 1) + width</c> for n ≥ 1 and nothing for none. That is <c>BitLayout.TableBits</c>; it had been spelled
@@ -29,7 +29,7 @@ public sealed class AlignedBitTableExtentDriftTests
     public void NoSourceButBitLayout_SpellsTheTableExtentAsAStrideTimesOccurrencesLessOne()
     {
         var spelling = new Regex(@"StrideBits\([^()]*\)\s*\*\s*\([^()]*-\s*1\)", RegexOptions.CultureInvariant);
-        var offenders = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Where(f => Path.GetFileName(f) != "BitLayout.cs")

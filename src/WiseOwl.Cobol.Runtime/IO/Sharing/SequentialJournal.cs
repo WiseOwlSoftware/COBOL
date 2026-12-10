@@ -136,7 +136,7 @@ internal sealed class SequentialJournal
     /// <summary>⛔ Whether the physical file is a RELATIVE or INDEXED file (2.2.2.14; kb/Work PB3492): the journal is then the second
     /// client's, and records only what the keyed store cannot hold of itself — the creation (START <c>A</c>) and the capture
     /// (<c>K</c>) of the verbs that replace or remove the whole file. Its owner's COMMIT and ROLLBACK reach the run unit's keyed
-    /// transaction in the file too (<c>FileRegistry.CommitKeyed</c>, <c>RollbackKeyed</c>). In the owner's memory only: a dead
+    /// transaction in the file too (<c>TransactionCoordinator.CommitKeyed</c>, <c>RollbackKeyed</c>). In the owner's memory only: a dead
     /// owner's journal is settled the same way whatever the organization, and the next writable OPEN's dead-owner step rolls back
     /// the keyed transaction the restored file holds.</summary>
     internal bool OfKeyedFile { get; }
@@ -180,7 +180,7 @@ internal sealed class SequentialJournal
     {
         string directory = DirectoryOf(hostPath);
         int id = DrawId(medium, directory);
-        // The publication's result says WHY no holder came back (kb/Work PB3675, PB3749): a host that takes no lock here, or twelve tries
+        // The publication's result says WHY no holder came back: a host that takes no lock here, or twelve tries
         // all lost to another run unit. SidecarLockFiles.Publish counts three ways to lose a try: the unit removed the lock directory,
         // reaped the pending holder file, or held it as it was locked or renamed. Either way the transaction cannot begin and the
         // statement answers '30' with the file unaffected (§2023:14.9.27.4 GR25), but the refusal names the cause that happened.
@@ -782,7 +782,7 @@ internal sealed class SequentialJournal
     /// <summary>The physical file as a dead owner's settle reaches it — a short-lived writable handle of the entering run unit,
     /// opened for the purpose (2.2.2.7: <i>"the entering run unit's own writable handle, opened for the purpose, when the owner is
     /// dead"</i>) and closed with the settle — and as the owner's own ROLLBACK reaches it once no covered connector holds the
-    /// file (<c>FileRegistry.RollbackSequential</c>), closed with that rollback whatever it did.</summary>
+    /// file (<c>TransactionCoordinator.RollbackSequential</c>), closed with that rollback whatever it did.</summary>
     internal sealed class AuxiliaryData(IHostMedium medium, string hostPath) : IJournalData, IDisposable
     {
         private FileStream? _handle;

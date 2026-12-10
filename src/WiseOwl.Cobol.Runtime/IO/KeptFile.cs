@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// next OPEN of a connector on the SAME physical file, which carries it on (<c>KeyedConnector.CarryKeptOver</c>,
 /// <c>InheritKept</c>). It names the file (<see cref="HostPath"/>, <see cref="Physical"/>, <see cref="Store"/>) and the
 /// order its trees restore by (<see cref="Restoring"/>, the declaration of the OPEN that kept it), so it does not depend on
-/// the connector that kept it: a connector that is displaced by its element's next activation (<c>FileRegistry.Retire</c>),
+/// the connector that kept it: a connector that is displaced by its element's next activation (<c>TransactionCoordinator.Retire</c>),
 /// or that an ASSIGN USING (§2023:12.4.5.3 GR3b) associates with ANOTHER physical file, hands it to the registry, which ends it
 /// with the rest at the COMMIT, the ROLLBACK or the run unit's end.
 /// <para><see cref="Handle"/> is null once given back early (a re-OPEN whose share mode it refused and could not be taken
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// own (<c>FileConnector.TakeKeptFileLockOver</c>, put back by <c>TryRestoreKeptFileLock</c> when the re-OPEN is
 /// unsuccessful); and the <see cref="Endpoint"/> the record locks (§2023:14.9.6.4 GR9) are published through and are its to find:
 /// the CLOSE's, or the one a retake took, which stays named when the <see cref="Handle"/> is given back.</para>
-/// <para>⛔ <see cref="Identity"/> is the host's identity of the physical file the CLOSE kept it on (kb/Work PB3533), taken from the
+/// <para>⛔ <see cref="Identity"/> is the host's identity of the physical file the CLOSE kept it on, taken from the
 /// CLOSE's handle: the path alone cannot tell that file from another one made at the same path once it is removed or renamed away
 /// outside the run unit (<see cref="IsOfTheFileAt"/>).</para>
 /// </summary>
@@ -39,7 +39,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// <summary>The kept handle's stream when it is writable: the handle a capture's ROLLBACK restores the file through.</summary>
     internal FileStream? WritableStream => Handle?.Stream is { CanWrite: true } stream ? stream : null;
 
-    /// <summary>⛔ WHETHER <paramref name="hostPath"/> NAMES THE PHYSICAL FILE THIS STATE WAS KEPT ON, NOW (kb/Work PB3533): the same
+    /// <summary>⛔ WHETHER <paramref name="hostPath"/> NAMES THE PHYSICAL FILE THIS STATE WAS KEPT ON, NOW: the same
     /// path (<see cref="HostFile.PhysicalFileComparer"/>) and, where the host can tell, the same file
     /// (<see cref="HostFile.IdentityAt"/>) — false for a file made at the path after the kept one was removed or renamed away outside
     /// the run unit, which a host that unlinks a file under an open handle (Linux) permits whatever the kept handle's share mode.
@@ -92,7 +92,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// the COMMIT statement"</i>; §2023:9.1.18.5, at the run unit's end <i>"all file and record locks are then released"</i>; and an
     /// <c>OPEN OUTPUT</c>, which creates the file anew: ALL the record locks the connector holds on the physical file, out of this
     /// run unit's table as well as off the host — by <see cref="LockOwner"/>, so a lock the host could not publish (a table entry
-    /// no endpoint carries, kb/Work PB3480) goes with the ones the kept endpoint published (kb/Work PB3578) — the handle, the
+    /// no endpoint carries, kb/Work PB3480) goes with the ones the kept endpoint published — the handle, the
     /// run-unit file lock and the run unit's attachment to the store. Every path that ends a kept state ends it here, from the
     /// registry's COMMIT, ROLLBACK and run-unit end as from the connector's own OPEN. A transaction still standing at that
     /// moment (a ROLLBACK refused) is left as a death leaves it, for the dead-owner step.</summary>

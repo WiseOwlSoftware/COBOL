@@ -47,7 +47,15 @@ GIB = 1 << 30
 RESOURCES = {
     "commit": "the host's commit limit (the virtual memory RAM and the paging files can back)",
     "memory": "memory (a process could not allocate what it needed to start or run)",
+    "cpu": "processor time (every processor busy, so a child got too little of it to finish within its budget: kb/Work "
+           "PB6643)",
 }
+#: How a verdict line spells each resource (`Judgement.named`), one word per row of RESOURCES.
+RESOURCE_WORDS = {"commit": "commit limit", "memory": "memory", "cpu": "processor time"}
+#: The KIND of running out each resource is: a secondary symptom is evidence only beside a primary of its
+#: own kind. The commit limit and memory are one kind (an empty output follows either); saturated processors make no
+#: process die before it writes, so a CPU-starved run says nothing about an empty output.
+RESOURCE_KIND = {"commit": "memory", "memory": "memory", "cpu": "cpu"}
 
 
 @dataclass(frozen=True)
@@ -62,12 +70,13 @@ class Signature:
 
 
 def _sig(tag: str, resource: str, primary: bool, pattern: str, what: str) -> Signature:
-    if resource not in RESOURCES:
-        raise ValueError(f"signature {tag}: {resource!r} is not one of RESOURCES {sorted(RESOURCES)}")
+    if resource not in RESOURCES or resource not in RESOURCE_WORDS or resource not in RESOURCE_KIND:
+        raise ValueError(f"signature {tag}: {resource!r} is not one of RESOURCES {sorted(RESOURCES)} with its "
+                         "RESOURCE_WORDS spelling and RESOURCE_KIND")
     return Signature(tag, resource, primary, re.compile(pattern, re.IGNORECASE | re.MULTILINE), what)
 
 
-#: ⛔ THE ONE TABLE of host-resource signatures (kb/Work PB5697). Each PRIMARY row is a Win32 error code, its HRESULT
+#: ⛔ THE ONE TABLE of host-resource signatures. Each PRIMARY row is a Win32 error code, its HRESULT
 #: (0x8007xxxx) or the system's own message text for it, exactly as a .NET process or the dotnet host prints it; each
 #: SECONDARY row a symptom observed in the same runs. A row is added only from a run that showed it: a guess from
 #: "empty output" alone would turn a real wrong answer into an unjudged case, so a secondary row never decides alone.
@@ -85,6 +94,15 @@ SIGNATURES: tuple[Signature, ...] = (
          r"0x8007000E\b",
          "E_OUTOFMEMORY (ERROR_OUTOFMEMORY 14 as an HRESULT): `Failed to load System.Private.CoreLib.dll (error code "
          "0x8007000E)`, `Failed to create CoreCLR, HRESULT: 0x8007000E` (a .NET process that could not start)"),
+    _sig("starved-child", "cpu", True,
+         r"HARNESS NON-OBSERVATION[^\n]*\n(?:[^\n]*\n)*?[ \t]*attempt1:[^\n]*\bhost: \d+ logical processor\(s\), "
+         r"(?:9\d|100) % busy across the attempt[^\n]*\n[ \t]*attempt2:[^\n]*\bhost: \d+ logical processor\(s\), "
+         r"(?:9\d|100) % busy across the attempt",
+         "a harness non-observation (tests/_shared/ProcessObserver.cs `HarnessNonObservationException`: the child never "
+         "finished, so NOTHING was learned) whose BOTH attempts ran on a host at least 90 % busy: train "
+         "20261203T190533Z's AnalyzerBuildsOnce, a Release build killed at 360 s twice with 8.5 s and 9.8 s of its own "
+         "processor time, host 100 % busy (kb/Work PB6641, PB6643). A non-observation on a host with processors to spare "
+         "is no row's: it stays a test red"),
     _sig("empty-output", "commit", False,
          r"\bgot ''[ \t]*$",
          "a program whose output was empty where the golden has a first line (`expected '...', got ''`): its process "
@@ -101,6 +119,14 @@ SIGNATURES: tuple[Signature, ...] = (
 
 PRIMARY = tuple(s for s in SIGNATURES if s.primary)
 SECONDARY = tuple(s for s in SIGNATURES if not s.primary)
+
+
+def wait_hint(resources: Iterable[str]) -> str:
+    """What to watch while waiting for the host, by the kinds of resource that ran out (`gate.py` `_unjudged`)."""
+    kinds = {RESOURCE_KIND[r] for r in resources}
+    said = (["`python scripts/gate_slot.py status` shows its free commit"] if "memory" in kinds else []) + \
+           (["the gates and fleets beside this one must finish before its processors are free"] if "cpu" in kinds else [])
+    return "; ".join(said)
 
 
 def primaries(text: str) -> list[Signature]:
@@ -156,14 +182,13 @@ class Judgement:
 
     def named(self) -> str:
         """The resources, spelled for a verdict line: `commit limit exhausted`, `commit limit and memory exhausted`."""
-        words = {"commit": "commit limit", "memory": "memory"}
-        return " and ".join(words[r] for r in self.resources) + " exhausted"
+        return " and ".join(RESOURCE_WORDS[r] for r in self.resources) + " exhausted"
 
 
 def judge(hosts: Iterable[HostEvidence]) -> Judgement:
-    """THE ONE JUDGEMENT of a run's failures against the host (kb/Work PB5697). A run is EXHAUSTED when any failed case or
-    any red host's log shows a PRIMARY signature. Then a failed case showing a primary signature or a secondary symptom
-    is UNJUDGED (the host's, not the test's), and every other failed case is GENUINE; a red host whose red no case
+    """THE ONE JUDGEMENT of a run's failures against the host. A run is EXHAUSTED when any failed case or
+    any red host's log shows a PRIMARY signature. Then a failed case showing a primary signature, or a secondary symptom
+    of a resource some primary showed, is UNJUDGED (the host's, not the test's), and every other failed case is GENUINE; a red host whose red no case
     explains and whose log shows a primary signature is the host's whole. In a run with no primary signature every failed
     case is genuine, whatever symptom it shows: an empty output alone is a test red."""
     hosts = [h for h in hosts if h.red]
@@ -180,7 +205,10 @@ def judge(hosts: Iterable[HostEvidence]) -> Judgement:
     whole: set[str] = set()
     unexplained: set[str] = set()
     for h in hosts:
-        mine = sorted(c for c, t in h.failures.items() if primaries(t) or secondaries(t))
+        # a secondary symptom is evidence only beside a primary of ITS KIND (RESOURCE_KIND, kb/Work PB6643)
+        kinds = {RESOURCE_KIND[r] for r in seen}
+        mine = sorted(c for c, t in h.failures.items()
+                      if primaries(t) or any(RESOURCE_KIND[s.resource] in kinds for s in secondaries(t)))
         rest = sorted(c for c in h.failures if c not in mine)
         if mine:
             unjudged[h.asm] = tuple(mine)
@@ -398,7 +426,7 @@ def admit_now(labels: dict[int, str], reading: Callable[[], Commit | None] = rea
 
 # ── the evidence of each row ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-#: The failure texts of run 000004-20261115T203340Z (kb/Work PB5697), as its trx recorded them, one per signature row.
+#: The failure texts of run 000004-20261115T203340Z, as its trx recorded them, one per signature row.
 OBSERVED = {
     "pagefile-quota": "System.IO.IOException : Insufficient quota to complete the requested service. : "
                       "'E:\\Temp\\wiseowl-cobol-tests\\497224-22c513cfab4e\\refuse16bd865dfb74'.",
@@ -407,6 +435,17 @@ OBSERVED = {
     "out-of-memory": "[chain ST106A] run exit non-zero: Failed to load System.Private.CoreLib.dll (error code 0x8007000E)\n"
                      "Path: C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\10.0.15\\System.Private.CoreLib.dll\n"
                      "Error message: Out Of Memory\nFailed to create CoreCLR, HRESULT: 0x8007000E",
+    "starved-child": "WiseOwl.Cobol.Tests.Shared.HarnessNonObservationException : ⛔ HARNESS NON-OBSERVATION — this is NOT a "
+                     "value mismatch and NOT a compiler verdict.\n"
+                     "  command : dotnet build E:\\Temp\\wiseowl-cobol-tests\\289396-5b22f9b56ca1\\analyzer-once-aa1952dd55c9"
+                     "\\src\\WiseOwl.Cobol.Runtime\\WiseOwl.Cobol.Runtime.csproj -c Release --nologo -nodeReuse:false\n"
+                     "  attempt1: SurvivedKill — process 315836 did not exit within 360000 ms and was STILL ALIVE 5000 ms "
+                     "after it was killed; it had used 8.5 s of processor time itself (its children not counted); host: 32 "
+                     "logical processor(s), 100 % busy across the attempt; durable flush on the run volume: median 17.5 ms\n"
+                     "  attempt2: TimedOut — process did not exit within 360000 ms and was killed; it had used 9.8 s of "
+                     "processor time itself (its children not counted); host: 32 logical processor(s), 100 % busy across "
+                     "the attempt; durable flush on the run volume: median 18.7 ms\n"
+                     "  budget  : 360000 ms for a Release build of the runtime, per attempt",
     "empty-output": "[2002/13.10-Constant/pb1232] FAIL: the output differs from cases/13.10-Constant/pb1232.out at line 1: "
                     "expected 'K1=3 K2=4 K3=3', got ''\n   at WiseOwl.Cobol.Tests.Conformance.ConformanceSuiteTests.Run()",
     "silent-exit": "[chain RL107A] run exit non-zero: \n   at WiseOwl.Cobol.Tests.Conformance.NistDifferentialTestsBase`1."

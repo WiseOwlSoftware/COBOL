@@ -153,7 +153,7 @@ public sealed class ListingDataMapTests : IDisposable
 
     private static (int?, int?, int?) Sizes(ListingDataItem item) => (item.Offset, item.Length, item.Bytes);
 
-    /// <summary>Drift (kb/Work PB6325): the data map is numbered once. Its items are numbered 1 to n in the order listed, and each
+    /// <summary>Drift: the data map is numbered once. Its items are numbered 1 to n in the order listed, and each
     /// name the cross-reference links to the data map (<see cref="ListingSymbol.DataItem"/>) links to the item of its own name
     /// declared on its own definition line, every named item linked exactly once: the data map's ids and the numbering the
     /// cross-reference reads are one numbering, over every kind the data map lists (a file record, a constant, a group, a table,

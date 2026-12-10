@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.53.3-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 review R1-1 - 1985:XIII.3.20.3 SR5 c forbids "A redefinition or renaming of any part of a control data item".
       *> WS-B redefines WS-A, and its item WS-TAIL (bytes 4-6) shares no byte with the control WS-KEY (bytes 1-3), so the SOURCE

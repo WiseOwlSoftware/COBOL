@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The MarkFileRecordImageLeaves pass: row 29 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The MarkFileRecordImageLeaves pass: row 29 of the per-unit resolve pipeline (FilesResolved to FileRecordImageLeavesMarked).
 /// </summary>
 internal sealed class MarkFileRecordImageLeavesPass : IBindPass
 {
@@ -17,10 +17,13 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordImageLeavesMarked;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.ImageForcedItems);
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Files;
 
     /// <summary>The LAST resolve pass (<see cref="BindPipeline"/>): every FILE record area is filled WITHOUT conversion
     /// by READ/RETURN (ISO §2023:9.1.2 — the record area is one character image), so its numeric-DISPLAY leaves store their
@@ -47,7 +50,7 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
             {
                 if (child.IsGroup) MarkImageLeaves(child);
                 // ⛔ THE CARRIAGE QUESTION IS NOT THE IMAGE-FORM QUESTION, and this arm asks the CARRIAGE one
-                // (kb/Work PB646). Promotion REPLACES the leaf's native carrier with a string of its
+                //. Promotion REPLACES the leaf's native carrier with a string of its
                 // ImageWidth CHARACTER positions; for usage DISPLAY that string IS the leaf's storage, so every
                 // width the model holds stays one number. A national-form numeric's carrier positions and its
                 // STORAGE are two numbers (D-N1 — two bytes per position), and promoting one was MEASURED to

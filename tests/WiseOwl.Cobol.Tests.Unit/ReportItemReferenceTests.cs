@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A REPORT SECTION ENTRY'S DATA-NAME IS NOT "UNDEFINED" WHERE IT MAY NOT BE REFERENCED (kb/Work PB1046).
+/// ⛔ A REPORT SECTION ENTRY'S DATA-NAME IS NOT "UNDEFINED" WHERE IT MAY NOT BE REFERENCED.
 /// ISO §2023:13.8.6.2.3: "Report items shall not be accessed or referred to by any clauses in any other section of the
 /// data division or by any other procedure division statements, except in the following cases: 1) Sum counters may
 /// be inspected or altered in the procedure division. 2) Report groups of type DETAIL are accessed by the GENERATE
@@ -219,7 +219,7 @@ public sealed class ReportItemReferenceTests
 
     /// <summary>The complement of the scans above (feedback_measure_the_selectors_complement): the arms that
     /// used to say "not defined" about a report entry's name each ask the one refusal before they say it, and nothing
-    /// else reports the descriptor. The data division's file-control arms are named by MEMBER (kb/Work PB3768): a
+    /// else reports the descriptor. The data division's file-control arms are named by MEMBER: a
     /// file-level substring would stay green when a new arm in the same file forgot the question.</summary>
     [Fact]
     public void EveryUndefinedNameArm_AsksTheOneRefusal()
@@ -234,23 +234,24 @@ public sealed class ReportItemReferenceTests
 
         string dataBinder = Path.Combine(root, "Binding", "DataBinder.cs");
         // FILE STATUS / RELATIVE KEY / LINAGE / APPLY COMMIT and the file clauses' other data-name operands; the one ask that
-        // carries the COBOL-85 edge (kb/Work PB5361).
+        // carries the COBOL-85 edge.
         Assert.Contains("ReportItemOperandRefused(",
             MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));
         string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half (kb/Work PB2296 M7)
         foreach (string arm in new[]
                  {
-                     "private void ResolveAssignUsing(",          // ASSIGN … USING (kb/Work PB3768)
+                     "private void ResolveAssignUsing(",          // ASSIGN … USING
                      "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
                  })
-            Assert.Contains("_host.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver (kb/Work PB6473)
+            Assert.Contains("_host.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver
 
-        var reporters = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var reporters = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => File.ReadAllText(f).Contains("DiagnosticCatalog.ReportItemReference", StringComparison.Ordinal))
-            .Select(Path.GetFileName)
             .ToList();
-        Assert.Equal(["ReportSectionBinder.cs"], reporters);
+        // Every reporter is a file of the report section's binder, and one is.
+        Assert.NotEmpty(reporters);
+        Assert.Empty(reporters.Except(TestRepo.ReportSectionSources(), StringComparer.Ordinal));
     }
 
     /// <summary>kb/Work PB4226: a SEARCH ALL Format 2 condition-name operand the written reference does not reach is the
@@ -343,7 +344,7 @@ public sealed class ReportItemReferenceTests
         Assert.DoesNotContain("§2023:13.8.6.2.3", verdict);
     }
 
-    /// <summary>⛔ AT COBOL-85 THE RULE IS THE ENTRY'S FORMAT'S (kb/Work PB6026). ANSI X3.23-1985 has no section rule; each of the
+    /// <summary>⛔ AT COBOL-85 THE RULE IS THE ENTRY'S FORMAT'S. ANSI X3.23-1985 has no section rule; each of the
     /// three report group description formats (§1985:XIII.3.9.2) holds its data-name to its own syntax rule: the level 1 entry to
     /// §1985:XIII.3.9.3 SR5, a group entry below it to SR7, an elementary entry to SR10d. The refusal names the rule of the entry
     /// the reference reaches, never SR10d for all three.</summary>

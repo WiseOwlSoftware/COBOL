@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-NEEDS: build — its --self-test asks vstest (`dotnet test --no-build --list-tests`) what the BUILT Conformance and Unit assemblies discover
-"""filter_population.py — EVERY TERM of a vstest `--filter` must name a real test (kb/Work PB708).
+"""filter_population.py — EVERY TERM of a vstest `--filter` must name a real test.
 
 `test_leg_report.py` already refuses a leg that prints no `Passed!`/`Failed!` verdict line — the guard added
 after the `--filter "~X|~Y"` lesson (a term without a property matches NOTHING and exits 0). That guard is
@@ -47,7 +47,7 @@ Usage (the wave-local gate applies its filter to ONE assembly and runs the other
         --unfiltered tests/WiseOwl.Cobol.Tests.Unit --unfiltered tests/WiseOwl.Cobol.Tests.RepoDrift \
         --unfiltered tests/WiseOwl.Cobol.Tests.Characterization
 
-⛔ `--allow-build` FOR A CALLER THAT HAS NOT BUILT YET (kb/Work PB751). Discovery runs `--no-build` by default,
+⛔ `--allow-build` FOR A CALLER THAT HAS NOT BUILT YET. Discovery runs `--no-build` by default,
 because the gate callers build the solution themselves and re-building per term would multiply the gate's cost.
 A caller whose OWN `dotnet test` does the building — `scripts/gen-diagnostics-doc.ps1`
 does — has nothing built at the moment the guard must run, and would get exit 2 on a clean tree (MEASURED, not
@@ -59,14 +59,20 @@ a failed discovery with a build, because a caller that believes it built must he
   exit 0  every term is live in a filtered assembly — each term's count is printed, which IS the population
           evidence the run needs to assert
   exit 1  ⛔ DEAD FILTER TERM(S) — the caller must not run the gate
-  exit 2  the discovery itself failed — an error, never a finding (a MISSING observation is not a negative one)
+  exit 2  the discovery itself failed — an error, never a finding (a MISSING observation is not a negative one):
+          a non-zero exit, no listing, a listing of no test, or a zero vstest did not answer `No test matches`,
+          on the filtered side or the unfiltered one, each named with what vstest said
   exit 3  ⛔ INERT FILTER TERM(S) — the caller may run the gate and must stamp its verdict line
 
 `--self-test` proves every arm FIRES before the guard is trusted (`feedback_prove_the_watchdog_fails`): the live
 arm, the dead arm, the mixed `live|dead` filter that is PB708 itself (the shape the whole-filter guard passes),
 the dead-negative arm, the INERT arm built from a name that really is Unit-only, and the exit-2 arm that must
 not masquerade as a finding. Every name it uses is DERIVED from what the assemblies discover, so the self-test
-cannot rot into asserting against a term that stopped existing.
+cannot rot into asserting against a term that stopped existing. Its offline cases feed `check` vstest's failure
+shapes through the one discovery seam (`Runner`), so each refusal is proven without a build. A discovery that
+observed nothing (either derivation listing, or a case vstest answered against its own listing) is `SELF-TEST
+CANNOT RUN`, exit 2, naming the project and vstest's answer: never DEAD, never "every class also exists"
+(kb/Work PB6602).
 """
 
 from __future__ import annotations
@@ -75,9 +81,11 @@ import argparse
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
-# The listing's shape and the scrub rule are test_population.py's (kb/Work PB1718): ONE parser of a
+# The listing's shape and the scrub rule are test_population.py's: ONE parser of a
 # `--list-tests` output, and ONE statement of which environment variables may narrow a `dotnet test` run.
 from test_population import LISTED_MARK as AVAILABLE, PopulationError, parse_listing, scrubbed_env
 from standard_streams import ensure_utf8
@@ -152,50 +160,121 @@ def discovery_cmd(project: str, allow_build: bool) -> list[str]:
     return ["dotnet", "test", project, *([] if allow_build else ["--no-build"]), "--list-tests"]
 
 
-def discover(project: str, term: str | None, allow_build: bool = False) -> tuple[int, str]:
-    """How many tests does `term` select in `project`? Returns (count, diagnostic); a count of -1 means the
-    DISCOVERY failed and nothing at all was observed — never conflated with a term that selected zero."""
+#: How a discovery is run: the command line in, (exit code, stdout + stderr) out. The ONE seam the self-test's offline
+#: cases replace, so the refusals below are proven against vstest's failure shapes without a build or a loaded host.
+Runner = Callable[[list[str]], tuple[int, str]]
+
+
+def run_vstest(cmd: list[str]) -> tuple[int, str]:
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+
+def memoized(run: Runner) -> Runner:
+    """`run`, answering a command it has already answered from the first answer. A discovery of the
+    Conformance assembly lists its 30,000 tests (30 to 45 s at rest, minutes on a loaded gate host), and the self-test
+    asks the same question again and again: 22 discoveries, 9 of them distinct. The answer to one command line does not
+    change within a run, so each distinct command is asked once; what a case asserts is untouched."""
+    answers: dict[tuple[str, ...], tuple[int, str]] = {}
+
+    def ask(cmd: list[str]) -> tuple[int, str]:
+        key = tuple(cmd)
+        if key not in answers:
+            answers[key] = run(cmd)
+        return answers[key]
+    return ask
+
+
+def tail(out: str) -> str:
+    """What vstest said, kept for the log: the last 1,500 characters of its output."""
+    return out.strip()[-1500:]
+
+
+class DiscoveryFailed(Exception):
+    """A discovery that observed nothing: a non-zero exit, no listing, or a listing of no test. A
+    MISSING observation, never a negative one: it names the project and keeps what vstest said."""
+
+    def __init__(self, project: str, why: str, said: str):
+        super().__init__(f"{project}: {why}" + (f"\n      vstest said: {said}" if said else ""))
+        self.project = project
+
+
+def discover(project: str, term: str | None, allow_build: bool = False,
+             run: Runner = run_vstest) -> tuple[int, str]:
+    """How many tests does `term` select in `project`? Returns (count, what vstest said). A count of -1 means the
+    DISCOVERY failed and nothing at all was observed — never conflated with a term that selected zero.
+
+    ⛔ A ZERO IS AN OBSERVATION ONLY WHEN VSTEST SAYS SO: at rest an unmatched filter exits 0 and
+    prints both the listing mark and `No test matches the given testcase filter`. A non-zero exit (a testhost that
+    died or timed out under load), a listing that parses to nothing without that sentence, or a listing that cannot
+    be parsed is a failed discovery (-1). Every zero and every failure carries vstest's own output, so a DEAD
+    verdict in a gate log shows what vstest answered."""
     cmd = discovery_cmd(project, allow_build)
     if term is not None:
         cmd += ["--filter", term]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
-    out = (proc.stdout or "") + (proc.stderr or "")
-    if AVAILABLE not in out and NO_MATCH not in out:
-        return -1, out.strip()[-1500:]
-    return (sum(parse_listing(out, project).values()) if AVAILABLE in out else 0), ""
-
-
-def listed_names(project: str, allow_build: bool = False) -> list[str]:
-    """Every test `project` discovers, as printed — display names, theory arguments and all."""
-    proc = subprocess.run(discovery_cmd(project, allow_build),
-                          capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+    rc, out = run(cmd)
+    if rc != 0:
+        return -1, f"(exit {rc}) {tail(out)}"
+    if AVAILABLE not in out:
+        return -1, tail(out)
     try:
-        return list(parse_listing((proc.stdout or "") + (proc.stderr or ""), project).elements())
-    except PopulationError:
-        return []
+        n = sum(parse_listing(out, project).values())
+    except PopulationError as e:
+        return -1, f"{e} {tail(out)}"
+    if n == 0 and NO_MATCH not in out:
+        return -1, f"(a listing of no test that vstest did not answer `{NO_MATCH}`) {tail(out)}"
+    return n, ("" if n else tail(out))
+
+
+def listed_names(project: str, allow_build: bool = False, run: Runner = run_vstest) -> list[str]:
+    """Every test `project` discovers, as printed — display names, theory arguments and all. Raises DiscoveryFailed
+    when the discovery observed nothing: an empty list is never an answer, because no assembly this
+    script is pointed at holds no test."""
+    rc, out = run(discovery_cmd(project, allow_build))
+    if rc != 0:
+        raise DiscoveryFailed(project, f"the discovery exited {rc}", tail(out))
+    try:
+        names = list(parse_listing(out, project).elements())
+    except PopulationError as e:
+        raise DiscoveryFailed(project, str(e), tail(out)) from e
+    if not names:
+        raise DiscoveryFailed(project, "the discovery listed no test", tail(out))
+    return names
+
+
+class Verdict(NamedTuple):
+    """`check`'s answer: its exit code, its report lines, and the terms it found DEAD (the self-test reads them)."""
+    rc: int
+    lines: list[str]
+    dead: list[str]
 
 
 def check(filter_text: str, filtered: list[str], unfiltered: list[str],
-          allow_build: bool = False) -> tuple[int, list[str]]:
-    """The per-term population assertion. Returns (exit code, report lines)."""
+          allow_build: bool = False, run: Runner = run_vstest) -> Verdict:
+    """The per-term population assertion."""
     lines: list[str] = []
     terms = split_terms(filter_text)
     if not terms:
-        return RC_ERROR, [f"FILTER POPULATION CHECK FAILED: {filter_text!r} has no terms"]
+        return Verdict(RC_ERROR, [f"FILTER POPULATION CHECK FAILED: {filter_text!r} has no terms"], [])
+    how = ("the project failed to build" if allow_build
+           else "build the solution first — this check runs --no-build, or pass --allow-build")
+
+    def failed(project: str, said: str) -> Verdict:
+        return Verdict(RC_ERROR, lines + [f"FILTER POPULATION CHECK FAILED: could not discover tests in {project} "
+                                          f"({how})", said], [])
 
     dead: list[str] = []
     inert: list[str] = []
     for term in terms:
         probe, negated = positive_form(term)
         counts: dict[str, int] = {}
+        answers: dict[str, str] = {}
         for project in filtered:
-            n, diag = discover(project, probe, allow_build)
+            n, said = discover(project, probe, allow_build, run)
             if n < 0:
-                how = ("the project failed to build" if allow_build
-                       else "build the solution first — this check runs --no-build, or pass --allow-build")
-                return RC_ERROR, lines + [
-                    f"FILTER POPULATION CHECK FAILED: could not discover tests in {project} ({how})", diag]
+                return failed(project, said)
             counts[assembly_name(project)] = n
+            answers[assembly_name(project)] = said
         if sum(counts.values()) > 0:
             verb = "excludes" if negated else "selects"
             lines.append(f"  {term}  →  {verb} " + " · ".join(f"{n} in {a}" for a, n in counts.items()))
@@ -203,9 +282,14 @@ def check(filter_text: str, filtered: list[str], unfiltered: list[str],
 
         # Nothing in the assemblies the filter steers. Does the name exist in one this invocation runs
         # WITHOUT the filter? That distinguishes a term that lost coverage from one that never had any.
+        # ⛔ A failed discovery here is exit 2 like one on the filtered side: read as "not here",
+        # it made a missing observation a DEAD verdict.
         elsewhere = []
         for project in unfiltered:
-            n, _ = discover(project, probe, allow_build)
+            n, said = discover(project, probe, allow_build, run)
+            if n < 0:
+                return failed(project, said)
+            answers[assembly_name(project)] = said
             if n > 0:
                 elsewhere.append((assembly_name(project), n))
         verb = "excludes no test" if negated else "selects no test"
@@ -217,48 +301,113 @@ def check(filter_text: str, filtered: list[str], unfiltered: list[str],
                              f"UNFILTERED — those tests ran, but not because of this term, and the filter's "
                              f"claim about them is false. Drop the term or filter that assembly too.")
         else:
+            # A zero is a verdict about the NAME only in an assembly that lists tests at all: one that discovers
+            # nothing makes every term "dead". One discovery, on this path alone.
+            for project in filtered:
+                try:
+                    listed_names(project, allow_build, run)
+                except DiscoveryFailed as e:
+                    return Verdict(RC_ERROR, lines + [f"FILTER POPULATION CHECK FAILED: {e}"], [])
             dead.append(term)
             ran = ", ".join(list(counts) + [assembly_name(p) for p in unfiltered])
             lines.append(f"⛔ {DEAD}: {term} {verb} in {', '.join(counts)} — the name matches nothing in "
                          f"{ran}, so whatever it was meant to cover was never tested")
+            lines.extend(f"      vstest's answer in {a}: {said}" for a, said in answers.items())
 
     if dead:
         lines.append(f"⛔ FILTER POPULATION: {len(dead)} of {len(terms)} term(s) DEAD — the gate does not run "
                      f"(kb/Work PB708)")
-        return RC_DEAD, lines
+        return Verdict(RC_DEAD, lines, dead)
     if inert:
         lines.append(f"⛔ FILTER POPULATION: {len(inert)} of {len(terms)} term(s) INERT — the gate runs and its "
                      f"verdict line says so (kb/Work PB708)")
-        return RC_INERT, lines
+        return Verdict(RC_INERT, lines, [])
     lines.append(f"filter population: {len(terms)} term(s), all live in "
                  f"{', '.join(assembly_name(p) for p in filtered)}")
-    return RC_OK, lines
+    return Verdict(RC_OK, lines, [])
 
 
-def classes_of(project: str, allow_build: bool = False) -> list[str]:
-    """The distinct test-class simple names `project` discovers, in discovery order."""
+def classes_of(project: str, allow_build: bool = False, run: Runner = run_vstest) -> list[str]:
+    """The distinct test-class simple names `project` discovers, in discovery order. Raises DiscoveryFailed."""
     seen: list[str] = []
-    for name in listed_names(project, allow_build):
+    for name in listed_names(project, allow_build, run):
         parts = name.split("(", 1)[0].split(".")
         if len(parts) >= 2 and parts[-2] not in seen:
             seen.append(parts[-2])
     return seen
 
 
+def listing(*names: str, rc: int = 0, extra: str = "") -> tuple[int, str]:
+    """A synthetic `--list-tests` answer for the offline cases."""
+    return rc, "\n".join([AVAILABLE, *(f"    {n}" for n in names), extra]) + "\n"
+
+
+def offline_cases() -> int:
+    """THE REFUSALS, proven without a build: each shape of a discovery that observed nothing must be
+    exit 2 naming the project, never DEAD, INERT or a derived "every class also exists". Returns the failures."""
+    fq, live, gone = "FullyQualifiedName", "Ns.Live.Case", "ZzGone"
+    no_match = f"{NO_MATCH} `{fq}~{gone}`."
+
+    def runner(answers: dict[tuple[str, bool], tuple[int, str]]) -> Runner:
+        """Answer by (project, filtered?) — the project is the command's third word."""
+        return lambda cmd: answers[(cmd[2], "--filter" in cmd)]
+
+    healthy = {("F", True): listing(extra=no_match), ("F", False): listing(live),
+               ("U", True): listing(extra=no_match), ("U", False): listing(live)}
+    cases: list[tuple[str, dict, int]] = [
+        ("an empty listing of the unfiltered side is exit 2, not DEAD",
+         {**healthy, ("U", True): listing()}, RC_ERROR),
+        ("a listing that exits non-zero after its mark is exit 2, not DEAD",
+         {**healthy, ("F", True): listing(rc=1, extra="Testhost process exited with error")}, RC_ERROR),
+        ("a failed unfiltered discovery is exit 2, not DEAD",
+         {**healthy, ("U", True): (1, "The active test run was aborted.")}, RC_ERROR),
+        ("a dead term in an assembly that lists no test is exit 2, not DEAD",
+         {**healthy, ("F", False): listing()}, RC_ERROR),
+        ("vstest's own `no match` on a listing assembly is DEAD, its answer kept", healthy, RC_DEAD),
+    ]
+    failures = 0
+    for label, answers, want in cases:
+        v = check(f"{fq}~{gone}", ["F"], ["U"], run=runner(answers))
+        ok = v.rc == want and (want != RC_ERROR or not v.dead) and \
+            (want != RC_DEAD or any(NO_MATCH in line for line in v.lines))
+        failures += 0 if ok else 1
+        print(f"  {'PASS' if ok else '⛔ FAIL'}  offline: {label}: rc={v.rc} (want {want})")
+        if not ok:
+            print("\n".join(f"        {line}" for line in v.lines))
+    for label, answers in (("an empty listing is refused, not judged", {("U", False): listing()}),
+                           ("a failed listing is refused, not judged", {("U", False): (1, "timed out")})):
+        try:
+            got = classes_of("U", run=runner(answers))
+            ok, said = False, f"answered {got}"
+        except DiscoveryFailed as e:
+            ok, said = e.project == "U", str(e).splitlines()[0]
+        failures += 0 if ok else 1
+        print(f"  {'PASS' if ok else '⛔ FAIL'}  offline: {label}: {said}")
+    return failures
+
+
 def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
     """Prove every arm of the guard fires (or stays silent) against the real assemblies. Every name is DERIVED
-    from what they discover, so no arm can rot into asserting against a term that stopped existing."""
-    here = classes_of(filtered, allow_build)
-    if not here:
-        print(f"⚠ SELF-TEST CANNOT RUN — {filtered} discovered no tests (build the solution first)")
-        return 1
+    from what they discover, so no arm can rot into asserting against a term that stopped existing.
+
+    ⛔ A MISSING OBSERVATION IS `SELF-TEST CANNOT RUN`, exit 2, never a finding: a derivation listing
+    on either side that observed nothing, a case answered exit 2 that wanted a verdict, and a term DERIVED from the
+    listing that vstest then answered `no match` (vstest contradicting its own listing, seen under host load) each
+    name the project and vstest's answer. The guard's own logic is what the cases judge."""
+    failures = offline_cases()
+    run = memoized(run_vstest)   # one discovery per distinct command
+    try:
+        here = classes_of(filtered, allow_build, run)
+        # The INERT arm needs a class that really is in the UNFILTERED assembly and really is not in the filtered
+        # one — PB691's shape, derived rather than hand-named.
+        there = classes_of(unfiltered, allow_build, run)
+    except DiscoveryFailed as e:
+        print(f"⚠ SELF-TEST CANNOT RUN — {e}")
+        return 1 if failures else RC_ERROR
     live, other = here[0], (here[1] if len(here) > 1 else here[0])
     ghost = "ZzNoSuchTest_PB708_SelfTest"
     fq = "FullyQualifiedName"
-
-    # The INERT arm needs a class that really is in the UNFILTERED assembly and really is not in the filtered
-    # one — PB691's shape, derived rather than hand-named.
-    elsewhere = next((c for c in classes_of(unfiltered, allow_build) if c not in here), None)
+    elsewhere = next((c for c in there if c not in here), None)
 
     cases = [
         ("a live term is silent", f"{fq}~{live}", [filtered], [unfiltered], RC_OK, ""),
@@ -279,24 +428,42 @@ def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
         cases.insert(4, (f"a term only in {assembly_name(unfiltered)} is named INERT",
                          f"{fq}~{live}|{fq}~{elsewhere}", [filtered], [unfiltered], RC_INERT, INERT))
 
-    failures = 0
+    cannot_run: list[str] = []
     for label, flt, filt, unf, want_rc, want_marker in cases:
-        rc, lines = check(flt, filt, unf, allow_build)
-        marker = next((m for m in (DEAD, INERT) if any(m in line for line in lines)), "")
-        ok = rc == want_rc and marker == want_marker
+        v = check(flt, filt, unf, allow_build, run)
+        want_dead = [t for t in split_terms(flt) if ghost in t]
+        if v.rc == RC_ERROR and want_rc != RC_ERROR:
+            why = "a discovery observed nothing"
+        elif set(v.dead) - set(want_dead):
+            why = f"vstest answered no match for {', '.join(sorted(set(v.dead) - set(want_dead)))}, which its listing holds"
+        else:
+            why = ""
+        if why:
+            cannot_run.append(label)
+            print(f"  ⚠ CANNOT RUN  {label}: {why}   [{flt}]")
+            print("\n".join(f"        {line}" for line in v.lines))
+            continue
+        marker = next((m for m in (DEAD, INERT) if any(m in line for line in v.lines)), "")
+        ok = v.rc == want_rc and marker == want_marker and sorted(v.dead) == sorted(want_dead)
         failures += 0 if ok else 1
-        print(f"  {'PASS' if ok else '⛔ FAIL'}  {label}: rc={rc} (want {want_rc}), "
+        print(f"  {'PASS' if ok else '⛔ FAIL'}  {label}: rc={v.rc} (want {want_rc}), "
               f"names {marker or 'nothing'} (want {want_marker or 'nothing'})   [{flt}]")
         if not ok:
-            for line in lines:
-                print(f"        {line}")
+            print("\n".join(f"        {line}" for line in v.lines))
     if not elsewhere:
-        print(f"  ⚠ the INERT arm was SKIPPED — every class in {assembly_name(unfiltered)} also exists in "
-              f"{assembly_name(filtered)}, so PB691's shape could not be built")
+        # A finding only now: both listings observed classes, and every unfiltered one is in the filtered set.
+        print(f"  ⚠ the INERT arm was SKIPPED — every one of the {len(there)} classes {assembly_name(unfiltered)} "
+              f"lists also exists in {assembly_name(filtered)}, so PB691's shape could not be built")
         failures += 1
-    print(("ALL GREEN" if not failures else f"⛔ {failures} SELF-TEST FAILURE(S)")
-          + f" — {len(cases)} cases against {assembly_name(filtered)}")
-    return 1 if failures else 0
+    if failures:
+        print(f"⛔ {failures} SELF-TEST FAILURE(S) — {len(cases)} cases against {assembly_name(filtered)}")
+        return 1
+    if cannot_run:
+        print(f"⚠ SELF-TEST CANNOT RUN — {len(cannot_run)} of {len(cases)} case(s) observed nothing (above); "
+              f"no finding about the guard")
+        return RC_ERROR
+    print(f"ALL GREEN — {len(cases)} cases against {assembly_name(filtered)}")
+    return 0
 
 
 def main() -> int:
@@ -320,10 +487,10 @@ def main() -> int:
     if not args.filter or not args.filtered:
         ap.error("--filter and at least one --filtered are required (or --self-test)")
 
-    rc, lines = check(args.filter, args.filtered, args.unfiltered, args.allow_build)
-    for line in lines:
+    verdict = check(args.filter, args.filtered, args.unfiltered, args.allow_build)
+    for line in verdict.lines:
         print(line)
-    return rc
+    return verdict.rc
 
 
 if __name__ == "__main__":

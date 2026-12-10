@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class GateLegDriftTests
 {
-    /// <summary>The test projects (<c>tests/**/*.csproj</c>), COMMITTED (kb/Work PB3814): never a walk of <c>tests/</c> from
+    /// <summary>The test projects (<c>tests/**/*.csproj</c>), COMMITTED: never a walk of <c>tests/</c> from
     /// the file system, which enters every running test host's <c>bin/</c> and <c>obj/</c>.</summary>
     private static readonly TreeScope TestProjects = new(Under: ["tests/"], Kinds: [".csproj"]);
 
@@ -87,12 +87,17 @@ public sealed class GateLegDriftTests
     public void Arm5_NoDiscoveredCase_CarriesTheRepositoryRoot() =>
         GateLegAudit.AssertNoCaseCarriesTheRoot(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>This assembly's test host is configured for Server GC (kb/Work PB2526).</summary>
+    /// <summary>This assembly's test host is configured for Server GC.</summary>
     [Fact]
     public void ThisTestHost_IsConfiguredForServerGc() =>
         GateLegAudit.AssertTestHostConfiguredForServerGc(typeof(GateLegDriftTests).Assembly);
 
-    /// <summary>This assembly embeds the weights CI's shards are dealt by (kb/Work PB4329).</summary>
+    /// <summary>This assembly's test host checks the emit tree of every compile (kb/Work PB6848).</summary>
+    [Fact]
+    public void ThisTestHost_ChecksTheEmitTree() =>
+        GateLegAudit.AssertTestHostChecksTheEmitTree(typeof(GateLegDriftTests).Assembly);
+
+    /// <summary>This assembly embeds the weights CI's shards are dealt by.</summary>
     [Fact]
     public void ThisAssembly_EmbedsTheShardWeights() =>
         GateLegAudit.AssertEmbedsTheWeights(typeof(GateLegDriftTests).Assembly);

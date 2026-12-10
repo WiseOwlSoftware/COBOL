@@ -59,5 +59,12 @@
   "evidence": "Attack: comparing a SIGN SEPARATE item with a nonnumeric operand, where §1985:VI.6.3.1.1.2 GR1 moves the numeric to an alphanumeric item and the separate sign is not moved (§1985 MOVE rule: 'the size of the sending operand is considered to be one less'). Probe sign5.cob at --std 85, inside USE BEFORE REPORTING CF FINAL: a SUM counter S9(4) LEADING SEPARATE = -14 compared equal to -14, not equal to WS LEADING SEPARATE -15, not less than TRAILING SEPARATE -15; MOVE to X(5) gave '0014 ' and compared equal to it; WS LEADING and TRAILING SEPARATE -15 each compared equal to literal \"0015 \". All match the 1985 text. cite.py: OK §1985:XIII.3.17.4 GR4 'conversion takes place automatically'; OK §1985:VI.6.3.1.1.2 GR1 'treated as though it were moved to an elementary alphanumeric data item'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "digest": "c07f67736be860b87bdc2c2efe97bb898fdecadc4a22b94dc1a8dba70040286e"
+  }
+ ]
 }

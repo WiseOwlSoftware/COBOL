@@ -134,7 +134,7 @@ public sealed partial class SequentialConnector : IJournalData
             _kept = false;
         }
         try { return TakeHeld(mode, FileAccess.ReadWrite, HostShare); }
-        catch (UnauthorizedAccessException) when (Mode is FileOpenMode.Input)
+        catch (UnauthorizedAccessException) when (Modes.Mode is FileOpenMode.Input)
         {
             return TakeHeld(FileMode.Open, FileAccess.Read, HostShare);
         }
@@ -161,7 +161,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// <summary>The covered writer's stream over the kept handle (2.2.2.4): an OUTPUT re-open TRUNCATES it (after the capture,
     /// <see cref="BeginCoveredOpen"/>), an EXTEND re-open writes at its end, and a posture that admits another writer gets the
     /// repositioning stream (<see cref="HostFile.WriteStreamOf"/>, the one decision). The handle's host mode is the presence probe's
-    /// (kb/Work PB3946, PB3635): <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe (an OUTPUT, or an EXTEND of
+    ///: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe (an OUTPUT, or an EXTEND of
     /// an absent OPTIONAL file), refusing a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose
     /// handle is <see cref="FileMode.Open"/> and refuses a file removed since, where creating it would adopt a file that was never
     /// there (the OPEN is made again, <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, whose handle of a
@@ -383,7 +383,7 @@ public sealed partial class SequentialConnector : IJournalData
         try
         {
             if (!testsLocks) return JournalLockTest(Journal?.Id, static _ => false, underMutex: false);
-            long at = _lineSequential ? _lineByteOffset : _readOffset;
+            long at = _codec.ReadPosition;
             long ordinal = previous ? TargetReadOrdinal(previous) : 0;
             return JournalLockTest(Journal?.Id,
                 previous ? h => h.HoldsRecordBefore(ordinal, at) : h => h.HoldsRecordAt(at), underMutex: false);
@@ -539,8 +539,8 @@ public sealed partial class SequentialConnector : IJournalData
     {
         if (_held is { CanWrite: true } held) return held;
         GiveBackHeld();
-        if (!IsOpen) _kept = true;
-        return TakeHeld(create ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, IsOpen ? HostShare : _heldShare);
+        if (!Modes.IsOpen) _kept = true;
+        return TakeHeld(create ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, Modes.IsOpen ? HostShare : _heldShare);
     }
 
     /// <inheritdoc/>
@@ -559,7 +559,7 @@ public sealed partial class SequentialConnector : IJournalData
         }
         finally
         {
-            if (IsOpen)
+            if (Modes.IsOpen)
             {
                 NoteFileRemovedByRollback();
             }
@@ -575,12 +575,12 @@ public sealed partial class SequentialConnector : IJournalData
     /// is restored from the snapshot the last COMMIT or the OPEN took.</summary>
     internal void AfterRollback()
     {
-        if (!IsOpen) return;
+        if (!Modes.IsOpen) return;
         RestorePageSnapshot();
         if (FileRemovedByRollback)
         {
             _writerDiscarded = false;               // the next WRITE builds the writer when it creates the file again
-            if (Mode is FileOpenMode.Input or FileOpenMode.IO)
+            if (Modes.Mode is FileOpenMode.Input or FileOpenMode.IO)
             {
                 OptionalAbsent = true;              // reads AT END ('10')
                 PrevOpWasSuccessfulRead = false;    // a REWRITE answers '43'
@@ -595,7 +595,7 @@ public sealed partial class SequentialConnector : IJournalData
         else if (_writer is not null && _held is { CanSeek: true } held && _writer.BaseStream is FileStream) held.Seek(0, SeekOrigin.End);
         if (_reader is { BaseStream.CanSeek: true } reader)
         {
-            reader.BaseStream.Seek(_lineSequential ? _lineByteOffset : _readOffset, SeekOrigin.Begin);
+            reader.BaseStream.Seek(_codec.ReadPosition, SeekOrigin.Begin);
             reader.DiscardBufferedData();
         }
     }
@@ -605,18 +605,17 @@ public sealed partial class SequentialConnector : IJournalData
 
     // ── The logical page's snapshot (2.2.2.7) ────────────────────────────────────────────────────────────────────
 
-    /// <summary>The LINAGE page state and the print stream's device line, as the bytes the last COMMIT or the OPEN left describe
-    /// them.</summary>
-    private readonly record struct PageState(long Counter, DeviceLine Device, bool TopMarginPending, int PageBody, int? Footing,
-        int Top, int Bottom, bool Broken, bool PrintControl);
+    /// <summary>The LINAGE page state (<see cref="LinageControl.State"/>) and the print stream's device line, as the bytes the
+    /// last COMMIT or the OPEN left describe them.</summary>
+    private readonly record struct PageState(LinageControl.State Page, DeviceLine Device, bool PrintControl);
 
     private PageState _pageSnapshot;
 
-    private void TakePageSnapshot() =>
-        _pageSnapshot = new PageState(LinageCounter, _device, _topMarginPending, _pageBody, _footing, _top, _bottom, _linagePageBroken, _printControl);
+    private void TakePageSnapshot() => _pageSnapshot = new PageState(Linage.Snapshot(), _device, _printControl);
 
-    private void RestorePageSnapshot() =>
-        (LinageCounter, _device, _topMarginPending, _pageBody, _footing, _top, _bottom, _linagePageBroken, _printControl) =
-        (_pageSnapshot.Counter, _pageSnapshot.Device, _pageSnapshot.TopMarginPending, _pageSnapshot.PageBody, _pageSnapshot.Footing,
-            _pageSnapshot.Top, _pageSnapshot.Bottom, _pageSnapshot.Broken, _pageSnapshot.PrintControl);
+    private void RestorePageSnapshot()
+    {
+        Linage.Restore(_pageSnapshot.Page);
+        (_device, _printControl) = (_pageSnapshot.Device, _pageSnapshot.PrintControl);
+    }
 }

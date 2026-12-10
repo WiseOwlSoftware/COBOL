@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.52.3-3, GR-13.18.52.4-1, 1985-SR-VI.5.12.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB536 - the CODE-SET record screen vs a SIGN clause INHERITED from a containing group.
       *>
@@ -55,6 +54,7 @@
            05  T PIC X(2).
        WORKING-STORAGE SECTION.
        01  DONE PIC X VALUE "N".
+       01  N-E PIC +9999.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            OPEN OUTPUT F
@@ -65,7 +65,8 @@
            MOVE SPACE TO T
            OPEN INPUT F
            READ F AT END MOVE "Y" TO DONE END-READ
-           DISPLAY "N=[" N "]"
+           MOVE N TO N-E
+           DISPLAY "N=[" N-E "]"
            DISPLAY "R=[" R "]"
            DISPLAY "DONE=" DONE
            CLOSE F

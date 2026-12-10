@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
-/// <summary>The weight lines of the CLDR tailoring builder (kb/Work PB6424): each level's ordered distinct weights, the
+/// <summary>The weight lines of the CLDR tailoring builder: each level's ordered distinct weights, the
 /// slots rules insert after them, the numbering that turns slots into weights, and the base table's roots the lines
 /// are built on.</summary>
 public static partial class CldrTailoringBuilder
@@ -75,7 +75,7 @@ public static partial class CldrTailoringBuilder
             int i = Array.BinarySearch(_roots, s.Root);
             if (i < 0) i = ~i;   // an anchor that is not a root: the previous root
             // A rule-level problem (the reset names the first weight of its level): Run's per-rule catch skips the rule
-            // and lists it, like every other rule the builder cannot apply (kb/Work PB2773).
+            // and lists it, like every other rule the builder cannot apply.
             if (i <= 0) throw new NotSupportedException($"[before {Level}] has no position before weight {s.Root:X}");
             int prevRoot = _roots[i - 1];
             return _after.TryGetValue(prevRoot, out var list) && list.Last is { } last ? last.Value : RootSlot(prevRoot);

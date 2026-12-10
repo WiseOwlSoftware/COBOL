@@ -4,7 +4,6 @@
       *>    1985-SR-VI.6.22.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB444 / PB446 - the NEXT SENTENCE alternative of a SEARCH WHEN phrase, in BOTH formats, written
       *> the only way ISO/IEC 1989:2023 permits it: as the WHOLE of the WHEN phrase's body (the printed brace
@@ -20,9 +19,9 @@
       *>   immediately preceding the next separator period".
       *> K(n) = n for n = 1..5 (the VALUE of the redefined area), ascending, so:
       *>   B - Format 1 from occurrence 1: WHEN K = 09 never holds, WHEN K = 02 holds at occurrence 2 and its body is
-      *>       NEXT SENTENCE, so B-NINE never prints and the index stays at 2: "B-AFTER 02".
+      *>       NEXT SENTENCE, so B-NINE never prints and the index stays at 2: "B-AFTER  2".
       *>   C - Format 1, no WHEN ever holds: the AT END phrase runs ("C-NONE"), then the sentence ends normally.
-      *>   D - Format 2: the one WHEN (K = 04) holds at occurrence 4, NEXT SENTENCE, index stays at 4: "D-AFTER 04".
+      *>   D - Format 2: the one WHEN (K = 04) holds at occurrence 4, NEXT SENTENCE, index stays at 4: "D-AFTER  4".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB444SRCHNS85.
        DATA DIVISION.
@@ -31,18 +30,21 @@
        01  T REDEFINES T-INIT.
            05 E OCCURS 5 ASCENDING KEY K INDEXED BY IX.
               10 K PIC 9(2).
+       01  K-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1
            SEARCH E AT END DISPLAY "B-NONE"
               WHEN K (IX) = 09 DISPLAY "B-NINE"
               WHEN K (IX) = 02 NEXT SENTENCE.
-           DISPLAY "B-AFTER " K (IX).
+           MOVE K (IX) TO K-E1
+           DISPLAY "B-AFTER " K-E1.
            SET IX TO 1
            SEARCH E AT END DISPLAY "C-NONE"
               WHEN K (IX) = 09 NEXT SENTENCE.
            DISPLAY "C-DONE".
            SEARCH ALL E AT END DISPLAY "D-NONE"
               WHEN K (IX) = 04 NEXT SENTENCE.
-           DISPLAY "D-AFTER " K (IX).
+           MOVE K (IX) TO K-E1
+           DISPLAY "D-AFTER " K-E1.
            STOP RUN.

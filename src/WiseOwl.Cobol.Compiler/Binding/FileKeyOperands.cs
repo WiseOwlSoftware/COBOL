@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The OPERANDS of a file control entry: one <see cref="FileKeyOperand"/> per operand each <see cref="FileKeyRole"/>
-/// contributes, which <see cref="FileControlKeyRules.Screen"/> asks its rows of.</summary>
+/// contributes, which <see cref="FileControlKeyScreen.Screen"/> asks its rows of.</summary>
 internal static class FileKeyOperands
 {
     /// <summary>One operand per data-name-2 of a SOURCE phrase (kb/Work PB1099 Q1), in the order specified; the
@@ -65,7 +65,7 @@ internal static class FileKeyOperands
                 yield return new FileKeyOperand(role, "file control entry", null, null, file.EntryAt, edition);
                 break;
             case FileKeyRole.ClauseBeyondAssign:
-                // One per clause the entry writes besides SELECT and ASSIGN, as written and where (kb/Work PB5071): the
+                // One per clause the entry writes besides SELECT and ASSIGN, as written and where: the
                 // name is the clause's own text, and there is no item.
                 foreach (var (written, at) in file.BeyondAssign)
                     yield return new FileKeyOperand(role, "file control entry", written, null, at, edition);

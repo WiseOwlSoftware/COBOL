@@ -7,10 +7,10 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -141,13 +141,13 @@ public sealed class ProcedureRangeEmptinessDriftTests
         var state = new DispatchState();
 
         // A non-empty range renders the bounded call — inverted included.
-        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(PcRange.Of(2, 6)));
-        Assert.Equal("if (__Dispatch(5, 4, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(PcRange.Of(5, 4)));
-        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;   // x", state.DispatchCall(PcRange.Of(2, 6), "   // x"));
+        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(2, 6)));
+        Assert.Equal("if (__Dispatch(5, 4, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(5, 4)));
+        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;   // x", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(2, 6), "   // x"));
 
         // An empty one is an emitter bug: the generated dispatcher's return test (__atExit && __pc == __exitPc+1)
         // cannot fire on it, so the program would run to the end of the pc space. Fail at COMPILE time instead.
-        var ex = Assert.Throws<InvalidOperationException>(() => state.DispatchCall(PcRange.EmptyAt(5)));
+        var ex = Assert.Throws<InvalidOperationException>(() => state.DispatchCall(ElementEmissionScope.None, PcRange.EmptyAt(5)));
         Assert.Contains("EMPTY procedure range", ex.Message);
     }
 
@@ -161,13 +161,13 @@ public sealed class ProcedureRangeEmptinessDriftTests
         ["__Dispatch({bound.EntryPc}, {topExit}, {DispatchState.DirectParam}: true)"] =
             "the WHOLE program's entry dispatch (ISO §2023:14.2.3 GR1 — execution begins with the first "
             + "nondeclarative procedure): its bounds are the unit's own pc space, never a resolved procedure range",
-        ["{dispatchState.DispatchName}(__startPc, __endPc)"] =
+        ["{ctx.Element.DispatchName}(__startPc, __endPc)"] =
             "inside the emitted __RunUse / __RunGlobalUse helper — the bounds are that helper's RUNTIME "
             + "parameters, supplied by the declarative's own (never empty) range at the call site",
         ["__Dispatch(__ds, __de)"] =
             "inside the emitted __RunDebug helper — the bounds are its runtime parameters (a debug SUBJECT's "
             + "section range, which by construction contains the subject paragraph)",
-        ["{DispatchName}({range.Start}, {range.End}, {DirectParam}{arg})"] =
+        ["{element.DispatchName}({range.Start}, {range.End}, {DirectParam}{arg})"] =
             "DispatchState.DispatchCall itself — THE one construction site, which refuses an empty range",
     };
 
@@ -185,8 +185,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
             call.Match("            w.Line($\"{dispatch.DispatchName}({ip.Start}, {ip.End});   // INPUT PROCEDURE\");").Value);
 
         var found = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (string line in File.ReadAllLines(file))
@@ -229,8 +228,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
         Assert.DoesNotMatch(handDecode, "        if (lastPc >= Range.Start) Range = PcRange.Of(Range.Start, lastPc);");
 
         var hits = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (string line in File.ReadAllLines(file))
@@ -297,8 +295,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
             call.Match("                w.Line($\"case {m}: __RunUse({i}, {decls[i].StartPc}, {decls[i].HandlerEndPc}); return true;\");").Value);
 
         var found = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (string line in File.ReadAllLines(file))

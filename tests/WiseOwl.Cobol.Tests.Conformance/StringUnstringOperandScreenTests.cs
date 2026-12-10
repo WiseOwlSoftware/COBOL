@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE STRING / UNSTRING OPERAND SCREENS, ONE ROW PER FORM AND PER EDITION (kb/Work PB1181, PB1182, PB1527). The
+/// ⛔ THE STRING / UNSTRING OPERAND SCREENS, ONE ROW PER FORM AND PER EDITION. The
 /// rules are edition-invariant (the verbs' syntax rules are the COBOL-85 ones), so a form is refused at every edition
 /// that can WRITE it; <c>fromEdition</c> is the first edition that can (a CONSTANT entry and a bit group are 2002
 /// constructs, a boolean literal likewise).
@@ -54,16 +54,21 @@ public sealed class StringUnstringOperandScreenTests
         01 SG TYPE TG.
         """;
 
+    /// <summary>Refused at every edition from <paramref name="fromEdition"/>, citing <paramref name="rule"/> (2023's) or, where given,
+    /// the rule of the edition compiled at: <paramref name="rule1985"/>, <paramref name="rule2002"/>, <paramref name="rule2014"/>.</summary>
     /// <param name="rule1985">The citation asked at COBOL-85, where the statement's rule is numbered by §1985:VI.6.25.3 or VI.6.27.3
     /// (kb/Work PB4950: a diagnostic cites the rule of the edition in force); null where <paramref name="rule"/> serves.</param>
-    private static void Refuses(string pid, string extraData, string statement, string code, string rule, int fromEdition, string? rule1985 = null)
+    /// <param name="rule2002">The citation asked at COBOL-2002 (kb/Work PB6488: each edition stands on its own text); null where <paramref name="rule"/> serves.</param>
+    /// <param name="rule2014">The citation asked at COBOL-2014; null where <paramref name="rule"/> serves.</param>
+    private static void Refuses(string pid, string extraData, string statement, string code, string rule, int fromEdition,
+        string? rule1985 = null, string? rule2002 = null, string? rule2014 = null)
     {
         foreach (int edition in EditionHarness.Editions.Where(e => e >= fromEdition))
         {
             var (ok, errors, _) = EditionHarness.CompileFull(Prog(pid + "E" + edition, extraData, statement), edition);
             Assert.False(ok, $"[{pid}] `{statement}` must be REJECTED at --std {edition}");
             EditionHarness.AssertHasDiagnostic(errors, code);
-            EditionHarness.AssertHasDiagnostic(errors, edition == 85 && rule1985 is not null ? rule1985 : rule);
+            EditionHarness.AssertHasDiagnostic(errors, edition switch { 85 => rule1985, 2002 => rule2002, 2014 => rule2014, _ => null } ?? rule);
         }
     }
 
@@ -79,7 +84,8 @@ public sealed class StringUnstringOperandScreenTests
     /// <summary>§2023:14.9.43.3 SR8 — "Where identifier-1 or identifier-2 is an elementary numeric data item, it shall be
     /// described as an integer without the symbol 'P' in its picture character-string." Only SR7's identifier-4 had
     /// ever been asked: `STRING N1 …` over <c>PIC 9V9</c> sent "12". A V alone is a non-integer, P either side is the
-    /// symbol the rule bars; identifier-1 and identifier-2 are separate positions.</summary>
+    /// symbol the rule bars; identifier-1 and identifier-2 are separate positions. Each edition cites its own number for the
+    /// rule: §1985:VI.6.25.3 SR6, §2002:14.8.39.2 SR7, §2014:14.9.39.2 SR8.</summary>
     [Theory]
     [InlineData("S8A", "STRING N1 DELIMITED BY SIZE INTO OUT1.", "STRING sending operand 'N1'")]
     [InlineData("S8B", "STRING N2 DELIMITED BY SIZE INTO OUT1.", "symbol P")]
@@ -88,7 +94,8 @@ public sealed class StringUnstringOperandScreenTests
     [InlineData("S8E", "STRING \"AB05CD\" DELIMITED BY N2 INTO OUT1.", "symbol P")]
     public void String_NonIntegerOrPScaledNumericIdentifier_IsSR8(string pid, string statement, string wording)
     {
-        Refuses("PB1182" + pid, "", statement, "COBOL1651", "ISO §2023:14.9.43.3 SR8", fromEdition: 85, rule1985: "§1985:VI.6.25.3 SR6");
+        Refuses("PB1182" + pid, "", statement, "COBOL1651", "ISO §2023:14.9.43.3 SR8", fromEdition: 85, rule1985: "§1985:VI.6.25.3 SR6",
+            rule2002: "ISO §2002:14.8.39.2 SR7", rule2014: "ISO §2014:14.9.39.2 SR8");
         Refuses("PB1182" + pid + "W", "", statement, "COBOL1651", wording, fromEdition: 85);
     }
 

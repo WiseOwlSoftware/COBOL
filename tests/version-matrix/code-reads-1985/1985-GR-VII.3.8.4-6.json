@@ -2,68 +2,102 @@
  "rule-id": "1985-GR-VII.3.8.4-6",
  "rule-digest": "161d9859c45f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-121",
+  "pin": "96f98902ee2d156c93e87281c2e4946ebcc23e85",
+  "slice": "1985-pb6656-reread",
   "sources": {
-   "reader": "14765693275ab25651d3d10898dbaa20ad5bbd180380d3200754a48836162545",
-   "refuter": "7dbecbf905be77bcbc1585f4fb85f8005f0070d30a0b0f7c5b0fbc5355f364ab"
+   "reader": "97c722d270085fa686273114625c226d994778d0a1c0081940b0485f0698ee7b",
+   "refuter": "232cf042efdd8c0b9be347cdb7e5e2e0536f729903c9520b2f25e2ff5cb006ad"
   },
   "imported": {
-   "reader": "beba96a57673c5932b265bc11d35ec4039c26906896fc2ee0217d1cd8c4c1ca4",
-   "refuter": "724040bbddbc26f778661bf0c1e92db0e56155c18f4325729de3e5d84d9a7206"
+   "reader": "059a9477b911199bdc80bd44a5474669c133c9e7bf67fbe62a0bedf21895da52",
+   "refuter": "2280be0301daa79a86f64b01bd41c527e7ba629be51115f7cf8844de2dde1c2d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.8.4-6",
   "verdict": "CONFORMS",
-  "requirement": "For a Format 2 sequential file whose RECORD IS VARYING clause omits FROM integer-2, the minimum record size the WRITE/REWRITE bound test applies is the least GR5 minimum size among the file's record descriptions.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MaxRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinExtent; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumOccurrences; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OutsideVaryingBounds",
+  "requirement": "When a Format 2 clause omits integer-2, the file's minimum record size is the least GR5 size described for any record of the file (an ODO record at its minimum occurrences), and an output statement with a shorter record is unsuccessful (GR10, status 44).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OutsideVaryingBounds",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
-    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize: whether a Format 3 RECORD CONTAINS integer-4 TO integer-5 binds WRITE/REWRITE sizes (off at 1985); a Format 2 RECORD IS VARYING clause sets BoundsEnforced true at every edition",
+    "switches": "VaryingRecordInfo.BoundsEnforced: true for every Format 2 (VARYING) clause at every edition; the DialectBehavior.RecordContainsRangeBindsRecordSize arm affects only Format 3 (2002 on)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+    "switches": "passes ctx.Data.DialectLevel to the runtime FileRegister; VaryMin/VaryMax are passed unchanged at every edition",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Grepped FileModel.cs, DataItem.cs, FileControlBinder*.cs, SequentialIoEmitter.cs and the runtime IO directory for DialectLevel/Edition/DialectBehavior/IsActive; the size summations (MinExtent, MaxRecordSize, ByteWidth) and VaryMin/VaryMax read no edition; the runtime bound test (OutsideVaryingBounds) reads none; the registration passes the edition to the connector, where only CLOSE WITH LOCK, sharing and the indexed arms read it.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f18_02 (FB: TO 20, no FROM, records 15 and 7, minimum 7) and its FA (minimum from an ODO at its minimum); not covered: a least record that is an ODO group whose minimum is below every fixed record (rv1 F, minimum 4 against a 10 and an 8), a zero length",
+  "edition-search": "Grepped RecordLayout.cs for Edition|Dialect|CobolVersion (no hit outside comments): MinRecordSize, MaxRecordSize and MinExtent are edition-free; FileModel.VaryMin/VaryMax read only Varying.BoundsEnforced, set by BindRecordClause.",
+  "behaviour-differs-by-edition": "no: gr567 at --std 2023 prints the same W5 44 / W6 00 lines.",
+  "witnesses-cover": "part: g85_f18_02 does not write below the implied minimum; the least-across-several-records choice and relative/indexed files are not exercised",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-121/src/rv1.cob",
-    "printed": "F L=03 44 / F L=04 00 / F L=10 00 / F L=11 44 / F R3 L=08 00 / G M=01 44 / G M=02 00 / G M=16 00 / G M=17 44",
-    "expected": "F: no integers; records X(10), N+GRP(3) OCCURS 1 TO 3 (min 4, max 10), P X(6)+Q REDEFINES P+S X(2) SYNC (8): min 4 (GR5a, GR6), max 10 (GR5b, GR7): 3 and 11 are 44, 4, 10, 8 succeed. G: FROM 2, no TO; G1 X(5), G2 1+X(3) OCCURS 2 TO 5 (max 16): 1 is 44, 2 and 16 succeed, 17 is 44 (GR7 over an ODO maximum)"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/work-1985-pb6656-reread/gr567.cob",
+    "printed": "W5 44, W6 00 (least = ODO record at minimum 6, other record 8)",
+    "expected": "minimum 6"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-121/src/rv1.cob",
-    "printed": "at --std 2023: identical output",
-    "expected": "the Format 2 rule is unchanged in substance; the 1985 arm is the 2023 arm"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/work-1985-pb6656-reread/gr67mix.cob",
+    "printed": "W2 44, W3 00 (least = PIC X(3) record among 6..21 and 30)",
+    "expected": "minimum 3, the least described"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/work-1985-pb6656-reread/gr5nodep.cob",
+    "printed": "RECORD IS VARYING IN SIZE with no DEPENDING: WRITE at NA=1 (6 positions) 00 and the file holds a 6-byte record; FROM 11 file G: G10 44",
+    "expected": "minimum 6 admits the one-occurrence record; a stated integer-2 wins"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/work-1985-pb6656-reread/orgs.cob",
+    "printed": "relative R5 44 R6 00; indexed X4 44 X5 00",
+    "expected": "relative minimum 6; indexed minimum 5 (PIC X(5) record)"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/work-1985-pb6656-reread/gr567.cob",
+    "printed": "L=0: W0 44",
+    "expected": "0 is below the minimum: unsuccessful"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.3.8.4 GR6",
     "check": "OK  §1985:VII.3.8.4 GR6  (3.8.4 General Rules)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR10",
+    "check": "OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10"
    }
   ],
-  "notes": "VaryMin returns the stated integer-2 when a Format 2 clause gives it and otherwise Records.Min(MinRecordSize); the registration passes it to the connector, whose OutsideVaryingBounds gives 44 below it. Probe rv1: 3 is refused 44 and 4 accepted with records of 10, 4..10 and 8.",
-  "seeded": true,
+  "notes": "FileModel.VaryMin takes the stated integer-2 when present, else Records.Min(RecordLayout.MinRecordSize); EmitFileRegistration passes it to the connector, whose OutsideVaryingBounds returns 44 below it.",
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true
  },
  "refuter": {
   "rule-id": "1985-GR-VII.3.8.4-6",
   "refutation": "UPHELD",
-  "classes": "a,d,f",
-  "evidence": "Probe refute-1985-121/src/rvr1.cob (rvr1-002) at --std 85. File H: RECORD IS VARYING IN SIZE with no integers and no DEPENDING ON (GR10 c path, not the reader's data-name-1 path); records H1 X(10), H2 = N PIC 9 + HG(X(2)+X) OCCURS 0 TO 3 (0 is legal, §1985:VI.5.8.3 SR5) with a 66 RENAMES, H3 = 9(4) COMP + X(4): WRITE H2 at N=0 (1 position) 00, N=3 (10) 00, H3 00, H1 00; read back through a second FD with DEPENDING ON: lengths 1,10,6,10 (status 04 there is that FD's own GR6 minimum of 10). File K: TO 12, no FROM, least record K2 (COMP+X(4)=6) under K1 X(8): L=1..5 are 44, 6..9 are 00. The minimum sums a zero-occurrence ODO group, a RENAMES adds nothing, a COMP item counts at its implementor size, and the least record is chosen across records. SYNCHRONIZED slack is the implementor's and documented (docs/conformance/7). cite.py: OK §1985:VII.3.8.4 GR5a; OK §1985:VII.3.8.4 GR6; OK §1985:VII.3.8.4 GR7; OK §1985:VI.5.8.3 SR5. (A first run, rvr1-001, had a PIC 9 loop counter that could not exceed 9; it was stopped before writing any K record and rerun with PIC 99.)",
+  "classes": "a,e,f",
+  "evidence": "cite.py: OK  §1985:VII.3.8.4 GR6  (3.8.4 General Rules)  the text is in GR6; OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10. FileModel.VaryMin = stated integer-2 else Records.Min(MinRecordSize), edition-free. Probes (--std 85): nest.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/nest-003) bare 'RECORD VARYING' over a nested-ODO record (min 4) and PIC X(10): N=0 (4 positions) WRITE 00; relative file with TO-only clause, 0-occurrence record (4 positions) WRITE 00. zero.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/zero-001): least described = 0, zero-occurrence WRITE 00. forms.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/forms-001): TO-only clause over X(10) and X(2), WRITE of X(2) record succeeded (run completed). syncidx.cob: least = 1 (PIC X record), W1 00.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+   "digest": "371616307f3eb16750ca6c36eb16cd3aad6823eb704704628a48387fba778cb9"
+  }
+ ]
 }

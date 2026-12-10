@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ <b>A level-66 THROUGH alias IS A GROUP ITEM for ISO §2023:14.9.25.3 SR9 / §2023:14.9.25.4 GR9</b> (kb/Work PB907).
+/// ⛔ <b>A level-66 THROUGH alias IS A GROUP ITEM for ISO §2023:14.9.25.3 SR9 / §2023:14.9.25.4 GR9</b>.
 /// §2023:13.18.45.4 GR2 — "When the THROUGH phrase is specified, data-name-1 defines an alphanumeric group item that
 /// includes all elementary items starting with data-name-2 …" — so a MOVE between an alias and a variable-length
 /// group is a move between two group items, and §2023:8.5.1.12's compatibility relation decides it. The screen asked

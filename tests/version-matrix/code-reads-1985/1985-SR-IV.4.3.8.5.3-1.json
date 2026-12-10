@@ -2,73 +2,73 @@
  "rule-id": "1985-SR-IV.4.3.8.5.3-1",
  "rule-digest": "c4be5f50238b",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m01",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-c",
   "sources": {
-   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
-   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+   "reader": "86778d48b7d95a294722fce9a07c9a3dcd3c18aa0c1a5c12d4c6bbb1433c4be0",
+   "refuter": "a9e8164bf0c67649f85c72a0d9fe66c3282d68fb1f8e333c665f0ad076318d47"
   },
   "imported": {
-   "reader": "92855f5da6e4c3c7df58f74bcd153ff1a2adc694b63429199c3cb2b71e009a4a",
-   "refuter": "d083672463cd2f6da3e8a5a4f98ec77df34c16ca4fd215924b8f5588a5bd8690"
+   "reader": "f3911237f6141ac4ae3ae46df71d738f3b5b01a80123d6de5f3f6682bf1767ac",
+   "refuter": "5a3ba957c0f5e2c09dc8f842148be13c3c310466337ea5dcfa7caf39456da0d4"
   }
  },
  "reader": {
-  "rule-id": "1985-SR-IV.4.3.8.5.3-1",
-  "verdict": "CONFORMS",
-  "requirement": "In an identifier (format 2: a data-name qualified by data-names and a cd-, file- or report-name), IN and OF are equivalent.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#qualification; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#procedureName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference",
-  "edition-consulted": [],
-  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate; each grammar alternative is (OF | IN) with no predicate",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: data-name and condition-name qualification; cd-name, file-name and report-name qualifiers are not exercised",
-  "probes": [
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qpos.cob",
-    "printed": "exit 0: AAAA BBBB / CCCC DDDD / OK-R1-A OK-R1-B OK-R2-C OK-R2-D / 78 / 123 / CCCC / UNIQ / ZZZZZ / FFF12GGG34",
-    "expected": "every reference made unique by its qualifiers resolves to its own item: full and gapped chains, IN and OF mixed, record-name as data-name-1 and as qualifier, file-name qualifier, condition-names qualified by their conditional variable and its groups, subscripted qualified items, an unqualified unique name"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/cdq.cob",
-    "printed": "exit 0: 00010002",
-    "expected": "DEST-COUNT OF CDA and DEST-COUNT IN OREC2 IN CDB resolve through format 1's cd-name qualifier"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/kpos.cob",
-    "printed": "exit 0: 00 DATA1 / INV2 23 / 00 R03RDATA / RINV4 23",
-    "expected": "qualified RECORD KEY, ALTERNATE RECORD KEY, RELATIVE KEY, FILE STATUS and READ KEY IS resolve; indexed dynamic and relative random; a failed READ gives 23"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/rwq.cob",
-    "printed": "exit 0: 0000000001 0000000001 0000000001 0000000002; with PAGE-COUNTER unqualified: COBOL2729 (SRL2.10)",
-    "expected": "PAGE-COUNTER/LINE-COUNTER OF/IN report-name resolve (format 5, IN and OF equivalent)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:IV.4.3.8.5.3 SR1",
-    "check": "OK  §1985:IV.4.3.8.5.3 SR1  the text is in SR1 (quoted: The words IN and OF are equivalent)"
-   }
-  ],
-  "notes": "Same mechanism as SRL2.3: the qualification rule is (OF | IN) and only the word after it is read; probes mixing IN and OF through data-, file- and cd-name qualifiers resolve the same items.",
-  "seeded": true,
+  "edition-search": "A grep of .IN()/.OF() in src/WiseOwl.Cobol.Compiler and src/WiseOwl.Cobol.Frontend: no qualification site switches on the edition or on which word was written; the only IN-specific reading is the 2002+ IN alphabet-name range phrase (WhenPhraseBinder#BindRangeHigh, DataBinder#RangeAlphabetPhraseOf), gated at 85 by SpecialNamesBinder.Alphabets.cs#GateRangeAlphabetPhrase.",
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-SR-IV.4.3.8.5.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "In an identifier (Format 2: data-name-1 qualified by data-names and a cd-name, file-name or report-name, then subscripts and reference-modifier), IN and OF must be accepted interchangeably with identical meaning.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#qualification; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve",
+  "edition-consulted": [],
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses; probes cover data-name, file-name and report-name qualifiers with subscripts and reference modification (cd-name not probed)",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q1.cob",
+    "printed": "C IN B IN A = C OF B IN A = ABCD; E IN T IN A (2) / E OF A (2) -> XYZ; C IN B IN A (2:2) -> BC",
+    "expected": "identical results for IN and OF"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/r1.cob",
+    "printed": "E IN T IN A (2) (2:2) -> FG; E OF A (3) (4:1) -> L; mixed IN/OF chains run",
+    "expected": "identical results for IN and OF with subscripts and reference modification"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q3.cob",
+    "printed": "SF IN SREC IN SFL / SF OF SFL -> FI2; TOT IN RPT / TOT OF RPT -> +0010 +0010",
+    "expected": "file-name and report-name qualifiers equal under IN and OF"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q6.cob",
+    "printed": "K IN AL (an alphabet) in an EVALUATE range -> COBOL0900 2002 phrase; K OF AL (q7.cob) -> COBOL1639",
+    "expected": "both refused at 85"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.5.3 SR1",
+    "check": "OK  §1985:IV.4.3.8.5.3 SR1  (4.3.8.5.3 Syntax Rules)  the text is in SR1"
+   }
+  ],
+  "notes": "Same mechanism as IV.4.3.8.1 SRL2.3: (OF | IN) is one token alternative in every grammar rule and the resolver ignores the spelling. Probes with subscripts and reference modification print identical results; the only spelling-dependent difference is which refusal an invalid IN-alphabet range gets at 85."
  },
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.5.3-1",
   "refutation": "UPHELD",
-  "classes": "d,e",
-  "evidence": "Identifier qualification through a file-name (recq, ok2), a sort file (sdq), a report-name (rw6) and RENAMES operands (ren1), IN and OF mixed, resolves the same items. cite: OK  §1985:IV.4.3.8.5.3 SR1  the text is in SR1 (The words IN and OF are equivalent).",
+  "classes": "a,d,e",
+  "evidence": "The identifier Format 2 qualifier set is data-name, cd-name, file-name, report-name; the cd-name arm the reader left out is covered by cd1.cob and cd2.cob (above: subscripted QX IN CO (1), ref-modified QN IN CI (1:3), condition-name OKC IN CI, all equal to their OF spellings), plus q8.cob. cite.py: OK  §1985:IV.4.3.8.5.3 SR1  (4.3.8.5.3 Syntax Rules)  the text is in SR1",
   "edition-sites-missed": [],
   "corrected": ""
  }

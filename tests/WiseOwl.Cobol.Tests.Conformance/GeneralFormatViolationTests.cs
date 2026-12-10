@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>Each refused row names the code the compiler gives today. Several are the bare parse code COBOL0001
 /// ("cannot parse construct" / "unexpected") rather than a code that names the rule; a change that names the rule
 /// instead updates the row's code, which is the point of pinning it. The rows that repeat or misplace a phrase
-/// (PBGF03, 05, 18, 21, 24, 27, 36) drew COBOL0307 "A period may be missing" until kb/Work PB3832's review (R2-1), then
+/// (PBGF03, 05, 18, 21, 24, 27, 36) drew COBOL0307 "A period may be missing" until kb/Work PB3832's review, then
 /// the bare COBOL0001 (a period was expected after the complete statement, but none written there lets the stray
 /// phrase word follow), and since kb/Work PB906 they draw COBOL2269: the statement ENDS before a phrase no general
 /// format of it prints there (ISO §2023:5.2.1), named with the statement whose own syntax prints the word (the IF of a
@@ -99,7 +99,7 @@ public sealed class GeneralFormatViolationTests
         var (ok, diagnostics) = EditionHarness.Compile(Program(pid, statement), 2023);
         Assert.False(ok, $"{pid}: '{statement}' is outside its general format, and it compiled");
         EditionHarness.AssertHasDiagnostic(diagnostics, code);
-        // ONE VIOLATION IS ONE DIAGNOSTIC (kb/Work PB4133, PB3843, PB4173): the recovery adds no second, false one. PBGF04, 07,
+        // ONE VIOLATION IS ONE DIAGNOSTIC: the recovery adds no second, false one. PBGF04, 07,
         // 10 and 32 drew a second after ANTLR's single-token deletion repaired the wrong element.
         Assert.True(diagnostics.Count == 1,
             $"{pid}: '{statement}' is one violation, and drew {diagnostics.Count} diagnostics:\n{string.Join("\n", diagnostics)}");

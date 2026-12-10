@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_fuzz_undefined.py — the self-test of scripts/fuzz_undefined.py (kb/Work PB3862).
+"""test_fuzz_undefined.py — the self-test of scripts/fuzz_undefined.py.
 
     python scripts/test_fuzz_undefined.py        # no build, no compiler, no network
 

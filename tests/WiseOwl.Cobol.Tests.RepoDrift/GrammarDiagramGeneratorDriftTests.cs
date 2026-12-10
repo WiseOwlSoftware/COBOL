@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// Requires <c>pwsh</c> and <c>java</c> on PATH (both already build prerequisites for the ANTLR generation).
 /// </summary>
 /// <remarks>
-/// <para>The run happens under a HOSTILE temp directory (kb/Work PB5447): this test points the generator's temp directory
+/// <para>The run happens under a HOSTILE temp directory: this test points the generator's temp directory
 /// (<c>TMP</c>/<c>TEMP</c> on Windows, <c>TMPDIR</c> on Unix; <see cref="PointTempAt"/>) at a directory of its own and,
 /// from this process, opens every regular file that appears there for read-write with read-write-delete sharing and
 /// holds it to the end of the run — what a real-time scanner or indexer can do to any fresh file in <c>%TEMP%</c>. A
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// however long it retries; the pipe handoff never names a file, so it runs clean. On Unix .NET's sharing is an
 /// advisory <c>flock</c> and a shared hold refuses no reader, so there the hostile half cannot bite and the test proves
 /// the clean run and the two witnesses below.</para>
-/// <para>⛔ NOTHING THIS TEST ASSERTS DEPENDS ON WHEN THE WATCHER'S EVENTS ARRIVE (kb/Work PB5463). Its first form asserted
+/// <para>⛔ NOTHING THIS TEST ASSERTS DEPENDS ON WHEN THE WATCHER'S EVENTS ARRIVE. Its first form asserted
 /// <c>held &gt; 0</c>, the count of files the watcher's callbacks had taken when the child exited. Measured on Linux
 /// (WSL, the instrumented copy): the first file under the directory is pwsh's own <c>dotnet-diagnostic-*</c> socket,
 /// whose open fails with ENXIO, an <see cref="IOException"/> the holder treated as "its writer refuses the share" and
@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// directory this test named (<see cref="GeneratorOutputDirectory"/>); and the holder takes a probe file planted before
 /// the child starts, which this test blocks on (<see cref="FreshFileHolder.ProveAsync"/>), so the holder is known live before
 /// the generator writes anything.</para>
-/// <para>⛔ WHICH FILES ARE HELD DOES NOT DEPEND ON THE WATCHER DELIVERING EVERY REPORT EITHER (kb/Work PB5478). A
+/// <para>⛔ WHICH FILES ARE HELD DOES NOT DEPEND ON THE WATCHER DELIVERING EVERY REPORT EITHER. A
 /// <see cref="FileSystemWatcher"/> is lossy by contract, and on a loaded Windows host its 8 KB buffer overflowed during the
 /// generator's burst of about 184 file events. The holder finds files by ENUMERATING the directory tree; a report, or the
 /// overflow that stands for the reports it dropped, only wakes that enumeration (<see cref="FreshFileHolder"/>), and
@@ -69,9 +69,14 @@ public sealed class GrammarDiagramGeneratorDriftTests
         string stdout, stderr;
         using (var p = Process.Start(psi)!)
         {
-            Task<string> err = p.StandardError.ReadToEndAsync(); // drained beside stdout, so neither pipe can fill and stall the child
-            stdout = await p.StandardOutput.ReadToEndAsync();
-            stderr = await err;
+            // Both streams drained, each on a thread of its own (StreamPump, kb/Work PB6641), so neither pipe can fill and stall
+            // the child while the pool is busy with other tests.
+            var outText = new System.Text.StringBuilder();
+            var errText = new System.Text.StringBuilder();
+            await Task.WhenAll(StreamPump.Into(p.StandardOutput, outText, "diagrams stdout"),
+                               StreamPump.Into(p.StandardError, errText, "diagrams stderr"));
+            stdout = outText.ToString();
+            stderr = errText.ToString();
             await p.WaitForExitAsync(); // both streams are at EOF; no clock decides this test (kb/Work PB3022)
             exitCode = p.ExitCode;
         }
@@ -93,7 +98,7 @@ public sealed class GrammarDiagramGeneratorDriftTests
     }
 
     /// <summary>
-    /// ⛔ A WATCHER'S BUFFER OVERFLOW LOSES NO FILE AND FAILS NOTHING (kb/Work PB5478). A <see cref="FileSystemWatcher"/> is
+    /// ⛔ A WATCHER'S BUFFER OVERFLOW LOSES NO FILE AND FAILS NOTHING. A <see cref="FileSystemWatcher"/> is
     /// lossy by contract: when its event thread falls behind (a loaded host, where the thread pool that runs its callback
     /// is busy), the kernel's buffer fills, its reports are dropped and it raises <see cref="InternalBufferOverflowException"/>.
     /// The generator's run makes about 184 file events (162 of them java's <c>jar_cache*.tmp</c>), about 15 KB of reports
@@ -188,7 +193,7 @@ public sealed class GrammarDiagramGeneratorDriftTests
     /// directory on Unix).
     /// </summary>
     /// <remarks>
-    /// <para>⛔ THE FILES ARE FOUND BY ENUMERATION; THE WATCHER ONLY SAYS WHEN TO LOOK (kb/Work PB5478). A
+    /// <para>⛔ THE FILES ARE FOUND BY ENUMERATION; THE WATCHER ONLY SAYS WHEN TO LOOK. A
     /// <see cref="FileSystemWatcher"/> is lossy by contract: its event thread is a thread-pool thread on Windows, a loaded
     /// host delays it, the kernel's buffer fills and its reports are DROPPED, and what is left is one
     /// <see cref="InternalBufferOverflowException"/>. Measured: the generator's run makes about 184 file events (162 of them

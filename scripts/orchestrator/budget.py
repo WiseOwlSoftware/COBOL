@@ -9,7 +9,7 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 8. Output (JSON 
 decision: `go` · `hold-session` (until the session reset) · `hold-day` (until the next day's reset + 5 min) ·
 `stop-week` (the weekly cap is reached).
 
-Every estimate is ONE ACCOUNT's (kb/Work PB2478): the account `account.py` resolves from CLAUDE_CONFIG_DIR, or
+Every estimate is ONE ACCOUNT's: the account `account.py` resolves from CLAUDE_CONFIG_DIR, or
 --account NAME. Its week starts at ITS weekly reset (model_rules.json `accounts`), and its quota is the shared one with
 the row's overrides.
 The ANCHOR is that account's newest reading in `<coord>/readings.json` (a list of {noted_at, account, weekly_pct,
@@ -21,7 +21,7 @@ is the account's (an event without the attribute is counted: it cannot be attrib
 early), converted to weekly points per model with model_rules.json's calibration. A reading taken before the
 account's current week's reset anchors nothing.
 The status line's reading (`<config dir>/rate-limits.json`, scripts/statusline_tap.py) is one more reading, stamped with the
-time its figure last changed; it anchors at ANY age while that time is in the current week (kb/Work PB5229), the telemetry
+time its figure last changed; it anchors at ANY age while that time is in the current week, the telemetry
 spent after it is added on, and the output names the anchor's source and age. A present but unreadable or malformed file
 is reported in the output (`live_problem`); a missing one is the quiet "no reading" case.
 """
@@ -57,7 +57,7 @@ def parse_ts(s: str) -> dt.datetime:
 def week_start(now: dt.datetime, r: dict[str, Any]) -> dt.datetime:
     """The most recent weekly reset `r` (an account's `weekly_reset`: weekday, hour, minute in `tz`, which account.py
     holds to UTC) at or before `now`. The reset is a fixed instant, so every week is exactly seven days long and a
-    daylight saving change moves only its local reading (kb/Work PB4746)."""
+    daylight saving change moves only its local reading."""
     base = now.astimezone(ZoneInfo(r["tz"]))
     back = (base.weekday() - r["weekday"]) % 7
     start = (base - dt.timedelta(days=back)).replace(hour=r["hour"], minute=r["minute"], second=0, microsecond=0)
@@ -122,6 +122,13 @@ def estimate(now: dt.datetime, readings: list[dict[str, Any]], all_events_for, r
     a_time = parse_ts(anchor["noted_at"]) if anchor else start
     spent, per_family = points(events_for(a_time, now), a_time, now, cal)
     weekly = (float(anchor["weekly_pct"]) if anchor else 0.0) + spent
+    # kb/Work PB6806: the meter shows whole percents, so a figure a status line still showed at `seen_at` proves the
+    # week had not reached the next percent by then. The telemetry term may not carry the estimate past that bound;
+    # only the spend after `seen_at` is added to it. (2026-12-05: 83 % re-seen for 10 h, telemetry added 14 points.)
+    seen = parse_ts(anchor["seen_at"]) if anchor and anchor.get("seen_at") else None
+    if seen and a_time < seen <= now:
+        after_seen = points(events_for(seen, now), seen, now, cal)[0]
+        weekly = min(weekly, float(anchor["weekly_pct"]) + METER_STEP_PCT + after_seen)
 
     # Session window: the anchor's session % while its reset is ahead; after the reset, a new window that started
     # at the first call after it (unknown reset -> treat the whole spend since the anchor as this window's).
@@ -169,6 +176,9 @@ def estimate(now: dt.datetime, readings: list[dict[str, Any]], all_events_for, r
     }
 
 
+#: The meter's resolution: the status line shows whole percents.
+METER_STEP_PCT = 1.0
+
 #: The file scripts/statusline_tap.py writes in the account's config dir.
 LIVE_FILE = "rate-limits.json"
 
@@ -178,7 +188,7 @@ def live_reading(acct: accounts.Account) -> tuple[dict[str, Any] | None, str | N
     status line (scripts/statusline_tap.py writes `<config dir>/rate-limits.json`), as a reading in readings.json's shape.
     A MISSING file is `(None, None)`, the quiet "no reading" case. A file that is present but unreadable, not the tap's
     shape or without a `seven_day` figure is `(None, <what is wrong>)`: an input the tool cannot read is reported in the
-    output, never hidden behind an estimate from telemetry alone (kb/Work PB5229).
+    output, never hidden behind an estimate from telemetry alone.
     The reading's time is `measured_at`, when the figures last changed, never when the status line last ran: an idle
     session repeats old figures every refresh (review R1-1). Its AGE is not tested here: the meter shows whole percents, so a
     figure often stands for hours, and a reading is as good an anchor at any age as long as it was taken in the current
@@ -199,9 +209,18 @@ def live_reading(acct: accounts.Account) -> tuple[dict[str, Any] | None, str | N
         weekly = limits["seven_day"]["used_percentage"]
         five = limits.get("five_hour") or {}
         reset = five.get("resets_at")
+        week_end = limits["seven_day"].get("resets_at")
+        # The last time ANY session's status line still showed this figure for this week: the meter
+        # had not reached the next whole percent by then, which bounds the spend between `measured_at` and that time.
+        confirmed = [parse_ts(s["seen_at"]) for s in (rec.get("sessions") or {}).values()
+                     if isinstance(s, dict) and s.get("seen_at")
+                     and ((s.get("rate_limits") or {}).get("seven_day") or {}).get("used_percentage") == weekly
+                     and ((s.get("rate_limits") or {}).get("seven_day") or {}).get("resets_at") == week_end]
+        last_seen = max([seen, *confirmed])
         reading = {"noted_at": seen.isoformat(), "account": acct.name, "weekly_pct": float(weekly),
                    "session_pct": float(five.get("used_percentage") or 0.0),
                    "session_reset": dt.datetime.fromtimestamp(reset, dt.timezone.utc).isoformat() if reset else None,
+                   "seen_at": last_seen.isoformat(),
                    "source": "statusline rate_limits (kb/Work PB4505)"}
     except (ValueError, KeyError, TypeError, AttributeError, OverflowError, OSError) as e:
         return None, f"{path} is malformed ({type(e).__name__}: {e})"
@@ -238,7 +257,12 @@ def anchor_note(out: dict[str, Any], now: dt.datetime) -> str:
     minutes = int((now - parse_ts(anchor["noted_at"])).total_seconds() // 60)
     age = f"{minutes} min" if minutes < 120 else f"{minutes / 60:.1f} h"
     who = "the status line's" if str(anchor.get("source", "")).startswith("statusline") else "the recorded"
-    return f" (anchored on {who} {anchor['weekly_pct']:g} % of {age} ago + telemetry since)"
+    seen = parse_ts(anchor["seen_at"]) if anchor.get("seen_at") else None
+    still = ""
+    if seen and seen > parse_ts(anchor["noted_at"]):
+        s_min = int((now - seen).total_seconds() // 60)
+        still = f", still shown {s_min} min ago" if s_min < 120 else f", still shown {s_min / 60:.1f} h ago"
+    return f" (anchored on {who} {anchor['weekly_pct']:g} % of {age} ago{still} + telemetry since)"
 
 
 def record(cdir: pathlib.Path, acct_name: str, weekly: float, session: float, session_reset: str | None,

@@ -24,6 +24,13 @@ licensed PDF is not available: a sub-list nobody measured, or one measured deepe
 
     python scripts/spec/measure_sublist_levels.py            # report
     python scripts/spec/measure_sublist_levels.py --write    # record the measurement
+    python scripts/spec/measure_sublist_levels.py --edition 2002 [--private <dir>] [--write]
+
+EVERY ISO EDITION, ONE MEASURE. 2002's first sub-lists are the peer lists of the rule blocks its
+disposition campaign admitted. Its catalog rows carry their PDF `page`, so a list's opening is looked for on that page
+and the next; its margin is the typeset layout's (`measure_margin_levels.margins`, the left edge of the `1)` labels by
+page parity) and its body band `measure_margin_levels.BAND_OF`'s, as the margin paragraphs of the same blocks are
+measured. Its data is `IsoEdition.sublist_levels` (`sublist-levels-2002.json`). 2023 reads as it always has.
 """
 from __future__ import annotations
 
@@ -41,7 +48,6 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 import spec_pdf  # noqa: E402  (scripts/spec: the one PDF locator, kb/Work PB3208)
-PDF = spec_pdf.path(2023)
 import inventory_schema  # noqa: E402  (the 2023 catalog: its edition in the schema's `editions.of`, the one home)
 DATA = REPO / "scripts" / "spec" / "data" / "sublist-levels.json"
 
@@ -71,23 +77,38 @@ def openings(rules: list[dict]) -> list[dict]:
     return out
 
 
-def _visual_lines(page, head_y: float = HEAD_Y) -> list[tuple[float, str]]:
-    """(x0, text) of every printed line in the body band, top to bottom: below `head_y` (the edition's running head;
-    this PDF's by default) and above the licence footer."""
+def _visual_lines(page, head_y: float = HEAD_Y, foot_y: float = FOOT_Y) -> list[tuple[float, str]]:
+    """(x0, text) of every printed line in the body band, top to bottom: below `head_y` (the edition's running head)
+    and above `foot_y` (its footer), this PDF's band by default."""
     rows: dict[int, list] = collections.defaultdict(list)
     for w in page.get_text("words"):
-        if head_y < w[1] < FOOT_Y:
+        if head_y < w[1] < foot_y:
             rows[round(w[3])].append(w)
     return [(min(w[0] for w in ws), " ".join(w[4] for w in sorted(ws, key=lambda w: w[0])))
             for _, ws in sorted(rows.items())]
 
 
-def measure(doc, rules: list[dict]) -> list[dict]:
+def clause_pages(doc):
+    """2023's search: from the PDF page its clause's heading is on (`clause_page.index`), `PAGES_PER_CLAUSE` pages (0-based)."""
     import clause_page                                             # noqa: E402  (path injected above)
 
     start = {}
     for h in clause_page.index(doc):
         start.setdefault(h.clause, h.page)
+    return lambda r: (range(first - 1, min(first - 1 + PAGES_PER_CLAUSE, doc.page_count))
+                      if (first := start.get(r["section"])) else ())
+
+
+def own_margin(_page: int, vis: list[tuple[float, str]]) -> float:
+    """2023's margin: the page's own leftmost printed line."""
+    return min((x for x, _ in vis), default=0.0)
+
+
+def measure(doc, rules: list[dict], pages_of=None, margin_of=own_margin,
+            band: tuple[float, float] = (HEAD_Y, FOOT_Y)) -> list[dict]:
+    """Each sub-list's opening (`openings`) found on the 0-based PDF pages `pages_of(row)` gives (2023's `clause_pages`
+    by default), in the body `band`, its level its x offset from `margin_of(page, lines)` (a 1-based page)."""
+    pages_of = pages_of or clause_pages(doc)
     lines_of: dict[int, list] = {}
     out = []
     for r in openings(rules):
@@ -95,12 +116,11 @@ def measure(doc, rules: list[dict]) -> list[dict]:
         want = norm(r["text"].replace(chr(92), ""))
         label = re.compile(rf"^{r['ordinal']}[.)]\s*")
         hits = []
-        first = start.get(sec)
-        for pno in range(first - 1, min(first - 1 + PAGES_PER_CLAUSE, doc.page_count)) if first else ():
+        for pno in pages_of(r):
             if pno not in lines_of:
-                lines_of[pno] = _visual_lines(doc[pno])
+                lines_of[pno] = _visual_lines(doc[pno], *band)
             vis = lines_of[pno]
-            margin = min((x for x, _ in vis), default=0.0)
+            margin = margin_of(pno + 1, vis)
             for x0, text in vis:
                 if (m := label.match(text)) and (got := norm(text[m.end():])) and want.startswith(got[:40]) \
                         and len(got) >= min(20, len(want)):
@@ -114,14 +134,26 @@ def measure(doc, rules: list[dict]) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--write", action="store_true", help=f"record the measurement in {DATA.relative_to(REPO)}")
+    ap.add_argument("--edition", type=int, choices=(2002, 2023), default=2023,
+                    help="the ISO edition whose sub-lists to measure (default 2023)")
+    ap.add_argument("--private", type=pathlib.Path, default=spec_pdf.PRIVATE,
+                    help="the directory holding the licensed PDFs (default: the specs-private submodule)")
+    ap.add_argument("--write", action="store_true", help="record the measurement in the edition's sub-list data")
     args = ap.parse_args()
-    spec_pdf.require(2023)
     import pymupdf                                                    # PyMuPDF, as the sibling tools use it
+    import extract_rule_catalog                                       # noqa: PLC0415  (it imports this module)
+    import measure_margin_levels                                      # noqa: PLC0415  (it imports this module)
 
-    rules = inventory_schema.edition(2023).rules()
-    with pymupdf.open(PDF) as doc:
-        measured = measure(doc, rules)
+    year = args.edition
+    data = extract_rule_catalog.ISO[year].sublist_levels
+    rules = inventory_schema.edition(year).rules()
+    with pymupdf.open(spec_pdf.require(year, args.private)) as doc:
+        if year == 2023:
+            measured = measure(doc, rules)
+        else:
+            band = measure_margin_levels.BAND_OF[year]
+            measured = measure(doc, rules, lambda r: [p for p in (r["page"] - 1, r["page"]) if p < doc.page_count],
+                               measure_margin_levels.margins(year, doc, band), band)
     bad = [m for m in measured if m["level"] != 0]
     for m in measured:
         flag = "ok   " if m["level"] == 0 else "⛔   "
@@ -129,19 +161,20 @@ def main() -> int:
     print(f"\n{len(measured)} sub-list(s) measured; {len(measured) - len(bad)} printed at the block's own margin")
     if bad:
         print(f"⛔ {len(bad)} sub-list(s) NOT measured at level 0 — a flattened nested list (indent it in "
-              "specs/ISO_COBOL_2023.md at its printed level) or a line this tool could not find (read the page).")
+              f"{spec_pdf.markdown(year).relative_to(REPO)} at its printed level) or a line this tool could not find "
+              "(read the page).")
     if args.write:
         if bad:
             print("NOT WRITTEN: only lists measured at the margin are recorded.")
             return 1
-        DATA.write_text(json.dumps({
+        data.write_text(json.dumps({
             "$comment": ["Written by scripts/spec/measure_sublist_levels.py --write; never edit by hand (kb/Work PB55).",
                          "Every catalog sub-list (an L<sublist>.<n> row family) MEASURED on the printed PDF at its rule",
                          "block's own margin: a peer list with its own lead-in, whose items are rules. "
                          "extract_rule_catalog.py --check fails on a sub-list this file does not record."],
             "sublists": [{k: m[k] for k in ("key", "row-at-measure", "level", "printed")} for m in measured],
         }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-        print(f"wrote {DATA.relative_to(REPO)}")
+        print(f"wrote {data.relative_to(REPO)}")
     return 1 if bad else 0
 
 

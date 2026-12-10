@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A SCRIPT SELF-TEST'S ARMS ARE HELD BY NAME FROM ITS SOURCE, AND ITS RUN IS LEFT TO THE RUNNER (kb/Work PB2882):
+/// ⛔ A SCRIPT SELF-TEST'S ARMS ARE HELD BY NAME FROM ITS SOURCE, AND ITS RUN IS LEFT TO THE RUNNER:
 /// <c>scripts/self_tests.py</c> discovers every script self-test and runs it in the lander's gate, the Linux gate and
 /// CI's jobs, where a red arm is a non-zero exit and a hang is bounded by the runner's machine-wide budget place
 /// (its own self-test holds the discovery and that every gate runs the runner, kb/Work PB4395). What the runner

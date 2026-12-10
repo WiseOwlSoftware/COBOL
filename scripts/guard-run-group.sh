@@ -1,7 +1,7 @@
 #!/bin/bash
 # THE ONE RUNNER OF NIST PROGRAMS: run each named program, one after another, each in its own clean scratch
 # directory, emitting one "TEST: VERDICT" line per program to stdout. scripts/guard-fast.sh runs every program of
-# its population as its own job through it (kb/Work PB3383), and scripts/guard-verify.sh's witnesses drive it.
+# its population as its own job through it, and scripts/guard-verify.sh's witnesses drive it.
 #
 #   $1 = repo root (absolute)
 #   $2 = a label (informational)
@@ -11,7 +11,7 @@
 # (`feedback_one_rule_one_place`), and guard-verify.sh fails on any other guard script that runs a NIST program. A
 # serial twin, scripts/guard.sh, kept a hand copy of this loop "character-for-character in step": it had drifted
 # (this file's normalize() carried a `[ -f ]` guard its copy did not), shared every hole kb/Work/PB473 found, and ran
-# every program in one shared directory, so IX115A read the files IX114A left behind (kb/Work PB3383). It is retired.
+# every program in one shared directory, so IX115A read the files IX114A left behind. It is retired.
 # ⛔ EVERY PROGRAM RUNS IN ITS OWN CLEAN DIRECTORY, AFTER EXACTLY ITS DECLARED PREDECESSORS (kb/Work PB3334, review
 # round 2) — NistRunner's rule, so the two arms grade a program over the same input. Its predecessors are corpus.tsv's
 # chain-preds column (guard_chain_preds), run in order and ungraded (each is graded as its own population member, when
@@ -53,7 +53,7 @@ CMP="$RUNS.cmp"
 mkdir -p "$CMP"
 trap 'rm -rf "$RUNS" "$CMP"' EXIT
 
-# THE RUN ENVIRONMENT is data, written once in tests/nist/run-environment.tsv (kb/Work PB3199), which NistRunner reads
+# THE RUN ENVIRONMENT is data, written once in tests/nist/run-environment.tsv, which NistRunner reads
 # too (NistRunEnvironment). This runner used to export COBOL_SWITCH_1 alone while the C# leg also pinned the default
 # locales and the MCS directory, so a program that depended on the host's locale got a verdict on one leg only.
 #   guard_run_environment FILE RUN_DIR — export every NAME<TAB>VALUE line of FILE, {run-directory} in a VALUE taken as
@@ -136,7 +136,7 @@ for test in $TESTS; do
     [ -f "$OUT/$test.runtimeconfig.json" ] && cp "$OUT/$test.runtimeconfig.json" "$WORK/"
 
     outfile="$(echo "$test" | tr '[:upper:]' '[:lower:]').txt"
-    # The program's stdout and stderr live OUTSIDE its run directory ($CMP): the written-files arm (kb/Work PB804)
+    # The program's stdout and stderr live OUTSIDE its run directory ($CMP): the written-files arm
     # grades what the program wrote INTO $WORK, and the shell's own redirections are not the program's output.
     stdoutfile="$CMP/${test}-stdout.txt"
     errfile="$CMP/${test}-stderr.txt"
@@ -159,12 +159,12 @@ for test in $TESTS; do
         continue
     fi
 
-    # A row corpus.tsv declares TERMINATES (kb/Work PB1955): the run unit's end on the named exception is the
+    # A row corpus.tsv declares TERMINATES: the run unit's end on the named exception is the
     # observation, not the report. guard-fast.sh exports GUARD_TERMINATES.
     ec="$(guard_declared_termination "$test")"
     if [ -n "$ec" ]; then
         guard_termination_verdict "$test" "$ec" "$rrc" "$errfile" "$RUN_TIMEOUT"
-        # ⛔ The files the run left at its abnormal end are graded too (kb/Work PB804): report name "" = no report.
+        # ⛔ The files the run left at its abnormal end are graded too: report name "" = no report.
         guard_files_apply "$test" "$ROOT/tests/nist/valid-files/$test" "$WORK" "$marker" "" "$stdoutfile" "$CMP/files.problems"
         echo "$test: $GUARD_VERDICT"
         if [ "$GUARD_CLASS" != "match" ]; then
@@ -174,7 +174,7 @@ for test in $TESTS; do
     fi
 
     # RUN + COMPARE arms, scored by the shared evidence rules: the program's report (guard_report_file), then
-    # ⛔ EVERY OTHER FILE THE PROGRAM WROTE (kb/Work PB804) once the report matched.
+    # ⛔ EVERY OTHER FILE THE PROGRAM WROTE once the report matched.
     guard_output_verdict "$test" "$validfile" "$rrc" "$errfile" "$RUN_TIMEOUT" "$CMP" \
         "$(guard_report_file "$WORK" "$outfile" "$stdoutfile")"
     guard_files_apply "$test" "$ROOT/tests/nist/valid-files/$test" "$WORK" "$marker" "$outfile" "$stdoutfile" "$CMP/files.problems"

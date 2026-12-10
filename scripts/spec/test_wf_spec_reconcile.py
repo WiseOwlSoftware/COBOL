@@ -8,9 +8,9 @@ output of the real `merge_reconciliation.py --compare-summary <file>`; a verify 
 verdict. Scenarios make them misbehave as a real one can (return nothing, write an invalid file, die, retype its
 findings with one more space, list a claim id its file does not hold). Each run's directory is then merged by the real
 merge, so what the workflow reports is held to what the merge proves. The review rounds asked for each arm: the
-result counts only what a valid compare FILE records and names every batch without one (R1-4, R3-1); a verdict
-attaches only to its own claim (R1-2, R2-1) and its key comes from the FILE, never a return value (R3-1); edition
-2023, whose transcription keeps no pages, is refused (R1-5).
+result counts only what a valid compare FILE records and names every batch without one; a verdict
+attaches only to its own claim and its key comes from the FILE, never a return value; edition
+2023, whose transcription keeps no pages, is refused.
 
     python scripts/spec/test_wf_spec_reconcile.py                        -> "=== SPEC-RECONCILE WORKFLOW DRY RUN: PASS ==="
     WF_SPEC_RECONCILE=<another spec-reconcile.js> python scripts/spec/test_wf_spec_reconcile.py   (another version)

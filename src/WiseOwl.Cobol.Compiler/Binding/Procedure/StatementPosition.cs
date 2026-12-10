@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ THE SEQUENCE AXIS OF A PLACEMENT RULE — where a statement stands among the statements written beside it
-/// (kb/Work PB397). <see cref="EnclosingContext"/> answers "what is this statement INSIDE?" (source element,
+///. <see cref="EnclosingContext"/> answers "what is this statement INSIDE?" (source element,
 /// PERFORM, WHEN phrase, declarative); it cannot answer the question a second family of rules asks: which
 /// SEQUENCE of statements is this one in, and where? ISO states three rules over that axis — §2023:14.9.14.3 SR1
 /// (a bare EXIT is a sentence by itself, the only sentence in its paragraph), §2023:14.9.17.3 SR2 (a Format 1 GO TO is
@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 /// statement of its block) — and each was accepted silently, because the binder had no place to ask.
 ///
 /// <para><b>A sequence of statements and a consecutive sequence of IMPERATIVE statements are different things</b>
-/// (kb/Work PB2610). §2023:14.5.1: "Any statement with a conditional phrase that is not terminated by its explicit scope
+///. §2023:14.5.1: "Any statement with a conditional phrase that is not terminated by its explicit scope
 /// terminator is a conditional statement", so a sentence or phrase may end in a conditional statement (an IF or an
 /// EVALUATE without its END-, an ADD with ON SIZE ERROR and no END-ADD), and that statement is not part of the
 /// imperative run before it. §2023:14.9.17.3 SR2 is stated over the imperative run, so its predicate is
@@ -122,7 +122,7 @@ internal readonly struct StatementPosition
 
 /// <summary>
 /// ⛔ THE SEQUENCE-PLACEMENT ASKERS — one ROW per rule stated over a statement sequence, one check
-/// (<see cref="RefusedOutOfSequence"/>) asked of every statement by the statement funnel (kb/Work PB397). A verb
+/// (<see cref="RefusedOutOfSequence"/>) asked of every statement by the statement funnel. A verb
 /// binder never asks it: the funnel is the one place every statement passes through, so a rule added as a row
 /// cannot be missed by a verb that forgets to ask, which is how three rules came to be enforced nowhere.
 ///
@@ -184,7 +184,7 @@ internal static partial class PlacementRules
         Cite1985: "§1985:VI.6.24.3 SR2",
         Shall1985: "If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence");
 
-    /// <summary>§1985:VI.6.15.3 SR3 — the X3.23-1985 target-less GO TO is the whole of its paragraph (kb/Work PB5087). The
+    /// <summary>§1985:VI.6.15.3 SR3 — the X3.23-1985 target-less GO TO is the whole of its paragraph. The
     /// statement exists at 85 only (row <c>bare-goto-removed-2002</c>), so the rule is asked there.</summary>
     private static readonly SequenceRule BareGoToAlone = new(
         DiagnosticCatalog.BareGoToNotAlone, "§1985:VI.6.15.3 SR3",

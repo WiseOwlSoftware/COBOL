@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -19,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The separation is structural. The user-error jobs report their own rule and bind to
 /// <c>BoundNop</c>; what is left on the carrier is the DEFERRAL, and it is announced from the ONE place it
 /// cannot be forgotten — <c>StatementBinder.BindStatement</c>, the single funnel every statement passes
-/// through, which already positions the diagnostic cursor (kb/Work PB82). A new <c>BoundUnsupported</c>
+/// through, which already positions the diagnostic cursor. A new <c>BoundUnsupported</c>
 /// written in any future verb binder inherits COBOL1756 by construction; nobody has to remember it, which
 /// is exactly what the per-site habit failed at (two of START's five refusals carried a diagnostic and three
 /// did not).</para>
@@ -135,7 +136,7 @@ MAIN.
             string src = Path.Combine(dir, "pb236.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "pb236.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "pb236.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }

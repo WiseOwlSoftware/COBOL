@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The GLOBAL clause on a report description entry (ISO §2023:13.18.27.3 SR1e, §2023:13.18.27.4 GR1/GR2) and the Format-2
 /// half of §2023:14.9.49.4 GR4 — the USE BEFORE REPORTING declarative is selected per STATEMENT, from the source element
-/// containing the GENERATE / TERMINATE and then from the GLOBAL declaratives of its containers (kb/Work PB369). The
+/// containing the GENERATE / TERMINATE and then from the GLOBAL declaratives of its containers. The
 /// run-time selection is witnessed by conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection; this class pins the bind
 /// rules and the shape the emitter gives the selection.
 /// </summary>
@@ -90,7 +90,7 @@ public sealed class GlobalReportScopeTests
 
     /// <summary>The FD-GLOBAL rule begins at 2002 (§2002:14.8.20.2 SR2, §2002:14.8.42.2 SR2, §2002:14.8.15.2 SR3/SR4);
     /// 1985 asks only that the report-name be defined by a report description entry (§1985:XIII.4.4.3 SR1,
-    /// §1985:XIII.4.7.3 SR1) and lets a contained program reference a global name (§1985:X.4.6.4 GR2) (kb/Work PB5080).</summary>
+    /// §1985:XIII.4.7.3 SR1) and lets a contained program reference a global name (§1985:X.4.6.4 GR2).</summary>
     [Theory]
     [InlineData("GENERATE DET-1.")]
     [InlineData("GENERATE R-1.")]
@@ -240,7 +240,7 @@ public sealed class GlobalReportScopeTests
             """, "           GENERATE DET-1."));
         string inner = Inner(cs);
         // The engine is told WHICH group — DET-1, ordinal 0, the same key the selector's `case 0` switches on —
-        // because §2023:14.9.45.4 GR1 inhibits only the group the USE procedure names (kb/Work PB1186).
+        // because §2023:14.9.45.4 GR1 inhibits only the group the USE procedure names.
         Assert.Contains("__outer.__RPT_0.SuppressPrinting(0);", inner);
         Assert.Matches(new Regex(@"case 0: if \(!__globalOnly\) \{ __RunUse\(0, "), inner);
         Assert.Contains("return false;", inner);   // no GLOBAL declarative outward — the walk ends here
@@ -320,11 +320,10 @@ public sealed class GlobalReportScopeTests
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             var edition = new EditionContext(85);
             var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
-            return emitter.EmitBound(bound, "DRIFTPROBE");
+            return RoslynBackend.Render(bound, "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

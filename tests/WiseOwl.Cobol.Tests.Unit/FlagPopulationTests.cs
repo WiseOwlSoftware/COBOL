@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The CONSTRUCT POPULATION of the migration-flagging detectors (ISO §2023:7.3.14.4 / §2023:7.3.15.4 GR4): which constructs each
 /// FLAG-02 / FLAG-14 option flags is the rule's own population, not whatever a syntactic proxy happens to see
-/// (kb/Work PB1375, PB1376). One test per population edge, each paired with the neighbour it must NOT flag; every
+///. One test per population edge, each paired with the neighbour it must NOT flag; every
 /// expected warning is derived from the cited clause and asserted at its own source line, because a warning that names
 /// no location, or collapses into an identical one, flags nothing a programmer can find.
 /// <para>Programs are fixed-form with the code in area B. <see cref="FlagDirectiveTests.CompileWarnings"/> compiles
@@ -350,6 +350,12 @@ public sealed class FlagPopulationTests
     [InlineData("    EVALUATE FS|        WHEN = \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
     [InlineData("    EVALUATE TRUE|        WHEN FS-DUP CONTINUE|    END-EVALUATE.", "I-O-STATUS-07", 1)]
     [InlineData("    EVALUATE TRUE ALSO TRUE|        WHEN WS = \"00\" ALSO FS = \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
+    // kb/Work PB6679: an omitted subject is the one the condition binder inserted (§2023:8.8.4.12.4 GR1, the LAST stated subject;
+    // §2023:14.9.13.3 SR8, the selection subject), carried on past the partial-expression and not across a parenthesis.
+    [InlineData("    EVALUATE FS|        WHEN = \"00\" OR \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF WS = \"00\" OR FS = \"01\" OR \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF FS = \"00\" OR WS = \"01\" OR \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]
+    [InlineData("    IF FS = \"00\" OR (WS = \"01\" OR \"04\")|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]
     [InlineData("    IF WS = \"00\" OR \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]    // not a FILE STATUS item
     [InlineData("    EVALUATE WS|        WHEN \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]
     [InlineData("    EVALUATE FS|        WHEN \"05\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]  // another status

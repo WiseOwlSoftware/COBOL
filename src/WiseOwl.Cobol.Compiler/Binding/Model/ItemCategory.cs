@@ -12,14 +12,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// their own copy of "is this item category alphanumeric?": §2023:12.4.5.2 SR7 (<i>"Data-name-1 shall reference an
 /// alphanumeric data item"</i>, ASSIGN … USING), §2023:12.4.5.12.3 SR2 and §2023:12.4.5.6.3 SR2 (<i>"category alphanumeric
 /// or category national"</i>, the record keys). The first was written inline in <c>DataBinder</c>; the second pair
-/// had no site at all (kb/Work PB743). One rule written down in more than one place is this repository's most
+/// had no site at all. One rule written down in more than one place is this repository's most
 /// reproducible defect shape, so the predicate lives here and the rules cite it.</para>
-/// <para>⛔ IT HAPPENED ANYWAY, AND HERE (kb/Work PB337). The GROUP arm's own definition — §2023:13.18.29.4 GR3, what
+/// <para>⛔ IT HAPPENED ANYWAY, AND HERE. The GROUP arm's own definition — §2023:13.18.29.4 GR3, what
 /// an <i>alphanumeric group item</i> IS — was written down TWICE: as <c>item.IsGroup</c> here (the structural
-/// conjunct alone) and completely, but privately, in <c>DataBinder.GroupValue</c>. The incomplete copy is the
+/// conjunct alone) and completely, but privately, in the group-level VALUE screen (<c>CheckGroupValueDeclarationsPass</c>). The incomplete copy is the
 /// one every rule above reads, so each of them admitted a strongly-typed group and a variable-length group,
 /// which GR3 excludes by name. <see cref="IsAlphanumericGroup"/> is now the ONE spelling and
-/// <c>DataBinder.GroupValue</c> calls it. The INTO-receiver rules of §2023:14.9.30.3 SR1b and §2023:14.9.34.3 SR2b,
+/// <c>CheckGroupValueDeclarationsPass</c> calls it. The INTO-receiver rules of §2023:14.9.30.3 SR1b and §2023:14.9.34.3 SR2b,
 /// which name the same operand set, were given their first implementation through it rather than through a
 /// fourth copy.</para>
 /// <para>THE GROUP ARM IS §2023:13.18.29.4 GR3 — <i>"If a GROUP-USAGE clause is not specified or implied for a group
@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// item's category, which already resolves a bit / national group's as-if PICTURE (§2023:13.18.29.4 GR1b/GR2b) and
 /// answers <see cref="PicCategory.Group"/> for the plain group. Never a second walk of <c>Pic</c> /
 /// <c>AsIfPic</c> / <c>GroupUsage</c>.</para>
-/// <para>⛔ THE EDITED CATEGORIES ARE NOT THE PLAIN ONES (kb/Work PB850). <see cref="PicCategory"/> has no
+/// <para>⛔ THE EDITED CATEGORIES ARE NOT THE PLAIN ONES. <see cref="PicCategory"/> has no
 /// <c>AlphanumericEdited</c> or <c>NationalEdited</c> member — an alphanumeric-edited item carries category
 /// <see cref="PicCategory.Alphanumeric"/> and a national-edited one category <see cref="PicCategory.National"/>,
 /// each distinguished only by its edit mask (data-model design D-N6; kb/Work PB492) — but §2023:8.5.2.1 Table 2 lists
@@ -54,7 +54,7 @@ public static class ItemCategory
     /// item (§2023:13.18.29.4 GR3). Alphabetic (<c>PIC A</c>) and alphanumeric-edited (§2023:8.5.2.4) are categories of their
     /// own and are excluded, as are numeric, numeric-edited, national, boolean and the PICTURE-less pointer /
     /// object-reference usages.
-    /// <para>⛔ THE EDITION AXIS (kb/Work PB5871, PB5615): at COBOL-2002 an alphabetic item "is treated as though it were an
+    /// <para>⛔ THE EDITION AXIS: at COBOL-2002 an alphabetic item "is treated as though it were an
     /// alphanumeric data item" where no rule expressly permits it (§2002:8.5.2.1), so the file control clause operands worded
     /// "alphanumeric" (ASSIGN USING, the record keys, FILE STATUS, PADDING CHARACTER) admit a <c>PIC A</c> item there
     /// (<see cref="EditionInfo.AlphabeticIsAlphanumeric"/>); the other editions state no such sentence.</para></summary>
@@ -79,7 +79,7 @@ public static class ItemCategory
     /// TRUE for a strongly-typed group and for a variable-length group — two shapes GR3 excludes by name — so
     /// every rule reading this predicate under-rejected them (kb/Work PB337: the DYNAMIC LENGTH <c>LIMIT</c>
     /// operand of §2023:12.4.5.2 SR7 and the record keys of §2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2 each admitted a strong
-    /// group). A second, COMPLETE copy lived privately in <c>DataBinder.GroupValue</c> for §2023:13.18.63.3 SR14;
+    /// group). A second, COMPLETE copy lived privately in the group-level VALUE screen for §2023:13.18.63.3 SR14;
     /// ONE RULE WRITTEN DOWN IN TWO PLACES had already drifted, which is the whole reason it now lives here.</para>
     /// <para><c>IsGroupEntry</c> (subordinates **and** no PICTURE the program wrote — the entry's form, which equals
     /// <c>IsGroup</c> once the usage walk has shed a picture-less usage's synthesized profile from a group header) is the
@@ -99,7 +99,7 @@ public static class ItemCategory
     /// <summary>
     /// ⭐ <b>THE ONE ANSWER TO "WHICH KIND OF GROUP ITEM IS THIS?"</b> — the axis every rule worded as a LIST of
     /// group kinds asks about, and <see cref="GroupKinds.None"/> for anything that is not a group item.
-    /// <para>⛔ WHY IT IS A SET AND NOT A BOOLEAN (kb/Work PB392). ADD §2023:14.9.2.3 SR6 and SUBTRACT §2023:14.9.44.3 SR6
+    /// <para>⛔ WHY IT IS A SET AND NOT A BOOLEAN. ADD §2023:14.9.2.3 SR6 and SUBTRACT §2023:14.9.44.3 SR6
     /// read <i>"Identifier-4 and identifier-5 shall be alphanumeric group items, national group items,
     /// variable-length groups, or strongly-typed group items and shall not be described with level-number
     /// 66"</i> — a rule that names FOUR of the five kinds. Asked as <c>item.IsGroup</c> it admitted the fifth: a
@@ -124,7 +124,7 @@ public static class ItemCategory
     public static GroupKinds GroupKindsOf(DataItem item)
     {
         // ⛔ A level-66 THROUGH alias IS A GROUP ITEM, and it is the one group item with no subordinates
-        // (kb/Work PB907). §2023:13.18.45.4 GR2: "When the THROUGH phrase is specified, data-name-1 defines an
+        //. §2023:13.18.45.4 GR2: "When the THROUGH phrase is specified, data-name-1 defines an
         // alphanumeric group item that includes all elementary items starting with data-name-2 …" — so the
         // answer is a CATEGORY fact, not the STRUCTURAL `IsGroupEntry` below (the entry rides Renames66 and carries
         // a composed alphanumeric PICTURE for its carrier). It is ALWAYS the alphanumeric kind: §2023:13.18.45.3
@@ -201,7 +201,7 @@ public static class ItemCategory
     /// though it had a usage of display."</i> Every site that instead asked <see cref="DataItem.OperandPic"/>
     /// alone read a NULL for such a group and concluded "no usage", which is not what the standard says: the
     /// group HAS a usage, and it is display. That conclusion was a measured rejects-legal-source defect at the
-    /// status operand of both STOP RUN and GOBACK (kb/Work PB411), and a latent one at
+    /// status operand of both STOP RUN and GOBACK, and a latent one at
     /// <c>SendingValueTemp.UsageOf</c>, where a reference-modified national or bit group's §2023:14.9.25.4 GR1
     /// intermediate was built with category NATIONAL / BOOLEAN beside usage DISPLAY — one item, two usages.
     /// (Probed: the intermediate's VALUE is unchanged by the correction, so that half is an inconsistency
@@ -223,7 +223,7 @@ public static class ItemCategory
     /// ⛔ THE ONE PREDICATE FOR <i>"described implicitly or explicitly as usage display or national"</i> — the
     /// sentence ISO §2023:14.9.43.3 SR1 (STRING: "all identifiers, except identifier-4, shall be described implicitly or
     /// explicitly as usage display or national") and §2023:14.9.22.3 SR1/SR2 (INSPECT: "an elementary item described
-    /// implicitly or explicitly as usage display or national") state in the same words (kb/Work PB3228). It reads
+    /// implicitly or explicitly as usage display or national") state in the same words. It reads
     /// the usage through <see cref="UsageOf"/>, the one reader, so a bit group answers usage bit
     /// (§2023:13.18.29.4 GR1b), a national group usage national (GR2 b) and an alphanumeric group display
     /// (§2023:8.5.2.1); only the STRONGLY-TYPED group, whose class and category are its type-name and which the
@@ -253,7 +253,7 @@ public static class ItemCategory
     {
         if (!GroupKindsOf(item).HasFlag(GroupKinds.StronglyTyped))
             return UsageOf(item) is { } usage && usage is not (Usage.Display or Usage.National) ? item : null;
-        foreach (var child in item.Children.Where(c => c.RedefinesTargetName is null))
+        foreach (var child in item.StorageChildren)
         {
             var outside = child.IsGroup ? UsageOutsideDisplayOrNational(child)
                 : child.Pic is { Usage: not (Usage.Display or Usage.National) } ? child : null;
@@ -263,13 +263,13 @@ public static class ItemCategory
     }
 
     /// <summary>⛔ THE PLACE FORM OF <see cref="IsAlphanumericOrNational(DataItem, EditionInfo)"/> — what a rule worded "shall be
-    /// of category alphanumeric or national" asks of an operand that may be REFERENCE-MODIFIED (kb/Work PB1417).
+    /// of category alphanumeric or national" asks of an operand that may be REFERENCE-MODIFIED.
     /// §2023:8.4.3.3.4 GR6 gives the unique data item a reference modifier creates "the same class, category, and usage as
     /// that defined for identifier-1" with the lettered rewrites, so <c>GRP(7:6)</c> over an alphanumeric GROUP is an
     /// elementary alphanumeric item and a view over a numeric or numeric-edited item is alphanumeric or national —
     /// which only <see cref="Table16Operand.Of(Place)"/>, the ONE reader of that rule, can answer. Asking the INNER
     /// item instead answers "group" for the slice of a group and refuses it as legal source.
-    /// <para>⛔ THE EDITION AXIS (kb/Work PB5615). At COBOL-2002 "An alphabetic data item may be specified wherever an elementary
+    /// <para>⛔ THE EDITION AXIS. At COBOL-2002 "An alphabetic data item may be specified wherever an elementary
     /// alphanumeric data item is permitted as an operand. Where an alphabetic data item is not expressly permitted, the
     /// alphabetic data item is treated as though it were an alphanumeric data item" (§2002:8.5.2.1), so a rule worded "category
     /// alphanumeric" admits a PIC A item there (<see cref="EditionInfo.AlphabeticIsAlphanumeric"/>); §2023:8.5.2.1 has no such
@@ -286,7 +286,7 @@ public static class ItemCategory
     public static bool IsAlphanumeric(Place place, EditionInfo edition) =>
         Admits(Table16Operand.Of(place), place.Item, national: false, edition.AlphabeticIsAlphanumeric);
 
-    /// <summary>⛔ THE ONE READER OF "DOES THIS REFERENCE DENOTE AN ELEMENTARY ITEM?" (kb/Work PB5216). A rule worded "shall
+    /// <summary>⛔ THE ONE READER OF "DOES THIS REFERENCE DENOTE AN ELEMENTARY ITEM?". A rule worded "shall
     /// reference an elementary item" is asked of the REFERENCE, not of the item behind it: a reference-modified
     /// identifier references "a unique data item" that "is considered an elementary data item" (§1985:IV.4.3.8.4.4 GR5),
     /// the slice of a group included (§1985:IV.4.3.8.4.3 SR1 admits a group whose usage is DISPLAY; §2023:8.4.3.3.3 SR1
@@ -294,7 +294,7 @@ public static class ItemCategory
     /// group. Every other reference is as elementary as the item it names.</summary>
     public static bool IsElementaryReference(Place place) => place is RefModPlace || !IsGroupItem(place.Item);
 
-    /// <summary>⛔ "AN ELEMENTARY DATA ITEM", AS A RULE THAT ALSO COVERS A BIT OR NATIONAL GROUP ASKS IT (kb/Work PB5646):
+    /// <summary>⛔ "AN ELEMENTARY DATA ITEM", AS A RULE THAT ALSO COVERS A BIT OR NATIONAL GROUP ASKS IT:
     /// <see cref="IsElementaryReference"/> plus the two groups the standard treats as elementary — "a bit group is treated as
     /// though it were an elementary data item of usage bit" (§2023:13.18.29.4 GR1b) and "a national group is treated as though
     /// it were an elementary data item of usage national and class and category national" (§2023:13.18.29.4 GR2b;
@@ -308,9 +308,9 @@ public static class ItemCategory
         // §2023:13.18.29.4 GR3's group arm, in its ONE spelling — never `item.IsGroup` alone (see IsAlphanumericGroup).
         { Category: PicCategory.Group } => IsAlphanumericGroup(item),
         // §2023:8.5.2.1 Table 2: alphanumeric-edited (§2023:8.5.2.4) and national-edited (§2023:8.5.2.11) are categories of their
-        // own, so a rule naming the plain category admits neither (kb/Work PB850).
+        // own, so a rule naming the plain category admits neither.
         { Category: PicCategory.Alphanumeric, IsAlphabetic: false, IsEdited: false } => true,
-        // §2002:8.5.2.1 — an alphabetic item is "treated as though it were an alphanumeric data item" (kb/Work PB5615).
+        // §2002:8.5.2.1 — an alphabetic item is "treated as though it were an alphanumeric data item".
         { Category: PicCategory.Alphanumeric, IsAlphabetic: true } => alphabeticAsAlphanumeric,
         { Category: PicCategory.National, IsEdited: false } => national,
         _ => false,
@@ -320,7 +320,7 @@ public static class ItemCategory
     /// ⛔ THE ONE SPELLING of an elementary item's §2023:8.5.2.1 Table 2 CATEGORY — <i>"Alphabetic"</i>,
     /// <i>"Alphanumeric-edited"</i>, <i>"Numeric-edited"</i>, <i>"Object-reference"</i>, <i>"Data-pointer"</i> … —
     /// in lower case, as a message, the activation description (<c>ActivationDescriptions</c>) and a category
-    /// screen's face print it (kb/Work PB850).
+    /// screen's face print it.
     /// <para>The model's <see cref="PicCategory"/> is coarser than Table 2: alphabetic and alphanumeric-edited ride
     /// <see cref="PicCategory.Alphanumeric"/>, national-edited rides <see cref="PicCategory.National"/> and index
     /// rides <see cref="PicCategory.Numeric"/> (class index is its USAGE). So the name is read from the
@@ -346,7 +346,7 @@ public static class ItemCategory
     /// STRING / UNSTRING integer test): class NUMERIC of §2023:8.5.2.1 Table 2 asked of the PLACE, so a reference-modified numeric item
     /// is refused — the unique data item it creates has class and category alphanumeric (§2023:8.4.3.3.4 GR6; §1985:IV.4.3.8.4.4 GR5) —
     /// and so is a group and a USAGE INDEX item, which is class index and whose storage PicInfo (category Numeric, Digits 0) must not
-    /// pass for it (kb/Work PB1127). A rule worded "an elementary numeric data item" asks THIS, never <c>place.Item.Pic.Category</c>,
+    /// pass for it. A rule worded "an elementary numeric data item" asks THIS, never <c>place.Item.Pic.Category</c>,
     /// which is the BASE item's and saw through the slice.</summary>
     public static bool IsElementaryNumericReference(Place place) =>
         Table16Operand.Of(place).Category is PicCategory.Numeric && place.Item.Pic is { Usage: not Usage.Index };
@@ -410,7 +410,7 @@ public static class ItemCategory
 
     /// <summary>
     /// ⛔ CLASS boolean, message-tag, object or pointer (ISO §2023:8.5.2) — the set §2023:13.18.38.3 SR8 names: "The KEY phrase
-    /// shall not be specified for a data item of class boolean, message-tag, object, or pointer" (kb/Work PB1263).
+    /// shall not be specified for a data item of class boolean, message-tag, object, or pointer".
     /// <para>The three PICTURE-less classes are exactly the population of <see cref="Sr14PhraseOf"/>: MESSAGE-TAG is
     /// class message-tag, OBJECT REFERENCE class object, and POINTER, FUNCTION-POINTER and PROGRAM-POINTER class
     /// pointer — read through BOTH the written clause and the resolved one, for the reason
@@ -423,14 +423,14 @@ public static class ItemCategory
 
     /// <summary>Is this a MESSAGE-TAG data item? ISO §2023:13.18.60.4 GR9 — <i>"The class and category of a
     /// message-tag data item are message-tag"</i> (<c>cite.py --check 13.18.60.4</c> OK).
-    /// <para>The category answers (kb/Work PB4740): <see cref="PicInfo"/> carries <see cref="PicCategory.MessageTag"/> for
+    /// <para>The category answers: <see cref="PicInfo"/> carries <see cref="PicCategory.MessageTag"/> for
     /// an entry that wrote the clause and for one that acquired the usage by a TYPE clone or SAME AS copy alike.</para></summary>
     public static bool IsMessageTag(DataItem item) =>
         item.Pic?.Category is PicCategory.MessageTag;
 
     /// <summary>Which of ISO §2023:13.18.60.3 SR14's phrases a usage names, or null — asked of a
     /// <see cref="DataItem.OwnUsage"/> (the written clause) and of a resolved <see cref="PicInfo.Usage"/> alike
-    /// (<c>CheckUsageDeclarationsPass.Sr14PhraseOf(DataItem)</c> reads both, kb/Work PB819). MESSAGE-TAG (kb/Work PB487) is read by usage like its siblings.
+    /// (<c>CheckUsageDeclarationsPass.Sr14PhraseOf(DataItem)</c> reads both, kb/Work PB819). MESSAGE-TAG is read by usage like its siblings.
     /// <para>SR14: "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or
     /// PROGRAM-POINTER phrase may be specified only for an elementary data item at level 1 or an elementary data
     /// item subordinate to a type declaration that includes the STRONG phrase."</para></summary>
@@ -480,7 +480,7 @@ public static class ItemCategory
                    + ", which §2023:13.18.29.4 GR3 excludes from the alphanumeric group items",
         };
 
-    /// <summary>⛔ THE FACE OF AN OPERAND A CATEGORY-WORDED RULE REFUSED (kb/Work PB3355, PB1417): what the operand
+    /// <summary>⛔ THE FACE OF AN OPERAND A CATEGORY-WORDED RULE REFUSED: what the operand
     /// IS — its Table 2 category (a reference-modified view's is §2023:8.4.3.3.4 GR6's, <see cref="CategoryName(Place)"/>),
     /// else the group description <see cref="Face(DataItem)"/> gives, which names a strongly-typed group's
     /// exclusion out loud. <c>SetAddressBinder.ScreenAddressName</c> (§2023:8.4.3.12.3 SR1 / §2023:8.4.3.13.3 SR1), <c>CALL</c>'s and

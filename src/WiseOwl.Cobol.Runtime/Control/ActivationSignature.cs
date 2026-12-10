@@ -33,7 +33,7 @@ public static class ActivationSignature
     /// usage, and its <see cref="ActivationDescription.Clauses"/> carry that picture (<c>ActivationDescriptions.Of</c>).</item>
     /// <item>An alphanumeric group carries none of rule 3's clauses, and an elementary item carries its PICTURE clause, so
     /// a group is never the same description as an elementary item, whatever their lengths; two groups are the same
-    /// description at the same length, as pair mode compared them before it asked this relation (kb/Work PB3101).</item>
+    /// description at the same length, as pair mode compared them before it asked this relation.</item>
     /// <item>A variable-length group's matching information is part of the method resolution signature (§2023:9.3.5.3 GR7:
     /// "If the parameter is a variable-length group, sufficient information to determine if this group would match the
     /// group is specified in the invoke statement"), so it is never the same description as a fixed-length group, and two
@@ -42,8 +42,8 @@ public static class ActivationSignature
     /// clauses") compare by the prototype or type it NAMES (<see cref="ActivationDescription.Clauses"/>) — the reading the
     /// group-member arm (rule 7, §2023:8.5.3.1) and the activation rules take (docs/CONFORMANCE.md D-RP1), so an override
     /// <c>USING TO Q2</c> over a base <c>USING TO Q1</c> is refused whatever the two prototypes' signatures
-    /// (kb/Work PB4442). The signature graph asks the same of a prototype's formal: §2023:13.7.3 SR2 and §2023:10.6.2 SR2 compare two
-    /// prototypes' formals through this relation, and a pointer formal's description is its USAGE clause (kb/Work PB4491).
+    ///. The signature graph asks the same of a prototype's formal: §2023:13.7.3 SR2 and §2023:10.6.2 SR2 compare two
+    /// prototypes' formals through this relation, and a pointer formal's description is its USAGE clause.
     /// What a pointer may CONTAIN (<see cref="ActivationDescription.ContentRestriction"/>) is the SET relation's question
     /// (<see cref="ActivationClauses.MaySet"/>), never this one's.</item>
     /// </list></summary>
@@ -75,7 +75,7 @@ public static class ActivationSignature
             if (first.Shape is not ActivationShape.VariableLengthGroup || second.Shape is not ActivationShape.VariableLengthGroup)
                 return $"{Both()}: one is a variable-length group and the other is not, and a variable-length group's "
                     + "matching information is part of the method resolution signature (ISO §2023:9.3.5.3 GR7)";
-            if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole) is { } vlWhy) return vlWhy;
+            if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole, ConformanceClauses.Iso2023) is { } vlWhy) return vlWhy;
             int firstLength = ActivationClauses.AtomsOf(first).Sum(a => a.Chars),
                 secondLength = ActivationClauses.AtomsOf(second).Sum(a => a.Chars);
             return firstLength == secondLength ? null
@@ -91,18 +91,18 @@ public static class ActivationSignature
                   + "the same (ISO §2023:9.3.8.2.3 rules 3 / 6)";
         // Rules 3 / 6 ask "the same ... USAGE clauses", and a class pointer's USAGE clause carries its TO phrase, compared
         // by what it NAMES (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e), §2023:14.8.3.3; kb/Work
-        // PB4442), for every asker, the prototype signature graph included (kb/Work PB4491).
+        // PB4442), for every asker, the prototype signature graph included.
         return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second)
             ? null
             : $"{Both()} are not described with the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, "
               + "PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.8.2.3 rules 3 / 6)"
-              + ActivationClauses.ClauseDifference(first, second, firstRole, secondRole);
+              + ActivationClauses.ClauseDifference(first, second, ConformanceClauses.Iso2023, firstRole, secondRole);
     }
 
     /// <summary>True when the identity of two object-reference descriptions differs between the expansions of the
     /// skeleton being bound as itself (ISO §2023:9.3.8.2.4): one names a parameter-name, the two do not name one
     /// parameter-name, and they agree on the kind and the FACTORY and ONLY phrases — so an actual that IS the other's
-    /// class or interface makes them the same description and another does not (kb/Work PB2937).</summary>
+    /// class or interface makes them the same description and another does not.</summary>
     private static bool TurnsOnParameterName(ActivationDescription a, ActivationDescription b) =>
         (a.ObjectNameIsParameter || b.ObjectNameIsParameter)
         && !(a.ObjectNameIsParameter && b.ObjectNameIsParameter && CobolNames.Same(a.ObjectName, b.ObjectName))

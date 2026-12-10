@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Benchmarks.Collation;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Benchmarks.Compile;
 
@@ -77,7 +78,7 @@ public class CompileBenchmarks
             });
         _checkOnly = _full with { CheckOnly = true };
 
-        var full = CompilerDriver.Compile(_full);
+        var full = CompilerDriver.Compile(_full, new RoslynBackend());
         if (!full.Success || new FileInfo(full.OutputDll).Length == 0)
             throw new InvalidOperationException(
                 $"{Program}: the full compile did not produce an assembly ({full.Status}): {string.Join("; ", full.Errors)}");
@@ -119,8 +120,8 @@ public class CompileBenchmarks
                           + (Listing == ListingMode.All ? $", HTML {new FileInfo(html).Length} bytes, data map {full.Listing!.DataMap!.Items.Count} names" : ""));
 
         // The check-only compile writes its own listing to the same files (no object code: it writes no assembly), so it runs after
-        // the full compile's files were read and reported (kb/Work PB5941).
-        var checkOnly = CompilerDriver.Compile(_checkOnly);
+        // the full compile's files were read and reported.
+        var checkOnly = CompilerDriver.Compile(_checkOnly, new RoslynBackend());
         if (!checkOnly.Success)
             throw new InvalidOperationException(
                 $"{Program}: the check-only compile failed ({checkOnly.Status}): {string.Join("; ", checkOnly.Errors)}");
@@ -134,9 +135,9 @@ public class CompileBenchmarks
 
     /// <summary>Preprocess, parse, bind and the version-conformance pass: everything before C# exists.</summary>
     [Benchmark(Baseline = true)]
-    public CompilerDriver.Result FrontEndAndBind() => CompilerDriver.Compile(_checkOnly);
+    public CompilerDriver.Result FrontEndAndBind() => CompilerDriver.Compile(_checkOnly, new RoslynBackend());
 
     /// <summary>The whole compile: the front end, emit, Roslyn, and the assembly written to disk.</summary>
     [Benchmark]
-    public CompilerDriver.Result FullCompile() => CompilerDriver.Compile(_full);
+    public CompilerDriver.Result FullCompile() => CompilerDriver.Compile(_full, new RoslynBackend());
 }

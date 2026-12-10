@@ -52,9 +52,10 @@ internal static class PythonInstrument
     /// <remarks>
     /// The script path is resolved through <see cref="TestRepo"/> and its existence is the CALLER's assertion —
     /// a missing script must fail as "this gate's subject is gone", not as a Python traceback.
-    /// <para>⛔ The caller states the budget, because only it knows the work (kb/Work PB3108): a script that reads the
+    /// <para>⛔ The caller states the budget, because only it knows the work: a script that reads the
     /// tree and prints a verdict is <see cref="ObservationBudget.OneProcess"/>; one that runs a child per test
-    /// (<c>conformance-suite/harness/run.py</c>) states its children (<see cref="ObservationBudget.ForChildren"/>). The
+    /// (<c>conformance-suite/harness/run.py</c>) states its children (<see cref="ObservationBudget.ForSlotHolders"/>, whose children hold slots of the host-wide child
+    /// budget, kb/Work PB6807). The
     /// two-runner drift test went RED on load alone at least eight times when run.py ran under one program's
     /// budget.</para>
     /// </remarks>
@@ -65,7 +66,7 @@ internal static class PythonInstrument
         foreach (string a in args) psi.ArgumentList.Add(a);
         // ProcessObserver decodes both streams as UTF-8; tell CPython to encode them that way rather than
         // falling back to the host ANSI code page, or a report's § and ⛔ read back mangled. The script's own
-        // standard_streams.ensure_utf8() does the same at its startup (kb/Work PB3637); the launcher sets it too, so a
+        // standard_streams.ensure_utf8() does the same at its startup; the launcher sets it too, so a
         // `python -c` program run here is covered (the owner, 2026-10-10: the program "plus likely test cases").
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
         return ProcessObserver.ObserveOrThrow(psi, budget: budget);

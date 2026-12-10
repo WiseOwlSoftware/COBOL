@@ -4,17 +4,18 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// §1985:I.1.5.2.3: "A conforming implementation of Standard COBOL is required to support obsolete language elements" and "must
-/// provide a warning mechanism ... to indicate ... that a program contains obsolete language elements" (kb/Work PB5986). The
+/// provide a warning mechanism ... to indicate ... that a program contains obsolete language elements". The
 /// warning is the construct registry's COBOL0903 verdict, driven by a row's <c>ObsoleteIn</c>; this class holds the rows that
 /// carry <c>ObsoleteIn</c> 85 to the standard's list (§1985:C.1) and to the support the standard requires. The documentation half
 /// ("Documentation associated with an implementation must identify all obsolete language elements") is the doc audit
 /// <c>scripts/docchecks/manual.py</c> (the user manual's table against these same rows), because no compiler test opens a Markdown
-/// file (kb/Work PB4453).
+/// file.
 /// </summary>
 public sealed class ObsoleteElementsDriftTests
 {
@@ -29,7 +30,7 @@ public sealed class ObsoleteElementsDriftTests
         Assert.NotEmpty(ObsoleteIn1985());
         foreach (var row in ObsoleteIn1985())
             // The list's items are cited by the printed page they stand on, p.XVII-81 to p.XVII-86: an item number is no rule
-            // designator of scripts/spec/citation.py (kb/Work PB5449).
+            // designator of scripts/spec/citation.py.
             Assert.True(Enumerable.Range(81, 6).Any(p => row.Citation.Contains("p.XVII-" + p, StringComparison.Ordinal)),
                 $"{row.Id} is obsolete at 85 but its citation names no printed page of the obsolete list (§1985:p.XVII-81 to p.XVII-86): {row.Citation}");
     }
@@ -52,7 +53,7 @@ public sealed class ObsoleteElementsDriftTests
             string src = Path.Combine(dir, "hidden.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85),
-                SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Fixed));
+                SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Fixed), new RoslynBackend());
             string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL0903", StringComparison.Ordinal));
             Assert.Contains("hidden.cob(11,8)", warning, StringComparison.Ordinal);
         }

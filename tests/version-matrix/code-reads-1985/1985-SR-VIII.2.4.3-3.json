@@ -2,59 +2,104 @@
  "rule-id": "1985-SR-VIII.2.4.3-3",
  "rule-digest": "9528e02350f7",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-065",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-c",
   "sources": {
-   "reader": "66f332126c0c206103e030806e532fcfacdaf4b7490128589ff01dd02a46e1c6",
-   "refuter": "f825c12005b3e32f1ec902150273b86d6da02878634e3a8cde542efec0612be3"
+   "reader": "1d459faee6355d5006b60eafc8b385b346a078b1681fe4238a3e6a9e2b214ade",
+   "refuter": "c46d9877bdac67bc747ab9adf6787a6f67e2e372e0b09d268935634bbf13f438"
   },
   "imported": {
-   "reader": "2b6bb71293d839c489f7d7c9c357f0542a98b1a9422dc4bef6d751cf6eada6b3",
-   "refuter": "e99c39a0a3588576f2380f5321f241448ee324790090af562d49cce897770e62"
+   "reader": "6334f8f61b5142c044e60d95ce0d34c9fc6eb9849f4c20e8d9c88030de36b69e",
+   "refuter": "a2d8a6b5a6b637b883563156699794425f521aba28d32aab5bc754ba85b83976"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VIII.2.4.3-3",
   "verdict": "CONFORMS",
-  "requirement": "The RELATIVE KEY data-name-1 must not be defined in any record description entry of the file it keys (any 01 under its FD, including a second record and a RENAMES of one), but it may be in working storage or in another file's record, and a qualified name picks out which same-named item is meant.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor",
+  "requirement": "At --std 85 the RELATIVE KEY data item of a relative file's ACCESS MODE clause (any access mode) must not be defined in any record description entry of that file - an elementary or group item, an 01 record itself, a level-66 RENAMES of the record, in the first or any later 01 - while an item in WORKING-STORAGE or in another file's record is legal.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules1985; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Of1985; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Restating; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor; src/WiseOwl.Cobol.Compiler/Binding/ClauseOperandRules1985.cs#RelativeKeyNotInRecord; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor",
-    "switches": "below 2002 Rules85; the SR-12.4.5.13.3-3 row is kept unchanged",
+    "switches": "selects the rows in force at the edition: at 85 the Rules1985 row 1985-SR-VIII.2.4.3-3 replaces the 2023 row SR-12.4.5.13.3-3",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Restating",
+    "switches": "the 1985 row takes the 2023 row's file kinds, role, precondition and violated predicate (RecordLayout.IsInRecordOfFile); only the id, citation and message are 1985's",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers a key in the file's only record; a second record, a RENAMES, a qualified name that resolves into the record, and the legal key in another file's record were not exercised",
+  "edition-search": "read FileControlKeyRules (Rules, Rules1985, Of1985, Restating, ByEdition/RulesFor) and ClauseOperandRules1985; the violated predicate is shared, so the 85 arm runs the same test as 2023 under the 1985 citation.",
+  "behaviour-differs-by-edition": "no: §2023:12.4.5.13.3 SR3 states the same obligation; only the diagnostic's citation differs.",
+  "witnesses-cover": "part: the witness covers one item in the file's record; not exercised by it: a later 01, the 01 itself, a level-66 RENAMES, ACCESS SEQUENTIAL and DYNAMIC, a qualified operand, and the accepted halves (WORKING-STORAGE, another file's record)",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p5a.cob (run p5a-001)",
-    "printed": "COBOL0863 for K1 (first record), K2 (second 01 of the FD), KQ OF RL3-REC (qualified into the record)",
-    "expected": "all three refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p5c.cob (run p5c-001)",
-    "printed": "COBOL0863 for 66 K-REN RENAMES K-A",
-    "expected": "refused: the RENAMES entry belongs to the file's record description"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-ok-ws.cob",
+    "printed": "R THREE",
+    "expected": "ACCESS RANDOM, RELATIVE KEY in WORKING-STORAGE accepted; write and random read of record 3 succeed"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p5b.cob (run p5b-001)",
-    "printed": "R4=FOUR / R3=9999DATA K=0002",
-    "expected": "key in another (sequential) file's record and KQ OF WS-G accepted; record 2 found by the working-storage key, not the record's KQ"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-ok-qual.cob",
+    "printed": "R THREE",
+    "expected": "ACCESS DYNAMIC, qualified WORKING-STORAGE key (SR1) accepted and works"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-ok-otherfile.cob",
+    "printed": "R THREE",
+    "expected": "an item in another (sequential) file's record is not 'associated with that file-name': accepted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-bad-rec1.cob",
+    "printed": "error COBOL0863: RELATIVE KEY 'RL-NUM' must not be defined within a record description of file 'RLF' (ANSI §1985:VIII.2.4.3 SR3)",
+    "expected": "refused: item in the file's first record"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-bad-rec2.cob",
+    "printed": "error COBOL0863: RELATIVE KEY 'RL-NUM2' must not be defined within a record description of file 'RLF' (ANSI §1985:VIII.2.4.3 SR3)",
+    "expected": "refused: item in the file's second record, ACCESS DYNAMIC"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-bad-ren.cob",
+    "printed": "error COBOL0863: RELATIVE KEY 'RL-REN' must not be defined within a record description of file 'RLF' (ANSI §1985:VIII.2.4.3 SR3)",
+    "expected": "refused: a level-66 RENAMES belongs to the file's record description"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-bad-whole.cob",
+    "printed": "error COBOL0863: RELATIVE KEY 'RL-WHOLE' must not be defined within a record description of file 'RLF' (ANSI §1985:VIII.2.4.3 SR3)",
+    "expected": "refused: an elementary 01 record of the file"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-bad-seq.cob",
+    "printed": "error COBOL0863: RELATIVE KEY 'RL-NUM' must not be defined within a record description of file 'RLF' (ANSI §1985:VIII.2.4.3 SR3) (plus an unrelated COBOL1720 for the probe's sequential READ INVALID KEY)",
+    "expected": "refused under ACCESS SEQUENTIAL too"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/rk-bad-qual.cob",
+    "printed": "error COBOL0863: RELATIVE KEY 'RL-NUM' must not be defined within a record description of file 'RLF' (ANSI §1985:VIII.2.4.3 SR3)",
+    "expected": "refused: the qualified form is the same item"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.2.4.3 SR3",
     "check": "OK  §1985:VIII.2.4.3 SR3  (2.4.3 Syntax Rules)  the text is in SR3"
+   },
+   {
+    "cite": "§1985:VIII.2.4.3 SR1",
+    "check": "OK  §1985:VIII.2.4.3 SR1  (2.4.3 Syntax Rules)  the text is in SR1"
    }
   ],
-  "notes": "IsInRecordOfFile walks to the root and asks whether it is one of the file's records, so every 01 of the FD (and its RENAMES) is covered and other files' records are not. Edition-free apart from table selection, which keeps the row at 85.",
+  "notes": "One predicate (RecordLayout.IsInRecordOfFile: the item's root record belongs to the file) decides the rule at every edition; the 1985 row in Rules1985 restates the 2023 row with the 1985 citation. Every placement probed is refused, under every access mode, and the legal placements compile and run.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -68,8 +113,15 @@
   "rule-id": "1985-SR-VIII.2.4.3-3",
   "refutation": "UPHELD",
   "classes": "b,e",
-  "evidence": "Probe r5a at --std 85: a key that REDEFINES a field of the file's record, and a key three levels deep in the record, both refused COBOL0863 'shall not be defined within a record description of file'. r5b: a key in another file's record, where that file shares the record area through SAME RECORD AREA, accepted and ran (K=0003 / DONE), which the text allows because the record description belongs to the other file-name. cite.py: OK §1985:VIII.2.4.3 SR3 (2.4.3 Syntax Rules) the text is in SR3.",
+  "evidence": "Read FileControlKeyRules.cs (row SR-12.4.5.13.3-3, predicate RecordLayout.IsInRecordOfFile; Of1985(ClauseOperandRules1985.RelativeKeyNotInRecord) restating it at 85). Probes at --std 85: rk-fileq (RELATIVE KEY IS RL-NUM OF RLF, file-name qualified item in the file's own record) refused COBOL0863 citing §1985:VIII.2.4.3 SR3; rk-sra (relative key in the record of a sequential file sharing SAME RECORD AREA with the relative file: described in a record entry associated with the OTHER file-name) compiles; rk-sd (key in an SD's record) and rk-sdq (SR-NUM IN SR-REC IN SRT) compile, as the rule bars only the record descriptions associated with that file-name. cite.py: OK §1985:VIII.2.4.3 SR3 (the text is in SR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+   "digest": "dba66619643dc31e5f141176b23493ba8cc88c3ef6b8955a57ee4b5225c04f6b"
+  }
+ ]
 }

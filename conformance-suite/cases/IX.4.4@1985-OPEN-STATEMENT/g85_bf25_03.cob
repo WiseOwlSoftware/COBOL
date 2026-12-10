@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IX.4.4.4-18]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:IX.4.4.4 GR18 - the record sizes of an indexed file are
       *> established when the file is created and are not changed by a

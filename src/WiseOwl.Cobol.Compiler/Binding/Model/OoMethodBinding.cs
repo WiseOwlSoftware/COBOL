@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <see cref="OoMethodSymbol.Binding"/> by <c>OoDataBinder.BindMethodData</c> once the method's data has
 /// bound — reading it earlier is a null-deref (a TYPE-level ordering fact), never a silent <c>-1</c>
 /// sentinel mis-read. (<c>OverrideOf</c> stays on the SYMBOL: it is an identity fact of the roster, which
-/// <c>OoClassTable.ResolveOverrides</c> marks — with the ClrName adoption — once every roster is complete, before any
+/// <c>OverrideResolver.ResolveOverrides</c> marks — with the ClrName adoption — once every roster is complete, before any
 /// signature is compared or any body binds; kb/Work PB1274.)
 /// </summary>
 public sealed class OoMethodBinding
@@ -24,7 +24,7 @@ public sealed class OoMethodBinding
     /// formals already added. The <c>__</c> head keeps it off the item's own <see cref="DataItem.ClrName"/> (a user word never
     /// sanitizes to a leading <c>__</c>), which becomes the capturable LOCAL the body reads and writes (a C# local may not
     /// shadow a parameter — CS0136); the non-empty TAG keeps it off the emitter's fixed <c>__X</c> members — the untagged
-    /// <c>"__" + word</c> shape turned a formal named N into <c>__N</c>, the paragraph-count constant (kb/Work PB973). The one
+    /// <c>"__" + word</c> shape turned a formal named N into <c>__N</c>, the paragraph-count constant. The one
     /// naming of a method's formals: the binder names a method written in COBOL's, the repository importer an imported one's.</summary>
     public string FormalName(DataItem item, int position)
     {
@@ -76,7 +76,7 @@ public sealed class OoMethodBinding
     /// <c>[DeclStartPc .. EntryPc−1]</c> (empty — DeclStartPc == EntryPc — for a method with none), reached only
     /// through the method's USE selection or an explicit PERFORM (ISO §2023:14.9.49.3 SR4; §2023:14.2.3 GR1). The emitted
     /// <c>__MDispatch</c> carries cases for <c>[DeclStartPc .. EndPc]</c>; the activation runs
-    /// <c>[EntryPc .. EndPc]</c> (kb/Work PB1010).</summary>
+    /// <c>[EntryPc .. EndPc]</c>.</summary>
     public int DeclStartPc { get; set; } = -1;
 
     /// <summary>The method's contiguous sub-range of the class's appended Format-3 (exception-checking) PERFORM

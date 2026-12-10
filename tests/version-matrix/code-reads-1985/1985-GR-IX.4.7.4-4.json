@@ -2,98 +2,83 @@
  "rule-id": "1985-GR-IX.4.7.4-4",
  "rule-digest": "327cadcf8bf2",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-010",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-b",
   "sources": {
-   "reader": "d178026b84d5ea74b760e5b13501f0ed5145d2b39f65bfac7a7de503522add24",
-   "refuter": "194f01631a91d0f25693c5c5386c1f6308b0d4c49996d11fea72623679125d2d"
+   "reader": "5cfc9bb0907c5777d816377b28d545c0bc2382ce7e21bc59ebd5512db2e2977a",
+   "refuter": "af749272390331e8f63f9f51f574451ae8ecace6868cf0988ec218fa8700e0d8"
   },
   "imported": {
-   "reader": "35385f8653fc39445b4457a782b56c9b1636236a42ce5c512880a42458495e4f",
-   "refuter": "6f623e2ad7f7ed2e28ea59152bf7ecfe49d599b84ae1b0352c5240a23e09e76c"
+   "reader": "4d8771574d811bbcac8caab59a788b27159682ede6e1a4f622a1dd15e606e349",
+   "refuter": "476b1d8da7ea508c797e7a8639bbaa8fe14fedc8dfafcfa318fcd7a15ec75265"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.4.7.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a START with KEY phrase (EQUAL/=, GREATER/>, NOT LESS/NOT <, GREATER OR EQUAL/>=, the only 1985 operators) must compare, in the file's (native) collating sequence on the ascending key of reference, each record's key against data-name-1 (or the prime RECORD KEY item when the phrase is omitted), truncating the longer operand on the right to the shorter (generic alphanumeric key), set the file position indicator to the key-of-reference value of the first record satisfying it, and raise the invalid key condition (status 23) when no record satisfies it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartSucceeded; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartFail; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+  "requirement": "At 1985 an indexed START compares each record's key of reference with data-name-1 (or the prime key item when no KEY phrase) under =, >, NOT <, >= in the file's collating sequence, truncating the longer operand on the right to the shorter, sets the file position indicator to the first record satisfying the comparison, and raises the invalid key condition (status 23, START unsuccessful) when none does.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AreaKey; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartSucceeded; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#StartFail; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStartKeyPhrase",
-    "switches": "refuses the reverse-search operators (LESS, <, NOT GREATER, LESS OR EQUAL) below COBOL-2002 (COBOL0900); the 1985 forward set passes",
+    "switches": "Constructs.StartReverseOperators2002 refuses <, <=, LESS, NOT > at 85 (COBOL0900); the WITH LENGTH and FIRST/LAST constructs are refused the same way",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStartWithLength",
-    "switches": "refuses WITH LENGTH below 2002",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartRule",
+    "switches": "the citation of the START syntax rule (§1985:IX.4.7.3 at 85, §2023:14.9.41.3 later); the test is the same",
+    "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs#Require",
-    "switches": "InForce (Edition.Year < 2002): the 1985 mandatory INVALID KEY / USE requirement (SR3), not GR4",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
-    "switches": "ctx.Edition.SubscriptedClauseOperands gates the OCCURS screen on data-name-1 (operand shape, not the comparison)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+    "switches": "no file COLLATING SEQUENCE clause exists at 85, so every key collates native (the 2002+ clause is never written)",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Read BindStart, EmitStart, IndexedConnector.Start/KeyOf/StartSucceeded and ResolveKeyCollating; the comparison itself (Seek with prefix over compareLength = data-name-1's width, native order absent a 2002+ file COLLATING SEQUENCE clause) consults no edition: the 85 arm is the 2023 arm.",
-  "behaviour-differs-by-edition": "yes: only the admitted operator set (1985 has no LESS / NOT GREATER / LESS OR EQUAL, and no WITH LENGTH or FIRST/LAST); the comparison, truncation and invalid-key outcome are one code path.",
-  "witnesses-cover": "part: the witness pb358 exercises the omitted KEY phrase (implied EQUAL on the prime key) and explicit >=; it does not exercise >, NOT LESS, the generic (shorter) operand's truncation, alternate keys with duplicates, or a record description other than the key's.",
+  "edition-search": "grep -n 'Edition|DialectBehavior|Constructs\\.' over KeyedIoBinder.cs#BindStart, KeyedIoEmitter.cs#EmitStart, IndexedConnector.cs#Start: the runtime comparison consults no edition; the edition enters at recognition (VersionConformancePass) and in citations.",
+  "behaviour-differs-by-edition": "yes: at 85 only =, >, NOT <, >= are admitted (2002+ adds the reverse-search operators and WITH LENGTH); the forward comparison itself is the same code",
+  "witnesses-cover": "part: pb358_start_no_key_phrase covers the implied EQUAL with no KEY phrase; not exercised there: generic (shorter) operands and right truncation, GREATER/NOT LESS/>= on prime and alternate keys, the no-record-satisfies invalid key",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-010/st1.cob",
-    "printed": "P1 00 AB02 (EQUAL TO); P2/P3 00 CD03 (GREATER THAN, >); P4 00 CD03 (NOT LESS THAN AB03); P5 00 AB02 (NOT < AB02); P6 00 CD03 (GREATER THAN OR EQUAL TO); P8 00 CD03 (generic IX-K2='CD'); P9 00 CD03 (generic > 'AB', AB01/AB02 equal under truncation); P10 00 AB01 (generic X(3) from a second 01 record); P11 02 CD03 then 00 AB02 (alternate WITH DUPLICATES, arrival order); P12 00 AB01 (alt > MMM)",
-    "expected": "GR4 + GR4a: first record whose key satisfies the comparison, longer operand truncated to the shorter"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-010/st1.cob",
-    "printed": "P7 INV 23 (>= ZZ99); P13 INV 23 (= AB99); P14 INV 23 (generic = 'A '); after the failed P7 a READ NEXT gives status 46 to the USE procedure",
-    "expected": "GR4b: no record satisfies the comparison -> invalid key, START unsuccessful (23); GR8: no valid next record"
+    "class": "b,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/st1.cob",
+    "printed": "G1 00 AB10../BA05.. (KEY = PK1 'AB', 2 of 4 chars); G2 00 AB10.. (KEY > PK1 'AA'); G3 00 003,005,001,002 (KEY NOT < AK1 'MM' on the alternate); G4 00 001,002 (>= Q2 'MMx  '); G5 00 BA05 (= Q1 'BA0' from another record); G8 INVALID 23 (= PK 'BB  ', no record)",
+    "expected": "comparison over the shorter length, first satisfying record, invalid key '23' when none (§1985:IX.4.7.4 GR4, GR4a, GR4b)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-010/st2.cob",
-    "printed": "--std 85: COBOL0900 for LESS THAN, <, NOT GREATER THAN, LESS THAN OR EQUAL TO; COBOL0862 for NOT EQUAL TO and for a numeric PIC 9(2) generic operand. --std 2023: only the NOT EQUAL and the numeric operand refused",
-    "expected": "§1985:IX.4.7.2 prints only the four forward operators; SR4b admits only an alphanumeric generic operand"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/st2.cob",
+    "printed": "85: COBOL0900 for <, LESS THAN OR EQUAL TO, NOT >, WITH LENGTH, FIRST; COBOL0862 for NOT EQUAL TO. 2023: only NOT EQUAL TO refused",
+    "expected": "§1985:IX.4.7.2 prints only EQUAL, GREATER, NOT LESS, GREATER OR EQUAL and no LENGTH/FIRST"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-010/st3.cob",
-    "printed": "V1 00 RLEN=42 then READ KK10QQ6ABCDEF (prime > KK06 on RECORD VARYING DEPENDING ON with an OCCURS DEPENDING table); V2 02 KK05PP0 / V2N 00 KK20PP2XY (alt NOT < PP); V3 00 KK10 (alt > PQ)",
-    "expected": "same comparison on a variable-length record; GR3 leaves the DEPENDING ON item (42) unchanged"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/gr4v.cob",
+    "printed": "S3 INVALID 23; READ NEXT after it S3N 46",
+    "expected": "unsuccessful START (GR4b) leaves no valid next record (GR8)"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-010/st4.cob",
-    "printed": "C1 00, READ gives AA01 under PROGRAM COLLATING SEQUENCE IS EBCDIC (START > '1111')",
-    "expected": "the comparison is in the collating sequence of the file (native in 1985); the program collating sequence governs relation and condition-name conditions only (§1985:VI.4.4.4 GR7)"
+    "class": "b",
+    "file": "conformance-suite/cases/14.9.41-START/pb358_start_no_key_phrase.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the witness's .out"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.4.7.4 GR4",
-    "check": "OK  §1985:IX.4.7.4 GR4  (║4.7.4 General Rules║)  the text is in GR4 [\"If the operands are of unequal size, comparison proceeds as though the longer one was truncated on the right\"]"
+    "check": "OK  §1985:IX.4.7.4 GR4  (║4.7.4 General Rules║)  the text is in GR4"
    },
    {
-    "cite": "§1985:IX.4.7.4 GR4",
-    "check": "OK  §1985:IX.4.7.4 GR4  the text is in GR4 [\"the invalid key condition exists and the execution of the START statement is unsuccessful\"]"
-   },
-   {
-    "cite": "§1985:IX.4.7.2",
-    "check": "OK  §1985:IX.4.7.2  (║4.7.2 General Format║)  the text is in the clause [\"IS NOT LESS THAN\"]"
+    "cite": "§1985:IX.4.7.4 GR4b",
+    "check": "OK  §1985:IX.4.7.4 GR4b  (║4.7.4 General Rules║)  the text is in GR4b"
    },
    {
     "cite": "§1985:IX.4.7.4 GR11",
-    "check": "OK  §1985:IX.4.7.4 GR11  the text is in GR11 [\"uses the data item referenced by data-name-1\"]"
+    "check": "OK  §1985:IX.4.7.4 GR11  (║4.7.4 General Rules║)  the text is in GR11"
    }
   ],
-  "notes": "The runtime slices the key of reference out of the record area for data-name-1's width (the 2023 GR17a model); at 1985 data-name-1 is required (SR4) to lie in a record of the file at the key's leftmost position, so the area bytes are data-name-1's bytes and the two models agree. All probed operators, generic truncation, alternate duplicate keys and the no-match invalid key behave as GR4 states.",
+  "notes": "The runtime takes the key of reference's positions from the record area for the operand's length (EmitStart passes the operand's ByteWidth as the compare length) and seeks the key tree with that prefix; since SR4 makes data-name-1 begin at the key's leftmost position and be no longer, this is the GR4 truncation. 1985 leaves 'the collating sequence of the file' unspecified and the program collating sequence does not reach key comparisons (§1985:VI.4.4.4 GR7/GR8 list only relation, condition-name, CONTROL, SORT/MERGE), so native order is a consistent reading. Side observation outside this rule: at 85 the NOT EQUAL refusal cites §2023:14.9.41.3 SR3 rather than the 1985 format.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -106,11 +91,26 @@
  "refuter": {
   "rule-id": "1985-GR-IX.4.7.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Read §1985:IX.4.7.2-4.7.4 whole and KeyedIoBinder.cs#BindStart (lines 311-480). Probes at --std 85 under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-010/: st5.cob (SYMBOLIC CHARACTERS 129/255, keys of byte 0x80, 0xFE, HIGH-VALUES, 'ZZZZ'): START > 'ZZZZ' then READ NEXT x3 gives 080, 0FE, 0FF = native byte order above 0x7F; generic NOT < 'B' on an ALTERNATE WITH DUPLICATES key through a second 01 record gives BBAA then BBXX; = 'BB' gives BBAA; > 'BB' gives CCZZ. st7.cob: data-name-1 a GROUP (category alphanumeric in 1985) over PIC 9(2) at the key's position, START = 34 -> 'two' (admitted, SR4b). st6/st8/st9.cob refusals (COBOL0862/COBOL2270): operand longer than key, not at key's leftmost position, WORKING-STORAGE item, non-key field, PIC A(2), alphanumeric-edited X0X, subscripted table element, bare table element, reference-modified key. cite.py: 'OK §1985:IX.4.7.4 GR4 ... the text is in GR4' [according to the collating sequence of the file]; 'OK §1985:IX.4.7.3 SR4 ... the text is in SR4' [Any data item of category alphanumeric whose leftmost character position]. Diagnostic texts cite §2023:14.9.41.3 at --std 85 (cosmetic).",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart: RecordKeyNameOf (record-key-name SOURCE form, §2023 SR7) consulted before the operand resolves; not reachable at 85 since SOURCE keys are not admitted, no effect on GR4"
-  ],
+  "classes": "b,c,d,f",
+  "evidence": "stcol-002 at --std 85: 14 prime keys incl. space, '-', digits, '_', lowercase, FUNCTION CHAR(128) and CHAR(201) come back in byte order (1, A 1, A-1, A1, AA, AB10, AB20, ABC, A_, Ab, B, a, x80, È), so no culture comparison; truncation on every 85 operator: KEY > 1-char 'A' -> 'B   ' (AB.. equal after truncation, skipped), KEY > 3-char 'ABx' -> 'A_  ', NOT < 'AB ' -> AB10, = 'AB1' -> AB10, >= 'AB2' -> AB20, > 'z' succeeds on x80. gr10s-001: KEY > 'ZZ' against 'ZZ00' -> INVALID 23 (equal after truncation), then READ NEXT 46. stpcs-001: PROGRAM COLLATING SEQUENCE IS EBCDIC changes the relation 'a' < 'A' but not the key order (START KEY > 'A' -> 'a'), which is §1985:IX.2.3.4 GR3's native sequence. stcsq-001: a file COLLATING SEQUENCE clause is refused at 85 (COBOL0900). cite.py: 'OK  §1985:IX.4.7.4 GR4  (║4.7.4 General Rules║)  the text is in GR4'; 'OK  §1985:IX.2.3.4 GR3  (2.3.4 General Rules)  the text is in GR3'.",
+  "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "06ff6f0645e9905052adc4e9967ce8599565c1adeedcd540cf1d32108a25ef89"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
+   "digest": "20d3c7b0802eeb1f5e0226405de46b811fb38eec5cd75ad78687de5771f97026"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem",
+   "digest": "f56e5b842296a265b679d8ab00125a7b6417f003f4c8ef0d131145d3182e2e37"
+  }
+ ]
 }

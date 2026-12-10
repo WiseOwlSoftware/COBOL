@@ -41,7 +41,7 @@ public sealed class InheritedGlobals
     /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="FileNames.InheritFiles"/>). It is still reachable through a record: a
     /// file-section level-1 entry may carry its own GLOBAL clause (SR1b), and the record-name is then visible here.
     /// Read by <c>StatementValidation.ResolveRecordName</c>, to refuse WRITE / REWRITE of such a record by §2023:14.9.51.3 SR21
-    /// / §2023:14.9.35.3 SR3 (kb/Work PB1193), and by the APPLY COMMIT screen (§2023:12.4.6.3.3 SR1).</summary>
+    /// / §2023:14.9.35.3 SR3, and by the APPLY COMMIT screen (§2023:12.4.6.3.3 SR1).</summary>
     public IReadOnlyList<FileModel> ContainerLocalFiles => _containerLocalFiles;
 
     /// <summary>The containers' GLOBAL reports, nearest container first, each with how many containment levels out it
@@ -58,6 +58,12 @@ public sealed class InheritedGlobals
     /// data phases, so a container's GLOBAL item they name must already be visible (kb/Work PB3766, review finding
     /// R1-1).</summary>
     public IReadOnlyList<(DataItem Root, int Depth)> DataRoots { get; private set; } = [];
+
+    /// <summary>The containers' DEFAULT and DESTINATION clauses as written and as each container bound them in its own scope (kb/Work PB5577
+    /// review R2-1), nearest container first. A contained program's VALIDATE statement may name a container's GLOBAL record (§2023:13.18.27.4
+    /// GR2), and the stage two of its elements is the clauses the CONTAINER's entries wrote, whose operands name what the container sees
+    /// (<see cref="ValidationClauseBindings"/>, read by <c>ValidateBinder.ClausesOf</c>).</summary>
+    internal IReadOnlyList<ValidationClauseBindings> ContainerValidationClauses { get; private set; } = [];
 
     /// <summary>Record one containing program's files, <paramref name="depth"/> containment levels out: a non-GLOBAL one is known
     /// for the one question <see cref="ContainerLocalFiles"/> answers, and a record that is a GLOBAL name is recorded with its file.
@@ -82,11 +88,13 @@ public sealed class InheritedGlobals
     /// <summary>The containment depth of a GLOBAL file whose file-name the table made visible (<c>FileNames.InheritFiles</c>).</summary>
     internal void SetFileDepth(FileModel file, int depth) => _fileDepths[file] = depth;
 
-    /// <summary>Offer the containers' GLOBAL reports and data roots, nearest container first. <see cref="InheritStep"/>
+    /// <summary>Offer the containers' GLOBAL reports and data roots and their DEFAULT and DESTINATION clauses, nearest container first. <see cref="InheritStep"/>
     /// only.</summary>
-    internal void OfferContainerGlobals(IReadOnlyList<(ReportModel Report, int Depth)> reports, IReadOnlyList<(DataItem Root, int Depth)> roots)
+    internal void OfferContainerGlobals(IReadOnlyList<(ReportModel Report, int Depth)> reports, IReadOnlyList<(DataItem Root, int Depth)> roots,
+        IReadOnlyList<ValidationClauseBindings> validationClauses)
     {
         Reports = reports;
         DataRoots = roots;
+        ContainerValidationClauses = validationClauses;
     }
 }

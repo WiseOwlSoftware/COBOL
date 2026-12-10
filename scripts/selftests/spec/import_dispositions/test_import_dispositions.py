@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The import of a disposition campaign's records (kb/Work PB5452) on planted data: the latest slice's record wins, an
+"""The import of a disposition campaign's records on planted data: the latest slice's record wins, an
 OVERTURNED refuter record's correction wins over its reader's disposition, a `restates` or `not-a-rule` stands only on
 an UPHELD record of its own slice, a hold leaves its unit pending, a `restates` chain resolves, the `not-rules` blocks
 take their records; and each refusal fires on its planted failure: a stale key imported, a refutation ignored, a
@@ -7,6 +7,7 @@ pending unit with no record."""
 import copy
 import sys
 
+import fixtures as F
 import selftest_cases
 from standard_streams import ensure_utf8
 
@@ -56,7 +57,7 @@ def case_01_the_records_decide_every_unit(expect):
     out = _decide()
     expect.equal("no refusal", out.refusals, [])
     e = {(c, k[0]): v for c, es in out.entries.items() for k, v in es.items()}
-    # A reader's `definitional` advice never rides into the manifest: the arm is the store derivation's (kb/Work PB6001).
+    # A reader's `definitional` advice never rides into the manifest: the arm is the store derivation's.
     expect.equal("a reader's row stands, its definitional advice left behind", e["§1985:IV.1", "aaa"],
                  {"unit": "p1", "digest": "aaa", "order": 0, "disposition": "GR"})
     expect.equal("an OVERTURNED record's correction wins over its reader", e["§1985:IV.1", "ccc"]["disposition"], "SR")
@@ -102,20 +103,65 @@ def case_04_a_pending_unit_with_no_record_is_refused(expect):
                                                        for f in _decide(tree=tree).refusals))
 
 
-def case_05_the_not_rules_blocks_take_their_records(expect):
+def case_05_the_blocks_take_their_records(expect):
+    # 1985's 85b-01: refuter records of declared not-rules blocks alone (no reader record), one slice of them.
     declared = {"§1985:II.1": {"disposition": "not-rules"}, "§1985:II.2": {"disposition": "not-rules"},
                 "§1985:II.3": {"disposition": "rules", "kind": "GR"}}
-    measured = {"§1985:II.1": {"digest": "d1"}, "§1985:II.2": {"digest": "d2"}}
+    measured = {"§1985:II.1": {"digest": "d1"}, "§1985:II.2": {"digest": "d2"}, "§1985:II.3": {"digest": "d3"}}
     recs = [{"unit": "§1985:II.1", "digest": "old", "outcome": "UPHELD"},
             {"unit": "§1985:II.2", "digest": "d2", "outcome": "OVERTURNED", "corrected": "GR"}]
-    blocks, committed, refused = M.refute_blocks(declared, measured, recs, "refutations/85b-01-refute.jsonl")
+
+    def path_of(name):
+        return f"refutations/{name}-refute.jsonl"
+    blocks, committed, refused = M.dispose_blocks(declared, measured, [("85b-01", [], recs)], path_of)
     expect.equal("an upheld block names its record and the digest its text has now; an overturned one is pending",
                  (blocks["§1985:II.1"].get("refuted"), blocks["§1985:II.1"]["digest"], blocks["§1985:II.2"]["disposition"],
-                  committed[0]["digest"], committed[0]["digest_read"], refused),
+                  committed["85b-01"][0]["digest"], committed["85b-01"][0]["digest_read"], refused),
                  ("refutations/85b-01-refute.jsonl", "d1", "pending", "d1", "old", []))
-    _b, _c, refused = M.refute_blocks(declared, measured, recs[:1], "r")
+    expect.equal("a rules block no record names is left as declared", blocks["§1985:II.3"], declared["§1985:II.3"])
+    _b, _c, refused = M.dispose_blocks(declared, measured, [("85b-01", [], recs[:1])], path_of)
     expect("a not-rules block with no record is refused", any("§1985:II.2" in f and "no refuter record" in f
-                                                             for f in refused))
+                                                             for f in refused), refused)
+    # A slice's reader records of its blocks: the latest wins, corrected by its own slice's refuter.
+    declared = {"7.1": {"disposition": "pending", "ordinals": 2}, "7.2": {"disposition": "pending", "ordinals": 2},
+                "7.3": {"disposition": "pending", "ordinals": 2}}
+    measured = {c: {"digest": c} for c in declared}
+    slices = [("02u-01", [{"clause": "7.1", "disposition": "not-rules", "reason": "r1"},
+                          {"clause": "7.2", "disposition": "rules", "kind": "GR"},
+                          {"clause": "7.3", "disposition": "rules", "kind": "GR"}],
+               [{"unit": "7.1", "clause": "7.1", "digest": "7.1", "outcome": "UPHELD"},
+                {"unit": "7.2", "clause": "7.2", "digest": "7.2", "outcome": "OVERTURNED", "corrected": "units"},
+                {"clause": "7.3", "unit": "p1", "digest": "x", "outcome": "UPHELD"}]),     # a unit's: passed over
+              ("02u-02", [{"clause": "7.3", "disposition": "rules", "kind": {"items": {"1": "GR", "2": "SR"}}}], [])]
+    blocks, committed, refused = M.dispose_blocks(declared, measured, slices, path_of)
+    expect.equal("not-rules on its UPHELD record; an OVERTURNED rules takes its whole correction; the later slice wins",
+                 ([blocks[c]["disposition"] for c in ("7.1", "7.2", "7.3")], blocks["7.3"]["kind"], refused,
+                  sorted(r["unit"] for r in committed["02u-01"])),
+                 (["not-rules", "units", "rules"], {"items": {"1": "GR", "2": "SR"}}, [], ["7.1", "7.2"]))
+    for bad, why in (({"clause": "7.3", "disposition": "rules", "kind": "XX"}, "kind 'XX'"),
+                     ({"clause": "7.3", "disposition": "rules", "kind": {"items": {"1": "GR"}}}, "not the list's 2 items"),
+                     ({"clause": "7.3", "disposition": "not-rules"}, "no UPHELD refuter record"),
+                     ({"clause": "7.9", "disposition": "rules", "kind": "GR"}, "no block of the manifest")):
+        _b, _c, refused = M.dispose_blocks(declared, measured, slices[:1] + [("02u-02", [bad], [])], path_of)
+        expect(f"refused: {why}", any(why in f for f in refused), refused)
+    # A several-list block takes a `sublists` map naming each list; an `items` map numbered on across its lists (the
+    # reader record of §2002:8.3.1.1.1, five lists) would type only the first list's rules.
+    listed = {"7.3": {"disposition": "pending", "ordinals": 4, "lists": 2}}
+    for kind, why in (({"items": {"1": "GR", "2": "GR", "3": "SR", "4": "SR"}}, "an items map of a block of 2 lists"),
+                      ({"sublists": {"1": "GR"}}, "not the block's 2 lists"),
+                      ({"sublists": {"1": "GR", "2": "SR", "3": "SR"}}, "not the block's 2 lists")):
+        _b, _c, refused = M.dispose_blocks(listed, measured, [("02u-02", [{"clause": "7.3", "disposition": "rules",
+                                                                           "kind": kind}], [])], path_of)
+        expect(f"refused: {why}", any(why in f for f in refused), refused)
+    ok, _c, refused = M.dispose_blocks(listed, measured, [("02u-02", [{"clause": "7.3", "disposition": "rules", "kind": {
+        "sublists": {"1": "GR", "2": {"items": {"1": "SR", "2": "GR"}}}}}], [])], path_of)
+    expect.equal("a sublists map naming each list, one of them by item, stands", (refused, ok["7.3"]["disposition"]),
+                 ([], "rules"))
+    _b, _c, refused = M.dispose_blocks(declared, {}, slices, path_of)
+    expect("a block the scan does not measure is refused", any("does not measure" in f for f in refused), refused)
+    _b, _c, refused = M.dispose_blocks(declared, measured, slices[1:], path_of)
+    expect("a pending block no record decides is refused", any("7.1: a pending block no record decides" in f
+                                                              for f in refused), refused)
 
 
 def case_06_an_earlier_imports_entries_stand(expect):
@@ -157,6 +203,30 @@ def case_07_a_restates_is_verified_against_the_catalog_and_this_import(expect):
         "restates 1985-GR-IV.1-p7, which is no row of the catalog" in f for f in out.refusals), out.refusals)
 
 
+def case_07b_an_iso_edition_imports_by_its_bare_clause_and_its_own_ids(expect):
+    # kb/Work PB5456: 2002's manifest keys a clause by its bare number and its mint spells a unit's row with the ISO
+    # edition's `rule_id` (`2002-GR-8.8.1.3.1.3-p2`); the import decides by the same rules, one function for every edition.
+    import extract_rule_catalog as E  # noqa: PLC0415
+    ed = E.ISO[2002]
+
+    def row_id(kind, clause, label):
+        return ed.rule_id(kind, clause, label)
+    tree = {"8.8.1.3.1.3": [("p1", "aaa", 0), ("p2", "bbb", 0)], "6.1": [("p1", "ccc", 0)]}
+    slices = [("02u-01", [_r("8.8.1.3.1.3", "p1", "aaa", "not-a-rule", **{"class": "lead-in"}),
+                          _r("8.8.1.3.1.3", "p2", "bbb", "GR"),
+                          _r("6.1", "p1", "ccc", "restates", rules=["2002-GR-8.8.1.3.1.3-p2", "2002-SR-6.1-3"])],
+               [_ref("8.8.1.3.1.3", "p1", "aaa", "UPHELD"), _ref("6.1", "p1", "ccc", "UPHELD")])]
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, {"2002-SR-6.1-3"})
+    expect.equal("a 2002 slice imports: a row of the same import and a catalog row both stand", out.refusals, [])
+    expect.equal("the refuter records are committed beside the 2002 manifest",
+                 out.entries["6.1"]["ccc", 0]["refuted"], "docs/rearchitecture/spec-dispositions-2002/02u-01-refute.jsonl")
+    slices[0][1][2]["rules"] = ["2002-GR-8.8.1.3.1.3-p1"]
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, {"2002-SR-6.1-3"})
+    expect("a restates of a 2002 unit disposed not-a-rule is refused", any(
+        "restates 2002-GR-8.8.1.3.1.3-p1, whose unit is not-a-rule" in f for f in out.refusals), out.refusals)
+    expect.equal("every edition whose manifest disposes units is importable", M.EDITIONS, (1985, 2002, 2023))
+
+
 def case_08_a_committed_record_states_the_disposition_it_upheld(expect):
     # The branch review of train-1985-d: an UPHELD record that spells only the kind (or none) is committed with the rules
     # or the class of the reader record it judged, so the audit refuses an entry edited after it (text_units).
@@ -177,6 +247,78 @@ def case_08_a_committed_record_states_the_disposition_it_upheld(expect):
     expect.equal("a record of another kind than its reader's gains nothing",
                  M.judged_fields({"outcome": "UPHELD", "disposition": "GR"}, {"disposition": "restates", "rules": ["x"]}),
                  {})
+
+
+def case_09_a_real_2002_block_record_is_written(expect):
+    # kb/Work PB5456 (b): two real 2002 block records copied unchanged into fixtures.BLOCKS_2002, 02u-10's not-rules
+    # §2002:8.5.1.2.1 with its UPHELD refuter record and 02u-01's rules §2002:6 with its items map, written through the
+    # one block-disposition writer against the 2002 scan's block key.
+    fx = F.BLOCKS_2002
+    declared = {b["clause"]: b["declared"] for b in fx}
+    measured = {b["clause"]: b["measured"] for b in fx}
+    slices = [(b["slice"], [b["reader"]], b["refuters"]) for b in fx]
+    blocks, committed, refused = M.dispose_blocks(declared, measured, slices,
+                                                  lambda n: f"{M.into(2002)}/{n}-refute.jsonl")
+    expect.equal("no refusal", refused, [])
+    nr, rules = blocks["8.5.1.2.1"], blocks["6"]
+    read = fx[0]["refuters"][0]["digest"]
+    expect.equal("the not-rules block stands on its UPHELD record, whose digest is the 2002 block key",
+                 (nr["disposition"], nr["digest"], nr["refuted"], committed["02u-10"][0]["digest"],
+                  "digest_read" in committed["02u-10"][0]),
+                 ("not-rules", read, "docs/rearchitecture/spec-dispositions-2002/02u-10-refute.jsonl", read, False))
+    expect.equal("the rules block takes its reader's items map and the block key, and no refuter file",
+                 (rules["disposition"], rules["kind"], rules["digest"], "refuted" in rules, "02u-01" in committed),
+                 ("rules", {"items": {"1": "GR", "2": "GR", "3": "SR"}}, measured["6"]["digest"], False, False))
+    expect("each why names its slice", "02u-10" in nr["why"] and "02u-01" in rules["why"], (nr["why"], rules["why"]))
+
+
+def case_10_a_restates_may_name_an_item_of_a_rules_block(expect):
+    # kb/Work PB5456: 2002's 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides
+    # `rules`; an item past the scan's ordinals, an item the kind map does not type and a row of a several-list block
+    # (whose sub-list lengths the scan does not measure) are not ids the block mints.
+    import extract_rule_catalog as E  # noqa: PLC0415
+    ed = E.ISO[2002]
+
+    def row_id(kind, clause, label):
+        return ed.rule_id(kind, clause, label)
+    blocks = {"7.1": {"disposition": "rules", "kind": "GR"},
+              "6": {"disposition": "rules", "kind": {"items": {"1": "GR", "3": "SR"}}},
+              "3.3": {"disposition": "rules", "kind": "GR"},
+              "8.5.1.2.1": {"disposition": "not-rules"}, "_doc": {"disposition": "rules", "kind": "GR"}}
+    measured = {"7.1": {"ordinals": 3, "lists": 1}, "6": {"ordinals": 3, "lists": 1},
+                "3.3": {"ordinals": 4, "lists": 2}, "8.5.1.2.1": {"ordinals": 2, "lists": 1}}
+    expect.equal("each item of a one-list rules block, typed by its kind map",
+                 sorted(M.block_row_ids(blocks, measured, row_id)),
+                 ["2002-GR-6-1", "2002-GR-7.1-1", "2002-GR-7.1-2", "2002-GR-7.1-3", "2002-SR-6-3"])
+    tree = {"7.1": [("p1", "aaa", 0)]}
+    slices = [("02u-03", [_r("7.1", "p1", "aaa", "restates", rules=["2002-GR-7.1-1", "2002-GR-7.1-3"])],
+               [_ref("7.1", "p1", "aaa", "UPHELD")])]
+    ids = M.block_row_ids(blocks, measured, row_id)
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, ids)
+    expect.equal("a restates of the block's items stands", out.refusals, [])
+    slices[0][1][0]["rules"] = ["2002-GR-7.1-4"]
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, ids)
+    expect("an item past the list's ordinals is refused", any(
+        "restates 2002-GR-7.1-4, which is no row of the catalog" in f for f in out.refusals), out.refusals)
+
+
+def case_11_an_entry_a_rules_block_absorbs_leaves_only_by_a_skip(expect):
+    # kb/Work PB5456, the 2002 mint's second pass: §2002:8.8.2 Table 5, decided row by row while its block was pending,
+    # is printed in rule 5 of the block the same import admits, so the tree has no unit of it. Its entry leaves the
+    # manifest when a --skip key names it, and an entry no unit has and no skip names fails the write loudly.
+    listed = [{"unit": "p1", "digest": "aaa"}, {"unit": "T5.1", "digest": "ttt"}, {"unit": "p2", "digest": "bbb"}]
+    decided = {("aaa", 0): {"unit": "p1", "digest": "aaa", "disposition": "GR"},
+               ("bbb", 0): {"unit": "p2", "digest": "bbb", "disposition": "SR"}}
+    skip = [{"clause": "8.8.2", "unit": "T5.1", "digest": "ttt", "order": 0, "file": "02u-41.json"}]
+    expect.equal("the decided entries in the manifest's order, the skipped one gone",
+                 M.clause_entries("8.8.2", listed, decided, skip), [decided["aaa", 0], decided["bbb", 0]])
+    for other in ([], [dict(skip[0], clause="8.8.1.1")], [dict(skip[0], order=1)]):
+        try:
+            M.clause_entries("8.8.2", listed, decided, other)
+            expect("an entry no unit has and no skip of its clause and key names is refused", False, other)
+        except SystemExit as e:
+            expect("an entry no unit has and no skip of its clause and key names is refused",
+                   "8.8.2 T5.1" in str(e) and "no --skip key names" in str(e), str(e))
 
 
 if __name__ == "__main__":

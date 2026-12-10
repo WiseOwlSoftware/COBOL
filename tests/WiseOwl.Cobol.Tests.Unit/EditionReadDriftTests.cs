@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// whose words have no other reading below its introducing edition, refused at parse time instead of being named by
 /// the conformance pass). Word-status reads are sanctioned, and so is the one §2023:14.5.3.3 phrase-association read
 /// (which statement a [NOT] phrase belongs to depends on the formats the edition prints, kb/Work PB3830), and so are the
-/// diagnosis-only reads that decide what a syntax diagnostic names as expected (kb/Work PB4174, PB4435); a construct
+/// diagnosis-only reads that decide what a syntax diagnostic names as expected; a construct
 /// gate is a D7 defect.</para>
 ///
 /// <para><b>What this test computes, rather than lists</b> (DESIGN-architecture-review §8.4's rule, applied):
@@ -93,13 +93,13 @@ public sealed class EditionReadDriftTests
         /// last of all, so the conformance pass names it.</summary>
         PhraseAssociation,
 
-        /// <summary>Decides only what a syntax diagnostic NAMES as expected at a refused token (kb/Work PB4174, PB4435): the
+        /// <summary>Decides only what a syntax diagnostic NAMES as expected at a refused token: the
         /// parse is the superset of the editions, so its expected set holds words and operands the compile edition's formats
         /// do not print. It refuses nothing and gates no construct; the parse and its verdict are the same without it.</summary>
         DiagnosisOnly,
     }
 
-    // ── The verdict (kb/Work PB2291), recorded ────────────────────────────────────────────────────────────────────
+    // ── The verdict, recorded ────────────────────────────────────────────────────────────────────
 
     /// <summary>The edition-read MEMBERS each stage holds, as the rule computes them, keyed by the stage's principal
     /// source (the parser's key also covers its <c>CobolParserCore</c> partials, the lexer's its partials).</summary>
@@ -130,56 +130,75 @@ public sealed class EditionReadDriftTests
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | openClause | is2002"] = (1, Verdict.WordStatus),
         // SET LOCALE: setLocaleAhead's `|| Edition.Has(2002)` decides whether LOCALE and USER-DEFAULT are §2023:8.9 user
         // words (two receivers of a COBOL-85 SET) or the Format-11 keywords.
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | setLocaleStatement | setLocaleAhead"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | setLocaleStatement | setLocaleAhead"] = (1, Verdict.WordStatus),
         // The bare-verb facility statements COMMIT and ROLLBACK: is the verb reserved here (below 2023 `COMMIT.` is a
-        // paragraph header). VALIDATE left this read for the union grammar and its introduction gate (kb/Work PB3148).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | statement | facilityWord"] = (2, Verdict.WordStatus),
+        // paragraph header). VALIDATE left this read for the union grammar and its introduction gate.
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | statement | facilityWord"] = (2, Verdict.WordStatus),
         // §2023:14.5.3.3: a Table 12 [NOT] phrase joins the innermost open statement whose general format, as the edition
         // prints it, admits it (kb/Work PB3830).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | conditionalPhrases | conditionalPhraseAssociates"] = (1, Verdict.PhraseAssociation),
-        // DISPLAY's operand loop stops at COL / COLS / COLUMNS only where §2023:8.9 reserves them (kb/Work PB260).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | displayStatement | screenPositionAhead"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | conditionalPhrases | conditionalPhraseAssociates"] = (1, Verdict.PhraseAssociation),
+        // DISPLAY's operand loop stops at COL / COLS / COLUMNS only where §2023:8.9 reserves them.
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | displayStatement | screenPositionAhead"] = (1, Verdict.WordStatus),
         // The SPECIAL-NAMES CRT STATUS and CURSOR clauses: CRT and CURSOR are reserved from 2002.
-        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4 | specialNameEntry | reservedHere"] = (2, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | specialNameEntry | reservedHere"] = (2, Verdict.WordStatus),
         // The generated user-word slot (single-sourced from cobol-words.json): a keyword that continues the
         // enclosing format is not a user word here, and a declared reservation-gated word is recorded.
-        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4 | cobolWord | keywordContinuesHere"] = (67, Verdict.WordStatus),
+        // The list-end predicate, ONE per loop that can take a user word and end at a keyword (kb/Work PB6811 moved it from the 67
+        // keyword alternatives of the generated cobolWord to the loops' bodies): a keyword that continues the enclosing format is
+        // not a user word here (OperandListKeywordDriftTests derives the loops from the ATN).
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | indexNameList | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | occursKeyClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | valueClause | keywordContinuesHere"] = (2, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | valueItem | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | alphabetDefinition | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | classValueSet | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | repositoryEntry | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | symbolicCharacterEntry | keywordContinuesHere"] = (2, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | symbolicCharactersClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | applyCommitClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | fileCollatingSequenceClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | inspectCountPhrase | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | multipleFileClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | sameClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | declarativeSection | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | procedureDivision | keywordContinuesHere"] = (3, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | sectionDefinition | keywordContinuesHere"] = (1, Verdict.WordStatus),
         // The TO-less pointer operand yields to a keyword of what follows the usage in THIS entry, read through the same
-        // word-status question as the generated user-word slot (kb/Work PB848, PB4235).
+        // word-status question as the generated user-word slot.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | dataPointerUsage | pointerOperandHere"] = (1, Verdict.WordStatus),
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | functionPointerUsage | pointerOperandHere"] = (1, Verdict.WordStatus),
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | programPointerUsage | pointerOperandHere"] = (1, Verdict.WordStatus),
-        // The optional entry-name yields to the clause a word §2023:8.9 reserves here begins (kb/Work PB845, PB2501).
+        // The optional entry-name yields to the clause a word §2023:8.9 reserves here begins.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | dataDescriptionEntry | entryNameHere"] = (1, Verdict.WordStatus),
-        // ... and of the report group description entry, whose §2023:13.15.2 format prints the same optional name (kb/Work PB4889).
+        // ... and of the report group description entry, whose §2023:13.15.2 format prints the same optional name.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4 | reportGroupEntry | entryNameHere"] = (1, Verdict.WordStatus),
-        // ... and of the screen description entry, whose §2023:13.17.2 format prints the same optional name (kb/Work PB4890).
+        // ... and of the screen description entry, whose §2023:13.17.2 format prints the same optional name.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4 | screenDescriptionEntry | entryNameHere"] = (1, Verdict.WordStatus),
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4 | reservedGatedWord | gatedDeclaration"] = (1, Verdict.WordStatus),
         // The computer-name slot takes a reservation-gated word only where §2023:8.9 leaves it free here; where it reserves the
-        // word the optional name is skipped for the construct the word heads (kb/Work PB5804).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | computerName | gatedWordFreeHere"] = (1, Verdict.WordStatus),
+        // word the optional name is skipped for the construct the word heads.
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | computerName | gatedWordFreeHere"] = (1, Verdict.WordStatus),
         // A paragraph or section header names a word §2023:8.9 reserves here only where its period or SECTION follows it;
         // elsewhere the word is its keyword (a stray END-DISPLAY beginning a sentence, kb/Work PB4132 review R1-1).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | paragraphName | procedureHeaderHere"] = (1, Verdict.WordStatus),
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | sectionName | procedureHeaderHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | paragraphName | procedureHeaderHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | sectionName | procedureHeaderHere"] = (1, Verdict.WordStatus),
         // The lexer: the Annex C spelling of a word at the edition, and whether a '(' after a word the edition
-        // reserves can open a subscript (kb/Work PB1465).
+        // reserves can open a subscript.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4 | LPAREN | OnDefaultLParen"] = (1, Verdict.WordStatus),
         // The error strategy names a syntax error on a reserved word §2023:8.9 reserves here (a reservation-gated word, or a
         // verb a statement begins with, kb/Work PB4208), written where a user-defined word stands, as that word's §2023:8.9
         // violation (COBOL0901), ranked with its other diagnoses of the token and not when the word begins the statement
-        // that follows an incomplete one (kb/Work PB693, PB4132, PB4207). Every recovery of such a word reads the same
+        // that follows an incomplete one. Every recovery of such a word reads the same
         // decision: the resynchronization after the report consumes the word as the operand it stood for, never resuming
-        // at it (kb/Work PB3248); the single-token deletion, asking it before its report, deletes it (review R3-1 of the
-        // PB4133 branch); and the single-token substitution reads it as the name (kb/Work PB4218).
+        // at it; the single-token deletion, asking it before its report, deletes it (review R3-1 of the
+        // PB4133 branch); and the single-token substitution reads it as the name.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.ReservedWordUse | ReservedUserWordViolation"] = (1, Verdict.WordStatus),
         // ... and a reserved word written where a data entry's NAME is due (`01 MOVE PIC X.`, ISO §2023:13.16.3 SR4) is that same §2023:8.9
         // violation, never the closed format's "not a clause" residue: whether the word is reserved at the edition decides only
-        // which of the two reports the position draws (kb/Work PB4604). It refuses nothing the parse had not refused.
+        // which of the two reports the position draws. It refuses nothing the parse had not refused.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | ParseErrorDiagnoses.ClosedFormatResidue | ReservedAsAName"] = (1, Verdict.WordStatus),
         // ... and a syntax error a word §2023:8.9 reserves here explains by standing in a procedure-name slot, where the parse
-        // read it as its keyword (kb/Work PB4229): whether the word is reserved at the edition decides only whether it is
+        // read it as its keyword: whether the word is reserved at the edition decides only whether it is
         // a candidate for that report (COBOL0901). It refuses nothing the error had not refused and gates no construct.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.Report | ReservedProcedureName"] = (1, Verdict.WordStatus),
         // ... and a syntax error inside an entry that wrote no name, where the keyword after the level-number began a clause and the
@@ -188,7 +207,7 @@ public sealed class EditionReadDriftTests
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.Report | ReservedEntryName"] = (1, Verdict.WordStatus),
         // ... and the sentence that is a reservation-gated verb alone (`FREE.`) is reported at its period and skipped whole where a
         // sentence may begin, because the paragraph-header reading procedureHeaderHere refuses for it is what the prediction keeps
-        // alive beside the statement's (kb/Work PB4494): whether the verb is reserved at the edition decides only where the
+        // alive beside the statement's: whether the verb is reserved at the edition decides only where the
         // report stands and that the sentences after it keep theirs. It refuses nothing the parse had not refused.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.SkipsBareVerbSentences | HeaderReadingRefused"] = (1, Verdict.DiagnosisOnly),
         // The error strategy's COBOL5506 sentence names the keywords EXPECTED at a refused token, leaving out each one a
@@ -284,7 +303,7 @@ public sealed class EditionReadDriftTests
         Assert.Contains("ApplyEditionSpelling", model.LexerReads.Keys);
         Assert.Contains("PrimeLexer", model.RetypeReads.Keys);
         Assert.Equal(["_caseMappingEdition", "_reservedNonNames"], model.PrimedLexerFields.Order(StringComparer.Ordinal));
-        Assert.Contains(model.Sites.Keys, s => s.EndsWith(".g4 | cobolWord | keywordContinuesHere", StringComparison.Ordinal));
+        Assert.Contains(model.Sites.Keys, s => s.EndsWith(".g4 | procedureDivision | keywordContinuesHere", StringComparison.Ordinal));
         Assert.Contains(model.Sites.Keys, s => s.EndsWith(".cs | OffenderWitness.SyntaxError | NoteGatedOffender", StringComparison.Ordinal));
         // The fixpoint is real: NextToken reaches the edition only through ApplyEditionSpelling.
         Assert.Contains("NextToken", model.LexerReads.Keys);
@@ -447,7 +466,7 @@ public sealed class EditionReadDriftTests
             var retypeMembers = Members(ClassBodies(File.ReadAllText(Repo(RetypeStage)), "TokenRetypes"));
             var retypeReads = Fixpoint(retypeMembers, ids => ids.Overlaps(RetypeState), exclude: []);
 
-            // The lexer: its superclass (kb/Work PB2726), any @members, and every committed partial of CobolLexer.
+            // The lexer: its superclass, any @members, and every committed partial of CobolLexer.
             string lexerText = File.ReadAllText(Repo(LexerGrammar));
             var lexerBodies = new List<MemberDeclarationSyntax>(ClassBodies(File.ReadAllText(Repo(LexerBase)), LexerBaseType));
             foreach (var (_, body) in NamedActions(lexerText, "members"))

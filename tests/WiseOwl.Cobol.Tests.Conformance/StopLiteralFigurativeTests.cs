@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The X3.23-1985 STOP literal statement communicates a keyword figurative constant as the value it represents
-/// (kb/Work PB5074). §1985:VI.6.24.4 GR4: "If STOP literal-1 is specified, the execution of the run unit is suspended
+///. §1985:VI.6.24.4 GR4: "If STOP literal-1 is specified, the execution of the run unit is suspended
 /// and literal-1 is communicated to the operator", and a figurative constant represents a value, not its spelling
 /// (§1985:IV.4.2.2.2.3: ZERO "Represents the numeric value '0', or one or more of the character '0' from the computer's
 /// character set", SPACE "Represents one or more of the character space from the computer's character set"). STOP ZERO

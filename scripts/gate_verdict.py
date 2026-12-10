@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (kb/Work PB5433, PB4328; docs/rearchitecture/DESIGN-orchestrator-loop.md
-section 16.5): GREEN, RED, BUSY, HUNG (kb/Work PB6487) and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
+section 16.5): GREEN, RED, BUSY, HUNG and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
 driver (`gate.py`) writes a verdict through these; `enqueue.py`, `land_lane.py` and the await read one through `read_verdict`."""
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from gate_audits import AUDITS, AUDIT_PREREQUISITES  # noqa: E402
 
 
 def result_outcomes(path) -> Counter:
-    """EVERY RESULT A TRX RECORDS, by outcome (kb/Work PB5205): what a host's own verdict line counts (`Failed: F, Passed:
+    """EVERY RESULT A TRX RECORDS, by outcome: what a host's own verdict line counts (`Failed: F, Passed:
     P, Skipped: S, Total: T` are results, never definitions: a theory whose rows share a display name is one definition
     with several results). It lives here, beside its one caller (`--rederive`), and reads the file with
     `test_population.trx_root`, so a change to it is no change to what plans the population the compiler tests run. A file
@@ -30,7 +30,7 @@ def result_outcomes(path) -> Counter:
 VERDICT = "=== BUILD-LOCAL GATE: "
 
 
-#: THE PREFLIGHT'S WORD (kb/Work PB5872): a code-lane gate whose preflight (the declared classes whose red means a derived
+#: THE PREFLIGHT'S WORD: a code-lane gate whose preflight (the declared classes whose red means a derived
 #: or pinned file is stale, scripts/build_targets.json) has a red case ends `RED — PREFLIGHT RED: <case> …`, and the
 #: whole population does not run; its record's `preflight` says what ran, how long and what was red, so a later
 #: measurement can count what the stage saved.
@@ -53,7 +53,7 @@ EXIT_BUSY = 3
 #: A gate whose test host the hang watchdog found HUNG (kb/Work PB6487; scripts/gate_watchdog.py) and whose every other red
 #: is that host's own (its population unmeasured): `HUNG — <host> HUNG: <the tests its stacks name> …`, exit 1. It is no
 #: GREEN, so nothing lands on it, and no RED either: a red is the change's, and a hang may sit in code the change never
-#: touched (kb/Work PB6486). The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
+#: touched. The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
 #: and their directories (`paths`), which the train lane reads to decide whether any member's diff can reach it
 #: (train_lane.py `on_hung`). A gate with a test red beside the hang is RED, and names the hang too.
 HUNG = "HUNG"
@@ -61,18 +61,18 @@ HUNG = "HUNG"
 
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of
 #: NOT_RUN_CAUSES, which classifies it ONCE (kb/Work PB3526; review R2-1 of wave 1150). One cause, `host-exhausted`
-#: (kb/Work PB5697), is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
+#:, is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
 #: what it could not judge it did not measure, so it is a NOT RUN of those cases, never GREEN (nothing unjudged counts as
 #: passed) and never RED (no defect is claimed); a gate with a test red beside them is RED and names them apart. The landing's merge of main into
 #: the branch (git_merge.merge: a clean merge, then the merge commit) is
 #: a step that can measure nothing too, and its failure names its cause by the same two classes through the `merge-*` rows
-#: (kb/Work PB3673): a merge that could not be completed for a cause outside the tree is never reported as a CONFLICT.
+#:: a merge that could not be completed for a cause outside the tree is never reported as a CONFLICT.
 #: ENVIRONMENT: a cause outside the code the gated tree carries (the coordination directory's shared gate settings, the host's WSL, Python, .NET SDK or
 #: git): no finisher can fix it, so it never blocks the branch; the landing retries a merge it stopped once and a second
 #: at the same head is the operator's. BRANCH: a failure of code the gated tree CARRIES (the tree's own build-local,
 #: gate.py and linux-gate.sh, or its merged tree's ABI pin): the driver itself, the listing of the population its test
 #: projects build, the verdict writer, the arguments its script accepts. That blocks like a RED and goes to a finisher.
-#: The landing runs no gate (kb/Work PB4331), so the only NOT RUN it reads is its own merge's. Every printer of a NOT RUN
+#: The landing runs no gate, so the only NOT RUN it reads is its own merge's. Every printer of a NOT RUN
 #: verdict names its cause by tag (the self-test reads build-local.ps1, build-local.sh and linux-gate.sh to hold them to
 #: it); a line with no known tag is UNCLASSIFIED and reads as BRANCH, since the gate that printed it is the tree's own code.
 NOT_RUN = "NOT RUN"
@@ -101,9 +101,11 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
     NotRunCause("settings", ENVIRONMENT, "the shared gate settings in the coordination directory are malformed (at the "
                                          "start, or while the gate queued)"),
     NotRunCause("interpreter", ENVIRONMENT, "no runnable Python (or one without PyYAML) on the host"),
-    NotRunCause("toolchain", ENVIRONMENT, "a tool the gate runs reports a version other than toolchain.env's, or is "
+    NotRunCause("toolchain", ENVIRONMENT, "a tool the gate runs reports a version other than the toolchain.env the "
+                                          "merged tree carries (origin/main's unless the change moves it), or is "
                                           "absent: not on PATH (scripts/toolchain.py check --scope gate, kb/Work "
-                                          "PB4007); installing the manifest's version clears it"),
+                                          "PB4007, PB5459); a toolchain bump clears it, the operator's unit "
+                                          "(toolchain.env's header), never a worker's install"),
     NotRunCause("toolchain-unread", ENVIRONMENT, "a tool the gate runs is on PATH but its version could not be read "
                                                  "just now: its version command did not answer within the probe's "
                                                  "limit, could not start, or answered no version (scripts/toolchain.py "
@@ -126,11 +128,12 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                               "MSB3021: a language server or an antivirus scan), a full disk or no .NET "
                                               "SDK to start, or git refused a write of the merge (kb/Work PB3673)"),
     NotRunCause("host-exhausted", ENVIRONMENT, "the host ran out of a resource while the test hosts ran (its commit "
-                                               "limit, or memory): every red case or host shows a host-resource "
-                                               "signature (scripts/host_resources.py SIGNATURES, kb/Work PB5697), so "
-                                               "those cases are UNJUDGED, never passed and never a test red; wait for "
-                                               "the host (`python scripts/gate_slot.py status` shows its free commit) "
-                                               "and gate again: the next gate runs only what this one did not pass"),
+                                               "limit, its memory, or its processor time: kb/Work PB6643): every red "
+                                               "case or host shows a host-resource signature (scripts/host_resources.py "
+                                               "SIGNATURES, kb/Work PB5697), so those cases are UNJUDGED, never passed "
+                                               "and never a test red; wait for the host (the verdict line says what "
+                                               "for: host_resources.wait_hint) and gate again: the next gate runs only "
+                                               "what this one did not pass"),
     NotRunCause("driver", BRANCH, "the gate driver (gate.py, the tree's own) failed"),
     NotRunCause("merge-failed", BRANCH, "the landing's clean merge of main could not be completed because of the "
                                         "merged tree itself: the ABI pin or an owned file the settle writes is "
@@ -218,7 +221,7 @@ def audit_reasons(reasons: list[str]) -> tuple[list[str], list[str]]:
 @dataclass
 class HostRun:
     """One assembly's host: its exit code, whether its report was red, its seconds and when it finished, and, when the
-    hang watchdog killed it, its `gate_watchdog.Hang` record (kb/Work PB6487)."""
+    hang watchdog killed it, its `gate_watchdog.Hang` record."""
     asm: str
     rc: int
     red: bool
@@ -243,7 +246,7 @@ class Outcome:
     timings: dict[str, float] = field(default_factory=dict)
     #: Work running BESIDE the gate's critical path (`Gate._beside`), joined once before the verdict: (name, future).
     beside: list[tuple[str, concurrent.futures.Future]] = field(default_factory=list)
-    #: WHAT THE GATE MEASURED (kb/Work PB3536): the commit, the working tree at the start and at the end, the base its
+    #: WHAT THE GATE MEASURED: the commit, the working tree at the start and at the end, the base its
     #: lane was decided against; and, for a reused verdict, the run that measured it.
     head: str | None = None
     tree: str | None = None
@@ -261,7 +264,7 @@ class Outcome:
     #: PB4326); empty while they run or when none is red.
     audit_reds: list[str] = field(default_factory=list)
     head_tree: str | None = None
-    #: The toolchain the gate ran under (kb/Work PB4007): toolchain.env's versions of the tools it runs, which this
+    #: The toolchain the gate ran under: toolchain.env's versions of the tools it runs, which this
     #: host's tools reported before anything ran (`Host.toolchain`); None until then.
     toolchain: str | None = None
     #: THE RUNS THIS GATE COMPOSES WITH (kb/Work PB5099; `PassCarry.carry`): earlier runs of this worktree at the same code
@@ -279,8 +282,9 @@ class Outcome:
     #: could not be resolved at the end) records nothing.
     keys_end: dict[str, str] = field(default_factory=dict)
     #: THE PROGRAM DIFFERENTIAL (kb/Work PB4333; scripts/gate_differential.py): the harness key, whether a pass set stood
-    #: there, how many Conformance cases it carried and how many ran by which rule, and how many it recorded; empty when
-    #: it was not prepared (Conformance up to date, or no suite) and the whole population ran.
+    #: there, how many Conformance cases it carried, how many it could carry (`digested`, kb/Work PB6938) and how many ran
+    #: by which rule, and how many it recorded; empty when it was not prepared (Conformance up to date, or no suite) and
+    #: the whole population ran.
     differential: dict = field(default_factory=dict)
     #: The targets the store showed UP TO DATE, by assembly: the pass that stands (its worktree, run, counts, evidence).
     up_to_date: dict[str, dict] = field(default_factory=dict)
@@ -301,11 +305,15 @@ class Outcome:
     #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
     #: declaring target up to date, or the gate ended before it).
     preflight: dict = field(default_factory=dict)
+    #: THE PRINTER LANES (kb/Work PB6855; scripts/printer_lanes.py, `Host.printer_lanes`): the verdict line's fragment naming
+    #: each lane the change triggered and what it selected (`cecil lane: 0 admitted …`), or that none is; None outside a
+    #: code-lane gate.
+    printer_lanes: str | None = None
 
 
 class Ending(NamedTuple):
     """A verdict as a value: the verdict word, its detail line and its exit code. A collaborator of the gate that reaches its own
-    end returns one, and `Gate._finish` is the one place a verdict line and record are written (kb/Work PB5411)."""
+    end returns one, and `Gate._finish` is the one place a verdict line and record are written."""
     verdict: str
     detail: str
     code: int

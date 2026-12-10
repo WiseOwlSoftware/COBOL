@@ -8,12 +8,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE ROLE CLASSIFICATION OF THE ARITHMETIC VERBS' MIXED OPERAND RULES (kb/Work PB1142).
+/// ⛔ THE ONE ROLE CLASSIFICATION OF THE ARITHMETIC VERBS' MIXED OPERAND RULES.
 /// <para>
 /// ISO §2023:14.9.2.2 / §2023:14.9.44.2 / §2023:14.9.26.2 / §2023:14.9.12.2 print the TO / FROM / BY / INTO operand TWICE: Format 1
 /// writes <c>{identifier-2 [rounded-phrase]}</c> — the RECEIVER, "stored as the new value of the data item
 /// referenced by identifier-2" (§2023:14.9.26.4 GR1) — and Format 2 writes ONE <c>{identifier-2 | literal-2}</c> in
-/// a SENDING role. The grammar parses the union in ONE rule (kb/Work PB134, PB2114, PB2144): <c>arithmeticPhraseOperand</c>,
+/// a SENDING role. The grammar parses the union in ONE rule: <c>arithmeticPhraseOperand</c>,
 /// the TO / FROM / BY / INTO operand of all four verbs. It carries the receiver alternative beside the sending-only
 /// ones: a literal, the function-identifier (§2023:8.4.3.1.2 Format 1)
 /// and the inline method invocation (§2023:8.4.3.1.2 Format 4, kb/Work PB428). The binder narrows it back per format.

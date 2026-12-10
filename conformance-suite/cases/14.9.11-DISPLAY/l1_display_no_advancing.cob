@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.11.4-9]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.11.4 GR9 - "If the WITH NO ADVANCING phrase is
       *> specified, then the positioning of the device shall not be

@@ -76,9 +76,9 @@
  },
  "resited": [
   {
-   "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#InputOutputAreaBuffer",
-   "to": "src/WiseOwl.Cobol.Runtime/IO/IoAreaSizing.cs#InputOutputAreaBuffer",
-   "digest": "615999cc2ad1d227a66de9142bb4849bdf65dfbceec6bec360459ca500cb206e"
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitReserveRegistration",
+   "digest": "b27141b0f117e85a1708fb43043767d859e50852daba99553da45f2cc4a0d480"
   }
  ]
 }

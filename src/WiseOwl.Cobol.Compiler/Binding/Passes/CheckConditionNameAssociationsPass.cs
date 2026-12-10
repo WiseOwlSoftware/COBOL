@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.16.3 SR24 condition-name ASSOCIATION screen — the entry a level-88 entry may be associated with, and whether it follows one at all (kb/Work PB488). Placed HERE for the same reason as the two passes above: exclusion c) asks whether a group contains "items with a usage other than display", which §2023:13.18.60.4 GR1 inheritance can supply, so UsageInheritancePass must have run; nothing later is needed, because every other exclusion reads declared shape the entry walk already settled. It cannot live inside BindCondition at all — four exclusions ask about SUBORDINATE entries, which a condition-name on a group is written BEFORE.
+/// The §2023:13.16.3 SR24 condition-name ASSOCIATION screen — the entry a level-88 entry may be associated with, and whether it follows one at all. Placed HERE for the same reason as the two passes above: exclusion c) asks whether a group contains "items with a usage other than display", which §2023:13.18.60.4 GR1 inheritance can supply, so UsageInheritancePass must have run; nothing later is needed, because every other exclusion reads declared shape the entry walk already settled. It cannot live inside BindCondition at all — four exclusions ask about SUBORDINATE entries, which a condition-name on a group is written BEFORE.
 /// </para>
 /// </remarks>
 internal sealed class CheckConditionNameAssociationsPass : IBindPass
@@ -27,6 +27,9 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
 
     /// <summary>ISO §2023:13.16.3 SR24, both halves: every level-88 entry follows an entry describing a data item,
     /// and that item is not one of the eight shapes the rule excludes.</summary>
@@ -106,11 +109,11 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
             Letter1985: 'b', Text1985: "A level 66 item."),
 
         // c) An alphanumeric group containing items with a usage other than display.
-        // ⛔ INHERITED CITATION, RE-DERIVED (kb/Work PB932). This cited §2023:8.5.1.3, which is the LEVELS clause and
+        // ⛔ INHERITED CITATION, RE-DERIVED. This cited §2023:8.5.1.3, which is the LEVELS clause and
         // says nothing about group categories. "Alphanumeric group item" is defined in §2023:3.11 — "group item
         // except for a bit group item, a national group item, a strongly-typed group item, or a variable-length
         // group item" — and made one by §2023:13.18.29.4 GR3. ⚠ THE PREDICATE BELOW IS THE TWO-EXCLUSION READING the
-        // wrong citation carried (kb/Work PB947): it asked `IsGroup && GroupUsage is None`, which excludes the bit
+        // wrong citation carried: it asked `IsGroup && GroupUsage is None`, which excludes the bit
         // and national groups and not the STRONGLY-TYPED or VARIABLE-LENGTH ones, so a variable-length group was
         // refused under THIS letter and quoted a sentence it does not violate (h) is the letter it violates, and
         // the first-match walk never reached it). The subject is now asked of ItemCategory.IsAlphanumericGroup,
@@ -133,7 +136,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         // §2023:13.18.55.4 GR1 makes that a description of its members: "When this clause is specified for a group item,
         // it is treated as though it had instead been separately specified for each of the subordinate elementary
         // items for which this clause is permitted." DataBinder.InheritSynchronized writes exactly that onto each
-        // such member (kb/Work PB539), so `01 G SYNCHRONIZED.` is caught through its members, and a group whose
+        // such member, so `01 G SYNCHRONIZED.` is caught through its members, and a group whose
         // clause reaches no member (every one is below a group-level VALUE, §2023:13.18.63.3 SR14) contains none.
         // JUSTIFIED has no such arm — §2023:13.18.31.3 SR1 confines it to the elementary item level.
         new('d', "A group containing items described with a JUSTIFIED or SYNCHRONIZED clause.",
@@ -161,14 +164,14 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         // ⛔ THE DECLARATION SIDE, not the post-expansion StrongTypeModel.StrongRoot — the rule's subject is
         // "a type declaration", i.e. the TYPEDEF STRONG template entry the programmer wrote, and a TYPE
         // REFERENCE to it is governed by a different rule (§2023:13.18.57.3 SR2 bars an 88 immediately after any
-        // TYPE-clause entry, COBOL1537). The parent walk is UnderStrongTypeDeclaration, shared with
+        // TYPE-clause entry, COBOL1537). The parent walk is DataItem.IsUnderStrongTypeDeclaration, shared with
         // §2023:13.18.60.3 SR14, whose second arm is the same words. The second arm here is confined to GROUP items
         // because the letter says "a group item subordinate to such a type declaration": an ELEMENTARY member
         // of a strong template may carry a condition-name.
         new('g', "A type declaration described with the STRONG phrase, or a group item subordinate to such a "
                 + "type declaration.",
             "a STRONG type declaration or a group item subordinate to one",
-            static d => d.DeclaresStrongType || (d.IsGroup && DataBinder.UnderStrongTypeDeclaration(d))),
+            static d => d.DeclaresStrongType || (d.IsGroup && d.IsUnderStrongTypeDeclaration)),
 
         // h) A variable-length group.
         // §2023:8.5.1.12.1: "A variable-length group is a group item whose data description has at least one

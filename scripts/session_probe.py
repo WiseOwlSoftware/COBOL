@@ -5,7 +5,7 @@ DEVLOG 922; ported to this concurrent driver by kb/Work PB5939).
 Prints the live repo state a session must confirm before touching code. Mechanical, because manual state ledgers drift
 (the COBOL1573 collision class). Read-only; safe to run any time.
 
-HOW IT RUNS (kb/Work PB5939). The SessionStart hook runs this at every start, resume, clear and compaction, and ran the
+HOW IT RUNS. The SessionStart hook runs this at every start, resume, clear and compaction, and ran the
 sections one after another: 32.7 s typical and 107 s worst over 51 hooks, the sum of about twenty independent reads.
 Each section below is one function that returns its lines; `run()` starts every section at once and prints the lines in
 SECTIONS' order, so the wall time is the slowest section and the output is the same text the sequential probe printed.
@@ -133,7 +133,7 @@ def tree_state() -> list[str]:
 
 
 def mailbox() -> list[str]:
-    """The two lanes' mailbox (kb/Work PB2814): this session's open messages and whether IT has an inbox watcher armed.
+    """The two lanes' mailbox: this session's open messages and whether IT has an inbox watcher armed.
     Only the session can arm one (a background Bash task, whose exit wakes it), so the probe — which the SessionStart hook
     runs at every start, resume, clear and compaction — prints a ⛔ with the command whenever none is armed."""
     return py("scripts/orchestrator/mailbox.py", "status").lines
@@ -148,7 +148,7 @@ def memory_index() -> list[str]:
 
 
 def stops() -> list[str]:
-    """Every stop file present and its age (kb/Work PB6058): a stop halts whatever reads it until someone lifts it, so a
+    """Every stop file present and its age: a stop halts whatever reads it until someone lifts it, so a
     forgotten one halted the loop for six days with no line showing it. The rule and the ⛔ live in coord.py."""
     return py("scripts/orchestrator/coord.py", "stops").lines
 
@@ -214,7 +214,7 @@ def rendered_views() -> list[str]:
     and was once STALE for days because it was a file someone had to remember to regenerate (five of twelve clause notes
     wrong, §15 claiming 533 GAP where the live number was 481). A copy cannot be stale if it is RENDERED here, from the
     inventory read above, at every session start; the render is cheap and the directory is gitignored, so the checkout
-    stays clean. The conformance statement is a rendered view too (kb/Work PB5430): docs/CONFORMANCE.md from
+    stays clean. The conformance statement is a rendered view too: docs/CONFORMANCE.md from
     docs/conformance/. A render refuses to overwrite a hand-edited copy (rendered_views rule (e)), so a failure here names
     an edit to carry. The two renders run one after the other: they share the inventory's caches."""
     out = []
@@ -253,7 +253,7 @@ def holds() -> list[str]:
     return [f"holds  : {l}" for l in r.lines]
 
 
-# ── ⛔ A GATE SLOT HELD FAR PAST ITS KIND'S MEDIAN IS NAMED, NOT DISCOVERED (kb/Work PB3310) ──────────────────────────────
+# ── ⛔ A GATE SLOT HELD FAR PAST ITS KIND'S MEDIAN IS NAMED, NOT DISCOVERED ──────────────────────────────
 def slots() -> list[str]:
     """On 2026-10-16 a hung Linux gate held one of the three slots for 6 h 40 min and the operator's peer session noticed
     it, not a tool. `gate_slot.py status` flags a hold older than HOLD_LONG_FACTOR times the median of its kind's recorded
@@ -269,8 +269,9 @@ def slots() -> list[str]:
 def growth() -> list[str]:
     """THE GATE'S GROWTH TRIGGER (PB4323 section 3.4, kb/Work PB4333): the whole-population gate grows with the suite, and
     the design builds the emitted-program differential when the weekly median of the code lane's test phase passes 6 min
-    or Conformance passes 1.5 times its 20,406 cases. The rule lives in gate_growth.py; the probe prints its one verdict
-    line (FIRED is the only one that asks for action: build step 10, measuring the changed-program fraction first)."""
+    or Conformance passes 1.5 times its 20,406 cases. The rule lives in gate_growth.py; the probe prints its status lines,
+    the verdict and the program differential's carried fraction; FIRED is the only one that asks for action,
+    and its next step is gate_growth's (kb/Work PB6941: that step still names the differential PB4333 built)."""
     return [f"growth : {l}" for l in py("scripts/gate_growth.py", "status").lines]
 
 

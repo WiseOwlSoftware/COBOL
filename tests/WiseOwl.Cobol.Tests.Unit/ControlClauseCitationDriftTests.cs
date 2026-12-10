@@ -50,8 +50,8 @@ public sealed class ControlClauseCitationDriftTests
         Assert.Contains("occurs-depending table subordinate to it", rules[5]);
         Assert.Contains("variable-length group", rules[7]);
 
-        string binder = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "ReportSectionBinder.cs"));
-        string emitter = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "ReportWriterEmitter.cs"));
+        string binder = TestRepo.ReportSectionText();
+        string emitter = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "ReportWriterEmitter.cs"));
 
         // Each enforced rule's message paraphrases its own sentence AND names its own number.
         // Phrases chosen to survive the source's own line wrapping — each is a contiguous span of one message.
@@ -82,7 +82,7 @@ public sealed class ControlClauseCitationDriftTests
         Assert.DoesNotContain("violates no CONTROL syntax rule at all", emitter);
         Assert.Contains("§2023:13.18.60.3 SR10", binder);
         Assert.Contains("§2023:8.4.5", binder);
-        // The FLOAT limb is no longer a loud (kb/Work PB1234): no §2023:13.18.16.3 rule excludes a floating-point
+        // The FLOAT limb is no longer a loud: no §2023:13.18.16.3 rule excludes a floating-point
         // data-name-1, so the emitter gives it the prior-control channel GR3/GR4 require — the item's bit pattern
         // on its own carrier. The old loud message must not come back, and the float arm must stay present.
         Assert.DoesNotContain("no prior-control RESTORE channel", emitter);

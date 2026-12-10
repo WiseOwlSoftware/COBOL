@@ -61,16 +61,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// (<see cref="SendingValueTemp.MaterializeBoolean"/>); the one shape left alone is a boolean expression whose
 /// length is a run-time value, which no intermediate item can describe.</para>
 /// </summary>
-internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps,
-    Func<int, List<BoundStatement>> drainPropertyGets)
+internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, OperandEvaluationWindow window)
 {
     private readonly Stack<Window> _open = new();
 
     private DrainQueue<BoundStatement> Pending => ctx.Data.Procedure.PendingPreOps;
-
-    /// <summary>The pending counts now — the position a pre-op registered next would take, and the count of the
-    /// statement's un-drained object-property references.</summary>
-    internal (int PreOps, int Properties) Mark => (Pending.Mark(), ctx.Data.Procedure.PropertyOps.Mark());
 
     /// <summary>Open the window of one function's argument list. Windows nest like the function references do (an
     /// argument may itself be a function-identifier); dispose the window when the argument list is done.</summary>
@@ -81,14 +76,15 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps,
         return window;
     }
 
-    /// <summary>Record an argument operand just bound in the innermost open window, with the pending counts from
-    /// before it bound (<paramref name="before"/>) to now. The GETs of the object properties the argument named move
-    /// onto the pending list here, at the argument's position (§2023:8.4.3.9.4 GR1 with §2023:8.4.3.2.4 GR2 — see the class
-    /// summary). Outside any window — nothing evaluates arguments — it is ignored.</summary>
-    internal void Record(BoundOperand operand, (int PreOps, int Properties) before)
+    /// <summary>Record an argument operand just bound in the innermost open window, with the pending mark from
+    /// before it bound (<paramref name="before"/>, the operand-evaluation window's <see cref="OperandEvaluationWindow.Mark"/>)
+    /// to now. The GETs of the object properties the argument named move onto the pending list here, at the argument's
+    /// position (<see cref="OperandEvaluationWindow.PlacePropertyGetsAtArgument"/>; §2023:8.4.3.9.4 GR1 with §2023:8.4.3.2.4 GR2 —
+    /// see the class summary). Outside any window — nothing evaluates arguments — it is ignored.</summary>
+    internal void Record(BoundOperand operand, OperandEvaluationWindow.PendingMark before)
     {
         if (_open.Count == 0) return;
-        Pending.AddRange(drainPropertyGets(before.Properties));
+        window.PlacePropertyGetsAtArgument(before);
         _open.Peek().Entries.Add(new Entry(operand, before.PreOps, Pending.Mark()));
     }
 
@@ -250,7 +246,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps,
         // run-time length is the one shape no intermediate item can describe, and stays where it was.
         var held = operand switch
         {
-            BoundBoolOperand { Expr: var boolean } => ConditionBinder.BoolResultLength(boolean) is int positions and > 0
+            BoundBoolOperand { Expr: var boolean } => BooleanExpressionBinder.BoolResultLength(boolean) is int positions and > 0
                 ? temps.MaterializeBoolean(boolean, positions, "fnarg", index)
                 : null,
             // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements (kb/Work PB4162).

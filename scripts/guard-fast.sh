@@ -4,10 +4,10 @@
 # NistRunner's rule) with every core busy, and audits every verdict against tests/nist/corpus.tsv. The nightly's `guard` job
 # and the battery run it; `JOBS=1` runs it serially.
 #
-# ⛔ ONE GUARD (kb/Work PB3383). A serial twin, scripts/guard.sh, ran the same population in ONE shared directory, in a
+# ⛔ ONE GUARD. A serial twin, scripts/guard.sh, ran the same population in ONE shared directory, in a
 # hand-written order (its NIST_TESTS block, kb/Work PB925), so each program met whatever files every program before it
 # had left; scripts/guard-verify.sh diffed the two guards' verdicts as an "equivalence proof". Once the keyed-store
-# engine's writable OPEN wrote its fence (kb/Work PB3334), IX115A read the tf024.txt IX110A and IX114A had left there and
+# engine's writable OPEN wrote its fence, IX115A read the tf024.txt IX110A and IX114A had left there and
 # went red in the serial guard alone. The serial arm and that proof are retired: the population is DERIVED from the
 # manifest (guard_nist_population, scripts/guard-population.sh), and the audit in step (3c) is the check the proof
 # stood for, made ABSOLUTE — every verdict against corpus.tsv, where two guards compared with each other could only
@@ -52,7 +52,7 @@ JOBS="${JOBS:-$(nproc)}"
 # Set CJOBS/RJOBS to throttle deliberately on a small machine; the default is every core.
 CJOBS="${CJOBS:-$JOBS}"
 RJOBS="${RJOBS:-$JOBS}"
-# This run's OWN scratch directory (kb/Work PB2922): fixed names (gf_population.txt, gf_results.txt, ...) directly in the
+# This run's OWN scratch directory: fixed names (gf_population.txt, gf_results.txt, ...) directly in the
 # machine-wide temp directory were one file for every guard run on the host. It goes when the run ends, unless it holds
 # the forensics of a non-MATCH (below), which the verdict names.
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/guard-fast.XXXXXX")"
@@ -60,7 +60,7 @@ gf_cleanup() { [ -d "${GUARD_FORENSICS:-}" ] && [ "${GUARD_FORENSICS#"$TMP"/}" !
 trap gf_cleanup EXIT
 T0=$(date +%s); el() { echo "[+$(( $(date +%s) - T0 ))s] $*"; }
 
-# ⛔ THE GUARD'S OWN INSTRUMENTS FIRST, every run (kb/Work PB1955). The population reader, the verdict audit and
+# ⛔ THE GUARD'S OWN INSTRUMENTS FIRST, every run. The population reader, the verdict audit and
 # the evidence-rule witnesses each carry a self-test that proves its checks can FAIL, and until 2026-10-04 no gate
 # ran any of them, so a change to how corpus.tsv is read reached CI unexercised. Seconds, no compiler, no corpus.
 el "=== Guard instruments' self-tests (population reader, verdict audit, evidence-rule witnesses) ==="
@@ -83,7 +83,7 @@ guard_assert_compiler_identity "$CLI" || exit 1
 
 el "=== NIST: parallel compile + per-program parallel run (JOBS=$JOBS compile=$CJOBS run=$RJOBS) ==="
 # ⛔ THE POPULATION AND THE TERMINATES ROWS, DERIVED from tests/nist/corpus.tsv through scripts/guard-population.sh,
-# the ONE shell reader of the manifest (kb/Work PB925, PB898, PB1955), which guard-nist-audit.sh asks too.
+# the ONE shell reader of the manifest, which guard-nist-audit.sh asks too.
 . "$(dirname "$0")/guard-population.sh"
 # The population: every row the golden suite asserts, plus its declared predecessors (guard_nist_population). It is
 # written to a file so the audit asserts against it rather than against a remembered count.
@@ -131,7 +131,7 @@ export GUARD_CLI_DLL="$CLI"
 xargs -P"$CJOBS" -a "$COMPILE" -I {} bash "$ROOT/scripts/guard-compile.sh" {} "tests/nist/programs/{}.cob" "$OUT"
 
 # (2) EVERY PROGRAM IS ITS OWN JOB. Its runner (guard-run-group.sh) gives it a clean directory and runs its declared
-# predecessors there first, so a chain needs no grouping and no order (kb/Work PB3334, PB3383). The jobs used to be
+# predecessors there first, so a chain needs no grouping and no order. The jobs used to be
 # the connected components of the chain graph, each run serially in one directory, and before that six whole suites;
 # both were the coupling's over-approximations, and the longest group was every run's floor (an IX chain of nine
 # programs walked one at a time while the other cores idled). The declared graph is proven complete by the GREENFIELD

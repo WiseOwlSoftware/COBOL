@@ -4,52 +4,6 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>One runtime element's compile-time description of an external item or external file connector —
-/// the facts §2023:14.8.4 compares across the run unit's describers. Every field is a compile-time constant emitted
-/// at the describing element's activation entry.
-/// RECORD kind (§2023:14.8.4.3 / §2023:13.18.22.4 GR6): <see cref="ByteCount"/> = the record's byte count, or null for a variable-length record (one holding a
-/// dynamic-length item or a dynamic-capacity table), which defines no fixed number of bytes, so GR6's byte agreement does not reach it and a description of its
-/// table that disagrees is EC-DATA-INCOMPATIBLE at the reference (§2023:14.6.13.2 GR6; kb/Work PB6017);
-/// <see cref="ValueImage"/> = the record name's OWN VALUE clause specification as a canonical KEY, else null (the
-/// GR6 "identical VALUE clause specification" identity: the clause's words are case-folded, a literal's characters
-/// are kept exactly — <c>ExternalRecordDescription.ValueSpecificationKey</c>, the one description the compile-time agreement compares too; it is NOT a composed image); a complete-record
-/// REDEFINES contributes nothing (GR6 explicitly exempts it for non-strong records — the descriptor is built
-/// from the base record only); <see cref="StrongTypeKey"/> = the external strong TYPE name (null when not
-/// strongly typed) and <see cref="ConstantRecord"/> = the CONSTANT RECORD presence (§2023:14.8.4.3 ¶3).
-/// FILE kind (§2023:14.8.4.2 / §2023:14.8.4.4): <see cref="FileStatusRef"/> / <see cref="RelativeKeyRef"/> /
-/// <see cref="LinageRef"/> = the corresponding-external-item identities of the file-referencing control items
-/// (the compiler's length-prefixed identity key, "!" in the place of an item that exists but is NOT external, null when the
-/// clause is absent), compared ONLY for equality and never split or searched, because an <c>AS literal-1</c> record name inside a
-/// key may hold any character, ';' and '!' included (kb/Work PB5888 review R2-1); <see cref="NonExternalItem"/> = whether any of the
-/// three names an item that is NOT an external data item (§2023:14.8.4.2 conjunct 1), its own field so no reader parses text;
-/// <see cref="SelectFingerprint"/> = the §2023:12.4.5.3 GR1 a–m canonical fingerprint of the file control entry, every item an
-/// entry compares by equality; <see cref="RecordDelimiter"/> = GR1 c), the RECORD DELIMITER clause's written arm
-/// (STANDARD-1 or the implementor-name), null when the entry writes no such clause. GR1 c) is the one item whose agreement is not
-/// an equality, so it travels beside the fingerprint and is compared by <see cref="RecordDelimitersAgree"/> (kb/Work PB5844).</summary>
-public sealed record ExternalDescriptor(
-    string Kind,
-    int? ByteCount = null,
-    string? ValueImage = null,
-    string? StrongTypeKey = null,
-    bool ConstantRecord = false,
-    string? FileStatusRef = null,
-    string? RelativeKeyRef = null,
-    string? LinageRef = null,
-    string? SelectFingerprint = null,
-    string? RecordDelimiter = null,
-    bool NonExternalItem = false)
-{
-    /// <summary>⛔ THE ONE AGREEMENT RELATION of two entries' RECORD DELIMITER clauses (kb/Work PB5844), read by the compile-time
-    /// check (<c>FileEntrySegment.Agrees</c>) and the run-time one (<see cref="ExternalTable.Describe"/>). Two WRITTEN clauses agree
-    /// when they say the same thing: §1985:VII.2.8.4 GR6, "all RECORD DELIMITER clauses in the run unit which are associated with
-    /// that file connector must have the same specifications", so STANDARD-1 differs from every implementor-name, and two
-    /// implementor-names agree when they name the same method (each name names its own, so the same name). An entry that writes
-    /// NO clause agrees with every other (null): it has the implementor's method (§1985:VII.2.8.4 GR4), which both the declined
-    /// STANDARD-1 and BINARY-SEQUENTIAL leave in force (kb/Work PB5311), and a method it cannot share is the organization's
-    /// difference, which the fingerprint compares. The relation is therefore not transitive, which is why it is checked pairwise.</summary>
-    public static bool RecordDelimitersAgree(string? a, string? b) => a is null || b is null || string.Equals(a, b, StringComparison.Ordinal);
-}
-
 /// <summary>
 /// The run-unit EXTERNAL data store (ISO §2023:8.6.7 / §2023:13.18.22): ONE storage copy per external name for the whole
 /// run unit, represented as the record's character image (the same Tier-B string-canonical shape the data model
@@ -102,52 +56,60 @@ public sealed class ExternalTable
         // An external FILE CONNECTOR and an external RECORD are different external object classes that may share
         // one name (an FD IS EXTERNAL externalizes both under the FD name, §2023:13.18.22.4 GR4a/GR4b) — bucket by
         // kind so the two registrations never overwrite or cross-compare.
-        string key = desc.Kind + ":" + name;
+        string key = desc switch
+        {
+            ExternalRecordDescriptor => "record:",
+            ExternalFileDescriptor => "file:",
+        } + name;
         if (!_describers.TryGetValue(key, out var entries))
             _describers[key] = entries = new Dictionary<string, ExternalDescriptor>(ExternalizedNames.Comparer);
         if (gate != ExternalChecks.None)
             foreach (var (other, prior) in entries)
             {
                 if (ExternalizedNames.Same(other, describer)) continue;
-                if ((gate & ExternalChecks.FormatConflict) != 0 && desc.Kind == "record"
-                    && (BytesDisagree(prior.ByteCount, desc.ByteCount) || prior.ValueImage != desc.ValueImage
-                        || prior.StrongTypeKey != desc.StrongTypeKey || prior.ConstantRecord != desc.ConstantRecord))
-                    throw new CobolCallException(
-                        $"external record '{name}': the descriptions in '{other}' and '{describer}' do not conform "
-                        + $"— byte count {prior.ByteCount?.ToString() ?? "variable"} vs {desc.ByteCount?.ToString() ?? "variable"}, VALUE/strong-type/CONSTANT-RECORD identity "
-                        + "(ISO §2023:14.8.4.3 / §2023:13.18.22.4 GR6 — EC-EXTERNAL-FORMAT-CONFLICT)",
-                        "EC-EXTERNAL-FORMAT-CONFLICT");
-                if ((gate & ExternalChecks.DataMismatch) != 0 && desc.Kind == "file"
-                    && (AnyNonExternalRef(prior) || AnyNonExternalRef(desc)                      // §2023:14.8.4.2 conjunct 1: SHALL BE external
-                        || prior.FileStatusRef != desc.FileStatusRef || prior.RelativeKeyRef != desc.RelativeKeyRef
-                        || prior.LinageRef != desc.LinageRef))                                   // conjunct 2: same corresponding item
-                    throw new CobolCallException(
-                        $"external file '{name}': the FILE STATUS / LINAGE / RELATIVE KEY data items of '{other}' and "
-                        + $"'{describer}' are not external data items and/or do not refer to the same corresponding "
-                        + "storage in each runtime element (ISO §2023:14.8.4.2 — EC-EXTERNAL-DATA-MISMATCH)",
-                        "EC-EXTERNAL-DATA-MISMATCH");
-                if ((gate & ExternalChecks.FileMismatch) != 0 && desc.Kind == "file"
-                    && (prior.SelectFingerprint != desc.SelectFingerprint
-                        || !ExternalDescriptor.RecordDelimitersAgree(prior.RecordDelimiter, desc.RecordDelimiter)))
-                    throw new CobolCallException(
-                        $"external file '{name}': the file control entries of '{other}' and '{describer}' are not "
-                        + $"consistent ('{prior.SelectFingerprint}|DELIM={prior.RecordDelimiter}' vs "
-                        + $"'{desc.SelectFingerprint}|DELIM={desc.RecordDelimiter}') "
-                        + "(ISO §2023:14.8.4.4 / §2023:12.4.5.3 GR1 — EC-EXTERNAL-FILE-MISMATCH)",
-                        "EC-EXTERNAL-FILE-MISMATCH");
+                switch (desc, prior)
+                {
+                    case (ExternalRecordDescriptor record, ExternalRecordDescriptor priorRecord):
+                        CheckRecord(name, other, describer, priorRecord, record, gate);
+                        break;
+                    case (ExternalFileDescriptor file, ExternalFileDescriptor priorFile):
+                        CheckFile(name, other, describer, priorFile, file, gate);
+                        break;
+                }
             }
         entries[describer] = desc;
     }
 
-    /// <summary>§2023:14.8.4.2 conjunct 1: a FILE STATUS / RELATIVE KEY / LINAGE item that is present but NOT an external data item,
-    /// marked by the compiler in the descriptor's own field (<see cref="ExternalDescriptor.NonExternalItem"/>). Either describer's
-    /// mark is the violation, so two non-external describers never compare equal and pass (the both-"!" false negative). Until
-    /// kb/Work PB5888 review R2-1 the mark was a "!" token found by splitting the reference text on ';', and a record externalized
-    /// AS "A;!;B" raised a false EC-EXTERNAL-DATA-MISMATCH.</summary>
-    private static bool AnyNonExternalRef(ExternalDescriptor d) => d.NonExternalItem;
+    /// <summary>§2023:14.8.4.3 for two describers of one external record: the one agreement rule
+    /// (<see cref="ExternalRecordDescriptor.Disagreement"/>) over every fact COBOL-2023 compares.</summary>
+    private static void CheckRecord(string name, string other, string describer, ExternalRecordDescriptor prior,
+        ExternalRecordDescriptor desc, ExternalChecks gate)
+    {
+        if ((gate & ExternalChecks.FormatConflict) != 0 && prior.Disagreement(desc, ExternalRecordFacts.All) != ExternalRecordFacts.None)
+            throw new CobolCallException(
+                $"external record '{name}': the descriptions in '{other}' and '{describer}' do not conform "
+                + $"— byte count {prior.ByteCount?.ToString() ?? "variable"} vs {desc.ByteCount?.ToString() ?? "variable"}, VALUE/strong-type/CONSTANT-RECORD identity "
+                + "(ISO §2023:14.8.4.3 / §2023:13.18.22.4 GR6 — EC-EXTERNAL-FORMAT-CONFLICT)",
+                "EC-EXTERNAL-FORMAT-CONFLICT");
+    }
 
-    /// <summary>§2023:13.18.22.4 GR6 "the records shall define the same number of bytes", for the records that define a number: a null
-    /// count is a variable-length record, which defines none, so it agrees with every description (the compile-time comparison,
-    /// <c>ExternalRecordDescription.DefinesItsSize</c>, leaves it out the same way; kb/Work PB6017).</summary>
-    private static bool BytesDisagree(int? a, int? b) => a is { } x && b is { } y && x != y;
+    /// <summary>§2023:14.8.4.2 and §2023:14.8.4.4 for two describers of one external file connector, each its descriptor's own
+    /// relation (<see cref="ExternalFileDescriptor.ControlItemsDisagree"/>, <see cref="ExternalFileDescriptor.EntriesDisagree"/>).</summary>
+    private static void CheckFile(string name, string other, string describer, ExternalFileDescriptor prior,
+        ExternalFileDescriptor desc, ExternalChecks gate)
+    {
+        if ((gate & ExternalChecks.DataMismatch) != 0 && prior.ControlItemsDisagree(desc))
+            throw new CobolCallException(
+                $"external file '{name}': the FILE STATUS / LINAGE / RELATIVE KEY data items of '{other}' and "
+                + $"'{describer}' are not external data items and/or do not refer to the same corresponding "
+                + "storage in each runtime element (ISO §2023:14.8.4.2 — EC-EXTERNAL-DATA-MISMATCH)",
+                "EC-EXTERNAL-DATA-MISMATCH");
+        if ((gate & ExternalChecks.FileMismatch) != 0 && prior.EntriesDisagree(desc))
+            throw new CobolCallException(
+                $"external file '{name}': the file control entries of '{other}' and '{describer}' are not "
+                + $"consistent ('{prior.SelectFingerprint}|DELIM={prior.RecordDelimiter}' vs "
+                + $"'{desc.SelectFingerprint}|DELIM={desc.RecordDelimiter}') "
+                + "(ISO §2023:14.8.4.4 / §2023:12.4.5.3 GR1 — EC-EXTERNAL-FILE-MISMATCH)",
+                "EC-EXTERNAL-FILE-MISMATCH");
+    }
 }

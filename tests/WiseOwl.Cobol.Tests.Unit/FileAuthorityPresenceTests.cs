@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The denial itself is real, not simulated: a DACL deny ACE on Windows, mode 000 on Unix. The helper
 /// PROVES the denial took — with a raw <c>File.OpenRead</c>, never with <see cref="HostFile.Probe"/>, because
 /// checking a precondition with the subject under test lets a broken subject certify its own premise.</para>
-/// <para>⛔ THE ONE ESCAPE HATCH, AND WHY IT MAY NOT BE A PREDICTION (kb/Work PB795). A process running as root
+/// <para>⛔ THE ONE ESCAPE HATCH, AND WHY IT MAY NOT BE A PREDICTION. A process running as root
 /// cannot be denied by mode bits at all, so on such a host these assertions have nothing to assert. The hatch
 /// therefore has to answer <i>"can THIS host refuse THIS process?"</i>, and for two days it answered from a
 /// hard-coded sentence instead — <i>"a merely elevated Windows token does not bypass an explicit deny ACE for
@@ -58,7 +58,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         _log = log;
     }
 
-    /// <summary>⛔ THE PRECONDITION WAS NOT ESTABLISHED, AND THAT IS NOT ALLOWED TO BE SILENT (kb/Work PB795).
+    /// <summary>⛔ THE PRECONDITION WAS NOT ESTABLISHED, AND THAT IS NOT ALLOWED TO BE SILENT.
     /// <para>Every one of these sites used to be a bare <c>return</c>. A host on which the deny helper failed
     /// therefore turned twenty §2023:14.9.27.4 GR3 assertions into vacuous passes and exactly ONE test red — and
     /// that one test named the helper as the cause from a claim about the platform, not from anything it had
@@ -222,7 +222,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         Assert.Equal("37", reg.Status("F"));
     }
 
-    // ── GR16's write capability: the SAME file, the SAME answer, every organization (kb/Work PB328) ──────────
+    // ── GR16's write capability: the SAME file, the SAME answer, every organization ──────────
 
     /// <summary>⛔ THE NINE CELLS. §2023:14.9.27.4 GR16 — <i>"If the I-O phrase is specified, the file shall support
     /// the input and output statements that are permitted for the organization of that file when opened in the
@@ -601,7 +601,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
 
     /// <summary>Establish §2023:14.9.27.4 GR3's precondition on <c>locked/secret.dat</c> — a file that IS present
     /// and that this process may not read — and return the file's path, or <c>null</c> when this host did not
-    /// refuse the read. Either way <see cref="_denial"/> carries the CLASSIFICATION (kb/Work PB795): the denial
+    /// refuse the read. Either way <see cref="_denial"/> carries the CLASSIFICATION: the denial
     /// was applied and worked, was applied and the host granted the access anyway, or was never applied at all.
     /// <para>The denial is verified with a RAW <c>File.OpenRead</c>, never with <see cref="HostFile.Probe"/>:
     /// checking the precondition with the subject under test would let a broken subject certify its own

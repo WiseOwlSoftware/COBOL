@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.5.4-1, 1985-GR-VI.4.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1088 — a contained program inherits its container's SOURCE-COMPUTER ... WITH DEBUGGING MODE.
       *> ISO/IEC 1989:2023 §2023:12.3.5.4 GR1: "All clauses of the SOURCE-COMPUTER paragraph apply to the source unit in

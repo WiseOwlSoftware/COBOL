@@ -2,47 +2,57 @@
  "rule-id": "1985-GR-VII.2.8.4-4",
  "rule-digest": "293766be4fe0",
  "read": {
-  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
-  "slice": "1985-238",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-002",
   "sources": {
-   "reader": "bd51bd42dc7eae79d677c61d04c699dbba6c55fdded09335f78d837e80675e3e",
-   "refuter": "b1986a107a45a96ed6025d8e93ac905af98a87ec7189304b319f653500884522"
+   "reader": "7238ab76ad94d40f2a34a7a5bb4dc8e216e5fcaa6d302213983a8744ebbce316",
+   "refuter": "dec0a56238ff51c90e4d2f2cc36eb6e5a3c103e4c7220c204a5af2e7a5dcd9b8"
   },
   "imported": {
-   "reader": "c9ff0215a7546959b3fc5007926e424c7d4c168d01ccbadef36d0f9225984f2e",
-   "refuter": "8976965534d5590c6b3116723f761054677cdc55105b87404046f8b54fb21616"
+   "reader": "9c144be53f7514c431d1b053cf85c4a8755c163537802f57bc77674cb549ba45",
+   "refuter": "8d4cf38be000361b2208300f2b51e82a3745f89b514141505472558807af0ceb"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.2.8.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At 1985, a sequential file whose entry has no RECORD DELIMITER clause determines the length of each variable-length record on the medium by a method the implementor specifies.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-  "edition-consulted": [],
-  "edition-search": "grep RecordDelimiter over src (non-generated): no ConstructRegistry construct, no VersionConformancePass visitor, no DialectBehavior; SequentialConnector consults DialectBehavior only for LINAGE; the DialectLevel passed by EmitFileRegistration does not reach framing; RecordFraming.cs has no edition reference",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb292 covers the prefix round trip; not a variable-length file with no RECORD DELIMITER clause read through its DEPENDING ON item at several lengths",
+  "requirement": "At 85, a sequential file with variable-length records and no RECORD DELIMITER clause uses an implementor-specified method of determining each record's length on the medium, applied consistently on WRITE and READ (and not reflected in the record area or record size).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LineSequentialFileRules",
+    "switches": "only for a line-framed connector; a file with no RECORD DELIMITER clause at 85 is record sequential and never takes this arm",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition/DialectBehavior in RecordFraming.cs (none) and SequentialConnector.cs (only LineSequentialFileRules, line arm); FileRegistrationEmitter passes DialectLevel but the record-sequential framing reads no edition.",
+  "behaviour-differs-by-edition": "no: the 4-byte little-endian length prefix (DOC-A.1-151) is the method at every edition for a record sequential file.",
+  "witnesses-cover": "part: pb292 file D writes variable records with no clause and reads back 3 and 8; not the on-medium bytes, RECORD CONTAINS integer TO integer, a file whose descriptions differ in size with no RECORD clause (implementor: fixed), a torn or foreign file, or the attribute-conflict OPEN.",
   "probes": [
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-238/rdel1.cob",
-    "printed": "FN (no clause): RDELN.DAT = 03 00 00 00 'ABC' 08 00 00 00 'DEFGHIJK'; read back N 03 [ABC], N 08 [DEFGHIJK]; third READ FN EOF",
-    "expected": "the documented method (DOC-A.1-151: 4-byte little-endian length prefix), lengths 3 and 8 returned in the DEPENDING ON item, prefix absent from the record area"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/rd1.cob",
+    "printed": "no-clause RECORD VARYING DEPENDING ON file rd1n.dat: 002 0 0 0 'PQ' 005 0 0 0 'RSTUV'; reads back LEN=02, LEN=05, then AT END 10 (run rd1-001)",
+    "expected": "implementor's method; lengths read back as written"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-238/rdel2.cob",
-    "printed": "FB1 00 04 [AB] FB2 00 05 [WXYZ1]",
-    "expected": "binary-framed records round trip with trailing spaces kept"
+    "class": "a,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-002/src/rd4.cob",
+    "printed": "RECORD CONTAINS 2 TO 6: framed, 006 0 0 0 'AB    '; two 01s of 3 and 8 with no RECORD clause: fixed 8-byte records without prefix (implementor: fixed, §1985:II.2.1.4.3); reading that file through a variable-length FD: OPEN 39 then READ 47; hand-made framed file with a torn last frame: 03 [ABC], 05 [DEFGH], AT END 10 (run rd4-002)",
+    "expected": "implementor-defined method and record type; data ends at a torn frame per DOC-A.1-151"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.2.8.4 GR4",
     "check": "OK  §1985:VII.2.8.4 GR4  (║2.8.4 General Rules║)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:II.2.1.4.3",
+    "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
    }
   ],
-  "notes": "The method is specified in docs/conformance/7/DOC-A.1-151 (a 4-byte length prefix for record sequential, the line delimiter for line sequential). That entry cites only the 2023 rule, but the method is the same at every edition and the 1985 run writes exactly that frame.",
+  "notes": "The implementor's method is RecordFraming's 4-byte little-endian length prefix, documented in docs/conformance/7/DOC-A.1-151; the probe's bytes on the medium at --std 85 match it and the lengths read back are the lengths written. The framing code reads no edition.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -55,8 +65,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.2.8.4-4",
   "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "Probe refute-1985-238/rdelz.cob (runs/rdelz-001) at --std 85: a variable-length file with no RECORD DELIMITER clause writes a 6-character record holding an LF and a NUL byte and a 1-character record: 'W1 00' 'W2 00', read back 'R1 00 06' 'R1 SAME' 'R2 00 01 [Z]'; medium bytes 06 00 00 00 'AB' LF NUL '  ' 01 00 00 00 'Z': the 4-byte length prefix of DOC-A.1-151 (a documented implementor method), any byte content, prefix not in the record area. Also rseq1 (two 01s, no RECORD clause) keeps lengths 3 and 8. cite.py: OK  §1985:VII.2.8.4 GR4 the text is in GR4.",
+  "classes": "a,e",
+  "evidence": "vr1-003 at --std 85, sequential files with RECORD VARYING 1 TO 9 DEPENDING ON and no RECORD DELIMITER clause. OPEN OUTPUT wrote records of 4 and 2 characters; OPEN EXTEND appended one of 7 (00); OPEN I-O REWRITE of the same size gave 00 and of a different size 44 (§1985 sequential REWRITE size rule); SORT USING FI GIVING FO, with a variable-length SD, read the frames and wrote them back. FO read back 02 [AA], 07 [MMMMMMM], 04 [YYYY], then 10. The medium bytes in both files are the same 4-byte little-endian length prefix plus payload ('004 0 0 0 YYYY 002 0 0 0 AA 007 0 0 0 MMMMMMM'), so the one documented method (DOC-A.1-151 (a)) is used by WRITE, EXTEND, REWRITE in place, READ and the SORT USING/GIVING transfers, and the record area and size do not carry the prefix. cite.py: OK §1985:VII.2.8.4 GR4 'If the RECORD DELIMITER clause is not specified, the method used for determining the length of a variable length record is specified by the implementor'. (One locator failed: FAIL [text-not-found] §1985:II.2.1.4 for the record-header sentence, so it is not used.) No path was found that frames differently.",
   "edition-sites-missed": [],
   "corrected": ""
  }

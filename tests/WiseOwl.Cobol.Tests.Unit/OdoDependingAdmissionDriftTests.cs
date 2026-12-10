@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN OCCURS DEPENDING TABLE RECORDS ONLY AN ADMITTED data-name-1 — AN INTEGER, NOT SUBSCRIPTED, OUTSIDE THE TABLE'S
-/// RANGE — SO NO CONSUMER OF <see cref="OccursSpec.Depending"/> CAN CYCLE (kb/Work PB3510). ISO §2023:13.18.38.3 SR17:
+/// RANGE — SO NO CONSUMER OF <see cref="OccursSpec.Depending"/> CAN CYCLE. ISO §2023:13.18.38.3 SR17:
 /// "Data-name-1 shall describe an integer"; SR2: "Data-name-1 and data-name-2 shall not be subscripted"; SR20: "The
 /// data item defined by data-name-1 shall not occupy a byte position within the range of the first byte position
 /// defined by the data description entry containing the OCCURS clause and the last byte position defined by the record
@@ -45,7 +45,8 @@ public sealed class OdoDependingAdmissionDriftTests
     public void OccursSpecDepending_IsWrittenOnlyByTheAdmissionAndTheExtentFreeze()
     {
         var writers = new List<(string File, string Line)>();
-        foreach (string file in Directory.EnumerateFiles(CompilerSrc(), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { CompilerSrc(), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
+                     .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string text = File.ReadAllText(file);
             foreach (Match m in Regex.Matches(text, @"^.*\.Depending\s*=(?![=>]).*$", RegexOptions.Multiline))

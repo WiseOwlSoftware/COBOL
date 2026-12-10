@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -111,7 +112,7 @@ public sealed class SortMergeStatementEcTests
         }
     }
 
-    /// <summary>§1985:VII.3.8.4 GR10 (kb/Work PB5124): at COBOL-85, which has no exception checking, a record outside
+    /// <summary>§1985:VII.3.8.4 GR10: at COBOL-85, which has no exception checking, a record outside
     /// integer-2..integer-3 makes the RELEASE "unsuccessful" all the same — nothing is released and the statement answers
     /// false, so the SAME RECORD AREA store it gates is skipped too; a record in range is released as before. With
     /// checking on the condition is still raised first (the flag changes only the unchecked outcome).</summary>
@@ -271,7 +272,7 @@ public sealed class SortMergeStatementEcTests
     }
 
     /// <summary>§2023:14.6.13.1.3 GR2 exists only from 2023 (kb/Work PB5612; VCR row 7.133): §2014:14.6.12.1.2 item 2 and
-    /// §2002:14.5.12.1.2 item 2 run the declarative and then terminate the run unit, so below 2023 no SORT or MERGE guard,
+    /// §2002:14.5.12.1.2 GR2 run the declarative and then terminate the run unit, so below 2023 no SORT or MERGE guard,
     /// and no implicit-transfer hook, hands a fatal condition to the verb.</summary>
     [Theory]
     [InlineData(2002, false)]
@@ -329,7 +330,7 @@ public sealed class SortMergeStatementEcTests
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialectLevel };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            cs = new CSharpEmitter().EmitBound(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), frontend.Directives), "DRIFTPROBE");
+            cs = RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), frontend.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
         int boundary = cs.IndexOf("== \"24\"", StringComparison.Ordinal);

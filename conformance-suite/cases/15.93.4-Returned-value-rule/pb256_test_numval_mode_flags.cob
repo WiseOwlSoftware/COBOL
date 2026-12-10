@@ -21,11 +21,10 @@
       *> (§2023:15.95.4 RV1a) — same sentence, rule 4.
       *> §2023:15.93.4 RV1b 2 / 4 and §2023:15.95.4 RV1b 2 / 4 condition the digit cap on the arithmetic mode:
       *> 31 native, 34 standard-decimal. ARITHMETIC IS STANDARD — the COBOL-2002 mode, obsolete 2014 and
-      *> removed 2023, so 2002 is where it can be measured — is named by NONE of the sub-notes; WiseOwl COBOL's
-      *> recorded determination is that it takes 34 because its standard intermediate data item IS the
-      *> standard DECIMAL one and it routes to the same engine (ArithmeticModes.NumvalDigitCap /
-      *> ArithmeticModes' SDIDI remark, kb/Work PB194/PB198). This fixture is what MEASURES that
-      *> determination; it was carried as reasoning alone until now.
+      *> removed 2023 — takes 31 in both editions that have it (kb/Work PB5718): 2002 writes one cap,
+      *> "digit is a string of one to 31 digits" (§2002:15.54.2 AR1), and 2014 names it beside native,
+      *> "If either standard arithmetic or native arithmetic is in effect, because the character in
+      *> error for an argument that is greater than 31 digits is the 32nd digit" (§2014:15.86.3 RV1).
       *>
       *> Hand-derived. Unit PB256NAT (no SPECIAL-NAMES, no OPTIONS — period separator, native 31 cap):
       *>   P1 TEST-NUMVAL("1.5")        -> 0   the period IS the separator
@@ -50,10 +49,10 @@
       *>                                       shall be used to represent the grouping separator"
       *>   D6 TEST-NUMVAL-C("$1,234.56") -> 7  the exact string P6 accepts, now in error at the '.'
       *>   D7 NUMVAL-C("$1.234,56")     -> 1234,56  the value twin (the COBOL literal takes the comma too)
-      *> Unit PB256STD (OPTIONS. ARITHMETIC IS STANDARD.) — the cap moves and nothing else does:
-      *>   S1 TEST-NUMVAL(32 '1's)      -> 0   ⛔ the discriminator against PB256NAT's P5
-      *>   S2 TEST-NUMVAL(35 '1's)      -> 35  the 34 cap's 35th digit
-      *>   S3 TEST-NUMVAL-F(32-digit significand E+1) -> 0
+      *> Unit PB256STD (OPTIONS. ARITHMETIC IS STANDARD.) — the cap is native's 31 (kb/Work PB5718):
+      *>   S1 TEST-NUMVAL(32 digits)    -> 32  the 31 cap's 32nd digit, as PB256NAT's P5
+      *>   S2 TEST-NUMVAL(35 digits)    -> 32  the same 32nd digit, never the 34 cap's 35th
+      *>   S3 TEST-NUMVAL-F(32-digit significand E+1) -> 32  §2002:15.56.2 AR2, "shall not exceed 31"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB256NAT.
        DATA DIVISION.
@@ -122,12 +121,12 @@
        STD.
            COMPUTE R = FUNCTION TEST-NUMVAL(
                "12345678901234567890123456789012")
-           IF R = 0 DISPLAY "S1 OK" ELSE DISPLAY "S1 BAD " R END-IF
+           IF R = 32 DISPLAY "S1 OK" ELSE DISPLAY "S1 BAD " R END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(
                "12345678901234567890123456789012345")
-           IF R = 35 DISPLAY "S2 OK" ELSE DISPLAY "S2 BAD " R END-IF
+           IF R = 32 DISPLAY "S2 OK" ELSE DISPLAY "S2 BAD " R END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(
                "12345678901234567890123456789012E+1")
-           IF R = 0 DISPLAY "S3 OK" ELSE DISPLAY "S3 BAD " R END-IF
+           IF R = 32 DISPLAY "S3 OK" ELSE DISPLAY "S3 BAD " R END-IF
            GOBACK.
        END PROGRAM PB256STD.

@@ -45,7 +45,7 @@ against the transcription's page count, so the merge is safe to run while agents
 THE EDITIONS (`EDITIONS`, one row each; an edition with no row exits naming the table, kb/Work PB4815):
   2023  agents/ -> LEDGER.json + REPORT.md, the claims-and-verdicts shape its readers (spec-grammar-impact.js,
         REPAIR-PLAN.md) take. The 2023 sweep is complete; the row keeps it reproducible (`--check`).
-  2002  2002/ -> LEDGER-2002.json + 2002/REPORT.md, in the shape of LEDGER-1985.json (kb/Work PB4850, PB5255):
+  2002  2002/ -> LEDGER-2002.json + 2002/REPORT.md, in the shape of LEDGER-1985.json (kb/Work PB5255):
         `edition`, `about`, `book_pages` (the transcription's page count), `pages_swept` (the pages compared),
         `pages_unread` (with each reason), `claims`, `sweeps`, `boxes`. That is the shape verify_publishable.py's
         `check_ledger` holds a transcription that keeps its pages to. Each claim carries its `id`, the agent's report
@@ -55,7 +55,7 @@ THE EDITIONS (`EDITIONS`, one row each; an edition with no row exits naming the 
         gone or now says something else is refused, never dropped or moved.
   2014  2014/ -> LEDGER-2014.json + 2014/REPORT.md, the same shape and rules as 2002 (kb/Work PB5268: its transcription
         keeps its pages, `## Page N`, 1..952).
-  1985 has no row: its ledger was assembled from the Message Batches passes (kb/Work PB4850), never by this tool, and
+  1985 has no row: its ledger was assembled from the Message Batches passes, never by this tool, and
   merging over it would destroy its decisions.
 
 WHO WRITES THE LEDGER (review R1-3). A run's branch lands only its agent files, whose names never collide across runs

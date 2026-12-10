@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// ⛔ THE IDENTITY OF A METHOD LOCAL, NEVER ITS NAME (kb/Work PB4321; DESIGN-backend-abstraction.md §1.2, §1.3 L8). A
 /// statement-local value the generated method holds — a loop counter, a hoisted identification, an index vector — is
 /// referenced from the model and the bound tree by WHO DECLARES IT, and each backend names it where it declares it:
-/// the Roslyn backend spells a C# identifier (<c>CodeGen.Roslyn.LocalNames</c>), a CIL backend allocates a slot. A local's
+/// the Roslyn backend spells a C# identifier (<c>Lowering.Roslyn.LocalNames</c>), a CIL backend allocates a slot. A local's
 /// name is no ABI (no other module binds to it), so it is no fact of the neutral tree.
 /// <para>The binder's locals are <see cref="StatementLocal"/>s. A backend that builds model nodes over locals of its own
 /// (a position over its own loop counter) derives its own kind, which carries what that backend needs and nothing the
@@ -43,13 +43,12 @@ public enum StatementLocalRole
     /// the unit's table(ALL) serial.</summary>
     TableAllIndices,
 
-    /// <summary>The index vector of a table(ALL) argument's held copy (kb/Work PB4162); the ordinal is the held table's
+    /// <summary>The index vector of a table(ALL) argument's held copy; the ordinal is the held table's
     /// <see cref="DataItem.Uid"/>.</summary>
     HeldTableAllIndices,
 
     /// <summary>The index vector of a WHOLE-TABLE reference (a table written without the subscripts of its own level: SEARCH's
-    /// identifier-1, a Format-2 table SORT's data-name-2 and its key data-names, INITIALIZE of a whole dynamic-capacity table;
-    /// kb/Work PB4855), which a debugging section's DEBUG-CONTENTS enumerates; the ordinal is the referenced item's
+    /// identifier-1, a Format-2 table SORT's data-name-2 and its key data-names; kb/Work PB4855), which a debugging section's DEBUG-CONTENTS enumerates; the ordinal is the referenced item's
     /// <see cref="DataItem.Uid"/>.</summary>
     WholeTableIndices,
 

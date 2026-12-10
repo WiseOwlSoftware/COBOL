@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ <b>ISO §2023:14.9.25.4 GR4 IS ONE RULE OVER BOTH OPERANDS, AND ONE CODEC IN BOTH DIRECTIONS</b> (kb/Work PB430).
+/// ⛔ <b>ISO §2023:14.9.25.4 GR4 IS ONE RULE OVER BOTH OPERANDS, AND ONE CODEC IN BOTH DIRECTIONS</b>.
 /// The two defects this pins had the same shape — a question answered in two places, and the two answers drifted:
 /// the elementary-vs-group decision was asked structurally on the receiving side and through
 /// <c>IsGroupPlace</c> on the sending side (so a level-66 THROUGH alias was a group SENDER and an elementary
@@ -19,13 +19,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// source produces it, and the next arm added to either switch would inherit it. These assert the SHAPE
 /// (feedback_two_arm_dispatch; CLAUDE.md rule 5 — pair the structure with a drift test).
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class Gr4GroupDecisionDriftTests
 {
     private static string Classifier() => StripComments(File.ReadAllText(
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "MoveClassifier.cs")));
 
     private static string MoveEmitter() => StripComments(File.ReadAllText(
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "MoveEmitter.cs")));
+        TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs")));
 
     /// <summary>The RECEIVING half of GR4's test goes through the SAME predicate the sending half does. A second
     /// spelling of the structural test is the defect: §2023:13.18.45.4 GR2 and §2023:13.18.29.4 GR1b/GR2b both make the
@@ -66,38 +67,38 @@ public sealed class Gr4GroupDecisionDriftTests
         var body = Regex.Match(src, @"private\s+(?:void|bool|string)\s+" + method + @"\s*\([^)]*\)(?<b>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(body.Success, $"MoveEmitter.{method} is no longer recognizable");
-        Assert.Contains("OperandText.NonElementaryMoveSender", body.Groups["b"].Value);
+        Assert.Contains("StorageImage.GroupMoveSender", body.Groups["b"].Value);
         Assert.DoesNotContain("OperandText.AsString", body.Groups["b"].Value);
     }
 
     private static string Src(params string[] path) => StripComments(File.ReadAllText(TestRepo.Src(path)));
 
     /// <summary>⛔ A SENDER WHOSE USAGE HAS A REPRESENTATION OF ITS OWN SENDS THAT REPRESENTATION, NEVER ITS OPERAND TEXT
-    /// (kb/Work PB3562). <c>NonElementaryMoveSender</c>'s non-field arm answers by the sender's usage, read through the one
+    ///. <c>StorageImage.GroupMoveSender</c>'s non-field arm answers by the sender's usage, read through the one
     /// static-usage reader: national through <c>NatBytes</c> (UTF-16BE pairs), bit through <c>BitsPackAll</c> (packed bits) - the two usages whose storage image
     /// is not the '0'/'1' or one-character-a-position text <c>AsString</c> renders. A literal or function value that took the
     /// bare <c>AsString</c> arm deposited that text into a group (`MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G` stored
     /// 00110001), and the failure is silent for every DISPLAY-form sender, where the two readers agree.</summary>
     [Fact]
-    public void NonElementaryMoveSender_NationalAndBooleanValues_SendTheirRepresentation()
+    public void GroupMoveSender_NationalAndBooleanValues_SendTheirRepresentation()
     {
-        string src = Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs");
-        var body = Regex.Match(src, @"public\s+static\s+string\s+NonElementaryMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};",
+        string src = Src("WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs");
+        var body = Regex.Match(src, @"public\s+static\s+string\s+GroupMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
-        Assert.True(body.Success, "OperandText.NonElementaryMoveSender is no longer recognizable");
-        // The usage-keyed codec (StaticUsageOf -> NatBytes / BitsPackAll) is OperandText.RepresentationOfText, which this arm
-        // reads and GroupMoveSenderChannelDriftTests pins (kb/Work PB3587).
+        Assert.True(body.Success, "StorageImage.GroupMoveSender is no longer recognizable");
+        // The usage-keyed codec (StaticUsageOf -> NatBytes / BitsPackAll) is StorageImage.RepresentationOfText, which this arm
+        // reads and GroupMoveSenderChannelDriftTests pins.
         Assert.Matches(@"_\s*=>\s*RepresentationOfText\(op,", body.Groups["b"].Value);
         var codec = Regex.Match(src, @"private\s+static\s+string\s+RepresentationOfText\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
-        Assert.True(codec.Success, "OperandText.RepresentationOfText is no longer recognizable");
+        Assert.True(codec.Success, "StorageImage.RepresentationOfText is no longer recognizable");
         Assert.Contains("IntrinsicArgumentRules.StaticUsageOf(op)", codec.Groups["b"].Value);
         Assert.Matches(@"Usage\.National\s*=>\s*RuntimeApi\.NatBytes\(", codec.Groups["b"].Value);
         Assert.Matches(@"Usage\.Bit\s*=>\s*RuntimeApi\.BitsPackAll\(", codec.Groups["b"].Value);
     }
 
     /// <summary>The temporary that stands for a boolean function's returned value has usage BIT (ISO §2023:15.13.4 RV1, §2023:15.2 GR2),
-    /// so the storage image of a MOVE's sender (<c>OperandText.AsStorageImage</c>) is its packed bits (kb/Work PB3562).
+    /// so the storage image of a MOVE's sender (<c>StorageImage.Of</c>) is its packed bits.
     /// <c>CharacterUsage</c> answered DISPLAY for it, and the group move copied the carrier text.</summary>
     [Fact]
     public void SendingValueTemp_BooleanFunctionResult_HasUsageBit()
@@ -110,18 +111,18 @@ public sealed class Gr4GroupDecisionDriftTests
         Assert.Matches(@"PicCategory\.National\s*=>\s*Usage\.National", body.Groups["b"].Value);
     }
 
-    /// <summary>The CALL and INVOKE boundaries into a KNOWN plain-group formal are the same unconverted move (kb/Work PB3562),
-    /// so they read the sender through the one codec, <c>NonElementaryMoveSender</c>, not <c>AsString</c> /
+    /// <summary>The CALL and INVOKE boundaries into a KNOWN plain-group formal are the same unconverted move,
+    /// so they read the sender through the one codec, <c>StorageImage.GroupMoveSender</c>, not <c>AsString</c> /
     /// <c>CallContentRead</c> alone.</summary>
     [Theory]
     [InlineData("Verbs", "CallEmitter.cs", "GroupFormal(a)")]
     [InlineData("Verbs", "OoEmitter.cs", "a.Formal.IsPlainGroup")]
     public void GroupFormalCrossings_ReadTheSenderThroughTheOneRepresentationCodec(string dir, string file, string guard)
     {
-        string src = Src("WiseOwl.Cobol.Compiler", "CodeGen", dir, file);
+        string src = Src("WiseOwl.Cobol.Lowering", dir, file);
         Assert.Contains(guard, src);
-        Assert.Contains("OperandText.CarrierDiffersFromStorage", src);
-        Assert.Contains("OperandText.NonElementaryMoveSender", src);
+        Assert.Contains("StorageImage.CarrierDiffersFromStorage", src);
+        Assert.Contains("StorageImage.GroupMoveSender", src);
     }
 
     /// <summary>Comment-stripped source, so a mechanism DISCUSSED in prose (these files discuss this one at

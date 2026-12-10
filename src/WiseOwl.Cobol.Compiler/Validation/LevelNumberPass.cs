@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Compiler.Binding;               // EditionContext
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
 
@@ -68,7 +69,7 @@ internal enum EntryBodyForm
 /// </list>
 /// Four grammar rules spell a level-number (<c>dataDescriptionEntry</c>, <c>reportGroupEntry</c>, the report
 /// section's <c>constantEntry</c>, <c>screenDescriptionEntry</c>) and the sets they must satisfy differ; a per-binder
-/// copy of the test would be one copy per rule, and the binders historically carried ZERO (kb/Work PB485).
+/// copy of the test would be one copy per rule, and the binders historically carried ZERO.
 /// </summary>
 internal static class LevelNumberRules
 {
@@ -98,7 +99,7 @@ internal static class LevelNumberRules
 
     /// <summary>The §2023:13.18.33.3 table. §2023:13.18.33.3 SR3 ("A level-number in the range of 1 through 9 may be
     /// specified as 01 through 09") needs no row: it is a SPELLING permission, honoured by the VALUE screen, and the
-    /// two-digit bound on the spelling (§2023:8.3.2.2.13) is <see cref="LevelNumberPass.VisitLevelNumber"/>'s length test.</summary>
+    /// two-digit bound on the spelling (§2023:8.3.2.2.13) is <see cref="LevelNumberPass.OnLevelNumber"/>'s length test.</summary>
     private static readonly Dictionary<LevelNumberArm, Arm> Table = new()
     {
         [LevelNumberArm.FileRecord] = new("ISO §2023:13.18.33.3 SR2",
@@ -186,7 +187,7 @@ internal static class LevelNumberRules
 
     /// <summary>The NAME obligation of the §2023:13.16.2 format this entry is written in — the requirement text when
     /// the entry's name slot breaks it, <see langword="null"/> when it does not. The ONE place the rule lives
-    /// (kb/Work PB849): every format is read off its printed figure (§2023:13.16.2, PDF p394 rendered), so a new
+    ///: every format is read off its printed figure (§2023:13.16.2, PDF p394 rendered), so a new
     /// level-number format is one more arm here, not one more hand-written case in the pass.
     /// <list type="bullet">
     /// <item>Format 1 is <c>level-number [ entry-name-clause ]</c>: the entry-name clause — data-name OR FILLER
@@ -296,18 +297,21 @@ internal static class LevelNumberRules
 /// (§1985:VI.5.3.2 and VI.5.3.3 SR1 at COBOL-85, §2023:13.16 and §2023:13.18.33.4 from 2002; kb/Work PB4950), which is why the pass is
 /// handed the <see cref="EditionInfo"/>.</para>
 /// </summary>
-internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition) : CursorFollowingVisitor(sink)
+internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition) : IRuleWalkParticipant
 {
+    private IDiagnosticSink Sink { get; } = sink;
+
     /// <summary>ISO §2023:8.3.2.2.13 — "A level-number, expressed as a one-digit or two-digit number".</summary>
     private const int MaxLevelNumberDigits = 2;
 
-    /// <summary>Screen every level-number in the group's raw parse tree.</summary>
-    internal static void Run(CobolParserCore.CompilationUnitContext tree, WiseOwl.Cobol.Compiler.Binding.EditionContext edition) =>
-        new LevelNumberPass(edition, edition.Edition).VisitPositioned(tree);
+    /// <summary>The screen of every level-number in the group's raw parse tree, for the fused pre-bind walk.</summary>
+    internal static LevelNumberPass For(WiseOwl.Cobol.Compiler.Binding.EditionContext edition) => new(edition, edition.Edition);
+
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.On<CobolParserCore.LevelNumberContext>(OnLevelNumber);
 
     /// <summary>ISO §2023:13.18.33.3 SR2 / SR4 / SR5 / SR6 (the section axis) and, for a data description entry,
     /// §2023:13.18.33.4 GR2b/GR2c + §2023:13.16.3 SR1/SR2 (the format axis).</summary>
-    public override object? VisitLevelNumber(CobolParserCore.LevelNumberContext ctx)
+    private bool OnLevelNumber(CobolParserCore.LevelNumberContext ctx)
     {
         if (LevelNumberRules.Classify(ctx) is { } armKind)
         {
@@ -315,9 +319,11 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // A level-number too large to be an int (a twelve-digit literal parses as INTEGERLIT and used to
             // become a silent `lvl = 0` in DataBinder) is out of range for every arm by definition, so the
             // unparseable case takes the same diagnostic rather than a second mechanism.
-            bool known = int.TryParse(text, out int level);
+            int? value = ctx.Value();   // the ONE reader: null for a digit run beyond an int
+            bool known = value is not null;
+            int level = value ?? 0;
             var arm = LevelNumberRules.For(armKind);
-            // ⛔ THE SPELLING IS PART OF THE RULE (kb/Work PB1246). §2023:8.3.2.2.13: "A level-number, expressed as a
+            // ⛔ THE SPELLING IS PART OF THE RULE. §2023:8.3.2.2.13: "A level-number, expressed as a
             // one-digit or two-digit number" — and §2023:13.18.33.3 SR3 grants exactly one leading-zero form, "A
             // level-number in the range of 1 through 9 may be specified as 01 through 09". `001` has the VALUE 1
             // and is no level-number at all, so the value test below cannot see it; the grammar's INTEGERLIT takes
@@ -335,7 +341,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             else if (ctx.Parent is CobolParserCore.DataDescriptionEntryContext entry)
                 CheckEntryFormat(ctx, entry, text, level);
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     /// <summary>The data description entry is the only one of the four arms §2023:13.16.3 and §2023:13.18.33.4 GR2 speak
@@ -386,7 +392,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
                     + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.18.33.4 GR2c, §2023:13.16.2 formats 3 and 4, §2023:13.16.3 SR1")})");
                 break;
 
-            // §2023:13.16.2 Format 3, THE OTHER HALF OF THE ARM ABOVE (kb/Work PB501). That arm asks whether the body
+            // §2023:13.16.2 Format 3, THE OTHER HALF OF THE ARM ABOVE. That arm asks whether the body
             // is a value clause and nothing else; this asks whether the entry has the NAME its format requires.
             // RENDERED from the printed page (folio 364 / PDF p394, `scripts/render-spec-page.py 394`), because
             // the whole verdict turns on a bracket:
@@ -403,7 +409,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // not the name slot), bound nothing, produced no diagnostic and compiled to a .dll — whatever the
             // programmer meant by it silently gone.
             //
-            // ⛔ ONE ARM FOR EVERY FORMAT WITH A NAME SLOT (kb/Work PB849). The obligation is a property of the
+            // ⛔ ONE ARM FOR EVERY FORMAT WITH A NAME SLOT. The obligation is a property of the
             // (level, format) pair and lives in ONE place, LevelNumberRules.EntryNameObligation. Before PB849 it
             // was two hand-written arms — 77 and this nameless-88 case — and the third format whose name is
             // printed unbracketed, renames, had NONE: `66 RENAMES A THRU B.` and `66 FILLER RENAMES A THRU B.`
@@ -419,7 +425,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
         string requirement)
     {
         string where = $"level-number {text} on '{LevelNumberRules.EntryName(ctx.Parent)}'";
-        Sink.Report(new EditionDiagnostic(descriptor.Code, EditionSeverity.Error, descriptor.Id,
+        Sink.Report(new EditionDiagnostic(descriptor.Code, DiagnosticSeverity.Error, descriptor.Id,
             $"{where}: {requirement}", where, descriptor.IsoSection));
     }
 }
