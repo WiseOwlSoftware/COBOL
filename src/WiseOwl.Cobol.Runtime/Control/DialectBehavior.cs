@@ -799,6 +799,15 @@ public enum DialectBehavior
     /// VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
     /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
     NumvalFExponentRules = 85,
+    /// <summary>§2014:15.39.3 RV1 — "When argument-1 is a floating-point numeric-edited item, the data description entry with which
+    /// argument-1 is described shall be such that, if argument-1 contained the positive value furthest from zero that is permitted
+    /// according to that data description entry, an IN-ARITHMETIC-RANGE test of argument 1 would return a true value" (HIGHEST-ALGEBRAIC;
+    /// LOWEST-ALGEBRAIC's §2014:15.54.3 RV1 the same for the negative extreme; §2023:15.43.4 RV1, and SMALLEST-ALGEBRAIC is COBOL-2023's). COBOL-2002 has no IN-ARITHMETIC-RANGE
+    /// test and no such rule: §2002:15.33.3 RV1 returns "the positive algebraic value of greatest magnitude that may be represented in
+    /// argument-1" with no condition on the entry. So at <c>--std 2002</c> a floating-point numeric-edited argument whose extreme lies
+    /// outside the intermediate's range is legal (kb/Work PB6399). The consumer is <c>IntrinsicBinder</c>'s algebraic-range screen
+    /// (COBOL1660).</summary>
+    AlgebraicArgumentInArithmeticRange = 86,
 }
 
 /// <summary>
@@ -1213,6 +1222,10 @@ public static class DialectBehaviors
             "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
             + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
             + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
+        new(DialectBehavior.AlgebraicArgumentInArithmeticRange, "algebraic-argument-in-arithmetic-range", 2014,
+            "7.142", "§2014:15.39.3 RV1", "§2002:15.33.3 RV1",
+            "the entry of a floating-point numeric-edited argument of HIGHEST-ALGEBRAIC or LOWEST-ALGEBRAIC shall be such that its "
+            + "extreme passes an IN-ARITHMETIC-RANGE test only from COBOL-2014; COBOL-2002 has no such test and no such rule"),
     ];
 
     static DialectBehaviors()
