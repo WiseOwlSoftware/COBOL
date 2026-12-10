@@ -113,7 +113,7 @@ internal sealed class ProgramClassEmitter
         foreach (var member in ObjectComputerEmit.Members(b, data, classificationField: true)) w.Member(member);
 
         foreach (var bridge in unit.Bridges) w.Member(bridge.Kind == CallBridgeKind.Presence ? GlobalPresence(unit, bridge, b) : GlobalBridge(unit, bridge, b));
-        _oo.EmitExternalBackings(data, w);
+        foreach (var member in _oo.ExternalBackings(b, data, self)) w.Member(member);
 
         // ONE DataEmitter per program class: it emits the data fields, and the same instance (its PhysicalModel memo
         // included) composes the formals' unbound seeds below and in the Call method. A second instance would build
@@ -126,11 +126,11 @@ internal sealed class ProgramClassEmitter
         // still-default profile — the type initializer threw (measured: a RECURSIVE program's ADDRESS-OF-taken
         // `01 R. 05 N PIC 9.` failed before its first statement; kb/Work PB2087 made every group such a program
         // passes by reference one).
-        _oo.EmitPointerBackings(data, w);
+        foreach (var member in _oo.PointerBackings(b, data, self)) w.Member(member);
 
         foreach (var (f, _, crossing, carrier) in formals)
         {
-            // An AREA formal's carrier IS its class's implicit data-address pointer, which EmitPointerBackings
+            // An AREA formal's carrier IS its class's implicit data-address pointer, which PointerBackings
             // declared above with the class's deref bridge (kb/Work PB2087); only its presence member is its own.
             if (f.IsArea)
             {
@@ -195,11 +195,11 @@ internal sealed class ProgramClassEmitter
         activate.Add(b.Do(b.Call(ActivateBody(unit), b.Load(b.ThisAt(self)))));
         w.Member(b.Stamp(new MethodDecl("Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(activate.ToImmutable()), [], program)));
         if (describes)
-            _oo.EmitExternalDescribes(data, unit.RegistryKey, "public void DescribeExternals()", $"{data.UnitChecking.ExternalCheckMask}", w);
+            w.Member(_oo.ExternalDescribes(b, data, unit.RegistryKey, classHalf: false));
         // The INSTANCE-owned ADDRESS-OF cells (WORKING-STORAGE of a non-recursive program) end when the instance is
         // discarded — an INITIAL program's activation exit, any other program's CANCEL (ISO §2023:8.6.4; ICobolProgram.
         // EndStorage; kb/Work PB1216). Emitted only when the unit owns such a cell (zero scaffolding). §2023:8.6.4 / §2023:8.6.5: the instance's storage ends, and
-        // pointers into it are no longer valid (§2023:13.18.5.4 GR4). Each cell is an instance field (CellLifetime.Instance, OoEmitter.EmitPointerBackings).
+        // pointers into it are no longer valid (§2023:13.18.5.4 GR4). Each cell is an instance field (CellLifetime.Instance, OoEmitter.PointerBackings).
         var instanceCells = data.CellFieldsOf(CellLifetime.Instance).ToList();
         if (instanceCells.Count > 0 || _owner.Current.Transactions.NeedsEndStorage)
         {
@@ -383,7 +383,7 @@ internal sealed class ProgramClassEmitter
         return (at, type, receiver);
     }
 
-    /// <summary>An AREA formal's carrier, the class's implicit data-address pointer (kb/Work PB2087): static on a static channel exactly as <c>OoEmitter.EmitPointerBackings</c>
+    /// <summary>An AREA formal's carrier, the class's implicit data-address pointer (kb/Work PB2087): static on a static channel exactly as <c>OoEmitter.PointerBackings</c>
     /// declares it (<see cref="StorageTierSlice.StaticBasedBridgeAddrs"/>).</summary>
     private static FieldPlace AreaCarrier(EmitBuilder b, DataBindResult data, ModuleType self, LinkageFormal f)
     {

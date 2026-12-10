@@ -74,6 +74,9 @@ public sealed class EmitBuilder
     public ElementPlace ElementAt(EmitExpr array, EmitExpr index) => new(array, index) { Origin = Current };
     /// <summary>The location a by-reference value refers to.</summary>
     public DerefPlace DerefAt(EmitExpr byRef) => new(byRef) { Origin = Current };
+
+    /// <summary>The temporary that holds <paramref name="value"/> where an access needs its address (<see cref="ValuePlace"/>, kb/Work PB6907).</summary>
+    public ValuePlace ValueAt(EmitExpr value) => new(value) { Origin = Current };
     /// <summary>A captured variable of environment <paramref name="environment"/>.</summary>
     public CapturedPlace Captured(int environment, Local variable) => new(environment, variable) { Origin = Current };
 

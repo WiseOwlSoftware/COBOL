@@ -262,9 +262,9 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "GitHub's refusal of the pull request list, the pull request or the queue is exit 9, never 0",
         'HEAD beside origin/main is refused (main brought in first), and HEAD on main is refused before any check',
         'HEAD at origin/main has nothing to land; an empty title or body is a usage error',
-        'checks runs the eight landing scripts in order, the range only to the four that read one, and maps each '
+        'checks runs the nine landing scripts in order, the range only to the five that read one, and maps each '
             'refusal to its own code: DEVLOG 6, landing check 3, register 6, diagnostic prefix 6, retired names 6, '
-            'code reads 6, edges 6, points record 6, unreadable 2',
+            'code reads 6, edges 6, comment history 6, points record 6, unreadable 2',
         "the register check, the two rename audits, the code-read and edges checks run the worktree's own scripts (exit {code})",
         'land: the migrating landing (the whole history added as files) titles its pull request from its ONE new '
             "entry, the landing rule's own (devlog.landing_entries)",

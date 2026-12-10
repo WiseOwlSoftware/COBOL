@@ -2,50 +2,49 @@
  "rule-id": "1985-GR-X.5.3.4-9",
  "rule-digest": "603f477c4d6a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-141",
+  "pin": "c4598e57ab4016610181a7d21efd7cb3abdd9891",
+  "slice": "1985-pb6974",
   "sources": {
-   "reader": "b3a70455ab72b9cd9ad09033b97f0699d7892ffe22da370e5ce307b0a6400e7f",
-   "refuter": "2ed23be80230dee69edd5468629de243b17111a84f51fa39061c9cd233fb6ee3"
+   "reader": "4b6f21d145666ad71916976bb8f163c468a5aadce8499f7158f22d02a39628df",
+   "refuter": "7b7cf4c62dabea88ef12195b2d65648299106e6a480e54412b12337b7e33937d"
   },
   "imported": {
-   "reader": "a65adbfb75601aa766c407a4d96a0f0700de3375c3a58a0851dae28751fd72b1",
-   "refuter": "dd493d99f779653523147eba1986497c87ffee4b7352a7949154841a6ba8fe4d"
+   "reader": "711aa0fe52c88b1d7ef24b72a1bcbb17e799de3041c490a4979f72210ca4d017",
+   "refuter": "807b4ca7fc1a069fe1dca97e941cbb937de372ed4fcd53deec8d821aec95ba24"
   }
  },
  "reader": {
   "rule-id": "1985-GR-X.5.3.4-9",
   "verdict": "CONFORMS",
-  "requirement": "When a program that describes external data records (an EXTERNAL working-storage record, or the record area of an EXTERNAL file) is cancelled, explicitly, by the cascade of its container's CANCEL, or implicitly by EXIT PROGRAM of an INITIAL program, the contents of those external records are left unchanged, while the program's own internal data returns to its initial state.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/DataEmitter.cs#ExternalCellSeed; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Cell; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
-  "edition-consulted": [],
-  "edition-search": "grep of Edition|CobolVersion|Std|DialectBehavior over ExternalTable.cs, the EXTERNAL arm of OoEmitter.cs and DataEmitter.cs, and ProgramTable.cs#CancelNode: none on the external-record path; the external record is a run-unit ExternalStore cell keyed by name, which CancelNode never touches (it drops only the program instance and its static reset, which excludes external records)",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf31_09 covers an explicit CANCEL of a program that describes an external WS record; not covered: cascade cancel of a contained program, the implicit cancel of an INITIAL program, the record area of an EXTERNAL file, binary and table subfields",
+  "requirement": "At 85, CANCEL of a program (explicit, or the implicit one at an INITIAL program's exit) resets that program's internal data but leaves unchanged the contents of every external data record it describes, including one no other program describes.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ExternalBackings; src/WiseOwl.Cobol.Lowering/DataDivision/DataEmitter.cs#ExternalCellSeed; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Cell; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCancel",
+    "switches": "DialectBehavior.CancelRefusesEveryActiveProgram: at 85 CancelNode refuses only a called-and-not-exited program (§1985:X.5.3.4 GR5); the storage-ending code after that check (Instance = null, StaticReset) is the same at every edition and never touches the ExternalTable",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#Entries",
+    "switches": "VALUE on EXTERNAL refused at 85, so a 1985 external cell always seeds with the default image",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of ProgramTable.cs, ExternalTable.cs, ExternalStore.cs, OoEmitter.cs for Edition|CobolVersion|Dialect: the only edition input on the CANCEL path is the refusesEveryActiveProgram flag folded by CallBinder.BindCancel.",
+  "behaviour-differs-by-edition": "no for GR9 (the GR5 active-program test differs, not the external storage)",
+  "witnesses-cover": "part: g85_bf31_09 covers explicit CANCEL with the main program also describing the record; an external record described only by the cancelled program and the implicit CANCEL of an INITIAL program are not exercised",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-141/src/p9a.cob",
-    "printed": "X1 / Y1 AAAAA -007 / M1 BBBBB -006 XZ / X1 / Y1 BBBBB -006 / M2 BBBBB -005 / I1 BBBBB -005 / M3 CCCCC +005 / I1 CCCCC +005 / M4 CCCCC +015",
-    "expected": "external alphanumeric, signed COMP and table subfields keep their contents across an explicit CANCEL of the container, the cascade to the contained describer, and the implicit cancel of an INITIAL describer, while each describer's own counter restarts at 1"
+    "class": "b,f",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_12a71ea2-48a-5/out/work-1985-pb6974/src/p2cancel.cob",
+    "printed": "SUB MAIN SNUM=+0001 PRIV=001 ONLYSUB=001 / MAIN AFTER CANCEL SUB  +0001 / SUB SUB  SNUM=+0002 PRIV=001 ONLYSUB=002 / SUB SUB  SNUM=+0003 PRIV=001 ONLYSUB=003 / INIT ONLYSUB=013 PRIV=001 / INIT ONLYSUB=023 PRIV=001",
+    "expected": "internal PRIV resets to 001 after each CANCEL and INITIAL exit; SHARED-X and ONLY-SUB (the latter described only by the cancelled and INITIAL programs) keep their contents"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-141/src/p9a.cob",
-    "printed": "F OPEN 00 / F1 R1=WXYZ / F WRITE 00 / F CLOSE 00",
-    "expected": "the EXTERNAL file's record area keeps WXYZ across CANCEL and the external connector stays open (X.5.3.4 GR10 closes only internal file connectors), so the WRITE succeeds"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-141/src/p9a.cob",
-    "printed": "first run with EXT-R(9:3) on a 10-position record: error COBOL2670 the reference modification (9:3) extends past the 10-position item",
-    "expected": "a reference modification past the record is refused; (8:3) at the bound runs"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf31_09.cob",
-    "printed": "SUB SEES ALPHA CTR=1 / AFTER CALL OMEGA / AFTER CANCEL OMEGA / SUB SEES OMEGA CTR=1 / AFTER RECALL OMEGA (witness .out)",
-    "expected": "as printed"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_12a71ea2-48a-5/out/work-1985-pb6974/src/p2cancel.cob",
+    "printed": "identical output at --std 2023",
+    "expected": "no edition arm for GR9"
    }
   ],
   "citations": [
@@ -54,11 +53,11 @@
     "check": "OK  §1985:X.5.3.4 GR9  (║5.3.4 General Rules║)  the text is in GR9"
    }
   ],
-  "notes": "External records live in the run unit's ExternalTable keyed by the external name; a program instance reaches them through a property, so dropping the instance on CANCEL cannot change them. The seed site EmitStaticReset concerns RECURSIVE static data only (not reachable at 85) and explicitly excludes external records.",
+  "notes": "The external cell lives on RunUnit.External (ExternalTable), created once per name; CancelNode and EndInitialActivation drop only the program instance and run StaticReset, neither of which holds the cell, so external contents survive and the re-instantiated program's cell property fetches the same cell.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "p2cancel prints identically at --std 2023",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -67,26 +66,9 @@
  "refuter": {
   "rule-id": "1985-GR-X.5.3.4-9",
   "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "r9a.cob at --std 85 uses separately compiled describers W1 and W2. W1 is non-INITIAL. W2 IS INITIAL, with the record EXTERNAL and GLOBAL, and a contained W2C changes it through GLOBAL. The record has an ODO table ET OCCURS 1 TO 5 DEPENDING ON EN inside it and a signed COMP item. CANCEL and CALL go by identifier. Output: W1 CNT=1 EN=3 EC=-007 ET=ABC / W1 CNT=1 (initial) with the record unchanged / W2 CNT=1 EN=4 EC=+003 ET=ABCZ / W2 CNT=1 EN=5 EC=+013 ET=ABCZZ / W1 CNT=2 ... ABCZZ / after CANCEL W1 CNT=1 ... ABCZZ. The variable-length external record and its ODO object survive explicit and implicit cancels, while internal data restarts. cite.py: OK §1985:X.5.3.4 GR9.",
+  "classes": "b,e,f",
+  "evidence": "ProgramTable.cs#CancelNode L791 and #EndInitialActivation L576 exist; they drop the instance, run CloseFiles (internal connectors only), StaticReset and EndStorage; EndStorage is emitted only for instance-owned cells or a transaction clause (ProgramClassEmitter L204) and none is emitted for the probes (no EndStorage in rcan.g.cs); the external cell lives in RunUnit.External and the re-instantiated program's cell property re-fetches it. Probes at --std 85: rmain-001 CANCEL of a SEPARATELY COMPILED program that is the sole describer of ONLY-R: RSUB ONLY=001 then ONLY=002 after CANCEL with PRIV reset (002 both times); rcan-001 GR4 cascade: CANCEL of COUTER cancels its nested CINNER (IP back to 1) while CINNER's sole-described external ONLY-I (COMP) keeps +001 -> +002 and the EXTERNAL FD record area keeps III001 (MAIN AFTER CANCEL AREA=III001, file still open); INITIAL CINIT describing ONLY-I under another name: OJ +012 -> +022 with JP reset to 2 each call (GR7 implicit cancel). cite.py: OK §1985:X.5.3.4 GR9; OK §1985:X.5.3.4 GR4; OK §1985:X.5.3.4 GR7.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalBackings",
-   "digest": "2fef460de5707166be3c61972126ab5256f39f0e84608e5279db2b758cfee179"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/DataEmitter.cs#ExternalCellSeed",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/DataEmitter.cs#ExternalCellSeed",
-   "digest": "d6d122b723119f34c083197189f4a18350e9387a064452f04c874293faf9f11c"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
-   "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
-  }
- ]
+ }
 }
