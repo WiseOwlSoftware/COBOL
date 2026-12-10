@@ -84,7 +84,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // contexts — a compile diagnostic, not the unresolvable-item runtime stage below.
         // ⛔ Both lanes, deliberately: identifier-1 is an IDENTIFIER SLOT, so there is no occurrence-number
         // coercion to offer under --permissive (the r7 lane split is written down at
-        // ExpressionBinder.ScreenIndexNameOperand and SubscriptBinder.IndexNameInPositionError — kb/Work PB219).
+        // ExpressionBinder.ScreenIndexNameOperand and PositionBinder.IndexNameInPositionError — kb/Work PB219).
         if (host.Expr.IndexFieldOf(ins.dataReference()) is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext,
@@ -349,7 +349,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // figurative constant ZERO may be specified" (kb/Work PB1127) — every other figurative, a symbolic-character
         // and the ALL-literal literal-5 included, is a syntax error, not a character the runtime then guesses at.
         if (_identifier1IsBoolean && bound.Figurative && bound.Op is not BoundFigurative { Kind: 'Z' })
-            return (BoundOperandError.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+            return (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                 $"INSPECT operand '{WrittenSource.Of(c)}' is a figurative constant other than ZERO, but identifier-1 is of "
                 + "class boolean, and only the figurative constant ZERO may be specified there (ISO §2023:14.9.22.3 SR3)",
                 $"INSPECT operand '{WrittenSource.Of(c)}' (ISO §2023:14.9.22.3 SR3)"), false);
@@ -389,7 +389,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// (BEFORE '' counted the whole item). Edition-invariant: the rule names no edition.</summary>
     private BoundOperand ScreenZeroLength(BoundOperand literal, Core.SendingOperandContext c) =>
         literal is BoundStringLiteral { Value.Length: 0 }
-            ? BoundOperandError.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+            ? BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                 $"INSPECT operand '{WrittenSource.Of(c)}' is a zero-length literal, which "
                 + ctx.Edition.Edition.Cite(
                     "a nonnumeric literal is not: it is 1 through 160 characters in length (§1985:IV.4.2.2.2.1)",
@@ -414,7 +414,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             if (fig.ALL() is not null)
             {
                 if (!literal5)
-                    return (BoundOperandError.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+                    return (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                         $"INSPECT operand '{ConcatFolder.Spelling(fig)}' is a figurative constant that begins with the "
                         + ctx.Edition.Edition.Cite("word ALL, which each literal must not be",
                             "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be")
@@ -469,7 +469,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // the literal figuratives get, and identifier-1's class (SR3), so SR4 does not record it.
             if (host.Expr.LiteralAliasOf(dref) is { } alias)
                 return alias.IsNumeric
-                    ? (BoundOperandError.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+                    ? (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                         $"INSPECT operand '{WrittenSource.Of(dref)}' is a numeric constant-name; each INSPECT literal shall be an "
                         + "alphanumeric, boolean, or national literal (ISO §2023:14.9.22.3 SR3, §2023:13.10.3 SR2)",
                         $"INSPECT operand '{WrittenSource.Of(dref)}' (ISO §2023:14.9.22.3 SR3)"), false)
@@ -492,7 +492,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             return (new BoundFieldOperand(p), false);
         }
         // The grammar admits a numeric literal here; SR3 does not (alphanumeric/boolean/national literals only).
-        return (BoundOperandError.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+        return (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
             $"INSPECT operand '{WrittenSource.Of(c)}' is a numeric literal; each INSPECT literal "
             + ctx.Edition.Edition.Cite("must be a nonnumeric literal", "shall be an alphanumeric, boolean, or national literal")
             + $" ({EditionInfo.Designated(InspectLiteralRule)})",
