@@ -70,9 +70,9 @@ internal sealed class ProgramEmitter
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
     internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
-        string? selfType = null, string? unitType = null)
+        string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null)
         => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType);
+            _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges);
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
     /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>

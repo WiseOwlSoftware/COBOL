@@ -60,12 +60,12 @@ internal sealed class UnitEmitters
     public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, OoEmitter oo,
         Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
-        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null)
+        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null)
     {
         Places = places;
         Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells,
-                TreeEmission.ProfileOwners(data, selfType, containers)), unitType);
+                TreeEmission.ProfileOwners(data, selfType, containers), referenceBridges ?? new HashSet<string>()), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);

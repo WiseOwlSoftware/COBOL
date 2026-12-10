@@ -32,7 +32,7 @@ internal static class EmitDeclarationChecker
         new("D7", "two methods share a signature (name and parameter types)", "CS0111", "II.22.26 (no duplicate MethodDef by owner, name and signature)"),
         new("D8", "a record struct declares a member its compiler synthesizes (Equals, GetHashCode, ToString, PrintMembers, op_Equality, op_Inequality)", "CS0111", "(C# only: the printer synthesizes them)"),
         new("D9", "a record struct contains itself through its instance fields, directly or as a generic argument", "CS0523", "II.10.7 (a value type's layout is finite)"),
-        new("D10", "a declared type (field, parameter, property, method return) holds void (other than a method's return), a by-ref, a generic parameter, a static class, or a generic instance whose definition is no runtime type of its argument count", "CS0670, CS1547, CS0721, CS0722, CS0723, CS0305", "II.23.2.4, II.23.2.10, II.23.2.12 (no void field or parameter; a GENERICINST names its arity)"),
+        new("D10", "a declared type (field, parameter, property, method return) holds void (other than a method's return), a by-ref (other than a get-only property's by-reference return, whose variable's type is checked), a generic parameter, a static class, or a generic instance whose definition is no runtime type of its argument count", "CS0670, CS1547, CS0721, CS0722, CS0723, CS0305", "II.23.2.4, II.23.2.10, II.23.2.12 (no void field or parameter; a GENERICINST names its arity)"),
         new("D11", "a value type (a primitive other than string and object, a module record struct, or a runtime value type) carries a nullability annotation, as a declaration's annotation or as a type argument annotated possibly null (NullableType)", "(T? of a value type is Nullable<T>, another type)", "(NullableAttribute applies to references)"),
         new("D12", "two parameters share a name; a default value's type is not the parameter's; a parameter with no default follows one with a default (a parameter array excepted); a parameter array is not the last parameter, is no one-dimensional array, has a default, or is a lambda's; a by-reference parameter is in or out (the node set declares ref only), has a default, is a parameter array, or is a lambda's", "CS0100, CS1750, CS1737, CS0231, CS0225, CS1751, CS1741, CS1611", "II.22.33 (Param sequence), II.22.9 (the default's type is the parameter's), II.21 (ParamArrayAttribute marks the last parameter), II.23.2.10 (a BYREF Param)"),
         new("D13", "a constant is not a non-null bool, char, integer up to 64 bits, float, double or string", "CS0283, CS0133", "II.22.9 (a Constant is a primitive, a string or a null class)"),
@@ -54,6 +54,7 @@ internal static class EmitDeclarationChecker
         new("B9", "a null test's operand is of no reference type (a value type, a generic parameter, a by-ref, or a module type the module does not declare), or no value (the null literal, a lambda, a method group)", "CS0037, CS8117, CS0837", "III.3.18 (brfalse tests an object reference)"),
         new("B10", "a span of constants (a collection expression typed ReadOnlySpan<T>) holds an element that is no constant of its element type, or its element type is no primitive integral type", "CS0029", "II.16.3.2 (a field's initial data in the assembly's data section, which a span is read over: constant bytes)"),
         new("B11", "an expression statement or a for's step is no assignment, call, increment, decrement, await or object creation (a load, a getter call, an operator, a conversion)", "CS0201", "none: IL discards or leaves a value on the stack; only the C# statement grammar refuses it"),
+        new("B12", "a by-reference return (a get-only property of a ByRefType) returns no ref of a place, or a place that ends with the call: a local, a parameter, this, a field of a value that is no object, or the variable of a by-reference value other than a call of no by-reference argument", "CS8156, CS8168, CS8166, CS8170, CS8157", "none: the CLI does not verify a returned managed pointer; a pointer to a local or argument is invalid after the return"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -127,7 +128,7 @@ internal static class EmitDeclarationChecker
         ["AutoPropertyDecl.IsStatic"] = "D5 D9 B1",
         ["AutoPropertyDecl.Visibility"] = "D14",
         ["PropertyDecl.Name"] = "D3 D6 B1",
-        ["PropertyDecl.Type"] = "D10 D14 B1 B2",
+        ["PropertyDecl.Type"] = "D10 D14 B1 B2 B12",
         ["PropertyDecl.Nullability"] = "D11",
         ["PropertyDecl.IsStatic"] = "D5 B1",
         ["PropertyDecl.Visibility"] = "D14",
@@ -434,7 +435,10 @@ internal static class EmitDeclarationChecker
                 Attributes(m.Attributes, findings, At(m.Name));
                 Attributes(m.ReturnAttributes, findings, At(m.Name) + "(return)");
             }
-            foreach (var p in type.Properties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
+            // a get-only property may return by reference (C# ref T P { get; }; ECMA-335 II.23.2.5, a PropertySig of BYREF Type; kb/Work PB6902): its type is then the
+            // variable's, checked as a field's would be, and what its getter returns is B12's
+            foreach (var p in type.Properties)
+                Declared(p, At(p.Name), p.Type is ByRefType { Kind: EmitRefKind.Ref } byRef ? byRef.Element : p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
             foreach (var p in type.AutoProperties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
             ReadOnlyMembers();
             Constructors();
