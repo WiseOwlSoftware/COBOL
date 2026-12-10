@@ -70,7 +70,10 @@
        differ per worktree, every emitted program records the MVID of the runtime it was compiled against, and so
        one program compiled in two worktrees would be two byte strings: the program differential (DESIGN-test-build-ci §3.14.13) would carry no
        suite program across worktrees. The map makes the checkout's root `/_/` in every path the compiler writes.
-       CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath holds it. -->
+       CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath holds it. The cost: a stack trace and an IDE's
+       navigation show `/_/src/...`, never the checkout's path, in every configuration (a map in some configurations only
+       would give those builds per-worktree bits again); a test that opens a recorded path maps it back with
+       TestRepo.FromBuildPath, the one place. -->
   <PropertyGroup>
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
   </PropertyGroup>
