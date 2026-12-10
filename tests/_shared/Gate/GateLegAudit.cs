@@ -53,12 +53,18 @@ internal static class GateLegAudit
         OneLegFamilies.Embedded();   // parses, or names the defect
     }
 
-    /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection:
-    /// <c>tests/Directory.Build.props</c> sets <c>ServerGarbageCollection</c>, which writes
-    /// <c>System.GC.Server: true</c> into the assembly's runtimeconfig.json, and the host loads it as an AppContext
-    /// property. Under the default workstation GC, 32 threads compiling COBOL spent 69 % of a probe's wall in GC
-    /// pauses and stopped scaling past about 8 threads; Server GC took the whole Conformance leg from 318 s to 255 s.
-    /// The CONFIGURED value is asserted, not <see cref="System.Runtime.GCSettings.IsServerGC"/>: the runtime runs
+    /// <summary>The most heaps a test host's Server GC may be configured with. Server GC defaults to one heap per logical
+    /// processor, and on a 32-processor host the GC threads of that many heaps spin between collections: the Unit leg used
+    /// 2,525 CPU seconds with the default and 1,656 with 8 heaps (4 and 16 measured the same), CPU every gate shares with the
+    /// others on the box (kb/Work PB6988).</summary>
+    public const int MaxGcHeapCount = 16;
+
+    /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection with a bounded
+    /// heap count: <c>tests/Directory.Build.props</c> sets <c>ServerGarbageCollection</c>, which writes
+    /// <c>System.GC.Server: true</c> into the assembly's runtimeconfig.json, and <c>System.GC.HeapCount</c>, at most
+    /// <see cref="MaxGcHeapCount"/>; the host loads both as AppContext properties. Under the default workstation GC, 32 threads
+    /// compiling COBOL spent 69 % of a probe's wall in GC pauses and stopped scaling past about 8 threads.
+    /// The CONFIGURED values are asserted, not <see cref="System.Runtime.GCSettings.IsServerGC"/>: the runtime runs
     /// workstation GC on a one-core machine whatever the configuration says, and that is not a regression.</summary>
     public static void AssertTestHostConfiguredForServerGc(Assembly assembly)
     {
@@ -69,6 +75,13 @@ internal static class GateLegAudit
             + "<ServerGarbageCollection>true</ServerGarbageCollection> for every test project; a project that sets it "
             + "false, or a props change that drops it, puts every compiling thread of the gate's legs behind one "
             + "workstation-GC heap again (kb/Work PB2526).");
+        object? heaps = AppContext.GetData("System.GC.HeapCount");
+        bool bounded = heaps is not null && int.TryParse(Convert.ToString(heaps, System.Globalization.CultureInfo.InvariantCulture), out int count)
+            && count is >= 1 and <= MaxGcHeapCount;
+        Assert.True(bounded,
+            $"the test host running {assembly.GetName().Name} does not bound its Server GC heaps (System.GC.HeapCount is "
+            + $"{heaps ?? "absent"} in its runtimeconfig.json; it must be 1 to {MaxGcHeapCount}). tests/Directory.Build.props sets it for every "
+            + "test project: without it one heap per logical processor is made and their GC threads spin on a shared host (kb/Work PB6988).");
     }
 
     /// <summary>The AppContext switch under which the lowering checks every emit tree it builds (<c>EmitTreeChecker.TestHostSwitch</c>; the Unit assembly's
