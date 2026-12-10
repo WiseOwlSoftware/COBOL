@@ -78,7 +78,7 @@ public static class BackendNames
 /// they were first needed; the backend references them beside the framework and the runtime. NOT the framework reference set,
 /// which every back end reads from <see cref="AssemblyPackager.ReferenceAssemblyPaths"/>. Null: none.</param>
 public sealed record BackendOptions(string OutputPath, string AssemblyName, EditionInfo Edition,
-    bool EmitPdb = true, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? Inputs = null,
+    bool EmitPdb = true, WiseOwl.Cobol.Frontend.Common.CompilationInputs? Inputs = null,
     IReadOnlyList<string>? RepositoryReferences = null, string? DocumentRoot = null);
 
 /// <summary>The outcome of one backend emission (DESIGN-codegen-backend §2.2).</summary>

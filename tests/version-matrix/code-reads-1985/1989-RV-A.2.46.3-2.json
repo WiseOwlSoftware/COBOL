@@ -96,6 +96,16 @@
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
    "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
    "digest": "c1bc4c349c8b8e3f57d521f0b2590eec0cfe4b3602f03c2a776cb47cd3f2c4d8"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs#ReadCompilationTime",
+   "to": "src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadCompilationTime",
+   "digest": "6d1a4768ee585e60342d344418ec69e5b419a65fab57da9c0c07f51baeda3145"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CompileClock",
+   "to": "src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#CompileClock",
+   "digest": "cba02576702b75264e9dca2f62b03207b5db4349f803658f50c48cddf5b7eeeb"
   }
  ]
 }

@@ -2,61 +2,77 @@
  "rule-id": "1985-SR-XII.2.3-9",
  "rule-digest": "1be1369141b4",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-072",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-001",
   "sources": {
-   "reader": "8faa70c91ba153e9fc27714fcad9447dad30c11e0b562ea1fe2b33095d82bb38",
-   "refuter": "374d4dcf956d6db7060749dc5aef8f8b5af8b3397717b588079502f13202a76d"
+   "reader": "c10e1936f3b66ef92f8a407ce69462eec7b0c4b4c3cf45c47c71e5c6129a1f3b",
+   "refuter": "2381b3951fe3cb6dfd548f66500df08265f51effda4f5e48543601cf731e37f6"
   },
   "imported": {
-   "reader": "83816aa3c3c14fbafe282e9038cd7f0a8511a5752e3db740fd32722bb25a2136",
-   "refuter": "3eaf33daab08cae59412aa77bdacb79e7a50455fbf1927d04f5ed5184c4e7d38"
+   "reader": "424c031d15d984f383be2fad8fcf300bad08551c8d1196e5507b18a5d7c169ae",
+   "refuter": "caee6713ed5f576b5f825886d6b52d26464e75c65b311bfdb573a25de34d03bb"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XII.2.3-9",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the compiler must refuse a COPY REPLACING whose pseudo-text-1 consists only of a separator comma or a separator semicolon (each a text word in 1985, so SR3 alone does not refuse it), while a comma beside another text word stays legal.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#IsSpaceForMatching; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand",
+  "requirement": "At --std 85 a COPY REPLACING ==pseudo-text-1== made only of separator commas and/or separator semicolons (with spaces) is refused, while one that holds such a separator beside another text word is accepted.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#IsSpaceForMatching; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TryNext; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#OperandScreen.PartialWord",
-    "switches": "partial-word phrase gate (2002 construct)",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+    "switches": "citation only: picks §1985:XII.2.3 SR3 (no element) or SR9 (comma/semicolon only) through OperandScreen.Content's rule1985/quoted1985 and edition.Cite; the refusal condition MatchWords.Count == 0 is the same at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#TryTake",
+    "switches": "TextWordScanner.TryNext(directiveLines: edition.HasCompilerDirectives): at 85 a >> line inside pseudo-text is ordinary text words, from 2002 a DirectiveLine (a space for matching, refused by the directive-line rule)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#OperandScreen",
+    "switches": "PartialWord: ConstructRegistry.Check ReplacingPartialWord2002 (COBOL0900 at 85 for LEADING/TRAILING)",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#OnNonPseudoTextOperand",
-    "switches": "removal gate of the non-pseudo-text forms at 2023",
+    "switches": "word/identifier/literal operands removed at 2023 (COBOL0902); silent at 85",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "the check (MatchWords excludes SeparatorCommaOrSemicolon; Count == 0 refused) consults no edition",
+  "edition-search": "",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers ==;== (and is written in a form that needs --source-format free); ==,== and the comma-beside-a-word legal form were not exercised",
+  "witnesses-cover": "part: pb1353-copy-operand-content refuses ==;== at 85; not covered: ==,==, a mixture, a second operand pair, and the legal comma-beside-word form in COPY",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/CR2.cob",
-    "printed": "error COBOL2572: COPY statement: pseudo-text-1 holds no text-word to match",
-    "expected": "refused (==,==)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/c9comma.cob",
+    "printed": "COBOL2572 ... §1985:XII.2.3 SR9",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/CR3.cob",
-    "printed": "error COBOL2572 ... holds no text-word",
-    "expected": "refused (==;==)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/c9semi.cob",
+    "printed": "COBOL2572 ... §1985:XII.2.3 SR9",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/CR6.cob",
-    "printed": "error COBOL2572 ... holds no text-word",
-    "expected": "refused (==, ;== only separators)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/c9mix.cob",
+    "printed": "COBOL2572 ... §1985:XII.2.3 SR9 (== , ; , ==)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/c9second.cob",
+    "printed": "COBOL2572 at the second pair's ==;==",
+    "expected": "refused"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-072/src/CR7.cob",
-    "printed": "[BBB] (exit 0)",
-    "expected": "legal: ==,W-A== holds a comma beside a word"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/c4ok2.cob",
+    "printed": "==; VALUE \"X\"== and == , \"F\"== accepted and matched (W6W6, GH)",
+    "expected": "accepted: comma/semicolon beside a word"
    }
   ],
   "citations": [
@@ -65,7 +81,7 @@
     "check": "OK  §1985:XII.2.3 SR9  (2.3 Syntax Rules)  the text is in SR9"
    }
   ],
-  "notes": "The separator comma and semicolon are scanned as their own kind and excluded from the match words, so a pseudo-text-1 of only those is refused with COBOL2572 at every edition. The message cites the 2023 rule number at --std 85.",
+  "notes": "A separator comma or semicolon is a SeparatorCommaOrSemicolon element that IsSpaceForMatching drops from MatchWords, so a pseudo-text-1 of nothing else has zero match words and is refused citing SR9 (elements present).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -77,10 +93,10 @@
  },
  "refuter": {
   "rule-id": "1985-SR-XII.2.3-9",
-  "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "Q9comma-001 (==, plus a comment line==), Q10semi-001 (semicolon and comma on two lines), Q12dbgcomma-001 (only a comma on a debugging line) all refused COBOL2572. Reading note: in ==,== the comma is followed by the closing delimiter, not a space; the compiler (and the reader) take it as a separator comma, which is the reading SR9 evidently intends (§1985:IV separator rule 6 lets a closing delimiter follow a comma); no decisive text against. cite.py: OK §1985:XII.2.3 SR9.",
+  "refutation": "DOUBTFUL",
+  "classes": "b,c",
+  "evidence": "'OK  §1985:XII.2.3 SR9 ... Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon.' At 85 a comma or semicolon is a separator only when a space follows it ('OK  §1985:IV.4.2.1 SR2 ... immediately followed by a space, are separators'), and in pseudo-text any other run of COBOL characters bounded by separators, including a pseudo-text delimiter, is a text word (§1985:III.2 GRL4.3, checked above). Refuter probes at --std 85: r91 ==,== (the comma is followed by '==', not a space) refused COBOL2572 citing SR9; r92 == , ; == (two separators, two text words) refused COBOL2572 citing SR9; r93 ==(,)== accepted, printed W1W1; r94 == ,X== accepted, printed W1W1. The reader's own refusal probes c9comma (==,==) and c9semi (==;==) are spelled without a following space, so under SR2 they are not separator commas or semicolons. On the strict reading they are one-text-word pseudo-text that SR3 admits and SR9 does not reach, so their refusal would reject legal source. On the strict singular reading, == , ; == likewise is not 'a separator comma or a separator semicolon'. The non-normative justification (Appendix, COPY item 18: 'no apparent utility in allowing replacement of single commas or semicolons') supports the compiler's broader reading. The verdict rests on that reading, not on the normative text.",
   "edition-sites-missed": [],
-  "corrected": ""
+  "corrected": "Unchanged where the text decides (== , == and == ; == with spaces are refused correctly). On the strict SR2 reading, ==,== and ==;== (no following space) are legal 85 pseudo-text-1 that COBOL2572 refuses (rejects-legal-source). On the strict singular reading of SR9 the same holds for == , ; ==. Sibling of the 1985-SR-XII.3.3-7 DOUBTFUL in slice c0a2-003 (REPLACE)."
  }
 }

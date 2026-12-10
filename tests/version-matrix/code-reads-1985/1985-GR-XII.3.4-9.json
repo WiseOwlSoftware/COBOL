@@ -2,73 +2,80 @@
  "rule-id": "1985-GR-XII.3.4-9",
  "rule-digest": "9d5244dec46e",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-035",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-003",
   "sources": {
-   "reader": "bd7eed66aebdc546ae845b67f23f0ee080e2d60df4ccadf33495768b8aca753e",
-   "refuter": "6bd50bc9f68399c732b68e4db6a56e29eec3f3c5a38de9d729df0ee82c561943"
+   "reader": "9a2c86ada0f789b6d4bbd6943daf8f6b04a5f2b3ea26075d68743cc7750467a3",
+   "refuter": "b241ad69c324c5a572ccb9e4d38eef9df70e913ee1e6ee9840e9d40a1447267c"
   },
   "imported": {
-   "reader": "e4c876410657809a4e49bf8be20cbbe2c92c3574e23b35b04d2eb38ec5c2807d",
-   "refuter": "07b0ff4afeea2258f843a9759222056545349f58e3b772171484205da11c2e5e"
+   "reader": "a6ed1d148abf3e9de2094599e3fdae87f64e840b33be1663e668f85fe4dc14c7",
+   "refuter": "715b87de9edda4ecdb69126f7958cb5a17899140d840433f4b412788251e764b"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XII.3.4-9",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the compiler must judge the syntax of the program (other than the COPY and REPLACE statements themselves) only on the text that results after every COPY and REPLACE has been processed: text ill-formed before replacement but well-formed after must compile, and text made ill-formed (or made into a construct this edition lacks) by replacement must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#EndsCharacterString",
+  "requirement": "At COBOL-85 the compiler judges the syntax of the source program (other than the COPY and REPLACE statements themselves) only on the text after all COPY and REPLACE processing: text invalid before replacement but valid after is accepted, text made invalid by replacement is refused, and a malformed REPLACE statement is refused as such.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#FindStatementKeyword; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
-    "switches": "builds EditionInfo.Of(dialectLevel) and hands it to ApplyReplaceStatements; the ordering (CC + COPY expansion, then REPLACE, then the parse) is not edition-switched",
+    "switches": "none on ordering: the resultant text is returned before any parse at every edition",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements",
-    "switches": "the REPLACE statement's own 85 checks (separator period, ALSO/LAST) and the 85 scope end, applied while REPLACE is processed",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+    "switches": "EditionInfo.ReplaceScopeEndsWithSeparatelyCompiledProgram (Year<2002): a REPLACE's scope ends at END PROGRAM of a separately compiled program at 85, the compilation group from 2002",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitChildren",
-    "switches": "ConstructRegistry edition gates run on the parse of the RESULTANT text (the VALIDATE statement gate refused when REPLACE introduced it)",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+    "switches": "ConstructRegistry.Check Constructs.ReplaceAnywhere2002 (REPLACE must follow a separator period at 85) and Constructs.ReplaceAlsoLast2002 (ALSO/LAST refused at 85)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#FindStatementKeyword",
+    "switches": "TextWordScanner.TryNext(..., edition.HasCompilerDirectives): no compiler directive lines are recognized as such at 85",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "traced the call order in ConditionalCompilationProcessor.Manipulate (Render = CC + COPY, then ApplyReplaceStatements, then the parser); grep edition in TextWord.cs (none)",
-  "behaviour-differs-by-edition": "no: the processing order is the same at every edition; only the gates the resultant text meets are the edition's",
-  "witnesses-cover": "part: pb1350_text_words_85 shows only that matching happens over text words; nothing in it is ill-formed before replacement",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the parse runs on the resultant text at every edition",
+  "witnesses-cover": "part: the witness covers text-word formation only; pre-replacement-invalid text (an over-long user word, a non-verb, stray separators, a library fragment) and the refusal of text made invalid by replacement are not exercised",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-035/src/rep9a.cob",
-    "printed": "[BBBB] G V P; MATCH",
-    "expected": "a 49-character word (past the 85 30-character limit), the gibberish 'GARBAGE GOES ) HERE (', the 2002-only VALIDATE statement and the reserved word PROGRAM used as a data-name, each replaced into legal 85 text, compile and run"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr9a.cob",
+    "printed": "HELLO / OK: a 50-character data-name, IS-TEXT in place of PIC X(5) VALUE, SHOW in place of DISPLAY (also from library G9LIB holding only the fragment SHOW), a stray )( deleted, ENDING STOP -> STOP RUN, all accepted after replacement",
+    "expected": "accepted, printing HELLO then OK"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-035/src/rep9b.cob",
-    "printed": "COBOL5506 cannot parse construct near 'TO' (MV -> MOVE TO TO)",
-    "expected": "legal-looking text made ill-formed by REPLACE is refused after replacement"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr9b.cob",
+    "printed": "error COBOL0307: cannot parse construct near 'A' (DISPLAY replaced by DISPLAX)",
+    "expected": "refused: the resultant program is not syntactically correct"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr9c.cob",
+    "printed": "error COBOL2449: REPLACE statement: a REPLACING operand is missing (§1985:XII.3.2)",
+    "expected": "refused: the REPLACE statement itself is judged as written"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-035/src/rep9c.cob",
-    "printed": "COBOL0900 the VALIDATE statement requires COBOL-2002 (targeting COBOL-85), at the DO-IT line",
-    "expected": "a 2002 construct produced by REPLACE is judged at 85 on the resultant text"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr9a.cob",
+    "printed": "first run (runs/gr9a-001): a pseudo-text-2 WORKING-STORAGE SECTION written in area B was refused (COBOL3734) as a section header in area B, i.e. judged on the resultant text",
+    "expected": "syntax judged after replacement"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XII.3.4 GR9",
-    "check": "OK  §1985:XII.3.4 GR9  the text is in GR9"
-   },
-   {
-    "cite": "§1985:XII.3.4 GR4",
-    "check": "OK  §1985:XII.3.4 GR4  the text is in GR4"
+    "check": "OK  §1985:XII.3.4 GR9  (║3.4 General Rules║)  the text is in GR9"
    }
   ],
-  "notes": "The text-manipulation stage runs to completion (conditional compilation and COPY in Render, then REPLACE) before the parser and binder see the text, so word-length, reserved-word and edition gates judge only the resultant text. The probes show both halves: source illegal before replacement compiles, and source made illegal by replacement is refused.",
+  "notes": "Text manipulation (Manipulate: COPY render, then REPLACE) returns the resultant text before lexing and parsing, so no syntax rule is asked of pre-replacement text; only the COPY/REPLACE statement parsers judge their own statements. The gr9a-001 area-B refusal rests on reading §1985:XII.3.4 GR10 as placing pseudo-text-2 where it was written: a GR10 question, not GR9.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -81,9 +88,11 @@
  "refuter": {
   "rule-id": "1985-GR-XII.3.4-9",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Probes at --std 85 via run_case.py: y2 (W@B, a character outside the COBOL set), y3 (-WB, a word beginning with a hyphen), y4 (a 19-digit numeric literal, past the 18-digit limit), y5 (PIC QQQ), y6 (2002 EXIT PERFORM) each replaced into legal 85 text: all compile and run (BBBB, BBBB, 7, QQQ, BBBB). y1d: a 170-character nonnumeric literal (past the 1985 160 limit) in source and in pseudo-text-1 (SR6 allows 322), replaced by \"SHORT\": compiles, prints SHORT; y1c (same literal, pseudo-text not equal because a continued line's trailing blanks belong to the literal) is left unreplaced and refused COBOL0814 on the RESULTANT literal (the limit is judged after REPLACE). A pseudo-text-2 full of junk (VALIDATE W-B *> @@@ ) () that never matches is not judged. y8: a sentence 'FAKE-PARA.' in area B, a non-verb 'NOT-A-VERB W-B' and 'PIC IS 1985-BAD' all replaced into legal text: A/STMT/BBBB. y9: at 85 '*>' is a text word, not a comment, and ==*> KEEP== BY ==\"K\"== prints BBBBK. cite.py: OK §1985:XII.3.4 GR9; OK §1985:XII.3.3 SR6.",
-  "edition-sites-missed": [],
+  "classes": "b,c",
+  "evidence": "'OK  §1985:XII.3.4 GR9 ... cannot be determined until after all COPY and REPLACE statements have been completely processed'. Refuter probes at --std 85: rgr9f (REPLACE in WORKING-STORAGE turns a 25-digit numeric literal into 7 and a 38-character PIC string into X(4)) printed 7 and 'W   ': both are invalid at 85 before replacement and were not judged until after it. A first attempt (rgr9e) put the REPLACE after the item, so the item was outside its scope, and COBOL2146 on the unreplaced PIC was correct. rgr9d: at 85, the line '*> \"HELLO\".' is invalid before replacement and valid after ==*>== BY ==DISPLAY==; it printed HELLO. At 2023 it is refused, the later edition's floating comment.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#FixedFormReadsFloatingComments: the 85 arm leaves *> as text for REPLACE and the syntax judgement that follows"
+  ],
   "corrected": ""
  }
 }
