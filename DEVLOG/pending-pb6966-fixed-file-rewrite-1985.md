@@ -2,10 +2,12 @@
 
 Re-probe (Debug build, `--std 85`): sequential `FD F1 RECORD CONTAINS 10 CHARACTERS`, `01 A1 PIC X(4)`, `01 B1 PIC X(7)`:
 REWRITE B1 and REWRITE A1 answered 44 (run `E:/COBOL-coord/scratch/w20262435e/runs/rw-003` is the 2023 arm; the 85 run before
-the fix matched the note). Adjudication: §1985:VII.3.8.4 GR3 and §1985:II.2.1.4.1 make every record integer-1 positions
-and the one size every I-O operation processes, so the record released equals the one replaced (§1985:VII.4.5.4 GR10 holds);
-§2002:14.8.33.3 GR16 counts the bytes of the record referenced by record-name-1, which PB1168 reads as the description's
-size, so 2002 and later keep the 44.
+the fix matched the note). Adjudication (determination D-FIXED-REWRITE-SIZE, added by the
+review finisher): the Format 1 rule (§1985:VII.3.8.4 GR3, §2023:13.18.43.4 GR6) and the REWRITE size test
+(§1985:VII.4.5.4 GR10, §2023:14.9.35.4 GR16) read the same in every edition and are not the edge. §1985:II.2.1.4.1,
+normative, lets a Format 1 file process only its one record size, so at 1985 the record released equals the one replaced;
+§2002:13.16.41.3 GR3 sizes every record by its description and the 1985 sentence moved to the informative annex
+(§2002:E.1.1.4.1), so from 2002 GR16 counts the description's size (PB1168's reading) and 2002 and later keep the 44.
 
 Fix: `DialectBehavior.FixedFileRewriteCountsFileRecordSize` (2002, VCR row 7.142, facts file regenerated) read by
 `WriteEmitter.RewriteLengthArg`, which sends the runtime's -1 (the file's fixed width, as WRITE) before 2002. After the fix

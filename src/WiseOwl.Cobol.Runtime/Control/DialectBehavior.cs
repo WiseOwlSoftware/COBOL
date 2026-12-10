@@ -799,14 +799,16 @@ public enum DialectBehavior
     /// VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
     /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
     NumvalFExponentRules = 85,
-    /// <summary>§1985:VII.3.8.4 GR3 — a Format 1 RECORD clause makes EVERY record of the file integer-1 character positions long
-    /// ("Integer-1 specifies the number of character positions contained in each record in the file"; §1985:II.2.1.4.1: "All
-    /// input-output operations on the file can process only this one record size"), so the record a sequential REWRITE releases
-    /// is the file's fixed width and §1985:VII.4.5.4 GR10's size test ("is not equal to the number of character positions in the
-    /// record being replaced") is met by a record description shorter than integer-1. §2002:14.8.33.3 GR16 counts "the number of bytes
-    /// ... in ... the record referenced by record-name-1" (§2014 and §2023 the same), and kb/Work PB1168 takes that as the
-    /// description's own size: a shorter description is refused '44' from 2002 (kb/Work PB6966; VCR row 7.142). The consumer is
-    /// <c>WriteEmitter.RewriteLengthArg</c>.</summary>
+    /// <summary>§1985:II.2.1.4.1 — at COBOL-85 a Format 1 file has ONE record size ("All input-output operations on the file can
+    /// process only this one record size", Format 1 applying "regardless of the individual record descriptions"), and the 1985 RECORD
+    /// clause sizes a record by its description only when no RECORD clause is written (§1985:VII.3.8.4 GR1), so the record a
+    /// sequential REWRITE releases through a shorter description is the file's integer-1 positions and §1985:VII.4.5.4 GR10's size
+    /// test is met. §2002:13.16.41.3 GR3 sizes every record, in every format, by its description ("The size of a record is
+    /// determined by the sum of the number of bytes in all fixed length elementary items"; §2014 and §2023:13.18.43.4 GR3 the same)
+    /// and leaves the 1985 sentence to the informative annex (§2002:E.1.1.4.1), so from 2002 §2002:14.8.33.3 GR16 counts the
+    /// description's size and a shorter description is refused '44' (kb/Work PB1168). The Format 1 rule and the REWRITE size test
+    /// read the same in every edition and are not the edge (determination D-FIXED-REWRITE-SIZE; kb/Work PB6966; VCR row 7.142).
+    /// The consumer is <c>WriteEmitter.RewriteLengthArg</c>.</summary>
     FixedFileRewriteCountsFileRecordSize = 86,
 }
 
@@ -1223,9 +1225,10 @@ public static class DialectBehaviors
             + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
             + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
         new(DialectBehavior.FixedFileRewriteCountsFileRecordSize, "fixed-file-rewrite-counts-file-record-size", 2002,
-            "7.142", "§2002:14.8.33.3 GR16", "§1985:VII.3.8.4 GR3",
+            "7.142", "§2002:13.16.41.3 GR3", "§1985:II.2.1.4.1",
             "a sequential REWRITE of a record description shorter than the fixed record size of its file is refused '44' only from "
-            + "COBOL-2002; COBOL-85 makes every record of the file integer-1 positions, so the record released equals the one replaced"),
+            + "COBOL-2002, which sizes every record by its description; COBOL-85 lets a fixed file process only its one record size, so the "
+            + "record released equals the one replaced"),
     ];
 
     static DialectBehaviors()
