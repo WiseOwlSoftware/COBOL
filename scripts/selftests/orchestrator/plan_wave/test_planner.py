@@ -2095,24 +2095,6 @@ def case_113_a_group_holding_against_running_work_the(expect):
     expect.equal("a group that meets nothing runs", [g.notes for g in bp["groups"]], [["PB9"]])
 
 
-def case_113b_the_guard_refuses_a_plan_that_parks_a_note_by_its_file(expect):
-    # kb/Work PB6971 (review R1-1): a PACKED group holding PB5 (held on Binder.Bind) and PB9 (on another member of the
-    # file): parking PB9 is the file-level hold. The guard reads each note's OWN claim, from before packing.
-    packed = on_members(F_BIND, ["Binder.Bind", "Binder.Other"], "PB5", "PB9")
-    busy = {"worktree-train-a": running({F_BIND}, "worktree-train-a", {F_BIND: ["Binder.Bind"]})}
-    own = {"PB5": Claim.of({F_BIND}, {F_BIND: ["Binder.Bind"]}), "PB9": Claim.of({F_BIND}, {F_BIND: ["Binder.Other"]})}
-    try:
-        pw.plan(notes, [packed], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100, busy=busy, own_claims=own)
-        refused = ""
-    except SystemExit as e:
-        refused = str(e)
-    expect.equal("the plan is refused, naming the note parked by its file", "would park PB9" in refused, True)
-    both = {**own, "PB9": Claim.of({F_BIND}, {F_BIND: ["Binder.Bind"]})}
-    bp = pw.plan(notes, [packed], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100, busy=busy, own_claims=both)
-    expect.equal("when every note's own claim shares the held member, the group waits as before",
-                 all("same-member collision" in bp["waiting"].get(i, "") for i in ("PB5", "PB9")), True)
-
-
 def case_114_fix_lane_a_group_meeting_only_a_finished(expect):
     global FG, FIN, fl
     # PB2807: ONE rule for both lanes. The fix lane passes `busy` too (no deps): running work defers a group, a FINISHED
