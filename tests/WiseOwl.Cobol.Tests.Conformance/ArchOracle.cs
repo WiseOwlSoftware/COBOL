@@ -75,7 +75,7 @@ public static class ArchOracle
 
         /// <summary>The observation the program differential keys a case on (scripts/gate_differential.py): the C#, the diagnostics and the
         /// program bytes, without the emit tree and the IL the architecture review compares. The compile goes THROUGH the compiled-program
-        /// store, the one compile of a program (kb/Work PB6989): a hit is observed as the compile it replays, its inputs and files as
+        /// store, the one compile of a program: a hit is observed as the compile it replays, its inputs and files as
         /// the compile recorded them, so this observation is the one <see cref="Observe"/> makes of the C#, the diagnostics and the program.</summary>
         public Observation Digest() => Compile();
     }
