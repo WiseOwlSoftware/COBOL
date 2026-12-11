@@ -2,73 +2,77 @@
  "rule-id": "1985-GR-IX.2.7.4-3",
  "rule-digest": "9de346e54d1f",
  "read": {
-  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
-  "slice": "c0a4-010",
+  "pin": "67c74d628c9aa77fccc76af036e6b8a8a1ff319e",
+  "slice": "1985-reread",
   "sources": {
-   "reader": "b6689eb2a5f39fa59725ac3f5ca06c43c02084102199b5a5edf4ceaab31bc809",
-   "refuter": "567bf11988a5087ecea442e2157f9418ba669b7775957ec6527dc9aec3d7ac58"
+   "reader": "6dbc3bac2e0dc6107432d49cd73ee19decb221cb81555214a8b6c299e7287f34",
+   "refuter": "1d8453d58021771cac36483ec59cf276ff0e5871c1338b3de85b655b5260bd58"
   },
   "imported": {
-   "reader": "cf8f50325abc80720b9a35b32a4513c5d6128ea487aee9d6ac3e446fb05d9a13",
-   "refuter": "a984534da556924e555d1eefbfcc013ad36a638d0b7662955dd6c8a74f8b1e28"
+   "reader": "e8110ee3dae66caf5868b06310c9930366f3eba2d89c3200186adaff67ec62ad",
+   "refuter": "2bd27c9691bf3d3cd76990ab6cb5d7d12c8dc62207b829a40f31e958e29ab517"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.2.7.4-3",
   "verdict": "CONFORMS",
-  "requirement": "A RECORD KEY data-name-1 described in one record description of an indexed file makes the same character positions the prime key of every other record description of that file, so WRITE (uniqueness, status 22), REWRITE, DELETE, READ and START through any record description use those positions, including a variable-length (ODO) record.",
-  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#AlternateRegistrations; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeySegments; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyWindow; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#SentRecordImage; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#RecordAreaSendImage; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#WindowOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AreaKey",
+  "requirement": "A RECORD KEY data-name-1 described in only one record description entry of an indexed file makes the identical character positions the prime key of every other record description entry of that file: WRITE (sequence 21 / duplicate 22), REWRITE (key unchanged else 21), DELETE, READ and START through any record description use those positions, at every access mode, including an OCCURS DEPENDING ON record.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeySegments; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyWindows; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyWindow; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#SentRecordImage; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#RecordAreaSendImage; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#WindowOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AreaKey",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
-    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize: at 85 a format 3 RECORD clause does not bind record size (BoundsEnforced false), which feeds FileModel.ReleaseFloor (a keyed record is sent no shorter than its keys, PB6827)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor",
+    "switches": "the key-clause syntax rows in force per edition; at 85 Rules1985 supplies the 1985 wording and numbering (§1985:IX.2.7.3 SR4 prime key within the minimum record size, SR3 ODO-group ban)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
-    "switches": "DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly: '02' on a random READ of a duplicate alternate key at 85 only",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize: at 85 a RECORD CONTAINS int-1 TO int-2 clause does not bind the record size; not which positions are the key",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-    "switches": "ctx.Data.DialectLevel passed to RegisterIndexed as the connector's Edition",
+    "switches": "ctx.Data.DialectLevel passed to RegisterIndexed as the connector's edition (consumed only by the READ PREVIOUS and duplicate-status arms)",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: the prime key window is the same byte offset at every edition; the edition arms on the path are the 85 format 3 release floor and the 85 '02' random-READ status",
-  "witnesses-cover": "part: g85_bf21_09 covers WRITE through a fixed second record, the duplicate 22, and random and sequential READ; not REWRITE, DELETE or START keyed through the other record, nor an ODO record",
+  "edition-search": "grep Edition/DialectLevel/CobolVersion in FileKeyMatching.cs (none), the KeyedIoEmitter key-window members (none), IndexedConnector.cs (DialectBehaviors.IsActive at the READ PREVIOUS and ReadRandom arms only, neither on the prime-key path)",
+  "behaviour-differs-by-edition": "no: the prime key window is the same byte offset at every edition; r1dynb at --std 2023 prints the same prime-key results (W4 22, R3, D1, the Q lines)",
+  "witnesses-cover": "part: g85_bf21_09 covers WRITE through a second fixed record, the duplicate 22, and random and sequential READ; not REWRITE, DELETE or START keyed through another record, sequential-access 21 through another record, nor an ODO record",
   "probes": [
    {
-    "class": "a,e",
-    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p5keyodo.cob",
-    "printed": "WDUP INV 22 / RB 00 K003BBBB1YXA / RB2 00 K002BBBB2 / RWB 00 / DEL 00 / Q1 K002ZZZZ2XXA / Q2 K003BBBB1YXA / EOF / Q3 10",
-    "expected": "REC-B (ODO) WRITEs are keyed by B-HEAD; a duplicate B-HEAD is 22; MOVE to B-HEAD then READ or DELETE (dynamic access) selects by those positions; K001 is deleted and K002 and K003 remain, in key order"
+    "class": "a,e,f",
+    "file": "E:/COBOL-coord/scratch/finish-1985-reads/probe-R-src/r1dynb.cob",
+    "printed": "W1 00 / W2 00 / W3 02 / W4 INV 22 / R3 00 K003BBBB1 / RW 00 / D1 00 / Q K002BBBB / Q K003ZZZZ / EOF",
+    "expected": "REC-B (ODO) WRITEs are keyed by B-HEAD at A-KEY's positions; a duplicate B-HEAD is 22; READ KEY IS B-HEAD finds K003; DELETE after MOVE to B-HEAD removes K001; K002 and K003 remain in key order"
    },
    {
-    "class": "b,d",
-    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p6short.cob",
-    "printed": "WB 00 / WB2 00 / RK 00 K001AAAAREST",
-    "expected": "a 6-character second record still carries the prime key at 1-4"
+    "class": "d,e",
+    "file": "E:/COBOL-coord/scratch/finish-1985-reads/probe-R-src/r2seqb.cob",
+    "printed": "W1 00 / W2 INV 21 / W3 INV 21 / W4 INV 21 / W5 00 / RD1 00 K001AAAAR1 / RD2 00 K002DDDDR3 / RW1 INV 21 / RD3 00 K002DDDDR3 / RW2 00",
+    "expected": "SEQUENTIAL access: a WRITE through REC-C (numeric C-NUM at the prime positions, 0002 < K001) and through REC-A 0003 are sequence errors 21; REC-B K001 again is 21; a REWRITE through REC-B that changes B-HEAD is 21; a REWRITE changing only the alternate key succeeds"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p10fmt3.cob",
-    "printed": "85: COBOL0863 (SR5); 2002: runs",
-    "expected": "1985's key-position rule for variable-length records is applied at 85"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/finish-1985-reads/probe-R-src/r3short.cob",
+    "printed": "only the alternate key (bytes 5..8) is refused (COBOL0863, §1985:IX.2.5.3 SR5); the prime key at 1..4 with minimum record size 6 draws no diagnostic",
+    "expected": "§1985:IX.2.7.3 SR4: the prime key at 1-4 lies within the minimum record size 6, so it is not refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.2.7.4 GR3",
     "check": "OK  §1985:IX.2.7.4 GR3  (2.7.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:IX.2.7.3 SR4",
+    "check": "OK  §1985:IX.2.7.3 SR4  (2.7.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "Same window mechanism as the alternate key: KeyedIoEmitter.KeySegments registers the prime key's byte window once on the connector, and IndexedConnector.KeyOf and AreaKey read it from the sent or area image, whichever record description was named.",
+  "notes": "Same window mechanism as the alternate key: KeyedIoEmitter.KeySegments/KeyWindows register the prime key's byte window once (from FileKeyMatching.KeyWindowOf, formerly RecordLayout.KeyWindowOf), and IndexedConnector.KeyOf/WindowOf/AreaKey cut it from the sent or area image whichever record description is named. Sequence checking and the REWRITE key-unchanged check use the same window, so another record's item at those positions behaves as the prime key.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "not run separately; the key window is edition-free",
+  "at-2023": "r1dynb at --std 2023: identical prime-key results",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -77,8 +81,8 @@
  "refuter": {
   "rule-id": "1985-GR-IX.2.7.4-3",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "r2seq.cob at --std 85 (runs/r2seq-002), SEQUENTIAL access (the reader probed only dynamic): WRITE REC-B with B-HEAD out of ascending order gives 21; after READ, REWRITE REC-B with B-HEAD changed gives 'RW1 INV 21'; then REWRITE gives 43 and DELETE after a REWRITE gives 43 (IX.4.6.4 GR2 requires a successful READ last); YR2 random READ by Y-KEY on a second FD finds K002. r1start: START KEY IS > B-HEAD (REC-B item at the prime key's positions) gives 'N3 K003BBBBR003'. r6split/r7dup refused at 85. cite: OK  §1985:IX.2.7.4 GR3  (2.7.4 General Rules)  the text is in GR3; OK  §1985:IX.4.6.4 GR2  (4.6.4 General Rules)  the text is in GR2",
+  "classes": "b,c,d,e",
+  "evidence": "k1.cob (RANDOM access; RECORD KEY B-KEY described only in REC-B; REC-A items straddle positions 1-4; REC-C numeric C-NUM 9(4) at 1-4) printed W1 00 / W4 INV 22 (REC-C prime 0007 duplicated) / R1 00 0007CCCCR3 (READ through REC-B finds REC-C's write) / RW1 INV 23 (REWRITE through REC-C with key 0009 absent) / RW2 00 (REWRITE through the straddling REC-A items, key K001) / D1 00 (DELETE keyed by MOVE 7 TO C-NUM) / R4 INV 23. k2.cob (DYNAMIC) START KEY = B-K2 (REC-B XX at the prime's leftmost position) printed S1 00 / N1 L003AACCR3. k3.cob START KEY = B-K6 (another record's item at position 1, longer than the key) refused COBOL0862 §1985:IX.4.7.3 SR4. The reader's r2seqb covers sequential-access 21 through other records and r3short §1985:IX.2.7.3 SR4. cite.py: OK §1985:IX.2.7.4 GR3 [implicitly referenced as keys for all other record description entries]; OK §1985:IX.4.7.3 SR4 [whose length is not greater than the length of that record key]. Sources E:/COBOL-coord/scratch/finish-1985-reads/probe-RF1-src/k1.cob, k2.cob, k3.cob; runs probe-RF1/k1-001, k2-002, k3-001.",
   "edition-sites-missed": [],
   "corrected": ""
  }

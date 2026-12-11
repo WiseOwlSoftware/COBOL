@@ -13,9 +13,16 @@
       * s-19 p14b: MERGE in independent SECTION 60 with its OUTPUT
       * PROCEDURE in the same independent segment 60 (1985 XVI.3.3.3
       * p2, L2 item 2). Expect: O60 AAAA, BBBB, CCCC, DONE.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19P14B.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "S19MIN1".

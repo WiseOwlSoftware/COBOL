@@ -12,9 +12,16 @@
       *>   the RECORD clause, is what INTO moves.
       *> EXPECTED OUTPUT, derived: the relative file's record and the sorted record are both ABCDEFGHIJKL.
       *> Each leg can fail: the five-position description cut either move to W=[ABCDE       ].
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5785C.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT FW ASSIGN TO "PB5785C.DAT" ORGANIZATION RELATIVE

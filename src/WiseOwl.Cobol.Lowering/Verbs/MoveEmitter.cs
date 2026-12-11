@@ -69,11 +69,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // GR8 a) already narrows to the occurs-depending current extent — through THE ONE group value
             // reader, because a bit or national group's plain Read() is its STRUCT and has no length at all
             // (`NG.Length` would be CS1061). Asking the plain place would also read the MAXIMUM extent
-            // and the test could never fire.
-            string len = zlSend.CurrentRecord is { } curRec ? RecordAreaImage.CurrentRecordLength(curRec)   // §2023:8.5.4 GR5 — the record length is §2023:13.18.43.4 GR16's byte count
-                : zlSend.Place.Item.IsGroup
-                ? $"{PlaceRenderer.SendingGroupValue(zlSend.Place, "zero-length-item test of")}.Length"
-                : $"{PlaceRenderer.Read(zlSend.Place)}.Length";
+            // and the test could never fire. ZeroLengthItemMove reads the same two values as nodes.
             // ⛔ BOTH ARMS ARE THE STATEMENT'S OWN DISPATCH. GR1's substitution changes the move's KIND — a
             // group sender becomes a literal one, so GR4's first sentence makes the zero-length arm an
             // ELEMENTARY move while the non-zero arm stays the group move — and the zero arm's
@@ -82,8 +78,20 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // one, a group fill into a group (the arm is not hard-wired to the elementary
             // store, so the route serves more than the numeric receivers).
             var fig = MoveClassifier.ZeroLengthItemFigurative(zlSend);
+            var figKind = MoveClassifier.Kind(fig, target);
+            // Both arms as nodes when the length and each store have one (kb/Work PB6894), under the conditions of the plain store's node below.
+            if (ReferenceEquals(identified, target) && m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None }
+                && ZeroLengthItemMove.TryBuild(ctx, zlSend, () => TryNode(target, fig, figKind, senderFirst), () => TryNode(target, source, kind, senderFirst), out var zlNode))
+            {
+                ctx.Writer.Node(zlNode);
+                return;
+            }
+            string len = zlSend.CurrentRecord is { } curRec ? RecordAreaImage.CurrentRecordLength(curRec)   // §2023:8.5.4 GR5 — the record length is §2023:13.18.43.4 GR16's byte count
+                : zlSend.Place.Item.IsGroup
+                ? $"{PlaceRenderer.SendingGroupValue(zlSend.Place, "zero-length-item test of")}.Length"
+                : $"{PlaceRenderer.Read(zlSend.Place)}.Length";
             ctx.Writer.Line($"if ({len} == 0) {{");
-            EmitStore(identified, fig, MoveClassifier.Kind(fig, target), MoveSenderOrigin.ZeroLengthItem, senderFirst);
+            EmitStore(identified, fig, figKind, MoveSenderOrigin.ZeroLengthItem, senderFirst);
             ctx.Writer.Line("} else {");
             EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
             ctx.Writer.Line("}");
@@ -407,7 +415,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // false on its dynamic axis, so `MOVE G TO DN (1)` is not a Tier-C island.
         if (!target.ImageCapable)
         {
-            ctx.Writer.Line(LoudStmt(TierCIsland.Reason(item, "group MOVE into")));
+            ctx.Writer.Line(LoudStmt(GroupMove.ElementaryIslandReason(item)));
             return;
         }
         // The width-fitted image (§2023:14.6.8), fitted in the receiver's STORAGE positions — the unit the sending
@@ -510,7 +518,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                     ctx.Writer.Line(PlaceRenderer.Write(t, PlaceRenderer.Read(s)));
                 return;
             case GroupMoveArm.Island:
-                ctx.Writer.Line(LoudStmt(TierCIsland.Reason(target.Item, "MOVE to group")));
+                ctx.Writer.Line(LoudStmt(GroupMove.IslandReason(target.Item)));
                 return;
         }
         int width = target.Item.ImageWidth;

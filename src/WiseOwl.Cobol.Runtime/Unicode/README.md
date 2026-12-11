@@ -125,7 +125,7 @@ by design, on a host where `IsNfcAvailable` is false.
 
 ## 7. The sibling: grapheme cluster segmentation
 
-`Segmentation/` (README there; kb/Work PB104) is the third text subsystem — UAX #29 extended grapheme clusters from
+`Segmentation/` (README there) is the third text subsystem — UAX #29 extended grapheme clusters from
 WiseOwl COBOL's own derived property table. Normalization never moves a cluster boundary (NFC and NFD of a text have the
 same clusters, canonically equivalent one for one — `GraphemeBreakerTests.Segmentation_IsStableUnderNormalization`),
 so a text may be counted or cut by cluster before or after normalizing with the same result; and a cluster-safe cut

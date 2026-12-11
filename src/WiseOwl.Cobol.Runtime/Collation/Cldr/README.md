@@ -1,7 +1,7 @@
 # The CLDR locale loader — `Runtime/Collation/Cldr/`
 
 WiseOwl COBOL's collation is CLDR from top to bottom: the **root order** is the derived table generated from CLDR's
-`allkeys_CLDR.txt` (`Collation/README.md`), and — since kb/Work PB105 — every **locale order** is derived from the
+`allkeys_CLDR.txt` (`Collation/README.md`), and every **locale order** is derived from the
 locale's CLDR collation *rules* by the loader and builder in this folder. The hand-derived `.tailor` files of
 `Collation/Tailoring/` are now a site-override format on top; the derivation that produced them (Spanish ñ from
 `&N<ñ<<<Ñ`) is done mechanically for all 135 locale files of the pinned release.
@@ -144,12 +144,12 @@ a tailored ă reaches ặ — so a text orders the same however it is spelled (`
 fr-CA, cs, hu, vi, ru, hr, th, ar, he, tr, pl, lt, fi, is, sk, ro, nb, et, lv, sl, uk, el, ja, ko, zh, de) with zero
 disagreements except the pairs a documented CLDR release change explains (Latvian y/ī, changed between CLDR 42 and
 48); every locale's `Compare` and keys agree; build times: es < 1 ms, da ~1 ms, vi ~5 ms, zh ~220 ms
-(`CldrBenchmarks`; Spanish builds in 0.7 ms and 2 MB, kb/Work PB107).
+(`CldrBenchmarks`; Spanish builds in 0.7 ms and 2 MB).
 
 **Not implemented** (reported per collation in `CldrCollation.Unsupported` / `ResolvedLocaleCollation.Unsupported`, never
 silently dropped): `hiraganaQ` only. CLDR's `bcp47/collation.xml` marks the key `deprecated="true"` ("Hiragana to be
 sorted before all non-variable on quaternary level"), ICU 53+ ignores it, and doing it needs the Script property
-(Hiragana is not a block), which the pinned data lacks: an owner question, kb/Work PB107.
+(Hiragana is not a block), which the pinned data lacks: an owner question.
 
 **Settings and ICU.** `caseLevel` at primary strength agrees with the host ICU (.NET reaches it as
 `CompareOptions.IgnoreNonSpace`), `numericOrdering` with .NET's `CompareOptions.NumericOrdering` over 20,000 random
@@ -160,7 +160,7 @@ numeric value"), where ICU splits it into 254-digit numbers and orders a 255-dig
 ## 6. Integration with `CollationTable` and `LocaleManager`
 
 `LocaleCollationResolver.ResolveLocale(tag)` (cached per canonical tag, `Globalization/LocaleTag`: any spelling of a locale is
-one key, kb/Work PB2763) = `CldrLocaleLoader.ResolveCollation(tag)` → `CldrTailoringBuilder.Build` over the root table
+one key) = `CldrLocaleLoader.ResolveCollation(tag)` → `CldrTailoringBuilder.Build` over the root table
 → then `TailoringRules.ForLocale(baseTag)` (a `.tailor` for the tag or its language — site override) layered on top
 via `CollationTable.WithTailoring` → a `ResolvedLocaleCollation` (table, options, the CLDR selection, the tailoring,
 `Unsupported`, `Notes`, whether the locale is available, and its collator, each decided once). `LocaleCollationResolver.ForLocale`,

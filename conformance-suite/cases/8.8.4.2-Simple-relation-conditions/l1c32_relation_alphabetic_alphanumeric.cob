@@ -53,8 +53,16 @@
       *>   R7-2 A3 "ABC" < X4 "ABCA": "ABC " vs "ABCA" -> T
       *>   R7-3 X2 "AB" < A3 "ABC": "AB " vs "ABC", SPACE < C -> T
       *>   R7-4 A5 "ABC  " = literal "ABC" -> T
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C32A.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A3           PIC A(3) VALUE "ABC".

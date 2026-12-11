@@ -3,6 +3,7 @@
       *> rules: [GR-12.3.4-1, SR-14.9.39.3-5, AR-15.67.3-5]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is
       *> "The implementor-defined character set" (§1985:III.2 p179),

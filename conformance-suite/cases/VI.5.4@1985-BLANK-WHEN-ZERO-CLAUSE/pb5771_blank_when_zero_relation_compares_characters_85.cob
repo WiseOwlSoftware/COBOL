@@ -22,8 +22,16 @@
       *>   WP < WZ  "     " with "00000": LT.
       *>   WP = WE  "     " with WE ZZZ99 holding "   00": NE.
       *>   WX = WZ  the moved copy, an X(5) of spaces: NE (control).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5771BWZ85.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WP  PIC 9(5) BLANK WHEN ZERO.

@@ -29,9 +29,9 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// <see cref="BoundRead.Kind"/> §2023:14.9.30.4 GR19 carries.</summary>
     private string EmitReadSharedCall(BoundRead rd, string name, string tmp)
     {
-        var (retryKind, retryAmount) = io.RenderRetry(rd.Retry);
-        return RuntimeApi.FileReadSharedOk(name, rd.Kind == ReadKind.Previous ? "true" : "false", SequentialIoEmitter.RuntimeRecordLock(rd.Lock),
-            rd.AdvancingOnLock ? "true" : "false", rd.IgnoringLock ? "true" : "false",
+        var (retryKind, retryAmount) = io.RenderRetry(rd.Locks.Retry);
+        return RuntimeApi.FileReadSharedOk(name, rd.Kind == ReadKind.Previous ? "true" : "false", SequentialIoEmitter.RuntimeRecordLock(rd.Locks.Lock),
+            rd.Locks.AdvancingOnLock ? "true" : "false", rd.Locks.IgnoringLock ? "true" : "false",
             retryKind, retryAmount, tmp);
     }
 
@@ -229,7 +229,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         if (file.Records.Count != 1) return null;
         var record = file.Records[0];
         if (DataItem.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
-            || places.Of(depItem) is not { } dep)
+            || places.OccurrenceOf(depItem, spec.DependingSubscripts) is not { } dep)
             return null;
         int max = table.Occurs ?? spec.Max;
         bool bits = record.HasBitDescendant && BitLayout.StartBitOf(record, table) >= 0;
