@@ -93,7 +93,7 @@ public sealed partial class FileControlBinder
             {
                 using var _ = Edition.At(site.Ctx);
                 ScreenApplyCommitSubject(subject, true,
-                    $"{site.Clause.Written} naming '{subject.CobolName}' and '{other.CobolName}'",
+                    $"{site.Clause.Written} naming '{subject.DisplayName}' and '{other.DisplayName}'",
                     "ISO §2023:12.4.6.4.3 SR11: \"A file or record area that is subject to an APPLY COMMIT clause shall not be "
                     + "specified with another file or record area that is not subject to an APPLY COMMIT clause\"");
             }
@@ -203,7 +203,7 @@ public sealed partial class FileControlBinder
                 if (!IsSequentiallyOrganized(named))
                     using (Edition.At(on))
                         Edition.Error(DiagnosticCatalog.RerunFileNotSequential,
-                            $"the RERUN clause's ON phrase names '{named.CobolName}', whose organization is {named.OrganizationFace(Edition.Edition)} "
+                            $"the RERUN clause's ON phrase names '{named.DisplayName}', whose organization is {named.OrganizationFace(Edition.Edition)} "
                             + "(§1985:VII.2.12.3 SR1: \"File-name-1 must be a sequentially organized file.\")");
             }
             if (rerun.rerunEvery() is not { } every) continue;
@@ -214,12 +214,12 @@ public sealed partial class FileControlBinder
                     continue;
                 if (!IsSequentiallyOrganized(reel))
                     Edition.Error(DiagnosticCatalog.RerunFileNotSequential,
-                        $"the RERUN clause's END OF {(every.REEL() is not null ? "REEL" : "UNIT")} phrase names '{reel.CobolName}', "
+                        $"the RERUN clause's END OF {(every.REEL() is not null ? "REEL" : "UNIT")} phrase names '{reel.DisplayName}', "
                         + $"whose organization is {reel.OrganizationFace(Edition.Edition)} (§1985:VII.2.12.3 SR2: \"The END OF REEL/UNIT phrase "
                         + "may only be used if file-name-2 is a sequentially organized file.\")");
                 if (!reelFiles.Add(reel))
                     Edition.Error(DiagnosticCatalog.RerunPhraseRepeated,
-                        $"a second RERUN clause's END OF REEL or END OF UNIT phrase names '{reel.CobolName}' (§1985:VII.2.12.3 "
+                        $"a second RERUN clause's END OF REEL or END OF UNIT phrase names '{reel.DisplayName}' (§1985:VII.2.12.3 "
                         + "SR4 b: \"When multiple END OF REEL or END OF UNIT phrases are specified, no two of them may specify "
                         + "the same file-name-2.\")");
             }
@@ -229,7 +229,7 @@ public sealed partial class FileControlBinder
                 if (on is null || onFile is not null)
                     Edition.Error(DiagnosticCatalog.RerunOnPhraseRequired,
                         $"the RERUN clause's {phrase} phrase "
-                        + (on is null ? "has no ON phrase" : $"names the file '{onFile!.CobolName}' in its ON phrase")
+                        + (on is null ? "has no ON phrase" : $"names the file '{onFile!.DisplayName}' in its ON phrase")
                         + ", where implementor-name-1 is required (§1985:VII.2.12.3 SR3: \"When either the integer-1 RECORDS "
                         + "phrase or the integer-2 CLOCK-UNITS phrase is specified, implementor-name-1 must be given in the "
                         + "RERUN clause.\")");
@@ -250,7 +250,7 @@ public sealed partial class FileControlBinder
                 {
                     if (!recordsFiles.Add(counted))
                         Edition.Error(DiagnosticCatalog.RerunPhraseRepeated,
-                            $"a second RERUN clause's integer-1 RECORDS phrase names '{counted.CobolName}' (§1985:VII.2.12.3 SR4 a: "
+                            $"a second RERUN clause's integer-1 RECORDS phrase names '{counted.DisplayName}' (§1985:VII.2.12.3 SR4 a: "
                             + "\"When multiple integer-1 RECORDS phrases are specified, no two of them may specify the same "
                             + "file-name-2.\")");
                     else if (on is not null && onFile is null)
@@ -339,7 +339,7 @@ public sealed partial class FileControlBinder
             {
                 if (file.IsSortMerge || file.IsReportFile)
                 {
-                    ApplyCommitRule($"'{file.CobolName}' is {(file.IsSortMerge ? "a sort-merge file" : "a report file")}",
+                    ApplyCommitRule($"'{file.DisplayName}' is {(file.IsSortMerge ? "a sort-merge file" : "a report file")}",
                         "SR2", "File-name-1 shall not represent a sort-merge file, nor a file used by report writer.");
                     continue;
                 }
@@ -376,19 +376,19 @@ public sealed partial class FileControlBinder
             if (item.Level is not (1 or 77) || item.Section is not (EntrySection.WorkingStorage
                     or EntrySection.LocalStorage or EntrySection.Linkage))
             {
-                ApplyCommitRule($"'{item.CobolName}' is not a 01 or 77 level item of the linkage, working-storage or "
+                ApplyCommitRule($"'{item.DisplayName}' is not a 01 or 77 level item of the linkage, working-storage or "
                     + "local-storage section", "SR3", "Multiple instances of Identifier-1 shall represent different "
                     + "non-overlapping 01 or 77 level data-items in the linkage, working-storage and local-storage sections.");
                 continue;
             }
             if (!listed.Add(item) || clause.Items.Any(other => SharesStorage(item, other)))
             {
-                ApplyCommitRule($"'{item.CobolName}' repeats or overlaps another identifier-1 of the clause", "SR3",
+                ApplyCommitRule($"'{item.DisplayName}' repeats or overlaps another identifier-1 of the clause", "SR3",
                     "Multiple instances of Identifier-1 shall represent different non-overlapping 01 or 77 level "
                     + "data-items in the linkage, working-storage and local-storage sections.");
                 continue;
             }
-            if (!ScreenApplyCommitItem(item, $"identifier-1 '{item.CobolName}'")) continue;
+            if (!ScreenApplyCommitItem(item, $"identifier-1 '{item.DisplayName}'")) continue;
             clause.Items.Add(item);
         }
         // SR8 — "Where there is a dependency of one data item upon another, the 01 or 77 level data items that contain or
@@ -402,8 +402,8 @@ public sealed partial class FileControlBinder
                     && listed.Contains(root) != listed.Contains(obj.Root))
                 {
                     using var _ = Edition.At(clause.At);
-                    ApplyCommitRule($"'{root.CobolName}' depends on '{obj.Root.CobolName}' (OCCURS DEPENDING ON "
-                        + $"{obj.CobolName}), and the clause names only one of them", "SR8", "Where there is a dependency "
+                    ApplyCommitRule($"'{root.DisplayName}' depends on '{obj.Root.DisplayName}' (OCCURS DEPENDING ON "
+                        + $"{obj.DisplayName}), and the clause names only one of them", "SR8", "Where there is a dependency "
                         + "of one data item upon another, the 01 or 77 level data items that contain or refer to them "
                         + "shall each either or neither be specified in the list of identifiers, or have been specified in "
                         + "identifiers already subject to the same or another APPLY COMMIT clause.");
@@ -426,13 +426,13 @@ public sealed partial class FileControlBinder
                 if (item.Section is not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
                     && !(fileSectionAllowed && item.Section is EntrySection.File))
                 {
-                    ApplyCommitRule($"the {what} item '{item.CobolName}' of file '{file.CobolName}' is described outside the "
+                    ApplyCommitRule($"the {what} item '{item.DisplayName}' of file '{file.DisplayName}' is described outside the "
                         + "linkage, working-storage and local-storage sections", "SR9", "… they shall only be specified in "
                         + "the linkage, working-storage or local-storage sections, or in the case of the record clause also "
                         + "in the file section.");
                     continue;
                 }
-                if (!ScreenApplyCommitItem(item, $"the {what} item '{item.CobolName}' of file '{file.CobolName}'")) continue;
+                if (!ScreenApplyCommitItem(item, $"the {what} item '{item.DisplayName}' of file '{file.DisplayName}'")) continue;
                 if (listed.Add(item) && !clause.Items.Any(i => DataItem.DescendantsOf(i).Contains(item)))
                     clause.Items.Add(item);
             }
@@ -501,13 +501,13 @@ public sealed partial class FileControlBinder
         }
         if (dataItems.Single is { } item && _host.State.Inherited.RecordAreas.TryGetValue(item, out var owner))
         {
-            ApplyCommitRule($"'{written}' is a record area of file '{owner.CobolName}' declared with the GLOBAL clause in a "
+            ApplyCommitRule($"'{written}' is a record area of file '{owner.DisplayName}' declared with the GLOBAL clause in a "
                 + "containing source element", "SR11", Sr11Text);
             return true;
         }
         if (dataItems.Count == 0 && _host.Symbols.Files.ContainerLocalFileSpelled(operand) is { } local)
         {
-            ApplyCommitRule($"'{local.CobolName}' is a file of a containing source element, not specified in the "
+            ApplyCommitRule($"'{local.DisplayName}' is a file of a containing source element, not specified in the "
                 + "FILE-CONTROL paragraph of this one (it has no GLOBAL clause, so it is not visible here)", "SR1",
                 "File-name-1 shall be specified in the FILE-CONTROL paragraph of the source element that contains this clause.");
             return true;
@@ -522,7 +522,7 @@ public sealed partial class FileControlBinder
     {
         if (DataItem.DescendantsOf(item).Prepend(item).FirstOrDefault(i => i.Pic?.Usage == Usage.ObjectReference) is { } objRef)
         {
-            ApplyCommitRule($"{what} contains the object reference '{objRef.CobolName}'", "SR7",
+            ApplyCommitRule($"{what} contains the object reference '{objRef.DisplayName}'", "SR7",
                 "APPLY COMMIT clauses shall not include data items containing object-reference data items.");
             return false;
         }
@@ -566,7 +566,7 @@ public sealed partial class FileControlBinder
     internal bool ScreenApplyCommitSubject(FileModel file, bool written, string what, string rule)
     {
         if (!(written && file.SubjectToApplyCommit)) return true;
-        Edition.Error(DiagnosticCatalog.ApplyCommitSubjectRule, $"{what} — the file '{file.CobolName}' is named in an "
+        Edition.Error(DiagnosticCatalog.ApplyCommitSubjectRule, $"{what} — the file '{file.DisplayName}' is named in an "
             + $"I-O-CONTROL APPLY COMMIT clause, and {rule}.");
         return false;
     }
@@ -801,7 +801,7 @@ public sealed partial class FileControlBinder
                 if (count[(f, site.Clause.Kind)] <= max) continue;
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{site.Clause.Written}: {SameKindName(role)} '{f.CobolName}' "
+                    $"{site.Clause.Written}: {SameKindName(role)} '{f.DisplayName}' "
                     + (max == 0 ? $"is named in a {SameFormatName(site.Clause.Kind)} format clause, which its kind bars"
                                 : $"is named in more than one {SameFormatName(site.Clause.Kind)} format clause")
                     + $" ({cite}: {text})");
@@ -817,7 +817,7 @@ public sealed partial class FileControlBinder
                 if (where is null) continue;
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{site.Clause.Written}: the {where} of file '{f.CobolName}' includes the GLOBAL clause ("
+                    $"{site.Clause.Written}: the {where} of file '{f.DisplayName}' includes the GLOBAL clause ("
                     + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2")
                     + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
                     + "entries or the file description entries for these files "
@@ -865,7 +865,7 @@ public sealed partial class FileControlBinder
                     if (missing.Count == 0 || !reported.Add(sm)) continue;
                     using var _ = Edition.At(sm.Ctx);
                     Edition.Error(DiagnosticCatalog.SameClauseRule,
-                        $"{sm.Clause.Written} names '{f.CobolName}', which {area.Clause.Written} also names, but omits "
+                        $"{sm.Clause.Written} names '{f.DisplayName}', which {area.Clause.Written} also names, but omits "
                         + $"{SameNames(missing)} (" + Edition.Edition.CiteRule("§1985:XI.2.5.3 SR5c: \"If a file-name that does not represent "
                                 + "a sort or merge file appears in a SAME clause (see page VII-19) and one or more SAME SORT AREA or SAME SORT-MERGE AREA clauses, all of "
                                 + "the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause(s).\"",
@@ -881,5 +881,5 @@ public sealed partial class FileControlBinder
         subset.Members.Where(m => !superset.Members.Contains(m)).ToList();
 
     private static string SameNames(IEnumerable<FileModel> files) =>
-        string.Join(", ", files.Select(f => $"'{f.CobolName}'"));
+        string.Join(", ", files.Select(f => $"'{f.DisplayName}'"));
 }

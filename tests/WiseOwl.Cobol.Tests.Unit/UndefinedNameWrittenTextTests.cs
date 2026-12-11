@@ -152,4 +152,46 @@ public sealed class UndefinedNameWrittenTextTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    private const string OwnNames = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. OWNNAMES.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 RႠ2 REDEFINES NOSUCHႠX PIC X.
+               01 SႠ3 SAME AS NOSUCHႠY.
+               01 VႠ4 PIC X VALUE 5.
+               01 G.
+                  05 AႠ5 PIC X.
+                  05 BႠ6 REDEFINES AႠ5 PIC X VALUE "A".
+               PROCEDURE DIVISION.
+                   STOP RUN.
+        """;
+
+    /// <summary>A diagnostic about a data item names the item (<c>DataItem.DisplayName</c>, the build's own entry name) and a REDEFINES
+    /// target (<c>DataItem.RedefinesTargetDisplayName</c>) as the program wrote them, never as the 2002 stand-in.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void DiagnosticsAboutAnItem_PrintItsOwnNameAndRedefinesTargetAsWritten(int edition)
+    {
+        string dir = ScratchDirectory.Create("pb6176own");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, OwnNames);
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.False(r.Success);
+            string all = string.Join("\n", r.Errors);
+            Assert.Contains("'RႠ2' REDEFINES 'NOSUCHႠX'", all);
+            Assert.Contains("'SႠ3': SAME AS 'NOSUCHႠY'", all);
+            Assert.Contains("data item 'VႠ4'", all);
+            Assert.Contains("data item 'BႠ6'", all);
+            Assert.Contains("redefined entry 'AႠ5'", all);
+            Assert.False(CobolNames.HasReservedSpelling(all), "a stand-in character reached a diagnostic: " + all);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

@@ -50,7 +50,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
         {
             if (table.OccursSpec is not { Keys.Count: > 0 } spec) continue;
             using var _ = binder.Edition.At(table);
-            string subject = table.CobolName ?? table.ClrName;
+            string subject = table.DisplayNameOrMember;
             spec.ResolvedKeys.Clear();
             for (int i = 0; i < spec.Keys.Count; i++)
             {
@@ -122,8 +122,8 @@ internal sealed class OccursKeyResolvePass : IBindPass
     private static string? OccursKeyItemFault(DataItem table, DataItem key, EditionInfo edition)
     {
         if (edition.Year < 2002 && OccursEntryBetween(table, key) is { } between)
-            return $"'{between.CobolName ?? between.ClrName}', an entry that contains an OCCURS clause, is written between the "
-                + $"table entry and the key's entry '{key.CobolName ?? key.ClrName}' — \"There must not be any entry that contains "
+            return $"'{between.DisplayNameOrMember}', an entry that contains an OCCURS clause, is written between the "
+                + $"table entry and the key's entry '{key.DisplayNameOrMember}' — \"There must not be any entry that contains "
                 + "an OCCURS clause between the descriptions of the data items identified by the data-names in the KEY IS "
                 + "phrase and the subject of the entry\" (§1985:VI.5.8.3 SR12)";
         const GroupKinds Sr4Kinds = GroupKinds.Alphanumeric | GroupKinds.Bit | GroupKinds.National | GroupKinds.StronglyTyped;
@@ -133,7 +133,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
         for (DataItem? g = ReferenceEquals(key, table) || edition.Year < 2002 ? null : key.Parent;
              g is not null && !ReferenceEquals(g, table); g = g.Parent)
             if (g.IsTable && (ItemCategory.GroupKindsOf(g) & Sr4Kinds) != 0)
-                return $"the key is subordinate to '{g.CobolName ?? g.ClrName}', a group within the table that contains an "
+                return $"the key is subordinate to '{g.DisplayNameOrMember}', a group within the table that contains an "
                     + "OCCURS clause — \"If data-name-2 is subordinate to an alphanumeric group item, bit group item, "
                     + "national group item, or strongly-typed group item that is subordinate to the entry containing the "
                     + "OCCURS clause, that group item shall not contain an OCCURS clause\" (ISO §2023:13.18.38.3 SR4)";

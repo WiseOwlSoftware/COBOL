@@ -49,7 +49,7 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
         if (!InForce || Written(file, verb, phrases)) return true;
         if (!Rule.TryGet(verb, file, out var rule) || HasApplicableUse(file)) return true;
         ctx.Edition.Error(DiagnosticCatalog.IoExceptionPhraseRequired,
-            $"{rule.Statement} of {(file.IsSequential ? "sequential" : file.Organization.ToString().ToLowerInvariant())} file '{file.CobolName}' specifies no "
+            $"{rule.Statement} of {(file.IsSequential ? "sequential" : file.Organization.ToString().ToLowerInvariant())} file '{file.DisplayName}' specifies no "
             + $"{rule.Phrase} phrase, and no applicable USE AFTER STANDARD EXCEPTION procedure is specified for the file "
             + $"({rule.Cite}: \"{rule.Words}\")");
         return false;

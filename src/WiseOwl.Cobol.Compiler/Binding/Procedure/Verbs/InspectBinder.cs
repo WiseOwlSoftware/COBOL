@@ -124,7 +124,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         if (!Validation.StatementValidation.IsInspectIdentifier1(target))
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-                $"INSPECT identifier-1 '{target.Item.CobolName}' is "
+                $"INSPECT identifier-1 '{target.Item.DisplayName}' is "
                 + (ItemCategory.IsGroupItem(target.Item)
                     ? $"one of the {ItemCategory.Spell(ItemCategory.GroupKindsOf(target.Item))}"
                     : $"an elementary item of USAGE {(ItemCategory.UsageOf(target.Item) is { } usage ? UsageFamilies.UsageWord(usage) : "(none)")}")

@@ -56,7 +56,7 @@ internal static class ExternalRecordDescriptionRules
                 if (differs is null) continue;
                 using var _ = edition.At(backing.Record.DeclaredAt);
                 edition.Error(DiagnosticCatalog.ExternalRecordDescriptionDisagreement,
-                    (fileArea ? $"the records of external file '{backing.ExternalName[Model.FileModel.ExternalAreaPrefix.Length..]}'" : $"external record '{backing.Record.CobolName}'")
+                    (fileArea ? $"the records of external file '{backing.ExternalName[Model.FileModel.ExternalAreaPrefix.Length..]}'" : $"external record '{backing.Record.DisplayName}'")
                     + $": this description and the one in {earlier.Describer} describe the same "
                     + $"external data record and differ in {differs} — "
                     + edition.Edition.Cite(

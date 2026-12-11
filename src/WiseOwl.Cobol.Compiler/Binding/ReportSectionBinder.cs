@@ -505,7 +505,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     && ReferenceEquals(earlier.AttributeItem, identified))
                 {
                     Edition.Error(DiagnosticCatalog.ReportControlOperandShape, $"RD '{model.Name}': CONTROL operand '{laterOp}' "
-                        + $"identifies the data item '{identified.CobolName}' that '{earlierOp}' already identifies; each "
+                        + $"identifies the data item '{identified.DisplayName}' that '{earlierOp}' already identifies; each "
                         + "recurrence of data-name-1 must identify a different data item (§1985:XIII.3.7.3 SR2)");
                     break;
                 }
@@ -570,7 +570,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 ? "is reference-modified with a leftmost-position or length that is not a single integer literal, so the "
                   + "characters it occupies in every logical record (§2023:13.18.12.4 GR2) are not a fixed number"
             : DataItem.OdoTableBeneath(item) is { } odo
-                ? $"is a group with the occurs-depending-on table '{odo.CobolName ?? odo.ClrName}' subordinate to it"
+                ? $"is a group with the occurs-depending-on table '{odo.DisplayNameOrMember}' subordinate to it"
             : item.IsGroup && DataItem.HasVariableLengthSubordinate(item)
                 ? "is a variable-length group"
             : item.IsDynamicLength || item.IsDynamicTable
@@ -3332,12 +3332,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // (§2023:13.18.46.3 SR1), so it identifies an RD of this element's own (NameReach.Own).
                 if (_d.Symbols.IdentifyReport(_d.FileControl.WrittenReportName(clauseName), report: true, NameReach.Own)
                     is not { } named)
-                    Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.CobolName}': the REPORT clause names "
+                    Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.DisplayName}': the REPORT clause names "
                         + $"'{name}', which is not the subject of a report description entry in the report section: each "
                         + $"report-name-1 shall be ({Edition.Edition.CiteRuleByChain("§2023:13.18.46.3 SR1", y2002: "§2002:13.16.44.2 SR1", y2014: "§2014:13.18.46.2 SR1")})");
                 else if (firstClause.TryGetValue(named, out var first))
-                    Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.CobolName}': the REPORT clause names "
-                        + $"'{name}', which is already named by the REPORT clause of file '{first.CobolName}': each "
+                    Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.DisplayName}': the REPORT clause names "
+                        + $"'{name}', which is already named by the REPORT clause of file '{first.DisplayName}': each "
                         + $"report-name-1 may appear in only one REPORT clause ({Edition.Edition.CiteRule("§1985:XIII.3.3.3 SR2", "§2023:13.18.46.3 SR2; §2023:13.14.3 SR1", y2002: "§2002:13.16.44.2 SR2; §2002:13.12.2 SR1", y2014: "§2014:13.18.46.2 SR2; §2014:13.14.2 SR1")})");
                 else
                     firstClause[named] = file;
@@ -3358,7 +3358,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             {
                 // At the first report that omits the clause, the one the rule is violated by.
                 using var _ = Edition.At(members.First(r => !r.CodeWritten).At);
-                Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"file '{file.CobolName}': the CODE clause is specified for "
+                Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"file '{file.DisplayName}': the CODE clause is specified for "
                     + $"{string.Join(", ", members.Where(r => r.CodeWritten).Select(r => $"'{r.Name}'"))} but not for "
                     + $"{string.Join(", ", members.Where(r => !r.CodeWritten).Select(r => $"'{r.Name}'"))}: if the CODE clause is "
                     + "specified for any report, it shall be specified for each report associated with the same report file "
@@ -3573,7 +3573,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         {
                             using var placementAt = Edition.At(p.Field.Entry);   // the entry whose COLUMN clause it is
                             Edition.Error(DiagnosticCatalog.ReportColumnLeftOfLine, $"RD '{model.Name}' entry "
-                                + $"'{p.Field.PrintItem.CobolName ?? "FILLER"}': COLUMN {p.Spec.Alignment.ToString().ToUpperInvariant()} "
+                                + $"'{p.Field.PrintItem.DisplayName}': COLUMN {p.Spec.Alignment.ToString().ToUpperInvariant()} "
                                 + $"{p.Spec.Value} with a printable-size of {p.Size} puts the item's leftmost column at {p.Left}, "
                                 + "before column 1 (ISO §2023:13.18.14.4 GR6 c)/d))");
                         }
@@ -3598,7 +3598,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 {
                     Edition.Error(DiagnosticCatalog.ReportRecordShorterThanCode, $"RD '{model.Name}': the CODE clause "
                         + $"{code.Written} places {codeLength} character{(codeLength == 1 ? "" : "s")} at the start of every logical record, "
-                        + $"and the RECORD clause of file '{model.File.CobolName}' gives a record of {record} "
+                        + $"and the RECORD clause of file '{model.File.DisplayName}' gives a record of {record} "
                         + Edition.Edition.Cite("(§1985:XIII.3.6.4 GR1)", "(ISO §2023:13.18.12.4 GR1)", y2002: "(ISO §2002:13.16.12.3 GR1)", y2014: "(ISO §2014:13.18.12.3 GR1)"));
                 }
                 model.LineWidth = Math.Max(0, record - codeLength);
@@ -3649,7 +3649,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         var all = NominalPlacements(ln);
         if (all.Count == 0) return;
         const int Sr7 = 7, Sr8a = 81, Sr8b = 82, Sr8c = 83;
-        string EntryName(ReportFieldModel f) => f.PrintItem.CobolName ?? "FILLER";
+        string EntryName(ReportFieldModel f) => f.PrintItem.DisplayName;
         bool Report(NominalPlacement a, NominalPlacement? b, int rule, string message)
         {
             if (!reported.Add((a.Field.Entry, b?.Field.Entry, rule))) return false;
@@ -4529,12 +4529,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // INNERMOST level.
         if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
             return (DiagnosticCatalog.ReportControlOperandShape,
-                $"is subject to the OCCURS clause on '{innermost.CobolName ?? innermost.ClrName}': data-name-1 shall "
+                $"is subject to the OCCURS clause on '{innermost.DisplayNameOrMember}': data-name-1 shall "
                 + $"not be {edition.Cite("subject to any OCCURS clauses", "subject to any OCCURS clauses", y2014: "subscripted")} "
                 + $"({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3", y2002: "§2002:13.16.15.2 SR3", y2014: "§2014:13.18.16.2 SR3")})");
         if (DataItem.OdoTableBeneath(item) is { } odo)
             return (DiagnosticCatalog.ReportControlOperandShape,
-                $"has the occurs-depending table '{odo.CobolName ?? odo.ClrName}' subordinate to it: the "
+                $"has the occurs-depending table '{odo.DisplayNameOrMember}' subordinate to it: the "
                 + "entry specified by data-name-1 shall not have an occurs-depending table subordinate to it "
                 + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5", y2002: "§2002:13.16.15.2 SR5", y2014: "§2014:13.18.16.2 SR5")})");
         if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))

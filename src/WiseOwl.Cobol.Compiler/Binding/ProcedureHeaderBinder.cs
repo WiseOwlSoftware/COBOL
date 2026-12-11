@@ -146,7 +146,7 @@ internal static class ProcedureHeaderBinder
         {
             if (!root.IsAnyLength) continue;
             using var _ = edition.At(root);   // the entry's own position
-            string where = $"{prefix}data item '{root.CobolName ?? "FILLER"}'";
+            string where = $"{prefix}data item '{root.DisplayName}'";
             if (!linkageRoots.Contains(root))
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "
                     + "elementary level 1 entry in the LINKAGE SECTION (ISO §2023:13.18.2.3 SR2)");

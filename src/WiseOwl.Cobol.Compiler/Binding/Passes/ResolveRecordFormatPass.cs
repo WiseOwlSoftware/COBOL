@@ -73,7 +73,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             {
                 using var _ = edition.At(record);
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"record description entry '{record.CobolName ?? "FILLER"}' of file '{file.CobolName}' has no SELECT WHEN clause, and a SELECT WHEN clause is specified for "
+                    $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' has no SELECT WHEN clause, and a SELECT WHEN clause is specified for "
                     + $"another record description entry associated with the file: one shall be specified for all of them ({RecordFormatCitations.SelectWhen(level, "SR2")})");
             }
         var named = new Dictionary<Condition88, DataItem>(ReferenceEqualityComparer.Instance);
@@ -87,7 +87,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                 // SR6: "The OTHER phrase may be specified only in the last record description entry associated with a given file."
                 if (i != records.Count - 1)
                     edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                        $"SELECT WHEN OTHER is in record description entry '{record.CobolName ?? "FILLER"}', which is not the last one associated with file '{file.CobolName}' "
+                        $"SELECT WHEN OTHER is in record description entry '{record.DisplayName}', which is not the last one associated with file '{file.DisplayName}' "
                         + $"({RecordFormatCitations.SelectWhen(level, "SR6")})");
                 continue;
             }
@@ -95,14 +95,14 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             if (inFile.Count == 0)
             {
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: '{sw.ConditionName}' is not a condition-name of a record description entry of file '{file.CobolName}' "
+                    $"SELECT WHEN {sw.ConditionName}: '{sw.ConditionName}' is not a condition-name of a record description entry of file '{file.DisplayName}' "
                     + $"(the conditional variables of the condition-names of one file lie in its records, {RecordFormatCitations.SelectWhen(level, "SR4")})");
                 continue;
             }
             if (inFile.Count > 1)
             {
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: '{sw.ConditionName}' names {inFile.Count} level-88 entries of the records of file '{file.CobolName}', and the clause cannot say which");
+                    $"SELECT WHEN {sw.ConditionName}: '{sw.ConditionName}' names {inFile.Count} level-88 entries of the records of file '{file.DisplayName}', and the clause cannot say which");
                 continue;
             }
             sw.Condition = inFile[0];
@@ -110,8 +110,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             // associated with a given file-name."
             if (named.TryGetValue(sw.Condition, out var first))
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName} is specified in record description entry '{record.CobolName ?? "FILLER"}' and in '{first.CobolName ?? "FILLER"}' of file "
-                    + $"'{file.CobolName}' ({RecordFormatCitations.SelectWhen(level, "SR3")})");
+                    $"SELECT WHEN {sw.ConditionName} is specified in record description entry '{record.DisplayName}' and in '{first.DisplayName}' of file "
+                    + $"'{file.DisplayName}' ({RecordFormatCitations.SelectWhen(level, "SR3")})");
             else named[sw.Condition] = record;
         }
 
@@ -125,15 +125,15 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             if (shape is null)
             {
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.CobolName ?? "FILLER"}' has no one position in the record (it is in a table), so it cannot be "
+                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' has no one position in the record (it is in a table), so it cannot be "
                     + $"at the same position in every record description entry ({RecordFormatCitations.SelectWhen(level, "SR4")})");
                 continue;
             }
             if (reference is not { } r) { reference = shape; continue; }
             if (shape.Value != r)
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.CobolName ?? "FILLER"}' is at byte {shape.Value.Offset + 1}, {shape.Value.Usage}, {shape.Value.Size} bytes, but "
-                    + $"another condition-name of file '{file.CobolName}' has its variable at byte {r.Offset + 1}, {r.Usage}, {r.Size} bytes: all shall be at the same position, with the same "
+                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' is at byte {shape.Value.Offset + 1}, {shape.Value.Usage}, {shape.Value.Size} bytes, but "
+                    + $"another condition-name of file '{file.DisplayName}' has its variable at byte {r.Offset + 1}, {r.Usage}, {r.Size} bytes: all shall be at the same position, with the same "
                     + $"usage and the same size ({RecordFormatCitations.SelectWhen(level, "SR4")})");
         }
 
@@ -148,7 +148,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         // The file description entry's rule: "If the FORMAT clause is specified, variable-length records shall be specified for the file."
         if (!file.HasVariableLengthRecords)
             edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"file '{file.CobolName}' has a FORMAT clause and its records are not variable-length: the RECORD clause shall say they vary, as RECORD IS VARYING or RECORD "
+                $"file '{file.DisplayName}' has a FORMAT clause and its records are not variable-length: the RECORD clause shall say they vary, as RECORD IS VARYING or RECORD "
                 + $"CONTAINS … TO … ({RecordFormatCitations.VariableLength(level)})");
         // SR1: "If more than one record description entry is associated with a file description entry in which the FORMAT clause is
         // specified, each of these record description entries shall contain a SELECT WHEN clause."
@@ -157,7 +157,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             {
                 using var _ = edition.At(record);
                 edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"record description entry '{record.CobolName ?? "FILLER"}' of file '{file.CobolName}' has no SELECT WHEN clause, and the file has a FORMAT clause and more than one "
+                    $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' has no SELECT WHEN clause, and the file has a FORMAT clause and more than one "
                     + $"record description entry ({RecordFormatCitations.Format(level, "SR1")})");
             }
         foreach (var record in records)
@@ -169,8 +169,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             {
                 using var _ = edition.At(sw.At);
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.CobolName ?? "FILLER"}' is not the first elementary data item of record description entry "
-                    + $"'{record.CobolName ?? "FILLER"}', and file '{file.CobolName}' has a FORMAT clause ({RecordFormatCitations.SelectWhen(level, "SR5")})");
+                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' is not the first elementary data item of record description entry "
+                    + $"'{record.DisplayName}', and file '{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.SelectWhen(level, "SR5")})");
             }
         }
         CheckLayouts(binder, file, records);
@@ -186,7 +186,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         {
             using var _ = edition.At(alias);
             edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"RENAMES entry '{alias.CobolName}' is in record description entry '{record.CobolName ?? "FILLER"}' of file '{file.CobolName}', which has a FORMAT clause "
+                $"RENAMES entry '{alias.DisplayName}' is in record description entry '{record.DisplayName}' of file '{file.DisplayName}', which has a FORMAT clause "
                 + $"({RecordFormatCitations.Format(level, "SR2")})");
         }
         Walk(record);
@@ -196,11 +196,11 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             using var _ = edition.At(item);
             if (item.RedefinesTargetName is not null)
                 edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{item.CobolName ?? "FILLER"}' has a REDEFINES clause and is in record description entry '{record.CobolName ?? "FILLER"}' of file '{file.CobolName}', which has a FORMAT "
+                    $"'{item.DisplayName}' has a REDEFINES clause and is in record description entry '{record.DisplayName}' of file '{file.DisplayName}', which has a FORMAT "
                     + $"clause ({RecordFormatCitations.Format(level, "SR2")}; {RecordFormatCitations.Redefines(level)})");
             if (ClassOfItem(item) is { } excluded)
                 edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{item.CobolName ?? "FILLER"}' is a data item of class {excluded} and is in record description entry '{record.CobolName ?? "FILLER"}' of file '{file.CobolName}', which has a "
+                    $"'{item.DisplayName}' is a data item of class {excluded} and is in record description entry '{record.DisplayName}' of file '{file.DisplayName}', which has a "
                     + $"FORMAT clause ({RecordFormatCitations.Format(level, "SR3")})");
             foreach (var child in item.Children) Walk(child);
         }
@@ -226,7 +226,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         {
             using var _ = edition.At(file.FormatAt);
             edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                $"file '{file.CobolName}' has a FORMAT clause and no record description entry, so the items to format would be those of the READ INTO or the WRITE FROM operand "
+                $"file '{file.DisplayName}' has a FORMAT clause and no record description entry, so the items to format would be those of the READ INTO or the WRITE FROM operand "
                 + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2")} c): this implementation formats the items of record description entries");
             return;
         }
@@ -235,7 +235,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             if (RecordPlans.UnplannableReason(record, file) is not { } why) continue;
             using var _ = edition.At(record);
             edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                $"record description entry '{record.CobolName ?? "FILLER"}' of file '{file.CobolName}' {why}, which the translation by item "
+                $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' {why}, which the translation by item "
                 + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3")}) needs");
         }
     }

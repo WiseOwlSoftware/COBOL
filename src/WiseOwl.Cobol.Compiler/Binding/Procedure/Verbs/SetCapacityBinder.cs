@@ -82,7 +82,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
             if (SetLiteralAmount.Violation(integer1, bound) is { } why)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,
-                    $"SET '{cap.Register.CobolName}' {SetCapacityKinds.Text(kind)} {integer1}: {why} ({bound.Rule})");
+                    $"SET '{cap.Register.DisplayName}' {SetCapacityKinds.Text(kind)} {integer1}: {why} ({bound.Rule})");
             }
         }
         return new BoundSetCapacity(place.Table, host.Expr.BindIndexWindowExpr(amount), kind);
@@ -127,7 +127,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         if (!p.Item.IsDynamicLength)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetSizeTargetNotDynamicLength,
-                $"SET SIZE OF '{p.Item.CobolName}': data-name-3 shall be a dynamic-length elementary item "
+                $"SET SIZE OF '{p.Item.DisplayName}': data-name-3 shall be a dynamic-length elementary item "
                 + "(ISO §2023:14.9.39.3 SR33, Format 16)");
         }
         // §2023:14.9.39.3 SR34 over the LITERAL alternative — "Integer-2 shall be non-negative, and shall be equal to
@@ -137,12 +137,12 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         if (SetLiteralAmount.Of(amount) is { } integer2)
         {
             var bound = new SetAmountBound(0, p.Item.DynMaxSize, "non-negative",
-                $"equal to or less than the maximum size of '{p.Item.CobolName}' ({p.Item.DynMaxSize} character "
+                $"equal to or less than the maximum size of '{p.Item.DisplayName}' ({p.Item.DynMaxSize} character "
                 + "positions, ISO §2023:8.5.1.10.1)", "integer-2", "ISO §2023:14.9.39.3 SR34");
             if (SetLiteralAmount.Violation(integer2, bound) is { } why)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,
-                    $"SET {(explicitSizeOf ? "SIZE OF " : "")}'{p.Item.CobolName}' TO {integer2}: {why} ({bound.Rule})");
+                    $"SET {(explicitSizeOf ? "SIZE OF " : "")}'{p.Item.DisplayName}' TO {integer2}: {why} ({bound.Rule})");
             }
         }
         return new BoundSetSize(p, host.Expr.BindIndexWindowExpr(amount), p.Item.DynMaxSize);

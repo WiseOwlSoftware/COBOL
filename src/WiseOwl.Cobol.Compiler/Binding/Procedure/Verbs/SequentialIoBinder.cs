@@ -412,19 +412,19 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         int level = ctx.Edition.DialectLevel;
         if (item.Renames is not null)
             ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"the FROM identifier '{item.CobolName}' of this {verb} is a RENAMES entry, and file '{file.CobolName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR2")})");
+                $"the FROM identifier '{item.DisplayName}' of this {verb} is a RENAMES entry, and file '{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR2")})");
         Walk(item);
 
         void Walk(DataItem d)
         {
             if (d.RedefinesTargetName is not null)
                 ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{d.CobolName ?? "FILLER"}' has a REDEFINES clause and is in the data description entry of the FROM identifier '{item.CobolName}' of this {verb}, and file "
-                    + $"'{file.CobolName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR2")})");
+                    $"'{d.DisplayName}' has a REDEFINES clause and is in the data description entry of the FROM identifier '{item.DisplayName}' of this {verb}, and file "
+                    + $"'{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR2")})");
             if (Passes.ResolveRecordFormatPass.ClassOfItem(d) is { } excluded)
                 ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{d.CobolName ?? "FILLER"}' is a data item of class {excluded} in the data description entry of the FROM identifier '{item.CobolName}' of this {verb}, and file "
-                    + $"'{file.CobolName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR3")})");
+                    $"'{d.DisplayName}' is a data item of class {excluded} in the data description entry of the FROM identifier '{item.DisplayName}' of this {verb}, and file "
+                    + $"'{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR3")})");
             foreach (var child in d.Children) Walk(child);
         }
     }
