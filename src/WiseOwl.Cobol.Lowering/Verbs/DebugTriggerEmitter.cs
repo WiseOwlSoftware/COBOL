@@ -324,8 +324,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
             DebugContents.Register => StorageImage.OfCounterRegister(new BoundComputedOperand(fire.Target.Register!), num),   // rule 24 c: the register has no place
             DebugContents.Spaces => "\"\"",   // rule 23 d: the register is space-filled, and nothing is moved into it
             // rule 23 c: "the entire record read" - the WHOLE area, never cut to its widest record's OCCURS DEPENDING extent
-            DebugContents.FileRecord => places.RecordArea(fire.Target.File!) is { } area ? RecordAreaImage.Of(area, use: AreaUse.Whole) : "\"\"",
-            _ when fire.Target.Kind is DebugTargetKind.CdName => RecordAreaImage.Of(fire.Referenced!),
+            DebugContents.FileRecord => places.RecordArea(fire.Target.File!) is { } area ? RecordAreaImage.Of(ctx.Tree, area, use: AreaUse.Whole) : "\"\"",
+            _ when fire.Target.Kind is DebugTargetKind.CdName => RecordAreaImage.Of(ctx.Tree, fire.Referenced!),
             _ => DataItemImage(fire.Referenced!),
         };
         string occurrences = fire.Referenced is null ? "" : string.Concat(OccurrenceNumbers(fire.Referenced).Select(o => ", " + o));

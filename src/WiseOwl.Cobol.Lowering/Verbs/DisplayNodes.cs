@@ -105,7 +105,7 @@ internal static class DisplayNodes
     /// group in a storage cell, a group with no image: the loud Tier-C island).</summary>
     private static EmitExpr? Group(PlaceTree places, Place group)
     {
-        if (PlaceRenderer.IsVarGroupOperand(group)) return PlaceTree.TryBuild(() => places.CurrentImage(group), out var current) ? current : null;
+        if (PlaceRenderer.IsVarGroupOperand(group)) return PlaceTree.TryBuild(() => places.CurrentImage(group, transfer: true), out var current) ? current : null;
         bool transferOnly = group is { ImageCapable: false, TransferImageCapable: true };
         return PlaceTree.TryBuild(() => transferOnly ? places.SendingGroupImage(group, transfer: true) : places.SendingGroupValue(group), out var characters) ? characters : null;
     }

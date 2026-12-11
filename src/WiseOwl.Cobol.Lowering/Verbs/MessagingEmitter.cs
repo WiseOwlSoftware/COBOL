@@ -90,7 +90,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             // §2023:14.6.11 GR7: the run unit's end answers an unanswered message with spaces of identifier-1's size, and an area with no allocated maximum has the
             // size the store just recreated it to (its dynamic tables at the message's occurrences, raised to each FROM minimum), which only its current image states.
             if (unbounded)
-                w.Line(RuntimeApi.AsyncReceived($"{m}.Tag", $"{RecordAreaImage.Of(n.Into, transfer: true)}.Length") + ";");
+                w.Line(RuntimeApi.AsyncReceived($"{m}.Tag", $"{RecordAreaImage.Of(ctx.Tree, n.Into, transfer: true)}.Length") + ";");
         }
         using (w.Block($"if ({m}.Length is {{ }} {m}len)"))
             arith.StoreArith(n.Length, new NumX($"{m}len", 0), CobolRounding.Truncation);   // GR3 - "the length ... of the message received"
@@ -108,7 +108,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             // and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against (design section 4.4).
             string image = place.Item.IsGroup && !place.ImageCapable && place.TransferImageCapable
                 ? StorageImage.Of(place, "SEND FROM", transfer: true)
-                : RecordAreaImage.Of(place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
+                : RecordAreaImage.Of(ctx.Tree, place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
             string slots = HoldsTags(place) ? RuntimeApi.AsyncSlotsOf(PlaceRenderer.GroupLeaves(place))
                 : SlotWindow.CarriedBySlot(place.Item) ? RuntimeApi.AsyncSlotsOf(PlaceRenderer.Read(place))   // an elementary tag: its 8 token positions, the tag beside them
                 : "[]";
