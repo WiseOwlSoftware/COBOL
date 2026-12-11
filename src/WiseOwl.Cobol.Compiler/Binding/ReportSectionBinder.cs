@@ -2043,14 +2043,16 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // bound to the unsubscripted name and printed the wrong number of repetitions. ClauseDataName is the ONE
         // data-name-n capture the data-division OCCURS clause, the FD clauses and the file-control keys share.
         WrittenDataName? dn = null;
+        IReadOnlyList<int> dSubscripts = [];
         Editions.DiagnosticCursor dAt = default;
         if (depending is not null)
         {
-            dn = _d.ClauseDataName(depending, $"{where}: OCCURS DEPENDING ON", _d.OperandSubscriptRule("", "\"Data-name-1 and data-name-2 may be qualified.\" (ISO §2002:13.16.36.2 SR2) — the clause's own rule refuses no subscript, and WiseOwl COBOL does not yet read one on this operand", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+            (dn, dSubscripts) = _d.ClauseDataNameSubscripted(depending, $"{where}: OCCURS DEPENDING ON", SubscriptedClauseOperand.OccursDependingOn,
+                _d.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
             using var _at = Edition.At(depending);
             dAt = Edition.Cursor;
         }
-        return new ReportOccursSpec(min, max, dn, step) { Axis = axis, DependingAt = dAt };
+        return new ReportOccursSpec(min, max, dn, step) { Axis = axis, DependingAt = dAt, DependingSubscripts = dSubscripts };
     }
 
     /// <summary>Resolve one repeating entry's <c>DEPENDING ON data-name-1</c> (ISO §2023:13.18.38 Format 3) and apply
@@ -2062,6 +2064,14 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         spec.DependingItem = _d.ResolveClauseOperand(operand, $"RD '{model.Name}': OCCURS … DEPENDING ON", spec.DependingAt, out _,
             inReportSection: true);
         if (spec.DependingItem is null) return;
+        // Where the row admits a subscript (COBOL-2002, §2002:13.16.36.2 SR2), the count is the occurrence the subscripts select;
+        // a refusal leaves no count, so the rules below stay silent.
+        if (!_d.ScreenClauseOperandOccurrence(spec.DependingItem, SubscriptedClauseOperand.OccursDependingOn, spec.DependingSubscripts,
+                $"RD '{model.Name}': OCCURS … DEPENDING ON", operand, spec.DependingAt))
+        {
+            spec.DependingItem = null;
+            return;
+        }
         // SR17 read exactly as the data-division OCCURS reads it (an index item is NOT an integer data item).
         if (spec.DependingItem.Pic is not { IsIntegerDescription: true })
             Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"RD '{model.Name}': OCCURS … DEPENDING ON "
