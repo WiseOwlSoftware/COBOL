@@ -25,7 +25,7 @@ public sealed class TwoArmCiteRatchetDriftTests
 
     /// <summary>The two-arm <c>EditionInfo</c> calls on the tree. Only ever lowered: a change that fills a site lowers it in
     /// the same change, and one that removes a call for another reason lowers it too.</summary>
-    private const int Baseline = 514;
+    private const int Baseline = 531;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)

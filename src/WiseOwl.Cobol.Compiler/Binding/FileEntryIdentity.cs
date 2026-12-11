@@ -109,7 +109,7 @@ internal static class FileEntryIdentity
             new("PAD", "the PADDING CHARACTER clause", f.Padding switch
             {
                 null => "",
-                { DataName: { } pn } p => "@" + (p.Item?.ExternalItemIdentity()?.Key ?? CobolNames.UpperFold(pn.Name)),
+                { DataName: { } pn } p => "@" + (p.Item?.ExternalItemIdentity(p.Subscripts)?.Key ?? CobolNames.UpperFold(pn.Name)),
                 { Literal: { } lit } => "=" + lit,
                 _ => "",
             }),
