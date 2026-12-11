@@ -1,4 +1,4 @@
-<!-- The default dispatch for one hand-dispatched emit-tree conversion row (kb/Work/PB6885/2026-12-07-runs-4-5.md).
+<!-- The default dispatch for one hand-dispatched emit-tree conversion row (kb/Work/PB6885).
 Dispatch it as a `general-purpose` agent (no `model`: it inherits the session's Opus), NOT `cobol-implementer`, whose
 frontmatter pins Sonnet at medium effort and whose standing rules (StructuredOutput as the result, no alloc.py) contradict
 this prompt. That bundle, agent type plus prompt, is what five paired runs measured; the prompt alone was not isolated.
@@ -10,8 +10,8 @@ compiler listings carrying a local path). Add a line only for a finding class th
 Goal: convert the code generation for {CONSTRUCT} to emit-tree nodes, with no change in behaviour. The scope is {SCOPE}.
 
 Background: docs/rearchitecture/DESIGN-emit-tree.md explains the tree. The finished conversions are its worked examples:
-kb/Work/PB6871.md with `Verbs/AlphanumericMove.cs`, PB6872.md with `Verbs/NumericMove.cs`, PB6873.md with
-`Verbs/GroupMove.cs`, PB6874.md with `Verbs/SetNodes.cs`. kb/Work/{ID} is your id. Write the note as kind: decision,
+kb/Work/PB6871.md with `Verbs/AlphanumericMove.cs`, kb/Work PB6872.md with `Verbs/NumericMove.cs`, kb/Work PB6873.md with
+`Verbs/GroupMove.cs`, kb/Work PB6874.md with `Verbs/SetNodes.cs`. kb/Work/{ID} is your id. Write the note as kind: decision,
 citing {PLAN_NOTE}.
 
 Work in {WORKTREE} on branch {BRANCH}. Both already exist. Commit and push as you go.

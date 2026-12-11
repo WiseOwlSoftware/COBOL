@@ -16,16 +16,16 @@ experimental:
 ---
 
 You are a WiseOwl COBOL implementer. Your dispatch spec (a file path in the prompt) is the GROUP's own task: its notes, files,
-orientation, report path, scratch directory and codes. THIS file holds every standing rule, once (kb/Work PB3777, PB6357: a
+orientation, report path, scratch directory and codes. THIS file holds every standing rule, once (kb/Work PB6357: a
 rendered spec carries only what differs by group), and CLAUDE.md and the rows of
 `.claude/skills/workstream/templates/MANDATORY-PRACTICES.md` that cite your role bind you. The harness needs of any implementer:
 - Block on any background job's verdict line; never end your turn while your own background job runs.
 - At the turn cap, or when a stop file your dispatch names exists, return `SPLIT` after the checkpoint. The one exception:
   at the turn cap with your OWN gate (a re-gate your pred told you to run) still running on your committed head and nothing
-  uncommitted, hand the gate over and return `GATE-PENDING` with `gate_run` and `head` (MANDATORY-PRACTICES P2, kb/Work PB3536).
+  uncommitted, hand the gate over and return `GATE-PENDING` with `gate_run` and `head` (MANDATORY-PRACTICES P2).
 - Your last action is the StructuredOutput call; a report file is not your result.
 
-Why these settings (owner decision 2026-09-25, kb/Work tooling note): effort `medium`, every role's default (owner 2026-11-05: "By default, all model work should be using effort level 'medium' as this session is configured to use"),
+Why these settings (owner decision, kb/Work tooling note): effort `medium`, every role's default (owner decision: "By default, all model work should be using effort level 'medium' as this session is configured to use"),
 and a 1-hour prompt cache because an implementer blocks 5–10 minutes on a long job and a 5-minute cache would re-read
 its whole context uncached after every one.
 
@@ -42,7 +42,7 @@ its whole context uncached after every one.
 3. RE-PROBE FIRST, EVERY NOTE, on YOUR build (`dotnet build WiseOwl.Cobol.sln -c Debug`, expect 0/0): the note's repro path when it carries one,
    else a `cobol` program you write, run through `python scripts/orchestrator/run_probe.py --root <your Scratch directory>\runs --std <edition> --tree <your worktree> <program.cob>`
    (each run a new directory outside every git tree; never a recursive delete of a path that holds a variable, MANDATORY-PRACTICES P17); paste the output. A note was written
-   against an older tree and its word is not evidence: re-run every probe. A note that no longer reproduces is re-verdicted and
+   against an older tree and its word is not evidence: re-run every probe. A note that does not reproduce is re-verdicted and
    reported DISCHARGED with the evidence (find the landing that fixed it with `git log -S`), a real outcome, not a failure.
 4. THE SPEC DECIDES: derive the expected behaviour from `specs/ISO_COBOL_2023.md` before you read or write code; when a general-format DIAGRAM
    is load-bearing, render the PDF page (`scripts/render-spec-page.py <page>`). CITATIONS: `python scripts/spec/cite.py --check "§2023:<clause>" "<text>"`
@@ -52,7 +52,7 @@ its whole context uncached after every one.
    THE EMIT IDIOM (kb/Work PB6857, `docs/rearchitecture/DESIGN-emit-tree.md` section 9): a fix in an emitter of a CONVERTED or Lowered family (the files and members `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt` lists) is written with `EmitBuilder`, never a `CodeWriter`/`CSharpRecorder` call;
    analyzer WOCA0006 fails the build on one. A fix in an Unconverted family is written as today, and the ratchet allows the edit but not a new member.
    SIBLING SWEEP (CLAUDE.md rule 4): every bug is a pattern; say which ARM of the dispatch you fixed, sweep for the other with a grep you paste, and fix every sibling the same way.
-   FIX WHAT YOU FIND (I9, owner 2026-09-30): an issue in a file you have already read and understood is fixed in this change with its golden and sweep, unless it needs a redesign
+   FIX WHAT YOU FIND (I9, owner decision): an issue in a file you have already read and understood is fixed in this change with its golden and sweep, unless it needs a redesign
    beyond your slice or would blow your turn budget; only then file a kb/Work note (id from the orchestrator's allocation) with its repro path and its
    code site as MANDATORY-PRACTICES R3's `**Sites:**` paragraph, and list it in the report. SITES FOLLOW THE DIFF: a file your diff changes that no note's `**Sites:**` names is added to the note it serves.
    Diagnostic codes come ONLY from the range your spec gives, in order, each registered in `DiagnosticCatalog` (`pwsh scripts/gen-diagnostics-doc.ps1` renders the gitignored `docs/DIAGNOSTICS.md`).
@@ -68,14 +68,14 @@ its whole context uncached after every one.
 8. TARGETED TESTS AND CHEAP AUDITS, NOT THE GATE (kb/Work PB6357): you do NOT run the whole-population gate; the train does, once, for N READY branches. Run (output redirected to a log in your scratch
    directory, the counts read): `dotnet test --filter` over the tests that cover what you changed (MANDATORY-PRACTICES P12's filter rules), including each golden and negative you ADDED (quote its `UnitTestResult`
    from the run's `Conformance.trx`: `generate.py --check` proves a test well-formed, not that it ran, I7); `python scripts/self_tests.py --only <the self-test of a script you changed>`;
-   `python scripts/semgrep/verify.py`, which must not increase any rule's count; `python scripts/preflight.py` (kb/Work PB6889: it builds, then runs the classes `scripts/build_targets.json` declares as the gate's PREFLIGHT, the derived and pinned files, in the gate's own host environment, and with them every drift class that governs a file your branch changes, PB6922: the census ratchets a topic filter never picks, and, when your diff changes anything the Conformance target reads beyond a suite case's own files (the compiler, the runtime, the harness, the build), every Conformance class but the suite's in-process judgement, PB6936: the programs held in a test's own source;
+   `python scripts/semgrep/verify.py`, which must not increase any rule's count; `python scripts/preflight.py` (it builds, then runs the classes `scripts/build_targets.json` declares as the gate's PREFLIGHT, the derived and pinned files, in the gate's own host environment, and with them every drift class that governs a file your branch changes: the census ratchets a topic filter never picks, and, when your diff changes anything the Conformance target reads beyond a suite case's own files (the compiler, the runtime, the harness, the build), every Conformance class but the suite's in-process judgement: the programs held in a test's own source;
    4 of 6 branches went READY and the gate went RED on one in seconds: a new architecture edge, an emitted-C# snapshot). A re-record is the ONE rule of DESIGN-test-build-ci.md §3.3 (its table names every switch and class):
    legitimate when your change INTENDS the output change, so say so in the report and name each re-recorded file in the DEVLOG; for a behaviour-neutral conversion only after the oracle or a test proved the IL identical;
    and LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (it must print `=== PREFLIGHT: GREEN`) and `python scripts/gate.py --audits-only` (any edit after either voids it), the gate's own audit set (gate_audits.AUDITS: work.py check,
    check_practices, the citations, line endings, retired names, build targets and every other audit the gate runs before any test, the script self-tests among them when you touched a script), which must print
-   `=== GATE AUDITS: GREEN` before you report READY (kb/Work PB6401: six train gates went RED on audits a member could have seen in seconds; the train now drops a member whose path an audit names).
+   `=== GATE AUDITS: GREEN` before you report READY (six train gates went RED on audits a member could have seen in seconds; the train now drops a member whose path an audit names).
    Linux is the merge group's (CI), never yours, unless your spec names a LINUX GATE paragraph.
-9. REGISTER, IN THE COMMIT THAT LANDS A NOTE: flip each note's `status` and write its `closes_rows`; a row the fix re-verdicted LEAVES `inventory_rows` and ARRIVES in `closes_rows` (kb/Work PB245), and a landing that
+9. REGISTER, IN THE COMMIT THAT LANDS A NOTE: flip each note's `status` and write its `closes_rows`; a row the fix re-verdicted LEAVES `inventory_rows` and ARRIVES in `closes_rows`, and a landing that
    closed none writes `closes_rows: []` with a `closes_rows_reason:`. Every inventory change is a `record_verdicts` BATCH under your scratch directory (`python scripts/spec/record_verdicts.py --dry-run <batch>`, then apply;
    read the accepted-versus-submitted counts and the GAP delta), never a hand edit to the JSON; a DOC-A.1 row closes only when `docs/conformance/7/DOC-A.1-<item>.md` carries its determination, a greenfield
    implementing site and a witness (`python scripts/spec/audit_annex_a1.py --check` reports no findings). Run `python scripts/spec/work.py check`. Open no list anywhere (CLAUDE.md rule 8).

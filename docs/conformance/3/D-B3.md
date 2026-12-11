@@ -1,5 +1,5 @@
-- **D-B3 — the usage of a boolean literal is DISPLAY, so a MOVE of one to a group deposits its '0'/'1' characters**
-  (kb/Work PB3562). A MOVE to an alphanumeric group is §2023:14.9.25.4 GR4's "alphanumeric to alphanumeric elementary
+- **D-B3 — the usage of a boolean literal is DISPLAY, so a MOVE of one to a group deposits its '0'/'1' characters**.
+ A MOVE to an alphanumeric group is §2023:14.9.25.4 GR4's "alphanumeric to alphanumeric elementary
   move, except that there is no conversion of data from one form of internal representation to another", so the
   sender's representation, and therefore its usage, decides the bytes deposited. A boolean *function* has a stated
   usage — §2023:15.2 GR2 "Boolean functions have an implicit usage bit", §2023:15.13.4 RV1 "a boolean item of usage bit" — and so
@@ -14,7 +14,7 @@
   literal two usages. A zero-length boolean literal is not affected: GR3 makes it the figurative ZERO before the sender
   is asked. Written once, in `StorageImage.GroupMoveSender`, which every group-move sender channel (MOVE, an
   implicit MOVE such as WRITE FROM, a CALL / INVOKE argument into a group formal) reads - directly where the formal is
-  known to the activating element, and through the argument's second alphabet where it is not (kb/Work PB3587): a
+  known to the activating element, and through the argument's second alphabet where it is not: a
   Format-1 CALL, or a CALL located at run time, cannot see the formal, so it states a BY CONTENT argument's `Sending`
   with its characters (what an elementary formal reads) and, for a sender of usage national or bit,
   its representation (`MoveSending.StorageImage`, produced by `StorageImage.IfDiffers` / `StorageImage.Converter`

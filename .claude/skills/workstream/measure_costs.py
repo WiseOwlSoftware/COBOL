@@ -2,7 +2,7 @@
 
     python .claude/skills/workstream/measure_costs.py <session-dir>/subagents/workflows
 
-First run 2026-09-23 over waves 45-57 (DEVLOG 1663): search 31.7 %, read 14.5 %, edit 13.4 %, probe 9.5 %, git 7.9 %.
+A first run attributed: search 31.7 %, read 14.5 %, edit 13.4 %, probe 9.5 %, git 7.9 %.
 """
 import json, pathlib, re, sys, collections
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))  # scripts/, for standard_streams

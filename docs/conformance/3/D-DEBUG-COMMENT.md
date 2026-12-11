@@ -1,4 +1,4 @@
-- **D-DEBUG-COMMENT — a debugging section without WITH DEBUGGING MODE, and a SORT or MERGE in one** (kb/Work PB5291, PB5275; the text decides, no
+- **D-DEBUG-COMMENT — a debugging section without WITH DEBUGGING MODE, and a SORT or MERGE in one** (the text decides, no
   latitude). §1985:XV.2.1.3 GR2: without the mode "any USE FOR DEBUGGING statements and all associated debugging sections are compiled as if they were
   comment lines". The text is comment text BEFORE the parse, by the switch that already makes a debugging line a comment: `DebuggingLineRewriter` moves
   the tokens of a declarative section whose first sentence is `USE FOR DEBUGGING` to the absent channel when the unit declares no mode (COBOL-85 only: a later edition, `--permissive` included, recognizes the section as the removed

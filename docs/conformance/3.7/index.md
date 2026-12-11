@@ -1,5 +1,5 @@
 ---
-heading: "### 3.7 The obsolete COBOL-85 file description clauses LABEL RECORDS, VALUE OF and DATA RECORDS (kb/Work PB5070)"
+heading: "### 3.7 The obsolete COBOL-85 file description clauses LABEL RECORDS, VALUE OF and DATA RECORDS"
 ---
 The three clauses are obsolete elements of X3.23-1985 and are deleted from COBOL-2002 (COBOL0902, COBOL0873). WiseOwl COBOL's label
 convention is that no label is read or written, and the 1985 text makes that convention the implementor's to specify: the label
@@ -15,5 +15,5 @@ documentation (§1985:VII.3.5.4 GR1). Their general formats and syntax rules are
 |---|---|
 | The general formats | The grammar is the printed format: LABEL takes STANDARD or OMITTED only (§1985:VII.3.6.2), and VALUE OF writes implementor-name-1 before every data-name-1 or literal-1 (§1985:VII.3.9.2; §1985:IV.2.1.4, a brace requires one of its options), so any other spelling is a syntax error |
 | VALUE OF implementor-name-1 | Any word. The label fields it names are the implementor's, and no label is read or written, so no name is checked against a list. The run-unit consistency rule for an external file connector's VALUE OF clauses (§1985:VII.3.9.4 GR2: "The implementor will specify the consistency rules") compares the literal-1 each entry gives an implementor-name both write, by value (the agreement row above, COBOL6847) |
-| VALUE OF data-name-1 | §1985:VII.3.9.3 SR1 and SR2: not subscripted (COBOL2024, the clause-operand capture), not described with USAGE IS INDEX (an index data item, or a group whose own entry writes the clause, kb/Work PB5417), and in the Working-Storage Section (COBOL6849); an undefined name is COBOL1639 |
+| VALUE OF data-name-1 | §1985:VII.3.9.3 SR1 and SR2: not subscripted (COBOL2024, the clause-operand capture), not described with USAGE IS INDEX (an index data item, or a group whose own entry writes the clause), and in the Working-Storage Section (COBOL6849); an undefined name is COBOL1639 |
 | DATA RECORDS data-name-1 | §1985:VII.3.5.3 SR1: the name of an 01 record description of the same entry (COBOL6849), in an FD and in an SD |
