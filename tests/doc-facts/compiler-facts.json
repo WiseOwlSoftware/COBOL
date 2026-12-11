@@ -160,6 +160,11 @@
       "changedIn": 2002
     },
     {
+      "id": "linage-violation-latches-until-close",
+      "vcrRow": "7.145",
+      "changedIn": 2002
+    },
+    {
       "id": "float-edited-picture-wide-bounds",
       "vcrRow": "7.119",
       "changedIn": 2014

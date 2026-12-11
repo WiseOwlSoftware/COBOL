@@ -825,6 +825,15 @@ public enum DialectBehavior
     /// associated with another data item" the length of the literal, so at <c>--std 85</c> <c>ALL "AB"</c> opposite the literal
     /// "ABAB" is the two characters "AB". The consumer is <c>ConditionRenderer.RenderFigurativeRelational</c>.</summary>
     FigurativeAssociatesWithLiteral = 88,
+    /// <summary>§2002:13.16.32.3 GR6 and §2023:13.18.34.4 GR6 — after a LINAGE value that violates the two value rules "all subsequent
+    /// WRITE statements referencing the file cause the EC-I-O-LINAGE exception condition to continue to exist until the file is closed",
+    /// even one whose ADVANCING PAGE would adopt conforming values. §1985:VII.3.7.4 GR7b says the values of the data items "at the time a
+    /// WRITE statement with the ADVANCING PAGE phrase is executed ... are used to specify the number of lines" of the next logical page and
+    /// has no latch, so at <c>--std 85</c> a violation fails only the WRITE that found it ('90', §1985:VII.1.3.5 p3), every WRITE that is
+    /// not an ADVANCING PAGE still answers '90' because the file then has no logical page, and a WRITE ADVANCING PAGE re-reads the values
+    /// and, when they conform, starts the next logical page (VCR row 7.145). The consumers are <c>SequentialConnector.AdmitWrite</c> and
+    /// <c>SequentialConnector.Position</c>.</summary>
+    LinageViolationLatchesUntilClose = 89,
 }
 
 /// <summary>
@@ -1252,6 +1261,11 @@ public static class DialectBehaviors
             "7.144", "§2002:8.3.1.2.5.3 GR2b", "§1985:IV.4.2.2.2.3 GRL2.1",
             "a figurative constant opposite a literal is repeated to the literal's size only from COBOL-2002; COBOL-85 repeats "
             + "it only to an associated data item, so ALL literal opposite a literal keeps the length of its own literal"),
+        new(DialectBehavior.LinageViolationLatchesUntilClose, "linage-violation-latches-until-close", 2002,
+            "7.145", "§2002:13.16.32.3 GR6", "§1985:VII.3.7.4 GR7b",
+            "after a WRITE finds LINAGE values that violate the value rules, every later WRITE answers '90' until the CLOSE only from "
+            + "COBOL-2002; COBOL-85 has no such continuation, so a WRITE ADVANCING PAGE re-reads the values and, when they conform, "
+            + "starts the next logical page"),
     ];
 
     static DialectBehaviors()
