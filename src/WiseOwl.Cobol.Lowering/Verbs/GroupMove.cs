@@ -61,10 +61,7 @@ internal static class GroupMove
     private static readonly ArrayType LeafVector = new(new PrimitiveType(Primitive.Object));
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
     private static readonly MethodRef NationalBytes = RuntimeRefs.NationalImage.Bytes;
-    private static readonly MethodRef NationalReadWindow = RuntimeRefs.NationalImage.ReadWindow;
     private static readonly MethodRef BitsPack = RuntimeRefs.CobolBits.Pack_String_Int32;
-    private static readonly MethodRef BitsUnpack = RuntimeRefs.CobolBits.Unpack;
-    private static readonly MethodRef BoolFromCharacters = RuntimeRefs.CobolBool.FromCharacters;
     private static readonly MethodRef FormatImageWide = RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
     private static readonly MethodRef FormatImageULong = RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile;
 
@@ -125,11 +122,11 @@ internal static class GroupMove
             statement = EmitText.LoudStmt(b, ElementaryIslandReason(target.Item));
             return true;
         }
-        if (!IsCharacterReceiver(target)) return false;
+        if (!ReceivingStore.IsCharacterArea(target)) return false;
         if (SenderImage(tree, sender) is not { } image) return false;
         var item = target.Item;
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
-            value => tree.Places.TryWrite(target, Characters(b, item, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified)), out var store) ? store : null);
+            value => tree.Places.TryWrite(target, ReceivingStore.StorageCharacters(b, item, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true), out var store) ? store : null);
         return statement is not null;
     }
 
@@ -259,32 +256,5 @@ internal static class GroupMove
             PrimitiveType { Kind: Primitive.UInt64 } => b.Call(FormatImageULong, null, value, profile),
             _ => null,
         };
-    }
-
-    // ── places and stores ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>An elementary receiver of fixed width whose characters are decoded from its storage area with no numeric carrier (<c>ReceivingStore.StorageArea</c>'s
-    /// string-backed arms): alphanumeric, alphanumeric-edited, numeric-edited, national or boolean, of usage display, national or bit. Not dynamic-length or ANY LENGTH
-    /// (§2023:8.5.1.10.4's whole content and the carrier's run-time width: kb/Work PB6894), not numeric (a native carrier takes <c>NumericRenderer.CarrierOfImage</c>'s decode,
-    /// kb/Work PB6894; an item stored as its image has an access path that states the numeric carrier, kb/Work PB6890).</summary>
-    private static bool IsCharacterReceiver(Place target) =>
-        target.ImageCapable
-        && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
-        && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean };
-
-    /// <summary><c>ReceivingStore.StorageCharacters</c> as nodes: the characters a receiver of <paramref name="item"/>'s usage holds once its storage holds
-    /// <paramref name="area"/> (§2023:14.9.25.4 GR4: the area takes the bytes unconverted, the item's representation is decoded from them): a national item's UTF-16BE
-    /// pairs through <c>NationalImage.ReadWindow</c> (D-N1), a usage-bit item's packed bits through <c>CobolBits.Unpack</c>, any other the bytes as they are; and a boolean
-    /// item that is not usage bit converts those characters to boolean positions (<c>CobolBool.FromCharacters</c>, determination D-B5).</summary>
-    private static EmitExpr Characters(EmitBuilder b, DataItem item, EmitExpr area)
-    {
-        var positions = b.Constant(IntType, ReceivingStore.StoragePositions(item));
-        var decoded = item.OperandPic switch
-        {
-            { Usage: Usage.National } => b.Call(NationalReadWindow, null, area, b.Constant(IntType, 0), positions),
-            { Usage: Usage.Bit } => b.Call(BitsUnpack, null, area, positions),
-            _ => area,
-        };
-        return item.OperandPic is { Category: PicCategory.Boolean, Usage: not Usage.Bit } ? b.Call(BoolFromCharacters, null, decoded) : decoded;
     }
 }
