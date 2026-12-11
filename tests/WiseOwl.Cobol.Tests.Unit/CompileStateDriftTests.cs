@@ -77,6 +77,7 @@ public sealed class CompileStateDriftTests
         ["CopyNames"] = "the COPY statements' text-names and library-names, user-defined words only below COBOL-2002 (kb/Work PB5482): they decide whether a conflicting spelling is refused, never what a program means, and no definition is carried at an edition that has them (a class definition is a construct from COBOL 2002 on, a parameterized one from 2023; ACarriedDefinitionsEdition_HasNoCopyNameWords)",
         ["DirectiveSites"] = "the positions the >>TURN / >>PUSH / >>POP bans read, recorded in the source itself",
         ["Retypes"] = "re-derived from the edition and the words map by the re-parse (FragmentParse.ParseUnit)",
+        ["DebuggingMode"] = "the units DebuggingLineRewriter put in WITH DEBUGGING MODE from the written text's own SOURCE-COMPUTER paragraphs (kb/Work PB6242), carried on its tree beside Retypes and not with a carried definition: it gates only a USE FOR DEBUGGING section, a construct COBOL-2002 removed",
         ["OoClasses"] = "the group's class table: bound, not an input",
         ["Elements"] = "the group's per-source-element scopes, censuses and entry store (kb/Work PB6234): bound, not an input",
         ["RepositoryAnswers"] = "the group's REPOSITORY specifier answers over the class table (kb/Work PB6234): bound, not an input",
