@@ -1100,7 +1100,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 if (self is null || ctx.Element.OuterClass is not { } container)
                     throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
                 var outer = new ModuleType(container);
-                var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false))), File());
+                var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, RuntimeApi.OuterField, outer, false))), File());
                 tiers.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, NoHandlerYet(), walk), b.Block(b.Do(b.Store(b.LocalAt(selLocal), K(DispatchResult.Normal))))),
                     "outward GLOBAL walk (GR4b)"));
             }

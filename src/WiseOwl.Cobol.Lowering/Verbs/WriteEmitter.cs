@@ -69,7 +69,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             wst = $"__wst{ctx.Names.NextKeyedSeq()}";
             w.Line($"var {wst} = {RuntimeApi.FileStatus(name)};");
         }
-        io.EmitStoreFileStatus(wr.File);
+        if (io.EmitStoreFileStatus(wr.File) is { } statusStore) w.Node(statusStore);
         // invalidKeyHandled stays FALSE even with the phrase present: §2023:9.1.14 item 2 suppresses exception
         // processing only "if the invalid key condition exists", and on a sequential organization it never can
         // (§2023:9.1.13.5 items 1–4 all name a relative or indexed file), so every unsuccessful status here is a
@@ -164,7 +164,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             rst = $"__rwst{ctx.Names.NextKeyedSeq()}";
             w.Line($"var {rst} = {RuntimeApi.FileStatus(FileKeyExpr(rw.File))};");
         }
-        io.EmitStoreFileStatus(rw.File);
+        if (io.EmitStoreFileStatus(rw.File) is { } statusStore) w.Node(statusStore);
         var hook = io.EmitUseHook(rw.File, "REWRITE");   // invalidKeyHandled stays false: no '2x' status is reachable here (§2023:9.1.13.5)
         if (rst is not null) io.EmitInvalid(rst, rw.InvalidKey, hook);
     }
