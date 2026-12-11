@@ -625,11 +625,12 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     {
         if (model.OccursSpec is { Depending: { } dep } && temp.OccursSpec is { } clonedSpec)
         {
-            if (ctx.Refs.Places.ResolveItem(dep) is not { } depPlace) return false;
+            if (ctx.Refs.Places.ResolveDepending(model.OccursSpec) is not { } depPlace) return false;
             var frozen = ctx.Data.Temps.Create(dep, "__SENDODO-", "__sendodo", tag);
             if (ctx.Refs.Places.ResolveItem(frozen) is not { } frozenPlace) return false;
             ctx.Data.Procedure.PendingPreOps.Add(new BoundMove(new BoundFieldOperand(depPlace), [frozenPlace]));
             clonedSpec.Depending = frozen;
+            clonedSpec.DependingSubscripts = [];   // the frozen copy is one scalar, whatever occurrence the model's object was
         }
         // The clone is node-for-node the model's (CompilerTemps.CloneNode walks Children in order), so the
         // parallel walk is exact; the bound is defensive only.

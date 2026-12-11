@@ -95,5 +95,10 @@
    "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#RewriteLengthArg: not an edition consult, but the Format 1 REWRITE length the reader did not read: record-name-1's own width instead of integer-1 on a fixed-length file, same arm at every edition"
   ],
   "corrected": "Non-conforming (wrong-answer, cause b: same at --std 2023): a sequential REWRITE through a record description shorter than integer-1 of a Format 1 file is refused '44' although GR3 and II.2.1.4.1 make the record integer-1 positions; at 1985 the REWRITE should succeed with the record space-filled to 10. The 2023 decision PB1168 should not be carried to 1985 without a 1985 adjudication of GR3 against VII.4.5.4 GR10."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "The refuter's status 44 on a REWRITE through a record description shorter than integer-1 was kb/Work PB6966, landed (D-FIXED-REWRITE-SIZE, DialectBehavior.FixedFileRewriteCountsFileRecordSize): at --std 85 the REWRITE length is integer-1 (II.2.1.4.1), re-probed 00 at this tree.",
+  "ref": "kb/Work/PB6745/2026-12-10-code-read-adjudications.md"
  }
 }

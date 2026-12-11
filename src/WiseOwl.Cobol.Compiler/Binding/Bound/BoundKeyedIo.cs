@@ -49,19 +49,8 @@ public sealed record BoundKeyedRead(
     /// DEBUGGING general rule 5: "explicitly references"); the INTO identifier is written.</summary>
     public IEnumerable<object> ImplicitOperands => IntoMove is null ? [] : [IntoMove.Source];
 
-    /// <summary>The lock-RETENTION phrase — bracket 2 of §2023:14.9.30.2 (WITH LOCK / WITH NO LOCK), or None;
-    /// combined at runtime with the file's declared LOCK MODE (AUTOMATIC auto-locks on any READ).</summary>
-    public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
-    /// <summary>The RETRY phrase (§2023:14.7.9) — bracket 1, carried to the runtime unchanged. The bound node holds
-    /// the FORM and its arithmetic expression and never a status: §2023:14.9.30.4 GR9 delegates both halves of the
-    /// answer ("additional attempts may be made to read the record as specified in the rules in 14.7.9" and
-    /// "The I-O status is set in accordance with the rules for the RETRY phrase") to the one place that
-    /// executes §2023:14.7.9.3, <c>FileRegistry.RetryLoop</c>. See <see cref="RetryKind"/>.</summary>
-    public RetrySpec? Retry { get; init; }
-    /// <summary>ADVANCING ON LOCK (§2023:14.9.30.4 GR22, Format 1 only — SR6) — bracket 1: skip-scan locked records.</summary>
-    public bool AdvancingOnLock { get; init; }
-    /// <summary>IGNORING LOCK (§2023:14.9.30.4 GR12) — bracket 1, INDEPENDENT of <see cref="Lock"/> (§2023:5.2.6.1).</summary>
-    public bool IgnoringLock { get; init; }
+    /// <summary>The two lock brackets of §2023:14.9.30.2, bound once for both READ arms (<c>ReadPhraseBinder</c>).</summary>
+    public ReadLockBrackets Locks { get; init; } = ReadLockBrackets.None;
 }
 
 /// <summary><c>WRITE record [FROM x] [INVALID KEY …]</c> on a RELATIVE or INDEXED file (ISO §2023:14.9.51.4 GR29–GR33

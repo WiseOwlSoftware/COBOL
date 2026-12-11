@@ -180,6 +180,64 @@ public sealed class GroupMoveTests
         Assert.True(begin >= 0 && pair > begin && end > pair && raise > end, "the region begins, the pairs run, the finally leaves it, then the latched detail is raised");
     }
 
+    private const string ZeroLengthSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMZERO.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 N PIC 9 VALUE 0.
+               01 ZG.
+                  05 ZE PIC X OCCURS 0 TO 5 DEPENDING ON N.
+               01 D PIC X DYNAMIC LENGTH.
+               01 R PIC X(4).
+               01 Q PIC 9(4).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE ZG TO R.
+                   MOVE D TO R.
+                   MOVE D TO Q.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ §2023:14.9.25.4 GR1's zero-length-item route is one <c>If</c> statement node of the MOVE family (kb/Work PB6894) when its length and both stores build: "If
+    /// identifier-1 is a zero-length item, it is as if literal-1 were specified as a zero-length literal", so a zero current length stores GR2's SPACE and any other stores the
+    /// statement's own move. The occurs-depending group's length is its sending value's (§2023:13.18.38.4 GR8: only the part of the table area data-name-1 specifies), the
+    /// dynamic-length item's its string's (§2023:8.5.1.10.4). The route into a numeric item, whose zero arm stores a figurative into a numeric receiver, keeps its text.</summary>
+    [Fact]
+    public void TheZeroLengthItemRoute_IsOneIfNodeOfTheMoveFamily()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ZeroLengthSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var routes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node is If).ToList();
+        Assert.Equal(2, routes.Count);
+        Assert.All(routes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
+        Assert.All(routes, o => Assert.DoesNotContain("Unconverted", EmitTreeDump.Dump(o.Node!), StringComparison.Ordinal));
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("if (D.Length == 0)", StringComparison.Ordinal));
+        string printed = CSharpPrinter.Print(module);
+        string[] expected =
+        [
+            "if (ZG.AsImage().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(N, _P_",
+            "if (D.Length == 0)",
+            "R = new string(' ', 4);",
+            "R = CobolString.Store(ZG.AsImage().Substring(0, CobolTable.OdoExtentChars(",
+            "R = CobolString.Store(D, 4);",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>The loud statement of a Tier-C island has one node form, which prints as its text form does (<c>NotImplemented.Run(feature);</c>, DESIGN §1.4).</summary>
+    [Fact]
+    public void TheLoudStatementNode_PrintsAsItsText()
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Move);
+        var loud = WiseOwl.Cobol.Lowering.Emit.EmitText.LoudStmt(b, "MOVE to group 'G' with \"x\"");
+        Assert.Equal(EmitFamily.Move, loud.Origin);
+        Assert.Equal(WiseOwl.Cobol.Lowering.Emit.EmitText.LoudStmt("MOVE to group 'G' with \"x\""),
+            WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(loud.Expr) + ";");
+    }
+
     /// <summary>The members a converted node calls on a record struct (<c>RecordStructMembers</c>) are the ones the struct's text declares, by name, parameters and result.</summary>
     [Fact]
     public void TheRecordStructDeclaresTheMembersTheTreeNames()

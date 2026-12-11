@@ -89,9 +89,11 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// <summary>The DEPENDING ON item of an OCCURS DEPENDING ON member <paramref name="table"/> whose count the record
     /// <paramref name="root"/> itself holds — data-name-1 inside the record, which §2023:13.18.38.3 SR20 places before the
     /// table — or null: a fixed table, or one whose data-name-1 is outside the record, whose property then holds the
-    /// table's whole area, every occurrence the storage has (§2023:8.5.1.8; the image the boundary carries).</summary>
+    /// table's whole area, every occurrence the storage has (§2023:8.5.1.8; the image the boundary carries). A COBOL-2002
+    /// data-name-1 written with subscripts (<see cref="OccursSpec.DependingSubscripts"/>) is an occurrence of a table, which the
+    /// record's member properties do not hold as one item, so its table takes that whole-area form too.</summary>
     private static DataItem? DependingInRecord(DataItem root, DataItem table) =>
-        table.OccursSpec is { DependingOperand: not null, Depending: { } dep } && RelativeBits(root, dep) >= 0 ? dep : null;
+        table.OccursSpec is { DependingOperand: not null, Depending: { } dep, DependingSubscripts.Count: 0 } && RelativeBits(root, dep) >= 0 ? dep : null;
 
     /// <summary>The bit offset of <paramref name="item"/> from the start of its ancestor <paramref name="ancestor"/>
     /// (0 for the ancestor itself), summed along the parent chain over the one placement walk
