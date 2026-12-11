@@ -2493,8 +2493,12 @@ internal static class RuntimeApi
 
     /// <summary>The instance-chain prefix from a contained program's class to its <paramref name="depth"/>-th
     /// container (<c>__outer.</c> repeated; empty for 0) — the ONE spelling of the walk the generated contained
-    /// classes expose (ProgramEmitter: <c>private readonly Outer __outer</c>).</summary>
-    public static string OuterChain(int depth) => depth == 0 ? "" : string.Concat(Enumerable.Repeat("__outer.", depth));
+    /// classes expose (<see cref="OuterField"/>).</summary>
+    public static string OuterChain(int depth) => depth == 0 ? "" : string.Concat(Enumerable.Repeat(OuterField + ".", depth));
+
+    /// <summary>The name of a contained program class's field that holds its directly containing program's instance, where GLOBAL storage, a GLOBAL report's engine
+    /// and a USE GLOBAL declarative live (§2023:13.18.27.4 GR2): the one spelling <c>ProgramClassEmitter</c> declares it by and every walk out of a contained program reads.</summary>
+    public const string OuterField = "__outer";
 
     /// <summary>Read a report counter (ISO §2023:8.4.3.15.4 GR1 — "PAGE-COUNTER and LINE-COUNTER reference temporary
     /// unsigned integer data items of class and category numeric, which are maintained for each report"): the
