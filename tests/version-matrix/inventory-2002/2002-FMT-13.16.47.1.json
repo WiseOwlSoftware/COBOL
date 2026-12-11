@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.16.47.1",
  "rule-digest": "7d9f122f2a7f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sameAsClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSameAsClause; src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#SameAsTargetName",
- "test-ref": "conformance:cases/13.16.31@2002-LEVEL-NUMBER/g2-fmt-cd-record-data-clauses",
- "notes": "05 SA SAME AS WT (WT a level-1 working-storage group, §2002:13.16.47.2 SR7) in the CD record: SA gets WT-A X(2) and WT-B 9(2) (§2002:13.16.47.3 GR1), so \"QQ\" and 7 give QQ07 and LENGTH(SA)=04. Ran at --std 2002 (pinned dc1f2dcce8): output equals the derived .out."
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sameAsClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSameAsClause; src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#SameAsTarget; src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#SameAs",
+ "test-ref": "conformance:cases/13.16.31@2002-LEVEL-NUMBER/g2-fmt-cd-record-data-clauses; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb5658_same_as_subscripted",
+ "notes": "05 SA SAME AS WT (WT a level-1 working-storage group, §2002:13.16.47.2 SR7) in the CD record: SA gets WT-A X(2) and WT-B 9(2) (§2002:13.16.47.3 GR1), so \"QQ\" and 7 give QQ07 and LENGTH(SA)=04. Ran at --std 2002 (pinned dc1f2dcce8): output equals the derived .out. data-name-1 is the shared dataReference (kb/Work PB5658): §2002:13.16.47.2 SR1 says only \"Data-name-1 may be qualified.\", so a subscripted table element is admitted (pb5658_same_as_subscripted: C1 SAME AS TA (2) is PIC X(3), D1 SAME AS TB OF TE (1) carries VALUE 7). retired-witness: src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#SameAsTargetName (renamed SameAsTarget when the SAME AS operand became the shared dataReference (kb/Work PB5658); the new symbol is on the row)"
 }

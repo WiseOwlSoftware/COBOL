@@ -54,6 +54,9 @@ public abstract class CobolDescriptionFieldsAttribute(int ordinal, int parent) :
     /// <summary>The preorder index of the DEPENDING ON object's entry in this tree (present exactly when the object is a word
     /// of the record): its identity, since a non-unique name is written qualified.</summary>
     public int OccursDependingEntry { get; set; }
+    /// <summary>The integer-literal subscripts the DEPENDING ON object is written with, comma-separated (present exactly when a
+    /// COBOL-2002 object in the record is a table element): the occurrence is part of its identity.</summary>
+    public string? OccursDependingSubscripts { get; set; }
     /// <summary>A DYNAMIC-capacity table.</summary>
     public bool OccursDynamic { get; set; }
     /// <summary>A DYNAMIC table's CAPACITY data-name.</summary>

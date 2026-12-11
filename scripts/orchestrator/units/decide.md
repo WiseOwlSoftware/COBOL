@@ -10,7 +10,7 @@ supervisor puts to the operator; no unit is asked about it again at that tip.
 1. `python scripts/prune_worktrees.py --brief` (dry run): each named row's line carries its evidence (the report,
    its status and lead, what is absent from main, commits ahead, idle hours). Read only what that evidence does not
    settle: `git log --oneline origin/main..<branch>`, `git cherry origin/main <branch>`, the report it names.
-2. Decide each row by MANDATORY-PRACTICES O10 (owner 2026-10-08, kb/Work PB2600), with the action that moves it:
+2. Decide each row by MANDATORY-PRACTICES O10 (owner decision), with the action that moves it:
    - LAND: its report is finished and covers the tip, and its review stamp is CLEAN at the tip (a DONE branch that went
      stale waiting): run `python scripts/orchestrator/enqueue.py land <branch>` now. A refusal is not a LAND: take
      another answer below.

@@ -340,7 +340,10 @@ internal static class RepositoryReader
                 f.Text(nameof(CobolDescriptionFieldsAttribute.OccursDepending)), f.Present(nameof(CobolDescriptionFieldsAttribute.OccursDependingEntry)),
                 f.Flag(nameof(CobolDescriptionFieldsAttribute.OccursDynamic)),
                 f.Text(nameof(CobolDescriptionFieldsAttribute.OccursCapacity)), f.Present(nameof(CobolDescriptionFieldsAttribute.OccursInitialCapacity)),
-                f.Present(nameof(CobolDescriptionFieldsAttribute.OccursExpectedMax)), f.Flag(nameof(CobolDescriptionFieldsAttribute.OccursInitialized)))
+                f.Present(nameof(CobolDescriptionFieldsAttribute.OccursExpectedMax)), f.Flag(nameof(CobolDescriptionFieldsAttribute.OccursInitialized)),
+                f.Text(nameof(CobolDescriptionFieldsAttribute.OccursDependingSubscripts)) is { } subscripts
+                    ? new([.. subscripts.Split(',').Select(n => int.Parse(n, System.Globalization.CultureInfo.InvariantCulture))])
+                    : RecordList<int>.Empty)
             : null,
         Justified: f.Flag(nameof(CobolDescriptionFieldsAttribute.Justified)),
         BlankWhenZero: f.Flag(nameof(CobolDescriptionFieldsAttribute.BlankWhenZero)),

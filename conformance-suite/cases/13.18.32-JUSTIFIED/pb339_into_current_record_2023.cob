@@ -64,9 +64,16 @@
       *>  G  RETURN … INTO, §2023:14.9.34.4 GR5b + §2023:13.18.43.4 GR16a: the SD
       *>     released eight bytes "K01PQRST"; receiver X(12) JUSTIFIED =>
       *>     "    K01PQRST".
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB339C4.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "pb339c4f.dat"

@@ -3,6 +3,7 @@
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2, FMT-12.3.7.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is
       *> "The implementor-defined character set" (§1985:III.2 p179),

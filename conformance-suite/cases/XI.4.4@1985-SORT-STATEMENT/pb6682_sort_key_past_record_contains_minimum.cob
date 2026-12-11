@@ -7,9 +7,16 @@
       *> "where x equals the minimum record size specified for the file referenced by file-name-1".
       *> §1985:VII.3.8.4 GR14 (cite.py OK) makes the minimum of a format 3 RECORD clause its integer-4, here 6, so the key
       *> SK at positions 7 to 10 of SR2 is past it (SR holds 6 characters when its table has one occurrence and no SK).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6682SK.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "PB6682SK.TMP".

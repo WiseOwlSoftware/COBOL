@@ -10,8 +10,16 @@
       *> identifier-3 (14.9.37.2), an identifier, which 8.4.3.3.3 SR1 allows to be reference-modified. Both
       *> conjuncts here compare an unmodified key operand against a reference-modified sender, so the program
       *> must compile and find the second occurrence (K1 = "AA", K2 = "20").
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1457P1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W   PIC X(8) VALUE "AA20QQQQ".

@@ -633,6 +633,13 @@ public sealed class DataItem
         "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public WrittenDataName? SameAs { get; set; }
 
+    /// <summary>The integer-literal subscripts written on <see cref="SameAs"/>, outermost table level first: COBOL-2002 admits
+    /// them (<see cref="SubscriptedClauseOperand.SameAs"/>), and data-name-1 is then the table element they
+    /// select, whose description every occurrence shares; empty when none is written.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "the pending SAME AS reference's own operand, read and cleared with it by TypeExpansion.ExpandSameAs, so no copy carries one")]
+    public IReadOnlyList<int> SameAsSubscripts { get; set; } = [];
+
     /// <summary>After <c>ExpandTypes</c>: the type-name this item (or its containing subtree root) was cloned from —
     /// backs the §2023:8.5.3.3 STRONG same-type check. Null for a non-typed item.</summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,

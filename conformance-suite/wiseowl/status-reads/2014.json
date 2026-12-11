@@ -22,7 +22,7 @@
    "verdict": "none"
   },
   "pb3511_sort_merge_procedure_ends_at_last_paragraph": {
-   "inputs": "df838f287387",
+   "inputs": "921938b13b25",
    "verdict": "none"
   },
   "pb3830_phrase_association": {
@@ -42,7 +42,7 @@
    "verdict": "none"
   },
   "pb440_sort_procedure_range": {
-   "inputs": "3801dd443524",
+   "inputs": "35e798372da7",
    "verdict": "none"
   },
   "pb5069_external_entries_agree": {
@@ -50,7 +50,7 @@
    "verdict": "none"
   },
   "pb5071_sort_merge_entry_organization": {
-   "inputs": "e031a789a6b7",
+   "inputs": "dc17c80234f4",
    "verdict": "none"
   },
   "pb5076_keyed_statements_without_phrases_covered_by_use_io": {
@@ -62,7 +62,7 @@
    "verdict": "none"
   },
   "pb5077_from_into_outside_the_record_area": {
-   "inputs": "935a703d2f1d",
+   "inputs": "d86e3bb91133",
    "verdict": "none"
   },
   "pb5079-reset-higher-control": {
@@ -126,7 +126,7 @@
    "verdict": "none"
   },
   "pb5386_return_into_subscript_after_return": {
-   "inputs": "5d6c1ce8f434",
+   "inputs": "82a2b702c96c",
    "verdict": "none"
   },
   "pb5412_from_part_of_the_record_area": {
@@ -162,7 +162,7 @@
    "verdict": "none"
   },
   "pb5785_relative_read_return_into_larger": {
-   "inputs": "3ae3a19a5a9e",
+   "inputs": "e754cb2a82bf",
    "verdict": "none"
   },
   "pb5786_own_data_item_beside_container_global_file_record": {

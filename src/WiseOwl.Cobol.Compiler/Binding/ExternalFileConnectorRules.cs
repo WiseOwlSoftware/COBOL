@@ -90,7 +90,7 @@ internal static class ExternalFileConnectorRules
                     && f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts) is null)
                     NotExternal(edition, externalName, f.ClauseOrEntryAt(f.RelativeKeyAt), "RELATIVE KEY", f.RelativeKeyOperand.Value.Name,
                         DiagnosticSeverity.Error, edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i"));
-                if (f.Padding is { DataName: { } pad, Item: not null } p && p.Item.ExternalItemIdentity() is null)
+                if (f.Padding is { DataName: { } pad, Item: not null } p && p.Item.ExternalItemIdentity(p.Subscripts) is null)
                     NotExternal(edition, externalName, p.At, "PADDING CHARACTER", pad.Name,
                         DiagnosticSeverity.Error, edition.Edition.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
                 // The 1985 text has the rule too (§1985:VII.3.7.4 GR11c), an error as the PADDING screen above is. The
@@ -98,7 +98,7 @@ internal static class ExternalFileConnectorRules
                 // and 2014 waits for the other editions.
                 if ((is2023 || edition.DialectLevel < 2002) && f.Linage is { } lin)
                     foreach (var op in lin.Operands)
-                        if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity() is null)   // literal operands are exempt
+                        if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity(op.Subscripts) is null)   // literal operands are exempt
                             NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
                                 is2023 ? newIn2023 : DiagnosticSeverity.Error,
                                 edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9"));
