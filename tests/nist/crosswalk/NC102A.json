@@ -9,13 +9,15 @@
    ],
    "feature": "GO TO",
    "ansi": "V1-88 6.14.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F1-1: GO--INIT-F1-1, GO--TEST-F1-1, GO--DELETE-F1-1, GO--WRITE-F1-1) exercises GO (VI.6.15; lines 394, 396, 399); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F2-1",
@@ -25,13 +27,33 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F2-1: GO--INIT-F2-1, GO--TEST-F2-1, GO--DELETE-F2-1, GO--WRITE-F2-1) exercises GO (VI.6.15; lines 415, 421, 425); the PICTURE clause of GO-TO-DEPEND; the VALUE clause of GO-TO-DEPEND; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--A",
@@ -40,13 +62,15 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
     "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the start of its PAR-NAME move's paragraph to the next unit's move: GO--A, GO--B) exercises GO (VI.6.15; lines 431, 433, 436); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--B",
@@ -55,13 +79,15 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
     "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the start of its PAR-NAME move's paragraph to the next unit's move: GO--B, GO--C) exercises GO (VI.6.15; lines 444, 447); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--C",
@@ -70,13 +96,15 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
     "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the start of its PAR-NAME move's paragraph to the next unit's move: GO--C, GO--D) exercises GO (VI.6.15; lines 453, 456); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--D",
@@ -85,13 +113,15 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
     "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the start of its PAR-NAME move's paragraph to the next unit's move: GO--D, GO--E) exercises GO (VI.6.15; lines 462, 465); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--E",
@@ -100,13 +130,15 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
     "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the start of its PAR-NAME move's paragraph to the next unit's move: GO--E, GO--WRITE-F2-1, GO--INIT-F1-2, GO--TEST-F1-2, GO--DELETE-F1-2, GO--PAS-F1-2...) exercises GO (VI.6.15; lines 470, 477, 480, 483); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F1-2",
@@ -115,13 +147,15 @@
    ],
    "feature": "GO TO",
    "ansi": "V1-88 6.14.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F1-2: GO--INIT-F1-2, GO--TEST-F1-2, GO--DELETE-F1-2, GO--WRITE-F1-2) exercises GO (VI.6.15; lines 477, 480, 483); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F2-2",
@@ -130,13 +164,33 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F2-2: GO--INIT-F2-2, GO--TEST-F2-2, GO--DELETE-F2-2, GO--WRITE-F2-2) exercises GO (VI.6.15; lines 497, 500, 503); the PICTURE clause of GO-TO-DEEP; the VALUE clause of GO-TO-DEEP; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F2-3",
@@ -145,13 +199,33 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F2-3: GO--INIT-F2-3, GO--TEST-F2-3, GO--DELETE-F2-3, GO--WRITE-F2-3) exercises GO (VI.6.15; lines 522, 523, 527); the PICTURE clause of GO-TO-DEPEND; the VALUE clause of GO-TO-DEPEND; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F2-4",
@@ -160,13 +234,33 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F2-4: GO--INIT-F2-4, GO--TEST-F2-4, GO--DELETE-F2-4, GO--WRITE-F2-4) exercises GO (VI.6.15; lines 558, 559, 563); the PICTURE clause of GO-TO-DEPEND; the VALUE clause of GO-TO-DEPEND; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F2-5",
@@ -175,13 +269,37 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-FMT-IV.4.3.8.2.2",
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-GR-VI.5.8.1-p1",
+    "1985-FMT-VI.5.8.2",
+    "1985-GR-VI.5.8.4-1",
+    "1985-GR-VI.5.8.4-2",
+    "1985-GR-VI.5.8.4-3",
+    "1985-GR-VI.5.8.4-4",
+    "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F2-5: GO--INIT-F2-5, GO--TEST-F2-5, GO--DELETE-F2-5, GO--WRITE-F2-5) exercises GO (VI.6.15; lines 596, 600); subscripting (IV.4.3.8.2); the OCCURS clause of GO-SCRIPT; the PICTURE clause of GO-SCRIPT; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F2-6",
@@ -190,13 +308,33 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F2-6: GO--INIT-F2-6, GO--TEST-F2-6, GO--DELETE-F2-6, GO--WRITE-F2-6) exercises GO (VI.6.15; lines 627, 629, 632); the PICTURE clause of GO-TO-DEEP; the VALUE clause of GO-TO-DEEP; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GO--TEST-F2-7",
@@ -205,13 +343,37 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "V1-88 6.14.4 GR3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-FMT-IV.4.3.8.2.2",
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-GR-VI.5.8.1-p1",
+    "1985-FMT-VI.5.8.2",
+    "1985-GR-VI.5.8.4-1",
+    "1985-GR-VI.5.8.4-2",
+    "1985-GR-VI.5.8.4-3",
+    "1985-GR-VI.5.8.4-4",
+    "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO F2-7: GO--INIT-F2-7, GO--TEST-F2-7-0, GO--DELETE-F2-7, GO--WRITE-F2-7) exercises GO (VI.6.15; lines 654, 658); subscripting (IV.4.3.8.2); the OCCURS clause of GO-SCRIPT; the PICTURE clause of GO-SCRIPT; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "GOTO-TEST-F1-3",
@@ -220,13 +382,15 @@
    ],
    "feature": "GO - NO OPTIONAL TO",
    "ansi": "V1-88 6.14.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.15.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test GOTO F1-3: GOTO-TEST-F1-3, GOTO-DELETE-F1-3, GOTO-WRITE-F1-3) exercises GO (VI.6.15; lines 683, 689); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "EXIT-TEST-GF-1",

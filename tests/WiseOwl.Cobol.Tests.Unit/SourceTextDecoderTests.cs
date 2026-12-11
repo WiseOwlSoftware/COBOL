@@ -184,7 +184,7 @@ public sealed class SourceTextDecoderTests : IDisposable
     {
         string path = Write("bad2.cob", [0xEF, 0xBB, 0xBF, 0x41, 0xE9]);
         var bag = new DiagnosticBag();
-        Assert.Null(new FrontendDriver { DialectLevel = 2023 }.Parse(path, bag));
+        Assert.Null(new FrontendDriver { DialectLevel = 2023 }.Parse(path, bag).Tree);
         Assert.Equal(["COBOL5434"], bag.Diagnostics.Select(d => d.Code));
     }
 

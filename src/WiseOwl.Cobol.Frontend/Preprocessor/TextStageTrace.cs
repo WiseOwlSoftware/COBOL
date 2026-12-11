@@ -101,7 +101,7 @@ public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int R
 /// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions (step 1) and, where the stages
 /// act on them (step 4a), the LISTING state's changes, the PAGE directives, the DISPLAY transfers to the listing and the
 /// lines a replacing action changed. The run whose diagnostics are the compilation's is the run the listing reads
-/// (<c>Frontend.ListingTrace</c>).
+/// (<c>FrontendResult.Listed.Trace</c>).
 /// <para>A compilation that asks for no listing passes <see cref="None"/> (DESIGN-listing.md section 9: no listing, no listing
 /// work). ⛔ EVERY RECORDING CALL IS ASKED ONLY WHEN <see cref="Records"/> IS TRUE, so a call's arguments (an origin the
 /// caller computes, a switch) are never evaluated for a compilation without a listing; <see cref="None"/>'s recording methods

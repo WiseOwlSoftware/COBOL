@@ -651,11 +651,12 @@ public sealed class RepositoryCodecTests
         var diags = new DiagnosticBag();
         var frontend = new FrontendDriver { InitialFormat = format, DialectLevel = edition };
         frontend.AddCopySearchPath(Path.GetDirectoryName(path)!);   // the suite's library: the case's own directory
-        var tree = frontend.Parse(path, diags);
+        var parsed = frontend.Parse(path, diags);
+        var tree = parsed.Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
         var context = new EditionContext(edition, permissive) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
         var driver = new BinderDriver();
-        var comp = driver.Bind(tree!, context, frontend.Directives);
+        var comp = driver.Bind(tree!, context, parsed.Directives);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));
         Sessions.Add(comp, driver.Session);
         return comp;

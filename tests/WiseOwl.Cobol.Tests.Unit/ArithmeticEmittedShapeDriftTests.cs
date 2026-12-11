@@ -98,10 +98,11 @@ public sealed class ArithmeticEmittedShapeDriftTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(85);
-            var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
+            var bound = new BinderDriver().Bind(tree!, edition, parsed.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
             return RoslynBackend.Render(bound, "SHAPEPROBE");
         }

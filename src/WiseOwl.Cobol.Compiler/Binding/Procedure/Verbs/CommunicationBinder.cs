@@ -157,10 +157,15 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         var noData = s.receiveNoDataPhrase() is { } no ? host.BindBlocks([no.statementBlock()]) : null;
         var withData = s.receiveWithDataPhrase() is { } yes ? host.BindBlocks([yes.statementBlock()]) : null;
         if (cd is null) return BoundRejected.Reported(ctx.Edition);
+        // §1985:IV.4.3.8: identifier-1's subscripts and reference modifiers are evaluated once, as the first operation of the statement
+        // (BoundIdentify) — before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified.
+        var identification = new OperandIdentification(ctx.Data);
+        var identifiedInto = identification.Identify(into);
+        identification.Queue();
         return new BoundCommunicationStatement(CommunicationVerb.Receive, cd, CommunicationAreaOf(cd))
         {
             Segment = s.SEGMENT() is not null,
-            Into = into,
+            Into = identifiedInto,
             NoData = noData,
             WithData = withData,
         };

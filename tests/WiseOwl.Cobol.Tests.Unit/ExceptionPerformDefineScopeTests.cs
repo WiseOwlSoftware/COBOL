@@ -244,7 +244,7 @@ public sealed class ExceptionPerformDefineScopeTests
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             frontend.AddCopySearchPath(dir);
-            var tree = frontend.Parse(path, diags);
+            var tree = frontend.Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             string text = tree.GetText();

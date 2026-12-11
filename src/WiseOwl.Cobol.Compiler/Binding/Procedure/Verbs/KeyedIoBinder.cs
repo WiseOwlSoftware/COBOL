@@ -195,7 +195,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                 + ctx.Edition.Edition.Cite(
                     $"the {file.Organization.ToString().ToLowerInvariant()} I-O module's WRITE statement is \"WRITE record-name-1 [FROM "
                     + "identifier-1]\" with the INVALID KEY phrases, and no print-control phrase ("
-                    + ctx.Validation.IoRule(file, "§1985:VII.4.7.2", "§1985:VIII.4.9.2", "§1985:IX.4.9.2", "") + ")",
+                    + ctx.Validation.IoRule(file, "§1985:VII.4.7.2", "§1985:VIII.4.9.2", "§1985:IX.4.9.2", "", "", "") + ")",
                     "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO "
                     + "§2023:14.9.51.3 SR3), and Format 2 prints no print-control phrase"));
         KeyedInvalidKey? invalid = KeyedInvalidPhrase(w.conditionalPhrases());
@@ -269,7 +269,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             ctx.Validation.ScreenForbiddenPhrase(file.AccessMode == FileAccessMode.Sequential,
                 ConditionalPhrases.KindOf(ik).Words, "DELETE RECORD",
                 "a file that is in sequential access mode",
-                ctx.Validation.IoRule(file, "§1985:VIII.4.3.3 SR1", "§1985:VIII.4.3.3 SR1", "§1985:IX.4.3.3 SR1", "§2023:14.9.10.3 SR2"));
+                ctx.Validation.IoRule(file, "§1985:VIII.4.3.3 SR1", "§1985:VIII.4.3.3 SR1", "§1985:IX.4.3.3 SR1", "§2023:14.9.10.3 SR2",
+                    "§2002:14.8.9.2 SR2", "§2014:14.9.9.2 SR2"));
             invalid = KeyedInvalidPhrase(del.conditionalPhrases());
         }
         ctx.ExceptionPhrases.Require(file, InvalidKeyVerb.Delete, del.conditionalPhrases());   // COBOL-85's mandatory INVALID KEY

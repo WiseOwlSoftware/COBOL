@@ -100,12 +100,13 @@ internal sealed class ListingFacts(ListingRequest request, CompilationInputs inp
     /// <summary>The front end's listed pass, or null while no source text has been read.</summary>
     public FrontendFacts? Frontend { get; private set; }
 
-    /// <summary>Deposit the front end's listed pass, once <c>Frontend.Parse</c> has returned: nothing when the source text was
+    /// <summary>Deposit the front end's listed pass, once <c>FrontendDriver.Parse</c> has returned: nothing when the source text was
     /// never read (no reference-format map of the source exists).</summary>
-    public void DepositFrontend(Frontend.Pipeline.FrontendDriver frontend)
+    public void DepositFrontend(Frontend.Pipeline.FrontendResult parsed)
     {
-        if (!frontend.ReferenceFormats.ContainsKey(SourcePath)) return;
-        Frontend = new FrontendFacts(SourcePath, frontend.ReferenceFormats, frontend.ListingTrace, frontend.UnitFacts,
-            frontend.LineMap, frontend.ResultantText, frontend.TextClasses);
+        var listed = parsed.Listed;
+        if (!listed.ReferenceFormats.ContainsKey(SourcePath)) return;
+        Frontend = new FrontendFacts(SourcePath, listed.ReferenceFormats, listed.Trace, listed.UnitFacts,
+            parsed.LineMap, listed.ResultantText, listed.TextClasses);
     }
 }

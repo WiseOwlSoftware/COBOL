@@ -280,10 +280,14 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             for (int i = 0; i < callArgs.Count; i++)
                 callArgs[i] = CallBinder.Described(host, ctx.Symbols, callArgs[i]);
         var returningDescription = calleeCompiledHere ? null : ActivationDescriptions.OfPlace(tempPlace, host.OoClasses);
+        // §2023:14.9.4.4 GR3a — the activation's aliasing operands are identified where it begins, as a CALL statement's are.
+        var identification = new OperandIdentification(ctx.Data);
+        var (identifiedArgs, identifiedReturning) = CallBinder.IdentifyAliasing(identification, callArgs, tempPlace);
+        identification.Queue();
         Pending.Add(pointer is null
-            ? new BoundCallProgram(fn.Externalized, null, callArgs, tempPlace, null, null)
+            ? new BoundCallProgram(fn.Externalized, null, identifiedArgs, identifiedReturning, null, null)
                 { IsFunction = true, CalleeSignatureKnown = true, CalleeCompiledHere = calleeCompiledHere, ReturningDescription = returningDescription }
-            : new BoundCallProgram(null, pointer, callArgs, tempPlace, null, null)
+            : new BoundCallProgram(null, pointer, identifiedArgs, identifiedReturning, null, null)
                 { IsFunction = true, IsPointerTarget = true, CalleeSignatureKnown = true, ReturningDescription = returningDescription });
         // The reading expression: a BoundNumRef over the temp's Place. Every general-operand chokepoint
         // (MOVE source, DISPLAY, relation operands, function arguments — IntrinsicBinder.OperandOf) maps it

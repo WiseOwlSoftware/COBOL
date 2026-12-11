@@ -36,12 +36,10 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     public void Emit(BoundInspect statement)
     {
         var w = ctx.Writer;
-        // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE: every operand's
-        // subscripts / reference modifier are evaluated HERE, left to right, before identifier-1 is read or any counter
-        // is stored — so a subscript that names a TALLYING counter (`YE(J) … TALLYING J`) still addresses the item
-        // the statement identified when the replaced image is stored, and a REPLACING operand `T(ND)` reads the
-        // occurrence ND named BEFORE the tally incremented it (GR19: a format 3's second pass shares the first's).
-        var ins = IdentifyOperands(statement);
+        // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE: the binder identified every operand's
+        // subscripts / reference modifier, left to right, in the BoundIdentify step that precedes this statement, so the statement
+        // addresses the locals; nothing here reads a subscript variable again (GR19: a format 3's second pass shares the first's).
+        var ins = statement;
         int id = ctx.Names.NextInspectTmp();
         string img = $"__ins{id}";
         // identifier-1 is read as its character image whatever its SHAPE — a field, or (Format 1 only) a
@@ -57,47 +55,6 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         // The one image read above is the whole of item identification this statement then owes (GR6).
         using (w.Block($"if ({img}.Length != 0)"))
             EmitBody(ins, id, img, readImage);
-    }
-
-    /// <summary>§2023:14.9.22.4 GR6 / §2023:14.6.4 GR7: identify every identifier of the statement once, in SOURCE order —
-    /// identifier-1, then each TALLYING counter with its pattern and delimiters, each REPLACING pattern / replacement /
-    /// delimiters, then CONVERTING's operands — by freezing each <see cref="Place"/>'s run-time address into locals
-    /// (<see cref="PlaceIdentification"/>). The returned statement addresses the locals; nothing after this reads a
-    /// subscript variable again.</summary>
-    private BoundInspect IdentifyOperands(BoundInspect ins)
-    {
-        var Hoist = PlaceIdentification.Hoister(ctx);
-        BoundOperand? Identify(BoundOperand? op) => PlaceIdentification.Freeze(op, Hoist);
-
-        var target = Identify(ins.Target)!;
-        var tallying = new List<BoundInspectTally>(ins.Tallying.Count);
-        foreach (var t in ins.Tallying)
-        {
-            var counter = PlaceIdentification.Freeze(t.Counter, Hoist);
-            var pattern = Identify(t.Pattern);
-            var before = Identify(t.Before);
-            var after = Identify(t.After);
-            tallying.Add(t with { Counter = counter, Pattern = pattern, Before = before, After = after });
-        }
-        var replacing = new List<BoundInspectReplace>(ins.Replacing.Count);
-        foreach (var r in ins.Replacing)
-        {
-            var pattern = Identify(r.Pattern);
-            var replacement = Identify(r.Replacement)!;
-            var before = Identify(r.Before);
-            var after = Identify(r.After);
-            replacing.Add(r with { Pattern = pattern, Replacement = replacement, Before = before, After = after });
-        }
-        BoundInspectConvert? converting = null;
-        if (ins.Converting is { } cv)
-        {
-            var from = Identify(cv.From)!;
-            var to = Identify(cv.To)!;
-            var before = Identify(cv.Before);
-            var after = Identify(cv.After);
-            converting = cv with { From = from, To = to, Before = before, After = after };
-        }
-        return ins with { Target = target, Tallying = tallying, Replacing = replacing, Converting = converting };
     }
 
     /// <summary>The TALLYING / REPLACING / CONVERTING passes and the write-back, over the non-empty image.</summary>

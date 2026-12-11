@@ -877,7 +877,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallEmitter places an
         // object-property receiver's accessors there.
         ctx.Data.Procedure.ClaimInterleavedReceiver(BoundCallProgram.Receivers(args, returning));
-        return new BoundCallProgram(literalName, dynamicName, args, returning, onExc, notOnExc)
+        var identification = new OperandIdentification(ctx.Data);
+        var (identifiedArgs, identifiedReturning) = IdentifyAliasing(identification, args, returning);
+        identification.Queue();
+        return new BoundCallProgram(literalName, dynamicName, identifiedArgs, identifiedReturning, onExc, notOnExc)
         {
             UsedOverflowSpelling = usedOverflow,
             IsPointerTarget = isPointerTarget,
@@ -886,6 +889,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses) : null,
         };
     }
+
+    /// <summary>§2023:14.9.4.4 GR3a's once-only identification: "item identification is done for identifier-3 at the beginning of the execution of
+    /// the CALL statement" and §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point, so the ALIASING operands' places — each
+    /// BY REFERENCE argument and the RETURNING identifier, in that order — are identified through <paramref name="identification"/>: the one identification
+    /// point of the statement (<see cref="BoundIdentify"/>), shared with INSPECT, STRING, UNSTRING and a user-defined function's activation. The value
+    /// operands (BY CONTENT / BY VALUE snapshots) are read once when the arguments array is built.</summary>
+    internal static (List<BoundCallArg> Args, Place? Returning) IdentifyAliasing(OperandIdentification identification, IReadOnlyList<BoundCallArg> args, Place? returning) =>
+        ([.. args.Select(a => a.Mode == CobolPassMode.Reference && a.Place is { } p ? a with { Place = identification.Identify(p) } : a)],
+         identification.IdentifyOptional(returning));
 
     /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK: <paramref name="arg"/>
     /// with its §2023:14.8.2 description (<see cref="ActivationDescriptions.OfCallArgument"/>, the builder a universal INVOKE's
