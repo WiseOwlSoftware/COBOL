@@ -33,8 +33,7 @@ internal static class PlaceIdentification
     /// <summary>The ONE hoist every verb emitter hands <see cref="Freeze(Place, Func{string, string})"/>: it writes
     /// <c>var __identN = &lt;fragment&gt;;</c> at the current point of the statement's emission and returns the local's
     /// name. A verb freezes ALL of its operands before it reads or stores any (§2023:14.6.4 GR7), so the locals are assigned
-    /// at the head of the statement. UNSTRING and INSPECT share it, and so does any verb adopted
-    /// next.</summary>
+    /// at the head of the statement. INVOKE and the debug triggers share it; a verb the binder identifies for (BoundIdentify) does not use it.</summary>
     public static Func<string, string> Hoister(EmitContext ctx) => fragment =>
     {
         string name = $"__ident{ctx.Names.NextIdentTmp()}";

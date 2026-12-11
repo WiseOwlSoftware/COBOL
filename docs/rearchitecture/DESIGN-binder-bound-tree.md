@@ -1142,7 +1142,7 @@ before the data is moved to the respective data item" (§1985:VI.6.19.4 GR2), an
 
 The statement's own `Place`s are rewritten by the binder (`OperandIdentification`, over the walk `ItemIdentification.Freeze` already
 drives) so each fragment reads `PositionLocal(local)` or a `LocalRootSegment` over the cell local: the statement node carries the
-IDENTIFIED places, and a store, a read or a debug fire built from them can no longer re-evaluate a subscript the statement changed.
+IDENTIFIED places, and a store, a read or a debug fire built from them cannot re-evaluate a subscript the statement changed.
 `UNSTRING S INTO I UE(I)` stores into `UE(1)`, the occurrence `I` named before the first store changed it. The implicit MOVEs of an
 UNSTRING receiver are retargeted onto the identified places in the binder (`BoundMove.Retargeted`), so each keeps the classification
 bound over the written place.
@@ -1158,11 +1158,12 @@ fragment names the local it assigns; a second step over the same local is an ass
 is already that shape for MOVE CORRESPONDING; INITIALIZE's implicit statement and the debug triggers' `IdentifiedAtStore` follow it when
 they move. The 1985 rule is pinned by the existing goldens; the move changes no 1985 behavior.
 
-**Where it stands.** STRING and UNSTRING identify in the binder (`StringUnstringBinder`). INSPECT, INITIALIZE, INVOKE, CALL, the
-communication statements and the debug triggers still identify at emit time (`InspectEmitter.IdentifyOperands`,
-`OoEmitter.IdentifyOperands`, `CallEmitter`, `CommunicationEmitter`, `DebugTriggerEmitter.IdentifiedOnce` / `IdentifiedAtStore` /
-`IdentifyAgain`, `InitializeEmitter`) through `PlaceIdentification.Freeze`, `IdentifyInto` and `IdentifyAgain`; each moves in its own
-commit, proven neutral by `scripts/arch/compare_oracle.py`, and `kb/Work/PB6230` stays open until the last one has.
+**Where it stands.** STRING, UNSTRING, INSPECT (`StringUnstringBinder`, `InspectBinder`), CALL and a user-defined function's activation
+(`CallBinder.IdentifyAliasing`, called by `UdfBinder` too) and RECEIVE (`CommunicationBinder`) identify in the binder. INVOKE (`OoEmitter.IdentifyOperands`, over
+`BoundInvoke`'s construction sites in `OoBinder`), the debug triggers (`DebugTriggerEmitter.IdentifiedOnce` / `IdentifiedAtStore` / `IdentifyAgain`) and
+INITIALIZE (which asks the debug triggers for its re-identification) still identify at emit time, through `PlaceIdentification.Freeze`, `IdentifyInto` and
+`IdentifyAgain`; each moves in its own commit, proven neutral by `scripts/arch/compare_oracle.py`. A hoisted local's name is the backend's: the Roslyn backend
+spells `__idn<serial>` (`LocalNames`), so a family's move renames the locals its statements hoist and nothing else.
 
 ## 4. Current → target module changes
 
