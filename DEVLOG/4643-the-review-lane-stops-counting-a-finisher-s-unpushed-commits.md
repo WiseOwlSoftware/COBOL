@@ -1,4 +1,4 @@
-## The review lane stops counting a finisher's unpushed commits as a resolution (PB7000)
+## Entry 4643 — 2026-12-10 17:26 PST — The review lane stops counting a finisher's unpushed commits as a resolution (PB7000)
 
 A conflict finisher (run 000669, branch worktree-agent-a3cfdead16a189e60) ended rc 0 with "DONE 7896e4fe71 ... GATE: GREEN" and
 never pushed; run 000678 did the same. `review_lane.run_agent` records `end_head` from the LOCAL worktree tip, `judge()` read
@@ -18,3 +18,4 @@ Self-tests (`review_lane.py --self-test`, GREEN): a conflict and a findings fini
 naming both heads, one pushed changes nothing, a refused push is held with git's words, `publication`/`push_tip` against a real
 bare origin for every relation (including that a diverged push is refused), and the stall detector under, over and with an agent
 running. Docs: DESIGN-orchestrator-loop.md 4.9.1.
+
