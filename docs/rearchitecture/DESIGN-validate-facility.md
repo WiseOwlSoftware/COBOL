@@ -1,6 +1,6 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 and S2 BUILT, S3 to S5 NOT YET.**
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 and S5 NOT YET.**
 > The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
 > the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
 > Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
@@ -44,7 +44,7 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   fixed count, the DEPENDING item's value, a dynamic table's capacity). GR7c fixes the count at the format stage "for this and all
   subsequent stages", because a DESTINATION move (stage two) can change the DEPENDING item: when a stage after the first runs (S2), the
   emitter holds each top-level loop's count in a statement-local before stage one and every stage loops over it; a nested table's count is
-  read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is set at loop entry and incremented per occurrence (S3).
+  read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is set at loop entry and incremented per occurrence (S4: its counters are read by the INVALID WHEN and WHEN conditions S4 builds).
 - A REDEFINES entry is an element like any other (§2002:13.16.42.3 GR3: "each definition is used by the VALIDATE statement
   independently of the others"); PRESENT WHEN (S4) selects among them. `MemberCursor.Child` is null for a non-canonical view of a Tier-B class
   (INITIALIZE skips a redefinition), so `ValidateBinder.ChildCursor` builds that view's place as a reference to it is built,
@@ -60,11 +60,13 @@ One small state per element: `NotProcessed | Valid | InvalidFormat | InvalidCont
 assigned `Valid` at statement start and `NotProcessed` for an element skipped (PRESENT WHEN false, an ODO occurrence past
 the count). It is set only from `Valid` (the NOTE of GR5: it never changes from one invalid kind to another). A group is
 invalid on format if a subordinate is; invalid on content or relation if a subordinate is or its own indicator says so
-(GR6e). S1 builds it as one `int` statement-local per element (`ValidateEmitter`; the elements of a table's loop share one, which
-is all stage five's "if any of these internal indicators" needs). Stages three and four need a PER-OCCURRENCE indicator ("an elementary item
-that is invalid on format does not undergo a content check"), which they introduce for the elements inside loops (a statement-local
-array, stack-allocated for a fixed table, pooled for ODO). The indicator is not part of the record (there is no byte substrate, CLAUDE.md
-"The project").
+(GR6e). It is one `int` statement-local per element (`ValidateEmitter`), each kind one bit (`InvalidOnFormat` 1, `InvalidOnContent` 2,
+`ind |= kind`): the occurrences of a table's loop share one, which then records the kinds ANY occurrence took, all stage five's "if any
+of these internal indicators" needs. An occurrence takes one kind at most: stage three checks an elementary occurrence only when its
+stage-one test holds ("an elementary item that is invalid on format does not undergo a content check"), asking that test again of the
+same content, which no stage changes (GR5; GR9 forbids stage two to write the operand), so no per-occurrence store is needed. Stage
+four's relation test reads the same shape; the per-occurrence indicator S4 holds is for an inner DEPENDING count changed by stage two
+(GR7 c). The indicator is not part of the record (there is no byte substrate, CLAUDE.md "The project").
 
 ## 4. The five stages (§2002:14.8.46.3 GR6)
 
@@ -78,13 +80,21 @@ array, stack-allocated for a fixed table, pooled for ODO). The indicator is not 
    value is established for every item §2002:13.16.16 covers, even with no DEFAULT clause. EC-DATA-INCOMPATIBLE raised by
    the format test is non-fatal inside VALIDATE (GR6).
 2. **Input distribution.** DESTINATION receivers get the item by an implicit MOVE: the existing MOVE path.
-3. **Content.** CLASS clause and the level-88 VALID/INVALID entries (§2002:13.16.61 format 5). Subordinate before group.
+3. **Content (S3 built).** CLASS clause and the level-88 VALID/INVALID entries (§2002:13.16.61 format 5). Subordinate before group.
+   Each element carries one `ContentValid` condition (`ValidateElement`), the AND of: every CLASS test that applies to it (its own
+   entry's; for an elementary item each group's above it within the operand, §2002:13.16.11.3 GR4), each a class condition bound by the
+   class condition's own rules (`ValidateBinder.ClassTest`, retargeted to the element by `ClassTestOn`); and the value sets of the
+   content-validation entries that follow its entry, each a `BoundCondition88` over the element. An entry whose WHEN condition is false is
+   omitted (GR22): VALID entries give `OR(when_i AND in_i)`, true too when no VALID entry applies (`NOT OR(when_i)`; an entry with no WHEN
+   always applies, GR23), INVALID entries `NOT OR(when_i AND in_i)` (GR24). Where §2002:13.16.16.3 GR1 makes stage three read the default
+   value and it can differ from the content (a DEFAULT clause's value, a national group's INITIALIZE default), the check reads the
+   default temporary under the GR1 condition and the item otherwise.
 4. **Relation.** INVALID WHEN conditions, subordinate before group, through the ONE condition renderer.
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
 EC raising goes through the existing `EcEmitter`/`EcBinder` machinery (`StatementRaiseDeclarations.cs`): the VALIDATE node
-is the statement `NodeKindRaises` declares the EC-VALIDATE names for (S1: `EC-VALIDATE-FORMAT`; each later stage adds its name), the emitter
+is the statement `NodeKindRaises` declares the EC-VALIDATE names for (S1: `EC-VALIDATE-FORMAT`; S3: `EC-VALIDATE-CONTENT`; each later stage adds its name), the emitter
 raises with `EmitConditionRaise` when `EnabledHere`, and `ExceptionCatalog`'s existing rows
 (`EC-VALIDATE-FORMAT/CONTENT/RELATION` nonfatal, `-VARYING` fatal, `-IMP`) stay. The level-2 name EC-VALIDATE is the category of the
 level-3 names, so a directive or declarative naming it covers whichever are raised.
@@ -124,8 +134,16 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   evaluation the screen cannot hand to another program; COBOL7363), a DEFAULT identifier that
   is itself an element of the operand (GR10's exception: it reads that item's own default, S4; COBOL7363), a variable-length group with a
   DESTINATION clause (COBOL7363), and a later reference to a defaulted item by stages three and four (S3, S4).
-- **S3** CLASS and the level-88 VALID/INVALID entries (stage 3); `VARYING` validation leg.
-- **S4** INVALID WHEN, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
+- **S3 (BUILT)** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
+  its entry and each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable
+  (`ClauseFacts.RecordContentEntry`; `DataBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
+  an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
+  per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
+  format's connective pairing (SR29) COBOL2177. NOT in S3, each COBOL7363: a WHEN condition that reads storage of the operand (GR1 makes it
+  read the default stage one established: S4, with INVALID WHEN); a container's entry with a WHEN phrase validated in a contained program;
+  a group CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. The VARYING validation leg moved to
+  S4: its counters are read only by the WHEN and INVALID WHEN conditions.
+- **S4** the VARYING validation leg, INVALID WHEN, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
 - **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions
   (COBOL1708), the `docs/CONFORMANCE.md` flip of module A.4.14, rows closed by `record_verdicts`.
 

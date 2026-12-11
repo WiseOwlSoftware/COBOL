@@ -10,9 +10,9 @@
 *> `{ VALUE | VALUES } { literal-5 [ THROUGH literal-6 ] } ... [ IN alphabet-name-1 ] [ IS | ARE ]
 *> { INVALID | VALID } [ WHEN condition-1 ]` - so `VALUES 10 THRU 20 VALID.` is the standard's own spelling
 *> (SR39: the word ARE "may be specified"), not a vendor one.
-*> A named content-validation entry is also an ordinary condition-name (§2023:13.16.4 GR4, "used in the same
-*> way as a condition-name declared in format 3"): F is 15, inside 10 THRU 20, so F-OK is true and the
-*> program displays YES.
+*> A named content-validation entry is also an ordinary condition-name (§2023:13.16.4 GR4: "the condition-name
+*> has the same meaning as in Format 3 and may be used in the same way"): F is 15, inside 10 THRU 20, so F-OK
+*> is true and the program displays YES.
 *> WHY IT EXISTS: PB563 measured the connective-less entry compiling with no diagnostic and a reference to the
 *> condition-name then leaking `error CS0103: The name 'VALIDL' does not exist in the current context` out of
 *> Roslyn. The cause was VALID sitting as an UNGUARDED cobolWord alternative while 8.9 reserves it, so the
