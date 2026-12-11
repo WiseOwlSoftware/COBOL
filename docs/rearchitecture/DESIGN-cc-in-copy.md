@@ -221,7 +221,7 @@ rebased to the column it lands on; text a stage writes itself takes one stretch 
   later character at its physical column. Placeholders in COPY library text are substituted after the copybook's
   lines are spliced in, so they carry the copybook's file and line (`DiagnosticPositionTests`).
 
-`Frontend.Preprocess` returns the final `MappedText`, publishes `Frontend.LineMap` (`SourceLineMap`: resultant
+`Frontend.Preprocess` returns the final `MappedText`, publishes `FrontendResult.LineMap` (`SourceLineMap`: resultant
 line → origin; `Locate(line, column, fallbackFile)` is the ONE conversion to a 0-based `SourceLocation`) built from
 the NIST stage's output, asserts the six directive stages are line-count preserving, and hands the map to the parser listener
 (`CobolErrorListener` — which also stopped reporting every syntax error one line late), to the directive stages'
@@ -296,7 +296,7 @@ Below COBOL-2002 a COPY statement's text-name and library-name are user-defined 
 user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these disjoint sets"
 (§1985:IV.4.2.2.1.1); 2002 made them system-names (§2002:F.2 item 135), `EditionInfo.CopyNamesAreUserDefinedWords`. `CopyProcessor`
 alone resolves the statement, so `ResolveOneCopy` records each name written as a COBOL word (`CopyNameUse`, `CopyProcessor.CopyNames`;
-a literal form is no word), `Frontend.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
+a literal form is no word), `FrontendResult.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
 `BinderDriver.Bind`) assigns each to the program unit it stands in (the unit whose first token is the last at or before the statement's
 resultant line, so a contained program's names are its own, §1985:IV.4.2.2.1.1 "excluding any contained program"). Each unit's binder
 announces them FIRST through `UserWordDeclarations.DeclareUserWord` (`DeclareCopyWords`, kinds `TextName` and `LibraryName`), so the one

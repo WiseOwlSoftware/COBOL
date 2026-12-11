@@ -42,7 +42,7 @@ public sealed class PointerArgumentCitationTests
     {
         var diags = new DiagnosticBag();
         var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }
-            .Parse(TestRepo.At("conformance-suite", "cases", Folder, golden), diags);
+            .Parse(TestRepo.At("conformance-suite", "cases", Folder, golden), diags).Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
         var edition = new EditionContext(level);
         new BinderDriver().Bind(tree!, edition);

@@ -67,11 +67,12 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(2023);
             var driver = new BinderDriver();
-            var comp = driver.Bind(tree!, edition, frontend.Directives);
+            var comp = driver.Bind(tree!, edition, parsed.Directives);
             Assert.True(edition.Diagnostics.Count == 0, string.Join("\n", edition.Diagnostics));
             var unit = comp.Units.Single(u => u.Name == "P2104D");
             var formals = unit.Data.Linkage.Formals;

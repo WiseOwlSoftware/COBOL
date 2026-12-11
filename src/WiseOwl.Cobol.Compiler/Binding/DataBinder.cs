@@ -482,21 +482,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // arithmetic-standard-binary-2014 row.
         // arithmetic-standard-2002 (dual-window; dropped 2023): the pass owns the edition gate (Exec Step E).
 
-        // The '85 debug facility's compile-time switch (X3.23-1985 SOURCE-COMPUTER … WITH DEBUGGING MODE; the
-        // clause itself is 0902-gated ≥2002 by the version-conformance pass): its presence decides whether a USE FOR
-        // DEBUGGING declarative section is COMPILED (switch present — it then runs when the object-time switch,
-        // RunUnit.DebugMode, is on: on by default, turned by WISEOWL_COBOL_DEBUG) or treated as comment
-        // lines (switch absent — the '85 rule). It
-        // reads the MODELLED clause (VCR Table 7 rows 7.9/7.17).
-        // ⛔ OR-ed into the value ConfigurationStep copied, never assigned over it: §2023:12.3.5.4 GR1 "All clauses of
-        // the SOURCE-COMPUTER paragraph apply to the source unit in which they are explicitly or implicitly specified
-        // and to any source unit contained within that source unit", and a contained program cannot restate the
-        // clause (§2023:12.3.3 SR1), so inheritance is its only route. An assignment here reset every contained unit to
-        // false and compiled its USE FOR DEBUGGING section as comment lines.
-        State.Configuration.DebuggingModeDeclared |= program.environmentDivision()?.configurationSection()?.configurationParagraph()
-            .Any(p => p.sourceComputerParagraph()?.debuggingModeClause() is not null)
-            ?? false;
-
         // REPOSITORY PROPERTY specifiers (§2023:12.3.8 :14727-14729) — §2023:8.4.3.9.3 SR1 makes a property-specifier
         // a PRECONDITION of every object-property reference in the unit; captured here, checked at the
         // property-reference desugar (0843). FUNCTION specifiers WITHOUT the INTRINSIC phrase declare

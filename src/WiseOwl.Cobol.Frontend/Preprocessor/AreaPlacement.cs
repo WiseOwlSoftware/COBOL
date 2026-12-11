@@ -54,11 +54,16 @@ public enum FixedFormArea
 /// conversion alike, except that a word of pseudo-text-2 a replacement places takes the area it was written in
 /// (§1985:XII.2.4 GR9: it "begins in the same area of the resultant program as it appears in pseudo-text-2") while
 /// identifier-2, literal-2 and word-2 take the area of the text they replace (the same rule). Built by the front end for
-/// the parse it returns (<see cref="Pipeline.FrontendDriver.Areas"/>); the COBOL-85 area-placement rules are its consumer.
+/// the parse it returns (<see cref="Pipeline.FrontendResult.Areas"/>); the COBOL-85 area-placement rules are its consumer.
 /// </summary>
 public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<string, ReferenceFormatMap> formats)
     : IMarginRCutLocator
 {
+    /// <summary>The RESULTANT-line → source-origin map of the pass these areas describe: built by the preprocessing chain (fixed-form
+    /// continuation joins, conditional compilation, COPY, REPLACE — the stages that change line counts), consulted by every
+    /// user-facing position of the parse (<see cref="Pipeline.FrontendResult.LineMap"/> is this value).</summary>
+    public SourceLineMap LineMap => lineMap;
+
     /// <summary>No text has an area — the map of a compilation that read no fixed-form text.</summary>
     public static FixedFormAreas None { get; } = new(SourceLineMap.Identity("<source>", 0), new Dictionary<string, ReferenceFormatMap>());
 

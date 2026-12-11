@@ -56,7 +56,7 @@ public static class ParseNodeReader
     {
         var diagnostics = new DiagnosticBag();
         var frontend = CompilerDriver.NewFrontend(options, new Frontend.Common.CompilationInputs(), recordsListing: false);
-        if (frontend.Parse(options.SourcePath, diagnostics) is not { } tree || diagnostics.HasErrors)
+        if (frontend.Parse(options.SourcePath, diagnostics).Tree is not { } tree || diagnostics.HasErrors)
             return new Reading(false, []);
         var nodes = new List<Node>();
         var seen = new HashSet<string>(StringComparer.Ordinal);

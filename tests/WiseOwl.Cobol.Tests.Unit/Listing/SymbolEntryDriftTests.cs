@@ -620,11 +620,12 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var options = new CompilerDriver.Options(path, EditionInfo.Of(edition), CheckOnly: true);
         var frontend = CompilerDriver.NewFrontend(options, new CompilationInputs(), recordsListing: false);
         var bag = new DiagnosticBag();
-        var tree = frontend.Parse(path, bag);
+        var parsed = frontend.Parse(path, bag);
+        var tree = parsed.Tree;
         Assert.True(tree is not null, string.Join("\n", bag.Diagnostics));
         var binder = new BinderDriver();
-        var context = new EditionContext(edition, false) { LineMap = frontend.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
-        var compilation = binder.Bind(tree, context, frontend.Directives);
+        var context = new EditionContext(edition, false) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
+        var compilation = binder.Bind(tree, context, parsed.Directives);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));
         return new(source, Assert.IsType<SymbolTableSnapshot>(binder.Symbols), tree, compilation, binder);
     }

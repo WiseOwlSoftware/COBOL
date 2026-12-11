@@ -137,11 +137,12 @@ public sealed class NestedStatementEcRegionDriftTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            // ⛔ The >>TURN events ride frontend.Directives — without them the group binds under the §2023:7.3.25.4
+            // ⛔ The >>TURN events ride parsed.Directives — without them the group binds under the §2023:7.3.25.4
             // GR1 default (EC-ALL CHECKING OFF) and every assertion below passes for the wrong reason.
-            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2023), parsed.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }
