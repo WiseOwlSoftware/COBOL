@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -194,6 +195,38 @@ internal static class ReceivingStore
         { Usage: Usage.Bit } => RuntimeApi.BitsUnpack(area, positions),
         _ => area,
     };
+
+    // ── the storage-area store as emit-tree nodes (kb/Work PB6894, PB6999; DESIGN-emit-tree.md section 4) ──────────────────────────────────────────
+
+    /// <summary>An elementary receiver of fixed width whose characters are decoded from its storage area with no numeric carrier: the string-backed arms of
+    /// <see cref="StorageArea"/> and <see cref="VerbatimStorageArea"/> that <see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/> states as nodes. Alphanumeric,
+    /// alphanumeric-edited, numeric-edited, national or boolean, of usage display, national or bit. Not dynamic-length or ANY LENGTH (§2023:8.5.1.10.4's whole content and the
+    /// carrier's run-time width: kb/Work PB6894), not numeric (a native carrier takes <c>NumericRenderer.CarrierOfImage</c>'s decode, kb/Work PB6894; an item stored as its
+    /// image has an access path that states the numeric carrier, kb/Work PB6890). A group MOVE into an elementary item and a READ into an elementary record area ask it.</summary>
+    internal static bool IsCharacterArea(Place target) =>
+        target.ImageCapable
+        && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
+        && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean };
+
+    /// <summary><see cref="StorageCharacters(DataItem, string, string)"/> (<paramref name="booleanPositions"/> true) and <see cref="DecodedStorage"/> (false) as nodes: the
+    /// characters an item of <paramref name="item"/>'s usage holds once its storage holds <paramref name="area"/> (§2023:14.9.25.4 GR4: the area takes the bytes unconverted, the
+    /// item's representation is decoded from them): a national item's UTF-16BE pairs through <c>NationalImage.ReadWindow</c> (D-N1), a usage-bit item's packed bits through
+    /// <c>CobolBits.Unpack</c>, any other the bytes as they are; and, for a store of characters into the item's own storage, a boolean item that is not usage bit converts those
+    /// characters to boolean positions (<c>CobolBool.FromCharacters</c>, determination D-B5). A store of bytes other descriptions share (<see cref="VerbatimStorageArea"/>) passes
+    /// <paramref name="booleanPositions"/> false. The position count is <see cref="StoragePositions(DataItem)"/>: <see cref="IsCharacterArea"/> admits no ANY LENGTH item.</summary>
+    internal static EmitExpr StorageCharacters(EmitBuilder b, DataItem item, EmitExpr area, bool booleanPositions)
+    {
+        var positions = b.Constant(NodeInt, StoragePositions(item));
+        var decoded = item.OperandPic switch
+        {
+            { Usage: Usage.National } => b.Call(RuntimeRefs.NationalImage.ReadWindow, null, area, b.Constant(NodeInt, 0), positions),
+            { Usage: Usage.Bit } => b.Call(RuntimeRefs.CobolBits.Unpack, null, area, positions),
+            _ => area,
+        };
+        return booleanPositions && item.OperandPic is { Category: PicCategory.Boolean, Usage: not Usage.Bit } ? b.Call(RuntimeRefs.CobolBool.FromCharacters, null, decoded) : decoded;
+    }
+
+    private static readonly PrimitiveType NodeInt = new(Primitive.Int32);
 
     /// <summary>The CHARACTERS a DYNAMIC-LENGTH item takes from a storage image that is its whole new content — the
     /// decode half of <see cref="StorageArea"/> for the receiver with no position count of its own (§2023:8.5.1.10.4: "The

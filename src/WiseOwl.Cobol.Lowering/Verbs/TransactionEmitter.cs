@@ -44,7 +44,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         using (w.Block("private void __CommitRestore()   // ISO §2023:14.9.36.4 GR3: the data items are restored"))
             for (int i = 0; i < clause.Items.Count; i++)
                 if (places.Of(clause.Items[i]) is { } place)
-                    seqIo.EmitImageInto(place, $"__commitImage{i}", storesIntoOwnItem: false);
+                    w.Node(seqIo.EmitImageInto(place, $"__commitImage{i}", storesIntoOwnItem: false));
         // The refused file of a COMMIT or ROLLBACK is told to the program by its I-O status in the element that describes
         // it (DESIGN-runtime-library.md 2.2.1.10, "What the program is told"): true when this element stored it.
         using (w.Block("private bool __CommitStatus(string __file)"))
@@ -52,7 +52,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             foreach (var file in clause.Files)
                 using (w.Block($"if (__file == {FileKeyExpr(file)})"))
                 {
-                    seqIo.EmitStoreFileStatus(file);
+                    if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
                     w.Line($"return {(file.FileStatusOperand is not null ? "true" : "false")};");
                 }
             w.Line("return false;");
@@ -112,7 +112,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             {
                 using (w.Block($"{(first ? "" : "else ")}if ({refused} == {FileKeyExpr(file)})"))
                 {
-                    seqIo.EmitStoreFileStatus(file);
+                    if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
                     seqIo.EmitUseHook(file, verb);   // item 8's ROLLBACK is the hook's (SequentialIoEmitter.Item8Applies)
                 }
                 first = false;

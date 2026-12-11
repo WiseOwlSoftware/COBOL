@@ -128,7 +128,7 @@ public static class EmitFamilies
         Row(EmitFamily.FileInputOutput, "the input-output statements",
             [typeof(BoundOpen), typeof(BoundClose), typeof(BoundUnlock), typeof(BoundWrite), typeof(BoundRead), typeof(BoundRewrite), typeof(BoundKeyedRead),
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
-            S("Verbs/SequentialIoEmitter.cs"), S("Verbs/KeyedIoEmitter.cs"), S("Verbs/IoStatusClass.cs")),
+            S("Verbs/SequentialIoEmitter.cs"), S("Verbs/KeyedIoEmitter.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs")),
         Row(EmitFamily.SortAndMerge, "the SORT, MERGE, RELEASE and RETURN statements",
             [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs")),
         Row(EmitFamily.ReportWriter, "the report writer statements",
