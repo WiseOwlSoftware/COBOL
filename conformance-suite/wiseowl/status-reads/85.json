@@ -965,6 +965,10 @@
    "inputs": "5af32d8f180e",
    "verdict": "none"
   },
+  "1985-GR-VII_4_3_4-12": {
+   "inputs": "126f65e2b7c5",
+   "verdict": "none"
+  },
   "1985-GR-VII_4_3_4-16": {
    "inputs": "dcd99142751c",
    "verdict": "none"
@@ -4197,6 +4201,10 @@
    "inputs": "d0de75f4819a",
    "verdict": "use-ends-run"
   },
+  "pb6965-reversed-line-delimited-85": {
+   "inputs": "20aff451387a",
+   "verdict": "none"
+  },
   "pb6966_rewrite_fixed_file_shorter_description": {
    "inputs": "710b09deee86",
    "verdict": "none"
@@ -4255,6 +4263,82 @@
   },
   "w73b_pb1077_select_scope_per_program": {
    "inputs": "0e1a832229a1",
+   "verdict": "none"
+  },
+  "w85_l1_open_no_first_record": {
+   "inputs": "9d49a1b52ebe",
+   "verdict": "none"
+  },
+  "w85_l1_open_optional_input_absent": {
+   "inputs": "939327c3afaf",
+   "verdict": "none"
+  },
+  "w85_l1_release_from_sender_available": {
+   "inputs": "b812bc7ad03b",
+   "verdict": "none"
+  },
+  "w85_l1_release_same_record_area": {
+   "inputs": "f8edb5f854a2",
+   "verdict": "none"
+  },
+  "w85_l1c18_merge_key_order_ties": {
+   "inputs": "b815c34671a5",
+   "verdict": "none"
+  },
+  "w85_l1c20_page_clause_defaults": {
+   "inputs": "83c5ddb2267e",
+   "verdict": "none"
+  },
+  "w85_l1c23_record_format3_variable": {
+   "inputs": "bb42d9aaacb4",
+   "verdict": "none"
+  },
+  "w85_l1c25_rewrite_position_unaffected": {
+   "inputs": "ad82a05d7311",
+   "verdict": "none"
+  },
+  "w85_l1c28_same_sort_merge_area": {
+   "inputs": "a7d7c46884cd",
+   "verdict": "none"
+  },
+  "w85_l1c33_terminate_multi_order_no_close": {
+   "inputs": "c8ee44289971",
+   "verdict": "none"
+  },
+  "w85_l1c37_write_same_record_area": {
+   "inputs": "24ecc7b7da86",
+   "verdict": "none"
+  },
+  "w85_pb1247_line_placement_unpaged_85": {
+   "inputs": "f2e520535043",
+   "verdict": "none"
+  },
+  "w85_pb292_record_delimiter_witness": {
+   "inputs": "357a6a6d70da",
+   "verdict": "none"
+  },
+  "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph": {
+   "inputs": "e969a9fa67b3",
+   "verdict": "none"
+  },
+  "w85_pb362_declaratives_reference_boundary": {
+   "inputs": "fa6beecac616",
+   "verdict": "none"
+  },
+  "w85_pb370_read_relative_invalid_key": {
+   "inputs": "d51f4c4dd105",
+   "verdict": "none"
+  },
+  "w85_pb489_linage_qualified_operands": {
+   "inputs": "4622dab7474a",
+   "verdict": "none"
+  },
+  "w85_pb523_linage_margins_on_the_medium_85": {
+   "inputs": "c49502a804fe",
+   "verdict": "none"
+  },
+  "w85_pb704_sort_duplicates_in_order_85": {
+   "inputs": "9ec2a208b1a8",
    "verdict": "none"
   }
  }

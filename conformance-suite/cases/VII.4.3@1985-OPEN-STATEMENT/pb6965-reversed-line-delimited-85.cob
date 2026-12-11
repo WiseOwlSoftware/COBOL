@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.2.8.4-3, 1985-SR-VII.4.3.3-1, 1985-GR-VII.4.3.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6965 - each citation checked with cite.py --check: OK.
       *> §1985:VII.2.8.4 GR3: the RECORD DELIMITER implementor-name chooses

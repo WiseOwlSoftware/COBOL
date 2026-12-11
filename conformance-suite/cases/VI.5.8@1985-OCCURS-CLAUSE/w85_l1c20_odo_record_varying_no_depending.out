@@ -1,0 +1,8 @@
+RW1=00
+RW2=44
+W  2 [1A]
+W  4 [3BXB]
+W  7 [6CCCCCC]
+G  2 [1E]
+G  3 [2FF]
+G  5 [4DDDD]
