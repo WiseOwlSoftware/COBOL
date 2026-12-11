@@ -413,9 +413,10 @@ internal static class OoExpansion
             string identity = SkeletonIdentity(specifier.externalizedNamePhrase(), target);
             if (importer.Skeleton(identity, isInterface) is not { } found) return null;
             using var _ = edition.At(specifier);
-            var state = found.Record.State;
+            var carried = found.Record.Definition;
+            var state = carried.State;
             var wordsMap = CobolWordsDirectiveProcessor.ReadRecorded(state.CobolWordsMap);
-            var unit = wordsMap is null ? null : FragmentParse.ParseUnit(found.Record.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
+            var unit = wordsMap is null ? null : FragmentParse.ParseUnit(carried.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
             ParserRuleContext? definition = isInterface
                 ? unit?.compilationGroup().SelectMany(g => g.interfaceDefinition()).FirstOrDefault(d => d.ooParameterName().Length > 0)
                 : unit?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault(d => d.classIdParagraph().ooParameterName().Length > 0);
@@ -430,7 +431,7 @@ internal static class OoExpansion
             var formals = definition is Core.ClassDefinitionContext cd ? cd.classIdParagraph().ooParameterName() : ((Core.InterfaceDefinitionContext)definition).ooParameterName();
             var env = definition is Core.ClassDefinitionContext c2 ? c2.environmentDivision() : ((Core.InterfaceDefinitionContext)definition).environmentDivision();
             bool[] kinds = [.. found.Record.FormalIsInterface];
-            var source = new SkeletonSource(target, identity, isInterface, definition, found.Record.Source, state, [.. formals.Select(f => f.GetText())],
+            var source = new SkeletonSource(target, identity, isInterface, definition, carried.Source, state, [.. formals.Select(f => f.GetText())],
                 kinds, [.. RepositoryScope.SpecifierEntries(env).Where(r => !ExpansionNames.IsFormal(formals, DeclaredName(r)!))], found.From);
             var imported = new Skeleton(definition, target, isInterface, formals, [.. kinds.Select(k => (bool?)k)], source);
             names.DeclareImportedSkeleton(targetWord, imported);

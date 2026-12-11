@@ -153,22 +153,22 @@ internal static class RepositoryReader
         return record;
     }
 
-    /// <summary>The skeleton a parameterized definition's type carries (§2023:6.1 <see cref="SkeletonRecord"/>): its formals, source,
-    /// specifier resolutions and compile state. The parallel arrays are of one length, as every flattened structure is (§2023:6.2 rule 3).</summary>
+    /// <summary>The skeleton a parameterized definition's type carries (§2023:6.1 <see cref="SkeletonRecord"/>): its formals and its
+    /// <see cref="CarriedDefinition"/> (source, specifier resolutions and compile state). The parallel arrays are of one length, as every flattened structure is (§2023:6.2 rule 3).</summary>
     private static SkeletonRecord Skeleton(Fields s, string unitName)
     {
         var formals = s.Texts(nameof(CobolSkeletonAttribute.Formals)) ?? [];
         var isInterface = s.Flags(nameof(CobolSkeletonAttribute.FormalIsInterface)) ?? [];
         if (formals.Count != isInterface.Count)
             throw new MalformedEntry($"the skeleton '{unitName}' lists {formals.Count} formal(s) and {isInterface.Count} formal kind(s)");
-        return new SkeletonRecord(List(formals), List(isInterface), s.Fixed<string>(nameof(CobolSkeletonAttribute.Source)),
+        return new SkeletonRecord(List(formals), List(isInterface), new CarriedDefinition(s.Fixed<string>(nameof(CobolSkeletonAttribute.Source)),
             List(Parallel(s.Texts(nameof(CobolSkeletonAttribute.ResolutionWord)), s.Flags(nameof(CobolSkeletonAttribute.ResolutionIsInterface)),
                 s.Texts(nameof(CobolSkeletonAttribute.ResolutionIdentity)), "resolution", (word, iface, identity) => new ResolutionRecord(word, iface, identity))),
             new CompileState(s.Number(nameof(CobolSkeletonAttribute.Edition)), s.Flag(nameof(CobolSkeletonAttribute.Permissive)),
                 s.Kind<SignEncoding>(nameof(CobolSkeletonAttribute.SignEncoding)), s.Flag(nameof(CobolSkeletonAttribute.FlagExtensions)),
                 s.Kind<RepositoryNumericDisplay>(nameof(CobolSkeletonAttribute.NumericDisplay)),
                 s.Text(nameof(CobolSkeletonAttribute.CobolWordsMap)) ?? "", s.Text(nameof(CobolSkeletonAttribute.DirectiveFolds)) ?? "",
-                s.Text(nameof(CobolSkeletonAttribute.CompilationVariables)) ?? ""));
+                s.Text(nameof(CobolSkeletonAttribute.CompilationVariables)) ?? "")));
     }
 
     /// <summary>The identity an expansion's unit states (§2023:10.5): the definition, the actuals, the key and the placement.</summary>

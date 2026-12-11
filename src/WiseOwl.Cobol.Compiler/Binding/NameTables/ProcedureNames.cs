@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Symbols;
 
@@ -52,7 +53,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
     {
         CobolName key = NameKeys.Key(name);
         var paragraph = new ParagraphDefinition(pc);
-        entries.Enter(NameClass.Procedure, name, NameKeys.PositionOf(header.Start), paragraph);
+        entries.Enter(NameClass.Procedure, name, NameKeys.PositionOf(header.Start), paragraph, CobolWordRule.WrittenSpelling(header.Start, name));
         ProceduresOf(method).Paragraphs.Declare(key, paragraph);
         if (section is null) return;
         if (!_sectionParagraphs.TryGetValue(section, out var paragraphs)) _sectionParagraphs[section] = paragraphs = new();
@@ -63,7 +64,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
     /// it is in a method body.</summary>
     internal void DeclareSection(SectionInfo section, Core.ProcedureNameContext header, OoMethodScope? method)
     {
-        entries.Enter(NameClass.Procedure, section.Name, NameKeys.PositionOf(header.Start), section);
+        entries.Enter(NameClass.Procedure, section.Name, NameKeys.PositionOf(header.Start), section, CobolWordRule.WrittenSpelling(header.Start, section.Name));
         ProceduresOf(method).Sections.Declare(NameKeys.Key(section.Name), section);
     }
 

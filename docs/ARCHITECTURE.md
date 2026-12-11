@@ -6,12 +6,11 @@
 > build order). This file remains the brief overview; where it conflicts, `DESIGN.md` wins — notably the
 > §3 numeric table below, which uses native `long`/`Int128`-unscaled (NO `decimal`).
 
-> **Status: LIVE — brief overview (companion to the SSOT `docs/DESIGN.md`).** The overview of the blank-slate rewrite
-> directed by the owner on 2026-06-08: *"Move entirely to .NET representations for COBOL objects … totally
-> rewrite it … the best possible COBOL to .NET implementation."* It supersedes the byte-substrate legacy engine (deleted from `main`,
-> P15 Cut 2; archived, see `docs/rearchitecture/LEGACY-ARCHIVE.md`) and the
-> pre-PIVOT byte-engine "data-model migration" plan (the greenfield is
-> born typed-native, no migration). See memory `feedback_typed_native_only`.
+> **Status: LIVE — brief overview (companion to the SSOT `docs/DESIGN.md`).** The overview of the compiler the owner
+> directed: *"Move entirely to .NET representations for COBOL objects … totally
+> rewrite it … the best possible COBOL to .NET implementation."* The compiler is typed-native from the start: there is
+> no byte-substrate engine and no data-model migration (the deleted legacy engine is archived, see
+> `docs/rearchitecture/LEGACY-ARCHIVE.md`). See memory `feedback_typed_native_only`.
 
 ## 1. North Star
 

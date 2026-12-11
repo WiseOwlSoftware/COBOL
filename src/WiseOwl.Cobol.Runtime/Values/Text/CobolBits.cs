@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The <c>USAGE BIT</c> record-image codec (ISO §2023:13.18.60.4 GR5 "bits shall be used"; §2023:8.5.1.6.3 alignment;
-/// design D19, fix-queue PB43).
+/// design D19).
 ///
 /// <para><b>Two representations, one value.</b> A boolean item's VALUE carrier is a <c>'0'</c>/<c>'1'</c> string —
 /// one character per boolean position — for BOTH usages, because every MOVE / compare / ref-mod / fill path is
@@ -97,7 +97,7 @@ public static class CobolBits
     [GeneratedCodeCallable]
     public static string WriteWindow(string image, int startBit, string bits)
     {
-        var edit = new ImageEdit(image);   // the one copy-on-write edit (kb/Work PB6251)
+        var edit = new ImageEdit(image);   // the one copy-on-write edit
         Blit(edit.Chars, startBit, bits, bits.Length);
         return edit.ToImage();
     }
@@ -141,12 +141,12 @@ public static class CobolBits
     /// each occurrence's own carrier, padded with zero filler bits to <paramref name="stride"/> except the last —
     /// §2023:13.18.1.4 GR2 ("An ALIGNED clause specified for a multiple-occurrence data item applies to each occurrence of
     /// that item") puts the subject, or an ALIGNED member, of every occurrence at the first bit of a byte, so the
-    /// occurrences are a whole number of bytes apart (<c>BitLayout.StrideBits</c>, kb/Work PB3167), and §2023:8.5.1.6.3
+    /// occurrences are a whole number of bytes apart (<c>BitLayout.StrideBits</c>), and §2023:8.5.1.6.3
     /// generates filler only "as needed to advance alignment to a required natural boundary for the next item", so the
     /// last occurrence has none after it (<c>BitLayout.TableBits</c>). With every occurrence exactly
     /// <paramref name="stride"/> bits wide (a table packed bit by bit) it is the plain concatenation.
     /// <para>The padding is the table's STORED implicit filler (§2023:8.5.1.6.3 "implicitly described as a filler elementary bit
-    /// data item"; kb/Work PB3564): <paramref name="pads"/> holds the <c>stride − width</c> positions that follow each
+    /// data item"): <paramref name="pads"/> holds the <c>stride − width</c> positions that follow each
     /// occurrence but the last, one gap after another, as <see cref="StridePads"/> reads them back — so what a group move
     /// wrote there is what the next read of the group gives. A pad string shorter than a gap reads zero beyond its end.</para></summary>
     [GeneratedCodeCallable]
@@ -165,7 +165,7 @@ public static class CobolBits
     /// <summary>The inverse of <see cref="Strided"/>'s padding: the filler positions between the <paramref name="count"/>
     /// occurrences of a <paramref name="width"/>-bit table laid <paramref name="stride"/> bits apart, read from the table's
     /// unpacked <paramref name="carrier"/> starting at <paramref name="at"/>, one gap after another — the occurrences'
-    /// own positions are <see cref="Slice"/>d out by the caller; this is what lies between them (kb/Work PB3564).</summary>
+    /// own positions are <see cref="Slice"/>d out by the caller; this is what lies between them.</summary>
     [GeneratedCodeCallable]
     public static string StridePads(string carrier, int at, int width, int stride, int count)
     {

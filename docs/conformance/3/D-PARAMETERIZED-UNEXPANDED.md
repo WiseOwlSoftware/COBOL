@@ -1,5 +1,5 @@
 - **D-PARAMETERIZED-UNEXPANDED — at `--std 2002`, a reference to a parameterized interface or class that is not expanded is
-  refused** (kb/Work PB5625 reading A, adjudicated 2026-11-15; a defect in the 2002 text, recorded here and not coded
+  refused** (kb/Work PB5625 reading A; a defect in the 2002 text, recorded here and not coded
   around). At 2014 and 2023 the refusal is the standard's own rule, not this determination: §2014:12.3.7.3 GR7 "If
   interface-name-1 is an interface described with the USING phrase, interface-name-1 may be specified only in the
   REPOSITORY paragraph" and GR1 the same for a class ("class-name-1 may be specified only in the REPOSITORY paragraph");
@@ -25,6 +25,6 @@
   parameters", so an instance without actual parameters is not a thing the clause describes. GnuCOBOL and IBM
   Enterprise COBOL have no parameterized interfaces or classes, so CLAUDE.md rule 1's precedence offers nothing below the
   ISO text. Refusals: COBOL0859 (USE AFTER EXCEPTION OBJECT), COBOL0813 (USAGE OBJECT REFERENCE) and COBOL0823 (INVOKE,
-  whose wording does not yet state this ground: kb/Work PB5676); their text cites 2023 rules at every edition, a PB4950
+  whose wording does not yet state this ground); their text cites 2023 rules at every edition, a PB4950
   instance at 2002 and 2014. The owner may overturn this determination; overturning it means implementing the
   unexpanded reference at `--std 2002` only.

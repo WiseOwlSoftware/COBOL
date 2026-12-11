@@ -32,6 +32,9 @@ public sealed class ReportModel
 {
     public required string Name { get; init; }
 
+    /// <summary><see cref="Name"/> as the declaring token wrote it, which a listing prints; null when the word is written as it is spelled.</summary>
+    public string? WrittenName { get; init; }
+
     /// <summary>The report description entry's own source position — the cursor every post-build rule about the report
     /// (<c>ReportSectionBinder.ResolveReports</c>) is reported at when no finer position is known, so an RD diagnostic is never
     /// printed without a file and line.</summary>

@@ -24,11 +24,11 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// root: class-unit emission RE-CREATES the whole per-unit set mid-run (<see cref="ProgramEmitter.BeginUnit"/>),
 /// so captured copies would go stale (the coupling-census hazard). The interface-data forests, the adapters and the
 /// imported types arrive from the immutable <c>BoundCompilation</c> (never the bind host's session state), and no OO
-/// answer is asked of the class table: the binder wrote each into the bound data (kb/Work PB2403).
+/// answer is asked of the class table: the binder wrote each into the bound data.
 /// <para>Every class and interface carries its <c>[CobolUnit]</c>, and under <c>--repository-update on</c> its whole record
 /// (DESIGN-external-repository §7.1, §9.1) — the class's or interface's facts, each method's on the CLR method that implements
 /// it, each property's on the type of its accessors (§2023:6.2). The record is the one the binder wrote (<see cref="OoClassUnit.Record"/>,
-/// <paramref name="ifaceRecords"/>; kb/Work PB4319): this emitter transcribes it and never encodes one.</para></summary>
+/// <paramref name="ifaceRecords"/>): this emitter transcribes it and never encodes one.</para></summary>
 internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     ProgramEmitter program,
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
@@ -38,12 +38,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     ExpansionPlacements expansions)
 {
     /// <summary>A <see cref="Place"/> over a METHOD BOUNDARY ROOT — the ONE thing that lets the OO boundary join
-    /// the group-image channel every other operand path already uses (kb/Work PB177 arm A).
+    /// the group-image channel every other operand path already uses.
     /// <para>A method's LINKAGE / LOCAL-STORAGE roots are C# LOCALS, not fields (§2023:8.6.4 — re-initialized each
     /// activation), so there was no <see cref="Place"/> to hand <see cref="PlaceRenderer"/> and the three
     /// boundary sites spelled <c>.AsImage()</c> / <c>.FromImage(</c> themselves, with no capability guard and no
     /// window arm. A root local is structurally an <see cref="AccessPath"/> of exactly one
-    /// <see cref="LocalRootSegment"/> over the root's identity (<see cref="DataItem.ActivationLocal"/>; kb/Work PB4416), so
+    /// <see cref="LocalRootSegment"/> over the root's identity (<see cref="DataItem.ActivationLocal"/>), so
     /// building it here costs nothing and buys the ONE reader's whole arm list, including any arm added to it later.</para>
     /// <para>⛔ NEVER used for a Tier-B REDEFINES canonical: that root's storage IS its string backing local
     /// (<c>MethodRedefinesBackingDecl</c>), whose width is the CLASS width — a wider level-01 redefiner needs
@@ -55,7 +55,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         new MemberPlace(new AccessPath([LocalRootSegment.ForField(ActivationLocalOf(root), root)]), root);
 
     /// <summary>The local that holds a METHOD root's own storage, the identity <c>OoDataBinder.BindMethodData</c> gave it
-    /// (ISO §2023:8.6.4; kb/Work PB4416). Its declaration and every read spell it through <see cref="LocalNames.Of"/>, so they
+    /// (ISO §2023:8.6.4). Its declaration and every read spell it through <see cref="LocalNames.Of"/>, so they
     /// cannot name two locals.</summary>
     private static MethodLocal ActivationLocalOf(DataItem root) =>
         root.ActivationLocal ?? throw new InvalidOperationException(
@@ -63,7 +63,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The declaration of a METHOD Tier-B REDEFINES canonical's string backing local, or null when
     /// <paramref name="root"/> is no such canonical (<see cref="DataEmitter.MethodRedefinesBackingDecl"/>): its initializer,
-    /// and its name spelled from the class's local identity (<see cref="RedefinesClass.BackingLocal"/>; kb/Work PB4416), the
+    /// and its name spelled from the class's local identity (<see cref="RedefinesClass.BackingLocal"/>), the
     /// identity every access path to the backing starts at.</summary>
     private static (string Name, string Init)? MethodBackingDecl(DataEmitter fields, DataItem root) =>
         fields.MethodRedefinesBackingDecl(root) is { } decl
@@ -74,39 +74,38 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>⛔ THE ONE VALUE A METHOD LINKAGE ROOT HANDS BACK ACROSS THE ACTIVATION BOUNDARY — the BY REFERENCE
     /// copy-out (§2023:14.2.3 GR8) and the RETURNING delivery (§2023:14.9.23.4 GR8) both read it, so the storage arms
     /// cannot drift between them: a Tier-B REDEFINES canonical's string backing local; an ADDRESS-OF-taken
-    /// root's addressable cell (kb/Work PB1019 — <see cref="MethodCellFormalLoad"/>); a variable-length or fixed
+    /// root's addressable cell (<see cref="MethodCellFormalLoad"/>); a variable-length or fixed
     /// group's image; else the root's own local.</summary>
     private string MethodBoundaryValue(DataEmitter fields, DataItem root, string what) =>
         MethodBackingDecl(fields, root) is { } bk ? bk.Name
         : root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: true } ? MethodCellFormalLoad(root)
         : OoVarGroupCarried(root) ? PlaceRenderer.VarGroupBoundaryImage(MethodRootPlace(root), what + " of")
         // A bit / national group hands back its ELEMENTARY value, an alphanumeric group its image — the CALL
-        // boundary's ONE read (kb/Work PB1166), so the method ABI and the program ABI cannot speak two alphabets.
+        // boundary's ONE read, so the method ABI and the program ABI cannot speak two alphabets.
         : root.IsAsIfElementary ? CallEmitter.CallStringRead(MethodRootPlace(root))
-        // A strong group with no character image hands back its leaf vector (kb/Work PB1116).
+        // A strong group with no character image hands back its leaf vector.
         : ActivationCrossing.LeafCarried(root) ? PlaceRenderer.GroupLeaves(MethodRootPlace(root))
         : root.IsGroup ? PlaceRenderer.GroupImage(MethodRootPlace(root), what)
         : LocalNames.Of(ActivationLocalOf(root));
 
-    /// <summary>An ADDRESS-OF-taken method LINKAGE root (kb/Work PB1019, method arm) lives in its per-activation
+    /// <summary>An ADDRESS-OF-taken method LINKAGE root (method arm) lives in its per-activation
     /// <c>StorageCell</c> (<see cref="ActivationPointerSeeds"/>), so its crossing value is read from that storage: a
     /// root that crosses as characters (<see cref="OoCrossingType"/> <c>string</c> — a group, or an elementary item
     /// stored as its image) is the cell's whole backing image; a typed crossing reads the item through its
     /// place (the window over the cell).</summary>
     private string MethodCellFormalLoad(DataItem root) =>
-        // A character crossing through the CALL boundary's ONE reader (kb/Work PB1166): a group's image, a bit / national
+        // A character crossing through the CALL boundary's ONE reader: a group's image, a bit / national
         // group's ELEMENTARY value — never the cell's raw backing, whose packed bits are not the crossing's alphabet
-        // (kb/Work PB2087: a bit-group area formal over an argument with no cell read `0011` for B"1010").
+        // (a bit-group area formal over an argument with no cell would read `0011` for B"1010").
         OoCrossingType(root) == "string" ? CallEmitter.CallStringRead(MethodCellPlace(root))
-        // A variable-length group crosses as its §2023:8.5.1.12 component carrier (kb/Work PB2094: its area is a cell now).
+        // A variable-length group crosses as its §2023:8.5.1.12 component carrier (its area is a cell).
         : OoVarGroupCarried(root) ? PlaceRenderer.VarGroupBoundaryImage(MethodCellPlace(root), "OO method boundary value of")
-        // A strong group with no character image crosses as its leaf vector (kb/Work PB1116) — the cell's managed slots.
+        // A strong group with no character image crosses as its leaf vector — the cell's managed slots.
         : ActivationCrossing.LeafCarried(root) ? PlaceRenderer.GroupLeaves(MethodCellPlace(root))
         : PlaceRenderer.Read(MethodCellPlace(root));
 
     /// <summary>The inverse of <see cref="MethodCellFormalLoad"/>: store the argument into the root's cell — a formal's
-    /// copy-in, so a boundary copy that records no receiving reference (<see cref="CallEmitter.BoundaryCopyWrite"/>;
-    /// kb/Work PB2690).</summary>
+    /// copy-in, so a boundary copy that records no receiving reference (<see cref="CallEmitter.BoundaryCopyWrite"/>).</summary>
     private string MethodCellFormalStore(DataItem root, string value) =>
         OoCrossingType(root) == "string" ? CallEmitter.BoundaryCopyWrite(MethodCellPlace(root), value)
         : OoVarGroupCarried(root) ? PlaceRenderer.WriteVarGroupImage(MethodCellPlace(root), value, "OO method formal copy-in of",
@@ -121,13 +120,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     private UnitEmitters U => program.Current;
     private EmitContext Ctx => U.Ctx;
 
-    /// <summary>The module's static field holding a §2023:8.5.1.12 atom array (<see cref="GroupAtomTable"/>, kb/Work PB2690).</summary>
+    /// <summary>The module's static field holding a §2023:8.5.1.12 atom array (<see cref="GroupAtomTable"/>).</summary>
     private string Atoms(GroupAtom[] shape) => Ctx.Atoms.Ref(shape);
     private NumericRenderer Num => U.Num;
     private PlaceTable Places => U.Places;
 
-    /// <summary>The EXTERNAL record-area backings of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7;
-    /// kb/Work PB6974): each <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so every describer (a program AND an
+    /// <summary>The EXTERNAL record-area backings of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7):
+    /// each <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so every describer (a program AND an
     /// object/factory) sees ONE shared record area. Shared by the program class (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5): a class
     /// EXTERNAL FD needs the same backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> populates <c>Linkage.ExternalBackings</c> on the class binder too (it runs
     /// in <c>BindResolve</c>).</summary>
@@ -144,10 +143,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // composing different bytes for one cell is how a COMP-5, float or INDEX leaf once seeded with ASCII '0'
             // characters where its own codec writes the zero ENCODING. ISO mandates no initial value for a plain EXTERNAL
             // item (§2023:14.6.2.3.3 leaves it undefined), so this is consistency, not a corrected answer.
-            // The seed is the record's image, or the factory of the cell when a dynamic-length VALUE seeds its dynamic half (kb/Work PB1026).
+            // The seed is the record's image, or the factory of the cell when a dynamic-length VALUE seeds its dynamic half.
             EmitExpr seed = new DataEmitter(Ctx).ExternalCellSeed(ext);
             MethodRef cellOf = seed.Type is PrimitiveType { Kind: Primitive.String } ? RuntimeRefs.ExternalStore.Cell_String_String : RuntimeRefs.ExternalStore.Cell_String_Func_StorageCell;
-            // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the area's MANAGED SLOTS are two halves of ONE StorageCell, so naming
+            // ⛔ THE CELL FIRST, THE BACKING OVER IT: the byte image and the area's MANAGED SLOTS are two halves of ONE StorageCell, so naming
             // the cell once and defining the backing as `ref {cell}.Ref` makes that an identity rather than two expressions that happen to agree.
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
                 b.Block(b.Return(b.Call(cellOf, null, b.Constant(Str, ext.ExternalName), seed))))) with
@@ -157,9 +156,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         return members.ToImmutable();
     }
 
-    /// <summary>The data-pointer members of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF; kb/Work
-    /// PB6974): each ADDRESS-OF-taken record's <c>StorageCell</c> and its backing bridge, and each BASED root's implicit data-address pointer, its deref cell and its backing.
-    /// ⛔ THE ONE RENDERER for the program class AND the OO type-halves (kb/Work PB956): a class whose emitter declared only the data fields had to REFUSE every BASED item and
+    /// <summary>The data-pointer members of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF):
+    /// each ADDRESS-OF-taken record's <c>StorageCell</c> and its backing bridge, and each BASED root's implicit data-address pointer, its deref cell and its backing.
+    /// ⛔ THE ONE RENDERER for the program class AND the OO type-halves: a class whose emitter declared only the data fields had to REFUSE every BASED item and
     /// ADDRESS OF target, since the members the bound places name did not exist.
     /// <para>Storage duration follows the owning section. A RECURSIVE unit's static-WS based root and a method WORKING-STORAGE root emit STATIC members (§2023:13.5.4 GR1 /
     /// §2023:8.6.4 static items, one copy on the class); a method LOCAL-STORAGE / LINKAGE root's member is per ACTIVATION, so it is not <c>readonly</c>: <see cref="EmitMethod"/>
@@ -172,8 +171,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         foreach (var (backing, cellField, canonical, cellWidth) in data.StorageTier.AddressableBackings)
         {
             // The storage duration (§2023:8.6.4) is classified ONCE, when the result is made (DataBindResult.LifetimeOfCell): the same answer decides who ENDS the
-            // cell's life (kb/Work PB1216). A method's LOCAL-STORAGE / LINKAGE cell and a program's LOCAL-STORAGE cell are re-seeded at each activation
-            // (ActivationPointerSeeds, kb/Work PB956 / PB1132), so neither is readonly.
+            // cell's life. A method's LOCAL-STORAGE / LINKAGE cell and a program's LOCAL-STORAGE cell are re-seeded at each activation
+            // (ActivationPointerSeeds), so neither is readonly.
             var lifetime = data.LifetimeOfCell(cellField);
             bool isStatic = lifetime == CellLifetime.Static;
             members.Add(b.Stamp(new FieldDecl(cellField, CellType, Nullability.Oblivious, isStatic, IsReadOnly: lifetime != CellLifetime.Activation, Visibility.Private, [],
@@ -184,13 +183,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         foreach (var (backing, cellProp, addrField, width) in data.StorageTier.BasedBridges)
         {
             // A RECURSIVE unit's static-WS based root, and a method WORKING-STORAGE based root, emits its bridge STATIC (§2023:13.5.4 GR1 / §2023:8.6.4 static
-            // items, one copy on the class); the RECURSIVE one is reset to NULL by __ResetStatics (§2023:14.6.2.3.2 action 5; kb/Work PB154).
+            // items, one copy on the class); the RECURSIVE one is reset to NULL by __ResetStatics (§2023:14.6.2.3.2 action 5).
             bool isStatic = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
             var pointer = RuntimeRefs.Types.ManagedPointer;
             members.Add(b.Stamp(new FieldDecl(addrField, pointer, Nullability.Oblivious, isStatic, IsReadOnly: false, Visibility.Private, [],
                 b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)))) with
             { Comments = [Note(b, "implicit data-address pointer (ISO §2023:13.18.5.4 GR2 — initially NULL)")] });
-            // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the addressed area's MANAGED SLOTS are two halves of ONE StorageCell, and
+            // ⛔ THE CELL FIRST, THE BACKING OVER IT: the byte image and the addressed area's MANAGED SLOTS are two halves of ONE StorageCell, and
             // the GR3/GR4 loud deref happens once, on the cell, so both halves see the same null and bounds verdict.
             var deref = b.Call(RuntimeRefs.CobolPtr.Deref, null, b.Load(b.FieldAt(Receiver(isStatic), new FieldRef(self, addrField, pointer, isStatic))),
                 b.Constant(new PrimitiveType(Primitive.Int64), (long)width));
@@ -202,7 +201,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     }
 
     /// <summary>A cell-backed class's backing, <c>private ref string B =&gt; ref cell.Ref;</c>: the by-reference property over the record image of the cell
-    /// <paramref name="cell"/> reads (kb/Work PB231).</summary>
+    /// <paramref name="cell"/> reads.</summary>
     private static PropertyDecl RefBacking(EmitBuilder b, string name, bool isStatic, EmitExpr cell) =>
         b.Stamp(new PropertyDecl(name, new ByRefType(Str, EmitRefKind.Ref), Nullability.Oblivious, isStatic, Visibility.Private,
             b.Block(b.Return(b.AddressOf(b.FieldAt(cell, RuntimeRefs.StorageCell.Ref))))));
@@ -219,13 +218,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>A comment on its own line before a member that prints on more than one line (a property, whose printer allows no end-of-line comment).</summary>
     private static Comment OwnLine(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.OwnLine));
 
-    /// <summary>⛔ THE MEMBER FORMS THE TWO BACKING RENDERERS DECLARE (kb/Work PB6902), the first of two: whether the Tier-B class <paramref name="cls"/>'s backing is a PROPERTY.
+    /// <summary>⛔ THE MEMBER FORMS THE TWO BACKING RENDERERS DECLARE, the first of two: whether the Tier-B class <paramref name="cls"/>'s backing is a PROPERTY.
     /// A cell-backed class's backing (an EXTERNAL record's, <see cref="ExternalBackings"/>; an ADDRESS-OF-taken record's or a BASED root's, <see cref="PointerBackings"/>)
     /// is a by-reference property over its cell's <c>Ref</c>; any other class's backing is the string field the data emitter declares. A contained program's GLOBAL bridge reads
     /// the declaring program's member through this answer, so it names a field as a field and a property as its getter.</summary>
     internal static bool BackingIsProperty(RedefinesClass cls) => cls.IsCellBacked;
 
-    /// <summary>The second (kb/Work PB6902): whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
+    /// <summary>The second: whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
     /// ADDRESS-OF-taken record's cell is a field that holds its storage (<see cref="StorageTierSlice.AddressableCellOf"/>); an EXTERNAL record's cell and a BASED root's deref
     /// cell are computed on every read.</summary>
     internal static bool CellIsProperty(DataBindResult data, RedefinesClass cls) => !data.StorageTier.AddressableCellOf.ContainsKey(cls);
@@ -235,8 +234,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// VALUE). ONE composer for the member's declaration and a method's per-activation re-seed.</summary>
     private string AddressableCellInit(DataItem canonical, int cellWidth) => new DataEmitter(Ctx).NewCell(canonical, cellWidth);
 
-    /// <summary>⛔ THE PER-ACTIVATION DATA-POINTER SEEDS — ONE function for the method arm (kb/Work PB956) AND the
-    /// cached-singleton program arm (kb/Work PB1132, <c>ActivatedFormalEmitter.EmitCallMethod</c>): for each cell-backed root of
+    /// <summary>⛔ THE PER-ACTIVATION DATA-POINTER SEEDS — ONE function for the method arm AND the
+    /// cached-singleton program arm (<c>ActivatedFormalEmitter.EmitCallMethod</c>): for each cell-backed root of
     /// <paramref name="roots"/> — the activation's LOCAL-STORAGE roots and its non-formal LINKAGE roots — the member and
     /// the fresh value an activation starts from. A BASED root's implicit pointer starts NULL (§2023:13.18.5.4 GR2 "The implicit
     /// data-address pointer has an initial value of NULL"; §2023:14.6.2.3.2 action 5 for local storage, and §2023:8.6.5 ends a
@@ -254,7 +253,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 yield return (addr, "ManagedPointer", $"{RuntimeApi.Access.ManagedPointerNull}", null);
             else if (data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell))
                 // End = the statement that ends THIS activation's life of the cell at its exit (§2023:8.6.4: LOCAL-STORAGE "persists
-                // while that instance of the runtime element is in active state"; kb/Work PB1216). A BASED pointer owns no
+                // while that instance of the runtime element is in active state"). A BASED pointer owns no
                 // storage, so it has none.
                 yield return (cell, "StorageCell", AddressableCellInit(root, cls.Width), $"{cell}.End({RuntimeApi.Access.StorageEndActivationEnded});");
         }
@@ -267,25 +266,25 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     public static bool WantsExternalDescribes(DataBindResult data) =>
         data.UnitChecking.ExternalDescribe && (data.Linkage.ExternalBackings.Count > 0 || data.Files.Declared.Any(f => f.IsExternal));
 
-    /// <summary>The <c>DescribeExternals()</c> ABI method as a member node (kb/Work PB6974): one <c>ExternalStore.Describe</c> per external
+    /// <summary>The <c>DescribeExternals()</c> ABI method as a member node: one <c>ExternalStore.Describe</c> per external
     /// record (§2023:14.8.4.3 / §2023:13.18.22.4 GR6 facts: byte count, record-name VALUE clause spec, strong TYPE name,
     /// CONSTANT RECORD presence) and per external file connector (§2023:14.8.4.2 file-referencing control-item
     /// identities + the §2023:12.4.5.3 GR1 a–m entry fingerprint), each carrying the unit's before-Environment-
     /// division mask (§2023:14.8.4.1). It is an <see cref="ICobolProgram"/> member, not a private callee-body step:
     /// the §2023:14.9.4.4 GR3e check is part of the ACTIVATION ATTEMPT and precedes GR3g's transfer of control, so
     /// the boundary (<c>ProgramTable.CallProgram</c>) calls it before <c>Call</c>, which is what makes
-    /// "escaped from <c>Call</c>" an exact test for GR3i's "the program was successfully called" (kb/Work
-    /// PB233). The main-program entry (<c>Activate</c>) calls it itself. A complete-record REDEFINES
+    /// "escaped from <c>Call</c>" an exact test for GR3i's "the program was successfully called".
+    /// The main-program entry (<c>Activate</c>) calls it itself. A complete-record REDEFINES
     /// contributes nothing (GR6's explicit exemption: the descriptor is built from the base record only).
     /// The file connector's §2023:12.4.5.3 GR1 identity is the bound <see cref="FileModel.SelectFingerprint"/> and, for item c),
-    /// whose agreement is not an equality, the written <see cref="FileModel.RecordDelimiter"/> (kb/Work PB5844).</summary>
+    /// whose agreement is not an equality, the written <see cref="FileModel.RecordDelimiter"/>.</summary>
     /// <param name="b">The builder of the type's members.</param>
     /// <param name="data">The describing element's data.</param>
     /// <param name="unitPath">The describer's run-unit identity (the program's path, or the class half's
-    /// <see cref="OoClassSymbol.HalfKey"/>, both rooted at the EXTERNALIZED name; kb/Work PB2920).</param>
+    /// <see cref="OoClassSymbol.HalfKey"/>, both rooted at the EXTERNALIZED name).</param>
     /// <param name="classHalf">False for the program ABI's <c>public void DescribeExternals()</c>, whose mask is the unit's own
     /// (<see cref="CheckingSlices.ExternalCheckMask"/>); true for a class half's <c>private static void __DescribeExternals(int __self)</c>, which each method's
-    /// prologue passes to <c>ExternalStore.DescribeAtMethodActivation</c> with the METHOD's own mask as <c>__self</c> (kb/Work PB1138).</param>
+    /// prologue passes to <c>ExternalStore.DescribeAtMethodActivation</c> with the METHOD's own mask as <c>__self</c>.</param>
     public MethodDecl ExternalDescribes(EmitBuilder b, DataBindResult data, string unitPath, bool classHalf)
     {
         using var family = b.Family(EmitFamily.ExternalAndGlobalData);
@@ -300,7 +299,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         foreach (var ext in data.Linkage.ExternalBackings)
         {
             // §2023:13.18.22.4 GR6: the ONE description of the record, the one the compile-time agreement compares too
-            // (CallExternalBacking.Descriptor, kb/Work PB5996); its VALUE identity is the RECORD NAME's own VALUE clause
+            // (CallExternalBacking.Descriptor); its VALUE identity is the RECORD NAME's own VALUE clause
             // specification, not the subordinate items' clauses.
             var d = ext.Descriptor;
             EmitExpr byteCount = d.ByteCount is { } bc ? b.New(new CtorRef(nullableInt, [int32]), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
@@ -311,7 +310,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             // §2023:14.8.4.2: each reference is the item's identity key, compared at run time for equality only; a present item
             // that is NOT external is marked in the descriptor's own NonExternalItem field, never by a token a reader would have to
-            // find in the text, since an AS literal-1 record name inside a key may hold any character (kb/Work PB5888 review R2-1).
+            // find in the text, since an AS literal-1 record name inside a key may hold any character.
             var fsId = f.FileStatusOperand is null ? null : f.FileStatusItem?.ExternalItemIdentity(f.FileStatusSubscripts);
             var rkId = f.RelativeKeyOperand is null ? null : f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts);
             bool nonExternal = (f.FileStatusOperand is not null && fsId is null) || (f.RelativeKeyOperand is not null && rkId is null)
@@ -352,9 +351,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // ⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21 — Annex
             // D.19.9.2's own worked example is an instance file, "SELECT EMPLOYEE-FILE ASSIGN USING FILE-REF")
             // and the LINAGE operand values (§2023:13.18.34.4 GR6b) now travel with the OPEN/WRITE statements that read
-            // them, so this ctor and DispatchEmitter.__Activate cannot drift apart on them: the LINAGE half used
-            // to be installed ONLY on the program path, leaving a class's LINAGE FD with no page model at all
-            // (kb/Work PB673 — the second arm of this registration dispatch).
+            // them, so this ctor and DispatchEmitter.__Activate cannot drift apart on them: the LINAGE half is installed on the
+            // class path as on the program path, so a class's LINAGE FD has a page model.
             // A REPORT SECTION in this object/factory (Report Writer is a complete subsystem — the class emit path
             // just has to CALL it, the same class-emit-gap shape as inc 3/5): the engines construct AFTER their FDs
             // register (REPORT_WRITER_DESIGN §4). Early-returns when Reports.Count == 0.
@@ -378,7 +376,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     {
         // The INSTANCE class (D1/D2 + slice 3a: `: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
         // needs no declaration ordering). A class with several superclasses derives from its FIRST, through the copies it
-        // carries of the others' definitions, stacked above it nearest first (CopyBaseOf; kb/Work PB5580). The DIRECT
+        // carries of the others' definitions, stacked above it nearest first (CopyBaseOf). The DIRECT
         // IMPLEMENTS list joins the base list (§2023:11.8 — the closure arrives transitively at the C# level), and a CARRIED
         // class's interface with it; covariant-return conformances render as EXPLICIT interface implementations (D-I1's
         // adapter cure: C# forbids covariant interface implementations that §2023:9.3.8.2.3 5a/5c2 permit).
@@ -398,7 +396,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         bool lifeCycle = cls.Symbol.InheritsStandardBase;
         // §2023:9.3.6 match rule 3 d) 4./5. — "the class specified in the invocation" of a universal INVOKE is the class of the
         // object it runs on; each half names the other half's type, so the run-time relation can ask an ACTIVE-CLASS
-        // formal's question of either (CobolObject.__FactoryClassType / __InstanceClassType; kb/Work PB1112).
+        // formal's question of either (CobolObject.__FactoryClassType / __InstanceClassType).
         instExtras.Add($"protected override global::System.Type? __FactoryClassType => typeof({cls.Symbol.FactoryClrName});");
         if (lifeCycle)
             instExtras.Add($"protected override {OoStandardClasses.BaseFactoryClrName} __FactoryOfClass => {cls.Symbol.FactoryClrName}."
@@ -413,7 +411,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             instAttributes.AddRange(RepositoryAttributeRenderer.TableRecords(record)
                 .Concat(RepositoryAttributeRenderer.PropertyRecords(record.Class!, factory: false)));
         // A class whose module publishes its record can be imported and inherited, so every type of its derivation renders each
-        // method's SUPER target, which a SUPER in the importing module reaches (kb/Work PB5580; DESIGN-external-repository §6.2).
+        // method's SUPER target, which a SUPER in the importing module reaches (DESIGN-external-repository §6.2).
         bool publishes = record is not null && !cls.Symbol.IsFinal;
         _frame = new(cls.Symbol, 0, Factory: false, publishes);
         EmitTypeHalf(cls.Name, cls.Symbol.ClrName, cls.Symbol.HalfKey(factory: false), instBase,
@@ -437,9 +435,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // The factory object (§2023:9.3.14.2: "created before it is first referenced by a run unit" and "deleted
             // after it is last referenced by a run unit") is the CURRENT RUN UNIT's, created on first reference
             // (RunUnit.FactoryObject) — never a process-lifetime static, which outlived the run unit with all its
-            // factory data (kb/Work PB1069). A factory with ANY superclass hides that superclass's accessor — a COBOL
+            // factory data. A factory with ANY superclass hides that superclass's accessor — a COBOL
             // class's, or the runtime __FACTORY_BASE's, which declares the same singleton so that BASE's own factory is
-            // reached as every other is (kb/Work PB2489).
+            // reached as every other is.
             $"public {(cls.Symbol.Base is not null ? "new " : "")}static {cls.Symbol.FactoryClrName} "
                 + $"{NamingConvention.FactoryInstanceField} => {RuntimeApi.FactoryObject(cls.Symbol.FactoryClrName)};",
             $"protected override global::System.Type? __InstanceClassType => typeof({cls.Symbol.ClrName});",
@@ -448,13 +446,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // (§2023:16.2; §2023:9.3.9): a covariant override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory —
         // or through SELF in an inherited factory method — creates the RUNTIME factory's class. The generated
         // constructor IS the initialization (deep-dive D4); __FACTORY_BASE.__New wraps it with GR2's
-        // resource-failure leg. A class that does not inherit BASE has no New at all (kb/Work PB1548).
+        // resource-failure leg. A class that does not inherit BASE has no New at all.
         if (lifeCycle)
             extras.Add($"protected override {cls.Symbol.ClrName} __Create() => new {cls.Symbol.ClrName}();   // New (ISO §2023:16.2.1.2 GR1)");
         // The class's METHOD working-storage is static data (OO deep-dive D3), so a new run unit cannot make it fresh
         // by construction: each half that has any emits __ResetStatics (the ONE predicate, DataBindResult.EmitsStaticReset,
         // shared with RecordStructEmitter), and the factory ADOPTS both into the run unit that creates it — reset at
-        // its start (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6; kb/Work PB1069). The base
+        // its start (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6). The base
         // call keeps a superclass's own adoption on the chain.
         var copyUnits = copies.Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c)) is { } u ? u
             : throw new InvalidOperationException($"OoEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTable refuses it COBOL8989)"))
@@ -484,7 +482,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             EmitCopy(cls.Symbol, copies, k, copyUnits[k], publishes, w);
     }
 
-    /// <summary>The type of a class's emitted derivation being rendered (kb/Work PB5580): <see cref="Stack"/>'s own type
+    /// <summary>The type of a class's emitted derivation being rendered: <see cref="Stack"/>'s own type
     /// (<see cref="Position"/> 0) or its <see cref="Position"/>-th copy (<see cref="EmitCopy"/>), one half of it. With
     /// <see cref="Publishes"/> it renders every method's SUPER target, not only those a SUPER of the compilation reaches.</summary>
     private readonly record struct DerivationFrame(OoClassSymbol Stack, int Position, bool Factory, bool Publishes)
@@ -508,8 +506,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The receiver and C# method name of a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4),
     /// made in the type being rendered: a non-virtual C# base call when the emitted derivation reaches the selected method below
-    /// it, else the selected method's SUPER TARGET in the type that defines it, reached directly (kb/Work PB5580;
-    /// <c>OoClassTable.ResolveSuperCalls</c> recorded it).</summary>
+    /// it, else the selected method's SUPER TARGET in the type that defines it, reached directly
+    /// (<c>OoClassTable.ResolveSuperCalls</c> records it).</summary>
     private (string Target, string Method) SuperCallTarget(OoMethodSymbol? selected, string methodClrName)
     {
         if (selected is null || _frame is not { } f || f.Stack.SuperCallReaches(f.Position, selected))
@@ -526,14 +524,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The receiver and C# method name of an UNQUALIFIED SUPER call that selected <paramref name="selected"/>, made in the type
     /// being rendered: the virtual SUPER ENTRY of the class whose definitions the type renders (<see cref="OoClassSymbol.SuperEntries"/>),
-    /// so the call dispatches on the runtime class (§2023:8.4.3.8.4 GR3; kb/Work PB5580), or, in a FINAL class, which has no
+    /// so the call dispatches on the runtime class (§2023:8.4.3.8.4 GR3), or, in a FINAL class, which has no
     /// subclass and so no entry, the selected method itself (<see cref="SuperCallTarget"/>).</summary>
     private (string Target, string Method) SuperEntryCall(OoMethodSymbol? selected, string methodClrName) =>
         selected is not null && _frame is { } f && f.Rendered.SuperEntries.Contains((selected.RosterKey, selected.IsFactory))
             ? ("this", NamingConvention.SuperEntryName(f.Rendered, selected.ClrName))
             : SuperCallTarget(selected, methodClrName);
 
-    /// <summary>⛔ THE SUPER ENTRIES of the type being rendered (kb/Work PB5580): the virtual entry of each unqualified SUPER search of
+    /// <summary>⛔ THE SUPER ENTRIES of the type being rendered: the virtual entry of each unqualified SUPER search of
     /// the class whose definitions it renders (<see cref="OoClassSymbol.SuperEntries"/>), whose body reaches the method the class's
     /// superclass resolves the name to, and, in a class's own type, an override of each entry of its lineage where the class, as
     /// the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the
@@ -567,7 +565,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The C# base of the emitted type at <paramref name="position"/> of a class's derivation stack: position 0 is the
     /// class's own type, position k (1-based) its k-th copy (<see cref="EmitCopy"/>). Each derives from the copy below it, and the
-    /// last from the emitted base's type — the derivation every C# base call walks (kb/Work PB5580).</summary>
+    /// last from the emitted base's type — the derivation every C# base call walks.</summary>
     private static string CopyBaseOf(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int position, bool factory)
     {
         string type = position < copies.Count ? NamingConvention.CopyClassName(cls.ClrName, position + 1)
@@ -586,14 +584,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 .Concat(OoReturnsAnyLength(a.Proto) ? [RetLenParam] : []));
             // The conversion to the PROTOTYPE's type is explicit whenever the two return types differ: rule 5 c) 2. is a
             // class (implicit upcast, the cast is redundant) but rule 5 a) admits an INTERFACE-typed return for a
-            // universal prototype, which C# converts to the universal class only by a cast (kb/Work PB1499).
+            // universal prototype, which C# converts to the universal class only by a cast.
             string conv = protoRet == "void" ? "" : $"({protoRet})";
             return $"{protoRet} {a.Iface.ClrName}.{a.Proto.ClrName}({protoSig}) => {conv}this.{a.Impl.ClrName}({args});   // covariant-return adapter (§2023:9.3.8.2.3 5a/5c2)";
         })
         .ToList();
 
     /// <summary>⛔ ONE COPY OF A SUPERCLASS'S DEFINITIONS (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a
-    /// copy of the superclass definitions"; kb/Work PB5580). The <paramref name="k"/>-th class of
+    /// copy of the superclass definitions"). The <paramref name="k"/>-th class of
     /// <see cref="OoClassSymbol.CopiedSuperclasses"/> renders a second time — its object and factory halves, from its OWN bound
     /// unit, by the same <see cref="EmitTypeHalf"/> — as two types of <paramref name="cls"/>'s derivation stack, so every object of
     /// <paramref name="cls"/> has its own copy of that class's data (§2002:9.3.9: "Each instance object has its own copy of
@@ -649,7 +647,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         return modifier.Length == 0 ? "" : modifier + " ";
     }
 
-    /// <summary>⛔ THE CLASS INTERFACES OF A CARRIED CLASS (kb/Work PB5580): the type of every reference to the class that admits a
+    /// <summary>⛔ THE CLASS INTERFACES OF A CARRIED CLASS: the type of every reference to the class that admits a
     /// subclass (<see cref="ObjectRefDescriptor.ClrTypeName"/>), implemented by the class and by every copy of it, so an object of
     /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface declares every method of the
     /// class's instance interface (§2023:9.3.8.2.1 — the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
@@ -657,7 +655,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
     /// chain (<see cref="OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
     /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
-    /// too (kb/Work PB6804). Each extends the interfaces of the carried classes it inherits from, hiding a method they declare.
+    /// too. Each extends the interfaces of the carried classes it inherits from, hiding a method they declare.
     /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
     /// them (<see cref="OoReturnClrType"/>).</summary>
     private void EmitClassInterfaces(OoClassSymbol sym, CodeWriter w)
@@ -705,10 +703,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     {
         if (methodRecords is not null && methodRecords.Count != roster.Count)
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
-        // A class half is a source element of its own (kb/Work PB6335): its facts are built once, as the root of its unit's
+        // A class half is a source element of its own: its facts are built once, as the root of its unit's
         // emission context, so nothing of the program or class half emitted before it is in force here.
         program.BeginUnit(w, data, places, container: null, ElementEmissionScope.OfClassHalf(bound), unitType: csName);
-        dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit (kb/Work PB369)
+        dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
 
         foreach (string attribute in typeAttributes)
             w.Line(attribute);
@@ -720,19 +718,19 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             fields.Emit();   // WS → INSTANCE fields (D3/D11); method WS → statics; VALUE inits = field initializers (D4)
             // The class's OBJECT-COMPUTER members (ISO §2023:12.3.6 — §2023:11.3: a CLASS-ID's ENVIRONMENT DIVISION applies to its
             // methods): __COLLATE / __COLLATE_NAT as per-type constants, from the ONE helper the program emitter uses
-            // (kb/Work PB111 — they were never declared here, a CS0103 on the first method that compared or cased). The
+            // (a method that compares or cases reads them, so a class that did not declare them would fail with CS0103). The
             // classification is NOT a field of a class: a method is re-entered on the same object, so each method body
             // resolves its own activation LOCAL (EmitMethod).
             foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) w.Member(member);
             var self = new ModuleType(csName);
             var members = new EmitBuilder();
             foreach (var member in ExternalBackings(members, data, self)) w.Member(member);   // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
-            // §2023:14.9.23.4 GR7d (kb/Work PB1138): each METHOD activation checks the external items its statements can
+            // §2023:14.9.23.4 GR7d: each METHOD activation checks the external items its statements can
             // reference — this factory's or object's — so the half renders their registrations once, and every method
             // prologue passes them to the activation boundary with its own §2023:14.8.4.1 mask (EmitMethod).
             if (WantsExternalDescribes(data) && roster.Count > 0)
                 w.Member(ExternalDescribes(members, data, describerPath, classHalf: true));
-            foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data (kb/Work PB956)
+            foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
             U.ReportWriter.EmitReportMembers(w);              // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
             EmitFileMembers(csName, data, bound, w);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
@@ -751,7 +749,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             if (bound.Paragraphs.Count > 0)
                 w.Line($"private const int __N = {bound.Paragraphs.Count};   // paragraph count (all methods — one pc space)");
             w.Line();
-            // A SUPER TARGET of this type (OoClassSymbol.SuperTargets; kb/Work PB5580) renders its body under the non-virtual target
+            // A SUPER TARGET of this type (OoClassSymbol.SuperTargets) renders its body under the non-virtual target
             // name, which a SUPER call reaches directly, and its method slot, when the type has one, calls it.
             var targets = _frame is { } frame
                 ? frame.Stack.SuperTargets.Where(t => t.Position == frame.Position && t.Method.IsFactory == frame.Factory)
@@ -813,7 +811,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// descriptions), keyed by each method's EXTERNALIZED name (<see cref="OoMethodSymbol.DispatchKey"/>), and a
     /// method that is absent or does not MATCH falls out of the switch into <c>base.__CobolInvoke</c> — the chain IS
     /// §2023:9.3.6 resolution order, and the CobolObject root raises EC-OO-METHOD (§2023:9.3.6 6); GR7 b)). Each case asks the
-    /// run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>; kb/Work PB480) of the caller's
+    /// run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>) of the caller's
     /// <see cref="ActivationDescription"/>s and the method's, which are <c>static readonly</c> fields of the type
     /// (<see cref="EmitCobolInvokeCase"/>). Box forms are CANONICAL BY DESCRIPTION (D-U6a — never by either side's
     /// StoreAsImage): a string-carried item → string; a zoned numeric → its display IMAGE string (bridged by the
@@ -826,7 +824,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         if (cases.Count == 0) return;
         w.Line();
         // The method side's descriptions, rendered once per type: the binder built them (OoMethodBinding.FormalDescriptions,
-        // by the ONE builder the caller's side is built by too; kb/Work PB2403).
+        // by the ONE builder the caller's side is built by too).
         for (int c = 0; c < cases.Count; c++)
         {
             var b = cases[c].Binding!;
@@ -843,9 +841,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             using (w.Block("switch (__name)"))
             {
                 for (int c = 0; c < cases.Count; c++)
-                    // ⛔ THE CASE LABEL IS THE METHOD'S DISPATCH KEY (kb/Work PB1405): §2023:8.3.2.2 1) maps a universal INVOKE's
+                    // ⛔ THE CASE LABEL IS THE METHOD'S DISPATCH KEY: §2023:8.3.2.2 1) maps a universal INVOKE's
                     // method-name "to the externalized name of the method to be invoked", which is the roster key the TYPED
-                    // path resolves by (PB303) — never the declared METHOD-ID word, which an AS phrase replaces.
+                    // path resolves by — never the declared METHOD-ID word, which an AS phrase replaces.
                     using (w.Block($"case {CSharpLiteral.Format(cases[c].DispatchKey, quote: true)}:"))
                         EmitCobolInvokeCase(cobolName, cases[c], c, w);
             }
@@ -865,8 +863,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <paramref name="i"/> (−1: its returning item).</summary>
     private static string CaseDescription(int c, int i) => i < 0 ? $"__ad{c}_r" : $"__ad{c}_{i}";
 
-    /// <summary>One method's arm of the universal dispatch switch, in the order §2023:14.9.23.4 GR7 prescribes (kb/Work PB1500,
-    /// PB480).
+    /// <summary>One method's arm of the universal dispatch switch, in the order §2023:14.9.23.4 GR7 prescribes.
     ///
     /// <para><b>GR7 b) — does this method MATCH?</b> §2023:9.3.6's match rules are conditions of METHOD RESOLUTION: rule 1 (an
     /// equal argument count, trailing OPTIONAL formals counting as equal; RETURNING present on both sides or neither),
@@ -883,7 +880,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <see cref="ReturningConformance.ReturningViolation"/>, raised as EC-OO-UNIVERSAL through
     /// <see cref="OoUnivStop"/>; the ANY LENGTH ban, a ban on the METHOD's description rather than a relation of a pair,
     /// is this arm's unconditional stop for such a method (the typed lane asks the same two relations at compile time,
-    /// kb/Work PB2077, and the ban does not govern it).</para>
+    /// and the ban does not govern it).</para>
     ///
     /// <para>A GROUP formal whose argument has another shape the relations admitted — a smaller formal (§2023:14.8.2.2 rule
     /// 1's prefix) or a fixed / variable-length pair (§2023:8.5.1.12) — is carried by <see cref="UniversalGroupCarrier"/>,
@@ -896,8 +893,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // §2023:9.3.6 match rule 3 a): every argument of a universal invocation is BY REFERENCE (§2023:14.9.23.3 SR6), and "for each
         // parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked
         // method that is specified with the BY REFERENCE phrase" — a method with a BY VALUE formal never matches one, so
-        // the search continues upward and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6; kb/Work PB1051).
-        // ⛔ COBOL-2002 BINDS BY THE METHOD-NAME ALONE (kb/Work PB5686; DialectBehavior.MethodResolutionBySignatureMatch): §2002:9.3.5
+        // the search continues upward and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6).
+        // ⛔ COBOL-2002 BINDS BY THE METHOD-NAME ALONE (DialectBehavior.MethodResolutionBySignatureMatch): §2002:9.3.5
         // binds "a method with the method-name specified in the invocation" found in the class, so no §2023:9.3.6 MATCH is
         // asked and no arm breaks out to the inherited search; every pairing the match would have refused is instead a
         // violation of the §2002:14.7 conformance the bound method owes (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL).
@@ -928,7 +925,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         }
         // §2023:14.8.2.1 and §2023:9.3.6 match rule 1: fewer arguments than formals is an EQUAL number when every formal to the
         // right of the last argument is OPTIONAL — so the least admissible count is one past the last NON-optional
-        // formal (kb/Work PB757).
+        // formal.
         int minArgs = formalsList.FindLastIndex(f => !f.Optional) + 1;
         var noMatch = new List<string>
         {
@@ -952,7 +949,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
         // GR7 c): the bound method's conformance — §2023:14.8.2 per argument, §2023:14.8.3 for the returning item.
         string parameterRelation = byName ? nameof(ArgumentConformance.NameBoundParameterViolation) : nameof(ArgumentConformance.ParameterViolation);
-        // The by-name relation is §2002:14.7.1's by definition; the match arm cites its edition's chapter (kb/Work PB6717).
+        // The by-name relation is §2002:14.7.1's by definition; the match arm cites its edition's chapter.
         string returningClauses = $", {nameof(ConformanceClauses)}.{ConformanceChapter.Of(EditionInfo.Of(Ctx.Data.DialectLevel)).Field}";
         string relationClauses = byName ? "" : returningClauses;
         var violations = Enumerable.Range(0, formals)
@@ -975,13 +972,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 byName ? $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO §2002:14.8.22.3 GR7c)\""
                     : $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO §2023:14.9.23.4 GR7c)\""));
         }
-        // ⛔ AN ACTIVE-CLASS RETURNING ITEM IS SENT AS A UNIVERSAL OBJECT REFERENCE (§2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985):
+        // ⛔ AN ACTIVE-CLASS RETURNING ITEM IS SENT AS A UNIVERSAL OBJECT REFERENCE (§2023:14.8.3.3 rule 2 b) 4.):
         // the invoking reference is universal, so the item conforms only to a universal receiving item. Its own check, not
         // a __viol term: unchecked, the invocation proceeds and the delivery's class narrowing is the floor.
         if (returning is not null && returningDescription is { ObjectKind: ObjectReferenceKind.ActiveClass })
             w.Line(RuntimeApi.ObjCheckActiveClassReturning(m.Checking.OoUniversalChecking ? "true" : "false",
                 $"INVOKE '{cobolName}' '{m.Name}'", "__ret!.Description", CaseDescription(c, -1)) + ";");
-        // ⛔ AN ACTIVE-CLASS FORMAL IS HANDED ITS ARGUMENT BY A UNIVERSAL INVOCATION (§2023:14.8.2.3.2 rule 4; kb/Work PB2985): the
+        // ⛔ AN ACTIVE-CLASS FORMAL IS HANDED ITS ARGUMENT BY A UNIVERSAL INVOCATION (§2023:14.8.2.3.2 rule 4): the
         // invoking reference is neither SELF, SUPER, ACTIVE-CLASS nor an object-class-name, so the argument cannot conform.
         // The returning item's twin — its own check, not a __viol term: unchecked, the invocation proceeds (the match,
         // §2023:9.3.6 3 d) 4./5., already required an object of the class the method runs on). A trailing OMITTED position
@@ -1004,7 +1001,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             return;
         }
         // ⛔ EACH FORMAL'S CARRIER IS A VIEW OVER ITS ARGUMENT'S BOX, AND THE BOX IS THE ARGUMENT'S STORAGE (ISO §2023:14.2.3
-        // GR8; kb/Work PB2087): every argument of a universal invocation is BY REFERENCE (§2023:14.9.23.3 SR6), the caller's
+        // GR8): every argument of a universal invocation is BY REFERENCE (§2023:14.9.23.3 SR6), the caller's
         // box reads and writes the argument itself (CobolInvokeArg's live accessors), and this view converts between
         // the box's canonical form and the formal's crossing form on every access — so a store through the formal is a
         // store to the argument at once, and an area formal is laid over the argument's own cell (__a[i].Area).
@@ -1022,7 +1019,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 ? g ? $"{nameof(UniversalGroupCarrier)}.{nameof(UniversalGroupCarrier.VariableCarrier)}(__a[{i}].Value, __a[{i}].Description, {CaseDescription(c, i)})"
                     : $"{nameof(UniversalGroupCarrier)}.{nameof(UniversalGroupCarrier.FixedImage)}(__a[{i}].Value, __a[{i}].Description, {CaseDescription(c, i)})"
                 : OoUnivUnbox(fi, $"__a[{i}].Value");
-            // A GROUP formal's write-back is a view over STORAGE (ManagedPointer.OverStorage, kb/Work PB2690): the method's
+            // A GROUP formal's write-back is a view over STORAGE (ManagedPointer.OverStorage): the method's
             // fresh area hands it the receiving references made through the formal (__r), so a store past the capacity of
             // the argument's dynamic-capacity table creates the occurrence whatever image it stored (§2023:8.5.1.9.3).
             string rebox = carried is { } rg
@@ -1067,9 +1064,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// its local crossing form is native — the FormatDisplay/StoreDisplay bridge applies both directions.</summary>
     private static bool OoUnivImageBridged(DataItem item) =>
         !ActivationCrossing.StringCarried(item)
-        && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display };   // CARRIAGE, not image form (kb/Work PB646)
+        && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display };   // CARRIAGE, not image form
 
-    /// <summary>D-U6a's OTHER bridge (kb/Work PB187): true when the item's canonical box is its NATIVE value — a
+    /// <summary>D-U6a's OTHER bridge: true when the item's canonical box is its NATIVE value — a
     /// byte-form numeric other than zoned DISPLAY boxes by value (N:Float / N:Binary / N:Packed …) — while its
     /// local crossing form is the IMAGE string, because the item is windowed (a REDEFINES / cell-backed class
     /// member) or was promoted by StorageFormPass.UnifyCrossing. The box is decided by DESCRIPTOR and never by
@@ -1089,11 +1086,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>The callee-side unbox: box value → a local in the FORMAL's own crossing form.</summary>
     private static string OoUnivUnbox(DataItem item, string box) =>
         // The variable-length carrier boxes and unboxes VERBATIM — it is already the crossing form, and its
-        // descriptor (V:…) is what the GR7c check compares (kb/Work PB204). Without this arm __CobolInvoke
-        // spelled `(string)box!` into a `ref CobolVarGroup` parameter: CS1503 on a method merely DECLARED,
-        // the PB177 arm-A shape exactly.
+        // descriptor (V:…) is what the GR7c check compares. Without this arm __CobolInvoke
+        // would spell `(string)box!` into a `ref CobolVarGroup` parameter: CS1503 on a method merely DECLARED.
         OoVarGroupCarried(item) ? $"({RuntimeApi.VarGroupType}){box}!"
-        // A strong group's leaf vector (kb/Work PB1116): the relations admit only an argument of the same type, which
+        // A strong group's leaf vector: the relations admit only an argument of the same type, which
         // the caller boxes as the same vector (OoUnivCallerRead).
         : ActivationCrossing.LeafCarried(item) ? $"(object?[]){box}!"
         : OoUnivNativeBoxOverImage(item) ? NumericRenderer.ImageOfCarrier($"({item.Pic!.EmitType()}){box}!", item)
@@ -1112,7 +1108,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>Caller-side universal dispatch (D-U6): box every argument per ITS OWN descriptor's canonical
     /// form, dispatch through the GR5 null guard with the bind-normalized literal or the runtime-normalized
     /// identifier-2 value, and deliver RETURNING (GR8) through the receiver's own storage form. Every identifier
-    /// argument's box is LIVE over the argument (SR6 — all BY REFERENCE; §2023:14.2.3 GR8, kb/Work PB2087): the callee's
+    /// argument's box is LIVE over the argument (SR6 — all BY REFERENCE; §2023:14.2.3 GR8): the callee's
     /// formal is a view over it and its area is the argument's cell, so there is no copy-out.</summary>
     public void EmitUniversalInvoke(BoundInvokeUniversal statement)
     {
@@ -1120,16 +1116,16 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         var u = IdentifyOperands(statement);
         int id = Ctx.Names.NextStoreTmp();
         // A spelled OMITTED argument boxes as the omitted sentinel; a forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its
-        // presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument") — kb/Work PB757.
+        // presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument").
         string?[] fwd = u.Args.Select(a => a.Source is { } s && Ctx.Element.WholeFormalProbe(s) is { } pr
             ? CallEmitter.OmittedTest(pr) : null).ToArray();
         string boxes = string.Join(", ", u.Args.Select((a, i) => a.Address is { } ao
-            // An ADDRESS-IDENTIFIER (kb/Work PB1137) boxes its pointer VALUE — the ONE address-operand renderer the
+            // An ADDRESS-IDENTIFIER boxes its pointer VALUE — the ONE address-operand renderer the
             // typed path uses — under its class-pointer descriptor; SR19 makes it sending, so nothing copies back.
             ? $"new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(a.Description))}, (object?){U.Ptr.AddressOperandText(ao)})"
             : a.Source is not { } src
             ? RuntimeApi.ObjOmittedArgument
-            // ⛔ THE BOX IS LIVE OVER THE ARGUMENT (§2023:14.2.3 GR8; kb/Work PB2087): its accessors read and write the
+            // ⛔ THE BOX IS LIVE OVER THE ARGUMENT (§2023:14.2.3 GR8): its accessors read and write the
             // argument's own storage, so the method's formal (a view over the box) is the argument, and there is no
             // copy-out. A forwarded formal that is omitted boxes as omitted and is never read (GR1c / GR10).
             : (fwd[i] is { } t ? $"{t} ? new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(a.Description))}, null, true) : " : "")
@@ -1149,19 +1145,19 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // identifier-2's CHARACTER VALUE through the one operand-image reader (§2023:14.9.23.4 GR2a): "the content
             // of the data item referenced by identifier-2"), so an alphanumeric or national GROUP sends its
             // positions as an elementary item does — PlaceRenderer.Read handed the group's struct to a string
-            // parameter (CS1503; kb/Work PB1136).
+            // parameter (CS1503).
             : RuntimeApi.ObjNormalizeMethodName(RuntimeApi.ExternalizedNameInEdition(
-                OperandText.FieldImage(u.MethodSource!), Ctx.Data.DialectLevel));   // the edition's spelling, as the literal's (PB2991)
+                OperandText.FieldImage(u.MethodSource!), Ctx.Data.DialectLevel));   // the edition's spelling, as the literal's
         w.Line($"{RuntimeApi.ObjRequireNonNull(PlaceRenderer.Read(u.Receiver))}.__CobolInvoke({selector}, __ua{id}, __ur{id});");
         if (u.Returning is { } ret)
             w.Line(OoUnivCallerWrite(ret, $"__ur{id}!.Value", argumentView: false) + "   // RETURNING delivery (§2023:14.9.23.4 GR8)");
         U.Call.EmitActivationReturned(u);   // the universal path returns identically (D-EO6)
     }
 
-    /// <summary>INVOKE NULL (kb/Work PB1136): identifier-1 is the predefined NULL object reference, so §2023:14.9.23.4 GR5 sets
+    /// <summary>INVOKE NULL: identifier-1 is the predefined NULL object reference, so §2023:14.9.23.4 GR5 sets
     /// EC-OO-NULL and terminates the statement. It is raised by the ONE null-receiver guard every instance dispatch goes
     /// through (<c>CobolObject.RequireNonNull</c>) — the same checking-gated raise an INVOKE through a data item
-    /// holding NULL takes (kb/Work PB6353), inside the same statement guard (the EC-OO-NULL row of <c>StatementRaiseDeclarations.NodeKindRaises</c>), so a
+    /// holding NULL takes, inside the same statement guard (the EC-OO-NULL row of <c>StatementRaiseDeclarations.NodeKindRaises</c>), so a
     /// USE declarative on EC-OO-NULL receives it exactly as it does that one.</summary>
     public void EmitNullInvoke(BoundInvokeNull n) =>
         Ctx.Writer.Line($"{RuntimeApi.ObjRequireNonNull("(CobolObject?)null")};   // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)");
@@ -1178,7 +1174,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // a TYPED target takes the runtime narrow check (conformance through a universal source is a RUNTIME
             // question; failure = EC-OO-UNIVERSAL, Table 13 "A runtime type check failed"), through the one narrowing
             // (CobolObject.NarrowUniversal): the condition is raised only when the SET enables it, and unchecked the
-            // run unit ends with none raised (kb/Work PB6353's sweep; §2023:14.6.13.1.1).
+            // run unit ends with none raised (§2023:14.6.13.1.1).
             foreach (var tp in s.Targets)
             {
                 var td = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
@@ -1195,7 +1191,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             return;
         }
         // §2023:14.9.39.4 GR9 — the reference is stored in each receiver "in the order specified", so the SENDER is
-        // evaluated once (kb/Work PB394). NULL / SELF / a factory singleton are constants; only a data-item read
+        // evaluated once. NULL / SELF / a factory singleton are constants; only a data-item read
         // (which may be subscripted, and which a prior receiver may alias) needs the local.
         string src = s.SourceIsNull ? "null"
             : s.SourceIsSelf ? "this"
@@ -1205,7 +1201,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             w.Line(PlaceRenderer.Write(tp, $"({tp.Item.Pic!.EmitType()})({src})") + "   // SET F5 (ISO §2023:14.9.39.4 GR9 — reference copy)");
     }
 
-    /// <summary>An object-view's pre-op (ISO §2023:8.4.3.5.4; kb/Work PB1425): store identifier-1's reference into the
+    /// <summary>An object-view's pre-op (ISO §2023:8.4.3.5.4): store identifier-1's reference into the
     /// view's temporary under the AS phrase's description. GR7's UNIVERSAL view checks nothing — every object is a
     /// <c>CobolObject</c>, so the reference converts up; every other description takes the run-time conformance
     /// check (GR2–GR6, EC-OO-CONFORMANCE).</summary>
@@ -1218,17 +1214,17 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         Ctx.Writer.Line(PlaceRenderer.Write(v.Target, viewed) + "   // object-view (ISO §2023:8.4.3.5.4)");
     }
 
-    /// <summary>SELF as an identifier operand (ISO §2023:8.4.3.8.4 GR1; kb/Work PB1425): store the reference to the object the
+    /// <summary>SELF as an identifier operand (ISO §2023:8.4.3.8.4 GR1): store the reference to the object the
     /// method was invoked on into the ACTIVE-CLASS temporary. The object is of that class by GR1, so nothing is
     /// checked.</summary>
     public void EmitSelfReference(BoundSelfReference s) =>
         Ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"({s.Target.Item.Pic!.EmitType()})(this)") + "   // SELF (ISO §2023:8.4.3.8.4 GR1)");
 
     /// <summary>The two §2023:8.5.1.12 shapes of a FIXED-length group argument and the variable-length group formal it meets
-    /// (kb/Work PB965, PB2690) — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
+    /// — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
     /// argument is itself variable-length (it composes its own carrier) or is not a group place a shape can be stated for.
     /// A redefinition or cell VIEW of a group is that group's storage and has its shape like any other (a group passed BY
-    /// REFERENCE is claimed onto a cell, kb/Work PB2087/PB2089 — the INVOKE twin of <c>CallEmitter.BoundaryAtoms</c>); a
+    /// REFERENCE is claimed onto a cell — the INVOKE twin of <c>CallEmitter.BoundaryAtoms</c>); a
     /// reference-modified operand denotes no item, so it has none. Bind has already run the §2023:8.5.1.12 relation, so the
     /// pair is compatible here, as it is for a MOVE.</summary>
     private static (GroupAtom[] Argument, GroupAtom[] Formal)? FixedArgumentShapes(Place arg, DataItem formal) =>
@@ -1239,7 +1235,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             ? (argShape, formalShape)
             : null;
 
-    /// <summary>The mirror of <see cref="FixedArgumentShapes"/> (kb/Work PB965, PB2690): the shapes of the VARIABLE-length
+    /// <summary>The mirror of <see cref="FixedArgumentShapes"/>: the shapes of the VARIABLE-length
     /// group place <paramref name="varSide"/> and of the FIXED-length group <paramref name="fixedSide"/> it meets — a
     /// variable-length argument into a fixed-length group formal, or a RETURNING pair with one side of each (§2023:14.8.2.2 /
     /// §2023:14.8.3.2: "shall be compatible, as described in 8.5.1.12"). Null for any other pair — including two
@@ -1255,7 +1251,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>The §2023:8.5.1.12 atoms of the variable-length group place <paramref name="place"/> and of the
     /// variable-length group <paramref name="other"/> it crosses to or from, when the two are of DIFFERENT shapes —
     /// compatible (bind proved it) but not carried alike, so the carrier is rebuilt (<c>VarGroupConversion.Reshape</c>) and a
-    /// store overlaid back (<c>VarGroupConversion.Overlay</c>; kb/Work PB480). Null when the shapes are the same (the carrier
+    /// store overlaid back (<c>VarGroupConversion.Overlay</c>). Null when the shapes are the same (the carrier
     /// crosses as it is) or either side is not a variable-length group.</summary>
     private static (GroupAtom[] PlaceShape, GroupAtom[] OtherShape)? VarGroupShapes(Place place, DataItem other) =>
         ActivationCrossing.Of(place) is CallCrossing.VarGroup && place.DescribedItem is { } item
@@ -1268,21 +1264,21 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>⛔ THE CALLER'S BOX OF ONE UNIVERSAL ARGUMENT — D10's canonical box, in the ARGUMENT's own form (the
     /// callee converts a group box it admits in another shape, <see cref="UniversalGroupCarrier"/>): a string-carried
-    /// item → string, a variable-length group → its carrier, a strong group with no image → its leaf vector (kb/Work
-    /// PB1116 — the vector its typed crossing uses), an object reference → the reference, a numeric → per
+    /// item → string, a variable-length group → its carrier, a strong group with no image → its leaf vector (the vector its
+    /// typed crossing uses), an object reference → the reference, a numeric → per
     /// <see cref="OoUnivImageBridged"/> / <see cref="OoUnivNativeBoxOverImage"/>. Any other GROUP is string-carried, so
     /// its box is its character IMAGE — read through <see cref="CallEmitter.CallStringRead"/>, the ONE boundary reader
     /// the CALL and the typed INVOKE lanes use (the full image of an alphanumeric group, the elementary alphabet of a bit
-    /// / national group, kb/Work PB1166; kb/Work PB1781). <see cref="OoUnivCallerWrite"/> carries the twin of every arm
+    /// / national group). <see cref="OoUnivCallerWrite"/> carries the twin of every arm
     /// here; <c>UniversalCrossingShapeDriftTests</c> holds the pair together shape by shape.</summary>
     private static string OoUnivCallerRead(Place p) =>
         p is RefModPlace ? PlaceRenderer.Read(p)
-        // Every universal argument is BY REFERENCE (§2023:14.9.23.3 SR6), so the box reads the argument's STORAGE (kb/Work PB2690).
+        // Every universal argument is BY REFERENCE (§2023:14.9.23.3 SR6), so the box reads the argument's STORAGE.
         : ActivationCrossing.Of(p) is CallCrossing.VarGroup ? PlaceRenderer.VarGroupBoundaryImage(p, "INVOKE argument", byReference: true)
         : ActivationCrossing.LeafCarried(p.Item) ? PlaceRenderer.GroupLeaves(p)
         : p.Item.IsGroup ? CallEmitter.CallStringRead(p)
         : OoUnivImageBridged(p.Item) ? PlaceRenderer.Read(new NumericImagePlace(p))
-        : OoUnivNativeBoxOverImage(p.Item) ? $"(object?){NumericRenderer.CarrierOfImage(PlaceRenderer.Read(p), p.Item)}"   // kb/Work PB187
+        : OoUnivNativeBoxOverImage(p.Item) ? $"(object?){NumericRenderer.CarrierOfImage(PlaceRenderer.Read(p), p.Item)}"
         : PlaceRenderer.Read(p);
 
     /// <summary>The caller's copy-out / RETURNING delivery of a universal box — the twin of <see cref="OoUnivCallerRead"/>,
@@ -1290,7 +1286,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// argument's image by the callee, §2023:14.8.2.2 SR1), so a fixed group takes its whole image back through the boundary
     /// writer that distributes the FULL image (the elementary alphabet for a bit / national group).
     /// <para>⛔ <paramref name="argumentView"/> is true for the WRITE HALF of an argument's live box, false for the RETURNING
-    /// delivery (kb/Work PB2690, branch review R1-3). The write half of a group's box is the method's whole image stored back
+    /// delivery. The write half of a group's box is the method's whole image stored back
     /// at its return, whichever occurrences it stored into, so it is a boundary copy that records no receiving reference
     /// (<see cref="CallEmitter.BoundaryCopyWrite"/>); the RETURNING delivery is the INVOKE statement's own store into its
     /// receiving item (§2023:14.9.23.4 GR8), recorded like any other store (<see cref="CallEmitter.CallStringWrite"/>).</para></summary>
@@ -1300,7 +1296,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             ? PlaceRenderer.WriteVarGroupImage(p, $"({RuntimeApi.VarGroupType}){box}!", "INVOKE copy-out into")
         : ActivationCrossing.LeafCarried(p.Item) ? PlaceRenderer.WriteGroupLeaves(p, $"(object?[]){box}!")
         : p.Item.IsGroup ? argumentView ? CallEmitter.BoundaryCopyWrite(p, $"(string){box}!") : CallEmitter.CallStringWrite(p, $"(string){box}!")
-        : OoUnivNativeBoxOverImage(p.Item) ? PlaceRenderer.Write(p, NumericRenderer.ImageOfCarrier($"({p.Item.Pic!.EmitType()}){box}!", p.Item))   // kb/Work PB187
+        : OoUnivNativeBoxOverImage(p.Item) ? PlaceRenderer.Write(p, NumericRenderer.ImageOfCarrier($"({p.Item.Pic!.EmitType()}){box}!", p.Item))
         : ActivationCrossing.StringCarried(p.Item) ? PlaceRenderer.Write(p, $"(string){box}!")
         : OoUnivImageBridged(p.Item) ? PlaceRenderer.Write(new NumericImagePlace(p), $"(string){box}!")
         : p.Item.Pic is { Category: PicCategory.ObjectReference } pic
@@ -1311,7 +1307,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>
     /// Emit one METHOD-ID as a real typed C# method (slice 2 — deep-dive D3/D6/D7/D8): every formal arrives as its
     /// argument's carrier, area and presence flag (<see cref="OoSignatureOf"/>) and OCCUPIES the argument's storage
-    /// (§2023:14.2.3 GR8; kb/Work PB2087) — a resident formal through its carrier, an area formal laid over the argument's
+    /// (§2023:14.2.3 GR8) — a resident formal through its carrier, an area formal laid over the argument's
     /// cell; the other LINKAGE/LOCAL-STORAGE roots are locals (LOCAL-STORAGE re-initializes each activation, §2023:8.6.4), the
     /// method's paragraph slice is a LOCAL-FUNCTION dispatcher (<c>__MDispatch</c> — it captures the locals by
     /// reference, so PERFORM recursion and the implicitly-RECURSIVE method rule, §12032/:12032, are structural), and
@@ -1319,7 +1315,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// slice is the trap-#4 guard.
     /// </summary>
     /// <para>With <paramref name="superTarget"/> the body renders under that NON-virtual name instead, a SUPER TARGET
-    /// (<see cref="OoClassSymbol.SuperTargets"/>; kb/Work PB5580), and the method's slot is <see cref="EmitSuperTargetSlot"/>.</para>
+    /// (<see cref="OoClassSymbol.SuperTargets"/>), and the method's slot is <see cref="EmitSuperTargetSlot"/>.</para>
     private void EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, CodeWriter w, MethodRecord? record,
         string? superTarget = null)
     {
@@ -1331,7 +1327,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             // A PROPERTY-clause-synthesized accessor (D-P1): a DIRECT field body — identical descriptions
             // make the spec's implicit MOVE a straight copy (§2023:13.18.42.4 GR1/GR2 :21214-21229).
-            // ⛔ THROUGH THE SUBJECT'S PLACE, never its C# name (kb/Work PB956): a subject whose record is
+            // ⛔ THROUGH THE SUBJECT'S PLACE, never its C# name: a subject whose record is
             // cell-backed (an ADDRESS OF target) or a Tier-B REDEFINES window has NO field of its own — its storage
             // is a window over the class backing — so `=> {ClrName}` was a CS0103 on legal source. A plain field's
             // place renders as its name, so the ordinary accessor is unchanged.
@@ -1359,13 +1355,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         }
         using (w.Block($"public {mods}{retType} {name}({sig})   // METHOD-ID {m.Name} (ISO §2023:11.7)"))
         {
-            // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT (kb/Work PB1010, PB1119, PB757, PB6335): its declaratives, handlers,
+            // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT: its declaratives, handlers,
             // automatic propagation, header RAISING census and formals are in force for its whole body, over the class half's,
             // and the end of this block restores the half's by construction (ElementEmissionScope.OfMethod).
             using var methodElement = Ctx.EnterElement(ElementEmissionScope.OfMethod(Ctx.Element, m, boundMethod, bound));
             string __mLit = CSharpLiteral.Format(m.Name.ToUpperInvariant(), quote: true);
             string __cLit = CSharpLiteral.Format(m.Owner.Name.ToUpperInvariant(), quote: true);
-            // §2023:14.9.23.4 GR7b (kb/Work PB2659): "If the method is not found or the resources necessary to execute the
+            // §2023:14.9.23.4 GR7b: "If the method is not found or the resources necessary to execute the
             // method are not available, the EC-OO-METHOD exception condition is set to exist, the method invocation is not
             // successful" — the resource is the stack the activation needs (ActivationStack), asked first, as GR7 b)
             // precedes d). Here, in the body, for the reason the frame push below is: a method is reached by a typed direct
@@ -1373,10 +1369,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             w.Line(RuntimeApi.MethodActivationResources(__mLit, __cLit) + ";   // §2023:14.9.23.4 GR7 b) — the activation's stack");
             // §2023:14.9.23.4 GR7d BEFORE e): the external items are checked as part of the ACTIVATION ATTEMPT, so a
             // violation leaves before control is transferred — no module-stack frame, no storage seeded, no statement
-            // run ("the method invocation is not successful"; kb/Work PB1138).
+            // run ("the method invocation is not successful").
             if (MethodExternalCheck(m) is { } extCheck)
                 w.Line(extCheck + "   // §2023:14.9.23.4 GR7 d) — the method activation's §2023:14.8.4 external-item check");
-            // ⛔ THE METHOD IS A RUNTIME ELEMENT AND MUST APPEAR ON THE MODULE-NAME STACK (fix-queue PB36).
+            // ⛔ THE METHOD IS A RUNTIME ELEMENT AND MUST APPEAR ON THE MODULE-NAME STACK.
             // §2023:15.65.4 RV5 names the four activation mechanisms outright — "This may be by a CALL statement, an
             // INVOKE statement, a function reference, or an inline invocation" — and INVOKE was the one missing,
             // so inside a method ACTIVATING returned the SINGLE SPACE r5 reserves for a main program (claiming the
@@ -1390,32 +1386,32 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // Frame = (method name, declaring class as the compilation unit's outermost element, not nested), so
             // r7 CURRENT yields the class, r5 ACTIVATING the invoker, and r9 STACK the full chain.
             w.Line($"var __ms = {RuntimeApi.ModuleStack()}; __ms.Push({__mLit}, {__cLit}, false, true);   // §2023:15.65.4 RV5 — INVOKE is an activation; §2023:8.6.6: a method is always recursive");
-            // ⛔ THE METHOD'S OWN OPTIONS AND LOCAL-STORAGE ROOTS GOVERN ITS LOCAL-STORAGE INITIAL STATE (kb/Work PB1215):
+            // ⛔ THE METHOD'S OWN OPTIONS AND LOCAL-STORAGE ROOTS GOVERN ITS LOCAL-STORAGE INITIAL STATE:
             // §2023:13.6.4 GR2 sends LOCAL-STORAGE to §2023:11.9.10, whose GR2 applies the OPTIONS INITIALIZE clause of the source
             // element — this method's own OPTIONS paragraph, else the class's (§2023:11.9.4 GR1) — to "the storage allocated
             // for" the sections it names. The class half's data model carries the class-level clause only and no method
-            // roots, so both are swapped in for EVERY initializer of the activation — the cell seeds below (kb/Work PB6336: an ADDRESS-OF-taken record's cell has no other
+            // roots, so both are swapped in for EVERY initializer of the activation — the cell seeds below (an ADDRESS-OF-taken record's cell has no other
             // initializer), the LOCAL-STORAGE locals and the method body (the options scope is closed after the body, the activation roots after the locals).
             var methodOptions = m.MethodOptions is { } own ? Ctx.Options.Push(own) : (Scoped<OptionsModel>.RestoreScope?)null;
             var savedActivationRoots = Ctx.ActivationLocalRoots;
             Ctx.ActivationLocalRoots = m.Binding!.LocalRoots;
-            // The per-ACTIVATION data-pointer members (kb/Work PB956): save the activator's, start this activation
+            // The per-ACTIVATION data-pointer members: save the activator's, start this activation
             // fresh, and restore in the activation's finally — so a recursive INVOKE on the same object neither
             // inherits nor clobbers its caller's based address or LOCAL-STORAGE cell (§2023:8.6.4; §2023:8.6.5).
             var ptrSeeds = ActivationPointerSeeds(Ctx.Data, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots)).ToList();
             for (int i = 0; i < ptrSeeds.Count; i++)
                 w.Line($"{ptrSeeds[i].Type} __ptrSv{i} = {ptrSeeds[i].Member}; {ptrSeeds[i].Member} = {ptrSeeds[i].Fresh};   // per-activation data-pointer storage (ISO §2023:8.6.4)");
-            // The ACTIVATION's nonfatal selector (kb/Work PB1010 — the method twin of ProgramTable's install): a
+            // The ACTIVATION's nonfatal selector (the method twin of ProgramTable's install): a
             // condition raised at a RUNTIME site while this method executes selects over THIS method's declaratives
             // (§2023:14.9.49.4 GR4a), never its invoker's. Installed on the method's own frame where its selection is in
-            // scope (below); the frame's pop in the activation's finally hands back the invoker's (kb/Work PB6294). Only an
+            // scope (below); the frame's pop in the activation's finally hands back the invoker's. Only an
             // EC-model group raises through it.
             bool nfInstall = ecState.Active && (m.Binding!.EntryPc <= m.Binding!.EndPc || boundMethod.Declaratives.Count > 0);
             w.Line("try");
             w.Line("{");
             if (Ctx.Data.Configuration.Classification is { } cls)
                 // The class's CHARACTER CLASSIFICATION, resolved at THIS method's activation (ISO §2023:12.3.6.4 GR8; §2023:14.6.6 GR2 —
-                // a method is a runtime element) into a local the method's dispatch local function captures (kb/Work PB111).
+                // a method is a runtime element) into a local the method's dispatch local function captures.
                 w.Line(ObjectComputerEmit.ClassificationLocal(cls));
             // LINKAGE roots → locals: a formal seeds from its parameter (copy-in; the copy-out below realizes
             // the BY REFERENCE write-through at the method boundary); the RETURNING item and unattached
@@ -1429,9 +1425,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 if (root.IsAliasView) continue;
                 // ⛔ A FORMAL OCCUPIES ITS ARGUMENT'S STORAGE (ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the
                 // activated runtime element operates as if the formal parameter occupies the same storage area as the
-                // argument"; kb/Work PB2087, the method arm). A RESIDENT formal reads and writes through the argument's
+                // argument", the method arm). A RESIDENT formal reads and writes through the argument's
                 // carrier local on every access (its C# path IS `{carrier}.Value`, the local LocalNames.Of spells from
-                // OoFormal.Carrier, kb/Work PB4380); an AREA formal's description is laid
+                // OoFormal.Carrier); an AREA formal's description is laid
                 // over the argument's own cell, so a second formal passed the same argument, the activating element's own
                 // references and a callback all see every store at once. Only an argument with no cell area (BY CONTENT,
                 // a BY VALUE formal, storage that is not a cell) gives an area formal a fresh cell, filled here from the
@@ -1458,7 +1454,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                         w.Line($"{bf.AreaPointerClrName} = {RuntimeApi.ArgAdaptAreaOf(bf.ByValue ? "null" : bf.AreaParam, $"!{bf.OmittedFlag}", root.Class!.Width, shape, fresh)};   "
                             + $"// LINKAGE formal {root.CobolName} — laid over the argument's area (§2023:14.2.3 GR8)");
                         // …and, BY REFERENCE, records from then on the receiving references made through it, which a view
-                        // over storage a store can grow takes back at return (ManagedPointer.Watch; kb/Work PB2690).
+                        // over storage a store can grow takes back at return (ManagedPointer.Watch).
                         string watch = bf.ByValue ? "" : $" {bf.ParamName}.{nameof(ManagedPointer<string>.Watch)}({bf.AreaPointerClrName});";
                         w.Line($"if (!{bf.OmittedFlag} && !ReferenceEquals({bf.AreaPointerClrName}, {bf.AreaParam})) {{ {MethodCellFormalStore(root, $"{bf.ParamName}.Value")}{watch} }}   "
                             + "// no area to share: the fresh cell takes the argument's value (§2023:14.2.3 GR9 / GR10)");
@@ -1476,12 +1472,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     continue;
                 }
                 // A NON-canonical Tier-B member is a WINDOW over that backing, never a second storage — the same
-                // skip ProgramEmitter's LOCAL-STORAGE loop has carried since M2-OO-1h and this arm did not
-                // (kb/Work PB203's sibling sweep: one rule, three loops, one of them missing it — the two-arm
-                // dispatch shape again). Without it a method-scoped view root declared its OWN local, splitting
-                // one §2023:13.18.44 storage area in two; and now that a collapsed GROUP emits no record-struct type
-                // at all it would be a CS0246 on legal source.
-                // An ADDRESS-OF-taken LINKAGE formal (kb/Work PB1019, method arm): its storage is the per-activation
+                // skip ProgramEmitter's LOCAL-STORAGE loop makes (one rule, three loops). Without it a method-scoped view root
+                // would declare its OWN local, splitting one §2023:13.18.44 storage area in two; and a collapsed GROUP
+                // emits no record-struct type at all, so it would be a CS0246 on legal source.
+                // An ADDRESS-OF-taken LINKAGE formal (method arm): its storage is the per-activation
                 // StorageCell ActivationPointerSeeds just re-seeded with the initial image (§2023:14.2.3 GR6 for the RETURNING
                 // item and an omitted formal), so a PRESENT formal copies the argument into that cell — the same
                 // boundary copy every other formal takes, into the one storage its ADDRESS OF names (§2023:8.4.3.11.4 GR1).
@@ -1495,7 +1489,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 }
                 if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;
                 var (type, init) = fields.RootDecl(root);
-                string local = LocalNames.Of(ActivationLocalOf(root));   // the root's own storage (kb/Work PB4416)
+                string local = LocalNames.Of(ActivationLocalOf(root));   // the root's own storage
                 var formal = m.Binding!.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, root));
                 if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
                     // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
@@ -1507,9 +1501,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 else if (root.IsGroup)
                 {
                     // The image crossing: construct (arrays allocated), then distribute the caller's image
-                    // through ⛔ THE ONE GROUP-IMAGE STORE (kb/Work PB177 arm A). This site used to spell
-                    // `{root}.FromImage({param})` itself with NO capability consult, so a method DECLARING
-                    // `01 G. 05 P USAGE POINTER. 05 A PIC X(4).` as a formal failed BACKEND compilation with
+                    // through ⛔ THE ONE GROUP-IMAGE STORE (the capability-consulting store). Spelling
+                    // `{root}.FromImage({param})` directly, with NO capability consult, so a method DECLARING
+                    // `01 G. 05 P USAGE POINTER. 05 A PIC X(4).` as a formal would fail BACKEND compilation with
                     // CS1061 — `RecordStructEmitter` emits the codec for exactly `ElementImageCapable` items and
                     // a POINTER leaf is in neither of its category lists. Nothing invoked the method: the bind
                     // side (`OoDataBinder`) applies no image screen and the relations' description of such a
@@ -1517,14 +1511,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     // override/implements PAIR exists, so a merely-DECLARED method must not emit uncompilable C#.
                     w.Line($"{type} {local} = {init};   // LINKAGE formal {root.CobolName} (group — image crossing)");
                     w.Line($"if (!{formal.OmittedFlag}) {{ " + (OoVarGroupCarried(root)
-                        // §2023:8.5.1.12's component carrier (kb/Work PB204) — the variable-length twin of the
+                        // §2023:8.5.1.12's component carrier — the variable-length twin of the
                         // image distribution, through the SAME ONE channel.
                         ? PlaceRenderer.WriteVarGroupImage(MethodRootPlace(root), $"{formal.ParamName}.Value",
                             "OO method LINKAGE formal copy-in of", formalStorage: true)
                         // A bit / national group receives its ELEMENTARY value through the CALL boundary's ONE
-                        // write (kb/Work PB1166 — the twin of MethodBoundaryValue's arm).
+                        // write (the twin of MethodBoundaryValue's arm).
                         : root.IsAsIfElementary ? CallEmitter.CallStringWrite(MethodRootPlace(root), $"{formal.ParamName}.Value")
-                        // A strong group with no character image is rebuilt from its leaf vector (kb/Work PB1116).
+                        // A strong group with no character image is rebuilt from its leaf vector.
                         : ActivationCrossing.LeafCarried(root) ? PlaceRenderer.WriteGroupLeaves(MethodRootPlace(root), $"{formal.ParamName}.Value")
                         : PlaceRenderer.WriteFullGroupImage(MethodRootPlace(root), $"{formal.ParamName}.Value",
                             "OO method LINKAGE formal copy-in")) + " }");
@@ -1544,7 +1538,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     w.Line($"string {bkl.Name} = {bkl.Init};   // LOCAL-STORAGE Tier-B REDEFINES backing for {root.CobolName} (§2023:8.6.4)");
                     continue;
                 }
-                if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;   // a view — a window over the backing, no local (kb/Work PB203)
+                if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;   // a view — a window over the backing, no local
                 var (type, init) = fields.RootDecl(root);
                 w.Line($"{type} {LocalNames.Of(ActivationLocalOf(root))} = {init};   // LOCAL-STORAGE {root.CobolName} — re-initialized each activation (§2023:8.6.4)");
             }
@@ -1554,7 +1548,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             foreach (var root in m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots))
                 foreach (var idx in IndexDeclaration.Under(root))
                     w.Line($"long {idx.Cell} = 1;   // INDEX-NAME {idx.Name} (LOCAL/LINKAGE table cell, §2023:8.6.4)");
-            // ⛔ THE METHOD IS ITS OWN SELECTION SCOPE (kb/Work PB1010; design SSOT §9.10). §2023:14.9.49.4 GR3 selects
+            // ⛔ THE METHOD IS ITS OWN SELECTION SCOPE (design SSOT §9.10). §2023:14.9.49.4 GR3 selects
             // over "the USE statements in the source element" and GR4 a) makes that the element containing the
             // raising statement — this method. So the per-unit selection state is set to THIS method's for the
             // duration of its body and restored after: its USE declaratives (§2023:14.2.2 SR10 admits them in a method
@@ -1571,8 +1565,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             foreach (var f in m.Binding!.Formals)
             {
                 // A BY VALUE formal is a detached copy: "stores must never reach the caller" (§2023:14.2.3 GR10), so there is
-                // no copy-out — the activator's slot is a temporary it discards (kb/Work PB1051). A RESIDENT formal has
-                // nothing to copy: every store already went through the argument's carrier (kb/Work PB2087).
+                // no copy-out — the activator's slot is a temporary it discards. A RESIDENT formal has
+                // nothing to copy: every store already went through the argument's carrier.
                 if (f.ByValue || f.CarrierResident) continue;
                 // An AREA formal laid over its argument's own cell has no copy; one that took a fresh cell stores it back.
                 // No copy-out for an omitted formal: there is no argument, and the caller's slot is a placeholder.
@@ -1587,7 +1581,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 // The method's slice of the class's one pc space, as a LOCAL FUNCTION (captures the locals
                 // above by reference — zero allocation for direct calls). The slice opens at the method's
                 // declarative sections (DeclStartPc), entered only through the method's own __RunUse.
-                // The method's GR4 a) USE BEFORE REPORTING selectors (kb/Work PB1044) — declared BEFORE the dispatch
+                // The method's GR4 a) USE BEFORE REPORTING selectors — declared BEFORE the dispatch
                 // local function whose GENERATE/TERMINATE statements capture the cached-delegate slot.
                 U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, w);
                 if (methodSelects)
@@ -1596,7 +1590,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     // CLASS total handler count (the ONE HandlerUseId formula). ⛔ EMITTED BEFORE __MDispatch, as a
                     // program's machinery is emitted before its __Dispatch: the guard array is a LOCAL here, and C#
                     // refuses a local function body that names a local declared after it (CS0841) — a format 1 SORT
-                    // in the method's body registers it for §2023:14.9.40.4 GR17 (EcEmitter.SortUseScope, kb/Work PB1177).
+                    // in the method's body registers it for §2023:14.9.40.4 GR17 (EcEmitter.SortUseScope).
                     // The local functions themselves may reference __MDispatch before its declaration.
                     U.Dispatch.EmitUseMachinery(mDecls,
                         methodF3 && bound.F3HandlerBasePc is int cb ? bound.Paragraphs.Count - cb : 0,
@@ -1610,7 +1604,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     U.Dispatch.EmitDispatchMethod(bound, w, $"int __MDispatch(int __startPc, int __exitPc, bool {DispatchState.DirectParam} = false)",
                         m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true);
                 dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals — no other unit's statement may name them
-                // The ACTIVATION boundary's checking scope (kb/Work PB841 — the INVOKE twin of ProgramTable.CallProgram):
+                // The ACTIVATION boundary's checking scope (the INVOKE twin of ProgramTable.CallProgram):
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
                 // guard the INVOKE ran under, and the activator's flags come back on return. Taken HERE, after
                 // __CobolInvoke's §2023:14.9.23.4 GR7c check has read the activator's EC-OO-UNIVERSAL half.
@@ -1622,14 +1616,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                         : $"{RuntimeApi.Access.NonfatalSelectorFnNone});")
                         + "   // this method's USE selection for a runtime-site nonfatal raise (§2023:14.9.49.4 GR4 a))");
                 // No frame-stack floor here: the method's ModuleStack push is the boundary the exception-checking
-                // PERFORM's WHEN frames stop at, for EVERY method (ExceptionEngine.RunTopFrame; kb/Work PB442).
+                // PERFORM's WHEN frames stop at, for EVERY method (ExceptionEngine.RunTopFrame).
                 string run = $"__MDispatch({m.Binding!.EntryPc}, {m.Binding!.EndPc}, {DispatchState.DirectParam}: true);";
                 if (copyOut.Count == 0)
                     w.Line($"try {{ {run} }} catch (MethodReturn) {{ }} finally {{ {restore} }}   "
                         + "// GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)");
                 else
                 {
-                    // ⛔ THE ACTIVATION ENDS TWO WAYS THAT OWE THE COPY-OUT (kb/Work PB1177; the CALL twin is
+                    // ⛔ THE ACTIVATION ENDS TWO WAYS THAT OWE THE COPY-OUT (the CALL twin is
                     // ProgramEmitter's): it returns, or a USE procedure that did not complete normally terminated the
                     // format 1 SORT whose range invoked it (§2023:14.9.40.4 GR17), whose signal unwinds it to the statement's
                     // landing — after which the invoker resumes, and the method's stores through a copied BY REFERENCE
@@ -1648,7 +1642,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 }
             }
             // The method's own OPTIONS govern its WHOLE body, not only its LOCAL-STORAGE initializers (ISO §2023:11.9.4 GR1: the
-            // clauses of a method's OPTIONS paragraph apply to that source element; kb/Work PB2296): the renderers read the
+            // clauses of a method's OPTIONS paragraph apply to that source element): the renderers read the
             // arithmetic mode and the intermediate rounding from the emitter's scoped override while the dispatch above
             // renders the statements. An emission error abandons the whole compile, so no finally is owed.
             methodOptions?.Dispose();
@@ -1660,11 +1654,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 string src = MethodBoundaryValue(fields, r, "OO method RETURNING delivery");
                 w.Line($"return {OoReturnConversion(m, r)}{src};   // the invocation result (§2023:14.9.23.4 GR8)");
             }
-            // Close the PB36 activation try. The finally must cover every exit — the RETURNING `return` above, a
+            // Close the activation try. The finally must cover every exit — the RETURNING `return` above, a
             // GOBACK's return (direct, or MethodReturn), and an exception propagating to the invoker — or the stack leaks a
             // frame and every later MODULE-NAME reads one element too deep.
             w.Line("}");
-            // This activation's cells end BEFORE the activator's are restored (§2023:8.6.4 / §2023:8.6.5; kb/Work PB1216): a pointer
+            // This activation's cells end BEFORE the activator's are restored (§2023:8.6.4 / §2023:8.6.5): a pointer
             // taken into the method's LOCAL-STORAGE is not a valid address once the method returns.
             string ptrRestore = string.Concat(ptrSeeds.Select((p, i) => $"{(p.End is null ? "" : p.End + " ")}{p.Member} = __ptrSv{i}; "));
             w.Line($"finally {{ {ptrRestore}__ms.Pop(); }}   // §2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)");
@@ -1672,7 +1666,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         w.Line();
     }
 
-    /// <summary>The method activation's §2023:14.8.4 external-item check (§2023:14.9.23.4 GR7d; kb/Work PB1138): the containing
+    /// <summary>The method activation's §2023:14.8.4 external-item check (§2023:14.9.23.4 GR7d): the containing
     /// half's registrations (<c>__DescribeExternals</c>, emitted by <see cref="EmitTypeHalf"/> under the same
     /// <see cref="WantsExternalDescribes"/> test) run by the activation boundary with THIS method's §2023:14.8.4.1 mask. Null
     /// when the half describes nothing — a group with no EC-EXTERNAL TURN, or a half with no external items.</summary>
@@ -1695,7 +1689,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         var parameters = formals.Select((f, i) =>
             $"{(record is null ? "" : RepositoryAttributeRenderer.FormalRecord(record.Formals[i]) + " ")}"
             + $"ManagedPointer<{OoFormalCrossingType(f.Item)}> {f.ParamName}, CellPointer? {f.AreaParam}, bool {f.OmittedFlag}").ToList();
-        // ⛔ AN ANY LENGTH RETURNING ITEM'S LENGTH IS THE ACTIVATOR'S (kb/Work PB1167): §2023:13.18.2.4 GR1b makes n "the
+        // ⛔ AN ANY LENGTH RETURNING ITEM'S LENGTH IS THE ACTIVATOR'S: §2023:13.18.2.4 GR1b makes n "the
         // length of the corresponding … returning item of the activating runtime element", and a C# return value
         // carries no receiver length, so the activator passes it as one trailing parameter — only for a method whose
         // returning item needs it, so every other signature is unchanged.
@@ -1705,7 +1699,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The method slot of a method its type renders as a SUPER TARGET (<see cref="EmitMethod"/>): the slot's modifiers and
     /// repository record, its body a call of the target with the slot's own parameters, as a covariant adapter passes them
-    /// (<see cref="AdapterExtras"/>), so the method has one body however it is reached (kb/Work PB5580).</summary>
+    /// (<see cref="AdapterExtras"/>), so the method has one body however it is reached.</summary>
     private void EmitSuperTargetSlot(OoMethodSymbol m, string target, CodeWriter w, MethodRecord? record)
     {
         var (retType, sig) = OoSignatureOf(m, record);
@@ -1726,7 +1720,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         if (record.Returning is { } returning) w.Line(RepositoryAttributeRenderer.ReturningRecord(returning));
     }
 
-    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD (kb/Work PB1499, PB6804) — <see cref="OoCrossingType"/> of its RETURNING item,
+    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD — <see cref="OoCrossingType"/> of its RETURNING item,
     /// except for the rule-5 pairs C# cannot override covariantly. §2023:9.3.8.2.3 GR5 admits in interface-1 a returning item
     /// that conforms to interface-2's (any object reference where that item is universal, a subclass's reference where it names
     /// a class), and an OVERRIDE is such an interface-1 (§2023:11.7.3 SR9): a method whose RETURNING item crosses as a C#
@@ -1767,7 +1761,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     private static bool OoReturnsAnyLength(OoMethodSymbol m) => m.Binding!.Returning is { IsAnyLength: true };
 
     /// <summary>⛔ THE METHOD ABI'S ARGUMENT PAIR — one formal crosses as its typed <c>ref</c> value AND its
-    /// omitted-presence flag (kb/Work PB757; OO_DESIGN D6). ISO §2023:14.9.23.4 GR9: "If an OMITTED phrase is
+    /// omitted-presence flag (OO_DESIGN D6). ISO §2023:14.9.23.4 GR9: "If an OMITTED phrase is
     /// specified or a trailing argument is omitted, the omitted-argument condition for that parameter shall be
     /// true in the invoked method" — a C# <c>ref T</c> has no omitted state, so the pair IS the state. Every
     /// caller renders its pair here (the typed INVOKE, the covariant adapter, the universal switch), so the
@@ -1820,7 +1814,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // §2023:11.6.3 SR5: a name inherited from SEVERAL interfaces is ONE method of this interface (the prototype the
             // others conform to). C# sees two base-interface members and every call through this interface is ambiguous
             // (CS0121), so the presented prototype is declared here, hiding both; a class's one public method still
-            // implements all three (kb/Work PB1502).
+            // implements all three.
             // The presented prototype is the inherited interface's method, which that interface's record states: it carries
             // no [CobolMethod] here (§2023:6.2 "Anchoring": a reader skips a CLR method without one).
             foreach (var presented in iface.PresentedInherited)
@@ -1833,18 +1827,18 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     }
 
     /// <summary>True when an OO boundary item crosses as the §2023:8.5.1.12 VARIABLE-LENGTH carrier — the THIRD
-    /// crossing form (kb/Work PB204), the exact twin of <see cref="ActivationCrossing.Of(Place)"/>'s variable-length arm at the CALL
+    /// crossing form, the exact twin of <see cref="ActivationCrossing.Of(Place)"/>'s variable-length arm at the CALL
     /// boundary. §2023:14.9.23.3 contains no prohibition on such an operand and §2023:14.8.2.2 / §2023:14.8.3.2 ADMIT it
     /// subject to compatibility, so an INVOKE crossing one is conforming source.</summary>
     private static bool OoVarGroupCarried(DataItem item) => item.CurrentExtentImageCapable;
 
     /// <summary>⛔ THE ONE C# CROSSING TYPE of an OO boundary item — the dispatch every signature, property
-    /// accessor, box lane and marshaling arm reads, so the three forms cannot drift (kb/Work PB204 replaced
-    /// SIX copies of the two-way ternary <c>ActivationCrossing.StringCarried(x) ? "string" : x.EmitElementType()</c>; adding a form
-    /// to a ternary spelled six times is how the two-arm defect gets made).</summary>
+    /// accessor, box lane and marshaling arm reads, so the three forms cannot drift (one function in place of the
+    /// two-way ternary <c>ActivationCrossing.StringCarried(x) ? "string" : x.EmitElementType()</c>; adding a form
+    /// to a ternary spelled at every site is how the two-arm defect gets made).</summary>
     private static string OoCrossingType(DataItem item) =>
         OoVarGroupCarried(item) ? RuntimeApi.VarGroupType
-        : ActivationCrossing.LeafCarried(item) ? "object?[]"   // the strong group's leaf vector (kb/Work PB1116)
+        : ActivationCrossing.LeafCarried(item) ? "object?[]"   // the strong group's leaf vector
         : ActivationCrossing.StringCarried(item) ? "string"
         : item.EmitElementType();
 
@@ -1852,7 +1846,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     private static bool OoIsActiveClassFormal(DataItem formal) =>
         formal.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { IsActiveClass: true } };
 
-    /// <summary>⛔ THE C# CROSSING TYPE OF A METHOD FORMAL (kb/Work PB1497 + PB1112's override leg). An ACTIVE-CLASS
+    /// <summary>⛔ THE C# CROSSING TYPE OF A METHOD FORMAL. An ACTIVE-CLASS
     /// formal names "the same class as the object that was used to invoke the method" (§2023:13.18.60.4 GR22e) — a
     /// property of the ACTIVATION, not of the description (§2023:9.3.8.2.3 GR2d) compares only the phrase and the
     /// FACTORY presence) — so it crosses the method ABI as the universal object type, whatever class the method is
@@ -1867,8 +1861,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>⛔ ITEM IDENTIFICATION, ONCE, AT THE BEGINNING (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
     /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item
-    /// identification is done for identifier-4 at the beginning of the execution of the INVOKE statement"; §2023:14.6.4 7;
-    /// kb/Work PB1123): the receiver, every BY REFERENCE / BY CONTENT identifier argument and the RETURNING
+    /// identification is done for identifier-4 at the beginning of the execution of the INVOKE statement"; §2023:14.6.4 GR7):
+    /// the receiver, every BY REFERENCE / BY CONTENT identifier argument and the RETURNING
     /// identifier have their run-time address fragments frozen into locals by <see cref="PlaceIdentification"/>
     /// before the call, so a method that changes the subscript of identifier-4 through a BY REFERENCE argument
     /// (<c>INVOKE O "M" USING I RETURNING T(I)</c>) still delivers into the occurrence the statement identified.
@@ -1938,7 +1932,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             factory = "this";   // SELF in a factory method: the RUNTIME factory, virtually (§2023:14.9.23.3 SR4f) — an override runs
         else if (inv.Form is InvokeForm.NewSuper)
             // SUPER: New as GR3 selects it on the runtime class, through the SUPER entry (§2023:8.4.3.8.4 GR3; SR4 h), reached
-            // non-virtually there — never the caller's override (kb/Work PB1582, PB5580)
+            // non-virtually there — never the caller's override
             (factory, member) = SuperEntryCall(inv.Method, member);
         else if (inv.Form is InvokeForm.NewSuperOf)
             (factory, member) = SuperCallTarget(inv.Method, member);   // object-class-name-1 OF SUPER: GR4's New, non-virtually
@@ -1954,20 +1948,20 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         w.Line(PlaceRenderer.Write(ret, "null") + "   // §2023:16.2.1.2 GR2 — NULL unless New creates the object");
         w.Line(PlaceRenderer.Write(ret, $"({ret.Item.Pic!.EmitType()}){factory}.{member}()")
             + "   // INVOKE … \"New\" (ISO §2023:16.2.1.2)");
-        U.Call.EmitActivationReturned(inv);   // a NEW OVERRIDE is a user method (kb/Work PB1582): it returns like any other
+        U.Call.EmitActivationReturned(inv);   // a NEW OVERRIDE is a user method: it returns like any other
     }
 
     /// <summary>Whether the class or factory type <paramref name="clrName"/> lives in another assembly: a class or interface IMPORTED
     /// from the external repository, or an EXPANSION placed in one (imported, or written to an assembly of its own; DESIGN-external-repository
     /// §2023:10.5), which this module names through a <c>using</c> alias of its local name. The owner's internal profile fields are that
-    /// assembly's own, named by ITS binder's uids, so they are never spelled through the owner (kb/Work PB2104).</summary>
+    /// assembly's own, named by ITS binder's uids, so they are never spelled through the owner.</summary>
     private bool OwnerIsInAnotherAssembly(string? clrName) =>
         clrName is not null && (imported.Declares(clrName) || expansions.LivesElsewhere(clrName));
 
     /// <summary>The instance-call marshaling (D6; §2023:14.9.23.4 GR6/GR7a/GR8): every formal crosses as its argument's
     /// CARRIER, its AREA and its omitted flag (<see cref="OoArgPair"/>). ⛔ A BY REFERENCE identifier argument's carrier
     /// is a VIEW over the argument itself (ISO §2023:14.2.3 GR8 — "the activated runtime element operates as if the formal
-    /// parameter occupies the same storage area as the argument"; kb/Work PB2087): each access reads the argument in the
+    /// parameter occupies the same storage area as the argument"): each access reads the argument in the
     /// formal's crossing form (the arm chain below) and each store reaches it back (<see cref="InvokeArgumentStore"/>),
     /// so there is no copy-out, and its area is the cell it lives in (an area formal is laid over it). Subscripts
     /// evaluate once at the beginning (GR7a — <see cref="IdentifyOperands"/> froze them). Every other argument is a
@@ -1986,13 +1980,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             var a = args[i];
             bool stringCarried = ActivationCrossing.StringCarried(a.Formal);
             // The owner's internal profile field when the owner is a class of this module; for a class IMPORTED from another assembly
-            // (whose profile fields are its own internals, named by ITS binder's uids) the same profile, spelled out (kb/Work PB2104).
+            // (whose profile fields are its own internals, named by ITS binder's uids) the same profile, spelled out.
             string qualProfile = a.Formal.Pic is not { Category: PicCategory.Numeric } ? ""
                 : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? EmitHole.Text(NumProfileTree.Of(a.Formal.Pic, Ctx.SignEncoding))
                 : $"{inv.OwnerClrName}.{a.Formal.ProfileName}";
 
             string crossing = OoFormalCrossingType(a.Formal);
-            // ⛔ THE OMITTED ARGUMENT (kb/Work PB757) — spelled, or trailing-omitted: its carrier is a placeholder cell of
+            // ⛔ THE OMITTED ARGUMENT — spelled, or trailing-omitted: its carrier is a placeholder cell of
             // the formal's crossing type, never read by the callee, paired with TRUE (§2023:14.9.23.4 GR9).
             if (a.Omitted)
             {
@@ -2010,38 +2004,38 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // names is that crossing form (the C# signature takes exactly it).
             string? argValue = null;
             void Decl(string type, string value) => argValue = value;
-            // BY CONTENT boolean-expression-1 / boolean literal-2 (§2023:14.9.23.2; fix-queue PB46) — its OWN value
+            // BY CONTENT boolean-expression-1 / boolean literal-2 (§2023:14.9.23.2) — its OWN value
             // channel (D-B1: a '0'/'1' bit string), so it is rendered by the BOOLEAN renderer and stored by the
-            // MOVE's receiving store (kb/Work PB1014), never through NumStore. FIRST in the chain because a boolean and an alphanumeric
+            // MOVE's receiving store, never through NumStore. FIRST in the chain because a boolean and an alphanumeric
             // formal are both string-CARRIED, and the string arm below reads a Source or a literal this
             // argument does not have.
             if (a.ContentBool is { } cb)
             {
                 // §2023:8.8.2 GR10 — the value's length is the largest boolean ITEM referenced (literals only carry
                 // no item width, so the receiver's store fits them). The same width §2023:14.9.8.4 GR3 states for a
-                // boolean COMPUTE, carried at run time by the ONE renderer EmitComputeBoolean uses (kb/Work PB589).
+                // boolean COMPUTE, carried at run time by the ONE renderer EmitComputeBoolean uses.
                 Decl("string", U.Call.BooleanArgumentRecord(cb, a.Formal));
             }
-            // A figurative-constant / ALL-literal literal-2 (kb/Work PB1617): §2023:14.2.3 GR9's MOVE into the method
+            // A figurative-constant / ALL-literal literal-2: §2023:14.2.3 GR9's MOVE into the method
             // formal's allocated record, filled to that record's character positions (§2023:8.3.3.6.4 GR2) by the ONE
             // argument fill the CALL and function lanes use. A group formal is the case that makes it load-bearing:
             // the image arm below would space-pad one occurrence.
-            // An ELEMENTARY non-numeric formal's record is the MOVE's (kb/Work PB2587's sweep), so an edited formal's
+            // An ELEMENTARY non-numeric formal's record is the MOVE's, so an edited formal's
             // insertion positions keep their own characters (`SPACE` into PIC XX/XX is "  /  ", §2023:14.9.25.4 GR6).
             else if (a.ContentFill is { } fill)
                 Decl("string", CallEmitter.IsMovedFormal(a.Formal) ? U.Records.RecordValue(fill, a.Formal)
                     : CallEmitter.FigurativeArgumentImage(fill, a.Formal, Ctx.Data));
             else if (OoVarGroupCarried(a.Formal))
             {
-                // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary (kb/Work PB204): the carrier is
+                // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary: the carrier is
                 // the group's §2023:8.5.1.12 components, not a width-fitted image — there is no width to fit, and
                 // the receiving side's own FromVarImage re-fits both halves. Bind has already run the
                 // compatibility relation (OoBinder → ArgumentConformance.ParameterViolation), so the pairing is sound here.
                 // ⛔ A FIXED-length group argument is admitted too (§2023:8.5.1.12.1 "only one of the operands may be
-                // a variable-length group"; kb/Work PB965): its image is a carrier in its OWN shape, reshaped into the
-                // formal's by the same two-shape conversion a MOVE uses (kb/Work PB2690), element by element where the
+                // a variable-length group"): its image is a carrier in its OWN shape, reshaped into the
+                // formal's by the same two-shape conversion a MOVE uses, element by element where the
                 // formal's table holds variable-length elements — both descriptions are in hand here.
-                // Two variable-length groups of DIFFERENT shapes (kb/Work PB480): the argument's carrier is rebuilt in
+                // Two variable-length groups of DIFFERENT shapes: the argument's carrier is rebuilt in
                 // the formal's (§2023:8.5.1.12 constrains only where their variable-length items lie).
                 Decl(RuntimeApi.VarGroupType, a.Source is { } vgp
                     ? FixedArgumentShapes(vgp, a.Formal) is (var argImageShape, var formalShapeOfFixed)
@@ -2053,12 +2047,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     : RuntimeApi.VarGroupEmpty);
             }
             else if (a.Source is { } vsp && VarPlaceShapes(vsp, a.Formal) is (var vsArg, var vsFormal))
-                // ⛔ A VARIABLE-length group argument into a FIXED-length group formal (§2023:14.8.2.2; kb/Work PB965):
+                // ⛔ A VARIABLE-length group argument into a FIXED-length group formal (§2023:14.8.2.2):
                 // the formal reads the argument's carrier in its own shape, each corresponding table fitted to the
                 // formal's occurrence count (§2023:8.5.1.12.3 sentence 3) — BY REFERENCE the argument's STORAGE, whose
-                // tables show the occurrences past their capacity as they create them (kb/Work PB2690).
+                // tables show the occurrences past their capacity as they create them.
                 Decl("string", RuntimeApi.VarGroupToImage(PlaceRenderer.VarGroupBoundaryImage(vsp, "INVOKE argument", byReference: a.WriteBack), Atoms(vsArg), Atoms(vsFormal), a.Formal.ImageWidth));
-            // ⛔ A BY CONTENT VALUE INTO A FLOATING-POINT FORMAL OF ANOTHER DESCRIPTION (kb/Work PB1114). §2023:14.8.2.3.3 2)
+            // ⛔ A BY CONTENT VALUE INTO A FLOATING-POINT FORMAL OF ANOTHER DESCRIPTION. §2023:14.8.2.3.3 2)
             // a) — "the same as for a COMPUTE statement" — and §2023:14.2.3 GR9's "a COMPUTE statement without the ROUNDED
             // phrase" have no floating-point exemption, so a fixed-point or other-usage float sender, a literal-2 or an
             // arithmetic-expression-1 lands through FloatResultant, THE one transfer of an arithmetic value into a float
@@ -2078,7 +2072,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 if (stringCarried) Decl("string", RuntimeApi.NumFormatImageFloat(algebraic, qualProfile, fpF.IsSingle));
                 else Decl(fpF.EmitType(), algebraic);
             }
-            // ⛔ A NUMERIC VALUE INTO AN IMAGE-CARRIED FIXED-POINT FORMAL (kb/Work PB1064): a method formal is a character
+            // ⛔ A NUMERIC VALUE INTO AN IMAGE-CARRIED FIXED-POINT FORMAL: a method formal is a character
             // channel (§2023:14.2.3 GR8), so a numeric-DISPLAY formal is carried as its image — and a literal-2 or an
             // arithmetic-expression-1 has no image, only a VALUE. §2023:14.2.3 GR9 fills the formal's record by "a COMPUTE
             // statement without the ROUNDED phrase", so the value is the SAME store the native arms below render
@@ -2087,7 +2081,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                      && a.Formal.Pic is { Category: PicCategory.Numeric, IsFloat: false }
                      && MethodNumericContent(a, qualProfile) is { } imageValue)
                 Decl("string", RuntimeApi.NumFormatImage(imageValue, qualProfile));
-            // ⛔ A STRONG GROUP WITH NO CHARACTER IMAGE (kb/Work PB1116): the argument is of the formal's type (bind
+            // ⛔ A STRONG GROUP WITH NO CHARACTER IMAGE: the argument is of the formal's type (bind
             // proved it), so it crosses as its leaf vector — a fresh vector, so BY CONTENT is a copy and BY REFERENCE
             // is copied back below. FIRST among the group arms: StringCarried is true of every group.
             else if (ActivationCrossing.LeafCarried(a.Formal))
@@ -2099,8 +2093,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 // prefix back, preserving the argument's tail. CONTENT pads/truncates per MOVE.
                 int fw = a.Formal.IsGroup ? CallEmitter.BoundaryImageWidth(a.Formal) : CallEmitter.ElementaryFormalWindow(a.Formal);
                 // …and an ELEMENTARY USAGE BIT / USAGE NATIONAL argument BY CONTENT into a plain GROUP formal is that same
-                // unconverted move (kb/Work PB3562): its storage image crosses, not its operand text.
-                // A LITERAL argument is the same unconverted move (kb/Work PB3570, PB3587): the bound literal - a national one
+                // unconverted move: its storage image crosses, not its operand text.
+                // A LITERAL argument is the same unconverted move: the bound literal - a national one
                 // keeps its category, a numeric one is its text - through the same codec, so it crosses as a MOVE of it to the
                 // group stores it (docs/CONFORMANCE.md D-B3, D-B4).
                 BoundOperand? literal = a.StringLiteral is { } sl ? sl
@@ -2112,12 +2106,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                             : CallEmitter.CallContentRead(gsp)
                         : CallEmitter.CallStringRead(gsp)
                     : literal is not null ? StorageImage.GroupMoveSender(literal, Num, "INVOKE argument")
-                    // A numeric FUNCTION's value is the same unconverted move (kb/Work PB3613): its digits, through the one codec.
+                    // A numeric FUNCTION's value is the same unconverted move: its digits, through the one codec.
                     : a is { ContentFunctionValue: true, ContentExpr: { } fn }
                         ? StorageImage.GroupMoveSender(new BoundComputedOperand(fn) { FunctionValue = true }, Num, "INVOKE argument")
                     : throw new InvalidOperationException("an INVOKE argument into a group formal is neither an identifier, a literal nor a numeric function");
                 // A GROUP argument BY CONTENT into an ELEMENTARY formal is §2023:14.2.3 GR9's MOVE into the formal's record,
-                // and a group sender makes it §2023:14.9.25.4 GR4's group move (kb/Work PB2587's sweep): the receiver's
+                // and a group sender makes it §2023:14.9.25.4 GR4's group move: the receiver's
                 // JUSTIFIED still applies and a national or bit formal decodes the group's bytes — the CALL lane's one
                 // record value (MovedRecordBuilder.RecordValue), not a plain width fit. A literal into such a formal (a bit or
                 // national group is "treated as an elementary item") is the elementary MOVE into its record.
@@ -2132,35 +2126,35 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     : a.StringLiteral is { } slit
                     // An ANY LENGTH formal sees the literal AT ITS OWN length (§2023:13.18.2.4 GR1) — no width-fit.
                     ? a.Formal.IsAnyLength ? CsLiteral(slit.Value)
-                        // §2023:14.2.3 GR9's MOVE into a non-numeric formal's record (kb/Work PB2587's sweep): a JUSTIFIED formal
+                        // §2023:14.2.3 GR9's MOVE into a non-numeric formal's record: a JUSTIFIED formal
                         // right-justifies the literal and an edited one edits it (§2023:14.9.25.4 GR6), as the CALL lane does.
                         : CallEmitter.IsMovedFormal(a.Formal)
                             ? U.Records.RecordValue(slit, a.Formal)
                             : RuntimeApi.StrStore(CsLiteral(slit.Value), $"{CallEmitter.ElementaryFormalWindow(a.Formal)}")
                     // A numeric literal into a formal of ANOTHER category (alphanumeric, numeric-edited, national):
                     // §2023:14.8.2.3.3 rule 2d's MOVE, stored by the receiving category's ONE MOVE store — the store the
-                    // identifier arm reaches through OoStringReadOf (kb/Work PB1113: the sign is not moved into an
+                    // identifier arm reaches through OoStringReadOf (the sign is not moved into an
                     // alphanumeric receiver, §2023:14.9.25.4 GR6; a numeric-edited receiver edits).
                     : a.ContentExpr is { } cexpr
-                    // An arithmetic expression likewise: its VALUE is the numeric sender (kb/Work PB1946, verdict PB1936),
+                    // An arithmetic expression likewise: its VALUE is the numeric sender,
                     // so it crosses through the same receiving-category MOVE store, never as a digit image of its own.
                     ? U.Move.ConvertSource(new BoundComputedOperand(cexpr), a.Formal)
                     : U.Move.ConvertSource(new BoundNumericLiteral(a.NumericLiteral!), a.Formal));
             // The PICTURE-less carriers (object reference, data pointer, program pointer) cross VERBATIM: they
             // have no picture, no scale and no character image, so the crossing is a reference/handle copy and
-            // never a numeric store. Pointer/ProgramPointer joined this arm with the §2023:14.8.2.3.2 class-pointer
-            // conformance rule (fix-queue PB46) — before that they were unreachable, and the plain arm below
-            // would have run Num.AsNum over a ManagedPointer.
-            // An ADDRESS-IDENTIFIER argument (kb/Work PB1021) crosses the same verbatim carrier, its value
+            // never a numeric store. Pointer/ProgramPointer belong to this arm by the §2023:14.8.2.3.2 class-pointer
+            // conformance rule — the plain arm below
+            // would run Num.AsNum over a ManagedPointer.
+            // An ADDRESS-IDENTIFIER argument crosses the same verbatim carrier, its value
             // rendered by the ONE address-operand renderer — a detached pointer value (§2023:14.9.23.3 SR19).
             else if (a.Address is { } ao)
                 Decl(a.Formal.EmitElementType(), U.Ptr.AddressOperandText(ao));
-            // The predefined NULL (§2023:8.4.3.7 / §2023:8.4.3.10; kb/Work PB1137 + PB1630) — BY CONTENT, the FORMAL's own null:
+            // The predefined NULL (§2023:8.4.3.7 / §2023:8.4.3.10) — BY CONTENT, the FORMAL's own null:
             // its PicInfo.DefaultInitializer, the value INITIALIZE's implicit SET TO NULL stores (ManagedPointer.Null /
             // ProgramPointer.Null / FunctionPointer.Null / null). A bare `null` was right only for an object reference.
             else if (a.PredefinedNull)
                 Decl(OoFormalCrossingType(a.Formal), a.Formal.Pic!.DefaultInitializer);
-            // SELF (§2023:8.4.3.8; kb/Work PB1137) — the object the containing method runs on, the SET F5 rendering.
+            // SELF (§2023:8.4.3.8) — the object the containing method runs on, the SET F5 rendering.
             else if (a.SelfObject)
                 Decl(OoFormalCrossingType(a.Formal), "this");
             else if (a.Formal.Pic is { Category: PicCategory.ObjectReference or PicCategory.Pointer
@@ -2172,17 +2166,17 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 // value directly — never through the
                 // scaled-integer path (the review's silent-truncation finding) — and on the item's OWN carrier
                 // (NumericRenderer.FloatCarrierRead): a same-usage transfer is §2023:14.9.25.4 GR6c's "without
-                // change", which a windowed binary32 decoded through binary64 is not (kb/Work PB961).
+                // change", which a windowed binary32 decoded through binary64 is not.
                 Decl(a.Formal.EmitElementType(), NumericRenderer.FloatCarrierRead(a.Source!, SendingRef.SameUsageMove));
-            // BY CONTENT arithmetic-expression-1 (§2023:14.9.23.2; fix-queue PB46) — §2023:14.8.2.3.3 2) a): "the
+            // BY CONTENT arithmetic-expression-1 (§2023:14.9.23.2) — §2023:14.8.2.3.3 2) a): "the
             // conformance rules are the same as for a COMPUTE statement with the argument as the sending operand",
             // and §2023:14.2.3 GR9 fills the formal's record by "a COMPUTE statement without the ROUNDED phrase" — i.e.
             // rescale + truncate into the formal's
             // description through the OWNER's internal profile, exactly as the identifier CONTENT arm below
             // does. The binder proved the formal is fixed-point category numeric, so this is the one shape.
-            // …through the ONE store (NumericRenderer.StoreExpr — kb/Work PB84): an SDIDI intermediate (a
-            // STANDARD-DECIMAL expression, a native integer power) takes the CobolDec overload; this arm used to
-            // spell the native store only, a Roslyn CS1503 on `INVOKE … BY CONTENT A ** 2`.
+            // …through the ONE store (NumericRenderer.StoreExpr): an SDIDI intermediate (a
+            // STANDARD-DECIMAL expression, a native integer power) takes the CobolDec overload; spelling
+            // the native store only would be a Roslyn CS1503 on `INVOKE … BY CONTENT A ** 2`.
             else if (a.ContentExpr is not null && MethodNumericContent(a, qualProfile) is { } exprValue)
                 Decl(a.Formal.EmitElementType(), $"({a.Formal.EmitElementType()}){exprValue}");
             else if (a.ByContent && a.Source is { } cp
@@ -2192,8 +2186,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                          // "When an unsigned numeric item is the receiving item, the ABSOLUTE VALUE of the
                          // sending value is used, and no operational sign is generated for the receiving
                          // item." A signed argument whose description otherwise matches an UNSIGNED formal
-                         // used to fall to the plain arm below, which copies the native value verbatim —
-                         // the carrier is `long` for every fixed-point usage, so −7 arrived as −7. The reverse
+                         // would fall to the plain arm below, which copies the native value verbatim —
+                         // the carrier is `long` for every fixed-point usage, so −7 would arrive as −7. The reverse
                          // (unsigned → signed) needs no conversion: GR6d2a makes the sign positive and the
                          // value is unchanged, so testing `!=` here would convert a provable identity.
                          || (cp.Item.Pic is { Signed: true } && !a.Formal.Pic!.Signed)))
@@ -2206,15 +2200,15 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 // A numeric LITERAL argument: its exact value as the (unscaled, scale) pair, stored through the
                 // formal's own profile (§2023:14.8.2.3.3 rule 2a's COMPUTE regime, as the CONTENT arms above).
-                // ⛔ THE THIRD ARM OF THE SAME LITERAL-RENDERING DISPATCH as the CALL lane's two (kb/Work PB263):
-                // UnscaledLit used to hand back a binary64 `Real` NumX for the floating-point form, so
-                // `INVOKE … USING BY CONTENT 1.5E+3` emitted a C# `double` into an Int128-typed store and the
-                // generated code did not compile — a raw Roslyn CS1503 on conforming source. It now decomposes
+                // ⛔ THE THIRD ARM OF THE SAME LITERAL-RENDERING DISPATCH as the CALL lane's two:
+                // UnscaledLit does not hand back a binary64 `Real` NumX for a canonical floating-point form, which
+                // for `INVOKE … USING BY CONTENT 1.5E+3` would emit a C# `double` into an Int128-typed store and the
+                // generated code would not compile — a raw Roslyn CS1503 on conforming source. It decomposes
                 // BOTH notations to the exact scaled integer of ISO §2023:8.3.3.3.3 GR5 / §2023:8.3.3.3.2 rule 4.
-                // (Evaluated ONCE — this used to call UnscaledLit twice to read its two halves.)
-                // ⛔ THROUGH THE SAME StoreExpr AS THE TWO IDENTIFIER/EXPRESSION ARMS (kb/Work PB640): it was
-                // the bare RuntimeApi.NumStore, so the unsigned-wide lane (StoreU) and the raising kernel the
-                // other two arms now select were both missing HERE — the third arm of one rule.
+                // (Evaluated ONCE: UnscaledLit is called once for its two halves.)
+                // ⛔ THROUGH THE SAME StoreExpr AS THE TWO IDENTIFIER/EXPRESSION ARMS: it is not
+                // the bare RuntimeApi.NumStore, which would miss HERE the unsigned-wide lane (StoreU) and the raising kernel the
+                // other two arms select — the third arm of one rule.
                 Decl(a.Formal.EmitElementType(), $"({a.Formal.EmitElementType()}){MethodNumericContent(a, qualProfile)}");
             }
             if (a.WriteBack && a.Source is { } src)
@@ -2263,11 +2257,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             w.Line($"var {tmp} = {call};   // INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)");
             // ⛔ A RETURNING pair with ONE variable-length side (§2023:14.8.3.2 "If either the sending or the receiving
             // operand is a variable length group, the sending operand and the receiving operand shall be
-            // compatible, as described in 8.5.1.12"; kb/Work PB965): delivered through the pair's correspondence
+            // compatible, as described in 8.5.1.12"): delivered through the pair's correspondence
             // — a dynamic table's occurrences fitted to the fixed table (§2023:14.6.9.2), a fixed table crossing at its
             // occurrence count (§2023:8.5.1.12.3 sentence 3). The same two legs the program ABI's StoreReturn takes. A cell or
             // redefinition VIEW of a fixed group is that group's storage (a receiver also passed BY REFERENCE somewhere is
-            // claimed onto a cell, kb/Work PB2087/PB2089 — the FixedArgumentShapes twin); a reference-modified receiver
+            // claimed onto a cell — the FixedArgumentShapes twin); a reference-modified receiver
             // denotes no item.
             if (OoVarGroupCarried(rs) && recv.DescribedItem is { } ri
                 && ActivationCrossing.Of(recv) is not CallCrossing.VarGroup && ItemCategory.IsGroupItem(ri)
@@ -2276,7 +2270,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 w.Line(CallEmitter.CallStringWrite(inv.Returning,
                     RuntimeApi.VarGroupToImage(tmp, Atoms(rsShape), Atoms(riShape), ri.ImageWidth)));
             else if (OoVarGroupCarried(rs))
-                // A variable-length receiver of another shape takes the result rebuilt in its own (kb/Work PB480).
+                // A variable-length receiver of another shape takes the result rebuilt in its own.
                 w.Line(PlaceRenderer.WriteVarGroupImage(inv.Returning,
                     VarGroupShapes(recv, rs) is (var recvShape, var sendShape)
                         ? RuntimeApi.VarGroupReshape(tmp, Atoms(sendShape), Atoms(recvShape))
@@ -2286,7 +2280,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 w.Line(PlaceRenderer.WriteVarGroupImage(inv.Returning,
                     RuntimeApi.VarGroupFromImage(tmp, Atoms(rsFixedShape), Atoms(recvVarShape)), "INVOKE RETURNING delivery into"));
             else if (ActivationCrossing.LeafCarried(rs))
-                w.Line(PlaceRenderer.WriteGroupLeaves(inv.Returning, tmp));   // §2023:14.8.3.2 same type — the leaf vector (kb/Work PB1116)
+                w.Line(PlaceRenderer.WriteGroupLeaves(inv.Returning, tmp));   // §2023:14.8.3.2 same type — the leaf vector
             else if (rs.IsGroup || recv.Item.IsGroup)
                 w.Line(CallEmitter.CallStringWrite(inv.Returning, tmp));
             else if (recv is RefModPlace)
@@ -2319,13 +2313,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         U.Call.EmitActivationReturned(inv);   // after GR8: identifier-4 already holds the result
     }
 
-    /// <summary>⛔ HOW A STORE THROUGH A METHOD FORMAL REACHES ITS BY REFERENCE ARGUMENT (ISO §2023:14.2.3 GR8; kb/Work PB2087):
+    /// <summary>⛔ HOW A STORE THROUGH A METHOD FORMAL REACHES ITS BY REFERENCE ARGUMENT (ISO §2023:14.2.3 GR8):
     /// <paramref name="value"/>, in the formal's crossing form, written into the argument's own storage — the inverse of
     /// the read the typed INVOKE's arm chain states, so the formal's carrier (a view over the argument) round-trips on
     /// every access. It is the write half of the view, never a copy-out after the call.
     /// <para>The two arms that OVERLAY a variable-length argument's storage set <paramref name="overStorage"/>: their store
     /// can create occurrences of its dynamic-capacity tables, so the view is <c>ManagedPointer.OverStorage</c> and the store
-    /// takes the receiving references the method made (<paramref name="received"/>, kb/Work PB2690; §2023:8.5.1.9.3).</para></summary>
+    /// takes the receiving references the method made (<paramref name="received"/>; §2023:8.5.1.9.3).</para></summary>
     private string InvokeArgumentStore(BoundInvokeArg a, Place src, string value, string received, out bool overStorage)
     {
         bool stringCarried = ActivationCrossing.StringCarried(a.Formal);
@@ -2333,15 +2327,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         if (OoVarGroupCarried(a.Formal))
         {
             // No prefix splice: a variable-length crossing carries whole components, so the write-back is
-            // the exact inverse of the read (kb/Work PB204) — for a FIXED-length argument, the inverse of
+            // the exact inverse of the read — for a FIXED-length argument, the inverse of
             // its decomposition, each component fitted to its fixed table as §2023:14.6.9.2 fits a dynamic
-            // sender into a non-dynamic receiver (kb/Work PB965).
+            // sender into a non-dynamic receiver.
             if (FixedArgumentShapes(src, a.Formal) is (var fixedArgShape, var fixedFormalShape))
                 return CallEmitter.BoundaryCopyWrite(src,
                     RuntimeApi.VarGroupOverlaidImage(CallEmitter.CallStringRead(src), Atoms(fixedArgShape), value, Atoms(fixedFormalShape)));
             // …and of a variable-length argument of another shape, the formal's store overlaid on the argument's
-            // storage: its material past the formal and its components the formal does not reach survive (kb/Work
-            // PB480; §2023:14.2.3 GR8).
+            // storage: its material past the formal and its components the formal does not reach survive (§2023:14.2.3 GR8).
             if (VarGroupShapes(src, a.Formal) is not (var argShape, var formalShape))
                 return PlaceRenderer.WriteVarGroupImage(src, value, "INVOKE copy-out into");
             overStorage = true;
@@ -2354,14 +2347,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             // …and its write-back OVERLAYS the argument's storage (§2023:14.2.3 GR8): the argument's tables keep
             // their current capacities, but for the occurrences the method stored into past one (§2023:8.5.1.9.3), and its
-            // material past the formal survives (kb/Work PB965, PB2690).
+            // material past the formal survives.
             overStorage = true;
             return PlaceRenderer.WriteVarGroupImage(src,
                 RuntimeApi.VarGroupOverlayImage(PlaceRenderer.VarGroupBoundaryImage(src, "INVOKE copy-out into", byReference: true), Atoms(wvArg), value, Atoms(wvFormal), received),
                 "INVOKE copy-out into");
         }
         else if (ActivationCrossing.LeafCarried(a.Formal))
-            return PlaceRenderer.WriteGroupLeaves(src, value);   // the leaf vector's copy-back (kb/Work PB1116)
+            return PlaceRenderer.WriteGroupLeaves(src, value);   // the leaf vector's copy-back
         else if (a.Formal.IsGroup || src.Item.IsGroup)
         {
             int fw = a.Formal.IsGroup ? CallEmitter.BoundaryImageWidth(a.Formal) : CallEmitter.ElementaryFormalWindow(a.Formal);
@@ -2370,13 +2363,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             return CallEmitter.BoundaryCopyWrite(src,
                 // to-the-end window from fw+1 — the OMITTED-length sentinel; empty when the argument is no wider than
                 // the formal (an image WINDOW the compiler chose, not a program's reference modification — it
-                // neither raises nor terminates; kb/Work PB1707).
+                // neither raises nor terminates).
                 $"{value} + {RuntimeApi.StrWindow(CallEmitter.CallStringRead(src), $"{fw + 1}", RuntimeApi.OmittedRefModLength)}");
         }
         else if (OoIsActiveClassFormal(a.Formal))
             // The universal crossing narrows back into the argument: §2023:14.8.2.3.2 rule 4 / §2023:14.8.2.3.3 proved the
             // argument is of the active class, which is the class of the argument's own description (ONLY) or an
-            // ACTIVE-CLASS reference of the invoking class — so the cast cannot fail (kb/Work PB1497).
+            // ACTIVE-CLASS reference of the invoking class — so the cast cannot fail.
             return PlaceRenderer.Write(src, $"({src.Item.EmitElementType()}){value}");
         else if (src is RefModPlace)
             return PlaceRenderer.Write(src, value);   // RefModPlace.Write splices the window (§2023:8.4.3.3.4 GR6)
@@ -2396,8 +2389,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             : recv.Item.IsGroup ? $"{CallEmitter.BoundaryImageWidth(recv.Item)}"
             : $"{CallEmitter.ElementaryFormalWindow(recv.Item)}";
 
-    /// <summary>True when a BY CONTENT argument lands in a FLOATING-POINT method formal by the §2023:14.2.3 GR9 COMPUTE
-    /// (kb/Work PB1114): the formal is floating-point, and the argument is a literal-2, an arithmetic expression or an
+    /// <summary>True when a BY CONTENT argument lands in a FLOATING-POINT method formal by the §2023:14.2.3 GR9 COMPUTE:
+    /// the formal is floating-point, and the argument is a literal-2, an arithmetic expression or an
     /// identifier that is NOT a same-usage float — a same-usage float identifier crosses verbatim, which is §2023:14.9.25.4
     /// GR6 c)'s "without change" (a windowed binary32 decoded through binary64 is not). One predicate, for the
     /// emitter arm that lands and the arms that must leave the same-usage crossing alone.</summary>
@@ -2405,7 +2398,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         a.ByContent && !a.Formal.IsGroup && a.Formal.Pic is { Category: PicCategory.Numeric, IsFloat: true } fp
         && !(a.Source?.Item.Pic is { IsFloat: true } sp && sp.Usage == fp.Usage);
 
-    /// <summary>⛔ AN ARITHMETIC-EXPRESSION-1 ARGUMENT EVALUATED FOR THE FORMAL'S DESCRIPTION (kb/Work PB289, the INVOKE twin
+    /// <summary>⛔ AN ARITHMETIC-EXPRESSION-1 ARGUMENT EVALUATED FOR THE FORMAL'S DESCRIPTION (the INVOKE twin
     /// of <c>CallEmitter.ArgText</c>'s computed-operand arm). §2023:14.2.3 GR9 fills the formal's record by "a COMPUTE statement
     /// without the ROUNDED phrase", so the expression is the sending operand and the formal the resultant: it renders as the
     /// FINAL TRANSFER into a resultant of the formal's description (<see cref="ReceiverContext.Of"/> — the arithmetic
@@ -2415,11 +2408,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         Num.Render(expr, ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks),
             outermost: true);
 
-    /// <summary>The VALUE a literal-2 or arithmetic-expression-1 argument stores into a fixed-point numeric method formal
-    /// (kb/Work PB1064): §2023:14.2.3 GR9 fills the formal's record by "a COMPUTE statement without the ROUNDED phrase", so
-    /// it is the ONE numeric store (<see cref="NumericRenderer.StoreExpr"/> — PB84's SDIDI overloads, PB640's raising
+    /// <summary>The VALUE a literal-2 or arithmetic-expression-1 argument stores into a fixed-point numeric method formal:
+    /// §2023:14.2.3 GR9 fills the formal's record by "a COMPUTE statement without the ROUNDED phrase", so
+    /// it is the ONE numeric store (<see cref="NumericRenderer.StoreExpr"/> — its SDIDI overloads and raising
     /// kernel) into the formal's scale through the OWNER's profile, and the literal is the exact scaled integer of both
-    /// notations (PB263). A native formal casts it to its element type; an image-carried one formats it to its storage
+    /// notations. A native formal casts it to its element type; an image-carried one formats it to its storage
     /// image. Null when the argument is neither.</summary>
     private string? MethodNumericContent(BoundInvokeArg a, string qualProfile)
     {
@@ -2439,12 +2432,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // n = the length of the corresponding argument), so the CONTENT copy must NOT width-normalize to the
         // formal's Pic.Length (1); the raw read IS the width-correct crossing.
         if (!a.ByContent || a.Formal.IsAnyLength || a.Formal.Pic is not { } fp) return read;
-        // ⛔ A FIXED-POINT NUMERIC formal carried as its image (a redefined formal — kb/Work PB970): §2023:14.2.3 GR9
+        // ⛔ A FIXED-POINT NUMERIC formal carried as its image (a redefined formal): §2023:14.2.3 GR9
         // fills the formal's record by "a COMPUTE statement without the ROUNDED phrase" (§2023:14.8.2.3.3 2) a) states
         // the matching conformance rule), so the argument's VALUE is stored into the formal's description and the carrier is that record's STORAGE image — through the
         // OWNER's profile, qualified, exactly as the native CONTENT arm does. The MOVE store below rendered the
         // formal's profile BARE in the activating class, a Roslyn CS0103 on conforming source.
-        // ⛔ THE SENDER IS ANY NUMERIC ONE (kb/Work PB1114's review finding): a COMPUTE's sending operand may be a
+        // ⛔ THE SENDER IS ANY NUMERIC ONE: a COMPUTE's sending operand may be a
         // FLOATING-POINT item too (§2023:14.2.3 GR9 has no float exemption on the sender), and a float sender fell to the
         // MOVE store below — the same bare-profile CS0103, and a MOVE where §2023:14.7.5 r4 owes the EC-SIZE raise.
         // StoreExpr tells the lanes apart (a Real intermediate lands through ToScaled, CHECKED when it raises).
@@ -2456,7 +2449,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 raiseOnSizeError: ecState.SizeTruncationChecking), qualProfile);
         }
         // ⭐ THE CROSSING TAKES THE RECEIVING CATEGORY'S MOVE STORE, REACHED RATHER THAN RE-DERIVED
-        // (fix-queue PB53). §2023:14.8.2.3.3 rule 2d makes a BY CONTENT crossing conform "as for a MOVE statement",
+        // §2023:14.8.2.3.3 rule 2d makes a BY CONTENT crossing conform "as for a MOVE statement",
         // and the store discipline that rule implies already exists, written once, in
         // <see cref="MoveEmitter.ConvertSource"/>: a BOOLEAN receiver pads and truncates in boolean ZEROS
         // (§2023:14.6.8.6), an ALPHANUMERIC one in spaces, a NATIONAL one in national spaces, a numeric-EDITED one
@@ -2468,7 +2461,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         return fp.Category is PicCategory.Alphanumeric && sp.Item.Pic?.Category == PicCategory.Alphanumeric
                 && fp.EditMask is null
             // The identical-category fast path: the read itself, stored by the ONE elementary character store — which is
-            // what right-justifies a JUSTIFIED formal (§2023:14.9.25.4 GR6a) / §2023:14.6.8; kb/Work PB2587's sweep: a plain width
+            // what right-justifies a JUSTIFIED formal (§2023:14.9.25.4 GR6a) / §2023:14.6.8: a plain width
             // fit here left-justified `ABCD` in a PIC X(6) JUSTIFIED RIGHT method formal).
             ? ReceivingStore.Characters(a.Formal, read, $"{Math.Max(1, fp.Length)}")
             : U.Move.ConvertSource(new BoundFieldOperand(sp), a.Formal);

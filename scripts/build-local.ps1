@@ -10,7 +10,7 @@
 # `python scripts/gate.py --await <run>` reads; and a re-gate of an unchanged tree answers from the recorded
 # GREEN (`… GREEN — REUSED: …`), running nothing.
 # ⛔ ONE GATE, ONE SHAPE (kb/Work PB3022): there is no mode and no scope. Every gate — an
-# implementer's, a re-gate after a fix — runs the whole population inside a gate slot (the shared cap, 3 by default,
+# implementer's, a re-gate after a fix — runs the whole population inside a gate slot (the shared cap, 2 by default,
 # `gate_slot.py set-cap`); CI's merge group is the first run of the merged tree, Linux and Release.
 # ⛔ ORDER, DON'T SKIP: no gate filters.
 # Usage:  pwsh scripts/build-local.ps1 -Priority BelowNormal     (every implementer gate)

@@ -3,179 +3,151 @@
 
     python scripts/orchestrator/plan_wave.py --budget-points 3 --dry-run          # --wave defaults to next
     python scripts/orchestrator/plan_wave.py --wave 1016 --from-budget --scratch <dir> [--reports <dir>]
-    python scripts/orchestrator/plan_wave.py --cluster PB2108 --budget-points 3 --dry-run     # a campaign wave
+    python scripts/orchestrator/plan_wave.py --cluster PB<lead> --budget-points 3 --dry-run     # a campaign wave
     python scripts/orchestrator/plan_wave.py --finished <report>   # exit 0 finished, 1 not, 2 unreadable
 
-Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 9 (kb/Work PB1981 item 3). Waves 1011-1015 each
-cost the orchestrator a hand-written groups.json; this computes it.
+Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 9. Each rule below holds for every plan.
 
-1. AWAITING LANDING: an open note whose newest report is DONE and whose branch is not on main yet is excluded (the
-   landing lane, land_lane.py, lands it first; re-planning it would dispatch the same work twice). A report's notes
-   are its lead, the notes of the dispatch-ledger group it answers (`answered_notes`) and, for a branch not on main, the
-   notes the branch closes in its register (`add_closed_notes`), never the ids its header mentions (kb/Work PB3473,
-   PB3152).
-   HELD BY A DISPATCH: an open note that a dispatch-ledger group names (a wave this loop or another session planned
-   or rendered, launched or not) and that the group's OWN report has not answered (`answers`: the report whose slug is
-   the group's, `w<wave><letter>`, written at or after the dispatch; a report that merely names the note, or a
-   reviewer's stamp on another dispatch's report, answers nothing, kb/Work PB3311) is excluded too, and waits with the
-   group named: its work is another agent's, or a planned wave's that has not launched yet (held_by_dispatch,
-   kb/Work PB2806). An aborted dispatch is released with --release.
-2. FINISHERS FIRST: an open note whose newest report says SPLIT or NOT STARTED (its branch landed, gone, or still
-   unlanded: the finisher then cherry-picks the branch's commits, because the landing lane lands only DONE branches;
-   kb/Work PB2575), a DONE report whose branch review stamped FINDINGS (kb/Work PB3027: the finisher answers each
-   finding; none while the report's branch is IN FLIGHT by its own lifecycle, prune_worktrees.owned, kb/Work PB3311:
-   a live agent's worktree, a dispatch still out, or a touch inside --min-age means someone is already finishing it;
-   IN FLIGHT only as a carrier's content is not that; and none unless the stamp COVERS the branch tip,
-   prune_worktrees.stamp_covers, the survey's own rule: a stamp at an older head followed by real commits is WAITING
-   FOR REVIEW, a diff-only re-review, and waits, kb/Work PB3394), a `status: half` note, and an UNLANDED branch
-   (prune_worktrees.classify) whose commit subjects
-   name an open note with no report. One finisher group per predecessor; its `pred` names the predecessor report and
-   branch. A BRANCH'S WORK IS ONE UNIT: its notes are never split between two agents, at the cap or
-   by a dispatch, so one finisher continues each branch, taking the notes its report names AND the notes no report
-   names that the branch carries (a half note's WIP, its commit subjects), and when an unanswered dispatch (item 1)
-   holds ANY note of a branch's unit that dispatch is finishing the branch and every other note of it waits with the
-   holder named, and so does a unit whose branch's worktree is LOCKED by a live agent that no dispatch names (one
-   started by hand: prune_worktrees.locked, the lock-only half of owned; a touch inside --min-age alone is no owner,
-   kb/Work PB3653). Two reports about one branch are one finisher group, the newest report's.
-   The unit is keyed by the BRANCH, never by arm (branch review R1-1). The lead of a FINDINGS report that the fix lane cannot see (a `process_only` note, or an owner task's
-   note that exists only on its own branch, read from there) is decided by the same rule as an open note: its newest
-   report naming it, on any branch (its review finisher's later report supersedes the FINDINGS one); a FINDINGS
-   branch that another DONE branch merely contains still gets its finisher, whose pred names that carrier (kb/Work
-   PB3150). Every other arm decides it as it decides an open note too: a dispatch that holds it (item 1), the
-   frontier-model hold (item 8), and an unlanded branch whose commit subjects name it (review R2-1).
-3. CLUSTERS from fix_clusters.py --json (the public submodule's view of kb/Work), minus the notes above, ranked by
-   inventory rows claimed (the sum of each note's `inventory_rows`), then harm, each at most the GROUP SIZE: the notes
-   whose predicted turns one implementer holds (clusters.notes_cap: model_rules.json `wave.turns_per_group` +
-   `wave.turns_per_note` per note, under `wave.turn_budget_fraction` of the implementer's turn cap; kb/Work PB4396,
-   which retired the 4-note `wave.max_notes_per_group`).
-4. ONE MEETING RULE, ONE PREFERENCE (kb/Work PB6985): a later group whose claim shares a MEMBER with an earlier
-   one's (`hold`) is that group's WORK, absorbed into it (a finisher's notes, branches and instruction included), so one
-   implementer builds, gates, and gets reviewed and landed once over the member; a group meeting several groups of the
-   wave unites them. ONE STEP PER FILE (kb/Work PB4396, owner 2026-11-01) is a PACKING PREFERENCE (the fix lane's
-   clusters.pack_by_cost, then the partition): a group that shares only a FILE with placed groups (or claims a file
-   whole, an unknown claim that meets nothing) joins the first of them with room within the fix lane's pack cap
-   (`wave.pack_notes_cap`; the campaign lane, its group size), or runs BESIDE them as a group of its
-   own, never waiting a wave (MULTIPLE EDITORS PER FILE, kb/Work PB4452, owner 2026-11-02). Past the group size, work
-   on a member a group already edits is that group's OVERFLOW: its notes wait, the group's dispatch records them (groups.json `overflow`, the dispatch ledger), the
-   branch survey holds its branch until the next wave plans them ONTO it (prune_worktrees.chain_links), and the chain
-   lands ONCE, with its last link. Different members of one file merge (git's three-way merge; a finisher repairs a
-   real conflict). This replaces the
-   same-file successor (`after:`, kb/Work PB3670) and the 4-note cap (kb/Work PB3704), under which one file's notes
-   became several groups, each built, gated, reviewed and landed over the same files, and kb/Work PB3381's "land each
-   clean link as it comes" for same-file chains. Only a DEPENDENCY makes a successor now (a campaign's blocked_by,
-   on the same files or not; MANDATORY-PRACTICES O2). Groups are placed in TIER order (a campaign's effective
-   tiers; a finisher takes its notes'), finishers first inside one tier, so the highest tier heads its file's group and
-   its chain, and a wave dispatches only the first `wave.links_per_chain` links of each dependency chain (the owner's
-   one): the later links wait for the next wave, which plans them from the branch the earlier link leaves (kb/Work
-   PB3638).
-5. MODEL per group from model_rules.json (Opus for design-heavy files and areas or an open design question; Sonnet
-   otherwise; raised to the `retry_model` a note's examination names; never Fable).
-6. COST per group from model_rules.json; groups are taken in rank order while they fit (a group that does not fit is
-   skipped and a smaller later one may still fit; a successor only with its predecessor), plus each group's landing (kb/Work PB3023).
-7. Codes (three per group) come from alloc.py, reserved only after the specs rendered on the PEEKED codes check GREEN
-   (below); --dry-run peeks and reserves nothing, and writes nothing (not the cluster views, the campaign's view or a
-   regenerated member index either: they go to a temporary directory it removes, kb/Work PB3803). The planner
-   allocates no lead ids: the enqueue unit's clerk takes them from `alloc.py pb <n>` when it files the landed reports'
-   leads (units/enqueue.md step 5; kb/Work PB3023 retired the train's lead-id blocks).
-8. A note whose `frontier_model:` field names a frontier model (model_rules.json `routing.frontier`) is never planned:
-   it is listed as waiting (MANDATORY-PRACTICES P1). The field decides, never the body's prose.
-   A note whose failed attempts (a report naming it, lead or rider, that ended without landing its remaining work)
-   reach `wave.examine_after_failed_attempts` is planned in no arm until a written diagnosis answers them: a line
-   `examined_attempts: N` (N at least its failed attempts) in the note or an addendum, optionally with
+1. EXCLUDED NOTES. An open note is not planned while someone else holds it.
+   AWAITING LANDING: its newest report is DONE and the report's branch is not on main yet; the landing lane
+   (land_lane.py) lands it first. A report's notes are its lead, the notes of the dispatch-ledger group it answers
+   (`answered_notes`) and, for a branch not on main, the notes the branch closes in its register (`add_closed_notes`),
+   never the ids its header mentions.
+   HELD BY A DISPATCH: a dispatch-ledger group names it (planned or rendered, launched or not) and the group's OWN report
+   has not answered it. The group's report is the one whose slug is the group's (`w<wave><letter>`), written at or after
+   the dispatch; a report that merely names the note answers nothing. The note waits with the group named
+   (held_by_dispatch). `--release` drops an aborted dispatch.
+2. FINISHERS FIRST. A finisher continues unfinished work; it is planned before any cluster, for: a note whose newest
+   report says SPLIT or NOT STARTED (its branch landed, gone, or unlanded: the finisher cherry-picks the branch's
+   commits, because the landing lane lands only DONE branches); a DONE report whose branch review stamped FINDINGS (the
+   finisher answers each finding); a `status: half` note; and an UNLANDED branch (prune_worktrees.classify) whose commit
+   subjects name an open note with no report. A FINDINGS branch gets no finisher while it is IN FLIGHT by its own
+   lifecycle (prune_worktrees.owned: a live agent's worktree, a dispatch still out, or a touch inside --min-age), and none
+   unless the stamp COVERS the branch tip (prune_worktrees.stamp_covers): a stamp at an older head followed by real
+   commits is WAITING FOR REVIEW and waits. One finisher group per predecessor; its `pred` names the predecessor report
+   and branch. Two reports about one branch are one group, the newest report's.
+   A BRANCH'S WORK IS ONE UNIT, keyed by the BRANCH, never split between two agents: one finisher takes the notes its
+   report names and the notes no report names that the branch carries (a half note's WIP, its commit subjects). When an
+   unanswered dispatch (item 1) holds ANY note of the unit, every other note of it waits with the holder named; so does a
+   unit whose branch's worktree is LOCKED by a live agent no dispatch names (prune_worktrees.locked; a touch inside
+   --min-age alone is no owner).
+   A FINDINGS lead the fix lane cannot see (a `process_only` note, or an owner task's note that exists only on its own
+   branch) is decided like an open note: by its newest report naming it, on any branch; a FINDINGS branch that another
+   DONE branch merely contains still gets its finisher, whose pred names that carrier. Every other arm decides such a note
+   by the dispatch hold (item 1), the frontier-model hold (item 8) and an unlanded branch whose commit subjects name it.
+3. CLUSTERS come from fix_clusters.py --json (the public submodule's view of kb/Work), minus the notes above, ranked by
+   inventory rows claimed (the sum of each note's `inventory_rows`), then harm. A group holds at most the GROUP SIZE:
+   the notes whose predicted turns one implementer holds (clusters.notes_cap: model_rules.json `wave.turns_per_group` +
+   `wave.turns_per_note` per note, under `wave.turn_budget_fraction` of the implementer's turn cap; kb/Work PB4396).
+4. ONE MEETING RULE, ONE PREFERENCE (kb/Work PB6985). A later group whose claim shares a MEMBER with an earlier one's
+   (`hold`) is that group's WORK, absorbed into it (a finisher's notes, branches and instruction included), so one
+   implementer builds, gates and gets reviewed and landed once over the member; a group meeting several groups of the
+   wave unites them. Sharing only a FILE is a PACKING PREFERENCE (clusters.pack_by_cost, then the partition): a group
+   that shares only a file with placed groups, or claims a file whole, joins the first of them with room within the fix
+   lane's pack cap (`wave.pack_notes_cap`; the campaign lane's cap is its group size), or runs BESIDE them as a group of
+   its own and never waits. Past the group size, work on a member a group already edits is that group's OVERFLOW: its
+   notes wait, the group's dispatch records them (groups.json `overflow`), the branch survey holds the group's branch
+   until the next wave plans them ONTO it (prune_worktrees.chain_links), and the chain lands ONCE, with its last link.
+   Different members of one file merge by git's three-way merge; a finisher repairs a real conflict.
+   Only a DEPENDENCY makes a successor (a campaign's blocked_by, on the same files or not). Groups are placed in TIER
+   order (a campaign's effective tiers; a finisher takes its notes'), finishers first inside one tier. A wave dispatches
+   only the first `wave.links_per_chain` links of each dependency chain; the later links wait for the next wave, which
+   plans them from the branch the earlier link leaves.
+5. MODEL per group from model_rules.json: Opus for design-heavy files and areas or an open design question; Sonnet
+   otherwise; raised to the `retry_model` a note's examination names; never Fable.
+6. COST per group from model_rules.json. Groups are taken in rank order while they fit; a group that does not fit is
+   skipped and a smaller later one may still fit; a successor is taken only with its predecessor; each group's landing
+   is costed with it.
+7. CODES (three per group) come from alloc.py, reserved only after the specs rendered on the PEEKED codes check GREEN.
+   --dry-run peeks, reserves nothing and writes nothing (the cluster views, the campaign's view and a regenerated member
+   index go to a temporary directory it removes). The planner allocates no lead ids: the enqueue unit's clerk takes them
+   from `alloc.py pb <n>` when it files the landed reports' leads (units/enqueue.md step 5).
+8. FRONTIER AND FAILED NOTES. A note whose `frontier_model:` field names a frontier model (model_rules.json
+   `routing.frontier`) is never planned; it is listed as waiting (MANDATORY-PRACTICES P1). The field decides, never the
+   body's prose. A note whose failed attempts (a report naming it, lead or rider, that ended without landing its
+   remaining work) reach `wave.examine_after_failed_attempts` is planned in no arm until a written diagnosis answers
+   them: a line `examined_attempts: N` (N at least its failed attempts) in the note or an addendum, optionally with
    `retry_model:`. It is listed as waiting with the `examine:` reason, and the plan prints an EXAMINE line naming every
    such note for the attended session.
+9. --drain plans only the finishers of STARTED work: every review-FINDINGS finisher, a SPLIT or NOT STARTED report's
+   finisher only while its branch holds unlanded work that no other DONE branch carries (the local branches' graph,
+   `git_batch.Ancestry.is_ancestor`), and an unlanded branch's finisher on the same terms. It never plans a cluster, a
+   half note's open half, or a note a report left NOT started; each waits with the reason. Every finisher's pred says so.
+10. A BRANCH ANOTHER BRANCH REPLAYS IS NEVER PLANNED FROM. A SPLIT successor cherry-picks its predecessor, so it holds
+   the predecessor's work as other commits and is no descendant of it. `branch_replays` reads the commits of every
+   unlanded branch beyond origin/main by PATCH ID (git_batch.patch_ids, one batched read), the rule `git cherry` uses for
+   LANDED (prune_worktrees.carried). A branch every commit of which an OUTRANKING branch holds (more distinct patches,
+   then the later report) is planned no finisher: its notes go to the group of the UNCARRIED branch that replays the most
+   of it (never a carried middle link of a successor chain), or wait while that branch has none. A branch only partly
+   replayed is still planned, its pred naming only the commits no other branch holds. A branch a kb/Work note records
+   ABANDONED (prune_worktrees.abandon_records) is never planned from: its reports and its notes are not read. The branch
+   survey applies the same rule through prune_worktrees.replay_view: a branch carried here is IN FLIGHT there, never a
+   DECISION row.
 
-9. --drain (the owner's drain: "do not schedule new work items but continue all necessary work to get in-process work
-   to main", 2026-10-13; kb/Work PB3150) plans only the finishers of STARTED work: every review-FINDINGS finisher, a
-   SPLIT or NOT STARTED report's finisher only while its branch holds unlanded work that no other DONE branch carries
-   (the local branches' graph, `git_batch.Ancestry.is_ancestor`: unfinished work a finished branch merged lands with
-   that branch), and an unlanded
-   branch's finisher on the same terms; never a cluster, a half note's open half, or a note a report left NOT
-   started (each waits, with the reason). Every finisher's pred says so.
-10. A BRANCH ANOTHER BRANCH REPLAYS IS NEVER PLANNED FROM. The pred above tells a SPLIT successor to
-   CHERRY-PICK its predecessor, so the successor holds the predecessor's work as other commits and is no descendant of
-   it: the carrier rule of item 9 (a DONE branch that contains another) cannot see it. `branch_replays` reads the
-   commits of every unlanded branch beyond origin/main by PATCH ID (git_batch.patch_ids, one batched read), the rule
-   `git cherry` uses for LANDED (prune_worktrees.carried). A branch every commit of which an OUTRANKING branch holds
-   (more distinct patches, then the later report: no two branches carry each other) is planned no finisher: its notes
-   go to the group of the UNCARRIED branch that replays the most of it (never a carried middle link of a successor
-   chain), or wait while that branch has none. A branch only partly
-   replayed is still planned, its pred naming only the commits no other branch holds. A branch a kb/Work note
-   records ABANDONED (prune_worktrees.abandon_records, the survey's own matcher) is never planned from: its reports and
-   its notes are not read. The branch survey reads the same rule through the same function (prune_worktrees.replay_view,
-   kb/Work PB3652): a branch carried here is IN FLIGHT there (its row names the carrier), never a DECISION row.
+--cluster LEAD plans a CAMPAIGN wave: the notes are work.py's cluster_order() of LEAD (every open note whose `cluster`
+names it, whatever its harm flags), clustered on the sites they DECLARE (their site blocks, under model_rules.json
+`campaign` roots), one blocked_by depth at a time. A note waiting on another planned note is planned WITH it when their
+claims share a member (`hold`: the combination answers the blocked_by), and so is one whose blocker rides on a finished
+branch it continues; otherwise it runs after its blocker as a dependency successor (`after:`). Everything else above is
+the same mechanism.
+A campaign's STANDING REQUIREMENTS are the bullets of the `## Standing requirements` section of the campaign lead's own
+note (campaign_requirements). A group is bound by every campaign its notes' `cluster:` lists name (group_requirements),
+in a fix-lane wave and a `--cluster` wave alike, a campaign finisher included. Each is written into the group's spec
+body and its groups.json entry, and check_practices.py refuses a spec that lacks one; the branch reviewer reads them in
+that spec.
 
---cluster LEAD plans a CAMPAIGN wave instead (design section 9.1, kb/Work PB2120): the notes are work.py's
-cluster_order() of LEAD (every open note whose `cluster` names it, whatever its harm flags), clustered on the sites
-they DECLARE (their site blocks, under model_rules.json `campaign` roots), one blocked_by depth at a time; a note waiting on
-another planned note is planned WITH it when their claims share a member (`hold`: the combination answers the
-blocked_by, kb/Work PB4396), and so is one whose blocker rides on a finished branch it continues; otherwise it runs after
-it as a dependency successor (`after:`); everything else above is the same mechanism.
-A campaign's STANDING REQUIREMENTS are the bullets of the `## Standing requirements` section of
-the campaign lead's own note (campaign_requirements): the owner's instructions that every group of the campaign must
-meet. A group is bound by every campaign its notes' `cluster:` lists name (group_requirements), in a fix-lane wave and
-a `--cluster` wave alike, a campaign finisher included. Each is written into the group's spec body and its groups.json
-entry, and check_practices.py refuses a spec that lacks one; the branch reviewer reads them in that spec (review_lane.py
-`review_prompt` names the group's dispatch spec, kb/Work PB6580: no rolling wave reviews its own branch).
-THE PARTITION (owner, kb/Work PB2118 question 5, 2026-10-07; R69 §2; DESIGN-architecture-review §8.7; ON MEMBERS since
-kb/Work PB3670, the owner's top priority of 2026-10-24) gates EVERY plan, the fix lane's and a campaign's alike (kb/Work
-PB2807: it once gated a campaign only, so with two planners, the loop and an attended or Mythos session, a fix-lane group
-was planned on a file another session's running group held). A group's DECLARED SET (a Claim: collision_set, its notes'
-declared sets plus its primary file, the fix lane's and a campaign's alike, kb/Work PB3242) is the files it changes and,
-per file, the MEMBERS it changes there (a C# member, a Python function, a Markdown section: scripts/arch/source_units.py);
-a file with no members named is claimed whole. It is checked against the in-flight work below by two rules of one
-shape. RUNNING work HOLDS a group only by `hold` (a member of one matches a member of the other, source_units.meet; the
-owner's rule, kb/Work PB4452, PB5109, PB6517: "the merge process should handle multiple independent changes to the same
-file. Only if the changes overlap will work be needed"), and make_dispatch_specs.py refuses the same overlap against the
-dispatch ledger, so a group the planner plans is a group that renders. A shared FILE never holds, and neither does a
-file either side claims whole. The same rule governs two groups of ONE
-wave (check_practices.py), where an oversize union is split BY MEMBER, and the landing check; git's merge at landing is
-the authority on a conflict, and a finisher repairs a real one. The same `hold` decides GROUPING: within a wave, and
-against a FINISHED branch, which a group continues only when it shares a member with it (kb/Work PB6985). Two groups on DIFFERENT MEMBERS of one file run side by side, and git's three-way
-merge combines their branches (the owner: "Developers do this all the time"). A note's declared set (declared_sets, the one computation, on one explicit IndexPolicy, kb/Work PB3203) is its
-STRUCTURED sites only, read by ONE reader (work.note_sites): the paths of its Code site / Site / Sites blocks with the
-members they name (`path#Member`, `path (`member`, ...)`), plus every file scripts/arch/member_index.py computes as a
-caller of what it MOVES, RENAMES or RE-SIGNS (its `**Moves or changes:**` and `r2_members:` names and site-block
-documentation ids: a body-only edit is a site member and reserves no caller), and, for a restructuring note, the code
-files under a site folder, on THE index of this tree, regenerated into <coord>/member-index when stale (PB2118 Draft 8,
-J2; Draft 9, K1); never a path its prose, a `Gate:` line or a tool command mentions, nor a bare type name, and never a
-fix-lane note's folder site (a whole subsystem, kb/Work PB3670). fix_clusters' scored prose sites rank and group the fix
-lane's notes and never enter a declared set except as the primary file, which is claimed whole unless every note of the
-group declares a site block and one names it. The in-flight work (inflight_file_sets: every worktree's and every
-unlanded branch's changed files, committed or not, with the units their ACTUAL diff touches in every file another claim
-shares (inflight_units, from batched git reads), and every dispatched group whose notes are still open, with its recorded
-members, from the coordination directory's dispatch ledger, which only the planner's and the spec renderer's
-record_dispatch write: kb/Work PB3186), classified by ONE rule (classify_inflight): a group HOLDING against RUNNING work (a dispatch with no
-report yet, a worktree or branch no finished report covers) waits, with the hold named (`file#member`); a group meeting only FINISHED branches (a DONE report, no review findings: waiting for review or
-landing) is planned ONTO them, their CONTINUATION (kb/Work PB4396: never a second branch behind them), its pred
-telling it to merge each first, and its dispatch records them (`continues`), so the branch survey holds each until the
-continuation lands it (prune_worktrees.chain_links). AN EMPTY SET HOLDS NOTHING (kb/Work
-PB3670, superseding PB3263's subsystem rule): a group none of whose notes declares a site block and with no primary
-file located, or a dispatch the ledger recorded with no files, meets nothing, in flight and within the wave; the plan
-table and its spec name it UNPARTITIONED, and its implementer adds the notes' `**Sites:**` paragraphs in its first
-checkpoint (from its first edit its worktree's actual diff is in flight like any other). Within a wave a group joins one
-whose claim shares a MEMBER with its own (hold) while that one has room, and is its overflow past that; sharing only a
-FILE, it joins the first such group with room within the pack cap (a preference, kb/Work PB4396) or runs beside it (kb/Work PB4452, PB6985). A finisher's set includes the
-files and units of the branch it continues. A branch ANOTHER group of the same wave continues is planned work, never a
-hold: the group that meets it is that group's work (kb/Work PB4396), so two SPLIT branches sharing a file are
-finished by one finisher instead of each waiting on the other forever. Both rules read an in-flight branch as
-the branch its work LANDS THROUGH: a branch a finished one contains (`carrier`) is that carrier's
-work, part of its finisher's set and no hold on it. Every dispatched wave appends its
-measurement to <coord>/partition-measure.jsonl (partition_record: same-file pairs run side by side, notes held and why;
-`--partition-summary` prints it per day).
-The in-flight set never reads a
-branch CLASSIFICATION: a dispatched branch with no commit classifies MERGED and one that edits only existing files
-classifies LANDED, so a classification-filtered set missed both (PB2118 Draft 7, the sixth refuter's partition lead).
---no-branches skips the git half (a planning preview), never the dispatch ledger or the slice half. This set is the
-ADMISSION estimate, and git's merge is the authority on a conflict (FIRST READY LANDS, owner 2026-11-02, kb/Work
-PB4452): the landing check (scripts/orchestrator/landing_check.py, run by `enqueue.py land`) never compares a landing
-with its declared set, and R3 work whose ACTUAL diff meets another in-flight branch's by member only names that branch
-in a warning; a real conflict costs at most a conflict finisher at the merge (MANDATORY-PRACTICES L12).
+THE PARTITION gates EVERY plan, the fix lane's and a campaign's alike. A group's DECLARED SET (a Claim: collision_set,
+its notes' declared sets plus its primary file) is the files it changes and, per file, the MEMBERS it changes there (a
+C# member, a Python function, a Markdown section: scripts/arch/source_units.py); a file with no members named is claimed
+whole. It is checked against the in-flight work by two rules of one shape. RUNNING work HOLDS a group only by `hold` (a
+member of one matches a member of the other, source_units.meet; the owner's rule: "the merge process should handle
+multiple independent changes to the same file. Only if the changes overlap will work be needed"), and
+make_dispatch_specs.py refuses the same overlap against the dispatch ledger, so a group the planner plans is a group
+that renders. A shared FILE never holds, and neither does a file either side claims whole. The same rule governs two
+groups of ONE wave (check_practices.py), where an oversize union is split BY MEMBER, and the landing check; git's merge
+at landing is the authority on a conflict. The same `hold` decides GROUPING: within a wave, and against a FINISHED
+branch, which a group continues only when it shares a member with it. Two groups on DIFFERENT MEMBERS of one file run
+side by side and git's three-way merge combines their branches.
+A note's declared set (declared_sets, the one computation, on one explicit IndexPolicy) is its STRUCTURED sites only,
+read by ONE reader (work.note_sites): the paths of its Code site / Site / Sites blocks with the members they name
+(`path#Member`, `path (`member`, ...)`), plus every file scripts/arch/member_index.py computes as a caller of what it
+MOVES, RENAMES or RE-SIGNS (its `**Moves or changes:**` and `r2_members:` names and site-block documentation ids: a
+body-only edit is a site member and reserves no caller), and, for a restructuring note, the code files under a site
+folder, on THE index of this tree, regenerated into <coord>/member-index when stale. It never takes a path its prose, a
+`Gate:` line or a tool command mentions, nor a bare type name, nor a fix-lane note's folder site (a whole subsystem).
+fix_clusters' scored prose sites rank and group the fix lane's notes and never enter a declared set except as the
+primary file, which is claimed whole unless every note of the group declares a site block and one names it.
+The in-flight work (inflight_file_sets: every worktree's and every unlanded branch's changed files, committed or not,
+with the units their ACTUAL diff touches in every file another claim shares (inflight_units, from batched git reads),
+and every dispatched group whose notes are still open, with its recorded members, from the coordination directory's
+dispatch ledger, which only the planner's and the spec renderer's record_dispatch write) is classified by ONE rule
+(classify_inflight):
+  * a group HOLDING against RUNNING work (a dispatch with no report yet, a worktree or branch no finished report covers)
+    waits, with the hold named (`file#member`);
+  * a group meeting only FINISHED branches (a DONE report, no review findings: waiting for review or landing) is planned
+    ONTO them as their CONTINUATION, never a second branch behind them; its pred tells it to merge each first, and its
+    dispatch records them (`continues`), so the branch survey holds each until the continuation lands it
+    (prune_worktrees.chain_links);
+  * AN EMPTY SET HOLDS NOTHING: a group none of whose notes declares a site block and with no primary file located, or a
+    dispatch the ledger recorded with no files, meets nothing, in flight and within the wave. The plan table and its spec
+    name it UNPARTITIONED, and its implementer adds the notes' `**Sites:**` paragraphs in its first checkpoint.
+A finisher's set includes the files and units of the branch it continues. A branch ANOTHER group of the same wave
+continues is planned work, never a hold: the group that meets it is that group's work, so two SPLIT branches sharing a
+file are finished by one finisher. Both rules read an in-flight branch as the branch its work LANDS THROUGH: a branch a
+finished one contains (`carrier`) is that carrier's work, part of its finisher's set and no hold on it. The in-flight set
+never reads a branch CLASSIFICATION, because a dispatched branch with no commit classifies MERGED and one that edits only
+existing files classifies LANDED. --no-branches skips the git half (a planning preview), never the dispatch ledger or the
+slice half. Every dispatched wave appends its measurement to <coord>/partition-measure.jsonl (partition_record:
+same-file pairs run side by side, notes held and why; `--partition-summary` prints it per day).
+This set is the ADMISSION estimate; git's merge is the authority on a conflict (first ready lands). The landing check
+(scripts/orchestrator/landing_check.py, run by `enqueue.py land`) never compares a landing with its declared set, and R3
+work whose ACTUAL diff meets another in-flight branch's by member only names that branch in a warning; a real conflict
+costs at most a conflict finisher at the merge (MANDATORY-PRACTICES L12).
 
-Without --dry-run, A PLAN THAT DOES NOT END GREEN CHANGES NO SHARED STATE. First, before anything is
-planned, it refuses (exit 2) a --scratch, --stop-file or --reports that is not a fleet path (coord.scratch_problem,
-fleet_stop_problem, absolute_problem: absolute, the scratch outside the checkout, the stop file STOP-<scope>; Git Bash
-makes the drive-relative `E:COBOL-coordscratch` of an unquoted Windows path). Then it writes <scratch>/groups.json
+Without --dry-run, A PLAN THAT DOES NOT END GREEN CHANGES NO SHARED STATE. First, before anything is planned, it refuses
+(exit 2) a --scratch, --stop-file or --reports that is not a fleet path (coord.scratch_problem, fleet_stop_problem,
+absolute_problem: absolute, the scratch outside the checkout, the stop file STOP-<scope>; Git Bash makes the
+drive-relative `E:COBOL-coordscratch` of an unquoted Windows path). Then it writes <scratch>/groups.json
 (make_dispatch_specs.py's format, each group's `file_set` a list) with the PEEKED codes and runs `make_dispatch_specs.py
 --no-record` (render, check_practices.py, record nothing); only on GREEN does it reserve the codes through alloc.py,
 write groups.json again with them, run make_dispatch_specs.py (render, check, and on GREEN record the groups in the
@@ -201,13 +173,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))
-import adopt_main  # noqa: E402  (the adopted commit: the floor this planner refuses to plan below, kb/Work PB2699)
+import adopt_main  # noqa: E402  (the adopted commit: the floor this planner refuses to plan below)
 import alloc  # noqa: E402
 import coord  # noqa: E402
-import gate_slot  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders, kb/Work PB5100)
-import group_sizes  # noqa: E402  (a campaign's measured group size, kb/Work PB4944)
+import gate_slot  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders)
+import group_sizes  # noqa: E402  (a campaign's measured group size)
 import measured_params  # noqa: E402  (the measured pack cap of the fix lane's groups, kb/Work PB6357)
-import owner as owner_mod  # noqa: E402  (the dispatching account, written into the groups file, kb/Work PB6759)
+import owner as owner_mod  # noqa: E402  (the dispatching account, written into the groups file)
 import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocked_by:)
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
@@ -233,7 +205,7 @@ REPO = coord.REPO
 MAKE_SPECS = REPO / ".claude" / "skills" / "workstream" / "make_dispatch_specs.py"
 
 
-# ── the plan: five stages over one PlanState (kb/Work PB3728; DESIGN-orchestrator-loop.md section 16.3) ─────────────
+# ── the plan: five stages over one PlanState (DESIGN-orchestrator-loop.md section 16.3) ─────────────
 # plan() runs them in order: plan_held (what the reports and the dispatch ledger already decide: awaiting landing,
 # finishers to plan, holds), plan_finishers (the finisher groups: reports, half notes, unlanded branches), plan_fill
 # (the cluster groups by rows claimed, in tier order), plan_partition (each group placed against the in-flight work and
@@ -259,21 +231,19 @@ class PlanState:
     drain: bool
     carrier: Callable[[str], str | None]
     owned: set[str]
-    locked: Mapping[str, str]   # {branch: its live lock's reason} (prune_worktrees.locked; kb/Work PB6496)
+    locked: Mapping[str, str]   # {branch: its live lock's reason} (prune_worktrees.locked)
     review_covers: Callable[[Report], bool]
     report_covers: Callable[[Report], bool]
     replay: "Callable[[str], Replay | None]"
     abandoned: set[str]
     tiers: dict[str, int | None] | None
     answered: Callable[[Report], str | None] | None
-    # the group size and why, when a campaign's measured pace lowered it below the turn cap (group_sizes.campaign_cap,
-    # kb/Work PB4944); None plans at clusters.notes_cap
+    # the group size and why, when a campaign's measured pace lowered it below the turn cap (group_sizes.campaign_cap); None plans at clusters.notes_cap
     group_size: tuple[int, str] | None = None
-    # the branches whose review FINDINGS the review lane answers (prune_worktrees.lane_findings_file, kb/Work PB6578):
+    # the branches whose review FINDINGS the review lane answers (prune_worktrees.lane_findings_file):
     # the planner plans no finisher for them
     lane_findings: frozenset[str] = frozenset()
-    # {branch: why}: the branches another account owns, or whose owner cannot be read (prune_worktrees.foreign_rows,
-    # kb/Work PB6759): each account finishes its own, so no finisher is planned over one
+    # {branch: why}: the branches another account owns, or whose owner cannot be read (prune_worktrees.foreign_rows): each account finishes its own, so no finisher is planned over one
     foreign: Mapping[str, str] = dataclasses.field(default_factory=dict)
     # the fix lane's pack cap (measured_params.pack_cap, kb/Work PB6985): the most notes a group formed by SHARING A FILE
     # holds; None (the campaign lane) joins by file within the group size
@@ -347,7 +317,7 @@ class PlanState:
 
     def branch_work_pred(self, branch: str, ids: list[str], rp: "Replay | None") -> str:
         """The resume instruction for notes no report names that a branch carries: a half note's record first, then
-        the commits other branches replay (replay_clause, kb/Work PB3170)."""
+        the commits other branches replay (replay_clause)."""
         halves = [i for i in ids if i in self.half_ids]
         return (half_clause(halves) + " " if halves else "") + branch_resume(branch, ids, rp)
 
@@ -363,18 +333,18 @@ def plan_held(s: PlanState) -> None:
     the frontier-model hold."""
     # THE LEADS THE REPORTS DECIDE: every open note the fix lane sees, and the lead of a live FINDINGS report that the
     # fix lane cannot see (a `process_only` note, or an owner task's note main does not have yet: branch_lead_notes),
-    # which no cluster holds, so its finisher was never planned and its branch sat as a DECISION row
-    # (license-product-name, PB3146: kb/Work PB3150). ONE rule for both: each takes its NEWEST report naming it, on any
+    # which no cluster holds, so a branch carrying only such a lead would sit as a DECISION row
+    # with no finisher planned. ONE rule for both: each takes its NEWEST report naming it, on any
     # branch, through the same arms below. A later report about the lead (its review finisher's SPLIT, DONE or
     # FINDINGS, on that finisher's own branch) supersedes the FINDINGS report; a branch that merely contains it
-    # (branch_carrier) does not, and is named in its finisher's pred instead (review R1-1, R1-2). Every arm below that
+    # (branch_carrier) does not, and is named in its finisher's pred instead. Every arm below that
     # asks "is this note the planner's to decide" reads `leads`, never `open_ids`: the dispatch hold, the frontier-model
-    # hold and an unlanded branch's notes (review R2-1). Only the clusters' own arms read the clusters.
+    # hold and an unlanded branch's notes. Only the clusters' own arms read the clusters.
     # STARTED WORK IS THE PLANNER'S WHICHEVER LANE PLANNED IT: a SPLIT, NOT STARTED or gate-ended report
     # on an unlanded branch is checkpointed work, and its notes are as much a lead as a FINDINGS report's. The fix lane's
-    # clusters skip `process_only` and `blocked` notes, so wave 20261031's groups A, C and D (campaign notes cut short by
-    # a fleet stop, SPLIT reports, committed branches) read as "UNLANDED branches naming no open note (judgment)" in the
-    # fix lane's `--drain` plan, and the owner's drain would have left them. Every note such a report answers that is still
+    # clusters skip `process_only` and `blocked` notes, so campaign notes cut short by a fleet stop (SPLIT reports,
+    # committed branches) would read as "UNLANDED branches naming no open note (judgment)" in the fix lane's `--drain`
+    # plan, and the owner's drain would leave them. Every note such a report answers that is still
     # open on main (not terminal) and that no cluster holds joins the leads; a report whose branch is on main or gone
     # started no work a finisher could continue (its notes are the cluster arms' to restart).
     unseen: set[str] = set()
@@ -419,8 +389,8 @@ def plan_held(s: PlanState) -> None:
         elif s.stamped(r, cls) and not s.findings(r, cls):
             # THE STAMP IS OLDER THAN THE TIP: commits after the reviewed head are unreviewed work (the
             # branch survey reads it WAITING FOR REVIEW by the same coverage rule), very likely the answers to these
-            # findings; one cobol-reviewer reads them (the enqueue unit's diff-only re-review, kb/Work PB3381). A
-            # finisher would redo answered work on a branch whose author may still be committing (wave 1127's C).
+            # findings; one cobol-reviewer reads them (the enqueue unit's diff-only re-review). A
+            # finisher would redo answered work on a branch whose author may still be committing.
             if s.report_covers(r):
                 waiting[nid] = (f"WAITING FOR REVIEW: {r.slug}'s branch review stamped FINDINGS at {r.review.sha[:12]}, "
                                 f"and branch {r.branch} has commits since that no review covers: one cobol-reviewer "
@@ -457,9 +427,8 @@ def plan_held(s: PlanState) -> None:
                             f"the verdict; a GREEN one finishes the report, any other end plans a finisher")
         # A FINISHED report whose branch LANDED (a READY or DONE one naming notes it did not start) is no finisher's:
         # nothing of those notes is on a branch to continue, so they are the cluster arms' to plan, by
-        # their blocked_by depth. As one finisher group, never split, wave 20262394's group A held nine notes of four
-        # depths of the PB3160 chain, and the chain planned nothing: PB4686 in it waited on PB4685 outside it, which
-        # waited on PB4696 inside it.
+        # their blocked_by depth. One finisher group, never split, would hold notes of several depths of a chain, and the
+        # chain would plan nothing: a note in it would wait on a note outside it, which waits on another inside it.
         elif r.status in FINISH_STATUSES or r.gate_state == "ENDED" or s.findings(r, cls):
             if (not s.findings(r, cls) and cls not in LANDED_CLASSES and not s.carrier(r.branch or "")
                     and (rp := s.replay(r.branch or "")) and rp.carrier):
@@ -481,11 +450,11 @@ def plan_held(s: PlanState) -> None:
     # it, because a finisher of their own would cherry-pick the same commits onto main beside it. A rider joins the
     # replaying branch's UNIT below: a dispatch holding any note of that branch holds the riders too.
     rep_of_branch = {r.branch: r for r in s.live if r.branch}   # oldest first: the newest report of each branch
-    # ONE FINISHER PER BRANCH (kb/Work PB3653, the second residual of PB2974): a note is decided by ITS newest report, so
+    # ONE FINISHER PER BRANCH (a note is decided by ITS newest report, so
     # two notes whose newest reports are two DIFFERENT unfinished reports about the same branch would each get a
     # finisher over it (one hold, two groups). The branch's work is one unit, so its unfinished reports' notes join the
     # group of the newest UNFINISHED report of the branch (one that already holds a finisher group). A newer DONE or
-    # FINDINGS-free report about another lead is no target: its pred would name the wrong report (branch review R1-1).
+    # FINDINGS-free report about another lead is no target: its pred would name the wrong report.
     live_order = {r.path: i for i, r in enumerate(s.live)}
     newest_unfinished: dict[str, pathlib.Path] = {}
     for path in sorted(finisher_by_rep, key=lambda x: live_order.get(x, -1)):
@@ -513,9 +482,9 @@ def plan_held(s: PlanState) -> None:
     # the branch no report names (a half note's WIP, an unlanded branch's commit subjects). When an unanswered dispatch
     # holds ANY note of a branch's unit, that dispatch is already finishing the branch (its group is recorded with only
     # the notes it was planned for), and a finisher for the unit's other notes would cherry-pick the same branch again
-    # (wave 1056's first plan re-dispatched three wave-1053 branches that wave 1055's finishers were finishing). The whole
-    # unit waits, naming the holder. ONE rule keyed by the BRANCH, never by arm (branch review R1-1: a rule per arm left
-    # the half-cluster arm, and a report beside unreported notes of its own branch, splitting the branch).
+    # (re-dispatching branches that another wave's finishers are finishing). The whole
+    # unit waits, naming the holder. ONE rule keyed by the BRANCH, never by arm: a rule per arm would let the half-cluster
+    # arm, and a report beside unreported notes of its own branch, split the branch.
     def unit_of(branch: str) -> str:
         return f"branch {branch}"
 
@@ -535,7 +504,7 @@ def plan_held(s: PlanState) -> None:
         # THE TWO SIGNALS OF A LIVE OWNER, ONE LOOP: an unanswered dispatch that holds a note of the unit
         # (the record a planned wave leaves), else a live LOCK on the branch's worktree (prune_worktrees.locked: an agent
         # started by hand, which leaves no ledger entry, or an operator's HOLD, which is no agent and is named as one with
-        # its setter, age and reason, kb/Work PB6496). A touch inside --min-age alone is no owner: it is how
+        # its setter, age and reason). A touch inside --min-age alone is no owner: it is how
         # a branch reads for three hours after its agent has just returned, and holding on it would stall every finisher.
         holder = next(((i, s.held[i]) for i in sorted(set(ids), key=work.id_order) if i in s.held), None)
         stopped = next((i for i in sorted(set(ids) - taken, key=work.id_order) if i in examine), None)
@@ -554,7 +523,7 @@ def plan_held(s: PlanState) -> None:
     # A note whose work runs on a frontier model (its `frontier_model:` field) is never planned (MANDATORY-PRACTICES P1):
     # that approval is per dispatch, an unattended wave cannot ask, and routing it to Opus would pre-empt the owner's
     # choice. The FIELD decides, never the body's prose: a body names Mythos and approval together whenever the owner
-    # approved anything in the Mythos session, and that prose held the owner-approved PB3869.
+    # approved anything in the Mythos session, and that prose would hold an owner-approved note.
     for nid in sorted(s.leads - taken, key=work.id_order):
         if model := s.notes[nid].frontier_model:
             waiting[nid] = (f"its work runs on {model} (frontier_model), which needs the owner's approval for this "
@@ -610,9 +579,8 @@ def examine_wait(s: PlanState, nid: str) -> str | None:
 
 
 def announce_release(cdir: pathlib.Path, gone: list[dict], selector: str) -> list[str]:
-    """Tell EVERY lane that the released dispatch-ledger groups will never report (kb/Work PB6495 item 2) and return the
-    lanes told. A lane waiting on a group's report (account 1 waited an hour on w20262203a, released by the 14:06 wave
-    unit) keeps no record the ledger could read, so every mailbox party is told, once per release."""
+    """Tell EVERY lane that the released dispatch-ledger groups will never report and return the
+    lanes told. A lane waiting on a group's report (one that waits on a released group) keeps no record the ledger could read, so every mailbox party is told, once per release."""
     import mailbox  # noqa: PLC0415  (THE writer of a message)
     if not gone:
         return []
@@ -631,8 +599,7 @@ def announce_release(cdir: pathlib.Path, gone: list[dict], selector: str) -> lis
 
 
 def lock_wait(unit: str, nid: str, reason: str) -> str:
-    """Why a note of a branch unit whose worktree is LOCKED waits, naming who holds the lock (kb/Work
-    PB6496): an operator's hold is a freeze, never "a live agent", and it is released by its setter or the owner."""
+    """Why a note of a branch unit whose worktree is LOCKED waits, naming who holds the lock: an operator's hold is a freeze, never "a live agent", and it is released by its setter or the owner."""
     import prune_worktrees  # noqa: PLC0415  (THE lock classification; heavy, so only when a lock holds a unit)
     if prune_worktrees.hold_of(reason):
         return (f"the worktree of {unit} is frozen by {prune_worktrees.lock_owner(reason)}: no finisher for {nid} is planned "
@@ -655,8 +622,8 @@ def plan_finishers(s: PlanState) -> None:
         by = s.carrier(rep.branch) if rep.branch and cls in ("UNLANDED", "CHECK") else None
         # ONE finisher per report: it CONTINUES the report's one branch, so its notes are never split at the cap (a
         # second chunk would be a second agent re-answering on the same branch what the first answered; the notes a
-        # branch closes beyond its dispatch, add_closed_notes, can exceed the cap: branch review R2-2).
-        # THE BRANCH IS ONE UNIT (kb/Work PB2974, branch review R1-1): the notes no report names that the same branch
+        # branch closes beyond its dispatch, add_closed_notes, can exceed the cap).
+        # THE BRANCH IS ONE UNIT: the notes no report names that the same branch
         # carries (a half note's WIP, its commit subjects) join this finisher, never a second one over the branch.
         extra = ([i for i in sorted(s.unlanded.get(rep.branch, []), key=work.id_order)
                   if i not in s.newest and i not in taken] if ids and rep.branch else [])
@@ -675,8 +642,8 @@ def plan_finishers(s: PlanState) -> None:
             taken |= set(ids)
     # A half note may also sit on an unlanded branch (a killed wave's WIP): the branch's finisher (below) takes it with
     # the branch's other notes and carries its resume instruction, or the finisher starts over from main and the
-    # branch's work is lost (wave 1018's plan). The half arm here plans only a half note that sits on no such branch:
-    # a branch has ONE finisher (kb/Work PB2974, branch review R1-1).
+    # branch's work is lost. The half arm here plans only a half note that sits on no such branch:
+    # a branch has ONE finisher.
     on_branch = {i for b, ids in s.unlanded.items() for i in ids if i not in s.newest}
     for c in (s.half_clusters if not s.drain else []):  # `status: half` notes, clustered by fix_clusters.py --open-status half
         chunk = [n["id"] for n in c["notes"] if n["id"] not in taken and n["id"] not in on_branch][:s.cap]
@@ -702,7 +669,7 @@ def plan_finishers(s: PlanState) -> None:
 
 def plan_fill(s: PlanState) -> None:
     """THE CLUSTER GROUPS, by rows claimed: the clusters ranked (tier, depth, rows, harm), a group each; then every
-    group in tier order (plan_partition absorbs a group into one on its files with room, or places it beside them, PB4452)."""
+    group in tier order (plan_partition absorbs a group into one on its files with room, or places it beside them)."""
     taken = s.taken
     # The drain plans no cluster, a finisher absorbs none, and a half note's open half waits too: counted, not listed.
     s.not_started = sorted({n["id"] for c in s.clusters + s.half_clusters for n in c["notes"]} & s.open_ids - taken
@@ -718,9 +685,9 @@ def plan_fill(s: PlanState) -> None:
     ranked.sort(key=lambda ci: (work.tier_rank(ci[0].get("tier")), ci[0].get("depth", 0), -s.rows(ci[1]),
                                 -ci[0].get("harm", 0)))
     # A cluster whose claim meets a finisher's is that finisher's work while it has room: plan_partition decides (one
-    # step per file while one implementer holds it, PB4396; beside it past that, PB4452); here every cluster is a group.
+    # step per file while one implementer holds it, PB4396; beside it past that); here every cluster is a group.
     s.groups += [group_of_cluster("cluster", ids, c) for c, ids in ranked]
-    # THE PLACEMENT ORDER FOLLOWS THE TIER (kb/Work PB3638 defect 1). Groups are placed, lettered and chained in this
+    # THE PLACEMENT ORDER FOLLOWS THE TIER (kb/Work PB3638). Groups are placed, lettered and chained in this
     # order, so a same-file chain's head is the group placed first, and finishers came first whatever their tier: wave
     # 20261029 chained two untiered finishers ahead of the owner's tier-1 PB3612, which started two
     # hours into the wave. A group's tier is the lowest of its notes' effective tiers (`tiers`, work.cluster_order's,
@@ -747,7 +714,7 @@ def plan_partition(s: PlanState) -> None:
     """THE PARTITION AND THE LETTERS: each group, in placement order, waits on ACTIVE running work whose member its claim
     shares (inflight.waits: a finisher's unit; a fresh note was decided before it was grouped, without_held), is
     planned ONTO the FINISHED work it shares a member with (a continuation of that branch), waits for an unplanned
-    blocker, or is placed. Two groups MEET only by `hold` (a shared member; kb/Work PB4452, PB6517, PB6985): a group
+    blocker, or is placed. Two groups MEET only by `hold` (a shared member; kb/Work PB6985): a group
     meeting a placed group is that group's work, absorbed into it while the two fit one implementer's turns
     (clusters.notes_cap), and its OVERFLOW past that, which a later wave plans onto its branch. ONE STEP PER FILE
     (kb/Work PB4396) is a PACKING PREFERENCE: a group that meets none but shares a FILE with a placed group joins the
@@ -775,7 +742,7 @@ def plan_partition(s: PlanState) -> None:
     def decided(x: Group) -> bool:
         return id(x) in chain_of or id(x) in into
     # A group whose set is EMPTY (no note declares a site block, and no primary file was located) holds nothing and is
-    # held by nothing (hold, kb/Work PB3670): it is planned like any other, named UNPARTITIONED, and its
+    # held by nothing (hold): it is planned like any other, named UNPARTITIONED, and its
     # implementer gives its notes their `**Sites:**` paragraphs in its first checkpoint.
     # ⛔ A BRANCH THIS WAVE FINISHES IS PLANNED WORK, NOT UNDECIDED WORK. Two SPLIT branches whose file
     # sets meet were each a DECISION owner (read RUNNING) in the other's finisher's partition check, so neither finisher
@@ -793,12 +760,12 @@ def plan_partition(s: PlanState) -> None:
 
     # ⛔ A BRANCH ANOTHER IN-FLIGHT BRANCH REPLAYS IN FULL IS THAT BRANCH'S WORK. A train that merged
     # a chain link holds the link's commits under merge commits of its own, so it is no ancestor of the link and
-    # `carrier` cannot see it; read as RUNNING work, it held the link's own overflow (19 notes of wave 20262381's
-    # PB6331 chain) every wave, while the link waited for that overflow to land: a deadlock no wave could break.
+    # `carrier` cannot see it; read as RUNNING work, it would hold the link's own overflow every wave, while the link
+    # waits for that overflow to land: a deadlock no wave could break.
     # Such an owner is read as the owner its work lands through, so a group meeting it continues the link.
     if busy:
         busy = landing_view(busy, s.carrier, s.replay)
-    # A meeting may be ONE-SIDED (branch review R1-1): the earlier group meets the later finisher's branch, but the later
+    # A meeting may be ONE-SIDED: the earlier group meets the later finisher's branch, but the later
     # finisher never meets the earlier group's. The earlier group then goes ahead past a finisher not yet placed, and
     # that finisher must still join it, so the exemption records the debt here and the finisher pays it when placed.
     must_join: dict[int, list[Group]] = {}   # id(a finisher not yet placed) -> the groups whose work it is
@@ -811,18 +778,18 @@ def plan_partition(s: PlanState) -> None:
                 g.take(x.claim)
         mine = g.claim
         family = [x for x in placed if hold(mine, x.claim)]
-        family += [x for x in must_join.pop(id(g), []) if decided(x)]   # R1-1, above
-        if busy:   # THE PARTITION, one rule for both lanes (kb/Work PB2807, PB3670; classify_inflight)
+        family += [x for x in must_join.pop(id(g), []) if decided(x)]   # the one-sided meetings above
+        if busy:   # THE PARTITION, one rule for both lanes (classify_inflight)
             met = {o: x for o, x in busy.items()                            # never the group's own work: the branch
-                   if lands_through(x, s.carrier, s.replay) not in g.continues   # its pred continues (or one it carries,
-                   and not x.notes & set(g.notes)                             # PB4352), or a dispatch of its own notes
+                   if lands_through(x, s.carrier, s.replay) not in g.continues   # its pred continues (or one it carries),
+                   and not x.notes & set(g.notes)                             # or a dispatch of its own notes
                    and hold(mine, x.claim)}                                   # (the hold decided those)
             # a branch another group of this wave finishes, or one that lands through it: that group's work
-            # (PB3528, PB4396, above)
+            # (PB4396, above)
             planned = {o: finisher_of[b] for o, x in met.items() if (b := lands_through(x, s.carrier, s.replay)) in finisher_of}
             family += [f for f in planned.values() if decided(f)]
             for f in planned.values():
-                if not decided(f):      # not placed yet: it joins this group's work when placed (one-sided, R1-1)
+                if not decided(f):      # not placed yet: it joins this group's work when placed (one-sided)
                     must_join.setdefault(id(f), []).append(g)
             met = {o: x for o, x in met.items() if o not in planned}
             # A FINISHER'S UNIT waits only on a member its own claim (the notes' and the branches it continues) shares with
@@ -860,14 +827,14 @@ def plan_partition(s: PlanState) -> None:
                     waiting[i] = f"blocker {', '.join(unplanned)} is not planned in this wave"
                 continue
             dep_links = distinct(group_of[b] for b in g.blocked_by if b in group_of)
-        # MULTIPLE EDITORS PER FILE (kb/Work PB4452, PB6985): the family is the placed work it shares a MEMBER with (hold:
+        # MULTIPLE EDITORS PER FILE (kb/Work PB6985): the family is the placed work it shares a MEMBER with (hold:
         # one step, its overflow when full; sharing members with several, it may fuse them, below). Meeting none, ONE STEP
         # PER FILE is a PREFERENCE (kb/Work PB4396): it joins the first placed group it shares a FILE with that has room
         # within the pack cap (s.join_cap: a file-only join never grows a group past what pack_by_cost would pack),
         # and otherwise runs BESIDE them as a group of its own, never as overflow that waits a wave: different members of
         # one file merge (git's three-way merge; a finisher repairs a real conflict).
         if not family:
-            # a group with room in ANOTHER dependency chain is no home (review w20261832a R2-2): joining it would make
+            # a group with room in ANOTHER dependency chain is no home: joining it would make
             # the group wait a wave on the chain check below, where running beside costs nothing
             needs = {id(resolve(group_of[b])) for i in g.notes for b in (deps or {}).get(i, []) if b in group_of}
             family = [t for t in placed if g.claim.files & t.claim.files and not t.overflow
@@ -972,13 +939,13 @@ def overflow_wait(g: Group, s: PlanState, fate: str) -> str:
 def plan_budget(s: PlanState) -> dict[str, Any]:
     """THE BUDGET: the placed groups taken in rank order (tier, then finishers first) while the budget, the group cap
     and the chain-link cap allow, each paying for its own landing (kb/Work PB3023); the plan's result."""
-    # ONE CHAIN LINK PER WAVE (the owner, 2026-10-23: "no wave may take hours; one chain link per wave"; kb/Work PB3638
-    # defect 2): a wave runs until its last link returns, so a chain of three held the loop for hours (wave 20261029:
-    # PB3612, the third link, started two hours in) while the enqueue unit and every other campaign waited behind it.
+    # ONE CHAIN LINK PER WAVE (the owner: "no wave may take hours; one chain link per wave"; kb/Work PB3638):
+    # a wave runs until its last link returns, so a chain of three would hold the loop for hours while the enqueue
+    # unit and every other campaign waited behind it.
     # A link past `wave.links_per_chain` is not dispatched: its notes wait, and the next wave plans them as the
     # continuation of the branch the earlier link leaves (the partition: continuation_pred), or holds them while it runs.
     # Only a DEPENDENCY chain has links (a blocked_by, on the same files or not): the work of one file family is one
-    # group while one implementer holds it, and groups side by side past that (plan_partition, kb/Work PB4396, PB4452).
+    # group while one implementer holds it, and groups side by side past that (plan_partition, kb/Work PB4396).
     links = s.rules["wave"]["links_per_chain"]
     chosen: list[Group] = []
     skipped: list[Group] = []
@@ -1012,7 +979,7 @@ def plan_budget(s: PlanState) -> dict[str, Any]:
             continue
         chosen.append(g)
         spent += need
-    # An overflow's reason says what this wave does with the group it overflows (kb/Work PB3712's rule, above): a group
+    # An overflow's reason says what this wave does with the group it overflows (the rule above): a group
     # this wave does not run leaves its whole file family to the next wave's plan.
     for g in s.groups:
         if g.overflow and all(g is not c for c in chosen):
@@ -1043,46 +1010,45 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None,
          pack_cap: int | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
-    define which notes are plannable at all (ready_notes_view admits only work.fixable notes, kb/Work PB4951).
+    define which notes are plannable at all (ready_notes_view admits only work.fixable notes).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
 
-    A CAMPAIGN (`--cluster`, kb/Work PB2120) passes `deps`, {note: its open blockers}, and clusters that carry the
-    owner's `tier` (ranked first, kb/Work PB3423; lift_tiers keeps a blocker's cluster from ranking after its
+    A CAMPAIGN (`--cluster`) passes `deps`, {note: its open blockers}, and clusters that carry the
+    owner's `tier` (ranked first; lift_tiers keeps a blocker's cluster from ranking after its
     dependent's) and a `depth` (their place in the blocked_by topology, ranked next). A group whose notes have blockers
     is planned WITH the group that holds them when their claims share a member (hold, kb/Work PB4396: the combination
     answers it), and so is one whose blockers ride on a finished branch it continues; otherwise it runs AFTER that
     group: it joins the tail of that group's DEPENDENCY chain (`after:`), because a successor merges its predecessor's
     branch once that predecessor's result is in (wf_rolling_wave.js `nextEligible`), and each link the landing driver
-    reviews CLEAN lands as it comes (kb/Work PB3381, PB6580: a dependency chain spans files, so its links are separate steps). A group
+    reviews CLEAN lands as it comes (a dependency chain spans files, so its links are separate steps). A group
     whose blockers are planned in no group, or in two chains, waits for a later wave (`waiting`).
     A campaign also passes `tiers`, {note: its effective tier} (work.cluster_order's): EVERY group, finisher or
     cluster, is placed in tier order, so the highest tier heads its successor chain, and a wave runs only the first
     `wave.links_per_chain` links of each chain (the owner's ONE); the later links wait for the next wave, planned from
     the branch the earlier link leaves (kb/Work PB3638).
-    Both lanes pass `busy`, {in-flight owner: InFlight} from classify_inflight (kb/Work PB2807: the fix lane once
-    passed none, so a fix-lane group was planned on a file another session's running group held): a group whose claim
-    HOLDS against RUNNING work (hold: a member of its claim matches a member of the work's, kb/Work PB3670, PB4452) waits,
+    Both lanes pass `busy`, {in-flight owner: InFlight} from classify_inflight (so a fix-lane group is never planned on
+    a member another session's running group holds): a group whose claim
+    HOLDS against RUNNING work (hold: a member of its claim matches a member of the work's) waits,
     the hold named, and so does every group that would follow it; a group whose claim shares a member only with FINISHED
     branches is planned ONTO them, their
-    continuation (continuation_pred: merge each first, no `after:`; `Group.continues` records them, kb/Work PB4396). An
+    continuation (continuation_pred: merge each first, no `after:`; `Group.continues` records them). An
     EMPTY set meets nothing: such a group runs beside everything, named UNPARTITIONED. Within the wave a
     group whose claim shares a MEMBER with a placed group's (hold) is absorbed into it with room (clusters.notes_cap,
     kb/Work PB4396) and is its `overflow` past that; a group sharing only a FILE joins the first such group with room
-    within `pack_cap`, the fix lane's pack cap (a preference; the campaign lane passes none and joins within its group size) and otherwise runs beside them (multiple editors per file, kb/Work PB4452, PB6985). The group's own work never
+    within `pack_cap`, the fix lane's pack cap (a preference; the campaign lane passes none and joins within its group size) and otherwise runs beside them (multiple editors per file, kb/Work PB6985). The group's own work never
     collides: a branch its pred already continues (`Group.continues`), or a dispatch of its own notes. Without `deps` and `busy` nothing here changes the fix lane's plan (check 8 of the plan_wave cases holds it
     to a golden).
 
     `carrier` (branch_carrier) names the DONE branch that contains a branch; `drain` plans the finishers of started
-    work only (the module docstring's item 9, kb/Work PB3150). `owned` (prune_worktrees.owned over the branch
+    work only (the module docstring's item 9). `owned` (prune_worktrees.owned over the branch
     survey: the branches IN FLIGHT by their OWN lifecycle, never one IN FLIGHT only because a carrier contains it)
-    lets a FINDINGS report's branch with a live owner wait: someone is already answering the findings (kb/Work
-    PB3311). A FINDINGS branch that a carrier merely contains is not owned, and gets its finisher with the carrier
-    named in its pred (`carrier`, kb/Work PB3150 review R1-2; PB3311 review R1-1). `locked` (prune_worktrees.locked:
+    lets a FINDINGS report's branch with a live owner wait: someone is already answering the findings. A FINDINGS branch that a carrier merely contains is not owned, and gets its finisher with the carrier
+    named in its pred (`carrier`). `locked` (prune_worktrees.locked:
     the lock-only half of `owned`) is the branches whose worktree a live agent holds; a finisher unit over one waits
     like a unit a dispatch holds.
 
     `replay` (branch_replays) says how far OTHER unlanded branches replay a branch's commits, and `abandoned` is the set
-    of branches a kb/Work note records ABANDONED (prune_worktrees.abandon_records); both are kb/Work PB3170. An
+    of branches a kb/Work note records ABANDONED (prune_worktrees.abandon_records). An
     abandoned branch is never planned from: its reports and its notes are not read. A SPLIT, NOT STARTED or GATE-ENDED
     report whose unlanded branch is fully replayed by branches that outrank it is planned NO finisher: its notes go to
     the finisher of the branch that replays the most of it (the group's notes), or wait while that branch's report is
@@ -1090,13 +1056,13 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     branch holds (replay_clause). Without `replay` and `abandoned` nothing here changes the plan.
 
     `review_covers(report)`: its review stamp COVERS its branch's tip (prune_worktrees.stamp_covers over the survey's
-    tips, the one coverage rule the branch survey's lifecycle reads; kb/Work PB3394). Only a FINDINGS stamp that covers
+    tips, the one coverage rule the branch survey's lifecycle reads). Only a FINDINGS stamp that covers
     the tip makes a review finisher; a stamp at an older head followed by real commits is WAITING FOR REVIEW (those
-    commits are unreviewed, and the enqueue unit's diff-only re-review reads them, kb/Work PB3381): it is named in
+    commits are unreviewed, and the enqueue unit's diff-only re-review reads them): it is named in
     `waiting`, never a group. Without a survey (`--no-branches`, a fixture) the report's own HEAD stands for the tip.
 
     `report_covers(report)`: the REPORT covers its branch's tip (prune_worktrees.report_since over the survey's tips,
-    the one coverage rule lifecycle() reads; kb/Work PB3446). The stale-stamp arm names the action lifecycle() takes:
+    the one coverage rule lifecycle() reads). The stale-stamp arm names the action lifecycle() takes:
     WAITING FOR REVIEW (a reviewer reads the commits) only where the report covers the tip; where commits follow the
     report that no report describes, lifecycle() reads the branch IN FLIGHT or a DECISION and no reviewer is
     dispatched for it, so the arm says that instead. Without a survey the report's own HEAD stands for the tip."""
@@ -1150,8 +1116,8 @@ def main(argv: list[str] | None = None) -> int:
 def wave_concurrency(state: "gate_slot.SlotState") -> tuple[int, str]:
     """The implementers one wave may run at once: the gate pool's cap in force, never fewer than
     one. NOT the cap less the slots held and tickets waiting when the wave is planned: an implementer codes far longer than
-    it gates, so the slots held at planning time say nothing about the slots free when its gates arrive (wave 20261999 was
-    planned at 1 from a busy moment and ran 8 compiler groups serially for 216+ minutes). The cap already bounds the gate
+    it gates, so the slots held at planning time say nothing about the slots free when its gates arrive (a wave planned at 1 from a busy
+    moment would run many groups serially). The cap already bounds the gate
     queue: the slot queue serializes the gates themselves. Returns (workers, why)."""
     return max(1, state.cap), f"the gate pool's cap in force ({state.cap}), at least 1; not reduced by the slots held at planning time"
 
@@ -1228,8 +1194,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
                                a.reports and coord.absolute_problem(a.reports, "the reports directory")) if w]:
         print("\n".join(f"⛔ {w}" for w in refused))
         return 2
-    # A STALE CHECKOUT PLANS FROM A STALE REGISTER AND RUNS A STALE PLANNER (kb/Work PB2699: wave 1042 planned seven commits
-    # behind; wave 1079 ran a planner older than the one main carried). The supervisor fast-forwards the checkout before
+    # A STALE CHECKOUT PLANS FROM A STALE REGISTER AND RUNS A STALE PLANNER (a checkout behind main plans from an old register and
+    # runs an older planner than the one main carries). The supervisor fast-forwards the checkout before
     # each unit (adopt_main.py); a planner whose checkout lacks the adopted commit refuses, naming both shas.
     if not a.allow_stale and (stale := adopt_main.require_current(REPO, coord.coord_dir(a.coord))):
         print(f"⛔ {stale}")
@@ -1339,7 +1305,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         foreign = prune_worktrees.foreign_rows(rows)
         owned |= set(foreign)
         lane_findings = {r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir)}
-        coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules, kb/Work PB3394, PB3446
+        coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules
 
         def review_covers(rep: Report) -> bool:
             return coverage.review(rep.review, rep.branch)
@@ -1350,7 +1316,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     if not a.no_branches:   # the units each worktree's and branch's actual diff touches in a shared file
         inflight_units(busy, meta, [cluster_claim(c) for c in clusters + half_clusters], prune_worktrees.git, REPO)
     # WHAT WAITS IS DECIDED PER NOTE, BEFORE ANY GROUPING (the owner's rule: a shared FILE never holds work, only a shared
-    # MEMBER; kb/Work PB4452, PB6517, PB6971, tooling review 2026-12-09): a note whose own claim shares a member with
+    # MEMBER): a note whose own claim shares a member with
     # active running work leaves the population here, so no group below can carry it, or park a note beside it
     clusters, parked = without_held(clusters, by_note, landing_view(busy, carrier, replay))
     if not a.cluster:   # the fix lane (the campaign lane builds its own groups): pack the notes that wait for nothing
@@ -1368,7 +1334,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     if a.drain:
         campaign += " — DRAIN (finishers of started work only)"
 
-    # THE WAVE NUMBER comes from the one allocator (alloc.py `wave`, kb/Work PB3700): peeked while the plan is made and
+    # THE WAVE NUMBER comes from the one allocator (alloc.py `wave`): peeked while the plan is made and
     # reserved once its specs check GREEN, like the codes, so a hand dispatch that took a number through
     # `alloc.py wave` and has no report yet can never be given it again.
     wave = str(alloc.peek("wave", REPO, cdir)) if a.wave == "next" else str(a.wave)
@@ -1425,8 +1391,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
 
     def render(gjson: list[dict[str, Any]], *flags: str) -> int:
         """Write groups.json and run make_dispatch_specs.py on it (it renders the specs, runs check_practices.py and,
-        unless `--no-record`, records the groups in the dispatch ledger when GREEN: record_dispatch, the one writer,
-        kb/Work PB3186)."""
+        unless `--no-record`, records the groups in the dispatch ledger when GREEN: record_dispatch, the one writer)."""
         gfile.write_text(json.dumps({"wave": wave, "scratch": str(scratch), "base": f"{head} (origin/main when planned)",
                                      "stop_file": str(stop_file),
                                      # the dispatching account: the spec tells the implementer to write

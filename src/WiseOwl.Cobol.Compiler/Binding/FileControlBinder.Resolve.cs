@@ -134,7 +134,7 @@ public sealed partial class FileControlBinder
             if (file.Varying?.DependingOperand is { } vn)
             {
                 file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _);
-                // A written subscript selects the occurrence (SubscriptedClauseOperand.RecordDependingOn, kb/Work PB6993); a table
+                // A written subscript selects the occurrence (SubscriptedClauseOperand.RecordDependingOn); a table
                 // element written without one is SR5's unsubscripted reference.
                 var subscripts = file.Varying.DependingSubscripts;
                 if (file.VaryingDependingItem is { } depending
@@ -421,7 +421,7 @@ public sealed partial class FileControlBinder
         var item = _host.ResolveClauseOperand(operand, "ASSIGN USING", file.AssignUsingAt, out bool refused,
             clauseRuleReportsAbsence: true);
         if (refused) return;
-        // SR5's table element reference: the occurrence the written subscripts select, or a refusal (kb/Work PB6993).
+        // SR5's table element reference: the occurrence the written subscripts select, or a refusal.
         if (!_host.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.AssignUsing, file.AssignUsingSubscripts, "ASSIGN USING",
                 operand, file.AssignUsingAt))
             return;

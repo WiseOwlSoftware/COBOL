@@ -1,4 +1,4 @@
-- **D-CORRFILLER — an item under a FILLER group corresponds (§2023:14.7.6 rules 1 and 5; kb/Work PB229).** Rule 1
+- **D-CORRFILLER — an item under a FILLER group corresponds (§2023:14.7.6 rules 1 and 5).** Rule 1
   excludes the data item that is itself "implicitly or explicitly described with the keyword FILLER" and pairs items
   with "the same data-name and the same qualifiers, if any, up to, but not including, D1 and D2" (`cite.py --check
   14.7.6` → OK, rule 1). The qualifiers are names: "Qualification is the specification of superordinate names from
@@ -12,7 +12,7 @@
   so the owner's precedence (ISO, then GnuCOBOL, then IBM or Micro Focus) never reaches the model implementations;
   GnuCOBOL, which matches CORRESPONDING members by name one level at a time, is understood to skip a FILLER group's
   subtree, which this reading departs from (not measured: the implementer host has no GnuCOBOL install). The rejected
-  reading, which this compiler held until PB229 on "the legacy/NIST-proven" behavior and no clause, cut off every
-  FILLER group's subtree and silently skipped the pair. The same reading already governed rule 6's uniqueness count,
-  which stands a FILLER group's subordinates at the group's level (kb/Work PB1111). Implemented at
+  reading, which rests on "the legacy/NIST-proven" behavior and no clause, cuts off every
+  FILLER group's subtree and silently skips the pair. The same reading already governed rule 6's uniqueness count,
+  which stands a FILLER group's subordinates at the group's level. Implemented at
   `CorrespondingBinder.cs#CorrMembers`, pinned by `conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`.

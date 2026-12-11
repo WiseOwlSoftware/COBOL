@@ -412,6 +412,7 @@ internal sealed class TypeExpansion(DataBinder data)
             Level = src.Level + levelDelta,
             DeclaredAt = src.DeclaredAt,
             CobolName = src.CobolName,
+            WrittenName = src.WrittenName,
             ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings
             Occurs = src.Occurs,
             // Clone the OccursSpec — never SHARE it: its Depending / CapacityRegister are RESOLVED per-clone by the
@@ -432,6 +433,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // IX — referenced as IX OF A / IX OF B (§2023:8.4.2.2.3 SR6). The former COBOL1531 stage refused the second
         // reference only because the two shared one spelling-keyed cell; it is retired.
         clone.IndexNames.AddRange(src.IndexNames);
+        clone.IndexNamesWritten.AddRange(src.IndexNamesWritten);
         if (!DataBinder.InTypeDeclaration(newParent)) data.RegisterName(clone);
         foreach (var c88 in src.Own88s) CloneConditionOnto(clone, c88);   // §2023:13.18.58.4 GR1 — the 88s are part of the type (D17 inc 3)
         // …and so are the RENAMES clauses a nested TYPE clause brought onto the member when its declaration was
@@ -745,6 +747,7 @@ internal sealed class TypeExpansion(DataBinder data)
             Level = 66,
             DeclaredAt = src.DeclaredAt,
             CobolName = src.CobolName,
+            WrittenName = src.WrittenName,
             // A level-66 alias is no C# member (the place renderer composes it as a view over its span), so — as at
             // its declaration — its ClrName is the word's and names nothing that could collide.
             ClrName = src.ClrName,

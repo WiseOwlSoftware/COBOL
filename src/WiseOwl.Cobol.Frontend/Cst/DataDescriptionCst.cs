@@ -100,4 +100,15 @@ public static class DataDescriptionCst
         for (int i = 0; i < words.Length; i++) names[i] = words[i].GetText();
         return names;
     }
+
+    /// <summary>The OCCURS INDEXED BY index-names AS THE PROGRAMMER WROTE THEM, one per <see cref="IndexNames"/> name in the same order
+    /// (<see cref="Common.CobolWordRule.WrittenSpelling"/>): the spelling a listing prints.</summary>
+    public static IReadOnlyList<string> IndexNamesWritten(this Core.DataDescriptionClauseContext ctx)
+    {
+        var words = ctx.occursClause()?.indexNameList()?.cobolWord();
+        if (words is null) return [];
+        var names = new string[words.Length];
+        for (int i = 0; i < words.Length; i++) names[i] = Common.CobolWordRule.WrittenSpelling(words[i], words[i].GetText());
+        return names;
+    }
 }

@@ -20,9 +20,9 @@ using Core = CobolParserCore;
 /// <paramref name="Factory"/>, its factory half) or an interface. A computed object (a view, a function) arrives as an
 /// instance <paramref name="Receiver"/> with no roster, and the roster is read from the receiver's description.
 /// <paramref name="Described"/> is that description for a PROBE of a computed object whose temporary does not exist
-/// yet (a function's result, kb/Work PB2073): the function's RETURNING item, read without binding the activation.
+/// yet (a function's result): the function's RETURNING item, read without binding the activation.
 /// <paramref name="SuperFrom"/> is the class containing the method of a SUPER object, whose SUPER selections a class with
-/// several superclasses checks (<see cref="OoClassSymbol.RecordSuperSelection"/>; kb/Work PB5580); its <paramref name="Form"/>
+/// several superclasses checks (<see cref="OoClassSymbol.RecordSuperSelection"/>); its <paramref name="Form"/>
 /// says whether the SUPER names no object-class-name-1 (<see cref="InvokeForm.Super"/>, §2023:8.4.3.8.4 GR3) or one
 /// (<see cref="InvokeForm.SuperOf"/>, GR4).</summary>
 internal readonly record struct PropertyReceiver(InvokeForm Form, Place? Receiver, OoClassSymbol? Class,
@@ -39,9 +39,8 @@ internal readonly record struct PropertyReceiver(InvokeForm Form, Place? Receive
 /// <para><b>The split is the symbols'.</b> Textually the reference is a qualified data reference, so it is a property
 /// reference exactly when ordinary qualification fails. Identifier-3 is then the written reference less its head word
 /// and its reference modifiers (<see cref="PropertyObjectReference"/>), resolved by this same resolver — so every format
-/// the resolver knows, and every one it learns later, is an identifier-3 with no arm of its own. It used to be a
-/// one-word special case (<c>qualifiers.Count != 1</c> → not a property), which named the compiler's temporary when the
-/// object was subscripted and refused every other form.</para>
+/// the resolver knows, and every one it learns later, is an identifier-3 with no arm of its own. There is no
+/// one-word special case (<c>qualifiers.Count != 1</c> → not a property): a subscripted object and every other form resolves the same way.</para>
 /// <para><b>The accessor is selected by identifier-3's description</b> (§2023:8.4.3.9.3 SR3/SR4 — "in the object referenced
 /// by identifier-1 or in the factory object of the object class object-class-name-1"): a typed reference's class or
 /// interface, FACTORY OF's factory half, a class-name's factory, and for SELF / [object-class-name-1 OF] SUPER the same
@@ -88,8 +87,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             ? word : null;
 
     /// <summary>A class-name this source element may reference (§2023:8.4.6.4), or a parameter-name declared CLASS of the
-    /// parameterized definition bound as itself, which stands where an object-class-name does (§2023:11.3.4 GR6; kb/Work
-    /// PB2937 — <c>B OF SUPER</c> over a formal superclass B).</summary>
+    /// parameterized definition bound as itself, which stands where an object-class-name does (§2023:11.3.4 GR6;
+    /// <c>B OF SUPER</c> over a formal superclass B).</summary>
     private bool IsClassName(RuleContext site, Core.CobolWordContext word) =>
         data.OoClasses is { } table
         && table.Names.Lookup(site, word, OoNameWant.Class) is { Class: not null } or { IsFormal: true };
@@ -246,7 +245,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         if (get is null && set is null)
         {
             // Not in a definition bound as itself whose superclass is a parameter-name: the accessor may be the actual's
-            // (§2023:9.3.9, §2023:9.3.8.2.4; kb/Work PB2937) — each expansion's question, not "not a property".
+            // (§2023:9.3.9, §2023:9.3.8.2.4) — each expansion's question, not "not a property".
             if (receiver.Class?.FormalBaseName is not null && !refs.Probing)
             {
                 data.Edition.NoteExpansionDeferred($"the object property '{name}' OF '{objWritten}'");
@@ -274,7 +273,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
 
         // identifier-3's own evaluation — a view's conformance check, a function's activation, a subscript's — travels
         // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
-        // operand-evaluation window (DESIGN-architecture-review §8.3, kb/Work PB6312): it stamps nothing, and these steps
+        // operand-evaluation window (DESIGN-architecture-review §8.3): it stamps nothing, and these steps
         // travel with this reference's GET wherever the window or the statement's property wrap places it.
         var prelude = data.Procedure.PendingPreOps.DrainFrom(preOpMark);
 
@@ -290,10 +289,9 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     }
 
     /// <summary>The roster an object-reference item of <paramref name="item"/>'s description selects (§2023:8.4.3.9.3 SR3/SR4):
-    /// FACTORY OF selects the factory half, an interface-typed reference its prototype closure (kb/Work
-    /// PB1449, §2023:11.8.4 GR2). A universal reference is SR2's refusal (reported unless probing), and a reference described
+    /// FACTORY OF selects the factory half, an interface-typed reference its prototype closure (§2023:11.8.4 GR2). A universal reference is SR2's refusal (reported unless probing), and a reference described
     /// with a parameter-name of the definition bound as itself has the actual's roster, each expansion's question (noted
-    /// unless probing; kb/Work PB2937) — both set <paramref name="answered"/>, so the caller refuses rather than diagnose
+    /// unless probing) — both set <paramref name="answered"/>, so the caller refuses rather than diagnose
     /// "not a property" again; null also for a class this
     /// compilation cannot see, which is no property of any roster — the generic diagnosis.</summary>
     private PropertyReceiver? RosterOf(DataItem item, PropertyReceiver receiver, string name, string objWritten,

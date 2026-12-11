@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
-/// window or view place, a decorator, a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement, a window offset) throw
+/// window or view place, a decorator (but an alphanumeric occurs-depending group's sending image, <see cref="SendingGroupImage"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement, a window offset) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed class PlaceTree
@@ -173,6 +173,15 @@ internal sealed class PlaceTree
         OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO classes carry no tree)"),
     };
 
+    /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>
+    /// names, which holds the <c>CobolReport</c> that maintains the report's LINE-COUNTER and PAGE-COUNTER (§2023:8.4.3.15.4 GR1). A GLOBAL report of a containing program
+    /// (<paramref name="depth"/> above 0) is reached through the <c>__outer</c> chain, which the tree does not name: it refuses.</summary>
+    public EmitExpr ReportEngine(int reportIndex, int depth)
+    {
+        if (depth != 0) throw Unbuilt($"the engine of a report declared {depth} program(s) out (the __outer chain)");
+        return _b.Load(_b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, RuntimeApi.ReportEngineField(reportIndex), RuntimeRefs.Types.CobolReport, false)));
+    }
+
     private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
 
     /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the
@@ -266,10 +275,11 @@ internal sealed class PlaceTree
     };
 
     /// <summary>⛔ THE VALUE OF A GROUP OPERAND IN A SENDING CONTEXT: <c>PlaceRenderer.SendingGroupValue</c>'s dispatch over §2023:13.18.29.4's three kinds of group, for the
-    /// record-struct places. An alphanumeric group (GR3) sends its storage image (<see cref="GroupImage"/>); a bit group (GR1b) its boolean positions, the struct's
-    /// <c>AsBits()</c>; a national group (GR2b) its national positions, the struct's <c>AsNat()</c>. A REDEFINES view's window, an alias, the DEBUG-ITEM register and a
-    /// decorator (an occurs-depending group's current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="GroupImage"/>'s arms do.</summary>
-    public EmitExpr SendingGroupValue(Place group) => !group.Item.IsAsIfElementary ? GroupImage(group, transfer: false) : group switch
+    /// record-struct places. An alphanumeric group (GR3) sends its storage image (<see cref="SendingGroupImage"/>, an occurs-depending group's current extent); a bit group
+    /// (GR1b) its boolean positions, the struct's <c>AsBits()</c>; a national group (GR2b) its national positions, the struct's <c>AsNat()</c>. A REDEFINES view's window, an
+    /// alias, the DEBUG-ITEM register and a bit or national decorator (an occurs-depending group's current extent, §2023:13.18.38.4 GR8, in its positions) refuse, as
+    /// <see cref="GroupImage"/>'s arms do.</summary>
+    public EmitExpr SendingGroupValue(Place group) => !group.Item.IsAsIfElementary ? SendingGroupImage(group, transfer: false) : group switch
     {
         RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the value of a bit or national {group.GetType().Name} (its read is the value)"),
         PlaceDecorator d => throw Unbuilt($"the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
@@ -277,6 +287,36 @@ internal sealed class PlaceTree
         DynTablePlace d => StructCall(d.Path, AccessDir.Sending, ChannelMember(group.Item)),
         _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name}"),
     };
+
+    /// <summary>The character image of the group <paramref name="group"/> as a SENDING operand: <c>PlaceRenderer.SendingGroupImage</c>. An occurs-depending group sends only the
+    /// part of its table area its data-name-1 names at the start of the operation (§2023:13.18.38.4 GR8), its inner's image cut to its current extent in characters
+    /// (<c>PlaceRenderer.SendingImage</c>: <c>CobolTable.OdoExtentChars</c> over the wrapper's own geometry, <c>PlaceRenderer.CharLengthExpr</c>); every other group is
+    /// <see cref="GroupImage"/>.</summary>
+    public EmitExpr SendingGroupImage(Place group, bool transfer) => group is OdoGroupPlace o
+        ? _b.Call(RuntimeRefs.String.Substring, GroupImage(o.Inner, transfer), _b.Constant(Int, 0), _b.Call(RuntimeRefs.CobolTable.OdoExtentChars, null,
+            ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs), _b.Constant(Int, o.FixedUnits), _b.Constant(Int, o.ElemUnits),
+            _b.Constant(Int, o.TrailingUnits), _b.Constant(Int, o.PositionsPerCharacter)))
+        : GroupImage(group, transfer);
+
+    /// <summary>⛔ THE CURRENT-EXTENT IMAGE OF A VARIABLE-LENGTH GROUP (DOC-A.1-57): <c>PlaceRenderer.VarGroupCurrentImage</c>'s one-way transfer arm for a group held as a record
+    /// struct, its generated <c>CurrentImage</c> (<see cref="RecordStructMembers.CurrentImage"/>), given the CURRENT count of the OCCURS DEPENDING table it holds
+    /// (§2023:13.18.38.4 GR8: <c>CobolTable.OdoExtent</c> of data-name-1 over a unit element, <c>PlaceRenderer.OdoCountArgument</c>). A group the text composes from a storage
+    /// cell's window or not at all (the Tier-C island) refuses (<see cref="PlaceRenderer.VarGroupTransferStruct"/>, the one decision).</summary>
+    public EmitExpr CurrentImage(Place group)
+    {
+        if (PlaceRenderer.VarGroupTransferStruct(group) is not var (inner, odo))
+            throw Unbuilt("the current-extent image of a variable-length group in a storage cell or with no image (a cell window's composition, the Tier-C island)");
+        EmitExpr[] count = odo is null ? [] : [_b.Call(RuntimeRefs.CobolTable.OdoExtent, null, ToOccurrence(CountRead(odo.Depending)),
+            _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs), _b.Constant(Int, 0), _b.Constant(Int, 1))];
+        Func<ModuleType, MethodRef> member = structType => RecordStructMembers.CurrentImage(structType, odo is not null);
+        return inner switch
+        {
+            MemberPlace m => StructCall(m.Path, AccessDir.Sending, member, count),
+            DynTablePlace d => StructCall(d.Path, AccessDir.Sending, member, count),
+            PlaceDecorator d => throw Unbuilt($"the current-extent image of a {d.GetType().Name} over a variable-length group (a slice or an image view)"),
+            _ => throw Unbuilt($"the current-extent image of a {inner.GetType().Name}"),
+        };
+    }
 
     /// <summary>⛔ THE STORE OF A BIT OR NATIONAL GROUP'S VALUE: <c>PlaceRenderer.ElementaryWrite</c>'s record-struct arm, the receiving twin of <see cref="SendingGroupValue"/>. A bit
     /// group receiving as "an elementary data item of usage bit … described with PICTURE 1(m)" (§2023:13.18.29.4 GR1b) takes its boolean positions through the struct's

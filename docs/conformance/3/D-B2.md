@@ -1,5 +1,5 @@
-- **D-B2 — the figurative constant SPACE against a BOOLEAN receiving operand is the boolean character '0'**
-  (kb/Work PB425). The standard does not define the value, and §2023:14.9.25.4 GR2 makes the case reachable:
+- **D-B2 — the figurative constant SPACE against a BOOLEAN receiving operand is the boolean character '0'**.
+ The standard does not define the value, and §2023:14.9.25.4 GR2 makes the case reachable:
   `MOVE "" TO PIC 1(4)` is legal source (Table 16's Alphanumeric sending row gives "Yes" against a Boolean
   receiving operand, and §2023:14.9.25.3 SR7's prohibition names figurative constants *written in the source*, which
   a zero-length literal is not), and GR2 then treats the literal "as if it were the figurative constant SPACE".

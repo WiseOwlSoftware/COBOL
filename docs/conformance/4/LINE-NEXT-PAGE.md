@@ -1,8 +1,7 @@
 ---
 order: 22
 ---
-> ⚖ **DETERMINATIONS — three points the LINE clause's NEXT PAGE phrase leaves open** (2026-09-22; kb/Work
-> PB1001). **(1) Where a bare `ON NEXT PAGE` operand places.** §2023:13.18.35.2 Format 1 prints it as a third operand
+> ⚖ **DETERMINATIONS — three points the LINE clause's NEXT PAGE phrase leaves open**. **(1) Where a bare `ON NEXT PAGE` operand places.** §2023:13.18.35.2 Format 1 prints it as a third operand
 > form with no integer, and §2023:13.18.35.4 GR5 places a first line only from integer-1 or integer-2. WiseOwl COBOL reads it
 > as a relative clause (GR4c's "relative … without the NEXT PAGE phrase" names the combination) whose integer-2 is
 > never read where the phrase applies. A body group advances (GR4a) and is then the first body group on its page,
@@ -22,7 +21,7 @@ order: 22
 > `negative/pb1002-unpaged-next-page` for (2). The mechanism is in
 > `docs/REPORT_WRITER_DESIGN.md` (the LINE NEXT PAGE row).
 >
-> **An edition difference, not a determination (kb/Work PB6778; no latitude used).** A report footing whose first LINE
+> **An edition difference, not a determination (no latitude used).** A report footing whose first LINE
 > clause has NEXT PAGE takes a page advance before it whatever the current page holds only from COBOL-2002
 > (§2023:13.18.35.4 GR5a, "printed beginning on a new page"; §2002:13.16.33.3 GR5a the same). COBOL-85 presents it on
 > the page the report is positioned to when no other report group has been presented on that page

@@ -7,7 +7,7 @@ description: Use when landing a conformance fix-queue item or any spec-derived f
 
 # Land a fix
 
-> ⛔ **ONE WORK REGISTER: `kb/Work/`.** `python scripts/spec/work.py next` answers "what now" (`blocked`, `unharmed`, `analyses`, `landed` and `upstream` are its other views). **Keep it current in the SAME change set as the work**, and **never start a list, table, tracker or "remaining work" section anywhere else** — five registers accumulated by 2026-08-04 and three each claimed to be canonical (CLAUDE.md rule 8).
+> ⛔ **ONE WORK REGISTER: `kb/Work/`.** `python scripts/spec/work.py next` answers "what now" (`blocked`, `unharmed`, `analyses`, `landed` and `upstream` are its other views). **Keep it current in the SAME change set as the work**, and **never start a list, table, tracker or "remaining work" section anywhere else** — overlapping registers drift apart and each claims to be canonical (CLAUDE.md rule 8).
 
 
 The work register is **`kb/Work/`** — one note per item, and
@@ -15,8 +15,8 @@ The work register is **`kb/Work/`** — one note per item, and
 
 ⛔ **WORK THE `Fix next` VIEW TOP-DOWN, NOT SEVERITY TOP-DOWN.** It ranks on what a defect DOES to a user's
 program — `not landed AND (wrong-answer OR crashes) AND not blocked` — because severity cannot separate the
-cases that matter: PB24 (`FUNCTION LENGTH` silently wrong) and PB39 (rule-id numbering, zero wrong answers) are
-BOTH `[MAJOR]`, and a session picked PB39. Each item's forensic prose is in its own note body.
+cases that matter: a defect that makes `FUNCTION LENGTH` silently wrong and one in rule-id numbering with zero wrong answers
+can both be `[MAJOR]`. Each item's forensic prose is in its own note body.
 
 ## 1. Derive before you read
 
@@ -57,7 +57,7 @@ The exact section AND rule number (`§2023:14.9.24.4 GR4b`), not "per the spec".
   no manifest: the generator reads the header, and the suite runner (`ConformanceSuiteTests`) runs every test.
 - A program WiseOwl must refuse names no `accept` edition and gets a file of its own,
   `conformance-suite/wiseowl/diagnostics/<test id>.json` = `{"refuse-at": [<editions>], "expect": "<code or a message substring>"}`
-  (one file per refusal, so two landings never edit one file: kb/Work PB4147).
+  (one file per refusal, so two landings never edit one file).
 - A test of WiseOwl's own behaviour (documented non-support, a WiseOwl option) goes in `wiseowl/cases/`.
 
 `python conformance-suite/harness/generate.py --check` refuses a malformed header, an undeclared file and any file
@@ -75,18 +75,18 @@ Use the `gate` skill. Read the verdict line, then commit as a separate call.
   (no number, no stamp), then the narrative — what changed, why, what broke, what was learned; log the failures
   too. The landing numbers and stamps it with `python scripts/devlog.py stamp <branch>` (the number from
   `alloc.py devlog`, the header completed as `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title`, one commit). One entry
-  per LANDING ON MAIN, not per commit (owner 2026-10-08, kb/Work PB2605): the landing checks
+  per LANDING ON MAIN, not per commit (owner decision): the landing checks
   (`scripts/orchestrator/enqueue.py checks`, run by `enqueue.py land` before the pull request, kb/Work PB3023)
   refuse a landing whose range adds no new, stamped entry numbered above the tree it was stamped on, or more than one,
-  or deletes one (exit 6, `scripts/devlog.py check`; kb/Work PB3123: a merge group is built on the groups queued ahead
-  of it, so the number is never held to the group's base). No landing records or commits an arch-oracle baseline
-  (kb/Work PB3107): a restructuring wave compares against its own base commit with `scripts/arch/compare_oracle.py`.
+  or deletes one (exit 6, `scripts/devlog.py check`: a merge group is built on the groups queued ahead
+  of it, so the number is never held to the group's base). No landing records or commits an arch-oracle baseline:
+ a restructuring wave compares against its own base commit with `scripts/arch/compare_oracle.py`.
 - Commit message: write it to a file under your own scratch directory (MANDATORY-PRACTICES P16; an attended session: its own subdirectory of the session scratchpad) and use `git commit -F <file>`. Do NOT inline a PowerShell
   here-string in the Bash tool — it is POSIX sh and the markers leak into the message.
 - **Update the item's `kb/Work/` note in the SAME commit** — `status: landed`, and `closes_rows:` naming the
   traceability-inventory rows this fix re-verdicted (`closes_rows: []` plus a `closes_rows_reason:` when it
   closed none). `work.py check` (the gate's WORK REGISTER audit) is red on a landed `kind: defect` note that says neither, and on
-  a row named as closed that the inventory still counts as a GAP (owner decision 2026-09-19, `kb/Work/PB245`).
-  ⚠ There is no fix-queue LANDED header any more: `CONFORMANCE-FIX-QUEUE.md` was retired on 2026-08-04 and is
+  a row named as closed that the inventory still counts as a GAP (owner decision).
+  ⚠ There is no fix-queue LANDED header: `CONFORMANCE-FIX-QUEUE.md` is
   a pointer. Update plan §0 only for what §0 owns — live state, gates, owner decisions, narrative; never a worklist.
 - **Push.** Every checkpoint.
