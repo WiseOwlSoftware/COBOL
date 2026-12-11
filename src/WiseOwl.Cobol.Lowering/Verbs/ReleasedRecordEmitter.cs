@@ -36,7 +36,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     internal string SentRecordImage(FileModel file, Place record) =>
         file.TransfersPastRecord(record.Item) && RecordAreaSendImage(file) is { } area
             ? area
-            : RecordAreaImage.SendImage(record);
+            : RecordAreaImage.SendImage(ctx.Tree, record);
 
     /// <summary>⛔ THE IMAGE OF THE WHOLE RECORD AREA - what a WRITE or REWRITE sends for the bytes past a
     /// shorter record-name-1 (<see cref="SentRecordImage"/>) and what a keyed READ, DELETE or START reads its key out of. The
@@ -46,7 +46,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// image to it lost the rest of a shorter record and any key that lies past it. Null for a file whose record area could
     /// not be resolved.</summary>
     internal string? RecordAreaSendImage(FileModel file) =>
-        places.RecordArea(file) is { } area ? RecordAreaImage.SendImage(area, AreaUse.Whole) : null;
+        places.RecordArea(file) is { } area ? RecordAreaImage.SendImage(ctx.Tree, area, AreaUse.Whole) : null;
 
     /// <summary>⛔ DOES THE RECORD A STATEMENT JUST RELEASED HAVE ANYWHERE TO BE "ALSO AVAILABLE"? (§2023:14.9.51.4 GR4
     /// for WRITE, §2023:14.9.35.4 GR6 for REWRITE, §2023:14.9.32.4 GR3 for RELEASE — one rule, three statements.)

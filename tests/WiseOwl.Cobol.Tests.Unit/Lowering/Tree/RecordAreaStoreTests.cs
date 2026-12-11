@@ -12,7 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ THE INPUT-OUTPUT STORE PRIMITIVES RETURN STATEMENT NODES (kb/Work PB6999). <c>SequentialIoEmitter.EmitImageInto</c> (a READ distributing the record it made available into the
 /// record area, §2023:14.9.30.4 GR13c) and <c>SequentialIoEmitter.EmitStoreFileStatus</c> (the I-O status stored into the FILE STATUS item, §2023:12.4.5.8.4 GR1) return the
 /// statement instead of writing it: <c>RecordAreaStore</c>'s nodes of the file input-output family wherever <c>PlaceTree</c> builds the place, and the text they always wrote, as
-/// one recorded run, for a place it does not (here a native numeric record, whose decode is <c>NumericRenderer.CarrierOfImage</c>'s). The Roslyn IL of every program of the
+/// one recorded run, for a place it does not (here a native numeric record, whose decode is <c>NumericRenderer.CarrierOfImage</c>'s). The sending half, the image a WRITE
+/// sends (<c>RecordAreaImage.Of</c>), is a node of the same family carried in the statement's text as a hole, and its text where the place has no tree. The Roslyn IL of every program of the
 /// oracle is unchanged by the conversion (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class RecordAreaStoreTests
@@ -112,6 +113,77 @@ public sealed class RecordAreaStoreTests
         var runs = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node is UnconvertedStatements).Select(o => (UnconvertedStatements)o.Node!).ToList();
         Assert.Contains(runs, r => r.Recording.Any(op => op.Kind == RecordedKind.Line && op.Text!.StartsWith("RC = ", StringComparison.Ordinal)));
         Assert.Contains("RC = ", printed, StringComparison.Ordinal);
+    }
+
+    private const string WriteSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. RASEND.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT FG ASSIGN TO "g.dat".
+                   SELECT FA ASSIGN TO "a.dat".
+                   SELECT FN ASSIGN TO "n.dat".
+                   SELECT FB ASSIGN TO "b.dat".
+                   SELECT FC ASSIGN TO "c.dat".
+               DATA DIVISION.
+               FILE SECTION.
+               FD FG.
+               01 RG.
+                  05 RGA PIC X(3).
+                  05 RGN PIC 9(3).
+               FD FA.
+               01 RA PIC X(6).
+               FD FN.
+               01 RN PIC N(2).
+               FD FB.
+               01 RB PIC 1(8) USAGE BIT.
+               FD FC.
+               01 RC PIC 9(4) COMP.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   OPEN OUTPUT FG FA FN FB FC.
+                   WRITE RG.
+                   WRITE RA.
+                   WRITE RN.
+                   WRITE RB.
+                   WRITE RC.
+                   CLOSE FG FA FN FB FC.
+                   STOP RUN.
+        """;
+
+    /// <summary>The recorded line of the WRITE of file <paramref name="file"/> (<c>CobolFile.WriteShared</c>).</summary>
+    private static RecordedOperation WriteLine(IReadOnlyList<RecordedOperation> recorded, string file) =>
+        Assert.Single(recorded, o => o.Kind == RecordedKind.Line && o.Text!.Contains($"WriteShared(\"RASEND::{file}\"", StringComparison.Ordinal));
+
+    /// <summary>⛔ THE SENDING HALF OF THE RECORD-AREA CHANNEL IS A NODE (kb/Work PB6999): the image a WRITE sends (<c>RecordAreaImage.Of</c>: §2023:14.9.51.4 GR4's "logical record
+    /// released by the successful execution of the WRITE statement", the record area's storage) is a file input-output expression, carried in the WRITE's text as a hole, wherever <c>PlaceTree</c> builds the record's place:
+    /// the group record's image, the alphanumeric record's characters, the national record's UTF-16BE pairs (docs/CONFORMANCE.md D-N1) and the usage-bit record's packed bits.
+    /// A native numeric record's bytes are <c>NumericRenderer</c>'s text (no hole), and print as they always did.</summary>
+    [Fact]
+    public void TheImageAWriteSends_IsAFileInputOutputNode_WhereThePlaceBuilds()
+    {
+        var module = EmitTreeLoweringTests.Lowered(WriteSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        foreach (string file in new[] { "FG", "FA", "FN", "FB" })
+        {
+            var line = WriteLine(recorded, file);
+            Assert.True(!line.Holes.IsDefaultOrEmpty && line.Holes.Any(h => h is EmitExpr && h.Origin == EmitFamily.FileInputOutput),
+                $"the WRITE of {file} carries no file input-output image node: {line.Text}");
+        }
+        var numeric = WriteLine(recorded, "FC");
+        Assert.True(numeric.Holes.IsDefaultOrEmpty, $"a native numeric record's image has no tree yet, but the WRITE of FC carries a node: {numeric.Text}");
+        string printed = CSharpPrinter.Print(module);
+        string[] expected =
+        [
+            "WriteShared(\"RASEND::FG\", RG.AsImage(),",
+            "WriteShared(\"RASEND::FA\", RA,",
+            "WriteShared(\"RASEND::FN\", NationalImage.Bytes(RN),",
+            "WriteShared(\"RASEND::FB\", CobolBits.Pack(RB, 8),",
+            "WriteShared(\"RASEND::FC\", CobolNum.FormatImage(RC,",
+        ];
+        foreach (string text in expected)
+            Assert.Contains(text, printed, StringComparison.Ordinal);
     }
 
     /// <summary>The two primitives write nothing, so a call whose statement no one places stores nothing, silently: no line of the lowering calls one as a bare statement
