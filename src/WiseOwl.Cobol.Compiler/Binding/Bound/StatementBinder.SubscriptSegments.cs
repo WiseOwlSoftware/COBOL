@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// D18 — a FUNCTION-IDENTIFIER in a SUBSCRIPT or REFERENCE-MODIFIER position (fix-queue PB17).
+/// D18 — a FUNCTION-IDENTIFIER in a SUBSCRIPT or REFERENCE-MODIFIER position.
 ///
 /// <para><b>The problem.</b> <c>MOVE W-E(FUNCTION INTEGER(3)) TO W-R</c> and
 /// <c>MOVE W-A(FUNCTION INTEGER(3):2) TO W-R</c> are LEGAL SOURCE that compiled clean and threw
@@ -35,9 +35,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// the shared <c>ProcedureBindState.PendingPreOps</c>, drained at the <c>BindStatement</c> chokepoint by the mark-on-entry /
 /// drain-own-suffix protocol that already served the UDF and object-property clients.</para>
 ///
-/// <para>⛔ <b>One parse, one tree (kb/Work PB2151, D10's second half).</b> Until PB2151 the route recovered the
-/// segment's verbatim TEXT and re-parsed it through a second, isolated grammar entry, so one position was parsed
-/// twice and its temporary was named for the fragment's line 1. The node is now bound where it was parsed, and the resolver reads the temporary back as a typed <c>PositionItemRead</c>
+/// <para>⛔ <b>One parse, one tree (D10's second half).</b> The route does not recover the
+/// segment's verbatim TEXT and re-parse it through a second, isolated grammar entry, which would parse one position
+/// twice and name its temporary for the fragment's line 1. The node is bound where it was parsed, and the resolver reads the temporary back as a typed <c>PositionItemRead</c>
 /// (DESIGN-binder-bound-tree.md §3.9): the route is the general arm of the typed position carrier, not a
 /// transitional one.</para>
 /// </summary>
@@ -45,15 +45,15 @@ public sealed partial class StatementBinder
 {
     /// <summary>The description of the temporary that holds a materialized segment's ORDINAL POSITION — an
     /// integer, because the integrality rule has already been asked by the time anything is stored in it.
-    /// <para>⛔ <b>WHY THE TEST RUNS BEFORE THE STORE, NOT AT THE POSITION READ</b> (kb/Work PB1890). GR1b says a
+    /// <para>⛔ <b>WHY THE TEST RUNS BEFORE THE STORE, NOT AT THE POSITION READ</b>. GR1b says a
     /// subscript whose expression "does not result in an integer" SETS EC-BOUND-SUBSCRIPT, and §2023:8.4.3.3.4 GR5)c)
-    /// says the same for a ref-mod position. This temp used to be the §2023:15.4 function-value item (21 integer + 9
-    /// fraction digits, TRUNCATION) with the test left to the position read, so a value whose fraction lay past the
-    /// 9th digit was an integer by the time it was asked: <c>T(IX + 0.0000000001)</c> and <c>T(F)</c> with
-    /// <c>F COMP-2 2.0000000001</c> selected occurrence 2 with checking on. No fixed fraction width is exact for an
+    /// says the same for a ref-mod position. This temp is not the §2023:15.4 function-value item (21 integer + 9
+    /// fraction digits, TRUNCATION) with the test left to the position read, because a value whose fraction lay past the
+    /// 9th digit would be an integer by the time it was asked: <c>T(IX + 0.0000000001)</c> and <c>T(F)</c> with
+    /// <c>F COMP-2 2.0000000001</c> would select occurrence 2 with checking on. No fixed fraction width is exact for an
     /// arbitrary native intermediate, an SDIDI or a binary64, so <see cref="BoundPositionValue"/> asks the question
     /// of the value on its own carrier (docs/CONFORMANCE.md DOC-A.1-124) and stores only the answer.</para>
-    /// <para>38 digits, signed (kb/Work PB2695): the intake (<c>CobolPosition&lt;use&gt;.Value*</c> /
+    /// <para>38 digits, signed: the intake (<c>CobolPosition&lt;use&gt;.Value*</c> /
     /// <c>CobolPosition&lt;use&gt;.Value*</c>) stores the position's EXACT integer, saturating by sign at this item's own
     /// capacity (10^38 − 1) — an out-of-range position must stay out of range, never wrap back into 1..n, so a
     /// saturated value is stored as the capacity and never truncated modulo it. It was 19 digits holding the
@@ -69,10 +69,10 @@ public sealed partial class StatementBinder
     /// <summary>Materialize one position the resolver's direct walk cannot read — a function-bearing subscript or
     /// ref-mod bound, a division, an exponentiation, a decimal literal (the D18 route; the
     /// statement site's <see cref="IStatementSite.MaterializeSegment"/>), given the position's own <c>arithmeticExpression</c> parse
-    /// node (kb/Work PB2151: the node is bound where the grammar parsed it). Returns the §2023:15.4 temporary the value
+    /// node (the node is bound where the grammar parsed it). Returns the §2023:15.4 temporary the value
     /// lands in, or none to leave the caller's loud posture untouched (marked <see cref="SegmentValue.Unbuilt"/> when an
     /// operand of the position is a deferred shape). A position that is not an
-    /// arithmetic expression never arrives: the resolver refuses it by name (COBOL2363, kb/Work PB1030).
+    /// arithmetic expression never arrives: the resolver refuses it by name (COBOL2363).
     ///
     /// <para><b>Ordering is why this binds HERE and not at the drain.</b> A nested segment
     /// (<c>W-E(FUNCTION INTEGER(W-F(FUNCTION INTEGER(2))))</c>) resolves its inner reference while THIS bind
@@ -82,26 +82,24 @@ public sealed partial class StatementBinder
     ///
     /// <para><b>The store is a <see cref="BoundPositionValue"/></b>: the expression renders through the ONE
     /// numeric renderer and the ONE arithmetic store path, but the integrality question is asked of the value on
-    /// its own carrier BEFORE the store, which a <c>BoundCompute</c> into a fixed-scale temp could not do (kb/Work
-    /// PB1890). The temp is the saturated integer position, so a size error at the store is unreachable.</para></summary>
+    /// its own carrier BEFORE the store, which a <c>BoundCompute</c> into a fixed-scale temp could not do. The temp is the saturated integer position, so a size error at the store is unreachable.</para></summary>
     private SegmentValue BindPositionTemporary(Frontend.Parsing.CobolParserCore.ArithmeticExpressionContext expr,
         SegmentPosition position, int line)
     {
-        // ⛔ THE POSITION DECIDES THE CONTEXT (kb/Work PB170/PB172). ISO §2023:13.18.38.3 SR7 lists five contexts in
+        // ⛔ THE POSITION DECIDES THE CONTEXT. ISO §2023:13.18.38.3 SR7 lists five contexts in
         // which an index-name may be referenced — "as a subscript; in the VARYING phrase of a PERFORM statement;
         // in the VARYING phrase of a SEARCH statement; in the SET statement; as an operand in a relation
-        // condition" — and a REFERENCE-MODIFICATION position is not among them. This site hard-coded
-        // BindIndexWindowExpr for BOTH positions under the comment "a SUBSCRIPT is an r7 window", which is true
-        // of the position it names and false of the other one it serves: `W(IX:2)` was wrongly admitted. §2023:8.4.3.3.3
+        // condition" — and a REFERENCE-MODIFICATION position is not among them. A SUBSCRIPT is an
+        // r7 window; a ref-mod bound is not, so `W(IX:2)` is refused. §2023:8.4.3.3.3
         // SR4 makes both ref-mod bounds plain arithmetic expressions, so they bind under Arithmetic, where the
         // r7 screen fires.
         var value = position == SegmentPosition.Subscript
-            ? Expr.BindIndexNameWindowExpr(expr)   // a SUBSCRIPT: r7 yes, SR10 no (kb/Work R29, PB215)
+            ? Expr.BindIndexNameWindowExpr(expr)   // a SUBSCRIPT: r7 yes, SR10 no (R29)
             : Expr.BindExpr(expr);             // a ref-mod bound is NOT (§2023:8.4.3.3.3 SR4)
         if (value is BoundExprError err)
         {
             // Refused: the expression binder reported it. Unbuilt: an operand of the segment is a deferred shape, so
-            // the REFERENCE is deferred too, not refused (kb/Work PB1030) — the answer tells the resolver so.
+            // the REFERENCE is deferred too, not refused — the answer tells the resolver so.
             return new SegmentValue(null, Unbuilt: err.IsUnbuilt);
         }
 
@@ -117,7 +115,7 @@ public sealed partial class StatementBinder
     }
 
     /// <summary>⛔ THE OCCURS DEPENDING ON OBJECTS AN OPERAND'S IDENTIFICATION READS, PINNED AT ITS IDENTIFICATION (ISO
-    /// §2023:14.6.4 step 6, §2023:13.18.38.4 GR7 and GR8; kb/Work PB1123, PB5119). Every DEPENDING ON place
+    /// §2023:14.6.4 step 6, §2023:13.18.38.4 GR7 and GR8). Every DEPENDING ON place
     /// <paramref name="place"/>'s identification reads (the extent of an occurs-depending group at any depth of
     /// decoration: a reference modifier with or without a length, an image view; the bound test of a table step in its
     /// access path) is copied into a compiler temp of its own description by a pre-op INSERTED at
@@ -142,7 +140,7 @@ public sealed partial class StatementBinder
     }
 
     /// <summary>The same pin for a STATEMENT whose item identification fixes the operand for the whole statement (a format
-    /// 3 INSPECT's identifier-1, §2023:14.9.22.4 GR19 with §2023:14.6.4 step 6; kb/Work PB5119): the copies are pre-ops
+    /// 3 INSPECT's identifier-1, §2023:14.9.22.4 GR19 with §2023:14.6.4 step 6): the copies are pre-ops
     /// placed NOW, after the pre-ops identifier-1's own subscripts registered and before those of every later
     /// operand.</summary>
     internal Place FreezeOdoExtentForStatement(Place place, int line) =>

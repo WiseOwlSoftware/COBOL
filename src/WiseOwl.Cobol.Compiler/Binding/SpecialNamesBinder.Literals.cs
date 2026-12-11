@@ -145,12 +145,12 @@ public sealed partial class SpecialNamesBinder
         /// 11a and 11b (CLASS) — the numeric ordinal and the noninteger literal are both "if numeric, must be
         /// unsigned integers", the one-character rule is the nonnumeric one. An item the 1985 text has no counterpart of (the
         /// CLASS IN phrase's count) cites the later text.</summary>
-        public string Cite(EditionInfo edition, char item) => edition.Cite(
+        public string Citation(EditionInfo edition, char item) => edition.Cite(
             item == LengthItem ? Rule1985Length : item == OrdinalItem || item == ClassItem ? Rule1985Numeric : $"§2023:12.3.7.3 {Rule(item)}",
             $"§2023:12.3.7.3 {Rule(item)}");
 
-        /// <summary><see cref="Cite"/> as a message prints it, the standard named by <see cref="EditionInfo.Designated"/>.</summary>
-        public string CiteRule(EditionInfo edition, char item) => EditionInfo.Designated(Cite(edition, item));
+        /// <summary><see cref="Citation"/> as a message prints it, the standard named by <see cref="EditionInfo.Designated"/>.</summary>
+        public string DesignatedCitation(EditionInfo edition, char item) => EditionInfo.Designated(Citation(edition, item));
 
         /// <summary>The class every noninteger operand shall be (SR14 b2/c2, SR17 b3/c3).</summary>
         public LiteralClass LiteralClass => National ? LiteralClass.National : LiteralClass.Alphanumeric;
@@ -199,7 +199,7 @@ public sealed partial class SpecialNamesBinder
                 {
                     PredefinedNullRule.Report(Edition, $"{r.What}: an operand of the literal phrase — each operand is a "
                         + $"numeric literal, {(r.National ? "a NATIONAL" : "an alphanumeric")} literal or a figurative "
-                        + $"constant ({r.CiteRule(Edition.Edition, r.ClassItem)})");
+                        + $"constant ({r.DesignatedCitation(Edition.Edition, r.ClassItem)})");
                     return null;
                 }
                 // §2023:12.3.7.3 SR11 — literal-1 … literal-6 "shall specify neither a symbolic-character figurative
@@ -268,7 +268,7 @@ public sealed partial class SpecialNamesBinder
                 }
                 Edition.Error(r.Code, $"{r.What}: {w.GetText()} is not a literal — each operand shall be a numeric "
                     + $"literal, {(r.National ? "a NATIONAL" : "an alphanumeric")} literal, a figurative constant or a "
-                    + $"constant-name standing for a literal ({r.CiteRule(Edition.Edition, r.ClassItem)}; §2023:12.3.7.4 GR10; "
+                    + $"constant-name standing for a literal ({r.DesignatedCitation(Edition.Edition, r.ClassItem)}; §2023:12.3.7.4 GR10; "
                     + "§2023:13.10.3 SR2)");
                 return null;
         }
@@ -281,7 +281,7 @@ public sealed partial class SpecialNamesBinder
             if (signed)
             {
                 Edition.Error(r.Code, $"{r.What}: {spelling} — each numeric literal shall be an UNSIGNED integer "
-                    + $"({r.CiteRule(Edition.Edition, r.OrdinalItem)})");
+                    + $"({r.DesignatedCitation(Edition.Edition, r.OrdinalItem)})");
                 return null;
             }
             int ordinal = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(digits);
@@ -292,14 +292,14 @@ public sealed partial class SpecialNamesBinder
                 if (inSet.CharactersAt(ordinal) is { } named) return Of(string.Concat(named), named.Count, ordinal: true);
                 Edition.Error(r.Code, $"{r.What}: the ordinal {spelling} does not exist in the character set "
                     + $"referenced by the IN alphabet ({inSet.Phrase}, {inSet.OrdinalCount} characters) — "
-                    + r.CiteRule(Edition.Edition, r.OrdinalItem));
+                    + r.DesignatedCitation(Edition.Edition, r.OrdinalItem));
                 return null;
             }
             if (ordinal is >= 1 and <= CollatingTable.Repertoire) return Of(((char)(ordinal - 1)).ToString(), ordinal: true);
             Edition.Error(r.Code, $"{r.What}: the ordinal {spelling} does not exist in the native "
                 + $"{(r.National ? "national" : "alphanumeric")} character set ({CollatingTable.Repertoire} "
                 + "characters) — each numeric literal shall be an unsigned integer with a value from one "
-                + $"through the maximum number of characters in that set ({r.CiteRule(Edition.Edition, r.OrdinalItem)})");
+                + $"through the maximum number of characters in that set ({r.DesignatedCitation(Edition.Edition, r.OrdinalItem)})");
             return null;
         }
 
@@ -307,7 +307,7 @@ public sealed partial class SpecialNamesBinder
         void ClassRule(string spelling) =>
             Edition.Error(r.Code, $"{r.What}: {spelling} — each noninteger literal shall be "
                 + $"{(r.National ? "a NATIONAL literal (N\"…\")" : "an alphanumeric literal")} "
-                + $"({r.CiteRule(Edition.Edition, r.ClassItem)})");
+                + $"({r.DesignatedCitation(Edition.Edition, r.ClassItem)})");
     }
 
     /// <summary>The digits and sign of a numeric literal that is an INTEGER — a fixed-point integer core with an
@@ -352,7 +352,7 @@ public sealed partial class SpecialNamesBinder
     /// <summary>The ALPHABET / CLASS clause's figurative slot (§2023:12.3.7.3 SR14 b2/c2, SR17 b3/c3, SR11).</summary>
     private FigurativeSlot FigurativeSlotOf(LiteralPhraseRules r) => new(r.What, r.Code, r.Code,
         $"each noninteger literal shall be {(r.National ? "a NATIONAL literal (N\"…\")" : "an alphanumeric literal")}",
-        r.Cite(Edition.Edition, r.ClassItem),
+        r.Citation(Edition.Edition, r.ClassItem),
         category => category == (r.National ? PicCategory.National : PicCategory.Alphanumeric),
         "an operand shall not be a symbolic-character figurative constant", SymbolicBarRule());
 
@@ -540,7 +540,7 @@ public sealed partial class SpecialNamesBinder
             {
                 Edition.Error(r.Code, $"{r.What}: the operand '{chars}' is {chars.Length} characters — each "
                     + $"{(r.National ? "national" : "alphanumeric")} literal, when {r.LengthPhrases} is specified, shall "
-                    + $"be one character in length ({r.CiteRule(Edition.Edition, r.LengthItem)})");
+                    + $"be one character in length ({r.DesignatedCitation(Edition.Edition, r.LengthItem)})");
                 ok = false;
             }
         }

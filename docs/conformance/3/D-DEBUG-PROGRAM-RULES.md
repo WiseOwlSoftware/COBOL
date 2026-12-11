@@ -1,4 +1,4 @@
-- **D-DEBUG-PROGRAM-RULES — the debugging sections' program-level syntax rules** (kb/Work PB5081; the text decides, no latitude). With
+- **D-DEBUG-PROGRAM-RULES — the debugging sections' program-level syntax rules** (the text decides, no latitude). With
   WITH DEBUGGING MODE in force (§1985:XV.2.1.3 GR1) each is a refusal: a debugging section after a declarative section that is not one
   (§1985:XV.3.2.3 SR1, COBOL6948, `ProcedureTableBuilder.DeclCollectSection`); a statement outside the set of debugging sections that
   references a procedure-name of one, PERFORM included (SR3, COBOL6946, `StatementValidation.CheckDeclarativesBoundary`, asking

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// The STRING (ISO/IEC 1989:2023 §2023:14.9.43) and UNSTRING (§2023:14.9.48) runtime kernels over the typed-native string
 /// substrate: values come in and go out as .NET <see cref="string"/>s; the POINTER item travels as a 1-based
 /// <c>ref long</c>. One <see cref="StringTransfer"/> call per STRING sending operand, each writing the ONE working image the
-/// statement holds (kb/Work PB6251); one
+/// statement holds; one
 /// <see cref="UnstringExtract"/> call per UNSTRING receiving area (plus one <see cref="UnstringSkipRun"/> after its
 /// INTO store when the statement has an ALL delimiter) — the emitter unrolls the operand lists and stores the
 /// receivers back through the compiler's established store paths.
@@ -18,7 +18,7 @@ public static class CobolStringOps
     /// Transfer ONE STRING sending operand into the receiver image (§2023:14.9.43.4 GR3–GR8). The receiver travels as
     /// its full character image in the statement's ONE working buffer <paramref name="image"/>, which the emitter makes
     /// once per statement and turns into the receiver's content once after the last transfer, so a statement of k sending
-    /// operands into an n-character receiver costs O(n), not O(k·n) (kb/Work PB6251). Only the touched positions change —
+    /// operands into an n-character receiver costs O(n), not O(k·n). Only the touched positions change —
     /// no space filling is ever applied (GR3a / GR7: every untouched position keeps its prior content). A <see langword="null"/> or zero-length
     /// <paramref name="delimiter"/> means DELIMITED BY SIZE (SR9 / GR3c — a zero-length delimiter item behaves as
     /// SIZE); otherwise the transfer stops BEFORE the first occurrence of the delimiter in the sender, and the
@@ -93,7 +93,7 @@ public static class CobolStringOps
             // GR11g — sender exhausted: not acted upon. The INITIATING receiving area is the exception: §1985:VI.6.27.4 GR13 makes the
             // transfer at initiation unconditional, so a sender of size 0 with no POINTER phrase (the one way the initiation
             // reaches here; a written pointer past the end is the GR17a overflow, 2002+ ends at GR2) examines ZERO characters,
-            // delimited by the end of the sender, and the receiving area is acted upon with an empty field (kb/Work PB5858).
+            // delimited by the end of the sender, and the receiving area is acted upon with an empty field.
             return initiating ? 0 : -1;
 
         bool anyDelim = false;                                       // GR9 — all zero-length ⇒ as if DELIMITED absent

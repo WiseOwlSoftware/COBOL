@@ -232,7 +232,7 @@ The listing is UTF-8 with LF line ends.
 
 The DATE-COMPILED paragraph "is replaced during compilation with a paragraph of the form `DATE-COMPILED. current date.`"
 (section VI.3.4.4 general rule 1). The listing prints that paragraph, marked `E`, in place of the written one, for example
-`DATE-COMPILED. 2026-11-18 09:15:02 -08:00.`; the further lines of its comment-entry are replaced with it and are not
+`DATE-COMPILED. <date> <time> <offset>.`; the further lines of its comment-entry are replaced with it and are not
 printed. The page headings print the same date and time, and `FUNCTION WHEN-COMPILED` in the program returns the same
 instant: one compilation has one time ("The returned value must denote the same time as the compilation date and time
 if provided in the listing of the source program", the WHEN-COMPILED function, returned value 3).

@@ -19,15 +19,14 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// <summary>
 /// Intrinsic-function binding (ISO §15; INTRINSICS_DESIGN spine 1). P7 Step 12: FUNCTION arguments
 /// are REAL parse trees — <c>functionCall : FUNCTION functionName (FNARG_LPAREN functionArgList? FNARG_RPAREN)?</c>
-/// (the argument-list parens carry their own token type since PB48 — ISO §2023:8.4.3.2.3 SR6), each
+/// (the argument-list parens carry their own token type — ISO §2023:8.4.3.2.3 SR6), each
 /// <c>functionArgument</c> one of the §2023:8.4.3.2.3 SR8 shapes (phrase word / OMITTED / non-numeric literal /
 /// arithmetic expression) — and every arithmetic argument binds through the ONE
 /// <see cref="ExpressionBinder.BindExpr"/> (nested <c>FUNCTION</c> calls recurse naturally through
 /// <c>BindPrimary</c>). The keyword-omitted form <c>name(args)</c> (§2023:8.4.3.2.3 SR2) arrives as a
 /// <c>dataReference</c> whose <c>subscriptPart</c> carries the arguments (D2 — a grammar alternative is an
 /// irreducible ambiguity); every item of that list is a <c>functionArgument</c>, the SAME rule the FUNCTION-keyword
-/// form's <c>functionArgList</c> uses (kb/Work PB2113 — it used to be a SUBSCRIPT-mode capture re-parsed from its
-/// text), so both reference forms bind one parse through one argument pipeline. <c>table(ALL)</c> arguments expand
+/// form's <c>functionArgList</c> uses, so both reference forms bind one parse through one argument pipeline. <c>table(ALL)</c> arguments expand
 /// at bind time to one operand per occurrence (§2023:15.3), detected from the argument's sole data reference whose
 /// subscript list holds an ALL item. ALL semantics — D8 edition gating,
 /// §2023:15.3 arity, MAX/MIN category resolution, the §2023:15.68.3 AR3 default-currency injection, the D7 LENGTH fold —
@@ -38,10 +37,10 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// <see cref="BindArgOperand"/>). The D8 IntroducedIn/RemovedIn windows, the &lt;2002 keyword-omitted
 /// routing gate, and TRIM-arg2 moved VERBATIM (Exec Step E folds the diagnostics; the &lt;2002 routing gate
 /// at the top of <see cref="KeywordOmittedFunction"/> is PARSE-ROUTING behavior and stays a binder switch by
-/// design — the premise audit's finding). The WHEN-COMPILED clock is <c>Frontend.Common.CompilationInputs.CompileClock</c> (kb/Work PB2406).</summary>
+/// design — the premise audit's finding). The WHEN-COMPILED clock is <c>Frontend.Common.CompilationInputs.CompileClock</c>.</summary>
 internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>The codes the D8 edition window of an intrinsic function reports its verdicts under (kb/Work PB2620): COBOL1502
+    /// <summary>The codes the D8 edition window of an intrinsic function reports its verdicts under: COBOL1502
     /// for a function the edition has not introduced, COBOL1503 for one it removed. The verdict and its severity are the
     /// window's (<see cref="EditionWindow.VerdictAt"/>).</summary>
     private static readonly EditionGateCodes IntrinsicWindowCodes = new(
@@ -50,11 +49,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
 
     /// <summary>FUNCTION call in an expression position (the <c>BindPrimary</c> hook). A trailing
-    /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2 — fix-queue PB8).</summary>
+    /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2).</summary>
     public BoundExpr BindIntrinsic(Core.FunctionCallContext fc)
     {
         // A numeric or integer function that is an operation of its own binds under the arithmetic its own operands put in
-        // force (§2002:8.8.1.3, kb/Work PB5648 review R1-1; BinderContext.OperationArithmetic), and carries it to the renderer.
+        // force (§2002:8.8.1.3; BinderContext.OperationArithmetic), and carries it to the renderer.
         if (ctx.OperationArithmetic(fc) is not { } native) return BindIntrinsicCall(fc);
         using var arithmetic = ctx.InOperationArithmetic(native);
         return BindIntrinsicCall(fc) with { NativeArithmeticOperation = native };
@@ -62,7 +61,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     private BoundExpr BindIntrinsicCall(Core.FunctionCallContext fc)
     {
-        // The KEYWORD-OMITTED alternative for a reserved intrinsic name (fix-queue PB9: RANDOM / SIGN / SUM —
+        // The KEYWORD-OMITTED alternative for a reserved intrinsic name (RANDOM / SIGN / SUM —
         // §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names). §2023:8.4.3.2.3 SR2 permits the omission
         // ONLY when the REPOSITORY declares the function, which the grammar cannot know; enforce it here.
         // Rejecting is unambiguous: a reserved word cannot be a data name (§2023:8.3.2.4.1), so there is no other
@@ -70,7 +69,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         IToken? reservedToken = fc.reservedIntrinsicArgFn()?.Start ?? fc.RANDOM()?.Symbol;
         if (reservedToken is not null)
         {
-            // The word the DIRECTIVE made of the token, resolved once (kb/Work PB1372): the lexer already respelled a
+            // The word the DIRECTIVE made of the token, resolved once: the lexer already respelled a
             // SUBSTITUTE synonym canonically, so a second resolution would read the de-reserved literal-4 as removed.
             var fw = FunctionWord.OfToken(reservedToken, ctx.CobolWords);
             string fn = fw.Written;
@@ -85,10 +84,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"— write 'FUNCTION {fn}'.");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn}");
             }
-            if (!ctx.Data.Words.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership (kb/Work PB1083)
+            if (!ctx.Data.Words.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership
             {
                 // Where the REPOSITORY FUNCTION entry does not exist yet (the same the construct catalogue row KeywordOmittedFunction
-                // and the entry's own gate read, kb/Work PB2589) there is nothing to add: the word FUNCTION is the only form.
+                // and the entry's own gate read) there is nothing to add: the word FUNCTION is the only form.
                 string remedy = ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
                     ? $"write 'FUNCTION {fn}', or add 'REPOSITORY. FUNCTION {fn} INTRINSIC.' (or FUNCTION ALL INTRINSIC)."
                     : $"the REPOSITORY FUNCTION entry is a COBOL-2002 introduction (targeting COBOL-{ctx.Edition.DialectLevel}), "
@@ -116,13 +115,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.2.3 SR6 is decided HERE, from the function's DEFINITION and BEFORE the arguments bind — never
         // after. `FUNCTION UPPER-CASE (1:4)` parses as a name plus a refModPart (the FNARG_LPAREN is the
         // ref-mod's, not a direct child), so the argument list is EMPTY; binding first would report the §2023:15.3
-        // arity error ("takes 1 argument(s); 0 given" — the PB61 SR-8.4.3.2.3-6 misroute) about an argument
+        // arity error ("takes 1 argument(s); 0 given") about an argument
         // list the user never wrote, and the SR6 arm inside the ref-mod applier would then never see the call.
         if (fc.FNARG_LPAREN() is null && fc.refModPart().Length != 0 && DefinitionPermitsArguments(functionWord, nameToken))
             return Sr6ArgumentListError(display);
         // §2023:8.4.3.2.3 SR5 — "If function-pointer-name-1 is specified, the parentheses shall be specified" — decided
         // from the parse like SR6 above, before any bind: `FUNCTION FP` and `FUNCTION FP (1:4)` write no argument
-        // list (kb/Work PB847).
+        // list.
         if (fc.FNARG_LPAREN() is null && FunctionPointerNamed(nameToken, report: false) is not null)
         {
             ctx.Edition.Error(DiagnosticCatalog.FunctionPointerParenthesesRequired,
@@ -138,8 +137,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>ISO §2023:13.18.54.3 SR9 (from COBOL 2014, §2014:13.18.54.2 SR9): "Within a report description entry, if the keyword
     /// SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM intrinsic function. Otherwise, SUM refers to the report
     /// writer SUM clause". True for a keyword-omitted SUM call inside a report description entry at an edition that has the rule:
-    /// the lexer gives `SUM (` the call's argument list only where the entry owes an operand (CobolLexer.IsReportSumClauseKeyword,
-    /// kb/Work PB5652), so this tree is the SUM clause written where no clause can stand. The token's type is its effective keyword
+    /// the lexer gives `SUM (` the call's argument list only where the entry owes an operand (CobolLexer.IsReportSumClauseKeyword), so this tree is the SUM clause written where no clause can stand. The token's type is its effective keyword
     /// (the lexer retyped a >>COBOL-WORDS synonym of SUM to SUM).</summary>
     private bool ReportSumClauseWord(Core.FunctionCallContext call)
     {
@@ -163,8 +161,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// token <paramref name="word"/> was read from; the user function is the symbol table's (a probe: it records nothing).</summary>
     private bool DefinitionPermitsArguments(FunctionWord word, IToken written)
     {
-        // >>COBOL-WORDS, already resolved ONCE in the FunctionWord (ISO §2023:7.3.10.4 GR2/GR3/GR4; kb/Work PB250,
-        // PB1372). A name the directive REMOVED (UNDEFINE literal-3 / SUBSTITUTE literal-4) is no longer a function
+        // >>COBOL-WORDS, already resolved ONCE in the FunctionWord (ISO §2023:7.3.10.4 GR2/GR3/GR4). A name the directive REMOVED (UNDEFINE literal-3 / SUBSTITUTE literal-4) is not a function
         // name, so its definition permits nothing — the '(' that follows is a ref-mod, not an argument list.
         if (word.Canonical is not { } name) return false;
         if (FunctionPrototypeWritten(written, report: false) is { } function)
@@ -189,15 +186,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{display} arguments");
     }
 
-    /// <summary>The tail both <c>functionCall</c> alternatives share: the §2023:8.4.3.3.3 ref-mod on the RESULT
-    /// (fix-queue PB8). Shared so the FUNCTION-keyword form and the reserved-name keyword-omitted form cannot
-    /// drift apart on SR2/SR3/SR6 — the drift PB8 itself was.</summary>
+    /// <summary>The tail both <c>functionCall</c> alternatives share: the §2023:8.4.3.3.3 ref-mod on the RESULT.
+    /// Shared so the FUNCTION-keyword form and the reserved-name keyword-omitted form cannot
+    /// drift apart on SR2/SR3/SR6.</summary>
     private BoundExpr FinishIntrinsic(Core.FunctionCallContext fc, BoundExpr call, string display)
     {
         var refMods = fc.refModPart();
         if (refMods.Length == 0) return call;
         // §2023:8.4.3.3.3 SR3, enforced by the ONE count screen rather than by the grammar's arity, so that a function
-        // result, an inline invocation and a data reference report the SAME diagnostic (kb/Work PB6304).
+        // result, an inline invocation and a data reference report the SAME diagnostic.
         if (!ctx.Refs.RefMods.ScreenRefModCount(refMods.Length, fc, display))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         // §2023:8.4.3.2.3 SR6 was already decided by the caller, from the definition, before the call bound — the
@@ -206,14 +203,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>
-    /// Apply a reference modification to a FUNCTION RESULT (fix-queue PB8) — the ONE applier, shared by the
+    /// Apply a reference modification to a FUNCTION RESULT — the ONE applier, shared by the
     /// FUNCTION-keyword form and both keyword-omitted shapes, so §2023:8.4.3.3.3 SR2 is enforced once.
-    /// <para><b>ISO §2023:8.4.3.2.3 SR6</b> is NOT decided here, and deliberately so (kb/Work PB61, SR-8.4.3.2.3-6):
-    /// it used to be, keyed on an <c>argListWritten</c> flag and the bound call's signature — but a
+    /// <para><b>ISO §2023:8.4.3.2.3 SR6</b> is NOT decided here, and deliberately so: a
     /// <c>(1:4)</c> misread as a ref-mod leaves the argument list EMPTY, so for every function that REQUIRES an
-    /// argument the bind had already reported an arity error and returned a <see cref="BoundExprError"/> before
-    /// this applier could look, which is how <c>FUNCTION UPPER-CASE (1:4)</c> drew "takes 1 argument(s); 0
-    /// given" while <c>FUNCTION RANDOM (1:4)</c> (MinArgs 0) drew the SR6 message. Every caller now asks
+    /// argument the bind would report an arity error and return a <see cref="BoundExprError"/> before
+    /// this applier could look (<c>FUNCTION UPPER-CASE (1:4)</c> would draw "takes 1 argument(s); 0
+    /// given" while <c>FUNCTION RANDOM (1:4)</c> (MinArgs 0) would draw the SR6 message). Every caller asks
     /// <see cref="DefinitionPermitsArguments"/> BEFORE binding and returns <see cref="Sr6ArgumentListError"/>;
     /// what reaches here is a ref-mod that follows an argument list, or one on a zero-argument function.</para>
     /// <para><b>ISO §2023:8.4.3.3.3 SR2</b> — "If identifier-1 is a function-identifier, it shall reference an
@@ -227,7 +223,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         var spec = ctx.Refs.RefMods.ReadRefMod(modifier);
         if (call is BoundExprError) return call;                    // already loud — do not stack a second report
-        // The result's category through the ONE operand-category reader (kb/Work PB6376): a user function's temporary is the
+        // The result's category through the ONE operand-category reader: a user function's temporary is the
         // RETURNING item's clone (§2023:8.4.3.2.4 GR1), so an alphanumeric group answers alphanumeric (§2023:8.5.2.1) and a national
         // or bit group its as-if picture's category — the Item.Pic this arm read is null for every group. A strongly-typed group's
         // class is its type-name (§2023:8.5.2.1), none of SR2's three, and is refused as MoveBinder.ScreenFromFunctionClass names it.
@@ -247,9 +243,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (spec is not { } rm) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         // §2023:8.4.3.3.4 GR5b and GR5c: the literal range screen the data reference meets applies to a function result, whose
-        // positions are a user-defined function's RETURNING item's (its temporary's description, kb/Work PB6304) or the
+        // positions are a user-defined function's RETURNING item's (its temporary's description) or the
         // intrinsic's returned length where its definition fixes it (IntrinsicSig.Length: CURRENT-DATE's 21, UPPER-CASE's
-        // argument-1 width; kb/Work PB6351). A length only the run time knows is the run-time range test's.
+        // argument-1 width). A length only the run time knows is the run-time range test's.
         int? positions = call switch
         {
             BoundIntrinsicCall c => WholeResultWidth(c),
@@ -261,8 +257,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return call switch
         {
             BoundIntrinsicCall c => c with { RefMod = rm },
-            // THE ONE view builder a data reference takes (RefModBinder.RefModView, kb/Work PB205): a group RETURNING item is sliced
-            // through its character, national or bit image exactly as `GRP (1:3)` is (kb/Work PB6376).
+            // THE ONE view builder a data reference takes (RefModBinder.RefModView): a group RETURNING item is sliced
+            // through its character, national or bit image exactly as `GRP (1:3)` is.
             BoundNumRef r when ctx.Refs.RefMods.RefModView(r.Place.Item, r.Place, rm) is { } view => new BoundNumRef(view),
             _ => BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}"),
         };
@@ -273,7 +269,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// LENGTH fold surfaces as its literal; an error stays a loud named operand).</summary>
     public BoundOperand IntrinsicOperand(Core.FunctionCallContext fc) => ScreenIdentifierPlacement(fc, BindIntrinsic(fc));
 
-    /// <summary>⛔ A NUMERIC OR INTEGER FUNCTION-IDENTIFIER WRITTEN WHERE AN IDENTIFIER STANDS IS AN EDITION INTRODUCTION (kb/Work PB5108).
+    /// <summary>⛔ A NUMERIC OR INTEGER FUNCTION-IDENTIFIER WRITTEN WHERE AN IDENTIFIER STANDS IS AN EDITION INTRODUCTION.
     /// "A function-identifier which references an integer or numeric function may be used only in an arithmetic expression"
     /// (§1985:IV.4.3.8.3.3 SR4, the 1989 Amendment 1 text restated by §1989:A.2.3 GR2 and GR3), so at COBOL-85 `MOVE FUNCTION SQRT (4) TO N`,
     /// `DISPLAY FUNCTION LENGTH (W)`, `PERFORM FUNCTION INTEGER (2.5) TIMES` and an `ADD FUNCTION LENGTH (W) TO Y` operand are no
@@ -306,8 +302,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundNumLiteral l => l.AsOperand(),   // a folded function (LENGTH …) keeps saying so, and its type
         // A user-function result temp (M2-UDF-1). ⚠ Nothing here can tell it from a numeric data item whose grouping
         // parentheses the expression binder dropped: `(C)` binds to C's BoundNumRef. A position whose operand is an
-        // arithmetic expression by SHAPE wraps the bound expression itself (RelationConditionBinder.CompoundOperand, kb/Work
-        // PB1935), never maps it through here.
+        // arithmetic expression by SHAPE wraps the bound expression itself (RelationConditionBinder.CompoundOperand), never maps it through here.
         BoundNumRef r => r.AsOperand(),
         BoundExprError err => BoundFailure.Carry<BoundOperandError>(err.Feature, err.IsUnbuilt),
         _ => new BoundComputedOperand(e) { FunctionValue = functionValue },
@@ -321,12 +316,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The FUNCTION-POINTER data item the name <paramref name="written"/> resolves to in the active scope, as a Place,
     /// or null — the ONE §2023:8.4.3.2.3 SR4 test ("Function-pointer-name-1 shall be defined as a function-pointer data
-    /// item") both function-identifier forms ask (with and without the word FUNCTION; kb/Work PB847). A name that
+    /// item") both function-identifier forms ask (with and without the word FUNCTION). A name that
     /// resolves to anything else, or to more than one function-pointer, is not function-pointer-name-1 and takes
     /// the ordinary paths — whose diagnostics already name those cases. <paramref name="report"/> is true where the
     /// answer IS the reference's identification (the item is then used): that reference asks the procedure division's
-    /// LINKAGE screen (§1985:X.5.1 GR4, §2023:13.7.3 SR4; <c>NameResolution.ScreenLinkageFunctionPointer</c>), which a
-    /// function-pointer of a record the header does not admit used to pass (`FUNCTION L-FP (1)` compiled clean).</summary>
+    /// LINKAGE screen (§1985:X.5.1 GR4, §2023:13.7.3 SR4; <c>NameResolution.ScreenLinkageFunctionPointer</c>), which refuses a
+    /// function-pointer of a record the header does not admit (`FUNCTION L-FP (1)`).</summary>
     private Place? FunctionPointerNamed(IToken written, bool report)
     {
         if (FunctionPointerItemNamed(written, report) is not { } only) return null;
@@ -353,9 +348,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// function (its description is the catalog's, <see cref="IntrinsicCatalog"/>) and a name that is neither. Its
     /// <see cref="UserFunctionSignature.Returning"/> is the item whose "description, class, and category" the identifier's
     /// temporary takes (§2023:8.4.3.2.4 GR1), null for a function whose definition has none; its formals are the parameters the
-    /// arguments conform to (§2023:14.8.2). Nothing is bound and nothing is reported, so a resolver PROBE may ask it (kb/Work
-    /// PB2073), so may a routing predicate (<see cref="ConditionBinder"/>'s boolean-operand test) and the statement funnel
-    /// (<c>StatementBinder.NamesGatedMessageTag</c>, kb/Work PB4893); the activation (<see cref="UdfBinder"/>) reads the same
+    /// arguments conform to (§2023:14.8.2). Nothing is bound and nothing is reported, so a resolver PROBE may ask it, so may a routing predicate (<see cref="ConditionBinder"/>'s boolean-operand test) and the statement funnel
+    /// (<c>StatementBinder.NamesGatedMessageTag</c>); the activation (<see cref="UdfBinder"/>) reads the same
     /// signature when it binds.</summary>
     internal UserFunctionSignature? SignatureOf(Core.FunctionCallContext fc) =>
         fc.functionName() is { } written ? SignatureOf(written.Start) : null;
@@ -392,13 +386,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // Keyword omission via the REPOSITORY FUNCTION specifier is a COBOL-2002 introduction (§2023:12.3.8) — below
         // 2002 the routing is inert, so the 85/NIST surface is byte-invariant (a lone name(args) stays a data
         // reference exactly as before). The FUNCTION-keyword form is unaffected at every edition. ⛔ The edition is
-        // the construct catalogue row of the declaration that licenses the omission (kb/Work PB2589): the entry's own gate
+        // the construct catalogue row of the declaration that licenses the omission: the entry's own gate
         // (VersionConformancePass ParseArm.VisitRepositoryEntry) and this route read ONE fact, not two copies of 2002.
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)) return null;
         if (dref.cobolWord() is not { } cw) return null;                    // special registers (LINAGE/LINE/PAGE-COUNTER) are never functions
         var suffixes = dref.dataReferenceSuffix();
         // ⛔ ZERO SUFFIXES IS A LEGAL FORM, and requiring exactly one made every ZERO-ARGUMENT intrinsic
-        // unreachable in the keyword-omitted form (fix-queue PB7). §2023:15.21.2's general format is
+        // unreachable in the keyword-omitted form. §2023:15.21.2's general format is
         // `FUNCTION CURRENT-DATE` with no parentheses at all, so with the keyword omitted it is a BARE NAME —
         // zero suffixes, not one. `REPOSITORY. FUNCTION ALL INTRINSIC.` + `MOVE CURRENT-DATE TO X` therefore
         // fell through to a data reference, resolved to nothing, COMPILED CLEAN and threw
@@ -409,13 +403,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // ── The suffix shapes a keyword-omitted function reference can wear ──────────────────────────────────
         // With FUNCTION omitted the reference parses as a dataReference, so its parenthesised groups arrive as
         // dataReferenceSuffixes and the ARGUMENT list is indistinguishable from a subscript until this point.
-        // Reference modification of the RESULT (§2023:8.4.3.3.3 SR2, fix-queue PB8) adds two more shapes, and the
+        // Reference modification of the RESULT (§2023:8.4.3.3.3 SR2) adds two more shapes, and the
         // standard writes one of them itself at §2023:D.14.3.6: `FUNCTION LOCALE-DATE (CURRENT-DATE (1:8))`.
-        //   ()                       zero suffixes  — a bare zero-argument reference           (PB7)
+        //   ()                       zero suffixes  — a bare zero-argument reference
         //   (args)                   subscriptPart — the argument list
         //   (start:len)              refModPart — a ref-mod on a ZERO-ARGUMENT result
         //   (args) (start:len)       the argument list, then a ref-mod
-        // The parser tells the middle two apart by the colon (kb/Work PB2113: both open with the REF_LPAREN the lexer
+        // The parser tells the middle two apart by the colon (both open with the REF_LPAREN the lexer
         // gives every '(' after a name). Both ref-mods are read by the ONE RefModBinder.ReadRefMod.
         Core.SubscriptPartContext? sp = null;
         Core.RefModPartContext? capturedRefMod = null;   // `name (start:len)` — a zero-argument result
@@ -441,10 +435,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         string name = cw.GetText();
-        var functionWord = FunctionWord.OfToken(cw.Start, ctx.CobolWords);   // the directive's answer, resolved once (kb/Work PB1372)
+        var functionWord = FunctionWord.OfToken(cw.Start, ctx.CobolWords);   // the directive's answer, resolved once
         // §2023:8.4.3.2.3 SR2 — "if function-prototype-name-1 or function-pointer-name-1 is specified, the word FUNCTION
         // may be omitted" — and SR5 — "If function-pointer-name-1 is specified, the parentheses shall be
-        // specified". So `FP (args)` over a FUNCTION-POINTER item is a function-identifier (kb/Work PB847), and a
+        // specified". So `FP (args)` over a FUNCTION-POINTER item is a function-identifier, and a
         // bare `FP` (no parentheses) stays the data reference to the pointer itself, which is what SET and a
         // pointer comparison read. A function-pointer is not a table, so the '(' can be no subscript here: the
         // routing takes nothing from the data path. An argument list followed by a reference-modifier of the
@@ -458,7 +452,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         // The word as an intrinsic-function-name OF THIS COMPILATION (>>COBOL-WORDS and the edition window —
         // UserWordDeclarations.TryIntrinsicOfThisCompilation), and the REPOSITORY half through UserWordDeclarations.IsRepositoryIntrinsic,
-        // the one membership the declaration screen asks too (kb/Work PB1083).
+        // the one membership the declaration screen asks too.
         bool catalogued = ctx.Data.Words.TryIntrinsicOfThisCompilation(functionWord, out var sig);
         bool repositoryIntrinsic = ctx.Data.Words.IsRepositoryIntrinsic(functionWord);
         bool declaredFn = FunctionPrototypeWritten(cw.Start, report: false) is not null || repositoryIntrinsic;
@@ -467,25 +461,24 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // table named MOD or SQRT is legal): the declared item wins, never a mis-routed subscript. A name the
         // REPOSITORY DOES identify cannot be a user-defined word in this unit (rule 5's second exception — screened
         // at every declaration, UserWordDeclarations.DeclareUserWord), so the reference IS the function
-        // (§2023:8.4.3.2.3 SR2; kb/Work PB65 FMT-15.43.2 / FMT-15.58.2 — the former unconditional "data item wins"
-        // let a shadowing table answer where §2023:15.43.4 requires +999). A user-function-prototype name keeps the
+        // (§2023:8.4.3.2.3 SR2; a shadowing table would otherwise answer where §2023:15.43.4 requires +999). A user-function-prototype name keeps the
         // data-item precedence (its declaration is not screened by rule 5).
         // A class-name or interface-name this source element may reference (§2023:8.4.6.4) — or a parameter-name of the
         // parameterized definition bound as itself, which stands where they do (§2023:11.3.4 GR6) — is a user-defined word
         // too (§2023:8.3.2.1 SR5), so `INVOKE E "NEW"` with `CLASS E` in the REPOSITORY names the class, never the intrinsic
-        // E (kb/Work PB2937: it drew COBOL1543 for a class or a formal spelled like a zero-argument intrinsic).
+        // E (COBOL1543 is not drawn for a class or a formal spelled like a zero-argument intrinsic).
         if (!repositoryIntrinsic && (ctx.Symbols.DeclaresDataName(name, ctx.ActiveScope)
             || host.OoClasses?.Names.Lookup(dref, cw, Compiler.Oo.OoNameWant.Either)
                 is { Ok: true } or { IsFormal: true }))
             return null;
         if (!declaredFn)
         {
-            // The OTHER arm of the §2023:8.4.3.2.3 SR2 discrimination (kb/Work R22): the name is a catalogued
+            // The OTHER arm of the §2023:8.4.3.2.3 SR2 discrimination: the name is a catalogued
             // intrinsic, no data item shadows it, and the REPOSITORY does not declare it — so the reference
             // is not a legal function-identifier (SR2: without the declaration "the word FUNCTION" is
-            // required) and nothing else resolves it. Until now only the RESERVED names (SIGN/SUM/RANDOM,
-            // the grammar alternative in BindIntrinsic) drew COBOL1543; every other catalogued name fell
-            // through to generic unresolved-reference staging and died at RUN time. A bare name (no argument
+            // required) and nothing else resolves it. The RESERVED names (SIGN/SUM/RANDOM,
+            // the grammar alternative in BindIntrinsic) draw COBOL1543 there; every other catalogued name draws it here, so none
+            // falls through to generic unresolved-reference staging and dies at RUN time. A bare name (no argument
             // list) reads as a function only when the function admits zero arguments — mirroring the declared
             // arm below — so a mere name-collision with, say, SQRT still reports as the ordinary unresolved
             // name it is.
@@ -500,17 +493,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (sp is null)
         {
             // `NAME (start:length)` on a DECLARED name whose definition permits arguments is §2023:8.4.3.2.3 SR6's
-            // case in the keyword-omitted form (kb/Work PB61, SR-8.4.3.2.3-6): the REPOSITORY declared the name
+            // case in the keyword-omitted form: the REPOSITORY declared the name
             // a function and no data item shadows it, so nothing else can resolve it — and the '(' after it is
-            // ALWAYS its argument list, of which `1:4` is not a member (SR8). Until now this fell through the
-            // MinArgs guard below to the data path and died as "'UPPER-CASE(1:4)' is not defined", while the
-            // reserved-word RANDOM drew the SR6 message through the grammar's own arm — one rule, two verdicts.
+            // ALWAYS its argument list, of which `1:4` is not a member (SR8). It does not fall through the
+            // MinArgs guard below to the data path (which would say "'UPPER-CASE(1:4)' is not defined" while the
+            // reserved-word RANDOM draws the SR6 message through the grammar's own arm — one rule, two verdicts).
             // Decided from the DEFINITION and before any bind, exactly as the FUNCTION-keyword form does.
             if (capturedRefMod is not null && DefinitionPermitsArguments(functionWord, cw.Start)) return Sr6ArgumentListError(name);
-            // A REPOSITORY-DECLARED USER function referenced bare is §2023:8.4.3.2.3 SR2's own case too (kb/Work
-            // R35 — the two-arm-dispatch shape a SIXTH time: PB7 fixed the intrinsic arm of the bare-name
-            // form and never asked the UDF arm, so `MOVE WITHOUTPAR TO X` over a declared zero-argument
-            // function fell to the data path and died as "undefined"). Route it to the UDF bind, whose
+            // A REPOSITORY-DECLARED USER function referenced bare is §2023:8.4.3.2.3 SR2's own case too
+            // (the bare-name form asks the UDF arm as well as the intrinsic arm, so `MOVE WITHOUTPAR TO X` over a declared zero-argument
+            // function is not left to the data path to die as "undefined"). Route it to the UDF bind, whose
             // prototype machinery owns the zero-vs-N arity verdict — a bare reference to a declared
             // 2-argument function is an ARITY error about a function, never an undefined name: the user
             // DECLARED it a function, so there is no coincidental-collision reading to protect.
@@ -562,11 +554,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The §2023:15.3 format kinds each format-taking function ADMITS — a SET, not one kind, because four
     /// of the seven rules name more than one.
-    /// <para>⛔ THIS WAS A SINGLE VALUE AND THE CORPUS CAUGHT IT. Reading the three "sibling" functions by name
-    /// analogy gave TEST-FORMATTED-DATETIME "combined", and §2023:15.92.3 AR2 actually says "either a date format, a
+    /// <para>⛔ A SET, NOT A SINGLE VALUE. Reading the three "sibling" functions by name
+    /// analogy would give TEST-FORMATTED-DATETIME "combined", and §2023:15.92.3 AR2 actually says "either a date format, a
     /// time format, or a combined date and time format" — so an existing, legal corpus program
-    /// (<c>2014/formatted_datetime</c>, <c>TEST-FORMATTED-DATETIME("YYYYMMDD" …)</c>) was rejected. Each row
-    /// below is now the function's OWN rule, quoted:</para>
+    /// (<c>2014/formatted_datetime</c>, <c>TEST-FORMATTED-DATETIME("YYYYMMDD" …)</c>) would be rejected. Each row
+    /// below is the function's OWN rule, quoted:</para>
     /// <list type="bullet">
     ///   <item>§2023:15.38.3 AR2 FORMATTED-CURRENT-DATE — "shall be a combined date and time format"</item>
     ///   <item>§2023:15.39.3 AR2 FORMATTED-DATE — "shall be a date format"</item>
@@ -615,10 +607,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     };
 
     /// <summary>The D2 keyword-omitted form's ARGUMENTS (§2023:8.4.3.2.3 SR2): the reference's parenthesized list, which
-    /// the grammar parses item by item (kb/Work PB2113). Every item but ALL is a <c>functionArgument</c> — the rule the
+    /// the grammar parses item by item. Every item but ALL is a <c>functionArgument</c> — the rule the
     /// FUNCTION-keyword form's <c>functionArgList</c> uses — so both reference forms bind the same parse through the
-    /// same pipeline; this was a SUBSCRIPT-mode token capture re-parsed from its text through a fragment parser until
-    /// the lexer mode went. ALL is a subscript (§2023:8.4.2.3.3 SR6), never an argument (SR8): null after a COBOL1543
+    /// same pipeline. ALL is a subscript (§2023:8.4.2.3.3 SR6), never an argument (SR8): null after a COBOL1543
     /// diagnostic.</summary>
     private IReadOnlyList<Core.FunctionArgumentContext>? ArgumentsOf(Core.SubscriptPartContext sp)
     {
@@ -635,9 +626,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return ArgumentsOf(args);
     }
 
-    /// <summary>⛔ THE ARGUMENTS AS THE DECLARATIONS READ THEM (kb/Work PB5781), for both function-identifier forms: the
+    /// <summary>⛔ THE ARGUMENTS AS THE DECLARATIONS READ THEM, for both function-identifier forms: the
     /// parse's items, with each '(' that a name which cannot be subscripted could not own given to the NEXT argument by the
-    /// ONE list reader the subscript list uses (<see cref="WrittenListReader.GiveAwayClosingList"/>, kb/Work PB136). An
+    /// ONE list reader the subscript list uses (<see cref="WrittenListReader.GiveAwayClosingList"/>). An
     /// argument list separates its arguments by a space (§2023:8.3.5 SR1), so the parse hung the paren of
     /// <c>FUNCTION MIN (A (- B))</c> on <c>A</c> as a subscript; A is no table, so the paren begins the second argument,
     /// the reading §1985:VI.6.2.3 SR4 prescribes ("it must be immediately preceded by a left parenthesis if that
@@ -683,21 +674,20 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr BindIntrinsicCore(FunctionWord word, IToken written, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         // ⛔ THE ONE POINT EVERY BOUND FUNCTION RESULT PASSES (the FUNCTION-keyword entry, the reserved-name and the
-        // keyword-omitted forms all call this): a result the binder FOLDED to a literal says so (kb/Work PB1398,
-        // PB1662), because the written operand is a function-identifier and the syntax rules judge what was written.
-        // ⛔ AND THE ONE POINT WHERE §2023:8.4.3.2.4 GR2's LEFT-TO-RIGHT ARGUMENT ORDER IS SETTLED (kb/Work PB1423): the window
+        // keyword-omitted forms all call this): a result the binder FOLDED to a literal says so, because the written operand is a function-identifier and the syntax rules judge what was written.
+        // ⛔ AND THE ONE POINT WHERE §2023:8.4.3.2.4 GR2's LEFT-TO-RIGHT ARGUMENT ORDER IS SETTLED: the window
         // records every argument operand bound while the call binds, and Settle freezes each one that a later
         // argument's function activation would otherwise overtake (ArgumentOrder).
         using var window = host.ArgOrder.Open();
         var result = window.Settle(BindFunctionResult(word, written, argCtxs));
         // A folded result's CHARACTER image is the literal form of the value, spelled with the unit's decimal separator
-        // (§2023:12.3.7.4 GR14 a; kb/Work PB2507): HIGHEST-ALGEBRAIC of a PIC 9V99 item displays 9,99 under DECIMAL-POINT IS COMMA.
+        // (§2023:12.3.7.4 GR14a): HIGHEST-ALGEBRAIC of a PIC 9V99 item displays 9,99 under DECIMAL-POINT IS COMMA.
         return result is BoundNumLiteral folded
             ? folded with { FunctionValue = true, DecimalSeparator = ctx.Data.State.Configuration.DecimalSeparator }
             : result;
     }
 
-    /// <summary>The cause of a function name's removal, for COBOL5776 (kb/Work PB4309): the directive as written (its
+    /// <summary>The cause of a function name's removal, for COBOL5776: the directive as written (its
     /// words are held upper-case, without quotes), where it stands in the user's source (<see cref="CobolWordsOp.At"/>
     /// through the line map), and the rule that withdrew the name — ISO §2023:7.3.10.4 GR3 (UNDEFINE) or GR4 (SUBSTITUTE,
     /// whose literal-5 takes over the role, so it is named as the spelling to write).</summary>
@@ -714,11 +704,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     private BoundExpr BindFunctionResult(FunctionWord word, IToken written, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
-        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4) was applied ONCE, when the FunctionWord was made (kb/Work PB1372 —
-        // this method used to resolve the name AGAIN, which read the canonical literal-4 of a SUBSTITUTE as removed): an
+        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4) is applied ONCE, when the FunctionWord is made (resolving the name again here would read the canonical literal-4 of a SUBSTITUTE as removed): an
         // intrinsic-function-name synonym (EQUATE literal-2 / SUBSTITUTE literal-5 whose canonical is an intrinsic)
-        // is its canonical name; an intrinsic that was UNDEFINE'd (literal-3) or SUBSTITUTE'd away (literal-4) is no
-        // longer a function. A removed word keeps its WRITTEN name for the user-function dispatch below, so a
+        // is its canonical name; an intrinsic that was UNDEFINE'd (literal-3) or SUBSTITUTE'd away (literal-4) is not
+        // a function. A removed word keeps its WRITTEN name for the user-function dispatch below, so a
         // REPOSITORY-declared function may still carry it.
         string name = word.Name;
         bool cobolWordsRemoved = word.RemovedByDirective;
@@ -732,15 +721,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return host.Udf.UdfBindCall(function, argCtxs);
 
         // §2023:8.4.3.2.2 — the function-identifier's THIRD name form, function-pointer-name-1 (SR4: "shall be defined
-        // as a function-pointer data item"). It used to have no arm, so `FUNCTION FP (3)` reached the catalog and
-        // was refused as "not an intrinsic function" while SET Format 8 happily filled FP (kb/Work PB847).
+        // as a function-pointer data item"). Without this arm `FUNCTION FP (3)` would reach the catalog and
+        // be refused as "not an intrinsic function" while SET Format 8 fills FP.
         if (FunctionPointerNamed(written, report: true) is { } fpItem)
             return host.Udf.UdfBindPointerCall(fpItem, argCtxs);
 
         if (cobolWordsRemoved || !IntrinsicCatalog.TryGet(name, out var sig))
         {
-            // The two causes are told apart (kb/Work PB4309): a name the user's own >>COBOL-WORDS directive withdrew
-            // IS an intrinsic function of ISO/IEC 1989 (§15) — only this compilation group no longer has it — so the
+            // The two causes are told apart: a name the user's own >>COBOL-WORDS directive withdrew
+            // IS an intrinsic function of ISO/IEC 1989 (§15) — only this compilation group does not have it — so the
             // refusal names the directive and where it is written; any other name is no intrinsic function at all.
             string upper = name.ToUpperInvariant();
             // The REPOSITORY paragraph and the user-defined function are COBOL-2002 (§2023:12.3.8.4 GR12); 1985 has neither, so
@@ -751,7 +740,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             string declareHint = ctx.Symbols.Prototypes.GroupDefinesFunction(name) ? ctx.Edition.Edition.Cite("", hint) : "";
             // ⛔ The directive's SR3 lets it name a RESERVED word that never named a function (UNDEFINE "ACCEPT"); it
             // withdrew nothing the FUNCTION keyword could reach, so COBOL1501 is the true answer there. The cause is
-            // told only for a word the catalog holds (review r1 R1-1).
+            // told only for a word the catalog holds.
             if (cobolWordsRemoved && IntrinsicCatalog.TryGet(word.Written, out _)
                 && ctx.CobolWords.RemovedBy(word.Written) is { } removedBy)
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
@@ -766,25 +755,21 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // D8 edition window: a function is rejected, BY NAME AND EDITION, outside [IntroducedIn, RemovedIn).
         // The 42-function 1989 Intrinsic Function Module rows carry IntroducedIn 85 — the amendment is part of
         // the CCVS-85 corpus, so --std 85 accepts them.
-        // ⛔ A DOCUMENTED-NON-SUPPORT FUNCTION DOES NOT ASSERT AN INTRODUCTION EDITION (fix-queue PB27 §③).
+        // ⛔ A DOCUMENTED-NON-SUPPORT FUNCTION DOES NOT ASSERT AN INTRODUCTION EDITION.
         // COBOL1502 states a FACT about the standard — "was introduced by ISO/IEC 1989:{year}" — and for the
         // §2023:A.4.9 locale family that year is HAND-ASSIGNED AND UNVERIFIABLE: the 2023 standard carries no
         // introduction record (§2023:8.11 lists the intrinsic NAMES with no edition data; Annex E covers only
         // 2014→2023), the repo holds no 2002 or 2014 text, the reserved-word tables do not carry intrinsic
         // names, and GnuCOBOL's testsuite pins no `-std=` on these functions. Every source was checked.
-        // ⚠ HISTORY: while these rows bound as documented non-support (pre-T4), COBOL1518 rejected the
-        // reference at EVERY edition, 2023 included (measured), so the edition claim adds no actionable
-        // information — no `--std` makes the program compile — while asserting something we cannot substantiate.
         // ⚠ IT SELF-LIFTS: the suppression keys on Bind, so implementing the locale module restores the gate —
         // at which point IntroducedIn would have to be verified anyway, which is the right forcing function.
-        // ⚙ AND IT HAS NOW LIFTED ONCE, exactly as designed: STANDARD-COMPARE's Bind became Runtime at kb/Work
-        // PB101 T7, so its 2002 window is enforced again (`standard-compare-2002` in the construct catalogue asserts the
-        // 1502 at 85). The year is quoted from the edition texts (kb/Work PB3965): §2002:15.69 and §2002:F.2 item 78
+        // ⚙ STANDARD-COMPARE binds Runtime, so its 2002 window is enforced (`standard-compare-2002` in the construct catalogue asserts the
+        // 1502 at 85). The year is quoted from the edition texts: §2002:15.69 and §2002:F.2 item 78
         // introduce the function and §2002:12.2.6.1 the ORDER TABLE clause it depends on, while the 1985 function table
         // (§1989:A.2.4) has no STANDARD-COMPARE; VERSION_CHANGE_REFERENCE row 7.19 carries the quotations.
-        // ⚙ AND LIFTED AGAIN AT kb/Work PB64 T4: the four LOCALE functions bind Runtime, so no catalog row is
-        // Unsupported any more — the window below is enforced for every function.
-        // ⛔ THE VERDICT AND ITS SEVERITY ARE THE WINDOW'S (EditionWindow.VerdictAt, kb/Work PB2620): a removed function is an
+        // ⚙ The four LOCALE functions bind Runtime, so no catalog row is
+        // Unsupported — the window below is enforced for every function.
+        // ⛔ THE VERDICT AND ITS SEVERITY ARE THE WINDOW'S (EditionWindow.VerdictAt): a removed function is an
         // error strict and a warning under --permissive, as every removed construct is; this arm owns only its codes and words.
         if (sig.Window.VerdictAt(ctx.Edition.Edition, IntrinsicWindowCodes, sig.Name, $"the {sig.Name} intrinsic function")
             is { } gate)
@@ -802,30 +787,29 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced.IsoSection, gate.Flag));
         }
 
-        // The former standard-arithmetic staging (P10 Step 12 → COBOL0899) is GONE (fix-queue PB56):
-        // ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION now evaluate their §2023:15.4.1 r1 equivalent
+        // ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION evaluate their §2023:15.4.1 r1 equivalent
         // arithmetic expressions on the SDIDI carrier (CobolIntrinsics.Dec.cs, dispatched by
         // IntrinsicRenderer.RenderDec), so a standard-arithmetic program gets the standard-decimal values the
-        // rule requires — the "until CobolDec evaluations land" condition the stage recorded is satisfied.
+        // rule requires.
 
-        // A.4.9 LOCALE MODULE — fully implemented (owner decision Q1, 2026-08-18; DESIGN-locale-facility §12):
-        // the four LOCALE functions since T4 (BindLocaleFunction below), STANDARD-COMPARE since T7 (PB101), the
-        // case functions' LOCALE phrase since T5, and NUMVAL-C / TEST-NUMVAL-C's LOCALE keyword since T6
+        // A.4.9 LOCALE MODULE — fully implemented (owner decision Q1; DESIGN-locale-facility §12):
+        // the four LOCALE functions (BindLocaleFunction below), STANDARD-COMPARE, the
+        // case functions' LOCALE phrase, and NUMVAL-C / TEST-NUMVAL-C's LOCALE keyword
         // (BindNumvalCFamily's r5 arm — §2023:15.94.3 AR1 imports every §2023:15.68.3 rule). Nothing in §15 binds as
-        // documented non-support any more; COBOL1518 and its LocaleUnsupported arm are GONE with the claim.
+        // documented non-support.
         // UPPER-CASE / LOWER-CASE `( argument-1 [ LOCALE locale-name-1 ] )` (§2023:15.97.2 / §2023:15.57.2; A.4.9 items 13 / 6)
-        // — LIVE since kb/Work PB64 T5: the phrase's locale-name is a SPECIAL-NAMES LOCALE clause's name, and the
+        // — the phrase's locale-name is a SPECIAL-NAMES LOCALE clause's name, and the
         // function maps case by that locale's LC_CTYPE (r2).
         if (sig.Name is "LOWER-CASE" or "UPPER-CASE" && HasLocalePhrase(argCtxs))
             return BindCaseFunctionWithLocale(sig, argCtxs);
 
         // STANDARD-COMPARE (§2023:15.85) — argument-1 argument-2 [ordering-name-1] [argument-4]: the third position
         // is a §2023:15.3 type-12 NAME (an ORDER TABLE ordering-name), not an operand, so the argument list is walked
-        // positionally rather than bound as three operands (kb/Work PB101 T7).
+        // positionally rather than bound as three operands.
         if (sig.Name == "STANDARD-COMPARE") return BindStandardCompare(sig, argCtxs);
 
         // LOCALE-COMPARE / LOCALE-DATE / LOCALE-TIME / LOCALE-TIME-FROM-SECONDS (§2023:15.51–§2023:15.54) — the optional
-        // trailing position is a §2023:15.3 type-8 LOCALE-NAME, not an operand (kb/Work PB64 T4).
+        // trailing position is a §2023:15.3 type-8 LOCALE-NAME, not an operand.
         if (IntrinsicArgumentRules.SchemaOf(sig) is { HasLocaleName: true } localeSchema) return BindLocaleFunction(sig, localeSchema, argCtxs);
 
         // TRIM (§2023:15.96) — the one §15 function whose argument list carries a phrase keyword (LEADING/TRAILING);
@@ -850,16 +834,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         // FUNCTION LENGTH's optional PHYSICAL keyword (§2023:15.50.2's general format:
         // `FUNCTION LENGTH ( argument-1 [ PHYSICAL ] )`). Bound apart from the generic argument path for the same
-        // reason ANYCASE is: it is a KEYWORD, not an operand, and the generic path counts it as one — which is
-        // exactly what it did, rejecting the conforming `FUNCTION LENGTH(WS-G PHYSICAL)` with
-        // "COBOL1504: takes 1 argument(s); 2 given" (fix-queue PB24).
+        // reason ANYCASE is: it is a KEYWORD, not an operand, and the generic path counts it as one — which would
+        // reject the conforming `FUNCTION LENGTH(WS-G PHYSICAL)` with
+        // "COBOL1504: takes 1 argument(s); 2 given".
         if (sig.Name is "LENGTH" or "BYTE-LENGTH") return BindLengthFamily(sig, argCtxs);   // §2023:15.50.2 / §2023:15.14.2 — argument-1 [PHYSICAL]
 
         // NUMVAL-C / TEST-NUMVAL-C (§2023:15.68.2 / §2023:15.94.2) — the optional ANYCASE keyword (orthogonal to the
         // argument-2 currency; §2023:15.94.3 AR1 imports every §2023:15.68.3 argument rule) + the §2023:15.68.3 AR3
         // compilation-unit currency injection; bound apart from the generic argument path. The LOCALE keyword is
-        // LIVE (kb/Work PB64 T6 — BindNumvalCFamily's r5 arm); this line used to record it as the A.4.9
-        // documented non-support, contradicting both the arm below and the accurate A.4.9 note above (PB250).
+        // LIVE (BindNumvalCFamily's r5 arm).
         if (sig.Name is "NUMVAL-C" or "TEST-NUMVAL-C") return BindNumvalCFamily(sig, argCtxs);
 
         // EXCEPTION-FILE / EXCEPTION-FILE-N with a file-connector-name argument (§2023:15.28.4 RV2 / §2023:15.29.4 RV2,
@@ -871,27 +854,27 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         var args = BindIntrinsicArgs(sig, argCtxs);
         // Arity over the arguments as WRITTEN, with a table(ALL) argument counted as the elements it stands for
         // when its ranges are fixed and as the ONE argument §2023:15.3 guarantees ("shall result in at least one
-        // argument") when a range is a runtime value (kb/Work PB62 — the pre-expansion count used to make
+        // argument") when a range is a runtime value (the pre-expansion count would make
         // `FUNCTION MOD(E(ALL) B)` read "takes 2 argument(s); 4 given" for a 3-element table, an incidental
-        // rejection about a count the user never wrote; the §2023:15.3 admissibility screen in TryBindAllArgument now
+        // rejection about a count the user never wrote; the §2023:15.3 admissibility screen in TryBindAllArgument
         // fires first, so an ALL only reaches here on a function whose MaxArgs is unbounded).
         long given = args.Sum(a => a is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount ?? 1 : 1);
         if (RowArityRefused(sig, given, ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:15.3", "§2002:15.2", "§2014:15.3")))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
 
-        // ISO §2023:15.3 ARGUMENT-CLASS screen (fix-queue PB1). THE catalog-driven enforcement of every catalogued
-        // function's argument rule — see IntrinsicArgumentRules for why this had to be written: the catalog once declared
-        // a class code on all 79 rows that nothing read, so `FUNCTION REVERSE` over a numeric item and `FUNCTION ABS`
-        // over an alphanumeric one both compiled clean and produced garbage.
+        // ISO §2023:15.3 ARGUMENT-CLASS screen. THE catalog-driven enforcement of every catalogued
+        // function's argument rule — see IntrinsicArgumentRules for why it is needed: a class code on a catalog row that
+        // nothing reads would let `FUNCTION REVERSE` over a numeric item and `FUNCTION ABS`
+        // over an alphanumeric one both compile clean and produce garbage.
         // It sits HERE — after arity, before the per-function rules below — so a new catalog row is screened the day it
         // is added rather than the day someone remembers to write its arm. A phrase-bearing function returned above, and
-        // its arm ends in PhraseCall, the one tail that screens it the same way (kb/Work PB6380).
+        // its arm ends in PhraseCall, the one tail that screens it the same way.
         CheckArgumentClasses(sig, args);
 
         // §2023:15.38–15.41 / §2023:15.48 / §2023:15.79 / §2023:15.92 rule 1: the date/time FORMAT (argument-1) shall be a LITERAL —
         // the format is analyzed/derived at compile time (SECONDS-FROM-FORMATTED-TIME needs the fraction scale).
         // §2023:8.3.3.6.3 SR1 — "A figurative constant may be used whenever 'literal' appears in a format or when a
-        // rule allows it": ALL "hh:mm:ss" IS a literal here (kb/Work PB58 / AR-15.79.3-1 — it was COBOL1517),
+        // rule allows it": ALL "hh:mm:ss" IS a literal here,
         // and in a length-unspecified context it takes the literal once (§2023:8.3.3.6.4 GR3c), so it re-binds as
         // that string literal for every downstream format reader.
         bool formatFn = sig.Name is "FORMATTED-CURRENT-DATE" or "FORMATTED-DATE" or "FORMATTED-DATETIME" or "FORMATTED-TIME"
@@ -903,19 +886,19 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + "(ISO §15 — the FORMATTED-*/INTEGER-OF-FORMATTED-DATE/SECONDS-FROM-FORMATTED-TIME/"
                 + "TEST-FORMATTED-DATETIME format is a literal)");
 
-        // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT
-        // (fix-queue PB11). The literal screen above established only that argument-1 IS a literal; this asks
-        // the question nothing asked before: is it one of the §2023:15.3.1–§2023:15.3.3 formats, and is it a kind THIS
+        // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT.
+        // The literal screen above establishes only that argument-1 IS a literal; this asks
+        // the further question: is it one of the §2023:15.3.1–§2023:15.3.3 formats, and is it a kind THIS
         // function admits? Character-wise validation cannot answer that — every counter-example is assembled
         // from individually legal subfields.
-        // §2023:15.40.3 AR6 / §2023:15.41.3 AR5 — the OFFSET ARGUMENT vs the format's ZONE (fix-queue PB11's value half).
+        // §2023:15.40.3 AR6 / §2023:15.41.3 AR5 — the OFFSET ARGUMENT vs the format's ZONE.
         // "Argument-4 [argument-3] shall not be specified if the time portion of the format in argument-1 is
         // neither a UTC format nor an offset format." Decidable HERE because rule 1 above already established
         // argument-1 is a literal, so `Describe` knows the zone, and the argument's presence is syntactic.
         // ⚠ ONE-SIDED, deliberately: the CONVERSE is explicitly legal — omitting the argument for a UTC/offset
         // format "shall be evaluated as though 0 were specified" (§2023:15.40.3 AR7 / §2023:15.41.3 AR6), which the emitter
         // already does by passing an offset of 0. Screening that too would reject conforming source.
-        // Before this the argument bound cleanly and was then SILENTLY DISCARDED by a local format.
+        // Without this the argument would bind cleanly and then be SILENTLY DISCARDED by a local format.
         if (args.Count > 0 && args[0] is BoundStringLiteral zoneFmt
             && OffsetArgumentIndex(sig.Name) is { } offIx && args.Count > offIx
             && DateTimeFormatGrammar.Describe(zoneFmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma) is { } zoneInfo
@@ -951,21 +934,19 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 && sig.Name is "SMALLEST-ALGEBRAIC" or "HIGHEST-ALGEBRAIC" or "LOWEST-ALGEBRAIC")
             return Folded(sig, args, BindAlgebraicFold(sig, args));
 
-        // ⛔ THE ONE RESULT-TYPE RESOLUTION (§15.x.1 result-type tables; fix-queue PB15). Twenty functions have a
-        // type that DEPENDS ON THEIR ARGUMENTS, and this used to be two hand-written name lists here — a
-        // `RuntimeMethod is "UpperCase" or "LowerCase" or "Reverse"` chain (CA25) and a `Name is "MAX" or "MIN"`
-        // arm (V54) — so the other TEN functions silently kept the catalog's hardcoded Alphanumeric. The rule now
+        // ⛔ THE ONE RESULT-TYPE RESOLUTION (§15.x.1 result-type tables). Twenty functions have a
+        // type that DEPENDS ON THEIR ARGUMENTS; the rule
         // lives on the catalog ROW (IntrinsicSig.Result) and is read HERE and nowhere else; adding a function is
         // a column, not an edit to this method. IntrinsicResultTypeDriftTests re-derives the population from
         // specs/ISO_COBOL_2023.md so a new §15.x.1 table cannot be missed.
         var category = IntrinsicSig.CategoryOf(IntrinsicResultType.Resolve(sig, args, ctx.Options.Arithmetic));
         // ⛔ AN INTEGER-ROW CALL TAKES ITS ARGUMENTS WITHOUT FRACTION DIGITS (§2023:15.2 GR5) - "no digits to the right of the decimal point",
-        // kb/Work PB4709: ABS(I2 + 1.0) is Integer by §2023:15.3 AR6 (the expression always results in an integer), and its returned
-        // value must then be 4, not 4.0; the type was read from the arguments as written, the value is the same.
+        // e.g. ABS(I2 + 1.0) is Integer by §2023:15.3 AR6 (the expression always results in an integer), and its returned
+        // value must then be 4, not 4.0.
         if (IntrinsicResultType.IntegerRowArguments(sig, args, ctx.Options.Arithmetic) is var scaleZero && !ReferenceEquals(scaleZero, args))
         {
             // The argument window keys its entries by the operand AS BOUND (§2023:8.4.3.2.4 GR2, ArgumentOrder): each operand the rewrite
-            // replaced says so, or it is never frozen against a later argument's activation (review R2-1).
+            // replaced says so, or it is never frozen against a later argument's activation.
             for (int i = 0; i < args.Count; i++)
                 if (!ReferenceEquals(args[i], scaleZero[i])) host.ArgOrder.Rebind(args[i], scaleZero[i]);
             args = [.. scaleZero];
@@ -974,13 +955,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // ⚠ SEPARATE CONCERN, DELIBERATELY NOT MERGED ABOVE: which runtime BODY compares the arguments.
         // MAX/MIN/ORD-MAX/ORD-MIN over string arguments dispatch to the string comparison body; ORD-MAX/ORD-MIN
         // still return an ordinal (§2023:15.71.1/§2023:15.72.1 carry NO result-type table — only MAX/MIN do), which is why
-        // this is a fact about the comparison (BoundIntrinsicCall.ComparesStrings, kb/Work PB2627) and not a type one, and why the two
+        // this is a fact about the comparison (BoundIntrinsicCall.ComparesStrings) and not a type one, and why the two
         // must not be folded together.
-        // ⛔ A CLASS-NEUTRAL ARGUMENT MUST NOT VOTE (fix-queue PB48). This read `args.All(IsStringOperand)`, which
-        // silently counted the figurative ZERO as a NON-string argument and so forced the numeric body on a list
-        // that was alphanumeric: `FUNCTION MAX(ZERO "A")` returned "0" — a WRONG ANSWER, since §2023:15.59.4 RV1 takes
+        // ⛔ A CLASS-NEUTRAL ARGUMENT MUST NOT VOTE. Reading `args.All(IsStringOperand)` would
+        // silently count the figurative ZERO as a NON-string argument and so force the numeric body on a list
+        // that is alphanumeric: `FUNCTION MAX(ZERO "A")` would return "0" — a WRONG ANSWER, since §2023:15.59.4 RV1 takes
         // the greatest by §2023:8.8.4.2 relation rules and "A" (65) exceeds "0" (48) — and `FUNCTION MAX(SPACE "A")`,
-        // two plainly alphanumeric arguments, drove SPACE into the numeric channel and aborted at RUN TIME.
+        // two plainly alphanumeric arguments, would drive SPACE into the numeric channel and abort at RUN TIME.
         // §2023:15.59.3 AR2 requires all arguments to be of the SAME class, and §2023:8.3.3.6.4 GR4 says ZERO takes its class
         // from the context — so the non-neutral arguments are the context, and they are what chooses the body.
         // With every argument neutral (`FUNCTION MAX(ZERO ZERO)`) there is no such context and the numeric reading
@@ -1015,7 +996,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // DISPLAY-OF / NATIONAL-OF (§2023:15.26.3 / §2023:15.66.3) — the argument class/category rules of the sanctioned
         // national↔alphanumeric repertoire pair.
         if (sig.Name is "DISPLAY-OF" or "NATIONAL-OF") CheckRepertoireArgs(sig, args);
-        // BASECONVERT (§2023:15.12.3 AR1) — the bind-time screen family (PB59 / AR-15.12.3-1 legs (b)–(f)).
+        // BASECONVERT (§2023:15.12.3 AR1) — the bind-time screen family (AR-15.12.3-1 legs (b)–(f)).
         if (sig.Name is "BASECONVERT") CheckBaseConvertArgs(args);
 
         // A FUNCTION EXCEPTION-* reference reads the runtime last-exception register (§2023:15.28–15.33) — flag the
@@ -1023,14 +1004,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (sig.Name.StartsWith("EXCEPTION-", StringComparison.Ordinal)) host.Ec.EcNoteFunction();
 
         // §2023:15.18.4 RV3 — CONCAT returns an ALPHABETIC value when argument-1 is usage display and argument-1 and
-        // all argument-2 are of class alphabetic (PB59 family 7 / RV-15.18.4-3). Class alphabetic is a PIC A
+        // all argument-2 are of class alphabetic. Class alphabetic is a PIC A
         // DATA ITEM — §2023:8.3.3 (to which §2023:8.5.2.1 delegates a literal's class) gives no literal that class, a ref-mod view of a PIC A item stays alphabetic
-        // (§2023:8.4.3.3.4 GR6's exhaustive exception list, kb/Work PB73), and a nested CONCAT contributes through its own rider — and every PIC A item is usage
+        // (§2023:8.4.3.3.4 GR6's exhaustive exception list), and a nested CONCAT contributes through its own rider — and every PIC A item is usage
         // display, so all-alphabetic subsumes r3's usage-display precondition. Fail-soft: any shape not
         // provably alphabetic keeps r3's "otherwise" arm (alphanumeric).
         bool alphabetic = sig.Name == "CONCAT" && args.Count > 0 && args.All(IsAlphabeticArg);
 
-        // The four 1989 integer-date conversions take the year's upper bound from the edition (kb/Work PB5130): the 1989
+        // The four 1989 integer-date conversions take the year's upper bound from the edition: the 1989
         // module bounds it below only (§1989:A.2.16.3 AR1), 2002 and later at 9999 (§2023:15.5.2).
         bool integerDateUnbounded = sig.Name is "DATE-OF-INTEGER" or "DAY-OF-INTEGER" or "INTEGER-OF-DATE" or "INTEGER-OF-DAY"
             && !DialectBehaviors.IsActive(DialectBehavior.IntegerDateFormBounded, ctx.Edition.Edition.Year);
@@ -1044,8 +1025,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Is this argument provably CLASS ALPHABETIC (§2023:8.5.2.1 Table 2 — category alphabetic, the PIC A
     /// shape)? A field is exactly when its Table-16 position says so, a ref-mod view of a PIC A item included
-    /// (§2023:8.4.3.3.4 GR6's exception list is exhaustive and does not rewrite alphabetic — kb/Work PB73 reversed
-    /// PB72's erasure); a nested CONCAT is exactly when its own §2023:15.18.4 RV3 rider says so.</summary>
+    /// (§2023:8.4.3.3.4 GR6's exception list is exhaustive and does not rewrite alphabetic); a nested CONCAT is exactly when its own §2023:15.18.4 RV3 rider says so.</summary>
     private static bool IsAlphabeticArg(BoundOperand op) => op switch
     {
         BoundFieldOperand f => Table16Operand.Of(f.Place).IsAlphabetic,
@@ -1053,11 +1033,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         _ => false,
     };
 
-    /// <summary>⛔ THE ONE ROW-ARITY SCREEN (kb/Work PB6380): <paramref name="given"/> arguments against the catalog row's
+    /// <summary>⛔ THE ONE ROW-ARITY SCREEN: <paramref name="given"/> arguments against the catalog row's
     /// <see cref="IntrinsicSig.MinArgs"/>..<see cref="IntrinsicSig.MaxArgs"/>, reported as COBOL1504 citing
     /// <paramref name="citation"/> (§2023:15.3 on the generic path, the function's own general format on an arm whose
-    /// arguments are a positional walk). True when the count is refused. STANDARD-COMPARE once wrote its 2..4 by hand beside
-    /// the row that already said so; a function whose format interleaves phrase keywords with its operands
+    /// arguments are a positional walk). True when the count is refused. A function whose format interleaves phrase keywords with its operands
     /// (TRIM, FIND-STRING, SUBSTITUTE, CONVERT, MODULE-NAME, NUMVAL-C) states its form rule in its own words, since the
     /// count of written arguments is not its operand count.</summary>
     private bool RowArityRefused(IntrinsicSig sig, long given, string citation)
@@ -1069,7 +1048,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return true;
     }
 
-    /// <summary>⛔ THE ONE TAIL OF A PHRASE-BEARING FUNCTION (kb/Work PB6380). STANDARD-COMPARE, the LOCALE functions, the case
+    /// <summary>⛔ THE ONE TAIL OF A PHRASE-BEARING FUNCTION. STANDARD-COMPARE, the LOCALE functions, the case
     /// functions' LOCALE phrase, TRIM, FIND-STRING, SUBSTITUTE, CONVERT, MODULE-NAME, NUMVAL-C / TEST-NUMVAL-C and the
     /// EXCEPTION-FILE file-connector argument each READ their phrases and operands from the general format (the positional
     /// walk is the format's own rule), and then end HERE: the §2023:15.3 argument-class screen over the operands read
@@ -1078,9 +1057,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// NUMVAL-C's currency content and injection), and the §15.x.1 result type (<see cref="IntrinsicResultType.Resolve"/>),
     /// unless the phrase itself selects the type (<paramref name="category"/>: CONVERT's destination-format, the
     /// §2023:15.19.1 table the arguments cannot answer). The caller adds its phrase facts with a <c>with</c>.
-    /// <para>Each arm used to return its own node: every one had to remember the class screen (kb/Work PB12 found eight that
-    /// did not), TRIM and SUBSTITUTE once hard-coded Alphanumeric, so a national argument-1 moved into PIC X unrefused
-    /// (fix-queue PB15), and FIND-STRING, NUMVAL-C and MODULE-NAME named their category by hand.</para></summary>
+    /// <para>Every arm returns through this one node, so the class screen is applied in one place and no arm hard-codes a category
+    /// (a national argument-1 would otherwise move into PIC X unrefused).</para></summary>
     private BoundIntrinsicCall PhraseCall(IntrinsicSig sig, List<BoundOperand> operands, Action? screenedRules = null,
         PicCategory? category = null)
     {
@@ -1100,11 +1078,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink,
             sig.Name == "EXCEPTION-FILE" ? Constructs.ExceptionFileArgument2023 : Constructs.ExceptionFileNArgument2023,
             $"FUNCTION {sig.Name}(file-connector-name)");
-        // The argument is a FILE-NAME, so it is written alone (kb/Work PB2040): a qualified, subscripted or
+        // The argument is a FILE-NAME, so it is written alone: a qualified, subscripted or
         // reference-modified reference is refused by the ONE file-name shape rule, never looked up by its glued
         // text (`F OF G` → `FOFG`). Any other shape is no name at all and falls to the not-a-file refusal below.
         string name;
-        Core.CobolWordContext? written = null;   // null: the argument is no name, so it is never looked up (PB5932 review round 1)
+        Core.CobolWordContext? written = null;   // null: the argument is no name, so it is never looked up
         if (SoleOperand.DataRef(argCtx.arithmeticExpression()) is { } dref)
         {
             if (ctx.Validation.ScreenFileNameOperand(dref, $"FUNCTION {sig.Name}") is not { } word)
@@ -1113,14 +1091,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         else name = WrittenSource.Of(argCtx);
         // §2023:15.28.3 AR1 / §2023:15.29.3 AR1 (word for word): "Argument-1 is optional and when specified shall be the name of
-        // a file connector that is specified in an FD statement." BOTH halves (kb/Work PB63): the name must be a
+        // a file connector that is specified in an FD statement." BOTH halves: the name must be a
         // file-name, and that file must be FD-described — an SD (a sort-merge file description) or a SELECT with no
-        // description entry at all fails the second half; the resolver used to match on the bare name only, so
-        // both compiled clean and answered r2a's two spaces. The clause cited is the function's OWN.
+        // description entry at all fails the second half; matching on the bare name only would let
+        // both compile clean and answer r2a's two spaces. The clause cited is the function's OWN.
         string clause = sig.Name == "EXCEPTION-FILE" ? IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.28.3 AR1") : IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.29.3 AR1");
-        // Resolve through SymbolTable.Identify — the ONE file-name resolution every other site uses (kb/Work PB123:
-        // this arm scanned ctx.Data.Files, the program's OWN FD list, so a contained program naming its
-        // container's GLOBAL FD — visible per §2023:13.18.27.4 GR1–2 — drew "not the name of a file connector" on legal source).
+        // Resolve through SymbolTable.Identify — the ONE file-name resolution every other site uses (scanning ctx.Data.Files,
+        // the program's OWN FD list, would make a contained program naming its
+        // container's GLOBAL FD — visible per §2023:13.18.27.4 GR1–2 — draw "not the name of a file connector" on legal source).
         if (written is null || ctx.Symbols.IdentifyFile(written, report: true) is not { } file)
         {
             ctx.Edition.Error(DiagnosticCatalog.ExceptionFileArgumentNotFile, $"FUNCTION {sig.Name} argument '{name}' "
@@ -1135,7 +1113,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         }
         // §2023:13.4.5.3 SR9: a report file's name "may be referenced in the procedure division only by" USE, PERFORM's
-        // WHEN phrase, CLOSE and OPEN OUTPUT / EXTEND — a function argument is none of them (kb/Work PB1171).
+        // WHEN phrase, CLOSE and OPEN OUTPUT / EXTEND — a function argument is none of them.
         if (!ctx.Validation.ScreenReportFileReference(file, $"FUNCTION {sig.Name}"))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         host.Ec.EcNoteFunction();
@@ -1161,7 +1139,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <para>⚠ A BARE WORD IS NOT AUTOMATICALLY A NAME. §2023:15.3 type 6 admits "an integer data item", so
     /// <c>FUNCTION STANDARD-COMPARE(A B WS-LEVEL)</c> is legal COBOL with WS-LEVEL a data-name; keying the
     /// ordering-name arm on "is a bare word" rather than on "is a DECLARED ordering-name" would reject it.</para>
-    /// <para>⛔ AND A DECLARED ORDERING-NAME MAY BE ANOTHER ELEMENT'S (kb/Work PB3153). A contained program or a
+    /// <para>⛔ AND A DECLARED ORDERING-NAME MAY BE ANOTHER ELEMENT'S. A contained program or a
     /// method sees the ORDER TABLE names its container declares, and "a source element's reference to such a name,
     /// even when it is a different type of user-defined word, is to the item which that source element describes"
     /// (§2023:8.4.6.1). So in the two positions that admit argument-4 (position 3 of the three-argument form, position 4
@@ -1215,7 +1193,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // §2023:15.85.3 AR6 — "Argument-4, if specified, shall be a positive nonzero integer." Decidable here only
             // for a LITERAL; a data item's value is a run-time fact, and §2023:15.85.4 RV2 owns the outcome of a level
             // the ordering table does not define (EC-ORDER-NOT-SUPPORTED).
-            // Read through THE ONE integer-literal reader (kb/Work PB1579): a long.TryParse refused a 20-to-31-digit
+            // Read through THE ONE integer-literal reader: a long.TryParse refused a 20-to-31-digit
             // POSITIVE level as "not a positive nonzero integer" — a false sentence; the level beyond the table's
             // highest is §2023:15.85.4 RV2's run-time outcome.
             if (level is BoundNumericLiteral { Text: { } text }
@@ -1230,7 +1208,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The LOCALE functions (§2023:15.51 LOCALE-COMPARE, §2023:15.52 LOCALE-DATE, §2023:15.53 LOCALE-TIME, §2023:15.54
-    /// LOCALE-TIME-FROM-SECONDS; DESIGN-locale-facility §4.7/§4.8, kb/Work PB64 T4): <c>( argument… [ locale-name-1 ] )</c>
+    /// LOCALE-TIME-FROM-SECONDS; DESIGN-locale-facility §4.7/§4.8): <c>( argument… [ locale-name-1 ] )</c>
     /// — the leading positions bind as operands (their §15.x.3 class/width rules screened by the row's Verified
     /// schema), and the optional LAST position is a LOCALE-NAME (§2023:15.3 argument type 8; §2023:15.51.3 AR4 / §2023:15.52.3 AR3 /
     /// §2023:15.53.3 AR4 / §2023:15.54.3 AR2 — "shall be associated with a locale in the SPECIAL-NAMES paragraph"), resolved in
@@ -1281,7 +1259,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>UPPER-CASE / LOWER-CASE with the LOCALE phrase (§2023:15.97.2 / §2023:15.57.2 — <c>( argument-1 [ LOCALE
-    /// locale-name-1 ] )</c>; kb/Work PB64 T5): argument-1 binds as the operand (§2023:15.97.3 AR1 / §2023:15.57.3 AR1 through the
+    /// locale-name-1 ] )</c>): argument-1 binds as the operand (§2023:15.97.3 AR1 / §2023:15.57.3 AR1 through the
     /// row's Verified schema), the keyword LOCALE must be followed by exactly one locale-name declared by a
     /// SPECIAL-NAMES LOCALE clause (COBOL1664 otherwise — the ONE undeclared-locale-name diagnostic), which rides
     /// the bound node's <see cref="BoundIntrinsicCall.Locale"/>.</summary>
@@ -1289,10 +1267,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         string rule = sig.Name == "UPPER-CASE" ? IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.97.2") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.97.4 RV2") + " — LOCALE locale-name-1, a locale-name of the SPECIAL-NAMES LOCALE clause"
             : IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.57.2") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.57.4 RV2") + " — LOCALE locale-name-1, a locale-name of the SPECIAL-NAMES LOCALE clause";
-        // The phrase is a 2014 introduction (kb/Work PB4311; the function is 1985; the printed 2002 formats are
+        // The phrase is a 2014 introduction (the function is 1985; the printed 2002 formats are
         // `( argument-1 )`): the construct gate, like EXCEPTION-FILE's argument. It speaks FIRST, and an edition without the
         // phrase hears nothing after it: the form below is the 2014 phrase's, so a malformed phrase at COBOL-85 is not a second
-        // report citing a 2023 rule the program's edition does not have (kb/Work PB6028).
+        // report citing a 2023 rule the program's edition does not have.
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.CaseFunctionLocalePhrase2014,
             $"the LOCALE phrase of FUNCTION {sig.Name}");
         if (ConstructRegistry.VerdictAt(ctx.Edition.Edition, Constructs.CaseFunctionLocalePhrase2014) is { Availability: ConstructAvailability.NotYetIntroduced })
@@ -1349,9 +1327,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             switch (KeywordWordOf(a))
             {
-                // ⛔ A POSITIONAL WALK OVER THE §2023:15.96.2 FORMAT (kb/Work PB124 — AR-15.3-7/FMT-15.96.2): the
+                // ⛔ A POSITIONAL WALK OVER THE §2023:15.96.2 FORMAT (AR-15.3-7/FMT-15.96.2): the
                 // [LEADING|TRAILING] group sits AFTER argument-1 and BEFORE every argument-2, at most once;
-                // the old order-free switch took the keyword ANYWHERE and repeatedly.
+                // an order-free switch would take the keyword ANYWHERE and repeatedly.
                 case ("LEADING" or "TRAILING") and var kw:
                     if (operands.Count == 0) return Malformed($"{kw} precedes argument-1");
                     if (sawKeyword) return Malformed("the [LEADING|TRAILING] group appears more than once");
@@ -1361,8 +1339,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     continue;
             }
             // §2023:15.96.2's `[ argument-2 ] …` repeats argument-2, so a table(ALL) is admissible here (§2023:15.3) — one
-            // enumerating operand, exactly as on the generic path (kb/Work PB62); it used to fall to the plain
-            // subscript path and throw at run time.
+            // enumerating operand, exactly as on the generic path; the plain
+            // subscript path would throw at run time.
             if (TryBindAllArgument(sig, a, operands)) { sawAll = true; continue; }
             operands.Add(BindArgOperand(a));
         }
@@ -1374,14 +1352,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // The argument-2 form (delete characters OTHER than space) is a 2023 enhancement — TRIM removed only
         // spaces through 2014 (Annex E.3.3 item 31; VERSION_CHANGE_REFERENCE row 74). Its introduction is gated
         // by name+edition, like the whole-function 1502 gate above. A table(ALL) argument is the SAME form
-        // whatever its element count (kb/Work PB124 — FMT-15.96.2's edition-gate hole: ALL enumerates a
-        // variable argument list, which only the 2023 format has; the old `> 1` gate counted the enumeration
+        // whatever its element count (ALL enumerates a
+        // variable argument list, which only the 2023 format has; a `> 1` gate would count the enumeration
         // as ONE operand and let `TRIM(ALL T)` through at 2014).
         if ((operands.Count > 1 || sawAll) && ctx.Edition.DialectLevel < 2023)
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced, "the FUNCTION TRIM argument-2 form (removing characters other than "
                 + "space) was introduced by ISO/IEC 1989:2023 (§2023:15.96; Annex E.3.3 item 31) — it requires "
                 + $"--std 2023 or later (targeting COBOL-{ctx.Edition.DialectLevel}); TRIM removed only spaces through 2014");
-        // The §2023:15.96.1 result-type table follows argument-1, and the tail resolves it (fix-queue PB15 found it hard-coded here).
+        // The §2023:15.96.1 result-type table follows argument-1, and the tail resolves it.
         return PhraseCall(sig, operands) with { TrimMode = mode };
     }
 
@@ -1402,12 +1380,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + "[[START AFTER] argument-3] [ANYCASE], in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2") + $") — {why}");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION FIND-STRING");
         }
-        // ⛔ A POSITIONAL WALK OVER THE §2023:15.37.2 FORMAT, not an order-free switch (kb/Work R20 — ledger F28).
-        // The old walk accepted the phrase words ANYWHERE, REPEATED, and — the dangerous case — a dangling
-        // `START AFTER` with no argument-3, where the two written words were silently DISCARDED and the call
-        // degraded to the plain two-argument form. The general format fixes order and multiplicity; each slot
-        // below is one bracket of it. (BindSubstitute/BindConvert already walk positionally — this was the
-        // last order-free arm.)
+        // ⛔ A POSITIONAL WALK OVER THE §2023:15.37.2 FORMAT, not an order-free switch.
+        // An order-free walk would accept the phrase words ANYWHERE, REPEATED, and — the dangerous case — a dangling
+        // `START AFTER` with no argument-3, where the two written words would be silently DISCARDED and the call
+        // degrade to the plain two-argument form. The general format fixes order and multiplicity; each slot
+        // below is one bracket of it. (BindSubstitute/BindConvert walk positionally too.)
         //   slot 0/1 = argument-1/-2 · 2 = [LAST] open · 3 = LAST taken · 4 = START seen · 5 = AFTER seen ·
         //   6 = argument-3 taken · 7 = ANYCASE taken (nothing may follow)
         int slot = 0;
@@ -1463,15 +1440,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         int pending = 0;                           // phrase flags accumulating for the NEXT pair
         bool haveSource = false;
         int pairOperands = 0;                      // operands seen since the last completed pair
-        // ⛔ A table(ALL) argument (§2023:15.3 — admissible, SUBSTITUTE's `{ argument-2 argument-3 } …` repeats — kb/Work
-        // PB81): its elements form the PAIRS at run time — a from/to interleave over a runtime count — so the call
+        // ⛔ A table(ALL) argument (§2023:15.3 — admissible, SUBSTITUTE's `{ argument-2 argument-3 } …` repeats): its elements form the PAIRS at run time — a from/to interleave over a runtime count — so the call
         // switches to the FLAT form: every operand after argument-1 is a PART (a written operand, or an enumeration),
         // and the flag list carries the keywords preceding each part, which attach to the pair the part's FIRST
         // element starts (§2023:15.3: "as if each table element … were specified", in order — the keywords precede
         // argument-2 of the pair an element opens). CobolIntrinsics.SubstituteFlat pairs the elements, takes each
         // pair's mode from its argument-2 element, and raises EC-ARGUMENT-FUNCTION for an odd count, a keyword before
         // an argument-3 element, or FIRST with LAST — the §2023:15.87.2 malformed shapes, decided at run time because the
-        // count is. Before this the ALL argument was the staged COBOL0899.
+        // count is.
         bool flat = false;
         var partFlags = new List<int>();
         BoundExpr Malformed() { ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION SUBSTITUTE takes argument-1 and one "
@@ -1487,10 +1463,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             switch (KeywordWordOf(a))
             {
-                // ⛔ POSITIONAL PER PAIR (kb/Work PB124 — AR-15.3-7): §2023:15.87.2 prints `[ANYCASE] [FIRST|LAST]`
-                // BEFORE each argument-2/argument-3 pair, in that written order — the old `pending |=`
-                // accumulation took the keywords anywhere before the pair completed (between argument-2 and
-                // argument-3 included), repeated, and in either order. `pairOperands != 0` = we are between a
+                // ⛔ POSITIONAL PER PAIR (AR-15.3-7): §2023:15.87.2 prints `[ANYCASE] [FIRST|LAST]`
+                // BEFORE each argument-2/argument-3 pair, in that written order; a keyword between argument-2 and
+                // argument-3, a repeated one, or one in another order is refused. `pairOperands != 0` = we are between a
                 // pair's argument-2 and its argument-3 (always 0 on the flat table(ALL) form, whose pairing is
                 // a run-time fact and whose keyword placement is screened by SubstituteFlat).
                 case "ANYCASE":
@@ -1525,7 +1500,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (++pairOperands == 2)   // argument-2 then argument-3 complete a pair
             {
                 // The pair's mode = the flags recorded on its argument-2. `pending` is always 0 here since the
-                // switch rejects a keyword between argument-2 and argument-3 (kb/Work PB124); the `|` stays as
+                // switch rejects a keyword between argument-2 and argument-3; the `|` stays as
                 // a belt should that screen ever move.
                 int pairMode = partFlags[^2] | pending;
                 if ((pairMode & 3) == 3) return Malformed();   // FIRST and LAST are mutually exclusive (§2023:15.87.2)
@@ -1546,22 +1521,21 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // A well-formed call ends on a completed pair with no dangling keyword/operand (§2023:15.87.3 rule requires
         // at least one pair; the source alone or a half pair is malformed).
         if (!haveSource || modes.Count == 0 || pairOperands != 0 || pending != 0) return Malformed();
-        // §2023:15.87.1's result-type table follows argument-1, and the tail resolves it (the second site PB15 found hard-coded).
+        // §2023:15.87.1's result-type table follows argument-1, and the tail resolves it.
         return PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(operands)) with { SubstituteModes = modes };
     }
 
     /// <summary>§2023:15.87.3 AR3 — "Neither argument-1 nor argument-2 shall be of zero length" — for every pair's
     /// ARGUMENT-2. Argument-1's half is the schema's <c>MinWidth(1)</c> predicate; the pairs' first members are
-    /// the ODD operand positions, which one variadic tail kind cannot single out (kb/Work PB58), so they are
+    /// the ODD operand positions, which one variadic tail kind cannot single out, so they are
     /// walked here. Static widths only: a genuinely run-time width is the documented fail-open, and the runtime
     /// twin (<c>CobolIntrinsics.Substitute</c>, §2023:15.87.4 RV1) answers it.</summary>
-    /// <remarks>⛔ ONE WALK, BOTH EXITS (kb/Work PB247). This sat BELOW <c>BindSubstitute</c>'s <c>if (flat)</c>
-    /// early return, so the moment any operand was a table(ALL) enumeration the whole rule went unenforced and
-    /// <c>FUNCTION SUBSTITUTE(X3 "" "Q" T(ALL))</c> bound clean on a STATICALLY known zero-length argument-2 —
-    /// the two-arm dispatch with one arm fixed. The pair ROLE of an operand is decidable exactly as far as the
+    /// <remarks>⛔ ONE WALK, BOTH EXITS. It runs BEFORE <c>BindSubstitute</c>'s <c>if (flat)</c>
+    /// early return; placed below it, the moment any operand was a table(ALL) enumeration the whole rule would go unenforced and
+    /// <c>FUNCTION SUBSTITUTE(X3 "" "Q" T(ALL))</c> would bind clean on a STATICALLY known zero-length argument-2. The pair ROLE of an operand is decidable exactly as far as the
     /// element counts are static, so the walk advances a slot counter by each operand's static element count and
     /// STOPS at the first operand whose count is a run-time fact (an OCCURS DEPENDING or DYNAMIC ALL level);
-    /// everything before it keeps its compile-time answer, which is strictly more than the old "all or nothing".</remarks>
+    /// everything before it keeps its compile-time answer, which is strictly more than "all or nothing".</remarks>
     private void CheckSubstituteZeroLengthArgument2(IReadOnlyList<BoundOperand> operands)
     {
         long slot = 0;                                  // 1 = pair 1's argument-2, 2 = pair 1's argument-3, …
@@ -1589,13 +1563,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr BindConvert(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         // §2023:15.19.2: ( argument-1 source-format destination-format ) — a POSITIONAL walk, not an order-free
-        // harvest (fix-queue PB59 / FMT-15.19.2). Slot 0 is ALWAYS argument-1 and binds as an OPERAND: NAT /
+        // harvest (FMT-15.19.2). Slot 0 is ALWAYS argument-1 and binds as an OPERAND: NAT /
         // ANUM / HEX / BYTE are §2023:8.10 CONTEXT-SENSITIVE words, reserved only inside CONVERT's own format
         // ("otherwise it is treated as a user-defined word"), so a data item NAMED one of them is legal as
-        // argument-1 — the old harvest swallowed it as a keyword (measured: 1504 "0 operand + 3 format
-        // keyword(s) given") and, symmetrically, accepted CONVERT(ANUM WS-A ANUM HEX) with the operand
+        // argument-1 — a harvest would swallow it as a keyword (1504 "0 operand + 3 format
+        // keyword(s) given") and, symmetrically, accept CONVERT(ANUM WS-A ANUM HEX) with the operand
         // mid-list. ANY/ALPHANUMERIC/NATIONAL stay §2023:8.9 reserved and can never be data-names, so only the
-        // four context-sensitive words change behavior.
+        // four context-sensitive words are affected.
         var operands = new List<BoundOperand>();
         var kws = new List<string>();
         foreach (var (a, at) in argCtxs.Select((a, at) => (a, at)))
@@ -1604,8 +1578,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             {
                 // Table 21 marks Type1 for CONVERT, but §2023:15.19.3/§2023:15.19.4 define NO argument rule and NO
                 // returned value for a type-name (a type declaration has neither storage nor a value for any
-                // source-format to read) — a standard-text inconsistency, recorded in CONFORMANCE.md
-                // (kb/Work PB124 wave 4). Rejected with the reason named rather than "undefined data-name".
+                // source-format to read) — a standard-text inconsistency, recorded in CONFORMANCE.md.
+                // Rejected with the reason named rather than "undefined data-name".
                 if (TypeNameArgument(a) is { } td)
                 {
                     ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: argument-1 names the type "
@@ -1663,7 +1637,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // SR1 — argument-1 shall not be zero length. This arm is the COMPILE-TIME catch for the one shape
             // knowable here (an empty literal — ISO 8.5.4's shape 8); the RUNTIME twin at the top of
             // CobolIntrinsics.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
-            // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (fix-queue PB59 / AR-15.19.3-1).
+            // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (AR-15.19.3-1).
             if (operands[0] is BoundStringLiteral { Value.Length: 0 })
                 ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: argument-1 is of zero length (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR1") + ")");
 
@@ -1692,8 +1666,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 // r7 — ANY takes any usage EXCEPT the address-holding ones; "it is not necessary for the contents
                 // to be valid according to the usage", so this exclusion is the ONLY screen on an ANY source.
                 // ClassOfCategory cannot express it (the pointer/program-pointer collapse), which is why the
-                // predicate reads Usage. MESSAGE-TAG is the sixth member the rule names (kb/Work PB4740 review R1-6:
-                // the screen had no arm for it, so `CONVERT(T ANY ANUM HEX)` over a tag compiled and aborted at run time).
+                // predicate reads Usage. MESSAGE-TAG is the sixth member the rule names (omitting it would let
+                // `CONVERT(T ANY ANUM HEX)` over a tag compile and abort at run time).
                 if (src == 0 && u is Usage.Index or Usage.ObjectReference or Usage.Pointer or Usage.ProgramPointer
                         or Usage.FunctionPointer or Usage.MessageTag)
                     ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: an ANY source-format argument-1 shall not "
@@ -1703,8 +1677,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
             // §2023:15.19.3 AR7 — a source-format of ANY takes the operand's RAW storage bits regardless of usage. The
             // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg →
-            // StorageImage.Of) delivers the bytes per the operand's own representation (PB59 family 5b —
-            // the former bind-time ANY→NAT remap was a second mechanism for the same job and is deleted).
+            // StorageImage.Of) delivers the bytes per the operand's own representation (no bind-time ANY→NAT remap exists).
         }
     }
 
@@ -1719,14 +1692,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private static PicCategory? OperandCategory(BoundOperand op) => IntrinsicResultType.OperandCategory(op);
 
     /// <summary>The statically knowable width (character positions) of a function argument — TOTAL over the
-    /// static shapes (fix-queue PB59 / AR-15.26.3-2, AR-15.66.3-2): null ONLY when the length genuinely exists
-    /// at run time. The previous three-arm partial returned null for a GROUP, a REF-MOD view, an ALL literal
-    /// and a figurative, and its one call site's <c>is {{ }}</c> guard read every null as "skip the screen" —
-    /// so a six-position group or <c>ALL "QQ"</c> as a substitution character sailed past the §2023:15.26.3 AR2 /
-    /// §2023:15.66.3 AR2 one-position rule with no diagnostic, while the equivalent plain literal was rejected: a
+    /// static shapes (AR-15.26.3-2, AR-15.66.3-2): null ONLY when the length genuinely exists
+    /// at run time. A partial function returning null for a GROUP, a REF-MOD view, an ALL literal
+    /// or a figurative would let the call site's <c>is {{ }}</c> guard read every null as "skip the screen" —
+    /// so a six-position group or <c>ALL "QQ"</c> as a substitution character would sail past the §2023:15.26.3 AR2 /
+    /// §2023:15.66.3 AR2 one-position rule with no diagnostic, while the equivalent plain literal is rejected: a
     /// partial function where the rule needs a total one.</summary>
-    /// <remarks>The CATEGORY twin (<c>OperandCategory</c>) is now TOTAL as well — landed with the family-7b
-    /// measurement (2026-08-09): groups answer their §2023:8.5.2.1 class, ALL literals their literal's category,
+    /// <remarks>The CATEGORY twin (<c>OperandCategory</c>) is TOTAL as well: groups answer their §2023:8.5.2.1 class, ALL literals their literal's category,
     /// and a ref-mod view the §2023:8.4.3.3.4 GR6 rewrite, with MAX/MIN's type resolution and body choice aligned
     /// on the one classifier.</remarks>
     internal static int? KnownWidth(BoundOperand op) => op switch
@@ -1734,12 +1706,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundStringLiteral sl => sl.Value.Length,
         // §2023:8.4.3.3 — a ref-mod view with a LITERAL length has that static width, and so has one whose length is omitted
         // over an identifier-1 of static length with a literal leftmost position (the positions from the leftmost to the end,
-        // §2023:8.4.3.3.4 GR5 c; kb/Work PB5425); a computed position is genuinely runtime.
-        // A table(ALL) argument is its element as a static classifier sees it (TableAllPlace's own contract; kb/Work PB5833), so
+        // §2023:8.4.3.3.4 GR5c); a computed position is genuinely runtime.
+        // A table(ALL) argument is its element as a static classifier sees it (TableAllPlace's own contract), so
         // `N-EL (ALL) (1:1)` has the reference-modified element's width, not the numeric element's.
         BoundFieldOperand { Place: TableAllPlace all } => KnownWidth(new BoundFieldOperand(all.Element)),
         BoundFieldOperand { Place: RefModPlace rm } => rm.StaticLength(rm.StaticInnerPositions),
-        // A function-identifier whose definition fixes its returned value's length (IntrinsicSig.Length; kb/Work PB5425).
+        // A function-identifier whose definition fixes its returned value's length (IntrinsicSig.Length).
         BoundComputedOperand { Expr: BoundIntrinsicCall call } => ResultWidth(call),
         BoundFieldOperand { Place.Item: { IsAnyLength: true } or { IsDynamicLength: true } } => null,
         // A group's width is static exactly when nothing beneath it varies at run time — the §2023:15.50.4 RV7
@@ -1788,10 +1760,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-1 shall not be a zero-length "
                 + "literal (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3") + ")");
 
-        // ⛔ CLASS, NOT CATEGORY (kb/Work PB876): every rule below but NATIONAL-OF's argument-2 is worded "class", and
+        // ⛔ CLASS, NOT CATEGORY: every rule below but NATIONAL-OF's argument-2 is worded "class", and
         // §2023:8.5.2.1 Table 2 splits numeric-edited between alphanumeric (usage display) and national (usage national)
-        // and puts national-edited in national — which the CATEGORY the check used to read cannot see: a national
-        // numeric-edited item was refused as DISPLAY-OF's argument-1 and admitted as NATIONAL-OF's. The one class
+        // and puts national-edited in national — which the CATEGORY cannot see: reading it would refuse a national
+        // numeric-edited item as DISPLAY-OF's argument-1 and admit it as NATIONAL-OF's. The one class
         // answer is IntrinsicArgumentRules.ClassOf read through TableTwoClass, as every other class-worded screen does.
         if (IntrinsicArgumentRules.ClassOf(args[0]) is { } k1)
         {
@@ -1824,7 +1796,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + $"({IntrinsicCitations.Rule(ctx.Edition.Edition, toNat ? "§2023:15.66.3 AR2" : "§2023:15.26.3 AR2")})");
     }
 
-    /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 — fix-queue PB59 / AR-15.12.3-1 legs (b)–(f)), the
+    /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 — AR-15.12.3-1 legs (b)–(f)), the
     /// COMPILE-TIME halves; the runtime twins (the r2 digit screen, the dynamic base range and the equal-bases
     /// EC) live in <c>CobolIntrinsics.BaseConvert</c>. Argument-1 "shall be a usage display or national data
     /// item or literal" — the <see cref="IntrinsicArgumentRules.StaticUsageOf"/> axis (a COMP/PACKED item's
@@ -1839,7 +1811,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// or data items with unequal values in the range 2 to 16" — every STATIC-literal violation is flagged at
     /// compile time per §2023:4.2.2 ¶3 (a non-integer literal base, a literal base outside 2..16, two EQUAL literal
     /// bases). The CLASS half of that sentence — numeric, integer, "literals or data items" — is the row's
-    /// <c>Verified</c> schema (<see cref="IntrinsicArgumentRules.Verified"/>, kb/Work PB2079), screened by
+    /// <c>Verified</c> schema (<see cref="IntrinsicArgumentRules.Verified"/>), screened by
     /// <see cref="CheckArgumentClasses"/> before this method runs; a data-item base's VALUE (range, equality)
     /// stays the runtime guards' territory.</summary>
     private void CheckBaseConvertArgs(List<BoundOperand> args)
@@ -1877,16 +1849,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             bool bad = args[0] switch
             {
-                // A nested NUMERIC function, in whichever tree it arrives (kb/Work PB1420, PB4830): §2023:8.4.3.2.3 SR11/SR12 bar it, and
+                // A nested NUMERIC function, in whichever tree it arrives: §2023:8.4.3.2.3 SR11/SR12 bar it, and
                 // every integer function but the integer form of ABS, from a position that requires an unsigned integer. FIRST, so a
                 // folded LENGTH is judged as the function it is, never as the plain literal its text looks like.
                 _ when IntrinsicArgumentRules.NumericFunctionResult(args[0]) is not null =>
                     IntrinsicArgumentRules.UnsignedIntegerViolation(args[0]) is not null,
                 BoundFieldOperand f0 => f0.Place.Item.Pic is { } p0
                     && (p0.Category is PicCategory.NumericEdited || p0.Signed || p0.IsFloat
-                        || !NumericLanes.IsIntegerByValue(NumericLane.Scaled, p0.Scale)),   // an integer by value (kb/Work PB5892)
+                        || !NumericLanes.IsIntegerByValue(NumericLane.Scaled, p0.Scale)),   // an integer by value
                 // An unsigned literal is one written without a sign (§2023:8.3.3.3.2 SR2), so '+101' is refused as '-101' is
-                // (kb/Work PB5805's sibling: this arm used to ask for '-' only, where CONCAT's asked for both).
+                // (CONCAT's screen asks the same, for both signs).
                 BoundNumericLiteral nl0 => !NumericLiteral.IsIntegerLiteralForm(nl0.Text)
                     || !NumericLiteral.IsUnsignedForm(nl0.Text),
                 _ => false,   // other computed results — the runtime digit screen owns their content
@@ -1901,7 +1873,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The statically known integer value of argument <paramref name="i"/> — a plain numeric literal
     /// only (a data item or expression is runtime territory); null when absent or not an integer literal. Read
-    /// through THE ONE integer-literal reader (kb/Work PB1579): a <c>long.TryParse</c> answered "not an integer
+    /// through THE ONE integer-literal reader: a <c>long.TryParse</c> answered "not an integer
     /// literal" for a 20-to-31-digit base, and the compile-time range screen was skipped. <c>Value</c> is the host
     /// value (saturated when <c>Beyond</c>); a diagnostic quotes <c>Text</c>, the literal as written.</summary>
     private static (int Value, bool Beyond, string Text)? StaticIntLiteral(IReadOnlyList<BoundOperand> args, int i) =>
@@ -1923,7 +1895,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         ModuleNameKeyword? kind = null;
         foreach (var a in argCtxs)
         {
-            // The one binding of the written keyword to the type the runtime switches on (kb/Work PB2742).
+            // The one binding of the written keyword to the type the runtime switches on.
             ModuleNameKeyword? k = KeywordWordOf(a) switch
             {
                 "CURRENT" => ModuleNameKeyword.Current,
@@ -1954,25 +1926,22 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return PhraseCall(sig, []) with { ModuleNameKeyword = keyword };
     }
 
-    // (LocaleUnsupported — the ONE A.4.9 documented-non-support diagnostic, COBOL1518 — is DELETED with the
-    // module's claim at PB64 T6: every A.4.9 element is implemented, so the arm had zero callers. The code
-    // COBOL1518 is never reallocated — see the renumbering record at DataBinder.cs's 1577 note.)
+    // (COBOL1518, the retired A.4.9 documented-non-support diagnostic, is never reallocated — see the
+    // renumbering record at DataBinder.cs's 1577 note.)
 
     /// <summary>Detect the <c>LOCALE</c> phrase in a function's argument list — the keyword appears as a
     /// bare-word argument (via <see cref="KeywordWordOf"/>) at argument position 2 or later (never argument-1,
     /// the operand): <c>LOWER-CASE(arg-1 LOCALE locale-name-1)</c> (§2023:15.57.2), <c>NUMVAL-C(arg-1 LOCALE
     /// [locale-name-1])</c> (§2023:15.68.2). LOCALE is not a LEXER TOKEN here, so the phrase parses as extra space- or
     /// comma-separated arguments and is recognised by NAME.
-    /// <para>⚠ It IS a reserved word from 2002 (§2023:8.9; <c>reserved-words.json</c> r2002/r2014/r2023) — this comment
-    /// used to say otherwise, which is wrong by the repo's own data. Not tokenizing it is a deliberate choice, not
+    /// <para>⚠ It IS a reserved word from 2002 (§2023:8.9; <c>reserved-words.json</c> r2002/r2014/r2023). Not tokenizing it is a deliberate choice, not
     /// a consequence of the reservation: this detection depends on the word arriving as an ordinary argument, so a
-    /// token would silently break the recognition. (fix-queue PB25.)</para>
+    /// token would silently break the recognition.</para>
     /// The argument-1 exclusion is POSITIONAL — the format puts argument-1 there, so a bare word in slot 0 is the
     /// operand whatever it spells. (It is not "a data item happening to be named LOCALE": from 2002 §2002:8.9 reserves
     /// the word, so only a &gt;&gt;COBOL-WORDS UNDEFINE can free it — and then <see cref="KeywordWordOf"/> resolves
     /// it to null and no slot sees the keyword at all; at COBOL-85, where §2023:8.9 leaves it free, a DECLARED data item
-    /// of that name is an operand and <see cref="KeywordWordOf"/> answers null for it as well. kb/Work PB250,
-    /// PB4359.)</summary>
+    /// of that name is an operand and <see cref="KeywordWordOf"/> answers null for it as well.)</summary>
     private bool HasLocalePhrase(IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         for (int i = 1; i < argCtxs.Count; i++)
@@ -1986,7 +1955,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// under LOCALE — rides the ONE <see cref="BoundIntrinsicCall.Anycase"/> flag). With neither argument-2 nor
     /// LOCALE there is exactly ONE currency string for the compilation unit — the SPECIAL-NAMES CURRENCY string
     /// or the default sign (§2023:15.68.3 AR3) — injected HERE at bind time so the SPECIAL-NAMES config stays out of
-    /// the backend (bound nodes carry complete semantics). Under LOCALE (r5 — LIVE since kb/Work PB64 T6, the
+    /// the backend (bound nodes carry complete semantics). Under LOCALE (r5 — the
     /// A.4.9 item-12 claim) NO currency is injected (r3 reads "If neither argument-2 nor the LOCALE keyword is
     /// specified") and the bound node carries the resolved <see cref="BoundIntrinsicCall.Locale"/> plus the
     /// <see cref="BoundIntrinsicCall.LocaleWritten"/> flag — the r4 and r5 arms accept DIFFERENT languages and
@@ -1996,16 +1965,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool isNumvalC = sig.Name == "NUMVAL-C";
         string fmt = isNumvalC ? "§2023:15.68.2" : "§2023:15.94.2";
         // §2023:15.68.2/§2023:15.94.2: ( argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE] ) — a POSITIONAL walk,
-        // not an order-free keyword sweep (fix-queue PB60 / FMT-15.68.2). Slot 0 is ALWAYS argument-1 and binds
+        // not an order-free keyword sweep (FMT-15.68.2). Slot 0 is ALWAYS argument-1 and binds
         // as an operand — POSITIONALLY, because the format puts argument-1 there, not because a data item may be
         // named ANYCASE or LOCALE: both are §2023:8.9 RESERVED words from 2002 (reserved-words.json r2002/r2014/r2023)
         // and NEITHER is in the §2023:8.10 context-sensitive table, so from 2002 absent a >>COBOL-WORDS UNDEFINE no data
         // item may carry either name at all; at COBOL-85 §2023:8.9 leaves them free and a DECLARED data item of that name
-        // is an operand — KeywordWordOf returns null for it (kb/Work PB4359 review round 1). (This comment claimed
-        // §2023:8.10 — wrong by the repo's own data; kb/Work
-        // PB250, which is also why the words above now resolve through CobolWordsMap.) ANYCASE is admitted
-        // ONCE, after the operands, and nothing may follow it. The old sweep
-        // accepted NUMVAL-C(ANYCASE WS-A "USD") and a doubled trailing ANYCASE (both measured).
+        // is an operand — KeywordWordOf returns null for it (the words above resolve through CobolWordsMap). ANYCASE is admitted
+        // ONCE, after the operands, and nothing may follow it; an order-free sweep would
+        // accept NUMVAL-C(ANYCASE WS-A "USD") and a doubled trailing ANYCASE.
         bool anycase = false, localeWritten = false;
         var locale = LocaleRef.Current;
         var operands = new List<BoundOperand>();
@@ -2023,7 +1990,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 anycase = true;
                 // ANYCASE is a 2002 introduction (§2023:15.68.2 / §2023:15.94.2 print it; ISO/IEC 1989:2002 §2002:15.55 / §2002:15.76
                 // already did, and §2023:8.9 reserves the word only from 2002): below 2002 it is an ordinary user-defined
-                // word, so the keyword is refused by edition like the LOCALE keyword below (kb/Work PB4359).
+                // word, so the keyword is refused by edition like the LOCALE keyword below.
                 ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.NumvalCAnycaseKeyword2002,
                     $"the ANYCASE keyword of FUNCTION {sig.Name}");
                 continue;
@@ -2034,7 +2001,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"the format places last ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)})");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
             }
-            // The LOCALE keyword (§2023:15.68.3 AR5a; kb/Work PB64 T6): optionally followed by a locale-name declared
+            // The LOCALE keyword (§2023:15.68.3 AR5a): optionally followed by a locale-name declared
             // in SPECIAL-NAMES (SR37's family rule → the ONE COBOL1664); absent, LC_MONETARY of the locale
             // current at use. A 2002 introduction with the locale facility — the construct gate answers below.
             if (at > 0 && !localeWritten && KeywordWordOf(a) == "LOCALE")
@@ -2073,17 +2040,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         // §2023:15.68.3 AR1 (mirrored onto TEST-NUMVAL-C by §2023:15.94.3 AR1) — argument-1 of CATEGORY alphanumeric or
         // national — is the schema row's CharacterCategory predicate, screened by the tail's CheckArgumentClasses (PhraseCall)
-        // with NUMVAL and NUMVAL-F's §2023:15.67.3 / §2023:15.69.3 AR1 (kb/Work PB658: this binder carried the only
-        // copy, so the other two category-worded functions never screened the edited categories).
+        // with NUMVAL and NUMVAL-F's §2023:15.67.3 / §2023:15.69.3 AR1.
         // §2023:15.68.3 AR2's CONTENT halves for a LITERAL argument-2 (the same-class half rides the schema row;
         // a data item's content is the runtime guard's): at least one non-space character; none of the digits
         // 0-9 or the characters * + - , . ; no CR/DB pair in any case. The characters are named OUTRIGHT —
         // the comma/period ban does not flex with DECIMAL-POINT IS COMMA. ONE copy of the rule, the runtime's
         // (CobolIntrinsics.CurrencyStringViolatesContentRules), asked here of the literal and there of a data item.
-        // ⛔ A 2002 RULE (kb/Work PB5161): the 1989 module asks of argument-2 only its class (§1989:A.2.30.3 AR4) and makes
+        // ⛔ A 2002 RULE: the 1989 module asks of argument-2 only its class (§1989:A.2.30.3 AR4) and makes
         // cs "the string of one or more characters specified by argument-2" (AR1), so below 2002 neither screen runs and
         // a currency string such as "Fr." or "CRC" is scanned as written.
-        // ⛔ A 2014 RULE FOR TEST-NUMVAL-C (kb/Work PB5721): §2014:15.87.2 AR1 and §2023:15.94.3 AR1 import NUMVAL-C's argument rules
+        // ⛔ A 2014 RULE FOR TEST-NUMVAL-C: §2014:15.87.2 AR1 and §2023:15.94.3 AR1 import NUMVAL-C's argument rules
         // whole, so from 2014 the content screen applies to TEST-NUMVAL-C too; §2002:15.76.2 AR2 asks of its argument-2 only the
         // class of argument-1, and the 2002 NUMVAL-C text (§2002:15.55.2 AR2) is the only 2002 text with the content screen.
         bool argumentRulesApply = isNumvalC
@@ -2108,10 +2074,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 // currency string for the compilation unit, either the default currency sign or a currency string
                 // specified in the SPECIAL-NAMES paragraph" — the unit's SoleCurrencyString ("$" with no clause, the
                 // one explicitly specified string, NULL past that). Two or more distinct strings make the reference
-                // illegal (kb/Work PB60 / AR-15.68.3-3 — the former scalar injected whichever clause bound last, so
-                // NUMVAL-C("#1,234.56") silently returned 0 in a '#'-then-'@' unit). Under LOCALE nothing is
-                // injected — the currency strings are the locale's (r5b.3; PB64 T6).
-                // ⛔ r3 is not COBOL-85's rule (kb/Work PB6028; the descriptor's No1985Rule): SPECIAL-NAMES admits one CURRENCY SIGN
+                // illegal (AR-15.68.3-3 — injecting whichever clause bound last would make
+                // NUMVAL-C("#1,234.56") silently return 0 in a '#'-then-'@' unit). Under LOCALE nothing is
+                // injected — the currency strings are the locale's (r5b.3).
+                // ⛔ r3 is not COBOL-85's rule (the descriptor's No1985Rule): SPECIAL-NAMES admits one CURRENCY SIGN
                 // clause there (§1985:VI.4.5.4 GR11), so a unit with two strings has had its second clause refused (COBOL2423), and a
                 // second report of the same source would cite a 2023 rule the edition does not have.
                 if (ctx.Data.State.Configuration.SoleCurrencyString is { } sole)
@@ -2128,25 +2094,25 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>
     /// Screen every argument's CLASS against the function's ONE argument schema (<see cref="IntrinsicArgumentRules.Verified"/>;
-    /// ISO §2023:15.3 argument types; fix-queue PB1, kb/Work PB6475).
+    /// ISO §2023:15.3 argument types).
     /// </summary>
     /// <remarks>
     /// <para>
     /// Rejects under strict conformance and warns under <c>--permissive</c>, matching DA6/<c>COBOL0844</c>,
-    /// which settled the same question for §2023:8.8.1.1 arithmetic operands one wave earlier — the leniency is
+    /// which settled the same question for §2023:8.8.1.1 arithmetic operands — the leniency is
     /// dialect-gated, never silent.
     /// </para>
     /// <para>
     /// ⚠ Binding CONTINUES after a violation rather than returning a <c>BoundExprError</c>. The argument is
     /// well-formed, its class is merely wrong, so the rest of the call still binds and later rules still report —
     /// which is what lets one compile name every bad argument in a statement instead of the first. Under
-    /// <c>--permissive</c> the existing coercion then runs unchanged, so the leniency is genuinely the old
+    /// <c>--permissive</c> the existing coercion runs unchanged, so the leniency is the existing
     /// behaviour and not a second code path.
     /// </para>
     /// </remarks>
     private void CheckArgumentClasses(IntrinsicSig sig, IReadOnlyList<BoundOperand> args)
     {
-        // §2023:15.3's trailing block (kb/Work PB124 wave 4): "A variable-length group shall be referenced as an
+        // §2023:15.3's trailing block: "A variable-length group shall be referenced as an
         // argument to a function only when explicitly permitted in the function definition." Exactly TWO
         // definitions permit one — §2023:15.50.4 RV7/r8 (LENGTH) and §2023:15.14.4 RV6/r7 (BYTE-LENGTH) define the
         // variable-length-group value — so every other function rejects one, tested by the
@@ -2161,35 +2127,33 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
 
-        // ⛔ Driven by the SPEC-VERIFIED table, the function's one argument schema (kb/Work PB6475 deleted the catalog's
-        // unaudited hint column, which declared BYTE-LENGTH "s" where §2023:15.14.3 admits any class and defaulted an empty
-        // row to numeric — screening from it rejected 12 legal corpus programs). A function absent from Verified is not
+        // ⛔ Driven by the SPEC-VERIFIED table, the function's one argument schema (an unaudited per-function hint would declare
+        // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
         if (!IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema)) return;
 
-        // PER-POSITION (fix-queue PB12). `schema.At(i)` is null for a position the clause does not describe —
+        // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
         // one-kind-per-function table forced on FIND-STRING and the FORMATTED-* family.
         for (int i = 0; i < args.Count; i++)
         {
             if (schema.At(i) is not { } rule) continue;
-            // "Argument-N shall not be a zero-length literal" (fix-queue PB35) — a LENGTH rule, not a class one,
-            // so it is tested beside the class rule rather than through it. SIX §15 clauses state it and exactly
-            // ONE was enforced: NATIONAL-OF's, hand-written in CheckRepertoireArgs, while MAX, MIN, ORD-MAX,
-            // ORD-MIN and STANDARD-COMPARE accepted `FUNCTION MAX("" "AB")` silently at every edition.
+            // "Argument-N shall not be a zero-length literal" — a LENGTH rule, not a class one,
+            // so it is tested beside the class rule rather than through it. SIX §15 clauses state it (NATIONAL-OF's, MAX, MIN, ORD-MAX,
+            // ORD-MIN and STANDARD-COMPARE), so `FUNCTION MAX("" "AB")` is refused at every edition.
             // ⚠ THE TEST IS ON THE LITERAL, NOT ON THE LENGTH. A zero-length ITEM is legal in every one of these
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
-            // source, which is how PB1 turned 12 conforming corpus programs away.
+            // source, which would turn conforming programs away.
             if (rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
                 Report($"FUNCTION {sig.Name} argument-{i + 1} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
                     + "does not admit");
-            // The position's OTHER predicates (kb/Work PB58) — width, operand shape, the strong-type exclusion —
+            // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
             // each its own rule with its own clause; the class kind below is the last of them, not the only one.
             // A "shall be a data item" violation is about the operand's SHAPE (a literal or an expression written where
-            // an item is required), which no --permissive coercion relaxes: it stays the error it always was
-            // (§2023:15.48.3 AR3, kb/Work PB58 / PB4507); IntrinsicArgumentRules.IsCoercible says which predicates are.
-            // A predicate is asked only at an edition whose rule states it (ArgPredicate.Since, kb/Work PB5162).
+            // an item is required), which no --permissive coercion relaxes: it stays an error
+            // (§2023:15.48.3 AR3); IntrinsicArgumentRules.IsCoercible says which predicates are.
+            // A predicate is asked only at an edition whose rule states it (ArgPredicate.Since).
             foreach (var p in rule.Predicates)
                 if (p.AppliesAt(ctx.Edition.Edition.Year)
                     && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Name) is { } pWhy)
@@ -2198,11 +2162,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             ReportClass($"FUNCTION {sig.Name} argument-{i + 1} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
         }
 
-        // CROSS-ARGUMENT (fix-queue PB31) — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
+        // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
         if (IntrinsicArgumentRules.CrossViolation(schema, args, ctx.Edition.Edition, sig.Name) is { } cross)
             Report($"FUNCTION {sig.Name} {cross}");
 
-        // CONCAT's USAGE halves (kb/Work PB58): §2023:15.18.3 AR2 "If any argument is usage national, all arguments
+        // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments
         // shall be usage national, otherwise all arguments shall be usage display", and r3 "If argument-1 or
         // argument-2 is numeric, it shall be usage display or national and shall be an unsigned integer" — the
         // StaticUsageOf axis (the same shared reader the BASECONVERT/CONVERT screens ride), which a class kind
@@ -2212,8 +2176,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // ⛔ The --permissive coercion exists only for an operand that HOLDS CHARACTERS to coerce: an item of class
         // pointer or object holds a reference (§2023:8.5.2.1 Table 2), so there is nothing to render or decode and the
         // class violation stays an error — the same IsDigitDecodable question the §2023:8.8.1.1 operand screen asks
-        // (ExpressionBinder). Before, `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive warned, then died in
-        // Roslyn (CS1503: ManagedPointer to Int128) (kb/Work PB2079).
+        // (ExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
+        // Roslyn (CS1503: ManagedPointer to Int128).
         void ReportClass(string where, BoundOperand operand) =>
             Emit(where, IntrinsicArgumentRules.IsDigitDecodable(operand));
 
@@ -2232,20 +2196,20 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
     }
 
-    /// <summary>§2023:15.18.3 AR2/r3 for CONCAT (kb/Work PB58) — see the call site in <see cref="CheckArgumentClasses"/>.
+    /// <summary>§2023:15.18.3 AR2/r3 for CONCAT — see the call site in <see cref="CheckArgumentClasses"/>.
     /// r2: one usage family for the whole list (national, else display) — a COMP/PACKED/BINARY argument is neither,
     /// and a display+national mixture is the disagreement. r3: a NUMERIC argument (class numeric — a numeric item
     /// or numeric literal) shall be usage display or national AND an unsigned integer: a signed or scaled numeric
     /// item, and a signed or fractional numeric literal, are rejected. Each violation is reported with its operand, so
     /// the --permissive coercion is offered only for an operand that holds characters (a pointer or object argument
-    /// stays an error whose text does not advertise --permissive; <c>ReportClass</c>, kb/Work PB2079).</summary>
+    /// stays an error whose text does not advertise --permissive; <c>ReportClass</c>).</summary>
     private void CheckConcatArgs(IReadOnlyList<BoundOperand> args, Action<string, BoundOperand> report)
     {
         bool anyNational = args.Any(a => IntrinsicArgumentRules.StaticUsageOf(a) is Usage.National);
         for (int i = 0; i < args.Count; i++)
         {
             var a = args[i];
-            // r3 for a NUMERIC FUNCTION argument (kb/Work PB1420): the function's returned value is the numeric
+            // r3 for a NUMERIC FUNCTION argument: the function's returned value is the numeric
             // argument, and §2023:8.4.3.2.3 SR11/SR12 bar every numeric function and every integer function but the
             // integer form of ABS from a position that requires an unsigned integer. The ABS form is legal and
             // renders as its digits (IntrinsicRenderer.StrArgVisitor's numeric-function arm).
@@ -2258,7 +2222,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             // r3 first: a numeric argument's own usage/sign/scale conditions.
             // A COUNTER REGISTER is a numeric item too, unsigned and integral, of the usage its description gives
-            // (AlgebraicRanges.CounterRegisterUsage; kb/Work PB4766 review R1-1): LINAGE-COUNTER display, LINE-/PAGE-COUNTER binary.
+            // (AlgebraicRanges.CounterRegisterUsage): LINAGE-COUNTER display, LINE-/PAGE-COUNTER binary.
             (Usage Usage, bool Signed, int Scale)? numeric = a switch
             {
                 BoundFieldOperand { Place.DescribedItem: { IsGroup: false, Pic: { Category: PicCategory.Numeric } np } }
@@ -2275,7 +2239,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + "requires a numeric argument to be usage display or national", a);
                     continue;
                 }
-                // An integer BY VALUE, not by spelling (kb/Work PB5892; PB272): a P-scaled item (PIC 99P, scale below 0) holds an
+                // An integer BY VALUE, not by spelling: a P-scaled item (PIC 99P, scale below 0) holds an
                 // integer, so this is the one question NumericLanes.IsIntegerByValue asks of a fixed-point description's scale.
                 if (nSigned || !NumericLanes.IsIntegerByValue(NumericLane.Scaled, nScale))
                 {
@@ -2283,8 +2247,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3") + " requires a numeric argument to be an unsigned integer", a);
                     continue;
                 }
-                // A numeric DISPLAY or NATIONAL item satisfies r3 and goes on to r2's usage family below, like any other argument
-                // (kb/Work PB4766 review R1-3: it used to `continue` here and so was never refused beside a national argument).
+                // A numeric DISPLAY or NATIONAL item satisfies r3 and goes on to r2's usage family below, like any other argument.
             }
             if (a is BoundNumericLiteral nl)
             {
@@ -2296,7 +2259,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 }
                 // An unsigned integer literal satisfies r3 and goes on to r2's usage family below: a numeric literal's implied
                 // usage is DISPLAY (ISO §2023:9.3.6 GRL4.3, "the implied usage is DISPLAY"), so it is refused
-                // beside a national argument like a numeric display item (kb/Work PB4801; PB4766 review R2-1).
+                // beside a national argument like a numeric display item.
             }
             // r2: the usage family.
             if ((a is BoundNumericLiteral ? Usage.Display : IntrinsicArgumentRules.StaticUsageOf(a)) is not { } u) continue;   // fail open
@@ -2316,20 +2279,18 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundStringLiteral => true,
         // National/boolean operands participate through the char pipeline (MAX/MIN over national compares
         // ordinal per D-N3); a nested intrinsic with a string-class result (alphanumeric OR national —
-        // NATIONAL-OF/CONVERT-to-NAT) is a string operand likewise. ⛔ The FIELD arm reads the ONE classifier
-        // (PB59 family 7b) so the BODY choice and UniformArgumentType's TYPE resolution can never split on a
+        // NATIONAL-OF/CONVERT-to-NAT) is a string operand likewise. ⛔ The FIELD arm reads the ONE classifier so the BODY choice and UniformArgumentType's TYPE resolution can never split on a
         // shape again: a group takes its §2023:8.5.2.1 category (an alphanumeric group alphanumeric, a national group
         // national, a bit group boolean), and a ref-mod view takes GR6's rewrites —
         // the pre-7b split crashed MAX(G1 G2) at run time ("no numeric render recipe").
         BoundFieldOperand => OperandCategory(op) is PicCategory.Alphanumeric or PicCategory.NumericEdited
             or PicCategory.National or PicCategory.Boolean,
         // A nested intrinsic with a STRING-class result — alphanumeric, national OR boolean (§2023:15.2 types 1/2/4; the
-        // boolean image is its '0'/'1' string, D-B1) — is a string operand (kb/Work PB68: the boolean result had no
-        // arm and a numeric context over BOOLEAN-OF-INTEGER died with an unhandled NotImplemented at run time).
+        // boolean image is its '0'/'1' string, D-B1) — is a string operand.
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } => true,
         // A figurative whose ONLY reading is a character value — SPACE, QUOTE, HIGH-VALUE, LOW-VALUE (§2023:8.3.3.6.4
         // GR5–GR8) — is a string operand exactly as a one-character alphanumeric literal is. ZERO is excluded by
-        // the neutrality test rather than by name, so the §2023:8.3.3.6.4 table stays written down once (PB48).
+        // the neutrality test rather than by name, so the §2023:8.3.3.6.4 table stays written down once.
         BoundFigurative => !IsClassNeutralOperand(op),
         // ALL "literal" is an alphanumeric literal repeated (§2023:8.3.3.6.4 GR9); never numeric (§2023:8.3.3.6.3 SR1a).
         BoundAllLiteral => true,
@@ -2346,11 +2307,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         IntrinsicArgumentRules.CandidateClasses(op) is { Length: > 1 } candidates
         && candidates.Contains(CobolClass.Numeric);
 
-    /// <summary>⛔ FUNCTION LENGTH (§2023:15.50.4) AND FUNCTION BYTE-LENGTH (§2023:15.14.4) ARE ONE FOLD (kb/Work PB6381): which
+    /// <summary>⛔ FUNCTION LENGTH (§2023:15.50.4) AND FUNCTION BYTE-LENGTH (§2023:15.14.4) ARE ONE FOLD: which
     /// argument shapes fold at compile time, which route to the run-time body and how an inadmissible argument is reported is one
-    /// rule with two units, positions (<paramref name="bytes"/> false) and bytes (true). The two used to be parallel switches
-    /// listing the same thirteen shapes in the same order, and every repair to one had to be re-found in the other (PB25's
-    /// figurative arms, PB61's run-time channel, PB1398's function-identifier arm). An arm asks the unit only where the count
+    /// rule with two units, positions (<paramref name="bytes"/> false) and bytes (true). A repair to an arm applies to both units. An arm asks the unit only where the count
     /// differs; the literal admission is the one per-function rule (§2023:15.50.3 AR1 admits a boolean literal, §2023:15.14.3 AR1
     /// does not).
     /// <para>LENGTH: the argument's length in character positions. A literal or a
@@ -2366,8 +2325,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr BindLengthFold(IntrinsicSig sig, List<BoundOperand> args, bool bytes) => args[0] switch
     {
         // A zero-length literal has length ZERO (§2023:8.5.4 — "a data item or a literal whose … length at runtime is
-        // zero"; §2023:15.50.4 RV2/r3 count its positions, §2023:15.14.4 RV1 its bytes): the former Math.Max(1, …) clamp answered 1
-        // for `""` and `N""` (kb/Work PB61 / RV-15.50.4-2, RV-15.14.4-1).
+        // zero"; §2023:15.50.4 RV2/r3 count its positions, §2023:15.14.4 RV1 its bytes): there is no Math.Max(1, …) clamp,
+        // so `""` and `N""` answer 0 (RV-15.50.4-2, RV-15.14.4-1).
         BoundStringLiteral s when !bytes => new BoundNumLiteral(s.Value.Length.ToString()),
         BoundStringLiteral { Category: PicCategory.National } s => new BoundNumLiteral((PicInfo.BytesPerPositionOf(Usage.National) * s.Value.Length).ToString()),
         BoundStringLiteral { Category: PicCategory.Alphanumeric } s => new BoundNumLiteral(s.Value.Length.ToString()),
@@ -2377,11 +2336,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundStringLiteral => InadmissibleArgument(sig,
             $"is a literal of a class {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national literal "
             + "(a boolean literal is admissible to FUNCTION LENGTH, " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.3 AR1") + ", but not here)", ArgumentClause(sig, "§2023:15.14.3 AR1")),
-        // ⛔ A REFERENCE-MODIFIED ARGUMENT IS LEGAL AND ITS LENGTH IS THE RUNTIME CHANNEL'S ANSWER (fix-queue
-        // PB24). §2023:15.50.3 AR1 admits "a data item of any class or category", and §2023:8.4.3.3.3 SR5 makes a
-        // reference-modified item a data item — so `FUNCTION LENGTH(WS-NAME(1:5))` is conforming source. It used
-        // to bind to a BoundExprError, which COMPILES CLEAN and throws NotImplementedCobolFeatureException at RUN
-        // TIME (the PB7/DA7 wrong-stage family): measured exit 127 on a five-line program.
+        // ⛔ A REFERENCE-MODIFIED ARGUMENT IS LEGAL AND ITS LENGTH IS THE RUNTIME CHANNEL'S ANSWER. §2023:15.50.3 AR1 admits "a data item of any class or category", and §2023:8.4.3.3.3 SR5 makes a
+        // reference-modified item a data item — so `FUNCTION LENGTH(WS-NAME(1:5))` is conforming source. Binding it to a BoundExprError would COMPILE CLEAN and throw NotImplementedCobolFeatureException at RUN
+        // TIME (a wrong-stage failure).
         // No new machinery is needed. `IntrinsicRenderer`'s Length arm renders its argument through the ONE
         // string channel, and a ref-modified place renders as the SUBSTRING — so the runtime `.Length` over that
         // image IS §2023:15.50.4's character-position count, for the literal `(1:5)` form and the runtime `(I:L)` form
@@ -2390,11 +2347,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundFieldOperand { Place: RefModPlace } => new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
         // ⛔ A GROUP WHOSE LENGTH IS A RUNTIME VALUE — an OCCURS DEPENDING table beneath it (§2023:15.50.4 RV4b),
         // dynamic-length elementary items or dynamic-capacity tables beneath it (r7, the §2023:8.5.1.12.1
-        // variable-length group), in any combination — is ONE arm and ONE builder (kb/Work PB61: RV-15.50.4-4 /
-        // RV-15.14.4-6 / RV-15.14.4-2). It used to be four arms: the ODO arm staged loud while its file-mates
-        // were rewritten (RV-15.50.4-4), the r7c dynamic-capacity arm staged loud outright, and the ODO arm that
-        // then landed ignored a dynamic-length leaf sitting BESIDE the table — an under-count with no
-        // diagnostic. The builder derives every subordinate's place from the group's own path, so a subscripted
+        // variable-length group), in any combination — is ONE arm and ONE builder (RV-15.50.4-4 /
+        // RV-15.14.4-6 / RV-15.14.4-2), so a dynamic-length leaf sitting BESIDE the table is counted with it (separate arms would under-count with no
+        // diagnostic). The builder derives every subordinate's place from the group's own path, so a subscripted
         // group works too, and names the ONE shape it will not sum (a runtime-length item INSIDE a table
         // element — a per-occurrence loop) instead of miscounting it.
         BoundFieldOperand g when g.Place.Item.IsGroup && HasRuntimeLength(g.Place.Item) =>
@@ -2411,8 +2366,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // and the plain .Length is the character count (half): staged loud by name until the doubling is wired
         // (no national dynamic-length consumer in the corpus; §1.4).
         // §2023:15.50.4 RV6 — a DYNAMIC LENGTH item's length is its current length in BYTES: a national item's is
-        // 2 × its positions (D-N1), read from the storage channel (kb/Work PB61 / RV-15.50.4-6 — it staged loud
-        // where the alphanumeric sibling one line below already rode the runtime channel).
+        // 2 × its positions (D-N1), read from the storage channel (RV-15.50.4-6).
         // BYTE-LENGTH's run-time body (the renderer's ByteLength arm) counts the storage bytes already (§2023:15.14.4 RV5), so only
         // LENGTH asks the doubling.
         BoundFieldOperand { Place.Item: { IsDynamicLength: true, Pic.Usage: Usage.National } } =>
@@ -2423,42 +2377,39 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // POSITIONS IT OCCUPIES: "If argument-1 is a bit group item, an elementary boolean data item, a boolean
         // literal, or a type declaration for a boolean item, the returned value is an integer equal to the length
         // of argument-1 in boolean positions." The generic fold below reads ImageWidth, and for a USAGE BIT item
-        // that is now ceil(n/8) — its OCCUPANCY (design D19, fix-queue PB43) — so `PIC 1(8) USAGE BIT` would fold
+        // that is ceil(n/8) — its OCCUPANCY (design D19) — so `PIC 1(8) USAGE BIT` would fold
         // to 1 instead of 8.
-        // ⚠ THIS ARM WAS NOT MISSING BEFORE; IT WAS UNNECESSARY, and that is the more useful way to say it. While
-        // USAGE BIT was stored one character per bit, boolean positions and occupied positions were the same
-        // number, so r1 and r3 could not be told apart and the generic arm answered both. Giving bit items their
-        // real occupancy separates the two rules, and the separation is what makes r1 need its own arm.
+        // ⚠ Boolean positions and occupied positions differ for a bit item, so r1 and r3 are two rules and r1 needs its own arm.
         // Both usages come here: a DISPLAY-form boolean item (§2023:13.18.60.3 SR13(b)) is equally "an elementary
         // boolean data item", and for it the answer is unchanged because occupancy IS the boolean-position count.
         // BYTE-LENGTH counts the bytes the item occupies (§2023:15.14.4 RV1), the fixed fold below.
         BoundFieldOperand { Place.Item: { IsElementary: true, Pic.Category: PicCategory.Boolean } b } when !bytes =>
             new BoundNumLiteral(b.Pic!.Length.ToString()),
-        // The fixed fold — LengthPositions (kb/Work PB61 / RV-15.50.4-3): §2023:15.50.4 RV2 gives an elementary
+        // The fixed fold — LengthPositions (RV-15.50.4-3): §2023:15.50.4 RV2 gives an elementary
         // usage-national item its NATIONAL positions; r3 gives everything else — an alphanumeric group, a
         // DISPLAY leaf, a COMP/PACKED leaf, an INDEX/POINTER/COMP-1/COMP-2 carrier — its length "in alphanumeric
         // character positions", which under the 1-byte-per-position model IS its byte width. The former
         // Math.Max(1, ImageWidth) answered 1 for every carrier (a POINTER is 8) and undercounted a group holding a
         // national or carrier child (X(3)+N(2) is 7, not 5).
         BoundFieldOperand f => new BoundNumLiteral((bytes ? f.Place.Item.ByteWidth : ItemLength.Positions(f.Place.Item)).ToString()),
-        // A FUNCTION-IDENTIFIER IS THE DATA ITEM ITS §2023:15.2 TYPE DESCRIBES, WHATEVER THAT TYPE IS (kb/Work PB1398):
-        // §2023:15.50.3 AR1's "a data item of any class or category" admits it (§2023:8.4.3.2.1). This arm used to cover only the
-        // three string types and let every other result — integer, numeric, index — fall to the catch-all below, which
-        // called it "a numeric literal".
-        // ⛔ ASKED OF THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE (kb/Work PB4712, PB3678): the expression binder drops grouping
+        // A FUNCTION-IDENTIFIER IS THE DATA ITEM ITS §2023:15.2 TYPE DESCRIBES, WHATEVER THAT TYPE IS:
+        // §2023:15.50.3 AR1's "a data item of any class or category" admits it (§2023:8.4.3.2.1). The arm covers every result type, not only the
+        // three string types, so an integer, numeric or index result does not fall to the catch-all below, which
+        // calls it "a numeric literal".
+        // ⛔ ASKED OF THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE: the expression binder drops grouping
         // parentheses, so `(FUNCTION ABS(N))` - an arithmetic expression (§2023:8.8.1.1), no data item - binds to the same call the sole
-        // function does, and the tree-shape arm admitted it (and the boolean `(FUNCTION BOOLEAN-OF-INTEGER(5 4))`, a boolean expression
-        // enclosed in parentheses, §2023:8.8.2) where `(X9)` and `(FUNCTION TRIM(X9))` were refused. FunctionValue is set through
+        // function does, and a tree-shape arm would admit it (and the boolean `(FUNCTION BOOLEAN-OF-INTEGER(5 4))`, a boolean expression
+        // enclosed in parentheses, §2023:8.8.2) where `(X9)` and `(FUNCTION TRIM(X9))` are refused. FunctionValue is set through
         // OperandOf only for a function written unparenthesized (IsSoleFunctionIdentifier), whatever tree the call lowered to: the BoundBinary a
-        // variable-length group's LENGTH lowers to is a function-identifier too, and its temporary is the run-time LENGTH's (kb/Work PB4764).
+        // variable-length group's LENGTH lowers to is a function-identifier too, and its temporary is the run-time LENGTH's.
         BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true } =>
             FunctionResultLength(sig, args, bytes),
         // An ADDRESS-IDENTIFIER creates "a unique data item of class pointer" (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1), so
         // r1's "a data item of any class or category" admits it, and its length is the pointer item's r3 length —
-        // the same carrier width a USAGE POINTER / PROGRAM-POINTER item folds to above (kb/Work PB1060).
+        // the same carrier width a USAGE POINTER / PROGRAM-POINTER item folds to above.
         BoundAddressOperand => new BoundNumLiteral(DataItem.PointerByteWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-        // ⛔ A FIGURATIVE CONSTANT IS A LEGAL LENGTH ARGUMENT, AND THE ARM BELOW USED TO REFUSE IT ALONGSIDE THE
-        // NUMERIC LITERAL IT CORRECTLY REFUSES (fix-queue PB25). One arm standing for TWO rules enforced neither:
+        // ⛔ A FIGURATIVE CONSTANT IS A LEGAL LENGTH ARGUMENT, AND THE ARM BELOW REFUSES ONLY THE
+        // NUMERIC LITERAL. One arm standing for TWO rules would enforce neither:
         // §2023:15.50.3 AR1 restricts a LITERAL argument to "an alphanumeric, national, or boolean literal", which
         // excludes a NUMERIC literal — but says nothing about figurative constants, and §2023:8.3.3.6.3 SR1 admits one
         // "whenever 'literal' appears in a format" except where the literal is restricted to NUMERIC (a) or a
@@ -2473,24 +2424,24 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundAllLiteral a => new BoundNumLiteral(a.Literal.Length.ToString()),           // §2023:8.3.3.6.4 GR3c
         // A COUNTER REGISTER (LINAGE-/LINE-/PAGE-COUNTER) is a DATA ITEM — "a temporary unsigned integer data item"
         // (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1) — so §2023:15.50.3 AR1's "a data item of any class or category" admits it;
-        // it used to fall to the default arm below and be refused as "a numeric literal" (kb/Work PB1153). Its
+        // it does not fall to the default arm below, which would refuse it as "a numeric literal". Its
         // length is that of its implicit description (docs/CONFORMANCE.md, "the counter registers' declared
         // description"): d positions for LINAGE-COUNTER's PIC 9(d) USAGE DISPLAY item, the 4 bytes of a 32-bit
-        // binary integer for LINE-/PAGE-COUNTER (kb/Work PB1746) — AlgebraicRanges.CounterRegisterByteLength.
+        // binary integer for LINE-/PAGE-COUNTER — AlgebraicRanges.CounterRegisterByteLength.
         BoundComputedOperand { CounterRegisterValue: true, Expr: var reg } when AlgebraicRanges.CounterRegisterByteLength(reg) is { } regBytes =>
             new BoundNumLiteral(regBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         // An argument that already failed to bind (a nested call the binder rejected) is already loud — no
-        // second, misattributed report ("is a numeric literal") on top of it (kb/Work PB63).
+        // second, misattributed report ("is a numeric literal") on top of it.
         BoundOperandError e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),
         // A NUMERIC literal is still not a valid LENGTH argument — §2023:15.50.3 AR1 admits only "an alphanumeric,
         // national, or boolean literal" (a numeric *data item* is allowed as "a data item of any class or
-        // category", handled by the BoundFieldOperand arm above). That half of the old arm was always correct.
-        // A boolean EXPRESSION (a B-operator argument, kb/Work PB65) is neither an identifier nor a literal —
+        // category", handled by the BoundFieldOperand arm above).
+        // A boolean EXPRESSION (a B-operator argument) is neither an identifier nor a literal —
         // §2023:15.50.3 AR1 admits an item, a literal, a based entry or a type-name; name what was written, never
-        // "a numeric literal" (the misattributed default that once covered a group ref-mod too, kb/Work PB70).
+        // "a numeric literal".
         BoundBoolOperand when bytes => InadmissibleArgument(sig,
             $"is a boolean expression, which {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national "
-            + "LITERAL, a based entry, a type-name, or a DATA ITEM of any class", ArgumentClause(sig, "§2023:15.14.3 AR1")),   // kb/Work PB65
+            + "LITERAL, a based entry, a type-name, or a DATA ITEM of any class", ArgumentClause(sig, "§2023:15.14.3 AR1")),
         BoundBoolOperand => InadmissibleArgument(sig,
             $"is a boolean expression, which {ArgumentClause(sig, "§2023:15.50.3 AR1")} does not admit — it takes an alphanumeric, national or "
             + "boolean LITERAL, a based entry, a type-name, or a DATA ITEM of any class (write the expression's "
@@ -2507,14 +2458,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     };
 
     /// <summary>What a LENGTH / BYTE-LENGTH argument that reached the catch-all WAS, in the words the diagnostic
-    /// names it with — the catch-all used to say "a numeric literal" for everything it received, so an arithmetic
-    /// expression (<c>FUNCTION LENGTH(A + B)</c>) drew a message about a literal nobody wrote (kb/Work PB1398).
+    /// names it with — the catch-all names each shape it receives instead of saying "a numeric literal" for all of them, so an arithmetic
+    /// expression (<c>FUNCTION LENGTH(A + B)</c>) draws no message about a literal nobody wrote.
     /// Only these shapes can get there: every data item, counter register, figurative, ALL literal, boolean expression and
     /// string literal has an arm above, and so does every function-identifier the length folds measure. A parenthesized
     /// function, <c>(FUNCTION ABS(N))</c>, or counter register, <c>(LINAGE-COUNTER)</c>, is the arithmetic expression it is written
-    /// as and, when the function returns a boolean, the boolean expression (§2023:8.8.2) - never the function-identifier or the data item
-    /// (kb/Work PB4712). Every function-identifier has an arm, the <see cref="BoundBinary"/> of a variable-length group's own
-    /// LENGTH included (kb/Work PB4764), so none reaches here.</summary>
+    /// as and, when the function returns a boolean, the boolean expression (§2023:8.8.2) - never the function-identifier or the data item.
+    /// Every function-identifier has an arm, the <see cref="BoundBinary"/> of a variable-length group's own
+    /// LENGTH included, so none reaches here.</summary>
     private static string WrittenForm(BoundOperand arg) => arg switch
     {
         BoundNumericLiteral { FunctionValue: false } => "a numeric literal",
@@ -2522,7 +2473,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         _ => "an arithmetic expression",
     };
 
-    /// <summary>⛔ THE ONE ARM FOR A FUNCTION-IDENTIFIER ARGUMENT OF LENGTH AND BYTE-LENGTH (kb/Work PB1398). §2023:8.4.3.2.1:
+    /// <summary>⛔ THE ONE ARM FOR A FUNCTION-IDENTIFIER ARGUMENT OF LENGTH AND BYTE-LENGTH. §2023:8.4.3.2.1:
     /// "A function-identifier references the unique data item that results from the evaluation of a function", and
     /// §2023:15.4 places the returned value in "a temporary elementary data item" of the §2023:15.2 type's class and category —
     /// so §2023:15.50.3 AR1 / §2023:15.14.3 AR1's "a data item of any class or category" admits EVERY function result, and its
@@ -2540,14 +2491,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// precedence of CLAUDE.md rule 1 gives them to GnuCOBOL 3.2.0, and the temporary is ONE item that DISPLAY shows and LENGTH
     /// measures: a copy of the argument ABS, MAX, MIN, an odd MEDIAN and a single MEAN return, a fixed-width integer
     /// (DATE-OF-INTEGER, DAY-OF-INTEGER), or the item the value describes (a 4-byte or 8-byte binary item, or its DISPLAY digits).
-    /// So <c>FUNCTION LENGTH(FUNCTION ABS(S))</c> is the size of S, not the fixed S9(30) the first implementation gave every
-    /// numeric function (kb/Work PB3951; docs/CONFORMANCE.md DOC-A.1-92). Its length is §2023:15.50.4 RV3's alphanumeric
+    /// So <c>FUNCTION LENGTH(FUNCTION ABS(S))</c> is the size of S, not a fixed S9(30) for every
+    /// numeric function (docs/CONFORMANCE.md DOC-A.1-92). Its length is §2023:15.50.4 RV3's alphanumeric
     /// positions / §2023:15.14.4 RV1's bytes, the same number for a non-national item.</item>
     /// <item>INDEX (item 6): a class-index item (§2023:8.5.2.8 GR2), whose length is the index carrier's — the same
     /// <see cref="PicInfo.IndexItem"/> a USAGE INDEX data item has.</item>
     /// </list></summary>
     /// <remarks>The argument is a <see cref="BoundComputedOperand"/> over the call (or over the <see cref="BoundBinary"/> sum of a
-    /// variable-length group's LENGTH, kb/Work PB4764), or the literal the binder FOLDED a
+    /// variable-length group's LENGTH), or the literal the binder FOLDED a
     /// constant function to (<see cref="BoundNumericLiteral.FunctionValue"/> — <c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>);
     /// the fold's value is an integer or numeric one, so it takes the numeric arm: a folded literal is the numeric
     /// literal's own field (<c>FunctionDeviceText.Field</c>).</remarks>
@@ -2564,12 +2515,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>A bare-word argument that names a TYPE (§2023:15.50.3 AR1 / §2023:15.14.3 AR1: "… a based entry, a type-name,
     /// or a data item of any class or category") — a level-1 TYPEDEF's type-name is the symbol table's (<c>NameClass.TypeName</c>), off the
-    /// data-name namespace, so <c>BindArgOperand</c> would report it undefined (kb/Work PB61 / AR-15.50.3-1 /
+    /// data-name namespace, so <c>BindArgOperand</c> would report it undefined (AR-15.50.3-1 /
     /// AR-15.14.3-1). Returns the type's template item, or null when the word is not a type-name. An own data-name
     /// of the same spelling cannot exist beside an own type-name (one user-word namespace); but a data-name VISIBLE
     /// here wins over an INHERITED global type-name (§2023:8.4.6.2.1 3 a — a name declared in the referencing element is
-    /// the one referenced; kb/Work PB1303), which is why the guard resolves the data-name first — in the statement's
-    /// scope, so inside a METHOD its own declarations of either kind come first (§2023:11.7.4 GR5; kb/Work PB3192).</summary>
+    /// the one referenced), which is why the guard resolves the data-name first — in the statement's
+    /// scope, so inside a METHOD its own declarations of either kind come first (§2023:11.7.4 GR5).</summary>
     private DataItem? TypeNameArgument(Core.FunctionArgumentContext a) =>
         KeywordWordOf(a) is { } w && a.fnArgPhraseWord() is null && !ctx.Symbols.DeclaresDataName(w, ctx.ActiveScope)
             && ctx.Symbols.Identify(KeywordWordContext(a)!, NameClasses.TypeName, report: true) is { Symbol: var t } ? t : null;
@@ -2578,9 +2529,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// FUNCTION LENGTH (§2023:15.50.2) — argument-1 plus the optional PHYSICAL keyword.
     /// </summary>
     /// <remarks>
-    /// <para>⛔ <b>PHYSICAL IS A KEYWORD, NOT AN ARGUMENT</b>, and the generic argument path counted it as one:
-    /// `FUNCTION LENGTH(WS-G PHYSICAL)` — conforming source — was rejected with "COBOL1504: FUNCTION LENGTH
-    /// takes 1 argument(s); 2 given" (fix-queue PB24). Consumed here exactly as ANYCASE is for the NUMVAL-C
+    /// <para>⛔ <b>PHYSICAL IS A KEYWORD, NOT AN ARGUMENT</b>, and the generic argument path would count it as one:
+    /// `FUNCTION LENGTH(WS-G PHYSICAL)` — conforming source — would be rejected with "COBOL1504: FUNCTION LENGTH
+    /// takes 1 argument(s); 2 given". Consumed here exactly as ANYCASE is for the NUMVAL-C
     /// family, so no grammar change is needed: a bare word already parses as an argument context.</para>
     /// <para>⚖ <b>WHAT IT RETURNS IS AN IMPLEMENTOR DETERMINATION, AND §2023:15.50.4 RV8 IS THE ONE THAT MAKES IT
     /// SMALL.</b> r8's closing sentence: <i>"If argument-1 is physically located where it is defined, LENGTH
@@ -2591,8 +2542,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// returned value includes only the length of the implementor-defined pointer") would require inventing a
     /// user-visible pointer width that nothing in this implementation exposes. Recorded in
     /// <c>docs/CONFORMANCE.md</c> per §2023:4.2.16.</para>
-    /// <para>The keyword is therefore ACCEPTED and semantically transparent — which is the whole defect: the
-    /// prior behaviour was not a different answer, it was a REJECTION of legal source.</para>
+    /// <para>The keyword is therefore ACCEPTED and semantically transparent: rejecting it
+    /// would reject legal source.</para>
     /// </remarks>
     private BoundExpr BindLengthFamily(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
@@ -2602,22 +2553,22 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         for (int i = 0; i < argCtxs.Count; i++)
         {
             var a = argCtxs[i];
-            // ⛔ POSITIONAL (kb/Work PB124 — AR-15.3-7): §2023:15.50.2 / §2023:15.14.2 print `argument-1 [ PHYSICAL ]`,
+            // ⛔ POSITIONAL (AR-15.3-7): §2023:15.50.2 / §2023:15.14.2 print `argument-1 [ PHYSICAL ]`,
             // and PHYSICAL is NOT a reserved word (§2023:8.10 has no row; reserved-words.json r2023: false), so the
             // word is the keyword ONLY in the keyword's position — after argument-1, last, once. Anywhere
-            // else it is an ordinary word: `LENGTH(PHYSICAL)` measures a data item NAMED PHYSICAL (the old
-            // unordered swallow consumed the user's data-name and degraded the call to zero arguments).
+            // else it is an ordinary word: `LENGTH(PHYSICAL)` measures a data item NAMED PHYSICAL (an unordered
+            // swallow would consume the user's data-name and degrade the call to zero arguments).
             if (KeywordWordOf(a) == "PHYSICAL" && operands.Count == 1 && !physical && i == argCtxs.Count - 1)
             {
                 physical = true;
-                // PHYSICAL is a 2014 introduction (kb/Work PB4308): the printed 2002 format is `( argument-1 )`, and below
+                // PHYSICAL is a 2014 introduction: the printed 2002 format is `( argument-1 )`, and below
                 // 2014 the word is an ordinary user word (reserved-words.json r85/r2002 false), so the construct gate
                 // answers here, once for LENGTH and BYTE-LENGTH, exactly as TRIM's argument-2 and EXCEPTION-FILE's argument do.
                 ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.LengthPhysicalArgument2014,
                     $"the PHYSICAL phrase of FUNCTION {sig.Name}");
                 continue;
             }
-            // A type-name argument (§2023:15.50.3 AR1 / §2023:15.14.3 AR1 — kb/Work PB61): the length of the type
+            // A type-name argument (§2023:15.50.3 AR1 / §2023:15.14.3 AR1): the length of the type
             // declaration — for a subordinate OCCURS DEPENDING, "the rules of the OCCURS clause for a receiving
             // data item" (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a), i.e. the maximum, which is what the template's widths hold.
             if (TypeNameArgument(a) is { } t) { typeArg = t; operands.Add(new BoundNumericLiteral("0")); continue; }   // a placeholder for the arity count
@@ -2634,7 +2585,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (typeArg is not null)
         {
-            // §2023:15.3's second trailing sentence (kb/Work PB124 wave 4): "If any function permits a type
+            // §2023:15.3's second trailing sentence: "If any function permits a type
             // declaration as an argument, the type declaration shall not describe a variable-length group."
             if (IsVariableLengthGroup(typeArg))
             {
@@ -2645,13 +2596,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             return Folded(sig, operands, new BoundNumLiteral((isByte ? typeArg.ByteWidth : ItemLength.Positions(typeArg)).ToString()));
         }
-        // The §2023:15.3 screen, after this binder's own arity check as the generic path orders it (fix-queue PB12). A fold
-        // builds no call, so it is the one phrase arm that does not end in PhraseCall (kb/Work PB6380).
+        // The §2023:15.3 screen, after this binder's own arity check as the generic path orders it. A fold
+        // builds no call, so it is the one phrase arm that does not end in PhraseCall.
         CheckArgumentClasses(sig, operands);
         _ = physical;   // §2023:15.50.4 RV8 / §2023:15.14.4 RV7 — see the remarks: transparent under this implementation's determination.
-        // ⛔ THROUGH Folded, LIKE EVERY FOLD (kb/Work PB4830): a folded literal carries its function's §2023:15.2 type and name, which the
+        // ⛔ THROUGH Folded, LIKE EVERY FOLD: a folded literal carries its function's §2023:15.2 type and name, which the
         // function-identifier screens (IntrinsicArgumentRules.NumericFunctionResult, §2023:8.4.3.2.3 SR11/SR12) read. This binder returns
-        // before the generic path's LENGTH / BYTE-LENGTH arms, which were therefore never reached and are gone.
+        // before the generic path's LENGTH / BYTE-LENGTH arms, which therefore do not exist.
         return Folded(sig, operands, BindLengthFold(sig, operands, bytes: isByte));
     }
 
@@ -2668,10 +2619,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// description has at least one dynamic-length elementary item or dynamic-capacity table as a subordinate
     /// item. All other group items are referred to as fixed-length groups." — an OCCURS DEPENDING group is a
     /// FIXED-length group (its maximum is fixed), so the §2023:15.3 prohibitions do NOT reach it; using
-    /// <see cref="HasRuntimeLength"/> here over-rejected pb61's §2023:15.50.4 RV4a typedef leg, and the gate caught
-    /// it (kb/Work PB124 wave 4).
-    /// <para>Delegates to THE one predicate (kb/Work PB132 — this was a second copy; §2023:13.18.44.3 SR17
-    /// bars a dynamic item under REDEFINES, so the old redefines-skip changed nothing on legal source).
+    /// <see cref="HasRuntimeLength"/> here would over-reject the §2023:15.50.4 RV4a typedef leg.
+    /// <para>Delegates to THE one predicate (§2023:13.18.44.3 SR17
+    /// bars a dynamic item under REDEFINES, so no redefines-skip is needed on legal source).
     /// <see cref="HasDynamicLengthLeaf"/>/<see cref="HasDynamicCapacityTable"/> stay: they serve
     /// <see cref="HasRuntimeLength"/>, which answers a LAYOUT question, not the §2023:8.5.1.12.1 classification.</para></summary>
     private static bool IsVariableLengthGroup(DataItem g) =>
@@ -2685,7 +2635,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>
     /// The length of a group whose length is a RUNTIME value, as ONE expression — §2023:15.50.4 RV4b + r7 (LENGTH) /
-    /// §2023:15.14.4 RV2b + r6 (BYTE-LENGTH), kb/Work PB61: the fixed subordinates, plus the CURRENT extent of an OCCURS
+    /// §2023:15.14.4 RV2b + r6 (BYTE-LENGTH): the fixed subordinates, plus the CURRENT extent of an OCCURS
     /// DEPENDING table (r4b — "the rules of the OCCURS clause for a sending data item", §2023:13.18.38.4 GR8), plus the
     /// CURRENT length of every dynamic-length elementary item (r7b), plus every dynamic-capacity table's current
     /// capacity × its element width (r7c). Every unit is BYTES: an alphanumeric group's r3 "alphanumeric character
@@ -2706,36 +2656,36 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// DEPENDING or dynamic-capacity table — its total is a per-occurrence loop over run-time storage that no
     /// term-by-term expression writes down (the standard's own phrase for r7c, "based on their current capacity",
     /// defines only the fixed-element case; a FIXED table of such elements is summed per occurrence below). Its
-    /// length is the length of the group's own CURRENT IMAGE (kb/Work PB244 - <see cref="BoundIntrinsicCall.OverCurrentImage"/>,
+    /// length is the length of the group's own CURRENT IMAGE (<see cref="BoundIntrinsicCall.OverCurrentImage"/>,
     /// the same composer DISPLAY uses, so LENGTH(G) equals the displayed width) - for a struct-resident group
     /// and, through the cell's own composition, for a cell-backed one (an EXTERNAL record, an ADDRESS-OF-taken
     /// record); a group neither can take is reported as a named loud stage (§1.4), never as an
-    /// under-count. A group holding USAGE BIT items takes the same paths (kb/Work PB2964, PB2498): its ByteWidth is
+    /// under-count. A group holding USAGE BIT items takes the same paths: its ByteWidth is
     /// the §2023:8.5.1.6.3 layout extent, and each runtime-length subordinate it holds is a whole-byte item on byte
     /// boundaries, so subtracting its counted extent leaves the fixed part exactly; the OCCURS DEPENDING table of
     /// bit elements, whose occurrences share bytes, is counted in bit positions
     /// (<see cref="BoundOdoExtent.PositionsPerCharacter"/>), and a bit GROUP's LENGTH is those positions
     /// (§2023:15.50.4 RV1) rather than the bytes they occupy. The occurrences of a table with an ALIGNED subject or member
-    /// are padded to whole bytes (§2023:13.18.1.4 GR2; kb/Work PB3167): the positions are counted a stride apart with the LAST occurrence's padding given back
+    /// are padded to whole bytes (§2023:13.18.1.4 GR2): the positions are counted a stride apart with the LAST occurrence's padding given back
     /// (<see cref="BitLayout.TableBits"/>, <see cref="BoundOdoExtent.TrailingWidth"/>), so the answer is the one the same
-    /// table fixed at that many occurrences has (kb/Work PB3156).</para>
+    /// table fixed at that many occurrences has.</para>
     /// </remarks>
     private BoundExpr VariableLengthGroupSum(IntrinsicSig sig, BoundFieldOperand op, bool bytes)
     {
         string rules = bytes ? IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV2") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") : IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV4") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7");
         OdoGroupPlace? odo = op.Place as OdoGroupPlace;
-        // The STORAGE place, every decoration peeled (kb/Work PB393) — the switch two lines down is over
+        // The STORAGE place, every decoration peeled — the switch two lines down is over
         // storage FORMS, and `odo?.Inner` peeled exactly one known layer, so any other (or nested) decoration
         // fell into its `_ => null` and staged the whole intrinsic loud.
         Place inner = op.Place.Undecorated;
         DataItem group = inner.Item;
         AccessPath? basePath = inner switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => null };
         BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.CobolName ?? group.ClrName}': {what} ({EditionInfo.Designated(rules)})");
-        // ⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS (kb/Work PB244) — an OCCURS DEPENDING or dynamic-capacity table
+        // ⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS — an OCCURS DEPENDING or dynamic-capacity table
         // whose occurrences each hold a runtime-length member — is a per-occurrence loop over run-time storage the
         // term-by-term sum below cannot write down. The group's own CurrentImage composes exactly that extent (A.1
         // item 57: LENGTH(G) equals the displayed width), so the length is the image's, through the ONE composer
-        // DISPLAY uses (a bit-bearing group included, kb/Work PB3030); a group the composer cannot take, or a place
+        // DISPLAY uses (a bit-bearing group included); a group the composer cannot take, or a place
         // none of the composer's storage forms reaches, stays the named stage.
         BoundExpr ImageOrStage(string what) =>
             group.CurrentExtentTransferImageCapable
@@ -2743,7 +2693,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ? new BoundIntrinsicCall(sig, [op], PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic, OverCurrentImage = true }
                 : Stage(what);
 
-        // ⛔ A BIT-BEARING GROUP IS LAID OUT, NOT SUMMED (§2023:8.5.1.6.3; kb/Work PB2964, PB2498) — and its layout is
+        // ⛔ A BIT-BEARING GROUP IS LAID OUT, NOT SUMMED (§2023:8.5.1.6.3) — and its layout is
         // what makes the fixed part computable: DataItem.ByteWidth already folds the bit runs (BitLayout.ExtentBits),
         // and every runtime-length subordinate is a WHOLE-BYTE item that starts on a byte boundary and leaves the
         // next item on one (BitLayout.SharesByteWith: a dynamic-capacity table shares no byte, a non-bit item
@@ -2762,9 +2712,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         void Add(BoundExpr e) => runtime = runtime is null ? e : new BoundBinary(runtime, '+', e);
         BoundExpr? failure = null;
 
-        // A component of a CELL-BACKED group (kb/Work PB1042) has no member path: it is reached by THE ONE group cursor
-        // over the group's window (ViewCursor, kb/Work PB6723), whose per-occurrence step is the one per-OCCURS-level law
-        // (WindowScope.Cross, kb/Work PB6314) — so its table's cell segment, its component ordinal and its dynamic slot are
+        // A component of a CELL-BACKED group has no member path: it is reached by THE ONE group cursor
+        // over the group's window (ViewCursor), whose per-occurrence step is the one per-OCCURS-level law
+        // (WindowScope.Cross) — so its table's cell segment, its component ordinal and its dynamic slot are
         // the ones a resolved reference to the same component is given, never a third reading of the ordinal law.
         ViewCursor? entry = inner is RedefViewPlace { Coding: VarGroupWindow } window ? ViewCursor.Over(window) : null;
 
@@ -2780,7 +2730,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // r7c / r6c — the current capacity × the element width. ByteWidth counted ONE occurrence.
                     if (HasRuntimeLength(c) || (c.IsElementary && c.IsDynamicLength))
                     { failure = ImageOrStage($"the dynamic-capacity table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }
-                    // A CELL-BACKED group's table is a component of the cell (kb/Work PB1042): its path is the one
+                    // A CELL-BACKED group's table is a component of the cell: its path is the one
                     // the group cursor gives it (ViewCursor.StoragePath: the scope's cell at the table's ordinal).
                     var tablePath = cPath ?? cView?.StoragePath;
                     if (tablePath is null || c.OccursSpec?.CapacityRegister is not { } reg)
@@ -2798,11 +2748,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // the table the record's trailing part, so the operand IS the OdoGroupPlace).
                     if (HasRuntimeLength(c))
                     { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }
-                    if (odo is null)   // the resolver wraps every ODO group operand — struct member or class-tier window (kb/Work PB80); reaching here is a shape it could not resolve
+                    if (odo is null)   // the resolver wraps every ODO group operand — struct member or class-tier window; reaching here is a shape it could not resolve
                     { failure = Stage($"the OCCURS DEPENDING table '{c.CobolName ?? c.ClrName}' has no resolvable data-name-1 place"); return; }
                     int elem = c.ByteWidth, max = RecordLayout.Occurrences(c);
                     // r4a / r2a — a BASED entry not associated with actual data answers the maximum (GR8b): the
-                    // entry's data-address field guards the ODO term (kb/Work PB80).
+                    // entry's data-address field guards the ODO term.
                     string? basedAddress = group.Class?.BasedPointerField;   // null for a non-BASED class
                     if (group.HasBitDescendant)
                     {
@@ -2820,9 +2770,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         // (BitLayout.TableBits; §2023:8.5.1.6.3 generates filler "as needed to advance alignment to a required
                         // natural boundary for the next item"), in boolean positions (§2023:15.50.4 RV1) and in characters
                         // alike: such a table can begin mid-byte, and then its stride-counted end lies a byte past its
-                        // real one (kb/Work PB3167; the character count was refused as "negative"). So the runtime term
+                        // real one. So the runtime term
                         // gives it back once an occurrence exists (BoundOdoExtent.TrailingWidth), before any ceiling, and
-                        // the maximum the constant part is taken from is the table's TableBits (kb/Work PB3156).
+                        // the maximum the constant part is taken from is the table's TableBits.
                         int trailingBits = BitLayout.TrailingFillerBits(c);
                         long endBits = RecordLayout.Plus(prefixBits, RecordLayout.Product(max, strideBits)) - trailingBits;
                         // The dynamic-capacity tables found so far each sit in the prefix as ONE occurrence (whole bytes,
@@ -2865,9 +2815,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // r7b / r6b — the CURRENT length of the leaf, in bytes: LENGTH reads a national leaf's storage
                     // channel (LengthInBytes — r6's byte count); BYTE-LENGTH is the storage image already.
                     // A CELL-BACKED group's dynamic-length subordinate (an EXTERNAL record, an ADDRESS-OF-taken
-                    // record — kb/Work PB1026) has no member path: its content rides the cell's dynamic slot, and
+                    // record) has no member path: its content rides the cell's dynamic slot, and
                     // its place is the group cursor's (ViewCursor.ToPlace, through THE ONE window builder), at its
-                    // ordinal relative to the group's own first component (kb/Work PB1042, PB6723).
+                    // ordinal relative to the group's own first component.
                     Place? cPlace = cPath is not null ? new MemberPlace(cPath, c) : cView?.ToPlace();
                     if (cPlace is null) { failure = Stage($"the dynamic-length subordinate '{c.CobolName ?? c.ClrName}' could not be addressed"); return; }
                     Add(new BoundIntrinsicCall(sig, [new BoundFieldOperand(cPlace)], PicCategory.Numeric)
@@ -2887,15 +2837,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// COBOL-85 the "Arguments" subclause of the function's paragraph of the 1989 module (<see cref="IntrinsicCitations.Clause"/>).</summary>
     private string ArgumentClause(IntrinsicSig sig, string clause2023) => IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, clause2023);
 
-    /// <summary>An argument the §15 rules make INADMISSIBLE, reported where it is decidable — at BIND (fix-queue
-    /// PB52 cause 3). Returns a <see cref="BoundExprError"/> so the caller's expression shape is unchanged.</summary>
+    /// <summary>An argument the §15 rules make INADMISSIBLE, reported where it is decidable — at BIND. Returns a <see cref="BoundExprError"/> so the caller's expression shape is unchanged.</summary>
     /// <remarks>
     /// ⛔ THE DISTINCTION THIS DRAWS IS THE POINT, because the LENGTH/BYTE-LENGTH folds return
     /// <c>BoundExprError</c> for TWO different reasons and only one of them is a defect. A ref-modified, ODO,
     /// ANY LENGTH or DYNAMIC LENGTH argument has a RUNTIME length these compile-time folds genuinely cannot
     /// produce — a staged gap, correctly loud where it is discovered. **An inadmissible LITERAL is not that**:
     /// §2023:15.14.3 AR1 and §2023:15.50.3 AR1 decide it from the source text alone, so reporting it at run time is the
-    /// wrong-STAGE family ([[PB47]]'s shape), not a missing capability.
+    /// wrong-STAGE family, not a missing capability.
     /// <para>
     /// ⚠ IT IS A HARD ERROR AND DOES NOT TAKE THE <c>--permissive</c> DOWNGRADE the class screen's
     /// <c>Report</c> helper applies. That helper's warning says "accepted … with the existing coercion", and
@@ -2914,7 +2863,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A compile-time fold keeps its function's §2023:15.2 type (§15.x.1 through the ONE resolver), because the
     /// folded literal's text cannot say whether an integer or a numeric function produced it and the ONE integer
     /// classifier (<see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/>) answers from the type
-    /// (kb/Work PB1421: `GO TO … DEPENDING ON FUNCTION HIGHEST-ALGEBRAIC(E)`, E PIC ZZ9, compiled).</summary>
+    /// (otherwise `GO TO … DEPENDING ON FUNCTION HIGHEST-ALGEBRAIC(E)`, E PIC ZZ9, would compile).</summary>
     private BoundExpr Folded(IntrinsicSig sig, List<BoundOperand> args, BoundExpr fold) =>
         fold is BoundNumLiteral l ? l with { FunctionType = IntrinsicResultType.Resolve(sig, args, ctx.Options.Arithmetic), FoldedFunction = sig.Name } : fold;
 
@@ -2929,9 +2878,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr BindAlgebraicFold(IntrinsicSig sig, List<BoundOperand> args)
     {
         // §2023:8.5.2.12 items 3/4/5 make the LINAGE-/LINE-/PAGE-COUNTER registers category-numeric DATA ITEMS, so
-        // §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 ADMITS them (kb/Work R26 — they used to draw the r1 rejection). Their
+        // §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 ADMITS them. Their
         // extremes are AlgebraicRanges.OfCounterRegister's — the ONE statement of the registers' capacity, which
-        // the §2023:8.8.4.4.4 class conditions read too (kb/Work PB1401).
+        // the §2023:8.8.4.4.4 class conditions read too.
         if (args[0] is BoundComputedOperand { CounterRegisterValue: true, Expr: var register } && AlgebraicRanges.OfCounterRegister(register) is { } counter)
             return CounterRegisterFold(sig, counter);
         if (args[0] is not BoundFieldOperand f || f.Place is RefModPlace || f.Place.Item.IsGroup
@@ -2940,8 +2889,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // r1 admits "a data item … and shall not be an integer function or numeric function" — an exclusion
         // that must be WRITTEN because §2023:8.5.2.12 items 6/7 make functions category numeric too. A USER-DEFINED
         // function's result binds to a synthesized caller temp that wears BoundFieldOperand exactly like
-        // declared data, so `FUNCTION HIGHEST-ALGEBRAIC(FUNCTION MY-FN)` folded a constant from the TEMP's
-        // PICTURE (kb/Work R26, ledger F76). The temp flag is the positive is-a-declared-item test — placed
+        // declared data, so `FUNCTION HIGHEST-ALGEBRAIC(FUNCTION MY-FN)` would fold a constant from the TEMP's
+        // PICTURE. The temp flag is the positive is-a-declared-item test — placed
         // HERE, not in OperandOf: every other verb legitimately needs the temp→operand mapping.
         if (f.Place.Item.IsCompilerTemp)
         {
@@ -2957,21 +2906,19 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (pic.Usage is Usage.Index)   // class index — not category numeric (§2023:13.18.60)
             return AlgebraicArgError(sig);
 
-        // Float usage — kb/Work R10 (Phase-B F72) + PB122: ALL THREE functions share one mode-aware path —
+        // Float usage — ALL THREE functions share one mode-aware path —
         // the r2/r3 usage bars, the §15.x.4 r1 IN-ARITHMETIC-RANGE screen, then the per-function fold. Under
         // NATIVE arithmetic nothing bars any float (§2023:8.5.2.12 GR2 makes every float usage category
         // numeric); §2023:15.43.4 RV2 / §2023:15.58.4 RV2 define HIGHEST/LOWEST as the greatest finite magnitude
         // representable in argument-1 (negated for LOWEST — every float usage is signed), §2023:15.83.4 RV2
-        // SMALLEST as the smallest. R10's guard history: the original rejected ALL floats for ALL THREE and
-        // claimed COMP-1/COMP-2 are barred by rule 2 under STANDARD-DECIMAL — false, rule 2 bars only the
-        // §2023:3.166 STANDARD BINARY usages; R10 fixed HIGHEST/LOWEST but left SMALLEST refusing every float on
-        // the r4 native latitude, which cannot license the refusal under the STANDARD modes (PB122 —
-        // A.1 item 180's documented restriction is now "none beyond rules 2 and 3", CONFORMANCE.md).
+        // SMALLEST as the smallest. Rule 2 bars only the §2023:3.166 STANDARD BINARY usages, not COMP-1/COMP-2 under
+        // STANDARD-DECIMAL, and the r4 native latitude cannot license refusing a float under the STANDARD modes
+        // (A.1 item 180's documented restriction is "none beyond rules 2 and 3", CONFORMANCE.md).
         if (pic.IsFloat)
         {
             // The two families through the ONE place they are written down (UsageFamilies, PicInfo.cs) — §2023:3.166
             // and §2023:3.167 name them as terms and several rules key on those exact sets, so a second spelling here
-            // is a set that can silently disagree when a member is added (kb/Work PB174).
+            // is a set that can silently disagree when a member is added.
             bool stdBinaryUsage = UsageFamilies.IsStandardBinaryFloat(pic.Usage);
             bool stdDecimalUsage = UsageFamilies.IsStandardDecimalFloat(pic.Usage);
             if (ctx.Options.Arithmetic == ArithmeticMode.StandardDecimal && stdBinaryUsage)
@@ -2988,10 +2935,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"({AlgebraicRule(sig, 3)})");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
-            // §2023:15.83.4 RV1 (kb/Work PB122; the float-ITEM twin of the float-EDITED screen below): the entry
+            // §2023:15.83.4 RV1 (the float-ITEM twin of the float-EDITED screen below): the entry
             // shall be such that every value it permits passes an IN-ARITHMETIC-RANGE test — the carrier's
             // extremes against the MODE's intermediate range (§2023:8.8.4.4.4 GR3l), which is
-            // ArithmeticModes.IntermediateExponentRange and nowhere else (kb/Work PB194). Every carrier
+            // ArithmeticModes.IntermediateExponentRange and nowhere else. Every carrier
             // declarable today (binary32 ±38/−45, binary64 ±308/−324, decimal ±28) passes under every reachable
             // mode, so this arm is LATENT: it fires only if a wider carrier (a true binary128, say) ever lands,
             // and then automatically. Its sibling below — the float-EDITED arm, whose PICTURE can name any
@@ -3003,9 +2950,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     Usage.FloatDecimal16 or Usage.FloatDecimal34 => (28, -28),
                     _ => (308, -324),
                 };
-                // ⛔ THE MODE'S OWN BOUNDS, FROM THE ONE TABLE (kb/Work PB194) — this site used to test
-                // `== StandardDecimal` alone, so ARITHMETIC IS STANDARD screened against binary64 while its
-                // engine was the SDIDI. ArithmeticModes.IntermediateExponentRange is the single home.
+                // ⛔ THE MODE'S OWN BOUNDS, FROM THE ONE TABLE — testing
+                // `== StandardDecimal` alone would screen ARITHMETIC IS STANDARD against binary64 while its
+                // engine is the SDIDI. ArithmeticModes.IntermediateExponentRange is the single home.
                 var (modeFar, modeNear) = ArithmeticModes.IntermediateExponentRange(ctx.Options.Arithmetic);
                 if (farthestExp > modeFar || closestExp < modeNear)
                 {
@@ -3020,24 +2967,23 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             // SMALLEST — §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the item
             // can represent = the CARRIER's smallest positive (subnormal) value — a property of the FORMAT,
-            // like 10^(−scale) for fixed-point (kb/Work PB122: the old blanket refusal claimed the increment
-            // was "exponent-dependent, not a PICTURE property" — that confuses ULP-of-a-value with the format
-            // minimum, and r4's implementor latitude it leaned on covers only NATIVE arithmetic anyway).
-            // The constants themselves are AlgebraicRanges' (kb/Work PB452) — SET format 15 needs the same
+            // like 10^(−scale) for fixed-point (not an "exponent-dependent" increment: that confuses ULP-of-a-value with the format
+            // minimum, and r4's implementor latitude covers only NATIVE arithmetic).
+            // The constants themselves are AlgebraicRanges' — SET format 15 needs the same
             // three values and a second table would be the same rule written twice.
             return FoldFrom(sig, pic, AlgebraicRanges.Of(pic));
         }
 
-        // (SMALLEST needs no early return of its own any more: §2023:15.83.3 AR1 admits category numeric ONLY, so the
+        // (SMALLEST needs no early return of its own: §2023:15.83.3 AR1 admits category numeric ONLY, so the
         // float-edited screen below cannot fire for it, and its 10^(−scale) increment is one of the three
         // extremes AlgebraicRanges computes.)
-        // A FLOATING-POINT numeric-edited argument-1 (D21/PB66; §2023:15.43.4 RV1-r2 / §2023:15.58.4 RV1-r2): the extreme is the
+        // A FLOATING-POINT numeric-edited argument-1 (D21; §2023:15.43.4 RV1-r2 / §2023:15.58.4 RV1-r2): the extreme is the
         // all-nines significand at the maximum exponent (LOWEST = 0 for an unsigned mask, as the standard's own
         // fixed-point NOTE table shows for `$**,**9.99`); r1 is a WELL-FORMEDNESS condition on the entry — its
         // extreme shall pass an IN-ARITHMETIC-RANGE test, i.e. lie within the intermediate data item's range for the
         // arithmetic mode in effect (§2023:8.8.4.4.4 GR3l): binary64 under NATIVE, decimal128 under STANDARD-DECIMAL.
         // The screen is COBOL-2014's rule: COBOL-2002 has no IN-ARITHMETIC-RANGE test and returns the extreme with no condition on
-        // the entry (DialectBehavior.AlgebraicArgumentInArithmeticRange, kb/Work PB6399).
+        // the entry (DialectBehavior.AlgebraicArgumentInArithmeticRange).
         if (edited && pic.IsFloatEdited && DialectBehaviors.IsActive(DialectBehavior.AlgebraicArgumentInArithmeticRange, ctx.Edition.Edition.Year))
         {
             var fm = WiseOwl.Cobol.Runtime.CobolEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma);
@@ -3045,8 +2991,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // farthest = (10^d − 1) × 10^(−f) × 10^maxExp  ≈ 10^(intDigits + maxExp); closest nonzero = 10^(intDigits − 1 − maxExp)
             int farthestExp = intDigits + fm.MaxExp;             // the decimal exponent of the extreme's magnitude
             int closestExp = intDigits - 1 - fm.MaxExp;
-            // ⛔ THE SAME ONE TABLE AS THE USAGE ARM ABOVE (kb/Work PB194 — this is the second of the two copies
-            // that named StandardDecimal alone; the mode set now lives in exactly one place).
+            // ⛔ THE SAME ONE TABLE AS THE USAGE ARM ABOVE (the mode set lives in exactly one place).
             var (modeFarthest, modeClosest) = ArithmeticModes.IntermediateExponentRange(ctx.Options.Arithmetic);
             if (farthestExp > modeFarthest || closestExp < modeClosest)
             {
@@ -3063,13 +3008,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Pick the §2023:15.43.4 / §2023:15.58.4 / §2023:15.83.4 RV2 value this FUNCTION names out of the description's
     /// extremes, which <see cref="AlgebraicRanges"/> computes for BOTH surfaces the standard gives them (this and
-    /// §2023:14.9.39 SET format 15 — Annex D.32 states the equivalence; kb/Work PB452). The three r2s differ only in
+    /// §2023:14.9.39 SET format 15 — Annex D.32 states the equivalence). The three r2s differ only in
     /// WHICH extreme they name, and that difference is this method.</summary>
     private BoundExpr FoldFrom(IntrinsicSig sig, PicInfo pic, AlgebraicRange? range)
     {
         if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
-        // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier —
-        // kb/Work PB1196): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
+        // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
         BinaryFloatCarrier? carrier = pic.IsBinaryFloat
             ? (pic.IsSingle ? BinaryFloatCarrier.Binary32 : BinaryFloatCarrier.Binary64)
             : null;
@@ -3090,7 +3034,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
     }
 
-    /// <summary>The HIGHEST/LOWEST/SMALLEST fold for a counter register (kb/Work R26), read off the register's
+    /// <summary>The HIGHEST/LOWEST/SMALLEST fold for a counter register, read off the register's
     /// <see cref="AlgebraicRange"/>: the registers are UNSIGNED integers (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1), so
     /// LOWEST is its zero (0) and SMALLEST its nearest nonzero value (1, scale 0); HIGHEST is its capacity.</summary>
     private static BoundExpr CounterRegisterFold(IntrinsicSig sig, AlgebraicRange counter) => sig.Name switch
@@ -3136,7 +3080,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     // ── Argument-list binding: split → ALL expansion → per-segment parse ───────────────────────────────────
 
     /// <summary>The generic (non-phrase-keyword) argument bind: a table(ALL) argument becomes ONE enumerating operand
-    /// (§2023:15.3 — admissible only for a function whose definition repeats an argument, kb/Work PB62), every other
+    /// (§2023:15.3 — admissible only for a function whose definition repeats an argument), every other
     /// argument one typed operand through <see cref="BindArgOperand"/>.</summary>
     private List<BoundOperand> BindIntrinsicArgs(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
@@ -3154,7 +3098,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <c>BindExpr</c>→<c>RefExpr</c> mapping (its category decides string-vs-numeric rendering; a bare
     /// index-name reads its occurrence number, §2023:13.18.38); anything that is not a sole operand (an operator, a unary
     /// sign on an item, enclosing parentheses) is an arithmetic expression: it binds through the §2023:8.8.1.1-screened
-    /// <c>BindExpr</c> and is a computed operand, a parenthesized item or literal included (kb/Work PB4635). OMITTED is barred for an intrinsic argument
+    /// <c>BindExpr</c> and is a computed operand, a parenthesized item or literal included. OMITTED is barred for an intrinsic argument
     /// (§2023:8.4.3.2.3 SR7); an unconsumed phrase word is a loud named operand — never a silent skip (§1.4).
     /// <para><paramref name="activationArgument"/> is true ONLY for a function-prototype activation (UdfBinder), the one
     /// position where the argument crosses to a formal parameter, and it decides two things an intrinsic argument does not
@@ -3163,12 +3107,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <list type="bullet">
     /// <item>§2023:8.4.3.10.3 SR1a admits the predefined NULL "as an argument in … a function-prototype format function
     /// activation", and an intrinsic-function argument is no such context (§2023:8.4.3.2.2 distinguishes intrinsic-function-name-1
-    /// from function-prototype-name-1), so every intrinsic keeps the ONE SR1 refusal, COBOL2576 (kb/Work PB1427).</item>
+    /// from function-prototype-name-1), so every intrinsic keeps the ONE SR1 refusal, COBOL2576.</item>
     /// <item>§2023:8.4.3.2.4 GR5 decides the manner of passing by whether the argument "is a literal, an arithmetic expression"
-    /// or an identifier, so the operand's KIND must say which, as a CALL argument's does (kb/Work PB3760; §2023:14.9.4.4 GR8,
+    /// or an identifier, so the operand's KIND must say which, as a CALL argument's does (§2023:14.9.4.4 GR8,
     /// <c>BoundCallArg</c>): a sole numeric literal, its sign included, is the literal operand, and an expression that is
-    /// not a sole unparenthesized primary is the computed operand it is (<c>RelationConditionBinder.CompoundOperand</c>, kb/Work
-    /// PB3678's CALL door). Mapped through <see cref="OperandOf"/>, <c>(3)</c> came back as the literal 3 and <c>(N)</c> as
+    /// not a sole unparenthesized primary is the computed operand it is (<c>RelationConditionBinder.CompoundOperand</c>). Mapped through <see cref="OperandOf"/> alone, <c>(3)</c> would come back as the literal 3 and <c>(N)</c> as
     /// the item N, because the expression binder drops grouping parentheses; the intrinsic arm wraps them as well (the tail
     /// of <c>BindArgOperandCore</c>), but only an activation argument's sole numeric literal is read from the parse tree.</item>
     /// </list></para></summary>
@@ -3191,9 +3134,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (a.fnArgPhraseWord() is { } kw)
         {
-            // A phrase word this function does not take — REPORTED, not silently staged (kb/Work R19): the
-            // OMITTED arm above reports and this arm did not, so `FUNCTION EXP10(LEADING)` compiled with zero
-            // diagnostics and threw at run time (§2023:4.2.2 ¶3 obliges the indication).
+            // A phrase word this function does not take — REPORTED, not silently staged: the
+            // OMITTED arm above reports and this arm does too, so `FUNCTION EXP10(LEADING)` never compiles with zero
+            // diagnostics and throws at run time (§2023:4.2.2 ¶3 obliges the indication).
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
                 $"the reserved phrase word '{kw.GetText()}' is written as an intrinsic-function argument, but "
                 + ctx.Edition.Edition.Cite(
@@ -3209,24 +3152,23 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return activationArgument && nn.predefinedNull() is not null
                 ? host.Expr.NullAdmittingOperand(nn)!
                 : NonNumericOperand(nn);
-        // §2023:8.4.3.2.3 SR8 — "a boolean expression" as an argument (kb/Work PB65, FMT-15.45.2): bound through the ONE
+        // §2023:8.4.3.2.3 SR8 — "a boolean expression" as an argument (FMT-15.45.2): bound through the ONE
         // boolean-expression binder; the class-boolean operand every §2023:15.3 item-3 rule (INTEGER-OF-BOOLEAN,
         // BOOLEAN-OF-INTEGER's siblings) admits and the renderer images as its '0'/'1' string.
         if (a.booleanExpression() is { } be) return new BoundBoolOperand(host.Cond.Boolean.BindBoolExpr(be));
-        // §2023:8.4.3.2.3 SR8 — "an identifier", and an ADDRESS-IDENTIFIER is one (§2023:8.4.3.1.2 Format 9; kb/Work PB1060):
+        // §2023:8.4.3.2.3 SR8 — "an identifier", and an ADDRESS-IDENTIFIER is one (§2023:8.4.3.1.2 Format 9):
         // bound through the ONE address-identifier binder into a class-pointer operand (§2023:8.4.3.11.4 GR1 /
         // §2023:8.4.3.13.4 GR1), which a user-defined function's BY VALUE pointer formal admits (SR10) and each
         // intrinsic's own §15.x argument-class rule accepts or refuses by name. A refusal was reported there.
         if (a.addressIdentifier() is { } ai) return host.Ptr.AddressIdentifierOperand(ai, "a function argument");
-        // ⛔ A LITERAL ALIAS SUBSTITUTES ITS LITERAL, OF ITS OWN CLASS — HERE, BEFORE THE NUMERIC PATH BELOW (fix-queue
-        // R01, kb/Work PB1577, PB1544). A constant-name: §2023:13.10.4 GR1 "the effect of specifying constant-name-1 in other
+        // ⛔ A LITERAL ALIAS SUBSTITUTES ITS LITERAL, OF ITS OWN CLASS — HERE, BEFORE THE NUMERIC PATH BELOW. A constant-name: §2023:13.10.4 GR1 "the effect of specifying constant-name-1 in other
         // than this entry is as if literal-1 … were written where constant-name-1 is written", and §2023:13.10.3 SR2 admits
         // it "anywhere that a format specifies a literal of the class and category of constant-name-1". A
         // symbolic-character "defines a figurative constant" (§2023:12.3.7.4 GR11a), which "may be used whenever 'literal'
         // appears in a format" (§2023:8.3.3.6.3 SR1) — `FUNCTION ORD(SPACE)` compiles, so `FUNCTION ORD(S67)` does. An
         // intrinsic argument is such a position for whatever class the function's own §15.x argument rule admits.
-        // Without this arm the reference fell to `BindFunctionArgumentExpr` — the §2023:8.8.1.1 NUMERIC-expression bind —
-        // and an alphanumeric or national constant was "not a numeric operand", a symbolic-character "not defined".
+        // Without this arm the reference would fall to `BindFunctionArgumentExpr` — the §2023:8.8.1.1 NUMERIC-expression bind —
+        // and an alphanumeric or national constant would be "not a numeric operand", a symbolic-character "not defined".
         // Asked of the ONE alias resolution (ExpressionBinder.LiteralAliasOf), so the shape is the one every position
         // gets: the substituted literal, or the bare figurative (taken once here, §2023:8.3.3.6.4 GR3).
         // ⚠ A NUMERIC constant deliberately falls through: the expression path already substitutes it correctly
@@ -3237,9 +3179,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // A SOLE argument (an unparenthesized item, literal or function-identifier) is NOT an §2023:8.8.1.1 arithmetic expression: its
         // legality comes from this function's own §15.x ARGUMENT RULE, and the string functions admit alphanumeric data. The named
         // entry (BindFunctionArgumentExpr) says so at the call site — TRIM / SUBSTITUTE / FIND-STRING / CONVERT over a PIC X item are
-        // legal (DA6). An argument that is not sole IS one, and is screened below (kb/Work PB4635).
+        // legal (DA6). An argument that is not sole IS one, and is screened below.
         // A function-prototype activation's argument is a literal, an identifier or an arithmetic expression by its WRITTEN
-        // shape (§2023:8.4.3.2.4 GR5; kb/Work PB3760), asked of the parse tree: the bound one has lost the parentheses. A sole
+        // shape (§2023:8.4.3.2.4 GR5), asked of the parse tree: the bound one has lost the parentheses. A sole
         // figurative ZERO keeps the path below (SoleOperand.NumericLiteral answers a written numeric literal only).
         if (activationArgument && a.arithmeticExpression() is { } ax)
         {
@@ -3251,30 +3193,29 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 return host.Cond.Relation.CompoundOperand(ax);
         }
         var written = a.arithmeticExpression();
-        // ⛔ AN ARGUMENT THAT IS NOT A SOLE OPERAND IS AN ARITHMETIC EXPRESSION, AND §2023:8.8.1.1 SCREENS ITS OPERANDS (kb/Work PB4635 review
-        // R1-1). The function-argument context suspends the numeric-class screen because a SOLE argument's legality is its function's
+        // ⛔ AN ARGUMENT THAT IS NOT A SOLE OPERAND IS AN ARITHMETIC EXPRESSION, AND §2023:8.8.1.1 SCREENS ITS OPERANDS. The function-argument context suspends the numeric-class screen because a SOLE argument's legality is its function's
         // own §15.x rule (TRIM over a PIC X item). An operator, a unary sign on an item or enclosing parentheses make the argument "an
-        // arithmetic expression" (§2023:8.4.3.2.3 SR8), whose identifiers must reference numeric data items (§2023:8.8.1.1): `ABS(X9 + 1)` digit-decoded
-        // an alphanumeric X9 under STRICT, and `ABS((X9))` would have, once the parentheses stopped being dropped to the field operand the
+        // arithmetic expression" (§2023:8.4.3.2.3 SR8), whose identifiers must reference numeric data items (§2023:8.8.1.1): `ABS(X9 + 1)` would digit-decode
+        // an alphanumeric X9 under STRICT, and so would `ABS((X9))` if the parentheses were dropped to the field operand the
         // per-function class rule screens. A sole operand is asked of the written shape (SoleOperand), as the activation arm above asks it.
         // ⛔ A PARENTHESIZED SOLE operand, `(BB)`, is ALSO "a boolean expression enclosed in parentheses" (§2023:8.8.2), which the same SR8 admits
         // as an argument (INTEGER-OF-BOOLEAN((BB)), §2023:15.45.3 AR1): it binds under its own context, whose class screen admits class boolean
-        // (OperandContext.GroupedFunctionArgument, review R2-1). A compound argument is no boolean expression and binds as arithmetic.
+        // (OperandContext.GroupedFunctionArgument). A compound argument is no boolean expression and binds as arithmetic.
         bool soleOperand = IsSoleOperand(written);
         bool groupedSoleOperand = !soleOperand && WiseOwl.Cobol.Frontend.Expressions.SoleOperand.Unparenthesized(written) is { } enclosed
             && !ReferenceEquals(enclosed, written) && IsSoleOperand(enclosed);
         var bound = soleOperand ? host.Expr.BindFunctionArgumentExpr(written)
             : groupedSoleOperand ? host.Expr.BindGroupedFunctionArgumentExpr(written)
             : host.Expr.BindExpr(written);
-        // ⛔ A PARENTHESIZED ARGUMENT IS AN ARITHMETIC EXPRESSION, NEVER THE ITEM OR LITERAL IT ENCLOSES (kb/Work PB4635; §2023:8.4.3.2.3 SR8
+        // ⛔ A PARENTHESIZED ARGUMENT IS AN ARITHMETIC EXPRESSION, NEVER THE ITEM OR LITERAL IT ENCLOSES (§2023:8.4.3.2.3 SR8
         // "an identifier, a literal, a boolean expression, or an arithmetic expression", §2023:8.8.1.1 "an arithmetic expression enclosed in
-        // parentheses"; the CALL and activation doors' PB1935 / PB3760). The expression binder drops grouping parentheses, so (I2) binds
-        // to I2's BoundNumRef and (3) to the literal 3; OperandOf then handed back a field or literal operand, and a "data item or
-        // literal" position (FIND-STRING argument-3, §2023:15.37.3 AR3; BASECONVERT arguments 2 and 3, §2023:15.12.3 AR1) admitted it as if the bare
+        // parentheses"; the CALL and activation doors ask the same). The expression binder drops grouping parentheses, so (I2) binds
+        // to I2's BoundNumRef and (3) to the literal 3; OperandOf would then hand back a field or literal operand, and a "data item or
+        // literal" position (FIND-STRING argument-3, §2023:15.37.3 AR3; BASECONVERT arguments 2 and 3, §2023:15.12.3 AR1) would admit it as if the bare
         // item had been written. Asked of the written shape, as IsSoleFunctionIdentifier is; every other bound shape is already the
         // computed operand OperandOf makes of it. A class-BOOLEAN item is the boolean expression it encloses (§2023:8.8.2), not an arithmetic
-        // one (INTEGER-OF-BOOLEAN((BB)), review R2-1), and so a boolean-expression operand like `BB B-AND BC`, which a position that
-        // takes a data item or a literal and no boolean expression (LENGTH, BYTE-LENGTH, CONCAT) refuses as it refuses that (review R3-3).
+        // one (INTEGER-OF-BOOLEAN((BB))), and so a boolean-expression operand like `BB B-AND BC`, which a position that
+        // takes a data item or a literal and no boolean expression (LENGTH, BYTE-LENGTH, CONCAT) refuses as it refuses that.
         if (!soleOperand && bound is BoundNumRef or BoundNumLiteral)
         {
             var enclosedOperand = OperandOf(bound, functionValue: false);
@@ -3283,7 +3224,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 : enclosedOperand;
         }
         var operand = OperandOf(bound, functionValue: IsSoleFunctionIdentifier(written, bound));
-        // ⛔ A COUNTER REGISTER IS A DATA ITEM ONLY AS WRITTEN SOLE (kb/Work PB4712 review R1-1): `(LINAGE-COUNTER)` is an arithmetic expression
+        // ⛔ A COUNTER REGISTER IS A DATA ITEM ONLY AS WRITTEN SOLE: `(LINAGE-COUNTER)` is an arithmetic expression
         // (§2023:8.8.1.1) and binds to the same BoundLinageCounterRef the bare register does, so the binder says which one was written, as
         // IsSoleFunctionIdentifier does for a function. The data-item screens (IsDataItem, the LENGTH / BYTE-LENGTH / ALGEBRAIC folds) ask it.
         return soleOperand && operand is BoundComputedOperand { Expr: var register } computed && AlgebraicRanges.IsCounterRegister(register)
@@ -3301,7 +3242,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         || WiseOwl.Cobol.Frontend.Expressions.SoleOperand.NumericLiteral(written) is not null;
 
     /// <summary>⛔ THE BINDER'S STATEMENT THAT AN ARGUMENT IS A FUNCTION-IDENTIFIER, ASKED OF THE WRITTEN SHAPE AND NEVER OF THE
-    /// BOUND TREE'S (kb/Work PB4507 review R1-1, PB3678's doctrine for <see cref="BoundComputedOperand.IsNumericFunctionValue"/>).
+    /// BOUND TREE'S (as for <see cref="BoundComputedOperand.IsNumericFunctionValue"/>).
     /// An argument that CONSISTS OF a sole unparenthesized primary which the binder lowered to a call (<c>FUNCTION name (...)</c>) or
     /// to the sum of a variable-length group's length (the keyword-omitted spelling of a function reaches here as a data reference,
     /// §2023:8.4.3.2.3 SR2) is a function-identifier, hence "a temporary data item" (§2023:8.4.3.2.4 GR1). A parenthesized one is an
@@ -3320,12 +3261,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// (§2023:8.3.3.2 Format 2) — DA3.</summary>
     private BoundOperand NonNumericOperand(Core.NonNumericLiteralContext nn)
     {
-        // Through the ONE literal mapping (ExpressionBinder.NonNumericLiteralOperand) — this used to be a second
-        // hand-maintained copy of the same chain, which is how the hexadecimal form came to be supported in some
-        // literal positions and not others (DA3). §2023:8.8.3.3 GR3 concatenation folding and the §2023:8.3.3.4/.5/.6.4
-        // decode + introduction gates all live there now.
+        // Through the ONE literal mapping (ExpressionBinder.NonNumericLiteralOperand), so every literal position
+        // supports the same forms (the hexadecimal form included). §2023:8.8.3.3 GR3 concatenation folding and the §2023:8.3.3.4/.5/.6.4
+        // decode + introduction gates all live there.
         if (host.Expr.NonNumericLiteralOperand(nn) is { } op) return op;
-        // The F18 sibling one shape over (kb/Work R19): the null fallback was a silent runtime stage too.
+        // A literal shape the mapping does not take is refused here with a diagnostic, never left to a silent runtime stage.
         ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
             $"the literal '{WrittenSource.Of(nn)}' is not a form this intrinsic-argument position admits (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + ")");
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"literal argument '{WrittenSource.Of(nn)}'");
@@ -3342,7 +3282,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// ANYCASE, HEX, NAT, ANUM, BYTE, CURRENT, ACTIVATING, NESTED, STACK, TOP-LEVEL). Uppercase; null when the
     /// argument is not a bare word. A word that matches no phrase keyword falls back to the ordinary operand
     /// bind, so a data-name argument is never swallowed.
-    /// <para>⛔ THE ONE >>COBOL-WORDS FUNNEL FOR §15 PHRASE WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4; kb/Work PB250).
+    /// <para>⛔ THE ONE >>COBOL-WORDS FUNNEL FOR §15 PHRASE WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4).
     /// Every phrase-keyword function reads its words through here, so the directive is applied ONCE, for the
     /// whole class, in both directions — <see cref="WiseOwl.Cobol.Editions.CobolWordsMap.Resolve"/> maps an EQUATE/
     /// SUBSTITUTE synonym onto the canonical keyword (GR2/GR4) and returns null for an UNDEFINE'd/SUBSTITUTE'd-away
@@ -3358,7 +3298,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         var tok = KeywordWordContext(a)?.Start;   // the ONE choice of the word, which the symbol-table identification reads too
         var word = WiseOwl.Cobol.Frontend.Parsing.CobolWordsRewriter.CanonicalWordOf(tok, ctx.CobolWords);
         // ⛔ A WORD INTRODUCED AFTER THIS EDITION IS A USER-DEFINED WORD EXACTLY WHEN THE PROGRAM DECLARES IT
-        // (the parser's IsKeywordReadingHere determination, one layer down; kb/Work PB4359). ANYCASE and LOCALE are
+        // (the parser's IsKeywordReadingHere determination, one layer down). ANYCASE and LOCALE are
         // §2023:8.9 reserved only from 2002 (reserved-words.json), so at COBOL-85 `01 ANYCASE PIC X(3)` is legal and
         // NUMVAL-C('USD1,234.56' ANYCASE) names it as argument-2 — reading it as the keyword would refuse
         // conforming source (or, before the keyword's edition gate, swallow the operand). A not-yet-introduced word
@@ -3374,22 +3314,22 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>
-    /// A <c>table(… ALL …)</c> argument (ISO §2023:15.3; kb/Work PB62): detected from an argument that is a sole data
-    /// reference whose one subscript list (a parsed subscriptPart, kb/Work PB2113) holds an
+    /// A <c>table(… ALL …)</c> argument (ISO §2023:15.3): detected from an argument that is a sole data
+    /// reference whose one subscript list (a parsed subscriptPart) holds an
     /// ALL, and bound as ONE <see cref="TableAllPlace"/> operand the backend ENUMERATES — never a bind-time
     /// expansion into N operands. Returns true when the argument IS such a reference (consuming it — including a
     /// loud error operand for an unresolvable shape); false hands the argument to the ordinary operand bind.
     /// <para><b>§2023:15.3 admissibility, decided FIRST and from the DEFINITION:</b> "When the definition of a function
     /// permits an argument to be repeated a variable number of times, a table may be referenced by … ALL" — so on a
     /// function whose format repeats no argument (MOD, ANNUITY, LOG, INTEGER-OF-DAY …) the ALL is rejected as such
-    /// (COBOL1645), at ANY table cardinality; the former bind-time expansion accepted `MOD(E(ALL) B)` over a
-    /// one-occurrence table outright and rejected the three-occurrence twin only through the arity count. The
+    /// (COBOL1645), at ANY table cardinality (a bind-time expansion would accept `MOD(E(ALL) B)` over a
+    /// one-occurrence table outright and reject the three-occurrence twin only through the arity count). The
     /// property is <see cref="IntrinsicSig.RepeatsAnArgument"/>, pinned to the §15.x.2 formats by drift test.</para>
     /// <para><b>The ranges are the standard's three</b>, one <see cref="AllCount"/> per ALL level, outermost first:
     /// a fixed OCCURS count; an OCCURS DEPENDING table's data-name-1 value ("the range of values is determined by
-    /// the object of the OCCURS DEPENDING ON clause" — the runtime quantity the bind-time expansion staged loud, the
+    /// the object of the OCCURS DEPENDING ON clause" — the runtime quantity, the
     /// FMT-15.60.2 family); a dynamic-capacity table's current capacity ("from 1 to the current capacity of the
-    /// table" — a level the old walk never built, because a dynamic table has no <c>Occurs</c>). A nested dynamic
+    /// table" — a level a walk over <c>Occurs</c> alone cannot build, because a dynamic table has no <c>Occurs</c>). A nested dynamic
     /// table's capacity path carries the OUTER index variables, so each occurrence's own capacity is read.</para>
     /// </summary>
     private bool TryBindAllArgument(IntrinsicSig sig, Core.FunctionArgumentContext a, List<BoundOperand> args)
@@ -3400,7 +3340,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         // Collect OF/IN qualifiers and the ONE trailing subscript group — which the grammar hangs off the LAST
         // qualification when qualifiers are present (qualification : (OF|IN) cobolWord (subscriptPart|refModPart)*).
-        // A reference modifier written AFTER the subscript group is part of the shape (kb/Work PB5209): the identifier
+        // A reference modifier written AFTER the subscript group is part of the shape: the identifier
         // format prints `[ ( {subscript} ... ) ] [ reference-modifier ]` (§1985:IV.4.3.8.5.2), and "If an ALL subscript
         // is specified for an operand, the reference-modifier is applied to each of the implicitly specified elements of
         // the table" (§1985:IV.4.3.8.4.4 GR3a; §2023:15.3: "the effect is as if each table element associated with that
@@ -3410,12 +3350,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // COBOL2776 at every edition (§2023:8.4.2.3.2 Format 1 and §1985:IV.4.3.8.5.2: the subscripts follow the whole
         // qualified name); like every other reader of a reference (ReferenceResolver.ReadWritten) the ALL bind flattens it into
         // the qualifier list, so that one diagnostic is the whole report — handing the argument to the ordinary bind instead
-        // drew a second, COBOL2363, claiming the ALL itself was misplaced (kb/Work PB5485, PB5509, PB5544).
+        // would draw a second, COBOL2363, claiming the ALL itself is misplaced.
         // ⛔ ONE RULE FOR EVERY WRITTEN PART, wherever the grammar hangs it (a suffix of the name, or a part of a qualification:
         // `qualification : (OF|IN) cobolWord (subscriptPart|refModPart)*`), in written order: a subscript group is the first
-        // and only one, and a reference modifier stands after it. The walk was a chain of arms per position, and the arm for a
-        // qualifier that carries a modifier and no subscripts refused it even when the subscript group came before that
-        // qualifier (kb/Work PB5544).
+        // and only one, and a reference modifier stands after it. A chain of arms per position would refuse a
+        // qualifier that carries a modifier and no subscripts even when the subscript group comes before that
+        // qualifier.
         var quals = new List<string>();
         Core.SubscriptPartContext? sp = null;
         bool Admit(Antlr4.Runtime.ParserRuleContext part)
@@ -3441,9 +3381,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (sp is null) return false;
 
-        // THE SAME declaration-informed '(' predicate the two reference-resolution callers use (kb/Work PB877):
-        // this was the one caller that passed none, so the "unknown → no split" fallback stood here and a
-        // §2023:8.4.2.3.2 NOTE-2 parenthesized-expression subscript (`T (CTR (- OFF) ALL)`) joined itself to the
+        // THE SAME declaration-informed '(' predicate the two reference-resolution callers use:
+        // without it the "unknown → no split" fallback would apply here and a
+        // §2023:8.4.2.3.2 NOTE-2 parenthesized-expression subscript (`T (CTR (- OFF) ALL)`) would join itself to the
         // preceding name. Three callers, one §2023:8.4.2.3.3 SR2 answer.
         var innerSegs = WrittenListReader.SegmentsOf(sp, ctx.Refs.Subscripts.CannotBeSubscripted);
         if (!innerSegs.Any(SubscriptBinder.IsAllSegment)) return false;
@@ -3459,25 +3399,25 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"FUNCTION {sig.Name} table(ALL) argument"));
             return true;
         }
-        // A REPEATING SUM entry's counter is a table too (ISO §2023:13.18.54.4 GR8a)'s "corresponding occurrence of the
-        // sum counter"; kb/Work PB1271): it is asked of the ONE counter resolver FIRST, in the order
+        // A REPEATING SUM entry's counter is a table too (ISO §2023:13.18.54.4 GR8a: "corresponding occurrence of the
+        // sum counter"): it is asked of the ONE counter resolver FIRST, in the order
         // ReferenceResolver.Resolve asks it, and its register carries the OCCURS levels the walk below reads.
         var counter = ctx.Refs.Counters.SumCounterFamilyFor(dref, report: true);
         if ((counter?.Family.Register ?? ctx.Refs.Names.FindReportedItem(dref, named)) is not { } item)
         {
-            // The resolver's ONE reported lookup (kb/Work PB1029 — this arm refused silently; kb/Work PB3287 — and it
-            // asked no §2023:13.7.3 SR4 screen of a LINKAGE table the procedure division may not reference): the §2023:8.4.2.1 /
+            // The resolver's ONE reported lookup (reported, and screened by §2023:13.7.3 SR4 for a
+            // LINKAGE table the procedure division may not reference): the §2023:8.4.2.1 /
             // §2023:8.4.2.2 report and the LINKAGE screen are FindReportedItem's.
             args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"table(ALL) reference '{name}'"));
             return true;
         }
         // The table levels on the item's ancestor chain, outermost first — the AccessPath subscript order, from
-        // THE one §2023:8.4.2.3.3 SR3 walk (DataItem.SubscriptLevels, kb/Work PB877). A dynamic-capacity table IS a
-        // level (IsTable), which the former `Occurs is not null` walk missed.
+        // THE one §2023:8.4.2.3.3 SR3 walk (DataItem.SubscriptLevels). A dynamic-capacity table IS a
+        // level (IsTable), which an `Occurs is not null` walk would miss.
         var levels = item.SubscriptLevels();
         if (levels.Count != innerSegs.Count)
         {
-            // The resolver's ONE §2023:8.4.2.3.3 SR2/SR3 report (kb/Work PB1029 — this arm refused silently).
+            // The resolver's ONE §2023:8.4.2.3.3 SR2/SR3 report.
             ctx.Refs.Subscripts.ScreenSubscriptArity(dref, item, innerSegs.Count);
             args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"table(ALL) subscript count for '{name}'"));
             return true;
@@ -3519,10 +3459,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.2.3.3 SR4 — "Index-name-1 shall correspond to a data description entry in the hierarchy of the table
         // being referenced that contains an INDEXED BY phrase specifying that index-name" — through THE ONE screen the
         // ordinary subscript reading asks (SubscriptBinder.ReadSubscripts), over the index-names the written
-        // non-ALL segments carried (kb/Work PB1472). The ALL segments name none.
+        // non-ALL segments carried. The ALL segments name none.
         ctx.Refs.Subscripts.ScreenIndexNameAssociation(item, indexNames);
         // Each ALL level's OCCURS DEPENDING count is an implicit reference of the argument (§2023:15.3: every current
-        // occurrence): one in a LINKAGE record the header does not admit is refused (kb/Work PB5876).
+        // occurrence): one in a LINKAGE record the header does not admit is refused.
         ctx.Refs.Names.ScreenImplicitLinkageCounts(dref, counts);
         if ((counter is ({ } counterReport, { } counterFamily)
                 ? ctx.Refs.Counters.SumCounterPlace(counterReport, counterFamily, exprs)
@@ -3531,7 +3471,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"table(ALL) occurrence of '{name}'"));
             return true;
         }
-        // The reference modifier written after the subscripts (kb/Work PB5209), through THE ONE reference-modification tail every
+        // The reference modifier written after the subscripts, through THE ONE reference-modification tail every
         // identifier takes (ReferenceResolver.ResolveImplCore's): the §2023:8.4.3.3.3 SR3 count, the SR1 admission of the
         // element's description and its literal range screens, and the GR5 view. The view is the ELEMENT's, so the backend's one
         // enumeration applies it to each occurrence.
@@ -3551,9 +3491,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             element = view;
         }
-        // ⛔ AN ALL ARGUMENT IS AN ARGUMENT OF THE LIST LIKE ANY OTHER (kb/Work PB4162): §2023:15.3 makes it "as if each table element ...
+        // ⛔ AN ALL ARGUMENT IS AN ARGUMENT OF THE LIST LIKE ANY OTHER: §2023:15.3 makes it "as if each table element ...
         // were specified", each evaluated at its place in the argument list (§2023:8.4.3.2.4 GR2), so the window records it and a later
-        // argument's activation holds it (ArgumentOrder.Hold -> SendingValueTemp.MaterializeTableAll) - it used to be enumerated
+        // argument's activation holds it (ArgumentOrder.Hold -> SendingValueTemp.MaterializeTableAll) - it is not enumerated
         // where the call renders, after the activation.
         var operand = new BoundFieldOperand(new TableAllPlace(element, indices, counts));
         args.Add(operand);

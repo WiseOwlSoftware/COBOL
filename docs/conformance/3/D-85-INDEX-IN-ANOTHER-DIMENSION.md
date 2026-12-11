@@ -8,6 +8,4 @@
   GR2`). WiseOwl COBOL holds an index as the occurrence number itself, so an index used in another dimension's position
   selects that occurrence number of that dimension. The reference compiles and runs; GnuCOBOL 3.2 (`cobc -std=cobol85`, run
   under WSL by the PB5817 adjudicator) compiles the same program with no diagnostic and prints the same result. Decided by
-  the precedence of CLAUDE.md rule 1 (the correspondence is implementor-defined, GnuCOBOL decides), ruled by the Mythos
-  session on 2026-11-20 against an adjudicator's reading that SR3 is positional. Source: `kb/Work/PB5817.md` and its
-  2026-11-20 ruling addendum.
+  the precedence of CLAUDE.md rule 1 (the correspondence is implementor-defined, GnuCOBOL decides), ruled against an adjudicator's reading that SR3 is positional. Source: `kb/Work/PB5817.md`.

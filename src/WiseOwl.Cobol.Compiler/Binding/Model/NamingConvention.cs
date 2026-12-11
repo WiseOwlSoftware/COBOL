@@ -42,7 +42,7 @@ public static class NamingConvention
     /// <summary>The <see cref="FactoryClassName"/> family's tag.</summary>
     public const string FactoryClassPrefix = "__FACTORY_";
 
-    /// <summary>The class INTERFACE of a carried class (<c>OoClassSymbol.IsCarried</c>; kb/Work PB5580): the type of a reference
+    /// <summary>The class INTERFACE of a carried class (<c>OoClassSymbol.IsCarried</c>): the type of a reference
     /// to the class, which the class and every copy of it implement, so an object of a subclass that carries the class
     /// as a copy is one of its objects (§2002:9.3.9). The <see cref="FactoryClassName"/> placement rule: an imported
     /// class's interface is its sibling in the same namespace.</summary>
@@ -59,17 +59,17 @@ public static class NamingConvention
     public const string FactoryInterfacePrefix = "__FACTORYIF_";
 
     /// <summary>The emitted type of the <paramref name="index"/>-th (1-based) copy a class carries of a superclass's
-    /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE; kb/Work PB5580): <c>__COPY_2_FOO</c>. The index,
+    /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE): <c>__COPY_2_FOO</c>. The index,
     /// not the superclass's name, makes it unique, because a class-name may itself contain <c>__</c>. Its factory half is
     /// <see cref="FactoryClassName"/> of it. An imported class's name keeps its namespace (a SUPER in an importing module reaches a
-    /// copy that class's module emitted, kb/Work PB5580).</summary>
+    /// copy that class's module emitted).</summary>
     public static string CopyClassName(string classClrName, int index) => OnLastSegment(classClrName, $"{CopyClassPrefix}{index}_");
 
     /// <summary>The <see cref="CopyClassName"/> family's tag.</summary>
     public const string CopyClassPrefix = "__COPY_";
 
     /// <summary>The non-virtual C# name under which a type of a class's emitted derivation renders a SUPER TARGET, the method a
-    /// SUPER call selects and reaches by no base call (<c>OoClassSymbol.SuperTargets</c>; kb/Work PB5580), and the name under which
+    /// SUPER call selects and reaches by no base call (<c>OoClassSymbol.SuperTargets</c>), and the name under which
     /// a class whose module publishes its repository record renders every method, so a module that imports it reaches the body
     /// too: <c>__SUPER_3_FOO_M1</c> for method <c>M1</c> of class <c>FOO</c>. Part of the SUPER contract
     /// (DESIGN-external-repository §6.2): a module that imports <paramref name="owner"/> spells the name as the owner's module did,
@@ -79,7 +79,7 @@ public static class NamingConvention
     /// <summary>The <see cref="SuperTargetName"/> family's tag.</summary>
     public const string SuperTargetPrefix = "__SUPER_";
 
-    /// <summary>The C# name of a class's SUPER ENTRY for one method-name (<c>OoClassSymbol.SuperEntries</c>; kb/Work PB5580): the
+    /// <summary>The C# name of a class's SUPER ENTRY for one method-name (<c>OoClassSymbol.SuperEntries</c>): the
     /// virtual member through which an UNQUALIFIED SUPER in the class's method bodies dispatches on the runtime class
     /// (§2023:8.4.3.8.4 GR3), <c>__SUPERCALL_3_FOO_M1</c> for <c>SUPER "M1"</c> in class <c>FOO</c>, where <c>M1</c> is the C#
     /// name of the method the class's superclass resolves the name to (<c>OoMethodSymbol.ClrName</c>). A module that imports the
@@ -91,7 +91,7 @@ public static class NamingConvention
     /// spelling (<see cref="CobolNames.UpperFold"/>, the fold <c>ExternalizedNames.Same</c> compares by, edition-independent), written
     /// by the injective <see cref="DataItem.IdentifierCharacters"/>. Never the C# type name: two classes in two modules may share one
     /// (<c>QX AS "QX-ONE"</c> and <c>QX AS "QX-TWO"</c>, each <c>QX</c> in its own namespace), and when both are on one lineage a
-    /// subclass would declare two members of one name (Roslyn CS0111 on legal source, review R1-1 of kb/Work PB5580). Two classes of
+    /// subclass would declare two members of one name (Roslyn CS0111 on legal source). Two classes of
     /// one run unit never share an externalized name (§2023:8.3.2.2: source elements naming the same externalized name refer to the
     /// same instance; §2023:9.3.12 for two expansions), so two classes of one lineage never share a key.</summary>
     internal static string SuperClassKey(OoClassSymbol cls) => DataItem.IdentifierCharacters(CobolNames.UpperFold(cls.ExternalizedName));
@@ -117,8 +117,8 @@ public static class NamingConvention
     /// <summary>The C# name of a method SLOT spelled like a type that declares one of its members — the class of the
     /// method, of an override of it, or the interface of a prototype it implements (a C# member may not be named like
     /// its enclosing type, CS0542; the method-name and the class-name sit in different source elements, so the COBOL is
-    /// legal — <c>OverrideResolver.NameMethodSlots</c>, kb/Work PB3342). A prefix family: the <c>_M</c> suffix it replaced was also the
-    /// spelling of the method-name <c>FOO-M</c> beside it (CS0111; kb/Work PB2921).</summary>
+    /// legal — <c>OverrideResolver.NameMethodSlots</c>). A prefix family: a <c>_M</c> suffix would also be the
+    /// spelling of the method-name <c>FOO-M</c> beside it (CS0111).</summary>
     public static string ClassNamedMethodName(string methodClrName) => ClassNamedMethodPrefix + methodClrName;
 
     /// <summary>The <see cref="ClassNamedMethodName"/> family's tag.</summary>
@@ -194,7 +194,7 @@ public static class NamingConvention
     /// (<c>LinkageBinder.InheritedMemberNamesOf</c>), never its COBOL word: a contained program's own BASED <c>B</c>
     /// and a container's GLOBAL BASED <c>B</c> (bridged into the same class) are one word but two stems (<c>B</c>,
     /// <c>B_2</c>), and a word-keyed name made them one member (CS0102; wave 69 Z). An allocated stem is never a C#
-    /// keyword and carries no <c>@</c> (<see cref="CsNames.CSharpReservedKeywords"/>; kb/Work PB4265).</summary>
+    /// keyword and carries no <c>@</c> (<see cref="CsNames.CSharpReservedKeywords"/>).</summary>
     public static string AddressCarrierName(string rootClrName) => AddressCarrierPrefix + rootClrName;
 
     /// <summary>A method-scope file's instance connector-key field name.</summary>

@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ A SEQUENTIAL FILE UNDER APPLY COMMIT (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2; kb/Work PB3340). §2023:9.1.18.2:
+/// ⛔ A SEQUENTIAL FILE UNDER APPLY COMMIT (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2). §2023:9.1.18.2:
 /// <i>"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be specified"</i> —
 /// record sequential, line sequential and the print stream alike (2.2.2.10) — so a covered connector's changes are its run
 /// unit's transaction on the physical file (<see cref="SequentialJournal"/>, owned by the registry's
@@ -53,11 +53,11 @@ public sealed partial class SequentialConnector : IJournalData
     private protected override bool WillTakeWritableHandle(FileOpenMode mode) => CommitControlled && (_held?.CanWrite ?? true);
 
     /// <inheritdoc/>
-    /// <remarks>A kept handle on a physical file the path no longer names is given back: the path names another file (made after
+    /// <remarks>A kept handle on a physical file the path does not name is given back: the path names another file (made after
     /// the kept one was removed or renamed away outside the run unit) or NONE (the kept one was removed or renamed away and nothing
-    /// made in its place), and the OPEN is an ordinary OPEN of the file at the path, or of none (kb/Work PB3533's rule; the keyed
+    /// made in its place), and the OPEN is an ordinary OPEN of the file at the path, or of none (the keyed
     /// twin, <c>KeyedConnector.RetireWhatWasKeptOfAnotherFile</c>, asks the same two cases). A kept handle adopted on an ABSENT path
-    /// would write the program's records to the unlinked file, where no reader of the path sees them (kb/Work PB6584). Unlike
+    /// would write the program's records to the unlinked file, where no reader of the path sees them. Unlike
     /// the keyed connector's kept state, nothing of the transaction lives in the handle: the journal is the registry's
     /// (<see cref="SequentialTransactions"/>), so there is nothing to retire to it.</remarks>
     private protected override void RetireWhatWasKeptOfAnotherFile(FilePresence presence)
@@ -71,7 +71,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// <inheritdoc/>
     /// <remarks>Nothing of the transaction lives in the handle (the journal is the registry's, <see cref="SequentialTransactions"/>),
     /// so taking it back (<see cref="TakeHeld"/>, with the access and share mode it had) restores the file lock its share mode is,
-    /// and the Table 19 one is resumed beside it (kb/Work PB3492's sibling). An OPEN the probe let take its own handle leaves the
+    /// and the Table 19 one is resumed beside it. An OPEN the probe let take its own handle leaves the
     /// kept state without one (<see cref="HeldStream"/> takes a new handle).</remarks>
     private protected override KeptHandleGiveBack? KeptGiveBack() =>
         _kept ? new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null) : null;
@@ -220,7 +220,7 @@ public sealed partial class SequentialConnector : IJournalData
         if (!_kept) GiveBackHeld();
     }
 
-    /// <summary>Give the handle back: its endpoint first (every byte unlocked while the handle is open, kb/Work PB3549), then
+    /// <summary>Give the handle back: its endpoint first (every byte unlocked while the handle is open), then
     /// the handle.</summary>
     private void GiveBackHeld()
     {
@@ -292,7 +292,7 @@ public sealed partial class SequentialConnector : IJournalData
 
     /// <summary>⛔ THE WRITE THAT CREATES THE FILE AGAIN AFTER THE RUN UNIT'S ROLLBACK REMOVED IT (§2023:14.9.36.4 GR3, <i>"restored to the
     /// state they were in at the execution of the last COMMIT statement or the start of the run unit"</i>, a state with no file;
-    /// DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, PB3635; the keyed twin is <c>KeyedConnector.CreateTheFileAgain</c>). The
+    /// DESIGN-runtime-library.md 2.2.2.14; the keyed twin is <c>KeyedConnector.CreateTheFileAgain</c>). The
     /// ROLLBACK released this connector's file lock of a file not open at the last COMMIT (§2023:9.1.15) and reversed only this run
     /// unit's own changes, so a file another run unit has made at the path since is protected from this one (§2023:9.1.17): the WRITE
     /// is refused '30' (§2023:9.1.13.6 GR1), never appended to it. The presence probe and the creating handle are one decision
@@ -375,7 +375,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// The caller asks it after the record-lock conflict check (DOC-A.1-104's point).
     /// <para>⛔ A READ THAT TESTS NO LOCK (<paramref name="testsLocks"/> false: IGNORING LOCK, §2023:14.9.30.4 GR12, <i>"the requested
     /// record is made available, even if it is locked"</i>; ADVANCING ON LOCK, GR22) takes this entry step alone, with no holding
-    /// judged (kb/Work PB4097; §2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made since the previous commit
+    /// judged (§2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made since the previous commit
     /// or, if none, the beginning of the run unit are rolled back"</i>): it ignores a LIVE transaction's holdings, never a rollback
     /// that is owed, since a dead transaction's rewritten record is not in the file once its owner's locks are gone.</para>
     /// <para>A host refusal of the settle (the file is read-only to this process, the medium refused a page) is the entry's host
@@ -396,7 +396,7 @@ public sealed partial class SequentialConnector : IJournalData
     }
 
     /// <summary>Whether another run unit's transaction can begin, and die, beside this READER while it is open: its file lock admits
-    /// another run unit's writer, and it has a file to read (<c>SHARING WITH ALL OTHER</c>; kb/Work PB4097). Under any other posture
+    /// another run unit's writer, and it has a file to read (<c>SHARING WITH ALL OTHER</c>). Under any other posture
     /// no writer can open the file beside it, and the dead transactions that stood before its OPEN were settled by the OPEN
     /// (<c>FileConnector.EnterPhysicalFile</c>).</summary>
     private bool MeetsAnotherRunUnitsTransactions => FileLockPosture.AdmitsAnotherWriter(HostShare) && HostPath.Length != 0 && _reader is not null;
@@ -459,8 +459,7 @@ public sealed partial class SequentialConnector : IJournalData
         return status == FileStatusCode.Success ? null : status;
     }
 
-    /// <summary>⛔ THE CHANGE OF A CONNECTOR NO APPLY COMMIT NAMES, UNDER A FILE LOCK THAT ADMITS ANOTHER RUN UNIT'S WRITER (2.2.2.3;
-    /// review finding R1-1 of kb/Work PB3340): its lock test AND its change are one step under the entry mutex, which
+    /// <summary>⛔ THE CHANGE OF A CONNECTOR NO APPLY COMMIT NAMES, UNDER A FILE LOCK THAT ADMITS ANOTHER RUN UNIT'S WRITER (2.2.2.3): its lock test AND its change are one step under the entry mutex, which
     /// <paramref name="release"/> holds until the caller has RELEASED the record to the operating environment (§2023:14.9.51.4 GR12,
     /// §2023:14.9.35.4 GR4). A test made outside it left a gap: another run unit's covered WRITE could begin its transaction and read
     /// its committed length L between this test and this write, so the record landed at or past L, outside every holding, and
@@ -472,8 +471,8 @@ public sealed partial class SequentialConnector : IJournalData
     private string? UncoveredChangeGuard(Func<SequentialJournal.Holding, bool> held, out IDisposable? release) =>
         JournalLockTest(null, held, EntryMutexUse.UntilTheRelease, proceed: null, out release);
 
-    /// <summary>⛔ THE ENTRY MUTEX OF AN UNCOVERED CHANGE, THROUGH THE ENDPOINT THIS CONNECTOR KEEPS FOR ITS LIFE (kb/Work PB4387;
-    /// DESIGN-runtime-library.md 2.2.2.3). An uncovered sharing writer takes the mutex around EVERY record, and publishing and
+    /// <summary>⛔ THE ENTRY MUTEX OF AN UNCOVERED CHANGE, THROUGH THE ENDPOINT THIS CONNECTOR KEEPS FOR ITS LIFE (DESIGN-runtime-library.md
+    /// 2.2.2.3). An uncovered sharing writer takes the mutex around EVERY record, and publishing and
     /// retiring a lock file and its lock directory per record was about ten metadata operations each (SQ214A: 3 s alone, 19-30 s in
     /// 24 copies on a loaded ReFS volume). The endpoint (<see cref="HostRegionLocks.KeptEntryMutex"/>) parks the byte each
     /// statement gives back, so the next hold is a rename and a listing; the guarantee is the same one — the byte is held
@@ -550,7 +549,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// <inheritdoc/>
     /// <remarks>The file is about to be removed (a creation rolled back, START <c>A</c>): the writer and reader over the handle go
     /// with it, and the connector, which stays in its open mode, notes the removal and its Table 19 column goes too
-    /// (<see cref="FileConnector.NoteFileRemovedByRollback"/>, kb/Work PB3492's sibling sweep): a READ then reads AT END and a REWRITE
+    /// (<see cref="FileConnector.NoteFileRemovedByRollback"/>): a READ then reads AT END and a REWRITE
     /// answers '43' (<see cref="AfterRollback"/>), and its next WRITE creates the file again (2.2.2.7). Where the host
     /// publishes it through a handle on the file (a SHARING WITH ALL OTHER or READ ONLY connector on Windows) that handle refused
     /// the removal, and the ROLLBACK answered '30'; the WRITE that creates the file again publishes it again.</remarks>

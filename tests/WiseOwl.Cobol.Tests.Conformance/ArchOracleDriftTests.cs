@@ -219,28 +219,48 @@ public sealed class ArchOracleDriftTests
         }
     }
 
-    /// <summary>AN OBSERVATION IS THE SAME COLD OR WARM: the oracle observes a compile through the same
-    /// path a case does (staged by <see cref="CompiledProgramCache.StageSource"/>, compiled by
-    /// <see cref="CompiledProgramCache.Compile"/>), twice, of a program no store has seen. With the store on (every local
-    /// gate), a first compile that MISSed would record a read of its staged source under the store (so `ambient`), and
-    /// a second that HIT would carry no recorded inputs (so a digest). Every observation compiles for real, and the store's staging directory, named by its
-    /// content, is the compile's own place.</summary>
+    /// <summary>AN OBSERVATION IS THE SAME COLD OR WARM: the oracle observes a compile through the same path a
+    /// case does (the source staged beside the store's own, the compile made by the store), twice, of a program no store has seen.
+    /// The first compile MISSes and stores; the second HITs, and its result carries the inputs the first recorded
+    /// (<see cref="WiseOwl.Cobol.Frontend.Common.CompilationInputs.Replayed"/>), so a digest taken from the hit is the digest of the compile it replays:
+    /// the program differential's capture takes it through the store (<see cref="ArchOracle.OracleCase.Digest"/>) and compiles each
+    /// program once for the host and the capture together. A compile for real, with the oracle's whole observation (the emit tree, the IL),
+    /// makes the digest's C#, diagnostics and program.</summary>
     [Fact]
     public void AnObservation_IsTheSame_WhetherTheStoreIsColdOrWarm()
     {
         string unique = Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
         string source = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB5862.\n       PROCEDURE DIVISION.\n"
             + "           DISPLAY \"" + unique + "\".\n           STOP RUN.\n";
+        string staged = Path.Combine(CompiledProgramCache.StagedRoot, "pb6989-" + unique, "pb5862.cob");
+        Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
+        File.WriteAllText(staged, source);
+        string root = Path.Combine(Path.GetDirectoryName(staged)!, "store");
+        bool? hit = null;
         var oracle = new ArchOracle.OracleCase("pb5862/" + unique, "pb5862", () => ArchOracle.InScratch(dir =>
         {
-            string compileDir = Path.Combine(dir, "compile");
-            Directory.CreateDirectory(compileDir);
-            string staged = CompiledProgramCache.StageSource(Path.Combine(compileDir, "pb5862.cob"), source,
-                new Dictionary<string, byte[]>(StringComparer.Ordinal));
-            return CompiledProgramCache.Compile(new CompilerDriver.Options(staged, EditionInfo.Of(2023), Path.Combine(dir, "pb5862.dll")));
+            var (result, wasHit) = CompiledProgramCache.CompileThrough(
+                new CompilerDriver.Options(staged, EditionInfo.Of(2023), Path.Combine(dir, "pb5862.dll")), root);
+            hit = wasHit;
+            return result;
         }));
-        var cold = oracle.Observe();
-        var warm = oracle.Observe();
-        Assert.Equal(cold, warm);
-        Assert.Matches("^[0-9a-f]{64}$", cold.Program!);
-    }}
+        try
+        {
+            var cold = oracle.Digest();
+            Assert.False(hit);
+            var warm = oracle.Digest();
+            Assert.True(hit);
+            Assert.Equal(cold, warm);
+            Assert.Matches("^[0-9a-f]{64}$", cold.Program!);
+            ArchOracle.Observation real;
+            using (CompiledProgramCache.Cold(emitTree: true))
+                real = ArchOracle.InScratch(dir => CompiledProgramCache.CompileCold(
+                    new CompilerDriver.Options(staged, EditionInfo.Of(2023), Path.Combine(dir, "pb5862.dll"))));
+            Assert.NotNull(real.IlHash);
+            Assert.Null(cold.IlHash);
+            Assert.Equal((cold.CSharp, cold.Diagnostics, cold.Program, string.Join('|', cold.Absent ?? [])),
+                (real.CSharp, real.Diagnostics, real.Program, string.Join('|', real.Absent ?? [])));
+        }
+        finally { ScratchDirectory.Remove(Path.GetDirectoryName(staged)!); }
+    }
+}

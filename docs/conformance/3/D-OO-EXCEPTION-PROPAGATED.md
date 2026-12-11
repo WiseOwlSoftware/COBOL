@@ -6,9 +6,9 @@
   raised in the activator only "if checking for that exception condition is enabled in the activating runtime element"
   (§2023:14.9.18.4 GR1b). **Pinned choice: with EC-OO-EXCEPTION checking OFF in the activator nothing is raised, so the
   call completes normally and its NOT ON EXCEPTION phrase RUNS; with checking ON the condition is raised and the NOT
-  ON EXCEPTION phrase does not run** — the reading the NAMED GOBACK … RAISING arm already follows (kb/Work PB606).
+  ON EXCEPTION phrase does not run** — the reading the NAMED GOBACK … RAISING arm already follows.
   The last exception status after an unraised conversion is left holding the exception object. Witnesses
   `conformance:cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary`;
   `conformance-test:OoSpineTests.GobackRaisingObject_NoF4_ActivatorUnchecked_RaisesNothing`;
   `conformance-test:FatalRaiseSelectionTests.ObjectPropagation_ActivatorChecked_NoHandler_TerminatesAbnormally`.
-  (kb/Work PB1121.)
+ 
