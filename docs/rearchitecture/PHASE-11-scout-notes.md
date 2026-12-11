@@ -1,16 +1,11 @@
 # PHASE-11 — Verified spec anchors + code seams (retained reference)
 
-> **STATUS: RETAINED REFERENCE (PHASE-11 is DONE).** This is the persisted output of the P11 anchor re-scout
-> (11 parallel read-only agents, 2026-07-17) run per the P10 recurring lesson (*every wave re-scouts its
-> anchors spec-first before implementing*). Each section is one scout's verified findings: exact ISO/IEC
-> 1989:2023 §/GR/SR anchors as `specs/ISO_COBOL_2023.md` numbers them (with line numbers), hand-derived golden
-> values with rule citations, and the code seams (file:line) each family touches. It was the working reference
-> DURING P11; it is KEPT as a durable spec-to-code traceability record for future waves that touch these
-> functions (e.g. the deferred Tier-C Step D, or a P12/P13 wave over the date/national/boolean families).
-> **⚠ Its forward-resume framing ("read this FIRST", "the executing session") is now HISTORICAL** — P11 is
-> complete; the current design lives in the design-doc corpus. Line numbers were captured at `dc1a6671` and
-> have since shifted. The Step-2 APPENDIX (pre-authored files) is transient scratch, superseded by the landed
-> commits.
+> **Reference: verified spec anchors for the PHASE-11 intrinsic families.** Each section is one scout's
+> findings: exact ISO/IEC 1989:2023 §/GR/SR anchors as `specs/ISO_COBOL_2023.md` numbers them (with line
+> numbers), hand-derived golden values with rule citations, and the code seams (file:line) each family touches.
+> It is a spec-to-code traceability record for work on these functions; the current design lives in the
+> design-doc corpus. File and spec line numbers drift: re-Grep before relying on one. The Step-2 APPENDIX
+> (pre-authored files) is scratch; the code in the tree is authoritative.
 >
 > Companion to `PHASE-11-intrinsics-backlog-tierc-codec.md` (the step plan, STATUS: DONE).
 
@@ -833,7 +828,7 @@ COBOL1501 not-an-intrinsic :126 · **COBOL1502 introduced-later** :140 (also TRI
 - Every catalog line reference in the P11 doc §3.1 has drifted (the doc itself warns to re-scout): BOOLEAN-OF-INTEGER is :133 (doc :124), INTEGER-OF-BOOLEAN :161 (doc :143), BYTE-LENGTH :134 (:125), DATE-TO-YYYYMMDD/DAY-TO-YYYYDDD/YEAR-TO-YYYY :139-141 (:127-129), SECONDS-PAST-MIDNIGHT :166 (:148), TEST-DATE/DAY :168-169 (:150-151), TEST-NUMVAL/-C :170-171 (:152-153), CONCATENATE :174 (:156), LOCALE rows :162-165 + STANDARD-COMPARE :167 (:144-147/:149), SMALLEST-ALGEBRAIC :196 (:178).
 - The live Deferred set is 17 rows, not the doc's '22 at time of writing' — the 5 P10-landed rows (CHAR-NATIONAL, DISPLAY-OF, NATIONAL-OF, EXCEPTION-FILE-N, EXCEPTION-LOCATION-N) are already Runtime, exactly as the doc's strike-through notes predicted. grep 'IntrinsicBind.Deferred' confirms 17.
 - IntrinsicBinder line refs in the doc are stale: the window gate is at IntrinsicBinder.cs:139-144 (doc says :122-125); the NUMVAL-C currency injection at :213-214 (doc :179); the Ec-gate StartsWith check at :260 (doc :220); BindLengthFold at :562 (doc :465); the COBOL0844 guard at :250-252 (doc :214).
-- The COBOL0844 guard is no longer 'CHAR-NATIONAL/ORD-over-national not yet implemented' — it was NARROWED in P10 to reject only FUNCTION CHAR given a national argument (§2023:15.15.3 AR1 category violation, pointing the user at CHAR-NATIONAL). The doc's Step 3 'remove the 0844 guard' instruction is fully superseded (its own P10 banner already says so).
+- The COBOL0844 guard rejects only FUNCTION CHAR given a national argument (§2023:15.15.3 AR1 category violation, pointing the user at CHAR-NATIONAL); it is not a 'not yet implemented' stage, so the doc's Step 3 'remove the 0844 guard' instruction does not apply.
 - IntrinsicRenderer refs drifted: the Deferred loud guards are at :52-53 (RenderNum, doc says :45) and :272-273 (RenderString, doc :245); the NumvalC render arm is at :144-149 (doc :124-128).
 - The provisional-window comment is at IntrinsicCatalog.cs:58-61 (doc cites :50-52).
 - SMALLEST-ALGEBRAIC's value golden ALREADY EXISTS: conformance-suite/cases/15.83.4-Returned-value-rules/smallest_algebraic.cob/.out — the doc's Step 7 'add its golden' is partially satisfied; what is genuinely missing is the window-enforcement negative row (no smallest-algebraic-at-2014 file exists; tests/conformance/negative has no *algebraic* or *locale* rows).
@@ -1047,7 +1042,7 @@ Because the legacy `ConformanceTests` auto-discovers every `.cob`+`.out`, a gold
 - `tests/version-matrix/constructs/:1731-1743 — the 'exception-file-n-2002' row (id/status/description/display/diagnosticCode/citation/introducedIn/removedIn/expectDiagnostic/vcr/source)`
 - `tests/conformance/2002/manifest.json:20 — "exception_file_n" in "enabled"`
 - `tests/conformance/negative/manifest.json:42 — "exception_file_n_below_2002" in "enabled"`
-- `conformance-suite/wiseowl/diagnostics.json "exception_file_n_below_2002" — refuse-at [85], expect COBOL1502` (the program's former line-1 `*> reject-at: 85` and its `.err`; kb/Work PB3177 moved both there)
+- `conformance-suite/wiseowl/diagnostics.json "exception_file_n_below_2002" — refuse-at [85], expect COBOL1502` (the program's `*> reject-at: 85` expectation and its `.err` live there)
 - `legacy-integration-tests/ConformanceTests.cs:66 — private static readonly HashSet<(string, string)> GreenfieldOnly  [exception_file_n entry :111; skip :304]`
 - `src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:139-144 — the D8 window gate: COBOL1502 (IntroducedIn > DialectLevel) / COBOL1503 (RemovedIn)`
 - `src/WiseOwl.Cobol.Editions/Constructs.g.cs:151 + src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs:153 — generated by scripts/gen-constructs.ps1 from the construct catalogue (drift-tested)`

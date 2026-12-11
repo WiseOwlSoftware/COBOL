@@ -1,8 +1,7 @@
 # SURVEY — Frontend Plumbing (preprocessor · parsing · diagnostics · edition-gate coupling)
 
 > Scope: `src/WiseOwl.Cobol.Frontend/{Preprocessor, Parsing, Pipeline, Common, Diagnostics}`. AS-BUILT
-> assessment for the rearchitecture. Every claim is cited to `file:line` as read in the tree on
-> 2026-07-07. Companion plan docs: `DESIGN-frontend-grammar.md`, `DESIGN-edition-framework.md`,
+> assessment for the rearchitecture. Every claim is cited to `file:line` as read in the tree. Companion plan docs: `DESIGN-frontend-grammar.md`, `DESIGN-edition-framework.md`,
 > `PHASE-02-…`, `PHASE-04-…`. The "ROADMAP GAP CHECK" section at the end reconciles this survey with
 > those plans.
 

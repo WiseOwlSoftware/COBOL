@@ -127,7 +127,7 @@ public sealed partial class SpecialNamesBinder
             if (distinct > inSet.OrdinalCount)
                 Edition.Error(DiagnosticCatalog.ClassClauseViolation, $"{rules.What} IN {cd.cobolWord(1).GetText()}: "
                     + $"{distinct} characters are specified — more than the {inSet.OrdinalCount} characters of the "
-                    + $"character set referenced by alphabet-name-4 ({inSet.Phrase}) ({rules.CiteRule(Edition.Edition, '5')})");
+                    + $"character set referenced by alphabet-name-4 ({inSet.Phrase}) ({rules.DesignatedCitation(Edition.Edition, '5')})");
         }
         _host.Symbols.Configuration.Declare(cd.cobolWord(0).Start, new UserClassDef(set, national));
     }

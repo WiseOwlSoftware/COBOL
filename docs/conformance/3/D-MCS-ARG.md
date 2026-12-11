@@ -1,4 +1,4 @@
-- **D-MCS-ARG — a message-tag argument is checked like a pointer** (kb/Work PB4740; DESIGN-message-control.md §2.3). §2023:14.8.2.3.2
+- **D-MCS-ARG — a message-tag argument is checked like a pointer** (DESIGN-message-control.md §2.3). §2023:14.8.2.3.2
   says "If neither the formal parameter nor the argument is of class message-tag, object, or pointer, the conformance rules are
   the following", and gives class pointer its own rule ("shall be of class pointer and the corresponding items shall be of the
   same category"), leaving the message tag with no rule of its own: the standard names it only to exclude it from the length

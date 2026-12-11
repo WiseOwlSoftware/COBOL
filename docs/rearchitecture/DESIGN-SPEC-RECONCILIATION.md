@@ -3,9 +3,9 @@
 <!-- audit-doc-citations: names-misfilings - this ledger records each design doc's WRONG citation beside
      the correct one (the "Cites" column is the defect as found), so its ordinals are wrong on purpose. -->
 
-> **SSOT for the design-doc audit (owner concern 2026-07-22): supposedly-validated designs carried spec conflicts).**
+> **SSOT for the design-doc audit (supposedly-validated designs carried spec conflicts).**
 > Every conflict below MUST be corrected by **rewriting the design doc to read as always-correct** (no addenda, no was-X-now-Y — that lives only in DEVLOG; owner directive). A finding tagged **CODE-BUG?** means the design is spec-wrong AND the code implements it — VERIFY the code, and if wrong it becomes a §24 fix (code + doc), never a doc-rewrite that blesses wrong code.
-> Source: audit workflow `wf_480d50f5-cd1` (15 agents, one per behavior-bearing design doc).
+> Source: an audit with one agent per behavior-bearing design doc (15).
 
 **54 findings across 13 of 15 docs.** By (category, severity): incomplete-to-spec/major=1, incomplete-to-spec/minor=4, incomplete-to-spec/nit=2, legacy-port-unverified/major=3, legacy-port-unverified/minor=1, mis-cited/major=3, mis-cited/minor=16, mis-cited/nit=10, spec-wrong/blocker=1, spec-wrong/major=8, spec-wrong/minor=4, spec-wrong/nit=1
 
