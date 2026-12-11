@@ -55,15 +55,15 @@ trap 'rm -rf "$WORK"' EXIT
 #    copies of theirs, and toolchain.py's and toolchain_audit.py's self-tests keep each one identical. ──────────
 # >>> toolchain (kept byte-identical in toolchain.env and scripts/cloud/setup-env.sh)
 DOTNET_SDK_VERSION=11.0.101
-PYTHON_VERSION=3.15.2
+PYTHON_VERSION=3.15.3
 JDK_VERSION=27.0.1
 PWSH_VERSION=7.7.1
 GIT_LINUX_VERSION=2.56.1
 GIT_WINDOWS_VERSION=2.56.1
-GH_VERSION=2.106.1
+GH_VERSION=2.107.0
 JQ_VERSION=1.8.2
-UV_VERSION=0.13.13
-SEMGREP_VERSION=1.188.0
+UV_VERSION=0.13.14
+SEMGREP_VERSION=1.189.0
 SEMGREP_PYTHON_VERSION=3.14.10
 CI_LINUX_IMAGE=ubuntu-26.04
 CI_WINDOWS_IMAGE=windows-2025-vs2026
@@ -185,7 +185,9 @@ tool_install() {
     fi
     if ! mkdir -p "$dir"; then echo "$tool: cannot create $dir" >&2; return 1; fi
     case "$TOOL_ASSET" in
-      *.zip) unzip -q -o "$work/$TOOL_ASSET" -d "$dir" ;;
+      # Only the Windows assets are zips, and the Windows runner image carries no unzip: Windows' own tar (bsdtar,
+      # in System32 since Windows Server 2019) reads a zip.
+      *.zip) "$(cygpath -S)/tar.exe" -xf "$work/$TOOL_ASSET" -C "$dir" ;;
       *.tar.gz) tar -xzf "$work/$TOOL_ASSET" -C "$dir" ;;
       *) cp "$work/$TOOL_ASSET" "$dir/$TOOL_EXE" ;;
     esac || { echo "$tool: unpacking $TOOL_ASSET into $dir failed" >&2; return 1; }
