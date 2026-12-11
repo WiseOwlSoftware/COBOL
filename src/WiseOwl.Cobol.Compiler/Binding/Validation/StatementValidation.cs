@@ -1439,7 +1439,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckInspectFunctionUsage(BoundOperand function, string refText)
     {
         if (!IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(function, out var category)) return true;
-        data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category)}, "
+        data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category, data.Edition.Edition)}, "
             + "so it is not an elementary item described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
         return false;
     }
@@ -1456,7 +1456,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckInspectIdentifier1FunctionUsage(BoundOperand function, string refText)
     {
         if (!IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(function, out var category)) return true;
-        data.Edition.Error(DiagnosticCatalog.CharacterOperandUsage, $"INSPECT identifier-1 '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category)}, "
+        data.Edition.Error(DiagnosticCatalog.CharacterOperandUsage, $"INSPECT identifier-1 '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category, data.Edition.Edition)}, "
             + "so it is not an elementary item described implicitly or explicitly as "
             + data.Edition.Edition.Cite("USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)", "usage display or national (ISO §2023:14.9.22.3 SR1)",
                 "usage display or national (ISO §2002:14.8.21.2 SR1)", "usage display or national (ISO §2014:14.9.21.2 SR1)"));
