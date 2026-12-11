@@ -12,7 +12,7 @@
   are read again and the one comparison cycle re-run (`StorageOverlap.MayShareStorage` is a conservative
   declaration-level proof of disjointness: containment, REDEFINES, LINKAGE and BASED storage answer "may"; a false
   "may" costs one re-run and changes no result). **A function-identifier is outside this choice and is evaluated
-  ONCE, when the tallying begins (kb/Work PB4115):** it *"references a temporary data item whose value is determined
+  ONCE, when the tallying begins:** it *"references a temporary data item whose value is determined
   when the function is referenced at runtime"* (`cite.py --check "§2023:8.4.3.2.4 GR1" "A function-identifier references
   a temporary data item whose value is determined when the function is referenced at runtime"` → OK 1)), INSPECT
   references each identifier once (§2023:14.9.22.4 GR6), and no counter can occupy a temporary item, so GR13's overlap

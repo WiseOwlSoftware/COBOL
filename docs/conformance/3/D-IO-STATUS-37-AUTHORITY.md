@@ -11,4 +11,4 @@
   for §2023:14.9.10.4 GR14/GR16. Any refusal the probe cannot see still maps from `UnauthorizedAccessException` in
   `Open`'s `catch`. Witnesses: `unit:FileAuthorityPresenceTests` (a real DACL/mode denial — the corpus runner has
   no way to express the precondition) and `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb323_open_presence_arms` for the probe's other two
-  answers (kb/Work PB323).
+  answers.

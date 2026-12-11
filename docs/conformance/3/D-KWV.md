@@ -1,5 +1,4 @@
-- **D-KWV — the byte positions of a key that follows a variable-length member of its record** (2026-09-22; kb/Work
-  PB1025). A SORT/MERGE key (§2023:14.9.40.3 SR6 / §2023:14.9.24.3 SR4) and an indexed RECORD KEY / ALTERNATE RECORD KEY
+- **D-KWV — the byte positions of a key that follows a variable-length member of its record**. A SORT/MERGE key (§2023:14.9.40.3 SR6 / §2023:14.9.24.3 SR4) and an indexed RECORD KEY / ALTERNATE RECORD KEY
   (§2023:12.4.5.12 / §2023:12.4.5.6) are byte positions of the record, and a record with a dynamic-length member is sent and
   held as its contiguous image (§2023:8.5.1.11.2; D-FRA (iii)), so a key that such a member PRECEDES sits at a different
   position in each record. The standard bounds it — *"all the data items identified by key data-names shall be
@@ -14,7 +13,7 @@
   split: its position is its offset in the record's fixed run plus what each preceding member takes from that
   record, the same take step the decomposition uses, so a key compares, and an indexed file indexes, exactly the
   bytes a READ / RETURN of that record puts in the key: by the record's own extent table (D-FRA (v)) when it was
-  written with one — so a key with variable-length members on BOTH sides is exact too (kb/Work PB1053) — and by
+  written with one — so a key with variable-length members on BOTH sides is exact too — and by
   the take step otherwise, exact whenever no variable-length member follows the key. A key taken from the RECORD
   AREA (a WRITE / REWRITE, a random READ, a START, a DELETE) is located by the area's own table the same way.
   **Rejected readings:** refusing the key by name (the previous posture — it rejected legal source); slicing it at

@@ -1,4 +1,4 @@
-- **D-SIGN1 — which subordinate items a group's SIGN clause reaches (§2023:13.18.52.4 GR1; kb/Work PB493).** GR1 applies
+- **D-SIGN1 — which subordinate items a group's SIGN clause reaches (§2023:13.18.52.4 GR1).** GR1 applies
   the clause "for each numeric item subordinate to the group to which it applies", narrowed only by "The SIGN clause
   applies only to numeric items whose picture character-string contains the symbol 'S'", and names no usage. But
   GR5 and GR6 place the sign on a DIGIT or CHARACTER position, which a binary, packed-decimal or floating-point item

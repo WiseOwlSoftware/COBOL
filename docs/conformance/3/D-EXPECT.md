@@ -1,4 +1,4 @@
-- **D-EXPECT — a syntax error names what the parse expects at the token (kb/Work PB3428, PB3861).** §2023:4.2.2 requires a
+- **D-EXPECT — a syntax error names what the parse expects at the token.** §2023:4.2.2 requires a
   compile-time indication of "violations of the general formats" and leaves its wording to the implementor. Where the
   token written is of a kind the parse does not take at its position, **COBOL5506** names the element written (a
   word, a literal by its §2023:8.3.3.1 category — "alphanumeric, boolean, national, or numeric", the integer literal of
@@ -13,7 +13,7 @@
   the compiler refuses. **What is expected is the compiler's parse, a superset of the
   general format** wherever a later check names the departure better (INSPECT's tallying phrase is parsed with FIRST
   and TRAILING so COBOL2269 refuses them by name), so the message says "expected", never "the general format
-  admits". **Except for the keywords the compile edition does not have (kb/Work PB4174):** the parse also takes every
+  admits". **Except for the keywords the compile edition does not have:** the parse also takes every
   later edition's words, and §2023:8.3.2.1 1) ("Reserved words shall not be used as user-defined words or system-names")
   makes a word §2023:8.9 has not reserved yet a user-defined word, so a keyword is named unless a table shows a LATER
   edition introduced it: the §2023:8.9 table (`ReservedWords.AdmitsAsKeyword`) or, for a §2023:8.10 context-sensitive word, the
@@ -27,11 +27,11 @@
   (`keywordWhereFree`, `CobolLexer.IsKeywordWhereFree`). **A §2023:8.10 word's first edition** is derived, never hand-set
   (`scripts/gen-reserved-words.ps1` step 7c, `ContextSensitiveWordsDriftTests.Introduced_IsDerivedFromThe2002ListAndAnnexE33`):
   2002 for a word in the 2002 standard's §2002:8.10 list, which the repository records as
-  `tests/version-matrix/context-sensitive-words-2002.json` (transcribed from the 2002 post-ballot text, kb/Work PB3602
+  `tests/version-matrix/context-sensitive-words-2002.json` (transcribed from the 2002 post-ballot text
   source P2); 2023 for a word Annex E.3.3 item 13 of the 2023 standard says it added and that list lacks; 2014 for every
   other word of the 2023 table (E.1: the annex lists the changes since the previous standard, so a word it does not call
   new was in 2014, and it is not in the 2002 list). A word an older edition reserved outright (`MULTIPLE`, a 1985
-  reserved word) is the §2023:8.9 table's. The 2009 CD 1.2 of the 2014 line (PB3602 source P3) lists 14 of the 22 words
+  reserved word) is the §2023:8.9 table's. The 2009 CD 1.2 of the 2014 line lists 14 of the 22 words
   dated 2014 and none dated 2023; the GnuCOBOL per-standard lists were not used (they omit ISO's `NEAREST-EVEN` at
   2014). It is not given where a statement may begin (the
   imperative-statement and statement-shape diagnostics own those positions), where a forgotten separator period

@@ -13,8 +13,7 @@
 ⛔ WHY. On Windows a kill reaches one process: `subprocess.run(timeout=)` kills a self-test's `pwsh` and nothing it
 has started, so `orchestrate.ps1` test supervisors run on after their gates, and one that holds the runner's stdout pipe
 makes `subprocess.run`'s post-kill `communicate()` (no timeout on Windows) wait on it, so the gate's HANG detector itself
-hangs. `taskkill /T` walks
-the tree by PARENT id, so it cannot reach a grandchild whose parent has already exited.
+hangs. `taskkill /T` walks the tree by PARENT id, so it cannot reach a grandchild whose parent has already exited.
 
 THE MECHANISM.
   * Windows: the root starts SUSPENDED, joins a fresh Job object with KILL_ON_JOB_CLOSE, and only then resumes, so no

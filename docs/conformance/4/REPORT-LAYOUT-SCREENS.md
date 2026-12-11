@@ -2,7 +2,7 @@
 order: 23
 ---
 > ⚖ **DETERMINATION — the compile-time screens of the report layout rules refuse what no presentation can excuse
-> (§2023:13.18.14.3 SR7/SR8, §2023:13.18.35.3 SR6, §2023:13.18.57.4 GR7/GR8)** (2026-10-04; kb/Work PB1222, PB1270). Several of these
+> (§2023:13.18.14.3 SR7/SR8, §2023:13.18.35.3 SR6, §2023:13.18.57.4 GR7/GR8)**. Several of these
 > rules are stated over a condition only the run can settle, and the standard leaves how a compiler judges them to
 > the implementor. WiseOwl COBOL screens a rule only where **every presentation of the program breaks it**, and leaves
 > the remainder to the run-time condition the standard pairs with it (EC-REPORT-COLUMN-OVERLAP §2023:13.18.14.4 GR4,
@@ -28,7 +28,7 @@ order: 23
 > omitted) is the integer the page heading's lower limit and the body groups' upper limit read, so `PAGE LIMIT 10 LINES`
 > with `TYPE PH LINE 1` is refused: the page heading must terminate before FIRST DETAIL (GR2 d), and with the default
 > there is no line before it. (5) **The FIRST line of a relative heading or footing, and the reach of a relative page or
-> report footing** (§2023:13.18.39.4 GR2 a), c), g); kb/Work PB1270): where §2023:13.18.35.4 GR5 b puts a relative first line is a
+> report footing** (§2023:13.18.39.4 GR2 a), c), g)): where §2023:13.18.35.4 GR5 b puts a relative first line is a
 > number the description fixes (HEADING + integer-2 − 1 for a report heading and a page heading with no report heading
 > before it; FOOTING + integer-2 for a page footing and a report footing with no page footing before it; the previous
 > line plus integer-2 otherwise, which only moves it LOWER), so a first line that GR5 b prints above the HEADING integer

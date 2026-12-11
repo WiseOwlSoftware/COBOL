@@ -30,7 +30,7 @@ construct from a later edition.
 
 ## A construct the edition removed
 
-A construct a later edition deleted is an error at the editions that no longer have it, and the message names the
+A construct a later edition deleted is an error at the editions that lack it, and the message names the
 edition that removed it. Most removals draw COBOL0902, and a few have a code of their own. `ALTER` is in COBOL 85 and
 was removed by COBOL 2002:
 
