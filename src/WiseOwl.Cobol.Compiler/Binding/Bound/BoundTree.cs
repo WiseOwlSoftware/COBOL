@@ -2394,6 +2394,9 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
     /// <summary>Whether the statement is the <c>FILE file-name-1</c> alternative (Annex A.4.13): its record is the FROM operand's, not a record
     /// description entry of the file, and a SELECT WHEN clause selects the entry it is formatted by (§2023:13.18.51.4 GR2).</summary>
     public bool FilePhrase { get; init; }
+    /// <summary>For a file with a FORMAT clause and no record description entry, the index in <see cref="FileModel.StatementFormatEntries"/> of the data
+    /// description entry of the FROM operand that the record is formatted by (§2002:13.16.22.3 GR2 c); null otherwise.</summary>
+    public int? FormatEntry { get; init; }
     /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51.4 GR16), or null.</summary>
     public RetrySpec? Retry { get; init; }
     // ⛔ There is deliberately no `AfterAdvancing` field. It would hold the SECOND ADVANCING phrase of a
@@ -2443,6 +2446,9 @@ public sealed record BoundRead(
     /// <summary>The two lock brackets of §2023:14.9.30.2, bound once for both READ arms (<c>ReadPhraseBinder</c>); the GR7–GR12
     /// lock rules are ALL-FORMATS rules, so they bind on the sequential organization too.</summary>
     public ReadLockBrackets Locks { get; init; } = ReadLockBrackets.None;
+    /// <summary>For a file with a FORMAT clause and no record description entry, the index in <see cref="FileModel.StatementFormatEntries"/> of the data
+    /// description entry of the INTO operand that the record is translated by (§2002:13.16.22.3 GR2 c1); null otherwise.</summary>
+    public int? FormatEntry { get; init; }
 }
 
 /// <summary><c>REWRITE record [FROM x]</c> (ISO §2023:14.9.35): replace the last-read record with the record area's
@@ -2455,6 +2461,8 @@ public sealed record BoundRewrite(FileModel File, Place Record, BoundMove? FromM
     public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
     /// <summary>Whether the statement is the <c>FILE file-name-1</c> alternative (Annex A.4.13), as <see cref="BoundWrite.FilePhrase"/>.</summary>
     public bool FilePhrase { get; init; }
+    /// <summary>As <see cref="BoundWrite.FormatEntry"/>.</summary>
+    public int? FormatEntry { get; init; }
     /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.35.4 GR11), or null.</summary>
     public RetrySpec? Retry { get; init; }
     /// <summary>The <c>INVALID KEY</c> / <c>NOT INVALID KEY</c> pair, which ISO §2023:14.9.35.3 SR2's FIRST arm
