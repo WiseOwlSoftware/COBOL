@@ -11,7 +11,7 @@ paragraphs, the INIT paragraph and the `-0` paragraphs when the family holds mor
 dropped, the subject picked from the feature words then the statements that are not setup, rows from the subject's statement
 section, the arithmetic phrases it writes (ROUNDED, ON SIZE ERROR, overlapping operands, multiple results), the kinds of condition an
 IF applies, subscripting with OCCURS, and the data clauses of the region's items; the 311 units whose reference names a held lexical,
-subscripting or SIGN section also take that section's rows. NC113M's 15 margin tests take the reference format and the syntax
+subscripting or SIGN section also take that section's rows, and NC127A's two tests of its lowercase program take §1985:III.2 p331 (NOTE 2). NC113M's 15 margin tests take the reference format and the syntax
 rules of IV.7.2 and IV.7.3.3. The exclusions are the units the golden never reports whose region checks nothing (67, and
 NC107A NOTE-TEST-1 whose body is commented out) and five tests NIST ships deleted or never reaches. Design §6.3 carries the
 paragraph; `kb/Work/PB4696/2026-12-11-nc1-tranche.md` the numbers.

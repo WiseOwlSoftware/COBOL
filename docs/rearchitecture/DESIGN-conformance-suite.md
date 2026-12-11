@@ -1396,7 +1396,8 @@ written; a sign before a literal is not an operator), subscripting §1985:IV.4.3
 referenced, and the data clauses the region's items carry (PICTURE §1985:VI.5.9, VALUE §1985:VI.5.15, USAGE, SIGN, SYNCHRONIZED, JUSTIFIED,
 BLANK WHEN ZERO, REDEFINES). The 311 units whose ANSI-REFERENCE names one of the held lexical, subscripting or SIGN sections also take that
 section's own rows (at most 20) with the rows their statement earns, and a unit with no statement of its own (a figurative or comment line read on
-the report) takes those alone; NC113M's margin tests are a visual check and take the reference format
+the report) takes those alone; NC127A's two tests of a program written in lowercase also take §1985:III.2 p331 (NOTE 2: "each lowercase
+letter is equivalent to the corresponding uppercase letter" except in nonnumeric literals), the rule both compare under; NC113M's margin tests are a visual check and take the reference format
 (§1985:IV.7.1), every syntax rule of §1985:IV.7.2 and §1985:IV.7.3.3. 68 units that the golden never reports and whose region
 holds no IF and no PERFORM of PASS, FAIL, PRINT-DETAIL or DE-LETE (the INIT paragraphs of tests nothing follows, NC107A's NOTE-TEST-1 whose test
 body is commented out, which the golden prints without a verdict) are `ccvs-scaffolding`; 5 units whose test control never reaches or whose golden says TEST DELETED are

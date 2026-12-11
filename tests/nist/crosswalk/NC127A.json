@@ -11,6 +11,7 @@
    "ansi": "III-4 NOTE-2",
    "disposition": "rows",
    "rows": [
+    "1985-GR-III.2-p331",
     "1985-FMT-VI.6.16.2",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
@@ -61,7 +62,7 @@
     "1985-GR-VI.5.15.6-5",
     "1985-GR-VI.5.15.6-6"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test LOW GF-1: LOW-INIT-GF-1, LOW-TEST-GF-1-1, LOW-DELETE-GF-1, LOW-WRITE-GF-1) exercises IF (VI.6.16; line 311); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the class condition (VI.6.3.1.2); the PICTURE clause of ALPHABETIC-LIT-LOWER, ALPHABETIC-LIT-UPPER; the VALUE clause of ALPHABETIC-LIT-LOWER, ALPHABETIC-LIT-UPPER; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LOW GF-1: LOW-INIT-GF-1, LOW-TEST-GF-1-1, LOW-DELETE-GF-1, LOW-WRITE-GF-1) exercises IF (VI.6.16; line 311); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the class condition (VI.6.3.1.2); the PICTURE clause of ALPHABETIC-LIT-LOWER, ALPHABETIC-LIT-UPPER; the VALUE clause of ALPHABETIC-LIT-LOWER, ALPHABETIC-LIT-UPPER; the lowercase source words and the case of the literal letters compared (III.2 NOTE 2, the unit's ANSI-REFERENCE III-4 NOTE-2); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "low-test-gf-2",
@@ -72,6 +73,7 @@
    "ansi": "vi-67 6.4.1",
    "disposition": "rows",
    "rows": [
+    "1985-GR-III.2-p331",
     "1985-FMT-VI.6.16.2",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
@@ -111,7 +113,7 @@
     "1985-GR-VI.5.15.6-5",
     "1985-GR-VI.5.15.6-6"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test LOW GF-2: LOW-INIT-GF-2, LOW-TEST-GF-2, LOW-DELETE-GF-2, LOW-WRITE-GF-2) exercises IF (VI.6.16; line 331); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of ALPHA-LIT-UPPER-LOWER; the VALUE clause of ALPHA-LIT-UPPER-LOWER; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LOW GF-2: LOW-INIT-GF-2, LOW-TEST-GF-2, LOW-DELETE-GF-2, LOW-WRITE-GF-2) exercises IF (VI.6.16; line 331); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of ALPHA-LIT-UPPER-LOWER; the VALUE clause of ALPHA-LIT-UPPER-LOWER; the lowercase source words and the mixed-case literal \"dEfJkLuVw\" kept as written (III.2 NOTE 2); NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }
