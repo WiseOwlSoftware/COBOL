@@ -1,7 +1,7 @@
 
 - **D-CLAUSE-SUBSCRIPT — a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at
-  COBOL-2002, COBOL-2014 and COBOL-2023, and each subscript is an integer literal (§2002:5.1.3, §2023:5.2.4; kb/Work PB5602,
-  PB6984, PB6993)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
+  COBOL-2002, COBOL-2014 and COBOL-2023, and each subscript is an integer literal (§2002:5.1.3, §2023:5.2.4,
+  PB6984)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
   needed", §2023:5.2.4 reads "User-defined word, including qualification and subscripting if needed", and §2014:E.2 item 25 states
   the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or both", restricted
   only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted
@@ -9,13 +9,13 @@
   `ASSIGN USING F-NAME(2)` (2002, 2014, 2023) is the way a table element is named, and §2023:8.4.2.3.3 SR2/SR3/SR5 and
   §2023:8.4.2.3.4 GR2 (their 2002 and 2014 counterparts §2002:8.4.1.2.2, §2014:8.4.1.2.2 and §2002:8.4.1.2.3, §2014:8.4.1.2.3) judge the subscripts (COBOL2096, COBOL2097,
   COBOL2270, COBOL7355).
-  **Edition scope, clause by clause** (the determination with its citations: `kb/Work/PB6984/2026-12-10-determination.md`):
+  **Edition scope, clause by clause** (the determination with its citations: `kb/Work/PB6984`):
   - COBOL-2002: FILE STATUS (§2002:12.3.4.7.2 SR1), RECORD KEY (§2002:12.3.4.12.2 SR1), ALTERNATE RECORD KEY (§2002:12.3.4.5.2
     SR1), RELATIVE KEY (§2002:12.3.4.13.2 SR1), key-level COLLATING SEQUENCE (§2002:12.3.4.6.2 SR4), CONTROL and its TYPE CH/CF and
     RESET ON twins (§2002:13.16.15.2 SR3), the READ and START KEY phrase (§2002:14.8.29.2 SR11), ASSIGN USING (§2002:12.3.4.2 SR8)
     and RECORD VARYING DEPENDING ON (§2002:13.16.41.2 SR5) admit the subscript, each saying only that the operand "may be qualified"
     or printing no rule about it; so do LINAGE (§2002:13.16.32.2 SR1), OCCURS DEPENDING ON in the data and the report section
-    (§2002:13.16.36.2 SR2), PADDING CHARACTER (§2002:12.3.4.10.2 SR2) and SAME AS (§2002:13.16.47.2 SR1) (kb/Work PB5658). SAME AS
+    (§2002:13.16.36.2 SR2), PADDING CHARACTER (§2002:12.3.4.10.2 SR2) and SAME AS (§2002:13.16.47.2 SR1). SAME AS
     data-name-1 is then an item subordinate to an OCCURS entry, never one carrying its own (§2002:13.16.47.2 SR5), and every
     occurrence has the one description it copies.
   - The table SORT's key data-name at COBOL-2002 prints no rule about a subscript (§2002:14.8.36.2 SR14), but it names the key data

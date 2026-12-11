@@ -57,13 +57,15 @@ internal sealed class EntryStore
 
     /// <summary>Enter the declaration of <paramref name="name"/> of class <paramref name="class"/> at <paramref name="at"/>, whose
     /// symbol is <paramref name="symbol"/>, made by <paramref name="element"/>'s table (null for the compilation group's tier).
-    /// A symbol is entered once: a second declaration of one symbol is an internal error.</summary>
-    internal SymbolId Enter(SymbolTable? element, NameClass @class, string name, SymbolPosition at, object symbol)
+    /// A symbol is entered once: a second declaration of one symbol is an internal error. <paramref name="written"/> is the spelling the
+    /// declaring token wrote (<see cref="NameEntry.Written"/>), given where the lexer's edition spelling in <paramref name="name"/>
+    /// differs from it; none means the two are one.</summary>
+    internal SymbolId Enter(SymbolTable? element, NameClass @class, string name, SymbolPosition at, object symbol, string? written = null)
     {
         var id = new SymbolId(_entries.Count + 1);
         if (!_bySymbol.TryAdd(symbol, id))
             throw new InvalidOperationException($"the symbol table entered '{name}' ({@class}) twice");
-        _entries.Add(new NameEntry(element, @class, name, at, symbol));
+        _entries.Add(new NameEntry(element, @class, name, at, symbol, written ?? name));
         return id;
     }
 
@@ -290,10 +292,12 @@ internal sealed class EntryStore
     }
 }
 
-/// <summary>One entry: the table that made it (null for the group tier), its class, its name as written, where it stands
-/// (the position the listing places it at; line 0 for a name the standard declares implicitly) and the declaration's symbol,
-/// whose attributes the finish reads once the bind is finished (section 6.6).</summary>
-internal readonly record struct NameEntry(SymbolTable? Element, NameClass Class, string Name, SymbolPosition At, object Symbol);
+/// <summary>One entry: the table that made it (null for the group tier), its class, its name (the spelling the ONE comparer reads: the
+/// lexer's edition spelling, <c>CobolNames.EditionSpelling</c>), where it stands (the position the listing places it at; line 0 for a
+/// name the standard declares implicitly), the declaration's symbol, whose attributes the finish reads once the bind is finished
+/// (section 6.6), and the name AS THE DECLARING TOKEN WROTE IT, which a listing prints (<paramref name="Written"/>; the name itself
+/// for every word the edition spells as written).</summary>
+internal readonly record struct NameEntry(SymbolTable? Element, NameClass Class, string Name, SymbolPosition At, object Symbol, string Written);
 
 /// <summary>The declaration object of a name whose answer is no object of its own (a configuration-section value, a mnemonic's
 /// implementor-name row, a paragraph's pc): the class table keeps it, and its identity is the entry's.</summary>

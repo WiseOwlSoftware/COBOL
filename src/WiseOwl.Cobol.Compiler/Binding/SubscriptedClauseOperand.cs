@@ -10,7 +10,7 @@ internal sealed record SubscriptAdmission(bool Admits, string Rule);
 
 /// <summary>
 /// ⛔ WHETHER A data-name-n CLAUSE OPERAND MAY BE WRITTEN SUBSCRIPTED IS A FACT OF ITS CLAUSE IN EACH EDITION, NOT OF THE EDITION
-/// (kb/Work PB6984, PB6993; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). Every edition from COBOL-2002 on defines the data-name-n
+/// (kb/Work PB6984; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). Every edition from COBOL-2002 on defines the data-name-n
 /// operand as a user-defined word including qualification and subscripting if needed (§2002:5.1.3, §2023:5.2.4), and §2014:E.2
 /// item 25 states the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or
 /// both", restricted only by "Syntax rules ... added to specific syntactic structures". So each clause's own rule decides, per

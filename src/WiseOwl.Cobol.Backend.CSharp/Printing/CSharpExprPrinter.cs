@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ THE C# PRINTER'S EXPRESSIONS AND PLACES (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). It prints a node as the text the emitters wrote before the node existed (the
-/// PB2116 oracle holds it byte-identical), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
+/// ⛔ THE C# PRINTER'S EXPRESSIONS AND PLACES (kb/Work PB6838; DESIGN-emit-tree.md section 2.3). It prints a node as the text the emitters wrote before the node existed (the
+/// byte-identity oracle holds it), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
 /// precedence rule below.
 /// <para><b>Precedence.</b> An operand of an operator, a conversion or a member access is parenthesized unless it is an atom (a constant, a place, a call, a construction); an
 /// argument, an initializer, a hole in text that is primary and a statement's own expression is not. A conversion prints <c>(T)(operand)</c>, which is how every emitter
@@ -132,7 +132,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The type a static member is reached through. A type nested in another module type (<c>Host.Record</c>) is rooted at the module's namespace
     /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
-    /// class would capture <c>Host</c> and the call would not bind (kb/Work PB6919). The same capture reaches a top-level type's static named from INSIDE a nested type
+    /// class would capture <c>Host</c> and the call would not bind. The same capture reaches a top-level type's static named from INSIDE a nested type
     /// (<see cref="Nested"/>): the nested type's member spelled like the outer class hides it, so that qualifier is rooted too. A type in a type context (a declaration,
     /// <c>new</c>, a cast) finds only types and stays as written.</summary>
     private string StaticQualifier(EmitType declaring) =>

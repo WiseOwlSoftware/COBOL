@@ -29,7 +29,9 @@ the survey that tick wrote (`<coord>/land-lane/survey-<this account's lane>.json
 and no second survey is taken. In order:
   1. REAP: a run whose runner is gone without an rc is DIED. Every finished run is JUDGED once: a CONFLICT finisher
      that ended with its branch's head unchanged is a HOLD (the enqueue unit decides: a stop resolved with no commit is
-     re-armed, `land_lane.py rearm`); a review that ended with no verdict at its head just counts toward ATTEMPT_LIMIT.
+     re-armed, `land_lane.py rearm`); a finisher that moved the head is published or held (`publish`: origin must hold its end
+     head); a branch waiting on the lane with no agent and no hold for IDLE_ALERT_MIN is a STALL (`stalled`:
+     said and mailed once per head); a review that ended with no verdict at its head just counts toward ATTEMPT_LIMIT.
   2. Stops and the budget: under the loop's STOP, its fleet stop or the owner's global stop (land_lane.loop_stop), or when
      budget.py's decision is not `go`, no agent starts (a running one is stopped by its own runner on a stop file, or
      finishes). The landing lane spends no tokens and ticks through a budget hold; this lane spends the loop's.
@@ -135,6 +137,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 RUNS = "runs"
 PROMPTS = "prompts"
+IDLE = "idle"
 TICK_LOCK = "tick.lock"
 LAST_TICK = "last-tick.json"
 REVIEW, CONFLICT, FINDINGS = "review", "conflict", coord.REVIEW_LANE_FINDINGS
@@ -176,6 +179,8 @@ ATTEMPT_LIMIT = 2
 REVIEW_FIX_ROUNDS = 2
 #: The lane has not ticked in this long: `agent_work` hands its work to the enqueue unit (which ticks it once).
 LANE_STALE_MIN = land_lane.SURVEY_MAX_AGE_MIN
+#: A branch waiting on the lane with no agent and no hold this long is a STALL: said and mailed once (`stalled`).
+IDLE_ALERT_MIN = 60
 POLL_S = 2.0   # the runner's look at its agent
 
 Say = Callable[[str], None]
@@ -454,7 +459,8 @@ def finisher_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, s
             f"{stop} {stop_line(cdir)}checkpoint-commit, write STATUS.md NEXT and your report, and stop with SPLIT. "
             + scratch_line(r) +
             "This is a headless session with no StructuredOutput tool: your LAST message is the line `FINISHER RESULT: "
-            "<DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict line>`, the same details in your report. "
+            "<DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict line>`, the same details in your report; DONE means your "
+            f"commits are PUSHED to the branch (`git push origin {r['branch']}`, never main) and <head> is the pushed head. "
             "THE CONFLICT BRIEF (`land_lane.py conflict-brief`, verbatim):\n\n" + brief)
 
 
@@ -469,7 +475,8 @@ def findings_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path) -
               "root (a regression test or golden with it) or answer `no_change_needed` with the reason, one line each. This lane "
               "reviews your new tip again (the diff since this head) when you return DONE. "
               "This is a headless session with no StructuredOutput tool: your LAST message is the line `FINISHER RESULT: "
-              "<DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict line>`, the same details in your report.")
+              "<DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict line>`, the same details in your report; DONE means your "
+              f"commits are PUSHED to the branch (`git push origin {r['branch']}`, never main) and <head> is the pushed head.")
 
 
 def conflict_model(files: list[str] | None) -> str | None:
@@ -523,10 +530,98 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
                               str(path), say)
 
 
-def judge(cdir: pathlib.Path, rs: list[dict[str, Any]], rows: dict[str, dict[str, Any]], say: Say) -> None:
+@dataclasses.dataclass(frozen=True)
+class Publication:
+    """Where a finisher's end head stands against `origin/<branch>`: PUSHED (the same commit), AHEAD (origin's tip is an
+    ancestor: a plain push publishes it), BEHIND (the end head is an ancestor of origin's tip), DIVERGED (neither),
+    UNPUBLISHED (origin has no such branch: nothing to publish to, a landing's push creates it) or UNKNOWN (git could not say)."""
+    state: str
+    origin: str | None = None
+    detail: str = ""
+
+
+PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN = "PUSHED", "AHEAD", "BEHIND", "DIVERGED", "UNPUBLISHED", "UNKNOWN"
+PublicationOf = Callable[[str | None, str, str | None], Publication]
+PushTip = Callable[[str, str, str], str | None]
+
+
+def _git(worktree: str, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", worktree, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def publication(worktree: str | None, branch: str, tip: str | None) -> Publication:
+    """THE predicate for 'is this finisher's work where the landing and the review read it': `tip` against the branch on
+    origin, read live (`ls-remote`, then a fetch of that one ref so ancestry can be asked). `judge` and `status_lines` both
+    ask it; a finisher's LOCAL end head alone is never a resolution."""
+    if not worktree or not tip or not pathlib.Path(worktree).is_dir():
+        return Publication(UNKNOWN, None, "the worktree or its tip cannot be read")
+    ref = f"refs/heads/{branch}"
+    ls = _git(worktree, "ls-remote", "--heads", "origin", ref)
+    if ls.returncode != 0:
+        return Publication(UNKNOWN, None, f"git ls-remote failed: {ls.stderr.strip()}")
+    line = ls.stdout.strip().splitlines()
+    if not line:
+        return Publication(UNPUBLISHED)
+    remote = line[0].split()[0]
+    if same_commit(remote, tip):
+        return Publication(PUSHED, remote)
+    fetch = _git(worktree, "fetch", "--quiet", "origin", ref)
+    if fetch.returncode != 0:
+        return Publication(UNKNOWN, remote, f"git fetch failed: {fetch.stderr.strip()}")
+    if _git(worktree, "merge-base", "--is-ancestor", remote, tip).returncode == 0:
+        return Publication(AHEAD, remote)
+    if _git(worktree, "merge-base", "--is-ancestor", tip, remote).returncode == 0:
+        return Publication(BEHIND, remote)
+    return Publication(DIVERGED, remote)
+
+
+def push_tip(worktree: str, branch: str, tip: str) -> str | None:
+    """Publish `tip` to `origin/<branch>`: a plain push, never forced, never main (git refuses anything but a
+    fast-forward). None on success, else git's own words."""
+    out = _git(worktree, "push", "--quiet", "origin", f"{tip}:refs/heads/{branch}")
+    return None if out.returncode == 0 else (out.stderr.strip() or f"git push exit {out.returncode}")
+
+
+def publish(cdir: pathlib.Path, r: dict[str, Any], say: Say, publication_of: PublicationOf, push: PushTip) -> None:
+    """A finished finisher whose work the branch holds only locally is published, or held LOUDLY. The run's `published`
+    mark (set once origin has the end head, or has no such branch) ends the check."""
+    end = r["end_head"]
+    pub = publication_of(r.get("worktree"), r["branch"], end)
+    if pub.state in (PUSHED, UNPUBLISHED):
+        land_lane.update(r, {"published": pub.state})
+        return
+    if pub.state == AHEAD:
+        err = push(r["worktree"], r["branch"], end)
+        if err is None:
+            land_lane.update(r, {"published": "pushed by the lane"})
+            say(f"review lane: {r['branch']}: finisher {r['id']} ended at {end[:12]} with origin/{r['branch']} at "
+                f"{(pub.origin or '')[:12]}: the lane pushed it (a fast-forward), so the new tip is reviewed")
+            return
+        pub = Publication(UNKNOWN, pub.origin, f"the push was refused: {err}")
+    hold(cdir, {"name": r["branch"], "tip": end},
+         f"the finisher {r['id']} ended at {end[:12]} but origin/{r['branch']} is at "
+         f"{(pub.origin or 'no known commit')[:12]} ({pub.state}{': ' + pub.detail if pub.detail else ''}): its commits are "
+         f"not where the review and the landing read them; push the branch (`git push origin <tip>:refs/heads/{r['branch']}`) "
+         f"or reconcile the two heads, then `review_lane.py collect {r['branch']}`", say, kind=CONFLICT)
+
+
+def moved_unpublished(r: dict[str, Any], rows: dict[str, dict[str, Any]]) -> bool:
+    """A finished finisher run that moved its branch's head and whose branch still stands at that head, with origin not
+    yet confirmed to hold it: the runs `publish` checks every tick."""
+    return (finished(r) and r["kind"] in (CONFLICT, FINDINGS) and bool(r.get("end_head")) and r.get("outcome") != "STOPPED"
+            and not r.get("published") and not same_commit(r["end_head"], r["head"]) and r["branch"] in rows
+            and same_commit(rows[r["branch"]].get("tip"), r["end_head"]))
+
+
+def judge(cdir: pathlib.Path, rs: list[dict[str, Any]], rows: dict[str, dict[str, Any]], say: Say,
+          publication_of: PublicationOf = publication, push: PushTip = push_tip) -> None:
     """Judge each finished run once. A CONFLICT finisher that ended with the head where it found it resolved nothing the
-    lane can see: a hold (the enqueue unit re-arms a stop resolved with no commit, or files what it found)."""
+    lane can see: a hold (the enqueue unit re-arms a stop resolved with no commit, or files what it found). A finisher
+    that MOVED the head resolved something only when `origin/<branch>` holds that head (`publish`), checked on every tick
+    until it does, whether or not the run was judged before."""
     for r in rs:
+        if moved_unpublished(r, rows):
+            publish(cdir, r, say, publication_of, push)
         if not finished(r) or r.get("judged"):
             continue
         if r["kind"] == CONFLICT and same_commit(r.get("end_head"), r["head"]) and r["branch"] in rows \
@@ -536,6 +631,36 @@ def judge(cdir: pathlib.Path, rs: list[dict[str, Any]], rows: dict[str, dict[str
                  f"unchanged: read its report; a stop it resolved with no commit is re-armed (`land_lane.py rearm`)", say,
                  kind=CONFLICT)
         land_lane.update(r, {"judged": True})
+
+
+def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], rs: list[dict[str, Any]], now: dt.datetime, say: Say) -> None:
+    """The stall detector: a branch the survey reads waiting on this lane (REVIEWS, or a findings DECISION)
+    that has stood at the same head and state, with no agent of the lane running on it and no open hold, for
+    IDLE_ALERT_MIN minutes is said and mailed to the account once per head. `idle/<slug>.json` holds only when the branch
+    was first read in that state; it is not a list of work."""
+    d = lane_dir(cdir) / IDLE
+    busy = {r["branch"] for r in rs if not finished(r)}
+    held = {h["branch"] for h in coord.review_lane_holds(cdir) if not h.get("collected")}
+    for row in rows:
+        waiting = row.get("state") in REVIEWS or bool(row.get("findings_file"))
+        path = d / f"{land_lane.slug(row['name'])}.json"
+        if not waiting or not row.get("worktree") or row["name"] in busy or row["name"] in held:
+            path.unlink(missing_ok=True)
+            continue
+        seen = coord.read_json(path, None)
+        if not (isinstance(seen, dict) and seen.get("head") == row["tip"] and seen.get("state") == row["state"]):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            coord.write_json(path, {"branch": row["name"], "head": row["tip"], "state": row["state"],
+                                    "since": now.isoformat(timespec="seconds"), "alerted": False})
+            continue
+        idle = minutes_since(seen["since"], now)
+        if idle > IDLE_ALERT_MIN and not seen.get("alerted"):
+            why = (f"{row['name']} at {row['tip'][:12]} has read {row['state']} for {idle:.0f} min (over {IDLE_ALERT_MIN}) with "
+                   f"no review-lane agent running and no hold: nothing is working on it; read `review_lane.py status` and "
+                   f"`land_lane.py status`")
+            say(f"review lane: STALLED — {why}")
+            land_lane.notify_account(cdir, f"Branch stalled: {row['name']}", why, str(path), say)
+            land_lane.update({**seen, "_path": str(path)}, {"alerted": True})
 
 
 def reap(rs: list[dict[str, Any]], alive: Callable[[dict[str, Any]], bool], tip: Callable[[str | None], str | None],
@@ -606,6 +731,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
          start: Callable[[list[str], pathlib.Path], int] = spawn_detached,
          alive: Callable[[dict[str, Any]], bool] = land_lane.runner_alive,
          tip: Callable[[str | None], str | None] = land_lane.tip_of,
+         publication_of: PublicationOf = publication, push: PushTip = push_tip,
          argv_for: Callable[[str], list[str]] | None = None,
          brief_for: Callable[[str], str] | None = None, files_for: Callable[[dict[str, Any]], list[str] | None] | None = None,
          now: dt.datetime | None = None, say: Say = print) -> int:
@@ -632,7 +758,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         # is not ticking, so the unit that runs it takes the survey first (-LandLaneSeconds 0 has no other tick).
         coord.write_json(d / LAST_TICK, {"at": land_lane.now_utc().isoformat(timespec="seconds")})
         named = {r["name"]: r for r in rows}
-        judge(cdir, runs(cdir), named, say)
+        judge(cdir, runs(cdir), named, say, publication_of, push)
         rs = runs(cdir)
         for h in coord.review_lane_holds(cdir):   # a hold lasts while the branch is at its head
             row = named.get(h["branch"])
@@ -642,6 +768,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         if why:
             say(f"review lane: {why}: no agent starts")
             return 0
+        stalled(cdir, rows, rs, now, say)
         # Another account's branch, or one whose owner cannot be read, reads OTHER ACCOUNT or OWNER UNKNOWN in the survey:
         # no reviewer, conflict finisher or findings finisher of this account starts on it (owner.py),
         # and each one is said once per tick
@@ -812,7 +939,17 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
     return rc
 
 
-def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
+def unpublished_note(r: dict[str, Any], publication_of: PublicationOf) -> str:
+    """A finished finisher that moved its head and whose end head origin does not hold, in the one predicate's words (the
+    status line never reads such a branch as in hand)."""
+    if not (finished(r) and r["kind"] in (CONFLICT, FINDINGS) and r.get("end_head") and not r.get("published")
+            and not same_commit(r["end_head"], r["head"])):
+        return ""
+    pub = publication_of(r.get("worktree"), r["branch"], r["end_head"])
+    return "" if pub.state in (PUSHED, UNPUBLISHED) else f" — NOT ON ORIGIN: ended @{r['end_head'][:12]}, {pub.state}"
+
+
+def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None, publication_of: PublicationOf = publication) -> list[str]:
     lane = view(cdir)
     age = lane.tick_age_min(now)
     alive_n = sum(1 for r in lane.runs if not finished(r))
@@ -830,14 +967,14 @@ def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str
     for r in latest.values():
         state = ("RUNNING" if not finished(r) else (r.get("outcome") or f"exit {r.get('rc')}"))
         out.append(f"{r['kind'].upper():<16} {r['branch']} @{r['head'][:12]} round {r['round']}: {state}"
-                   f"{' → ' + r['verdict'] if r.get('verdict') else ''} ({r['log']})")
+                   f"{' → ' + r['verdict'] if r.get('verdict') else ''} ({r['log']})" + unpublished_note(r, publication_of))
     out += [f"UNREADABLE       {p}: not a run record" for p in lane.unreadable]
     return out
 
 
 # ── the self-test ──────────────────────────────────────────────────────────────────────────────────────────────────
 def self_test() -> int:
-    from scratch_repo import remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
+    from scratch_repo import ScratchRepo, isolate, remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     import verdict_line  # noqa: PLC0415  (scripts/: the one home of the landing's verdict line)
     fails: list[str] = []
 
@@ -872,6 +1009,9 @@ def self_test() -> int:
             self.c, self.rows, self.said, self.started, self.live, self.decision = c, rows, [], [], set(), "go"
             self.max_agents = kw.get("max_agents", MAX_AGENTS)
             self.files: dict[str, list[str] | None] = kw.get("files", {})
+            self.pub: dict[str, Publication] = {}      # branch -> where origin stands (default: PUSHED)
+            self.pushes: list[tuple[str, str]] = []    # (branch, tip) the lane pushed
+            self.push_error: str | None = None
             self.pids = iter(range(50000, 60000))
             survey(c, rows)
 
@@ -881,11 +1021,20 @@ def self_test() -> int:
             self.started.append(argv)
             return pid
 
+        def publication_of(self, wt: str | None, branch: str, tip: str | None) -> Publication:
+            return self.pub.get(branch, Publication(PUSHED, tip))
+
+        def push(self, wt: str, branch: str, tip: str) -> str | None:
+            if self.push_error is None:
+                self.pushes.append((branch, tip))
+            return self.push_error
+
         def tick(self, now: dt.datetime = t0) -> list[tuple[str, str]]:
             before = {r["id"] for r in runs(self.c)}
             tips = {r["worktree"]: r["tip"] for r in self.rows}
             tick(self.c, root, max_agents=self.max_agents, budget=lambda: self.decision, start=self.start,
-                 alive=lambda r: r.get("pid") in self.live, tip=tips.get, brief_for=lambda b: f"BRIEF of {b}",
+                 alive=lambda r: r.get("pid") in self.live, tip=tips.get, publication_of=self.publication_of, push=self.push,
+                 brief_for=lambda b: f"BRIEF of {b}",
                  files_for=lambda r: self.files.get(r["worktree"]), now=now, say=self.said.append)
             return [(r["kind"], r["branch"]) for r in runs(self.c) if r["id"] not in before]
 
@@ -1343,6 +1492,97 @@ def self_test() -> int:
         run_agent(pathlib.Path(v1["_path"]))
         expect("a loop stop KILLS a running agent (its rc is the kill's, never the stub's own 3), recorded STOPPED",
                runs(c13)[0].get("outcome") == "STOPPED" and runs(c13)[0].get("rc") not in (3, None), str(runs(c13)[0]))
+        # 14. a finisher's LOCAL end head is no resolution until origin holds it.
+        def plant_run(c: pathlib.Path, n: int, kind: str, b: str, tag: str) -> None:
+            rid = f"{n:06d}-x-{kind}-{b}"
+            d = lane_dir(c) / RUNS
+            d.mkdir(parents=True, exist_ok=True)
+            coord.write_json(d / f"{rid}.json", {"id": rid, "kind": kind, "branch": b, "head": f"a{tag}a{tag}a{tag}a",
+                                                 "worktree": str(root / f"wt-{b}"), "round": 1, "findings": "x", "log": "x", "rc": 0,
+                                                 "ended": t0.isoformat(), "end_head": f"e{tag}e{tag}e{tag}e", "verdict": None,
+                                                 "judged": True})
+
+        c14 = fresh()
+        f14 = Fake(c14, [row(f"P{i}", "WAITING FOR REVIEW", f"e{i}e{i}e{i}e") for i in range(1, 5)], max_agents=0)
+        for i, kind in enumerate((CONFLICT, CONFLICT, FINDINGS, CONFLICT), start=1):
+            plant_run(c14, i, kind, f"P{i}", str(i))
+        f14.pub = {"P1": Publication(AHEAD, "a1a1a1a"), "P2": Publication(DIVERGED, "d2d2d2d"),
+                   "P3": Publication(AHEAD, "a3a3a3a"), "P4": Publication(PUSHED, "e4e4e4e")}
+        stat14 = status_lines(c14, now=t0, publication_of=f14.publication_of)
+        expect("the status line reads an unpublished finisher through the same predicate",
+               any("P2" in ln and "NOT ON ORIGIN" in ln and "DIVERGED" in ln for ln in stat14)
+               and not any("P4" in ln and "NOT ON ORIGIN" in ln for ln in stat14), "\n".join(stat14))
+        f14.tick()
+        expect("a finisher that ended AHEAD of origin (conflict or findings) is pushed by the lane to its own branch",
+               sorted(f14.pushes) == [("P1", "e1e1e1e"), ("P3", "e3e3e3e")], str(f14.pushes))
+        expect("a finisher that ended DIVERGED from origin is a HOLD of kind conflict naming both heads",
+               any(h["branch"] == "P2" and "e2e2e2e" in h["why"] and "d2d2d2d" in h["why"] and "DIVERGED" in h["why"]
+                   and h.get("kind") == CONFLICT for h in coord.review_lane_holds(c14)), str(coord.review_lane_holds(c14)))
+        expect("a finisher that ended PUSHED, and the ones the lane pushed, hold nothing",
+               [h["branch"] for h in coord.review_lane_holds(c14)] == ["P2"], str(coord.review_lane_holds(c14)))
+        n14 = len(f14.pushes)
+        f14.tick()
+        expect("a published run is marked and never checked again; the hold is not repeated",
+               len(f14.pushes) == n14 and len(coord.review_lane_holds(c14)) == 1
+               and all(r.get("published") for r in runs(c14) if r["branch"] != "P2"), str(f14.pushes))
+        c14b = fresh()
+        f14b = Fake(c14b, [row("P5", "WAITING FOR REVIEW", "e5e5e5e")], max_agents=0)
+        plant_run(c14b, 1, CONFLICT, "P5", "5")
+        f14b.pub = {"P5": Publication(AHEAD, "a5a5a5a")}
+        f14b.push_error = "rejected: stale info"
+        f14b.tick()
+        expect("a push git refuses is a HOLD with git's words, never a silent resolution",
+               any(h["branch"] == "P5" and "rejected: stale info" in h["why"] for h in coord.review_lane_holds(c14b)),
+               str(coord.review_lane_holds(c14b)))
+
+        # 15. `publication` and `push_tip` against real git: every relation of an end head to origin.
+        isolate()   # the code under test runs git itself
+        work = ScratchRepo.init(root / "g-work", branch="B")
+        bare = work.origin(root / "g-origin.git")
+        work.commit("base", allow_empty=True)
+        work.git("push", "-q", "origin", "B")
+        base = work.git("rev-parse", "HEAD")
+        expect("a tip origin holds is PUSHED", publication(str(work.path), "B", base).state == PUSHED)
+        expect("a branch origin does not have is UNPUBLISHED", publication(str(work.path), "nope", base).state == UNPUBLISHED)
+        work.commit("finisher", allow_empty=True)
+        ahead = work.git("rev-parse", "HEAD")
+        expect("a tip that fast-forwards origin is AHEAD", publication(str(work.path), "B", ahead).state == AHEAD)
+        expect("push_tip publishes it plainly, and the tip is then PUSHED",
+               push_tip(str(work.path), "B", ahead) is None and publication(str(work.path), "B", ahead).state == PUSHED)
+        expect("a tip that is an ancestor of origin's is BEHIND", publication(str(work.path), "B", base).state == BEHIND)
+        other = ScratchRepo.clone(bare.path, root / "g-other")
+        other.git("checkout", "-q", "B")
+        other.commit("someone else", allow_empty=True)
+        other.git("push", "-q", "origin", "B")
+        work.commit("mine", allow_empty=True)
+        mine_tip = work.git("rev-parse", "HEAD")
+        expect("a tip and origin each holding a commit the other lacks is DIVERGED",
+               publication(str(work.path), "B", mine_tip).state == DIVERGED)
+        expect("push_tip never forces: a diverged tip is refused with git's words", push_tip(str(work.path), "B", mine_tip) is not None)
+        expect("a worktree that is gone is UNKNOWN, never a resolution", publication(str(root / "no-such"), "B", base).state == UNKNOWN)
+
+        # 16. The stall detector: waiting, no agent, no hold, over IDLE_ALERT_MIN is said and mailed once per head.
+        c16s = fresh()
+        f16 = Fake(c16s, [row("S1", "WAITING FOR REVIEW", "5a5a5a5"), row("S2", "WAITING FOR REVIEW", "5b5b5b5")], max_agents=0)
+        f16.tick(now=t0)
+        survey(c16s, f16.rows, t0 + dt.timedelta(minutes=IDLE_ALERT_MIN - 1))
+        f16.tick(now=t0 + dt.timedelta(minutes=IDLE_ALERT_MIN - 1))
+        expect("a branch waiting under the limit raises nothing", not any("STALLED" in s for s in f16.said), str(f16.said))
+        late = t0 + dt.timedelta(minutes=IDLE_ALERT_MIN + 1)
+        survey(c16s, f16.rows, late)
+        f16.tick(now=late)
+        stalled_lines = [s for s in f16.said if "STALLED" in s]
+        expect("a branch waiting over IDLE_ALERT_MIN with no agent and no hold is said, each branch once",
+               len(stalled_lines) == 2 and "S1" in stalled_lines[0], str(stalled_lines))
+        survey(c16s, f16.rows, late + dt.timedelta(minutes=5))
+        f16.tick(now=late + dt.timedelta(minutes=5))
+        expect("the stall is said once per head", len([s for s in f16.said if "STALLED" in s]) == 2, str(f16.said))
+        c16t = fresh()
+        f16t = Fake(c16t, [row("S3", "WAITING FOR REVIEW", "5c5c5c5")], max_agents=1)
+        f16t.tick(now=t0)
+        survey(c16t, f16t.rows, late)
+        f16t.tick(now=late)
+        expect("a branch with a lane agent running is no stall", not any("STALLED" in s for s in f16t.said), str(f16t.said))
     finally:
         remove_tree(root)
     for m in fails:

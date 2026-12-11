@@ -19,10 +19,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <para><b>Why the predicate is data and not code.</b> The selectors live in <c>inventory-schema.json</c> under
 /// <c>derived-verdicts</c>, and BOTH the batch generator (Python — <c>scripts/spec/inventory_schema.py</c>'s
 /// <c>DerivedSelector</c>, driven by <c>derive_verdict_batch.py</c>) and this test read them. Writing the same
-/// predicate twice in two languages is exactly the drift kb/Work PB194 records, where a mode SET was spelled one
-/// way in two files and the other way in a third. ⚠ That claim was ASPIRATIONAL until 2026-09-02: no Python
-/// consumer of <c>derived-verdicts</c> existed, so this test was the only reader and the PB198 batch was made by
-/// hand. Three of the six A.4 module refuters found that independently.</para>
+/// predicate twice in two languages is exactly the drift a mode SET spelled one
+/// way in two files and the other way in a third produces.</para>
 ///
 /// <para><b>The selectors are subtle, so the tests assert they are still SHARP</b> — a predicate that quietly
 /// widened to select everything, or narrowed to select nothing, would keep this file green while meaning
@@ -32,7 +30,7 @@ public sealed class DerivedVerdictDriftTests
 {
     /// <param name="BandFormats">the format NUMBERS of the printed FORMAT band the rule sits under ("FORMAT 2" -> [2],
     /// "FORMATS 1 AND 2" -> [1, 2]; empty under no format band) — the catalog's <c>band-formats</c> field, which the
-    /// <c>formats</c> arm field reads (kb/Work PB284; Python twin <c>DerivedSelector._arm_selects</c>).</param>
+    /// <c>formats</c> arm field reads (Python twin <c>DerivedSelector._arm_selects</c>).</param>
     private sealed record Rule(string Id, string Section, string Kind, string Text, string Requirement, int Sublist,
                                IReadOnlyList<int> BandFormats);
 
@@ -82,12 +80,12 @@ public sealed class DerivedVerdictDriftTests
     }
 
     /// <summary>⛔ A clause number is a dotted PATH, not a string, and this is the one rule that must never be a
-    /// raw <c>StartsWith</c>. Both engines used one until 2026-09-02, under which §2023:13.18.30 falls inside
+    /// raw <c>StartsWith</c>. Under a raw <c>StartsWith</c>, §2023:13.18.30 falls inside
     /// §2023:13.18.3 and §2023:13.18.40 (PICTURE) inside §2023:13.18.4 (BACKGROUND-COLOR). Measured on the screen selector,
     /// whose clause arm names five such prefixes: raw selects 543 rules where component-wise selects 156 — 387
     /// extra, 33 of them already adjudicated (32 CONFORMS + 1 DOCUMENTED-NON-SUPPORT), i.e. a silent flip of
     /// thirty-two verified rows to non-support. A trailing dot in the data is accepted and ignored, so the
-    /// hand-written "13.18.3." convention that used to be the only defence cannot become load-bearing again.
+    /// hand-written "13.18.3." convention is not load-bearing.
     /// </summary>
     internal static bool SectionMatches(string prefix, string section)
     {
@@ -137,7 +135,7 @@ public sealed class DerivedVerdictDriftTests
     ///
     /// <para><b><c>arms</c> is a DISJUNCTION of CONJUNCTIONS</b>: within one arm every field that is present must
     /// hold; a rule is selected when ANY arm holds and NO entry-level <c>excludes-patterns</c> matches its text.
-    /// Four modules of the 2026-09-02 A.4 landing needed four different scoping mechanisms, and the flat
+    /// Four A.4 modules need four different scoping mechanisms, and the flat
     /// requires-sections/requires-pattern pair could express only two of them:</para>
     /// <list type="bullet">
     /// <item><c>sections</c> alone — §2023:8.8.1.4 is TITLED for the declined mode and its rules never repeat the
@@ -161,8 +159,8 @@ public sealed class DerivedVerdictDriftTests
     /// perfectly reachable, and what is common to them is the ADJUDICATION. Both axes read something the OWNER
     /// wrote rather than an agent's reading of a rule's text. ⚠ Neither is falsifiable against today's data —
     /// see <see cref="TheSelectorEngine_ProvesEveryAxisCanFail"/>.</item>
-    /// <item><c>formats</c> — the format numbers of the printed FORMAT band (the catalog's <c>band-formats</c>,
-    /// kb/Work PB284), always beside <c>sections</c> because the numbers are the clause's own. SOLELY: a rule
+    /// <item><c>formats</c> — the format numbers of the printed FORMAT band (the catalog's <c>band-formats</c>),
+    /// always beside <c>sections</c> because the numbers are the clause's own. SOLELY: a rule
     /// under "FORMATS 1 AND 2" also holds for format 1, so every format its band names must be one the arm names.
     /// </item>
     /// </list></summary>
@@ -423,8 +421,7 @@ public sealed class DerivedVerdictDriftTests
 
         // THE ON EXCEPTION OPERAND ARM (kb/Work R43 / PB1151). The exception phrases exist only in the screen
         // formats, and the band's rules never say "screen" — a text-only predicate dropped all five ACCEPT rows.
-        // (GR25 of ACCEPT and GR18 of DISPLAY carry their nested exception lists as their own body since kb/Work
-        // PB55; those items were rows GR-14.9.1.4-L2.1 … L3.2 and GR-14.9.11.4-L2.1/L2.2 until then.)
+        // (GR25 of ACCEPT and GR18 of DISPLAY carry their nested exception lists as their own body.)
         foreach (string id in (string[])["GR-14.9.1.4-24", "GR-14.9.1.4-25", "GR-14.9.11.4-17", "GR-14.9.11.4-18"])
             Assert.Contains(id, ids);
         // THE FORMAT-BAND ARMS AND THE ACCEPT OPERAND ARM. ACCEPT format 3 and DISPLAY format 2
@@ -452,7 +449,7 @@ public sealed class DerivedVerdictDriftTests
         // SR-12.3.7.3-2's CONTENT is what it FORBIDS — every clause other than CURSOR and CRT STATUS — which
         // survives entirely. It is the one §2023:12.3.7.3 rule the operand arm must NOT take.
         Assert.DoesNotContain("SR-12.3.7.3-2", ids);
-        // The Annex A.1 arms — owner decision R42 (2026-09-24): an A.1 item of the DECLINED screen module is
+        // The Annex A.1 arms — owner decision R42: an A.1 item of the DECLINED screen module is
         // withdrawn by A.1's preamble, exactly as A.4.8's items 84/85/173 are. Ten items, by two arms: the
         // cross-reference into a declined clause, and the SCREEN FORMAT of a shared statement.
         foreach (string id in (string[])["DOC-A.1-3", "DOC-A.1-4", "DOC-A.1-11", "DOC-A.1-27", "DOC-A.1-41",
@@ -474,13 +471,13 @@ public sealed class DerivedVerdictDriftTests
         var (ids, _) = Select("oo-optional-items-only");
 
         // ITEM 3 (kb/Work R43 / PB1519): §2023:9.3.6's exact-match criteria, reached by the sentence that introduces
-        // them — they carry no vocabulary of their own. (L5 until kb/Work PB55 folded §2023:9.3.6 3) e)'s nested
-        // list, the sub-list numbered before this one.) The selector is item 3's alone: exactly these three.
+        // them — they carry no vocabulary of their own. (§2023:9.3.6 3) e)'s nested
+        // list is folded into the rule's own body.) The selector is item 3's alone: exactly these three.
         Assert.Equal((string[])["GR-9.3.6-L4.1", "GR-9.3.6-L4.2", "GR-9.3.6-L4.3"], ids.Order(StringComparer.Ordinal));
 
         // ⛔ ITEMS 1 AND 2 ARE IMPLEMENTED: item 2 (INTERFACE-ID INHERITS repetition) since kb/Work PB285, item 1
-        // (CLASS-ID INHERITS repetition, multiple class inheritance) since kb/Work PB5580, which retired COBOL0849
-        // and the text arm that selected these rows. If one returns, an implemented facility is being documented
+        // (CLASS-ID INHERITS repetition, multiple class inheritance) and COBOL0849 and the text arm that selected these
+        // rows are retired. If one returns, an implemented facility is being documented
         // as unsupported.
         foreach (string id in (string[])["SR-8.4.3.8.3-5", "SR-11.3.3-7", "GR-11.3.4-4", "SR-11.3.3-6",
                      "SR-11.6.3-6", "SR-11.6.3-5", "FMT-11.3.2", "FMT-11.6.2"])
@@ -536,8 +533,8 @@ public sealed class DerivedVerdictDriftTests
         // The Report Writer arm of VARYING, which §5 records as implemented under A.4.11.
         Assert.DoesNotContain("GR-13.18.64.4-3", ids);
         Assert.DoesNotContain("GR-13.18.64.4-5", ids);
-        // ⚖ THE §2023:13.18.11 CLASS CLAUSE IS IN, by OWNER DECISION 2026-09-02 — these three
-        // assertions were `DoesNotContain` while the question was open. Its content is entirely VALIDATE, yet
+        // ⚖ THE §2023:13.18.11 CLASS CLAUSE IS IN, by OWNER DECISION — these three
+        // assertions are `Contains`. Its content is entirely VALIDATE, yet
         // Annex A.4 never lists it and it carries no obsolete-feature NOTE, so the alternative reading (not
         // optional ⇒ A.4.1 obliges us to ACCEPT `CLASS IS NUMERIC`) was live and an agent could not settle it.
         // The deciding ground is §2023:13.16.2 itself: its printed Format-1 validation-clauses group opens with
@@ -581,20 +578,19 @@ public sealed class DerivedVerdictDriftTests
         var (ids, _) = Select("a1-optional-not-provided");
         Assert.InRange(ids.Count, 1, 30);   // 2 when it landed; the ceiling is A.1's 30 optional items
 
-        // The rows the owner's answer settled. 127 was BLANK when the selector landed — held out of the
-        // 2026-09-02 A.1 back-fill for exactly this open question — so the selector overwrote no adjudication.
+        // The rows the owner's answer settled. 127 was BLANK when the selector was written, so the selector overwrites no adjudication.
         Assert.Contains("DOC-A.1-127", ids);   // OBJECT-COMPUTER computer-name: one object computer, the runtime
-        // DOC-A.1-150 (RECORD DELIMITER feature-name) LEFT on 2026-11-16: two names are provided,
+        // DOC-A.1-150 (RECORD DELIMITER feature-name) is NOT selected: two names are provided,
         // BINARY-SEQUENTIAL and LINE-SEQUENTIAL, its cell opens "Provided" and the row carries an adjudicated CONFORMS.
         Assert.DoesNotContain("DOC-A.1-150", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-150"]),
             StringComparison.Ordinal);
 
-        // ⛔ AND THE ROW THAT LEFT, asserted rather than silently dropped (2026-09-09, owner decision Q30 /
-        // kb/Work PB592). Item 206 was the selector's second row on the premise that the BINARY-CHAR family
+        // ⛔ AND THE ROW THAT IS NOT SELECTED, asserted rather than silently dropped (owner decision Q30).
+        // Item 206 is not the selector's: the premise that the BINARY-CHAR family
         // holds "exactly the GR12 minimum range". §2023:13.18.60.4 GR12's table is asymmetric — the SIGNED rows
         // print a STRICT `<` on BOTH sides — so -2**(w-1) is outside the minimum band, and this compiler
-        // stores it; the element IS provided. Its §7 cell now opens "Provided", the selector no longer takes
+        // stores it; the element IS provided. Its §7 cell opens "Provided", the selector does not take
         // it, and the row carries an adjudicated CONFORMS. This is the paragraph in `$selector` running
         // forwards, and it is asserted HERE so that a cell edited back to "Not provided." (or a determination
         // -prefix arm quietly widened) turns red instead of re-absorbing the row.
@@ -614,12 +610,11 @@ public sealed class DerivedVerdictDriftTests
         }
 
         // A DOC row §7 does not carry at all must stay out: nothing has been determined about it, and a MISSING
-        // determination is not a NEGATIVE one. Item 41 (CRT status 9xxx; kb/Work PB5578 moved the anchor off item 85, which has a §7 row since A.4.8 was claimed — A.1-optional, withdrawn with
-        // the unclaimed screen module A.4.2) is the anchor now: since doc-rows-2 (2026-09-25) every optional item that CAN
-        // arise has a §7 row. Item 7 held this anchor until 2026-09-24, when kb/Work PB1522 step 3 wrote its
-        // 'Not provided.' row and the selector took it with no edit to the predicate; item 67 held it until
-        // 2026-09-25, when doc-rows-2 wrote its R44-only row — which opens with the determination, not "Not
-        // provided", so the selector does NOT take it. Both moves are asserted below so they are visible.
+        // determination is not a NEGATIVE one. Item 41 (CRT status 9xxx; A.1-optional, withdrawn with
+        // the unclaimed screen module A.4.2) is the anchor: every optional item that CAN
+        // arise has a §7 row otherwise. Item 7 has a 'Not provided.' row and the selector takes it with no edit to
+        // the predicate; item 67 has an R44-only row — which opens with the determination, not "Not
+        // provided", so the selector does NOT take it. Both are asserted below so they are visible.
         Assert.DoesNotContain("DOC-A.1-41", ids);
         Assert.False(ConformanceRegister.Determinations.ContainsKey("DOC-A.1-41"),
             "item 41 is the anchor for 'optional, but undetermined' — if §7 has grown a row for it, this "
@@ -651,21 +646,21 @@ public sealed class DerivedVerdictDriftTests
                      "DOC-A.1-88", "DOC-A.1-96", "DOC-A.1-98", "DOC-A.1-142"])
             Assert.Contains(id, ids);
 
-        // ⛔ DOC-A.1-200 (the stage of the listing controls) LEFT on 2026-11-18 (kb/Work PB5925 step 4a): its condition, the
+        // ⛔ DOC-A.1-200 (the stage of the listing controls) is NOT selected: its condition, the
         // implementor producing listings, now holds (item 117), so its cell opens "Provided" and the row carries CONFORMS.
         Assert.DoesNotContain("DOC-A.1-200", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-200"]),
             StringComparison.Ordinal);
 
-        // ⛔ DOC-A.1-149 (the RECORD DELIMITER feature-name consistency rules) LEFT on 2026-11-16: its
-        // condition, feature-name-1 existing, now holds, so its cell opens "Provided" and the row carries CONFORMS.
+        // ⛔ DOC-A.1-149 (the RECORD DELIMITER feature-name consistency rules) is NOT selected: its
+        // condition, feature-name-1 existing, holds, so its cell opens "Provided" and the row carries CONFORMS.
         Assert.DoesNotContain("DOC-A.1-149", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-149"]),
             StringComparison.Ordinal);
 
-        // ⛔ AND THE ROW THAT LEFT (kb/Work PB3337, 2026-10-20): item 152's circumstance now exists — a transaction's
+        // ⛔ AND THE ROW THAT IS NOT SELECTED: item 152's circumstance exists — a transaction's
         // HOLDING under an active APPLY COMMIT clause answers '51' (DESIGN-runtime-library.md 2.2.1.10) — so its §7 cell
-        // opens "Provided" and the selector no longer takes it; asserted so a cell edited back turns red.
+        // opens "Provided" and the selector does not take it; asserted so a cell edited back turns red.
         Assert.DoesNotContain("DOC-A.1-152", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-152"]),
             StringComparison.Ordinal);
@@ -685,9 +680,9 @@ public sealed class DerivedVerdictDriftTests
         Assert.Equal("conditionally required", byId["DOC-A.1-65"].Requirement);
         Assert.True(ConformanceRegister.Determinations.ContainsKey("DOC-A.1-65"));
         Assert.DoesNotContain("DOC-A.1-65", ids);
-        // Item 36 was the anchor for 'conditional, but undetermined' (a MISSING determination is not a NEGATIVE
-        // one) until doc-rows-2 (2026-09-25) wrote its row: the condition HOLDS (one UTF-16 set serves both
-        // classes), so it is a second positive-determination case and stays out. Since then EVERY conditional A.1
+        // Item 36 is not the anchor for 'conditional, but undetermined' (a MISSING determination is not a NEGATIVE
+        // one): the condition HOLDS (one UTF-16 set serves both
+        // classes), so it is a second positive-determination case and stays out. EVERY conditional A.1
         // item has a §7 row, so the undetermined axis has no live anchor in this file; the selector engine's own
         // self-test keeps it (a blank determination never matches a determination-prefix).
         Assert.Equal("conditionally required", byId["DOC-A.1-36"].Requirement);
@@ -710,7 +705,7 @@ public sealed class DerivedVerdictDriftTests
         Assert.All(ConformanceRegister.Rows, r => Assert.Matches(@"^DOC-A\.1-\d+[a-z]?$", r.Key));
         Assert.Equal(ConformanceRegister.Rows.Count, ConformanceRegister.Rows.Select(r => r.Key).Distinct(StringComparer.Ordinal).Count());
         // (The escaped-pipe case, item 82's determination written as \|v\|, is the Python parser's: it is the one parser of
-        // the register now, and scripts/docchecks/register.py's self-test plants it — kb/Work PB4453.)
+        // the register, and scripts/docchecks/register.py's self-test plants it.)
     }
 
     /// <summary>
@@ -720,16 +715,16 @@ public sealed class DerivedVerdictDriftTests
     /// <remarks>
     /// Every assertion above measures a selector against the LIVE catalog and the LIVE register — the right
     /// check for a selector that has landed, and powerless over an axis the live data cannot separate. ⚠ THE
-    /// TWO AXES ARE NO LONGER EQUALLY BLIND, and the sentence that stood here said otherwise: re-measured
-    /// 2026-09-09, §7 carries 58 rows and A.1 has 30 optional items, of which 5 have a §7 row — and only 2 of
-    /// those 5 open "Not provided.". Items 10, 184 and (since owner decision Q30 / kb/Work PB592) 206 are
-    /// A.1-OPTIONAL rows whose determination is positive, so a predicate that matched ANY determination now
+    /// TWO AXES ARE NOT EQUALLY BLIND: §7 carries 58 rows and A.1 has 30 optional items, of
+    /// which 5 have a §7 row — and only 2 of
+    /// those 5 open "Not provided.". Items 10, 184 and (owner decision Q30) 206 are
+    /// A.1-OPTIONAL rows whose determination is positive, so a predicate that matched ANY determination
     /// selects five rows instead of two and this file DOES turn red. The <c>requirement</c> axis is still
     /// blind here — every "Not provided." row is on an optional item, so dropping it changes nothing live —
     /// which is why the self-test below is not retired. <c>derive_verdict_batch.py --self-test</c> drives each
     /// axis against a fabricated catalog and
     /// a fabricated register, one broken thing at a time; the runner (scripts/self_tests.py) runs it in every gate rather than when
-    /// a human remembers — the failure mode measured on <c>audit_annex_a1.py</c> on 2026-09-01.
+    /// a human remembers.
     /// </remarks>
     [Fact]
     public void TheSelectorEngine_ProvesEveryAxisCanFail()
@@ -753,7 +748,7 @@ public sealed class DerivedVerdictDriftTests
                      "a NOTE cannot EXCLUDE a rule",
                      "a NOTE cannot SELECT a rule",
                      "an arm's OWN exclusion does not reach its sibling arm",
-                     // kb/Work PB284: the FORMAT-BAND axis.
+                     // The FORMAT-BAND axis.
                      "the FORMAT-BAND axis selects the rule printed under the named format, in the named clause only",
                      "a rule under FORMATS 1 AND 2 is not SOLELY format 2's — the band test is a subset, not an intersection",
                      "a rule under ALL FORMATS or no band names no format and is never selected",

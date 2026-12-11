@@ -1,4 +1,4 @@
-- **D-RELINDEXEXPR — an index-name inside a relation's arithmetic expression is refused (kb/Work PB2018).**
+- **D-RELINDEXEXPR — an index-name inside a relation's arithmetic expression is refused.**
   **An index-name is not an operand of an arithmetic expression:** §2023:13.18.38.3 SR7 admits it "as an operand in a
   relation condition" and §2023:8.8.4.2.13 says "Relation tests may be made only between" an index-name and "a numeric
   data item or numeric literal", so a relation operand that is itself an arithmetic expression (`IF N < (K + 2)`,

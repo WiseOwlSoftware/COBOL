@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A TWO-ARM <c>EditionInfo.Cite</c> / <c>CiteRule</c> CALL GIVES --std 2002 AND 2014 THE §2023 CLAUSE (kb/Work PB6488, root of PB5978).
+/// ⛔ A TWO-ARM <c>EditionInfo.Cite</c> / <c>CiteRule</c> CALL GIVES --std 2002 AND 2014 THE §2023 CLAUSE.
 /// <para>Each edition stands on its own text (CLAUDE.md rule 1), so a call that names only the 1985 and the §2023 text cites another
 /// edition's clause at 2002 and 2014. This test counts the two-arm calls and fails when the count RISES: a new call names its 2002
 /// and 2014 clauses (<c>y2002</c>, <c>y2014</c>, each checked with <c>scripts/spec/cite.py --check</c>); filling an existing site
@@ -18,22 +18,14 @@ public sealed class TwoArmCiteRatchetDriftTests
 {
     private static readonly TreeScope Sources = new(Under: ["src/"], Kinds: [".cs"]);
 
-    /// <summary>A two-arm call, and a chain call (<c>CiteByChain</c> / <c>CiteRuleByChain</c>, kb/Work PB6385), whose one argument is
+    /// <summary>A two-arm call, and a chain call (<c>CiteByChain</c> / <c>CiteRuleByChain</c>), whose one argument is
     /// the §2023 rule and whose 1985 arm the rule lineage derives: it too gives 2002 and 2014 the §2023 clause until the lineage
     /// links those editions (kb/Work PB5256), so it counts as a two-arm call.</summary>
     private static readonly Regex Call = new(@"\.Cite(?:Rule)?(?<chain>ByChain)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The two-arm calls on the tree; only ever lowered (671 when PB6488 landed; PB6452's closed formats cite through
-    /// GeneralFormat). Raised once, from 663 to 689, by no new site: kb/Work PB6385 deleted <c>StringUnstringBinder.Sr</c>, a hand
-    /// map whose ONE two-arm call stood for the 26 STRING / UNSTRING citations that now each name their rule (24 chain calls, two
-    /// by hand), and turned one <c>CiteAt</c> helper pair, which this scan does not read, into a chain call. Lowered to 688 by kb/Work
-    /// PB6712: ConditionBinder's class-name arm of a misplaced class word now names §2002:8.8.4.1.3 and §2014:8.8.4.1.3. Lowered to 683
-    /// when PB6219's edition-pinned sweep (DeclarationFact, IntrinsicBinder) turned five two-arm calls into pinned ones. Lowered to
-    /// 681 by kb/Work PB6851: StringUnstringBinder's two chain calls of STRING's integer rule became one call naming
-    /// §2002:14.8.39.2 SR7 and §2014:14.9.39.2 SR8, the source of the rule number the message's words print as well. Lowered to
-    /// 680 by kb/Work PB6423: VersionConformancePass's reserved-word report cited §2023:8.9 (the list) through its own two-arm
-    /// call, and now prints EditionInfo.ReservedWordProhibitionRule, the one citation of §2023:8.3.2.1 SR1 at every edition.</summary>
-    private const int Baseline = 679;
+    /// <summary>The two-arm <c>EditionInfo</c> calls on the tree. Only ever lowered: a change that fills a site lowers it in
+    /// the same change, and one that removes a call for another reason lowers it too.</summary>
+    private const int Baseline = 662;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
@@ -57,6 +49,50 @@ public sealed class TwoArmCiteRatchetDriftTests
             + "(y2002:, y2014:), each checked in its own edition (kb/Work PB6488)");
         Assert.True(found.Count >= Baseline, $"{found.Count} two-arm calls remain, below the baseline {Baseline}: lower Baseline to {found.Count}");
     }
+
+    /// <summary>A method named <c>Cite</c>, <c>CiteRule</c>, <c>CiteByChain</c> or <c>CiteRuleByChain</c> declared anywhere but
+    /// <c>EditionInfo</c>.</summary>
+    private static readonly Regex OtherDeclaration = new(
+        @"^\s*(?:(?:public|internal|private|protected|static|sealed|override|virtual|abstract|new|partial)\s+)*(?!(?:return|await|throw|yield|else|case|var)\b)[\w.]+(?:<[\w<>?,.\s\[\]]*>)?\??(?:\[\])?\s+(?:Cite|CiteRule|CiteByChain|CiteRuleByChain)\s*[<(]",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Multiline);
+
+    /// <summary>⛔ THE SCAN NAMES <c>EditionInfo</c>'s CALLS BY THEIR METHOD NAME, so no other type may declare one.
+    /// A wrapper named <c>Cite</c> taking an edition and one rule (as <c>EcRaiseSite</c> and <c>SpecialNamesBinder</c>'s literal
+    /// rules did) is counted as a two-arm call it is not, and the baseline then cannot reach zero.</summary>
+    [Fact]
+    public void OnlyEditionInfo_DeclaresACiteMethod()
+    {
+        var files = TrackedTree.Files(Sources).Where(f => !f.EndsWith(".g.cs", StringComparison.Ordinal)).ToList();
+        Assert.True(files.Count > 500, $"the source listing found only {files.Count} C# files; it is broken");
+        var others = new List<string>();
+        bool editionInfoSeen = false;
+        foreach (string f in files)
+        {
+            string text = File.ReadAllText(Path.Combine(TestRepo.Root, f));
+            bool isEditionInfo = f.EndsWith("/EditionInfo.cs", StringComparison.Ordinal);
+            foreach (Match m in OtherDeclaration.Matches(text))
+            {
+                if (isEditionInfo) { editionInfoSeen = true; continue; }
+                others.Add($"{f}:{text.AsSpan(0, m.Index).Count('\n') + 1}");
+            }
+        }
+        Assert.True(editionInfoSeen, "EditionInfo's own Cite declarations were not found; the declaration scan is broken");
+        Assert.True(others.Count == 0, "a method named Cite/CiteRule/CiteByChain/CiteRuleByChain outside EditionInfo makes the two-arm scan "
+            + $"count calls that are not EditionInfo's; give it a name of its own: {string.Join(", ", others)}");
+    }
+
+    [Theory]
+    [InlineData("    public string Cite(EditionInfo edition, EcRaiseRule rule, string sub = \"\")", true)]
+    [InlineData("        private string CiteRule(SyntaxRule rule) =>", true)]
+    [InlineData("    public string Citation(EditionInfo edition, char item) => edition.Cite(", false)]
+    [InlineData("        string cite = site.Citation(ctx.Edition.Edition, EcRaiseRule.Object);", false)]
+    [InlineData("    string Cite(EditionInfo e, Rule r);", true)]  // an interface member declares no modifier
+    [InlineData("    IReadOnlyList<string> CiteRule(EditionInfo e) => [];", true)]
+    [InlineData("    string? Cite<T>(T rule)", true)]
+    [InlineData("        return Cite(edition, rule);", false)]
+    [InlineData("        string s = edition.Cite(\"a\", \"b\");", false)]
+    [InlineData("    /// the formats Cite(x) admits", false)]
+    public void TheDeclarationScan_FindsADeclaration(string line, bool expected) => Assert.Equal(expected, OtherDeclaration.IsMatch(line));
 
     [Theory]
     [InlineData("edition.Cite(\"§1985:VI.5.8.3 SR13\", \"§2023:8.4.3.1.2\")", 1)]

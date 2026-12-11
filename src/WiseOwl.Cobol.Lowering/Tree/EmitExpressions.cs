@@ -405,7 +405,7 @@ public sealed record IsPattern(EmitExpr Operand, EmitPattern Pattern, Local? Des
     public override EmitType Type => new PrimitiveType(Primitive.Boolean);
 }
 
-/// <summary><c>x?.P</c> (kb/Work PB6912 step 3; no lowering produces it since the carrier's one component list, kb/Work PB6534, read <c>CobolVarGroup.ValueComponents</c>): the property read through <paramref name="Getter"/> when the receiver, a reference,
+/// <summary><c>x?.P</c> (kb/Work PB6912 step 3; no lowering produces it, the carrier's one component list reading <c>CobolVarGroup.ValueComponents</c>): the property read through <paramref name="Getter"/> when the receiver, a reference,
 /// is not null, else null. The property is of a reference type: C# lifts a value type's into <c>Nullable&lt;T&gt;</c>, which the node does not state.</summary>
 public sealed record NullConditionalGet(EmitExpr Receiver, MethodRef Getter) : EmitExpr
 {

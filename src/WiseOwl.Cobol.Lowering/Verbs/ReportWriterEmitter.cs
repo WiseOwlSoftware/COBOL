@@ -45,7 +45,7 @@ internal sealed class ReportWriterEmitter(
         if (reports.Count == 0) return;
         w.Line();
         foreach (var r in reports)
-            w.Line($"private CobolReport __RPT_{r.CsIndex} = null!;   // RD {r.Name} (ISO §2023:13.14) — constructed in __Activate");
+            w.Line($"private CobolReport {RuntimeApi.ReportEngine(r.CsIndex)} = null!;   // RD {r.Name} (ISO §2023:13.14) — constructed in __Activate");
         // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1 — "a conceptual
         // data item that behaves as a data item of the category numeric"). Like a printable item, the register
         // lives OUTSIDE the storage forest, so RecordStructEmitter.ProfiledItems never sees it — and unlike a printable
@@ -250,7 +250,7 @@ internal sealed class ReportWriterEmitter(
         // read inside the placement loop; every other chain has the one slot, read once for all placements.
         bool slotPerPlacement = presentSlot >= 0 && PresenceSlotCount(f) > 1;
         string[] tests = [.. presentSlot >= 0 && !slotPerPlacement ? [RuntimeApi.ReportIsPresent(r.CsIndex, gi, presentSlot)] : (string[])[],
-                          .. f.GroupIndicate ? [$"__RPT_{r.CsIndex}.GroupIndicatePresent"] : (string[])[]];
+                          .. f.GroupIndicate ? [$"{RuntimeApi.ReportEngine(r.CsIndex)}.GroupIndicatePresent"] : (string[])[]];
         // An absent repetition 0 of a STEPped entry still fixes the step anchors: §2023:13.18.38.4 GR12b measures every later
         // repetition from the column the items occupy in the preceding repetition, and a WHOLLY absent field occupies none, so its
         // layout is the one its entry takes when present: EVERY operand's hoisted seed is written OUTSIDE every
@@ -672,7 +672,7 @@ internal sealed class ReportWriterEmitter(
         foreach (var r in reports)
         {
             if (r.File is null) continue;   // diagnosed at bind (§2023:13.18.46) — compile already failed
-            w.Line($"__RPT_{r.CsIndex} = new CobolReport({CsLiteral(r.Name)}, {FileKeyExpr(r.File)}, "
+            w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)} = new CobolReport({CsLiteral(r.Name)}, {FileKeyExpr(r.File)}, "
                 + $"{r.LineWidth}, {r.EnginePageWidth.ToString()}, {(r.Paged ? "true" : "false")}, {r.PageLimit}, {r.Heading}, {r.FirstDetail}, "
                 + $"{r.LastControlHeading}, {r.LastDetail}, {r.Footing}) {{ Edition = {ctx.Data.DialectLevel} }};");
             // The CODE clause (§2023:13.18.12): the characters every logical record of this report begins with (GR1). A
@@ -681,9 +681,9 @@ internal sealed class ReportWriterEmitter(
             if (r.Code is { } code)
             {
                 if (code.Literal is { } literal)
-                    w.Line($"__RPT_{r.CsIndex}.SetCode(static () => {CsLiteral(literal)});   // CODE literal-1 (§2023:13.18.12.4 GR1)");
+                    w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.SetCode(static () => {CsLiteral(literal)});   // CODE literal-1 (§2023:13.18.12.4 GR1)");
                 else if (code.Value is { } codePlace)
-                    w.Line($"__RPT_{r.CsIndex}.SetCode(() => "
+                    w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.SetCode(() => "
                         + (code.Steps is null   // a function-bearing subscript's store runs at each read
                             ? CallEmitter.CallStringRead(codePlace)
                             : $"{{ {StepsText(code.Steps)}return {CallEmitter.CallStringRead(codePlace)}; }}")
@@ -722,7 +722,7 @@ internal sealed class ReportWriterEmitter(
                 if (group.NextGroup is { } ng)
                     w.Line($"__rg{r.CsIndex}_{gi}.NextGroup = new ReportNextGroup(ReportNextGroupKind.{ng.Kind}, "
                         + $"{ng.Value}, {(ng.Reset ? "true" : "false")});");
-                w.Line($"__RPT_{r.CsIndex}.AddGroup(__rg{r.CsIndex}_{gi});");
+                w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddGroup(__rg{r.CsIndex}_{gi});");
             }
             // CONTROL hierarchy (§2023:13.18.16), major→minor: get/set image delegates over the typed storage — the
             // CALL boundary's one string-carrier pair (CallStringRead/CallStringWrite), reused verbatim.
@@ -730,7 +730,7 @@ internal sealed class ReportWriterEmitter(
             {
                 if (ctl.IsFinal)
                 {
-                    w.Line($"__RPT_{r.CsIndex}.AddControl(true, static () => \"\", static __v => {{ }});   // FINAL (§2023:13.18.16.4 GR2 — never breaks)");
+                    w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddControl(true, static () => \"\", static __v => {{ }});   // FINAL (§2023:13.18.16.4 GR2 — never breaks)");
                     continue;
                 }
                 // ⛔ NOT "ISO §2023:13.18.16.3 SR3" — SR3 is
@@ -763,7 +763,7 @@ internal sealed class ReportWriterEmitter(
                 {
                     string indexKey = $"{num.FieldNum(place).Expr}.ToString(global::System.Globalization.CultureInfo.InvariantCulture)";
                     string indexValue = "long.Parse(__v, global::System.Globalization.CultureInfo.InvariantCulture)";
-                    w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {indexKey}, __v => {{ {PlaceRenderer.WriteCarrier(place, indexValue)} }});"
+                    w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddControl(false, () => {indexKey}, __v => {{ {PlaceRenderer.WriteCarrier(place, indexValue)} }});"
                         + "   // index data item CONTROL (§1985:XIII.3.7.4 GR3b)");
                     continue;
                 }
@@ -781,7 +781,7 @@ internal sealed class ReportWriterEmitter(
                 {
                     string carrier = NumericRenderer.FloatCarrierRead(place, SendingRef.SameUsageMove);
                     string restored = RuntimeApi.ReportFloatControlValue("__v", fpic.IsSingle);
-                    w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {RuntimeApi.ReportFloatControlKey(carrier)}, "
+                    w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddControl(false, () => {RuntimeApi.ReportFloatControlKey(carrier)}, "
                         + $"__v => {{ {PlaceRenderer.WriteCarrier(place, restored)} }}, {RuntimeApi.ReportFloatControlEqual});"
                         + "   // floating-point CONTROL (§2023:13.18.16.4 GR3/GR4)");
                     continue;
@@ -812,7 +812,7 @@ internal sealed class ReportWriterEmitter(
                 string equal = CallEmitter.IsImageCarriedNumeric(place)
                     ? $", static (__a, __b) => {RuntimeApi.ReportNumericControlEqual("__a", "__b", place.Item.ProfileName)}"
                     : collate.Length == 0 ? "" : $", static (__a, __b) => {RuntimeApi.StrCompare("__a", "__b", collate)} == 0";
-                w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {CallEmitter.CallStringRead(place)}, __v => {{ {set} }}{equal});");
+                w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddControl(false, () => {CallEmitter.CallStringRead(place)}, __v => {{ {set} }}{equal});");
             }
             // SUM counters (§2023:13.18.54): the addend delegate yields the addends' total at the counter's scale
             // (GR3 — ADD-consistent accumulation; GR9 — multiple addends sum together).
@@ -839,7 +839,7 @@ internal sealed class ReportWriterEmitter(
                 string sumPresent = PresencePlan.SlotOf(PlanOf(r, sum.PrintedIn).Sums, sum) is var ss and >= 0 ? $", {ss}" : "";
                 // GR1's digit count rides the registration: it is the counter's capacity, and an addition past it is
                 // the GR3 size error that sets the entry's indicator.
-                w.Line($"__RPT_{r.CsIndex}.AddSum({sum.Id}, {sum.ResetLevel}, "
+                w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddSum({sum.Id}, {sum.ResetLevel}, "
                     + $"__rg{r.CsIndex}_{printedGi}{sumPresent});");
                 // ONE TERM PER `SUM … [UPON …]` GROUP (§2023:13.18.54.3 SR1 + §2023:13.18.54.4 GR1/GR7c2):
                 // the counter belongs to the ENTRY, the UPON filter belongs to its own group, and GR9
@@ -878,11 +878,11 @@ internal sealed class ReportWriterEmitter(
                     var upon = term.Upon.Where(d => d.Detail is not null).ToList();
                     var local = upon.Where(d => ReferenceEquals(d.Owner, r)).ToList();
                     if (term.Upon.Count == 0)
-                        w.Line($"__RPT_{r.CsIndex}.AddSumTerm({sum.Id}, {addend}, null);");
+                        w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddSumTerm({sum.Id}, {addend}, null);");
                     else if (upon.Count == 0)
-                        w.Line($"__RPT_{r.CsIndex}.AddSumTerm({sum.Id}, {addend}, global::System.Array.Empty<string>());");
+                        w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddSumTerm({sum.Id}, {addend}, global::System.Array.Empty<string>());");
                     else if (local.Count > 0)
-                        w.Line($"__RPT_{r.CsIndex}.AddSumTerm({sum.Id}, {addend}, "
+                        w.Line($"{RuntimeApi.ReportEngine(r.CsIndex)}.AddSumTerm({sum.Id}, {addend}, "
                             + "new[] { " + string.Join(", ", local.Select(d => CsLiteral(d.Detail!.Name!))) + " });");
                 }
             }
@@ -968,8 +968,8 @@ internal sealed class ReportWriterEmitter(
                     string addend = SumAddition(target, sum, driven.Select(a => a.Value),
                         $"report {target.Name}: SUM addend was rejected at bind (ISO §2023:13.18.54.3 SR5)");
                     foreach (var d in remote)
-                        w.Line($"__RPT_{d.Owner!.CsIndex}.AddGenerateTrigger({CsLiteral(d.Detail!.Name!)}, "
-                            + $"__RPT_{target.CsIndex}, {sum.Id}, {addend});   // UPON a detail of report {d.Owner.Name} (ISO §2023:13.18.54.4 GR7c.2)");
+                        w.Line($"{RuntimeApi.ReportEngine(d.Owner!.CsIndex)}.AddGenerateTrigger({CsLiteral(d.Detail!.Name!)}, "
+                            + $"{RuntimeApi.ReportEngine(target.CsIndex)}, {sum.Id}, {addend});   // UPON a detail of report {d.Owner.Name} (ISO §2023:13.18.54.4 GR7c.2)");
                 }
 
         // Written order: report by report, each report's counters in counter-id order (the order their entries are
@@ -1070,7 +1070,7 @@ internal sealed class ReportWriterEmitter(
         // The group's OWN counter arithmetic (roll forward: the addend is a counter; crossfoot: the counter is the group's
         // own) precedes its USE BEFORE REPORTING declarative; a data entry into another group's counter follows it.
         string crossFoot = source.Sum is not null || ReferenceEquals(rolledSum.PrintedIn, source.Family.Group) ? "true" : "false";
-        w.Line($"__RPT_{rolledTarget.CsIndex}.AddRolled(__rg{sourceReport.CsIndex}_{gi}, {rolledSum.Id}, {slot}, {addend}, {crossFoot});"
+        w.Line($"{RuntimeApi.ReportEngine(rolledTarget.CsIndex)}.AddRolled(__rg{sourceReport.CsIndex}_{gi}, {rolledSum.Id}, {slot}, {addend}, {crossFoot});"
             + $"   // rolled total of {names} (ISO §2023:13.18.54.4 GR6/GR7)");
     }
 

@@ -1,5 +1,5 @@
 - **D-INTEGER-ARGUMENT-SCREEN — an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time
-  (kb/Work PB5889, the ruling of 2026-11-21).** This entry speaks for every edition. The rule is on the program: "An arithmetic
+  (kb/Work PB5889).** This entry speaks for every edition. The rule is on the program: "An arithmetic
   expression that will always result in an integer value or an integer data item shall be specified" (`§2023:15.3 AR6`; at
   COBOL-85 `§1989:A.2.2 AR4`, "An arithmetic expression which will always result in an integer value must be specified"). A form
   that always results in an integer is conforming source, so the compiler must accept it (`§2023:4.2.2` "An implementation shall

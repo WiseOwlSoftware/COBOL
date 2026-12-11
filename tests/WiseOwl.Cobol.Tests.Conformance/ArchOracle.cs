@@ -72,6 +72,12 @@ public static class ArchOracle
             using var cold = CompiledProgramCache.Cold(emitTree: true);
             return Compile();
         }
+
+        /// <summary>The observation the program differential keys a case on (scripts/gate_differential.py): the C#, the diagnostics and the
+        /// program bytes, without the emit tree and the IL the architecture review compares. The compile goes THROUGH the compiled-program
+        /// store, the one compile of a program: a hit is observed as the compile it replays, its inputs and files as
+        /// the compile recorded them, so this observation is the one <see cref="Observe"/> makes of the C#, the diagnostics and the program.</summary>
+        public Observation Digest() => Compile();
     }
 
     /// <summary>One enrolled row source: a partitioned theory family's unpartitioned row member, and how one of its
@@ -269,7 +275,9 @@ public static class ArchOracle
     /// program there). A case that compiles several times (a negative fixture's reject-at editions, a continuity cell's two axes) tells it once per compile, in order. Unset, nothing is told.</summary>
     internal static readonly AsyncLocal<Action<string, CompilerDriver.Result>?> ResultSink = new();
 
-    /// <summary>The canonical observation of one driver result whose outputs went to <paramref name="scratch"/>.</summary>
+    /// <summary>The canonical observation of one driver result whose outputs went to <paramref name="scratch"/>. The IL hash is made only
+    /// inside the oracle's own scope (<see cref="CompiledProgramCache.AsksEmitTree"/>): decoding every assembly's IL costs about a tenth
+    /// of a compile, which the program differential's digests never read.</summary>
     internal static Observation Observe(string scratch, CompilerDriver.Result r)
     {
         if (r.Success && !string.IsNullOrEmpty(r.OutputDll) && File.Exists(r.OutputDll)) AssemblySink.Value?.Invoke(r.OutputDll);
@@ -295,7 +303,7 @@ public static class ArchOracle
         // named ClockProgram, repeatably, and the differential never carries it.
         return new(csharp is null ? null : Portable(csharp, scratch), Portable(diagnostics.ToString(), scratch),
             r.Inputs.ReadsCompilationTime && r.Success ? ClockProgram : Ambient(r, scratch) ? AmbientProgram : ProgramDigest(r),
-            AbsentOutside(r, scratch), TreeHash(r, scratch), RoslynIlHash(r, scratch), FamiliesUsed(r));
+            AbsentOutside(r, scratch), TreeHash(r, scratch), CompiledProgramCache.AsksEmitTree ? RoslynIlHash(r, scratch) : null, FamiliesUsed(r));
     }
 
     /// <summary>The families that built a node of the tree (kb/Work PB6871): the lines of the <c>.families.txt</c> the cold compile wrote beside the tree, ordinal-sorted
@@ -480,7 +488,8 @@ public static class ArchOracle
 
         if (verb is not ("capture" or "parse" or "digests" or "memberrefs" or "cil-census") || outDir is null)
             return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR', 'digests --out FILE', 'memberrefs --out FILE' or 'cil-census --out FILE'");
-        if (CompiledProgramCache.Enabled)
+        // Every verb but `digests` observes the compiler itself, which a stored result is not.
+        if (CompiledProgramCache.Enabled && verb != "digests")
         {
             stderr.WriteLine($"error: the compiled-program cache is on; run with {CompiledProgramCache.SwitchVariable}=off");
             return 3;
@@ -517,7 +526,7 @@ public static class ArchOracle
             {
                 var c = cases[i];
                 Observation o;
-                try { o = c.Observe(); }
+                try { o = c.Digest(); }
                 catch (Exception) { lines[i] = $"{c.Id}\t{c.Population}\t!\t!\t!\t"; return; }
                 lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}\t{o.Program ?? "-"}"
                     + $"\t{string.Join("|", o.Absent ?? [])}";

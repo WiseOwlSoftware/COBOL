@@ -291,6 +291,10 @@ public sealed class FileModel
     /// <c>#N</c> — are an emit-side namespace).</summary>
     public string SelectName { get; init; } = "";
 
+    /// <summary><see cref="SelectName"/> as the declaring token wrote it, which a listing prints (<see cref="SelectName"/> is the lexer's
+    /// edition spelling, the one comparer's key); null when the word is written as it is spelled.</summary>
+    public string? WrittenName { get; init; }
+
     /// <summary>The ASSIGN clause's TO-phrase target text — literal-1's decoded value or device-name-1 (ISO
     /// §2023:12.4.5.3 GR3a; resolved to a host path at run time by <c>CobolFile.ResolveHostPath</c>. ⛔ NEVER DEFAULTED
     /// TO THE FILE-NAME: an entry with no ASSIGN clause is refused (<see cref="AssignWritten"/>, §2023:12.4.5.1 prints the
@@ -321,8 +325,8 @@ public sealed class FileModel
     public WrittenDataName? AssignUsingOperand { get; set; }
 
     /// <summary>The integer-literal subscripts written on the USING data-name-1, outermost table level first: every edition that
-    /// has the phrase admits them, no rule of the clause refusing a subscript (<see cref="SubscriptedClauseOperand.AssignUsing"/>,
-    /// kb/Work PB6993); empty when none is written. The executing element's assignment reads the occurrence they select.</summary>
+    /// has the phrase admits them, no rule of the clause refusing a subscript (<see cref="SubscriptedClauseOperand.AssignUsing"/>);
+    /// empty when none is written. The executing element's assignment reads the occurrence they select.</summary>
     public IReadOnlyList<int> AssignUsingSubscripts { get; set; } = [];
 
     /// <summary>The resolved ASSIGN … USING data item (set post-build, the <see cref="FileStatusItem"/> pattern);
@@ -991,12 +995,12 @@ public sealed class FileModel
         Records.Count > 0 && !Records.Any(RecordLayout.IsVariableLengthRecord)
         && (Varying is { } v ? v.VaryingClause && VaryMax > Records.Max(RecordLayout.MaxRecordSize) : RecordContains > Records.Max(RecordLayout.MaxRecordSize));
 
-    /// <summary>⛔ THE LARGEST RECORD A LINE SEQUENTIAL READ DELIVERS WHOLE (kb/Work PB6070): the bound <see cref="RecordMax"/> gives
+    /// <summary>⛔ THE LARGEST RECORD A LINE SEQUENTIAL READ DELIVERS WHOLE: the bound <see cref="RecordMax"/> gives
     /// the connector's truncation rule (§2023:14.9.30.4 GR15 — a record longer than "the maximum size specified by the record
     /// description entries" is "truncated on the right to the maximum size", the READ '06'), widened to integer-3 of a Format 2
     /// clause that exceeds every description. GR15's descriptions' maximum is read as the record sizes the RECORD clause gives
-    /// them when one is written (the PB5785 ruling, kb/Work/PB5785/2026-11-15-the-expected-result.md, made on the 1985 text of the
-    /// same sentence, §1985:VII.4.4.4 GR13; kb/Work PB6070 applies it to 2023): §2023:13.18.43.4 GR7 makes integer-3
+    /// them when one is written (the ruling made on the 1985 text of the
+    /// same sentence, §1985:VII.4.4.4 GR13, applied to 2023): §2023:13.18.43.4 GR7 makes integer-3
     /// "the maximum number of bytes in any record of the file" and GR2 makes the clause the size of the records in the record
     /// area, so a line of up to integer-3 bytes is one record of the file and not an over-length one; SR4 lets the descriptions
     /// be narrower than the clause (<see cref="RecordClauseExceedsDescriptions"/>), and the record the READ delivers is then
@@ -1231,7 +1235,7 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
 
     /// <summary>The integer-literal subscripts written on the DEPENDING ON data-name, outermost table level first: every edition
     /// from COBOL-2002 on admits them, no rule of the clause refusing a subscript
-    /// (<see cref="Binding.SubscriptedClauseOperand.RecordDependingOn"/>, kb/Work PB6993); empty when none is written. The length
+    /// (<see cref="Binding.SubscriptedClauseOperand.RecordDependingOn"/>); empty when none is written. The length
     /// register is the occurrence they select.</summary>
     public IReadOnlyList<int> DependingSubscripts { get; init; } = [];
 }

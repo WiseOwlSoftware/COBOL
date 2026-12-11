@@ -78,7 +78,7 @@ public enum ObjectRefKind
 /// <param name="Only">The ONLY phrase (GR22 d)2.) — the referenced object is of EXACTLY the named class, not a
 /// subclass. Legal only on the object-class-name-1 alternative.</param>
 /// <param name="Formal">True when <paramref name="Name"/> is a PARAMETER-NAME of the parameterized class or interface
-/// definition being bound as itself (kb/Work PB2937; OO deep-dive D12 determination 6). ISO §2023:11.3.4 GR6: "Parameter-name-1
+/// definition being bound as itself (OO deep-dive D12 determination 6). ISO §2023:11.3.4 GR6: "Parameter-name-1
 /// may be specified within this class definition only where an object-class-name or an interface-name is permitted", so a
 /// formal description takes the alternative its REPOSITORY specifier declares (<see cref="ObjectRefKind.ObjectClass"/> for
 /// <c>CLASS T</c>, <see cref="ObjectRefKind.Interface"/> for <c>INTERFACE T</c>) — it IS that alternative — while the class
@@ -102,7 +102,7 @@ public enum ObjectRefKind
 /// upper-case fold (<c>DataItem.WordIdentifier</c>) for a class of the compilation group, so null stands for it, and the FULL
 /// name under <c>global::</c> for one IMPORTED from another assembly (DESIGN-external-repository §10.1). Like
 /// <paramref name="Identity"/> a function of <paramref name="Name"/> over the class table, so not part of the equality.</param>
-/// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>; kb/Work PB5580): an
+/// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>): an
 /// object of it may be of a class that carries its definitions as a copy and does not derive from its emitted type, so a
 /// reference that admits a subclass is typed by the class's interface (<see cref="ClrTypeName"/>). A function of
 /// <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
@@ -154,8 +154,8 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     public bool IsActiveClass => Kind is ObjectRefKind.ActiveClass;
 
     /// <summary>True for the bare form — GR22 b), "its content may be a reference to any object". This is the
-    /// ONE place "universal" is decided; before PB389 every consumer spelled it "no class name recorded",
-    /// which is equally true of every other shape.</summary>
+    /// ONE place "universal" is decided ("no class name recorded" is not the test,
+    /// being equally true of every other shape).</summary>
     public bool IsUniversal => Kind is ObjectRefKind.Universal;
 
     /// <summary>The emitted C# type of a reference with this description, WITHOUT the trailing <c>?</c>.
@@ -184,7 +184,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
 
     /// <summary>The emitted C# type of a universal object reference (D-U1) — the runtime root every emitted class derives
     /// from. The ONE spelling <see cref="ClrTypeName"/> and the method ABI's return-type projection
-    /// (<c>OoEmitter.OoReturnClrType</c>, kb/Work PB1499) both read.</summary>
+    /// (<c>OoEmitter.OoReturnClrType</c>) both read.</summary>
     public const string UniversalClrName = "CobolObject";
 
     /// <summary>The class a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>): its emitted type name, and which runtime type of the
@@ -199,7 +199,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     public bool IsClrInterface => Kind is ObjectRefKind.Interface || IsCarriedInterface;
 
     /// <summary>How the description reads back in a diagnostic — the phrases as written, so a message never
-    /// has to say "universal" about a typed reference (the PB389 misdiagnosis). The ONE spelling is the run-time
+    /// has to say "universal" about a typed reference. The ONE spelling is the run-time
     /// operand's (<see cref="ObjectReferenceOperand.Spelled"/>), which the §2023:14.9.39.3 table's own refusals read.</summary>
     public string Spelled => new ObjectReferenceOperand(RuntimeKind, Name, Factory, Only, null, null).Spelled;
 
