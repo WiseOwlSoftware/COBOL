@@ -26,8 +26,7 @@
       *>   and P58VB (9.3.5: the class of the object binds).
       *> B ==== / Z ---- with WHO P58VB - a P58VB object of its own,
       *>   whose lineage P58VB P58VZ BASE puts its own WHO first.
-      *> Fails if such a class is refused (it was COBOL8989 until the
-      *> class it derives from could be an ancestor), or if the data
+      *> Fails if such a class is refused, or if the data
       *> or the method order follows the derivation instead of the
       *> INHERITS clause.
        IDENTIFICATION DIVISION.

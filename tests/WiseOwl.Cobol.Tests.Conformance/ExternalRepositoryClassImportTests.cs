@@ -511,10 +511,12 @@ public sealed class ExternalRepositoryClassImportTests
         DATA DIVISION.
         WORKING-STORAGE SECTION.
         01 NA PIC 9(2) VALUE 10.
+        01 SHARED PIC 9(2) EXTERNAL.
         PROCEDURE DIVISION.
         METHOD-ID. BUMPA.
         PROCEDURE DIVISION.
             ADD 1 TO NA
+            ADD 1 TO SHARED
             DISPLAY "A " NA.
         END METHOD BUMPA.
         END OBJECT.
@@ -571,7 +573,9 @@ public sealed class ExternalRepositoryClassImportTests
         01 C1 USAGE OBJECT REFERENCE P6969C.
         01 C2 USAGE OBJECT REFERENCE P6969C.
         01 B1 USAGE OBJECT REFERENCE P6969B.
+        01 SHARED PIC 9(2) EXTERNAL.
         PROCEDURE DIVISION.
+            MOVE 5 TO SHARED.
             INVOKE P6969C "NEW" RETURNING C1.
             INVOKE P6969C "NEW" RETURNING C2.
             INVOKE C1 "BUMPA".
@@ -582,6 +586,7 @@ public sealed class ExternalRepositoryClassImportTests
             INVOKE B1 "BUMPB".
             INVOKE P6969B "NEW" RETURNING B1.
             INVOKE B1 "BUMPB".
+            DISPLAY "X " SHARED.
             STOP RUN.
         END PROGRAM P6969M.
         """;
@@ -590,6 +595,7 @@ public sealed class ExternalRepositoryClassImportTests
              // that holds BASE) and carries a copy of P6969A, made from the definition P6969A's module carries (--repository-definitions on). "Each
              // instance object has its own copy of inherited data": C1 and C2 each count from their own NA and NB, and P6969B's own object too;
              // SELF in BUMPB is the P6969C object, whose WHO is P6969C's (§2023:9.3.6). A P6969C object is a P6969B object (SET B1 TO C1).
+             // The copied class's EXTERNAL item is the run unit's one SHARED (§2023:13.18.22.4 GR1), which the program set to 5.
     public void TwoImportedClassesOnTwoLineages_AreCopiedFromTheDefinitionTheirModuleCarries()
     {
         WithDirectory("class-two-imports-copied", dir =>
@@ -601,7 +607,7 @@ public sealed class ExternalRepositoryClassImportTests
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P6969M.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal(string.Join(Environment.NewLine, "A 11", "B 21", "WHO C", "B 22", "WHO C", "B 21", "WHO C", "B 23", "WHO C",
-                "B 21", "WHO B"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+                "B 21", "WHO B", "X 06"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
         });
     }
 
