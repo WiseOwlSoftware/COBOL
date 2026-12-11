@@ -75,7 +75,7 @@ internal static class RecordAreaImage
             ? tree.Places.CurrentImage(record, transfer)
         : record.Item.IsElementary && SlotWindow.CarriedBySlot(record.Item)
             ? SlotWindow.CarriesTokenImage(record.Item)
-                ? throw new PlaceTree.UnbuiltPlaceException("the token image of a pointer or message-tag record (its carrier's PointerImage.Of or MessageTagImage.Of overload)")
+                ? throw new PlaceTree.UnbuiltPlaceException("the token image of a pointer or message-tag record (the overload its carrier's type selects)")
                 : tree.Builder.Constant(new PrimitiveType(Primitive.String), "")
         : tree.Places.StorageImage(record, transfer: transfer || (!record.ImageCapable && record.RecordImageCapable));
 
