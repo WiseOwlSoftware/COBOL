@@ -48,7 +48,8 @@
       *>   the serial SEARCH starts at RX 1 and finds J, the
       *>   second letter of row 3, at RX 3. H: the keys of TB2
       *>   are 1 2 3 with values A B C; the key 2 gives B. I:
-      *>   the largest of 4 8 3 is 8, shown in PIC 999 as 008.
+      *>   the largest of 4 8 3 is 8, shown in PIC ZZ9 as two
+      *>   spaces and 8.
       *> How it can fail: a compiler that refuses a form
       *>   above, mis-orders the subscripts, or misapplies the
       *>   relative subscript.
@@ -70,7 +71,7 @@
        01  TB3 REDEFINES RAWN.
            05  NV PIC 9 OCCURS 3 TIMES.
        01  N     PIC 9 VALUE 2.
-       01  E-NU  PIC 999.
+       01  E-NU  PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "A " COL (2, 3).

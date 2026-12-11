@@ -49,7 +49,7 @@
            05  FILLER PIC X VALUE "F".
        01  SRC    PIC X VALUE "Q".
        01  NUM    PIC 9 VALUE 7.
-       01  E-NU   PIC 999.
+       01  E-NU   PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM SET-REC.

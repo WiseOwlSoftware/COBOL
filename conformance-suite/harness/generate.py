@@ -1399,12 +1399,17 @@ def suite_ids(cases: list[Case], editions: list[str]) -> dict[str, set[str]]:
 
 def repository_inputs() -> tuple[Inputs, list[Problem]]:
     schema = inventory_schema.load_schema()
-    rows = {r["rule-id"]: r for r in inventory_view.inventory()}
+    newest_rows = inventory_view.inventory()
+    rows = {r["rule-id"]: r for r in newest_rows}
     older = {}
+    #: each held edition's rows by id, per year: the next held edition's rows are the targets a chained (KEPT) row's derivation is judged against
+    by_year: dict[int, dict[str, dict[str, Any]]] = {schema.newest.year: dict(rows)}
     for ed in schema.all_editions:
         if ed.held and not ed.newest:
+            by_year[ed.year] = {}
             for r in inventory_view.inventory(ed.year, schema):
                 rows[r["rule-id"]] = r
+                by_year[ed.year][r["rule-id"]] = r
                 older[r["rule-id"]] = ed
     constructs = {c["id"]: (int(c["introducedIn"]), int(c["removedIn"]) if c.get("removedIn") else None)
                   for c in construct_store.read_rows(REPO)}
@@ -1439,11 +1444,20 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         text = catalog_text[catalog].get(rule_id, "").lower()
         return bool(re.search(r"\bdevice\b", text)) and "screen" not in text
 
+    def derived(row: dict[str, Any]) -> bool:
+        """Does the row's derivation stand? A row of an older held edition is judged by the one predicate of its lineage
+        (`lineage.own_derivation_stands`): a chained (KEPT) row has no verdict of its own, so its derivation stands when its
+        chain is closed at the next held edition (kb/Work PB5822); the newest edition's rows are judged on their own verdict."""
+        ed = older.get(row["rule-id"])
+        if ed is None:
+            return schema.derivation_stands(row)
+        return lineage.own_derivation_stands(row, ed, schema, by_year[ed.next_held])
+
     spec = SPEC_PATH.read_text(encoding="utf-8")
     inputs = Inputs(
         schema=schema, rows=rows, constructs=constructs, requirable=annex_names(spec),
         implementor_defined=a1, diagnostics=diagnostics,
-        determined=determined, derived=schema.derivation_stands, reserved=reserved_words(), keywords=standard_keywords(spec),
+        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured)
     return inputs, problems
 

@@ -4265,6 +4265,22 @@
    "inputs": "0e1a832229a1",
    "verdict": "none"
   },
+  "w85_1985-GR-XI_4_1_4-5a": {
+   "inputs": "097a309b57b6",
+   "verdict": "none"
+  },
+  "w85_1985-GR-XI_4_1_4-5b": {
+   "inputs": "7db80ff3f5df",
+   "verdict": "none"
+  },
+  "w85_1985-GR-XI_4_4_4-5a": {
+   "inputs": "7d17680b03c9",
+   "verdict": "none"
+  },
+  "w85_1985-GR-XI_4_4_4-5b": {
+   "inputs": "d989988ea09f",
+   "verdict": "none"
+  },
   "w85_l1_open_no_first_record": {
    "inputs": "9d49a1b52ebe",
    "verdict": "none"
@@ -4279,6 +4295,10 @@
   },
   "w85_l1_release_same_record_area": {
    "inputs": "f8edb5f854a2",
+   "verdict": "none"
+  },
+  "w85_l1c12_generate_detail_and_summary": {
+   "inputs": "a5f28532e857",
    "verdict": "none"
   },
   "w85_l1c18_merge_key_order_ties": {
