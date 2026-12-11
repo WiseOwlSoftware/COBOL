@@ -45,7 +45,7 @@ internal static class BackendContract
             // ... and the same words as the programmer wrote them, which a listing and a diagnostic print
             "Model.WrittenDataName.NameAsWritten", "Model.WrittenDataName.QualifiersAsWritten", "Model.WrittenDataName.SpelledName",
             "Model.CommunicationDescription.WrittenName", "Model.Condition88.WrittenName", "Model.DataItem.IndexNamesWritten",
-            "Model.DataItem.WrittenName", "Model.DataItem.DisplayName",
+            "Model.DataItem.WrittenName", "Model.DataItem.DisplayName", "Model.DataItem.DisplayNameOrMember",
             "Model.DataItem.RedefinesTargetDisplayName", "Model.DataItem.RedefinesTargetWritten", "Model.FileModel.WrittenName", "Model.FileModel.DisplayName", "Model.IndexDeclaration.WrittenName",
             "Model.BoundUnit.ExternalizedName", "Model.BoundUnit.Name",
             "Model.Condition88.Name",
