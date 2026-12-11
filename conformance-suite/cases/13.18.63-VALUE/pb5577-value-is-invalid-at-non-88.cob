@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-value-is-invalid-at-non-88
-      *> rules: [SR-13.18.63.3-33]
+      *> rules: [SR-13.18.63.3-33, FMT-13.18.31.2]
       *> source-format: fixed
       *> portable: unverified
       *>---

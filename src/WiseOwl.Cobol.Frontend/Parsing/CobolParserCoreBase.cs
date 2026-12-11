@@ -520,7 +520,7 @@ public closed class CobolParserCoreBase : Parser
         if (TokenStream.LA(1) != CobolLexer.INVALID || TokenStream.LA(2) != CobolLexer.WHEN) return true;
         for (Antlr4.Runtime.RuleContext? c = Context; c is not null; c = c.Parent)
             if (c is CobolParserCore.DataDescriptionEntryContext entry)
-                return int.TryParse(entry.levelNumber()?.GetText(), out int level) && level == 88;
+                return entry.levelNumber().Value() == 88;
         return true;
     }
 
