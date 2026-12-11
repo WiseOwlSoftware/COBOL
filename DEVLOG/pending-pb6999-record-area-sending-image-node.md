@@ -26,3 +26,7 @@ pins the shape; `RecordAreaUseDriftTests`' two patterns follow the new `Of` sign
 
 **Register.** PB6999 `landed` (`closes_rows: []`, a behaviour-neutral conversion). PB6977, PB6978 and PB6979 drop it from `blocked_by`; PB6978 and PB6979 each carry an
 addendum saying their remaining need is a general `PlaceTree` write twin, not a record-area primitive. DESIGN-emit-tree.md section 4 states the sending half.
+
+**Self-review and pins.** Preflight found two reds, both fixed: `PlaceTree.StorageImage`'s default arm is a partial function over the PICTURE (`StorageImage.Of`'s), so
+`ThrowArmRatchetDriftTests` pins PlaceTree at 12 (was 11) with the reason; a refusal message spelled two runtime type names (`RuntimeApiGuardTests`). The elementary arms of
+`PlaceTree.StorageImage` restate `StorageImage.ElementaryCharacterImage`'s as its tree twin (the PB6873 twin pattern); the oracle's identical IL holds them equal.
