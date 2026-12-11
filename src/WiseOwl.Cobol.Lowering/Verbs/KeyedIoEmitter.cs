@@ -226,7 +226,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // ⛔ THE GOVERNED SHAPE IS PER FORMAT, NOT PER ORGANIZATION. A Format-1 NEXT/PREVIOUS
         // walk routes through the ONE governed Format-1 read the sequential emitter also renders, because
         // §2023:14.9.30.4 GR22's ADVANCING ON LOCK skip-scan RE-EXECUTES the read and so has to own the read itself;
-        // the loop exists on both arms, so `rd.AdvancingOnLock` is never dropped here.
+        // the loop exists on both arms, so `rd.Locks.AdvancingOnLock` is never dropped here.
         // A Format-2 random read has no next record to advance to and no ADVANCING phrase in its general
         // format (§2023:14.9.30.2), so it keeps the post-read adjustment.
         switch (rd.Kind)
@@ -234,8 +234,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             case ReadKind.Next:
             case ReadKind.Previous:
                 string prev = rd.Kind == ReadKind.Previous ? "true" : "false";
-                var (rk, ra) = seqIo.RenderRetry(rd.Retry);
-                w.Line($"var {st} = {RuntimeApi.FileReadShared(name, prev, SequentialIoEmitter.RuntimeRecordLock(rd.Lock), rd.AdvancingOnLock ? "true" : "false", rd.IgnoringLock ? "true" : "false", rk, ra, img)};");
+                var (rk, ra) = seqIo.RenderRetry(rd.Locks.Retry);
+                w.Line($"var {st} = {RuntimeApi.FileReadShared(name, prev, SequentialIoEmitter.RuntimeRecordLock(rd.Locks.Lock), rd.Locks.AdvancingOnLock ? "true" : "false", rd.Locks.IgnoringLock ? "true" : "false", rk, ra, img)};");
                 break;
             default:
                 // Indexed Format 2: the key VALUE is the key field's current content in the record area
@@ -247,8 +247,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 // reading connector's own LOCK MODE clause.
                 string keyImage = seqIo.Released.RecordAreaSendImage(file) ?? "\"\"";   // the WHOLE area
                 string? keyExtents = area is not null ? RecordAreaImage.SendExtents(area) : null;
-                var (retryKind, retryAmount) = seqIo.RenderRetry(rd.Retry);
-                w.Line($"var {st} = {RuntimeApi.FileReadKeyedShared(name, ConnectorKeyIndex(file, rd.KeyIndex), keyImage, SequentialIoEmitter.RuntimeRecordLock(rd.Lock), rd.IgnoringLock ? "true" : "false", retryKind, retryAmount, img, keyExtents)};");
+                var (retryKind, retryAmount) = seqIo.RenderRetry(rd.Locks.Retry);
+                w.Line($"var {st} = {RuntimeApi.FileReadKeyedShared(name, ConnectorKeyIndex(file, rd.KeyIndex), keyImage, SequentialIoEmitter.RuntimeRecordLock(rd.Locks.Lock), rd.Locks.IgnoringLock ? "true" : "false", retryKind, retryAmount, img, keyExtents)};");
                 break;
         }
         using (w.Block($"if ({IoStatusClass.Successful(st)})"))
