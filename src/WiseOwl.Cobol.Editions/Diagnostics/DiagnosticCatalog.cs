@@ -8588,7 +8588,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL9437 — under <c>--repository-definitions on</c>, a class that is not FINAL is published WITHOUT its definition, because a
     /// compiler directive written inside the definition changes the state part of it is compiled under (<c>&gt;&gt;TURN</c>,
-    /// <c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c>, <c>&gt;&gt;LEAP-SECOND</c>, <c>&gt;&gt;DEFINE</c>, or a <c>&gt;&gt;POP</c> of one of
+    /// <c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c>, <c>&gt;&gt;DEFINE</c>, or a <c>&gt;&gt;POP</c> of one of
     /// them). A carried definition states ONE compile state, taken at its first line (DESIGN-external-repository §6.1), and its text holds no
     /// directive line, so a module compiled later that copies the class would compile the part after the directive under the wrong state;
     /// the class is published as one compiled with <c>--repository-definitions off</c> is (docs/OO_DESIGN.md, "A copy of an imported class";
@@ -8598,7 +8598,7 @@ public static class DiagnosticCatalog
         "The compilation was asked to publish the definition of each class that is not FINAL (--repository-definitions on), so that a "
         + "later compilation can copy the class into a subclass of several superclasses (§2002:9.3.9: \"Each instance object has its own copy "
         + "of inherited data\"). A carried definition states one compile state for the whole definition, taken at its first line, and a "
-        + "compiler directive written inside this definition (>>TURN, >>PROPAGATE, >>REF-MOD-ZERO-LENGTH, >>LEAP-SECOND, >>DEFINE, or a "
+        + "compiler directive written inside this definition (>>TURN, >>PROPAGATE, >>REF-MOD-ZERO-LENGTH, >>DEFINE, or a "
         + ">>POP of one) changes that state for the part after it, so the definition is not published. The class is published with its "
         + "signatures only, as without the option; a later compilation that needs a copy of it is refused. Move the directive before the "
         + "class definition to publish it.",
