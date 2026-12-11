@@ -601,9 +601,29 @@ WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Bit = 1 -> WiseOwl.Cobol.Runtime.IO.R
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Character = 2 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.None = 0 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric = 4 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
+WiseOwl.Cobol.Runtime.IO.RecordGuard
+WiseOwl.Cobol.Runtime.IO.RecordGuard.<Clone>$() -> WiseOwl.Cobol.Runtime.IO.RecordGuard!
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountLength.get -> int
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountLength.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountOffset.get -> int
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountOffset.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountProfile.get -> WiseOwl.Cobol.Runtime.NumProfile
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountProfile.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Deconstruct(out int CountOffset, out int CountLength, out WiseOwl.Cobol.Runtime.NumProfile CountProfile, out int Min, out int Max, out int Occurrence) -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Equals(WiseOwl.Cobol.Runtime.IO.RecordGuard? other) -> bool
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Max.get -> int
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Max.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Min.get -> int
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Min.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Occurrence.get -> int
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Occurrence.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.Outside.get -> bool
+WiseOwl.Cobol.Runtime.IO.RecordGuard.RecordGuard(int CountOffset, int CountLength, WiseOwl.Cobol.Runtime.NumProfile CountProfile, int Min, int Max, int Occurrence) -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan
 WiseOwl.Cobol.Runtime.IO.RecordPlan.National.get -> bool
 WiseOwl.Cobol.Runtime.IO.RecordPlan.National.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordPlan.OutsideCount.get -> System.Func<int>?
+WiseOwl.Cobol.Runtime.IO.RecordPlan.OutsideCount.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan.RecordPlan(int width, params WiseOwl.Cobol.Runtime.IO.RecordStep[]! steps) -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan.Steps.get -> WiseOwl.Cobol.Runtime.IO.RecordStep[]!
 WiseOwl.Cobol.Runtime.IO.RecordPlan.Width.get -> int
@@ -612,6 +632,8 @@ WiseOwl.Cobol.Runtime.IO.RecordStep.Bits.get -> int[]?
 WiseOwl.Cobol.Runtime.IO.RecordStep.Bits.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordStep.Deconstruct(out WiseOwl.Cobol.Runtime.IO.RecordStepKind Kind, out int Offset, out int Length, out WiseOwl.Cobol.Runtime.NumProfile Profile, out int[]? Bits) -> void
 WiseOwl.Cobol.Runtime.IO.RecordStep.Equals(WiseOwl.Cobol.Runtime.IO.RecordStep other) -> bool
+WiseOwl.Cobol.Runtime.IO.RecordStep.Guard.get -> WiseOwl.Cobol.Runtime.IO.RecordGuard?
+WiseOwl.Cobol.Runtime.IO.RecordStep.Guard.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordStep.Kind.get -> WiseOwl.Cobol.Runtime.IO.RecordStepKind
 WiseOwl.Cobol.Runtime.IO.RecordStep.Kind.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordStep.Length.get -> int
@@ -1318,6 +1340,9 @@ override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ToString() -> string!
 override WiseOwl.Cobol.Runtime.Globalization.LocaleTag.ToString() -> string!
 override WiseOwl.Cobol.Runtime.IO.KeySegment.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.IO.RecordGuard.Equals(object? obj) -> bool
+override WiseOwl.Cobol.Runtime.IO.RecordGuard.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.IO.RecordGuard.ToString() -> string!
 override WiseOwl.Cobol.Runtime.IO.RecordStep.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.MessageOutcome.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.MessageWait.GetHashCode() -> int
@@ -1738,6 +1763,8 @@ static WiseOwl.Cobol.Runtime.IO.FileLockPosture.AdmitsAnotherRunUnit(System.IO.F
 static WiseOwl.Cobol.Runtime.IO.FileLockPosture.WhenOwedWritesAreAdmitted(WiseOwl.Cobol.Runtime.IO.FileSharing sharing) -> System.IO.FileShare
 static WiseOwl.Cobol.Runtime.IO.KeySegment.operator !=(WiseOwl.Cobol.Runtime.IO.KeySegment left, WiseOwl.Cobol.Runtime.IO.KeySegment right) -> bool
 static WiseOwl.Cobol.Runtime.IO.KeySegment.operator ==(WiseOwl.Cobol.Runtime.IO.KeySegment left, WiseOwl.Cobol.Runtime.IO.KeySegment right) -> bool
+static WiseOwl.Cobol.Runtime.IO.RecordGuard.operator !=(WiseOwl.Cobol.Runtime.IO.RecordGuard? left, WiseOwl.Cobol.Runtime.IO.RecordGuard? right) -> bool
+static WiseOwl.Cobol.Runtime.IO.RecordGuard.operator ==(WiseOwl.Cobol.Runtime.IO.RecordGuard? left, WiseOwl.Cobol.Runtime.IO.RecordGuard? right) -> bool
 static WiseOwl.Cobol.Runtime.IO.RecordStep.operator !=(WiseOwl.Cobol.Runtime.IO.RecordStep left, WiseOwl.Cobol.Runtime.IO.RecordStep right) -> bool
 static WiseOwl.Cobol.Runtime.IO.RecordStep.operator ==(WiseOwl.Cobol.Runtime.IO.RecordStep left, WiseOwl.Cobol.Runtime.IO.RecordStep right) -> bool
 static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.AfterHeadingOrFootingNextGroup(WiseOwl.Cobol.Runtime.IO.ReportNextGroup? nextGroup, long lastLine) -> long
