@@ -295,6 +295,125 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         return RepositoryReader.Read(index);
     }
 
+    /// <summary>A class that is not FINAL carries its definition when its module is compiled with <c>--repository-definitions on</c>, and
+    /// only then (docs/OO_DESIGN.md, "A copy of an imported class", R1): <c>[CobolDefinition]</c> on the class's
+    /// type reads back as <see cref="ClassRecord.Definition"/>, its text from its IDENTIFICATION DIVISION header to the end marker, a resolution for each
+    /// specifier of its REPOSITORY paragraph (ISO §2023:12.3.8.4 GR2: the externalized name it stands for) and the compile state at its
+    /// first line. The interface carries none: only a class is copied.</summary>
+    [Fact]
+    public void AClassThatIsNotFinal_CarriesItsDefinition_OnlyUnderRepositoryDefinitionsOn()
+    {
+        var (dll, result) = CompileDefinitions(RepositoryCodecTests.OoSource, definitions: true, "on");
+        Assert.DoesNotContain(result.Warnings, w => w.Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
+        using (RepositoryIndex index = RepositoryIndex.Open(dll).Index!)
+        {
+            var outcome = RepositoryReader.Read(index);
+            Assert.True(outcome.Failure == RepositoryReadFailure.None, outcome.Detail);
+            Assert.Null(outcome.Records.Single(r => r.Kind == RepositoryUnitKind.Interface).Class!.Definition);
+            var definition = outcome.Records.Single(r => r.Kind == RepositoryUnitKind.Class).Class!.Definition;
+            Assert.NotNull(definition);
+            Assert.StartsWith("IDENTIFICATION DIVISION. CLASS-ID. ROC AS \"RO-CLASS\" INHERITS FROM BASE.", definition.Source, StringComparison.Ordinal);
+            Assert.EndsWith("END CLASS ROC.", definition.Source, StringComparison.Ordinal);
+            Assert.Contains("COMPUTE LK-R = LK-N * 2.", definition.Source, StringComparison.Ordinal);
+            Assert.Equal([("BASE", false, "BASE"), ("ROI", true, "ROI")], definition.Resolutions.Select(r => (r.Word, r.IsInterface, r.Identity)));
+            Assert.Equal(2023, definition.State.Edition);
+        }
+
+        var (offDll, _) = CompileDefinitions(RepositoryCodecTests.OoSource, definitions: false, "off");
+        using RepositoryIndex off = RepositoryIndex.Open(offDll).Index!;
+        var offOutcome = RepositoryReader.Read(off);
+        Assert.True(offOutcome.Failure == RepositoryReadFailure.None, offOutcome.Detail);
+        Assert.Null(offOutcome.Records.Single(r => r.Kind == RepositoryUnitKind.Class).Class!.Definition);
+    }
+
+    /// <summary>A carried definition states ONE compile state, at its first line, and its text holds no directive line: a directive written
+    /// inside the class that changes the state (here <c>&gt;&gt;DEFINE</c> and <c>&gt;&gt;TURN</c>) withholds the definition with warning
+    /// COBOL9437, and the class is published as without the option. A FINAL class carries none (§2023:11.3.4 GR3: no class inherits it).
+    /// <c>&gt;&gt;LEAP-SECOND</c> never reaches this rule: §2023:7.3.17.3 SR1 "The LEAP-SECOND directive shall not be specified within a
+    /// compilation unit", so inside a class it is refused (<see cref="ALeapSecondDirectiveInsideAClass_IsRefused_NotWithheld"/>).</summary>
+    [Theory]
+    [InlineData(">>DEFINE PB6969X AS 7")]
+    [InlineData(">>TURN EC-ARGUMENT-FUNCTION CHECKING ON")]
+    public void ADirectiveInsideTheDefinition_WithholdsIt_WithCOBOL9437(string directive)
+    {
+        string source = $"""
+               IDENTIFICATION DIVISION.
+               CLASS-ID. RWD INHERITS FROM BASE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   CLASS BASE.
+               IDENTIFICATION DIVISION.
+               OBJECT.
+               PROCEDURE DIVISION.
+               METHOD-ID. M1.
+               PROCEDURE DIVISION.
+                   DISPLAY "M1".
+               END METHOD M1.
+               {directive}
+               METHOD-ID. M2.
+               PROCEDURE DIVISION.
+                   DISPLAY "M2".
+               END METHOD M2.
+               END OBJECT.
+               END CLASS RWD.
+
+               IDENTIFICATION DIVISION.
+               CLASS-ID. RWF IS FINAL INHERITS FROM BASE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   CLASS BASE.
+               END CLASS RWF.
+               """;
+        var (dll, result) = CompileDefinitions(source, definitions: true, "withheld");
+        string warning = Assert.Single(result.Warnings, w => w.Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
+        Assert.Contains("class 'RWD'", warning, StringComparison.Ordinal);
+        using RepositoryIndex index = RepositoryIndex.Open(dll).Index!;
+        var outcome = RepositoryReader.Read(index);
+        Assert.True(outcome.Failure == RepositoryReadFailure.None, outcome.Detail);
+        Assert.All(outcome.Records.Where(r => r.Kind == RepositoryUnitKind.Class), r => Assert.Null(r.Class!.Definition));
+        Assert.True(outcome.Records.Single(r => r.Name == "RWD").Class!.Carried);
+        Assert.False(outcome.Records.Single(r => r.Name == "RWF").Class!.Carried);
+    }
+
+    /// <summary>§2023:7.3.17.3 SR1 "The LEAP-SECOND directive shall not be specified within a compilation unit": a class is one, so the
+    /// directive inside it is refused (COBOL2652) whether or not the class's definition is carried; no carried definition need record it.</summary>
+    [Fact]
+    public void ALeapSecondDirectiveInsideAClass_IsRefused_NotWithheld()
+    {
+        string dir = Path.Combine(TempDir, "leap");
+        Directory.CreateDirectory(dir);
+        string path = Path.Combine(dir, "rlgroup.cob");
+        File.WriteAllText(path, """
+               IDENTIFICATION DIVISION.
+               CLASS-ID. RWL INHERITS FROM BASE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   CLASS BASE.
+               >>LEAP-SECOND ON
+               END CLASS RWL.
+               """);
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, Path.Combine(dir, "rlgroup.dll"),
+            SourceFormat: TestSourceFormat.Inline, RepositoryUpdate: true, RepositoryDefinitions: true), new RoslynBackend());
+        Assert.False(result.Success);
+        Assert.Contains(result.Errors, e => e.Contains("COBOL2652", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Warnings, w => w.Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
+    }
+
+    private (string Dll, CompilerDriver.Result Result) CompileDefinitions(string source, bool definitions, string subdirectory)
+    {
+        string dir = Path.Combine(TempDir, subdirectory);
+        Directory.CreateDirectory(dir);
+        string path = Path.Combine(dir, "rdgroup.cob"), dll = Path.Combine(dir, "rdgroup.dll");
+        File.WriteAllText(path, source);
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, dll, SourceFormat: TestSourceFormat.Inline,
+            RepositoryUpdate: true, RepositoryDefinitions: definitions), new RoslynBackend());
+        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
+        return (dll, result);
+    }
+
     /// <summary>Compile one of the codec's fixture groups (<see cref="RepositoryCodecTests.Source"/> unless
     /// <paramref name="source"/> names another) to a module; returns the module, the group bound as the compile bound it, and
     /// the generated C#.</summary>

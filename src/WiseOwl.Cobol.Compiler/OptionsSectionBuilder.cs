@@ -70,6 +70,7 @@ internal static class OptionsSectionBuilder
             o => o.RepositoryPaths is null ? "the output directory" : List(o.RepositoryPaths)),
         new(nameof(CompilerDriver.Options.ReferencePaths), "--reference", o => List(o.ReferencePaths)),
         new(nameof(CompilerDriver.Options.RepositoryCheck), "--repository-check", o => OnOff(o.RepositoryCheck)),
+        new(nameof(CompilerDriver.Options.RepositoryDefinitions), "--repository-definitions", o => OnOff(o.RepositoryDefinitions)),
         new(nameof(CompilerDriver.Options.CheckOnly), "check-only", o => OnOff(o.CheckOnly)),
         new(nameof(CompilerDriver.Options.Listing), "--listing", o => OnOff(o.Listing is not null)),
     ];
