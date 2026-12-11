@@ -546,6 +546,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
         if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(own);
         var entries = new List<(Condition88 Values, BoundCondition? When)>();
+        var activations = new List<BoundStatement>();
         foreach (var entry in declared?.ContentEntries ?? [])
         {
             if (entry.When is not { } when) { entries.Add((entry.Values, null)); continue; }
@@ -555,10 +556,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + "whose condition this stage does not carry into a contained program");
                 return null;
             }
-            if (BindWhen(when, item, operand) is not { } bound) return null;
+            if (BindWhen(when, item, operand, activations) is not { } bound) return null;
             entries.Add((entry.Values, bound));
         }
-        return new ContentChecks(tests, entries, declared?.ContentEntries is [{ Valid: true }, ..]);
+        return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..]);
     }
 
     /// <summary>The WHEN phrase's condition-1 of a content-validation entry for one statement (§2002:13.16.61.3 GR22), bound in the scope of the
@@ -566,9 +567,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// such a reference read the default value stage one established for that element, which this stage does not substitute (S4, with the
     /// INVALID clause's conditions); or when its binding was refused (reported by the screen).
     /// <para>Stage three evaluates the condition at each check, for each occurrence, and only for an element a check reaches, so a function it
-    /// activates is activated there (§2023:8.4.3.2.4 GR1: the value "is determined when the function is referenced at runtime"): the activations
-    /// ride the condition as a per-evaluation window, never hoisted ahead of the statement's first stage.</para></summary>
-    private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand)
+    /// activates is activated there (§2023:8.4.3.2.4 GR1: the value "is determined when the function is referenced at runtime"), never hoisted
+    /// ahead of the statement's first stage. The activations are drained onto <paramref name="activations"/>, not attached to the condition:
+    /// a check may ask the condition in more than one place (<see cref="ContentChecks.On"/>), and each entry's condition-1 decides once per
+    /// check whether the entry applies (§2002:13.16.61.3 GR22), so the check runs them once, ahead of its entries.</para></summary>
+    private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand, List<BoundStatement> activations)
     {
         int errors = ctx.Edition.ErrorsRecorded;
         var mark = host.Window.Mark;
@@ -581,12 +584,15 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 + "the operand whose default value this stage does not substitute");
             return null;
         }
-        return host.Window.AttachPerEvaluation(bound, mark);
+        if (host.Window.DrainPerEvaluation(mark) is { } taken) activations.AddRange(taken);
+        return bound;
     }
 
     /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
-    /// <paramref name="Entries"/> are one kind, VALID or INVALID (<paramref name="Valid"/>; §2002:13.16.61.2 SR27).</summary>
-    private sealed record ContentChecks(IReadOnlyList<BoundCondition> Classes, IReadOnlyList<(Condition88 Values, BoundCondition? When)> Entries, bool Valid)
+    /// <paramref name="Entries"/> are one kind, VALID or INVALID (<paramref name="Valid"/>; §2002:13.16.61.2 SR27). <paramref name="Activations"/> are
+    /// the function activations the entries' WHEN conditions read, run once per check ahead of the entries (<see cref="BindWhen"/>).</summary>
+    private sealed record ContentChecks(IReadOnlyList<BoundCondition> Classes, IReadOnlyList<(Condition88 Values, BoundCondition? When)> Entries,
+        IReadOnlyList<BoundStatement> Activations, bool Valid)
     {
         public bool IsEmpty => Classes.Count == 0 && Entries.Count == 0;
 
@@ -606,17 +612,18 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     members.Add(when is null ? member : new BoundLogical(LogicalOperator.And, [when, member]));
                 }
                 BoundCondition inSet = members.Count == 1 ? members[0] : new BoundLogical(LogicalOperator.Or, members);
-                if (!Valid) all.Add(new BoundNot(inSet));
-                else if (Entries.Any(e => e.When is null)) all.Add(inSet);
-                else if (Entries is [(var values, { } when)])
-                    all.Add(new BoundLogical(LogicalOperator.Or, [new BoundNot(when), new BoundCondition88(at, values)]));   // the one WHEN asked once
+                BoundCondition entries;
+                if (!Valid) entries = new BoundNot(inSet);
+                else if (Entries.Any(e => e.When is null)) entries = inSet;
                 else
                 {
                     // Every VALID entry has a WHEN phrase: when none applies, no set of allowable values is defined.
                     var whens = Entries.Select(e => e.When!).ToList();
                     BoundCondition anyApplies = whens.Count == 1 ? whens[0] : new BoundLogical(LogicalOperator.Or, whens);
-                    all.Add(new BoundLogical(LogicalOperator.Or, [new BoundNot(anyApplies), inSet]));
+                    entries = new BoundLogical(LogicalOperator.Or, [new BoundNot(anyApplies), inSet]);
                 }
+                // The conditions above may ask a WHEN twice; the functions it activates run once, ahead of them all.
+                all.Add(Activations.Count == 0 ? entries : new BoundUdfEvaluated(Activations, entries));
             }
             return all.Count == 1 ? all[0] : new BoundLogical(LogicalOperator.And, all);
         }
