@@ -289,6 +289,9 @@ public sealed class FileModel
     /// edition spelling, the one comparer's key); null when the word is written as it is spelled.</summary>
     public string? WrittenName { get; init; }
 
+    /// <summary>The name a diagnostic prints for this file: <see cref="WrittenName"/>, else <see cref="CobolName"/>.</summary>
+    public string DisplayName => WrittenName ?? CobolName;
+
     /// <summary>The ASSIGN clause's TO-phrase target text — literal-1's decoded value or device-name-1 (ISO
     /// §2023:12.4.5.3 GR3a; resolved to a host path at run time by <c>CobolFile.ResolveHostPath</c>. ⛔ NEVER DEFAULTED
     /// TO THE FILE-NAME: an entry with no ASSIGN clause is refused (<see cref="AssignWritten"/>, §2023:12.4.5.1 prints the

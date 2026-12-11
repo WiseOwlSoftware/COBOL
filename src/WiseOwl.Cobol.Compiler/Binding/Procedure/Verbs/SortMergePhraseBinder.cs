@@ -148,7 +148,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             DataItem item = kp.Item;
             DataItem root = SortRootOf(item);
             if (!file.HoldsRecord(root))
-                return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' is not described in a record of '{file.CobolName}' "
+                return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' is not described in a record of '{file.DisplayName}' "
                     + $"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} a))");
             if (Model.RecordLayout.OffsetInRecord(root, item) is null)
                 return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' — key data-names shall not be subject to any OCCURS "
@@ -185,9 +185,9 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
                 ctx.Edition.Error(DiagnosticCatalog.SortKeyBeyondMinimumRecord, $"SORT/MERGE key '{WrittenSource.Of(dref)}' "
                     + (win.FollowsVariable
-                        ? $"follows a variable-length member of record '{root.CobolName}' and can reach byte {win.MaxEnd}"
+                        ? $"follows a variable-length member of record '{root.DisplayName}' and can reach byte {win.MaxEnd}"
                         : $"occupies character positions {win.Offset + 1}..{win.MaxEnd}")
-                    + $" of the record, but '{file.CobolName}' describes variable-length records with minimum size "
+                    + $" of the record, but '{file.DisplayName}' describes variable-length records with minimum size "
                     + $"{min} — all key data items shall be contained within the first {min} bytes "
                     + ctx.Edition.Edition.Cite($"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.MinimumSize(ctx.Edition.Edition)})",
                         "(ISO §2023:14.9.40.3 SR6 g); §2023:14.9.24.3 SR4 g) for MERGE)"));
@@ -309,7 +309,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 return false;
             if (f.IsSortMerge)
                 return ctx.Validation.RejectStatementOperand(
-                    $"{verb} file '{f.CobolName}' shall not be a sort-merge file "
+                    $"{verb} file '{f.DisplayName}' shall not be a sort-merge file "
                     + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR5", "ISO §2023:14.9.24.3 SR9") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR6", "ISO §2023:14.9.40.3 SR8"))})");
             // ⛔ THE ACCESS-MODE RULE, BY NAME. §2023:12.4.5.5.2 SR1 — "The RANDOM clause shall not be
             // specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement" — holds for
@@ -318,7 +318,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // the keyed organizations are "the G5 slice" — a statement about the compiler — for every such file.
             if (f.AccessMode == FileAccessMode.Random)
                 return ctx.Validation.RejectStatementOperand(
-                    $"{verb} file '{f.CobolName}' is described with ACCESS MODE IS RANDOM: \""
+                    $"{verb} file '{f.DisplayName}' is described with ACCESS MODE IS RANDOM: \""
                     // COBOL-85 words it of the ACCESS MODE clause in the relative and indexed modules (§1985:VIII.2.4.3 SR4, IX.2.4.3 SR1).
                     + ctx.Edition.Edition.Cite("The ACCESS MODE IS RANDOM clause must not", "The RANDOM clause shall not")
                     + " be specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement\" ("
@@ -366,7 +366,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 default:
                     continue;   // an ASCENDING first key on exactly the prime key's bytes: the conforming case
             }
-            return ctx.Validation.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.CobolName}' is an indexed file, "
+            return ctx.Validation.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.DisplayName}' is an indexed file, "
                 + $"so the first key shall be ASCENDING and lie at the prime record key's byte location and size: {why} "
                 + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR10", "ISO §2023:14.9.24.3 SR10") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR8", "ISO §2023:14.9.40.3 SR9"))})");
         }
@@ -424,12 +424,12 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             string Describe(FileModel f) =>
                 f.RecordSizeVaries ? $"variable-length records of {f.RecordSizeRange.Min} to {f.RecordSizeRange.Max} bytes"
                 : $"fixed-length records of {f.RecordSizeRange.Max} bytes";
-            ctx.Validation.RejectStatementOperand($"{verb} {(giving ? "GIVING" : "USING")} file '{other.CobolName}': "
-                + $"'{bound.CobolName}' describes {Describe(bound)} but '{measured.CobolName}' describes {Describe(measured)} — "
-                + $"the file description entry for '{measured.CobolName}' shall "
+            ctx.Validation.RejectStatementOperand($"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}': "
+                + $"'{bound.DisplayName}' describes {Describe(bound)} but '{measured.DisplayName}' describes {Describe(measured)} — "
+                + $"the file description entry for '{measured.DisplayName}' shall "
                 + (bound.RecordSizeVaries ? "describe neither records smaller than the smallest record nor larger than the largest record"
                     : "not describe a record that is larger than the record")
-                + $" described for '{bound.CobolName}' ({rule})");
+                + $" described for '{bound.DisplayName}' ({rule})");
             return false;
         }
         return true;
@@ -478,7 +478,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             if (why is null) continue;
             // the one arm whose rule is the 1985 text's alone: the 2023 sentence does not bar a record area
             string cited = clause.Kind == SameClauseKind.RecordArea && !merge ? "§1985:XI.4.4.3 SR9" : rule;
-            ctx.Validation.RejectStatementOperand($"{verb} files {string.Join(", ", named.Select(f => $"'{f.CobolName}'"))} "
+            ctx.Validation.RejectStatementOperand($"{verb} files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} "
                 + $"are named in one SAME clause: {why} ({cited})");
             return false;
         }
@@ -497,7 +497,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             var named = statement.Where(reel.Members.Contains).ToList();
             if (named.Count < 2) continue;
             ctx.Edition.Error(DiagnosticCatalog.MergeFilesOnOneReel,
-                $"MERGE files {string.Join(", ", named.Select(f => $"'{f.CobolName}'"))} are named in one MULTIPLE FILE TAPE "
+                $"MERGE files {string.Join(", ", named.Select(f => $"'{f.DisplayName}'"))} are named in one MULTIPLE FILE TAPE "
                 + "clause and so reside on the same multiple file reel: \"No two files specified in any one MERGE statement "
                 + "may reside on the same multiple file reel\" (§1985:XI.4.1.3 SR6)");
             return false;

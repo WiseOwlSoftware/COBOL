@@ -66,7 +66,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                     if (item.ClonedFrom is null) binder.Symbols.RecordRedefinition(item);
                     continue;
                 }
-                if (item.ClonedFrom is null) ReportUnresolved(binder, item, tname);
+                if (item.ClonedFrom is null) ReportUnresolved(binder, item, item.RedefinesTargetDisplayName ?? tname);
                 item.RedefinesTargetName = null;   // no half-state: an unresolved redefiner is an ordinary entry
             }
     }
@@ -81,14 +81,14 @@ internal sealed class LinkRedefinitionsPass : IBindPass
         if (item.Parent is null && binder.Oo.RootOwner.ContainsKey(item.Root))
             binder.Edition.Error(DiagnosticCatalog.MethodRedefinesScope,
                 $"REDEFINES target '{tname}' of method data item "
-                + $"'{item.CobolName ?? "FILLER"}' is not a preceding item in the same method scope "
+                + $"'{item.DisplayName}' is not a preceding item in the same method scope "
                 + "(ISO §2023:13.18.44.3 — a method item may not redefine object or program data)");
         else
             // A PROGRAM-scope miss is never silent: an item that kept RedefinesTargetName (so BitLayout /
             // ImageWidth / ByteWidth skip it as an overlay) against a null RedefinesTarget (so the emitter gives it its own
             // field) would have a storage shape no edition defines. ONE diagnostic; the item then binds as an ORDINARY entry.
             binder.Edition.Error(DiagnosticCatalog.RedefinesTargetUnresolved,
-                $"'{item.CobolName ?? "FILLER"}' REDEFINES '{tname}': data-name-2 does not name a preceding "
+                $"'{item.DisplayName}' REDEFINES '{tname}': data-name-2 does not name a preceding "
                 + "entry in the same scope ("
                 + binder.Edition.Edition.CiteRule($"§1985:VI.5.10.3 SR11; {binder.Edition.Edition.Citation()}",
                     "§2023:13.18.44.3 SR4/SR7/SR10; §2023:8.4.2.1") + ")");

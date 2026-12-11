@@ -49,7 +49,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (binder.ForceStringCanonical(root, "BASED item") is not { } cls)
             {
                 binder.Edition.Error(DiagnosticCatalog.BasedRecordSubstrate,
-                    $"BASED item '{root.CobolName}' has a subordinate the shared byte cell cannot carry "
+                    $"BASED item '{root.DisplayName}' has a subordinate the shared byte cell cannot carry "
                     + $"({root.Class?.RejectReason ?? "unclassified"}) — ALLOCATE/ADDRESS bridging for it "
                     + "is recognized but not yet implemented (kb/Work PB164; ISO §2023:13.18.5 / §2023:14.9.3)");
                 continue;

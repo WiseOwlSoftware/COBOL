@@ -53,7 +53,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (table.ClonedFrom is { SubscriptArity: 8 }) continue;
             using var _ = binder.Edition.At(table.ReferenceSite);
             binder.Edition.Error(DiagnosticCatalog.TableNestingTooDeep,
-                $"table '{table.CobolName ?? table.ClrName}' is nested under seven other OCCURS entries: a reference to "
+                $"table '{table.DisplayNameOrClrName}' is nested under seven other OCCURS entries: a reference to "
                 + "it needs eight subscripts, and "
                 + binder.Edition.Edition.Cite(
                     "\"One through seven subscripts are permitted in level 2\" (§1985:VI.1.3.4)",
@@ -66,7 +66,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (item.OccursSpec is not { DependingOperand: { } dependingOperand } spec) continue;
             string depName = dependingOperand.Name;
             using var _ = binder.Edition.At(item);
-            string subject = item.CobolName ?? item.ClrName;
+            string subject = item.DisplayNameOrClrName;
             // ⛔ A TYPE DECLARATION IS SCREENED, NOT PLACED. Its OCCURS DEPENDING ON phrase is source (§2023:4.3),
             // so every rule that is a fact of the declaration alone — SR16's bounds, the counter's own SR17/SR2 when it
             // resolves — is asked of it; a use site is asked again through its clone. But §2023:13.18.57.4 GR1 makes a TYPE
@@ -214,7 +214,7 @@ internal sealed class OdoResolvePass : IBindPass
             // DYNAMIC) is the last of the parent's subscript levels.
             if (item.Parent is { SubscriptArity: > 0 } enclosing && !DeclarationFact(enclosing.SubscriptLevels()[^1]))
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingTableNested, $"occurs-depending table '{subject}' is subordinate to the "
-                    + $"OCCURS item '{enclosing.SubscriptLevels()[^1].CobolName}': tables may be nested only when the "
+                    + $"OCCURS item '{enclosing.SubscriptLevels()[^1].DisplayName}': tables may be nested only when the "
                     + "DEPENDING phrase is "
                     + "absent (" + binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR1b", "§2023:13.18.38.3 SR1(b)/SR10",
                         "§2002:13.16.36.2 SR1b/SR9", "§2014:13.18.38.2 SR1b/SR10") + ")" + via);
@@ -264,7 +264,7 @@ internal sealed class OdoResolvePass : IBindPass
                     + "data-name-1 shall not occupy a byte position within the range from the table's first byte "
                     + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR20")})"
                     + (ReferenceEquals(dep.Root, item.Root) ? ""
-                        : $" — '{dep.Root.CobolName}' and '{item.Root.CobolName}' are one storage area") + via);
+                        : $" — '{dep.Root.DisplayName}' and '{item.Root.DisplayName}' are one storage area") + via);
         }
     }
 
@@ -295,8 +295,8 @@ internal sealed class OdoResolvePass : IBindPass
         // "Described in the same data division" (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21): a counter this unit inherited
         // from a containing program (DataBinder.InheritContainerGlobalData) is described in that program's data division.
         if ((tableGlobal || tableExternal) && binder.IsDescribedInContainer(dep))
-            return $"the table's record '{table.Root.CobolName}' is {(tableGlobal ? "global" : "EXTERNAL")} and data-name-1 "
-                + $"'{dep.CobolName}' is described in the data division of a containing program — \""
+            return $"the table's record '{table.Root.DisplayName}' is {(tableGlobal ? "global" : "EXTERNAL")} and data-name-1 "
+                + $"'{dep.DisplayName}' is described in the data division of a containing program — \""
                 + (tableGlobal
                     ? ed.Cite("must reference a data item which is described in the same Data Division\" (§1985:VI.5.8.3 SR9)",
                         "shall reference a data item that is described in the same data division\" (ISO §2023:13.18.38.3 SR18)")
@@ -305,13 +305,13 @@ internal sealed class OdoResolvePass : IBindPass
                         "shall reference a data item possessing the external attribute that is described in the same data division\" "
                             + "(ISO §2023:13.18.38.3 SR21)"));
         if (tableGlobal && !globalDep)
-            return $"the table's record '{table.Root.CobolName}' is global and data-name-1 is not a global name — \"If "
+            return $"the table's record '{table.Root.DisplayName}' is global and data-name-1 is not a global name — \"If "
                 + ed.Cite("the OCCURS clause is specified in a data description entry subordinate to one containing the GLOBAL clause, "
                         + "data-name-1, if specified, must be a global name\" (§1985:VI.5.8.3 SR9)",
                     "the OCCURS clause is specified in an entry subordinate to one containing the GLOBAL clause, "
                         + "data-name-1, if specified, shall be a global name\" (ISO §2023:13.18.38.3 SR18)");
         if (tableExternal && !dep.HasExternalAttribute)
-            return $"the table's record '{table.Root.CobolName}' is EXTERNAL and data-name-1 does not possess the "
+            return $"the table's record '{table.Root.DisplayName}' is EXTERNAL and data-name-1 does not possess the "
                 + "external attribute — \"" + ed.Cite(
                     "data-name-1, if specified, must reference a data item possessing the external attribute which is described in the "
                         + "same Data Division\" (§1985:VI.5.8.3 SR8)",

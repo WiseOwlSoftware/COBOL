@@ -331,7 +331,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (MoveTable16.OperandItem(operand) is { } item && VariableLengthCompatibility.IsVariableLength(item))
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
-                + $"variable-length group '{item.CobolName ?? item.ClrName}', which a SOURCE clause shall not name "
+                + $"variable-length group '{item.DisplayNameOrClrName}', which a SOURCE clause shall not name "
                 + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8")})");
             return true;
         }
@@ -609,7 +609,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         ctx.Edition.Edition.Has(2002) && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
             ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ContainedReportFileNotGlobal,
                 $"{where}: report '{report.Name}' is defined in a containing program and its file description entry "
-                + $"'{file.CobolName}' does not contain a GLOBAL clause; the file description entry associated with a "
+                + $"'{file.DisplayName}' does not contain a GLOBAL clause; the file description entry associated with a "
                 + $"containing program's report shall contain a GLOBAL clause ({rule.In(ctx.Edition.Edition)})")
             : null;
 
@@ -677,7 +677,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             }, ctx.Refs.Places.ConnectorStores))
             return false;
         ctx.Edition.Error(DiagnosticCatalog.UseBeforeReportingRestriction,
-            $"this statement alters control data item '{hit!.CobolName}' in USE BEFORE REPORTING declarative section "
+            $"this statement alters control data item '{hit!.DisplayName}' in USE BEFORE REPORTING declarative section "
             + $"'{ctx.Enclosing.Declarative!.SectionName}' — \"A USE BEFORE REPORTING procedure "
             + ctx.Edition.Edition.Cite("must", "shall", y2002: "shall", y2014: "shall") + " not alter the value of any control data item\" ("
             + ctx.Edition.Edition.Cite(
@@ -713,7 +713,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 ctx.Edition.Error(DiagnosticCatalog.ReportSourceControlData, "this statement of USE BEFORE REPORTING declarative "
                     + $"section '{use.SectionName}', which names the "
                     + $"{ReportGroupRules.ReportGroupTypeWords(group.Kind).ToLowerInvariant()} report group '{group.Name}' of "
-                    + $"RD '{report.Name}', references '{item.CobolName}', which {hit.Relation} '{hit.Control.Display}'; "
+                    + $"RD '{report.Name}', references '{item.DisplayName}', which {hit.Relation} '{hit.Control.Display}'; "
                     + ReportGroupRules.ControlDataRuleWords(group.Kind, "USE statements"));
                 return true;
             }

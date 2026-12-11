@@ -22,7 +22,7 @@ public sealed partial class DataBinder
         }
         using var _ = Edition.At(clause.At);
         Edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-            $"SELECT WHEN is written in data description entry '{item.CobolName ?? "FILLER"}', whose level number is {item.Level:00}: "
+            $"SELECT WHEN is written in data description entry '{item.DisplayName}', whose level number is {item.Level:00}: "
             + $"a SELECT WHEN clause may be specified only at the 01 level of a record description entry ({RecordFormatCitations.SelectWhen(Edition.DialectLevel, "SR1")})");
     }
 }

@@ -59,7 +59,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                  { ("the subject of the REDEFINES entry", item), ("data-name-2 of a REDEFINES entry", target) })
             if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(sideItem) is { } shape)
                 binder.Edition.Error(DiagnosticCatalog.RedefinesVariableLength,
-                    $"'{sideItem.CobolName ?? sideItem.ClrName}' is {side} but is {shape}: neither "
+                    $"'{sideItem.DisplayNameOrClrName}' is {side} but is {shape}: neither "
                     + "data-name-2 nor the subject of the entry shall be a variable-length group or a "
                     + "dynamic-length elementary item (ISO §2023:13.18.44.3 SR17)");
         // §2023:13.18.44.3 SR5 SENTENCE 1 — the OBJECT side, per written entry like its two neighbours above.
@@ -81,7 +81,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // this arm would also match. One rule, four sentences, two disjoint screens.
         if (target.IsTable && target.OccursSpec?.DependingOperand is null)
             binder.Edition.Error(DiagnosticCatalog.RedefinesTargetOccurs,
-                $"'{item.CobolName ?? item.ClrName}' REDEFINES '{target.CobolName ?? target.ClrName}', "
+                $"'{item.DisplayNameOrClrName}' REDEFINES '{target.DisplayNameOrClrName}', "
                 + "whose data description entry contains an OCCURS clause: the data description entry for "
                 + "data-name-2 shall not contain an OCCURS clause ("
                 + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5") + ") — data-name-2 may be "
@@ -177,7 +177,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 && cls.Members.FirstOrDefault(m => !ReferenceEquals(m, cls.Canonical) && m.IsDynamicTable) is { } dynSubject)
             {
                 using var dynamicSubjectAt = binder.Edition.At(dynSubject);   // the REDEFINES entry as written; this pass runs post-build
-                binder.Edition.Error(DiagnosticCatalog.RedefinesSubjectIsDynamicTable, $"REDEFINES entry '{dynSubject.CobolName ?? dynSubject.ClrName}' is "
+                binder.Edition.Error(DiagnosticCatalog.RedefinesSubjectIsDynamicTable, $"REDEFINES entry '{dynSubject.DisplayNameOrClrName}' is "
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
                     + "§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires; "
                     + "it shall not be the subject of a REDEFINES");
@@ -194,7 +194,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 if (m.RedefinesKind is RedefinitionKind.Clause && m.RedefinesTarget is { IsTable: true } occTarget)
                 {
                     tier = RedefinesTier.Rejected;
-                    reject = $"REDEFINES over '{occTarget.CobolName ?? occTarget.ClrName}', whose data "
+                    reject = $"REDEFINES over '{occTarget.DisplayNameOrClrName}', whose data "
                         + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})";
                 }
             // The SR12/SR14 TIER verdict for a retained class (the DIAGNOSTIC fired per written entry in the
@@ -224,7 +224,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(m) is { } vlShape)
                     {
                         tier = RedefinesTier.Rejected;
-                        reject = $"REDEFINES entry side '{m.CobolName ?? m.ClrName}' is {vlShape} "
+                        reject = $"REDEFINES entry side '{m.DisplayNameOrClrName}' is {vlShape} "
                             + "(ISO §2023:13.18.44.3 SR17)";
                     }
             // ⛔ THE IMPLICIT-AREA ARM. No syntax rule forbids a file's records
@@ -248,7 +248,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                           + "(ISO §2023:13.18.33.4 GR3)";
                     using var __ = binder.Edition.At(cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical);
                     binder.Edition.Error(DiagnosticCatalog.ImplicitRecordAreaShape,
-                        $"the record area of '{cls.Canonical.CobolName ?? cls.Canonical.ClrName}' is shared — {rule} — "
+                        $"the record area of '{cls.Canonical.DisplayNameOrClrName}' is shared — {rule} — "
                         + $"and {reject}: a shared record area of that shape is recognized but not yet implemented");
                 }
             }
@@ -332,21 +332,21 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static string? Sr12Sr14Violation(DataItem subject, DataItem target)
     {
         if (PointerObjectClass(subject))
-            return $"'{subject.CobolName ?? subject.ClrName}' is the subject of a REDEFINES entry but is of "
+            return $"'{subject.DisplayNameOrClrName}' is the subject of a REDEFINES entry but is of "
                 + "class object, message-tag, or pointer (ISO §2023:13.18.44.3 SR12)";
         if (StrongTypeModel.IsStrongGroup(subject))
-            return $"'{subject.CobolName ?? subject.ClrName}' is the subject of a REDEFINES entry but is a "
+            return $"'{subject.DisplayNameOrClrName}' is the subject of a REDEFINES entry but is a "
                 + "strongly-typed group item (ISO §2023:13.18.44.3 SR12)";
         if (PointerObjectClass(target))
-            return $"'{target.CobolName ?? target.ClrName}' is redefined (data-name-2) but is of class "
+            return $"'{target.DisplayNameOrClrName}' is redefined (data-name-2) but is of class "
                 + "object, message-tag, or pointer (ISO §2023:13.18.44.3 SR14)";
         if (StrongTypeModel.IsStrongGroup(target))
-            return $"'{target.CobolName ?? target.ClrName}' is redefined (data-name-2) but is a strongly-typed "
+            return $"'{target.DisplayNameOrClrName}' is redefined (data-name-2) but is a strongly-typed "
                 + "group item (ISO §2023:13.18.44.3 SR14)";
         if (StrongTypeModel.StrongRoot(target) is { } tRoot)
-            return $"'{target.CobolName ?? target.ClrName}' is redefined (data-name-2) but is subordinate to "
+            return $"'{target.DisplayNameOrClrName}' is redefined (data-name-2) but is subordinate to "
                 + "the strongly-typed group item "
-                + $"'{tRoot.CobolName ?? tRoot.ClrName}' (ISO §2023:13.18.44.3 SR14)";
+                + $"'{tRoot.DisplayNameOrClrName}' (ISO §2023:13.18.44.3 SR14)";
         return null;
     }
 
@@ -398,8 +398,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // The class's area is named by the construct that shares it — a REDEFINES clause, or the file section's
         // implicit redefinition, which has no REDEFINES to name.
         string where = cls.Members.Any(m => m.RedefinesImplicitly)
-            ? $"in the shared record area of '{cls.Canonical.CobolName}'"
-            : $"under REDEFINES of '{cls.Canonical.CobolName}'";
+            ? $"in the shared record area of '{cls.Canonical.DisplayName}'"
+            : $"under REDEFINES of '{cls.Canonical.DisplayName}'";
         if (leaves.Select(DataBinder.ByteWindowResidueOf).FirstOrDefault(r => r is not null) is { } residue)
         {
             reject = $"{residue} {where} — not yet implemented";
@@ -426,7 +426,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // managed slot over a stored string backing — never a silent alias of reserved bytes.
         if (!cls.IsCellBacked && leaves.FirstOrDefault(SlotWindow.CarriedBySlot) is { } managed)
         {
-            reject = $"'{managed.CobolName ?? "FILLER"}' is of a pointer class, whose value rides the storage "
+            reject = $"'{managed.DisplayName}' is of a pointer class, whose value rides the storage "
                 + "area's managed slots (the implementor-defined D-SLOT representation, DOC-A.1-210 and DOC-A.1-216), and a shared area's stored backing has none "
                 + $"— {where}";
             return RedefinesTier.Rejected;
@@ -438,7 +438,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // out-of-line record (D-FRA). Kept as the loud guard: never a zero-width alias of a dynamic item.
         if (!cls.IsCellBacked && leaves.FirstOrDefault(DynSlotWindow.CarriedBySlot) is { } dynLeaf)
         {
-            reject = $"'{dynLeaf.CobolName ?? "FILLER"}' is a dynamic-length item, whose content rides a storage "
+            reject = $"'{dynLeaf.DisplayName}' is a dynamic-length item, whose content rides a storage "
                 + "cell's dynamic slots (ISO §2023:8.5.1.10.3), and a shared area's stored backing has none "
                 + $"— {where}";
             return RedefinesTier.Rejected;

@@ -331,7 +331,7 @@ public sealed class ReferenceResolver
     {
         string written = WrittenSource.Of(dref);
         if (gap.Deferred is { } shape) return RefResolution.Deferred(shape, written);
-        Names.ReportRefusedDeclaration(dref, gap.Refused.CobolName ?? gap.Refused.ClrName, gap.Refused.Class?.RejectReason);
+        Names.ReportRefusedDeclaration(dref, gap.Refused.DisplayNameOrClrName, gap.Refused.Class?.RejectReason);
         return RefResolution.Refused(written);
     }
 
@@ -943,8 +943,8 @@ public sealed class ReferenceResolver
         bool report = ReportOnce(dref);
         if (!report && cap.Fault is not CapacityRefFault.Ambiguous) return null;
         string text = WrittenSource.Of(dref);
-        string subject = cap.Register.CobolName ?? cap.Register.ClrName;
-        string table = cap.Table.CobolName ?? cap.Table.ClrName;
+        string subject = cap.Register.DisplayNameOrClrName;
+        string table = cap.Table.DisplayNameOrClrName;
         void ReportUnderATable() =>
             _data.Edition.Error(DiagnosticCatalog.CapacityRegisterUnderTable,
                 $"'{text}': '{subject}' is the CAPACITY register of '{table}', which is itself subordinate to a "
