@@ -155,7 +155,7 @@
     "1985-GR-VI.6.24.4-3",
     "1985-GR-VI.6.24.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test STOP 2, reaching back to STOP-TEST-GF-1, the nearest paragraph before it holding a statement) executes STOP (line 646, 666); its reference VI-88 6.14.3 SR3, 6.14.4 GR2, whose 1985-SR-VI.6.15.3-3, 1985-GR-VI.6.15.4-2 name a statement the test does not execute; its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test STOP 2) executes STOP (line 666); its reference VI-88 6.14.3 SR3, 6.14.4 GR2, whose 1985-SR-VI.6.15.3-3, 1985-GR-VI.6.15.4-2 name a statement the test does not execute; its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "STOP-TEST-GF-3",
@@ -213,9 +213,10 @@
     "1985-GR-VI.6.24.4-1",
     "1985-GR-VI.6.24.4-2",
     "1985-GR-VI.6.24.4-3",
-    "1985-GR-VI.6.24.4-4"
+    "1985-GR-VI.6.24.4-4",
+    "1985-SR-IV.4.2.2.2.1-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test STOP 5) executes STOP (line 704); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test STOP 5) executes STOP (line 704) of a 160-character nonnumeric literal; its reference IV-9 4.3.3.3.1 is a draft number for folio IV-9, nonnumeric literals (1985-SR-IV.4.2.2.2.1-p1, the 160-character limit); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "STOP-TEST-GF-6",
