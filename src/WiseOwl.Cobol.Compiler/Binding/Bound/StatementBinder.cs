@@ -61,12 +61,10 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private CommunicationBinder Communication => _communicationBinder ??= new CommunicationBinder(Ctx, this);
     private PtrBinder? _ptrBinder;
     internal PtrBinder Ptr => _ptrBinder ??= new PtrBinder(Ctx, this);
-    private ReadPhraseBinder? _readPhraseBinder;
-    private ReadPhraseBinder ReadPhrases => _readPhraseBinder ??= new ReadPhraseBinder(Ctx, this, FileLock);
     private KeyedIoBinder? _keyedIoBinder;
-    private KeyedIoBinder KeyedIo => _keyedIoBinder ??= new KeyedIoBinder(Ctx, this, FileLock, ReadPhrases);
+    private KeyedIoBinder KeyedIo => _keyedIoBinder ??= new KeyedIoBinder(Ctx, this, FileLock);
     private SequentialIoBinder? _seqIoBinder;
-    internal SequentialIoBinder SeqIo => _seqIoBinder ??= new SequentialIoBinder(Ctx, this, KeyedIo, FileLock, ReadPhrases);
+    internal SequentialIoBinder SeqIo => _seqIoBinder ??= new SequentialIoBinder(Ctx, this, KeyedIo, FileLock);
     private AcceptDisplayBinder? _acceptBinder;
     private AcceptDisplayBinder Accept => _acceptBinder ??= new AcceptDisplayBinder(Ctx, this);
     private SortBinder? _sortBinder;

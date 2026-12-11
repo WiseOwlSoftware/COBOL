@@ -19,8 +19,10 @@ using Core = CobolParserCore;
 /// operand hand-off, which applied none of the three verbs' phrase rules, is gone. The WRITE SR13/SR18/SR19 + OPEN SR8 checks live in <c>StatementValidation</c> (pure checks);
 /// <c>BindRetry</c> stays a shared spine member on the host.</summary>
 internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host, KeyedIoBinder keyedIo,
-    FileLockBinder fileLock, ReadPhraseBinder readPhrases)
+    FileLockBinder fileLock)
 {
+    private ReadPhraseBinder readPhrases => keyedIo.ReadPhrases;
+
     public BoundStatement BindOpen(Core.OpenStatementContext o)
     {
         var opens = new List<BoundOpenFile>();
