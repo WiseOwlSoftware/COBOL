@@ -158,7 +158,7 @@ public static class AssemblyPackager
     /// unit builds neither <c>RuntimeEventSource</c> nor <c>NativeRuntimeEventSource</c> at start, which is 20 of the 77
     /// milliseconds of CPU a hello program takes to start and finish (56 against 77, 30 runs of <c>dotnet</c> on Windows). The runtime's
     /// native event provider (<c>Microsoft-Windows-DotNETRuntime</c>, which a profiler or <c>dotnet-trace</c> reads) is
-    /// unaffected; what a run unit no longer offers is the managed counters of <c>dotnet-counters</c>. The runtime and the
+    /// unaffected; a run unit offers <c>dotnet-counters</c> no managed counters. The runtime and the
     /// generated code define no EventSource of their own.</para>
     /// </summary>
     private static string WriteRuntimeConfig(string outputDllPath)
