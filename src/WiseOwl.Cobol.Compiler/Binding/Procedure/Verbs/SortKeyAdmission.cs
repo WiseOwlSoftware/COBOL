@@ -50,18 +50,20 @@ internal static class SortKeyAdmission
     /// position), so a MERGE key refusal never quotes SORT's clause.</summary>
     public static string Clause(SortKeyRules rules, EditionInfo edition) => rules switch
     {
-        SortKeyRules.FileSort => edition.Cite("§1985:XI.4.4.3 SR4", "ISO §2023:14.9.40.3 SR6"),
-        SortKeyRules.TableSort => "ISO §2023:14.9.40.3 SR14",
-        _ => edition.Cite("§1985:XI.4.1.3 SR4", "ISO §2023:14.9.24.3 SR4"),
+        SortKeyRules.FileSort => edition.Cite("§1985:XI.4.4.3 SR4", "ISO §2023:14.9.40.3 SR6",
+            y2002: "ISO §2002:14.8.36.2 SR6", y2014: "ISO §2014:14.9.36.2 SR6"),
+        SortKeyRules.TableSort => edition.CiteFrom2002("ISO §2002:14.8.36.2 SR14", "ISO §2023:14.9.40.3 SR14", "ISO §2014:14.9.36.2 SR14"),
+        _ => edition.Cite("§1985:XI.4.1.3 SR4", "ISO §2023:14.9.24.3 SR4",
+            y2002: "ISO §2002:14.8.23.2 SR4", y2014: "ISO §2014:14.9.23.2 SR4"),
     };
 
     /// <summary>The lettered sub-rule of the key rule that is the same obligation in both printings, in the edition in force:
     /// COBOL-85 letters the record-membership rule a), the group-with-ODO rule c), the OCCURS rule e) and the
     /// minimum-record-size rule f); 2023 letters them a), d), b) and f), and g).</summary>
-    public static string Occurs(EditionInfo edition) => edition.Cite("e)", "b) and f)");
+    public static string Occurs(EditionInfo edition) => edition.Cite("e)", "b) and f)", y2002: "f)", y2014: "f)");
 
     /// <summary>The 1985 and 2023 letter of the minimum-record-size sub-rule.</summary>
-    public static string MinimumSize(EditionInfo edition) => edition.Cite("f)", "g)");
+    public static string MinimumSize(EditionInfo edition) => edition.Cite("f)", "g)", y2002: "g)", y2014: "g)");
 
     /// <summary>The refusal text for <paramref name="key"/> under <paramref name="rules"/> — the violated rule quoted
     /// with its clause — or <see langword="null"/> when the key is admissible. The first violation in the order the
@@ -86,7 +88,8 @@ internal static class SortKeyAdmission
                     + $"contains an OCCURS clause or is subordinate to an entry {Relative1985(verb)} contains an OCCURS clause\"",
                     ": \"Key data names shall not be subject to any OCCURS clauses\" and \"None of the data items "
                     + "identified by key data-names may be described by an entry that either contains an OCCURS clause "
-                    + "or is subordinate to an entry that contains an OCCURS clause\"")
+                    + "or is subordinate to an entry that contains an OCCURS clause\"",
+                    y2002: OccursOnlyRule, y2014: OccursOnlyRule)
                 + $" ({clause} {Occurs(edition)})";
         }
 
@@ -108,7 +111,9 @@ internal static class SortKeyAdmission
                 + "is ordered (ISO §2023:8.8.4.2.14; " + clause + ")";
         if (cls is not null)
             return $"{verb} key '{name}' is of class {cls}: \"Key data items shall not be of "
-                + (rules == SortKeyRules.TableSort ? "class boolean, object, or pointer" : "the class boolean, message-tag, object, or pointer")
+                + (rules == SortKeyRules.TableSort ? "class boolean, object, or pointer"
+                    : edition.Cite("the class boolean, message-tag, object, or pointer", "the class boolean, message-tag, object, or pointer",
+                        y2002: "class boolean, object, or pointer", y2014: "class boolean, object, or pointer"))
                 + $"\" ({clause} c))";
 
         // An index data item: a KEY phrase references its key explicitly, and no edition's list of the contexts an index
@@ -118,9 +123,8 @@ internal static class SortKeyAdmission
                 + edition.Cite(
                     "\"An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, "
                     + "the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement\" (§1985:VI.5.14.3 SR5; ",
-                    "\"An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an "
-                    + "intrinsic function argument, an inline method invocation argument, the USING phrase of a procedure division "
-                    + "header, or the USING phrase of a CALL or INVOKE statement\" (ISO §2023:13.18.60.3 SR10; ")
+                    IndexDataItemRule("ISO §2023:13.18.60.3 SR10"),
+                    y2002: IndexDataItemRule("ISO §2002:13.16.58.2 SR9"), y2014: IndexDataItemRule("ISO §2014:13.18.60.2 SR10"))
                 + clause + ")";
 
         // SR6 d) / SR14 d): the key's SHAPE — its length must not vary.
@@ -128,30 +132,48 @@ internal static class SortKeyAdmission
         if (key.IsDynamicLength)
             shape = rules == SortKeyRules.TableSort ? null : "a dynamic-length elementary item";   // SR14 d) names groups only
         else if (key.IsGroup && DataItem.HasVariableLengthSubordinate(key))
-            shape = "a variable-length group (ISO §2023:8.5.1.12.1)";
+            shape = edition.CiteFrom2014("a variable-length group (ISO §2014:8.5.1.9)", "a variable-length group (ISO §2023:8.5.1.12.1)");
         else if (key.IsGroup && DataItem.DescendantsOf(key).Any(d => d.OccursSpec is { Depending: not null }))
             shape = edition.Cite("an occurs-depending group item (a group item that contains a variable occurrence data item)",
-                "an occurs-depending group item (ISO §2023:13.18.38.4 GR8)");
+                "an occurs-depending group item (ISO §2023:13.18.38.4 GR8)",
+                y2002: "an occurs-depending group item, a variable-length data item (ISO §2002:13.16.36.3 GR8)",
+                y2014: "an occurs-depending group item (ISO §2014:13.18.38.3 GR8)");
         // COBOL-85's rule is one sentence about that one shape (§1985:XI.4.4.3 SR4c, §1985:XI.4.1.3 SR4c); the shapes a variable-length
-        // group and a dynamic-length item are COBOL-2002's.
+        // group and a dynamic-length item are COBOL-2014's.
         if (shape is not null && edition.Year < 2002)
             return $"{verb} key '{name}' is {shape}: \"The data items identified by key data-names must not be group items that "
                 + $"contain variable occurrence data items\" ({clause} c))";
         if (shape is not null)
-            return $"{verb} key '{name}' is {shape}: \"A key data item shall not "
-                + (rules switch
-                {
-                    SortKeyRules.TableSort => "reference a variable-length group or an occurs-depending group item",
-                    // SORT Format 1 SR6 d) and MERGE SR4 d) list the same four shapes; MERGE's copy has a comma before
-                    // "or an item subordinate" and SORT's has none, and the quote is the clause's, verbatim.
-                    SortKeyRules.Merge => "be a variable-length group, an occurs-depending-on data item, a dynamic-length "
-                        + "elementary item, or an item subordinate to a dynamic-capacity table",
-                    _ => "be a variable-length group, an occurs-depending-on data item, a dynamic-length elementary item "
-                        + "or an item subordinate to a dynamic-capacity table",
-                })
+        {
+            string quoted = "A key data item shall not " + rules switch
+            {
+                SortKeyRules.TableSort => "reference a variable-length group or an occurs-depending group item",
+                // SORT Format 1 SR6 d) and MERGE SR4 d) list the same four shapes; MERGE's copy has a comma before
+                // "or an item subordinate" and SORT's has none, and the quote is the clause's, verbatim.
+                SortKeyRules.Merge => "be a variable-length group, an occurs-depending-on data item, a dynamic-length "
+                    + "elementary item, or an item subordinate to a dynamic-capacity table",
+                _ => "be a variable-length group, an occurs-depending-on data item, a dynamic-length elementary item "
+                    + "or an item subordinate to a dynamic-capacity table",
+            };
+            // COBOL-2002 prints one sentence for the three rules (§2002:14.8.36.2 SR6d, SR14d, and §2002:14.8.23.2 SR4d).
+            return $"{verb} key '{name}' is {shape}: \""
+                + edition.Cite(quoted, quoted, y2002: "The data items identified by key data-names shall not be variable-length data items", y2014: quoted)
                 + $"\" ({clause} d))";
+        }
         return null;
     }
+
+    /// <summary>The OCCURS sub-rule of the key rule at COBOL-2002 and 2014 (§2002:14.8.36.2 SR6f, §2014:14.9.36.2 SR6f, and the
+    /// MERGE twins SR4f): those editions letter the subscript sub-rule b) differently, so the one sentence is f).</summary>
+    private const string OccursOnlyRule = ": \"None of the data items identified by key data-names may be described by an entry that either "
+        + "contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\"";
+
+    /// <summary>The index-data-item rule a key phrase may not break, in the words of 2002 and later, closed by
+    /// <paramref name="clause"/> (the edition's own designator).</summary>
+    private static string IndexDataItemRule(string clause) =>
+        "\"An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an "
+        + "intrinsic function argument, an inline method invocation argument, the USING phrase of a procedure division "
+        + $"header, or the USING phrase of a CALL or INVOKE statement\" ({clause}; ";
 
     /// <summary>The relative pronoun COBOL-85's key rule prints: "which" in the SORT statement's SR4 e (§1985:XI.4.4.3), "that" in the
     /// MERGE statement's (§1985:XI.4.1.3).</summary>
