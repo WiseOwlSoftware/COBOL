@@ -224,7 +224,7 @@ internal static class GroupMove
             return PlaceTree.TryBuild(() => PlaceRenderer.IsVarGroupOperand(place) ? tree.Places.CurrentImage(place, transfer: true) : tree.Places.SendingGroupImage(place, transfer: true),
                 out var image) ? image : null;
         }
-        if (item.StoreAsImage) return null;   // its access path states the numeric carrier, not the image the field holds (kb/Work PB6890)
+        if (item.StoreAsImage) return null;   // a numeric item stored as its image: a shape this class does not convert yet (its access path states the image, kb/Work PB6890)
         var b = tree.Builder;
         EmitExpr? characters = item.Pic switch
         {

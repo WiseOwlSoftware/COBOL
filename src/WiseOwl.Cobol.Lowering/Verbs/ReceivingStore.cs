@@ -202,7 +202,7 @@ internal static class ReceivingStore
     /// <see cref="StorageArea"/> and <see cref="VerbatimStorageArea"/> that <see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/> states as nodes. Alphanumeric,
     /// alphanumeric-edited, numeric-edited, national or boolean, of usage display, national or bit. Not dynamic-length or ANY LENGTH (§2023:8.5.1.10.4's whole content and the
     /// carrier's run-time width: kb/Work PB6894), not numeric (a native carrier takes <c>NumericRenderer.CarrierOfImage</c>'s decode, kb/Work PB6894; an item stored as its
-    /// image has an access path that states the numeric carrier, kb/Work PB6890). A group MOVE into an elementary item and a READ into an elementary record area ask it.</summary>
+    /// image is a numeric shape this store does not convert yet). A group MOVE into an elementary item and a READ into an elementary record area ask it.</summary>
     internal static bool IsCharacterArea(Place target) =>
         target.ImageCapable
         && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item

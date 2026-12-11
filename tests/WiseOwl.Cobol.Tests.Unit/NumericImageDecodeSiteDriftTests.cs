@@ -57,6 +57,31 @@ public sealed class NumericImageDecodeSiteDriftTests
             + "NumericRenderer.CarrierOfImage (kb/Work PB186):\n" + string.Join("\n", offenders));
     }
 
+    /// <summary>The emit tree's twin of the rule: a converted family that needs a windowed fixed-point leaf's value asks <c>NumValue.OfImage</c>, the tree's one windowed
+    /// reader (kb/Work PB6874, PB6886), and names no fixed-point image decode of its own. <c>PublishedRecordEmitter.cs</c> decodes a host's published record, the job the
+    /// class summary names.</summary>
+    [Fact]
+    public void OnlyTheTreesOneWindowedReader_DecodesAFixedPointImageAsNodes()
+    {
+        var allowed = new HashSet<string>(StringComparer.Ordinal) { "NumValue.cs", "PublishedRecordEmitter.cs" };
+        var treeDecode = new Regex(@"\bRuntimeRefs\.CobolNum\.ParseImage(U128)?(Sending)?\b", RegexOptions.Compiled);
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
+        var offenders = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
+        {
+            if (allowed.Contains(Path.GetFileName(file))) continue;
+            string[] lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string code = lines[i].TrimStart();
+                if (code.StartsWith("//", StringComparison.Ordinal)) continue;
+                if (treeDecode.IsMatch(code)) offenders.Add($"{Path.GetRelativePath(codegen, file)}:{i + 1}: {code}");
+            }
+        }
+        Assert.True(offenders.Count == 0, "A fixed-point image is decoded as nodes outside NumValue.OfImage:\n" + string.Join("\n", offenders));
+        Assert.Contains("RuntimeRefs.CobolNum.ParseImageSending", File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumValue.cs")));
+    }
+
     /// <summary>The two windowed readers that only format a value, the operand text and the float content copy, ask
     /// <c>NumericRenderer.WindowedNum</c> for it as a <c>WindowedRead.Content</c> read and spell no decode of their own
     /// (<c>OperandText.cs</c> is no allowed decode site above, so its spelling a lane would be red there).</summary>
