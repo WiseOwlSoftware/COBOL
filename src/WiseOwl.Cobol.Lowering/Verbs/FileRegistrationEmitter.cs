@@ -216,22 +216,29 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     internal void EmitRecordFormatRegistration(CodeWriter w, FileModel file)
     {
         if (!file.TranslatesByRecord) return;
-        var records = file.WrittenRecords.ToList();
+        // A file with no record description entry formats each statement's INTO or FROM operand entry (§2002:13.16.22.3 GR2 c): one plan for each, the statement
+        // naming its own; with no such statement the file has no record to translate.
+        bool byStatement = file.FormatsByStatementOperand;
+        var records = byStatement ? file.StatementFormatEntries.ToList() : file.WrittenRecords.ToList();
+        if (byStatement && records.Count == 0) return;
         string plans = string.Join(", ", records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r))));
         var kinds = file.Format ?? RecordFormatKinds.None;
         string kindsExpr = kinds is RecordFormatKinds.None ? $"{RuntimeApi.Access.RecordFormatKindsNone}"
             : string.Join(" | ", new[] { (RecordFormatKinds.Bit, "Bit"), (RecordFormatKinds.Character, "Character"), (RecordFormatKinds.Numeric, "Numeric") }
                 .Where(k => kinds.HasFlag(k.Item1)).Select(k => $"RecordFormatKinds.{k.Item2}"));
         var selecting = records.Select(r => r.SelectWhen).ToList();
-        int selector = records.Count > 1
+        int selector = records.Count > 1 && !byStatement
             ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetInRecord(Root(c.Parent), c.Parent) : null).First(o => o is not null) ?? 0
             : -1;
         string codeSet = file.CodeSetCorrespondence is { } map
             ? "new char[] { " + string.Join(", ", map.Select(c => $"(char){(int)c}")) + " }"
             : "null";
         string key = FileKeyExpr(file);
-        w.Line($"{RuntimeApi.FileRegisterRecordFormat(key, $"new {nameof(RecordFormat)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {selector}, {codeSet})")};");
-        if (records.Count <= 1) return;
+        string format = byStatement
+            ? $"{nameof(RecordFormat)}.{nameof(RecordFormat.ByStatementOperand)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {codeSet})"
+            : $"new {nameof(RecordFormat)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {selector}, {codeSet})";
+        w.Line($"{RuntimeApi.FileRegisterRecordFormat(key, format)};");
+        if (records.Count <= 1 || byStatement) return;
         var area = places.RecordArea(file);
         w.Line($"{RuntimeApi.FileRegisterRecordSelector(key, "(string __sw) =>")}");
         w.Line("{");
@@ -254,8 +261,9 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// for "REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase"), and so does every statement at <c>--std 2002</c>
     /// (§2002:13.16.49.3 GR1: "evaluated for READ, REWRITE, and WRITE statements associated with that file"), which
     /// <see cref="DialectBehavior.SelectWhenOnlyForFilePhraseStatements"/> separates. A file with one entry has nothing to select.</summary>
-    internal string? NamedRecordEntry(FileModel file, Place record, bool filePhrase)
+    internal string? NamedRecordEntry(FileModel file, Place record, bool filePhrase, int? statementEntry)
     {
+        if (statementEntry is { } entry) return entry.ToString();   // a file with no record description entry: the FROM operand's (§2002:13.16.22.3 GR2 c2)
         if (filePhrase || !file.TranslatesByRecord) return null;
         if (!DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel)) return null;
         var records = file.WrittenRecords.ToList();

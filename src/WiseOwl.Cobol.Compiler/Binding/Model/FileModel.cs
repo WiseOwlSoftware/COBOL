@@ -629,6 +629,25 @@ public sealed class FileModel
     /// for each record description entry, and its CODE-SET alphabet travels inside it.</summary>
     public bool TranslatesByRecord => HasFd && !IsSortMerge && Format is not null || CodeSetRecordClass is not null && HasSelectWhen;
 
+    /// <summary>The data description entries of the READ INTO, WRITE FROM and REWRITE FROM operands of the statements that reference this file, when it has a
+    /// FORMAT clause and no record description entry: the items to format are those of the operand's entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4
+    /// GR2 c). One for each distinct data item, in the order the statements bind; a statement names its entry by its index.</summary>
+    public IReadOnlyList<DataItem> StatementFormatEntries => _statementFormatEntries;
+    private readonly List<DataItem> _statementFormatEntries = [];
+
+    /// <summary>Whether the items to format are those of each statement's operand (<see cref="StatementFormatEntries"/>): a FORMAT clause with no record
+    /// description entry.</summary>
+    public bool FormatsByStatementOperand => HasFd && !IsSortMerge && Format is not null && !WrittenRecords.Any();
+
+    /// <summary>The index of <paramref name="entry"/> among <see cref="StatementFormatEntries"/>, added when this is the first statement to name it.</summary>
+    public int StatementFormatEntryIndex(DataItem entry)
+    {
+        int at = _statementFormatEntries.FindIndex(e => ReferenceEquals(e, entry));
+        if (at >= 0) return at;
+        _statementFormatEntries.Add(entry);
+        return _statementFormatEntries.Count - 1;
+    }
+
     /// <summary>Whether any record description entry the program wrote carries a SELECT WHEN clause (§2023:13.18.51.3 SR2 makes it all
     /// of them or none).</summary>
     public bool HasSelectWhen => WrittenRecords.Any(r => r.SelectWhen is not null);

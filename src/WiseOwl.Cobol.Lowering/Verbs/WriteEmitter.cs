@@ -45,7 +45,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // §2023:14.9.51.4 GR21 / GR22 key the line sequential strip, fill and character set on RECORD-NAME-1's category,
         // so the statement carries it. The image sent is record-name-1's own on a line sequential
         // file (FileModel.TransfersPastRecord is false for it), so the category is the Place's.
-        w.Line($"{RuntimeApi.FileWriteShared(name, image, lenArg, SequentialIoEmitter.RuntimeRecordLock(wr.Lock), retryKind, retryAmount, io.Registration.LinageArg(wr.File), AdvanceArg(wr), RecordAreaImage.SendExtents(wr.Record), FileModel.IsNationalRecord(wr.Record.Item), io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase))};");
+        w.Line($"{RuntimeApi.FileWriteShared(name, image, lenArg, SequentialIoEmitter.RuntimeRecordLock(wr.Lock), retryKind, retryAmount, io.Registration.LinageArg(wr.File), AdvanceArg(wr), RecordAreaImage.SendExtents(wr.Record), FileModel.IsNationalRecord(wr.Record.Item), io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase, wr.FormatEntry))};");
         io.Released.EndReleasedRecord(wr.File, wr.Record, released, lenArg, RuntimeApi.FileStatus(name));
         // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase. Taken HERE, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
@@ -154,7 +154,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // clause: held in a local so the statement and the store after it see the SAME record.
         string? released = io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image);
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
-        w.Line($"{RuntimeApi.FileRewriteShared(FileKeyExpr(rw.File), image, rwLenArg, SequentialIoEmitter.RuntimeRecordLock(rw.Lock), retryKind, retryAmount, RecordAreaImage.SendExtents(rw.Record), FileModel.IsNationalRecord(rw.Record.Item), io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase))};");
+        w.Line($"{RuntimeApi.FileRewriteShared(FileKeyExpr(rw.File), image, rwLenArg, SequentialIoEmitter.RuntimeRecordLock(rw.Lock), retryKind, retryAmount, RecordAreaImage.SendExtents(rw.Record), FileModel.IsNationalRecord(rw.Record.Item), io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase, rw.FormatEntry))};");
         io.Released.EndReleasedRecord(rw.File, rw.Record, released, rwLenArg, RuntimeApi.FileStatus(FileKeyExpr(rw.File)));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
         // the USE hook — the WRITE arm above carries the full reasoning.

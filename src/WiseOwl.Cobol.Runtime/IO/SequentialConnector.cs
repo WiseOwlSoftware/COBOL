@@ -1148,7 +1148,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     {
         if (Format is not { } format) return external;
         _lastExternalLength = external.Length;
-        var failure = format.ToInternal(external, out string image);
+        var failure = format.ToInternal(external, out string image, NamedRecordEntry);
         return failure is RecordFormat.Failure.None ? image : throw new RecordFormatRefusal(RefusalStatus(failure));
     }
 

@@ -601,7 +601,7 @@ WiseOwl.Cobol.Runtime.IO.RecordFormat.Select.get -> System.Func<string!, int>?
 WiseOwl.Cobol.Runtime.IO.RecordFormat.Select.set -> void
 WiseOwl.Cobol.Runtime.IO.RecordFormat.SelectedIsNational(string! internalImage) -> bool
 WiseOwl.Cobol.Runtime.IO.RecordFormat.ToExternal(string! internalImage, out string! external, int namedEntry = -1) -> WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure
-WiseOwl.Cobol.Runtime.IO.RecordFormat.ToInternal(string! external, out string! internalImage) -> WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure
+WiseOwl.Cobol.Runtime.IO.RecordFormat.ToInternal(string! external, out string! internalImage, int namedEntry = -1) -> WiseOwl.Cobol.Runtime.IO.RecordFormat.Failure
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Bit = 1 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Character = 2 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
@@ -1903,3 +1903,6 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+static WiseOwl.Cobol.Runtime.IO.CobolFile.NameReadEntry(string! name, int entry) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.NameReadEntry(string! name, int entry) -> void
+static WiseOwl.Cobol.Runtime.IO.RecordFormat.ByStatementOperand(WiseOwl.Cobol.Runtime.IO.RecordFormatKinds kinds, WiseOwl.Cobol.Runtime.IO.RecordPlan![]! plans, char[]? codeSetToNative = null) -> WiseOwl.Cobol.Runtime.IO.RecordFormat!
