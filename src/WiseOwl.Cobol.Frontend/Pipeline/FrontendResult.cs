@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
 /// ⛔ THE ONE IMMUTABLE RESULT OF A FRONT-END PARSE (<see cref="FrontendDriver.Parse"/>; docs/rearchitecture/DESIGN-architecture-review.md
-/// §8.3, kb/Work PB6244): the tree and every fact of the pass that made it, returned from EVERY exit, so no exit sets a part of it and
+/// §8.3): the tree and every fact of the pass that made it, returned from EVERY exit, so no exit sets a part of it and
 /// leaves the rest at a previous value. It is the one record of the front end's per-parse facts, as <see cref="DirectiveResults"/> is of its
 /// directive facts: a new front-end fact is a member here, set once where the pass is built.
 /// <para>The facts describe the pass whose diagnostics are the compilation's: the converged pass, or, when no pass parsed, the first pass

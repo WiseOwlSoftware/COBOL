@@ -11,10 +11,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WITH DEBUGGING MODE IS DECIDED ONCE, BY <see cref="DebuggingLineRewriter"/>, AND THE TREE CARRIES THE ANSWER (kb/Work PB6242).
+/// ⛔ WITH DEBUGGING MODE IS DECIDED ONCE, BY <see cref="DebuggingLineRewriter"/>, AND THE TREE CARRIES THE ANSWER.
 /// §2023:12.3.5.4 GR1: "All clauses of the SOURCE-COMPUTER paragraph apply to the source unit in which they are explicitly or implicitly
 /// specified and to any source unit contained within that source unit"; the binder seeds each unit's configuration slice from
-/// <see cref="DebuggingModeUnits"/> instead of reading the clause and inheriting it again (the two deciders drifted once, PB1088). These
+/// <see cref="DebuggingModeUnits"/> instead of reading the clause and inheriting it again (the two deciders drifted once: a contained unit lost its container's mode). These
 /// pin the fact per unit kind: every kind the rewriter opens a frame for (PROGRAM-ID, FUNCTION-ID, CLASS-ID, INTERFACE-ID, METHOD-ID)
 /// is a kind <see cref="DebuggingModeUnits.IsOn"/> can name, and containment, siblings and the absent clause answer as the rule says.
 /// </summary>
