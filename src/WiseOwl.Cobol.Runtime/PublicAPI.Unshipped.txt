@@ -630,7 +630,7 @@ WiseOwl.Cobol.Runtime.IO.RecordPlan.Width.get -> int
 WiseOwl.Cobol.Runtime.IO.RecordStep
 WiseOwl.Cobol.Runtime.IO.RecordStep.Bits.get -> int[]?
 WiseOwl.Cobol.Runtime.IO.RecordStep.Bits.init -> void
-WiseOwl.Cobol.Runtime.IO.RecordStep.Deconstruct(out WiseOwl.Cobol.Runtime.IO.RecordStepKind Kind, out int Offset, out int Length, out WiseOwl.Cobol.Runtime.NumProfile Profile, out int[]? Bits, out WiseOwl.Cobol.Runtime.IO.RecordGuard? Guard) -> void
+WiseOwl.Cobol.Runtime.IO.RecordStep.Deconstruct(out WiseOwl.Cobol.Runtime.IO.RecordStepKind Kind, out int Offset, out int Length, out WiseOwl.Cobol.Runtime.NumProfile Profile, out int[]? Bits) -> void
 WiseOwl.Cobol.Runtime.IO.RecordStep.Equals(WiseOwl.Cobol.Runtime.IO.RecordStep other) -> bool
 WiseOwl.Cobol.Runtime.IO.RecordStep.Guard.get -> WiseOwl.Cobol.Runtime.IO.RecordGuard?
 WiseOwl.Cobol.Runtime.IO.RecordStep.Guard.init -> void
@@ -643,7 +643,7 @@ WiseOwl.Cobol.Runtime.IO.RecordStep.Offset.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordStep.Profile.get -> WiseOwl.Cobol.Runtime.NumProfile
 WiseOwl.Cobol.Runtime.IO.RecordStep.Profile.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordStep.RecordStep() -> void
-WiseOwl.Cobol.Runtime.IO.RecordStep.RecordStep(WiseOwl.Cobol.Runtime.IO.RecordStepKind Kind, int Offset, int Length, WiseOwl.Cobol.Runtime.NumProfile Profile = default(WiseOwl.Cobol.Runtime.NumProfile), int[]? Bits = null, WiseOwl.Cobol.Runtime.IO.RecordGuard? Guard = null) -> void
+WiseOwl.Cobol.Runtime.IO.RecordStep.RecordStep(WiseOwl.Cobol.Runtime.IO.RecordStepKind Kind, int Offset, int Length, WiseOwl.Cobol.Runtime.NumProfile Profile = default(WiseOwl.Cobol.Runtime.NumProfile), int[]? Bits = null) -> void
 WiseOwl.Cobol.Runtime.IO.RecordStepKind
 WiseOwl.Cobol.Runtime.IO.RecordStepKind.BitRun = 6 -> WiseOwl.Cobol.Runtime.IO.RecordStepKind
 WiseOwl.Cobol.Runtime.IO.RecordStepKind.Display = 1 -> WiseOwl.Cobol.Runtime.IO.RecordStepKind
