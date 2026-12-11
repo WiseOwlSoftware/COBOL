@@ -927,7 +927,7 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The words that say WHY a function-identifier of <paramref name="category"/> is not usage display or
     /// national — the one spelling STRING and INSPECT put in their diagnostic, citing the function-type rule of
-    /// <paramref name="edition"/>: §2002:15.1 GR2, GR4-GR6, §2014:15.2 items 2, 4-6, §2023:15.2 GR2, GR4-GR6. COBOL-85
+    /// <paramref name="edition"/>: §2002:15.1 GR2, GR4, GR5 and GR6; §2014:15.2 item 2, item 4, item 5 and item 6; §2023:15.2 GR2, GR4, GR5 and GR6. COBOL-85
     /// defines no intrinsic function (§1985 has no function-type rule), so its reason carries no citation.</summary>
     public static string FunctionUsageReason(PicCategory category, EditionInfo edition) => category == PicCategory.Boolean
         ? edition.Cite("a boolean function, which has no usage description in COBOL-85",
