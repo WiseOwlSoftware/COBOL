@@ -97,7 +97,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // (DataBinder's level stack attaches it to its conditional variable), so every descendant
             // reached below is a real data item — SR13/SR14's "data items subordinate to" exactly.
             if (!item.HasGroupValue) continue;
-            string subject = item.DisplayNameOrClrName;
+            string subject = item.DisplayNameOrMember;
 
             // ⛔ A VALUE THE ENTRY ONLY ASSUMED (§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) is screened where it was
             // WRITTEN for every predicate its source could already answer — but SR1 is not such a predicate when
@@ -303,8 +303,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
         var anchor = StrongTypeModel.StrongRoot(item) ?? StrongTypeModel.TypeAnchor(item) ?? item;
         using var _ = binder.Edition.At(anchor);
         binder.Edition.Error(DiagnosticCatalog.GroupValueSubjectShape, $"data item '{subject}' carries a group-level "
-            + $"VALUE clause assumed from the description of '{source.DisplayNameOrClrName}' and is {shape}, "
-            + $"composed by the TYPE clause of '{anchor.DisplayNameOrClrName}' "
+            + $"VALUE clause assumed from the description of '{source.DisplayNameOrMember}' and is {shape}, "
+            + $"composed by the TYPE clause of '{anchor.DisplayNameOrMember}' "
             + "— the subject of the entry shall not be a strongly-typed group item or a variable-length group "
             + "(ISO §2023:13.18.63.3 SR1; §2023:13.18.58.4 GR3)");
     }

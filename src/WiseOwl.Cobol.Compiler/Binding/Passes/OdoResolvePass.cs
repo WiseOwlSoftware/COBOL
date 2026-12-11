@@ -53,7 +53,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (table.ClonedFrom is { SubscriptArity: 8 }) continue;
             using var _ = binder.Edition.At(table.ReferenceSite);
             binder.Edition.Error(DiagnosticCatalog.TableNestingTooDeep,
-                $"table '{table.DisplayNameOrClrName}' is nested under seven other OCCURS entries: a reference to "
+                $"table '{table.DisplayNameOrMember}' is nested under seven other OCCURS entries: a reference to "
                 + "it needs eight subscripts, and "
                 + binder.Edition.Edition.Cite(
                     "\"One through seven subscripts are permitted in level 2\" (§1985:VI.1.3.4)",
@@ -66,7 +66,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (item.OccursSpec is not { DependingOperand: { } dependingOperand } spec) continue;
             string depName = dependingOperand.Name;
             using var _ = binder.Edition.At(item);
-            string subject = item.DisplayNameOrClrName;
+            string subject = item.DisplayNameOrMember;
             // ⛔ A TYPE DECLARATION IS SCREENED, NOT PLACED. Its OCCURS DEPENDING ON phrase is source (§2023:4.3),
             // so every rule that is a fact of the declaration alone — SR16's bounds, the counter's own SR17/SR2 when it
             // resolves — is asked of it; a use site is asked again through its clone. But §2023:13.18.57.4 GR1 makes a TYPE

@@ -331,7 +331,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (MoveTable16.OperandItem(operand) is { } item && VariableLengthCompatibility.IsVariableLength(item))
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
-                + $"variable-length group '{item.DisplayNameOrClrName}', which a SOURCE clause shall not name "
+                + $"variable-length group '{item.DisplayNameOrMember}', which a SOURCE clause shall not name "
                 + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8")})");
             return true;
         }

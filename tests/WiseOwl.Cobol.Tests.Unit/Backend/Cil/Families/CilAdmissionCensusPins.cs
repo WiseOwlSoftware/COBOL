@@ -127,7 +127,7 @@ internal static class CilAdmissionCensusPins
             "DeclaredAt: DiagnosticCursor",
             "DeclaresStrongType: Boolean",
             "DisplayName: String",
-            "DisplayNameOrClrName: String",
+            "DisplayNameOrMember: String",
             "DisplayTextWidth: Int32",
             "DynMaxSize: Int32",
             "DynStructure: DynamicLengthStructure",

@@ -103,7 +103,7 @@ public sealed class DataItem
     public string DisplayName => WrittenName ?? CobolName ?? "FILLER";
 
     /// <summary><see cref="DisplayName"/> for a diagnostic that names a FILLER by its CLR member instead.</summary>
-    public string DisplayNameOrClrName => WrittenName ?? CobolName ?? ClrName;
+    public string DisplayNameOrMember => WrittenName ?? CobolName ?? ClrName;
 
     /// <summary>The CLR name of this item's member or field — the same for every backend (DESIGN-backend-abstraction §1.2): <see cref="CsNames.Allocate"/>d at bind time in the item's scope (its group's
     /// record struct, or the program class for a root), so it is unique there and never a C# keyword.

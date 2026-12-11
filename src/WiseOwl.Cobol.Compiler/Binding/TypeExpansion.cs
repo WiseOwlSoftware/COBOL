@@ -89,7 +89,7 @@ internal sealed class TypeExpansion(DataBinder data)
         using var _ = data.Edition.At(item);
         string typeName = item.TypeRefName!;
         item.TypeRefName = null;   // mark expanded (idempotent)
-        string subject = item.DisplayNameOrClrName;
+        string subject = item.DisplayNameOrMember;
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
         if (data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
@@ -313,7 +313,7 @@ internal sealed class TypeExpansion(DataBinder data)
                 || data.Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
                 continue;
             using var _ = data.Edition.At(typed);
-            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.DisplayNameOrClrName}': a record that is "
+            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.DisplayNameOrMember}': a record that is "
                 + "an external item (its own EXTERNAL clause, or the record of an EXTERNAL file) is described with "
                 + $"STRONG type '{tn}', which requires that type declaration to be external too "
                 + "(ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4b)");
@@ -495,7 +495,7 @@ internal sealed class TypeExpansion(DataBinder data)
         var operand = item.SameAs!.Value;
         item.SameAs = null;
         string targetName = operand.Name;
-        string subject = item.DisplayNameOrClrName;
+        string subject = item.DisplayNameOrMember;
 
         // §2023:13.18.49.3 SR2: the entry shall not be immediately followed by a subordinate data description entry
         // or level-88 entry — the copied description IS the subject's whole shape.

@@ -2837,7 +2837,7 @@ lowercase with Annex C. Three pieces, each in one place:
   (`NameEntry.Written`, from `DataItem.WrittenName`, `Condition88.WrittenName`, `IndexDeclaration.WrittenName`, `FileModel.WrittenName`,
   `ReportModel.WrittenName`, `CommunicationDescription.WrittenName`, a paragraph's or section's header and a constant's name token):
   the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). A data
-  item's own name inside a diagnostic about it is `DataItem.DisplayName` (`DisplayNameOrClrName` where a FILLER is named by its CLR member), a file's is `FileModel.DisplayName`, and a REDEFINES target is
+  item's own name inside a diagnostic about it is `DataItem.DisplayName` (`DisplayNameOrMember` where a FILLER is named by its CLR member), a file's is `FileModel.DisplayName`, and a REDEFINES target is
   `DataItem.RedefinesTargetDisplayName` (from `RedefinesTargetWritten`); a message never interpolates `CobolName` (`DiagnosticItemNameDriftTests`).
   A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
   is source text too, so it is written in the same spelling when it is formed (`ExternalizedNames.FormInEdition`,

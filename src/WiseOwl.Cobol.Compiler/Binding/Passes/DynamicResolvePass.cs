@@ -44,7 +44,7 @@ internal sealed class DynamicResolvePass : IBindPass
         {
             if (item.OccursSpec is not { IsDynamic: true } spec) continue;
             using var _ = binder.Edition.At(item);
-            string subject = item.DisplayNameOrClrName;
+            string subject = item.DisplayNameOrMember;
 
             // §2023:8.5.1.9.1 SR3 (:8195) — a dynamic-capacity table "may be defined in any place, OTHER THAN the file
             // section" (its out-of-line CobolDynTable has no place in a record image). Reject a dynamic table whose
