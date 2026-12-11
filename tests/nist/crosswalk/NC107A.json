@@ -9,9 +9,9 @@
    ],
    "feature": "NOTE RESERVED WORDS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: the test body is commented out (lines 550-562 hold only comment lines), its golden reports the name with no verdict and the one paragraph that is left (NOTE-WRITE-1) holds no IF and performs no PASS or FAIL, only PRINT-DETAIL; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "FIG-TEST-1",
@@ -20,9 +20,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "IV-11 4.2.2.2.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16",
     "1985-GR-IV.4.2.2.2.3-1",
     "1985-GR-IV.4.2.2.2.3-L2.1",
     "1985-SR-IV.4.2.2.2.3-L3.1",
@@ -40,8 +56,7 @@
     "1985-SR-IV.4.2.2.2.3-p6",
     "1985-GR-IV.4.2.2.2.3-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test FIG 1: FIG-TEST-1, FIG-DELETE-1, FIG-WRITE-1) exercises PERFORM (VI.6.21; line 583); the unit's own reference IV-11 4.2.2.2.3 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "FIG-TEST-2",
@@ -50,9 +65,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "IV-11 4.2.2.2.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16",
     "1985-GR-IV.4.2.2.2.3-1",
     "1985-GR-IV.4.2.2.2.3-L2.1",
     "1985-SR-IV.4.2.2.2.3-L3.1",
@@ -70,8 +101,7 @@
     "1985-SR-IV.4.2.2.2.3-p6",
     "1985-GR-IV.4.2.2.2.3-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test FIG 2: FIG-TEST-2, FIG-DELETE-2, FIG-WRITE-2) exercises PERFORM (VI.6.21; line 594); the unit's own reference IV-11 4.2.2.2.3 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "FIG-TEST-3",
@@ -80,9 +110,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "IV-11 4.2.2.2.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16",
     "1985-GR-IV.4.2.2.2.3-1",
     "1985-GR-IV.4.2.2.2.3-L2.1",
     "1985-SR-IV.4.2.2.2.3-L3.1",
@@ -100,8 +146,7 @@
     "1985-SR-IV.4.2.2.2.3-p6",
     "1985-GR-IV.4.2.2.2.3-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test FIG 3: FIG-TEST-3, FIG-DELETE-3, FIG-WRITE-3) exercises PERFORM (VI.6.21; line 605); the unit's own reference IV-11 4.2.2.2.3 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "FIG-TEST-4",
@@ -110,9 +155,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "IV-11 4.2.2.2.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16",
     "1985-GR-IV.4.2.2.2.3-1",
     "1985-GR-IV.4.2.2.2.3-L2.1",
     "1985-SR-IV.4.2.2.2.3-L3.1",
@@ -130,8 +191,7 @@
     "1985-SR-IV.4.2.2.2.3-p6",
     "1985-GR-IV.4.2.2.2.3-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test FIG 4: FIG-TEST-4, FIG-DELETE-4, FIG-WRITE-4) exercises PERFORM (VI.6.21; line 616); the unit's own reference IV-11 4.2.2.2.3 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "FIG-TEST-5",
@@ -140,9 +200,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "IV-11 4.2.2.2.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16",
     "1985-GR-IV.4.2.2.2.3-1",
     "1985-GR-IV.4.2.2.2.3-L2.1",
     "1985-SR-IV.4.2.2.2.3-L3.1",
@@ -160,8 +236,7 @@
     "1985-SR-IV.4.2.2.2.3-p6",
     "1985-GR-IV.4.2.2.2.3-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test FIG 5: FIG-TEST-5, FIG-DELETE-5, FIG-WRITE-5) exercises PERFORM (VI.6.21; line 627); the unit's own reference IV-11 4.2.2.2.3 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-1",
@@ -170,16 +245,44 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 1: CONTIN-TEST-1, CONTIN-DELETE-1, CONTIN-WRITE-1) exercises IF (VI.6.16; line 640); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of DATA-A; the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-2",
@@ -188,16 +291,52 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 2: CONTIN-TEST-2, CONTIN-DELETE-2, CONTIN-WRITE-2) exercises IF (VI.6.16; line 655); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of DATA-Q; the VALUE clause of DATA-Q; the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-3",
@@ -206,16 +345,42 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 3: CONTIN-TEST-3, CONTIN-DELETE-3, CONTIN-WRITE-3) exercises IF (VI.6.16; line 669); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the VALUE clause of DATA-R; the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-4",
@@ -224,16 +389,52 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 4: CONTIN-TEST-4, CONTIN-DELETE-4, CONTIN-WRITE-4) exercises IF (VI.6.16; line 684); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of DATA-W; the VALUE clause of DATA-W; the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-5",
@@ -242,16 +443,52 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 5: CONTIN-TEST-5, CONTIN-DELETE-5, CONTIN-WRITE-5) exercises IF (VI.6.16; line 697); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of DATA-T, DATA-W; the VALUE clause of DATA-T, DATA-W; the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-6",
@@ -260,16 +497,52 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 6: CONTIN-TEST-6, CONTIN-DELETE-6, CONTIN-WRITE-6) exercises IF (VI.6.16; line 710); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of DATA-W; the VALUE clause of DATA-W; the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-7",
@@ -278,16 +551,39 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 7: CONTIN-TEST-7, CONTIN-DELETE-7, CONTIN-WRITE-7) exercises MOVE (VI.6.19; line 723); the PICTURE clause of DATA-V; the VALUE clause of DATA-V; the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-8",
@@ -296,16 +592,34 @@
    ],
    "feature": "CONTINUE A.N. LITRLS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 8: CONTIN-TEST-8, CONTIN-DELETE-8, CONTIN-WRITE-8) exercises IF (VI.6.16; line 737); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the unit's own reference IV-44 7.2.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONTIN-TEST-9",
@@ -314,15 +628,51 @@
    ],
    "feature": "160 PAIRS OF QUOTES",
    "ansi": "IV-10 4.2.2.2.1.2 (2) AND IV-9 4.2.2.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-SR-IV.4.2.2.2.1.2-1",
     "1985-SR-IV.4.2.2.2.1.2-2",
     "1985-SR-IV.4.2.2.2.1-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CONTIN 9: CONTIN-TEST-9, CONTIN-DELETE-9, CONTIN-WRITE-9) exercises IF (VI.6.16; line 754); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the PICTURE clause of WRK-XN-160-1; the VALUE clause of WRK-XN-160-1; the unit's own reference IV-10 4.2.2.2.1.2 (2) AND IV-9 4.2.2.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SEP-TEST-1",
@@ -331,9 +681,8 @@
    ],
    "feature": "SEPARATORS (SPACES)",
    "ansi": "IV-4 4.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.4.2.1-1",
     "1985-SR-IV.4.2.1-p1",
     "1985-SR-IV.4.2.1-2",
@@ -347,8 +696,7 @@
     "1985-SR-IV.4.2.1-8",
     "1985-SR-IV.4.2.1-9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SEP 1: SEP-TEST-1, SEP-TEST-1-1, SEP-DELETE-1, SEP-WRITE-1) exercises ; the unit's own reference IV-4 4.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SEP-TEST-2",
@@ -357,9 +705,28 @@
    ],
    "feature": "SEPARATORS (SPACES)",
    "ansi": "IV-4 4.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
     "1985-SR-IV.4.2.1-1",
     "1985-SR-IV.4.2.1-p1",
     "1985-SR-IV.4.2.1-2",
@@ -373,8 +740,7 @@
     "1985-SR-IV.4.2.1-8",
     "1985-SR-IV.4.2.1-9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: SEP-WRITE-1, SEP-TEST-2-PARA, S2, SEP-DELETE-2, SEP-WRITE-2) exercises IF (VI.6.16; line 792); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the unit's own reference IV-4 4.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SEP-TEST-3",
@@ -383,9 +749,28 @@
    ],
    "feature": "SEPARATORS (SPACES)",
    "ansi": "IV-4 4.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
+    "1985-GR-VI.6.16.4-1",
+    "1985-GR-VI.6.16.4-2",
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-GR-VI.6.3.1.1-T1.5",
+    "1985-GR-VI.6.3.1.1.1-p1",
+    "1985-GR-VI.6.3.1.1.1-p2",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-GR-VI.6.3.1.1.3-1",
+    "1985-GR-VI.6.3.1.1.3-2",
+    "1985-GR-VI.6.3.1.1.3-3",
     "1985-SR-IV.4.2.1-1",
     "1985-SR-IV.4.2.1-p1",
     "1985-SR-IV.4.2.1-2",
@@ -399,8 +784,7 @@
     "1985-SR-IV.4.2.1-8",
     "1985-SR-IV.4.2.1-9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SEP 3: SEP-TEST-3, SEP-DELETE-3, SEP-WRITE-3) exercises IF (VI.6.16; line 801); the conditional expression (VI.6.3.1); the relation condition (VI.6.3.1.1); the comparison rules for numeric, nonnumeric and index operands (VI.6.3.1.1.1 to .3); the unit's own reference IV-4 4.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SEP-TEST-4",
@@ -409,9 +793,16 @@
    ],
    "feature": "SEPARATORS (SPACES)",
    "ansi": "IV-4 4.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.4-1",
+    "1985-GR-VI.6.4.4-p1",
     "1985-SR-IV.4.2.1-1",
     "1985-SR-IV.4.2.1-p1",
     "1985-SR-IV.4.2.1-2",
@@ -425,8 +816,7 @@
     "1985-SR-IV.4.2.1-8",
     "1985-SR-IV.4.2.1-9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SEP 4: SEP-TEST-4, SEP-DELETE-4, SEP-WRITE-4) exercises SUBTRACT (VI.6.26; line 917); the arithmetic statements' common rules (VI.6.4.4); the unit's own reference IV-4 4.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SEP-TEST-5",
@@ -435,13 +825,19 @@
    ],
    "feature": "SEPARATORS (SPACES)",
    "ansi": "IV-4 4.2.1(2)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.4-1",
+    "1985-GR-VI.6.4.4-p1",
     "1985-SR-IV.4.2.1-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SEP 5, reaching back to SEP-TEST-4, the nearest earlier test holding a statement: SEP-TEST-4, SEP-DELETE-4, SEP-WRITE-4, SEP-TEST-5-PARA, SEP-DELETE-5, SEP-WRITE-5) exercises SUBTRACT (VI.6.26; line 917); the arithmetic statements' common rules (VI.6.4.4); the unit's own reference IV-4 4.2.1(2) names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "JUST-TEST-01",
@@ -450,9 +846,18 @@
    ],
    "feature": "JUST WITH VALUE",
    "ansi": "IV-24 5.6.4",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.4-1",
+    "1985-GR-VI.6.4.4-p1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test JUST 01, reaching back to SEP-TEST-4, the nearest earlier test holding a statement: SEP-TEST-4, SEP-DELETE-4, SEP-WRITE-4, JUST-INIT-01, JUST-TEST-01-1, JUST-DELETE-01-1...) exercises SUBTRACT (VI.6.26; line 917); the arithmetic statements' common rules (VI.6.4.4); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "JUST-TEST-02",
@@ -461,9 +866,17 @@
    ],
    "feature": "MOVE - JUST REC ITEM",
    "ansi": "IV-24 5.6.4",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test JUST 02: JUST-INIT-02, JUST-TEST-02-1-0, JUST-TEST-02-1-1, JUST-DELETE-02-1, JUST-WRITE-02-1, JUST-TEST-02-2-0...) exercises MOVE (VI.6.19; lines 993, 1010, 1027); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "JUST-TEST-03",
@@ -472,9 +885,17 @@
    ],
    "feature": "MOVE - JUST REC ITEM",
    "ansi": "IV-24 5.6.4",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test JUST 03: JUST-INIT-03, JUST-TEST-03-1-0, JUST-TEST-03-1-1, JUST-DELETE-03-1, JUST-WRITE-03-1, JUST-TEST-03-2-0...) exercises MOVE (VI.6.19; lines 1052, 1069, 1086); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "JUST-TEST-04",
@@ -483,9 +904,17 @@
    ],
    "feature": "MOVE - JUST REC ITEM",
    "ansi": "IV-24 5.6.4",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test JUST 04: JUST-INIT-04, JUST-TEST-04-1-0, JUST-TEST-04-1-1, JUST-DELETE-04-1, JUST-WRITE-04-1, JUST-TEST-04-2-0...) exercises MOVE (VI.6.19; lines 1111, 1128, 1145); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "JUST-TEST-05",
@@ -494,9 +923,17 @@
    ],
    "feature": "MOVE-JUST SEND ITEM",
    "ansi": "IV-24 5.6.4",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test JUST 05: JUST-INIT-05, JUST-TEST-05-1-0, JUST-TEST-05-1-1, JUST-DELETE-05-1, JUST-WRITE-05-1, JUST-TEST-05-2-0...) exercises MOVE (VI.6.19; lines 1169, 1170, 1172, 1189); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "JUST-TEST-06",
@@ -505,9 +942,17 @@
    ],
    "feature": "MOVE - JUST TO JUST",
    "ansi": "IV-24 5.6.4",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test JUST 06: JUST-INIT-06, JUST-TEST-06-0, JUST-TEST-06-1, JUST-DELETE-06-1, JUST-WRITE-06-1, JUST-INIT-06-2...) exercises MOVE (VI.6.19; lines 1213, 1215, 1217, 1233, 1235, 1251, 1252, 1254, 1270, 1272, 1288, 1290); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SYNC-TEST-1",
@@ -589,13 +1034,19 @@
    ],
    "feature": "LONG PARAGRAPH-NAME",
    "ansi": "IV-9 4.2.2.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.4-1",
+    "1985-GR-VI.6.4.4-p1",
     "1985-SR-IV.4.2.2.2.1-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LONG 1, reaching back to SEP-TEST-4, the nearest earlier test holding a statement: SEP-TEST-4, SEP-DELETE-4, SEP-WRITE-4, LONG-PARAGRAPH-NAME-----INIT-1, LONG-PARAGRAPH-NAME-----TEST-1, LONG-DELETE-1...) exercises SUBTRACT (VI.6.26; line 917); the arithmetic statements' common rules (VI.6.4.4); the unit's own reference IV-9 4.2.2.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "LONG-TEST-2",
@@ -604,16 +1055,18 @@
    ],
    "feature": "LONG DATA-NAME",
    "ansi": "IV-9 4.2.2.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6",
     "1985-SR-IV.4.2.2.2.1-p1"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-IV.6.3.1-p1"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LONG 2: LONG-INIT-2, LONG-TEST-2, LONG-DELETE-2, LONG-WRITE-2) exercises MOVE (VI.6.19; line 1388); the unit's own reference IV-9 4.2.2.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "LONG-TEST-3",
@@ -622,13 +1075,18 @@
    ],
    "feature": "LONG PICTURE",
    "ansi": "IV-9 4.2.2.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6",
     "1985-SR-IV.4.2.2.2.1-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LONG 3: LONG-INIT-3, LONG-TEST-3, LONG-DELETE-3, LONG-WRITE-3) exercises MOVE (VI.6.19; line 1400); the unit's own reference IV-9 4.2.2.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "LONG-TEST-4",
@@ -638,13 +1096,19 @@
    ],
    "feature": "LONG PICTURE",
    "ansi": "IV-9 4.2.2.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.4-1",
+    "1985-GR-VI.6.4.4-p1",
     "1985-SR-IV.4.2.2.2.1-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LONG 4, reaching back to SEP-TEST-4, the nearest earlier test holding a statement: SEP-TEST-4, SEP-DELETE-4, SEP-WRITE-4, LONG-INIT-4, LONG-TEST-4, LONG-DELETE-4...) exercises SUBTRACT (VI.6.26; line 917); the arithmetic statements' common rules (VI.6.4.4); the unit's own reference IV-9 4.2.2.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "LONG-TEST-5",
@@ -666,13 +1130,18 @@
    ],
    "feature": "LONG PICTURE",
    "ansi": "IV-9 4.2.2.2.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6",
     "1985-SR-IV.4.2.2.2.1-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test LONG 6: LONG-INIT-6, LONG-TEST-6, LONG-DELETE-6, LONG-WRITE-6) exercises MOVE (VI.6.19; lines 1468, 1470, 1471); the unit's own reference IV-9 4.2.2.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "RDF-TEST-1",
@@ -1190,13 +1659,35 @@
    ],
    "feature": "CURRENCY SIGN IS",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
     "1985-GR-VI.5.15.6-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test CURR 1: CURR-TEST-1, CURR-DELETE-1, CURR-WRITE-1) exercises MOVE (VI.6.19; line 1821); the PICTURE clause of DATA-I, DATA-J; the VALUE clause of DATA-I; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "DCOM-TEST-1",
@@ -1205,13 +1696,44 @@
    ],
    "feature": "DECIMAL IS COMMA",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.5.15.6-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
+    "1985-GR-VI.5.9.5-1",
+    "1985-GR-VI.5.9.5-2",
+    "1985-GR-VI.5.9.5-3",
+    "1985-GR-VI.5.9.5-4",
+    "1985-GR-VI.5.9.5-5",
+    "1985-GR-VI.5.9.5-6",
+    "1985-GR-VI.5.9.5-7",
+    "1985-GR-VI.5.9.5-8",
+    "1985-GR-VI.5.9.5-9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DCOM 1: DCOM-TEST-1, DCOM-DELETE-1, DCOM-WRITE-1) exercises MOVE (VI.6.19; line 1836); the PICTURE clause of DATA-K, DATA-L; the PICTURE editing clause of DATA-L; the VALUE clause of DATA-K; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "DCOM-TEST-2",
@@ -1220,13 +1742,17 @@
    ],
    "feature": "DECIMAL IS COMMA",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.5.15.6-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DCOM 2: DCOM-INIT-2, DCOM-TEST-2-1, DCOM-DELETE-2, DCOM-WRITE-2) exercises MOVE (VI.6.19; line 1852); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "DCOM-TEST-3",
@@ -1235,13 +1761,17 @@
    ],
    "feature": "DECIMAL IS COMMA",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.5.15.6-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.19.4-1",
+    "1985-GR-VI.6.19.4-2",
+    "1985-GR-VI.6.19.4-3",
+    "1985-GR-VI.6.19.4-4",
+    "1985-GR-VI.6.19.4-5",
+    "1985-GR-VI.6.19.4-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DCOM 3: DCOM-INIT-3, DCOM-TEST-3-1, DCOM-DELETE-3, DCOM-WRITE-3) exercises MOVE (VI.6.19; line 1869); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "NUM-TEST-2",
@@ -1250,13 +1780,33 @@
    ],
    "feature": "GO TO DEPENDING",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
     "1985-GR-VI.5.15.6-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test NUM 2: NUM-TEST-2, NUM-DELETE-2, NUM-WRITE-2) exercises GO (VI.6.15; lines 1890, 1893, 1896); the PICTURE clause of NUM-UTILITY; the VALUE clause of NUM-UTILITY; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "NUM-TEST-3",
@@ -1265,13 +1815,27 @@
    ],
    "feature": "PERFORM THRU TIMES",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.5.15.6-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test NUM 3: NUM-TEST-3, NUM-DELETE-3, NUM-WRITE-3, 000000000000000000000000001, 00000000000000000000000000001) exercises PERFORM (VI.6.21; line 1913); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "NUM-TEST-4",
@@ -1281,13 +1845,27 @@
    ],
    "feature": "PERFORM SECT-NAME",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.5.15.6-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test NUM 4: NUM-TEST-4, NUM-DELETE-4, NUM-WRITE-4) exercises PERFORM (VI.6.21; line 1933); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "NUM-TEST-5",
@@ -1296,13 +1874,15 @@
    ],
    "feature": "GO TO",
    "ansi": "VI-50 5.15.6 (6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.5.15.6-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test NUM 5: NUM-TEST-5, NUM-DELETE-5, NUM-WRITE-5) exercises GO (VI.6.15; lines 1972, 1975); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "CONT-TEST-1",
