@@ -382,7 +382,7 @@ public sealed class EmitDeclarationRulesTests
         "B11b" => Wrap(b =>
         {
             var i = b.NewLocal("i", Int);
-            return b.Block(b.For(b.LocalDecl(i, K(b, 0)), b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), K(b, 3)), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(i)), K(b, 1)), b.Block()));
+            return b.Block(b.For([b.LocalDecl(i, K(b, 0))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), K(b, 3)), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(i)), K(b, 1)), b.Block()));
         }),
         "B11c" => Wrap(b =>
         {

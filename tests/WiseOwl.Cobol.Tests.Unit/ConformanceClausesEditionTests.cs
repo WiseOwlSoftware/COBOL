@@ -108,6 +108,13 @@ public sealed class ConformanceClausesEditionTests
             ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, Elementary(ActivationCategory.Alphanumeric),
                 new ActivationDescription { Shape = ActivationShape.VariableLengthGroup, Category = ActivationCategory.Alphanumeric },
                 true, c)!, c.VariableLengthGeneral),
+        ("BY CONTENT rule 2 d), the MOVE rule barring a pointer sender",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Content,
+                Elementary(ActivationCategory.DataPointer), Elementary(ActivationCategory.Alphanumeric), true, c)!, c.MoveClass),
+        ("BY CONTENT rule 2 d), the MOVE table",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Content,
+                Elementary(ActivationCategory.Alphanumeric) with { Table16 = Table16Category.NumericNoninteger },
+                Elementary(ActivationCategory.Alphanumeric) with { Table16 = Table16Category.Alphanumeric }, true, c)!, c.Move.Table16[4..]),
         ("returning items, type equivalence",
             ReturningConformance.CallReturningViolation(Strong("T1"), Strong("T2"), c)!, c.TypeEquivalence),
         ("universal INVOKE, an ANY LENGTH returning item",
@@ -155,6 +162,25 @@ public sealed class ConformanceClausesEditionTests
         Assert.Equal(OoConformance.SetRules(EditionInfo.Of(2002)), ConformanceClauses.Iso2002.SetRules);
         Assert.Equal(OoConformance.SetRules(EditionInfo.Of(2014)), ConformanceClauses.Iso2014.SetRules);
         Assert.Equal(OoConformance.SetRules(EditionInfo.Of(2023)), ConformanceClauses.Iso2023.SetRules);
+    }
+
+    /// <summary>The MOVE rules rule 2 d) of the by-content clause sends a pair to, as each edition numbers them (each checked with
+    /// <c>scripts/spec/cite.py --check</c>): §2002:14.8.24.2 states the table inside SR8, §2014:14.9.24.2 in SR10 and §2023:14.9.25.3 in SR10.
+    /// COBOL-2002 has no variable-length group, so its SR9 is the edition that introduced the rule.</summary>
+    [Fact]
+    public void TheTable_NumbersTheMoveRulesAsEachEditionPrintsThem()
+    {
+        static string[] Row(ConformanceClauses c) =>
+            [c.MoveClass, c.MoveStrongType, c.MoveVariableLength, c.Move.Space, c.Move.Zero, c.Move.Boolean, c.Move.BinaryWidth, c.Move.Table16];
+        Assert.Equal(["§2002:14.8.24.2 SR1", "§2002:14.8.24.2 SR2 / §2002:8.5.3.2", "§2014:14.9.24.2 SR9", "ISO §2002:14.8.24.2 SR5",
+                "ISO §2002:14.8.24.2 SR6", "ISO §2002:14.8.24.2 SR7", "ISO §2002:14.8.24.2 SR8", "ISO §2002:14.8.24.2 SR8, Table 17"],
+            Row(ConformanceClauses.Iso2002));
+        Assert.Equal(["§2014:14.9.24.2 SR1", "§2014:14.9.24.2 SR2 / §2014:8.5.3.2", "§2014:14.9.24.2 SR9", "ISO §2014:14.9.24.2 SR5",
+                "ISO §2014:14.9.24.2 SR6", "ISO §2014:14.9.24.2 SR7", "ISO §2014:14.9.24.2 SR8", "ISO §2014:14.9.24.2 SR10, Table 17"],
+            Row(ConformanceClauses.Iso2014));
+        Assert.Equal(["§2023:14.9.25.3 SR1", "§2023:14.9.25.3 SR2 / §2023:8.5.3.3", "§2023:14.9.25.3 SR9", "ISO §2023:14.9.25.3 SR5",
+                "ISO §2023:14.9.25.3 SR6", "ISO §2023:14.9.25.3 SR7", "ISO §2023:14.9.25.3 SR8", "ISO §2023:14.9.25.3 SR10, Table 16"],
+            Row(ConformanceClauses.Iso2023));
     }
 
     [Fact]

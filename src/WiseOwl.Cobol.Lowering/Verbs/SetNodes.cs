@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
 /// <para><b>What it refuses, and keeps as text.</b> An amount that is an image-stored, floating-point or unsigned 16-byte numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
 /// to convert), a numeric receiver the MOVE's store refuses (<c>ArithmeticEmitter.StoreArith</c>: an image-stored or floating-point item), an index data item or a float stored through an image window, a receiver with object-property accessors
-/// around its store or identified again at its store for a debugging section, a place <see cref="PlaceTree"/> has no tree for. A refusal builds nothing and allocates nothing, and the
+/// around its store, a place <see cref="PlaceTree"/> has no tree for (among them a receiver identified again at its store into a local its statement declared as text). A refusal builds nothing and allocates nothing, and the
 /// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, Format 5, ENTRY and ADDRESS OF FUNCTION,
 /// the numeric-content arm of Format 15, and SIZE (Format 16) beyond <see cref="TrySize"/>'s scaled amounts.</para>
 /// </summary>
@@ -95,12 +95,18 @@ internal static class SetNodes
         if (ctx.Tree is not { } tree) return false;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
-        if (!targets.All(t => IsTarget(t, down is null, brackets, debug, tree.Places))) return false;
+        // A Format 1 receiver is identified immediately before its value is changed, into the locals a debugging section of the statement reads (SetEmitter.IdentifiedAtStore);
+        // Format 2's text augments the receiver as written, and so does its node.
+        IReadOnlyList<BoundSetTarget> receivers = down is null
+            ? [.. targets.Select(t => t is SetPlaceTarget sp ? sp with { Place = debug.IdentifiedAtStore(sp.Place) } : t)]
+            : targets;
+        for (int k = 0; k < targets.Count; k++)
+            if (!IsTarget(targets[k], receivers[k], down is null, brackets, tree.Places)) return false;
         if (Amount(b, tree.Places, value) is not { } amount) return false;
         string verb = down is { } d ? $"SET index-name {(d ? "DOWN" : "UP")} BY" : "SET index-name TO";
         var landing = Land(ctx, b, amount, down is null ? SetAmountRule.IndexTo : SetAmountRule.IndexBy, verb, "set");
         var stores = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var t in targets)
+        foreach (var t in receivers)
         {
             var cell = t is SetIndexTarget ix ? tree.Places.IndexCellPlace(ix.IndexField) : null;
             long? highest = t is SetIndexTarget { Highest: { } h } && tableRange ? h : null;
@@ -141,13 +147,14 @@ internal static class SetNodes
             : throw new InvalidOperationException("a place that built a read has no store (PlaceTree.Write)");
     }
 
-    /// <summary>A receiver this conversion stores, whose store has no accessors around it and no identification of its own: an index-name; a native index data item
+    /// <summary>A receiver this conversion stores (<paramref name="t"/> as written, <paramref name="receiver"/> as its store identifies it), whose store has no accessors
+    /// around it: an index-name; a native index data item
     /// (§2023:14.9.39.4 GR2a and GR2b) whose read builds as a <c>long</c>; or, in Format 1 only (<paramref name="format1"/>, Format 2's receiving operand being index-name-3), a
     /// numeric data item held in its native carrier (GR2c, <see cref="NumericReceiver"/>) whose profile the unit can name.</summary>
-    private static bool IsTarget(BoundSetTarget t, bool format1, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, PlaceTree places) => t switch
+    private static bool IsTarget(BoundSetTarget t, BoundSetTarget receiver, bool format1, ReceiverBracketEmitter brackets, PlaceTree places) => receiver switch
     {
         SetIndexTarget => true,
-        SetPlaceTarget { Place: var p } when brackets.HasBrackets(p) || !ReferenceEquals(debug.IdentifiedAtStore(p), p) => false,
+        SetPlaceTarget when t is SetPlaceTarget { Place: var written } && brackets.HasBrackets(written) => false,
         SetPlaceTarget { Place: var p } when p.Item is { StoreAsImage: false, Pic.Usage: Usage.Index } =>
             places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64),
         SetPlaceTarget { Place: var p } when format1 && p is MemberPlace or DynTablePlace && NumericReceiver(p.Item) is not null =>

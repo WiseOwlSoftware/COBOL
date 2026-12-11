@@ -192,23 +192,23 @@ internal static class ActivationClauses
     /// only to or from a compatible group, §2023:8.5.1.12) and SR10 (Table 16). SR5-SR7, SR8 and SR10 are the ONE copy the
     /// compiler's MOVE screens read (<see cref="MoveValidity"/>).
     /// Null when the move is valid, else the rule it breaks.</summary>
-    internal static string? MoveViolation(ActivationDescription sending, ActivationDescription receiving)
+    internal static string? MoveViolation(ActivationDescription sending, ActivationDescription receiving, ConformanceClauses c)
     {
         if (SetClass(sending) is not null)                                                                    // SR1
-            return "the sending operand is of class index, object or pointer, which no MOVE sends (ISO §2023:14.9.25.3 SR1)";
+            return $"the sending operand is of class index, object or pointer, which no MOVE sends (ISO {c.MoveClass})";
         if (receiving.Shape is ActivationShape.StrongGroup
             && (sending.Shape is not ActivationShape.StrongGroup
                 || !string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal)))
-            return "the sending operand shall be a group item of the same type (ISO §2023:14.9.25.3 SR2 / §2023:8.5.3.3)"; // SR2
+            return $"the sending operand shall be a group item of the same type (ISO {c.MoveStrongType})"; // SR2
         if (FigurativeSenderOf(sending) is { } figurative                                                     // SR5-SR7
-            && MoveValidity.FigurativeRefusal(figurative, receiving.Table16, MoveCitations.Iso2023) is { } figurativeWhy)
+            && MoveValidity.FigurativeRefusal(figurative, receiving.Table16, c.Move) is { } figurativeWhy)
             return figurativeWhy;
-        if (MoveValidity.BinaryWidthRefusal(sending.BinaryWidth, receiving.Table16, MoveCitations.Iso2023) is { } binaryWhy)       // SR8
+        if (MoveValidity.BinaryWidthRefusal(sending.BinaryWidth, receiving.Table16, c.Move) is { } binaryWhy)       // SR8
             return binaryWhy;
         if ((sending.Shape is ActivationShape.VariableLengthGroup || receiving.Shape is ActivationShape.VariableLengthGroup)
-            && VariableLengthViolation(sending, receiving, "sending item", "receiving item", ConformanceClauses.Iso2023) is { } lengthWhy)
-            return lengthWhy + " (ISO §2023:14.9.25.3 SR9)";                                                      // SR9
-        return MoveValidity.Table16Refusal(sending.Table16, receiving.Table16, MoveCitations.Iso2023);                               // SR10
+            && VariableLengthViolation(sending, receiving, "sending item", "receiving item", c) is { } lengthWhy)
+            return lengthWhy + $" (ISO {c.MoveVariableLength})";                                                      // SR9
+        return MoveValidity.Table16Refusal(sending.Table16, receiving.Table16, c.Move);                               // SR10
     }
 
     /// <summary>The §2023:14.9.25.3 sender a figurative-constant or ALL-literal argument stands for, or null when
