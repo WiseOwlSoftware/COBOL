@@ -328,7 +328,7 @@ internal static class Program
         repositoryCheckOption.Validators.Add(result => ValidateOnOff(result, "--repository-check"));
         // Whether a published class that is not FINAL carries its definition, so that a module compiled later can copy it into a
         // subclass of several superclasses (docs/OO_DESIGN.md, "A copy of an imported class"; DESIGN-external-repository §0 item 10). The
-        // definition is the publisher's source text, so it is the publisher's choice, off by default (kb/Work PB6969 decision R1).
+        // definition is the publisher's source text, so it is the publisher's choice, off by default (docs/OO_DESIGN.md, "A copy of an imported class", R1).
         var repositoryDefinitionsOption = new Option<string?>("--repository-definitions")
         {
             Description = "Whether each published class that is not FINAL carries its definition (its source text after COPY and "
@@ -467,7 +467,7 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default (DESIGN-external-repository §9.2).
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
-            // Likewise: off is the documented default (kb/Work PB6969 decision R1), and an absent option parses as false.
+            // Likewise: off is the documented default (docs/OO_DESIGN.md, "A copy of an imported class", R1), and an absent option parses as false.
             bool repositoryDefinitions = TryParseOnOff(parse.GetValue(repositoryDefinitionsOption), out bool definitionsOn) && definitionsOn;
             // Likewise: on, the documented default.
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);

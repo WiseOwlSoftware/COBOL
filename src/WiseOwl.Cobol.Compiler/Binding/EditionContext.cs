@@ -145,7 +145,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public bool RepositoryUpdate { get; set; } = true;
 
     /// <summary>Whether each published class that is not FINAL carries its definition — the CLI's <c>--repository-definitions on|off</c>
-    /// (DESIGN-external-repository §0 item 10; kb/Work PB6969 decision R1): read by <c>RepositoryPublication</c> under
+    /// (DESIGN-external-repository §0 item 10; docs/OO_DESIGN.md, "A copy of an imported class", R1): read by <c>RepositoryPublication</c> under
     /// <see cref="RepositoryUpdate"/>. Not semantic (it decides what the build writes). Defaults to off, the documented default.</summary>
     public bool RepositoryDefinitions { get; set; }
 

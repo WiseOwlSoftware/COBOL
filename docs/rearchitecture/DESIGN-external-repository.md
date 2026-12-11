@@ -1278,7 +1278,7 @@ to, and every unqualified SUPER of the class calls it. What an importer override
 runtime class, overrides each SUPER entry of an imported lineage class whose §2023:8.4.3.8.4 GR3 answer it changes, and
 reaches that answer by a base call or by a SUPER target cast to the type that holds the body. A version-3 module is any
 other version, as above (the reader implements one).
-**Version 4 → 5 (carried definitions, kb/Work PB6969).** A skeleton's source, resolutions and `CompileState` move from
+**Version 4 → 5 (carried definitions, docs/OO_DESIGN.md "A copy of an imported class").** A skeleton's source, resolutions and `CompileState` move from
 `[CobolSkeleton]`, which keeps the formals, to `[CobolDefinition]`, which a published class that is not FINAL also carries on its type
 under `--repository-definitions on` (`ClassRecord.Definition`), so a later module can bind it again as a copy (docs/OO_DESIGN.md, "A copy
 of an imported class"). Every class that is not FINAL is `Carried`: it emits its class and factory interfaces and every reference to it

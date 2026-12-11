@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// ⛔ WHAT A PUBLISHED DEFINITION CARRIES (DESIGN-external-repository §10.5; docs/OO_DESIGN.md, "A copy of an imported class"): the
 /// <see cref="CarriedDefinition"/> of a class this group publishes, and the one resolution of a class-specifier or interface-specifier
 /// that a carried definition records, which a skeleton's carries too (<c>ExpansionPlacementPass</c>). A class carries its definition when
-/// its module is compiled with <c>--repository-definitions on</c> (kb/Work PB6969 decision R1), so that a module compiled later can bind
+/// its module is compiled with <c>--repository-definitions on</c> (the design's R1), so that a module compiled later can bind
 /// it again as a copy in a subclass of several superclasses (§2002:9.3.9).
 /// </summary>
 internal static class CarriedDefinitions
@@ -36,7 +36,7 @@ internal static class CarriedDefinitions
             edition.Warning(DiagnosticCatalog.RepositoryDefinitionWithheld,
                 $"class '{name}' is published without its definition (--repository-definitions on): a compiler directive written inside it, "
                 + $"before line {other.Line}, changes the state the rest of it is compiled under, and a carried definition states one state "
-                + "for the whole definition, so a later compilation could not copy it as it was compiled (§2002:9.3.9; kb/Work PB6969)");
+                + "for the whole definition, so a later compilation could not copy it as it was compiled (§2002:9.3.9)");
             return null;
         }
         return new CarriedDefinition(SkeletonText.Of(definition),
