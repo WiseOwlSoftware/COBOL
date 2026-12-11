@@ -877,7 +877,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallEmitter places an
         // object-property receiver's accessors there.
         ctx.Data.Procedure.ClaimInterleavedReceiver(BoundCallProgram.Receivers(args, returning));
-        var identification = new OperandIdentification(ctx.Data.Procedure);
+        var identification = new OperandIdentification(ctx.Data);
         var (identifiedArgs, identifiedReturning) = IdentifyAliasing(identification, args, returning);
         identification.Queue();
         return new BoundCallProgram(literalName, dynamicName, identifiedArgs, identifiedReturning, onExc, notOnExc)

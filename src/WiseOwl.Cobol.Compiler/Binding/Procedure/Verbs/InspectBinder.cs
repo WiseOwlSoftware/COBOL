@@ -315,7 +315,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // passes): every operand's subscripts / reference modifier are identified here, left to right, ahead of the statement (BoundIdentify), so a
         // subscript that names a TALLYING counter (`YE(J) … TALLYING J`) still addresses the item the statement identified when the replaced image
         // is stored, and a REPLACING operand `T(ND)` reads the occurrence ND named BEFORE the tally incremented it.
-        var identification = new OperandIdentification(ctx.Data.Procedure);
+        var identification = new OperandIdentification(ctx.Data);
         var identifiedTarget = identification.Identify(targetOperand);
         var identifiedTallying = new List<BoundInspectTally>(tallying.Count);
         foreach (var t in tallying)

@@ -90,18 +90,14 @@ internal static class PlaceIdentification
 
     /// <summary>⛔ AN IDENTIFICATION POINT RENDERED (<see cref="BoundIdentify"/>; ISO §2023:14.6.4 GR7): each fragment the binder identified is
     /// evaluated into its statement local, in the step's (source) order, before the statement it precedes reads or stores anything. The binder decided
-    /// what is identified and which local reads it; this only spells the declaration.</summary>
-    public static void Emit(EmitContext ctx, BoundIdentify step)
+    /// what is identified and which local reads it; this only spells each declaration, and the statement emitter writes the lines.</summary>
+    public static IEnumerable<string> Declarations(BoundIdentify step)
     {
         foreach (var fragment in step.Fragments)
         {
-            string value = fragment switch
-            {
-                { Value: { } position } => PositionRenderer.Render(position),
-                { Cell: { } root } => PlaceRenderer.RootStorage(root),
-                _ => throw new InvalidOperationException($"the identified fragment '{LocalNames.Of(fragment.Local)}' sets neither a position nor a cell — exactly one is set by construction"),
-            };
-            ctx.Writer.Line($"var {LocalNames.Of(fragment.Local)} = {value};");
+            // Exactly one of Value and Cell is set (IdentifiedFragment), so a fragment with no position is a cell.
+            string value = fragment.Value is { } position ? PositionRenderer.Render(position) : PlaceRenderer.RootStorage(fragment.Cell!);
+            yield return $"var {LocalNames.Of(fragment.Local)} = {value};";
         }
     }
 
