@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test pins WiseOwl's HIGH-VALUE (U+FFFF) and the bytes a record carries for it.
+      *> HIGH-VALUE is "the character that has the highest ordinal position in the program collating sequence"
+      *> (§1985:IV.4.2.2.2.3 GR3), the implementor's unless the program fixes the sequence, and the record bytes of a
+      *> computational item are the implementor's (§1985:VI.5.14.4 GR4).
+      *>
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1759RT.
       *> kb/Work PB1759 (owner decisions R51/R52; design

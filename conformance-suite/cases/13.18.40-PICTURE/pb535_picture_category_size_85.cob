@@ -6,6 +6,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test measures the displacement of storage by PICTURE category and size, and
+      *> DISPLAYs a group holding a signed item whose operational sign is the implementor's (§1985:VI.5.12.4 GR4); no
+      *> portable program observes the expected lines.
+      *>
       *> kb/Work PB535 - ISO 1989:2023 13.18.40.4 GR4, MEASURED AS DISPLACEMENT. "The size in boolean
       *> positions or character positions of an elementary data item that has been defined with a PICTURE
       *> clause is determined by the number of symbols in character-string-1 that represent either boolean

@@ -6,6 +6,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test pins the character image of LINE-COUNTER and PAGE-COUNTER (ten digits, an
+      *> unsigned binary integer), WiseOwl's documented description of them; the standard fixes no usage for a counter
+      *> register, and DISPLAYing one is a numeric DISPLAY: "Any conversion of data required between literal-1 or the
+      *> data item referenced by identifier-1 and the device is defined by the implementor" (§2023:14.9.11.4 GR1).
+      *>
       *> kb/Work PB1153 / PB1199 / PB1318 - LINAGE-COUNTER, LINE-COUNTER and
       *> PAGE-COUNTER are DATA ITEMS: "a temporary unsigned integer data item
       *> of class and category numeric" (ISO 8.4.3.14.4 GR1, 8.4.3.15.4 GR1),
