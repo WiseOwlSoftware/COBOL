@@ -48,14 +48,14 @@ public sealed partial class DataBinder
         bool format2 = item.TableValues is not null;
         if (item.RawValue is null && !format2) return;
         if (EntryWithClause(item, static n => n.RedefinesTargetName is not null) is not { } redefining) return;
-        string subject = $"data item '{item.CobolName ?? "FILLER"}'";
+        string subject = $"data item '{item.DisplayName}'";
         Edition.Error(DiagnosticCatalog.ValueClausePlacement, $"{subject}: the VALUE clause shall not be specified "
             + (ReferenceEquals(redefining, item)
                 ? "in a data description entry that contains a REDEFINES clause"
-                : $"in an entry subordinate to '{redefining.CobolName ?? "FILLER"}', which contains a REDEFINES clause")
+                : $"in an entry subordinate to '{redefining.DisplayName}', which contains a REDEFINES clause")
             + " (" + Edition.Edition.CiteRule("§1985:VI.5.10.3 SR9",
                 $"§2023:13.18.63.3 SR12{(format2 ? ", applied to format 2 by SR16" : "")}") + ") — the redefined entry "
-            + $"'{redefining.RedefinesTargetName}' is the one that may carry an initial value");
+            + $"'{redefining.RedefinesTargetDisplayName}' is the one that may carry an initial value");
     }
 
     /// <summary>§2023:13.18.63.3 SR25 — screen a format 3 (condition-name) VALUE clause against its conditional
@@ -65,7 +65,7 @@ public sealed partial class DataBinder
         if (EntryWithClause(conditionalVariable, static n => n.IsConstantRecord) is not { } constantRecord) return;
         Edition.Error(DiagnosticCatalog.ValueClausePlacement, $"condition-name '{conditionName}': a format 3 VALUE "
             + $"clause shall not be specified in any data description entry subordinate to '"
-            + $"{constantRecord.CobolName ?? "FILLER"}', which contains the CONSTANT RECORD clause (ISO §2023:13.18.63.3 SR25)");
+            + $"{constantRecord.DisplayName}', which contains the CONSTANT RECORD clause (ISO §2023:13.18.63.3 SR25)");
     }
 
     /// <summary>The subject itself or the nearest entry it is subordinate to that satisfies

@@ -79,6 +79,7 @@ internal static class RepositoryReader
     {
         Fields? unit = null;
         Fields? skeleton = null;
+        Fields? definition = null;
         var properties = new List<Fields>();
         var declarations = new List<(int Declaration, Fields Entry)>();
         var structures = new List<StructureRecord>();
@@ -90,6 +91,7 @@ internal static class RepositoryReader
             {
                 case nameof(CobolUnitAttribute): unit = value; break;
                 case nameof(CobolSkeletonAttribute): skeleton = value; break;
+                case nameof(CobolDefinitionAttribute): definition = value; break;
                 case nameof(CobolPropertyAttribute): properties.Add(value); break;
                 case nameof(CobolTypeDeclarationAttribute): declarations.Add((value.Fixed<int>(nameof(CobolTypeDeclarationAttribute.Declaration)), value)); break;
                 case nameof(CobolStructureAttribute):
@@ -113,6 +115,10 @@ internal static class RepositoryReader
         bool parameterized = kind is RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface;
         if (parameterized != (skeleton is not null))
             throw new MalformedEntry($"the {kind} '{unitName}' {(skeleton is null ? "carries no [CobolSkeleton]" : "is no parameterized definition and carries a [CobolSkeleton]")}");
+        // A skeleton always carries its definition (an expansion is made from it); a class carries one only when its module was compiled
+        // with --repository-definitions on; no other unit carries one.
+        if (parameterized ? definition is null : definition is not null && kind is not RepositoryUnitKind.Class)
+            throw new MalformedEntry($"the {kind} '{unitName}' {(definition is null ? "carries no [CobolDefinition]" : "is no class or parameterized definition and carries a [CobolDefinition]")}");
         if ((kind is RepositoryUnitKind.Expansion) != unit.Has(nameof(CobolUnitAttribute.ExpansionKey)))
             throw new MalformedEntry($"the {kind} '{unitName}' {(kind is RepositoryUnitKind.Expansion ? "states no ExpansionKey" : "is no expansion and states an ExpansionKey")}");
         // A program's, function's or prototype's formals are on its host entry's Call (the one method that carries any); a
@@ -142,8 +148,8 @@ internal static class RepositoryReader
                     prototypeEntries.Where(e => e.Prototype == p.Index && e.Formal == f.Formal.Position).Select(e => e.Entry).ToList()))),
                 prototypeEntries.Where(e => e.Prototype == p.Index && e.Formal == CobolPrototypeDescriptionAttribute.ReturningItem)
                     .Select(e => e.Entry).ToList() is { Count: > 0 } r ? Tree(r) : null))),
-            Class: oo ? Class(md, type, kind, unit, properties) : null,
-            Skeleton: skeleton is null ? null : Skeleton(skeleton, unitName),
+            Class: oo ? Class(md, type, kind, unit, properties, definition is null || parameterized ? null : Definition(definition)) : null,
+            Skeleton: skeleton is null ? null : Skeleton(skeleton, Definition(definition!), unitName),
             Expansion: kind is RepositoryUnitKind.Expansion ? Expansion(unit, unitName) : null);
         var orphan = prototypeFormals.Select(f => f.Prototype).Concat(prototypeEntries.Select(e => e.Prototype))
             .FirstOrDefault(i => i < 0 || i >= record.ReferencedPrototypes.Count, -1);
@@ -153,23 +159,27 @@ internal static class RepositoryReader
         return record;
     }
 
-    /// <summary>The skeleton a parameterized definition's type carries (§2023:6.1 <see cref="SkeletonRecord"/>): its formals and its
-    /// <see cref="CarriedDefinition"/> (source, specifier resolutions and compile state). The parallel arrays are of one length, as every flattened structure is (§2023:6.2 rule 3).</summary>
-    private static SkeletonRecord Skeleton(Fields s, string unitName)
+    /// <summary>The skeleton a parameterized definition's type carries (§2023:6.1 <see cref="SkeletonRecord"/>): its formals, and the
+    /// <paramref name="definition"/> beside them. The parallel arrays are of one length, as every flattened structure is (§2023:6.2 rule 3).</summary>
+    private static SkeletonRecord Skeleton(Fields s, CarriedDefinition definition, string unitName)
     {
         var formals = s.Texts(nameof(CobolSkeletonAttribute.Formals)) ?? [];
         var isInterface = s.Flags(nameof(CobolSkeletonAttribute.FormalIsInterface)) ?? [];
         if (formals.Count != isInterface.Count)
             throw new MalformedEntry($"the skeleton '{unitName}' lists {formals.Count} formal(s) and {isInterface.Count} formal kind(s)");
-        return new SkeletonRecord(List(formals), List(isInterface), new CarriedDefinition(s.Fixed<string>(nameof(CobolSkeletonAttribute.Source)),
-            List(Parallel(s.Texts(nameof(CobolSkeletonAttribute.ResolutionWord)), s.Flags(nameof(CobolSkeletonAttribute.ResolutionIsInterface)),
-                s.Texts(nameof(CobolSkeletonAttribute.ResolutionIdentity)), "resolution", (word, iface, identity) => new ResolutionRecord(word, iface, identity))),
-            new CompileState(s.Number(nameof(CobolSkeletonAttribute.Edition)), s.Flag(nameof(CobolSkeletonAttribute.Permissive)),
-                s.Kind<SignEncoding>(nameof(CobolSkeletonAttribute.SignEncoding)), s.Flag(nameof(CobolSkeletonAttribute.FlagExtensions)),
-                s.Kind<RepositoryNumericDisplay>(nameof(CobolSkeletonAttribute.NumericDisplay)),
-                s.Text(nameof(CobolSkeletonAttribute.CobolWordsMap)) ?? "", s.Text(nameof(CobolSkeletonAttribute.DirectiveFolds)) ?? "",
-                s.Text(nameof(CobolSkeletonAttribute.CompilationVariables)) ?? "")));
+        return new SkeletonRecord(List(formals), List(isInterface), definition);
     }
+
+    /// <summary>A carried definition (§2023:6.1 <see cref="CarriedDefinition"/>, <c>[CobolDefinition]</c>): its source, its specifier
+    /// resolutions and its compile state.</summary>
+    private static CarriedDefinition Definition(Fields d) => new(d.Fixed<string>(nameof(CobolDefinitionAttribute.Source)),
+        List(Parallel(d.Texts(nameof(CobolDefinitionAttribute.ResolutionWord)), d.Flags(nameof(CobolDefinitionAttribute.ResolutionIsInterface)),
+            d.Texts(nameof(CobolDefinitionAttribute.ResolutionIdentity)), "resolution", (word, iface, identity) => new ResolutionRecord(word, iface, identity))),
+        new CompileState(d.Number(nameof(CobolDefinitionAttribute.Edition)), d.Flag(nameof(CobolDefinitionAttribute.Permissive)),
+            d.Kind<SignEncoding>(nameof(CobolDefinitionAttribute.SignEncoding)), d.Flag(nameof(CobolDefinitionAttribute.FlagExtensions)),
+            d.Kind<RepositoryNumericDisplay>(nameof(CobolDefinitionAttribute.NumericDisplay)),
+            d.Text(nameof(CobolDefinitionAttribute.CobolWordsMap)) ?? "", d.Text(nameof(CobolDefinitionAttribute.DirectiveFolds)) ?? "",
+            d.Text(nameof(CobolDefinitionAttribute.CompilationVariables)) ?? ""));
 
     /// <summary>The identity an expansion's unit states (§2023:10.5): the definition, the actuals, the key and the placement.</summary>
     private static ExpansionIdentity Expansion(Fields unit, string unitName) => new(
@@ -182,7 +192,8 @@ internal static class RepositoryReader
     /// <summary>A class's or an interface's own facts (§2023:6.1 <see cref="ClassRecord"/>): the unit's, then the methods and the
     /// properties of its type and, for a class, of the factory type the unit names. Every class has a factory (its own CLR
     /// type, design §6.2 "Anchoring") and no interface has one, so a record that says otherwise is malformed.</summary>
-    private static ClassRecord Class(MetadataReader md, TypeDefinition type, RepositoryUnitKind kind, Fields unit, List<Fields> properties)
+    private static ClassRecord Class(MetadataReader md, TypeDefinition type, RepositoryUnitKind kind, Fields unit, List<Fields> properties,
+        CarriedDefinition? definition)
     {
         var methods = Methods(md, type, factory: false);
         var propertyRecords = properties.Select(p => Property(p, isFactory: false)).ToList();
@@ -210,7 +221,7 @@ internal static class RepositoryReader
             unit.Flag(nameof(CobolUnitAttribute.Carried)),
             List(unit.Texts(nameof(CobolUnitAttribute.SuperSearches)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactorySuperSearches)) ?? []),
             List(unit.Texts(nameof(CobolUnitAttribute.Implements)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactoryImplements)) ?? []),
-            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name), unit.Text(nameof(CobolUnitAttribute.EmittedBase)));
+            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name), unit.Text(nameof(CobolUnitAttribute.EmittedBase)), definition);
 
         static PropertyRecord Property(Fields p, bool isFactory) => new(p.Fixed<string>(nameof(CobolPropertyAttribute.Name)),
             p.Fixed<string>(nameof(CobolPropertyAttribute.ExternalizedName)), isFactory,

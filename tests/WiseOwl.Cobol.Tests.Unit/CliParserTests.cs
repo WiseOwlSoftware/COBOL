@@ -247,6 +247,19 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--repository-update", "--run"));
     }
 
+    /// <summary><c>--repository-definitions</c>: off unless the publisher asks (docs/OO_DESIGN.md, "A copy of an imported class", R1), on/off in any case, anything
+    /// else a CLI argument error; the driver options carry what the command line says.</summary>
+    [Fact]
+    public void RepositoryDefinitions_DefaultsToOff_SelectsOn_AndRejectsAnythingElse()
+    {
+        Assert.False(Resolve("a.cob").RepositoryDefinitions);
+        Assert.True(Resolve("a.cob", "--repository-definitions", "on").RepositoryDefinitions);
+        Assert.True(Resolve("a.cob", "--repository-definitions=ON").RepositoryDefinitions);
+        Assert.False(Resolve("a.cob", "--repository-definitions", "off").RepositoryDefinitions);
+        Assert.True(Program.ToDriverOptions(Resolve("a.cob", "--repository-definitions", "on")).RepositoryDefinitions);
+        Assert.Contains(Errors("a.cob", "--repository-definitions", "yes"), m => m.Contains("--repository-definitions must be one of"));
+    }
+
     /// <summary><c>--source-format</c>: ISO §2023:7.3.24.3 GR2 "The default reference format of a
     /// compilation group is fixed form", so an ABSENT option is fixed form; <c>free</c> and <c>auto</c> are the
     /// §2023:4.2.10 GR3 selection of the nonstandard behavior; anything else is a CLI argument error.</summary>

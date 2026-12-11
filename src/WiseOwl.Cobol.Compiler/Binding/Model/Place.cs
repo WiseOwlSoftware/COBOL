@@ -389,7 +389,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
             return cell is not null
                 ? window with { Coding = new SlotWindow(cell) }
                 : throw new System.InvalidOperationException(
-                    $"'{item.CobolName ?? item.ClrName}' is of a pointer class and its storage class has no "
+                    $"'{item.DisplayNameOrMember}' is of a pointer class and its storage class has no "
                     + "backing StorageCell — a managed slot has nowhere to live (the implementor-defined D-SLOT "
                     + "representation, DOC-A.1-210 and DOC-A.1-216; kb/Work PB231). Such a class must be Rejected at classification, never given a byte window.");
         // ⛔ A DYNAMIC-LENGTH MEMBER'S CONTENT IS NOT IN THE BYTES EITHER: it rides the cell's
@@ -399,7 +399,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
         if (DynSlotWindow.CarriedBySlot(item) || VarGroupWindow.Applies(item))
             return cell is null
                 ? throw new System.InvalidOperationException(
-                    $"'{item.CobolName ?? item.ClrName}' is or contains a dynamic-length item and its storage class "
+                    $"'{item.DisplayNameOrMember}' is or contains a dynamic-length item and its storage class "
                     + "has no backing StorageCell — the content has nowhere to live (ISO §2023:8.5.1.10.3; kb/Work "
                     + "PB1026). Such a class must be Rejected at classification, never given a byte window.")
                 : window with

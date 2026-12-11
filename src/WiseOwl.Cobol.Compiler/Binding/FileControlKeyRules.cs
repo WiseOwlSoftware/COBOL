@@ -167,7 +167,7 @@ internal static class FileControlKeyRules
             FileKinds.AnyOrganization & ~FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.Name is not null && op.IsClauseHead,
-            (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which appears only in the indexed file "
+            (f, op) => $"file '{f.DisplayName}' has a {op.ClauseFace} clause, which appears only in the indexed file "
                 + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 1 shall "
                 + "be specified only for an indexed file (ISO §2023:12.4.5.2 SR8)"),
 
@@ -287,7 +287,7 @@ internal static class FileControlKeyRules
             FileKinds.AnyOrganization & ~FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.IsClauseHead,
-            (f, op) => $"file '{f.CobolName}' has an {op.ClauseFace} clause, which appears only in the indexed file "
+            (f, op) => $"file '{f.DisplayName}' has an {op.ClauseFace} clause, which appears only in the indexed file "
                 + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 1 shall "
                 + "be specified only for an indexed file (ISO §2023:12.4.5.2 SR8)"),
 
@@ -301,7 +301,7 @@ internal static class FileControlKeyRules
             FileKinds.Relative, FileKeyRole.RelativeKey,
             f => f.AccessMode != FileAccessMode.Sequential,
             (_, op) => op.Name is null,
-            (f, op) => $"relative file '{f.CobolName}' is ACCESS {f.AccessMode.ToString().ToUpperInvariant()} but "
+            (f, op) => $"relative file '{f.DisplayName}' is ACCESS {f.AccessMode.ToString().ToUpperInvariant()} but "
                 + $"has no {op.ClauseFace} clause; the RELATIVE clause shall be specified if the DYNAMIC or RANDOM "
                 + "phrase of the ACCESS clause is specified (ISO §2023:12.4.5.2 SR10)"),
 
@@ -328,7 +328,7 @@ internal static class FileControlKeyRules
             _ => true,
             (f, op) => op.Item is { } i && FileKeyMatching.IsInRecordOfFile(f, i),
             (f, op) => $"{op.ClauseFace} '{op.Name}' shall not be defined within a record description of file "
-                + $"'{f.CobolName}' (ISO §2023:12.4.5.13.3 SR3)"),
+                + $"'{f.DisplayName}' (ISO §2023:12.4.5.13.3 SR3)"),
 
         // §2023:12.4.5.2 SR9 sentence 1, the twin of SR8 one format over: the RELATIVE KEY clause appears only in
         // §2023:12.4.5.1's Format 2, so writing it on a file that is not relative specifies Format 2 for a file the
@@ -339,7 +339,7 @@ internal static class FileControlKeyRules
             FileKinds.AnyOrganization & ~FileKinds.Relative, FileKeyRole.RelativeKey,
             _ => true,
             (_, op) => op.Name is not null,
-            (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which appears only in the relative file "
+            (f, op) => $"file '{f.DisplayName}' has a {op.ClauseFace} clause, which appears only in the relative file "
                 + $"control entry (ISO §2023:12.4.5.1 Format 2), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 2 shall "
                 + "be specified only for a relative file (ISO §2023:12.4.5.2 SR9)"),
 
@@ -357,7 +357,7 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesIndexedFormat,
             (_, _) => true,
-            (f, _) => $"file '{f.CobolName}' is described by a sort-merge file description entry, but its file "
+            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the indexed format ({IndexedFormatMarker(f)}); the file description "
                 + "entry associated with ISO §2023:12.4.5.1 Format 1 shall not be a sort-merge file description entry "
                 + "(ISO §2023:12.4.5.2 SR8)",
@@ -369,7 +369,7 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesRelativeFormat,
             (_, _) => true,
-            (f, _) => $"file '{f.CobolName}' is described by a sort-merge file description entry, but its file "
+            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the relative format ({RelativeFormatMarker(f)}); the file description "
                 + "entry associated with ISO §2023:12.4.5.1 Format 2 shall not be a sort-merge file description entry "
                 + "(ISO §2023:12.4.5.2 SR9)",
@@ -387,7 +387,7 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesSequentialFormat,
             (_, _) => true,
-            (f, _) => $"file '{f.CobolName}' is described by a sort-merge file description entry, but its file "
+            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the sequential format ({SequentialFormatMarker(f)}); the file description "
                 + "entry associated with ISO §2023:12.4.5.1 Format 3 shall not be a sort-merge file description entry "
                 + "(ISO §2023:12.4.5.2 SR11)",
@@ -399,7 +399,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed | FileKinds.Relative, FileKeyRole.Entry,
             f => !f.IsReportFile && SpecifiesSequentialFormat(f),
             (_, _) => true,
-            (f, _) => $"file '{f.CobolName}' is {f.OrganizationFace(EditionInfo.Of(2023))}, but its file control entry specifies the "
+            (f, _) => $"file '{f.DisplayName}' is {f.OrganizationFace(EditionInfo.Of(2023))}, but its file control entry specifies the "
                 + $"sequential format ({SequentialFormatMarker(f)}), which appears only in ISO §2023:12.4.5.1 Format 3; "
                 + "Format 3 shall be specified only for a sequential file or a report file (ISO §2023:12.4.5.2 SR11)",
             DiagnosticCatalog.FileControlFormat3OnKeyedFile),
@@ -413,7 +413,7 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             f => SharedClauseBeyondFormat4(f) is not null,
             (_, _) => true,
-            (f, _) => $"file '{f.CobolName}' is described by a sort-merge file description entry, so its file control "
+            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, so its file control "
                 + "entry shall be ISO §2023:12.4.5.1 Format 4 — SELECT, ASSIGN and [ORGANIZATION IS] SEQUENTIAL only — but "
                 + $"it writes {SharedClauseBeyondFormat4(f)}, which Format 4 does not print; Format 4 is the entry "
                 + "of a sort-merge file and the file description entry associated with it shall be a sort-merge "
@@ -476,7 +476,7 @@ internal static class FileControlKeyRules
             { } w => $"occupies bytes {w.Offset + 1}..{w.MaxEnd} of the record",
             null => "is not contained within the minimum record size",
         };
-        return $"{op.ClauseFace} {op.Written} {where}, but indexed file '{f.CobolName}' contains variable-length "
+        return $"{op.ClauseFace} {op.Written} {where}, but indexed file '{f.DisplayName}' contains variable-length "
             + $"records with minimum size {f.SpecifiedMinRecordSize}; the key shall be contained within the first {n} {unit} of the "
             + $"record, where {n} equals the minimum record size ({citation})";
     }
@@ -567,7 +567,7 @@ internal static class FileControlKeyRules
             (_, op) => $"{op.ClauseFace} '{op.Name}' must reference an unsigned integer data item whose description does not contain the "
                 + $"PICTURE symbol 'P' ({ClauseOperandRules1985.RelativeKeyUnsignedInteger.Citation})"),
         Of1985(ClauseOperandRules1985.RelativeKeyNotInRecord, "SR-12.4.5.13.3-3",
-            (f, op) => $"{op.ClauseFace} '{op.Name}' must not be defined within a record description of file '{f.CobolName}' "
+            (f, op) => $"{op.ClauseFace} '{op.Name}' must not be defined within a record description of file '{f.DisplayName}' "
                 + $"({ClauseOperandRules1985.RelativeKeyNotInRecord.Citation})"),
 
         // ⛔ THE KEY RULES COBOL-85 PRINTS WITH ITS OWN NUMBERS (kb/Work PB4950): the same obligations as §2023:12.4.5.6.3 SR4 and
@@ -609,7 +609,7 @@ internal static class FileControlKeyRules
             FileKinds.AnyOrganization & ~FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.Name is not null && op.IsClauseHead,
-            (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which the general format prints only in the indexed file "
+            (f, op) => $"file '{f.DisplayName}' has a {op.ClauseFace} clause, which the general format prints only in the indexed file "
                 + $"control entry (ANSI §1985:IX.2.3.2), but this file is {f.OrganizationFace(EditionInfo.Of(85))}")
         { Supersedes = "SR-12.4.5.2-8" },
         new("1985-FMT-IX.2.3.2-ALTERNATE-RECORD-KEY", "IX.2.3.2", "ANSI §1985:IX.2.3.2",
@@ -617,7 +617,7 @@ internal static class FileControlKeyRules
             FileKinds.AnyOrganization & ~FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.IsClauseHead,
-            (f, op) => $"file '{f.CobolName}' has an {op.ClauseFace} clause, which the general format prints only in the indexed file "
+            (f, op) => $"file '{f.DisplayName}' has an {op.ClauseFace} clause, which the general format prints only in the indexed file "
                 + $"control entry (ANSI §1985:IX.2.3.2), but this file is {f.OrganizationFace(EditionInfo.Of(85))}")
         { Supersedes = "SR-12.4.5.2-8" },
         new("1985-FMT-VIII.2.3.2-RELATIVE-KEY", "VIII.2.3.2", "ANSI §1985:VIII.2.3.2",
@@ -625,7 +625,7 @@ internal static class FileControlKeyRules
             FileKinds.AnyOrganization & ~FileKinds.Relative, FileKeyRole.RelativeKey,
             _ => true,
             (_, op) => op.Name is not null,
-            (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which the general format prints only in the relative file "
+            (f, op) => $"file '{f.DisplayName}' has a {op.ClauseFace} clause, which the general format prints only in the relative file "
                 + $"control entry (ANSI §1985:VIII.2.3.2), but this file is {f.OrganizationFace(EditionInfo.Of(85))}")
         { Supersedes = "SR-12.4.5.2-9" },
         new("1985-FMT-VIII.2.4.2-RELATIVE-KEY", "VIII.2.4.2", "ANSI §1985:VIII.2.4.2",
@@ -633,7 +633,7 @@ internal static class FileControlKeyRules
             FileKinds.Relative, FileKeyRole.RelativeKey,
             f => f.AccessMode != FileAccessMode.Sequential,
             (_, op) => op.Name is null,
-            (f, op) => $"relative file '{f.CobolName}' is ACCESS {f.AccessMode.ToString().ToUpperInvariant()} but has no "
+            (f, op) => $"relative file '{f.DisplayName}' is ACCESS {f.AccessMode.ToString().ToUpperInvariant()} but has no "
                 + $"{op.ClauseFace} clause; the general format of the ACCESS MODE clause prints RELATIVE KEY IS data-name-1 with "
                 + "RANDOM and DYNAMIC (ANSI §1985:VIII.2.4.2)")
         { Supersedes = "SR-12.4.5.2-10" },
@@ -646,7 +646,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed | FileKinds.Relative, FileKeyRole.Entry,
             f => !f.IsReportFile && SpecifiesSequentialFormat(f),
             (_, _) => true,
-            (f, _) => $"file '{f.CobolName}' is {f.OrganizationFace(EditionInfo.Of(85))}, but its file control entry has {SequentialFormatMarker(f)}, "
+            (f, _) => $"file '{f.DisplayName}' is {f.OrganizationFace(EditionInfo.Of(85))}, but its file control entry has {SequentialFormatMarker(f)}, "
                 + "which the general format prints only in the sequential file control entry (ANSI §1985:VII.2.3.2); the relative "
                 + "and indexed file control entries print no such clause (§1985:VIII.2.3.2, §1985:IX.2.3.2)",
             DiagnosticCatalog.FileControlFormat3OnKeyedFile)
@@ -663,7 +663,7 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.ClauseBeyondAssign,
             _ => true,
             (_, _) => true,
-            (f, op) => $"file '{f.CobolName}' is described by a sort-merge file description entry, but its file control entry "
+            (f, op) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file control entry "
                 + $"writes {op.Name}; §1985:XI.2.3.3 SR2: \"Since file-name-1 represents a sort or merge file, only the ASSIGN clause "
                 + "is permitted to follow file-name-1 in the FILE-CONTROL paragraph.\" (§1985:XI.2.3.2 prints SELECT file-name-1 "
                 + "ASSIGN TO and nothing else)",

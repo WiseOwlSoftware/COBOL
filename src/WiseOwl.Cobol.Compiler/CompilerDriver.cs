@@ -80,6 +80,11 @@ public static class CompilerDriver
     /// for selection or suppression of checking for violations of the set of conformance rules". Off asks none of those rules at bind
     /// time (<see cref="Binding.EditionContext.ConformanceChecking"/>; docs/INTERPROGRAM_DESIGN.md D9), and the standard defines no
     /// result for a nonconforming activation.</param>
+    /// <param name="RepositoryDefinitions">Whether each published class that is not FINAL carries its definition (CLI
+    /// <c>--repository-definitions on|off</c>, default off; DESIGN-external-repository §0 item 10): its source text after text manipulation, its
+    /// REPOSITORY's resolutions and its <c>CompileState</c>, so that a module compiled later can bind it again as a copy in a subclass of several
+    /// superclasses (docs/OO_DESIGN.md, "A copy of an imported class"; §2002:9.3.9). The definition is the publisher's source, so carrying it is
+    /// the publisher's choice (docs/OO_DESIGN.md, "A copy of an imported class", R1). Read only under <paramref name="RepositoryUpdate"/>, which writes the records.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
@@ -97,7 +102,8 @@ public static class CompilerDriver
         bool RepositoryCheck = true,
         WiseOwl.Cobol.Listing.ListingRequest? Listing = null,
         IReadOnlyList<string>? Suppress = null,
-        bool ConformanceChecking = true)
+        bool ConformanceChecking = true,
+        bool RepositoryDefinitions = false)
     {
         /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
@@ -338,6 +344,8 @@ public static class CompilerDriver
             // --repository-update rides the same per-compilation object to the binder, which writes each
             // published unit's record at the end of the bind. A check-only compile writes no module, so it publishes nothing.
             RepositoryUpdate = options.RepositoryUpdate && !options.CheckOnly,
+            // --repository-definitions rides with it: whether a published class carries its definition (RepositoryPublication).
+            RepositoryDefinitions = options.RepositoryDefinitions,
             // The screens of the bind skip a word or literal the client wrote into this expansion's text.
             ClientWritten = options.ClientWritten,
             // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.

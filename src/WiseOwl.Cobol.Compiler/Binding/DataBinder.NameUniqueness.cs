@@ -76,7 +76,7 @@ public sealed partial class DataBinder
         {
             using var _ = Edition.At(decl.Table.DeclaredAt);
             Edition.Error(DiagnosticCatalog.IndexNameNotUniqueInProgram, $"index-name '{decl.Name}' of the OCCURS clause of "
-                + $"'{decl.Table.CobolName ?? "FILLER"}' is already declared by an INDEXED BY phrase of this program; "
+                + $"'{decl.Table.DisplayName}' is already declared by an INDEXED BY phrase of this program; "
                 + "index-name-1 must be a unique word within the program (§1985:VI.5.8.3 SR14)");
         }
     }

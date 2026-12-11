@@ -62,7 +62,7 @@ internal static class AssignTargetRule
         if (targets.Length == 2 && deviceLed) return Text(edition, env, targets[1], file);
         using (edition.At(targets[1]))
             file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignTargetListNotAllowed, edition.Cursor,
-                $"SELECT {file.CobolName}: the ASSIGN clause's TO phrase lists {targets.Length} operands ("
+                $"SELECT {file.DisplayName}: the ASSIGN clause's TO phrase lists {targets.Length} operands ("
                 + string.Join(" ", targets.Select(t => WrittenSource.Of(t))) + "); ", "§2023:12.4.5.2 SR5", " leaves the "
                 + "allowable specification of device-name-1 and literal-1 to the implementor, and this "
                 + "implementation allows ONE operand naming the file, or a device class ("
