@@ -7,7 +7,7 @@
              "EC-VALIDATE-IMP"], "anchor": "DOC-A.1-100"},
   {"names": ["EC-SCREEN-FIELD-OVERLAP", "EC-SCREEN-ITEM-TRUNCATED", "EC-SCREEN-LINE-NUMBER", "EC-SCREEN-STARTING-COLUMN"],
    "anchor": "§4", "family": "EC-SCREEN"},
-  {"names": ["EC-VALIDATE-CONTENT", "EC-VALIDATE-RELATION", "EC-VALIDATE-VARYING"],
+  {"names": ["EC-VALIDATE-RELATION", "EC-VALIDATE-VARYING"],
    "anchor": "§4", "family": "EC-VALIDATE"},
   {"names": ["EC-BOUND-FUNC-RET-VALUE"], "anchor": "DOC-A.1-133"}
  ]

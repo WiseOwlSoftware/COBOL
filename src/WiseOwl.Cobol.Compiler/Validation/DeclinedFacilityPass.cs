@@ -96,7 +96,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     };
 
     /// <summary>True when <paramref name="node"/> IS a construct refused whole: its context type is one of
-    /// <see cref="DeclinedConstructRoots"/> and it is not a validation clause whose stage is built (<see cref="IsBuilt"/>).
+    /// <see cref="DeclinedConstructRoots"/> and it is not a validation clause whose stage is built (<see cref="ValidationClauses.IsBuilt"/>).
     /// ⛔ THE ONE ANSWER to "is this syntax a construct refused whole?", for any other pass that must not diagnose inside
     /// one. The §2023:8.9 funnel's walk (<c>VersionConformancePass.ParseArm.VisitChildren</c>) asks it
     /// of each node it would descend into and does not enter one, so no word inside reaches the funnel; a caller handed a
@@ -110,7 +110,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// is written of Annex A.3 PROCESSOR-DEPENDENT elements, and these rules are Annex A.4 optional ones.
     /// </para></summary>
     internal static bool IsDeclined(Antlr4.Runtime.Tree.IParseTree node) =>
-        DeclinedConstructRoots.Contains(node.GetType()) && !IsBuilt(node);
+        DeclinedConstructRoots.Contains(node.GetType()) && !ValidationClauses.IsBuilt(node);
 
     /// <summary>The declined construct enclosing <paramref name="node"/>, or null: <see cref="IsDeclined"/> asked of each
     /// ancestor, for a caller handed a node from outside a walk (<c>FormatWordDriftTests</c>). A walk asks
@@ -122,21 +122,9 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
         return null;
     }
 
-    /// <summary>True for a construct of the VALIDATE facility whose stage is BUILT, so it is this implementation's syntax and is neither
-    /// declined nor exempt from the passes that diagnose syntax (docs/rearchitecture/DESIGN-validate-facility.md section 6): the DEFAULT
-    /// (§2002:13.16.16) and DESTINATION (§2002:13.16.17) clauses of stage S2, and the CLASS clause (§2002:13.16.11) and the content-validation
-    /// entry's VALID or INVALID phrase (§2002:13.16.61 format 5) of stage S3, each bound by <c>ValidateBinder</c>. The other alternatives of the
-    /// validation group stay declined until their stages land.</summary>
-    internal static bool IsBuilt(Antlr4.Runtime.Tree.IParseTree node) => node switch
-    {
-        CobolParserCore.ValidationClauseContext c =>
-            c.validateDefaultClause() is not null || c.validateDestinationClause() is not null || c.validateClassClause() is not null,
-        CobolParserCore.ValidateValidPhraseContext => true,
-        _ => false,
-    };
 
     /// <summary>The §2023:13.16.2 "validation-clauses" group of the A.4.14 VALIDATE facility, built in stages: CLASS
-    /// (§2023:13.18.11), DEFAULT (§2023:13.18.17) and DESTINATION (§2023:13.18.18) bind (<see cref="IsBuilt"/>); INVALID
+    /// (§2023:13.18.11), DEFAULT (§2023:13.18.17) and DESTINATION (§2023:13.18.18) bind (<see cref="ValidationClauses.IsBuilt"/>); INVALID
     /// (§2023:13.18.31), PRESENT WHEN format 2 (§2023:13.18.41), VARYING's validation leg (§2023:13.18.64) and VALIDATE-STATUS /
     /// VAL-STATUS (§2023:13.18.62) are declined here until their stages land.
     /// <para>⚠ PRESENT WHEN and VARYING are SHARED with report writer, which IS supported (Annex A.4.11 items 14
@@ -148,7 +136,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// not.</para></summary>
     private bool OnValidationClause(CobolParserCore.ValidationClauseContext ctx)
     {
-        if (IsBuilt(ctx)) return false;   // DEFAULT, DESTINATION and CLASS bind (ValidateBinder)
+        if (ValidationClauses.IsBuilt(ctx)) return false;   // DEFAULT, DESTINATION and CLASS bind (ValidateBinder)
         _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
             $"the {ClauseName(ctx)} clause of the §2023:13.16.2 validation-clauses group");
         return false;   // nothing below a declined A.4 clause is diagnosed (§2023:4.2.7 / A.4.1: the element's
@@ -159,7 +147,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// [WHEN condition-1]</c> — which is what turns an ordinary level-88 VALUE list into the A.4.14 item-7
     /// construct. Its own rule rather than a <c>validationClause</c> alternative because it is a PHRASE of the
     /// VALUE clause. Its stage (S3) is built: <c>DataBinder.BindCondition</c> binds the entry's value set and
-    /// <c>ValidateBinder</c> its content check, so nothing is refused here (<see cref="IsBuilt"/>).</summary>
+    /// <c>ValidateBinder</c> its content check, so nothing is refused here (<see cref="ValidationClauses.IsBuilt"/>).</summary>
     private static bool OnValidateValidPhrase(CobolParserCore.ValidateValidPhraseContext _) => false;
 
     /// <summary>Name the clause from its OWN leading keywords — the terminals before the first sub-rule, minus

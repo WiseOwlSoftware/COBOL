@@ -23,12 +23,35 @@ internal sealed record ValidationClauses(DataItem Item, CobolParserCore.Validate
     /// <summary>The content-validation entries whose conditional variable is <see cref="Item"/>, in the order written (§2002:13.16.61.3 GR23
     /// and GR24 take the union of each kind's sets).</summary>
     internal List<ContentValidationEntry> ContentEntries { get; } = [];
+
+    /// <summary>True for a construct of the VALIDATE facility whose stage is BUILT, so it is this implementation's syntax: the binder captures it
+    /// and <c>DeclinedFacilityPass</c> neither declines it nor exempts it from the passes that diagnose syntax
+    /// (docs/rearchitecture/DESIGN-validate-facility.md section 6). The DEFAULT (§2002:13.16.16) and DESTINATION (§2002:13.16.17) clauses of
+    /// stage S2, and the CLASS clause (§2002:13.16.11) and the content-validation entry's VALID or INVALID phrase (§2002:13.16.61 format 5) of
+    /// stage S3, each bound by <c>ValidateBinder</c>. The other alternatives of the validation group stay declined until their stages land.</summary>
+    internal static bool IsBuilt(Antlr4.Runtime.Tree.IParseTree node) => node switch
+    {
+        CobolParserCore.ValidationClauseContext c =>
+            c.validateDefaultClause() is not null || c.validateDestinationClause() is not null || c.validateClassClause() is not null,
+        CobolParserCore.ValidateValidPhraseContext => true,
+        _ => false,
+    };
 }
 
 /// <summary>One level-88 entry written in the content-validation format (§2002:13.14.1 format 4; §2002:13.16.61 format 5): its value set as the
 /// condition-name binder screened and bound it (<paramref name="Values"/>, whose name is empty for an entry that writes none), whether the
 /// set is VALID or INVALID, and its WHEN phrase's condition-1, which each VALIDATE statement binds (GR22).</summary>
-internal sealed record ContentValidationEntry(Condition88 Values, bool Valid, CobolParserCore.ConditionContext? When);
+internal sealed record ContentValidationEntry(Condition88 Values, bool Valid, CobolParserCore.ConditionContext? When)
+{
+    /// <summary>The <c>{ INVALID | VALID } [ WHEN condition-1 ]</c> phrase of this entry's VALUE clause (§2023:13.18.63.2 format 5), or null when
+    /// the entry is written in no content-validation format: the phrase that makes a level-88 entry a §2023:13.16.2 format 4 (validation) entry.</summary>
+    internal static CobolParserCore.ValidateValidPhraseContext? PhraseOf(CobolParserCore.DataDescriptionEntryContext entry)
+    {
+        foreach (var c in entry.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause() ?? [])
+            if (c.valueClause()?.validateValidPhrase() is { } phrase) return phrase;
+        return null;
+    }
+}
 
 /// <summary>
 /// What the declaration walk recorded about the CLAUSES an entry's own source wrote, for the passes that screen them after the

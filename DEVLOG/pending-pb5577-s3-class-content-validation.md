@@ -27,6 +27,17 @@ EC-VALIDATE-CONTENT after EC-VALIDATE-FORMAT. `StatementRaiseDeclarations` decla
 - A descending format-5 range cited format 3's literal names and rule. It now cites SR28/SR38.
 - The 2014 number of SR27 is SR30.
 
+**Preflight findings, fixed.**
+- Two new Binding -> Validation pairs. The "is this stage built" and "the format-5 phrase of an entry" questions now live in Binding
+  (`ValidationClauses.IsBuilt`, `ContentValidationEntry.PhraseOf`). `DeclinedFacilityPass` and `LevelNumberRules` read them, and
+  `LevelNumberRules.HasContentValidationPhrase` is deleted.
+- The CLASS subject screen asked the class lattice, which answers alphanumeric for a strongly-typed group. `IsCharacterClass` now
+  refuses that group too: its class is its type-name (§2023:8.5.2.1). It is listed in `StrongGroupClassScreenDriftTests`.
+- `ClassTestOn`'s throw arm is pinned as a partial function.
+- EC-VALIDATE-CONTENT leaves `declined-raise-sites.json`.
+- `compiler-facts.json` is regenerated (COBOL9446).
+- The `validation-clauses-2002` construct row writes the still-declined INVALID WHEN clause in place of CLASS.
+
 **Decisions.**
 - The VARYING validation leg moves from S3 to S4: only the WHEN and INVALID WHEN conditions read its counters.
 - No per-occurrence indicator: the format test is asked again of unchanged content (GR5, GR9).
