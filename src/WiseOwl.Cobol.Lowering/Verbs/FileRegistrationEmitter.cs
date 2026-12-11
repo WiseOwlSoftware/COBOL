@@ -288,10 +288,10 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
             ? $", {EmitHole.Text(NumProfileTree.Of(step.Pic!, ctx.SignEncoding))}" : "";
         string bits = step.Bits is { } b ? $"{(profile.Length == 0 ? ", default" : "")}, Bits: new int[] {{ {string.Join(", ", b)} }}" : "";
         string guard = step.Guard is { } g
-            ? $"{(profile.Length == 0 && bits.Length == 0 ? ", default" : "")}, Guard: new {nameof(RecordGuard)}({g.CountOffset}, {g.CountLength}, "
-                + $"{(g.CountPic is { } countPic ? EmitHole.Text(NumProfileTree.Of(countPic, ctx.SignEncoding)) : "default")}, {g.Min}, {g.Max}, {g.Occurrence})"
+            ? $" {{ {nameof(RecordStep.Guard)} = new {nameof(RecordGuard)}({g.CountOffset}, {g.CountLength}, "
+                + $"{(g.CountPic is { } countPic ? EmitHole.Text(NumProfileTree.Of(countPic, ctx.SignEncoding)) : "default")}, {g.Min}, {g.Max}, {g.Occurrence}) }}"
             : "";
-        return $"new {nameof(RecordStep)}({nameof(RecordStepKind)}.{step.Kind}, {step.Offset}, {step.Length}{profile}{bits}{guard})";
+        return $"new {nameof(RecordStep)}({nameof(RecordStepKind)}.{step.Kind}, {step.Offset}, {step.Length}{profile}{bits}){guard}";
     }
 
     /// <summary>§2023:13.18.13.4 GR2's on-medium coded character set, told to the connector: the GR7 c / GR7 i

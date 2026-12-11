@@ -67,7 +67,13 @@ public enum RecordStepKind : byte
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Length, NumProfile Profile = default,
-    int[]? Bits = null, RecordGuard? Guard = null);
+    int[]? Bits = null)
+{
+    /// <summary>The condition that makes the step part of the record, or null for a step of a fixed layout. An init property, so the
+    /// constructor (and the catalogue name of it) stays the one every unguarded plan states.</summary>
+    [GeneratedCodeCallable]
+    public RecordGuard? Guard { get; init; }
+}
 
 /// <summary>The condition that makes a <see cref="RecordStep"/> part of the record: the step lies in occurrence
 /// <paramref name="Occurrence"/> of a table whose size depends on a data item (OCCURS DEPENDING ON, ISO/IEC 1989:2002 §2002:13.16.36;

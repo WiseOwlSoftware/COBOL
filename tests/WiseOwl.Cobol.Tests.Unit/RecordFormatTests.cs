@@ -207,7 +207,7 @@ public sealed class RecordFormatTests
     {
         var count = Zoned(1);
         var item = Zoned(2);
-        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, item, Guard: new RecordGuard(0, 1, count, min, 3, k));
+        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, item) { Guard = new RecordGuard(0, 1, count, min, 3, k) };
         return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, count), Occurrence(1), Occurrence(2), Occurrence(3));
     }
 
@@ -241,7 +241,7 @@ public sealed class RecordFormatTests
     {
         // No count in the record: the plan has the table's occurrences only, guarded by a count the WRITE reads from OutsideCount.
         var item = Zoned(2);
-        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 2 * (k - 1), 2, item, Guard: new RecordGuard(-1, 0, default, 0, 3, k));
+        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 2 * (k - 1), 2, item) { Guard = new RecordGuard(-1, 0, default, 0, 3, k) };
         int count = 2;
         var plan = new RecordPlan(6, Occurrence(1), Occurrence(2), Occurrence(3)) { OutsideCount = () => count };
         var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
