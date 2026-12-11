@@ -81,7 +81,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             data.Edition.Error(DiagnosticCatalog.SearchAllTableNoKeyPhrase,
                 $"SEARCH ALL '{table.CobolName}': "
                 + data.Edition.Edition.Cite("\"The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause\"",
-                        "the OCCURS clause associated with identifier-1 shall contain the KEY phrase")
+                        KeyPhraseRequired, y2002: KeyPhraseRequired, y2014: KeyPhraseRequired)
                 + $" ({Rule("SR7")}). Declare ASCENDING/DESCENDING KEY on the OCCURS clause, or "
                 + $"use the serial SEARCH (Format 1), whose WHEN admits any conditional expression ({Rule("SR6")}).");
             return false;
@@ -226,8 +226,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             return Key(table, $"the WHEN phrase's receiving operand '{WrittenSource.Of(operand)}' is not a data-name; "
                 + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
                         + "referenced by identifier-1\"",
-                        "data-name-1 and all repetitions of data-name-2 \"shall be … referenced in the KEY phrase in "
-                        + "the OCCURS clause associated with identifier-1\"")
+                        WhenOperandKeyRule, y2002: WhenOperandKeyRule, y2014: WhenOperandKeyRule)
                 + $" ({Rule("SR8")})");
 
         var item = refs.Probe(dref)?.Item;
@@ -258,7 +257,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 + $"associated with '{table.CobolName}' — "
                 + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
                         + "referenced by identifier-1\"",
-                        "data-name-1 and all repetitions of data-name-2 \"shall be referenced in the KEY phrase\"")
+                        WhenOperandKeyShort, y2002: WhenOperandKeyShort, y2014: WhenOperandKeyShort)
                 + $" ({Rule("SR8")}). The KEY phrase declares {KeyList(keys)}.");
         referenced[pos] = true;
 
@@ -336,7 +335,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             ok &= Key(table, $"the condition-name '{name}' is defined with "
                 + (cond.Values.Count != 1 ? $"{cond.Values.Count} values" : "a THRU range")
                 + "; all referenced condition-names "
-                + data.Edition.Edition.Cite("\"must be defined as having only a single value\"", "\"shall be defined as having only a single value\"")
+                + data.Edition.Edition.Cite("\"must be defined as having only a single value\"", SingleValueRule,
+                    y2002: SingleValueRule, y2014: SingleValueRule)
                 + $" ({Rule("SR9")})");
 
         // SR9 third clause — "The data-name associated with each condition-name shall be specified in the KEY
@@ -348,7 +348,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 + $"specified in the KEY phrase of the OCCURS clause associated with '{table.CobolName}' — "
                 + data.Edition.Edition.Cite("\"The data-name associated with a condition-name must appear in the KEY IS phrase in the OCCURS "
                         + "clause referenced by identifier-1\"",
-                        "\"the data-name associated with each condition-name shall be specified in the KEY phrase\"")
+                        ConditionKeyRule, y2002: ConditionKeyRule, y2014: ConditionKeyRule)
                 + $" ({Rule("SR9")}). The KEY phrase declares {KeyList(keys)}.");
             return false;
         }
@@ -373,7 +373,11 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 $"the sending operand {WrittenSource.Of(nn)} is a zero-length literal; "
                 + data.Edition.Edition.Cite(
                     "a nonnumeric literal has \"1 through 160 characters in length\", so none is zero-length (§1985:IV.4.2.2.2.1)",
-                    $"\"neither literal-1 nor literal-2 shall be zero-length literals\" ({Rule("SR13")})"));
+                    $"\"neither literal-1 nor literal-2 shall be zero-length literals\" ({Rule("SR13")})",
+                    // §2002 prints no SEARCH rule about zero-length literals: its alphanumeric literal is longer than zero by the literal's own rule.
+                    y2002: "an alphanumeric literal's length \"shall be greater than zero and less than or equal to 160 alphanumeric "
+                        + $"character positions\" ({EditionInfo.Designated("§2002:8.3.1.2.1.2 SR1")})",
+                    y2014: $"\"neither literal-1 nor literal-2 shall be zero-length literals\" ({Rule("SR13")})"));
 
         if (operand.valueOperand()?.arithmeticExpression() is not { } ae) return true;
         if (SoleOperand.DataRef(ae) is { } sole)
@@ -433,8 +437,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                     + $"significant key '{keys[i].Written}' that precedes it in the KEY phrase; when a key is referenced, "
                     + data.Edition.Edition.Cite("\"all preceding data-names in the KEY IS phrase in the OCCURS clause referenced by identifier-1 "
                             + "or their associated condition-names must also be referenced\"",
-                            "\"all preceding data-names in that KEY phrase or their associated condition-names shall also "
-                            + "be referenced\"")
+                            PrecedingKeysRule, y2002: PrecedingKeysRule, y2014: PrecedingKeysRule)
                     + $" ({Rule("SR11")}). The KEY phrase declares {KeyList(keys)}, in descending order of "
                     + $"significance ({KeyOrderRule}).");
         return ok;
@@ -484,8 +487,31 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     private string Sr10Words => data.Edition.Edition.Cite(
         "\"must not be referenced in the KEY IS phrase in the OCCURS clause referenced by identifier-1 or be subscripted "
         + "by the first index-name associated with identifier-1\"",
-        "\"shall be neither referenced in the KEY phrase of the OCCURS clause associated with identifier-1 nor subscripted "
-        + "by the first index-name associated with identifier-1\"");
+        Sr10Later, y2002: Sr10Later, y2014: Sr10Later);
+
+    /// <summary>The words of SR10, which §2002:14.8.34.2 SR8, §2014:14.9.34.2 SR8 and §2023:14.9.37.3 SR10 print alike.</summary>
+    private const string Sr10Later = "\"shall be neither referenced in the KEY phrase of the OCCURS clause associated with identifier-1 nor "
+        + "subscripted by the first index-name associated with identifier-1\"";
+
+    /// <summary>The words of SR7 (§2002:14.8.34.2 SR5, §2014:14.9.34.2 SR5, §2023:14.9.37.3 SR7), alike in the three editions.</summary>
+    private const string KeyPhraseRequired = "the OCCURS clause associated with identifier-1 shall contain the KEY phrase";
+
+    /// <summary>The words of SR8 (§2002:14.8.34.2 SR6, §2014:14.9.34.2 SR6, §2023:14.9.37.3 SR8), alike in the three editions.</summary>
+    private const string WhenOperandKeyRule = "data-name-1 and all repetitions of data-name-2 \"shall be … referenced in the KEY phrase in "
+        + "the OCCURS clause associated with identifier-1\"";
+
+    /// <summary>The short quotation of SR8, from the same sentence as <see cref="WhenOperandKeyRule"/>.</summary>
+    private const string WhenOperandKeyShort = "data-name-1 and all repetitions of data-name-2 \"shall be referenced in the KEY phrase\"";
+
+    /// <summary>The words of SR9's first sentence (§2002:14.8.34.2 SR7, §2014:14.9.34.2 SR7, §2023:14.9.37.3 SR9).</summary>
+    private const string SingleValueRule = "\"shall be defined as having only a single value\"";
+
+    /// <summary>The words of SR9's third sentence, alike in the three editions.</summary>
+    private const string ConditionKeyRule = "\"the data-name associated with each condition-name shall be specified in the KEY phrase\"";
+
+    /// <summary>The words of SR11 (§2002:14.8.34.2 SR9, §2014:14.9.34.2 SR9, §2023:14.9.37.3 SR11), alike in the three editions.</summary>
+    private const string PrecedingKeysRule = "\"all preceding data-names in that KEY phrase or their associated condition-names shall also "
+        + "be referenced\"";
 
     /// <summary>SR8's and SR9's shared subscript requirement, asked of the subscript AS WRITTEN: the position that
     /// selects identifier-1's occurrence shall be the first index-name associated with identifier-1, and "the
