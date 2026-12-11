@@ -124,5 +124,5 @@ the `specs` submodule history at the commit before the replacement.
 ## Related
 
 - `scripts/spec/figure_geometry.py` — measures printed delimiters; the other half of mechanical figure checking.
-- `scripts/render-spec-page.py` — still useful for looking at a page, no longer the *only* way to read one.
+- `scripts/render-spec-page.py` — useful for looking at a page; the text layer is the other way to read one.
 - `REPAIR-PLAN.md` — the batches this feeds.

@@ -26,7 +26,7 @@ using DialectBehaviors = WiseOwl.Cobol.Runtime.DialectBehaviors;
 /// per-phrase methods. The two phrases' rules differ on BOTH axes — NO REWIND admits either sequential kind
 /// (§2023:9.1.7.2) and INPUT or OUTPUT (§2023:14.9.27.3 SR5/SR6), REVERSED admits record sequential only and INPUT only
 /// — which is exactly why a shared screen has to carry the difference as a row. A third tape phrase is a row
-/// here and no edit anywhere else (kb/Work PB668).</summary>
+/// here and no edit anywhere else.</summary>
 /// <param name="Phrase">The phrase AS WRITTEN, for the message.</param>
 /// <param name="AdmitsOrganization">The rule's own organization predicate over the file control entry.</param>
 /// <param name="OrganizationFace">How the admitted organization is named in the message.</param>
@@ -67,7 +67,7 @@ internal readonly record struct OpenTapePhraseRule(
     /// admitted: the phrase is COBOL-85's alone, and at COBOL-85 the implementor-name chooses only "the method used for
     /// determining the length of a variable length record" (§1985:VII.2.8.4 GR3), which "will not be reflected in the record
     /// area or the record size" (GR1), so the file is a sequential file, which §1985:VII.4.3.3 SR1 admits; whether its medium can
-    /// deliver the records in reversed order is the run time's question (§1985:VII.4.3.4 GR10, kb/Work PB6965).</summary>
+    /// deliver the records in reversed order is the run time's question (§1985:VII.4.3.4 GR10).</summary>
     private static readonly OpenTapePhraseRule Reversed = new(
         "REVERSED", f => f.Organization is FileOrganization.Sequential || f.LineSequentialByDelimiter, "record sequential",
         "ISO §2023:14.9.30.4 GR21c — REVERSED establishes the backward retrieval only a record sequential "
@@ -96,7 +96,7 @@ internal readonly record struct OpenTapePhraseRule(
 /// <summary>
 /// ⭐ ONE ROW PER CORRESPONDING VERB — the operand rule §2023:14.9.25.3 SR12, §2023:14.9.2.3 SR6 and §2023:14.9.44.3 SR6 each
 /// state, AS DATA, so <see cref="StatementValidation.CheckCorrespondingGroupOperand"/> can ask each caller's own
-/// rule instead of the intersection of the three (kb/Work PB392).
+/// rule instead of the intersection of the three.
 /// <para>The three rules differ on two axes and agreed on neither before this: ADD and SUBTRACT enumerate FOUR
 /// group kinds and exclude level-66 by name; MOVE says only "group data items" and never mentions level-66. A
 /// shared screen therefore has to carry the difference as a row, not as a comment — a fourth CORRESPONDING verb
@@ -164,19 +164,16 @@ internal enum CompositeMembers
 /// </summary>
 internal sealed class StatementValidation(DataBinder data)
 {
-    // ── THE STATEMENT-OPERAND SCREENS THAT USED TO BE RUN-TIME LOUDS (kb/Work PB236) ─────────────────────────
-    //    `BoundUnsupported` was the carrier for THREE incompatible jobs — a genuine feature DEFERRAL, an
-    //    ill-formed OPERAND, and an illegal PLACEMENT — and StatementEmitter rendered all three as the same
-    //    `NotImplemented.Run(...)`. The two user-error jobs belong at COMPILE time, per ISO §2023:4.2.2 ¶2 ("An
+    // ── THE STATEMENT-OPERAND SCREENS (COMPILE-TIME DIAGNOSTICS) ─────────────────────────
+    //    A feature DEFERRAL, an ill-formed OPERAND and an illegal PLACEMENT are three different jobs. The two
+    //    user-error jobs belong at COMPILE time, per ISO §2023:4.2.2 ¶2 ("An
     //    implementation shall provide a warning mechanism that optionally may be invoked by the user at compile
     //    time to indicate violations of the general formats and the explicit syntax rules of standard COBOL"),
     //    and they belong HERE, in the one syntax-rule check catalog, not at each verb binder.
 
-    /// <summary>⛔ THE ONE file-name → <see cref="FileModel"/> resolution for a STATEMENT operand (kb/Work
-    /// PB236). Seven binder sites — UNLOCK, OPEN, CLOSE, READ, DELETE, DELETE FILE and START — each wrote its
-    /// own <c>FilesByName.TryGetValue</c> (now <c>SymbolTable.Identify</c>) and its own unreported <c>BoundUnsupported</c>, so a word naming no
-    /// file connector compiled clean at every edition and either aborted the run unit or, on an unexecuted
-    /// path, said nothing at all. Each of those statements' general formats writes the operand as
+    /// <summary>⛔ THE ONE file-name → <see cref="FileModel"/> resolution for a STATEMENT operand: UNLOCK, OPEN, CLOSE, READ,
+    /// DELETE, DELETE FILE and START all resolve through <c>SymbolTable.Identify</c> here, so a word naming no
+    /// file connector is reported at every edition and never compiles clean. Each of those statements' general formats writes the operand as
     /// <c>file-name-1</c>, and ISO §2023:8.4.2.1 fixes what a name must do: "In order to use a resource, a statement
     /// shall contain a reference that uniquely identifies that resource." A word that identifies no file
     /// connector identifies no resource.
@@ -191,13 +188,13 @@ internal sealed class StatementValidation(DataBinder data)
     /// <param name="admitsReportFile">True ONLY for the statements §2023:13.4.5.3 SR9 lists — CLOSE, and OPEN (whose
     /// INPUT / I-O half is <see cref="CheckOpenModeForFile"/>'s). Every other statement resolving a file-name is
     /// refused a report file by <see cref="ScreenReportFileReference"/>, so a new statement is screened by
-    /// construction (kb/Work PB1171).</param>
+    /// construction.</param>
     /// <param name="statementRule">The statement's own restatement of the report-file rule (empty where the edition's standard
     /// states none beside §1985:XIII.3.3.3 SR3), quoted with its
     /// citation, when it has one (SORT §2023:14.9.40.3 SR8, MERGE §2023:14.9.24.3 SR9).</param>
     /// <returns>true when the name identifies a file connector the statement may reference; false after
     /// reporting.</returns>
-    /// <remarks>⛔ IT TAKES THE PARSE NODE, NEVER A STRING (kb/Work PB2040). Two operand shapes reach it: the
+    /// <remarks>⛔ IT TAKES THE PARSE NODE, NEVER A STRING. Two operand shapes reach it: the
     /// <c>fileName</c> production (a bare <c>cobolWord</c> — CLOSE, READ, START, DELETE, DELETE FILE, UNLOCK,
     /// RETURN) and a <c>dataReference</c> (OPEN, SORT, MERGE and the SORT/MERGE USING/GIVING lists, whose
     /// positions share a production with a data-name or carry a trailing phrase the grammar keeps apart this way).
@@ -210,7 +207,7 @@ internal sealed class StatementValidation(DataBinder data)
         ResolveFileWord(name, verb, out file, admitsReportFile, statementRule);
 
     /// <summary>The <c>dataReference</c>-shaped file-name operand: <see cref="ScreenFileNameOperand"/>, then the
-    /// base word resolves exactly as a <c>fileName</c> does (kb/Work PB2040).</summary>
+    /// base word resolves exactly as a <c>fileName</c> does.</summary>
     public bool ResolveFile(Core.DataReferenceContext operand, string verb, [NotNullWhen(true)] out FileModel? file,
                             bool admitsReportFile = false, string? statementRule = null)
     {
@@ -219,7 +216,7 @@ internal sealed class StatementValidation(DataBinder data)
             && ResolveFileWord(word, verb, out file, admitsReportFile, statementRule);
     }
 
-    /// <summary>⛔ THE ONE FILE-NAME OPERAND SHAPE RULE (kb/Work PB2040). A file-name is a user-defined word that
+    /// <summary>⛔ THE ONE FILE-NAME OPERAND SHAPE RULE. A file-name is a user-defined word that
     /// names a file connector, and nothing more may be written in its place: ISO §2023:8.4.2.2.2 prints the qualified
     /// formats of a data-name, a condition-name, an index-name, a paragraph-name, a screen-name, a record-key-name,
     /// LINAGE-COUNTER and the report counters, and a file-name appears in them only AS a qualifier (the
@@ -259,11 +256,11 @@ internal sealed class StatementValidation(DataBinder data)
         file = data.Symbols.IdentifyFile(written, report: true);
         if (file is not null)
         {
-            data.State.ResolvedOperands.RecordFile(written, file);   // the file this operand names (kb/Work PB6388)
+            data.State.ResolvedOperands.RecordFile(written, file);   // the file this operand names
             return admitsReportFile || ScreenReportFileReference(file, verb, statementRule);
         }
         // §1985:X.1.3.8.2 GR3a: a nearer declaration of the spelling (this program's own data item) hides a container's GLOBAL file, and
-        // then a SELECT of a containing program DOES give the name — the refusal says what the word names here instead (kb/Work PB5980).
+        // then a SELECT of a containing program DOES give the name — the refusal says what the word names here instead.
         var hider = data.Symbols.Declared.FileNameHiddenBy(name);
         data.Edition.Error(DiagnosticCatalog.UndefinedReference,
             $"'{nameWritten}' is not defined as a file — {verb} names file-name-1 in its general format, and "
@@ -276,17 +273,17 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>⛔ THE ONE REPORT-FILE REFERENCE RULE (kb/Work PB1171) — ISO §2023:13.4.5.3 SR9, stated a second time
+    /// <summary>⛔ THE ONE REPORT-FILE REFERENCE RULE — ISO §2023:13.4.5.3 SR9, stated a second time
     /// from the REPORT clause's side as §2023:13.18.46.3 SR3: "The subject of a file description entry that specifies a
     /// REPORT clause may be referenced in the procedure division only by the USE statement, the WHEN phrase of a
-    /// PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase." It used to be
-    /// asked by OPEN alone (COBOL2371, its INPUT / I-O half), so READ, START, DELETE, DELETE FILE, UNLOCK, a
-    /// SORT / MERGE USING or GIVING file and WRITE of a report FD's record compiled clean and ran against the report
+    /// PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase." OPEN's INPUT / I-O half is COBOL2371;
+    /// READ, START, DELETE, DELETE FILE, UNLOCK, a
+    /// SORT / MERGE USING or GIVING file and WRITE of a report FD's record are refused alike, where they would compile clean and run against the report
     /// writer's file. <see cref="ResolveFile"/> asks it for every statement that is not in the list; the statements
     /// whose operand is not a file-name ask it themselves (SORT/MERGE USING/GIVING through ResolveFile with their
     /// own rule; WRITE §2023:14.9.51.3 SR12 and REWRITE §2023:14.9.35.3 SR11 on the file of the record they resolved — such a
     /// record is already refused at its entry, §2023:13.4.5.3 SR8 COBOL2578, and the statement's own rule is reported
-    /// as well, because every rule a statement violates is, kb/Work PB352).</summary>
+    /// as well, because every rule a statement violates is).</summary>
     /// <returns>true when <paramref name="file"/> is not a report file; false after reporting.</returns>
     public bool ScreenReportFileReference(FileModel file, string verb, string? statementRule = null)
     {
@@ -306,7 +303,7 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>⛔ THE ONE <c>procedure-name</c> OPERAND RULE (kb/Work PB390), reported for every statement
+    /// <summary>⛔ THE ONE <c>procedure-name</c> OPERAND RULE, reported for every statement
     /// whose general format prints that operand: PERFORM, GO TO (both formats), ALTER, RESUME AT and the
     /// SORT/MERGE INPUT/OUTPUT PROCEDURE phrases. The resolution itself is
     /// <see cref="Procedure.ProcedureTableBuilder.ResolveProcedureOperand"/> — §2023:8.4.2.2's in-section →
@@ -320,8 +317,8 @@ internal sealed class StatementValidation(DataBinder data)
     /// general formats and the explicit syntax rules" in the compile-time mechanism.</para>
     /// <para>The diagnostic is the EXISTING <see cref="DiagnosticCatalog.UndefinedReference"/> (COBOL1639)
     /// and no new code — "this source element defines no such name" is ONE rule (ISO §2023:8.4.2.1), and the
-    /// procedure-name space was simply missing from the place that already reports it for data-names and (since
-    /// kb/Work PB236) for file-names. SORT's own private copy of this message folded into it here.</para>
+    /// procedure-name space is reported from the same place that already reports it for data-names and
+    /// file-names. SORT uses this one message rather than a private copy.</para>
     /// <para>The scope half is quoted because it is the half a reader disbelieves: §2023:8.4.6.1 lists paragraph-name
     /// and section-name among the words that "may be referenced only by statements in the source element in
     /// which the user-defined word is declared", which is why a CONTAINED program's paragraph, and a sibling
@@ -361,7 +358,7 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>⛔ THE OTHER HALF OF §2023:8.4.2.1's "UNIQUELY identifies that resource" (kb/Work PB466): the
+    /// <summary>⛔ THE OTHER HALF OF §2023:8.4.2.1's "UNIQUELY identifies that resource": the
     /// reference names MORE than one procedure. <see cref="RejectProcedureName"/> above answers "no such name";
     /// this answers "which one?", and the two are separate diagnostics because a user sent to look for a
     /// missing paragraph will not find the second one they wrote.
@@ -457,7 +454,7 @@ internal sealed class StatementValidation(DataBinder data)
         + "qualifier at all and can only be renamed.";
 
     /// <summary>⛔ ISO §2023:14.9.28.3 SR11 — the DECLARATIVES constraint on a <c>procedure-name-1 THRU
-    /// procedure-name-2</c> range (kb/Work PB433): "When procedure-name-1 and procedure-name-2 are both
+    /// procedure-name-2</c> range: "When procedure-name-1 and procedure-name-2 are both
     /// specified and either is the name of a procedure in the declaratives portion of the procedure division,
     /// both shall be procedure-names in the same declarative section."
     /// <para>⛔ ONE PREDICATE, BOTH HALVES. The rule has two failing shapes and a smallest-diff fix sees only
@@ -508,8 +505,8 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>⛔ ISO §2023:14.9.49.3 SR3 and SR4 — the DECLARATIVES BOUNDARY on a procedure-name reference (kb/Work
-    /// PB362). A two-arm rule whose arms point in OPPOSITE directions, and each arm exempts a different verb:
+    /// <summary>⛔ ISO §2023:14.9.49.3 SR3 and SR4 — the DECLARATIVES BOUNDARY on a procedure-name reference.
+    /// A two-arm rule whose arms point in OPPOSITE directions, and each arm exempts a different verb:
     /// <list type="bullet">
     /// <item><b>SR3, OUT of a declarative</b> — "Within a declarative procedure, there shall be no reference to any
     /// nondeclarative procedures except in a RESUME statement." The reference is written inside a declarative
@@ -520,7 +517,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// section.</item>
     /// </list>
     /// <para>Both are asked of SECTION IDENTITY (the collected <see cref="Procedure.SectionInfo"/> the reference is
-    /// written in and the one the resolution carries), never of pc arithmetic — the PB433 shape.</para>
+    /// written in and the one the resolution carries), never of pc arithmetic.</para>
     /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3, "Declaratives reference boundary"): the standard asks of a
     /// syntax-rule violation only §2023:4.2.2's warning mechanism, so the SEVERITY is ours to choose, and the owner's
     /// precedence (ISO, then GnuCOBOL) settles it: an SR4 violation is an ERROR — a GO TO, ALTER or SORT/MERGE
@@ -541,7 +538,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         bool fromDeclarative = referencingSection is { IsDeclarative: true };
         // §1985:XV.3.2.3 SR3 — a procedure of a debugging section, referenced from outside the SET of debugging sections, by
-        // ANY statement: the rule has no PERFORM exception (kb/Work PB5081). Only a compiled debugging section has procedures.
+        // ANY statement: the rule has no PERFORM exception. Only a compiled debugging section has procedures.
         if (target.Section is { IsDebugging: true } debugging && referencingSection is not { IsDebugging: true })
         {
             data.Edition.Error(DiagnosticCatalog.DebuggingProcedureReferenced,
@@ -591,8 +588,8 @@ internal sealed class StatementValidation(DataBinder data)
             ? $"'{name}' is a procedure of declarative section '{s.Name}'"
             : $"'{name}' is in the nondeclarative portion of the procedure division";
 
-    /// <summary>⛔ ISO §2023:14.9.39.3 SR6 — "Condition-name-1 shall be associated with a conditional variable"
-    /// (kb/Work PB390), the Format-4 <c>SET condition-name-1 … TO TRUE | FALSE</c> operand rule. COBOL has TWO kinds of
+    /// <summary>⛔ ISO §2023:14.9.39.3 SR6 — "Condition-name-1 shall be associated with a conditional variable",
+    /// the Format-4 <c>SET condition-name-1 … TO TRUE | FALSE</c> operand rule. COBOL has TWO kinds of
     /// condition-name (§2023:8.4.4): one associated with a CONDITIONAL VARIABLE (a level-88 entry) and one
     /// associated with the status of an EXTERNAL SWITCH (a SPECIAL-NAMES <c>ON STATUS IS</c> / <c>OFF STATUS
     /// IS</c> name, §2023:12.3.7). SR6 admits the first kind only — the second is set through Format 3,
@@ -607,20 +604,19 @@ internal sealed class StatementValidation(DataBinder data)
     /// <param name="refText">The operand as written.</param>
     /// <param name="toTrue">Which phrase the group of <paramref name="refText"/> wrote: Format 4 prints
     /// <c>TO { TRUE | FALSE }</c> (§2023:14.9.39.2) and each group of a statement chooses its own, so the message
-    /// quotes the one this operand's group wrote and never the other (kb/Work PB1314).</param>
+    /// quotes the one this operand's group wrote and never the other.</param>
     /// <param name="switchName">The implementor's external-switch name when the operand IS a switch-status
     /// condition-name, else null.</param>
-    /// <param name="name">The operand's word, for the one query of what it is declared as (kb/Work PB1906); null for a
+    /// <param name="name">The operand's word, for the one query of what it is declared as; null for a
     /// special register (<see cref="ReferenceResolver.WrittenWordOf"/>), which names no word to look up.</param>
     /// <param name="qualifiers">The operand's qualifiers as written.</param>
-    /// <param name="isProcedureName">Whether the operand's word names a paragraph or section (the binder holds the procedure table;
-    /// kb/Work PB6355).</param>
+    /// <param name="isProcedureName">Whether the operand's word names a paragraph or section (the binder holds the procedure table).</param>
     /// <returns>Always false: the operand is refused, HAVING REPORTED.</returns>
     public bool RejectSetConditionName(string refText, bool toTrue, string? switchName, string? name,
         IReadOnlyList<string> qualifiers, bool isProcedureName)
     {
         string set = $"SET '{refText}' TO {(toTrue ? "TRUE" : "FALSE")}";
-        // A level-88 entry of a type declaration DOES declare the word (kb/Work PB1906), so "no level-88 entry declares
+        // A level-88 entry of a type declaration DOES declare the word, so "no level-88 entry declares
         // it" would be false: the one query says what it is.
         var declared = switchName is null && name is not null
             ? data.Symbols.Declared.OtherThanData(name, qualifiers, data.ActiveScope) : null;
@@ -646,7 +642,7 @@ internal sealed class StatementValidation(DataBinder data)
                 + "so this operand is not admitted in Format 4. Set the switch through Format 3 — "
                 + "SET <mnemonic-name> TO ON or OFF (SR5).");
         else if (name is not null && WrongCategoryOf(name, qualifiers, declared, isProcedureName) is { } category)
-            // ⛔ THE NAME IDENTIFIES A RESOURCE, AND IT IS NOT ONE THIS FORMAT TAKES (kb/Work PB6355). §1985:IV.4.3.8 asks that a reference
+            // ⛔ THE NAME IDENTIFIES A RESOURCE, AND IT IS NOT ONE THIS FORMAT TAKES. §1985:IV.4.3.8 asks that a reference
             // identify a resource (COBOL1639's rule); this one does, so "identifies no resource" would be false and would send the user to
             // the spelling. What is broken is SR6's category: the operand is the thing named here, and the format wants a condition-name.
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
@@ -680,7 +676,7 @@ internal sealed class StatementValidation(DataBinder data)
         (NameClasses.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
     ];
 
-    /// <summary>The category a Format-4 operand IS when its word names a resource that is no condition-name (kb/Work PB6355), as a noun
+    /// <summary>The category a Format-4 operand IS when its word names a resource that is no condition-name, as a noun
     /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="Declarations.NearestDeclaration"/> says it is
     /// declared as (a data item, an index-name, an alphabet-name, a file-name ...), or a SPECIAL-NAMES name of another class. Null when
     /// the word names nothing, so the caller's COBOL1639 stands. A type declaration's member is no resource until a group is defined
@@ -695,7 +691,7 @@ internal sealed class StatementValidation(DataBinder data)
         return null;
     }
 
-    /// <summary>The CORRESPONDING group-operand rule, ONE screen for its three spellings (kb/Work PB236), each
+    /// <summary>The CORRESPONDING group-operand rule, ONE screen for its three spellings, each
     /// asked as ITS OWN <see cref="CorrespondingOperandRule"/> row rather than as a shared approximation:
     /// MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall specify group data items and shall not be
     /// reference-modified" — and ADD §2023:14.9.2.3 SR6 / SUBTRACT §2023:14.9.44.3 SR6 — "Identifier-4 and identifier-5
@@ -703,7 +699,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// items and shall not be described with level-number 66." The two spellings differ (only the arithmetic
     /// ones exclude level-66 and enumerate the admitted group kinds), so the message names the rule the CALLER
     /// is under rather than reciting all three at everyone.
-    /// <para>⛔ THE ADMITTED KINDS ARE A SET, AND THE SCREEN ASKS THE SET (kb/Work PB392). This read
+    /// <para>⛔ THE ADMITTED KINDS ARE A SET, AND THE SCREEN ASKS THE SET. This read
     /// <c>if (item.IsGroup) return true;</c> — a boolean where SR6 names FOUR of the five group kinds — so a
     /// <c>GROUP-USAGE BIT</c> group was admitted to ADD and SUBTRACT CORRESPONDING, and the statement then ran
     /// as a SILENT NO-OP: §2023:14.7.6 GR3 requires both items of an implied pair to be numeric and every child of
@@ -715,23 +711,20 @@ internal sealed class StatementValidation(DataBinder data)
     /// <para>⛔ AND THE LEVEL-66 ARM IS SR6'S, NOT SR12'S. Its message quoted "shall not be described with
     /// level-number 66" under whatever <c>clause</c> the caller passed, so a <c>MOVE CORRESPONDING</c> over a
     /// RENAMES entry attributed to §2023:14.9.25.3 SR12 eight words SR12 does not contain — a citation that passes
-    /// <c>cite.py --check</c> on the arithmetic spelling and is false on the MOVE one. (Its replacement then
-    /// claimed "a RENAMES entry is not a group data item" under SR12 — false for the THROUGH form, which GR2
-    /// makes one; kb/Work PB966.)</para>
-    /// <para>⛔ THE LEVEL-66 CASE GETS ITS OWN REASON — AND ONLY WHERE THE RULE GIVES ONE (kb/Work PB966). The
+    /// <c>cite.py --check</c> on the arithmetic spelling and is false on the MOVE one. ("A RENAMES entry is not a group data item" is not an SR12 reason either: false
+    /// for the THROUGH form, which GR2 makes one.)</para>
+    /// <para>⛔ THE LEVEL-66 CASE GETS ITS OWN REASON — AND ONLY WHERE THE RULE GIVES ONE. The
     /// arithmetic SR6 excludes level 66 BY NAME, asked of <see cref="Place.DenotedItem"/> so the non-THROUGH
     /// alias (which resolves to data-name-2's place) cannot slip past it. MOVE's SR12 names no level number: a
     /// THROUGH alias IS an alphanumeric group item (§2023:13.18.45.4 GR2) and is admitted, and a non-THROUGH alias is
     /// judged by data-name-2's attributes (GR1).</para>
     /// <para>⛔ AND THE OPERAND IS A <see cref="Place"/>, NOT A <see cref="DataItem"/>, BECAUSE SR12's SECOND
-    /// HALF IS ABOUT THE REFERENCE (kb/Work PB390). "…and shall not be reference-modified" cannot be asked of
+    /// HALF IS ABOUT THE REFERENCE. "…and shall not be reference-modified" cannot be asked of
     /// the resolved item: a reference modifier rides on the <see cref="RefModPlace"/> DECORATOR and
-    /// <c>PlaceDecorator.Item</c> answers with the INNER item, so a ref-modified group passed the group test
-    /// and the prohibition went unchecked — the same blindness kb/Work PB347 measured at RELEASE. What caught
-    /// it instead was an accident of the access-path factory (<c>CorrOperand.Create</c>'s default arm), under a
-    /// storage-shape message naming neither the rule nor reference modification; and once that factory started
-    /// switching on <c>Place.Undecorated</c> (kb/Work PB393) the accident stopped catching it at all, so
-    /// <c>MOVE CORRESPONDING G1(1:3) TO G2</c> silently moved the WHOLE group with the modifier discarded. The
+    /// <c>PlaceDecorator.Item</c> answers with the INNER item, so a ref-modified group would pass the group test
+    /// and the prohibition would go unchecked. The access-path factory (<c>CorrOperand.Create</c>'s default arm) is no substitute: its
+    /// storage-shape message names neither the rule nor reference modification, and as it switches on <c>Place.Undecorated</c>,
+    /// <c>MOVE CORRESPONDING G1(1:3) TO G2</c> would silently move the WHOLE group with the modifier discarded. The
     /// arithmetic spellings need no separate rule for it: §2023:8.4.3.3.4 GR6 makes the result of reference
     /// modification an ELEMENTARY data item ("The unique data item is considered to be an elementary data item
     /// without the JUSTIFIED clause"), which is none of the four group kinds their SR6 admits.</para></summary>
@@ -757,13 +750,13 @@ internal sealed class StatementValidation(DataBinder data)
                     + "Name the group itself, or MOVE the modified reference to a matching item.");
                 return false;
             }
-        // ⛔ THE 1985 TEXT FORBIDS WHAT THE LATER EDITIONS' VERB RULES DO NOT, FOR ALL THREE VERBS (kb/Work PB5105).
+        // ⛔ THE 1985 TEXT FORBIDS WHAT THE LATER EDITIONS' VERB RULES DO NOT, FOR ALL THREE VERBS.
         // §1985:VI.6.4.3 GR3 — "The description of D1 and D2 must not contain level-number 66, 77, or 88 or the USAGE
         // IS INDEX clause" — governs MOVE, ADD and SUBTRACT CORRESPONDING alike, so it is asked of every row at COBOL-85
         // and is the edition rule beside the per-verb rows, not a row's field. Level 77 and 88 never name a group, so
         // what reaches here is a level-66 entry (the DENOTED item, as below) and a group whose OWN entry
         // carries the USAGE IS INDEX clause (a group's USAGE reaches its elementary items, not a subordinate group:
-        // §2023:13.18.60.4 GR1, kb/Work PB5630).
+        // §2023:13.18.60.4 GR1).
         if (data.Edition.DialectLevel < 2002 && Level85Forbidden(operand) is { } what)
         {
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
@@ -771,7 +764,7 @@ internal sealed class StatementValidation(DataBinder data)
                 + "contain level-number 66, 77, or 88 or the USAGE IS INDEX clause\" (§1985:VI.6.4.3 GR3)");
             return false;
         }
-        // ⛔ "DESCRIBED WITH LEVEL-NUMBER 66" IS AN IDENTITY QUESTION, SO IT ASKS THE DENOTED ITEM (kb/Work PB966).
+        // ⛔ "DESCRIBED WITH LEVEL-NUMBER 66" IS AN IDENTITY QUESTION, SO IT ASKS THE DENOTED ITEM.
         // The non-THROUGH alias resolves to data-name-2's own place (§2023:13.18.45.4 GR1), whose Item is data-name-2 —
         // asked of Item, `ADD CORRESPONDING ALIAS-OF-GROUP TO G` passed SR6's "shall not be described with
         // level-number 66" because the entry it asked about was the 05, not the 66. DenotedItem is the entry the
@@ -783,11 +776,11 @@ internal sealed class StatementValidation(DataBinder data)
                 + $"operands \"shall not be described with level-number 66\" ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})");
             return false;
         }
-        // ⛔ AND WHERE THE RULE DOES NOT NAME LEVEL 66, A LEVEL-66 ENTRY IS JUDGED BY WHAT IT IS (kb/Work PB966).
+        // ⛔ AND WHERE THE RULE DOES NOT NAME LEVEL 66, A LEVEL-66 ENTRY IS JUDGED BY WHAT IT IS.
         // MOVE's SR12 asks only for "group data items", and §2023:13.18.45.4 GR2 — "When the THROUGH phrase is
         // specified, data-name-1 defines an alphanumeric group item that includes all elementary items" — makes a
-        // THROUGH alias exactly that; GroupKindsOf answers Alphanumeric for it. What stood here refused EVERY
-        // level-66 operand by name under SR12, which names no level number: legal source rejected. The
+        // THROUGH alias exactly that; GroupKindsOf answers Alphanumeric for it. Refusing EVERY
+        // level-66 operand by name under SR12 would reject legal source, as SR12 names no level number. The
         // non-THROUGH alias takes data-name-2's attributes (GR1), so it is a group exactly when data-name-2 is.
         DataItem item = operand.Item;
         GroupKinds kinds = ItemCategory.GroupKindsOf(item);
@@ -806,7 +799,7 @@ internal sealed class StatementValidation(DataBinder data)
     private static string? Level85Forbidden(Place operand)
     {
         if (operand.DenotedItem?.Renames is not null) return "is described with level-number 66";
-        // The operand's OWN entry only (kb/Work PB5630): a group-level USAGE "applies to each elementary item in the
+        // The operand's OWN entry only: a group-level USAGE "applies to each elementary item in the
         // group" (§1985:VI.5.14.4 GR1), not to a subordinate group, whose own entry carries no USAGE clause.
         if (operand.Item.OwnUsage is Usage.Index) return "is described with the USAGE IS INDEX clause";
         return null;
@@ -818,13 +811,13 @@ internal sealed class StatementValidation(DataBinder data)
     /// a file description entry, and it "may be qualified". Returns the owning file, or false HAVING REPORTED;
     /// the shape is <see cref="ResolveFile"/>'s, so a fourth verb naming a record inherits the rule instead of
     /// re-deriving it.
-    /// <para>⛔ THE PREDICATE IS IDENTITY, NOT CONTAINMENT (kb/Work PB347). What this replaced —
-    /// <c>SequentialIoBinder.FileOfRecord</c> — walked the reference's data item UP to its top-level 01
-    /// (<c>while (root.Parent is { } p) root = p;</c>) and asked whether THAT ROOT was one of a file's records,
-    /// so the predicate actually enforced was <i>the reference lies somewhere INSIDE a record</i>. Every
-    /// subordinate item of a record passed it, at all three verbs, silently: on an 8-byte SD whose record is
-    /// <c>05 SR-KEY PIC X(3) / 05 SR-DATA PIC X(5)</c>, <c>RELEASE SR-DATA</c> compiled with no diagnostic at
-    /// any <c>--std</c> and injected SR-DATA's 5-byte image, space-extended to the SD's 8, into the sorted
+    /// <para>⛔ THE PREDICATE IS IDENTITY, NOT CONTAINMENT. A containment predicate
+    /// walks the reference's data item UP to its top-level 01
+    /// (<c>while (root.Parent is { } p) root = p;</c>) and asks whether THAT ROOT is one of a file's records,
+    /// so what it enforces is <i>the reference lies somewhere INSIDE a record</i>. Every
+    /// subordinate item of a record passes it, at all three verbs, silently: on an 8-byte SD whose record is
+    /// <c>05 SR-KEY PIC X(3) / 05 SR-DATA PIC X(5)</c>, <c>RELEASE SR-DATA</c> would compile with no diagnostic at
+    /// any <c>--std</c> and inject SR-DATA's 5-byte image, space-extended to the SD's 8, into the sorted
     /// result as a record the program never released — the released width is taken from the REFERENCE, so a
     /// wrong operand produces a wrong-WIDTH record rather than anything loud. The upward walk survives here as
     /// the EXPLANATION rather than the verdict: naming the record the operand is subordinate to is the one
@@ -848,7 +841,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <c>BoundUnsupported</c>, so <c>WRITE WS-REC</c> got a COBOL1756 deferral WARNING — the compiler's own
     /// gap — for what is the source's error.</para></summary>
     /// <param name="recordReference">The operand as written: the record-name reference whose file this resolves (recorded for the
-    /// post-bind reader, kb/Work PB6388) and the text the messages quote.</param>
+    /// post-bind reader) and the text the messages quote.</param>
     /// <param name="record">The resolved operand.</param>
     /// <param name="verb">WRITE | REWRITE | RELEASE.</param>
     /// <param name="rule">The caller's own syntax rule, quoted verbatim with its citation.</param>
@@ -856,13 +849,13 @@ internal sealed class StatementValidation(DataBinder data)
     /// … referenced in a contained program" (WRITE §2023:14.9.51.3 SR21, REWRITE §2023:14.9.35.3 SR3), quoted verbatim.</param>
     /// <param name="file">The owning file when this returns true.</param>
     /// <returns>true when the reference IS a logical record of a file description entry visible here.</returns>
-    /// <remarks>⛔ A RECORD CAN BE VISIBLE WHEN ITS FILE IS NOT (kb/Work PB1193). §2023:13.18.27.3 SR1b lets a
+    /// <remarks>⛔ A RECORD CAN BE VISIBLE WHEN ITS FILE IS NOT. §2023:13.18.27.3 SR1b lets a
     /// file-section level-1 entry carry its OWN GLOBAL clause, which makes the record-name a global name
     /// (§2023:13.18.27.4 GR1) under an FD that has none — so a contained program resolves the record, but the file stays
     /// the container's alone, and SR21 / SR3 are exactly the rule for that case ("the file description entry … shall
     /// contain a GLOBAL clause"). The record is found in <see cref="InheritedGlobals.ContainerLocalFiles"/> and refused BY
-    /// THAT RULE; it used to fall to the "not a logical record of any file description entry" arm below, a false
-    /// reason that would have become a silent acceptance the day that arm learned about global records.</remarks>
+    /// THAT RULE, not by the "not a logical record of any file description entry" arm below, whose reason would be false
+    /// and would become a silent acceptance the day that arm learns about global records.</remarks>
     public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string containedRule,
                                   [NotNullWhen(true)] out FileModel? file)
     {
@@ -889,7 +882,7 @@ internal sealed class StatementValidation(DataBinder data)
         {
             // The containing-program rule begins at 2002 (§2002:13.16.25.2 SR3). COBOL-85 has none: a global name "may be
             // referenced" by every contained program "without describing it again" (§1985:X.4.6.4 GR2), the record-name
-            // statements ask only that record-name-1 be a logical record of the file (kb/Work PB5628), so the record
+            // statements ask only that record-name-1 be a logical record of the file, so the record
             // resolves to the containing program's file and its one connector.
             if (data.Edition.DialectLevel < 2002) { file = Recorded(hiddenFile); return true; }
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
@@ -900,7 +893,7 @@ internal sealed class StatementValidation(DataBinder data)
             return false;
         }
         // §1985:X.1.3.8.2 GR3a: this program's own data item of the spelling hides a container's GLOBAL record-name, so the operand
-        // names the data item and the refusal says so, never that no file description entry has such a record (kb/Work PB5980).
+        // names the data item and the refusal says so, never that no file description entry has such a record.
         if (record.Item.CobolName is { } recordName && data.Symbols.Declared.RecordNameHiddenBy(recordName) is { } hider)
         {
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
@@ -919,7 +912,7 @@ internal sealed class StatementValidation(DataBinder data)
                 : $"; '{refText}' is not a logical record of any file description entry"));
         return false;
 
-        // The file record-name-1 is a logical record of, recorded for the post-bind reader (kb/Work PB6388).
+        // The file record-name-1 is a logical record of, recorded for the post-bind reader.
         FileModel Recorded(FileModel owning)
         {
             data.State.ResolvedOperands.RecordFile(recordReference, owning);
@@ -931,10 +924,9 @@ internal sealed class StatementValidation(DataBinder data)
     /// ("shall be the name of a logical record", and its no-reference-modification corollary) is
     /// <see cref="ResolveRecordName"/>'s, shared with WRITE and REWRITE; this is the part RELEASE alone has,
     /// and it is asked only of a reference that already IS a logical record — so <paramref name="file"/> is
-    /// never null and the old "this name is not a record of any file description entry" arm has moved to the
-    /// one place that can also say WHICH record the operand was subordinate to (kb/Work PB347). Only the STAGE
-    /// was ever wrong here (kb/Work PB236): on a path the flow skipped, the program compiled AND ran to normal
-    /// completion with no message at any time.</summary>
+    /// never null; the "this name is not a record of any file description entry" arm lives in the
+    /// one place that can also say WHICH record the operand was subordinate to. The check is made at compile
+    /// time, so a path the flow skips still reports it.</summary>
     public bool CheckReleaseRecord(FileModel file, string refText)
     {
         if (file.IsSortMerge) return true;
@@ -946,7 +938,7 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>ISO §2023:14.9.34.3 SR1 — "File-name-1 shall be described by a sort-merge file description entry in
-    /// the data division." The RETURN twin of <see cref="CheckReleaseRecord"/> (kb/Work PB236). The
+    /// the data division." The RETURN twin of <see cref="CheckReleaseRecord"/>. The
     /// "not declared at all" case is NOT this rule and never reaches here: it is
     /// <see cref="ResolveFile"/>'s §2023:8.4.2.1 verdict, and conflating the two told a user whose file simply had
     /// an FD that the name was undefined.</summary>
@@ -959,11 +951,11 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>A SORT/MERGE operand list the statement's GENERAL FORMAT does not print (kb/Work PB236) —
+    /// <summary>A SORT/MERGE operand list the statement's GENERAL FORMAT does not print —
     /// §2023:14.9.24.2's MERGE format prints <c>USING file-name-2 {file-name-3}…</c> (two names minimum) and
     /// requires one of <c>OUTPUT PROCEDURE</c> or <c>GIVING</c>; §2023:14.9.40.3's table-sort rules fix what a key
     /// may be. ISO §2023:4.2.2 ¶2 puts violations of "the general formats and the explicit syntax rules" in the
-    /// compile-time warning mechanism, and these used to be run-time louds.</summary>
+    /// compile-time warning mechanism, so these are compile-time diagnostics, not run-time louds.</summary>
     public bool RejectStatementOperand(string message)
     {
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule, message);
@@ -971,7 +963,7 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ THE ONE ENTRY for the <c>SEARCH ALL</c> Format-2 operand rules, ISO §2023:14.9.37.3 SR7–SR13
-    /// (kb/Work PB445) — seven consecutive syntax rules that read the same two things and so were unenforced
+    /// — seven consecutive syntax rules that read the same two things and so were unenforced
     /// together. The rules themselves live in <see cref="SearchAllFormat2Rules"/> because they are predicates over
     /// a MODEL (the ordered OCCURS KEY phrase, and the WHEN decomposed into its Format-2 operands) rather than
     /// field tests, and the model is what makes the next Format-2 rule a predicate instead of a tree walk; this
@@ -982,14 +974,14 @@ internal sealed class StatementValidation(DataBinder data)
     /// caller for the same reason (the raw subscript segments are its to read), and so does the
     /// <see cref="ConditionBinder"/>: SR9 and SR11 are rules about WHICH level-88 a WHEN operand names, which is
     /// ISO §2023:8.4.2.2 Format 2's question and is answered in exactly one place — <c>ConditionBinder.ConditionOf</c>
-    /// (kb/Work PB443; the screen used to answer it again, by base word, and disagree with the bind).</para></summary>
+    /// (the screen does not answer it again by base word).</para></summary>
     public bool CheckSearchAllFormat2(Core.SearchAllStatementContext s, DataItem table, ReferenceResolver refs,
                                      ConditionBinder conditions) =>
         new SearchAllFormat2Rules(data, refs, this, conditions).Check(s, table);
 
     /// <summary>⛔ THE ONE RESOLUTION AND SCREEN OF SEARCH's <c>identifier-1</c>, ISO §2023:14.9.37.3 SR1–SR3 — the
-    /// three ALL-FORMATS rules, which are three predicates over the SAME thing: the reference as written
-    /// (kb/Work PB443). Both formats call it, because both print the same operand.
+    /// three ALL-FORMATS rules, which are three predicates over the SAME thing: the reference as written.
+    /// Both formats call it, because both print the same operand.
     /// <para>⛔ THE RESOLUTION IS HALF THE FIX AND IT IS THE HALF THAT WAS A WRONG ANSWER. Both binder arms read
     /// <c>dref.cobolWord()</c> — the BASE WORD — and then took <c>candidates.FirstOrDefault(i =&gt; i.IsTable)</c>,
     /// so with two groups each declaring a table <c>E</c>, <c>SEARCH E IN G2</c> searched whichever <c>E</c> was
@@ -998,10 +990,10 @@ internal sealed class StatementValidation(DataBinder data)
     /// establishes uniqueness, and §2023:14.9.37.4 GR1 ("The SEARCH statement automatically varies the first or only
     /// index associated with identifier-1") fixes the expected answer: for a qualified reference, identifier-1 is
     /// the QUALIFIED table. <see cref="ReferenceResolver.ResolveTableOperand"/> is that one resolution.</para>
-    /// <para>Staging: every verdict here is a COMPILE-TIME diagnostic (ISO §2023:4.2.2 ¶2), never the
-    /// <c>BoundUnsupported</c> run-time loud these used to be — which told the user WiseOwl COBOL had not implemented
-    /// a feature, on a program that still compiled and shipped, and said nothing at all on an unexecuted path
-    /// (kb/Work PB390's invariant; PB444 owns the SR4 arm). SR1, SR2's second sentence and SR3 report and let the
+    /// <para>Staging: every verdict here is a COMPILE-TIME diagnostic (ISO §2023:4.2.2 ¶2), never a
+    /// <c>BoundUnsupported</c> run-time loud, which would tell the user WiseOwl COBOL had not implemented
+    /// a feature, on a program that still compiled and shipped, and say nothing at all on an unexecuted path.
+    /// SR1, SR2's second sentence and SR3 report and let the
     /// bind CONTINUE, so one compile reports every violation it can see; only SR2's first sentence returns null,
     /// because without a table there is nothing left to bind.</para></summary>
     /// <param name="dref">identifier-1 as written.</param>
@@ -1067,10 +1059,10 @@ internal sealed class StatementValidation(DataBinder data)
         // NC237A NC238A) outright. Both spellings are legal: bare, and with the superordinate subscripts written
         // (which SR2 permits, banning only the searched level's). The second is a COBOL-2023 permission (the 2002 text,
         // the 2009 committee draft and the 2014 FCD 1.0 ban every subscript on identifier-1), gated on RECOGNITION by the parse arm of
-        // VersionConformancePass (construct search-identifier-1-enclosing-subscript-2023, kb/Work PB4609), so this count
+        // VersionConformancePass (construct search-identifier-1-enclosing-subscript-2023), so this count
         // is the 2023 rule at every edition.
-        // ⛔ THE ARITY WALK IS WRITTEN ONCE, IN DataItem (kb/Work PB877 — it found FIVE copies, and
-        // SubscriptAdmissionDriftTests.TheSr3ArityWalk_IsWrittenExactlyOnce fails if a sixth appears).
+        // ⛔ THE ARITY WALK IS WRITTEN ONCE, IN DataItem (the drift test
+        // SubscriptAdmissionDriftTests.TheSr3ArityWalk_IsWrittenExactlyOnce fails if a second copy appears).
         // SubscriptArity counts identifier-1 ITSELF plus every table ancestor, and the !IsTable arm above
         // has already returned, so the SUPERORDINATE count is exactly one less.
         int superordinate = table.SubscriptArity - 1;
@@ -1088,7 +1080,7 @@ internal sealed class StatementValidation(DataBinder data)
                     ? "an enclosing table's occurrence may be written here or left to the WHEN phrases, which is where GR1 puts it."
                     : "an enclosing table's occurrence is left to the WHEN phrases, which is where GR1 puts it "
                       + "(COBOL-2023 first lets identifier-1 write it)."));
-            // ⛔ A DYNAMIC-CAPACITY TABLE'S SCAN BOUND IS ITS ENCLOSING OCCURRENCE'S CAPACITY (kb/Work PB3365): with the
+            // ⛔ A DYNAMIC-CAPACITY TABLE'S SCAN BOUND IS ITS ENCLOSING OCCURRENCE'S CAPACITY: with the
             // subscripts of identifier-1 unreadable there is no bound to bind, so this one cannot "continue" past its
             // report the way the fixed and occurs-depending tables do.
             if (table.IsDynamicTable) return null;
@@ -1096,8 +1088,8 @@ internal sealed class StatementValidation(DataBinder data)
         return operand;
     }
 
-    /// <summary>⛔ A DYNAMIC-CAPACITY TABLE UNDER OTHER TABLES, SEARCHED WITH NO OCCURRENCE TO BOUND THE SCAN (kb/Work
-    /// PB3365). The bound of a fixed table is its OCCURS integer and an occurs-depending table's is its data-name-1
+    /// <summary>⛔ A DYNAMIC-CAPACITY TABLE UNDER OTHER TABLES, SEARCHED WITH NO OCCURRENCE TO BOUND THE SCAN.
+    /// The bound of a fixed table is its OCCURS integer and an occurs-depending table's is its data-name-1
     /// (outside the table, §2023:13.18.38.3 SR20): one value for every occurrence of the enclosing tables, which is why
     /// §2023:14.9.37.4 GR1 can leave those occurrences to the WHEN phrases. A dynamic-capacity table's bound is its CURRENT
     /// CAPACITY (§2023:8.5.1.9.1), and each occurrence of an enclosing table holds a capacity of its own, so the bound exists
@@ -1117,8 +1109,8 @@ internal sealed class StatementValidation(DataBinder data)
             + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
 
     /// <summary>Whether the edition under compile lets identifier-1 of SEARCH carry its enclosing tables' subscripts
-    /// (ISO §2023:14.9.37.3 SR2, a COBOL-2023 permission; kb/Work PB4609). The ONE reading is the construct row the parse arm of
-    /// VersionConformancePass gates on, so the advice in the SR2 and PB3365 messages can never name an edge the gate does not.</summary>
+    /// (ISO §2023:14.9.37.3 SR2, a COBOL-2023 permission). The ONE reading is the construct row the parse arm of
+    /// VersionConformancePass gates on, so the advice in the SR2 and dynamic-capacity-table messages can never name an edge the gate does not.</summary>
     private bool IdentifierOneMayWriteEnclosingSubscripts =>
         ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.SearchIdentifier1EnclosingSubscript2023);
 
@@ -1145,7 +1137,7 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>ISO §2023:14.9.37.3 SR4, an ALL-FORMATS rule — "If the END-SEARCH phrase is specified, the NEXT SENTENCE
-    /// phrase shall not be specified" (kb/Work PB444). Both formats call it with their WHEN arms, so the two cannot
+    /// phrase shall not be specified". Both formats call it with their WHEN arms, so the two cannot
     /// disagree. "The NEXT SENTENCE phrase" is the WHEN phrase's own brace alternative — an arm that IS NEXT
     /// SENTENCE (<see cref="StatementBinder.IsNextSentenceArm"/>, the ONE reading of that alternative); a NEXT
     /// SENTENCE inside an IF nested in a WHEN arm is the IF's phrase, not this statement's. Reported and the bind
@@ -1169,8 +1161,8 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>SR5 (§1985:VI.6.18.3 SR6 at --std 85) — a TALLYING counter shall be an elementary numeric data item, AS
     /// REFERENCED (<see cref="ItemCategory.IsElementaryNumericReference"/>): a reference-modified counter is class and category
-    /// alphanumeric, so <c>N1 (1:2)</c> is refused here and never reaches the generated C# (kb/Work PB5859; the check read the
-    /// base item's PICTURE, and Roslyn refused the program with CS1503).</summary>
+    /// alphanumeric, so <c>N1 (1:2)</c> is refused here and never reaches the generated C# (a check of the
+    /// base item's PICTURE would let it through, and Roslyn would refuse the program with CS1503).</summary>
     public bool CheckInspectTallyCounter(Place counter)
     {
         if (ItemCategory.IsElementaryNumericReference(counter)) return true;
@@ -1183,7 +1175,7 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>⛔ THE EDITION THAT MAKES INSPECT'S SIZE RULES SYNTAX RULES OVER DATA ITEMS (kb/Work PB5103). §1985:VI.6.18.3
+    /// <summary>⛔ THE EDITION THAT MAKES INSPECT'S SIZE RULES SYNTAX RULES OVER DATA ITEMS. §1985:VI.6.18.3
     /// SR7, SR8 and SR9 say "the size of literal-3 or the data item referenced by identifier-5 must be equal to the size
     /// of literal-1 or the data item referenced by identifier-3" (and CHARACTERS and CONVERTING likewise), so at --std 85
     /// a mis-sized identifier is a program the standard does not allow. From 2002 the same words are general rules
@@ -1210,7 +1202,7 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>⛔ ONE SIZE RULE FOR BOTH INSPECT OPERAND PAIRS (kb/Work PB3233, PB5103). ISO §2023:14.9.22.3 SR6 ("When both
+    /// <summary>⛔ ONE SIZE RULE FOR BOTH INSPECT OPERAND PAIRS. ISO §2023:14.9.22.3 SR6 ("When both
     /// literal-1 and literal-3 are specified, they shall be the same size except when literal-3 is a figurative
     /// constant") and SR9 ("When both literal-4 and literal-5 are specified they shall be the same size except when
     /// literal-5 is a figurative constant") are one rule over two pairs, so both pairs are asked here. Each operand
@@ -1226,7 +1218,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (replacement.Figurative || InspectOperandSize(pattern) is not { } patternSize
             || InspectOperandSize(replacement) is not { } replacementSize || patternSize == replacementSize) return true;
-        // Each operand is named by what it IS (kb/Work PB5141): the standard's literal slot for a literal, its identifier slot
+        // Each operand is named by what it IS: the standard's literal slot for a literal, its identifier slot
         // for a data item (§1985:VI.6.18.3 Formats 2 and 4: literal-1 / identifier-3 BY literal-3 / identifier-5;
         // literal-4 / identifier-6 TO literal-5 / identifier-7), never a data item called a literal.
         var (rule, phrase, patternSlots, replacementSlots) = converting
@@ -1240,7 +1232,7 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>§1985:VI.6.18.3 SR10 — "The same character must not appear more than once either in literal-4 or in the data
-    /// item referenced by identifier-6" (kb/Work PB5089). A syntax rule of the 1985 edition only: §2023:14.9.22.4 GR23
+    /// item referenced by identifier-6". A syntax rule of the 1985 edition only: §2023:14.9.22.4 GR23
     /// ("the first occurrence of the character is used for replacement") replaces it, so from 2002 a repeated character
     /// is legal. Only literal-4 can be asked at compile time: the content of an identifier-6 is a run-time fact.</summary>
     public bool CheckInspectConvertingRepeatedCharacter(BoundOperand from)
@@ -1260,7 +1252,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>The size of an INSPECT operand for the size rules: its literal size (<see cref="InspectLiteralSize"/>), or —
     /// where <see cref="InspectSizeRulesCoverDataItems"/> — a data item's static size (the ONE reader of an operand's
     /// compile-time width, <see cref="IntrinsicBinder.KnownWidth"/>: a reference modification with no length over an item of static
-    /// size, and a function-identifier whose definition fixes its length, included; kb/Work PB5425); null when it is a run-time quantity.</summary>
+    /// size, and a function-identifier whose definition fixes its length, included); null when it is a run-time quantity.</summary>
     private int? InspectOperandSize((BoundOperand Op, bool Figurative) operand) =>
         InspectLiteralSize(operand)
         ?? (InspectSizeRulesCoverDataItems && operand.Op is BoundFieldOperand or BoundComputedOperand ? IntrinsicBinder.KnownWidth(operand.Op) : null);
@@ -1275,7 +1267,7 @@ internal sealed class StatementValidation(DataBinder data)
         : operand.Op is BoundStringLiteral literal ? literal.Value.Length
         : null;
 
-    /// <summary>How a diagnostic names an INSPECT operand: its slot in the general format by what it is (kb/Work PB5141) —
+    /// <summary>How a diagnostic names an INSPECT operand: its slot in the general format by what it is —
     /// <paramref name="literalSlot"/> for a literal or a figurative constant, <paramref name="identifierSlot"/> for a data
     /// item — then the operand itself.</summary>
     private static string InspectOperandImage(BoundOperand operand, int size, string literalSlot, string identifierSlot) =>
@@ -1287,14 +1279,14 @@ internal sealed class StatementValidation(DataBinder data)
             _ => $"{literalSlot} (a figurative constant, an implicit one-character item by SR3)",
         };
 
-    /// <summary>⛔ THE ONE ELEMENTARY ARM OF INSPECT'S USAGE RULES (kb/Work PB856). ISO §2023:14.9.22.3 SR1 and SR2 end in
+    /// <summary>⛔ THE ONE ELEMENTARY ARM OF INSPECT'S USAGE RULES. ISO §2023:14.9.22.3 SR1 and SR2 end in
     /// the same words — "an elementary item described implicitly or explicitly as usage display or national" — and
-    /// SR2 used to be read as its DISPLAY half only, so a national identifier operand was refused while the
-    /// diagnostic quoted the rule that admits it. Both rules read this predicate; the usage half is the ONE
+    /// SR2 is read as both its DISPLAY and its NATIONAL half, so a national identifier operand is admitted and no
+    /// diagnostic quotes a rule that admits it. Both rules read this predicate; the usage half is the ONE
     /// "described implicitly or explicitly as usage display or national" predicate
-    /// (<see cref="ItemCategory.IsDisplayOrNationalUsage"/>, which STRING SR1 asks too; kb/Work PB3228), so an item
+    /// (<see cref="ItemCategory.IsDisplayOrNationalUsage"/>, which STRING SR1 asks too), so an item
     /// inside a GROUP-USAGE NATIONAL group answers its implicit usage.
-    /// <para>⛔ IT IS ASKED OF THE REFERENCE, NOT OF ITS BASE ITEM (kb/Work PB5216): a reference-modified group
+    /// <para>⛔ IT IS ASKED OF THE REFERENCE, NOT OF ITS BASE ITEM: a reference-modified group
     /// (<c>G (1:2)</c>) is the elementary item reference modification creates (§1985:IV.4.3.8.4.4 GR5;
     /// <see cref="ItemCategory.IsElementaryReference"/>), of the base item's usage, and was refused COBOL0847 as the
     /// group its base is.</para></summary>
@@ -1319,7 +1311,7 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>SR2's function-identifier half (kb/Work PB3665): identifier-3 … identifier-n "shall reference an
+    /// <summary>SR2's function-identifier half: identifier-3 … identifier-n "shall reference an
     /// elementary item described implicitly or explicitly as usage display or national", and a function-identifier is
     /// described by its §2023:15.2 type, so a numeric, integer, index or boolean function (the folded FUNCTION LENGTH
     /// included) is refused beside the data item that is not display or national, through the ONE function
@@ -1337,7 +1329,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// DISPLAY") at --std 85, §2023:14.9.22.3 SR2 from 2002 (kb/Work PB4950).</summary>
     private string InspectOperandUsageCitation => "(" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.22.3 SR2") + ")";
 
-    /// <summary>SR1's function-identifier half (kb/Work PB3665): identifier-1 "shall reference either an alphanumeric or
+    /// <summary>SR1's function-identifier half: identifier-1 "shall reference either an alphanumeric or
     /// national group item or an elementary item described implicitly or explicitly as usage display or national", and
     /// a Format 1 (TALLYING only) function-identifier is described by its §2023:15.2 type, so the numeric, integer, index
     /// and boolean ones are refused through the SAME reader as <see cref="CheckInspectFunctionUsage"/> (SR2).</summary>
@@ -1376,7 +1368,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// copy here is one rule in two places, this repository's most reproducible defect. The COUNT obligation is
     /// checked here because nothing else can express it: with several record areas the MOVE screen inspects only
     /// <c>FileModel.AreaRecord</c>, so a file whose LARGEST record happens to be the right type passed
-    /// everything (kb/Work PB337, probe 5).</para>
+    /// everything (probe 5).</para>
     ///
     /// <para><b>No edition gate, and none is needed</b> (feedback_four_editions_one_compiler — the question was
     /// asked, not skipped). The admissibility rule is an all-editions rule, present since COBOL-85. The two
@@ -1435,7 +1427,7 @@ internal sealed class StatementValidation(DataBinder data)
         string why = badReceiver
             ? $"identifier-1 '{ReceiverFace(receiver)}' is {ItemCategory.Face(receiver.Item)}"
             : $"the record '{badRecord!.CobolName ?? "FILLER"}' is {ItemCategory.Face(badRecord)}";
-        // The rule as the edition being compiled numbers and words it (kb/Work PB5352): a general rule of the file's I-O module at
+        // The rule as the edition being compiled numbers and words it: a general rule of the file's I-O module at
         // COBOL-85, the 2023 syntax rule from 2002.
         int level = data.Edition.DialectLevel;
         data.Edition.Error(DiagnosticCatalog.IntoPhraseReceiverNotAdmissible,
@@ -1448,10 +1440,10 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>Arm b) applied to identifier-1. A level-66 THROUGH alias is "an alphanumeric group item" by
     /// §2023:13.18.45.4 GR2 — the FIRST alternative arm b) admits, not the elementary one — and is admitted without
-    /// reading the entry behind it; the alias is a group item, NOT a composed elementary view (kb/Work PB430; the same
-    /// reading <c>MoveTable16.OperandItem</c> takes of the alias for SR9, kb/Work PB907). A REFERENCE-MODIFIED receiver
-    /// is read through its VIEW's category, the ONE reader <see cref="ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)"/>
-    /// (kb/Work PB5211, PB5353): §2023:8.4.3.3.4 GR6 gives the unique data item "the same class, category, and usage as
+    /// reading the entry behind it; the alias is a group item, NOT a composed elementary view (the same
+    /// reading <c>MoveTable16.OperandItem</c> takes of the alias for SR9). A REFERENCE-MODIFIED receiver
+    /// is read through its VIEW's category, the ONE reader <see cref="ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)"/>:
+    /// §2023:8.4.3.3.4 GR6 gives the unique data item "the same class, category, and usage as
     /// that defined for" identifier-1 and §1985:IV.4.3.8.4.4 GR5 "the same class and category as that defined for" it (the
     /// 1985 rule has no usage to keep: it has no national usage), and each rewrites only the edited and numeric categories
     /// to alphanumeric (from 2002, national under a national usage; GR6 c), so <c>READ F INTO WS-NUM(1:4)</c> is admitted while
@@ -1485,7 +1477,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckComposite(string verb, IEnumerable<BoundExpr> operands, IEnumerable<Receiver> receivers,
         CompositeMembers members = CompositeMembers.AllOperands)
     {
-        if (data.Procedure.InForce(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies only where native arithmetic is in force for the statement (§2002:8.8.1.3; kb/Work PB5648)
+        if (data.Procedure.InForce(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies only where native arithmetic is in force for the statement (§2002:8.8.1.3)
         int maxInt = 0, maxFrac = 0;
         void Shape(int digits, int scale)
         {
@@ -1497,7 +1489,7 @@ internal sealed class StatementValidation(DataBinder data)
         // four picture-less usages carry Category Numeric + IsFloat false, so without this guard they were wrongly
         // superimposed (BINARY-DOUBLE contributes up to 20 integer digits) and pushed a conforming program past 31
         // (COBOL0805). COMP-5 is NOT in rule 2b's list and stays counted; float usages are already IsFloat. (CA6.)
-        // Category NUMERIC-EDITED is IN the composite (kb/Work PB155): a MULTIPLY/DIVIDE GIVING resultant is a
+        // Category NUMERIC-EDITED is IN the composite: a MULTIPLY/DIVIDE GIVING resultant is a
         // composite member (§2023:14.9.26.3 SR4 counts ALL operands; §2023:14.9.12.3 SR4 excludes only REMAINDER) and
         // §2023:14.9.26.3/§2023:14.9.12.3 SR2 admit it as numeric-edited — requiring Category Numeric silently dropped it.
         // A floating-point-FORM edited mask (IsFloatEdited) is excluded as a DOCUMENTED READING, not rule 2b's
@@ -1517,14 +1509,14 @@ internal sealed class StatementValidation(DataBinder data)
                     Shape(d, s);
                     break;
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
-                // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>` (kb/Work PB155). The exclusion is
+                // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>`. The exclusion is
                 // COBOL-2014's (§2014:14.7.6 rule 2, a floating-point literal among the operands rule 2b leaves out; the
                 // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 SR2 excludes only intrinsic
                 // functions and the binary and floating-point usages, so at COBOL-2002 a floating-point literal counts,
-                // by the digits of its significand (kb/Work PB5642).
+                // by the digits of its significand.
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
-                    // The significand's written digits and scale, from the one numeric-literal split (kb/Work PB6459).
+                    // The significand's written digits and scale, from the one numeric-literal split.
                     // A bound numeric literal's text is canonical (ExpressionBinder.CheckLiteral, the folds' FormatFunctionText),
                     // so one that does not split is a binder defect, reported here rather than left out of the composite.
                     if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts))
@@ -1545,7 +1537,7 @@ internal sealed class StatementValidation(DataBinder data)
         // The cap is the edition's digit capacity: 31 from COBOL-2002 (§2023:14.7.7 SR2a) and 18 at COBOL-85
         // (§1985:VI.6.4.4 SR2: "must not contain more than 18 decimal digits"). The earlier "31 at every edition"
         // rested on CCVS-85 NC101A (MULTIPLY 9(3)V9(3) BY 9(18)), but at 85 that composite is its one receiver, 18
-        // digits (§1985:VI.6.20.3 SR3), so the program conforms to the 18-digit cap (kb/Work PB5075).
+        // digits (§1985:VI.6.20.3 SR3), so the program conforms to the 18-digit cap.
         int composite = maxInt + maxFrac;
         int cap = data.Edition.MaxDigits;
         if (composite <= cap) return true;
@@ -1577,9 +1569,8 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>ISO §2023:14.9.20.2 + §2023:5.2.6.3 — the VALUE phrase's <c>{ ALL | category-name }</c> is a BRACE, and
     /// "one of the alternatives contained within the braces shall be explicitly specified or is implicitly
-    /// selected": neither is implicitly selected here, so a bare <c>TO VALUE</c> is not conforming source. It was
-    /// accepted (and read as ALL) on the strength of a §2023:14.9.20.2 "note 2" the clause does not carry — kb/Work
-    /// PB415. The binder recovers as ALL after this diagnostic, so one statement yields one message.</summary>
+    /// selected": neither is implicitly selected here, so a bare <c>TO VALUE</c> is not conforming source: the clause
+    /// carries no "note 2" that admits it. The binder recovers as ALL after this diagnostic, so one statement yields one message.</summary>
     public void CheckInitializeValueChoicePresent() =>
         data.Edition.Error(DiagnosticCatalog.InitializeValueChoiceMissing,
             "INITIALIZE TO VALUE requires ALL or a category-name before VALUE (ISO §2023:14.9.20.2 — the braced "
@@ -1620,14 +1611,12 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>ISO §2023:14.9.20.3 SR5 — "The data description entry for the data item referenced by identifier-1
     /// shall not contain a RENAMES clause" (a level-66 entry).
-    /// <para>⛔ IT TAKES THE <b>RESOLVED</b> ITEM (kb/Work PB416). It used to take the candidate list a NAME
-    /// lookup returns, and its only caller asked it on the arm where the reference did NOT resolve — an arm a
-    /// level-66 entry never reaches, because it resolves perfectly well. The check was written, cited, covered by
-    /// a diagnostic code, and unreachable; the violation reached the user as an unhandled run-time
-    /// <c>NotImplementedCobolFeatureException</c>. Asking the resolved item is also what makes the rule
+    /// <para>⛔ IT TAKES THE <b>RESOLVED</b> ITEM, not the candidate list a NAME
+    /// lookup returns: a level-66 entry resolves perfectly well, so it never reaches the arm where the reference does NOT
+    /// resolve. Asking the resolved item is also what makes the rule
     /// QUALIFICATION-correct: `INITIALIZE R66 IN REC-2` names one entry, and a name lookup that returns every
     /// same-named candidate answers about the wrong one as readily as the right one.</para>
-    /// <para>⛔ AND IT ASKS THE ENTRY THE NAME DENOTES, NOT THE ONE WHOSE STORAGE IS USED (kb/Work PB966). The
+    /// <para>⛔ AND IT ASKS THE ENTRY THE NAME DENOTES, NOT THE ONE WHOSE STORAGE IS USED. The
     /// non-THROUGH alias resolves to data-name-2's own place (§2023:13.18.45.4 GR1), whose <see cref="Place.Item"/> is
     /// data-name-2 — so `INITIALIZE GALIAS` over `66 GALIAS RENAMES SG` compiled and initialized SG, measured,
     /// while its THROUGH sibling was refused. <see cref="Place.DenotedItem"/> answers the level-66 entry for both
@@ -1646,10 +1635,8 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>§2023:13.4.6.3 SR3/SR4 — a sort-merge (SD) file-name may be referenced ONLY by SORT / MERGE /
     /// RELEASE / RETURN (and a SORT/MERGE USING/GIVING). Every other input-output statement rejects at BIND
-    /// time; the old posture was a patchwork — a bind error at UNLOCK (its own copy, folded in here by kb/Work
-    /// PB700), a runtime loud stage at OPEN/WRITE/READ/REWRITE, and NOTHING at CLOSE / DELETE / DELETE FILE,
-    /// where the statement then ran against an UNREGISTERED connector and the fail-open registry reported the
-    /// SUCCESSFUL '00' (kb/Work PB140). <paramref name="verbRule"/> is the verb's OWN restatement of the rule
+    /// time, so no statement (CLOSE / DELETE / DELETE FILE included) runs against an UNREGISTERED connector, where the
+    /// fail-open registry would report the SUCCESSFUL '00'. <paramref name="verbRule"/> is the verb's OWN restatement of the rule
     /// where its clause carries one (UNLOCK: §2023:14.9.47.3 SR1, "File-name-1 shall not refer to a sort file or a
     /// merge file."), named beside §2023:13.4.6.3 so the message cites both. Returns the message (for the caller's
     /// BoundUnsupported placeholder), or null for a non-SD file.</summary>
@@ -1664,23 +1651,23 @@ internal sealed class StatementValidation(DataBinder data)
         return msg;
     }
 
-    /// <summary>⛔ THE ONE §2023:13.4.6.3 SR4 SCREEN, ASKED OF EVERY INPUT-OUTPUT STATEMENT'S OWN OPERANDS (kb/Work
-    /// PB1291) — <i>"A record description entry associated with file-name-1 shall not be specified in an
+    /// <summary>⛔ THE ONE §2023:13.4.6.3 SR4 SCREEN, ASKED OF EVERY INPUT-OUTPUT STATEMENT'S OWN OPERANDS —
+    /// <i>"A record description entry associated with file-name-1 shall not be specified in an
     /// input-output statement other than following the word FROM or the word INTO."</i> The input-output statements
-    /// are the edition's own set (<see cref="InputOutputStatementForms"/>, kb/Work PB6032): from 2002 the eight statements
+    /// are the edition's own set (<see cref="InputOutputStatementForms"/>): from 2002 the eight statements
     /// §2023:9.1.13.1 names as those whose execution sets the I-O status — CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK
     /// and WRITE — and the statement binder calls this for every statement from its ONE funnel, so a new operand position in
     /// any of them is screened by construction.
-    /// <para>It used to be asked only at the WRITE / REWRITE record-name slot (<see cref="ScreenSortMergeFile"/> on
-    /// the record's file), so an SD record anywhere else — <c>WRITE IN-REC AFTER ADVANCING SRT-N LINES</c>, a
-    /// <c>START … KEY</c>, a RETRY count, a subscript — compiled clean and read a sort record area outside any
+    /// <para>It is asked at every operand position, not only the WRITE / REWRITE record-name slot (<see cref="ScreenSortMergeFile"/> on
+    /// the record's file); an SD record anywhere else — <c>WRITE IN-REC AFTER ADVANCING SRT-N LINES</c>, a
+    /// <c>START … KEY</c>, a RETRY count, a subscript — would compile clean and read a sort record area outside any
     /// sort. The walk covers the statement's whole parse subtree, nested subscripts included, and skips exactly:
     /// the FROM and INTO phrases (SR4's exception), the nested imperative statements (each is a statement of its
     /// own and is screened as one, if it is an input-output statement), and the record-name / file-name operand
     /// itself (whose SD case is SR3's, <see cref="ScreenSortMergeFile"/> — one rule reported once). A record
     /// description entry is the 01 and every entry subordinate to it, so the test is on the reference's record.
     /// </para>
-    /// <para>⛔ THE RULE STARTS IN COBOL-2002 (kb/Work PB5827): §1985:XI.3.2.3 SR3 forbids only that "no input-output
+    /// <para>⛔ THE RULE STARTS IN COBOL-2002: §1985:XI.3.2.3 SR3 forbids only that "no input-output
     /// statements may be executed for this sort or merge file" (<see cref="ScreenSortMergeFile"/>); it has no rule on
     /// naming an SD record's items as an operand of ANOTHER file's statement (<c>WRITE OF-REC AFTER ADVANCING SW-N
     /// LINES</c> needs only an integer item, §1985:VII.4.7.3 SR4). So below 2002 this screen asks nothing, and from
@@ -1742,7 +1729,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>The citation of an input-output statement's rule in the edition in force (kb/Work PB4950): COBOL-85 states each
     /// statement once per I-O module, so its rule is the sequential (chapter VII), relative (VIII) or indexed (IX) module's
     /// according to the file's organization; every later edition states it once. Returned as a message prints it, designated by
-    /// <c>EditionInfo.CiteRule</c> (kb/Work PB6013).</summary>
+    /// <c>EditionInfo.CiteRule</c>.</summary>
     /// <param name="sequential">The 1985 rule in the sequential I-O module (also a line-sequential file's).</param>
     /// <param name="relative">The 1985 rule in the relative I-O module.</param>
     /// <param name="indexed">The 1985 rule in the indexed I-O module.</param>
@@ -1756,7 +1743,7 @@ internal sealed class StatementValidation(DataBinder data)
         }, later);
 
     /// <summary>⛔ THE ONE SCREEN for the L1–L3 "phrase written where this statement's syntax rules forbid it"
-    /// leniency family (kb/Work PB144). Three syntax rules across READ/REWRITE/DELETE say a phrase "shall not be
+    /// leniency family. Three syntax rules across READ/REWRITE/DELETE say a phrase "shall not be
     /// specified" in a particular access mode or organization, and all three were TOLERATED unconditionally with
     /// a "CCVS-lenient" comment and no strict arm — so at <c>--std 2023</c> strict the compiler accepted source
     /// the standard forbids, silently (measured, not assumed: a REWRITE with INVALID KEY on both a
@@ -1787,11 +1774,11 @@ internal sealed class StatementValidation(DataBinder data)
     /// NOT AT END, or PREVIOUS shall be specified if ACCESS MODE RANDOM is specified in the file control entry
     /// for file-name-1." Both READ binder arms call THIS: the rule is about the file control entry's access
     /// mode, which every organization has, and a copy per arm is how §2023:14.9.30.3's other phrase rules came to be
-    /// enforced on one arm only (kb/Work PB334). ⚠ On the SEQUENTIAL-organization arm it is now
+    /// enforced on one arm only. ⚠ On the SEQUENTIAL-organization arm it is
     /// DEFENCE IN DEPTH, not the only guard: §2023:12.4.5.5.2 SR2 ("The DYNAMIC and RANDOM phrases shall not be
-    /// specified for a sequential file") is screened at the FILE CONTROL ENTRY as of kb/Work PB692
+    /// specified for a sequential file") is screened at the FILE CONTROL ENTRY
     /// (<c>FileControlBinder.BindFileControl</c>, COBOL1858), so <c>IsSequential &amp;&amp; AccessMode is Random</c>
-    /// no longer reaches a statement at all. It stays because it is the STATEMENT's own rule and costs a
+    /// does not reach a statement at all. It stays because it is the STATEMENT's own rule and costs a
     /// field test — never because the entry rule might be missing.
     /// <para>The message names EVERY phrase the statement actually wrote — the at-end bracket carries choice
     /// indicators (§2023:5.2.6.4), so AT END and NOT AT END can both be present and both are named.</para></summary>
@@ -1808,7 +1795,7 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ THE ONE ENFORCEMENT OF COBOL-85's "THE NEXT PHRASE MUST BE SPECIFIED FOR FILES IN DYNAMIC ACCESS MODE, WHEN
-    /// RECORDS ARE TO BE RETRIEVED SEQUENTIALLY" (kb/Work PB5102) — §1985:VIII.4.5.3 SR3 (relative) and §1985:IX.4.5.3 SR5
+    /// RECORDS ARE TO BE RETRIEVED SEQUENTIALLY" — §1985:VIII.4.5.3 SR3 (relative) and §1985:IX.4.5.3 SR5
     /// (indexed). The 1985 READ of both organizations prints AT END and NOT AT END in format 1 only, and format 1 is the
     /// sequential retrieval (format 2, the random one, carries INVALID KEY), so a READ of a dynamic-access file that writes
     /// either phrase is a sequential read and must write NEXT. COBOL-2002 and later imply the NEXT phrase from those
@@ -1830,7 +1817,7 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>⛔ THE ONE ENFORCEMENT OF "THE FROM / INTO OPERAND SHALL NOT BE THE FILE'S RECORD AREA" (kb/Work PB5077) —
+    /// <summary>⛔ THE ONE ENFORCEMENT OF "THE FROM / INTO OPERAND SHALL NOT BE THE FILE'S RECORD AREA" —
     /// §1985:IX.4.5.3 SR1 and its nine siblings, §2002:14.8.29.2 SR2 and its four (<see cref="RecordAreaRule"/> words each).
     /// Asked by <c>MoveBinder.BindFromPhrase</c> (WRITE, REWRITE, RELEASE: the sender) and by <see cref="CheckIntoReceiver"/>
     /// (READ, RETURN: the receiver), the two funnels every FROM and INTO phrase passes through, so the next phrase of
@@ -1844,7 +1831,7 @@ internal sealed class StatementValidation(DataBinder data)
         var (cite, words) = RecordAreaRule.Describe(verb, file.Organization, data.Edition.Edition.Year);
         data.Edition.Error(DiagnosticCatalog.IoPhraseOperandIsRecordArea,
             // The operand's own item names it: a reference modification or a table element of the record names no item of its own
-            // (DenotedItem is null for the slice), and the message names the item its storage is taken from (kb/Work PB5412).
+            // (DenotedItem is null for the slice), and the message names the item its storage is taken from.
             $"{statement} {operand.Item.CobolName ?? "FILLER"}: the operand names the record area of file '{file.CobolName}' "
             + $"({cite}: \"{words}\")");
         return false;
@@ -1854,8 +1841,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// "ADVANCING, AT END, NEXT, NOT AT END, or PREVIOUS" — as the statement wrote them, joined with " / ", or
     /// null when it wrote none. ⛔ THE ONE LIST: <see cref="CheckReadRandomAccessPhrases"/> (SR6 itself) and
     /// <see cref="CheckReadKeyFormat"/> (the same phrases beside a KEY phrase) both name what the statement
-    /// ACTUALLY wrote from it, so the two diagnostics cannot disagree about which words make a READ sequential
-    /// (kb/Work PB3569).</summary>
+    /// ACTUALLY wrote from it, so the two diagnostics cannot disagree about which words make a READ sequential.</summary>
     private static string? WrittenSequentialReadPhrases(bool advancing, bool atEnd, bool notAtEnd, bool next,
         bool previous)
     {
@@ -1868,7 +1854,7 @@ internal sealed class StatementValidation(DataBinder data)
         return present.Count == 0 ? null : string.Join(" / ", present);
     }
 
-    /// <summary>⛔ THE ONE ENFORCEMENT OF "A READ WITH A KEY PHRASE IS A FORMAT 2 (RANDOM) READ" (kb/Work PB3569),
+    /// <summary>⛔ THE ONE ENFORCEMENT OF "A READ WITH A KEY PHRASE IS A FORMAT 2 (RANDOM) READ",
     /// asked of an INDEXED file after <see cref="CheckReadKeyOrganization"/> (SR10) has passed. ISO §2023:14.9.30.2
     /// prints the KEY phrase in Format 2 only, and Format 2 prints none of the phrases ADVANCING, AT END, NEXT,
     /// NOT AT END or PREVIOUS; §2023:14.9.30.4 GR19: "An implicit or explicit NEXT phrase or a PREVIOUS phrase results
@@ -1920,14 +1906,14 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ THE ONE ENFORCEMENT OF ISO §2023:13.4.5.3 SR3c — "When no record description entries are specified:
-    /// … c) an INTO phrase shall be specified on all READ statements associated with the file." (kb/Work PB694). The
+    /// … c) an INTO phrase shall be specified on all READ statements associated with the file." The
     /// rule is about the FILE DESCRIPTION ENTRY, which every organization has, so <c>SequentialIoBinder.BindRead</c>
     /// asks it BEFORE its organization reroute and the relative arm (<c>KeyedIoBinder.BindRead</c>) is under it too
     /// (feedback_two_arm_dispatch). The record area such a READ fills is §2023:14.9.30.4 GR6's implied entry, which has no
     /// record-name, so without INTO the program could never see what it read.
     /// <para>SR3 b) — the WRITE/REWRITE half — has no screen of its own because none can be reached: the
     /// record-name-1 alternative names "a logical record in the file section" (§2023:14.9.51.3 SR5, §2023:14.9.35.3 SR1), which
-    /// a record-less entry does not have, so the <c>FILE file-name-1</c> alternative (Annex A.4.13, kb/Work PB5579) is the only
+    /// a record-less entry does not have, so the <c>FILE file-name-1</c> alternative (Annex A.4.13) is the only
     /// WRITE and REWRITE such a file can bind.</para>
     /// <para>A hard error at every edition: the source states a READ the standard gives no meaning, so there is no
     /// lenient corpus to protect and nothing for <c>--permissive</c> to keep. Returns true when the statement
@@ -1952,7 +1938,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// ORGANIZATION, so it cannot live on one organization's binder arm: it was enforced only in
     /// <c>KeyedIoBinder.BindRead</c> (which reaches RELATIVE) while <c>SequentialIoBinder.BindRead</c> — the arm
     /// every SEQUENTIAL and LINE SEQUENTIAL file takes — never called <c>readKey()</c> at all, so the phrase was
-    /// parsed and dropped without a word (kb/Work PB334). Returns true when the organization admits the
+    /// parsed and dropped without a word. Returns true when the organization admits the
     /// phrase.</summary>
     public bool CheckReadKeyOrganization(FileModel file)
     {
@@ -1963,7 +1949,7 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ THE ONE SCREEN for the MIRROR of <see cref="ScreenForbiddenPhrase"/>: a phrase the printed
-    /// general format shows WITHOUT brackets, and that the program omitted (kb/Work PB350). ISO §2023:5.2.6.2 makes
+    /// general format shows WITHOUT brackets, and that the program omitted. ISO §2023:5.2.6.2 makes
     /// brackets the ONLY convention that lets a portion of a format be omitted and §2023:5.2.2 makes an underlined
     /// keyword required subject to those conventions, so an unbracketed phrase line is MANDATORY — a grammar
     /// that writes it <c>phrase?</c> under-rejects, which is the falsely-PERMISSIVE twin of the transcription's
@@ -1973,7 +1959,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// CCVS-85 corpus really does write the phrases §2023:14.9.30.3 SR6 forbids, and tolerating them leaves the bind
     /// UNCHANGED. Nothing is lenient about the omission this screen catches: measured over
     /// <c>conformance-suite</c> and <c>tests/nist</c>, every RETURN in them writes its AT END, and a
-    /// permissive arm would keep alive exactly the wrong answer PB350 reports — control falling THROUGH a
+    /// permissive arm would keep alive exactly the wrong answer — control falling THROUGH a
     /// RETURN at end of data onto an undefined record area (§2023:14.9.34.4 GR3).</para>
     /// <para>⚠ It is screened HERE and not in the grammar on purpose. The grammar already produces a tree the
     /// binder can read, and a bind-time diagnostic can NAME the omitted phrase, the statement and the clause,
@@ -1984,7 +1970,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// callers are the unbracketed lines of SEND (§2023:14.9.38.2: END-SEND in both formats, Format 1's RETURNING;
     /// <c>DeclinedFacilityBinder.ScreenSendRequiredPhrases</c>), found by the inverse class of
     /// <c>scripts/spec/audit_grammar_optional_words.py</c>, which a grammar rule's <c>audit:required-word</c> line
-    /// answers by naming the member that screens the word (kb/Work PB2024).</para>
+    /// answers by naming the member that screens the word.</para>
     /// <para>Returns true when the phrase was omitted, so a call site reads as a screen, not a branch. The
     /// caller may still bind the statement — the compile has already failed.</para></summary>
     /// <param name="omitted">Whether the phrase is absent — computed by the caller, which alone knows how its
@@ -2008,14 +1994,14 @@ internal sealed class StatementValidation(DataBinder data)
     /// specified in the SHARING clause of the file control entry for file-name-1 or if the ALL phrase is
     /// specified on the OPEN statement, the LOCK MODE clause shall be specified in the file control entry for
     /// file-name-1." The rule is a SYNTAX RULE OF THE OPEN STATEMENT about file-name-1, so the OPEN binder is
-    /// its only possible home; a second copy at the file control entry (deleted, kb/Work PB319) had to drop the
+    /// its only possible home; a second copy at the file control entry would have to drop the
     /// antecedent — the antecedent names an OPEN statement the SELECT cannot see, and its leading conjunct names
-    /// an I-O-CONTROL clause bound later — and so rejected legal source while double-reporting the violations.
+    /// an I-O-CONTROL clause bound later — and so would reject legal source while double-reporting the violations.
     /// <para>THE ANTECEDENT IS WRITTEN OUT IN FULL, IN THE RULE'S OWN ORDER. (1) The leading conjunct: a file
     /// subject to an APPLY COMMIT clause is EXEMPT, and the exemption is load-bearing rather than decorative
     /// because §2023:12.4.5.9.3 SR1 forbids writing a LOCK MODE clause "for a file that is the subject of an APPLY
     /// COMMIT clause" — without the exemption the two rules would make such a file unwritable; the clause is accepted
-    /// for every organization §2023:9.1.18.2 admits (kb/Work PB3338, PB3340). (2) The two disjuncts collapse to ONE test on the EFFECTIVE sharing mode, which is what the
+    /// for every organization §2023:9.1.18.2 admits. (2) The two disjuncts collapse to ONE test on the EFFECTIVE sharing mode, which is what the
     /// caller passes: <c>sharing ?? file.Sharing</c> is the ALL phrase when the OPEN group wrote one and the
     /// file control entry's clause when it did not (§2023:14.9.27.4 GR23), which is exactly "[ALL on the OPEN]" OR
     /// "[phrase omitted AND the SELECT says ALL]". A phrase that is present and is NOT ALL satisfies neither
@@ -2038,7 +2024,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// third pair of methods. Returns true when the phrase stands; false when it was REPORTED and the caller
     /// shall drop it (both rules are screens, not branches: §2023:14.9.27.3's violations are reported and the
     /// statement still binds, so the run-time phrase effects only ever see combinations their general rules
-    /// define — kb/Work PB317/PB318, and kb/Work PB668 for REVERSED).
+    /// define).
     /// <para>NO REWIND's two rules are §2023:14.9.27.3 SR5 — <i>"The NO REWIND phrase may be specified only for
     /// sequential files"</i>, the EXACT twin of the CLOSE rule §2023:14.9.6.3 SR1 that <c>BindClose</c> enforces as
     /// COBOL1693, which is why the OPEN half went unchecked for so long — and SR6, <i>"The NO REWIND phrase
@@ -2076,7 +2062,7 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ THE ONE SCREEN for the OPEN statement's syntax rules that pair a group's OPEN MODE with a
-    /// property of the FILE (kb/Work PB318) — the two rules that had no site at all:
+    /// property of the FILE — the two rules that had no site at all:
     /// <list type="bullet">
     /// <item>§2023:14.9.27.3 SR1 — <i>"The OPEN statement for a report file shall not contain the INPUT phrase or the
     /// I-O phrase."</i> §2023:13.18.46.3 SR3 states the same boundary from the file's side ("the OPEN statement with the
@@ -2085,7 +2071,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// connector referenced by file-name-1 is sequential and the LINAGE clause is not specified in the file
     /// description entry for file-name-1."</i> ONE sentence, TWO conjuncts, and it keys on the ACCESS MODE, not the
     /// organization, so EXTEND stays legal on a relative or indexed file with ACCESS MODE IS SEQUENTIAL. Both
-    /// conjuncts are reported when both fail — every rule a statement violates is reported (kb/Work PB352).</item>
+    /// conjuncts are reported when both fail — every rule a statement violates is reported.</item>
     /// </list>
     /// The rules that pair the TAPE PHRASE with the mode (SR5/SR6) are <see cref="CheckOpenTapePhrase"/>'s; SR8 is
     /// <see cref="CheckOpenSharingAllOther"/>'s; SR9 (<i>"The I-O phrase shall not be specified if the FORMAT clause is specified in the file
@@ -2109,7 +2095,7 @@ internal sealed class StatementValidation(DataBinder data)
                 + $"({FormatOpenIoRule})");
             ok = false;
         }
-        var extendRefusals = mode is BoundOpenMode.Extend ? file.ExtendRefusals : ExtendRefusal.None;   // the model's ONE rule (kb/Work PB5556)
+        var extendRefusals = mode is BoundOpenMode.Extend ? file.ExtendRefusals : ExtendRefusal.None;   // the model's ONE rule
         if (extendRefusals.HasFlag(ExtendRefusal.AccessMode))
         {
             data.Edition.Error(DiagnosticCatalog.OpenExtendAccessLinage,
@@ -2125,10 +2111,10 @@ internal sealed class StatementValidation(DataBinder data)
                 + $"EXTEND does not admit ({data.Edition.Edition.CiteRule("§1985:VII.4.3.3 SR3", "§2023:14.9.27.3 SR2")})");
             ok = false;
         }
-        // The X3.23-1985 multiple file reel rules (kb/Work PB5086): the MULTIPLE FILE TAPE clause is the program's statement
+        // The X3.23-1985 multiple file reel rules: the MULTIPLE FILE TAPE clause is the program's statement
         // that a file shares a reel (§1985:VII.2.11.3 GR1), which OPEN's SR2 and GR20 d then read.
         // SR2 (no EXTEND on a multiple file reel) is the Sequential I-O OPEN's; a report file's OPEN is the Report Writer's, whose SR1 admits
-        // OUTPUT or EXTEND and does not restate it (§1985:XIII.4.5.3 SR1), so only GR20 d (restated by the Report Writer) reaches it (kb/Work PB5479).
+        // OUTPUT or EXTEND and does not restate it (§1985:XIII.4.5.3 SR1), so only GR20 d (restated by the Report Writer) reaches it.
         if (file.MultipleFileReels.Count > 0)
         {
             if (extendRefusals.HasFlag(ExtendRefusal.MultipleFileReel))
@@ -2173,7 +2159,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>§2023:14.9.51.3 SR18 — <i>"The phrases ADVANCING PAGE and END-OF-PAGE shall not both be specified in a
     /// single WRITE statement."</i> The END-OF-PAGE phrase is the AT phrase (GR27 b)'s imperative-statement-1);
     /// SR19 and GR28 name the NOT END-OF-PAGE phrase separately, so the caller passes true only when the WRITE
-    /// carries ADVANCING PAGE AND the AT phrase (kb/Work PB578).</summary>
+    /// carries ADVANCING PAGE AND the AT phrase.</summary>
     public bool CheckWriteEopAdvancingPage(bool advancingPageWithAtEop)
     {
         if (!advancingPageWithAtEop) return true;
@@ -2186,9 +2172,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>§2023:14.9.51.3 SR17 — <i>"The BEFORE and AFTER phrases shall not both be specified if the PAGE
     /// phrase is specified."</i> The pair itself is a COBOL-2023 addition (Annex §2023:E.3.3 item 2, gated in
     /// <c>VersionConformancePass</c>); this is the one SYNTAX rule that narrows it, and it lives here beside
-    /// SR18 and SR19 rather than inside the WRITE binder's operand plumbing (kb/Work PB712 — the old
-    /// two-ADVANCING-phrase grammar checked SR17 as one arm of a malformed-pair test that also caught shapes
-    /// §2023:14.9.51.2 Format 1 cannot print).</summary>
+    /// SR18 and SR19 rather than inside the WRITE binder's operand plumbing.</summary>
     public bool CheckWriteBeforeAfterPage(bool bothWords, bool advancingPage)
     {
         if (!(bothWords && advancingPage)) return true;
@@ -2210,11 +2194,11 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ ISO §2023:8.8.4.2.1 — "A relation condition shall contain at least one reference to an operand that is not
-    /// a literal" (the clause's closing unnumbered sentence; <c>cite.py</c> stamps it "13)", kb/Work PB222). A figurative
+    /// a literal" (the clause's closing unnumbered sentence; <c>cite.py</c> stamps it "13)"). A figurative
     /// constant is a literal (§2023:8.3.3.6 is a clause of §2023:8.3.3 Literals, and a symbolic-character is "a user-defined
     /// figurative constant", §2023:8.3.2.2.29), and so is a constant-name, whose effect "is as if literal-1 … were written
     /// where constant-name-1 is written" (§2023:13.10.4 GR1). So `IF 1 = 1`, `IF "A" = SPACE`, `IF ZERO = ZERO` and
-    /// `PERFORM UNTIL 1 = 2` each compare two literals (kb/Work PB1470).
+    /// `PERFORM UNTIL 1 = 2` each compare two literals.
     /// <para>The rule is about a relation CONDITION, so it is asked where one is written
     /// (<c>RelationConditionBinder.WrittenRelational</c>: IF, PERFORM UNTIL, SEARCH WHEN, a boolean relation, an abbreviated
     /// relation's inserted subject, and an EVALUATE partial-expression, which §2023:14.9.13.3 SR8 treats "as though it were
@@ -2228,7 +2212,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// literal. The severity is a WARNING at every edition (§2023:4.2.2: "This warning mechanism shall indicate violations
     /// of such rules"; docs/CONFORMANCE.md D-RELLITERAL follows GnuCOBOL, which warns), and the relation keeps the
     /// value it always had.</para>
-    /// <para>⛔ BELOW COBOL-2002 THE REQUIREMENT IS THE 1985 ONE (kb/Work PB5826): §1985:VI.6.3.1.1 says "The relation
+    /// <para>⛔ BELOW COBOL-2002 THE REQUIREMENT IS THE 1985 ONE: §1985:VI.6.3.1.1 says "The relation
     /// condition must contain at least one reference to a variable", and an arithmetic expression of literals
     /// (<c>IF 2 * 2 = 4</c>) references no variable, so it is as much outside the text as <c>IF 1 = 2</c>. The edition
     /// asks <see cref="HasNoVariableReference"/> of both operands, warns COBOL7609 at its own citation (never the
@@ -2276,8 +2260,8 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ THE ONE READING OF §1985:VI.6.3.1.5 — "Arithmetic-expression-1 must contain at least one reference to a
-    /// variable" — for the sign condition <c>arithmetic-expression-1 IS [NOT] POSITIVE | NEGATIVE | ZERO</c> as written
-    /// (kb/Work PB5826): a warning COBOL7610, below COBOL-2002 only, because the 2002 and 2023 texts of the sign condition
+    /// variable" — for the sign condition <c>arithmetic-expression-1 IS [NOT] POSITIVE | NEGATIVE | ZERO</c> as written:
+    /// a warning COBOL7610, below COBOL-2002 only, because the 2002 and 2023 texts of the sign condition
     /// state no such sentence. An EVALUATE selection subject spliced into a sign condition (§2023:14.9.13.3 SR5) is the
     /// EVALUATE's, not asked here (see <see cref="CheckRelationHasNonLiteralOperand"/>).</summary>
     public void CheckSignConditionHasVariable(BoundExpr expr)
@@ -2317,7 +2301,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// by every relation (IF, EVALUATE pairings/ranges, PERFORM UNTIL, SEARCH WHEN, sole-operand conditions).
     /// A PURE emission check (no verdict — the caller always builds the node; the checks are side-effect
     /// diagnostics): class-boolean comparability (§2023:8.8.4.2.2 Format 2 — boolean operands compare only with a
-    /// boolean or the figurative ZERO, equality only — COBOL5995, written nowhere else: kb/Work PB6330), and the strongly-typed-group rules
+    /// boolean or the figurative ZERO, equality only — COBOL5995, written nowhere else), and the strongly-typed-group rules
     /// (§2023:8.8.4.2.3 SR1: same type both sides — COBOL1533; SR4: a strong group with a boolean/object/pointer
     /// leaf is equality-only — COBOL1535 <c>strong-compare-ordering</c>), and the
     /// §2023:8.8.4.2.2 FORMAT 3 band (<see cref="CheckFormat3Relation"/>) — "a relation condition involving operands
@@ -2325,8 +2309,8 @@ internal sealed class StatementValidation(DataBinder data)
     /// condition" (§2023:8.8.4.2.1), whose general format admits ONLY <c>IS [NOT] EQUAL TO</c> / <c>=</c> /
     /// <c>&lt;&gt;</c> and whose SR5 requires both operands to be of one of those three classes AND of the same
     /// CATEGORY (COBOL0868 for a relation naming class object, COBOL0869 otherwise).
-    /// <para>⛔ THAT BAND WAS WRITTEN IN <c>RelationConditionBinder.BindComparison</c>'s relation arm until kb/Work
-    /// PB399 — one caller of this checkpoint, not the checkpoint — so it screened `IF P &gt;= Q` and said
+    /// <para>⛔ THAT BAND IS WRITTEN HERE, NOT IN <c>RelationConditionBinder.BindComparison</c>'s relation arm: that arm is
+    /// one caller of this checkpoint, not the checkpoint, so it would screen `IF P &gt;= Q` and say
     /// nothing about the SAME pair under EVALUATE, SEARCH WHEN, PERFORM UNTIL or an abbreviated relation.
     /// Measured: `EVALUATE WS-P WHEN WS-Q THRU WS-R` compiled clean and ordered raw addresses, and
     /// `EVALUATE WS-P WHEN WS-X` reached the BACKEND and failed as a raw C# CS1503. §2023:14.9.13.3 SR7a makes an
@@ -2339,29 +2323,29 @@ internal sealed class StatementValidation(DataBinder data)
         CheckFormat3Relation(left, op, right);
         // ISO §2023:8.3.3.6.3 SR3 — a multi-character ALL literal shall not be ASSOCIATED with a numeric or
         // numeric-edited item, and §2023:8.3.3.6.4 GR2's NOTE 1 names "compared with it" as an association. Asked of
-        // the ONE predicate the MOVE edition pass asks (FigurativeAssociation — kb/Work PB422), in either
+        // the ONE predicate the MOVE edition pass asks (FigurativeAssociation), in either
         // operand order; this checkpoint is every relation's (IF / EVALUATE / PERFORM UNTIL / SEARCH WHEN).
         CheckFigurativeAssociation(left, right);
         CheckFigurativeAssociation(right, left);
         // ⛔ The class of an operand is asked of the ONE classifier (IntrinsicResultType.OperandCategory — total
         // over literals, fields, ref-mod views, groups, ALL literals, boolean expressions and COMPUTED operands),
-        // never re-derived here (kb/Work PB68): the local switch that stood here had no arm for a
+        // never re-derived here: a local switch would have no arm for a
         // BoundComputedOperand wrapping a BOOLEAN-result intrinsic, so `IF FUNCTION BOOLEAN-OF-INTEGER(544, 6) =
-        // B"100000"` — exactly the §2023:8.8.4.2.8 boolean comparison — was rejected as a class mix, while the mirror
-        // against an ALPHANUMERIC literal (illegal) was accepted and evaluated. §2023:15.13.1 makes the function's type
+        // B"100000"` — exactly the §2023:8.8.4.2.8 boolean comparison — would be rejected as a class mix, while the mirror
+        // against an ALPHANUMERIC literal (illegal) would be accepted and evaluated. §2023:15.13.1 makes the function's type
         // boolean; §2023:15.2 GR2 its class and category; the classifier already knew.
         static bool IsBoolOperand(BoundOperand o) => IntrinsicResultType.OperandCategory(o) is PicCategory.Boolean;
         bool lb = IsBoolOperand(left), rb = IsBoolOperand(right);
         if (lb || rb)
         {
-            // Asked of the §2023:8.5.2.1 Table-2 lattice's CANDIDATE set (kb/Work PB1427): an operand is boolean-compatible
+            // Asked of the §2023:8.5.2.1 Table-2 lattice's CANDIDATE set: an operand is boolean-compatible
             // when class boolean is among the classes it may present — ZERO is "one or more of the boolean character
             // '0'" (§2023:8.3.3.6.4 GR4), SPACE / QUOTE / HIGH-VALUE / LOW-VALUE are character values only (GR5–GR8), an
             // index data item is class index. The set is EMPTY only for "not statically decidable" (a recovery
-            // profile, an operand whose binding already failed — kb/Work PB960), which fails OPEN: the rule rejects
-            // what it NAMES, never what the compiler could not classify. (The category reader that stood here
-            // answered null for EVERY figurative and every PICTURE-less item, so `IF B1 = SPACE` and a boolean
-            // against an index data item passed as "undecidable".)
+            // profile, an operand whose binding already failed), which fails OPEN: the rule rejects
+            // what it NAMES, never what the compiler could not classify. (A category reader
+            // answers null for EVERY figurative and every PICTURE-less item, so `IF B1 = SPACE` and a boolean
+            // against an index data item would pass as "undecidable".)
             static bool BoolCompatible(BoundOperand o) =>
                 IntrinsicArgumentRules.CandidateClasses(o) is var set
                 && (set.Length == 0 || Array.IndexOf(set, CobolClass.Boolean) >= 0);
@@ -2386,14 +2370,13 @@ internal sealed class StatementValidation(DataBinder data)
             // §2023:8.8.4.2.3 SR4: "Strongly-typed group items that contain elementary items of class boolean,
             // message-tag, object, or pointer, may be compared only for equality or inequality" — an ordering
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
-            // element by element (§2023:8.8.4.2.12 — RelationConditionBinder.CheckedRelational lowers it; kb/Work PB1469
-            // retired the signed-leaf stage that stood here while the relation was a whole-group image).
+            // element by element (§2023:8.8.4.2.12 — RelationConditionBinder.CheckedRelational lowers it).
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual) && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
                 data.Edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a boolean, message-tag, object-reference, "
                     + "or pointer element may be compared only for equality or inequality "
                     + "(ISO §2023:8.8.4.2.3 SR4 — no ordering relation is defined for such a group)");
         }
-        // ISO §2023:8.5.1.12.1 (kb/Work PB1467): a variable-length group "may not undergo a comparison … unless the other
+        // ISO §2023:8.5.1.12.1: a variable-length group "may not undergo a comparison … unless the other
         // operand is a compatible group" — asked of the ONE pair classifier the relation's construction also asks,
         // and of the ONE §2023:8.5.1.12.1 reader the MOVE asks (VariableLengthCompatibility.PairRefusal). A strongly-typed
         // pair is not asked: §2023:8.8.4.2.12 compares it element by element (SR1 above already required one type).
@@ -2409,12 +2392,12 @@ internal sealed class StatementValidation(DataBinder data)
     }
 
     /// <summary>⛔ §2023:8.8.4.2.1's "Comparisons are defined for the following:" over the general relation, asked of the
-    /// ONE table (<see cref="RelationComparability"/>, kb/Work PB1468) at the ONE relation checkpoint — so IF,
+    /// ONE table (<see cref="RelationComparability"/>) at the ONE relation checkpoint — so IF,
     /// EVALUATE subject/object pairs and ranges, PERFORM UNTIL, SEARCH WHEN and abbreviated relations inherit it.
     /// <list type="bullet">
     /// <item>§2023:8.8.4.2.13's index pairs are an unconditional error: "Relation tests may be made only between" its
     /// three pairs, and a pair outside them has no comparison to fall back on — an index-name against an
-    /// alphanumeric operand used to abort the run unit ("computed expression in a string context").</item>
+    /// alphanumeric operand is refused at compile time, never an aborted run unit ("computed expression in a string context").</item>
     /// <item>§2023:8.8.4.2.5's numeric operand of item 6 is an error with the leniency dialect-gated — the DA6
     /// disposition (<c>IntrinsicArgumentRules</c>' remarks): §2023:4.2.2's "This warning mechanism shall indicate
     /// violations of such rules" obliges the flag, and the character comparison of the value's text that
@@ -2479,12 +2462,11 @@ internal sealed class StatementValidation(DataBinder data)
     /// the pointer class ("Two operands of class pointer where each operand is of the same category").</item>
     /// </list>
     /// <para>⛔ ONE SCREEN OVER ALL THREE CLASSES, because the standard writes ONE format and ONE syntax rule
-    /// over all three (kb/Work PB399). The object and pointer halves used to be two independently-written
-    /// blocks, and every difference between them was a hole: only the object half existed for message-tag
-    /// (which is none of it), and NEITHER asked SR5's "same CATEGORY", so a data-pointer compared to a
-    /// program-pointer — two categories §2023:8.8.4.2.1 GR11 keeps apart — was accepted. Both halves also asked
-    /// <c>Pic?.Category == PicCategory.Pointer</c>, which is one of the THREE categories Table 2 gathers into
-    /// class pointer, so a program-pointer or function-pointer operand answered "not a pointer" and left the
+    /// over all three. Separate object and pointer blocks would leave a hole at every
+    /// difference between them: message-tag would have no half of its own, and neither would ask SR5's "same CATEGORY", so a
+    /// data-pointer compared to a program-pointer — two categories §2023:8.8.4.2.1 GR11 keeps apart — would be accepted. The
+    /// pointer test is not <c>Pic?.Category == PicCategory.Pointer</c>, which is one of the THREE categories Table 2 gathers into
+    /// class pointer: a program-pointer or function-pointer operand would answer "not a pointer" and leave the
     /// whole band silent.</para>
     /// <para>The figurative NULL rides on either side and in either class: §2023:8.4.3.10.1 makes it "a predefined
     /// address of class pointer or a predefined content of class message-tag", §2023:8.4.3.9 makes the object
@@ -2502,7 +2484,7 @@ internal sealed class StatementValidation(DataBinder data)
         static bool IsFormat3(CobolClass? c) => c is CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer;
         static bool IsNull(BoundOperand o) => o is BoundPredefinedNull;
         // NULL's class opposite `other`: the other side's Format-3 class, class pointer opposite any other decidable
-        // operand, and "undecidable" (abstain) opposite an operand whose binding already failed (kb/Work PB960).
+        // operand, and "undecidable" (abstain) opposite an operand whose binding already failed.
         static CobolClass? NullReading(BoundOperand o, BoundOperand other) =>
             !IsNull(o) ? IntrinsicArgumentRules.ClassOf(o)
             : IntrinsicArgumentRules.CandidateClasses(other) switch
@@ -2516,14 +2498,14 @@ internal sealed class StatementValidation(DataBinder data)
         // class object, so in a relation it takes the OTHER operand's class. The lattice reports it as class
         // POINTER — the right answer for every class-CLOSED operand slot it is asked about, and the wrong one
         // here, where `IF an-object-reference = NULL` is the relation §2023:8.4.3.10.3 SR1a admits by name.
-        // ⛔ …BUT ONLY OPPOSITE A FORMAT-3 OPERAND (kb/Work PB1427). Taking the other side's class UNCONDITIONALLY
+        // ⛔ …BUT ONLY OPPOSITE A FORMAT-3 OPERAND. Taking the other side's class UNCONDITIONALLY
         // gave NULL class alphanumeric opposite an alphanumeric item and class numeric opposite a numeric one, so
         // `IF X = NULL` / `IF N = NULL` made neither side Format 3, left the band silent, and ran NULL as LOW-VALUE.
         // §2023:8.4.3.10.3 SR1a admits NULL only "in a pointer-or-object-reference relation condition"; opposite
         // anything else it keeps the class the lattice gives it — pointer — and SR5 below refuses the pair.
         // NULL opposite NULL: §2023:8.4.3.10.3 SR1 — "This item may be used only in the following cases, depending upon
         // the associated data item's class" — and neither operand is a data item for NULL to be associated with, so
-        // no case applies; it is the ONE SR1 refusal, COBOL2576 (kb/Work PB1427). The pair must stop here: no
+        // no case applies; it is the ONE SR1 refusal, COBOL2576. The pair must stop here: no
         // renderer reads NULL, because every admitted slot compares it against the class of its other operand.
         if (IsNull(left) && IsNull(right))
         {
@@ -2551,10 +2533,10 @@ internal sealed class StatementValidation(DataBinder data)
         // §2023:8.8.4.2.3 SR5's two halves, asked of the pair. An operand whose class is not statically decidable
         // (an already-reported error node, a figurative whose class the context picks) abstains rather than
         // drawing a second diagnostic about something the binder has already spoken about.
-        // ⛔ A FIGURATIVE CONSTANT IS DECIDED, NOT UNDECIDABLE (kb/Work PB4740 review R1-4): its class set (§2023:8.3.3.6.4) holds
+        // ⛔ A FIGURATIVE CONSTANT IS DECIDED, NOT UNDECIDABLE: its class set (§2023:8.3.3.6.4) holds
         // no Format 3 class, and identifier-3 / identifier-4 are data items, with NULL the one predefined operand
-        // (§2023:8.4.3.10.3 SR1), so `IF T = SPACE` against a message tag, pointer or object is the SR5 violation. It used to
-        // abstain with the already-reported nodes (ClassOf answers null for its plural set) and rendered as NULL.
+        // (§2023:8.4.3.10.3 SR1), so `IF T = SPACE` against a message tag, pointer or object is the SR5 violation. ClassOf
+        // answers null for its plural set, so the figurative is decided here and not by its class.
         static bool Decided(BoundOperand o, CobolClass? c) => c is not null || o is BoundFigurative or BoundAllLiteral;
         if (!IsFormat3(lc) || !IsFormat3(rc))
         {
@@ -2580,10 +2562,10 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>True when a group (or elementary) item has any elementary item of a CLASS §2023:8.8.4.2.3 SR4 names —
     /// boolean, message-tag, object or pointer — which makes a strongly-typed group comparable only for equality.
     /// ⛔ THE CLASS IS ASKED OF THE ONE §2023:8.5.2.1 TABLE-2 LATTICE (<see cref="IntrinsicArgumentRules.ClassOfItem"/>),
-    /// never of a local category list (kb/Work PB1469): the list that stood here named three CATEGORIES —
-    /// boolean, object-reference and data-pointer — and so missed PROGRAM-POINTER and FUNCTION-POINTER, the other
-    /// two categories Table 2 gathers into class pointer; `IF T1 &gt; T2` over a strong group with a
-    /// program-pointer leaf compiled clean. Class message-tag is a lattice member since kb/Work PB4740.</summary>
+    /// never of a local category list: a list naming only the CATEGORIES
+    /// boolean, object-reference and data-pointer would miss PROGRAM-POINTER and FUNCTION-POINTER, the other
+    /// two categories Table 2 gathers into class pointer, and `IF T1 &gt; T2` over a strong group with a
+    /// program-pointer leaf would compile clean. Class message-tag is a lattice member.</summary>
     private static bool ContainsNonOrderableLeaf(DataItem item)
     {
         if (item.IsElementary)

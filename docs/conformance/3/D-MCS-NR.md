@@ -12,5 +12,5 @@
   Accepting EC-MCS-NO-REQUESTOR as well would be a nonstandard extension (section 3.2 below) that nothing asks for. So
   `ExceptionCatalog` catalogues EC-MCS-NO-REQUESTER only (a COBOL-2023 name, raised by SEND and RECEIVE), and EC-MCS-NO-REQUESTOR is an unknown exception-name: COBOL0711 at every edition that has the TURN
   directive. Witnessed by `conformance:cases/_unassigned/pb3149_ec_mcs_no_requester_table13` and
-  `conformance:cases/_unassigned/pb3149-ec-mcs-no-requestor-unknown`. Confirmed by the owner on 2026-10-18 ("keep
-  EC-MCS-NO-REQUESTER only"; kb/Work PB3149, "Owner confirmation").
+  `conformance:cases/_unassigned/pb3149-ec-mcs-no-requestor-unknown`. Confirmed by the owner ("keep
+  EC-MCS-NO-REQUESTER only").

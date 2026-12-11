@@ -1,7 +1,7 @@
 ---
 order: 15
 ---
-> ⚖ **DETERMINATION — the §2023:14.9.51.4 GR26 a)/b) boundary at LINAGE-COUNTER = page size** (2026-09-05; kb/Work
+> ⚖ **DETERMINATION — the §2023:14.9.51.4 GR26 a)/b) boundary at LINAGE-COUNTER = page size** (kb/Work
 > PB686). GR26's two arms cannot both be honoured at that one counter value. Arm a) fires when the counter "is
 > equal to or exceeds the page size"; arm b) is clamped to "equal to or exceeds the current value of the footing
 > start **and is less than the page size**". Both were verified against the PDF text layer (printed page 792) —
@@ -19,7 +19,7 @@ order: 15
 > the last body line fits. §2023:13.18.34.4 GR7c 1 corroborates the strict boundary from the other side: the
 > standard's way of making arm a) fire for ADVANCING PAGE is to say the counter "is implicitly incremented to
 > **exceed** the value specified by integer-1" — equality would have sufficed had equality been the trigger.
-> **The survey does not split** (the 2026-08-30 standing answer): IBM Enterprise COBOL for z/OS 6.3 states the
+> **The survey does not split** (the standing answer): IBM Enterprise COBOL for z/OS 6.3 states the
 > footing END-OF-PAGE as the counter reaching a value that "equal[s] or exceed[s] the value specified in the WITH
 > FOOTING phrase" with **no upper clamp**, and page overflow as a write that "would cause the value in the
 > LINAGE-COUNTER to **exceed** the number of lines for the page body"; Micro Focus Visual COBOL documents the

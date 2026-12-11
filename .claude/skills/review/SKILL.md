@@ -8,8 +8,7 @@ description: Use when asked for a code review, architecture review, performance 
 > report format) are the procedure. If the plugin is not loaded (a cloud session receives no project marketplace),
 > Read `tools/claude-skills/skills/review/SKILL.md` instead (`git submodule update --init tools/claude-skills` if the
 > path is missing). THEN apply this overlay: the project's review rules, which the base's "Project hooks" section
-> says to honor as hard criteria. It wins on conflict. Pinned: **brent-tools 1.22.0** (`tools/claude-skills`,
-> kb/Work/PB1699). Project context: scale=long-lived, consequence=high.
+> says to honor as hard criteria. It wins on conflict. Pinned: **brent-tools 1.22.0** (`tools/claude-skills`). Project context: scale=long-lived, consequence=high.
 
 # Review
 
@@ -48,7 +47,7 @@ sibling/paired functions agree · error handling: loud failure, never a silent n
 comment and doc accuracy (a comment that lies is worse than none) · idiomatic modern C# · every implemented rule
 carries its exact §/GR · ⛔ **no fixed time limit in a test**: a test that compares a stopwatch reading
 (`Elapsed`, `TotalSeconds`, `ElapsedMilliseconds`) against a ceiling is a finding — it measures the CI host, not the
-code, and a loaded runner turns it red with no regression (`DeepNestingTests` failed twice that way; kb/Work PB1590).
+code, and a loaded runner turns it red with no regression (`DeepNestingTests` failed twice that way).
 Require the property instead: a work count through a test seam, an observed effect instead of a real sleep, completion,
 or a growth RATIO of two readings in the same run. `NoWallClockAssertionDriftTests` enforces it mechanically.
 
@@ -60,8 +59,7 @@ copy is being made · anything O(n²) over the corpus or the symbol table.
 Repeated logic · two mechanisms doing one job · redundant recomputation of something the binder already resolved ·
 anything a single canonical implementation should absorb. This is the dimension most often skipped and the one the
 owner named explicitly.
-⛔ **Repeated work in the tests and the gates is a duplication finding, never a style note** (owner 2026-10-30, kb/Work
-PB4182): a test that recomputes what another test in the same run already produced — re-running a population (the suite,
+⛔ **Repeated work in the tests and the gates is a duplication finding, never a style note** (owner decision): a test that recomputes what another test in the same run already produced — re-running a population (the suite,
 the corpus, the NIST goldens) to prove two mechanisms agree, re-judging rows a partition already judged, rebuilding or
 recompiling what an earlier step built — is a finding (category `duplication`), with the duplicated cost as its failure
 scenario. Agreement of two mechanisms is a property of their LOGIC: require a fixture with one case per path both implement
@@ -73,23 +71,23 @@ step's work.
 
 Every finished fix-lane branch is reviewed ON THE BRANCH before it may land (DESIGN-test-build-ci.md §3.17.2 step 2;
 MANDATORY-PRACTICES I10): the loop's review lane (`review_lane.py`, run by the landing driver, which the rolling wave
-wakes when an implementer returns DONE: kb/Work PB6580) starts ONE read-only `cobol-reviewer`, and a session dispatches
+wakes when an implementer returns DONE) starts ONE read-only `cobol-reviewer`, and a session dispatches
 one by hand for a branch it finished itself or one `python scripts/prune_worktrees.py --brief` lists WAITING FOR REVIEW
 while the loop is stopped. The landing step never reviews and never fixes. The prompt gives the branch, its worktree, its
 head, the implementer's report, the findings file (the lane's `<coord>\scratch\review-<branch slug>.jsonl`; any path
 without a space for a hand dispatch), the reviewer label and the round. The lane's prompt also names YOUR SCRATCH DIRECTORY
-(`<coord>\scratch\review-<branch slug>\`, MANDATORY-PRACTICES P16, kb/Work PB4466): every probe program, copied script or log you keep
+(`<coord>\scratch\review-<branch slug>\`, MANDATORY-PRACTICES P16): every probe program, copied script or log you keep
 outside the worktree goes there, never in the session scratchpad that every agent of the session shares. A probe program runs
 through `python scripts/orchestrator/run_probe.py --root <that directory>\runs --std <edition> --tree <the branch's worktree>
-<program.cob>`, a new directory per run, so nothing is ever deleted first (MANDATORY-PRACTICES P17, kb/Work PB5764). It also names the group's DISPATCH SPEC
-(`<scratch>\msg-w<wave>-<letter>.txt`) and, for a campaign, the owner's STANDING REQUIREMENTS (kb/Work PB3359; the bullets of
+<program.cob>`, a new directory per run, so nothing is ever deleted first (MANDATORY-PRACTICES P17). It also names the group's DISPATCH SPEC
+(`<scratch>\msg-w<wave>-<letter>.txt`) and, for a campaign, the owner's STANDING REQUIREMENTS (the bullets of
 the campaign lead note's `## Standing requirements`): read the spec, because the branch is reviewed against everything
 the implementer was told, and a branch that lacks a requirement is a finding (category `requirement`), not a CLEAN. Run every command against the branch's worktree
 (`git -C <worktree> …`, `python <worktree>\scripts\…`) and name the tool `RF` below for
 `python <worktree>\scripts\orchestrator\review_findings.py`:
 
 1. `RF start <file> --round <k> --branch <branch> --head <head> --reviewer <label>` — first, before reading the diff.
-   A round whose `start` stands with no verdict (its reviewer was killed: the review lane's restart, kb/Work PB3608) is
+   A round whose `start` stands with no verdict (its reviewer was killed: the review lane's restart) is
    STARTED AGAIN by the same command; first `RF show <file> --round <k>`, and record only findings not already listed.
 2. **The pass**, by yourself (no sub-agents: one branch's diff is one reviewer's work): `git -C <worktree> diff
    origin/main...<head>` and the code around each hunk; the **full code review** dimension above in full —
@@ -108,7 +106,7 @@ the implementer was told, and a branch that lacks a requirement is a finding (ca
    program or the pipeline, calibrated, never inflated to make it block), `summary` and `failure_scenario` (concrete
    inputs → the wrong result); `fix` is welcome. The tool numbers it `R<k>-<n>`; the finisher answers it by that id.
 4. `RF verdict <file> --round <k> --blocking <the severities the prompt names>` (default `critical,high,medium`; the
-   review lane's round after its last review finisher, `review_lane.REVIEW_FIX_ROUNDS`, passes `critical,high`; kb/Work PB3381) — CLEAN when the round
+   review lane's round after its last review finisher, `review_lane.REVIEW_FIX_ROUNDS`, passes `critical,high`) — CLEAN when the round
    recorded no finding of a blocking severity, else FINDINGS n (the blocking ones), computed from the file. Every
    finding stays recorded; each non-blocking one is a LEAD, printed under the verdict line: return those lines as your
    `leads`.
@@ -117,10 +115,10 @@ the implementer was told, and a branch that lacks a requirement is a finding (ca
    the enqueue unit's clerk files it. CLEAN at the branch's tip is what lists it WAITING TO LAND
    (`prune_worktrees.py`); FINDINGS sends it to a finisher: the review lane's review finisher, or past its rounds the next wave's planner
    (`plan_wave.py`). The stamp REFUSES a report that is not finished (`reports.Report.finished`: a status line saying
-   DONE, or DISCHARGED with a HEAD past its base; kb/Work PB3181): return verdict STOPPED with its refusal in the
+   DONE, or DISCHARGED with a HEAD past its base): return verdict STOPPED with its refusal in the
    summary rather than edit the implementer's report. Return the verdict, the count, the head and the stamp line.
 
-THE FILE IS APPEND-ONLY THROUGH `RF`, and a TORN file is refused (kb/Work PB3381 review R4-1, R5-1, R6-1, R6-2). The
+THE FILE IS APPEND-ONLY THROUGH `RF`, and a TORN file is refused. The
 survey finds findings files by NAME only (`review-*.jsonl`, and every file a stamp names) and never opens one to decide
 whether it is one; every content problem is the reader's, and is a tear: a file that cannot be opened or read (a
 directory in its place, a read denied), starts with a byte-order mark, holds bytes that are not UTF-8, does not end with
@@ -131,7 +129,7 @@ every branch the file names, and every `RF` writer refuses it before writing, na
 refuses to write a record that fails SCHEMA. Never edit the file by hand and never repair it yourself: return verdict
 STOPPED with the refusal in the summary; only the operator runs `repair`.
 
-A RE-REVIEW (round k > 1) reviews the review finisher's DIFF only (kb/Work PB3381, owner 2026-10-18: "We should not
+A RE-REVIEW (round k > 1) reviews the review finisher's DIFF only (owner decision: "We should not
 be holding finished work this long, continually postponing it"): `git -C <worktree> diff <the head round k-1
 reviewed>..<head>` (the prompt names it; when the finisher's worktree brought in newer main, only its own commits,
 `git log --no-merges <that head>..<head> --not origin/main`), never the whole branch again, because the earlier

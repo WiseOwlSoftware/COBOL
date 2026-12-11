@@ -69,7 +69,7 @@ internal sealed partial class OoBinder
             : null;
 
         // A probe's reading of a view: the roster its LAST phrase describes, looked up without a diagnostic (the ONE reading
-        // the invocation probe asks too, kb/Work PB4893).
+        // the invocation probe asks too).
         PropertyReceiver? DescribedByView(Core.ObjectViewContext view) =>
             ViewTarget(view) is { } target ? new(InvokeForm.Instance, null, target.Class, target.Interface, target.Factory) : null;
 

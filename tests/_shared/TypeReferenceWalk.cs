@@ -25,14 +25,13 @@ internal readonly record struct MemberKey(string Type, string Member)
 }
 
 /// <summary>
-/// THE ARCHITECTURE WALK (kb/Work PB2417; docs/rearchitecture/DESIGN-architecture-review.md §8.1 "The drift test"): a
+/// THE ARCHITECTURE WALK (docs/rearchitecture/DESIGN-architecture-review.md §8.1 "The drift test"): a
 /// metadata walk over the BUILT product assemblies, never a source scan and never an MSBuild workspace, so it costs
 /// about a second per gate. It reads every type definition with <c>System.Reflection.Metadata</c> and every type's
 /// documents from the portable PDB beside its assembly, and answers two things: the authored population (the
 /// census's rule, applied to those documents) and the distinct (outermost authored type, outermost product type)
 /// pairs — the census's unit of "uses" (<c>RawEdge.Pairs</c>), counted over the walk's own population. Given owner
-/// types, the same visit also answers which outermost types read each owner's members (<see cref="MemberReaders"/>,
-/// kb/Work PB2361).
+/// types, the same visit also answers which outermost types read each owner's members (<see cref="MemberReaders"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -66,8 +65,8 @@ internal readonly record struct MemberKey(string Type, string Member)
 /// (<see cref="Optimized"/>, from the assembly's <c>[Debuggable]</c>), the edges file is the UNOPTIMIZED image's
 /// measure (every local gate and CI's Linux unit job build Debug), and on an optimized image the checker asks only
 /// whether a dependency grew, never whether one vanished (<c>ArchitectureEdges.CheckWalk</c>). CI's Windows unit job
-/// tests Release (kb/Work PB1957 rows 1 and 48), and pull request #930's merge group failed there on the one pair only
-/// Debug's slot carried. <c>TheWalk_ReadsEitherImage_AndAnOptimizedOneOnlyForGrowth</c> pins both images.
+/// tests Release, where the one pair only
+/// Debug's slot carries is absent. <c>TheWalk_ReadsEitherImage_AndAnOptimizedOneOnlyForGrowth</c> pins both images.
 /// </para>
 /// </remarks>
 internal sealed class TypeReferenceWalk
@@ -163,11 +162,11 @@ internal sealed class TypeReferenceWalk
         return walk;
     }
 
-    /// <summary>The prefix every path a build of this repository records stands under (<c>Directory.Build.props</c>' PathMap,
-    /// kb/Work PB6986): the checkout's root is written as <c>/_/</c>, so no build's bits name the directory it was built in.</summary>
+    /// <summary>The prefix every path a build of this repository records stands under (<c>Directory.Build.props</c>' PathMap):
+    /// the checkout's root is written as <c>/_/</c>, so no build's bits name the directory it was built in.</summary>
     internal const string BuildRoot = "/_/";
 
-    /// <summary>⛔ THE ONE MAP FROM A RECORDED PDB DOCUMENT PATH BACK TO THIS CHECKOUT (kb/Work PB6986): a path under
+    /// <summary>⛔ THE ONE MAP FROM A RECORDED PDB DOCUMENT PATH BACK TO THIS CHECKOUT: a path under
     /// <see cref="BuildRoot"/> is the file at the same place under <see cref="TestRepo.Root"/>; any other path is returned
     /// as it is.</summary>
     internal static string SourceOf(string recorded) =>

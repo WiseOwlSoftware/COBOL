@@ -1,6 +1,6 @@
 # How a general format is drawn in the transcription
 
-> **Settled 2026-07-27 by rendering, not by reasoning.** Every rule below was arrived at by putting candidate
+> **Settled by rendering, not by reasoning.** Every rule below was arrived at by putting candidate
 > figures in a browser and looking at them. Four of the six were found by the owner spotting a defect that was
 > invisible in the markup — which is the main lesson: **a figure style cannot be reviewed as source, only as
 > output.** Render before sweeping, not after.
@@ -112,7 +112,7 @@ attributes (`</?pre(?:\s[^>]*)?>`).
 ### 9. A level-2 box — DOUBLE lines, its two sides only (the 1985 edition)
 
 The 1985 standard encloses syntax unique to level 2 of a module in a drawn box (PDF page 23, "specifications unique to
-level 2 of the modules are enclosed in boxes"; page 147; kb/Work PB4848, PB4849). A box groups nothing and chooses
+level 2 of the modules are enclosed in boxes"; page 147). A box groups nothing and chooses
 nothing, so it must not read as any of the three families above. It is drawn in the double-line glyphs, which no other
 notation uses:
 
@@ -148,7 +148,7 @@ splitter fragmented single figures and merged neighbouring ones.
 
 Over the whole standard this locates **475 figures on 339 pages**, all laying out without a collision.
 
-**A scanned edition (1985) has no text layer to read the structure from** (kb/Work PB4849): its OCR layer misreads
+**A scanned edition (1985) has no text layer to read the structure from**: its OCR layer misreads
 words inside a figure (`{iLEerT:` for `[END OF]`), and nothing on the page is bold. There the figure is located by
 its WORDS: the transcription's own drawing of each format (the `<pre>` blocks of a `## Page N` section) gives them,
 `figure_raster.locate` places the page's figures together, in order, as disjoint runs of printed lines whose OCR words
@@ -181,7 +181,7 @@ clear of what it holds where no other row's word stands in the way. `restyle` as
 drawing (`compare` empty) and refuses what it cannot derive: a box drawn as a full rectangle (rule 9 draws sides
 only) and the batch's arrows. Those, and a drawing the page shows wrong, are the refuter's own, `neither`.
 
-**The figure audits on a scan** (kb/Work PB4849). `--check` holds every figure of a scanned edition to the measured
+**The figure audits on a scan**. `--check` holds every figure of a scanned edition to the measured
 page, so the audits that check a vector page's underlines, structure and words (`audit_underlining`,
 `audit_figure_structure`, `audit_figure_text`) have no scan arm: on a scan they refuse, naming `spec_pdf.scan_check`.
 `audit_grammar_optional_words` checks the grammar against the figures, which nothing else does, so on a scan it reads
@@ -220,7 +220,7 @@ the label beside it. They are measured piece by piece, and on a scan the two pie
 (1985 PDF pages 407, 426, 559 and 602; page 628's closer ran two rows short). So `render_figure.pair_glyphs` pairs
 each opening piece with its closing one, as `enclosures` pairs them, and draws the pair over the rows of both pieces
 with one point: the row both pieces measure, else the measured one carrying the label left of the opener, else the
-opener's (kb/Work PB4849).
+opener's.
 
 ### An outer enclosure's label may not subdivide an inner one
 
@@ -244,7 +244,7 @@ hook to hook. Sitting to the left of a brace and inside its height is not enough
 three-way brace beside it, a sibling group with hooks of its own. Snapping them as labels lifted `LINE NUMBER IS`
 above its own brace's top hook, so the figure drew it outside the brace; the same rule had pulled `PICTURE` out of
 `{ PICTURE / PIC }`, `IS EQUAL TO` out of SEARCH ALL's `{ IS EQUAL TO / IS = }`, and fused INVOKE's
-`object-class-name-1` and `identifier-1` onto one row (kb/Work PB3530).
+`object-class-name-1` and `identifier-1` onto one row.
 
 ### A row is one printed line, seated inside every enclosure that holds its words
 
@@ -265,8 +265,7 @@ one (the way a reader matches parentheses: same family, same height, nearest unm
 pair must be on a row inside the boundary when it lies inside it, and outside when it lies outside; a word beside
 the pair is not constrained by it. A row whose words agree stays whole and moves, when its average does not satisfy
 them, to the nearest height of one of its own words that does: `CODE-SET` stays on the point row of the brace it
-labels, beside `FOR ALPHANUMERIC`. A row is split only where its words cannot all be satisfied on one row (kb/Work
-PB3530 and its review). A row that merely spans a boundary drawn by a group alongside is not moved: `condition-1`,
+labels, beside `FOR ALPHANUMERIC`. A row is split only where its words cannot all be satisfied on one row. A row that merely spans a boundary drawn by a group alongside is not moved: `condition-1`,
 2.2 pt above the `{ BEFORE / AFTER }` hook beside it, stays on that row.
 
 ### A stem spans only the words it holds
@@ -311,7 +310,7 @@ phrase and belong together.
   SEND's choice bars (folio 726) stand 0.70 pt clear of the bracket's foot, and that foot's end fell within the
   1.2 pt coincidence tolerance of the bar's far edge, so both bars drew as brackets turned the wrong way
   (`[ ] ON EXCEPTION … [ ]`). Measured over the whole standard, the stricter test changes those four bars and
-  nothing else in a general format (kb/Work PB3530).
+  nothing else in a general format.
 - **A hook brackets its content**: a delimiter's top piece maps onto the first row at or below it, its bottom
   piece onto the last row at or above it. Nearest-row snapping put the function-identifier's parentheses a row
   high, around an operand belonging to the brace beside them.

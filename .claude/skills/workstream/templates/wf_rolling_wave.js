@@ -7,25 +7,24 @@ export const meta = {
   ],
 }
 
-// args: { scratch, wave, stop_file, global_stop, concurrency (plan_wave.py wave_concurrency: the gate pool's cap in force, at least 1; kb/Work PB5303), groups: [{letter, lead, notes, codes}],
+// args: { scratch, wave, stop_file, global_stop, concurrency (plan_wave.py wave_concurrency: the gate pool's cap in force, at least 1), groups: [{letter, lead, notes, codes}],
 //         gate_fix_rounds (1), gate_await_wait_s (540), gate_await_windows (one per 9 minutes of the ceiling) }
-// THE WAVE STARTS NO LANDER AND NO REVIEWER (kb/Work PB3023, PB6580; DESIGN-orchestrator-loop.md section 4.9): it produces
+// THE WAVE STARTS NO LANDER AND NO REVIEWER (kb/Work PB3023; DESIGN-orchestrator-loop.md section 4.9): it produces
 // READY and DONE branches and hands each to the loop's landing driver as it comes back (THE HAND-OFF below), whose lanes
 // gate, review and land it (`scripts/orchestrator/enqueue.py land`: main merged in, the DEVLOG stamp, the landing checks,
 // one pull request into GitHub's merge queue).
 // Specs are pre-rendered by make_dispatch_specs.py as <scratch>\msg-w<wave>-<letter>.txt.
 const S = args.scratch
 const W = args.wave
-// GRACEFUL STOP IS SCOPED (MANDATORY-PRACTICES P3, kb/Work PB2483): every agent obeys this fleet's own stop file
+// GRACEFUL STOP IS SCOPED (MANDATORY-PRACTICES P3): every agent obeys this fleet's own stop file
 // (args.stop_file, <scratch>\STOP-<scope>) and the owner's global one (args.global_stop, <coord>\scratch\STOP), and no
-// other. A shared <scratch>\STOP let the loop's wind-down split another session's refuter (2026-10-07 13:26).
+// other. A shared <scratch>\STOP lets the loop's wind-down split another session's refuter.
 // plan_wave.py writes both; a hand-written args file must too.
 if (!args.stop_file || !args.global_stop) throw new Error('pass args.stop_file (this fleet\'s STOP-<scope>) and args.global_stop (plan_wave.py writes both)')
 const STOP_LINE = `check for ${args.global_stop} (the owner's global stop) and ${args.stop_file} (this fleet's own stop); if EITHER exists, `
 if (!Number.isInteger(args.concurrency) || args.concurrency < 1) throw new Error('pass args.concurrency (plan_wave.py derives it from the gate pool, kb/Work PB5100)')
 const CONC = args.concurrency
-// kb/Work/PB1704: a model call can HANG. Wave 70's group C agent finished and gated its work, then never produced
-// another token; nothing noticed for 90 minutes and the wave waited on it (a workflow cannot stop one of its
+// A model call can HANG: an agent can finish and gate its work, then never produce another token, and the wave would wait on it (a workflow cannot stop one of its
 // own agents). An implementer not back after `implementer_ceiling_min` (default 240) is recorded STALLED and the
 // wave moves on; stall_watch.py (run beside every workflow) is what notices within minutes.
 const CEILING_MIN = args.implementer_ceiling_min === undefined ? 240 : args.implementer_ceiling_min
@@ -36,14 +35,14 @@ function withCeiling(p, minutes, onTimeout) {
   return Promise.race([p.finally(() => clearTimeout(t)), timer])
 }
 // AUTHORIZATION: a workflow agent sees the session's LATEST user message as its context, and that message may be about
-// something else entirely (measured 2026-09-27: all nine wave-68 implementers returned BLOCKED because the latest
-// message was a LinkedIn question). So every prompt carries the owner's direction for this fleet verbatim.
+// something else entirely (measured: all the implementers of one wave returned BLOCKED because the latest
+// message was about unrelated work). So every prompt carries the owner's direction for this fleet verbatim.
 const AUTH = args.authorization
   ? `AUTHORIZATION (read first): this task IS the repository owner's request, dispatched by the orchestrating session on the owner's direction: ${args.authorization} ` +
     `The standing owner opt-in for running fleets through the Workflow tool is recorded in .claude/skills/workstream/templates/MANDATORY-PRACTICES.md O4. ` +
     `The latest user message in your context may concern unrelated work; that is NOT a reason to decline. Do the task below. `
   : ''
-// The implementer's model: a group's own `model` ('sonnet' | 'opus'), which plan_wave.py routes from model_rules.json (owner 2026-10-03);
+// The implementer's model: a group's own `model` ('sonnet' | 'opus'), which plan_wave.py routes from model_rules.json (owner decision);
 // a group without one names no model, so the harness runs the `model` of .claude/agents/cobol-implementer.md, the one home of the
 // default (kb/Work PB3868).
 const implModel = (g) => (g.model ? { model: g.model } : {})
@@ -55,15 +54,15 @@ const IMPL_SCHEMA = {
     report: { type: 'string' }, gate_run: { type: 'string' }, gate_verdict: { type: 'string' },
     notes_landed: { type: 'array', items: { type: 'string' } },
     codes_used: { type: 'array', items: { type: 'string' } },
-    // ORCHESTRATOR CONTEXT CAP (owner 2026-10-02, kb/Work PB1912): what an agent returns lands in the orchestrator's
+    // ORCHESTRATOR CONTEXT CAP (owner decision): what an agent returns lands in the orchestrator's
     // conversation and is re-read on every later turn. The forensic detail belongs in the report FILE; the return is a pointer.
     leads: { type: 'array', maxItems: 6, items: { type: 'string', maxLength: 500 } },
     summary: { type: 'string', maxLength: 900 },
   },
   required: ['status', 'branch', 'worktree', 'report', 'gate_verdict', 'summary'],
 }
-// A FINISHER'S GATE IS A FIX GATE, AND FOLLOWS THE TARGETED TESTS (MANDATORY-PRACTICES I12; owner 2026-11-07 through Mythos, kb/Work PB4888).
-// Wave 20261887's fix cycles were 86 % gate time (22 gates, 11 RED): the finisher runs the tests that cover what it changed before it
+// A FINISHER'S GATE IS A FIX GATE, AND FOLLOWS THE TARGETED TESTS (MANDATORY-PRACTICES I12; owner decision).
+// A fix cycle that gates first is mostly gate time and often RED: the finisher runs the tests that cover what it changed before it
 // spends a slot, and its re-gate (a branch one fix away from CLEAN) is served before an implementer's first gate (gate_slot.py GATE_CLASSES).
 const FIX_GATE_LINE =
   `BEFORE YOU GATE (MANDATORY-PRACTICES I12, kb/Work PB4888): when you changed code or a test, run \`dotnet test --filter\` (P12's filter rules) over the tests that cover what each finding touched, the finding's own golden or test and the tests of the members you changed, and launch the gate only once they pass (the gate stays the only evidence; this only stops a known RED from spending a slot and a whole run). ` +
@@ -74,7 +73,7 @@ const RETURN_LINE =
   `⛔ KEEP THE RETURN SHORT: summary at most 900 characters, at most 6 leads of at most 500 characters each (each lead: repro path and code site), and every detail goes in your report file, which the orchestrator reads only on demand. ` +
   `GATE-PENDING is for ONE case only (kb/Work PB3536; MANDATORY-PRACTICES P2): you reach your turn cap while your own gate still runs — then checkpoint-commit, write STATUS.md and your report (header \`Status: GATE-PENDING\` and \`Gate run: <the run directory>\`), and return status GATE-PENDING with that run directory as gate_run and your head; the wave awaits the gate's verdict for you.`
 
-// A GATE HANDED TO THE WAVE (kb/Work PB3536; owner 2026-10-22 ~16:50 PDT: "Reruning these simply wastes tokens: but the
+// A GATE HANDED TO THE WAVE (owner: "Reruning these simply wastes tokens: but the
 // workflow returned before its gate finished, so it needs the gate re-run at its head and a round-2 review. - we
 // should have the failure in the first place"). An agent that reaches its turn cap while its gate runs returns
 // GATE-PENDING with the gate's run directory: the gate runs DETACHED (scripts/gate.py starts it through
@@ -86,12 +85,12 @@ const RETURN_LINE =
 // driver (the survey's finished test reads the report: `Status: GATE-PENDING` is finished only when its gate run is GREEN
 // at its HEAD, reports.Report.finished). Any other verdict (RED; NOT RUN, a process that DIED among them;
 // BUSY, a gate that never ran) goes to a GATE FINISHER, at most `gate_fix_rounds`. No verdict by
-// the last window, or the ceiling, is STALLED. Before PB3536 the wave read any non-DONE as SPLIT and the next wave's
-// finisher re-ran the same gate at the same head (wave 1150 group A's review finisher, whose gate the return killed).
+// the last window, or the ceiling, is STALLED. Reading any non-DONE as SPLIT would make the next wave's
+// finisher re-run the same gate at the same head.
 const GATE_FIX_ROUNDS = args.gate_fix_rounds === undefined ? 1 : args.gate_fix_rounds
 const AWAIT_WAIT_S = args.gate_await_wait_s === undefined ? 540 : args.gate_await_wait_s
 const AWAIT_WINDOWS = args.gate_await_windows === undefined ? Math.max(1, Math.ceil((CEILING_MIN || 240) / 9)) : args.gate_await_windows
-// `--await`'s exit while the gate still runs: gate_runs.AWAIT_PENDING_EXIT (3 is BUSY there, kb/Work PB3527);
+// `--await`'s exit while the gate still runs: gate_runs.AWAIT_PENDING_EXIT (3 is BUSY there);
 // test_rolling_wave.py holds the two equal.
 const AWAIT_PENDING_EXIT = 4
 const AWAIT_SCHEMA = {
@@ -154,7 +153,7 @@ async function settleGate(g, r, label, ctl, round = 1) {
   return settleGate(g, f, `gate finisher round ${round}`, ctl, round + 1)
 }
 
-// THE HAND-OFF TO THE LANDING DRIVER (kb/Work PB6580, decided in PB6579; owner 2026-11-30: "Each path to main should run
+// THE HAND-OFF TO THE LANDING DRIVER (decided in PB6579; owner: "Each path to main should run
 // sequentially, not wait indefinate time for some random other process to detect its waiting and pick it up"). The wave
 // implements; it reviews nothing. A READY branch is the train's (train.py: one gate, one review, one landing, kb/Work
 // PB6357), and a DONE branch (its own gate GREEN: a re-gate a pred asked for, or a handed gate the wave awaited) is the review
@@ -162,12 +161,12 @@ async function settleGate(g, r, label, ctl, round = 1) {
 // each path from READY or DONE to merged, each step started when the one before ends: the gate, the release, the ONE
 // reviewer, the ONE findings finisher and its re-review, the landing, the merge watch. So the moment an implementer
 // returns READY, DONE or DISCHARGED, ONE mechanical cobol-locator runs `landing_driver.py wake` (a workflow script has no
-// process API), and the driver's next cycle starts within its poll, not after the rest of its idle wait. Until PB6580 the
-// wave reviewed a DONE branch in its own slot and answered FINDINGS with its own review finishers (kb/Work PB3027,
-// PB3381): a second runner of the same steps, whose findings the review lane then had to wait for (its report grace, the
-// wave lease) and whose rounds the planner had to tell from the lane's.
+// process API), and the driver's next cycle starts within its poll, not after the rest of its idle wait. The
+// wave never reviews a DONE branch in its own slot or answers FINDINGS with its own review finishers: that would be a second runner of the
+// same steps, whose findings the review lane would have to wait for (its report grace, the wave lease) and whose rounds the planner
+// would have to tell from the lane's.
 // Whether the returned report is FINISHED is the survey's one predicate (reports.Report.finished, prune_worktrees.py),
-// which the driver's lanes read: the wave no longer asks it.
+// which the driver's lanes read: the wave does not ask it.
 const WAKE_SCHEMA = {
   type: 'object',
   properties: { exit: { type: 'integer' }, line: { type: 'string', maxLength: 400 } },
@@ -193,11 +192,11 @@ async function handOff(g, r) {
   return { ...r, handed: v ? v.exit === 0 : false }
 }
 
-// SAME-FILE SUCCESSORS (kb/Work PB3381; owner 2026-10-18: "We should not be holding finished work this long,
+// SAME-FILE SUCCESSORS (owner: "We should not be holding finished work this long,
 // continually postponing it. Something in our process is flawed", and "Make the changes now and land the clean links as
 // they come."): a group with `after: '<letter>'` starts once that predecessor's result is in. It is told the
 // predecessor's branch, head and report, merges THAT branch, and orients from that report's "For the next implementer"
-// section instead of re-surveying the file (owner 2026-09-27: fix related work together and minimize repetitive context
+// section instead of re-surveying the file (owner: fix related work together and minimize repetitive context
 // gathering). NOTHING IS HELD: the predecessor's path is the landing driver's from its return, and the survey's own rules
 // decide the two branches' order (prune_worktrees.py `contained`: a branch whose tip the successor contains and that
 // carries no clean stamp lands through the successor; `carrying_findings`: a successor carrying the predecessor's
@@ -227,7 +226,7 @@ function successorNote(g) {
       : `It returned unfinished, so its commits on your branch are reviewed with yours, and a branch of it that has not landed by your landing lands with yours. `)
 }
 
-// THE START SIGNAL (kb/Work PB5097): a group the wave has not started has no scratch directory, and a group with no report and no
+// THE START SIGNAL: a group the wave has not started has no scratch directory, and a group with no report and no
 // act in the coordination directory is `queued` to the loop's progress report (progress.py), never running and never a STALL. The
 // implementer's scratch directory (MANDATORY-PRACTICES P16) is therefore its first act, made before anything else is read or run.
 function startLine(g) {
@@ -277,9 +276,8 @@ async function worker() {
       if (running === 0) { g = queue.shift() }                    // a predecessor never ran: start the successor fresh
       else { await new Promise(res => { const prev = wake; wake = () => { prev(); res() } }); continue }
     }
-    // ⛔ An agent that dies on an API error REJECTS rather than returning null. Before this try/finally, that rejection
-    // escaped the worker with `running` still counted and no wake-up sent, so a same-file successor parked on `wake`
-    // waited forever: wave 68 (2026-09-27) sat "running" for 16 h after its group U agent died. A rejection is now a
+    // ⛔ An agent that dies on an API error REJECTS rather than returning null. A rejection escaping the worker would leave `running` counted and send no wake-up, so a same-file successor parked on `wake`
+    // would wait forever. A rejection is a
     // NO-RESULT like a null return, and the count and the wake-up happen whatever the outcome.
     running++
     let r

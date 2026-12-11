@@ -19,9 +19,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public sealed class OoSpineTests
 {
     /// <summary>A driver + one class with the given OBJECT-paragraph procedure division body.</summary>
-    // The raw-string source is LF on every checkout (`.gitattributes` `* text=auto eol=lf`, kb/Work PB3029), so the
-    // `.Replace("… \n …")` object-data injections used below match on both CI platforms. (Before PB3029 a Windows
-    // checkout made it CRLF and the Windows job failed a load-bearing object-WS injection; DEVLOG 641.)
+    // The raw-string source is LF on every checkout (`.gitattributes` `* text=auto eol=lf`), so the
+    // `.Replace("… \n …")` object-data injections used below match on both CI platforms (a CRLF checkout would
+    // fail a load-bearing object-WS injection; DEVLOG 641).
     private static string DriverAndClass(string pid, string cls, string driverBody, string classBody) => ($$"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. {{pid}}.
@@ -101,11 +101,9 @@ public sealed class OoSpineTests
     /// <summary>Trap #10 — cross-method PERFORM: a method definition is its own SOURCE ELEMENT (§2023:3.164 with
     /// §2023:3.165 and §2023:11.7.1), so §2023:8.4.6.1 confines its paragraph-names to it and a PERFORM
     /// of a sibling method's paragraph is REFUSED, never a silent cross-method transfer.
-    /// <para>⛔ THE STAGE MOVED, AND THE INTENT DID NOT. This test used to require the RUN to
-    /// die — it asserted the <c>NotImplementedCobolFeatureException</c> text "unknown procedure 'PARA-C'" — so
-    /// a GREEN test was pinning the broken stage: the program COMPILED, shipped an assembly, and blamed a gap
-    /// in WiseOwl COBOL for what is an error in the source (ISO §2023:4.2.2 ¶2 requires the compile-time mechanism).
-    /// The refusal is now the compile-time COBOL1639, and the method-local explanation rides it.</para></summary>
+    /// <para>⛔ THE REFUSAL IS AT COMPILE TIME. A run-time <c>NotImplementedCobolFeatureException</c> ("unknown procedure
+    /// 'PARA-C'") would blame a gap in WiseOwl COBOL for what is an error in the source (ISO §2023:4.2.2 ¶2 requires the
+    /// compile-time mechanism). The refusal is the compile-time COBOL1639, and the method-local explanation rides it.</para></summary>
     [Fact]
     public void Trap10_CrossMethodPerform_IsRefusedAtCompileTime()
     {
@@ -231,7 +229,7 @@ public sealed class OoSpineTests
             END PROGRAM OOSP6.
             """), "COBOL0813");
 
-    /// <summary>§2023:10.7.3 SR4 — END CLASS names its class (Validation.EndMarkerPass; kb/Work PB988).</summary>
+    /// <summary>§2023:10.7.3 SR4 — END CLASS names its class (Validation.EndMarkerPass).</summary>
     [Fact]
     public void EndClassNameMismatch_2793()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
@@ -467,9 +465,8 @@ public sealed class OoSpineTests
             END CLASS GOCLS.
             """)), "COBOL1520");
 
-    /// <summary>kb/Work PB369 — §2023:13.18.27.3 SR4 bars GLOBAL on a REPORT description entry too (SR1 e) is the
-    /// third entry kind it names). The RD GLOBAL staging used to answer this shape with "not yet implemented";
-    /// once the clause was implemented for programs, the class arm needed its own SR4 refusal.</summary>
+    /// <summary>§2023:13.18.27.3 SR4 bars GLOBAL on a REPORT description entry too (SR1 e) is the
+    /// third entry kind it names). The class arm has its own SR4 refusal for the RD GLOBAL shape.</summary>
     [Fact]
     public void ObjectReport_Global_1520()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf(("""
@@ -551,11 +548,11 @@ public sealed class OoSpineTests
             END METHOD M.
             """)), "COBOL1520");
 
-    /// <summary>kb/Work PB1045 — a CONSTANT entry is an entry §2023:13.18.27.3 SR1a lets carry the GLOBAL clause, so SR4
+    /// <summary>A CONSTANT entry is an entry §2023:13.18.27.3 SR1a lets carry the GLOBAL clause, so SR4
     /// bars it in every factory, instance and method definition, a method prototype included (§2023:10.6.1 NOTE: "A
-    /// method-definition in an interface-definition defines a method prototype"). Each constant here compiled
-    /// clean: the class arm asked only the bound files, reports and level-1 data items, and the method arm only its
-    /// data description entries. Each refusal names its entry and sits on its clause's line.</summary>
+    /// method-definition in an interface-definition defines a method prototype"). Each constant here is refused (a screen
+    /// over only the class arm's bound files, reports and level-1 data items, or only the method arm's
+    /// data description entries, would miss it). Each refusal names its entry and sits on its clause's line.</summary>
     [Fact]
     public void GlobalConstant_InEveryOoDefinition_1520()
     {
@@ -603,7 +600,7 @@ public sealed class OoSpineTests
         Assert.Equal(4, errors.Count(e => e.Contains("COBOL1520")));
     }
 
-    /// <summary>kb/Work PB1045 — SR4 is asked of the clause as WRITTEN, once per clause: a GLOBAL FD and a GLOBAL
+    /// <summary>SR4 is asked of the clause as WRITTEN, once per clause: a GLOBAL FD and a GLOBAL
     /// record under it are two clauses (SR1 d) and b)), and the refusal names the entry kind of each.</summary>
     [Fact]
     public void GlobalFileAndItsRecord_EachRefused_1520()
@@ -870,7 +867,7 @@ public sealed class OoSpineTests
 
     /// <summary>ISO §2023:13.5.3 SR1 — "Within a class definition, the working-storage section may be specified only in a
     /// factory definition or an instance definition, but not in a method definition" — is the standard's own text, not
-    /// a 2023 window (kb/Work PB1308, decision R62; Annex E.2 lists no removal of it), so a method's WORKING-STORAGE
+    /// a 2023 window (decision R62; Annex E.2 lists no removal of it), so a method's WORKING-STORAGE
     /// SECTION is refused at EVERY edition with COBOL1519 and <c>--permissive</c> does not relax it (a syntax-rule
     /// violation is not an edition-gated construct). The legal way to share a counter across activations is the
     /// instance definition's working-storage, which the same program then compiles and runs: one copy per INSTANCE,
@@ -1213,7 +1210,7 @@ public sealed class OoSpineTests
 
     /// <summary>§2023:9.3.8.2 — an override whose SIGNATURE does not conform to the overridden method is the
     /// compile-time COBOL0829 (never a Roslyn CS error on user source); trap #7 — SUPER in a root class
-    /// and SELF outside any method are clean COBOL6002 placement diagnostics; an INHERITS cycle is ISO §2023:11.3.3 SR4 (COBOL2791, kb/Work PB1505).</summary>
+    /// and SELF outside any method are clean COBOL6002 placement diagnostics; an INHERITS cycle is ISO §2023:11.3.3 SR4 (COBOL2791).</summary>
     [Fact]
     public void InheritanceDiagnostics_0829_6002_2791()
     {
@@ -1303,9 +1300,9 @@ public sealed class OoSpineTests
             """), "COBOL2791");
     }
 
-    /// <summary>§2023:11.3.3 SR4 is a rule of EVERY class on a cycle and of no class that merely inherits into one (kb/Work
-    /// PB1784): with A30 → B30 ⇄ C30, B30 and C30 each break it and A30 breaks nothing. The cycle walk used to cut the
-    /// links as it went, so it reported A30 and never reached C30. A class named like an interface is ONE §2023:8.3.2.2
+    /// <summary>§2023:11.3.3 SR4 is a rule of EVERY class on a cycle and of no class that merely inherits into one:
+    /// with A30 → B30 ⇄ C30, B30 and C30 each break it and A30 breaks nothing. The cycle walk does not cut the
+    /// links as it goes, so it reports B30 and C30 alike. A class named like an interface is ONE §2023:8.3.2.2
     /// report (COBOL0820), not that report plus a duplicate-class one.</summary>
     [Fact]
     public void InheritsCycle_ReportsEachMember_AndNotTheClassLeadingIntoIt()
@@ -1592,14 +1589,12 @@ public sealed class OoSpineTests
     /// path: SEARCH's table resolution and the subscript index-name lookup must see the method's item, never
     /// the object's same-named table/index (the review's scope-bypass findings). And level-66 RENAMES in method
     /// data is now LIVE (M2-OO-1h step 1, DEVLOG 637 — the alias resolves structurally over the method record).
-    /// <para>⛔ THE STAGE MOVED, AND THE INTENT DID NOT (kb/Work PB443, the PB390 shape again). The shadow half
-    /// used to require the RUN to die: `SEARCH TAB2` over a method-local non-table returned a
-    /// <c>BoundUnsupported</c>, so the program COMPILED, shipped an assembly and aborted the run unit claiming
-    /// WiseOwl COBOL had not implemented a feature — a GREEN test pinning the broken stage, on a rule ISO §2023:4.2.2 ¶2
-    /// puts in the compile-time mechanism. It is now COBOL2075 quoting §2023:14.9.37.3 SR2, and the SHADOWING
-    /// claim is asserted more sharply than before: the error names TAB2 as "not a table", which only the
+    /// <para>⛔ THE REFUSAL IS AT COMPILE TIME. `SEARCH TAB2` over a method-local non-table is a rule ISO §2023:4.2.2 ¶2
+    /// puts in the compile-time mechanism, not a run-unit abort claiming WiseOwl COBOL has not implemented a
+    /// feature. It is COBOL2075 quoting §2023:14.9.37.3 SR2, and the SHADOWING
+    /// claim is asserted sharply: the error names TAB2 as "not a table", which only the
     /// METHOD-LOCAL `PIC X(4)` is — the object's same-named item IS a table with an INDEXED phrase, so a lookup
-    /// that had bypassed the method scope would have compiled clean.</para></summary>
+    /// that bypassed the method scope would compile clean.</para></summary>
     [Fact]
     public void MethodScope_SearchAndIndexLookups_And66Renames()
     {
@@ -1797,8 +1792,8 @@ public sealed class OoSpineTests
         Assert.True(ok, detail);
         Assert.Equal("FACTORY-PING\nINSTANCE-PING", CutRunner.Normalize(stdout));
 
-        // kb/Work PB1582: a factory METHOD-ID NEW in a BASE subclass redefines BASE's New, so without OVERRIDE it is
-        // ISO §2023:11.7.3 SR4a (0837) — it used to be the blanket 0836 "a factory method may not be named NEW".
+        // A factory METHOD-ID NEW in a BASE subclass redefines BASE's New, so without OVERRIDE it is
+        // ISO §2023:11.7.3 SR4a (0837), not the blanket 0836 "a factory method may not be named NEW".
         EditionHarness.AssertHasDiagnostic(ErrorsOf("""
             IDENTIFICATION DIVISION.
             CLASS-ID. OSPC37 INHERITS FROM BASE.
@@ -1983,8 +1978,7 @@ public sealed class OoSpineTests
 
     /// <summary>§2023:11.7.3 SR3 first sentence — OVERRIDE with no matching superclass method (incl. no INHERITS at all)
     /// is 0838; its second sentence and §2023:11.7.4 GR3 — overriding a FINAL method — is 0839; §2023:11.3.3 SR5 / §2023:11.3.4
-    /// GR3 — inheriting a FINAL class — is the INHERITS clause's rule, 2791. One descriptor per rule (kb/Work
-    /// PB1784).</summary>
+    /// GR3 — inheriting a FINAL class — is the INHERITS clause's rule, 2791. One descriptor per rule.</summary>
     [Fact]
     public void OverrideFinal_0838_0839_FinalBase_2791()
     {
@@ -2191,8 +2185,7 @@ public sealed class OoSpineTests
         Assert.Contains("AFTER 7234", stdout);
     }
 
-    /// <summary>§2023:11.3.2 permits several INHERITS bases, and multiple class inheritance is implemented (kb/Work
-    /// PB5580; it retired the A.4.10 decline COBOL0849): two superclasses that share no BASE compile clean at 2002.</summary>
+    /// <summary>§2023:11.3.2 permits several INHERITS bases, and multiple class inheritance is implemented (it retires the A.4.10 decline COBOL0849): two superclasses that share no BASE compile clean at 2002.</summary>
     [Fact]
     public void Class_MultiBaseInherits_Compiles()
     {
@@ -2215,7 +2208,7 @@ public sealed class OoSpineTests
         Assert.True(ok, string.Join('\n', errors));
     }
 
-    /// <summary>§2023:10.7.3 SR6 — END INTERFACE names its interface (Validation.EndMarkerPass; kb/Work PB988).</summary>
+    /// <summary>§2023:10.7.3 SR6 — END INTERFACE names its interface (Validation.EndMarkerPass).</summary>
     [Fact]
     public void Interface_EndNameMismatch_2793()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
@@ -2225,7 +2218,7 @@ public sealed class OoSpineTests
             """), "COBOL2793");
 
     /// <summary>§2023:10.6.2 SR4f — a method prototype is a header only. A body is COBOL2272, the ONE
-    /// prototype-body screen every prototype kind shares (kb/Work PB894; formerly the 0840 family).</summary>
+    /// prototype-body screen every prototype kind shares.</summary>
     [Fact]
     public void Interface_PrototypeWithBody_2272()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
@@ -2240,7 +2233,7 @@ public sealed class OoSpineTests
             END INTERFACE ISPK53.
             """), "COBOL2272");
 
-    /// <summary>ISO §2023:11.7.3 SR6 — a GET accessor has no USING and a single RETURNING (COBOL2790, kb/Work PB1503).</summary>
+    /// <summary>ISO §2023:11.7.3 SR6 — a GET accessor has no USING and a single RETURNING (COBOL2790).</summary>
     [Fact]
     public void AccessorShape_GetWithUsing_2790()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
@@ -2260,7 +2253,7 @@ public sealed class OoSpineTests
             """), "COBOL2790");
 
     /// <summary>ISO §2023:11.7.3 SR5 — a PROPERTY-clause subject shall not ALSO have an explicit accessor (COBOL2790,
-    /// kb/Work PB1503 — its own rule now, no longer a by-product of an accessor-name collision).</summary>
+    /// its own rule, not a by-product of an accessor-name collision).</summary>
     [Fact]
     public void PropertyClause_DuplicateExplicitAccessor_2790()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
@@ -2408,8 +2401,8 @@ public sealed class OoSpineTests
     // ── Property REFERENCES (§2023:8.4.3.9 — the GR1–GR3 desugar; DEVLOG 607) ────────────────────────────────────
 
     /// <summary>A driver over class <paramref name="cls"/>; <paramref name="repository"/> is further REPOSITORY
-    /// specifiers WITH the paragraph's one closing period (ISO §2023:12.3.8.2 prints it once, after the last specifier;
-    /// kb/Work PB2727), so the CLASS specifier takes the period only when nothing follows it.</summary>
+    /// specifiers WITH the paragraph's one closing period (ISO §2023:12.3.8.2 prints it once, after the last specifier),
+    /// so the CLASS specifier takes the period only when nothing follows it.</summary>
     private static string PropRefDriver(string pid, string cls, string repository, string statements) => $"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. {pid}.
@@ -2508,7 +2501,7 @@ public sealed class OoSpineTests
 
     /// <summary>One driver + two classes whose same-named method takes DIFFERENT PIC formals — THE
     /// polymorphic hazard: a wrong-shaped crossing through universal must NOT bind (§2023:9.3.6 match rule 3 —
-    /// EC-OO-METHOD, kb/Work PB1500), never deliver silently wrong data (both formals project to C# <c>ref long</c>);
+    /// EC-OO-METHOD), never deliver silently wrong data (both formals project to C# <c>ref long</c>);
     /// a BOUND method's residual violation (a RETURNING description that differs) is GR7c's EC-OO-UNIVERSAL.
     ///
     /// <para>⚠ The <c>&gt;&gt;TURN</c> is REQUIRED for these tests to assert the EC NAME, and its position is
@@ -2617,7 +2610,7 @@ public sealed class OoSpineTests
     [Fact]
     public void Universal_ArityMismatch_NoMatch_EcOoMethod()
     {
-        // §2023:9.3.6 match rule 1 (an equal number of parameters) is a condition of resolution — kb/Work PB1500.
+        // §2023:9.3.6 match rule 1 (an equal number of parameters) is a condition of resolution.
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV12", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP".
@@ -2783,7 +2776,7 @@ public sealed class OoSpineTests
     /// took is RAISED in the activating element only "if checking for that exception condition is enabled" THERE
     /// (§2023:14.6.13.1.1: off by default), and then it enters the F3 tiers: a USE AFTER EC EC-OO declarative catches it.
     /// EC-OO-EXCEPTION is FATAL (Table 13), so surviving it needs RESUME AT NEXT STATEMENT (§2023:14.6.13.1.3 #5 NOTE 2
-    /// — the same rule as every fatal named condition). The checking-OFF twin below is kb/Work PB1121.</summary>
+    /// — the same rule as every fatal named condition). The checking-OFF twin is below.</summary>
     [Fact]
     public void GobackRaisingObject_NoF4_ActivatorChecked_F3CatchesEcOoException()
     {
@@ -2849,7 +2842,7 @@ public sealed class OoSpineTests
         Assert.Equal("F3-CAUGHT\nAFTER", CutRunner.Normalize(stdout));
     }
 
-    /// <summary>kb/Work PB1121 — the checking-OFF twin of <see cref="GobackRaisingObject_NoF4_ActivatorChecked_F3CatchesEcOoException"/>:
+    /// <summary>The checking-OFF twin of <see cref="GobackRaisingObject_NoF4_ActivatorChecked_F3CatchesEcOoException"/>:
     /// EC-OO-EXCEPTION checking is not enabled in the activator, so §2023:14.9.18.4 GR1b raises nothing, the F3
     /// declarative does not run and the INVOKE completes. (The unrecovered checked arm is
     /// <c>FatalRaiseSelectionTests.ObjectPropagation_ActivatorChecked_NoHandler_TerminatesAbnormally</c>.)</summary>
@@ -2929,7 +2922,7 @@ public sealed class OoSpineTests
         Assert.Contains("EC-OO-UNIVERSAL", detail);
     }
 
-    /// <summary>The unchecked twin (kb/Work PB6353's sweep): with EC-OO-UNIVERSAL checking off (the default), no condition is
+    /// <summary>The unchecked twin: with EC-OO-UNIVERSAL checking off (the default), no condition is
     /// raised (§2023:14.6.13.1.1), and a typed receiver cannot hold an object of another class, so the run unit ends with no
     /// condition named.</summary>
     [Fact]
@@ -2947,14 +2940,13 @@ public sealed class OoSpineTests
     [Theory]
     [InlineData("    RAISE NULL.", "COBOL0848")]
     [InlineData("    RAISE N4.", "COBOL0848")]
-    // kb/Work PB922: ONE rule, ONE code. ISO §2023:8.4.3.6.3 SR1 is a rule about EVERY receiving operand, so SET's
-    // arm now draws the SAME COBOL2196 the general receiving chokepoint does, and with SR1's own clause number
-    // (the message said §2023:8.4.3.6, where cite.py --check FAILS).
+    // ONE rule, ONE code. ISO §2023:8.4.3.6.3 SR1 is a rule about EVERY receiving operand, so SET's
+    // arm draws the SAME COBOL2196 the general receiving chokepoint does, with SR1's own clause number.
     [InlineData("    SET EXCEPTION-OBJECT TO E.", "COBOL2196")]
     public void RaiseObject_BindViolations(string stmt, string code)
         => EditionHarness.AssertHasDiagnostic(ErrorsOf(EcOoDriver("OOEC13", "", stmt)), code);
 
-    /// <summary>The §2023:14.9.18.3 SR4 band, COBOL4211 (split off the A.4.10 decline COBOL0849, kb/Work PB745): a
+    /// <summary>The §2023:14.9.18.3 SR4 band, COBOL4211 (distinct from the A.4.10 decline COBOL0849): a
     /// UNIVERSAL identifier (SR4d) and a declared class missing from the PD-header RAISING list (SR4a).</summary>
     [Theory]
     [InlineData("    GOBACK RAISING U.")]
@@ -3022,7 +3014,7 @@ public sealed class OoSpineTests
             END CLASS CUV18.
             """), "COBOL0868");
 
-    /// <summary>kb/Work PB5580 (round-2 review lead 2): a PROPERTY SUPER on a diamond's second arm dispatches on the runtime class like
+    /// <summary>A PROPERTY SUPER on a diamond's second arm dispatches on the runtime class like
     /// any unqualified SUPER (§2023:8.4.3.8.4 GR3: the search ignores only the containing class and its subclasses). <c>P OF SUPER</c> in
     /// QC's N reads QA's P (1) in a QC object, and in a QD object, whose lineage is QD QB QA QC, QB's override (2).</summary>
     [Fact]

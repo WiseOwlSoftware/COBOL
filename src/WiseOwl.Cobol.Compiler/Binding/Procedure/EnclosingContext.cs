@@ -214,7 +214,7 @@ internal static partial class PlacementRules
         if (!ctx.Enclosing.InGlobalDeclarative) return false;
         ctx.Edition.Error(DiagnosticCatalog.ReturnInGlobalDeclarative,
             $"{site.Verb} shall not be specified in a declarative procedure whose USE statement carries the "
-            + $"GLOBAL phrase ({site.Cite(ctx.Edition.Edition, EcRaiseRule.GlobalDeclarative)})");
+            + $"GLOBAL phrase ({site.Citation(ctx.Edition.Edition, EcRaiseRule.GlobalDeclarative)})");
         return true;
     }
 
@@ -231,7 +231,7 @@ internal static partial class PlacementRules
         ctx.Edition.Error(DiagnosticCatalog.RaisingLastOutOfPlace,
             $"{site.Context} LAST EXCEPTION: the LAST phrase may be specified only in a declarative procedure"
             + ctx.Edition.Edition.Cite("", " or a WHEN phrase of a PERFORM statement", y2002: "")   // 2002 and 2014 SR6: a declarative only
-            + $" ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Last)})");
+            + $" ({site.Citation(ctx.Edition.Edition, EcRaiseRule.Last)})");
         return true;
     }
 }

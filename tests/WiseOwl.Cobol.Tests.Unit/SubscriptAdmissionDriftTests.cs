@@ -7,22 +7,21 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ISO §2023:8.4.2.3.3 SR2 HAS TWO HALVES AND THE COMPILER ONLY EVER WROTE DOWN THE FIRST (kb/Work PB877).
+/// ⛔ ISO §2023:8.4.2.3.3 SR2 HAS TWO HALVES AND THE SUBSCRIPT ADMISSION MUST ASK BOTH.
 /// SR2: "If a subscript is specified, the data description entry describing qualified-data-name-1 or the
 /// conditional variable associated with qualified-condition-name-1 shall contain an OCCURS clause <b>or shall be
 /// subordinate to a data description entry that contains an OCCURS clause</b>." <c>DataItem.IsTable</c> answers
 /// the first half only. The segmenter that decides whether a <c>'('</c> after a name belongs to that name or
-/// begins a new subscript (<c>WrittenListReader.SegmentsOf</c>, a token splitter before kb/Work PB2113) asked
-/// <c>IsTable</c>, so <c>X</c> — <c>PIC 9</c> under <c>02 G2 OCCURS 3</c> — was
-/// judged unsubscriptable, its own <c>'('</c> opened a second subscript, and <c>Y (X(1))</c> became a
+/// begins a new subscript (<c>WrittenListReader.SegmentsOf</c>) must not ask
+/// <c>IsTable</c> alone, or <c>X</c> — <c>PIC 9</c> under <c>02 G2 OCCURS 3</c> — would be
+/// judged unsubscriptable, its own <c>'('</c> would open a second subscript, and <c>Y (X(1))</c> would become a
 /// two-subscript reference to a one-dimensional table: rejected loud on the receiving side (COBOL0899) and
 /// compiled-then-aborted-at-run-time on the sending side.
 ///
 /// <para><b>What this pins, and why it is a source scan.</b> The property is not observable from behaviour once
 /// the predicate is right — every arm looks identical from outside — so the guard has to be about WHERE the rule
-/// is written. Three call sites segment a subscript list and each one used to spell its own lambda; two of
-/// them spelled the same wrong one, and <c>SubscriptSegments</c>'s doc-comment CLAIMED they "use the same
-/// declaration-informed '(' rule" while nothing made that true. It is true structurally now — one named
+/// is written. Three call sites segment a subscript list and each must use the same
+/// declaration-informed '(' rule, not spell its own lambda. That is true structurally — one named
 /// predicate, <c>SubscriptBinder.CannotBeSubscripted</c> — and these tests fail the moment a fourth caller
 /// re-spells it or an edit puts <c>IsTable</c> back in the admission position.</para>
 ///
@@ -40,8 +39,8 @@ public sealed class SubscriptAdmissionDriftTests
         Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "DataItem.cs");
 
     /// <summary>Every caller that segments a subscript list passes THE shared §2023:8.4.2.3.3 SR2 predicate.
-    /// A call with any other argument — or with none, which is how the intrinsic table(ALL) caller silently kept
-    /// the pre-PB136 join — is the drift this test exists to catch.</summary>
+    /// A call with any other argument — or with none, which is how an intrinsic table(ALL) caller could silently keep
+    /// the IsTable-only join — is the drift this test exists to catch.</summary>
     [Fact]
     public void EverySegmentsOfCallSite_PassesTheOneSr2Predicate()
     {
@@ -67,11 +66,11 @@ public sealed class SubscriptAdmissionDriftTests
                 + "a name belongs to that name; writing the test a second time is how PB877 happened.");
     }
 
-    /// <summary>⛔ AN ARGUMENT LIST IS READ BY THE SAME DECLARATION-INFORMED LIST READER AS A SUBSCRIPT LIST (kb/Work PB5781).
+    /// <summary>⛔ AN ARGUMENT LIST IS READ BY THE SAME DECLARATION-INFORMED LIST READER AS A SUBSCRIPT LIST.
     /// An argument list separates its arguments by a space exactly as a subscript list does (§2023:8.3.5 SR1), so the '('
     /// after a name that cannot be subscripted begins the next argument — <c>FUNCTION MIN (A (- B))</c> is two arguments
-    /// (§1985:VI.6.2.3 SR4). The subscript arm had the rule since kb/Work PB136 and the argument arms did not: the
-    /// FUNCTION-keyword form bound <c>functionArgList</c>'s items as parsed and refused the legal 1985 program COBOL2096.
+    /// (§1985:VI.6.2.3 SR4). The subscript arm and the argument arms apply the same rule: without it the
+    /// FUNCTION-keyword form would bind <c>functionArgList</c>'s items as parsed and refuse the legal 1985 program COBOL2096.
     /// This pins both function-identifier forms to the ONE reader, <c>WrittenListReader.GiveAwayClosingList</c>, with the
     /// one SR2 predicate.</summary>
     [Fact]
@@ -99,7 +98,7 @@ public sealed class SubscriptAdmissionDriftTests
     public void TheSr2Predicate_AsksIsTableElement_NotIsTable()
     {
         string text = ResolverSources.Text;
-        // The predicate takes the WHOLE qualified name (kb/Work PB1455): a '(' after `E OF T` subscripts `E OF T`.
+        // The predicate takes the WHOLE qualified name: a '(' after `E OF T` subscripts `E OF T`.
         var m = Regex.Match(text, @"bool CannotBeSubscripted\(WrittenQualifiedName written\)\s*=>(?<body>[^;]*);");
         Assert.True(m.Success, "SubscriptBinder.CannotBeSubscripted is gone — §2023:8.4.2.3.3 SR2's admission test "
                                + "has no home, and the subscript splitter has no shared rule (kb/Work PB877)");
@@ -121,13 +120,12 @@ public sealed class SubscriptAdmissionDriftTests
     }
 
     /// <summary>§2023:8.4.2.3.3 SR3's arity walk — "the number of subscripts shall equal the number of OCCURS clauses
-    /// in the description of the table element being referenced" — exists in exactly ONE place. Five copies of
-    /// this ancestor walk were in the compiler when PB877 landed.
-    /// <para>kb/Work PB3217: the pattern matches the walk SEMANTICALLY, whatever its spelling: any ancestor loop (a bounded one
+    /// in the description of the table element being referenced" — exists in exactly ONE place.
+    /// <para>The pattern matches the walk SEMANTICALLY, whatever its spelling: any ancestor loop (a bounded one
     /// included) whose body first tests a table level, as <c>IsTable</c>, its negation (<c>if (!n.IsTable) continue;</c>), or the
-    /// predicate spelled out (<c>Occurs is not null || IsDynamicTable</c>), its variable declared by type or by <c>var</c>. Five
-    /// respelled copies passed the literal pattern it replaced (the Format-2 VALUE dimension list, the class-scoped reference levels,
-    /// <c>RecordLayout.OccursSubjectOf</c>, and the RENAMES SR3 and SAME AS SR1 screens): each is now a projection of
+    /// predicate spelled out (<c>Occurs is not null || IsDynamicTable</c>), its variable declared by type or by <c>var</c>. A
+    /// respelled copy would pass a literal pattern (the Format-2 VALUE dimension list, the class-scoped reference levels,
+    /// <c>RecordLayout.OccursSubjectOf</c>, and the RENAMES SR3 and SAME AS SR1 screens): each of those is a projection of
     /// <c>SubscriptLevels</c>, the last two through <c>OccursSubjectOf</c>. A walk that counts FIXED <c>Occurs</c> levels alone answers a different question (a byte
     /// displacement) and does not match.</para></summary>
     [Fact]
@@ -148,7 +146,7 @@ public sealed class SubscriptAdmissionDriftTests
         @"for \((?:DataItem\?|var) (?<v>\w+) = [^;]+; \k<v> is not null[^;]*; \k<v> = \k<v>\.Parent\)\s*\{?\s*"
         + @"if \((?:!?\k<v>\.IsTable|\k<v>\.Occurs is not null \|\| \k<v>\.IsDynamicTable|\k<v>\.IsDynamicTable \|\| \k<v>\.Occurs is not null)\)");
 
-    /// <summary>The semantic pattern catches each respelling PB3217 found, and not a fixed-Occurs displacement walk.</summary>
+    /// <summary>The semantic pattern catches each respelling of the walk, and not a fixed-Occurs displacement walk.</summary>
     [Theory]
     [InlineData("for (DataItem? n = item; n is not null; n = n.Parent)\n{\n    if (!n.IsTable) continue;", true)]
     [InlineData("for (DataItem? n = item; n is not null && ReferenceEquals(n.Class, cls); n = n.Parent)\n    if (n.Occurs is not null || n.IsDynamicTable) levels.Add(n);", true)]
@@ -159,31 +157,30 @@ public sealed class SubscriptAdmissionDriftTests
         Assert.Equal(walk, Sr3Walk.IsMatch(text));
 
     /// <summary>Both rules are reported by name, on both sides of a statement. Deleting either screen would put
-    /// COBOL0899's "not yet implemented" promise back on permanently illegal source (the PB489 shape).</summary>
+    /// COBOL0899's "not yet implemented" promise back on permanently illegal source.</summary>
     [Fact]
     public void BothSubscriptScreens_AreWiredAtTheOneResolutionSite()
     {
         string text = ResolverSources.Text;
-        // kb/Work PB1030: the written list is read by ONE method, ReadSubscripts, which every entry calls.
+        // The written list is read by ONE method, ReadSubscripts, which every entry calls.
         Assert.Single(Regex.Matches(text, @"ScreenSubscriptArity\(dref, item, e\.Count\)"));
         Assert.Contains("DiagnosticCatalog.SubscriptOnNonTableItem", text, StringComparison.Ordinal);
         Assert.Contains("DiagnosticCatalog.SubscriptCountMismatch", text, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB681 — the THIRD arm of the written-subscript family, §2023:8.4.2.3.3 SR5's omitted list, on
+    /// <summary>The THIRD arm of the written-subscript family, §2023:8.4.2.3.3 SR5's omitted list, on
     /// EVERY entry that resolves an identifier: <c>Resolve</c>, <c>ResolveForItem</c> (the condition-name
-    /// conditional variable) and <c>ResolveForAddressOf</c> (the first and last through <c>Identify</c>, kb/Work
-    /// PB3287). Each used to return an unreported null — or, for
-    /// ADDRESS OF, the first occurrence's address — so <c>MOVE E TO B</c> over a table element compiled clean and
-    /// aborted at run time. An entry that forgets the omitted arm is the two-arm-dispatch shape
+    /// conditional variable) and <c>ResolveForAddressOf</c> (the first and last through <c>Identify</c>). Without the arm each would return an unreported null — or, for
+    /// ADDRESS OF, the first occurrence's address — so <c>MOVE E TO B</c> over a table element would compile clean and
+    /// abort at run time. An entry that forgets the omitted arm is the two-arm-dispatch shape
     /// (feedback_two_arm_dispatch); this pins all three.</summary>
     [Fact]
     public void TheOmittedSubscriptList_IsScreenedAtEveryIdentifierEntry()
     {
         string text = ResolverSources.Text;
-        // kb/Work PB1030: the three entries share ONE reading of the written list (ReadSubscripts), so the omitted
+        // The three entries share ONE reading of the written list (ReadSubscripts), so the omitted
         // arm is written once and each entry is pinned to calling it — an entry that stops calling it is red here.
-        // kb/Work PB3287: Resolve and ResolveForAddressOf reach it together, through the ONE identification step
+        // Resolve and ResolveForAddressOf reach it together, through the ONE identification step
         // (ReferenceResolver.Identify — ReferenceIdentificationDriftTests pins that both ask it), so the call sites
         // are that step's and ResolveForItem's.
         Assert.Single(Regex.Matches(text, @"ScreenSubscriptArity\(dref, item, 0\)"));

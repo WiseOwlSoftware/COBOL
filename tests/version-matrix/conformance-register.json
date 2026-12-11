@@ -63,7 +63,7 @@
   },
   {
    "key": "DOC-A.1-19",
-   "lead": "No effect** (kb/Work PB154). A name that does not resolve to a r"
+   "lead": "No effect**. A name that does not resolve to a registered WiseOw"
   },
   {
    "key": "DOC-A.1-20",
@@ -195,7 +195,7 @@
   },
   {
    "key": "DOC-A.1-56",
-   "lead": "Each operand converts to its character image (kb/Work PB148 comp"
+   "lead": "Each operand converts to its character image: a **fixed-point nu"
   },
   {
    "key": "DOC-A.1-57",
@@ -391,7 +391,7 @@
   },
   {
    "key": "DOC-A.1-107",
-   "lead": "The keyed store engine, both organizations (kb/Work PB3333 RELAT"
+   "lead": "The keyed store engine, both organizations (`docs/rearchitecture"
   },
   {
    "key": "DOC-A.1-108",
@@ -571,7 +571,7 @@
   },
   {
    "key": "DOC-A.1-152",
-   "lead": "Provided: one circumstance, a transaction's HOLDING (kb/Work PB3"
+   "lead": "Provided: one circumstance, a transaction's HOLDING.** §2023:9.1"
   },
   {
    "key": "DOC-A.1-153",
@@ -679,7 +679,7 @@
   },
   {
    "key": "DOC-A.1-180",
-   "lead": "No restriction beyond the standard's own rules 2 and 3** (kb/Wor"
+   "lead": "No restriction beyond the standard's own rules 2 and 3**. Every "
   },
   {
    "key": "DOC-A.1-181",
@@ -1995,7 +1995,7 @@
   {
    "key": "DRV-GR-7.3.9.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the call-convention set is closed at one member, COBOL: CompilerDirectiveCatalog admits only >>CALL-CONVENTION COBOL, and any call-convention-name-1 is refused (COBOL1911; owner 2026-10-03, kb/Work PB1383/PB1945), so the directive has no second value whose other details could differ from the default's",
+   "names": "the call-convention set is closed at one member, COBOL: CompilerDirectiveCatalog admits only >>CALL-CONVENTION COBOL, and any call-convention-name-1 is refused (COBOL1911; owner decision, kb/Work PB1945), so the directive has no second value whose other details could differ from the default's",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },
