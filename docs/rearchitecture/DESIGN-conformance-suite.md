@@ -1096,7 +1096,9 @@ unheld 1985 text.
   F.1 item 1 elements). The unit is the obligation; its entry names the 85 test reproducing it, which names
   `construct:<id>` and derives its output from the unit's own expectation. Reported as unit-level coverage.
 - `excluded`, with a reason: `fips-pub-21-1` (decision 11), `ccvs-scaffolding` (CCVS's own machinery, such as the
-  X-card parameters) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
+  X-card parameters, and a test number the program reserves and never writes: the map itself excludes a unit every one of
+  whose `PAR-NAME` moves is a NOT USED line, `MOVE "NOT USED" TO RE-MARK`, the move and `PERFORM PRINT-DETAIL` with nothing
+  between, whatever its reference says, and `--check` refuses an entry disposing of one otherwise) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
   reaches it, so it checks no statement; the rules it was written for stay owed through their own rows). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
   85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26b
   answers '34', a permanent error), so it maps as `rows`, its 2014 report a per-edition golden.
@@ -1374,8 +1376,8 @@ to 2,210, unmapped 1,823 to 1,414, excluded 217 to 233; the NIST term 5,376 of 6
 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
 **Nucleus, part 2** (Stage 4, eleventh step). The 916 open units of the Nucleus programs NC2xx, NC3xx and NC4xx (906
-paragraph units and the 10 OBSOLETE flags of NC302M and NC303M, in 39 of their 49 programs) are adjudicated: 909 to `rows`, 7
-`excluded` (`ccvs-scaffolding`). A unit's region is the words-agree window (from the last other unit's `PAR-NAME` move before the
+paragraph units and the 10 OBSOLETE flags of NC302M and NC303M, in 39 of their 49 programs) are dispositioned: 903 to `rows`, 13
+`excluded` (`ccvs-scaffolding`), 11 of the exclusions by the map's NOT USED rule. A unit's region is the words-agree window (from the last other unit's `PAR-NAME` move before the
 unit's first to the first after its last, cut at CCVS-EXIT), widened to the test group for a sub-unit named `STEM-n-m` and to the
 run of units sharing a name prefix and the first eight characters of FEATURE, since one statement a run's first unit executes
 is checked by the units after it (NC202A's ADD CORRESPONDING); literals are blanked per physical line. Its rows are: for a
@@ -1391,19 +1393,23 @@ were found and handled in the adjudicator, not in `crosswalk.py`: NIST's 4.3.8.3
 §1985:IV.4.3.8.4, the 1989 amendment having inserted 4.3.8.3 Function-Identifier (§1985:IV.4.3.8.3.1), as chapter VI's ENTER
 shift, and the references `VI-16 4.5.4 GR5/7` (GR5 and GR7), `IV-21 & II-15 4.4.2` (chapter II is not in the catalog; its page
 IV-21 is subscripting), `VI-121 6.21.6` (no such held SEARCH subsection) and `VI-943` (an unresolvable page, read as INSPECT)
-are read by hand. A reported unit is a test even when its golden omits it, if the program checks it. The 7 exclusions are NC235A
-INIT-TBL-TH309 and NC246A INIT-TABLE (they only print the table the program built, a remark with no PASS, FAIL or INSPT) and NC250A
-IF--TEST-44 and 57 and NC252A COMP-TEST-39 to 41 (reserved test numbers the program writes as NOT USED). The refuter is a second
-extraction sharing no code with the adjudicator (its own reader, windows, statement scan, hand-written reference table, rows
-from the inventory): 916 checked, 0 refuted; given every proposal's rows swapped for another's (916), one row dropped (909) or
-each disposition flipped (916), it refuted all of them. Mapped 3,039 to 3,948, ambiguous 2,210 to 1,455, unmapped 1,414 to
-1,253, excluded 233 to 240; the NIST term 5,358 of 6,669 to 5,209 of 6,662. `--build` keeps 3,082 adjudicated entries verbatim,
-0 conflicts; `--check` GREEN.
+are read by hand. A reported unit is a test even when its golden omits it, if the program checks it. The 13 exclusions are NC235A
+INIT-TBL-TH309 and NC246A INIT-TABLE (they only print the table the program built, a remark with no PASS, FAIL or INSPT, adjudicated)
+and the 11 reserved test numbers NC250A and NC252A write as NOT USED (NC250A IF--TEST-44, 45, 57, 58, 62, 70 and 119, NC252A
+COMP-TEST-39 to 42), which the map excludes itself. The words-agree region is the wrong reading for a reserved number: the window of
+the last number of a NOT USED run runs on into the next test's code and finds its statement there, so the adjudication first
+mapped six of them to that statement's rows; the map's rule (above) decides them from the NOT USED line alone, and `--check`
+refuses any other disposition of one. The refuter is a second extraction sharing no code with the adjudicator (its own reader,
+windows, statement scan, hand-written reference table, rows from the inventory): 916 checked, 0 refuted; given every proposal's
+rows swapped for another's (916), one row dropped (909) or each disposition flipped (916), it refuted all of them; it shared the
+window reading, and so passed the six. Mapped 3,039 to 3,942, ambiguous 2,210 to 1,455, unmapped 1,414 to 1,253, excluded 233
+to 246; the NIST term 5,358 of 6,669 to 5,203 of 6,656. `--build` keeps 3,071 adjudicated entries verbatim, 0 conflicts;
+`--check` GREEN.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
-without `differs`; an exclusion without a known reason; a unit with no disposition.
+without `differs`; an exclusion without a known reason; a test number written NOT USED that is not excluded; a unit with no disposition.
 
 **"Subsumes and replaces NIST-85"** holds when no unit is `open`, every `rows` and `unit` unit is subsumed, every
 divergent unit has its `differs`, and the report reads 100% of the units not excluded, rule-level and unit-level apart,
