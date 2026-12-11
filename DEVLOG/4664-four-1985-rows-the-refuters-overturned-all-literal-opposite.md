@@ -1,4 +1,4 @@
-## Four 1985 rows the refuters overturned: ALL literal opposite a literal, linkage file operands, the LINAGE latch, the page heading's upper limit
+## Entry 4664 — 2026-12-11 03:44 PST — Four 1985 rows the refuters overturned: ALL literal opposite a literal, linkage file operands, the LINAGE latch, the page heading's upper limit
 
 Owner priority: finish 1985 to 100%, truthfully. The 1985 code-read lane's refuters found four rows whose CONFORMS verdict stood on a defect (kb/Work PB7005, PB7006, PB7007, PB7008; ruling `kb/Work/PB6745/2026-12-11-stale-read-leads.md`).
 
@@ -11,3 +11,4 @@ Owner priority: finish 1985 to 100%, truthfully. The 1985 code-read lane's refut
 **PB7008 (under-rejection).** `ReportPageGeometry.GroupLimits` gave a page heading the HEADING integer as upper limit at every edition. At 85 it is the report heading's final LINE-COUNTER plus one (§1985:XIII.3.10.7 GR1), as the report footing's already was. Goldens `pb7008_page_heading_below_report_heading_85` (COBOL2199) and `_after_` (runs). `pb5981_report_heading_lower_limit_first_detail_85` moved its page heading from LINE 3 to LINE 5, since LINE 3 sat under a report heading ending at line 4.
 
 Rows restated through `record_verdicts` (4 rows, +7 test-ref, +4 code-location, CONFORMS kept). Re-recorded: `conformance-suite/wiseowl/status-reads/85.json`. Verdicts: the full ConformanceSuiteTests run before the golden updates was 20820 passed, 1 failed (the pb5981 case above, now fixed and re-run green); the new goldens each pass (`DisplayName~pb7005` 4, `pb7006` 6, `pb7007` 4, `pb7008` 2, `pb5981` 2).
+
