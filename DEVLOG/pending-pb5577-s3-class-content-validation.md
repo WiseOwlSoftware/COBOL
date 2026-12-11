@@ -47,7 +47,17 @@ EC-VALIDATE-CONTENT after EC-VALIDATE-FORMAT. `StatementRaiseDeclarations` decla
 - a container's WHEN entry in a contained program;
 - a group CLASS clause over a subordinate of another class.
 
+**Review round 1 (R1-1), fixed.** Stage three checked a group before its subordinates, because the binder's step list was flat
+and put a group before them; §2002:14.8.46.3 GR6c asks the reverse. A group that is an element of its own is now a `ValidateGroup`
+step holding its subordinates' steps, and each stage of the emitter states its `GroupOrder`: stages one and two take the group first,
+stage three takes it last (stage four will take the same order, GR6d). The reviewer's probe also showed a second fault: a function in
+a WHEN condition was activated before stage one, in definition order, because the statement hoisted it. `ValidateBinder.BindWhen` now
+attaches those activations to the condition as a per-evaluation window, so they run at the check, after stage two's moves
+(§2023:8.4.3.2.4 GR1). A single VALID entry with a WHEN phrase now asks its condition once.
+
 **Goldens.**
+- `cases/14.9.50-VALIDATE/pb5577-validate-content-order` (2002/2014/2023): nested groups and a table of groups print the check order
+  A B H C X T X T G, and a WHEN function reads a DESTINATION receiver after stage two.
 - `cases/14.9.50-VALIDATE/pb5577-validate-content-stage` (2002/2014/2023, 12 cases computed from the spec). It runs identically at
   2002 and 2023.
 - Refusals: `pb5577-class-numeric-subject`, `pb5577-valid-and-invalid`, `pb5577-content-entry-false`,

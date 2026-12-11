@@ -63,12 +63,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         }
 
         // §2002:14.8.46.3 GR7 c: a table's occurrence count is fixed at stage one "for this and all subsequent stages", so a stage-two move into
-        // the DEPENDING item cannot change it. A loop at the operand's top level is counted once here; a nested one at each entry to it.
+        // the DEPENDING item cannot change it. A loop at the operand's top level (under no other loop) is counted once here; a nested one at each entry to it.
         var counts = new Dictionary<ValidateLoop, string>(ReferenceEqualityComparer.Instance);
         if (distributes)
-            foreach (var step in v.Steps)
+            foreach (var loop in v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)))
             {
-                if (step.Accept(TopLevelLoop.Instance) is not { } loop) continue;
                 string count = $"__vn{id}_{counts.Count}";
                 counts[loop] = count;
                 w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7c)");
@@ -88,10 +87,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
         if (raisesContent)
         {
-            // Stage three — content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order (a
-            // subordinate before its group, §2002:14.8.46.3 GR6c). An elementary occurrence invalid on format is not checked (GR5).
+            // Stage three — content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order except that
+            // a subordinate is checked before its group (§2002:14.8.46.3 GR6c: "content validation on the subordinate data item is applied before
+            // content validation on the group item"). An elementary occurrence invalid on format is not checked (GR5).
             w.Line("// VALIDATE — stage three, content validation (ISO §2023:14.9.50.4 GR6 c; §2002:14.8.46.3 GR6c)");
-            Walk(v.Steps, new ElementStage(e =>
+            Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e =>
             {
                 if (e.ContentValid is not { } content || !indicators.TryGetValue(e, out var indicator)) return;
                 string invalid = e.FormatValid is { } format ? $"({cond.Render(format)}) && !({cond.Render(content)})" : $"!({cond.Render(content)})";
@@ -113,10 +113,21 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                 ec.EmitConditionRaise(ContentEc, "VALIDATE: an element is invalid on content (ISO §2023:14.9.50.4 GR6e)");
     }
 
-    /// <summary>A stage whose rendering of one element is the given action.</summary>
-    private sealed class ElementStage(Action<ValidateElement> render) : IValidateElementStage
+    /// <summary>A stage whose rendering of one element is the given action, taking a group where <paramref name="order"/> says.</summary>
+    private sealed class ElementStage(GroupOrder order, Action<ValidateElement> render) : IValidateElementStage
     {
+        public GroupOrder Order => order;
         public void Element(ValidateElement e) => render(e);
+    }
+
+    /// <summary>Where a stage takes a group that is an element of its own (<see cref="ValidateGroup"/>) against its subordinates.</summary>
+    private enum GroupOrder
+    {
+        /// <summary>Definition order: the group, then its subordinates (stages one and two).</summary>
+        BeforeSubordinates,
+
+        /// <summary>Every subordinate before the group (stage three, §2002:14.8.46.3 GR6c; stage four, GR6d).</summary>
+        AfterSubordinates,
     }
 
     /// <summary>One stage over the steps, through the generated exhaustive step visitor: a new kind of step is a compile error here,
@@ -127,18 +138,20 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         foreach (var step in steps) step.Accept(walker);
     }
 
-    /// <summary>The step itself when it is a loop, else null: the generated exhaustive visitor makes a new kind of step a compile error here,
-    /// where a type filter over the steps would pass it in silence.</summary>
-    private sealed class TopLevelLoop : IValidateStepVisitor<ValidateLoop?>
+    /// <summary>The loops of a step that no other loop encloses: the step itself when it is a loop, a group's members' own, else none. The generated
+    /// exhaustive visitor makes a new kind of step a compile error here, where a type filter over the steps would pass it in silence.</summary>
+    private sealed class TopLevelLoops : IValidateStepVisitor<IEnumerable<ValidateLoop>>
     {
-        public static readonly TopLevelLoop Instance = new();
-        public ValidateLoop? Visit(ValidateElement e) => null;
-        public ValidateLoop? Visit(ValidateLoop l) => l;
+        public static readonly TopLevelLoops Instance = new();
+        public IEnumerable<ValidateLoop> Visit(ValidateElement e) => [];
+        public IEnumerable<ValidateLoop> Visit(ValidateLoop l) => [l];
+        public IEnumerable<ValidateLoop> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
     }
 
-    /// <summary>What one stage renders for one element.</summary>
+    /// <summary>What one stage renders for one element, and where it takes a group against its subordinates.</summary>
     private interface IValidateElementStage
     {
+        GroupOrder Order { get; }
         void Element(ValidateElement e);
     }
 
@@ -159,6 +172,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                 foreach (var step in l.Body) step.Accept(this);
             return false;
         }
+
+        public bool Visit(ValidateGroup g)
+        {
+            if (stage.Order is GroupOrder.BeforeSubordinates) stage.Element(g.Group);
+            foreach (var step in g.Members) step.Accept(this);
+            if (stage.Order is GroupOrder.AfterSubordinates) stage.Element(g.Group);
+            return false;
+        }
     }
 
     /// <summary>Stage one for one element: its format test, the first stage, so an occurrence that fails it was valid until now (GR5 NOTE: "An
@@ -168,6 +189,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     private sealed class FormatStage(EmitContext ctx, ConditionRenderer cond, Dictionary<ValidateElement, string> indicators,
         InitializeEmitter initialize, MoveEmitter move) : IValidateElementStage
     {
+        public GroupOrder Order => GroupOrder.BeforeSubordinates;
+
         public void Element(ValidateElement e)
         {
             if (e.FormatValid is { } format && indicators.TryGetValue(e, out var indicator))
@@ -181,6 +204,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     /// (GR3), nothing when it is (GR4), and otherwise the item's content (GR2), moved to each identifier-1 in the order written (GR6).</summary>
     private sealed class DistributionStage(EmitContext ctx, ConditionRenderer cond, MoveEmitter move) : IValidateElementStage
     {
+        public GroupOrder Order => GroupOrder.BeforeSubordinates;
+
         public void Element(ValidateElement e)
         {
             if (e.FromActual is not { } fromActual) return;

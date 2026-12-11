@@ -34,7 +34,9 @@ order: 3
      (§2023:13.16.4 GR4). Refused by name as staged work (**COBOL7363**): a WHEN condition that reads storage of the operand (it reads
      the default value stage one establishes, §2023:13.18.17.4 GR1, with stage four), a container's entry with a WHEN phrase validated in
      a contained program, and a group's CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. Pinned by
-     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals.
+     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals. Stage three checks a subordinate before its group
+     (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1):
+     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`.
    * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `INVALID`
      (§2023:13.18.31), `PRESENT WHEN` **format 2** (§2023:13.18.41),
      `VARYING`'s validation leg (§2023:13.18.64), `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name,
