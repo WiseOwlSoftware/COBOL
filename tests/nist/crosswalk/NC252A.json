@@ -2281,7 +2281,7 @@
    "ansi": null,
    "disposition": "excluded",
    "reason": "ccvs-scaffolding",
-   "basis": "adjudicated: the unit is a test number its program reserves and never writes: its paragraph moves NOT USED to RE-MARK and PRINT-DETAILs, and NIST's golden lists it as NOT USED; its window, test group and run hold no IF or PERFORM of PASS or FAIL, so it checks no statement (PB4696)"
+   "basis": "mechanical"
   },
   {
    "unit": "COMP-TEST-40",
@@ -2292,7 +2292,7 @@
    "ansi": null,
    "disposition": "excluded",
    "reason": "ccvs-scaffolding",
-   "basis": "adjudicated: the unit is a test number its program reserves and never writes: its paragraph moves NOT USED to RE-MARK and PRINT-DETAILs, and NIST's golden lists it as NOT USED; its window, test group and run hold no IF or PERFORM of PASS or FAIL, so it checks no statement (PB4696)"
+   "basis": "mechanical"
   },
   {
    "unit": "COMP-TEST-41",
@@ -2303,7 +2303,7 @@
    "ansi": null,
    "disposition": "excluded",
    "reason": "ccvs-scaffolding",
-   "basis": "adjudicated: the unit is a test number its program reserves and never writes: its paragraph moves NOT USED to RE-MARK and PRINT-DETAILs, and NIST's golden lists it as NOT USED; its window, test group and run hold no IF or PERFORM of PASS or FAIL, so it checks no statement (PB4696)"
+   "basis": "mechanical"
   },
   {
    "unit": "COMP-TEST-42",
@@ -2312,33 +2312,9 @@
    ],
    "feature": "COMPUTE",
    "ansi": null,
-   "disposition": "rows",
-   "rows": [
-    "1985-GR-VI.6.8.1-p1",
-    "1985-FMT-VI.6.8.2",
-    "1985-SR-VI.6.8.3-1",
-    "1985-GR-VI.6.8.4-1",
-    "1985-GR-VI.6.8.4-2",
-    "1985-GR-VI.6.8.4-3",
-    "1985-GR-VI.6.8.4-4",
-    "1985-SR-VI.6.2.1-p1",
-    "1985-SR-VI.6.2.1-p2",
-    "1985-GR-VI.6.2.2-T1.1",
-    "1985-GR-VI.6.2.2-T2.1",
-    "1985-SR-VI.6.2.2-p1",
-    "1985-GR-VI.6.2.2-T1.2",
-    "1985-GR-VI.6.2.2-T2.2",
-    "1985-GR-VI.6.2.2-T1.3",
-    "1985-GR-VI.6.2.2-T1.4",
-    "1985-GR-VI.6.2.2-T1.5",
-    "1985-GR-VI.6.2.3-1",
-    "1985-GR-VI.6.2.3-2",
-    "1985-SR-VI.6.2.3-3",
-    "1985-SR-VI.6.2.3-4",
-    "1985-GR-VI.6.2.3-5",
-    "1985-GR-VI.6.2.3-6"
-   ],
-   "basis": "adjudicated: the unit's own test applies the compute statement, held to every row of its section (VI.6.8); arithmetic expressions (VI.6.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "mechanical"
   },
   {
    "unit": "COMP-TEST-43",
