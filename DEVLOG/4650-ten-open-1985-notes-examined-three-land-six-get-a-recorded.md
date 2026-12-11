@@ -1,4 +1,4 @@
-## Ten open 1985 notes examined: three land, six get a recorded decision, one is cleared
+## Entry 4650 — 2026-12-10 21:26 PST — Ten open 1985 notes examined: three land, six get a recorded decision, one is cleared
 
 Owner priority: finish 1985. Ten notes were read whole with their addenda and each took one of three paths.
 
@@ -12,3 +12,4 @@ Owner priority: finish 1985. Ten notes were read whole with their addenda and ea
 **Cleared.** PB6838, the umbrella decision, states it changes no verdict and keeps the C# byte-identical; its editions are set empty (`work.py set-editions`, with the reason), and its packages carry their own.
 
 **Comment history.** The ride-along: parenthetical note ids and dates removed from the benchmark, collation, runtime, fuzz-brief and orchestrator unit prompts by `comment_history.py strip` and by hand. The planner self-test's `PBn` ids are fixture data its assertions read and stay.
+
