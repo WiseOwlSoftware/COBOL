@@ -59,6 +59,35 @@ internal static class NumericMove
     /// blankWhenZero).</summary>
     private const int DeEditCurrencyParameter = 2, DeEditRulesParameter = 4;
 
+    /// <summary>The fill of an alphanumeric figurative constant or an <c>ALL literal</c> holding a non-digit into an elementary numeric receiver (<see cref="MoveKind.FigurativeToNumericImage"/>,
+    /// the pre-2023 construct §2023:14.9.25.3 SR5 removed; <c>MoveEmitter.FigurativeToNumericImageStore</c>'s two stores as nodes): the fill characters repeated to the
+    /// receiver's width (§2023:8.3.3.6.4 GR2) are its character image, stored as they are into a receiver that holds its image, and decoded through the item's own byte form
+    /// (<see cref="NumValue.CarrierOfImage"/>) into a fixed-point native carrier. False, and the text keeps the store, for a floating-point receiver (its narrow loud
+    /// statement names the rule its provenance blames) and a place with no tree.</summary>
+    public static bool TryBuildFillImage(EmitContext ctx, Place target, BoundOperand sender, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Move);
+        int width = target.Item.ImageWidth;
+        EmitExpr? image = sender switch
+        {
+            BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } f =>
+                b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(Int, width)),
+            BoundAllLiteral { IsDigitOnly: false } all => b.Constant(Text, EmitText.RepeatToWidth(all.Literal, width)),
+            _ => null,
+        };
+        if (image is null) return false;
+        if (PlaceRenderer.HoldsNumericImage(target)) return tree.Places.TryWrite(target, image, out statement);
+        if (target.Item.OperandPic is not { Category: PicCategory.Numeric, IsFloat: false }
+            || NumValue.CarrierOfImage(b, tree.Places, image, target.Item) is not { } carrier) return false;
+        return tree.Places.TryWrite(target, carrier, out statement);
+    }
+
+    private static readonly PrimitiveType Char = new(Primitive.Char);
+    private static readonly CtorRef StringOfFill = new(new PrimitiveType(Primitive.String), [Char, new PrimitiveType(Primitive.Int32)]);
+
     /// <summary>The statement that stores <paramref name="sender"/> into <paramref name="target"/>, or false when the MOVE is not this class or a place has no tree.</summary>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
     public static bool TryBuild(EmitContext ctx, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
