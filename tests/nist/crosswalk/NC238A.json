@@ -135,28 +135,26 @@
    ],
    "feature": "SEARCH ALL",
    "ansi": "VI-51 6.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.6.2.1-p1",
-    "1985-SR-VI.6.2.1-p2",
-    "1985-GR-VI.6.2.2-T1.1",
-    "1985-GR-VI.6.2.2-T2.1",
-    "1985-SR-VI.6.2.2-p1",
-    "1985-GR-VI.6.2.2-T1.2",
-    "1985-GR-VI.6.2.2-T2.2",
-    "1985-GR-VI.6.2.2-T1.3",
-    "1985-GR-VI.6.2.2-T1.4",
-    "1985-GR-VI.6.2.2-T1.5",
-    "1985-GR-VI.6.2.3-1",
-    "1985-GR-VI.6.2.3-2",
-    "1985-SR-VI.6.2.3-3",
-    "1985-SR-VI.6.2.3-4",
-    "1985-GR-VI.6.2.3-5",
-    "1985-GR-VI.6.2.3-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). NIST's reference names a section whose concept the unit's test does not apply (the unit holds no such expression), and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }
