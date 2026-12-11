@@ -9,9 +9,48 @@
    ],
    "feature": "INDEXING",
    "ansi": "IV-21 4.3.8.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
+    "1985-GR-VI.6.23.4-1",
+    "1985-GR-VI.6.23.4-2",
+    "1985-GR-VI.6.23.4-3",
+    "1985-GR-VI.6.23.4-4",
+    "1985-GR-VI.6.23.4-5",
+    "1985-GR-VI.6.23.4-6",
+    "1985-GR-VI.6.23.4-7",
+    "1985-GR-VI.6.23.4-8",
+    "1985-FMT-VI.6.6.2",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-GR-VI.6.4.4-1",
+    "1985-GR-VI.6.4.4-p1",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -25,8 +64,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: CCVS1-EXIT, PARAGRAPH-NAME-4, PARAGRAPH-NAME-5, PARAGRAPH-NAME-6, PARAGRAPH-NAME-7, PARAGRAPH-NAME-8...) exercises SET (VI.6.23; lines 328, 335, 338, 341, 344, 347, 358); ADD (VI.6.6; line 332); GO (VI.6.15; lines 334, 336, 340, 342, 346, 348); the arithmetic statements' common rules (VI.6.4.4); the PICTURE clause of W-3; the VALUE clause of W-3; the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-2",
@@ -35,9 +73,17 @@
    ],
    "feature": "INDEXING",
    "ansi": "IV-21 4.3.8.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
+    "1985-GR-VI.6.23.4-1",
+    "1985-GR-VI.6.23.4-2",
+    "1985-GR-VI.6.23.4-3",
+    "1985-GR-VI.6.23.4-4",
+    "1985-GR-VI.6.23.4-5",
+    "1985-GR-VI.6.23.4-6",
+    "1985-GR-VI.6.23.4-7",
+    "1985-GR-VI.6.23.4-8",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -51,8 +97,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2, reaching back to INDEX-TEST-2, the nearest earlier test holding a statement: INDEX-TEST-2, WRITE-2) exercises SET (VI.6.23; line 373); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-3",
@@ -61,9 +106,17 @@
    ],
    "feature": "INDEXING",
    "ansi": "IV-21 4.3.8.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
+    "1985-GR-VI.6.23.4-1",
+    "1985-GR-VI.6.23.4-2",
+    "1985-GR-VI.6.23.4-3",
+    "1985-GR-VI.6.23.4-4",
+    "1985-GR-VI.6.23.4-5",
+    "1985-GR-VI.6.23.4-6",
+    "1985-GR-VI.6.23.4-7",
+    "1985-GR-VI.6.23.4-8",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -77,8 +130,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 3, reaching back to INDEX-TEST-3, the nearest earlier test holding a statement: INDEX-TEST-3, WRITE-3) exercises SET (VI.6.23; lines 388, 389); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-4",
@@ -87,9 +139,17 @@
    ],
    "feature": "INDEXING",
    "ansi": "IV-21 4.3.8.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
+    "1985-GR-VI.6.23.4-1",
+    "1985-GR-VI.6.23.4-2",
+    "1985-GR-VI.6.23.4-3",
+    "1985-GR-VI.6.23.4-4",
+    "1985-GR-VI.6.23.4-5",
+    "1985-GR-VI.6.23.4-6",
+    "1985-GR-VI.6.23.4-7",
+    "1985-GR-VI.6.23.4-8",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -103,8 +163,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 4, reaching back to INDEX-TEST-4, the nearest earlier test holding a statement: INDEX-TEST-4, WRITE-4) exercises SET (VI.6.23; lines 403, 404); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-5",
@@ -113,9 +172,17 @@
    ],
    "feature": "INDEXING",
    "ansi": "IV-21 4.3.8.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
+    "1985-GR-VI.6.23.4-1",
+    "1985-GR-VI.6.23.4-2",
+    "1985-GR-VI.6.23.4-3",
+    "1985-GR-VI.6.23.4-4",
+    "1985-GR-VI.6.23.4-5",
+    "1985-GR-VI.6.23.4-6",
+    "1985-GR-VI.6.23.4-7",
+    "1985-GR-VI.6.23.4-8",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -129,8 +196,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 5, reaching back to INDEX-TEST-5, the nearest earlier test holding a statement: INDEX-TEST-5, WRITE-5) exercises SET (VI.6.23; lines 419, 420, 421, 422, 423, 424); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-6",
@@ -139,9 +205,35 @@
    ],
    "feature": "INDEXING",
    "ansi": "IV-21 4.3.8.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
+    "1985-GR-VI.6.23.4-1",
+    "1985-GR-VI.6.23.4-2",
+    "1985-GR-VI.6.23.4-3",
+    "1985-GR-VI.6.23.4-4",
+    "1985-GR-VI.6.23.4-5",
+    "1985-GR-VI.6.23.4-6",
+    "1985-GR-VI.6.23.4-7",
+    "1985-GR-VI.6.23.4-8",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -155,8 +247,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 6, reaching back to INDEX-TEST-6, the nearest earlier test holding a statement: INDEX-TEST-6, WRITE-6) exercises SET (VI.6.23; lines 438, 439, 440, 441, 443); the PICTURE clause of IDEN-1; the VALUE clause of IDEN-1; the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-7",
@@ -165,9 +256,35 @@
    ],
    "feature": "INDEXING",
    "ansi": "IV-21 4.3.8.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
+    "1985-GR-VI.6.23.4-1",
+    "1985-GR-VI.6.23.4-2",
+    "1985-GR-VI.6.23.4-3",
+    "1985-GR-VI.6.23.4-4",
+    "1985-GR-VI.6.23.4-5",
+    "1985-GR-VI.6.23.4-6",
+    "1985-GR-VI.6.23.4-7",
+    "1985-GR-VI.6.23.4-8",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -181,8 +298,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 7, reaching back to INDEX-TEST-7, the nearest earlier test holding a statement: INDEX-TEST-7, WRITE-7) exercises SET (VI.6.23; lines 457, 458); the PICTURE clause of ONE; the VALUE clause of ONE; the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }
