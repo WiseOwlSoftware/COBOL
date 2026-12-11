@@ -9,9 +9,19 @@
    ],
    "feature": "",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-GR-XV.3.2.4-7",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-IN-1; reaching CCVS1 OPEN-FILES CLOSE-FILES TERMINATE-CCVS TERMINATE-CALL INSPT PASS FAIL DE-LETE PRINT-DETAIL ...) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); a PERFORM that iterates (§1985:XV.3.2.4 GR7); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-IN",
@@ -20,9 +30,9 @@
    ],
    "feature": "",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: CCVS names this test only in a delete paragraph (SORT-IN-DELETE) that PERFORMs DE-LETE and that no statement reaches (the paragraph before it ends in a GO TO), so no run reports it and it checks nothing (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-IN-2",
@@ -31,9 +41,22 @@
    ],
    "feature": "DEBUG SORT INPUT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-IN-2; reaching SORT-IN-WRITE SORT-IN-2) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-IN-3",
@@ -42,9 +65,23 @@
    ],
    "feature": "DEBUG SORT INPUT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-IN-3; reaching SORT-IN-WRITE SORT-IN-3) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-IN-4",
@@ -53,9 +90,23 @@
    ],
    "feature": "DEBUG SORT INPUT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-IN-4; reaching SORT-IN-WRITE SORT-IN-4) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-USE-TEST",
@@ -64,9 +115,25 @@
    ],
    "feature": "DEBUG USE PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-21"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-USE-WRITE; reaching SORT-IN-5 SORT-USE-TEST SORT-USE-DELETE SORT-USE-1 SORT-USE-2 SORT-USE-3 SORT-USE-4 SORT-USE-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a USE procedure monitored (§1985:XV.3.2.4 GR21); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-OUT-1",
@@ -75,9 +142,19 @@
    ],
    "feature": "DEBUG USE PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-GR-XV.3.2.4-7",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-OUT-1; reaching SORT-USE-DONE INSPT-1 PASS-1 FAIL-1 DE-LETE-1 PRINT-DETAIL-1 WRITE-LINE-1 WRT-LN-1 BLANK-LINE-PRINT-1 FAIL-ROUTINE-1 ...) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); a PERFORM that iterates (§1985:XV.3.2.4 GR7); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-OUT-2",
@@ -86,9 +163,22 @@
    ],
    "feature": "DEBUG USE PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-OUT-2; reaching SORT-OUT-2 SORT-OUT-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-OUT-3",
@@ -97,9 +187,23 @@
    ],
    "feature": "DEBUG USE PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-OUT-3; reaching SORT-OUT-3 SORT-OUT-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-OUT-4",
@@ -108,9 +212,23 @@
    ],
    "feature": "DEBUG USE PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SORT-OUT-4; reaching SORT-OUT-4) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SORT-OUT",
@@ -119,9 +237,9 @@
    ],
    "feature": "DEBUG USE PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: CCVS names this test only in a delete paragraph (SORT-OUT-DELETE) that PERFORMs DE-LETE and that no statement reaches (the paragraph before it ends in a GO TO), so no run reports it and it checks nothing (DEBUG module) (PB4696)"
   }
  ]
 }

@@ -291,6 +291,10 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.ByReferenceClauses.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.Field.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupItems.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupMove.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.Move.get -> WiseOwl.Cobol.Runtime.MoveCitations!
+WiseOwl.Cobol.Runtime.ConformanceClauses.MoveClass.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.MoveStrongType.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.MoveVariableLength.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.NullOperand.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.Parameters.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.Returning.get -> string!
@@ -350,6 +354,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.EntryClauseImplicitQualifiers = 56 -> Wise
 WiseOwl.Cobol.Runtime.DialectBehavior.EvaluateObjectsInWhenPhraseOrder = 18 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.EvaluateRefusesLiteralSubjectLiteralObject = 21 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ExceptionStatementIs63Characters = 61 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.FigurativeAssociatesWithLiteral = 88 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FileSharingFacility = 2 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FillNumberSpansReceiverDigits = 82 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FixedFileRewriteCountsFileRecordSize = 87 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -371,6 +376,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.IntegerDateFormBounded = 11 -> WiseOwl.Cob
 WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside1985Lists = 30 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside2002List = 81 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolatingOpenLeavesFileOpen = 28 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolationLatchesUntilClose = 89 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LineSequentialFileRules = 32 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer = 83 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch = 78 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -1867,6 +1873,8 @@ static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2002 -> WiseOwl.Cobo
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2014 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2023 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.MessageTag.Null -> WiseOwl.Cobol.Runtime.MessageTag
+static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2002 -> WiseOwl.Cobol.Runtime.MoveCitations!
+static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2014 -> WiseOwl.Cobol.Runtime.MoveCitations!
 static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Runtime.MoveCitations!
 virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.EqualityContract.get -> System.Type!
 virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.Equals(WiseOwl.Cobol.Runtime.ExternalDescriptor? other) -> bool

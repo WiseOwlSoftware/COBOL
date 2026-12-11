@@ -9,16 +9,28 @@
    ],
    "feature": "A = LOW-VALUE",
    "ansi": "VI-15 4.5.4 GR4(D)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VI.4.4.3-1",
+    "1985-GR-VI.4.4.4-1",
+    "1985-GR-VI.4.4.4-2",
+    "1985-GR-VI.4.4.4-3",
+    "1985-GR-VI.4.4.4-4",
+    "1985-GR-VI.4.4.4-5",
+    "1985-GR-VI.4.4.4-6",
+    "1985-GR-VI.4.4.4-7",
+    "1985-GR-VI.4.4.4-8",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-SR-VI.6.3.1.1.2-3",
     "1985-GR-VI.4.5.4-4"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.5.15.4-1"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the OBJECT-COMPUTER paragraph (PROGRAM COLLATING SEQUENCE) (VI.4.4), every row of its section; comparison of nonnumeric operands (VI.6.3.1.1.2), every row of its section; VI.4.5.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-2",
@@ -27,13 +39,28 @@
    ],
    "feature": "H I J B SEQUENCE",
    "ansi": "VI-15 4.5.4 GR4(D)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VI.4.4.3-1",
+    "1985-GR-VI.4.4.4-1",
+    "1985-GR-VI.4.4.4-2",
+    "1985-GR-VI.4.4.4-3",
+    "1985-GR-VI.4.4.4-4",
+    "1985-GR-VI.4.4.4-5",
+    "1985-GR-VI.4.4.4-6",
+    "1985-GR-VI.4.4.4-7",
+    "1985-GR-VI.4.4.4-8",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-SR-VI.6.3.1.1.2-3",
     "1985-GR-VI.4.5.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the OBJECT-COMPUTER paragraph (PROGRAM COLLATING SEQUENCE) (VI.4.4), every row of its section; comparison of nonnumeric operands (VI.6.3.1.1.2), every row of its section; VI.4.5.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-3",
@@ -42,13 +69,28 @@
    ],
    "feature": "I J K L M N EQUAL",
    "ansi": "VI-15 4.5.4 GR4(D)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VI.4.4.3-1",
+    "1985-GR-VI.4.4.4-1",
+    "1985-GR-VI.4.4.4-2",
+    "1985-GR-VI.4.4.4-3",
+    "1985-GR-VI.4.4.4-4",
+    "1985-GR-VI.4.4.4-5",
+    "1985-GR-VI.4.4.4-6",
+    "1985-GR-VI.4.4.4-7",
+    "1985-GR-VI.4.4.4-8",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-SR-VI.6.3.1.1.2-3",
     "1985-GR-VI.4.5.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the OBJECT-COMPUTER paragraph (PROGRAM COLLATING SEQUENCE) (VI.4.4), every row of its section; comparison of nonnumeric operands (VI.6.3.1.1.2), every row of its section; VI.4.5.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-4",
@@ -57,13 +99,28 @@
    ],
    "feature": "O > THAN N",
    "ansi": "VI-15 4.5.4 GR4(D)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VI.4.4.3-1",
+    "1985-GR-VI.4.4.4-1",
+    "1985-GR-VI.4.4.4-2",
+    "1985-GR-VI.4.4.4-3",
+    "1985-GR-VI.4.4.4-4",
+    "1985-GR-VI.4.4.4-5",
+    "1985-GR-VI.4.4.4-6",
+    "1985-GR-VI.4.4.4-7",
+    "1985-GR-VI.4.4.4-8",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-SR-VI.6.3.1.1.2-3",
     "1985-GR-VI.4.5.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the OBJECT-COMPUTER paragraph (PROGRAM COLLATING SEQUENCE) (VI.4.4), every row of its section; comparison of nonnumeric operands (VI.6.3.1.1.2), every row of its section; VI.4.5.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-5",
@@ -72,17 +129,28 @@
    ],
    "feature": "A < THAN ZERO",
    "ansi": "VI-15 4.5.4 GR4(D)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VI.4.4.3-1",
+    "1985-GR-VI.4.4.4-1",
+    "1985-GR-VI.4.4.4-2",
+    "1985-GR-VI.4.4.4-3",
+    "1985-GR-VI.4.4.4-4",
+    "1985-GR-VI.4.4.4-5",
+    "1985-GR-VI.4.4.4-6",
+    "1985-GR-VI.4.4.4-7",
+    "1985-GR-VI.4.4.4-8",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-SR-VI.6.3.1.1.2-3",
     "1985-GR-VI.4.5.4-4"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.5.4.4-1",
-    "1985-GR-VI.5.4.4-2"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the OBJECT-COMPUTER paragraph (PROGRAM COLLATING SEQUENCE) (VI.4.4), every row of its section; comparison of nonnumeric operands (VI.6.3.1.1.2), every row of its section; VI.4.5.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-6",
@@ -91,13 +159,28 @@
    ],
    "feature": "NINE < THAN SPACE",
    "ansi": "VI-15 4.5.4 GR4(D)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VI.4.4.3-1",
+    "1985-GR-VI.4.4.4-1",
+    "1985-GR-VI.4.4.4-2",
+    "1985-GR-VI.4.4.4-3",
+    "1985-GR-VI.4.4.4-4",
+    "1985-GR-VI.4.4.4-5",
+    "1985-GR-VI.4.4.4-6",
+    "1985-GR-VI.4.4.4-7",
+    "1985-GR-VI.4.4.4-8",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-SR-VI.6.3.1.1.2-3",
     "1985-GR-VI.4.5.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the OBJECT-COMPUTER paragraph (PROGRAM COLLATING SEQUENCE) (VI.4.4), every row of its section; comparison of nonnumeric operands (VI.6.3.1.1.2), every row of its section; VI.4.5.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-7",
@@ -106,13 +189,28 @@
    ],
    "feature": "NINE < THAN QUOTE",
    "ansi": "VI-15 4.5.4 GR4(D)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2",
+    "1985-SR-VI.4.4.3-1",
+    "1985-GR-VI.4.4.4-1",
+    "1985-GR-VI.4.4.4-2",
+    "1985-GR-VI.4.4.4-3",
+    "1985-GR-VI.4.4.4-4",
+    "1985-GR-VI.4.4.4-5",
+    "1985-GR-VI.4.4.4-6",
+    "1985-GR-VI.4.4.4-7",
+    "1985-GR-VI.4.4.4-8",
+    "1985-GR-VI.6.3.1.1.2-1",
+    "1985-GR-VI.6.3.1.1.2-L2.1",
+    "1985-GR-VI.6.3.1.1.2-2",
+    "1985-GR-VI.6.3.1.1.2-L2.2",
+    "1985-GR-VI.6.3.1.1.2-p2",
+    "1985-SR-VI.6.3.1.1.2-3",
     "1985-GR-VI.4.5.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the OBJECT-COMPUTER paragraph (PROGRAM COLLATING SEQUENCE) (VI.4.4), every row of its section; comparison of nonnumeric operands (VI.6.3.1.1.2), every row of its section; VI.4.5.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }

@@ -257,7 +257,8 @@ internal sealed class StatementValidation(DataBinder data)
         if (file is not null)
         {
             data.State.ResolvedOperands.RecordFile(written, file);   // the file this operand names
-            return admitsReportFile || ScreenReportFileReference(file, verb, statementRule);
+            return (admitsReportFile || ScreenReportFileReference(file, verb, statementRule))
+                && ScreenImplicitLinkageFileOperands(file, verb, written);
         }
         // §1985:X.1.3.8.2 GR3a: a nearer declaration of the spelling (this program's own data item) hides a container's GLOBAL file, and
         // then a SELECT of a containing program DOES give the name — the refusal says what the word names here instead.
@@ -271,6 +272,34 @@ internal sealed class StatementValidation(DataBinder data)
             + $"identifies no resource ({data.Edition.Edition.Quoted()}). "
             + (hider is null ? "Check the spelling, or add the file to the FILE-CONTROL paragraph." : "Rename one of the two declarations."));
         return false;
+    }
+
+    private readonly HashSet<object> _fileOperandScreened = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>⛔ THE IMPLICIT REFERENCES AN INPUT-OUTPUT STATEMENT MAKES THROUGH ITS FILE'S CLAUSES. Every statement that names the
+    /// file (or its record) reads or updates the data items the file's own clauses name — the FILE STATUS item
+    /// "is always updated to contain the value of the I-O status whenever the I-O status is updated" (§1985:VII.2.5.4 GR1), the
+    /// RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON and LINAGE items likewise (<see cref="FileModel.ClauseOperandItems"/>, the one
+    /// list of them) — so they contribute to the statement and are referenced by it, implicitly. A LINKAGE item the procedure division may
+    /// not reference (§1985:X.5.1 GR4 "if, and only if"; §2023:13.7.3 SR4) is refused here as an OCCURS DEPENDING ON object is
+    /// (<see cref="NameResolution.ScreenImplicitLinkageObjects"/>): without it the status is written to storage no USING operand addresses.</summary>
+    /// <returns>true when the statement may reference every clause operand of <paramref name="file"/>; false after reporting.</returns>
+    public bool ScreenImplicitLinkageFileOperands(FileModel file, string verb, Antlr4.Runtime.ParserRuleContext written)
+    {
+        if (!data.Linkage.HasUnreferenceableLinkage) return true;
+        foreach (var item in file.ClauseOperandItems)
+        {
+            if (data.Linkage.UnreferenceableLinkageRecord(item) is not { } record) continue;
+            if (!_fileOperandScreened.Add(written)) return false;
+            using var _ = data.Edition.At(written);
+            data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
+                $"{verb} '{file.CobolName}' implicitly references '{item.CobolName}', a data item named by a clause of the file's entry "
+                + $"(its status, key, length or assigned name is read or updated by the statement), and '{item.CobolName}' belongs to LINKAGE SECTION "
+                + $"record '{record.CobolName}': the procedure division may not reference it ({NameResolution.ImplicitLinkageRuleText(data.Edition.Edition)}). "
+                + NameResolution.HeaderAdvice(record, data.Edition.Edition));
+            return false;
+        }
+        return true;
     }
 
     /// <summary>⛔ THE ONE REPORT-FILE REFERENCE RULE — ISO §2023:13.4.5.3 SR9, stated a second time

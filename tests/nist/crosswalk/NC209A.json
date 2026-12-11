@@ -24,13 +24,17 @@
    ],
    "feature": "DIFFERENT LEVELS",
    "ansi": "VI-102 6.18.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.19.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.19.4-1",
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the move statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed); the CORRESPONDING phrase (VI.6.4.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MOV-TEST-F2-3",
@@ -39,13 +43,17 @@
    ],
    "feature": "DIFFERENT LEVELS",
    "ansi": "VI-102 6.18.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.19.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.19.4-1",
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the move statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed); the CORRESPONDING phrase (VI.6.4.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MOV-TEST-F2-4",
@@ -54,13 +62,17 @@
    ],
    "feature": "DIFFERENT LEVELS",
    "ansi": "VI-102 6.18.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.19.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.19.4-1",
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the move statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed); the CORRESPONDING phrase (VI.6.4.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MOV-TEST-F2-5",
@@ -69,16 +81,29 @@
    ],
    "feature": "WITH RENAMES",
    "ansi": "VI-102 6.18.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.19.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.19.4-1",
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
+    "1985-SR-VI.5.11.1-p1",
+    "1985-FMT-VI.5.11.2",
+    "1985-SR-VI.5.11.3-1",
+    "1985-SR-VI.5.11.3-2",
+    "1985-SR-VI.5.11.3-3",
+    "1985-SR-VI.5.11.3-4",
+    "1985-SR-VI.5.11.3-5",
+    "1985-SR-VI.5.11.3-6",
+    "1985-SR-VI.5.11.3-7",
+    "1985-SR-VI.5.11.3-8",
+    "1985-GR-VI.5.11.4-1",
+    "1985-GR-VI.5.11.4-2"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.5.11.4-1"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the move statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed); the CORRESPONDING phrase (VI.6.4.3), every row of its section; the RENAMES clause (VI.5.11), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MOV-TEST-F2-6",
@@ -87,13 +112,53 @@
    ],
    "feature": "WITH REDEF, OCCURS",
    "ansi": "VI-102 6.18.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.19.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.19.4-1",
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
+    "1985-FMT-VI.5.10.2",
+    "1985-SR-VI.5.10.3-1",
+    "1985-SR-VI.5.10.3-2",
+    "1985-SR-VI.5.10.3-3",
+    "1985-SR-VI.5.10.3-4",
+    "1985-SR-VI.5.10.3-5",
+    "1985-SR-VI.5.10.3-6",
+    "1985-SR-VI.5.10.3-7",
+    "1985-SR-VI.5.10.3-8",
+    "1985-SR-VI.5.10.3-9",
+    "1985-SR-VI.5.10.3-10",
+    "1985-SR-VI.5.10.3-11",
+    "1985-SR-VI.5.10.3-12",
+    "1985-GR-VI.5.10.4-1",
+    "1985-GR-VI.5.10.4-2",
+    "1985-GR-VI.5.8.1-p1",
+    "1985-FMT-VI.5.8.2",
+    "1985-SR-VI.5.8.3-1",
+    "1985-SR-VI.5.8.3-2",
+    "1985-SR-VI.5.8.3-3",
+    "1985-SR-VI.5.8.3-4",
+    "1985-SR-VI.5.8.3-5",
+    "1985-SR-VI.5.8.3-6",
+    "1985-SR-VI.5.8.3-7",
+    "1985-SR-VI.5.8.3-8",
+    "1985-SR-VI.5.8.3-9",
+    "1985-SR-VI.5.8.3-10",
+    "1985-SR-VI.5.8.3-11",
+    "1985-SR-VI.5.8.3-12",
+    "1985-SR-VI.5.8.3-13",
+    "1985-SR-VI.5.8.3-14",
+    "1985-GR-VI.5.8.4-1",
+    "1985-GR-VI.5.8.4-2",
+    "1985-GR-VI.5.8.4-3",
+    "1985-GR-VI.5.8.4-4",
+    "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the move statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed); the CORRESPONDING phrase (VI.6.4.3), every row of its section; the REDEFINES clause (VI.5.10), every row of its section; the OCCURS clause (VI.5.8), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MOV-TEST-F2-7",
@@ -102,13 +167,53 @@
    ],
    "feature": "WITH REDEF, OCCURS",
    "ansi": "VI-102 6.18.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.19.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.19.4-1",
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
+    "1985-FMT-VI.5.10.2",
+    "1985-SR-VI.5.10.3-1",
+    "1985-SR-VI.5.10.3-2",
+    "1985-SR-VI.5.10.3-3",
+    "1985-SR-VI.5.10.3-4",
+    "1985-SR-VI.5.10.3-5",
+    "1985-SR-VI.5.10.3-6",
+    "1985-SR-VI.5.10.3-7",
+    "1985-SR-VI.5.10.3-8",
+    "1985-SR-VI.5.10.3-9",
+    "1985-SR-VI.5.10.3-10",
+    "1985-SR-VI.5.10.3-11",
+    "1985-SR-VI.5.10.3-12",
+    "1985-GR-VI.5.10.4-1",
+    "1985-GR-VI.5.10.4-2",
+    "1985-GR-VI.5.8.1-p1",
+    "1985-FMT-VI.5.8.2",
+    "1985-SR-VI.5.8.3-1",
+    "1985-SR-VI.5.8.3-2",
+    "1985-SR-VI.5.8.3-3",
+    "1985-SR-VI.5.8.3-4",
+    "1985-SR-VI.5.8.3-5",
+    "1985-SR-VI.5.8.3-6",
+    "1985-SR-VI.5.8.3-7",
+    "1985-SR-VI.5.8.3-8",
+    "1985-SR-VI.5.8.3-9",
+    "1985-SR-VI.5.8.3-10",
+    "1985-SR-VI.5.8.3-11",
+    "1985-SR-VI.5.8.3-12",
+    "1985-SR-VI.5.8.3-13",
+    "1985-SR-VI.5.8.3-14",
+    "1985-GR-VI.5.8.4-1",
+    "1985-GR-VI.5.8.4-2",
+    "1985-GR-VI.5.8.4-3",
+    "1985-GR-VI.5.8.4-4",
+    "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the move statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed); the CORRESPONDING phrase (VI.6.4.3), every row of its section; the REDEFINES clause (VI.5.10), every row of its section; the OCCURS clause (VI.5.8), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MOV-TEST-F2-8",
@@ -117,13 +222,53 @@
    ],
    "feature": "WITH REDEF, OCCURS",
    "ansi": "VI-102 6.18.4 GR1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.19.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.19.4-1",
+    "1985-FMT-VI.6.19.2",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
+    "1985-FMT-VI.5.10.2",
+    "1985-SR-VI.5.10.3-1",
+    "1985-SR-VI.5.10.3-2",
+    "1985-SR-VI.5.10.3-3",
+    "1985-SR-VI.5.10.3-4",
+    "1985-SR-VI.5.10.3-5",
+    "1985-SR-VI.5.10.3-6",
+    "1985-SR-VI.5.10.3-7",
+    "1985-SR-VI.5.10.3-8",
+    "1985-SR-VI.5.10.3-9",
+    "1985-SR-VI.5.10.3-10",
+    "1985-SR-VI.5.10.3-11",
+    "1985-SR-VI.5.10.3-12",
+    "1985-GR-VI.5.10.4-1",
+    "1985-GR-VI.5.10.4-2",
+    "1985-GR-VI.5.8.1-p1",
+    "1985-FMT-VI.5.8.2",
+    "1985-SR-VI.5.8.3-1",
+    "1985-SR-VI.5.8.3-2",
+    "1985-SR-VI.5.8.3-3",
+    "1985-SR-VI.5.8.3-4",
+    "1985-SR-VI.5.8.3-5",
+    "1985-SR-VI.5.8.3-6",
+    "1985-SR-VI.5.8.3-7",
+    "1985-SR-VI.5.8.3-8",
+    "1985-SR-VI.5.8.3-9",
+    "1985-SR-VI.5.8.3-10",
+    "1985-SR-VI.5.8.3-11",
+    "1985-SR-VI.5.8.3-12",
+    "1985-SR-VI.5.8.3-13",
+    "1985-SR-VI.5.8.3-14",
+    "1985-GR-VI.5.8.4-1",
+    "1985-GR-VI.5.8.4-2",
+    "1985-GR-VI.5.8.4-3",
+    "1985-GR-VI.5.8.4-4",
+    "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the move statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed); the CORRESPONDING phrase (VI.6.4.3), every row of its section; the REDEFINES clause (VI.5.10), every row of its section; the OCCURS clause (VI.5.8), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }
