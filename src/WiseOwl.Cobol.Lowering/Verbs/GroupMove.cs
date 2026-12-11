@@ -122,6 +122,14 @@ internal static class GroupMove
             statement = EmitText.LoudStmt(b, ElementaryIslandReason(target.Item));
             return true;
         }
+        // A reference-modified receiver is §2023:8.4.3.3.4 GR6's elementary item of a run-time length: its storage takes the image through the slice's own store, never a fit
+        // to identifier-1's width (MoveEmitter.EmitGroupToElementaryMove's first arm).
+        if (target is RefModPlace slice)
+        {
+            if (!ReceivingStore.IsCharacterSlice(slice) || SenderImage(tree, sender) is not { } sliced) return false;
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, sliced, StringType, value => ReceivingStore.SliceStorageArea(tree.Places, slice, value));
+            return statement is not null;
+        }
         if (!ReceivingStore.IsCharacterArea(target)) return false;
         if (SenderImage(tree, sender) is not { } image) return false;
         var item = target.Item;

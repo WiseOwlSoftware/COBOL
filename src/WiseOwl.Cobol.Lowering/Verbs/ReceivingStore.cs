@@ -228,6 +228,17 @@ internal static class ReceivingStore
 
     private static readonly PrimitiveType NodeInt = new(Primitive.Int32);
 
+    /// <summary>A reference-modified receiver whose storage area holds its characters (<see cref="AreaHoldsCharacters"/>): the slices <see cref="SliceStorageArea(PlaceTree, RefModPlace, EmitExpr)"/>
+    /// stores as nodes. A national or usage-bit slice decodes its pairs or bits from an area fitted to the slice's run-time length in bytes, which stays
+    /// <see cref="SliceStorageArea(RefModPlace, string)"/>'s text (kb/Work PB6878).</summary>
+    internal static bool IsCharacterSlice(RefModPlace slice) => AreaHoldsCharacters(slice.Item);
+
+    /// <summary><see cref="SliceStorageArea(RefModPlace, string)"/> as nodes for a slice <see cref="IsCharacterSlice"/> admits: the area's bytes are the slice's characters, so the
+    /// slice's own store (<see cref="PlaceTree.Write"/>'s splice, §2023:14.6.8's alignment over the slice's run-time length, a boolean slice's positions converted there)
+    /// takes them unfitted (§2023:8.4.3.3.4 GR6: "an elementary data item without the JUSTIFIED clause"). Null when a place has no tree.</summary>
+    internal static EmitStmt? SliceStorageArea(PlaceTree places, RefModPlace slice, EmitExpr area) =>
+        IsCharacterSlice(slice) && places.TryWrite(slice, area, out var store) ? store : null;
+
     /// <summary>The CHARACTERS a DYNAMIC-LENGTH item takes from a storage image that is its whole new content — the
     /// decode half of <see cref="StorageArea"/> for the receiver with no position count of its own (§2023:8.5.1.10.4: "The
     /// new length of the dynamic-length elementary item is determined by the length of new content"). A national
