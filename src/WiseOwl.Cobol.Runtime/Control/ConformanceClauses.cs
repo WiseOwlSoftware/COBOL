@@ -24,7 +24,7 @@ public sealed class ConformanceClauses
         string byContent, string byReferenceClauses, string returning, string returningGeneral, string returningGroups,
         string returningElementary, string typeEquivalence, string variableLengthGroups, string variableLengthGeneral,
         string variableLengthMatching, string nullOperand, string groupMove, string setRules, string arithmeticExpressions,
-        string universalInvoke)
+        string universalInvoke, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
     {
         Field = field;
         Parameters = parameters;
@@ -46,6 +46,10 @@ public sealed class ConformanceClauses
         SetRules = setRules;
         ArithmeticExpressions = arithmeticExpressions;
         UniversalInvoke = universalInvoke;
+        Move = move;
+        MoveClass = moveClass;
+        MoveStrongType = moveStrongType;
+        MoveVariableLength = moveVariableLength;
     }
 
     /// <summary>The name of the static field that holds this table (<see cref="Iso2002"/>, <see cref="Iso2014"/> or
@@ -114,6 +118,21 @@ public sealed class ConformanceClauses
     /// bans ANY LENGTH there (§2023:14.9.23.4 GR7c).</summary>
     public string UniversalInvoke { get; }
 
+    /// <summary>The citations of the MOVE rules a MOVE of the pair would break (rule 2 d of <see cref="ByContent"/>: "the conformance
+    /// rules are the same as for a MOVE statement"), as this edition numbers them (§2023:14.9.25.3).</summary>
+    public MoveCitations Move { get; }
+
+    /// <summary>The MOVE syntax rule that bars a sender or receiver of class index, object or pointer (§2023:14.9.25.3 SR1).</summary>
+    public string MoveClass { get; }
+
+    /// <summary>The MOVE syntax rule, and the clause behind it, that sends a strongly-typed group receiver only a group of the same
+    /// type (§2023:14.9.25.3 SR2, §2023:8.5.3.3).</summary>
+    public string MoveStrongType { get; }
+
+    /// <summary>The MOVE syntax rule that asks compatible groups of a variable-length group (§2023:14.9.25.3 SR9); COBOL-2002 has no
+    /// such group, so its table cites the edition that introduced the rule.</summary>
+    public string MoveVariableLength { get; }
+
     /// <summary>COBOL-2002, §2002:14.7: "the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE, and SIGN clauses" (§2002:14.7.1.2.1).
     /// COBOL-2002 has no variable-length group; those rules cite COBOL-2014, which introduced them.</summary>
     [GeneratedCodeCallable]
@@ -126,7 +145,9 @@ public sealed class ConformanceClauses
         typeEquivalence: "§2002:8.5.3",
         variableLengthGroups: "§2014:8.5.1.9", variableLengthGeneral: "§2014:8.5.1.9", variableLengthMatching: "§2014:8.5.1.9.2",
         nullOperand: "§2002:8.4.2.10.2", groupMove: "§2002:14.8.24.3 GR2", setRules: ObjectReferenceSet.Rules2002,
-        arithmeticExpressions: "§2002:8.8.1", universalInvoke: "§2002:14.8.22.3 GR7c");
+        arithmeticExpressions: "§2002:8.8.1", universalInvoke: "§2002:14.8.22.3 GR7c",
+        move: MoveCitations.Iso2002, moveClass: "§2002:14.8.24.2 SR1", moveStrongType: "§2002:14.8.24.2 SR2 / §2002:8.5.3.2",
+        moveVariableLength: "§2014:14.9.24.2 SR9");
 
     /// <summary>COBOL-2014, §2014:14.8: "the same BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" (§2014:14.8.1.2.1).</summary>
     [GeneratedCodeCallable]
@@ -139,7 +160,9 @@ public sealed class ConformanceClauses
         typeEquivalence: "§2014:8.5.3",
         variableLengthGroups: "§2014:8.5.1.9", variableLengthGeneral: "§2014:8.5.1.9", variableLengthMatching: "§2014:8.5.1.9.2",
         nullOperand: "§2014:8.4.2.10.2", groupMove: "§2014:14.9.24.3 GR4", setRules: ObjectReferenceSet.Rules2014,
-        arithmeticExpressions: "§2014:8.8.1", universalInvoke: "§2014:14.9.22.3 GR7c");
+        arithmeticExpressions: "§2014:8.8.1", universalInvoke: "§2014:14.9.22.3 GR7c",
+        move: MoveCitations.Iso2014, moveClass: "§2014:14.9.24.2 SR1", moveStrongType: "§2014:14.9.24.2 SR2 / §2014:8.5.3.2",
+        moveVariableLength: "§2014:14.9.24.2 SR9");
 
     /// <summary>COBOL-2023, §2023:14.8.2 and §2023:14.8.3: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,
     /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>
@@ -153,5 +176,7 @@ public sealed class ConformanceClauses
         typeEquivalence: "§2023:8.5.3.1",
         variableLengthGroups: "§2023:8.5.1.12", variableLengthGeneral: "§2023:8.5.1.12.1", variableLengthMatching: "§2023:8.5.1.12.3",
         nullOperand: "§2023:8.4.3.10.3", groupMove: "§2023:14.9.25.4 GR4", setRules: ObjectReferenceSet.Rules2023,
-        arithmeticExpressions: "§2023:8.8.1.1", universalInvoke: "§2023:14.9.23.4 GR7c");
+        arithmeticExpressions: "§2023:8.8.1.1", universalInvoke: "§2023:14.9.23.4 GR7c",
+        move: MoveCitations.Iso2023, moveClass: "§2023:14.9.25.3 SR1", moveStrongType: "§2023:14.9.25.3 SR2 / §2023:8.5.3.3",
+        moveVariableLength: "§2023:14.9.25.3 SR9");
 }
