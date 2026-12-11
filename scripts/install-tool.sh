@@ -213,7 +213,7 @@ self_test() {
   # curl on Windows is a native program: it reads file:///C:/… , which `pwd -W` gives; elsewhere pwd is already /….
   root=$(cd "$t" && { pwd -W 2>/dev/null || pwd; })
   case "$root" in /*) base="file://$root" ;; *) base="file:///$root" ;; esac
-  # The fake assets are tar.gz on every host (Git Bash has no zip), so the witnesses name them through this stand-in:
+  # The fake assets are tar.gz on every host (Git Bash writes no zip), so the witnesses name them through this stand-in:
   # the real spec, with the asset renamed and the checksum file kept in its place (the SDK's `<asset>.sha512` beside
   # it, a list for every other tool).
   eval "real_tool_spec() $(declare -f tool_spec | tail -n +2)"
@@ -306,6 +306,23 @@ self_test() {
   out=$(INSTALL_TOOL_FEEDS="$base/rel" tool_install jq "$t/jq" "$t/work" 2>&1); rc=$?
   if [ "$rc" -eq 0 ] && [ -x "$t/jq/$exe" ] && [ "$(tool_bin jq "$t/jq")" = "$t/jq" ]; then ok "a bare executable is installed as the tool"
   else bad "a bare executable is installed as the tool (output: $out)"; fi
+
+  # A Windows host unpacks its publishers' zips (every Windows asset is one) through the zip arm: gh's real asset name,
+  # built with Windows' own tar, the arm's own unpacker. A Linux host has no zip asset to unpack, and says so.
+  case "$OSTYPE" in
+    msys*|cygwin*)
+      tool_spec() { real_tool_spec "$@"; }
+      v=$GH_VERSION asset=$(tool_spec gh && echo "$TOOL_ASSET") exe=$(tool_spec gh && echo "$TOOL_EXE")
+      mkdir -p "$t/zipsrc/bin" "$t/rel/v$v"
+      echo fake > "$t/zipsrc/bin/$exe"
+      (cd "$t/zipsrc" && "$(cygpath -S)/tar.exe" -a -cf "$t/rel/v$v/$asset" bin)
+      (cd "$t/rel/v$v" && sha256sum "$asset" > "gh_${v}_checksums.txt")
+      out=$(INSTALL_TOOL_FEEDS="$base/rel" tool_install gh "$t/gh" "$t/work" 2>&1); rc=$?
+      if [ "$rc" -eq 0 ] && [ -x "$t/gh/bin/$exe" ] && [ "$(tool_bin gh "$t/gh")" = "$t/gh/bin" ]; then
+        ok "a Windows zip asset is unpacked, and --bin names the executable's directory"
+      else bad "a Windows zip asset is unpacked, and --bin names the executable's directory (output: $out)"; fi ;;
+    *) echo "skip: the zip arm (a Linux host has no zip asset)" ;;
+  esac
 
   echo "=== INSTALL-TOOL SELF-TEST: $([ "$fails" -eq 0 ] && echo PASS || echo "FAIL — $fails") ==="
   [ "$fails" -eq 0 ]
