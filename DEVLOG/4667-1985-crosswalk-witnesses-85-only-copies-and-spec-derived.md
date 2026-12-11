@@ -1,4 +1,4 @@
-## 1985 crosswalk witnesses: 85-only copies and spec-derived legal-form tests (PB4696)
+## Entry 4667 — 2026-12-11 04:47 PST — 1985 crosswalk witnesses: 85-only copies and spec-derived legal-form tests (PB4696)
 
 Measured on this tree before: crosswalk owed {'open': 3624, 'unenumerated': 6, 'unsubsumed': 1780}; after: {'open': 3624, 'unenumerated': 6, 'unsubsumed': 912}. The owner's quoted 3039 did not reproduce on main 269d4c902f.
 
@@ -10,3 +10,4 @@ Mechanisms:
 - status-reads/85.json re-recorded (1088 tests; none 960, use-ends-run 128).
 
 Verification: `generate.py --check` GREEN (11894 tests).
+
