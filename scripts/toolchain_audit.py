@@ -225,7 +225,8 @@ def foreign_installs(file: str, text: str) -> list[str]:
 # ── the commands a CI step runs ───────────────────────────────────────────────────────────────────────────────────
 
 #: What a CI step may run that no manifest names: the shell's keywords and builtins, and the utilities of the OS
-#: release the image label pins (coreutils, grep, sed, awk, curl, tar, unzip, Git for Windows' cygpath).
+#: release the image label pins (coreutils, grep, sed, awk, curl, tar, Git for Windows' cygpath; unzip on the Linux
+#: image only).
 SHELL_AND_IMAGE = frozenset("""
     if then else elif fi for while until do done case esac in function time exec ! { } [ [[ ]] true false :
     echo printf cd export set unset read exit return test local declare shift trap wait eval source . command type
