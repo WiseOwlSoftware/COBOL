@@ -1,4 +1,4 @@
-## PB4696 Stage 4, eleventh step: the Nucleus module, part 1 (NC101A to NC177A)
+## Entry 4669 — 2026-12-11 05:13 PST — PB4696 Stage 4, eleventh step: the Nucleus module, part 1 (NC101A to NC177A)
 
 The 1,484 open units of 40 NC1* programs are adjudicated in `tests/nist/crosswalk/NC1*.json`: 1,411 to `rows`, 73 `excluded`
 (68 `ccvs-scaffolding`, 5 `nist-deleted`). Re-probe at main a6f8ab5f8b: `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed
@@ -27,3 +27,4 @@ unit is reported by the golden and that a margin test's rows are exact).
 
 **What remains** (2,140 open): NC2xx to NC4xx 916 (another agent's part 2), IX 517, SG 345, DB 219, IC 92, OB 51; the 16 `nist:`
 test-refs and the NIST axis. No PB4696 status flips.
+
