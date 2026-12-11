@@ -141,7 +141,7 @@ internal sealed class PlaceTree
     /// (<c>PlaceRenderer.RecordsReceipt</c>, the text's <c>StorageCell.Received</c> block) has no tree yet and is refused.</summary>
     private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image)
     {
-        if (PlaceRenderer.RecordsReceipt(v)) throw Unbuilt("a store through a view of a pointer-located class, which records its receipt on the cell (StorageCell.Received)");
+        if (PlaceRenderer.RecordsReceipt(v)) throw Unbuilt("a store through a view of a pointer-located class, which records its receipt on the cell (PlaceRenderer.RecordsReceipt)");
         var spliced = _b.Call(WindowInto, null, Value(Walk(v.Backing, AccessDir.Receiving)), WindowStart(v), _b.Constant(Int, v.Width), image, _b.Constant(Char, ' '));
         return Store(Walk(v.Backing, AccessDir.Receiving), spliced);
     }
@@ -160,7 +160,7 @@ internal sealed class PlaceTree
     /// <c>CobolString.SpecifiedRefModLength</c>, which keeps it apart from the sentinel: <c>RuntimeApi.RefModLength</c>.</summary>
     private EmitExpr SliceLength(RefModPlace r) => r.Length switch
     {
-        null => ToOccurrence(LongConstant(CobolString.OmittedRefModLength)),
+        null => ToOccurrence(LongConstant(RuntimeApi.OmittedRefModLengthValue)),
         { Int32Literal: >= 0 } length => ToOccurrence(PositionOf(length)),
         { } length => _b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))),
     };
