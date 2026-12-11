@@ -155,7 +155,7 @@ public sealed class DeclinedFacilityTests
     /// NUMERIC / ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER (§2023:13.18.11.2, rendered at PDF p412), so an
     /// inlined alternation would make the leading terminal run "CLASS NUMERIC" and the diagnostic would rename
     /// the clause after whatever the user wrote. <c>validateClassOperand</c> is why it does not. The CLASS clause is
-    /// built from COBOL-2002 (kb/Work PB5577 stage S3), so the name is asserted where it is still reported: the edition
+    /// built from COBOL-2002 (stage S3 of the VALIDATE facility, docs/rearchitecture/DESIGN-validate-facility.md), so the name is asserted where it is still reported: the edition
     /// refusal at COBOL-85, which names the clause the same way.
     /// <para>Make it fail once: inline the operand alternation into <c>validateClassClause</c> and the
     /// <c>DoesNotContain</c> goes red.</para></summary>
