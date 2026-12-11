@@ -99,8 +99,9 @@ internal static class PlaceIdentification
         op is BoundFieldOperand f ? f with { Place = Freeze(f.Place, hoist) } : op;
 
     /// <summary>⛔ A RECEIVER IDENTIFIED AT ITS STORE INTO LOCALS A FREEZE DECLARED — <paramref name="place"/> with its k-th
-    /// run-time fragment rendered <c>(locals[k] = fragment)</c>, where <paramref name="locals"/> are the names
-    /// <see cref="Freeze(Place, Func{string, string})"/> hoisted the SAME place's fragments into, in its order. The store that renders it evaluates
+    /// run-time fragment the assignment of the fragment into <c>locals[k]</c> (<see cref="IdentifyingLocal"/>, <see cref="IdentifyingCell"/>: the text spells
+    /// <c>(locals[k] = fragment)</c> and <see cref="PlaceTree"/> builds the same store), where <paramref name="locals"/> are the names
+    /// <see cref="FreezeIntoLocals"/> hoisted the SAME place's fragments into, in its order. The store that renders it evaluates
     /// each fragment exactly where it would have (after the sending operand, §2023:14.9.25.4 GR1 and <see cref="SenderFirst"/>), once, and
     /// leaves the value in the local, so a reader of the frozen place afterwards (a debugging section's DEBUG-SUB-n and DEBUG-CONTENTS)
     /// describes the occurrence the store identified. A statement whose rules identify a receiver "immediately before the data is moved to
@@ -108,13 +109,64 @@ internal static class PlaceIdentification
     /// never reached it.</summary>
     public static Place IdentifyInto(Place place, IReadOnlyList<string> locals)
     {
-        int k = 0;
-        var identifying = Freeze(place, fragment => k < locals.Count
-            ? $"({locals[k++]} = {fragment})"
-            : throw new InvalidOperationException($"the place identified at its store has more run-time fragments than the {locals.Count} its freeze hoisted"));
-        if (k != locals.Count)
-            throw new InvalidOperationException($"the place identified at its store has {k} run-time fragments where its freeze hoisted {locals.Count}");
+        var into = new IntoLocals(locals);
+        var identifying = ItemIdentification.Freeze(place, into);
+        if (into.Taken != locals.Count)
+            throw new InvalidOperationException($"the place identified at its store has {into.Taken} run-time fragments where its freeze hoisted {locals.Count}");
         return identifying;
+    }
+
+    /// <summary><see cref="IdentifyInto"/>'s hoist: the k-th fragment is an <see cref="IdentifyingLocal"/> (a cell an <see cref="IdentifyingCell"/>) into the k-th local.</summary>
+    private sealed class IntoLocals(IReadOnlyList<string> locals) : IIdentificationHoist
+    {
+        public int Taken { get; private set; }
+
+        public Position Hoist(Position position) => new PositionLocal(new IdentifyingLocal(Next(), position));
+
+        public MethodLocal HoistCell(RootFieldSegment root) => new IdentifyingCell(Next(), root);
+
+        private CSharpLocal Next() => Taken < locals.Count
+            ? new CSharpLocal(locals[Taken++])
+            : throw new InvalidOperationException($"the place identified at its store has more run-time fragments than the {locals.Count} its freeze hoisted");
+    }
+
+    /// <summary>⛔ A STATEMENT'S OPERAND FROZEN INTO STATEMENT LOCALS, EACH A NODE WHERE IT BUILDS: <paramref name="place"/> with every run-time address fragment evaluated
+    /// into a local declared at the current point of the statement's emission, whose names are added to <paramref name="locals"/> in the freeze's order. When the unit lowers
+    /// a tree and <see cref="PlaceTree"/> builds the fragment, the declaration is a <see cref="LocalDecl"/> of <paramref name="family"/> and the local is declared to
+    /// <see cref="PlaceTree"/>, so a place frozen on it, or identified into it again at a store (<see cref="IdentifyInto"/>), builds as nodes; any other fragment is
+    /// <see cref="Hoister"/>'s text under the same name, and a place that names it keeps its text.</summary>
+    public static Place FreezeIntoLocals(EmitContext ctx, EmitFamily family, Place place, ICollection<string> locals) =>
+        ItemIdentification.Freeze(place, new StatementLocals(ctx, family, locals));
+
+    /// <summary><see cref="FreezeIntoLocals"/>'s hoist.</summary>
+    private sealed class StatementLocals(EmitContext ctx, EmitFamily family, ICollection<string> locals) : IIdentificationHoist
+    {
+        public Position Hoist(Position position) =>
+            CSharpLocal.Position(Declare(places => places.PositionOf(position), () => PositionRenderer.Render(position)));
+
+        public MethodLocal HoistCell(RootFieldSegment root) =>
+            new CSharpLocal(Declare(places => places.RootStorage(root), () => PlaceRenderer.RootStorage(root)));
+
+        private string Declare(Func<PlaceTree, EmitExpr> node, Func<string> text)
+        {
+            if (ctx.Tree is { } tree)
+            {
+                var b = tree.Builder;
+                using var scope = b.Family(family);
+                if (PlaceTree.TryBuild(() => node(tree.Places), out var value))
+                {
+                    string declared = $"__ident{ctx.Names.NextIdentTmp()}";
+                    var local = b.NewLocal(declared, value.Type);
+                    ctx.Writer.Node(b.LocalDecl(local, value));
+                    tree.Places.Declare(new CSharpLocal(declared), local);
+                    locals.Add(declared);
+                    return declared;
+                }
+            }
+            string name = Hoister(ctx)(text());
+            locals.Add(name);
+            return name;
+        }
     }
 
     /// <summary>The statements that identify <paramref name="place"/> again into the <paramref name="locals"/> its freeze declared — one
