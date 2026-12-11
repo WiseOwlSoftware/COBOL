@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. COMP-2 is no usage of the 1985 USAGE format (§1985:VI.5.14.2); a float item has no
+      *> PICTURE, so no edited view of it exists.
+      *>
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLTINT.
       *> a transcendental intrinsic into a FLOAT receiver keeps full

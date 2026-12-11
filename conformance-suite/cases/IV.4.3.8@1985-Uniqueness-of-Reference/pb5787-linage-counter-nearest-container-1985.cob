@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-L2.8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The contained program P5787D has no LINAGE file of its own, and its
       *> containers P5787A and P5787B each declare a GLOBAL LINAGE file (AF, BF).
@@ -58,9 +57,13 @@
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5787D.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LINAGE-COUNTER-E PIC Z9.
        PROCEDURE DIVISION.
        PD.
-           DISPLAY "D UNQ=" LINAGE-COUNTER.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "D UNQ=" LINAGE-COUNTER-E.
            EXIT PROGRAM.
        END PROGRAM P5787D.
        END PROGRAM P5787B.
