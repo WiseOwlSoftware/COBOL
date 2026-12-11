@@ -965,10 +965,6 @@
    "inputs": "5af32d8f180e",
    "verdict": "none"
   },
-  "1985-GR-VII_4_3_4-12": {
-   "inputs": "126f65e2b7c5",
-   "verdict": "none"
-  },
   "1985-GR-VII_4_3_4-16": {
    "inputs": "dcd99142751c",
    "verdict": "none"
@@ -4200,10 +4196,6 @@
   "pb6888-report-close-forms-85": {
    "inputs": "d0de75f4819a",
    "verdict": "use-ends-run"
-  },
-  "pb6965-reversed-line-delimited-85": {
-   "inputs": "20aff451387a",
-   "verdict": "none"
   },
   "pb6966_rewrite_fixed_file_shorter_description": {
    "inputs": "710b09deee86",

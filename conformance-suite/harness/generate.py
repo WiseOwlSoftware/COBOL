@@ -120,6 +120,8 @@ UNASSIGNED = "_unassigned"
 CLAUSE_FOLDER = re.compile(r"^(?P<clause>(?:[0-9]+|[A-Z]+)(?:\.[0-9]+)*)(?:@(?P<year>[0-9]{4}))?"
                            r"-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 TEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+#: A recorded withdrawal from the portable suites (§3.1): a comment line `*> kb/Work PB<n>: NOT PORTABLE.` naming the decision.
+WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*kb/Work (PB[0-9]+): NOT PORTABLE\.", re.M)
 OPEN_MARK, CLOSE_MARK = "*>--- conformance-case", "*>---"
 #: A metadata line whose text after `*>` opens with this many spaces continues the field before it (§3).
 CONTINUATION = "    "
@@ -508,6 +510,11 @@ class Reader:
         portable_value = self._shaped(rel, h, "portable", "scalar")
         if portable_value is not None and portable_value != "unverified":
             self.refuse(rel, h.lines["portable"], f"portable is `unverified` or absent, not {portable_value!r} (§3.1)")
+        withdrawn = WITHDRAWN.search(text)
+        if withdrawn and portable_value is None:
+            self.refuse(rel, text.count("\n", 0, withdrawn.start()) + 1,
+                        f"kb/Work {withdrawn.group(1)} withdrew this test from the portable suites (NOT PORTABLE), so it "
+                        f"stays `portable: unverified` until a decision lifts the withdrawal and deletes the note (§3.1)")
         items = []
         for v in self._shaped(rel, h, "implementor-defined", "list") or []:
             if not v.isdigit():
@@ -1665,7 +1672,8 @@ def self_test() -> int:
         "cases/1.1.1-Rule/copying.out": "OK ABC  0\n",
         "cases/1.1.1-Rule/unverified.cob": _fixed(["id: unverified", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                    "portable: unverified", "source-format: fixed"],
-                                                  _PROGRAM[:9] + ["           DISPLAY W-N"] + _PROGRAM[9:]),
+                                                  ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."]
+                                                  + _PROGRAM[:9] + ["           DISPLAY W-N"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/unverified.out": "000\n",
         "cases/_unassigned/loose.cob": _fixed(["id: loose", "rules: []", "accept: [2023]", "source-format: fixed"],
                                               _PROGRAM),
@@ -1981,6 +1989,10 @@ def self_test() -> int:
                         _fixed(["id: lint-margin", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                                _PROGRAM[:-1] + ["           STOP RUN." + " " * 52 + "SEQ00001"]),
                         "program text past column 72"),
+        "withdrawn": ("cases/1.1.1-Rule/withdrawn.cob",
+                      _fixed(["id: withdrawn", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
+                             ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."] + _PROGRAM),
+                      "kb/Work PB1 withdrew this test from the portable suites"),
         "no output": ("cases/1.1.1-Rule/no-output.cob",
                       _fixed(["id: no-output", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                              _PROGRAM), "accepted at 85 with no expected output"),

@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.4.3.4-12]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6897: NOT PORTABLE. "The NO REWIND and REVERSED phrases will be ignored if they do not apply to
       *> the storage medium on which the file resides" (§1985:VII.4.3.4 GR10), and which storage medium the ASSIGN

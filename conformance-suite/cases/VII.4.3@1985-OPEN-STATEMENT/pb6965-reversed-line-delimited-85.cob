@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.2.8.4-3, 1985-SR-VII.4.3.3-1, 1985-GR-VII.4.3.4-10]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6965 - each citation checked with cite.py --check: OK.
       *> §1985:VII.2.8.4 GR3: the RECORD DELIMITER implementor-name chooses
@@ -16,6 +17,9 @@
       *> §1985:VII.4.3.4 GR10 applies: the phrase "will be ignored if they
       *> do not apply to the storage medium". The OPEN succeeds and the
       *> READs deliver the records in the order written, then at end.
+      *> kb/Work PB6965: NOT PORTABLE. Whether REVERSED applies is
+      *> decided by the storage medium, the implementor's choice, so the
+      *> order expected here is this implementation's alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6965A.
        ENVIRONMENT DIVISION.
