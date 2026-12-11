@@ -917,7 +917,7 @@
     "1985-GR-VII.3.8.4-14",
     "1985-GR-VII.3.8.4-15"
    ],
-   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move, reaching back to READ-TEST-F2-10, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FR3 INVALID KEY (line 845); the invalid key condition (§1985:IX.1.3.5); the variable RECORD clause of IX-FR3 (§1985:IX.3.2.4 GR5, §1985:VII.3.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move, reaching back to READ-TEST-F2-10, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FR3 INVALID KEY (line 845); the invalid key condition (§1985:IX.1.3.5); the variable RECORD clause of IX-FR3 (§1985:IX.3.2.4 GR5, §1985:VII.3.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   }
  ]
 }
