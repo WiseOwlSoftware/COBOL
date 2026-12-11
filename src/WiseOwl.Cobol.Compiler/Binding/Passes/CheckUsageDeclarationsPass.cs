@@ -124,7 +124,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         foreach (var item in binder.ConformanceForest())
         {
             using var _ = binder.Edition.At(item);
-            string name = item.CobolName ?? "FILLER";
+            string name = item.DisplayName;
 
             // ── §2023:13.18.60.3 SR4 ──────────────────────────────────────────────────────────────────────────
             // SIX usage phrases, INDEX among them, barred from a CONSTANT RECORD entry "or in any item
@@ -239,7 +239,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         foreach (var item in binder.CompositionForest().Where(i => i.TypeName is not null))
         {
             using var _ = binder.Edition.At(item);
-            string name = item.CobolName ?? "FILLER";
+            string name = item.DisplayName;
             bool written = item.Parent is null || DataBinder.IsWrittenEntry(item.Parent);
             if (written && ScreenConstantRecordUsage(binder, item, name)) continue;
             if (ScreenExternalClassItem(binder, item, name)) continue;
@@ -270,7 +270,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         string phrase = Sr4ConstantRecordUsage(carrier)!;
         string described = ReferenceEquals(carrier, item)
             ? $"is described with USAGE {phrase}"
-            : $"has a subordinate item '{carrier.CobolName ?? "FILLER"}' described with USAGE {phrase}";
+            : $"has a subordinate item '{carrier.DisplayName}' described with USAGE {phrase}";
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO §2023:13.18.57.4 GR1)" : "";
         binder.Edition.Error(DiagnosticCatalog.UsageConstantRecord, $"data item '{name}' {described}{acquired} and "
             + $"is{(item.IsConstantRecord ? "" : " subordinate to")} a data item described with the CONSTANT RECORD "
@@ -310,7 +310,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO §2023:13.18.57.4 GR1)" : "";
         binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is described with "
             + $"USAGE {phrase}{acquired} at level {item.Level:00}, subordinate to "
-            + $"'{item.Parent?.CobolName ?? "FILLER"}', which is not a type declaration that includes the "
+            + $"'{item.Parent?.DisplayName}', which is not a type declaration that includes the "
             + $"STRONG phrase — a USAGE clause with the {Sr14PhraseList} phrase may be specified only for "
             + "an elementary data item at level 1 or an elementary data item subordinate to a type "
             + "declaration that includes the STRONG phrase (ISO §2023:13.18.60.3 SR14)");

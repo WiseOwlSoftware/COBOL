@@ -73,7 +73,7 @@ internal static class ExpansionPlacementPass
             var (cls, iface) = table.Names.ResolveSpecifier(specifier);
             return cls is not null ? NamedOf(cls)
                 : iface is not null ? NamedOfInterface(iface)
-                : new ExpansionKey.Named(WrittenIdentity(elements, specifier), null);
+                : new ExpansionKey.Named(CarriedDefinitions.WrittenIdentity(elements, specifier), null);
         }
         ExpansionKey.Named NamedOf(OoClassSymbol c) =>
             c.Origin switch
@@ -85,12 +85,7 @@ internal static class ExpansionPlacementPass
         ExpansionKey.Named NamedOfInterface(OoInterfaceSymbol i) =>
             i.Origin is OoSymbolOrigin.Imported ? new(i.ExternalizedName, i.Record) : new(i.ExternalizedName, RecordOf(i));
 
-        ResolutionRecord Resolution(Core.RepositoryEntryContext specifier)
-        {
-            bool isInterface = specifier.INTERFACE() is not null;
-            string word = (specifier.className()?.GetText() ?? specifier.interfaceName()!.GetText());
-            return new ResolutionRecord(word, isInterface, NamedBy(specifier).Identity);
-        }
+        ResolutionRecord Resolution(Core.RepositoryEntryContext specifier) => CarriedDefinitions.Resolution(table, elements, specifier);
 
         var skeletons = table.Skeletons.Select(source => new PublishedSkeleton(source.Name, source.Identity, source.IsInterface,
             DataItem.WordIdentifier(source.Name), source.ToRecord(Resolution))).ToList();
@@ -285,14 +280,4 @@ internal static class ExpansionPlacementPass
 
     private static string? LocalFactoryNameOf(object symbol) => symbol is OoClassSymbol c ? c.FactoryClrName : null;
 
-    /// <summary>The identity a specifier states when nothing answers it: its AS literal, else its word (ISO §2023:12.3.8.4 GR2).</summary>
-    private static string WrittenIdentity(SourceElementScopes elements, Core.RepositoryEntryContext specifier)
-    {
-        var scope = elements.RepositoryScopeFor(specifier);
-        string word = specifier.className()?.GetText() ?? specifier.interfaceName()!.GetText();
-        string? ext = null;
-        if (specifier.className() is not null) scope.ClassTarget(word, out ext);
-        else scope.InterfaceTarget(word, out ext);
-        return ext ?? word;
-    }
 }

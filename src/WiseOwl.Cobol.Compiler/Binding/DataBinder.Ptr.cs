@@ -105,7 +105,7 @@ public sealed partial class DataBinder
         // classified and emitted there; re-basing it from here would re-classify the container's storage and declare its
         // cell a second time in this unit's type (merge group 41183181188). Every caller asks with storage it owns.
         if (State.Forest.DeclaringDepth(item) != 0)
-            throw new InvalidOperationException($"{what} '{item.CobolName}': a container's GLOBAL item reached the "
+            throw new InvalidOperationException($"{what} '{item.DisplayName}': a container's GLOBAL item reached the "
                 + "cell-backing forcer of a contained unit; only its declaring element may re-base its storage");
         var cls = item.Class;
         if (cls is null)
@@ -128,7 +128,7 @@ public sealed partial class DataBinder
         if (CellResidueOf(leaves) is { } residue)
         {
             cls.Classify(RedefinesTier.Rejected, cls.Width,
-                $"{what} '{item.CobolName}' has {residue} — the shared byte cell cannot carry it");
+                $"{what} '{item.DisplayName}' has {residue} — the shared byte cell cannot carry it");
             return null;
         }
 

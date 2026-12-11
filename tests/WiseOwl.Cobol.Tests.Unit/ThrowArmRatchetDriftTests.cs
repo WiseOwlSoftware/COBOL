@@ -71,6 +71,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs"] = 1,   // partial function: ClassTestOn retargets the three class-test nodes ValidateBinder.ClassTest binds, never another condition
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/RefResolution.cs"] = 1,

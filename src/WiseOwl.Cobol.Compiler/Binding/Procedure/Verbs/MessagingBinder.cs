@@ -239,7 +239,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
             using var at = ctx.Edition.At(operand);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.MessagingMessageArea,
                 $"{statement} {(receiving ? "GIVING" : "FROM")} '{WrittenSource.Of(operand)}': "
-                + (ReferenceEquals(item, root) ? "the item" : $"its subordinate '{item.CobolName}'") + $" has {clause}; {rule}: \"The data description entries of "
+                + (ReferenceEquals(item, root) ? "the item" : $"its subordinate '{item.DisplayName}'") + $" has {clause}; {rule}: \"The data description entries of "
                 + "identifier-1 or any data items subordinate to it shall not contain " + (receiving
                     ? "the ANY LENGTH clause, the BASED clause, the CONSTANT RECORD clause, the DYNAMIC-LENGTH clause, the FUNCTION-POINTER clause, the "
                       + "OBJECT-REFERENCE clause, the OCCURS clause with the DEPENDING ON phrase where the depending on data item is not within identifier-1, "
@@ -263,7 +263,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         { Pic.Category: PicCategory.FunctionPointer } => "the FUNCTION-POINTER clause",
         { Pic.Category: PicCategory.ProgramPointer } => "the PROGRAM-POINTER clause",
         { OccursSpec: { Depending: { } depending } } when !OdoModel.IsWithin(depending, root) =>
-            $"an OCCURS clause DEPENDING ON '{depending.CobolName}', which is not within identifier-1",
+            $"an OCCURS clause DEPENDING ON '{depending.DisplayName}', which is not within identifier-1",
         _ => null,
     };
 

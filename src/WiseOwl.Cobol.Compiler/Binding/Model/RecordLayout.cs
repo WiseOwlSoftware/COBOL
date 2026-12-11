@@ -380,7 +380,7 @@ internal static class RecordLayout
     internal static IReadOnlyDictionary<DataItem, int> OffsetsInRootWithEveryIndexOne(DataItem record)
     {
         if (record.Parent is not null)
-            throw new InvalidOperationException($"'{record.CobolName ?? "FILLER"}' is subordinate to '{record.Parent.CobolName ?? "FILLER"}': "
+            throw new InvalidOperationException($"'{record.DisplayName}' is subordinate to '{record.Parent.DisplayName}': "
                 + "the offsets of a record's items are measured from the record");
         return OffsetsInGroupWithEveryIndexOne(record);
     }

@@ -500,7 +500,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         string usage = ItemCategory.UsageOf(outside) is { } u ? UsageFamilies.UsageWord(u) : "(none)";
         string requirement = "which has no character image; " + UsageRequirement(edition);
         if (!ReferenceEquals(outside, operand))
-            return $"is a strongly-typed group item holding '{outside.CobolName ?? outside.ClrName}' of USAGE {usage}, "
+            return $"is a strongly-typed group item holding '{outside.DisplayNameOrMember}' of USAGE {usage}, "
                 + requirement + ", and a strongly-typed group's usage is that of the elementary items it is made of "
                 + "(§2023:8.5.2.1 gives only an alphanumeric group the usage of display)";
         return outside.IsGroup
@@ -604,7 +604,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // national only, so it offends by construction (it compiled and aborted at run time when it held a
         // pointer leaf, and quietly examined the image of one that did not).
         null when StrongTypeModel.IsStrongGroup(place.Item) =>
-            $"'{StrongTypeModel.TypeAnchor(place.Item)?.TypeName ?? place.Item.CobolName}' — the type-name of a strongly-typed group item (§2023:8.5.2.1)",
+            $"'{StrongTypeModel.TypeAnchor(place.Item)?.TypeName ?? place.Item.DisplayName}' — the type-name of a strongly-typed group item (§2023:8.5.2.1)",
         null => place.Item.GroupUsage is GroupUsage.Bit ? "boolean (a bit group, §2023:13.18.29.4 GR1a)" : null,
         // Every other category offends, named in §2023:8.5.2.1 Table 2's words through the ONE spelling.
         _ => ItemCategory.IsAlphanumericOrNational(place, ctx.Edition.Edition) ? null : ItemCategory.CategoryName(place),

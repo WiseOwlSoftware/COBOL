@@ -140,7 +140,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         if (it.Pic is not { } pic || it.Children.Count > 0) return;   // elementary items only (SR3 a/b)
         using var _ = binder.Edition.At(it);
         string subject = report ? "report item" : "record item";
-        string name = it.CobolName ?? "FILLER";
+        string name = it.DisplayName;
         string usage = wantNational ? "national" : "display";
         string usageRule = report
             ? "all data in that file must be described as USAGE IS DISPLAY (§1985:VII.3.4.3 SR1)"

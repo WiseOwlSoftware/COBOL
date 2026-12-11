@@ -70,7 +70,7 @@ public static class HostSurface
     {
         if (description.IsGroup) return new HostType(HostTypeKind.Group, null);
         PicInfo pic = description.Pic
-            ?? throw new InvalidOperationException($"HostSurface.TypeOf: '{description.CobolName}' has no description");
+            ?? throw new InvalidOperationException($"HostSurface.TypeOf: '{description.DisplayName}' has no description");
         return pic.Category switch
         {
             PicCategory.Numeric when pic.Usage is Usage.Index => new HostType(HostTypeKind.Index, "long"),
@@ -82,7 +82,7 @@ public static class HostSurface
             PicCategory.ObjectReference => new HostType(HostTypeKind.ObjectReference, pic.Carrier.KeyText),
             PicCategory.MessageTag => new HostType(HostTypeKind.MessageTag, pic.Carrier.KeyText),
             _ => throw new InvalidOperationException(
-                $"HostSurface.TypeOf: '{description.CobolName}' is of category {pic.Category}, which has no host type"),
+                $"HostSurface.TypeOf: '{description.DisplayName}' is of category {pic.Category}, which has no host type"),
         };
     }
 

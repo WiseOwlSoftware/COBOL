@@ -80,7 +80,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         if (DataBinder.Sr9ImpliedFor(raw, Sr9EffectiveUsage(item)) is not { } implied) return;
 
         using var _ = binder.Edition.At(item);
-        string where = $"data item '{item.CobolName ?? "FILLER"}'";
+        string where = $"data item '{item.DisplayName}'";
         // The edition gate, through the ONE canonical funnel (ConstructRegistry.Check), once per SOURCE entry
         // (every entry visited here is one — no clone exists yet): COBOL-85 required a PICTURE for every
         // elementary item bar an index data item and the subject of a RENAMES clause, and had no

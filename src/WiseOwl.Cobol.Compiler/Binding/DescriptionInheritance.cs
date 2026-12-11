@@ -79,7 +79,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         if (item.OwnUsage is { } ownWritten && inherited.Effective is { } fromGroup && ownWritten != fromGroup)
         {
             using var sr2 = data.Edition.Muted(answered);
-            data.Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.CobolName ?? "FILLER"}': "
+            data.Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.DisplayName}': "
                 + $"USAGE {UsageFamilies.UsageWord(ownWritten)} contradicts the USAGE {UsageFamilies.UsageWord(fromGroup)} written for the group item "
                 + $"'{inherited.FromName ?? "FILLER"}' to which it is subordinate — a USAGE clause may be written "
                 + $"in both entries, but the same usage shall be specified in both ({data.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR2", "§2023:13.18.60.3 SR2")})");
@@ -185,12 +185,12 @@ internal sealed class DescriptionInheritance(DataBinder data)
             // template is no typed item, §2023:8.5.3.1): the subject that a STRONG type composes reports it, so it is
             // never `answered` by a declaration.
             if (StrongTypeModel.IsStrongGroup(item))
-                data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.CobolName ?? "FILLER"}': the "
+                data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
                     + "GROUP-USAGE clause may be specified only if the subject of the entry is not strongly typed "
                     + "(ISO §2023:13.18.29.3 SR1)");
             using (data.Edition.Muted(answered))
                 if (DataItem.HasVariableLengthSubordinate(item))
-                    data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.CobolName ?? "FILLER"}': the "
+                    data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
                         + "GROUP-USAGE clause may be specified only if the subject of the entry is not a "
                         + "variable-length group (ISO §2023:13.18.29.3 SR1; §2023:8.5.1.12)");
             foreach (var c in item.Children)
@@ -204,7 +204,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     // clause the group took from OUTSIDE the copy (an enclosing group implied it onto the TYPE or SAME AS
                     // subject) is a fact of the PLACEMENT, and the copy reports it.
                     using var __m = data.Edition.Muted(GroupUsagePairIsTheDeclarations(item, c));
-                    data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{c.CobolName ?? "FILLER"}': a group "
+                    data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{c.DisplayName}': a group "
                         + $"subordinate to a GROUP-USAGE {gu} group shall itself be GROUP-USAGE {gu}, explicitly or "
                         + $"implicitly — not GROUP-USAGE {(c.GroupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL")} "
                         + $"(ISO §2023:13.18.29.3 {(item.GroupUsage is GroupUsage.Bit ? "SR2" : "SR3")})");
@@ -230,7 +230,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// acquired its usage from a group binds as though it had written the clause itself.</summary>
     private void UsageInheritanceElementary(DataItem item, InheritedUsage fromGroup)
     {
-        string name = item.CobolName ?? "FILLER";
+        string name = item.DisplayName;
 
         // A GROUP-USAGE entry with no subordinates is not a group at all (§2023:13.18.29.3 SR1) — the implied
         // usage's own Pending mark is consumed here so the picture-less-usage arm below does not double-report.
@@ -367,7 +367,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
             : $" — the phrase is the one written for the group item '{fromGroupName}', whose USAGE clause applies "
               + "to each elementary item in the group (ISO §2023:13.18.60.4 GR1)";
         if (pic.Signed)
-            data.Edition.Error(DiagnosticCatalog.PackedDecimalNoSignWithSignedPicture, $"data item '{item.CobolName ?? "FILLER"}': a PICTURE containing 'S' shall "
+            data.Edition.Error(DiagnosticCatalog.PackedDecimalNoSignWithSignedPicture, $"data item '{item.DisplayName}': a PICTURE containing 'S' shall "
                 + "not be specified with PACKED-DECIMAL WITH NO SIGN (ISO §2023:13.18.40.3 SR31 — an unsigned "
                 + $"representation){gr1}");
         else
@@ -389,7 +389,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     {
         if (item.Pic is not { } pic || pic.IsRecovery || pic.Usage == effective) return;
         var screened = PictureAnalyzer.ScreenUsageAgainstPicture(pic.Category, effective, explicitUsage: true,
-            item.PictureText ?? "", data.Edition, $"data item '{item.CobolName ?? "FILLER"}'", pic.CurrencyClass);
+            item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass);
         if (screened != pic.Usage)
             item.Pic = pic with
             {
@@ -459,8 +459,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
             return;
         using var _ = data.Edition.At(item);
         using var __ = data.Edition.Muted(AnsweredByTypeDeclaration(item, group));
-        data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.CobolName ?? "FILLER"}': a signed numeric item "
-            + $"subordinate to the GROUP-USAGE NATIONAL group '{group.CobolName ?? "FILLER"}' is described "
+        data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': a signed numeric item "
+            + $"subordinate to the GROUP-USAGE NATIONAL group '{group.DisplayName}' is described "
             + (effective is null ? "with no SIGN clause" : "with a SIGN clause that is not SEPARATE")
             + "; \"Any signed numeric data items shall be described with the SIGN IS SEPARATE clause\" ("
             + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.27.2 SR3", "§2023:13.18.29.3 SR3", y2014: "§2014:13.18.29.2 SR3")

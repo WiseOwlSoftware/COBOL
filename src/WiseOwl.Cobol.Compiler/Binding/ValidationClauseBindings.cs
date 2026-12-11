@@ -41,4 +41,15 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// <summary>Record the operands of a GLOBAL entry's clauses as the declaring element bound them (<c>ValidateBinder.ScreenClauses</c>
     /// only); null when they evaluate per use.</summary>
     internal void Record(DataItem item, ClauseOperands? operands) => _bound.Add(item, operands);
+
+    private readonly Dictionary<DataItem, BoundCondition> _classTests = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The class test <paramref name="item"/>'s CLASS clause makes (§2002:13.16.11.3 GR3: "as described in 8.8.4.1.3, Class
+    /// condition"), bound once by the declaring element's screen in its own scope over the entry's subject; each VALIDATE statement, in this
+    /// element or a program it contains, asks it of the element it checks (<c>ValidateBinder.ContentChecks</c>). Null when the entry wrote no
+    /// CLASS clause or the screen refused it.</summary>
+    internal BoundCondition? ClassTestOf(DataItem item) => _classTests.GetValueOrDefault(item);
+
+    /// <summary>Record the class test of <paramref name="item"/>'s CLASS clause (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    internal void RecordClassTest(DataItem item, BoundCondition test) => _classTests.Add(item, test);
 }

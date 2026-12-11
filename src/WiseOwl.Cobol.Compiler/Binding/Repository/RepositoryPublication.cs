@@ -29,15 +29,19 @@ internal static class RepositoryPublication
 
     /// <summary>Write the record of every unit the module publishes: each entry unit's (<see cref="BoundUnit.Record"/>), each
     /// class's and each interface's the module emits (<see cref="ExpansionPlacements.EmittedHere"/>), an expansion's under its
-    /// placement identity (§2023:5.2). Returns the interfaces' records, which the bound compilation carries beside its interface
-    /// forests. Run only under <c>--repository-update on</c>; with it off no unit carries a record.</summary>
+    /// placement identity (§2023:5.2). Under <c>--repository-definitions on</c> (<see cref="EditionContext.RepositoryDefinitions"/>) a class
+    /// written in the group that is not FINAL carries its definition too (<see cref="CarriedDefinitions.OfClass"/>). Returns the interfaces'
+    /// records, which the bound compilation carries beside its interface forests. Run only under <c>--repository-update on</c>; with it off no
+    /// unit carries a record.</summary>
     public static IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> Publish(IReadOnlyList<BoundUnit> entryUnits,
         IReadOnlyList<OoClassUnit> classes, OoClassTable table, ExpansionPlacements expansions,
-        ElementBinders binders)
+        ElementBinders binders, SourceMap sources, SourceElementScopes elements, CompileInputs inputs, EditionContext edition)
     {
         foreach (var unit in entryUnits) unit.Record = RepositoryCodec.Of(unit, binders.Of(unit).Data);
         foreach (var cls in classes.Where(c => expansions.EmittedHere(c.Symbol.ClrName)))
-            cls.Record = RepositoryCodec.Of(cls, binders.ObjectOf(cls).Data, expansions.Of(cls.Symbol.ClrName)?.Identity);
+            cls.Record = RepositoryCodec.Of(cls, binders.ObjectOf(cls).Data, expansions.Of(cls.Symbol.ClrName)?.Identity,
+                edition.RepositoryDefinitions && !cls.Symbol.IsFinal && sources.ExpansionOf(cls.Symbol) is null
+                    ? CarriedDefinitions.OfClass(sources.Of(cls.Symbol), table, elements, inputs, edition) : null);
         return table.Interfaces.Where(i => expansions.EmittedHere(i.ClrName))
             .ToDictionary(i => i, i => RepositoryCodec.Of(i, binders.Interfaces[i], expansions.Of(i.ClrName)?.Identity));
     }

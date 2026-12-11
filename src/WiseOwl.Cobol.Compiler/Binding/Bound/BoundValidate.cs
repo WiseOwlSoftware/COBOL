@@ -53,10 +53,15 @@ public closed record ValidateStep
 /// never moved (GR4). <see cref="DefaultApplies"/> is GR1's circumstance, read per occurrence: the
 /// element is invalid on format, or is a display or national item, an alphanumeric group or a national group that contains all spaces.
 /// <see cref="FromActual"/> moves the item's content to every identifier-1 of the clause in the order written (§2002:13.16.17.3 GR2, GR6) and
-/// <see cref="FromDefault"/> its default value (GR3); with DEFAULT NONE and a default established the receivers are unchanged (GR4).</para></summary>
+/// <see cref="FromDefault"/> its default value (GR3); with DEFAULT NONE and a default established the receivers are unchanged (GR4).</para>
+/// <para><see cref="ContentValid"/> is stage three's test (§2002:14.8.46.3 GR6c), true when the element is valid on content: every CLASS test that
+/// applies to it (its own entry's, and for an elementary item a group's above it within the operand, §2002:13.16.11.3 GR4) and the value sets of
+/// the content-validation entries that follow its entry (§2002:13.16.61.3 GR22 to GR24), read from the default value stage one established where
+/// §2002:13.16.16.3 GR1's circumstance holds and that value can differ from the content. Null for an element with no content check. An elementary
+/// item invalid on format does not undergo it (§2002:14.8.46.3 GR5): the emitter asks <see cref="FormatValid"/> first.</para></summary>
 public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
     BoundMove? DefaultFromClause = null, BoundInitialize? DefaultInitialize = null, BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
-    IReadOnlyList<BoundMove>? FromDefault = null) : ValidateStep
+    IReadOnlyList<BoundMove>? FromDefault = null, BoundCondition? ContentValid = null) : ValidateStep
 {
     /// <summary>True when the element takes part in stage two (input distribution, §2002:14.8.46.3 GR6b).</summary>
     public bool Distributes => FromActual is not null;

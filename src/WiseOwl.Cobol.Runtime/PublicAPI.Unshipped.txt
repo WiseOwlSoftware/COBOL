@@ -825,6 +825,31 @@ WiseOwl.Cobol.Runtime.ReceivingReferences
 WiseOwl.Cobol.Runtime.ReceivingReferences.Element(int component, int occurrence) -> WiseOwl.Cobol.Runtime.ReceivingReferences?
 WiseOwl.Cobol.Runtime.ReceivingReferences.From(int offset) -> WiseOwl.Cobol.Runtime.ReceivingReferences!
 WiseOwl.Cobol.Runtime.ReceivingReferences.Within(int from, int to) -> bool
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolDefinitionAttribute(string! source) -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolWordsMap.get -> string?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolWordsMap.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CompilationVariables.get -> string?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CompilationVariables.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.DirectiveFolds.get -> string?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.DirectiveFolds.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Edition.get -> int
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Edition.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.FlagExtensions.get -> bool
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.FlagExtensions.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.NumericDisplay.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryNumericDisplay
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.NumericDisplay.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Permissive.get -> bool
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Permissive.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionIdentity.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionIdentity.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionIsInterface.get -> bool[]?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionIsInterface.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionWord.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.ResolutionWord.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.SignEncoding.get -> WiseOwl.Cobol.Runtime.SignEncoding
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.SignEncoding.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Source.get -> string!
 WiseOwl.Cobol.Runtime.Repository.CobolDescriptionAttribute
 WiseOwl.Cobol.Runtime.Repository.CobolDescriptionAttribute.CobolDescriptionAttribute(int ordinal, int parent) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDescriptionFieldsAttribute
@@ -1040,34 +1065,11 @@ WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.Units.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolReturningAttribute
 WiseOwl.Cobol.Runtime.Repository.CobolReturningAttribute.CobolReturningAttribute() -> void
 WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.CobolSkeletonAttribute(string! source) -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.CobolWordsMap.get -> string?
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.CobolWordsMap.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.CompilationVariables.get -> string?
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.CompilationVariables.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.DirectiveFolds.get -> string?
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.DirectiveFolds.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.Edition.get -> int
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.Edition.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.FlagExtensions.get -> bool
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.FlagExtensions.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.CobolSkeletonAttribute() -> void
 WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.FormalIsInterface.get -> bool[]?
 WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.FormalIsInterface.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.Formals.get -> string![]?
 WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.Formals.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.NumericDisplay.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryNumericDisplay
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.NumericDisplay.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.Permissive.get -> bool
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.Permissive.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.ResolutionIdentity.get -> string![]?
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.ResolutionIdentity.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.ResolutionIsInterface.get -> bool[]?
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.ResolutionIsInterface.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.ResolutionWord.get -> string![]?
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.ResolutionWord.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.SignEncoding.get -> WiseOwl.Cobol.Runtime.SignEncoding
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.SignEncoding.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute.Source.get -> string!
 WiseOwl.Cobol.Runtime.Repository.CobolStructureAttribute
 WiseOwl.Cobol.Runtime.Repository.CobolStructureAttribute.CobolStructureAttribute(int index, string! name) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolStructureAttribute.Delimited.get -> bool
@@ -1329,7 +1331,7 @@ const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2002 = "§2002:14.8.35.2" ->
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2014 = "§2014:14.9.35.2" -> string!
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2023 = "§2023:14.9.39.3" -> string!
 const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.ReturningItem = -1 -> int
-const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 4 -> int
+const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 5 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
 const WiseOwl.Cobol.Runtime.RunUnit.DebugSwitchVariable = "WISEOWL_COBOL_DEBUG" -> string!
