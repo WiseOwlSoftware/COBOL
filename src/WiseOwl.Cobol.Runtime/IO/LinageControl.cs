@@ -175,6 +175,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
             return false;
         }
         (_pageBody, _footing, _top, _bottom) = (body, footing, top, bottom);
+        Broken = false;   // reached with the latch set only at --std 85, where a conforming ADVANCING PAGE ends it (LinageViolationLatchesUntilClose)
         return true;
     }
 

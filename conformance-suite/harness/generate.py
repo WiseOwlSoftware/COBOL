@@ -760,7 +760,8 @@ class Reader:
                                                              f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                              f"form the implementor's)")
             for issue in (cobol.usage_issues(expanded, case.accept) + cobol.storage_issues(expanded)
-                          + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)):
+                          + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
+                          + cobol.initialization_issues(expanded)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
     def _library_text(self, case: Case, name: str) -> tuple[Path, str] | None:
@@ -1608,7 +1609,7 @@ def _fixed(header: list[str], body: list[str]) -> str:
 
 _PROGRAM = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION.", "       01 W-A PIC X(3) VALUE \"ABC\".", "       01 W-N PIC 9(3).",
-            "       01 W-E PIC ZZ9.", "       PROCEDURE DIVISION.", "       MAIN-PARA.",
+            "       01 W-E PIC ZZ9 VALUE 7.", "       PROCEDURE DIVISION.", "       MAIN-PARA.",
             "           DISPLAY \"OK \" W-A W-E", "           STOP RUN."]
 
 
