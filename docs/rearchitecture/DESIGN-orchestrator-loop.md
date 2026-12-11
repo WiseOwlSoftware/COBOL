@@ -824,7 +824,7 @@ not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--mod
 brief is (`land_lane.conflict_target`: a foreseen conflict against the queued entry ahead). A larger conflict, or one
 git cannot list or whose dry merge finds nothing, runs on the role's own model.
 
-**A finisher's work is published before it counts (kb/Work PB7000).** A finisher is told to push its commits to the branch
+**A finisher's work is published before it counts.** A finisher is told to push its commits to the branch
 (`finisher-brief.md` step 4: `git push origin <branch>`, never main, never forced), and the lane does not take its word. A finished
 CONFLICT or FINDINGS run that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
 (`review_lane.publication`, the one predicate: PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN; `status` asks the same
