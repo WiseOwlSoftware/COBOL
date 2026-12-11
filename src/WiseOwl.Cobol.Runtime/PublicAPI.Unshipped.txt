@@ -291,6 +291,10 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.ByReferenceClauses.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.Field.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupItems.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupMove.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.Move.get -> WiseOwl.Cobol.Runtime.MoveCitations!
+WiseOwl.Cobol.Runtime.ConformanceClauses.MoveClass.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.MoveStrongType.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.MoveVariableLength.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.NullOperand.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.Parameters.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.Returning.get -> string!
@@ -1869,6 +1873,8 @@ static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2002 -> WiseOwl.Cobo
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2014 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2023 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.MessageTag.Null -> WiseOwl.Cobol.Runtime.MessageTag
+static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2002 -> WiseOwl.Cobol.Runtime.MoveCitations!
+static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2014 -> WiseOwl.Cobol.Runtime.MoveCitations!
 static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Runtime.MoveCitations!
 virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.EqualityContract.get -> System.Type!
 virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.Equals(WiseOwl.Cobol.Runtime.ExternalDescriptor? other) -> bool

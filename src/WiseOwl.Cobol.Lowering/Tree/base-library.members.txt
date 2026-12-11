@@ -67,3 +67,6 @@ static [System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128
 static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AreSame`1(!!0&,!!0&)bool
 instance [System.Runtime]System.Nullable`1::GetValueOrDefault()!0
 instance [System.Runtime]System.Nullable`1::get_HasValue()bool
+# The §2023:14.6.9.2 element moves after a GR9 group move (MoveEmitter.EmitElementMoves, kb/Work PB6894): the loop runs to the smaller of the two tables' current
+# occurrence counts.
+static [System.Runtime]System.Math::Min(i8,i8)i8
