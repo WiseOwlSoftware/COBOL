@@ -22,7 +22,7 @@ every identified receiver to the text. `pb1907_overlap_move`'s `JR = CobolString
   image-held numeric receiver (PB6890) or a native one decoded through `NumericRenderer.CarrierOfImage`.
 - `For` states several declarators of one type (the checker holds the type, the C# printer prints one declaration, the IL printer
   initializes each in order). `PlaceTree.OccurrenceCount` is `PlaceRenderer.OccurrenceCount`'s twin; `Math.Min(long,long)` joins
-  `base-library.members.txt`. `MoveEmitter.TryElementLoop` builds each pair's loop as a Move `For`, the body the element MOVE's nodes
+  `base-library.members.txt`. `MoveEmitter.ElementLoopHeadOf` and `ElementLoop` build each pair's loop as a Move `For`, the body the element MOVE's nodes
   or the one hatch of its text. No local is hoisted: the bound is the loop's second declarator, as the text wrote it.
 
 **Inherited lead fixed.** kb/Work PB6999's review (R1-1, R2-1): `RecordAreaStoreTests.NoCallerDiscardsTheStatementAPrimitiveReturns`
