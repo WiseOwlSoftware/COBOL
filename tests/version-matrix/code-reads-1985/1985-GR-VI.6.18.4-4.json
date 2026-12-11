@@ -2,78 +2,78 @@
  "rule-id": "1985-GR-VI.6.18.4-4",
  "rule-digest": "3bc8f40c9131",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-109",
+  "pin": "043311737b44606c2bcda8c410e9ed411317d4da",
+  "slice": "reread-1985",
   "sources": {
-   "reader": "209f5f461b30b1b93dd15bf984c2d9907e18176fc8b201d69d702f16a07dcc4d",
-   "refuter": "2227f3e15da145526ed2347e66efe6397aebd1fd2813553b5f4d24b430147f00"
+   "reader": "a9ea5ad74df115694f5d97b381ede769f943abee3c7b1d12374084c970bc0a3b",
+   "refuter": "e2ba91c523ae55d099582430bf87fa78198843314886ab4390dd1532932207f3"
   },
   "imported": {
-   "reader": "55d41b994f9e6b323bdec99996941c7907322135476a1c7738b4e6c957f32f18",
-   "refuter": "6fd8a3d79c1e1771e79a12e3e3626cd19d59caaee8c146ebc5e3fc3e1e97ce10"
+   "reader": "c5526c6a54c238593f482e6c06eabb22ad5952f8a6839cbe17c3e9157645992e",
+   "refuter": "b11bcfcf1e45e156a06cfa961a98e06125e4ee3150a7efb3031c596b160b307a"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.18.4-4",
   "verdict": "CONFORMS",
-  "requirement": "Wherever GR6-GR19 speak of literal-1..5, an identifier-3..7 in that position supplies its whole content as the literal (trailing spaces included), read after GR3's treatment (edited and unsigned numeric as alphanumeric, signed numeric de-signed without a separate sign) and with its subscripts evaluated once first (GR5), whether it is a pattern, a BEFORE/AFTER delimiter, a replacement or a CONVERTING set.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperandOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectDelimiters; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#OperandTextOf; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#IdentifyOperands; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsItemCharacters; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Region",
+  "requirement": "In GR6 to GR19 each of identifier-3 to identifier-7 acts as literal-1 to literal-5 with its whole current content (treated per GR3: de-signed if signed numeric, as alphanumeric if edited or unsigned numeric), whatever its length at level 2, its subscripts or reference modifier evaluated once at the start (GR5, GR17).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperandOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#OperandTextOf; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Convert",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#InspectSizeRulesCoverDataItems",
-    "switches": "DialectLevel < 2002: at 85 the SR7/SR8/SR9 size rules ask identifier-3/5/6/7 static sizes at compile time; from 2002 only literals (identifier sizes become run-time EC-RANGE-INSPECT-SIZE)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+    "switches": "DialectBehavior.InspectBeforeFromFirstEligiblePosition (2023): BEFORE measured from the leftmost position at 85/2002/2014 (§1985:VI.6.18.4 GR8b), from the first eligible position at 2023",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
+    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce (2002): at 85 a format 3 over an ODO identifier-1 re-reads the length for the REPLACING half (ReplacingTakesLengthAnew); from 2002 the ODO object is frozen",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
-    "switches": "DialectBehavior.InspectBeforeFromFirstEligiblePosition (active from 2023): at 85 a BEFORE delimiter is searched from the leftmost position (beforeFromLeftmost=true), at 2023 from the AFTER-derived start",
+    "switches": "CheckInspectConvertingRepeatedCharacter: §1985 SR10 (repeated CONVERTING character) refused at --std 85 only",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitInspectStatement",
+    "switches": "INSPECT BACKWARD gated to 2023",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectLevel|DialectBehavior in InspectBinder#InspectCharOperandOf and InspectEmitter#OperandTextOf: none; the operand read is edition-invariant, and the listed sites gate the size syntax rules and where the BEFORE search starts",
-  "behaviour-differs-by-edition": "yes: at 85 the size rules (SR7/SR8/SR9) refuse a mis-sized identifier operand at compile time, from 2002 it is a run-time EC-RANGE-INSPECT-SIZE; the identifier-as-literal substitution itself is the same",
-  "witnesses-cover": "part: g85_bf16_01 I1-I4 cover alphanumeric identifier-3/4/5/6/7 with trailing spaces; not exercised there: signed (overpunch and separate), unsigned and numeric-edited operands, subscripted operands, an AFTER identifier-4, the size refusals",
+  "edition-search": "grepped the INSPECT binder, emitter and runtime for edition reads; reading an identifier operand's full content (OperandText.AsItemCharacters with deSign) consults no edition.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf16_01 I1-I4 covers multi-character identifier-3 to identifier-7 with trailing spaces; not subscripted or ref-modified operands, numeric/signed/edited operands, an ODO ref-modified delimiter, or a subscript the statement itself changes",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/g85_bf16_01-001",
-    "printed": "I1=02 I2=04 I3=[* * AA] I4=[a_a_aa] (MATCH)",
-    "expected": "the whole content, trailing space included"
+    "class": "a,d",
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/ins04.cob",
+    "printed": "I1=02 I2=03 I3=03 I4=03 I5=01 I6=08 I7=[xy xy xy] I8=[AB xy xy] I9=1 IA=4 [AB AB AB] IB=[xy AB AB] (run ins04-002)",
+    "expected": "identifier-3 \"B \" 2; TP(J+2)=\"AB\" 3; unsigned 12 as \"12\" 3; signed -12 de-signed (GR3c) 3; edited \" 5\" 1; BEFORE Q(2:2) of an ODO group absent, 8; REPLACING and CONVERTING with identifier-5/6/7"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/p2rules-002",
-    "printed": "I1=02 I2=02 I3=02 I4=01 I5=[ABX**** ] I6=[zxyyxz] I7=04",
-    "expected": "S9 SIGN LEADING SEPARATE -1 reads as 1; S9 -3 reads as 3; unsigned 9 and Z9 ' 4' as characters; identifier-4 as BEFORE and AFTER; identifiers 6/7; subscript TE (N2) evaluated before N2 is incremented (GR5)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/rfn-002",
-    "printed": "COBOL0847 INSPECT operand 'G2' shall reference an elementary item",
-    "expected": "SR2: identifier-3 must be an elementary DISPLAY item"
+    "class": "f",
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/ins04b.cob",
+    "printed": "F1=4 F2=4 [AB AB AB] F3=[ba ba ba] F4=[BB BB BB] (run ins04b-002)",
+    "expected": "TP(J), TP(J+1), W(J:1) evaluated with J=1 before J is tallied (GR5, GR17)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/rfk-002",
-    "printed": "COBOL0846 identifier-6 and identifier-7 differ in size (§1985:VI.6.18.3 SR9)",
-    "expected": "SR9 asked of identifiers at 85"
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/ins04b.cob",
+    "printed": "COBOL0847 INSPECT operand 'FRT' shall reference an elementary item ... (§1985:VI.6.18.3 SR2) (run ins04b-001, a group as identifier-6)",
+    "expected": "§1985:VI.6.18.3 SR2 refuses a group identifier-3 to identifier-n"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.18.4 GR4",
-    "check": "OK  §1985:VI.6.18.4 GR4  the text is in GR4 (quoted: \"apply equally to the content of the data item referenced by identifier-3\")"
-   },
-   {
-    "cite": "§1985:VI.6.18.4 GR3c",
-    "check": "OK  §1985:VI.6.18.4 GR3c  the text is in GR3c (quoted: \"the original value of the sign is retained upon completion of the INSPECT statement\")"
+    "check": "OK  §1985:VI.6.18.4 GR4  (6.18.4 General Rules)  the text is in GR4"
    },
    {
     "cite": "§1985:VI.6.18.4 GR5",
-    "check": "OK  §1985:VI.6.18.4 GR5  the text is in GR5 (quoted: \"evaluated only once as the first operation in the execution of the INSPECT statement\")"
+    "check": "OK  §1985:VI.6.18.4 GR5  (6.18.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "Every operand position goes through InspectCharOperandOf to a BoundFieldOperand that OperandTextOf reads at run time (AsItemCharacters, deSign: true), so the identifier stands for the literal in every rule. Subscripts are frozen in IdentifyOperands before any counter is stored.",
+  "notes": "Each identifier operand binds as a BoundFieldOperand whose place BindPhraseOperands identifies once (BoundIdentify before the statement); EmitBody passes its full content to the runtime cycle exactly where a literal's text goes. Every probe matched the 1985 text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -86,26 +86,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.18.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "q1.cob (q1-002, --std 85): a signed identifier-5 S9 -3 as the replacement gave I1=[33X3]. A signed identifier-7 S99 -12 gave I2=[1212]. A signed identifier-4 gave I3=02 as BEFORE and I6=[AA3zz ] as AFTER in format 4. A numeric-edited identifier-3 PIC -9 \"-3\" is read with its edit character: I4=02. An identifier-6 with SIGN TRAILING SEPARATE reads de-signed: I5=[abab--]. q2.cob: 1985 Amendment 1 admits an alphanumeric function-identifier wherever a sending identifier is permitted, and one stands correctly for literal-1 (F1=02), literal-3 (F2=[babaXA]), literal-4 and literal-5 (F3=[cbacba]) and literal-2 (F4=03). Refusals: rf a COMP identifier-3 COBOL0847 (SR2); rd and re, 2002 literal classes, COBOL0900. Side observation outside this rule: CONVERTING SS2 TO \"ab\", with SS2 PIC S99 SIGN TRAILING SEPARATE, is refused with COBOL0846 because SR9 compares the item's 3-character size. That is SR9's reading of size, not GR4. cite.py: OK §1985:VI.6.18.4 GR4 (\"apply equally to the content of the data item referenced by identifier-3\"); OK §1985:VI.6.18.4 GR3c; OK §1985:IV.4.3.8.3.3 SR3 (\"may be specified anywhere in the general formats that an identifier is permitted\").",
+  "classes": "b,d",
+  "evidence": "work2/src/rins2.cob (run rins2-001, exit 0) over S='1-12-1+1 ': identifier-3 PIC S9 SIGN LEADING SEPARATE -1 acts as '1' (GR3c excludes the separate sign position) G1=04; TRAILING SEPARATE -2 as '2' G2=01; PIC 9P VALUE 10 as its stored digit '1' G4=04; BEFORE INITIAL of the separate-sign item G5=00; PIC S99 LEADING SEPARATE -12 as '12' G7=01; an alphabetic identifier-3 REPLACING by alphanumeric G6=[XY12XY]. work2/src/rins.cob (run rins-001, refused): an ODO group as identifier-3/-6 refused by §1985:VI.6.18.3 SR2 (elementary only); a SIGN SEPARATE identifier-5/-6 against a one-character literal refused by SR7/SR9 on the item's size (2), which follows the SR's wording of 'size of the data item' and is SR7/SR9's question, not GR4's. cite.py: OK  §1985:VI.6.18.4 GR4; OK  §1985:VI.6.18.4 GR3 (excluding any separate sign position).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#OperandTextOf",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#OperandTextOf",
-   "digest": "a9350931671b6b798497843e21c0dacbdab64373128c68364988830340c847be"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#IdentifyOperands",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands",
-   "digest": "a7a9551eb01e2af70b497c925c8563840e6f65e77e5f6336f13347cda657284c"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsItemCharacters",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsItemCharacters",
-   "digest": "3f769273deb1900dab9b1dcc829afc5e1b003b6690121d269d2e2ca4e5ed1fd9"
-  }
- ]
+ }
 }
