@@ -30,6 +30,14 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
     public CompileState At(int line) => new(Edition.DialectLevel, Edition.Permissive, Edition.SignEncoding, Edition.FlagExtensions,
         RepositoryVocabulary.Persisted(Edition.NumericDisplay), Words.DirectiveText, FoldsAt(line), VariablesAt(line));
 
+    /// <summary>The state a parameterized definition is published under: <see cref="At"/> its first line, except that the compilation
+    /// variables are those in force at its END. A skeleton carries no directive line, so a <c>&gt;&gt;DEFINE</c> written inside the
+    /// definition (ISO §2023:7.3.11.4 GR1: it governs "text that follows" it) can only reach the constant entries it precedes by being part
+    /// of the one table the expansion reads; source that reads a variable before the inside DEFINE was refused when the definition was
+    /// compiled in its own group, so nothing published reads one early.</summary>
+    public CompileState AtDefinition(Antlr4.Runtime.ParserRuleContext definition) =>
+        At(definition.Start.Line) with { CompilationVariables = VariablesAt(definition.Stop.Line + 1) };
+
     /// <summary><c>&gt;&gt;TURN</c>, <c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> and <c>&gt;&gt;LEAP-SECOND</c> in
     /// force at <paramref name="line"/>, as the directive lines that state them (ISO §2023:7.3.25, §2023:7.3.21, §2023:7.3.23, §2023:7.3.17), in a
     /// fixed order: replayed over a default state they leave this one.</summary>

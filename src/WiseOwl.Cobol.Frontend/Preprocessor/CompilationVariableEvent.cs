@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Runtime;
 
@@ -57,4 +59,19 @@ public static class CompilationVariableTimeline
         timeline.DefinitionAt(name, siteLine)
         ?? (timeline.TryLastInEffectBefore(siteLine, ev => ev.Line, out var last, ev => CobolNames.Same(ev.Name, name))
             && last.Refused ? last : null);
+
+    /// <summary>The table the <c>&gt;&gt;DEFINE</c> directive lines <paramref name="directiveLines"/> state, read at the edition
+    /// <paramref name="dialectLevel"/> by the one directive driver that wrote them (<c>CompileInputs.VariablesAt</c> is their producer): every
+    /// definition stands before any line of the text that is read under it, so a use at any line reads the table as stated. This is the
+    /// compilation-variable table of a definition another compilation recorded (ISO §2023:7.3.11.4 GR1: the definition is in force in "text that
+    /// follows" its DEFINE, and that text is the recorded definition's, never the reading group's).</summary>
+    public static DirectiveTimeline<CompilationVariableEvent> FromDirectiveLines(string directiveLines, int dialectLevel, bool permissive)
+    {
+        if (directiveLines.Length == 0) return DirectiveTimeline<CompilationVariableEvent>.Empty;
+        var bag = new DiagnosticBag();
+        var copy = new CopyProcessor([], bag, dialectLevel, permissive);
+        var stated = ConditionalCompilationProcessor.Manipulate(MappedText.Identity(directiveLines, "<recorded compilation variables>"), copy,
+            leaveDirectives: null, diagnostics: bag, sourcePath: null, dialectLevel, permissive, inputs: null, implicitOps: []);
+        return DirectiveTimeline<CompilationVariableEvent>.Of([.. stated.CompilationVariables.Select(e => e with { Line = 0 })]);
+    }
 }
