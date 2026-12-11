@@ -154,6 +154,7 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
     survey state; a branch an uncollected review lane hold at its tip gives to the operator is none. A path the first of those already names is not listed again from a later one. Empty: nothing is in flight
     (the driver waits IDLE_S)."""
     import review_lane  # noqa: PLC0415  (imports train: only the cadence needs them)
+    import owner  # noqa: PLC0415  (the train in flight is this account's own)
     import train_lane  # noqa: PLC0415
     out: list[PathStep] = []
     seen: set[str] = set()
@@ -162,7 +163,7 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         if not seen.intersection(names or (p.path,)):
             out.append(p)
         seen.update(names or (p.path,))
-    c = train_lane.read_cycle(cdir)
+    c = train_lane.read_cycle(cdir, owner.mine(cdir))
     if c is not None:
         members = [str(m) for m in c.get("members") or []]
         sub = f", bisecting ({c['bisect']})" if c.get("bisect") else ""
