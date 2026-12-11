@@ -1808,7 +1808,7 @@
     "1985-GR-VI.5.9.5-8",
     "1985-GR-VI.5.9.5-9"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test EDIT F1-122: EDIT-INIT-F1-122, EDIT-TEST-F1-122-0, EDIT-TEST-F1-122-1, EDIT-DELETE-F1-122, EDIT-WRITE-F1-122) exercises MOVE (VI.6.19; lines 2929, 2931); the PICTURE clause of EDIT-DATA-1, EDIT-PICTURE-01; the PICTURE editing clause of EDIT-PICTURE-01; the VALUE clause of EDIT-DATA-1; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test EDIT F1-122: EDIT-INIT-F1-122, EDIT-TEST-F1-122-0, EDIT-TEST-F1-122-1, EDIT-DELETE-F1-122, EDIT-WRITE-F1-122) exercises MOVE (VI.6.19; line 2931); the PICTURE clause of EDIT-DATA-1, EDIT-PICTURE-01; the PICTURE editing clause of EDIT-PICTURE-01; the VALUE clause of EDIT-DATA-1; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "EDIT-TEST-F1-123",
@@ -1854,7 +1854,7 @@
     "1985-GR-VI.5.9.5-8",
     "1985-GR-VI.5.9.5-9"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test EDIT F1-123: EDIT-INIT-F1-123, EDIT-TEST-F1-123-0, EDIT-TEST-F1-123-1, EDIT-DELETE-F1-123, EDIT-WRITE-F1-123) exercises MOVE (VI.6.19; lines 2946, 2948); the PICTURE clause of EDIT-DATA-2, EDIT-PICTURE-02; the PICTURE editing clause of EDIT-PICTURE-02; the VALUE clause of EDIT-DATA-2; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test EDIT F1-123: EDIT-INIT-F1-123, EDIT-TEST-F1-123-0, EDIT-TEST-F1-123-1, EDIT-DELETE-F1-123, EDIT-WRITE-F1-123) exercises MOVE (VI.6.19; line 2948); the PICTURE clause of EDIT-DATA-2, EDIT-PICTURE-02; the PICTURE editing clause of EDIT-PICTURE-02; the VALUE clause of EDIT-DATA-2; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "EDIT-TEST-F1-124",

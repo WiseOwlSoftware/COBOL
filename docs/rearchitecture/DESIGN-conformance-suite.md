@@ -1373,6 +1373,44 @@ another's, one row dropped, or each disposition flipped, it refuted 484 of 484 e
 to 2,210, unmapped 1,823 to 1,414, excluded 217 to 233; the NIST term 5,376 of 6,685 to 5,358 of 6,669. `--build` keeps 2,166
 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
+**Stage 4, eleventh step: the Nucleus module, part 1**. The 1,484 open units of NC101A to NC177A (40 of the 46 NC1* programs; the
+other six were adjudicated earlier) are adjudicated: 1,411 to `rows`, 73 `excluded` (68 `ccvs-scaffolding`, 5 `nist-deleted`).
+A unit's test is read as the earlier steps read it, with the Nucleus chapters (§1985:VI.6 for the statements, §1985:VI.5 for the data
+clauses, §1985:VI.6.3 for conditions): the paragraphs of its test family (a prefix word and the first two id tokens of the paragraph
+holding its `PAR-NAME` move; an INIT paragraph numbered by its last token belongs to the test of that number; a one-token id does not
+absorb a longer id that holds another unit's `PAR-NAME` move, NC136A's TEST-2 and TEST-2-2), narrowed for a family of more than ten tests
+to its own paragraphs, the family's INIT paragraph and its `-0` paragraphs (NC126A's level-number tests, NC106A's 21 SUBTRACT results);
+where no family exists, the lines from the previous unit's move to its own (the test before its write paragraph) or to the PERFORM
+PRINT-DETAIL after it (the test after the move). CCVS scaffolding is not the test: the moves to report items (the breakdown items of
+NC126A included), PASS, FAIL, PRINT-DETAIL, DE-LETE, INSPT, BREAKDOWN-PARA and END-ROUTINE performs, the GO TOs among a test's own paragraphs
+and to the section end, and the readback in a `-FAIL-` paragraph. The statements left are the subject, picked from the feature words
+(`ADD`, `SET ... UP BY`) else the statements that are not setup; a test of nothing but IFs checks the statement of its INIT or `-0`
+paragraph, and one with no statement of its own reaches back as the ninth step does. The rows are the subject's section (format and
+general rules, §1985:VI.6), the phrases and clauses it writes (ROUNDED §1985:VI.6.4.1, ON SIZE ERROR §1985:VI.6.4.2 with the conditional
+statement §1985:IV.6.4.2.1, the arithmetic statements §1985:VI.6.4.4, overlapping operands §1985:VI.6.4.5 when a sending item is a
+receiver, multiple results §1985:VI.6.4.6), the kinds of condition an IF applies (§1985:VI.6.3 and its subclauses: relation, class,
+condition-name, sign, switch-status, abbreviated, complex, and the arithmetic expression §1985:VI.6.2 when a binary operator is
+written; a sign before a literal is not an operator), subscripting §1985:IV.4.3.8.2 with the OCCURS clause §1985:VI.5.8 of each table item
+referenced, and the data clauses the region's items carry (PICTURE §1985:VI.5.9, VALUE §1985:VI.5.15, USAGE, SIGN, SYNCHRONIZED, JUSTIFIED,
+BLANK WHEN ZERO, REDEFINES). The 311 units whose ANSI-REFERENCE names one of the held lexical, subscripting or SIGN sections also take that
+section's own rows (at most 20) with the rows their statement earns, and a unit with no statement of its own (a figurative or comment line read on
+the report) takes those alone; NC113M's margin tests are a visual check and take the reference format
+(§1985:IV.7.1), every syntax rule of §1985:IV.7.2 and §1985:IV.7.3.3. 68 units that the golden never reports and whose region
+holds no IF and no PERFORM of PASS, FAIL, PRINT-DETAIL or DE-LETE (the INIT paragraphs of tests nothing follows, NC107A's NOTE-TEST-1 whose test
+body is commented out, which the golden prints without a verdict) are `ccvs-scaffolding`; 5 units whose test control never reaches or whose golden says TEST DELETED are
+`nist-deleted` (NC106A's SUB-TEST-F1-25 - 26, NC138A's SEP-TEST-008, NC139A's IND-TEST-006, NC176A's ADD-TEST-F1-24 TO F1-45, NC174A's SWH-TEST-7).
+A unit the golden prints under another unit's name because its PAR-NAME move sits in the failing branch (NC173A's DIV-TEST-F3-20-7 to
+24-7, NC177A's ADD-TEST-F2-3-2) still checks its region and stays `rows`. The refuter is a second extraction sharing no code with the
+adjudicator (its own reader, data division, windowing, statement scan, exact row set): 1,484 checked, 0 refuted, after the first
+comparison refuted 360 and each disagreement was settled by reading the source and fixing the side that was wrong (the adjudicator lost a
+PICTURE after a continued VALUE literal, counted a unary sign as an operator and merged TEST-2 with TEST-2-2; the refuter stopped
+reading at a commented IDENTIFICATION DIVISION, bled one test's window into the next and read a typo'd paragraph name as the family).
+NC139A's IND-TEST-001 is the one unit settled by hand on the refuter's reading (its tests are subscripted MOVEs checked by a shared
+routine, so MOVE, subscripting and OCCURS are its rows); given every proposal's rows swapped for another's, one row dropped, or each
+disposition flipped, the refuter refuted 1,484 of 1,484 each time. Mapped 3,039 to 4,450, ambiguous 2,210 to 784, unmapped 1,414 to
+1,356, excluded 233 to 306; the NIST term 5,358 of 6,669 to 5,225 of 6,596. `--build` keeps 3,650 adjudicated entries verbatim, 0 conflicts;
+`--check` GREEN.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden

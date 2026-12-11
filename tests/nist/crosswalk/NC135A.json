@@ -97,7 +97,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2, reaching back to INDEX-TEST-2, the nearest earlier test holding a statement: INDEX-TEST-2, WRITE-2) exercises SET (VI.6.23; line 373); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: WRITE-1, INDEX-TEST-2, DELETE-2, WRITE-2) exercises SET (VI.6.23; line 373); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-3",
@@ -130,7 +130,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 3, reaching back to INDEX-TEST-3, the nearest earlier test holding a statement: INDEX-TEST-3, WRITE-3) exercises SET (VI.6.23; lines 388, 389); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: WRITE-2, INDEX-TEST-3, DELETE-3, WRITE-3) exercises SET (VI.6.23; lines 388, 389); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-4",
@@ -163,7 +163,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 4, reaching back to INDEX-TEST-4, the nearest earlier test holding a statement: INDEX-TEST-4, WRITE-4) exercises SET (VI.6.23; lines 403, 404); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: WRITE-3, INDEX-TEST-4, DELETE-4, WRITE-4) exercises SET (VI.6.23; lines 403, 404); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-5",
@@ -196,7 +196,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 5, reaching back to INDEX-TEST-5, the nearest earlier test holding a statement: INDEX-TEST-5, WRITE-5) exercises SET (VI.6.23; lines 419, 420, 421, 422, 423, 424); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: WRITE-4, INDEX-TEST-5, DELETE-5, WRITE-5) exercises SET (VI.6.23; lines 419, 420, 421, 422, 423, 424); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-6",
@@ -247,7 +247,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 6, reaching back to INDEX-TEST-6, the nearest earlier test holding a statement: INDEX-TEST-6, WRITE-6) exercises SET (VI.6.23; lines 438, 439, 440, 441, 443); the PICTURE clause of IDEN-1; the VALUE clause of IDEN-1; the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: WRITE-5, INDEX-TEST-6, DELETE-6, WRITE-6) exercises SET (VI.6.23; lines 438, 439, 440, 441, 443); the PICTURE clause of IDEN-1; the VALUE clause of IDEN-1; the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "INDEX-TEST-7",
@@ -298,7 +298,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 7, reaching back to INDEX-TEST-7, the nearest earlier test holding a statement: INDEX-TEST-7, WRITE-7) exercises SET (VI.6.23; lines 457, 458); the PICTURE clause of ONE; the VALUE clause of ONE; the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: WRITE-6, INDEX-TEST-7, DELETE-7, WRITE-7) exercises SET (VI.6.23; lines 457, 458); the PICTURE clause of ONE; the VALUE clause of ONE; the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }

@@ -334,7 +334,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test SIG GF-15: SIG-INIT-GF-15, SIG-TEST-GF-15-1, SIG-DELETE-GF-15-1, SIG-WRITE-GF-15-1, SIG-TEST-GF-15-2, SIG-WRITE-GF-15-2...) exercises MOVE (VI.6.19; lines 1243, 1244, 1251, 1252, 1270, 1271, 1285, 1286, 1299, 1300, 1314, 1315, 1328, 1329); the PICTURE clause of CS-005, CU-005, DS-005, DU-005, GRP-09, WRK-DS-LS-5; the REDEFINES clause of GRP-09; the SIGN clause of WRK-DS-LS-5; the USAGE clause of CS-005, CU-005; the VALUE clause of CS-005, CU-005, DS-005, DU-005, WRK-DS-LS-5; the unit's own reference VI-42 5.12.4 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SIG GF-15: SIG-INIT-GF-15, SIG-TEST-GF-15-1, SIG-DELETE-GF-15-1, SIG-WRITE-GF-15-1, SIG-TEST-GF-15-2, SIG-WRITE-GF-15-2...) exercises MOVE (VI.6.19; lines 1251, 1252, 1270, 1271, 1285, 1286, 1299, 1300, 1314, 1315, 1328, 1329); the PICTURE clause of CS-005, CU-005, DS-005, DU-005, GRP-09, WRK-DS-LS-5; the REDEFINES clause of GRP-09; the SIGN clause of WRK-DS-LS-5; the USAGE clause of CS-005, CU-005; the VALUE clause of CS-005, CU-005, DS-005, DU-005, WRK-DS-LS-5; the unit's own reference VI-42 5.12.4 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-16",
@@ -392,7 +392,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test SIG GF-16: SIG-INIT-GF-16, SIG-TEST-GF-16-1, SIG-DELETE-GF-16-1, SIG-WRITE-GF-16-1, SIG-TEST-GF-16-2, SIG-WRITE-GF-16-2...) exercises MOVE (VI.6.19; lines 1350, 1351, 1370, 1371, 1385, 1386, 1399, 1400, 1414, 1415, 1428, 1429); the PICTURE clause of CS-005, CU-005, DS-005, DU-005, GRP-10, WRK-DS-TS-5; the REDEFINES clause of GRP-10; the SIGN clause of WRK-DS-TS-5; the USAGE clause of CS-005, CU-005; the VALUE clause of CS-005, CU-005, DS-005, DU-005, WRK-DS-TS-5; the unit's own reference VI-42 5.12.4 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SIG GF-16: SIG-INIT-GF-16, SIG-TEST-GF-16-1, SIG-DELETE-GF-16-1, SIG-WRITE-GF-16-1, SIG-TEST-GF-16-2, SIG-WRITE-GF-16-2...) exercises MOVE (VI.6.19; lines 1370, 1371, 1385, 1386, 1399, 1400, 1414, 1415, 1428, 1429); the PICTURE clause of CS-005, CU-005, DS-005, GRP-10, WRK-DS-TS-5; the REDEFINES clause of GRP-10; the SIGN clause of WRK-DS-TS-5; the USAGE clause of CS-005, CU-005; the VALUE clause of CS-005, CU-005, DS-005, WRK-DS-TS-5; the unit's own reference VI-42 5.12.4 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-17",
