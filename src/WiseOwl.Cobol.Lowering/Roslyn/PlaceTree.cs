@@ -353,6 +353,23 @@ internal sealed class PlaceTree
         _ => throw Unbuilt($"a group image stored into a {group.GetType().Name}"),
     };
 
+    /// <summary>The FULL-image store into the group <paramref name="group"/> at a storage boundary (a FILE STATUS group, kb/Work PB6999): <c>PlaceRenderer.WriteFullGroupImage</c>.
+    /// An occurs-depending group's inner takes the whole image, never the §2023:13.18.38.4 GR8 slice; every other group is <see cref="WriteGroupImage"/>'s.</summary>
+    public EmitStmt WriteFullGroupImage(Place group, EmitExpr image) =>
+        group is OdoGroupPlace o ? WriteFullGroupImage(o.Inner, image) : WriteGroupImage(group, image);
+
+    /// <summary>⛔ THE FULL-IMAGE STORE OF A FILE RECORD AREA (kb/Work PB6999): <c>PlaceRenderer.WriteRecordAreaImage</c>, arm for arm. An occurs-depending record's inner takes the
+    /// whole image; a record whose pointer or message-tag leaf gives it no two-way character image (<see cref="Place.ImageCapable"/>) but whose file carried the leaf's TOKEN
+    /// (<see cref="Place.RecordImageCapable"/>) decodes it through the struct's <c>FromImage</c>, on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3); every other
+    /// record is <see cref="WriteGroupImage"/>'s, which refuses what it refuses.</summary>
+    public EmitStmt WriteRecordAreaImage(Place record, EmitExpr image) => record switch
+    {
+        OdoGroupPlace o => WriteRecordAreaImage(o.Inner, image),
+        MemberPlace m when !record.ImageCapable && record.RecordImageCapable => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
+        DynTablePlace d when !record.ImageCapable && record.RecordImageCapable => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
+        _ => WriteGroupImage(record, image),
+    };
+
     /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>: <c>PlaceRenderer.GroupLeaves</c>' record-struct arm, the struct's <c>AsLeaves()</c>. A group in a
     /// storage cell composes its vector member by member through windows (<c>PlaceRenderer.CellLeaves</c>), which has no tree.</summary>
     public EmitExpr GroupLeaves(Place group) => group switch
