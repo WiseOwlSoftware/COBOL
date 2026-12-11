@@ -2004,8 +2004,8 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
 def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every elementary WORKING-STORAGE item of the compilation group `tokens` (COPY already expanded) that the program
     reads and never writes, though no VALUE clause gives it, or a group above it, an initial value: its content is the
-    implementor's, since "the initial value of the data item is undefined" where no VALUE clause sets it
-    (§1985:VI.5.2.4). A read is an operand of a DISPLAY or the sending operand of a MOVE; any other mention of the item,
+    implementor's: "The initial value of any index data item or any data item not associated with a VALUE clause is
+    undefined" (§1985:VI.5.2.4 p1). A read is an operand of a DISPLAY or the sending operand of a MOVE; any other mention of the item,
     or of a group that holds it, may write it (a receiver, an argument, an INITIALIZE, a READ INTO) and is not judged. An
     item an entry redefines, or that redefines, or that an EXTERNAL or an OCCURS clause describes, is another description's
     storage and is not judged. The statements are read in text order only for the reads and writes they hold, not their
@@ -2078,7 +2078,7 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 first = proc[own[0]]
                 issues.append(PortabilityIssue(first.line, first.source, name,
                                                "an item the program reads and never writes, with no VALUE clause: its "
-                                               "initial value is undefined (§1985:VI.5.2.4)"))
+                                               "initial value is undefined (§1985:VI.5.2.4 p1)"))
     return issues
 
 
@@ -2421,10 +2421,11 @@ def _character_class(c: str) -> str:
     return "other:" + c
 
 
-def _orders_alike_everywhere(literals: list[str]) -> bool:
-    """Whether the alphanumeric `literals`, space extended to one length, sort in one order in every native character set
-    the standard allows: at the first character two of them differ in, both are of one class (`_character_class`), or one
-    is a space. Digits, upper case letters and lower case letters each ascend in ASCII and in EBCDIC, the space is lowest
+def _orders_alike_in_ascii_and_ebcdic(literals: list[str]) -> bool:
+    """Whether the alphanumeric `literals`, space extended to one length, sort in one order in the ASCII and in the EBCDIC
+    native character set, the two the suite's portability convention holds a test to where no program sequence reaches
+    (DESIGN-conformance-suite.md section 3.3; the 1985 standard orders no native character): at the first character two
+    of them differ in, both are of one class (`_character_class`), or one is a space. Digits, upper case letters and lower case letters each ascend in ASCII and in EBCDIC, the space is lowest
     in both, and a digit against a letter, or a letter of one case against the other, is where the sets part."""
     width = max((len(x) for x in literals), default=0)
     padded = [x.ljust(width) for x in literals]
@@ -2439,37 +2440,244 @@ def _orders_alike_everywhere(literals: list[str]) -> bool:
     return True
 
 
-def _data_literals(unit: SourceUnit) -> dict[str, list[str]]:
-    """The alphanumeric literals that give an item its content in `unit`, by the item: a VALUE clause's, a MOVE's sending
-    literal (to each receiver it names). A key is a field of one item, so the values of one item are what its order is
-    about."""
+def _display_sizes(tree: _Tree) -> list[int | None]:
+    """The size in character positions of each entry of `tree` whose storage is display usage and no OCCURS clause
+    repeats, or None: an elementary item's PICTURE counts its positions but V and P, and S only with SIGN SEPARATE; a group
+    sums its items, a REDEFINES entry among them adding nothing."""
+    sizes: list[int | None] = [None] * len(tree.entries)
+    for i in range(len(tree.entries) - 1, -1, -1):  # an item follows its group
+        e = tree.entries[i]
+        if e.level in (66, 88) or e.occurs:
+            continue
+        if tree.kids[i]:
+            held = [sizes[k] for k in tree.kids[i] if tree.entries[k].redefines is None]
+            sizes[i] = None if None in held else sum(held)
+        elif e.picture and tree.usage[i] in (None, _USAGE_DISPLAY):
+            pic = re.sub(r"(.)\((\d+)\)", lambda m: m.group(1) * int(m.group(2)), e.picture.upper())
+            sizes[i] = sum(ch not in "VP" for ch in pic) - (pic.count("S") if tree.sign[i] != "separate" else 0)
+    return sizes
+
+
+def _offsets(tree: _Tree, sizes: list[int | None]) -> list[int | None]:
+    """The position of each entry of `tree` in the record that holds it (a level-1 or level-77 entry at 0), or None when
+    an item before it has no size (`_display_sizes`); a REDEFINES entry begins where the entry it redefines begins."""
+    offsets: list[int | None] = [None] * len(tree.entries)
+    for i, e in enumerate(tree.entries):  # a group precedes its items
+        p = tree.parent[i]
+        if p is None:
+            offsets[i] = 0 if 1 <= e.level <= 49 or e.level == 77 else None
+            continue
+        if offsets[p] is None:
+            continue
+        before = tree.kids[p][:tree.kids[p].index(i)]
+        if e.redefines is not None:
+            offsets[i] = next((offsets[k] for k in reversed(before) if tree.entries[k].name == e.redefines), None)
+            continue
+        held = [sizes[k] for k in before if tree.entries[k].redefines is None]
+        offsets[i] = None if None in held else offsets[p] + sum(held)
+    return offsets
+
+
+def _shared_files(environment: list[Token]) -> list[list[str]]:
+    """The file-names of the SELECT entries that ASSIGN one name: one external file, so a record one of them writes is a
+    record another reads, aligned at its first character as the records of one SAME RECORD AREA are."""
+    by_target: dict[str, list[str]] = {}
+    for i, t in enumerate(environment):
+        if t.kind == WORD and t.upper == "SELECT" and i + 2 < len(environment):
+            name = environment[i + 2] if environment[i + 1].upper == "OPTIONAL" else environment[i + 1]
+            end = next((k for k in range(i, len(environment)) if environment[k].kind == PERIOD), len(environment))
+            assign = next((k for k in range(i, end) if environment[k].kind == WORD and environment[k].upper == "ASSIGN"),
+                          None)
+            if assign is None:
+                continue
+            k = assign + 1 + (assign + 1 < end and environment[assign + 1].upper == "TO")
+            if k < end:
+                by_target.setdefault(environment[k].text.upper(), []).append(name.upper)
+    return [files for files in by_target.values() if len(files) > 1]
+
+
+def _sent_value(tokens: list[Token], j: int) -> str | None:
+    """The characters the literal or figurative constant at `tokens[j]` puts in an alphanumeric item: an alphanumeric
+    literal's, a numeric literal's digits, SPACE's, ZERO's, QUOTE's, the literal of an ALL phrase; None for HIGH-VALUE and
+    LOW-VALUE (the highest and lowest place of every sequence) and for anything else."""
+    if j >= len(tokens):
+        return None
+    t = tokens[j]
+    if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
+        return _literal_value(t)
+    if t.kind == NUMBER:
+        return "".join(ch for ch in t.text if ch.isdigit())
+    if t.kind == WORD and t.upper == "ALL":
+        return _sent_value(tokens, j + 1)
+    if t.kind == WORD:
+        return {"SPACE": " ", "SPACES": " ", "ZERO": "0", "ZEROS": "0", "ZEROES": "0", "QUOTE": '"',
+                "QUOTES": '"'}.get(t.upper)
+    return None
+
+
+@dataclass(frozen=True)
+class _Write:
+    """A statement that puts characters in the storage of `receiver`: from `sender`'s storage (an identifier) or the
+    characters `value` (a literal), from the receiver's first character (`whole`) or at a position the lint does not
+    follow."""
+
+    receiver: _Operand
+    sender: _Operand | None = None
+    value: str | None = None
+    whole: bool = True
+
+
+def _writes(proc: list[Token], records: Callable[[str], list[str]]) -> list[_Write]:
+    """The writes of a procedure division that can put a key's characters in place: a MOVE (an identifier, a literal or a
+    figurative constant), a MOVE CORRESPONDING, a WRITE, REWRITE or RELEASE FROM, a READ or RETURN INTO (`records` names
+    a file's records), and, at a position the lint does not follow, the operands a STRING joins, the sender an UNSTRING
+    splits and the literals an INSPECT puts in."""
+    found: list[_Write] = []
+    for j, t in enumerate(proc):
+        if not (t.kind == WORD and t.upper in ("MOVE", "WRITE", "REWRITE", "RELEASE", "READ", "RETURN", "STRING",
+                                                "UNSTRING", "INSPECT")):
+            continue
+        verb = t.upper
+        words = _statement_words(proc, j)
+        if verb == "MOVE" and "TO" in words:
+            to = j + words.index("TO")
+            corresponding = len(words) > 1 and words[1] in ("CORRESPONDING", "CORR")
+            sender = _operand(proc, j + 2 if corresponding else j + 1)
+            literal = None
+            if sender is None or sender.end != to:
+                sender = None
+                literal = _sent_value(proc, j + 1)
+            for r in _operand_list(proc, to + 1):
+                if sender is not None:
+                    found.append(_Write(r, sender, whole=not (corresponding or sender.refmod or r.refmod)))
+                elif literal is not None:
+                    found.append(_Write(r, value=literal, whole=not r.refmod))
+        elif verb in ("WRITE", "REWRITE", "RELEASE") and "FROM" in words and (r := _operand(proc, j + 1)) is not None:
+            if (sender := _operand(proc, j + words.index("FROM") + 1)) is not None:
+                found.append(_Write(r, sender, whole=not sender.refmod))
+        elif verb in ("READ", "RETURN") and "INTO" in words and j + 1 < len(proc):
+            for r in _operand_list(proc, j + words.index("INTO") + 1):
+                for record in records(proc[j + 1].upper):
+                    found.append(_Write(r, _Operand(record, (), False, proc[j + 1], j + 2), whole=not r.refmod))
+        elif verb == "STRING" and "INTO" in words and (r := _operand(proc, j + words.index("INTO") + 1)) is not None:
+            for k in range(j + 1, j + words.index("INTO")):
+                if (op := _operand(proc, k)) is not None and op.name not in ("DELIMITED", "BY", "SIZE"):
+                    found.append(_Write(r, op, whole=False))
+                elif (value := _sent_value(proc, k)) is not None:
+                    found.append(_Write(r, value=value, whole=False))
+        elif verb == "UNSTRING" and "INTO" in words and (sender := _operand(proc, j + 1)) is not None:
+            for r in _StorageFlow._unstring_receivers(proc, j + words.index("INTO") + 1):
+                found.append(_Write(r, sender, whole=False))
+        elif verb == "INSPECT" and (r := _operand(proc, j + 1)) is not None:
+            for k in range(j + 1, j + len(words) - 1):
+                if proc[k].kind == WORD and proc[k].upper in ("BY", "TO") and (value := _sent_value(proc, k + 1)):
+                    found.append(_Write(r, value=value, whole=False))
+    return found
+
+
+def _value_literals(unit: SourceUnit) -> dict[str, list[str]]:
+    """The characters each data-name's VALUE clause gives it (`_sent_value`), by the name."""
     found: dict[str, list[str]] = {}
     for sentence in _sentences(unit.data):
-        if _level(sentence) is not None and len(sentence) > 1 and sentence[1].kind == WORD:
+        if _level(sentence) not in (None, 88) and len(sentence) > 1 and sentence[1].kind == WORD:
             for k, w in enumerate(sentence):
-                if w.kind == WORD and w.upper in ("VALUE", "VALUES"):
-                    found.setdefault(sentence[1].upper, []).extend(
-                        _literal_value(x) for x in sentence[k + 1:] if x.kind == ALPHANUMERIC and x.text[:1] in _QUOTES)
-    proc = unit.procedure
-    for j, t in enumerate(proc[:-2]):
-        sender, to = proc[j + 1], proc[j + 2]
-        if (t.kind == WORD and t.upper == "MOVE" and sender.kind == ALPHANUMERIC and sender.text[:1] in _QUOTES
-                and to.kind == WORD and to.upper == "TO"):
-            for receiver in _operand_list(proc, j + 3):
-                found.setdefault(receiver.name, []).append(_literal_value(sender))
+                if w.kind == WORD and w.upper in ("VALUE", "VALUES") and k + 1 < len(sentence):
+                    at = k + 1 + (sentence[k + 1].upper in ("IS", "ARE"))
+                    if (value := _sent_value(sentence, at)) is not None:
+                        found.setdefault(sentence[1].upper, []).append(value)
     return found
+
+
+def _key_values(unit: SourceUnit, key: _Operand) -> tuple[list[str], str]:
+    """What the program puts in the storage of the record key `key`: the values that fill it from its first character
+    (each cut to the key's size) and the characters that reach it at a position the lint does not follow. The storage is
+    followed back from the key through every entry that shares a part of it (`_Tree.may_overlap`: a group above it, an
+    item in it, a REDEFINES, the records of one file, of one SAME RECORD AREA or of the files one ASSIGN names) and every
+    write into one of those (`_writes`), to the literals, figurative constants and VALUE clauses that are its sources."""
+    tree = _Tree(_entries(unit.data), same_record_areas(unit.environment) + _shared_files(unit.environment))
+    sizes = _display_sizes(tree)
+    offsets = _offsets(tree, sizes)
+    by_name: dict[str, list[int]] = {}
+    for i, e in enumerate(tree.entries):
+        if e.name is not None and e.level not in (66, 88):
+            by_name.setdefault(e.name, []).append(i)
+
+    def named(op: _Operand) -> list[int]:
+        found = by_name.get(op.name, [])
+        settled = [i for i in found if set(op.qualifiers) <= tree.holders(i)] if op.qualifiers else []
+        return settled or found
+
+    def records(file: str) -> list[str]:
+        return [e.name for e in tree.entries if e.level == 1 and e.record_area == file and e.name]
+
+    writes = _writes(unit.procedure, records)
+    values = _value_literals(unit)
+    keys = named(key)
+    width = sizes[keys[0]] if len(keys) == 1 else None
+    base = [tree.area[tree.lineage(i)[-1]] for i in range(len(tree.entries))]
+    reached: set[tuple[int, int | None]] = set()
+    todo: list[tuple[int, int | None]] = [(k, 0) for k in keys]
+    whole: list[str] = []
+    loose: list[str] = []
+
+    def put(value: str, i: int, at: int | None) -> None:
+        if at is None:
+            loose.append(value)
+        else:
+            filled = value.ljust(sizes[i]) if sizes[i] is not None else value
+            whole.append(filled[at:at + width] if width is not None else filled[at:])
+
+    while todo:
+        i, at = todo.pop()
+        if (i, at) in reached:
+            continue
+        reached.add((i, at))
+        for value in values.get(tree.entries[i].name or "", []):
+            put(value, i, at)
+        for y in range(len(tree.entries)):
+            if tree.entries[y].level in (66, 88) or not tree.may_overlap(i, y):
+                continue
+            there = None
+            if at is not None and base[i] == base[y] and offsets[i] is not None and offsets[y] is not None:
+                there = offsets[i] + at - offsets[y]  # where the key begins in the item
+                if width is not None and sizes[y] is not None and (there + width <= 0 or there >= sizes[y]):
+                    continue  # the item holds none of the key
+                if there < 0 or (sizes[y] is not None and there >= sizes[y]):
+                    there = None  # the key begins outside the item, which holds a part of it
+            todo.append((y, there))
+        for w in writes:
+            if i not in named(w.receiver):
+                continue
+            there = at if w.whole else None
+            if w.value is not None:
+                put(w.value, i, there)
+            elif w.sender is not None:
+                todo.extend((s, there) for s in named(w.sender))
+    return whole, "".join(loose)
+
+
+def _key_orders_alike(unit: SourceUnit, key: _Operand) -> bool:
+    """Whether the values the program puts in the key `key` (`_key_values`) sort in one order in the ASCII and the EBCDIC
+    native character sets: values that fill the key from its first character compare by `_orders_alike_in_ascii_and_ebcdic`, and
+    once a character reaches it at a position the lint does not follow, every character the key receives is of one class
+    (`_character_class`) or a space. A key the program puts nothing in gives no evidence, so it is refused."""
+    whole, loose = _key_values(unit, key)
+    if not whole and not loose:
+        return False
+    if loose:
+        return len({_character_class(c) for c in "".join(whole) + loose} - {"space"}) <= 1
+    return _orders_alike_in_ascii_and_ebcdic(whole)
 
 
 def _start_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) -> list[Token]:
     """The START words of `unit` that position an indexed file by an ordering relation (anything but EQUAL) on a nonnumeric
     key. "The comparison is made on the ascending key of reference according to the collating sequence of the file"
-    (§1985:IX.4.7.4 GR4), a fixed file attribute the implementor defines (§1985:III.2 p130), so which record the statement
+    (§1985:IX.4.7.4 GR4), a fixed file attribute the implementor defines (§1985:III.2 p110), so which record the statement
     finds depends on how that sequence orders the key's characters, and a PROGRAM COLLATING SEQUENCE does not change it. A
     START with no KEY phrase, or an EQUAL one, compares for equality; a key of a numeric class and a relative file's key
-    are numbers. A program whose literals for each item (`_data_literals`) the sets order alike
-    (`_orders_alike_everywhere`) finds the same record in each: the only evidence a program gives of what its keys hold."""
-    if all(_orders_alike_everywhere(values) for values in _data_literals(unit).values()):
-        return []
+    are numbers. A START whose key's values sort alike in the ASCII and the EBCDIC sets (`_key_orders_alike`) finds the
+    same record in each: the values the program puts in the key's storage are the only evidence it gives of what the
+    file's keys hold."""
     env = unit.environment
     indexed: set[str] = set()
     for i, t in enumerate(env):
@@ -2499,7 +2707,8 @@ def _start_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) -> li
         if all(w in ("IS", "=", "EQUAL", "TO") for w in words) and "NOT" not in words:
             continue
         operand = _operand(statement, k)
-        if operand is not None and _is_nonnumeric_class(lookup(operand.name, operand.qualifiers)):
+        if (operand is not None and _is_nonnumeric_class(lookup(operand.name, operand.qualifiers))
+                and not _key_orders_alike(unit, operand)):
             found.append(t)
     return found
 
@@ -2562,14 +2771,15 @@ def _thru_ranges_of_characters(tokens: list[Token]) -> list[Token]:
 
 
 #: The runs of characters that sit side by side in the ASCII and in the EBCDIC native character set, so a CLASS clause's
-#: THRU range inside one holds the same characters in each: the digits and each case's three runs of letters.
-_CONTIGUOUS_IN_EVERY_SET = ("0123456789", "ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ", "abcdefghi", "jklmnopqr", "stuvwxyz")
+#: THRU range inside one holds the same characters in each: the digits and each case's three runs of letters
+#: (DESIGN-conformance-suite.md section 3.3: the 1985 standard makes no character contiguous).
+_CONTIGUOUS_IN_ASCII_AND_EBCDIC = ("0123456789", "ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ", "abcdefghi", "jklmnopqr", "stuvwxyz")
 
 
 def _class_ranges_of_characters(environment: list[Token]) -> list[Token]:
     """The THRU and THROUGH words of the CLASS clauses of a SPECIAL-NAMES paragraph (`environment`) between two different
-    alphanumeric literals that do not lie in one run of characters every native character set keeps side by side
-    (`_CONTIGUOUS_IN_EVERY_SET`). "The contiguous characters in the native character set beginning with the character
+    alphanumeric literals that do not lie in one run of characters the ASCII and the EBCDIC native character sets keep
+    side by side (`_CONTIGUOUS_IN_ASCII_AND_EBCDIC`). "The contiguous characters in the native character set beginning with the character
     specified by the value of literal-4, and ending with the character specified by the value of literal-5, are included"
     (§1985:VI.4.5.4 GR10), so the characters of a range are the native character set's, and no PROGRAM COLLATING SEQUENCE
     changes them. A CLASS clause ends at the next clause of the paragraph or at its period."""
@@ -2584,7 +2794,7 @@ def _class_ranges_of_characters(environment: list[Token]) -> list[Token]:
             before, after = environment[j - 1], environment[j + 1]
             if before.kind == ALPHANUMERIC and after.kind == ALPHANUMERIC and before.text != after.text:
                 low, high = before.text[1:-1], after.text[1:-1]
-                if not any(len(low) == len(high) == 1 and low in run and high in run for run in _CONTIGUOUS_IN_EVERY_SET):
+                if not any(len(low) == len(high) == 1 and low in run and high in run for run in _CONTIGUOUS_IN_ASCII_AND_EBCDIC):
                     found.append(t)
     return found
 
@@ -2616,7 +2826,9 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     alphanumeric literals in a condition-name's VALUE clause or an EVALUATE's WHEN (`_thru_ranges_of_characters`). "If the
     PROGRAM COLLATING SEQUENCE clause is not specified, the program collating sequence is the native collating sequence"
     (§1985:VI.4.4.4 GR6), "the implementor-defined collating sequence associated with the computer" (§1985:III.2 p180).
-    A CLASS clause's THRU range of alphanumeric literals is read too (`_class_ranges_of_characters`)."""
+    A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) and a START by an ordering
+    relation on a nonnumeric key (`_start_reads`) are read too: the native character set's and the file's collating
+    sequence, which no PROGRAM COLLATING SEQUENCE clause changes."""
     why = ("it reads the program collating sequence, which the program does not fix, the native sequence's "
            "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
     issues: list[PortabilityIssue] = []
@@ -2632,8 +2844,6 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             reads += [(t, "a THRU range of alphanumeric literals") for s in _sentences(unit.data)
                       if _level(s) == 88 for t in _thru_ranges_of_characters(s)]
             reads += [(t, "a SEARCH ALL of a nonnumeric key") for t in _search_all_reads(unit, lookup)]
-        reads += [(t, "a START on an indexed file by an ordering relation on a nonnumeric key")
-                  for t in _start_reads(unit, lookup)]  # the file's own collating sequence, whatever the program's
         for j, t in enumerate(proc):
             if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
                 if _sort_reads_the_sequence(proc[j:_statement_after(proc, j)], lookup, environment, every):
@@ -2643,6 +2853,11 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         issues += [PortabilityIssue(t.line, t.source, "a CLASS clause's THRU range of alphanumeric literals", class_why)
                    for t in _class_ranges_of_characters(environment)]
         issues += [PortabilityIssue(t.line, t.source, what, why) for t, what in reads]
+        start_why = ("it compares by the collating sequence of the file, the implementor's, which no program collating "
+                     "sequence changes, and the values the program puts in the key do not sort alike in ASCII and EBCDIC "
+                     "(§1985:IX.4.7.4 GR4)")
+        issues += [PortabilityIssue(t.line, t.source, "a START on an indexed file by an ordering relation on a nonnumeric "
+                                    "key", start_why) for t in _start_reads(unit, lookup)]
     return issues
 
 

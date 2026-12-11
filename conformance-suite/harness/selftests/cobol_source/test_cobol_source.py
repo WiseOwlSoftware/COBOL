@@ -57,14 +57,14 @@ def case_cd_second_option_names_follow_the_implicit_order(expect):
 
 def case_class_clause_range_of_characters_is_the_native_sets(expect):
     # §1985:VI.4.5.4 GR10: a THRU range of a CLASS clause is "the contiguous characters in the native character set", which no
-    # PROGRAM COLLATING SEQUENCE changes; a range inside one run every native set keeps side by side holds the same ones.
+    # PROGRAM COLLATING SEQUENCE changes; a range inside one run ASCII and EBCDIC keep side by side (section 3.3) holds the same ones.
     def found(*clause):
         got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
                     "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.", *clause, "       DATA DIVISION.",
                     "       PROCEDURE DIVISION.", "           STOP RUN.")
         return [i.operand for i in T.ordering_issues(got)]
 
-    expect.equal("digits and a run of letters are the same characters in every native set", found(
+    expect.equal("digits and a run of letters are the same characters in ASCII and in EBCDIC", found(
         "           CLASS HEX IS '0' THRU '9' 'A' THRU 'F'."), [])
     expect.equal("A THRU Z spans the EBCDIC gaps, and so does a range across runs or a multi-character bound", found(
         "           CLASS UP IS 'A' THRU 'Z' CLASS MIX IS 'A' THRU 'K'",
@@ -499,6 +499,41 @@ def case_start_by_ordering_relation_reads_the_files_collating_sequence(expect):
     expect.equal("an equal START, and a START with no KEY phrase, find the key whatever the order", found(
         "START F KEY IS = K", "START F KEY IS EQUAL TO K", "START F", values=("'A1'", "'1A'")), [])
     expect.equal("a relative file's START is by number", found("START S KEY IS > RK", values=("'A1'", "'1A'")), [])
+
+    # R1-1: the key's values are what reaches its storage, from any item, any literal kind and any record over it.
+    def keyed(data, *statements, files=()):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'",
+                    "               ORGANIZATION IS INDEXED RECORD KEY IS K.", *files, "       DATA DIVISION.",
+                    "       FILE SECTION.", "       FD F.", "       01 R.", "           05 K PIC X(3).",
+                    "           05 D PIC X(4).", *data, "       PROCEDURE DIVISION.",
+                    *("           " + x for x in statements), "           START F KEY IS > K.", "           STOP RUN.")
+        return [i.operand for i in T.ordering_issues(got)]
+
+    ws = ["       WORKING-STORAGE SECTION.", "       01 K1 PIC X(3) VALUE 'AAA'.", "       01 K2 PIC X(3) VALUE '111'."]
+    expect.equal("two items, each with its own VALUE, moved into the key pool their values", keyed(
+        ws, "MOVE K2 TO K", "WRITE R", "MOVE K1 TO K", "WRITE R"), [start])
+    expect.equal("items whose values sort alike pass", keyed(
+        ["       WORKING-STORAGE SECTION.", "       01 K1 PIC X(3) VALUE 'AAA'.", "       01 K2 PIC X(3) VALUE 'ABA'."],
+        "MOVE K2 TO K", "WRITE R", "MOVE K1 TO K"), [])
+    expect.equal("a numeric literal puts its digits in the key", keyed(
+        ws, "MOVE 111 TO K", "WRITE R", "MOVE 'AAA' TO K"), [start])
+    expect.equal("a key the program puts nothing in gives no evidence", keyed([]), [start])
+    expect.equal("a record literal gives the key its first positions, the rest goes to D", keyed(
+        [], "MOVE '001ZZZZ' TO R", "WRITE R", "MOVE '002AAAA' TO R", "WRITE R", "MOVE '001' TO K"), [])
+    expect.equal("a record literal whose key positions part the sets", keyed(
+        [], "MOVE '001ZZZZ' TO R", "WRITE R", "MOVE 'A02AAAA' TO R", "WRITE R", "MOVE '001' TO K"), [start])
+    expect.equal("a WRITE FROM carries the sender's key positions", keyed(
+        ["       WORKING-STORAGE SECTION.", "       01 W.", "           05 WK PIC X(3) VALUE 'A01'.",
+         "           05 WD PIC X(4) VALUE '1234'."], "WRITE R FROM W", "MOVE '1AA' TO K"), [start])
+    other = ["       FD G.", "       01 G2.", "           05 GK PIC X(3).", "           05 GD PIC X(4)."]
+    for target, refused in (("'F'", [start]), ("'G'", [])):
+        expect.equal(f"a record of another file ASSIGNed to {target} writes the key's file when the name is the same",
+                     keyed(other, "MOVE 'B01' TO K", "MOVE '1A0XXXX' TO G2", "WRITE G2",
+                           files=[f"           SELECT G ASSIGN TO {target} ORGANIZATION IS INDEXED RECORD KEY IS GK."]),
+                     refused)
+    expect.equal("a STRING into the key puts its operands at a position the lint does not follow", keyed(
+        [], "MOVE 'AAA' TO K", "STRING '1' 'A' DELIMITED BY SIZE INTO K"), [start])
 
 
 def case_storage_a_computational_item_written_only_by_its_own_description(expect):
