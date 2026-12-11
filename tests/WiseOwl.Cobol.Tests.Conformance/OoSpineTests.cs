@@ -1625,7 +1625,7 @@ public sealed class OoSpineTests
             """));
         string shadow = Assert.Single(shadowErrors, x => x.Contains("COBOL2075", StringComparison.Ordinal));
         Assert.Contains("'TAB2' is not a table", shadow, StringComparison.Ordinal);
-        Assert.Contains("§2023:14.9.37.3 SR2", shadow, StringComparison.Ordinal);
+        Assert.Contains("§2002:14.8.34.2 SR1", shadow, StringComparison.Ordinal);   // compiled at --std 2002: that edition's own rule
         // level-66 RENAMES in method LOCAL-STORAGE now compiles and runs — the alias reads the record span
         // (§2023:13.18.45.4 GR2), resolved structurally over the method's own record (M2-OO-1h step 1).
         var (ok66, out66, detail66) = CompileAndRun(DriverAndClass("OOSP35", "OSPC35", """
