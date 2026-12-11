@@ -32,8 +32,11 @@ using Core = CobolParserCore;
 /// no keyed verb names it. Those rules are <see cref="FileControlKeyRules"/>'s, which
 /// <c>FileControlBinder.ResolveFiles</c> runs over every declared file. Nothing about a key clause belongs here; a rule
 /// belongs here only if the standard states it about a STATEMENT.</para></summary>
-internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, FileLockBinder fileLock, ReadPhraseBinder readPhrases)
+internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, FileLockBinder fileLock)
 {
+    /// <summary>The READ phrases every organization shares, bound once for this arm and the sequential one.</summary>
+    internal ReadPhraseBinder ReadPhrases { get; } = new(ctx, host, fileLock);
+
     // ── READ (ISO §2023:14.9.30 Formats 1 and 2 on relative/indexed organizations) ─────────────────────────────────
 
     /// <summary>Bind a READ of a RELATIVE/INDEXED file. The format decision follows the syntax rules: an explicit
@@ -49,8 +52,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // Bracket 1 of §2023:14.9.30.2 — [ADVANCING ON LOCK | IGNORING LOCK | retry-phrase].
         var contention = r.readLockContentionPhrase();
         // READ ... INTO (§2023:14.9.30.4 GR4b) and the AT END imperatives bind once for every organization (ReadPhraseBinder).
-        BoundMove? into = readPhrases.BindInto(r, file);
-        var (atEnd, notAtEnd) = readPhrases.BindAtEnd(r);
+        BoundMove? into = ReadPhrases.BindInto(r, file);
+        var (atEnd, notAtEnd) = ReadPhrases.BindAtEnd(r);
         KeyedInvalidKey? invalid = KeyedInvalidPhrase(r.conditionalPhrases());
 
         bool next = r.readDirection()?.NEXT() is not null;
@@ -92,7 +95,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // sequential-organization arm. A KEY phrase beside a sequential read is CheckReadKeyFormat's refusal below, which names the
         // KEY phrase, so it is not screened a second time here.
         if (kind != ReadKind.Random && r.readKey() is null)
-            readPhrases.ScreenInvalidKeyOnFormat1(file, r.conditionalPhrases(),
+            ReadPhrases.ScreenInvalidKeyOnFormat1(file, r.conditionalPhrases(),
                 "a file whose READ is a Format-1 sequential read (the NEXT phrase written or implied, SR8, SR9)");
 
         int keyIndex = -1;   // the prime record key (GR31) / the relative key item (GR29) when no KEY phrase
@@ -161,12 +164,12 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // The two INDEPENDENT lock brackets of §2023:14.9.30.2: bracket 2 (retention) binds first,
         // because SR3 tests bracket 1's IGNORING LOCK against it. Same shape as SequentialIoBinder.BindRead —
         // both READ arms, so the split cannot be half-applied (feedback_two_arm_dispatch).
-        BoundRecordLock retention = readPhrases.BindRetention(r, file);
+        BoundRecordLock retention = ReadPhrases.BindRetention(r, file);
         // COBOL-85: AT END or INVALID KEY is mandatory where no applicable USE procedure takes the exception.
         ctx.ExceptionPhrases.Require(file, InvalidKeyVerb.Read, r.conditionalPhrases());
         return new BoundKeyedRead(file, kind, keyIndex, into, atEnd, notAtEnd, invalid)
         {
-            Locks = readPhrases.BindBrackets(r, file, retention),
+            Locks = ReadPhrases.BindBrackets(r, file, retention),
         };
     }
 
