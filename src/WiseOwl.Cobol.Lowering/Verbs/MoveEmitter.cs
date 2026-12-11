@@ -80,8 +80,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             var fig = MoveClassifier.ZeroLengthItemFigurative(zlSend);
             var figKind = MoveClassifier.Kind(fig, target);
             // Both arms as nodes when the length and each store have one (kb/Work PB6894), under the conditions of the plain store's node below.
-            if (ReferenceEquals(identified, target) && m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None }
-                && ZeroLengthItemMove.TryBuild(ctx, zlSend, () => TryNode(target, fig, figKind, senderFirst), () => TryNode(target, source, kind, senderFirst), out var zlNode))
+            if (m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None }
+                && ZeroLengthItemMove.TryBuild(ctx, zlSend, () => TryNode(identified, fig, figKind, senderFirst), () => TryNode(identified, source, kind, senderFirst), out var zlNode))
             {
                 ctx.Writer.Node(zlNode);
                 return;
@@ -98,10 +98,18 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             return;
         }
         // The elementary alphanumeric to alphanumeric store (kb/Work PB6871), the fixed-point numeric store into a native carrier (kb/Work PB6872, which states why
-        // each other numeric shape keeps its text) and the group move (kb/Work PB6873) are emit-tree nodes. A receiver identified again at its store (a debugging section
-        // describes it) names the statement's text locals, which no tree builder states, so it keeps the text; so does every other store.
-        if (ReferenceEquals(identified, target) && m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None } && TryNode(target, source, kind, senderFirst) is { } node)
+        // each other numeric shape keeps its text) and the group move (kb/Work PB6873) are emit-tree nodes, and so is a receiver identified again at its store into the
+        // locals a debugging section reads (their declarations are PlaceTree's where they built, PlaceIdentification.FreezeIntoLocals). An overlap prefill is a node before
+        // the store it prepares (TryOverlapPrefill); the in-place kinds and every other store keep the text.
+        if (m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None } && TryNode(identified, source, kind, senderFirst) is { } node)
             ctx.Writer.Node(node);
+        else if (TryOverlapPrefill(identified, m.Stores[i].Overlap) is { } prefill)
+        {
+            ctx.Writer.Node(prefill);
+            // The prefill identified the receiver, so the store keeps C#'s receiver-first order (EmitStore's rule), and the overlap is done.
+            if (TryNode(identified, source, kind, senderFirst: false) is { } store) ctx.Writer.Node(store);
+            else EmitStore(identified, source, kind, origin, senderFirst: false);
+        }
         else
             EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
         EmitElementMoves(m, i);
@@ -135,7 +143,20 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             if (e.Target != target) continue;
             if (e is not { Move: { } move, SendingCount: { } sc, ReceivingCount: { } rc })
             {
-                w.Line(LoudStmt(e.Unsupported ?? "the element moves of a variable-length group MOVE (ISO §2023:14.6.9.2)"));
+                string reason = e.Unsupported ?? "the element moves of a variable-length group MOVE (ISO §2023:14.6.9.2)";
+                if (ctx.Tree is { } tree)
+                {
+                    using var family = tree.Builder.Family(Tree.EmitFamily.Move);
+                    w.Node(LoudStmt(tree.Builder, reason));
+                }
+                else w.Line(LoudStmt(reason));
+                continue;
+            }
+            if (ElementLoopHeadOf(e.Var, sc, rc) is { } head)
+            {
+                var run = w.OpenStatements();
+                Emit(move);
+                w.Node(ElementLoop(head, run.CloseAsNodes(head.Builder)));
                 continue;
             }
             string v = LocalNames.Of(e.Var);
@@ -144,6 +165,40 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 Emit(move);
         }
     }
+
+    /// <summary>The head of <see cref="EmitElementMoves"/>'s loop over one pair of tables as nodes of family Move, or null when the unit lowers no tree or a count has none (a
+    /// report writer DEPENDING level): the loop variable <paramref name="var"/>, declared to <see cref="PlaceTree"/> so the element MOVE's places name it, and its bound, the
+    /// smaller of the two current counts (<c>Math.Min</c>), a second variable of the one declaration.</summary>
+    private ElementLoopHead? ElementLoopHeadOf(MethodLocal var, AllCount sending, AllCount receiving)
+    {
+        if (ctx.Tree is not { } tree) return null;
+        var b = tree.Builder;
+        Tree.EmitExpr bound;
+        using (b.Family(Tree.EmitFamily.Move))
+            if (!PlaceTree.TryBuild(() => b.Call(Tree.RuntimeRefs.Math.Min, null, tree.Places.OccurrenceCount(sending), tree.Places.OccurrenceCount(receiving)), out var min))
+                return null;
+            else bound = min;
+        string v = LocalNames.Of(var);
+        var index = b.NewLocal(v, ElementIndex);
+        tree.Places.Declare(var, index);
+        return new ElementLoopHead(b, index, b.NewLocal(v + "n", ElementIndex), bound);
+    }
+
+    /// <summary>The loop of <paramref name="head"/> as one <see cref="Tree.For"/> of family Move: <c>for (long v = 1, vn = bound; v &lt;= vn; v = v + 1)</c>, each pass
+    /// <paramref name="body"/>, the element MOVE's nodes when every store of it is one, else the one hatch of its text.</summary>
+    private static Tree.For ElementLoop(ElementLoopHead head, System.Collections.Immutable.ImmutableArray<Tree.EmitStmt> body)
+    {
+        var b = head.Builder;
+        using var family = b.Family(Tree.EmitFamily.Move);
+        return b.For([b.LocalDecl(head.Index, b.Constant(ElementIndex, 1L)), b.LocalDecl(head.Last, head.Bound)],
+            b.Binary(Tree.BinaryOp.LessOrEqual, b.Load(b.LocalAt(head.Index)), b.Load(b.LocalAt(head.Last))),
+            b.Store(b.LocalAt(head.Index), b.Binary(Tree.BinaryOp.Add, b.Load(b.LocalAt(head.Index)), b.Constant(ElementIndex, 1L))), b.Block(body));
+    }
+
+    /// <summary>An element loop's variable, its bound's variable and the bound, built before the body so the body's places name the variable.</summary>
+    private sealed record ElementLoopHead(Tree.EmitBuilder Builder, Tree.Local Index, Tree.Local Last, Tree.EmitExpr Bound);
+
+    private static readonly Tree.PrimitiveType ElementIndex = new(Tree.Primitive.Int64);
 
     /// <summary>The store of ONE receiving operand, by its bound <see cref="MoveKind"/> — factored out of
     /// <see cref="Emit"/> so §2023:14.9.25.4 GR1's zero-length-item test can place the statement's REAL store in its
@@ -208,6 +263,26 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 return false;
         }
     }
+
+    /// <summary><see cref="EmitOverlapStore"/>'s <see cref="OverlapStoreKind.LeadingSpaces"/> prefill as a node of family Move: the receiver's leading
+    /// <see cref="OverlapStore.Positions"/> positions set to spaces before its store reads the sender (D-OVL2), <c>CobolString.WindowInto</c> of the receiver's own
+    /// characters. Null for every other kind and for a receiver whose characters have no tree (a REDEFINES view's window, kb/Work PB6878): the text then writes the
+    /// whole store. The four in-place kinds stay text, each for a place the tree does not state: the overlapping operands are a REDEFINES view's windows or a
+    /// reference-modified slice (PB6878), and a receiver is an image-held numeric item (PB6890) or a native one its image decodes into (<c>NumericRenderer.CarrierOfImage</c>).</summary>
+    private Tree.EmitStmt? TryOverlapPrefill(Place target, OverlapStore overlap)
+    {
+        if (overlap.Kind != OverlapStoreKind.LeadingSpaces || ctx.Tree is not { } tree) return null;
+        var b = tree.Builder;
+        using var family = b.Family(Tree.EmitFamily.Move);
+        if (!tree.Places.TryRead(target, out var characters) || !Tree.EmitTypeText.Is(characters.Type, Tree.Primitive.String)) return null;
+        var prefilled = b.Call(Tree.RuntimeRefs.CobolString.WindowInto, null, characters, b.Constant(OverlapInt, 1), b.Constant(OverlapInt, overlap.Positions),
+            b.Constant(OverlapString, new string(' ', overlap.Positions)), b.Constant(OverlapChar, ' '));
+        return tree.Places.TryWrite(target, prefilled, out var store) ? store : null;
+    }
+
+    private static readonly Tree.PrimitiveType OverlapInt = new(Tree.Primitive.Int32);
+    private static readonly Tree.PrimitiveType OverlapString = new(Tree.Primitive.String);
+    private static readonly Tree.PrimitiveType OverlapChar = new(Tree.Primitive.Char);
 
     /// <summary>The in-place store of one overlapping MOVE: both operands' STORAGE images are read, laid over each
     /// other at the static offset <see cref="OverlapStore.ReceiverAt"/> and converted in the library's own order of
