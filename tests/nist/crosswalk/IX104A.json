@@ -130,7 +130,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding a indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding an indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-03",
@@ -185,7 +185,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 3, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding a indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 3, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding an indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-04",
@@ -240,7 +240,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 4, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding a indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 4, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding an indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-05",
@@ -295,7 +295,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 5, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding a indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 5, reaching back to WRITE-TEST-GF-01, the nearest paragraph before it holding an indexed-file statement) executes WRITE IX-FS2 (line 533); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-06",
@@ -385,7 +385,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-1-3, reaching back to READ-010-UPDATE, the nearest paragraph before it holding a indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-1-3, reaching back to READ-010-UPDATE, the nearest paragraph before it holding an indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-02",
@@ -439,7 +439,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-2, reaching back to READ-010-UPDATE, the nearest paragraph before it holding a indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-2, reaching back to READ-010-UPDATE, the nearest paragraph before it holding an indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-03",
@@ -493,7 +493,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3, reaching back to READ-010-UPDATE, the nearest paragraph before it holding a indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3, reaching back to READ-010-UPDATE, the nearest paragraph before it holding an indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-04",
@@ -547,7 +547,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-4, reaching back to READ-010-UPDATE, the nearest paragraph before it holding a indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-4, reaching back to READ-010-UPDATE, the nearest paragraph before it holding an indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-05",
@@ -601,7 +601,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-5, reaching back to READ-010-UPDATE, the nearest paragraph before it holding a indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-5, reaching back to READ-010-UPDATE, the nearest paragraph before it holding an indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-06",
@@ -655,7 +655,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-6, reaching back to READ-010-UPDATE, the nearest paragraph before it holding a indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-6, reaching back to READ-010-UPDATE, the nearest paragraph before it holding an indexed-file statement) executes REWRITE IX-FS2 (line 641); the I-O status it reads (IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-07",

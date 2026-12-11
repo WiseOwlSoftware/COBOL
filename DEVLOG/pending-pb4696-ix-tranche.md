@@ -10,3 +10,7 @@ file) left out of every region. Rows: each statement's format and general rules,
 (§1985:VII.3.8.4), the ALTERNATE RECORD KEY clause (§1985:IX.2.5), the I-O status (§1985:IX.1.3.4) and USE procedures (§1985:IX.4.8). IX302M's four OBSOLETE flags take chapter IX
 candidates and the chapter VII rows chapter IX defers to. An independent refuter (no shared code): 517 checked, 0 refuted; the swap, drop and flip controls each refuted 517 of 517.
 Self-review: the nine units whose golden never reports them all check something, so none is `ccvs-scaffolding`. Design §6.3 carries the step; the tranche note is kb/Work/PB4696/2026-12-11-ix-tranche.md.
+
+Review round 1: IX106A's REWRITE-TEST-GF-01 lacked the REWRITE it names (its region began after the statement); it now carries the relative READ, indexed READ and
+relative REWRITE rows, and IX106A's bases name each unit's own modules. `crosswalk.py --check` gained the audit that caught it: a `rows` unit whose PAR-NAME move sits in a file
+statement's INVALID KEY or AT END phrase must hold a row of that statement (GREEN over all 459 programs; RED on the pre-fix file).

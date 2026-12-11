@@ -154,7 +154,7 @@
     "1985-GR-IX.4.8.4-6",
     "1985-GR-IX.4.8.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2, reaching back to WRITE-TEST-GF-01-2, the nearest paragraph before it holding a indexed-file statement) executes WRITE IX-FS1 INVALID KEY (line 586); CLOSE IX-FS1 (line 640); CLOSE IX-FS2 (line 640); the invalid key condition (§1985:IX.1.3.5); the I-O status it reads (IX-FS1-STATUS, IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2, reaching back to WRITE-TEST-GF-01-2, the nearest paragraph before it holding an indexed-file statement) executes WRITE IX-FS1 INVALID KEY (line 586); CLOSE IX-FS1 (line 640); CLOSE IX-FS2 (line 640); the invalid key condition (§1985:IX.1.3.5); the I-O status it reads (IX-FS1-STATUS, IX-FS2-STATUS, §1985:IX.1.3.4); the USE procedure IX-FS2-01 (§1985:IX.4.8.4); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-01",
@@ -240,7 +240,7 @@
     "1985-GR-IX.4.5.4-19",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-2-1, reaching back to READ-TEST-F1-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 681); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-2-1, reaching back to READ-TEST-F1-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 681); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-02-2",
@@ -273,7 +273,7 @@
     "1985-GR-IX.4.5.4-19",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-2-2, reaching back to READ-TEST-F1-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 681); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-2-2, reaching back to READ-TEST-F1-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 681); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-03-1",
@@ -306,7 +306,7 @@
     "1985-GR-IX.4.5.4-19",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3-1, reaching back to READ-TEST-F1-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 726); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3-1, reaching back to READ-TEST-F1-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 726); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-03-2",
@@ -339,7 +339,7 @@
     "1985-GR-IX.4.5.4-19",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3-2, reaching back to READ-TEST-F1-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 726); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3-2, reaching back to READ-TEST-F1-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 726); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F1-03-3",
@@ -380,7 +380,7 @@
     "1985-GR-IX.4.2.4-7",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3-3, reaching back to READ-TEST-F1-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 726); CLOSE IX-FS1 (line 771); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F1-3-3, reaching back to READ-TEST-F1-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 726); CLOSE IX-FS1 (line 771); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F2-01",
@@ -496,7 +496,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-2-1, reaching back to READ-TEST-F2-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 830); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-2-1, reaching back to READ-TEST-F2-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 830); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F2-02-2",
@@ -536,7 +536,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-2-2, reaching back to READ-TEST-F2-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 830); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-2-2, reaching back to READ-TEST-F2-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 830); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F2-03-1",
@@ -576,7 +576,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-3-1, reaching back to READ-TEST-F2-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 877); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-3-1, reaching back to READ-TEST-F2-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 877); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F2-03-2",
@@ -616,7 +616,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-3-2, reaching back to READ-TEST-F2-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 877); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-3-2, reaching back to READ-TEST-F2-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 877); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F2-03-3",
@@ -664,7 +664,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-3-3, reaching back to READ-TEST-F2-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 877); CLOSE IX-FS2 (line 922); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-3-3, reaching back to READ-TEST-F2-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 877); CLOSE IX-FS2 (line 922); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "DELETE-TEST-GF-01",
@@ -800,7 +800,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 2-1, reaching back to DELETE-TEST-GF-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 992); DELETE IX-FS2 INVALID KEY (line 996); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 2-1, reaching back to DELETE-TEST-GF-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 992); DELETE IX-FS2 INVALID KEY (line 996); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "DELETE-TEST-GF-02-2",
@@ -850,7 +850,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 2-2, reaching back to DELETE-TEST-GF-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 992); DELETE IX-FS2 INVALID KEY (line 996); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 2-2, reaching back to DELETE-TEST-GF-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 992); DELETE IX-FS2 INVALID KEY (line 996); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "DELETE-TEST-GF-03-1",
@@ -900,7 +900,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 3-1, reaching back to DELETE-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1044); DELETE IX-FS2 INVALID KEY (line 1049); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 3-1, reaching back to DELETE-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1044); DELETE IX-FS2 INVALID KEY (line 1049); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "DELETE-TEST-GF-03-2",
@@ -950,7 +950,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 3-2, reaching back to DELETE-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1044); DELETE IX-FS2 INVALID KEY (line 1049); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 3-2, reaching back to DELETE-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1044); DELETE IX-FS2 INVALID KEY (line 1049); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "DELETE-TEST-GF-03-3",
@@ -1008,7 +1008,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 3-3, reaching back to DELETE-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1044); DELETE IX-FS2 INVALID KEY (line 1049); CLOSE IX-FS2 (line 1097); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 3-3, reaching back to DELETE-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1044); DELETE IX-FS2 INVALID KEY (line 1049); CLOSE IX-FS2 (line 1097); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-01",
@@ -1160,7 +1160,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 2-1, reaching back to REWRITE-TEST-GF-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1168); REWRITE IX-FS2 INVALID KEY (line 1173); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 2-1, reaching back to REWRITE-TEST-GF-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1168); REWRITE IX-FS2 INVALID KEY (line 1173); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-02-2",
@@ -1218,7 +1218,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 2-2, reaching back to REWRITE-TEST-GF-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1168); REWRITE IX-FS2 INVALID KEY (line 1173); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 2-2, reaching back to REWRITE-TEST-GF-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1168); REWRITE IX-FS2 INVALID KEY (line 1173); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-03-1",
@@ -1276,7 +1276,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3-1, reaching back to REWRITE-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1221); REWRITE IX-FS2 INVALID KEY (line 1227); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3-1, reaching back to REWRITE-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1221); REWRITE IX-FS2 INVALID KEY (line 1227); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-03-2",
@@ -1334,7 +1334,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3-2, reaching back to REWRITE-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1221); REWRITE IX-FS2 INVALID KEY (line 1227); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3-2, reaching back to REWRITE-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1221); REWRITE IX-FS2 INVALID KEY (line 1227); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-03-3",
@@ -1400,7 +1400,7 @@
     "1985-GR-IX.1.3.5-3",
     "1985-GR-IX.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3-3, reaching back to REWRITE-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1221); REWRITE IX-FS2 INVALID KEY (line 1227); CLOSE IX-FS2 (line 1275); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3-3, reaching back to REWRITE-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS2 INVALID KEY (line 1221); REWRITE IX-FS2 INVALID KEY (line 1227); CLOSE IX-FS2 (line 1275); the invalid key condition (§1985:IX.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "RWR-SEQ-TEST-GF-01",
@@ -1554,7 +1554,7 @@
     "1985-GR-IX.1.3.5-p3",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 2-1, reaching back to RWR-SEQ-TEST-GF-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 1348); REWRITE IX-FS1 INVALID KEY (line 1353); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 2-1, reaching back to RWR-SEQ-TEST-GF-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 1348); REWRITE IX-FS1 INVALID KEY (line 1353); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "RWR-SEQ-TEST-GF-02-2",
@@ -1613,7 +1613,7 @@
     "1985-GR-IX.1.3.5-p3",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 2-2, reaching back to RWR-SEQ-TEST-GF-02, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 1348); REWRITE IX-FS1 INVALID KEY (line 1353); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 2-2, reaching back to RWR-SEQ-TEST-GF-02, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 1348); REWRITE IX-FS1 INVALID KEY (line 1353); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "RWR-SEQ-TEST-GF-03-1",
@@ -1672,7 +1672,7 @@
     "1985-GR-IX.1.3.5-p3",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 3-1, reaching back to RWR-SEQ-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 1399); REWRITE IX-FS1 INVALID KEY (line 1405); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 3-1, reaching back to RWR-SEQ-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 1399); REWRITE IX-FS1 INVALID KEY (line 1405); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "RWR-SEQ-TEST-GF-03-2",
@@ -1731,7 +1731,7 @@
     "1985-GR-IX.1.3.5-p3",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 3-2, reaching back to RWR-SEQ-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 1399); REWRITE IX-FS1 INVALID KEY (line 1405); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 3-2, reaching back to RWR-SEQ-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 1399); REWRITE IX-FS1 INVALID KEY (line 1405); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "RWR-SEQ-TEST-GF-03-3",
@@ -1798,7 +1798,7 @@
     "1985-GR-IX.1.3.5-p3",
     "1985-GR-IX.1.3.6-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 3-3, reaching back to RWR-SEQ-TEST-GF-03, the nearest paragraph before it holding a indexed-file statement) executes READ IX-FS1 AT END (line 1399); REWRITE IX-FS1 INVALID KEY (line 1405); CLOSE IX-FS1 (line 1453); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test RWR 3-3, reaching back to RWR-SEQ-TEST-GF-03, the nearest paragraph before it holding an indexed-file statement) executes READ IX-FS1 AT END (line 1399); REWRITE IX-FS1 INVALID KEY (line 1405); CLOSE IX-FS1 (line 1453); the invalid key condition (§1985:IX.1.3.5); the at end condition (§1985:IX.1.3.6); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   }
  ]
 }

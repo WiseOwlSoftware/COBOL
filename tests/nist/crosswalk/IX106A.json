@@ -65,7 +65,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 1) executes OPEN OUTPUT RL-FR1 (line 772); WRITE RL-FR1 INVALID KEY (lines 818, 826, 834); CLOSE RL-FR1 (line 850); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 1) executes OPEN OUTPUT RL-FR1 (line 772); WRITE RL-FR1 INVALID KEY (lines 818, 826, 834); CLOSE RL-FR1 (line 850); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-02",
@@ -250,7 +250,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2) executes OPEN OUTPUT IX-FS1 (line 858); OPEN OUTPUT SQ-FS1 (line 858); OPEN INPUT RL-FR1 (line 859); READ RL-FR1 INVALID KEY (lines 884, 914, 941); WRITE SQ-FS1 (lines 895, 923, 951); WRITE IX-FS1 INVALID KEY (lines 901, 927, 955); CLOSE RL-FR1 (line 959); CLOSE SQ-FS1 (line 960); CLOSE IX-FS1 (line 961); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2) executes OPEN OUTPUT IX-FS1 (line 858); OPEN OUTPUT SQ-FS1 (line 858); OPEN INPUT RL-FR1 (line 859); READ RL-FR1 INVALID KEY (lines 884, 914, 941); WRITE SQ-FS1 (lines 895, 923, 951); WRITE IX-FS1 INVALID KEY (lines 901, 927, 955); CLOSE RL-FR1 (line 959); CLOSE SQ-FS1 (line 960); CLOSE IX-FS1 (line 961); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: sequential (§1985:VII.4); relative (§1985:VIII.4); indexed (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-02-2",
@@ -285,7 +285,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2-2, reaching back to WRITE-TEST-GF-01-R1, the nearest paragraph before it holding a indexed-file statement) executes WRITE RL-FR1 INVALID KEY (lines 818, 826, 834); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2-2, reaching back to WRITE-TEST-GF-01-R1, the nearest paragraph before it holding an I-O statement) executes WRITE RL-FR1 INVALID KEY (lines 818, 826, 834); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-02-3",
@@ -320,7 +320,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2-3, reaching back to WRITE-TEST-GF-01-R1, the nearest paragraph before it holding a indexed-file statement) executes WRITE RL-FR1 INVALID KEY (lines 818, 826, 834); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 2-3, reaching back to WRITE-TEST-GF-01-R1, the nearest paragraph before it holding an I-O statement) executes WRITE RL-FR1 INVALID KEY (lines 818, 826, 834); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F2-01-02",
@@ -429,7 +429,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-1-2) executes READ SQ-FS1 AT END (lines 996, 1009, 1010, 1023); READ IX-FS1 INVALID KEY (lines 997, 1017); READ RL-FR1 INVALID KEY (lines 1003, 1011); CLOSE RL-FR1 (line 1027); CLOSE IX-FS1 (line 1028); CLOSE SQ-FS1 (line 1029); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-1-2) executes READ SQ-FS1 AT END (lines 996, 1009, 1010, 1023); READ IX-FS1 INVALID KEY (lines 997, 1017); READ RL-FR1 INVALID KEY (lines 1003, 1011); CLOSE RL-FR1 (line 1027); CLOSE IX-FS1 (line 1028); CLOSE SQ-FS1 (line 1029); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: sequential (§1985:VII.4); relative (§1985:VIII.4); indexed (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-TEST-F2-02",
@@ -554,7 +554,7 @@
     "1985-GR-VII.4.2.4-7",
     "1985-GR-VII.4.2.4-8"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-2) executes OPEN I-O IX-FS1 (line 1031); OPEN I-O RL-FR1 (line 1031); OPEN I-O SQ-FS1 (line 1031); READ SQ-FS1 AT END (line 1033); CLOSE IX-FS1 (line 1035); CLOSE RL-FR1 (line 1035); CLOSE SQ-FS1 (line 1035); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ F2-2) executes OPEN I-O IX-FS1 (line 1031); OPEN I-O RL-FR1 (line 1031); OPEN I-O SQ-FS1 (line 1031); READ SQ-FS1 AT END (line 1033); CLOSE IX-FS1 (line 1035); CLOSE RL-FR1 (line 1035); CLOSE SQ-FS1 (line 1035); its rows are each statement's format and general rules in its file's module: sequential (§1985:VII.4); relative (§1985:VIII.4); indexed (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "DELETE-TEST-GF-01",
@@ -727,7 +727,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 1) executes OPEN I-O IX-FS1 (line 1060); OPEN I-O RL-FR1 (line 1060); OPEN I-O SQ-FS1 (line 1060); READ IX-FS1 INVALID KEY (line 1066); DELETE RL-FR1 INVALID KEY (line 1074); CLOSE RL-FR1 (lines 1078, 1096); OPEN INPUT RL-FR1 (line 1079); READ RL-FR1 INVALID KEY (line 1084); CLOSE IX-FS1 (line 1096); CLOSE SQ-FS1 (line 1096); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test DELETE 1) executes OPEN I-O IX-FS1 (line 1060); OPEN I-O RL-FR1 (line 1060); OPEN I-O SQ-FS1 (line 1060); READ IX-FS1 INVALID KEY (line 1066); DELETE RL-FR1 INVALID KEY (line 1074); CLOSE RL-FR1 (lines 1078, 1096); OPEN INPUT RL-FR1 (line 1079); READ RL-FR1 INVALID KEY (line 1084); CLOSE IX-FS1 (line 1096); CLOSE SQ-FS1 (line 1096); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: sequential (§1985:VII.4); relative (§1985:VIII.4); indexed (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-INIT-RL",
@@ -764,7 +764,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move) executes READ RL-FR1 INVALID KEY (line 1116); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move) executes READ RL-FR1 INVALID KEY (line 1116); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "READ-INIT-IX.",
@@ -825,7 +825,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move) executes READ IX-FS1 INVALID KEY (line 1123); REWRITE RL-FR1 INVALID KEY (line 1130); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move) executes READ IX-FS1 INVALID KEY (line 1123); REWRITE RL-FR1 INVALID KEY (line 1130); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4); indexed (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-01",
@@ -855,6 +855,48 @@
     "1985-GR-VIII.4.5.4-15",
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17",
+    "1985-FMT-IX.4.5.2",
+    "1985-GR-IX.4.5.4-1",
+    "1985-GR-IX.4.5.4-2",
+    "1985-GR-IX.4.5.4-3",
+    "1985-GR-IX.4.5.4-4",
+    "1985-GR-IX.4.5.4-5",
+    "1985-GR-IX.4.5.4-6",
+    "1985-GR-IX.4.5.4-7",
+    "1985-GR-IX.4.5.4-8",
+    "1985-GR-IX.4.5.4-9",
+    "1985-GR-IX.4.5.4-10",
+    "1985-GR-IX.4.5.4-11",
+    "1985-GR-IX.4.5.4-12",
+    "1985-GR-IX.4.5.4-13",
+    "1985-GR-IX.4.5.4-14",
+    "1985-GR-IX.4.5.4-15",
+    "1985-GR-IX.4.5.4-16",
+    "1985-GR-IX.4.5.4-17",
+    "1985-GR-IX.4.5.4-18",
+    "1985-GR-IX.4.5.4-19",
+    "1985-FMT-VIII.4.6.2",
+    "1985-GR-VIII.4.6.4-1",
+    "1985-GR-VIII.4.6.4-2",
+    "1985-GR-VIII.4.6.4-3",
+    "1985-GR-VIII.4.6.4-4",
+    "1985-GR-VIII.4.6.4-5",
+    "1985-GR-VIII.4.6.4-6",
+    "1985-GR-VIII.4.6.4-7",
+    "1985-GR-VIII.4.6.4-8",
+    "1985-GR-VIII.4.6.4-9",
+    "1985-GR-VIII.4.6.4-10",
+    "1985-GR-VIII.4.6.4-11",
+    "1985-GR-VIII.4.6.4-12",
+    "1985-GR-VIII.4.6.4-13",
+    "1985-GR-IX.1.3.5-1",
+    "1985-GR-IX.1.3.5-L2.1",
+    "1985-GR-IX.1.3.5-p1",
+    "1985-GR-IX.1.3.5-2",
+    "1985-GR-IX.1.3.5-L2.2",
+    "1985-GR-IX.1.3.5-p2",
+    "1985-GR-IX.1.3.5-3",
+    "1985-GR-IX.1.3.5-p3",
     "1985-GR-VIII.1.3.5-1",
     "1985-GR-VIII.1.3.5-L2.1",
     "1985-GR-VIII.1.3.5-p1",
@@ -863,7 +905,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 1, reaching back to REWRITE-TEST-005-01-1, the nearest paragraph before it holding a indexed-file statement) executes READ RL-FR1 INVALID KEY (line 1136); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 1, REWRITE-TEST-GF-01 through REWRITE-TEST-01, whose PAR-NAME moves at lines 1133 and 1143 name the REWRITE it exists for) executes READ RL-FR1 INVALID KEY (lines 1116, 1136); READ IX-FS1 INVALID KEY (line 1123), whose record the REWRITE writes; REWRITE RL-FR1 INVALID KEY (line 1130), whose rewritten key the check at line 1144 reads back; the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4); indexed (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-005-01-1",
@@ -900,7 +942,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 5-1-1) executes READ RL-FR1 INVALID KEY (line 1136); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 5-1-1) executes READ RL-FR1 INVALID KEY (line 1136); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-02I",
@@ -1004,7 +1046,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move) executes READ SQ-FS1 AT END (line 1033); READ RL-FR1 INVALID KEY (line 1164); REWRITE SQ-FS1 (line 1174); CLOSE SQ-FS1 (line 1175); OPEN I-O SQ-FS1 (line 1176); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move) executes READ SQ-FS1 AT END (line 1033); READ RL-FR1 INVALID KEY (line 1164); REWRITE SQ-FS1 (line 1174); CLOSE SQ-FS1 (line 1175); OPEN I-O SQ-FS1 (line 1176); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: sequential (§1985:VII.4); relative (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-02",
@@ -1108,7 +1150,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 2) executes READ SQ-FS1 AT END (line 1033); READ RL-FR1 INVALID KEY (line 1164); REWRITE SQ-FS1 (line 1174); CLOSE SQ-FS1 (line 1175); OPEN I-O SQ-FS1 (line 1176); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 2) executes READ SQ-FS1 AT END (line 1033); READ RL-FR1 INVALID KEY (line 1164); REWRITE SQ-FS1 (line 1174); CLOSE SQ-FS1 (line 1175); OPEN I-O SQ-FS1 (line 1176); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: sequential (§1985:VII.4); relative (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REWRITE-TEST-GF-03",
@@ -1191,7 +1233,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3) executes READ IX-FS1 INVALID KEY (lines 1195, 1212); READ RL-FR1 INVALID KEY (line 1199); REWRITE IX-FS1 INVALID KEY (line 1205); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test REWRITE 3) executes READ IX-FS1 INVALID KEY (lines 1195, 1212); READ RL-FR1 INVALID KEY (line 1199); REWRITE IX-FS1 INVALID KEY (line 1205); the invalid key condition (§1985:IX.1.3.5); the invalid key condition (§1985:VIII.1.3.5); its rows are each statement's format and general rules in its file's module: relative (§1985:VIII.4); indexed (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   }
  ]
 }

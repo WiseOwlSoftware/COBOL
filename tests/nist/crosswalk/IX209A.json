@@ -880,7 +880,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 10, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 10, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-11",
@@ -906,7 +906,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 11, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 11, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-12",
@@ -932,7 +932,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 12, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 12, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-13",
@@ -958,7 +958,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 13, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 13, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-14",
@@ -984,7 +984,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 14, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 14, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-15",
@@ -1010,7 +1010,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 15, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 15, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-16",
@@ -1036,7 +1036,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 16, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 16, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-17",
@@ -1062,7 +1062,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 17, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 17, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-18",
@@ -1088,7 +1088,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 18, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 18, reaching back to START-WRITE-GF-09, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1350); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-19",
@@ -1806,7 +1806,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 28, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 28, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-29",
@@ -1832,7 +1832,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 29, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 29, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-30",
@@ -1858,7 +1858,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 30, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 30, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-31",
@@ -1884,7 +1884,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 31, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 31, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-32",
@@ -1910,7 +1910,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 32, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 32, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-33",
@@ -1936,7 +1936,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 33, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 33, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-34",
@@ -1962,7 +1962,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 34, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 34, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-35",
@@ -1988,7 +1988,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 35, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 35, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-36",
@@ -2014,7 +2014,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 36, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 36, reaching back to START-WRITE-GF-27, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 1990); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-37",
@@ -2753,7 +2753,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 46, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 46, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-47",
@@ -2779,7 +2779,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 47, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 47, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-48",
@@ -2805,7 +2805,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 48, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 48, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-49",
@@ -2831,7 +2831,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 49, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 49, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-50",
@@ -2857,7 +2857,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 50, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 50, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-51",
@@ -2883,7 +2883,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 51, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 51, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-52",
@@ -2909,7 +2909,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 52, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 52, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-53",
@@ -2935,7 +2935,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 53, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 53, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "START-TEST-GF-54",
@@ -2961,7 +2961,7 @@
     "1985-GR-IX.2.5.4-4",
     "1985-GR-IX.2.5.4-5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test START 54, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding a indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test START 54, reaching back to START-WRITE-GF-45, the nearest paragraph before it holding an indexed-file statement) executes CLOSE IX-FS1 (line 2637); the ALTERNATE RECORD KEY clause of IX-FS1 (§1985:IX.2.5); its rows are each indexed-file statement's format and general rules (§1985:IX.4) with the conditions, clauses and USE procedure named (PB4696)"
   }
  ]
 }
