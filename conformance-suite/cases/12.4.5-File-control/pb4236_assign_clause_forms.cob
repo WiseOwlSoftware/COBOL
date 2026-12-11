@@ -26,9 +26,16 @@
       *>   SQ=SEQ01  record written to F-SQ and read back.
       *>   RL=REL01  record written to F-RL and read back.
       *>   SORT=A SORT=B SORT=C  keys released C, A, B, returned A, B, C.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P4236A.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F-SQ ORGANIZATION IS SEQUENTIAL

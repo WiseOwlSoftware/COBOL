@@ -1,0 +1,8 @@
+{
+ "rule-id": "1985-GR-III.2-p331",
+ "rule-digest": "853a734b8501",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#IDENTIFIER; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STRINGLIT",
+ "test-ref": "conformance:cases/III@1985-section-preamble/1985-GR-III_2-p331",
+ "notes": "§1985:III.2 NOTE 2: the lexer grammar is caseInsensitive, so a word, a data-name and a PICTURE symbol written in lowercase are the uppercase ones (IDENTIFIER), while the letters of a nonnumeric literal (STRINGLIT) are kept as written. Own witness (kb/Work PB6745): lowercase words, WORD-ONE and word-one one name, \"abc\" not equal \"ABC\"; run at --std 85 on this build: EXPECT MATCH. NOTE 1 is the substitute-graphic permission of 1985-GR-IV.4.1-p2 and adds no behaviour."
+}

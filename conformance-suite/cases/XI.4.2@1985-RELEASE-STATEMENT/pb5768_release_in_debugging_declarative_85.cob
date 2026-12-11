@@ -19,12 +19,17 @@
       *> statement and no CALL. Fails (COBOL7081 on the RELEASE in
       *> DBG) if a declarative other than a file or open-mode USE is
       *> held to the I-O-statement test.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5768DB.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. ANY-COMPUTER.
+       OBJECT-COMPUTER. ANY-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SA ASSIGN TO P5768SC.

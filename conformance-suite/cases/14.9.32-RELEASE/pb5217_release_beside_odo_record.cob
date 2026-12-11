@@ -24,9 +24,16 @@
       *>   bytes (13.18.43.4 GR13 c), the area holds EY0zz past it.
       *>   Returned in ascending SK (14.9.40.4 GR8 a): KEY0 dddd,
       *>   KEY1 bbbb, KEY2 cccc, KEY3 aaaa, then AT END.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5217RL.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "pb5217rl-w.dat".

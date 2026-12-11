@@ -11,12 +11,17 @@
       *> drafts pass (a draft that mismatched on an older build, re-run
       *> to MATCH with its expectation unchanged, witnesses-85g) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGSRT.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. XYZ WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. XYZ.
+       OBJECT-COMPUTER. XYZ
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO SORTWK.

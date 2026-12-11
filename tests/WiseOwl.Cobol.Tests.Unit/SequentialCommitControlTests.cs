@@ -1386,7 +1386,7 @@ public sealed class SequentialCommitControlSweepATests : SequentialCommitControl
     [Theory]
     [MemberData(nameof(Framings))]
     public void Capture_then_rewrite_then_rollback(bool line) =>
-        // 2.2.2.12 "R1-1 capture then REWRITE": nothing after the capture is journaled; F = C1 C2.
+        // 2.2.2.12 "capture then REWRITE": nothing after the capture is journaled; F = C1 C2.
         Sweep("C1C2", "C1C2", "C1C2", line, u =>
         {
             Ok(u.Open(FileOpenMode.Output));
@@ -1408,7 +1408,7 @@ public sealed class SequentialCommitControlSweepBTests : SequentialCommitControl
     [Theory]
     [MemberData(nameof(Framings))]
     public void Append_then_capture_then_rollback(bool line) =>
-        // "R1-1 append then capture": the before file holds C1 C2 X1; truncated to L after the restore: C1 C2.
+        // "append then capture": the before file holds C1 C2 X1; truncated to L after the restore: C1 C2.
         Sweep("C1C2", "C1C2", "C1C2", line, u =>
         {
             Ok(u.Open(FileOpenMode.Extend));
@@ -1422,7 +1422,7 @@ public sealed class SequentialCommitControlSweepBTests : SequentialCommitControl
     [Theory]
     [MemberData(nameof(Framings))]
     public void A_creation_rolled_back_removes_the_file(bool line) =>
-        // "R1-2 created by OPEN OUTPUT": removed; the OPEN INPUT answers '35' (GR18: the state at the start was "no file").
+        // "created by OPEN OUTPUT": removed; the OPEN INPUT answers '35' (GR18: the state at the start was "no file").
         Sweep(null, null, null, line, u =>
         {
             Ok(u.Open(FileOpenMode.Output));
@@ -1434,7 +1434,7 @@ public sealed class SequentialCommitControlSweepBTests : SequentialCommitControl
 
     [Fact]
     public void An_optional_file_created_by_open_extend_rolled_back_is_absent_again() =>
-        // "R1-2 OPTIONAL created by OPEN EXTEND": the file removed; the OPEN INPUT answers '05' (GR17).
+        // "OPTIONAL created by OPEN EXTEND": the file removed; the OPEN INPUT answers '05' (GR17).
         Sweep(null, null, null, line: false, optional: true, program: u =>
         {
             Ok(u.Open(FileOpenMode.Extend), "05");

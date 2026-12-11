@@ -25,8 +25,16 @@
       *>   RM=LIT  "005" with "005": YES.
       *>   RM=N3   "005" with N3 as characters "005": YES.
       *>   EVALUATE N3 (1:3) WHEN 5: "005" with "5": the OTHER arm.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5780RM85.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N3 PIC 9(3) VALUE 5.
