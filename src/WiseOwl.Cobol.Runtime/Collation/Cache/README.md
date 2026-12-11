@@ -1,6 +1,6 @@
 # The collation key cache — `Runtime/Collation/Cache/`
 
-A thread-safe, per-collator cache of materialized `CollationKey`s (kb/Work PB106): build a text's key once, compare
+A thread-safe, per-collator cache of materialized `CollationKey`s: build a text's key once, compare
 it many times. Three files: `CollationKeyCache.cs` (the cache), `CacheEntry.cs` (key + creation/access stamps + hit
 count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap, environment mapping).
 
@@ -12,7 +12,7 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
   convenience form. Instance API: `GetKey(text)`, `TryGet(text, out key)`, `Compare(a, b)` (through keys),
   `Count`/`Hits`/`Misses`/`Evictions`, `Entries`, `Clear()`; and, inside the runtime, `GetKey(ReadOnlySpan<char>)`,
   the same lookup by a span of characters (the dictionary's alternate lookup), so a consumer that decodes its operand into
-  a buffer (the keyed store's locale key order, kb/Work PB6552) finds a cached key with no string; a miss makes the one
+  a buffer (the keyed store's locale key order) finds a cached key with no string; a miss makes the one
   string the entry keeps.
 - **A `ConcurrentDictionary<string, CacheEntry>`** keyed by the text (ordinal). A hit is one lookup plus interlocked
   updates of the entry's access stamp and hit counter; a miss builds the key (`Collator.GetKey`), inserts, and if the
@@ -30,7 +30,7 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
   keyed but not stored, so one huge key never displaces thousands of useful ones), `Enabled` (a disabled cache is a
   pass-through). Environment: `WISEOWL_COBOL_COLLATION_CACHE` = `off` | `false` | `0` | `<max entries>`;
   `WISEOWL_COBOL_COLLATION_CACHE_EVICTION` = `lru` | `fifo`; unset or blank is the default, and any other value stops
-  the run naming the variable (kb/Work PB5918). `CollationRuntime.Initialize()` (every run-unit activation boundary)
+  the run naming the variable. `CollationRuntime.Initialize()` (every run-unit activation boundary)
   reads them into `CollationKeyCache.DefaultConfig` unless a host called `CollationRuntime.ConfigureCache(...)` first.
 
 ## 2. Performance — where a cache pays and where it does not

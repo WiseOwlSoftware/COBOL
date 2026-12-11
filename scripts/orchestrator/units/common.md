@@ -2,7 +2,7 @@ RULES FOR EVERY ORCHESTRATOR UNIT (docs/rearchitecture/DESIGN-orchestrator-loop.
 these rules before the unit's own text). You are one bounded unit of an unattended loop in a FRESH headless session; the
 supervisor starts the next unit after you end.
 - First load the `session-start` skill, then read the previous handoff {PREV_HANDOFF} (absent on a first run).
-- Skills and references (kb/Work PB3780): a unit loads `session-start` and, where its own text says so, the `workstream`
+- Skills and references: a unit loads `session-start` and, where its own text says so, the `workstream`
   overlay, and NOTHING else: never `agent-fleet` (its text is re-read on every turn and the overlay states it in project
   terms), and no dispatched agent loads a skill at all. Read the one reference file the job needs, once: a wave unit
   planning a chain, a successor or a campaign reads `.claude/skills/workstream/references/rolling-wave.md`; the enqueue
@@ -14,7 +14,7 @@ supervisor starts the next unit after you end.
   report (`next_unit` null: `next_unit.py` chooses from the branch survey, and the planner continues each SPLIT branch
   as a finisher). Whether the fleet itself stops is the SUPERVISOR's decision: it creates
   the loop's fleet stop `{FLEET_STOP}` only for STOP or the hard context cap; never create it, nor the owner's global
-  `{GLOBAL_STOP}`, yourself (kb/Work PB2597).
+  `{GLOBAL_STOP}`, yourself.
 - Frequent handoffs: the supervisor writes `{COORD}\checkpoint.json` (counters, worktrees, background tasks) on its own every
   few minutes, but it cannot see what you decided. At EVERY milestone (the plan written, the fleet started, a branch
   enqueued or landed, a branch classified, a decision and its reason) append ONE line to `{COORD}\milestones.jsonl` as you go:
@@ -23,11 +23,11 @@ supervisor starts the next unit after you end.
 - End by writing {HANDOFF}: JSON valid against scripts/orchestrator/handoff.schema.json, `summary` at most 900
   characters; the detail lives in the files it names. Check it before you end, with the supervisor's own test:
   `pwsh -NoProfile -Command "Get-Content '{HANDOFF}' -Raw | Test-Json -SchemaFile scripts/orchestrator/handoff.schema.json"`
-  prints `True`; on `False` (the error names the path), fix the file and run it again (kb/Work PB6348: four enqueue units
+  prints `True`; on `False` (the error names the path), fix the file and run it again (four enqueue units
   wrote `"landed": []`, an array where the schema has an object, and the supervisor set each handoff aside as invalid).
   Then end your turn. A `next_unit` of `wave` (or `campaign`)
-  names a wave, not its lane: when campaign lanes run, the supervisor alternates campaign and fix-lane waves itself
-  (kb/Work PB2522), so name `wave` and put any lane preference in `next_unit_reason`, where it is logged.
+  names a wave, not its lane: when campaign lanes run, the supervisor alternates campaign and fix-lane waves itself,
+ so name `wave` and put any lane preference in `next_unit_reason`, where it is logged.
 - A decision only the owner can make: never guess. End with `outcome: owner-question` and `owner_question`
   (CLAUDE.md rule 7; memory feedback_spec_before_asking_owner: search the ISO text first).
 - Ids and codes only from `python scripts/orchestrator/alloc.py` (never read "next free" by hand). Land only through
@@ -39,4 +39,4 @@ supervisor starts the next unit after you end.
 - Every command in these prompts quotes its Windows paths in single quotes, so it runs the same in Git Bash and in
   PowerShell: keep them quoted, and quote any path you add. Git Bash drops the backslashes of an unquoted Windows path
   (`E:\COBOL-coord\scratch` arrives as the drive-relative `E:COBOL-coordscratch`); three wave units planned into a
-  folder inside the main checkout that way (kb/Work PB3114).
+  folder inside the main checkout that way.
