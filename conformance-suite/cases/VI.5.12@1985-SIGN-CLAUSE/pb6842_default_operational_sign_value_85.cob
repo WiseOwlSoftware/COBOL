@@ -19,7 +19,7 @@
       *>   SIGNS-KEPT
       *> N1 < 0, N2 < 0 and N3 > 0 are true (SIGNS-KEPT). ADD 200 TO N1 makes +77, shown " 077".
       *> MOVE N2 TO U: "When an unsigned numeric item is the receiving item, the absolute value of the sending operand
-      *> is moved and no operational sign is generated for the receiving item" (§1985:VI.6.19.4 GR4b2, cite.py OK),
+      *> is moved and no operational sign is generated for the receiving item" (§1985:VI.6.19.4 GR4b.2, cite.py OK),
       *> so U holds 123.
       *>   N1+200= 077
       *>   U= 123
