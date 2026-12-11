@@ -1114,7 +1114,7 @@ internal sealed class ReportWriterEmitter(
         EmitSelectors(unit.Bound.Declaratives ?? [], unit.Data.Reports.Visible,
             r => ChainSelects(unit, r, globalOnly: false),
             r => unit.Data.Reports.Depth(r) > 0 && ChainSelects(unit.Parent, r, globalOnly: true)
-                ? $"return __outer.{SelectorName(r)}(__gi, true);   // GR4 b) — the next directly containing source element"
+                ? $"return {RuntimeApi.OuterChain(1)}{SelectorName(r)}(__gi, true);   // GR4 b) — the next directly containing source element"
                 : "return false;   // no qualifying declarative — the group is produced with none (GR4 b) exhausted)",
             asLocal: false, w);
     }
