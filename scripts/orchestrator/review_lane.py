@@ -584,10 +584,11 @@ def push_tip(worktree: str, branch: str, tip: str) -> str | None:
 
 def publish(cdir: pathlib.Path, r: dict[str, Any], say: Say, publication_of: PublicationOf, push: PushTip) -> None:
     """A finished finisher whose work the branch holds only locally is published, or held LOUDLY. The run's `published`
-    mark (set once origin has the end head, or has no such branch) ends the check."""
+    mark (set once origin has the end head, or has no such branch) ends the check. Origin BEHIND the end head's
+    descendants holds that head too: the landing lane's merge of main and DEVLOG stamp land on top of a finisher's commit."""
     end = r["end_head"]
     pub = publication_of(r.get("worktree"), r["branch"], end)
-    if pub.state in (PUSHED, UNPUBLISHED):
+    if pub.state in (PUSHED, BEHIND, UNPUBLISHED):
         land_lane.update(r, {"published": pub.state})
         return
     if pub.state == AHEAD:
@@ -1534,6 +1535,14 @@ def self_test() -> int:
         expect("a push git refuses is a HOLD with git's words, never a silent resolution",
                any(h["branch"] == "P5" and "rejected: stale info" in h["why"] for h in coord.review_lane_holds(c14b)),
                str(coord.review_lane_holds(c14b)))
+        c14c = fresh()
+        f14c = Fake(c14c, [row("P6", "WAITING FOR REVIEW", "e6e6e6e")], max_agents=0)
+        plant_run(c14c, 1, FINDINGS, "P6", "6")
+        f14c.pub = {"P6": Publication(BEHIND, "c6c6c6c")}
+        f14c.tick()
+        expect("a finisher whose end head origin already holds under later commits (BEHIND) is published: no HOLD, no push",
+               not coord.review_lane_holds(c14c) and not f14c.pushes
+               and all(r.get("published") == BEHIND for r in runs(c14c)), str(coord.review_lane_holds(c14c)))
 
         # 15. `publication` and `push_tip` against real git: every relation of an end head to origin.
         isolate()   # the code under test runs git itself

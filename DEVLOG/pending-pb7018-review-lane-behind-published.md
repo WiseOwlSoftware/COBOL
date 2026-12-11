@@ -1,0 +1,7 @@
+## The review lane counts a finisher's work as published when origin holds it under later commits
+
+After the review lane's finisher for PB7017 ended, the landing lane merged main into the branch and stamped its DEVLOG
+entry, so origin stood two commits past the finisher's end head. The review lane read that relation correctly as
+BEHIND, but `publish` resolved only PUSHED and UNPUBLISHED, so it held the branch as a conflict whose commits were not
+on origin. Account 1 reported the false hold (kb/Work PB7018). `publish` now resolves BEHIND as published; DIVERGED
+and UNKNOWN still hold. A new case of the review lane self-test fails without the change.
