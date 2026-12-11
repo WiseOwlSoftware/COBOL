@@ -27,6 +27,8 @@ internal sealed class PlaceTree
     private static readonly MethodRef RefSending = RuntimeRefs.CobolDynTable_1.RefSending;
     private static readonly MethodRef RefReceiving = RuntimeRefs.CobolDynTable_1.RefReceiving;
     private static readonly MethodRef DynTableAt = RuntimeRefs.StorageCell.DynTableAt;
+    private static readonly MethodRef DynTableCapacity = RuntimeRefs.CobolDynTable_1.get_Capacity;
+    private static readonly MethodRef OdoExtent = RuntimeRefs.CobolTable.OdoExtent;
     private static readonly FieldRef CellRef = RuntimeRefs.StorageCell.Ref;
     private static readonly MethodRef CarrierGet = RuntimeRefs.ManagedPointer_1.get_Value;
     private static readonly MethodRef CarrierSet = RuntimeRefs.ManagedPointer_1.set_Value;
@@ -130,6 +132,8 @@ internal sealed class PlaceTree
     {
         RootSegment { Guard: { } guard } root => Guarded(root, guard),
         RootFieldSegment root => RootField(root),
+        // A cell identified again at a store (PlaceIdentification.IdentifyInto): the cell read through its root, assigned into the local its freeze declared, is the value walked on.
+        LocalRootSegment { Local: IdentifyingCell cell } => new Access(null, _b.Store(_b.LocalAt(Local(cell.Into)), RootStorage(cell.Root)), null, segment.Type),
         LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
         MemberSegment member => Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")),
@@ -204,6 +208,10 @@ internal sealed class PlaceTree
     }
 
     private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
+
+    /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceRenderer.RootStorage</c>, the cell a statement
+    /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.FreezeIntoLocals"/>).</summary>
+    public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
     /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the
     /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2). Both print as the member's name.</summary>
@@ -482,6 +490,20 @@ internal sealed class PlaceTree
         PositionPointerOffset or PositionPointerDynBase or PositionOffset => throw Unbuilt($"a {p.GetType().Name} (its type is no fact of the model)"),
     };
 
+    /// <summary>The number of occurrences a table holds now, as a <c>long</c>: <c>PlaceRenderer.OccurrenceCount</c>'s arms. A fixed table's OCCURS integer; an occurs-depending
+    /// table's extent, the DEPENDING ON item clamped to [integer-1, integer-2] (§2023:13.18.38.4 GR7, <c>CobolTable.OdoExtent</c> over a unit element); a dynamic-capacity table's
+    /// current capacity (§2023:8.5.1.9.1, the table's <c>Capacity</c>). A report writer's DEPENDING level (§2023:13.18.38.4 GR13) has no tree yet and is refused.</summary>
+    public EmitExpr OccurrenceCount(AllCount count) => count switch
+    {
+        AllCount.Fixed f => LongConstant(f.Occurs),
+        AllCount.Odo o => _b.Convert(_b.Call(OdoExtent, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),
+            _b.Constant(Int, 0), _b.Constant(Int, 1)), Long, ConversionKind.NumericWiden),
+        AllCount.Capacity cap => Capacity(Walk(cap.Register.Table, AccessDir.Sending)),
+        AllCount.ReportDepending => throw Unbuilt("a report writer OCCURS DEPENDING level's count (RuntimeApi.ReportDependingCount)"),
+    };
+
+    private EmitExpr Capacity(Access table) => _b.Call(Instance(DynTableCapacity, (GenericInstance)StorageTypes.Of(table.Type)), Loaded(table));
+
     /// <summary>A compile-time position: an <c>int</c> constant widened where it fits (it prints as the bare digits every emitter wrote), else a <c>long</c> constant.</summary>
     private EmitExpr LongConstant(long value) => value is >= int.MinValue and <= int.MaxValue
         ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden)
@@ -495,7 +517,9 @@ internal sealed class PlaceTree
 
     private EmitExpr LocalPosition(PositionLocal l)
     {
-        var local = _b.Load(_b.LocalAt(Local(l.Local)));
+        var local = l.Local is IdentifyingLocal identifying
+            ? _b.Store(_b.LocalAt(Local(identifying.Into)), PositionOf(identifying.Fragment))
+            : (EmitExpr)_b.Load(_b.LocalAt(Local(l.Local)));
         if (!l.AsLong) return local;
         return EmitTypeText.Is(local.Type, Primitive.Int64) ? local : _b.Convert(local, Long, ConversionKind.NumericWiden);
     }

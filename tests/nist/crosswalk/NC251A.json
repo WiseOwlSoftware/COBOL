@@ -9,9 +9,23 @@
    ],
    "feature": "",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9"
+   ],
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-5",
@@ -20,9 +34,23 @@
    ],
    "feature": "",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9"
+   ],
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-3-0",
@@ -31,13 +59,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-3-1",
@@ -46,13 +73,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-3-2",
@@ -61,13 +87,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-4-0",
@@ -76,13 +101,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-4-1",
@@ -91,13 +115,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-4-2",
@@ -106,13 +129,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-5-0",
@@ -121,13 +143,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-5-1",
@@ -136,13 +157,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-5-2",
@@ -151,13 +171,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-12",
@@ -166,13 +185,11 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.11.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-7-0",
@@ -181,13 +198,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-7-1",
@@ -196,13 +212,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-7-2",
@@ -211,13 +226,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-8-0",
@@ -226,13 +240,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-8-1",
@@ -241,13 +254,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-8-2",
@@ -256,13 +268,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-9-0",
@@ -271,13 +282,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-9-1",
@@ -286,13 +296,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-9-2",
@@ -301,13 +310,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-10-0",
@@ -316,13 +324,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-10-1",
@@ -331,13 +338,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-10-2",
@@ -346,13 +352,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-11-0",
@@ -361,13 +366,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-11-1",
@@ -376,13 +380,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-11-2",
@@ -391,13 +394,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-12-0",
@@ -406,13 +408,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-12-1",
@@ -421,13 +422,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-12-2",
@@ -436,13 +436,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-13-0",
@@ -451,13 +450,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-13-1",
@@ -466,13 +464,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-13-2",
@@ -481,13 +478,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-14-0",
@@ -496,13 +492,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-14-1",
@@ -511,13 +506,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-14-2",
@@ -526,13 +520,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-14-3",
@@ -541,13 +534,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-14-4",
@@ -556,13 +548,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-15-0",
@@ -571,13 +562,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-15-1",
@@ -586,13 +576,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-15-2",
@@ -601,13 +590,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-15-3",
@@ -616,13 +604,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-15-4",
@@ -631,13 +618,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-16-0",
@@ -646,13 +632,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-16-1",
@@ -661,13 +646,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-16-2",
@@ -676,13 +660,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-16-3",
@@ -691,13 +674,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-16-4",
@@ -706,13 +688,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-17-0",
@@ -721,13 +702,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-17-1",
@@ -736,13 +716,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-17-2",
@@ -751,13 +730,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-17-3",
@@ -766,13 +744,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-17-4",
@@ -781,13 +758,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR9",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-9"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-9",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-18-0",
@@ -796,13 +772,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-18-1",
@@ -811,13 +786,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-18-2",
@@ -826,13 +800,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-18-3",
@@ -841,13 +814,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-18-4",
@@ -856,13 +828,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-19-0",
@@ -871,13 +842,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-19-1",
@@ -886,13 +856,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-19-2",
@@ -901,13 +870,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-19-3",
@@ -916,13 +884,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-19-4",
@@ -931,13 +898,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-8"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-8",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-20-0",
@@ -946,13 +912,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-20-1",
@@ -961,13 +926,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-20-2",
@@ -976,13 +940,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F5-21",
@@ -991,13 +954,12 @@
    ],
    "feature": "",
    "ansi": "VI-82 6.11.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.11.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.11.4-4",
+    "1985-FMT-VI.6.11.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }

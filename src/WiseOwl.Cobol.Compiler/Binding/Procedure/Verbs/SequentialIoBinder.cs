@@ -206,6 +206,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (!ctx.Validation.ScreenReportFileReference(file, "WRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12 — \"The file description "
                 + "entry associated with the write file shall not contain the REPORT clause\"")))
             return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.Validation.ScreenImplicitLinkageFileOperands(file, "WRITE", w))
+            return BoundRejected.Reported(ctx.Edition);
         // The WRITE lock/RETRY phrases (§2023:14.9.51 Format 1/2 — [retry-phrase] [WITH LOCK | WITH NO LOCK]) bind
         // for EVERY organization; the emitter routes a lock-relevant statement through the governed runtime entry.
         // The pair is ONE retryLockPhrases element in whichever place the edition prints it.
@@ -369,6 +371,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // §2023:14.9.35.3 SR11's REPORT half, asked of the record's file (the FILE format asks it in ResolveFile).
         if (!ctx.Validation.ScreenReportFileReference(file, "REWRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11 — \"File-name-1 shall "
                 + "not reference a report file or a sort-merge file description entry\"")))
+            return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.Validation.ScreenImplicitLinkageFileOperands(file, "REWRITE", rw))
             return BoundRejected.Reported(ctx.Edition);
         BoundRecordLock rlock = fileLock.CheckRecordLockPhrase(file, rw.retryLockPhrases()?.recordLockPhrase(), "REWRITE");   // §2023:14.9.35 SR4 → COBOL1512
         RetrySpec? rretry = fileLock.BindVerbRetry(rw.retryLockPhrases()?.retryPhrase());                                      // §2023:14.7.9 / §2023:14.9.35.4 GR11
