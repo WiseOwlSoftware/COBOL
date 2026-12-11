@@ -48,6 +48,7 @@ public sealed class RepositoryRecordConverseDriftTests
         ["IndexNames"] = "INDEXED BY index-names (§2023:6.3: index names are not recorded)",
         ["IndexNamesWritten"] = "the spelling a listing prints for each INDEXED BY index-name, which are not recorded",
         ["WrittenName"] = "the spelling a listing prints for the entry's data-name, whose comparison spelling (Name) is recorded",
+        ["RedefinesTargetWritten"] = "the spelling a diagnostic prints for the REDEFINES target, whose comparison spelling (RedefinesTargetName) is recorded",
         ["DeclaredAt"] = "a source position of the publishing element",
         ["Property"] = "the PROPERTY clause of an object's data (ISO §2023:13.18.42), a class record's fact (slice 8), never a formal's",
     };

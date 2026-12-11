@@ -122,16 +122,16 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                         atEnd is not null, notAtEnd is not null, next, previous))
                     keyIndex = -1;
                 // The operand's SHAPE: data-name-1 or record-key-name-1 may be qualified and nothing more.
-                else if (!ScreenKeyOperandShape(keyRef, $"READ on '{file.CobolName}': KEY IS", ReadKeyShapeRule))
+                else if (!ScreenKeyOperandShape(keyRef, $"READ on '{file.DisplayName}': KEY IS", ReadKeyShapeRule))
                     return BoundRejected.Reported(ctx.Edition);
                 // SR11's record-key-name-1 arm (kb/Work PB1099): a SOURCE-form key is named by its record-key-name
                 // and by nothing else, so the name is asked BEFORE the operand is read as a data-name.
-                else if (RecordKeyNameOf(file, keyRef, $"READ on '{file.CobolName}': KEY IS") is var (use, rki) && use is not RecordKeyNameUse.None)
+                else if (RecordKeyNameOf(file, keyRef, $"READ on '{file.DisplayName}': KEY IS") is var (use, rki) && use is not RecordKeyNameUse.None)
                 {
                     if (use is RecordKeyNameUse.Refused) return BoundRejected.Reported(ctx.Edition);
                     if (use is RecordKeyNameUse.OtherFile)
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on "
-                            + $"'{file.CobolName}': '{WrittenSource.Of(keyRef)}' is a record-key-name of another file; "
+                            + $"'{file.DisplayName}': '{WrittenSource.Of(keyRef)}' is a record-key-name of another file; "
                             + "record-key-name-1 shall be specified in the RECORD KEY clause or an ALTERNATE RECORD KEY "
                             + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
                     keyIndex = rki;
@@ -152,7 +152,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     // the file's records) is. The bind continues with the default key of reference, as SR10's refusal
                     // above; the clause's error fails the compile.
                     if (file.CouldBeRefusedRecordKey(keyPlace.DenotedItem)) keyIndex = -1;
-                    else return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on '{file.CobolName}': the "
+                    else return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on '{file.DisplayName}': the "
                         + $"operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
                 }
                 else keyIndex = ki;
@@ -188,7 +188,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IoPhraseForbiddenHere, $"the "
                 + (w.writeBeforeAfter() is not null ? "ADVANCING" : "END-OF-PAGE")
                 + $" phrase shall not be specified for a WRITE statement that references the "
-                + $"{file.Organization.ToString().ToLowerInvariant()} file '{file.CobolName}': "
+                + $"{file.Organization.ToString().ToLowerInvariant()} file '{file.DisplayName}': "
                 // COBOL-85 has one WRITE format per I-O module, and the relative (§1985:VIII.4.9.2) and indexed (§1985:IX.4.9.2)
                 // ones print "WRITE record-name-1 [FROM identifier-1]" and the INVALID KEY phrases, no print-control phrase; 2002
                 // on, SR3 sends such a file to Format 2.

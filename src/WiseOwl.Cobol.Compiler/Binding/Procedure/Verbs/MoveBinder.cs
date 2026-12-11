@@ -368,8 +368,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         var r = ReachElement(recv, rSite, v);
         if (s is not { } sReach || r is not { } rReach)
             return new TableElementMove(target, v, s?.Count, r?.Count, null,
-                $"the element moves of the corresponding tables '{sSite.Table.CobolName ?? "FILLER"}' and "
-                + $"'{rSite.Table.CobolName ?? "FILLER"}' of a variable-length group MOVE: a table reached through a storage "
+                $"the element moves of the corresponding tables '{sSite.Table.DisplayName}' and "
+                + $"'{rSite.Table.DisplayName}' of a variable-length group MOVE: a table reached through a storage "
                 + "form whose element places this implementation does not build (ISO §2023:14.6.9.2)");
         var elementMove = BindMoveOf(new BoundFieldOperand(sReach.Element), [rReach.Element], ImplicitMovePhrase.TableElement);
         return new TableElementMove(target, v, sReach.Count, rReach.Count, elementMove, null);
@@ -557,7 +557,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (from?.sendingOperand() is not { } send)
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseRequiresFrom,
-                $"{rules.Statement[..^" FROM".Length]} file-name-1 on '{file.CobolName}' has no FROM phrase");
+                $"{rules.Statement[..^" FROM".Length]} file-name-1 on '{file.DisplayName}' has no FROM phrase");
             return null;
         }
         BoundOperand source = SendingOperand(send, rules.Statement);
@@ -688,7 +688,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed, classRefusal
                 + (source is BoundFieldOperand sIdx
                     // A compiler temporary is named by what it is ("MOVE __INV-TEMP-200002" would name no source).
-                    ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.CobolName)}"
+                    ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName)}"
                       + ImplicitMovePhrase.Via(implicitOf)
                     : ImplicitMovePhrase.Via(implicitOf)));
         foreach (var t in targets)
@@ -794,14 +794,14 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             case MoveRule.StrongGroup:
                 // StrongGroup is keyed on a strongly-typed group RECEIVER, which is always a plain data item.
                 ctx.Edition.Error(DiagnosticCatalog.StrongMoveMismatch, "MOVE to strongly-typed group "
-                    + $"'{receiverItem!.CobolName ?? receiverItem.ClrName}': {refusal.Reason}{ImplicitMovePhrase.Via(implicitOf)}");
+                    + $"'{receiverItem!.DisplayNameOrMember}': {refusal.Reason}{ImplicitMovePhrase.Via(implicitOf)}");
                 break;
             case MoveRule.VariableLength:
                 // Name the operand that IS the variable-length group — the receiver when it is one.
                 var vl = receiverItem is not null && VariableLengthCompatibility.IsVariableLength(receiverItem)
                     ? receiverItem : MoveTable16.OperandItem(source)!;
                 ctx.Edition.Error(DiagnosticCatalog.MoveVariableLengthIncompatible,
-                    $"MOVE involving the variable-length group '{vl.CobolName ?? vl.ClrName}': {refusal.Reason} — "
+                    $"MOVE involving the variable-length group '{vl.DisplayNameOrMember}': {refusal.Reason} — "
                     + "ISO §2023:14.9.25.3 SR9 requires the two groups to be compatible as specified in §2023:8.5.1.12"
                     + ImplicitMovePhrase.Via(implicitOf));
                 break;

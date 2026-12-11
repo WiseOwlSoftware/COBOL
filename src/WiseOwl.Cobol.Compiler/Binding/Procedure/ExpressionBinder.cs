@@ -717,7 +717,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // at COBOL-85 a function argument. The §2023:8.8.1.1 positions fall through to their class screen.
         if (indexItem && !rules.NumericClassScreen)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.CobolName ?? p.Item.ClrName}' "
+            ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.DisplayNameOrMember}' "
                 + "is an intrinsic function argument: an index data item can be referenced explicitly only in a SEARCH or "
                 + "SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING "
                 + "phrase of a CALL statement (§1985:VI.5.14.3 SR5)");
@@ -795,18 +795,18 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             $"a reference-modified operand of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
             + edition.CiteRule("§1985:IV.4.3.8.4.4 GR2", "§2023:8.4.3.3.4 GR6") + ")",
         _ when p.Item.IsGroup =>
-            $"group item '{p.Item.CobolName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
+            $"group item '{p.Item.DisplayName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
             + edition.CiteRule("§1985:IV.4.3.3", "§2023:8.5.2.1") + ")",
         // The INDEX arm the old switch lacked: §2023:8.5.2.1 Table 2 puts an index data item in class
         // INDEX, and §2023:13.18.60.3 SR10's closed reference list — "a SEARCH or SET statement, a relation condition,
         // an intrinsic function argument" — has no arithmetic-operand entry. Named by the same words
         // ScreenResultant already used for the receiving side, so the two halves of one rule read alike.
         _ when p.Item.Pic is { Usage: Usage.Index } =>
-            $"item '{p.Item.CobolName}', an index data item ("
+            $"item '{p.Item.DisplayName}', an index data item ("
             + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ")
             + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")",
         _ when p.Item.Pic is { Category: PicCategory.NumericEdited } =>
-            $"item '{p.Item.CobolName}' of category numeric-edited (a numeric-edited data item is not a NUMERIC "
+            $"item '{p.Item.DisplayName}' of category numeric-edited (a numeric-edited data item is not a NUMERIC "
             + edition.Cite("data item — §1985:IV.4.3.3, whose numeric edited category is of the alphanumeric class)",
                 "data item — ISO §2023:8.5.2.13 + §2023:8.5.2.1 Table 2; de-editing is a MOVE rule, §2023:14.9.25.4 GR6d.1)"),
         // NO EditMask condition: an alphanumeric-edited/national-edited picture is modeled as
@@ -815,7 +815,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // STRICT — the --permissive leniency applied unconditionally. Edited or plain, class alphanumeric or
         // national is not class numeric (ISO §2023:8.5.2.1 Table 2 / §2023:8.8.1.1).
         _ when p.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National } pic =>
-            $"item '{p.Item.CobolName}' of category {ItemCategory.CategoryName(pic)}"
+            $"item '{p.Item.DisplayName}' of category {ItemCategory.CategoryName(pic)}"
             + (pic.EditMask is not null ? edition.Cite(
                 " (an edited item is not a NUMERIC data item — §1985:IV.4.3.3)",
                 " (an edited item is not a NUMERIC data item — ISO §2023:8.5.2.1 Table 2; the de-editing grant is MOVE's alone, §2023:14.9.25.4 GR6d.1)") : ""),
@@ -823,7 +823,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // admissible shape left to fall through to — a pointer, a program-pointer, an object reference and an
         // elementary boolean item all land here and are NAMED rather than silently admitted (which is what the
         // former `_ => null` did for the first three).
-        _ => $"item '{p.Item.CobolName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ({EditionInfo.Designated(edition.ClassRule())})",
+        _ => $"item '{p.Item.DisplayName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ({EditionInfo.Designated(edition.ClassRule())})",
     };
 
     /// <summary>Reject a non-numeric literal alias in a numeric-expression position (ISO §2023:8.8.1.1 — arithmetic
@@ -1111,7 +1111,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // (which reroutes BEFORE this chokepoint). Any other receiving use — MOVE/arithmetic resultant/ordinary SET
         // receiver — is illegal; reject it here rather than reach CapacityRegisterPlace.Write (an internal throw).
         if (place is CapacityRegisterPlace cap)
-            return new(DiagnosticCatalog.CapacityRegisterReceiving.Code, $"the CAPACITY register '{cap.RegisterItem.CobolName}' shall not be a "
+            return new(DiagnosticCatalog.CapacityRegisterReceiving.Code, $"the CAPACITY register '{cap.RegisterItem.DisplayName}' shall not be a "
                 + "receiving operand except in a SET statement Format 14 (ISO §2023:13.18.38.3 SR32)");
         // ISO §2023:13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving operand."
         // A rule over the operand ROLE, so it is asked HERE and every statement's receiver — and §2023:8.4.3.2.4 GR5's
@@ -1143,7 +1143,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         if (!place.Item.IsWithinConstantRecord) return null;
         DataItem root = place.Item.Root;
-        return $"{what} names a data item of the CONSTANT RECORD '{root.CobolName ?? root.ClrName}' — the content "
+        return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayNameOrMember}' — the content "
             + "of a structured constant cannot be modified (ISO §2023:13.18.15.3 SR2)";
     }
 

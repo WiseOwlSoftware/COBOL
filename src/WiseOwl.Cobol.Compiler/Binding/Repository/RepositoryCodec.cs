@@ -407,11 +407,11 @@ internal static class RepositoryCodec
                 // a non-unique one), and its word is that entry's name. The binder records the link only when §2023:13.18.38.3
                 // SR17 / SR2 / SR20 admit it: a record naming any other object is malformed, never a cycle
                 // for a consumer to follow.
-                var dep = At(entries, entry, $"'{table.CobolName}' DEPENDING ON entry");
+                var dep = At(entries, entry, $"'{table.DisplayName}' DEPENDING ON entry");
                 if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingOperand!.Value.Name))
-                    throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.CobolName}') is not");
+                    throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.DisplayName}') is not");
                 spec.Depending = DependingAdmission.Of(table, dep, spec.DependingSubscripts).Admitted ? dep
-                    : throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
+                    : throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
             }
             return root;
         }
@@ -462,7 +462,7 @@ internal static class RepositoryCodec
                 // preceding same-named sibling that is not itself a redefinition, else (a --permissive SR7 chain) the nearest.
                 if (child.RedefinesTargetName is { } target)
                     child.SetRedefinition(DataItem.RedefinedEntry([.. item.Children.Where(c => c.CobolName is { } w && CobolNames.Same(w, target))])
-                        ?? throw Malformed($"'{child.CobolName}' REDEFINES '{target}', which names no preceding sibling"), RedefinitionKind.Clause);
+                        ?? throw Malformed($"'{child.DisplayName}' REDEFINES '{target}', which names no preceding sibling"), RedefinitionKind.Clause);
                 item.AddMember(child);
             }
             return item;

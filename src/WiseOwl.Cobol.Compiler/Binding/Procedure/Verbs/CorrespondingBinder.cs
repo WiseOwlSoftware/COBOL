@@ -128,7 +128,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         if (CorrOperand.Create(src, new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, id), hoists, ctx.Refs, perPair) is not { } srcAcc
             || CorrOperand.Create(dst, new StatementLocal(StatementLocalRole.CorrespondingReceivingAnchor, id), hoists, ctx.Refs, perPair) is not { } dstAcc)
             return new BoundUnsupported($"{verbName} CORRESPONDING group operand storage shape "
-                + $"('{src.Item.CobolName}' / '{dst.Item.CobolName}' is neither a member path nor a REDEFINES view)");
+                + $"('{src.Item.DisplayName}' / '{dst.Item.DisplayName}' is neither a member path nor a REDEFINES view)");
 
         var pairs = new List<CorrespondingPair>();
         if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding, rounded) is { } fail)
@@ -202,7 +202,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             Place? dp = dstAcc.ChildPlace(dChain);
             sm.LeaveOn(sChain); dm.LeaveOn(dChain);
             if (sp is null || dp is null)
-                return $"{verbName} CORRESPONDING pair '{s.CobolName}' (the pair item's storage is not "
+                return $"{verbName} CORRESPONDING pair '{s.DisplayName}' (the pair item's storage is not "
                     + "reachable from the group operand's cursor)";
             // The per-edition composite of operands is per PAIR — §2023:14.9.2.3 SR1c / §2023:14.9.44.3 SR1c: "the two
             // corresponding operands for each separate pair".

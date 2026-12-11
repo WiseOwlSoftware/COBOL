@@ -77,13 +77,13 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 // warning under --permissive with the chain semantics (ClassifyRedefinesClasses chases the anchor).
                 if (written && item.RedefinesTarget is { RedefinesTargetName: not null } viaRedefiner)
                     binder.Edition.Removed(DiagnosticCatalog.RedefinesOfRedefinition.Code,
-                        $"'{item.CobolName ?? "FILLER"}' REDEFINES '{viaRedefiner.CobolName ?? "FILLER"}', which is itself "
+                        $"'{item.DisplayName}' REDEFINES '{viaRedefiner.DisplayName}', which is itself "
                         + "a redefinition — data-name-2 shall be the entry that originally defined the storage area "
                         + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR7")})");
                 // §2023:13.18.44.3 SR16: data-name-2 (the redefined item) shall not be described with the ANY
                 // LENGTH clause — a runtime-length item has no fixed storage area a redefiner could overlay.
                 if (written && item.RedefinesTarget is { IsAnyLength: true })
-                    binder.Edition.Error(DiagnosticCatalog.AnyLengthRedefinedItem, $"'{item.CobolName ?? "FILLER"}' REDEFINES "
+                    binder.Edition.Error(DiagnosticCatalog.AnyLengthRedefinedItem, $"'{item.DisplayName}' REDEFINES "
                         + $"'{tname}': the redefined item is described with the ANY LENGTH clause "
                         + "(ISO §2023:13.18.44.3 SR16 — data-name-2 shall not be ANY LENGTH)");
                 // §2023:13.18.44.3 SR1-SR3, SR8, SR10, SR13, SR15 — the entry-level rules over the resolved pair
@@ -107,7 +107,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 if (binder.State.Clauses.RefusedClauseOperands.Contains(info.FromOperand.Name)
                     || (info.ThruOperand?.Name is { } rt && binder.State.Clauses.RefusedClauseOperands.Contains(rt))) continue;
                 using var __q = binder.Edition.At(ren);
-                string face = $"'{ren.CobolName ?? "FILLER"}' RENAMES";
+                string face = $"'{ren.DisplayName}' RENAMES";
                 info.From = binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, info.FromOperand), face,
                     info.FromOperand.Written, out bool fromAmbiguous);
                 bool thruAmbiguous = false;
@@ -125,7 +125,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                     using var __r = binder.Edition.At(ren);
                     string missing = info.From is null ? info.FromOperand.SpelledName : info.ThruOperand!.Value.SpelledName;
                     binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
-                        $"'{ren.CobolName ?? "FILLER"}' RENAMES {info.FromOperand.SpelledName}{(info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "")}: "
+                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.SpelledName}{(info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "")}: "
                         + $"'{missing}' does not name an item of the record ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR4", "§2023:13.18.45.3 SR4",
                             y2002: "§2002:13.16.43.2 SR4", y2014: "§2014:13.18.45.2 SR4")}; "
                         + $"{binder.Edition.Edition.Citation()})");
@@ -143,7 +143,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 {
                     using var __s = binder.Edition.At(ren);
                     binder.Edition.Error(DiagnosticCatalog.RenamesRangeContent,
-                        $"'{ren.CobolName ?? "FILLER"}' RENAMES {info.FromOperand.Name}{(info.ThruOperand?.Name is { } tn8 ? " THRU " + tn8 : "")}: "
+                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name}{(info.ThruOperand?.Name is { } tn8 ? " THRU " + tn8 : "")}: "
                         + $"{rangeFault}; none of the items within the range, including data-name-2 and data-name-3, "
                         + binder.Edition.Edition.Cite("if specified, can be variable occurrence data items",
                             "shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a "
@@ -183,7 +183,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 {
                     using var __b = binder.Edition.At(ren);
                     binder.Edition.Error(DiagnosticCatalog.RenamesAreaNotWholeBytes,
-                        $"'{ren.CobolName ?? "FILLER"}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the area is "
+                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the area is "
                         + $"{areaBits} bits, which is not a whole number of bytes; the area described by data-name-2 "
                         + "THROUGH data-name-3 shall define an integral number of bytes ("
                         // A fractional byte count needs a bit item, which begins at COBOL-2002; the COBOL-85 text has no such
@@ -196,7 +196,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 {
                     using var __u = binder.Edition.At(ren);
                     binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
-                        $"'{ren.CobolName ?? "FILLER"}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the record's leaves do "
+                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the record's leaves do "
                         + "not tile the alias's storage window (kb/Work PB96)");
                     info.Span.Clear();
                     continue;
@@ -234,7 +234,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         for (int i = first; i <= end; i++)
         {
             var d = ordered[i];
-            string name = $"'{d.CobolName ?? "FILLER"}'";
+            string name = $"'{d.DisplayName}'";
             if (VariableLengthCompatibility.IsVariableLengthDataItem(d))
                 return $"{name} is a variable-length data item — "
                     + (d.IsDynamicTable ? "a dynamic-capacity table" : "a dynamic-length elementary item")
@@ -260,8 +260,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// sequence the pair was resolved in (the subject's siblings, or the roots of its own section), in source order.</summary>
     private static void ScreenRedefinesEntry(DataBinder binder, DataItem item, DataItem target, IReadOnlyList<DataItem> scope)
     {
-        string name = item.CobolName ?? "FILLER";
-        string tname = target.CobolName ?? "FILLER";
+        string name = item.DisplayName;
+        string tname = target.DisplayName;
 
         // SR10 — "The entries giving the new descriptions of the storage area shall follow the entries defining the
         // area of data-name-2, without intervening entries that define new storage areas." Every entry between
@@ -272,7 +272,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // lie between the pair (ResolveRedefines picked data-name-2 among exactly those).
         if (FirstInterveningStorage(item, target, scope) is { } between)
             binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
-                $"'{name}' REDEFINES '{tname}': the entry '{between.CobolName ?? "FILLER"}' between them defines new "
+                $"'{name}' REDEFINES '{tname}': the entry '{between.DisplayName}' between them defines new "
                 + "storage — the entries giving the new descriptions of the storage area shall follow the entries "
                 + "defining the area of data-name-2, without intervening entries that define new storage areas "
                 + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR10")})");
@@ -379,8 +379,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// lie inside the window (the tiler tiles it), and testing the span would wrongly reject it.</para></summary>
     private static bool ScreenRenamesOperand(DataBinder binder, DataItem owner, DataItem ren, DataItem operand, string role)
     {
-        string alias = ren.CobolName ?? "FILLER";
-        string op = operand.CobolName ?? "FILLER";
+        string alias = ren.DisplayName;
+        string op = operand.DisplayName;
         bool ok = true;
 
         // SR5 — "Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66,
@@ -408,7 +408,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         {
             binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
                 $"'{alias}' RENAMES: {role} '{op}' is subject to an OCCURS clause"
-                + (ReferenceEquals(n, operand) ? "" : $" (of '{n.CobolName ?? "FILLER"}')")
+                + (ReferenceEquals(n, operand) ? "" : $" (of '{n.DisplayName}')")
                 + " " + binder.Edition.Edition.Cite(
                     "(§1985:VI.5.11.3 SR3: \"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause in its data description entry.\")",
                     "(ISO §2023:13.18.45.3 SR3: \"Data-name-1, data-name-2 and data-name-3 shall not be subject to any OCCURS clauses.\")",
@@ -444,7 +444,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         var (start3, end3) = extentOf(info.Thru!);
         if (start3 >= start2 && end3 > end2) return true;
         binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-            $"'{ren.CobolName ?? "FILLER"}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: "
+            $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: "
             + (start3 < start2
                 ? "the beginning of data-name-3 precedes the beginning of data-name-2"
                 : "the end of data-name-3 does not follow the end of data-name-2 (data-name-3 cannot be subordinate to, "

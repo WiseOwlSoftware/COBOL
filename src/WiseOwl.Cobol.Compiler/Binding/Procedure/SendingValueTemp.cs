@@ -677,14 +677,14 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         var held = new LocalVector(new StatementLocal(StatementLocalRole.HeldTableAllIndices, table.Uid));
         // A compiler temporary always resolves; a refusal here would quietly leave the argument un-held, the defect this exists to remove.
         if (ctx.Refs.Places.ResolveItemAt(cell, [new PositionLocalElement(held, 0)]) is not { } heldElement)
-            throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) cell '{cell.CobolName}' did not resolve to a place");
+            throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) cell '{cell.DisplayName}' did not resolve to a place");
         Place? count = null;
         AllCount heldCount;
         if (dynamic)
         {
             // A dynamic-capacity table's count IS its current capacity, which the holder sets to the number of elements it counted.
             if (ctx.Refs.Places.CurrentOccurrenceCount(cell, []) is not { } capacityCount)
-                throw new InvalidOperationException($"SendingValueTemp: the held dynamic-capacity table '{cell.CobolName}' has no current-capacity count");
+                throw new InvalidOperationException($"SendingValueTemp: the held dynamic-capacity table '{cell.DisplayName}' has no current-capacity count");
             heldCount = capacityCount;
         }
         else if (all.StaticCount is { } fixedCount) heldCount = new AllCount.Fixed((int)fixedCount);
@@ -697,7 +697,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
             };
             var number = ctx.Data.Temps.Create(numberModel, "__HELDALLN-", "__heldalln", tag);
             if (ctx.Refs.Places.ResolveItem(number) is not { } numberPlace)
-                throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) count '{number.CobolName}' did not resolve to a place");
+                throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) count '{number.DisplayName}' did not resolve to a place");
             (count, heldCount) = (numberPlace, new AllCount.Odo(numberPlace, 0, (int)capacity));
         }
         var heldAll = new TableAllPlace(heldElement, held, [heldCount]);
