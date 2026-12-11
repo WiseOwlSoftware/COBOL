@@ -76,18 +76,43 @@ def _next_unit():
     return mod
 
 
-def case_003_next_unit_collects_only_after_an_enqueue_unit_that(expect):
+def _handoff(name: str, unit: str, outcome: str) -> tuple[dict, str]:
+    """A handoff file the way the supervisor leaves handoff.last.json, and its identity."""
+    path = root / f"{name}.handoff.json"
+    h = {"unit": unit, "outcome": outcome, "summary": "nothing for an agent"}
+    coord.write_json(path, h)
+    return h, _next_unit().handoff_identity(str(path))
+
+
+def case_003_next_unit_collects_only_once_the_enqueue_unit_has_ended(expect):
     nu = _next_unit()
     snap_at = cdir / nu.ENQUEUE_SNAPSHOT
-    snapshot(cdir, snap_at)   # q3 is queued and uncollected
-    nu.settle_enqueue_snapshot({"unit": "enqueue", "outcome": "split"}, cdir)
-    kept = _queued(agent_work(cdir).reasons) == "q3" and not snap_at.exists()
-    snapshot(cdir, snap_at)
-    nu.settle_enqueue_snapshot({"unit": "enqueue", "outcome": "done"}, cdir)
-    expect("an enqueue unit that split leaves its attempts as agent work; one that ended done has them collected; "
-           "the snapshot is gone after either",
-           kept and _queued(agent_work(cdir).reasons) == "" and not snap_at.exists(),
-           f"{kept} {agent_work(cdir).reasons} {snap_at.exists()}")
+    before, ident0 = _handoff("e0", "enqueue", "done")     # the handoff the enqueue unit is chosen after
+    nu.snapshot_enqueue(cdir, ident0)                       # q3 is queued and uncollected
+    # a second run of next_unit while that unit runs (a dry run, a hand diagnosis): the handoff is still e0
+    pending = nu.settle_enqueue_snapshot(before, ident0, cdir)
+    still = pending and snap_at.exists() and _queued(agent_work(cdir).reasons) == "q3"
+    # the unit ends with a handoff of the SAME words: a new file, so a new identity, and its done collects
+    after, ident1 = _handoff("e1", "enqueue", "done")
+    gone = (not nu.settle_enqueue_snapshot(after, ident1, cdir) and not snap_at.exists()
+            and _queued(agent_work(cdir).reasons) == "")
+    expect("a rerun before the chosen enqueue unit ends collects nothing and keeps the snapshot; that unit's done "
+           "handoff, even in the same words, collects its attempts",
+           ident0 != ident1 and still and gone, f"{ident0} {ident1} {still} {gone} {agent_work(cdir).reasons}")
+
+
+def case_004_an_enqueue_unit_that_did_not_end_done_leaves_its_attempts(expect):
+    nu = _next_unit()
+    fake.rows = [row("q4", "WAITING TO LAND", "d1")]
+    fake.tick(cdir)
+    finish(cdir, "q4", 0, "ENQUEUED", end_head="d1")
+    fake.live.clear()
+    _, ident0 = _handoff("e2", "wave", "done")
+    nu.snapshot_enqueue(cdir, ident0)
+    split, ident1 = _handoff("e3", "enqueue", "split")
+    expect("an enqueue unit that split leaves its attempts as agent work, and the snapshot goes",
+           not nu.settle_enqueue_snapshot(split, ident1, cdir) and not (cdir / nu.ENQUEUE_SNAPSHOT).exists()
+           and _queued(agent_work(cdir).reasons) == "q4", f"{agent_work(cdir).reasons}")
 
 
 if __name__ == "__main__":

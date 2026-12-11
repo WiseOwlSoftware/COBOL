@@ -223,8 +223,10 @@ lost agent work exceeds that cost. Open decision D3.
    ENQUEUED is not yet collected (its finisher or reviewer, its leads, its landing record). A row the survey reads
    STOPPED counts through that attempt, never by its state: once collected its owner is already dispatched. The
    ENQUEUED attempts an enqueue unit is chosen for are collected at the NEXT choice when that unit ended `done`
-   (`next_unit.py` snapshots their ids as it chooses the unit, `settle_enqueue_snapshot` collects them, so one queued
-   while the unit ran stays; the supervisor still calls no lane script): the unit reads each one for leads, and one that found none to file collected none, which left
+   (`next_unit.py` snapshots their ids as it chooses the unit, with the identity of the handoff file it chose after,
+   and `settle_enqueue_snapshot` collects them only once that file has changed, so neither one queued while the unit
+   ran nor a dry or hand run of `next_unit.py` during the unit collects anything; the supervisor still calls no lane
+   script): the unit reads each one for leads, and one that found none to file collected none, which left
    them agent work and chose the same unit again. The
    lane lands every WAITING TO LAND branch itself (section 4.9), so a handoff's `DONE` branches alone start no enqueue
    unit, unless the lane has no current survey (it is not ticking; the enqueue unit's step 3 ticks it)
