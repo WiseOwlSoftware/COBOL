@@ -4,7 +4,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> ISO §2023:13.18.63.3 SR38 a): "when literal-6 is of a class other
+      *> ISO §2023:13.18.63.3 SR38a: "when literal-6 is of a class other
       *> than alphanumeric or national, the value of literal-5 shall be
       *> less than the value of literal-6." A content-validation entry
       *> written VALUES 50 THRU 1 VALID is refused, as the same range of
