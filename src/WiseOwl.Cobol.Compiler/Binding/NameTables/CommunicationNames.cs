@@ -25,7 +25,7 @@ internal sealed class CommunicationNames(ElementEntries entries, CommunicationSl
     internal void Declare(CommunicationDescription description)
     {
         // The entry stands where the data map places the CD: the start of its entry, which its record area's description carries.
-        entries.Enter(NameClass.CommunicationDescription, description.Name, NameKeys.PositionOf(description.Area.DeclaredAt), description);
+        entries.Enter(NameClass.CommunicationDescription, description.Name, NameKeys.PositionOf(description.Area.DeclaredAt), description, description.WrittenName);
         slice.Declare(description);
         _cds.TryAdd(NameKeys.Key(description.Name), description);
     }

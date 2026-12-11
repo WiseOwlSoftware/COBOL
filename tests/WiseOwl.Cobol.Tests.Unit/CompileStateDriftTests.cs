@@ -5,7 +5,12 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
@@ -13,12 +18,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SKELETON PUBLISHES EVERY COMPILE-TIME INPUT THAT CHANGES WHAT ITS SOURCE MEANS, AND THE LIST IS EXHAUSTIVE BY CONSTRUCTION
-/// (DESIGN-external-repository §6.1, §17.2). An expansion is made by a compilation that is not the one the skeleton
-/// was written for, so the skeleton states the edition, the options, the words map, the directive folds and the compilation variables
-/// it was compiled under (<see cref="CompileState"/>) and the expansion is made under those. A member of
-/// <c>CompilerDriver.Options</c> or of <c>BindSession</c> added without one of them is a skeleton that silently forgets the new input:
-/// this test is red until the member is a <see cref="CompileState"/> field or is named here, with its reason, as changing no meaning.
+/// ⛔ A CARRIED DEFINITION PUBLISHES EVERY COMPILE-TIME INPUT THAT CHANGES WHAT ITS SOURCE MEANS, AND THE LIST IS EXHAUSTIVE BY CONSTRUCTION
+/// (DESIGN-external-repository §6.1, §17.2). A <see cref="CarriedDefinition"/> is bound again by a compilation that is not the one it was
+/// written for (a skeleton's expansion; a copy of an imported class, docs/OO_DESIGN.md "A copy of an imported class"), so it states the
+/// edition, the options, the words map, the directive folds and the compilation variables it was compiled under (<see cref="CompileState"/>)
+/// and is bound again under those. A member of <c>CompilerDriver.Options</c> or of <c>BindSession</c> added without one of them is a
+/// definition that silently forgets the new input: this test is red until the member is a <see cref="CompileState"/> field or is named here,
+/// with its reason, as changing no meaning. Each reason holds for every definition a module may carry: a parameterized class or interface
+/// (COBOL 2023) and a class definition (COBOL 2002 on), whose own ENVIRONMENT DIVISION travels in its text.
 /// </summary>
 public sealed class CompileStateDriftTests
 {
@@ -67,7 +74,7 @@ public sealed class CompileStateDriftTests
     /// <summary>Each other <c>BindSession</c> member, and why it is no input of meaning.</summary>
     private static readonly Dictionary<string, string> SessionNotSemantic = new()
     {
-        ["CopyNames"] = "the COPY statements' text-names and library-names, user-defined words only below COBOL-2002 (kb/Work PB5482): they decide whether a conflicting spelling is refused, never what a program means, and no skeleton is published at an edition that has them (a parameterized class is a 2023 construct)",
+        ["CopyNames"] = "the COPY statements' text-names and library-names, user-defined words only below COBOL-2002 (kb/Work PB5482): they decide whether a conflicting spelling is refused, never what a program means, and no definition is carried at an edition that has them (a class definition is a construct from COBOL 2002 on, a parameterized one from 2023; ACarriedDefinitionsEdition_HasNoCopyNameWords)",
         ["DirectiveSites"] = "the positions the >>TURN / >>PUSH / >>POP bans read, recorded in the source itself",
         ["Retypes"] = "re-derived from the edition and the words map by the re-parse (FragmentParse.ParseUnit)",
         ["OoClasses"] = "the group's class table: bound, not an input",
@@ -130,6 +137,72 @@ public sealed class CompileStateDriftTests
             ">>COBOL-WORDS EQUATE \"DISPLAY\" WITH \"SHOW\"\n>>COBOL-WORDS RESERVE \"FIDDLE\"\n", "", ""), before);
         Assert.Equal(">>PROPAGATE ON\n>>REF-MOD-ZERO-LENGTH OFF\n>>LEAP-SECOND ON\n", after.DirectiveFolds);
         Assert.Equal(before with { DirectiveFolds = after.DirectiveFolds }, after);
+    }
+
+    /// <summary>The CopyNames reason above, held: every edition at which a class definition can be written (object orientation begins
+    /// in COBOL 2002) reads COPY's names as system-names, so a carried definition has no COPY-name census to record.</summary>
+    [Fact]
+    public void ACarriedDefinitionsEdition_HasNoCopyNameWords()
+    {
+        Assert.True(EditionInfo.Of(85).CopyNamesAreUserDefinedWords, "the COBOL-85 arm is the one the reason excludes: the probe measured nothing");
+        foreach (int year in new[] { 2002, 2014, 2023 })
+            Assert.False(EditionInfo.Of(year).CopyNamesAreUserDefinedWords, $"{year}: a class definition's edition records no COPY-name census");
+    }
+
+    /// <summary>A class definition's own ENVIRONMENT DIVISION is part of its carried text, not of its <see cref="CompileState"/>
+    /// (docs/OO_DESIGN.md, "A copy of an imported class", amendment R4 a): its SPECIAL-NAMES (DECIMAL-POINT IS COMMA, CURRENCY SIGN) and REPOSITORY paragraphs are
+    /// on-channel tokens of the definition, so the text <c>SkeletonText</c> takes from a class that is not parameterized, re-parsed
+    /// alone under the recorded edition, is the tree the defining group read, the comma-decimal literal and the currency PICTURE
+    /// included.</summary>
+    [Fact]
+    public void AClassDefinitionsOwnEnvironmentDivision_TravelsInItsCarriedText()
+    {
+        const string Group = """
+            IDENTIFICATION DIVISION.
+            CLASS-ID. PB6969-ENV INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SPECIAL-NAMES.
+                DECIMAL-POINT IS COMMA
+                CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 RATE PIC 9V99 VALUE 1,25.
+            01 PRICE PIC U9.999,99.
+            PROCEDURE DIVISION.
+            IDENTIFICATION DIVISION.
+            METHOD-ID. SHOW.
+            PROCEDURE DIVISION.
+                MOVE RATE TO PRICE
+                DISPLAY PRICE
+                GOBACK.
+            END METHOD SHOW.
+            END OBJECT.
+            END CLASS PB6969-ENV.
+            """;
+        const int Level = 2002;
+        string path = Path.Combine(Path.GetTempPath(), $"pb6969_{Guid.NewGuid():N}.cob");
+        File.WriteAllText(path, Group);
+        try
+        {
+            var diags = new DiagnosticBag();
+            var frontEnd = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }.Parse(path, diags);
+            Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
+            var written = Assert.Single(frontEnd!.compilationGroup().SelectMany(g => g.classDefinition()));
+            Assert.NotNull(written.environmentDivision());   // the case carries an ENVIRONMENT DIVISION, or it measured nothing
+
+            string carried = SkeletonText.Of(written);
+            var reParse = FragmentParse.ParseUnit(carried, EditionInfo.Of(Level), CobolWordsMap.Empty);
+            var reRead = Assert.Single(reParse!.compilationGroup().SelectMany(g => g.classDefinition()));
+
+            Assert.Equal(GroupParseAgreementDriftTests.Shape(written), GroupParseAgreementDriftTests.Shape(reRead));
+            Assert.Equal(carried, SkeletonText.Of(reRead));
+        }
+        finally { FileHarness.TryDelete(path); }
     }
 
     [Fact]

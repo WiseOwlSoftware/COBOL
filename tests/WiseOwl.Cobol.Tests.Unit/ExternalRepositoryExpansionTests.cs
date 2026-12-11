@@ -158,12 +158,12 @@ public sealed class ExternalRepositoryExpansionTests
             var s = skeleton.Skeleton!;
             Assert.Equal(["ELEM"], s.Formals.ToList());
             Assert.Equal([false], s.FormalIsInterface.ToList());
-            Assert.Equal([new ResolutionRecord("BASE", false, "BASE")], s.Resolutions.ToList());
-            Assert.StartsWith("IDENTIFICATION DIVISION. CLASS-ID. HOLD INHERITS FROM BASE USING ELEM.", s.Source);
-            Assert.EndsWith("END CLASS HOLD.", s.Source);
-            Assert.Equal(2014, s.State.Edition);
-            Assert.False(s.State.Permissive);
-            Assert.Equal("", s.State.DirectiveFolds);
+            Assert.Equal([new ResolutionRecord("BASE", false, "BASE")], s.Definition.Resolutions.ToList());
+            Assert.StartsWith("IDENTIFICATION DIVISION. CLASS-ID. HOLD INHERITS FROM BASE USING ELEM.", s.Definition.Source);
+            Assert.EndsWith("END CLASS HOLD.", s.Definition.Source);
+            Assert.Equal(2014, s.Definition.State.Edition);
+            Assert.False(s.Definition.State.Permissive);
+            Assert.Equal("", s.Definition.State.DirectiveFolds);
         });
     }
 

@@ -28,15 +28,8 @@ public sealed class EmitHoleTests
 
     private static FieldRef Field(string name, EmitType type, bool isStatic = false) => new(Program, name, type, isStatic);
 
-    /// <summary>A writer whose one unit stands in the program class, as the program class's unit does.</summary>
-    private static CodeWriter ProgramWriter()
-    {
-        var w = new CodeWriter();
-        w.StartUnit("program _PRG_M1", "_PRG_M1");
-        return w;
-    }
-
-    private static string Printed(CodeWriter w) => CSharpPrinter.Print(w.ToModule("test"));
+    /// <summary>The fragment printed as one unit that stands in the program class, as the program class's unit does.</summary>
+    private static string Printed(RecordedFragment f) => CSharpPrinter.Print(f.Module("program _PRG_M1", "_PRG_M1"));
 
     /// <summary><c>B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));</c>, built from nodes: the statement a MOVE of a DISPLAY item to another is.</summary>
     private static ExprStmt MoveStatement(EmitBuilder b)
@@ -58,10 +51,11 @@ public sealed class EmitHoleTests
         var read = b.Load(b.LocalAt(b.NewLocal("x", Long)));
         string text = $"B = {EmitHole.Text(read)} + {EmitHole.Text(read)};";
 
-        var w = ProgramWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         w.Line(text);
 
-        var operation = Assert.Single(((UnconvertedStatements)Assert.Single(w.ToModule("m").Units).Body).Recording);
+        var operation = Assert.Single(f.Text.Recording);
         Assert.Same(read, Assert.Single(operation.Holes));             // the one node, however often the text names it
         Assert.StartsWith("B = ", operation.Text, StringComparison.Ordinal);
         Assert.DoesNotContain(text, operation.Text, StringComparison.Ordinal);   // renumbered, so the recording owes nothing to the table that made it
@@ -99,9 +93,10 @@ public sealed class EmitHoleTests
         using var table = EmitHole.Begin();
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var w = ProgramWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         w.Line($"B = Align({EmitHole.Text(MoveStatement(b).Expr)}, 0);");
-        Assert.Equal("B = Align((B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation))), 0);\n", Printed(w));
+        Assert.Equal("B = Align((B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation))), 0);\n", Printed(f));
     }
 
     /// <summary>The text around a marker may be any operator, so a hole's expression prints as an operand. <c>{x + 1} * 2</c> is <c>(x + 1) * 2</c>, never
@@ -113,11 +108,12 @@ public sealed class EmitHoleTests
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
         var x = b.Load(b.LocalAt(b.NewLocal("x", Long)));
-        var w = ProgramWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         w.Line($"t = {EmitHole.Text(b.Binary(BinaryOp.Add, x, b.Constant(Long, 1L)))} * 2;");
         w.Line($"u = {EmitHole.Text(x)} * 2;");
         w.Line($"v = -{EmitHole.Text(b.Constant(Long, -5L))};");
-        Assert.Equal("t = (x + 1L) * 2;\nu = x * 2;\nv = -(-5L);\n", Printed(w));
+        Assert.Equal("t = (x + 1L) * 2;\nu = x * 2;\nv = -(-5L);\n", Printed(f));
     }
 
     [Fact]
@@ -126,14 +122,15 @@ public sealed class EmitHoleTests
         using var table = EmitHole.Begin();
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var w = ProgramWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         using (w.Block("void M()"))
         {
             w.Line("int before;");
             w.Node(MoveStatement(b));
             w.Line("int after;");
         }
-        Assert.Equal("void M()\n{\n    int before;\n    B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));\n    int after;\n}\n", Printed(w));
+        Assert.Equal("void M()\n{\n    int before;\n    B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));\n    int after;\n}\n", Printed(f));
     }
 
     [Fact]
@@ -142,10 +139,11 @@ public sealed class EmitHoleTests
         using var table = EmitHole.Begin();
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var w = ProgramWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         string captured = w.CaptureText(() => w.Node(MoveStatement(b)));
         w.Line($"run(() => {{ {captured.Trim()} }});");
-        Assert.Equal("run(() => { B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation)); });\n", Printed(w));
+        Assert.Equal("run(() => { B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation)); });\n", Printed(f));
     }
 
     [Fact]
@@ -154,7 +152,8 @@ public sealed class EmitHoleTests
         using var table = EmitHole.Begin();
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var w = ProgramWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         w.Node(MoveStatement(b));
         Assert.Throws<InvalidOperationException>(w.ToString);
     }
@@ -230,7 +229,8 @@ public sealed class EmitHoleTests
     public void ARecordedLine_ThatHoldsAMarkerCharacterOutsideAHoleItMade_IsRefused()
     {
         using var table = EmitHole.Begin();
-        var w = ProgramWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         Assert.Throws<InvalidOperationException>(() => w.Line("x = \u0001;"));                // an opening character with no marker
         Assert.Throws<InvalidOperationException>(() => w.Line("x = \u0002;"));                // a closing one alone
         Assert.Throws<InvalidOperationException>(() => w.Line("x = \u00017\u0002;"));         // a well-formed marker of a hole this lowering never made

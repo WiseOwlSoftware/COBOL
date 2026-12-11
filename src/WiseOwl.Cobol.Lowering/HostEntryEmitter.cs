@@ -54,12 +54,12 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
     /// namespace's type scope (<paramref name="moduleTypes"/> — the names the module already declares there). A group item
     /// <see cref="PublishedRecordEmitter.Renders"/> refuses is an internal compiler error in <c>EmitEntry</c>, never a missing
-    /// entry (the binder admits no such shape: COBOL0853, COBOL0854).</summary>
-    internal void Emit(IReadOnlyList<BoundUnit> entryUnits, IEnumerable<string> moduleTypes, CodeWriter w)
+    /// entry (the binder admits no such shape: COBOL0853, COBOL0854). Returns the classes, in the order of <paramref name="entryUnits"/>: declarations of the
+    /// module, which the module's builder places (kb/Work PB6980).</summary>
+    internal ImmutableArray<TypeDecl> Emit(IReadOnlyList<BoundUnit> entryUnits, IEnumerable<string> moduleTypes)
     {
         var scope = CsNameScope.ModuleTypes(moduleTypes);
-        foreach (var unit in entryUnits)
-            EmitEntry(unit, CsNames.Allocate(DataItem.Sanitize(unit.Name), scope), w);
+        return [.. entryUnits.Select(unit => EmitEntry(unit, CsNames.Allocate(DataItem.Sanitize(unit.Name), scope)))];
     }
 
     /// <summary>One formal (or the RETURNING item) as the entry handles it: <paramref name="Host"/> is its host type's tree type — for a group, its published record
@@ -81,7 +81,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         public bool IsArea => Type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(Description);
     }
 
-    private void EmitEntry(BoundUnit unit, string className, CodeWriter w)
+    private TypeDecl EmitEntry(BoundUnit unit, string className)
     {
         // ONE scope for the records and the Call parameters, claimed in source order: the Call body names each record
         // type by its simple name, so a parameter spelled like one would shadow it (DESIGN-external-repository §4.3 "Names").
@@ -191,7 +191,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         if (record is not null)
             foreach (var table in RepositoryAttributes.TableAttributes(record))
                 attributes.Add(RepositoryAttributeNodes.Node(b, table));
-        w.Declare(b.Stamp(new TypeDecl(className, TypeDeclKind.StaticClass, Visibility.Public, [], decl.ToImmutable(), attributes.ToImmutable())));
+        return b.Stamp(new TypeDecl(className, TypeDeclKind.StaticClass, Visibility.Public, [], decl.ToImmutable(), attributes.ToImmutable()));
     }
 
     private static readonly EmitType Void = new PrimitiveType(Primitive.Void);

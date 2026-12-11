@@ -92,8 +92,8 @@ cross-platform axis.
 population of every test target (`scripts/build_targets.json`), through `scripts/gate.py`: the classes red at its previous run or in the
 bouncing merge-group run first, then longest first by the committed weights. Each population is a TARGET keyed by its declared inputs, and
 one up to date at its key runs nothing. The repository drift tests are their own assembly and target (`repo-drift`), so Unit keys on the
-compiler, its own data and the generated suite's output digest only. xunit's default thread count and the cap of 3 (`gate_slot.py`'s coded
-`DEFAULT_SLOTS`) were set from measurement: one gate's populations take 247 s, three gates together 503 s each. CI's merge group is the first
+compiler, its own data and the generated suite's output digest only. xunit's default thread count and the cap of 2 (`gate_slot.py`'s coded
+`DEFAULT_SLOTS`, kb/Work PB7002) were set from measurement: a gate's test legs cost about 5,000 CPU s, so N gates on the 32 processors take at least N x 156 s, and only 2 fit the 360 s test-phase limit. CI's merge group is the first
 run of the merged tree, Linux and Release; every merge-queue red is classified before anything changes, and every landing is recorded with
 `scripts/orchestrator/landing_measure.py`. Design: `docs/rearchitecture/DESIGN-test-build-ci.md` §3.17.
 
@@ -577,7 +577,7 @@ already-derivable coverage; none change the pipeline.
   the whole population; the test framework's `GateOrderer` runs the classes named by `WISEOWL_COBOL_GATE_FIRST` (the
   gate's `first-classes.txt`: red at its previous run, the hand-run Linux gate's newest run or the bouncing merge-group
   run) first, then every collection longest first by `tests/_shared/test-weights.json`. Only the gate hands a host that
-  variable; it orders and never selects. The gate cap has a CODED DEFAULT: cap 3. ONE shared setting in the slot directory every worktree shares departs from it: `python
+  variable; it orders and never selects. The gate cap has a CODED DEFAULT: cap 2 (kb/Work PB7002). ONE shared setting in the slot directory every worktree shares departs from it: `python
   scripts/gate_slot.py set-cap N [--until ISO] [--why TEXT]` (an expired setting is its default again); `gate_slot.py
   clear` returns to it; `gate_slot.py status` shows it, every held slot and the queue. `enqueue.py queue` records each
   landing (`scripts/orchestrator/landing_measure.py`), and `landing_measure.py summary` reports the merge queue's landings.

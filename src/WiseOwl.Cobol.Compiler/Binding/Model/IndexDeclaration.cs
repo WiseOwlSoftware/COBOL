@@ -17,6 +17,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="Cell">The C# <c>long</c> member holding the occurrence number (DESIGN §3.5).</param>
 public sealed record IndexDeclaration(string Name, DataItem Table, string Cell)
 {
+    /// <summary><see cref="Name"/> as the declaring token wrote it, which a listing prints; null when the word is written as it is
+    /// spelled.</summary>
+    public string? WrittenName { get; init; }
+
     /// <summary>Every INDEX-NAME declaration under <paramref name="root"/> (its subtree's <c>INDEXED BY</c> declarations, each
     /// with its own cell). The ONE subtree walk every cell router, bridge and emitter reads; a model query, so
     /// a backend asks it without the binder.</summary>
