@@ -1125,10 +1125,18 @@ scaling probe), never by assuming.
   rule it sits. DFA edges cover characters 0–127 only and the EOF transition is never cached, so those are REPORTED, never
   asserted. The one-thread wall of the scaling probe fell from 110.1 s to 3.4 s, with ZERO contended `Monitor` acquisitions.
   Sharing one front end across editions was REJECTED as unsound (edition state is cached in the front end).
-- **Server GC.** Once the lexer lock was gone, 69 % of a 32-thread compile probe's wall was workstation-GC
-  pause; `tests/Directory.Build.props` sets `ServerGarbageCollection` for every test host (Conformance 318 s to 255 s, Unit
-  74 s to 56 s, identical pass sets), and each gated assembly's `GateLegDriftTests` asserts its host's runtimeconfig carries
-  `System.GC.Server`.
+- **Server GC with a bounded heap count.** Once the lexer lock was gone, 69 % of a 32-thread compile
+  probe's wall was workstation-GC pause; `tests/Directory.Build.props` sets `ServerGarbageCollection` for every test host
+  and `System.GC.HeapCount` to 8. Server GC's default is one heap per logical processor, and on the 32-processor host the
+  GC threads of 32 heaps spin between collections when the processors are contended. Alone on a quiet box the heap count
+  changes nothing (the Unit leg, 46,193 cases, identical pass sets: 1,477 to 1,667 CPU seconds by default, 1,488 to 1,697
+  with 8 heaps; 4 and 16 heaps the same; a workstation GC 1,915 CPU seconds in 559 s); with legs run at once on the same box
+  it does: two Unit legs 1,816 and 1,840 CPU seconds in 233 s by default, 1,457 and 1,471 in 207 s with 8 heaps; four legs
+  1,931 mean in 360 s against 1,353 in 312 s. A gate's legs always share the box, and CPU is what concurrent gates and agents
+  share, so it is the measure. An explicit heap count also turns off DATAS (the runtime's dynamic adaptation of the heap
+  count and memory to the application's size): the host keeps its fixed 8 heaps. Each gated assembly's
+  `GateLegDriftTests` asserts its host's runtimeconfig carries `System.GC.Server` and a `System.GC.HeapCount` of 1 to
+  `GateLegAudit.MaxGcHeapCount`.
 - **M7 — the long poles.** `pb505-table-value-dynamic-span-levels` (266 s; 29.6 s alone through the CLI for a 26-line
   program) and `DynamicWithoutTo_HigherSubscriptsShallBeEqual_1946` (116 s) were one product defect: `TableValueOdometer.Resolve`
   filled up to 64,000,000 elements before reaching the SR23 violation that `COBOL1946` reports (ISO §2023:13.18.63.3 SR23). The
