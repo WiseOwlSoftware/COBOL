@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.42.2-1",
+ "rule-digest": "6284b5adf8de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "test-ref": "conformance:wiseowl/cases/15.42@2002-LOCALE-TIME-FUNCTION/pb5922-locale-time-numeric-argument; conformance:wiseowl/cases/15.42@2002-LOCALE-TIME-FUNCTION/pb5922-locale-time-short-argument",
+ "notes": "kb/Work PB5922: §2002:15.42.2 AR1, argument-1 of LOCALE-TIME shall be of class alphanumeric or national and 6 character positions long. A numeric argument and a 4-character alphanumeric argument are each refused at COBOL-2002 with COBOL1627 citing §2002:15.42.2 AR1."
+}
