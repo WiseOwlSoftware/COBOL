@@ -126,6 +126,42 @@ public sealed class PlaceTreeTests
         Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace("_IX_3"))));
     }
 
+    /// <summary>⛔ A CELL-BACKED CLASS'S BACKING IS A BY-REFERENCE PROPERTY OVER ITS CELL, NEVER A FIELD (kb/Work PB6878): the root a REDEFINES view's window reads is the variable
+    /// the bridge's getter returns, static where the bridge is (<c>OoEmitter.CellBackingBridges</c>), and both print as the member's name, as a field of the class does.</summary>
+    [Fact]
+    public void ACellBackingIsTheVariableItsBridgeReturns_StaticOrNotAsTheBridgeIsDeclared()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Move);
+        var tree = new PlaceTree(b, "P", None, None, NoProfiles, new HashSet<string>(), new Dictionary<string, bool> { ["_redef_A"] = false, ["_redef_S"] = true }, []);
+        var printer = new CSharpExprPrinter("P");
+        foreach (var (name, isStatic) in new[] { ("_redef_A", false), ("_redef_S", true) })
+        {
+            var place = tree.PathPlace(new AccessPath([TestSegments.RootField(name, StorageType.Characters)]), AccessDir.Sending);
+            var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(Assert.IsType<DerefPlace>(place).ByRef).Target);
+            Assert.Equal(("get_" + name, MethodRole.Getter, isStatic), (getter.Name, getter.Role, getter.IsStatic));
+            Assert.Equal(name, printer.Print(place));
+        }
+        Assert.IsType<FieldPlace>(tree.PathPlace(new AccessPath([TestSegments.RootField("_redef_F", StorageType.Characters)]), AccessDir.Sending));
+    }
+
+    /// <summary>A reference-modified slice of an alphanumeric item reads as <c>CobolString.RefMod</c> of the item's characters at the leftmost position and length its
+    /// modifier evaluates (§2023:8.4.3.3.4 GR5b, GR5c), an omitted length the runtime's "to the end" sentinel, and the REF-MOD-ZERO-LENGTH directive passed as written; a
+    /// store into one is refused by name (its storing families fit to the item, not to the slice's run-time length).</summary>
+    [Fact]
+    public void ASliceReadsAsRefModOfItsItem_AndAStoreIntoOneIsRefused()
+    {
+        var (tree, b, printer, scope) = Make();
+        using var family = scope;
+        var item = new DataItem { Level = 1, CobolName = "A", ClrName = "A", Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: 8, Digits: 0, Scale: 0, Signed: false) };
+        var inner = new MemberPlace(new AccessPath([TestSegments.RootField("A", StorageType.Characters)]), item);
+        var fixedSlice = new RefModPlace(inner, new PositionConstant(2), new PositionConstant(3));
+        var toTheEnd = new RefModPlace(inner, new PositionConstant(5), null) { AllowZeroLength = true };
+        Assert.Equal("CobolString.RefMod(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)))", printer.Print(tree.Read(fixedSlice)));
+        Assert.Equal($"CobolString.RefMod(A, (Occurrence)((long)(5)), (Occurrence)((long)({CobolString.OmittedRefModLength})), true)", printer.Print(tree.Read(toTheEnd)));
+        Assert.False(tree.TryWrite(fixedSlice, b.Constant(new PrimitiveType(Primitive.String), "XYZ"), out _));
+    }
+
     /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872): the unit's own class, or for a GLOBAL item of a containing program
     /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class and the tree names by its declaring type; a profile no class of
     /// the chain declares is refused by name and the caller keeps its text.</summary>
@@ -165,7 +201,7 @@ public sealed class PlaceTreeTests
     {
         var identity = new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, 3);
         var (tree, b, printer, scope) = Make();
-        using var _ = scope;
+        using var family = scope;
         tree.Declare(identity, b.NewLocal(LocalNames.Of(identity), StorageTypes.Of(new StorageType.Cell())));
         foreach (var dir in new[] { AccessDir.Sending, AccessDir.Receiving })
         {
@@ -206,7 +242,7 @@ public sealed class PlaceTreeTests
     public void AGuardedRoot_IsTheRuntimeGuard_AndAMethodFormalsPresenceRefuses()
     {
         var (tree, _, printer, scope) = Make();
-        using var _ = scope;
+        using var family = scope;
         var guard = new OmittedFormalGuard(new OmittedProbe.Carrier("__lnk1"), ActivatedElementKind.Program, "F");
         var guarded = new AccessPath([TestSegments.RootField("F", Long, guard)]);
         PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(guarded, AccessDir.Sending), printer, tree.PathPlace(guarded, AccessDir.Sending));
@@ -228,7 +264,7 @@ public sealed class PlaceTreeTests
     public void WhatTheModelDoesNotYetType_Refuses_AndNeverPrintsAsAnotherPlace()
     {
         var (tree, _, _, scope) = Make();
-        using var _ = scope;
+        using var family = scope;
         var pointer = new AccessPath([TestSegments.RootField("T", new StorageType.Array(Long)), TestSegments.FixedTable(new PositionPointerOffset("PTR"), Long)]);
         Assert.Contains("PositionPointerOffset", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(pointer, AccessDir.Sending)).Message);
 
@@ -242,7 +278,7 @@ public sealed class PlaceTreeTests
     {
         var item = new DataItem { Level = 1, CobolName = "X", ClrName = "X", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
         var (tree, b, printer, scope) = Make();
-        using var _ = scope;
+        using var family = scope;
         var path = new AccessPath([TestSegments.RootField("__lnk1", new StorageType.CarrierPointer(Long)), TestSegments.CarrierValue(Long)]);
         var place = new MemberPlace(path, item);
         Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(path, AccessDir.Sending));

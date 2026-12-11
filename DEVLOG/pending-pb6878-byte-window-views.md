@@ -1,8 +1,8 @@
-## PB6878: a REDEFINES view's byte window as PlaceTree nodes
+## PB6878: a REDEFINES view's byte window and a slice's read as PlaceTree nodes
 
 **The mechanism.** `PlaceTree`, the emit-tree twin of `PlaceRenderer`'s place access, refused every window or view place by name. Converted families
 that reach one through `TryRead`/`TryWrite` (MOVE, DISPLAY, SET and the rest) kept its text. The retry of the note (`kb/Work/PB6878/2026-12-11-examined.md`)
-asked for windows and slices. This change does the windows, the larger half; the slices are the next group.
+asked for windows and slices. This change does the windows and a slice's read. A store into a slice waits for its storing families (see below).
 
 **Re-probe.** On the base (0701ec44c4), `PlaceTree.Read` of a `RedefViewPlace` threw `UnbuiltPlaceException`. `PlaceTreeDriftTests` compared no view.
 
@@ -16,12 +16,15 @@ asked for windows and slices. This change does the windows, the larger half; the
   declarations (`ExternalBackings`, `PointerBackings`) and `PlaceTree.Member` both read it.
 - The C# printer prints a static getter of the class it prints by its name alone, the same way it prints a static field. This keeps `PlaceTreeDriftTests` exact for a
   static ADDRESS OF bridge (pb234).
+- A reference-modified slice reads as `CobolString.RefMod` (§2023:8.4.3.3.4 GR5b, GR5c). Its store was built as the splice too, but the oracle showed IL moving in 8 cases
+  (pb5211-read-into-edited-refmod, pb3512_group_sender_national_bit_slice, 1985-GR-XI_1_1-p1). READ INTO and the group MOVE fit the value to the receiving item's
+  width before they call `Write`, where the text fits it to the slice's run-time length. So the store is refused by name, and the text stays until those fits ask the slice.
 - The text's `Received` rule is now the predicate `PlaceRenderer.RecordsReceipt`. The tree's window store refuses exactly the views that predicate names.
 
 **Oracle.** `python scripts/arch/compare_oracle.py --conversion --families <all>`:
-`=== ARCH-ORACLE: CONVERSION — 518 of 24673 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 0701ec44c425, ...) ===`.
+`=== ARCH-ORACLE: CONVERSION — 520 of 24673 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 0701ec44c425, ...) ===`.
 
-**Tests.** `PlaceTreeDriftTests` now compares byte-window views, with census floors `ByteWindowView` and `ByteWindowViewSubscripted`: 6,948 places compared, 0 mismatches.
-The targeted unit run (PlaceTree, EmitFamilies, RuntimeRefs, the printer, the window and store drift classes): `Passed! - Failed: 0, Passed: 181`.
+**Tests.** `PlaceTreeTests` holds the slice read, the refused slice store and the static and instance cell bridges. `PlaceTreeDriftTests` now compares byte-window views, with census floors `ByteWindowView` and `ByteWindowViewSubscripted`: 6,948 places compared, 0 mismatches.
+The targeted unit run (PlaceTree, EmitFamilies, RuntimeRefs, the printer, the window, store, ref-mod and position drift classes): `Passed!  - Failed:     0, Passed:   217, Skipped:     0, Total:   217`.
 
-**Left for later, by name:** coded windows, receipt-recording stores, BASED-displaced offsets, and the reference-modified slice. No conformance row moves: this is a behaviour-neutral conversion.
+**Left for later, by name:** coded windows, receipt-recording stores, BASED-displaced offsets, and a store into a slice. No conformance row moves: this is a behaviour-neutral conversion.
