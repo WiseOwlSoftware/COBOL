@@ -9,9 +9,8 @@
    ],
    "feature": "LEVEL 1 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -20,10 +19,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "TH1-TEST-GF-1",
@@ -32,9 +33,8 @@
    ],
    "feature": "LEVEL 1 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -43,10 +43,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "TH2-TEST-GF-1",
@@ -55,9 +57,8 @@
    ],
    "feature": "LEVEL 2 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -66,10 +67,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "TH2-TEST-GF-2",
@@ -78,9 +81,8 @@
    ],
    "feature": "LEVEL 2 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -89,10 +91,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "TH2-TEST-GF-3",
@@ -101,9 +105,8 @@
    ],
    "feature": "LEVEL 2 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -112,10 +115,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "TH3-TEST-GF-1",
@@ -124,9 +129,8 @@
    ],
    "feature": "LEVEL 3 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -135,10 +139,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "TH3-TEST-GF-2",
@@ -147,9 +153,8 @@
    ],
    "feature": "LEVEL 3 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -158,10 +163,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "TH3-TEST-GF-3",
@@ -170,9 +177,8 @@
    ],
    "feature": "LEVEL 3 INT INDEXING",
    "ansi": "IV-21 & II-15 4.4.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -181,10 +187,12 @@
     "1985-SR-IV.4.3.8.2.3-5",
     "1985-SR-IV.4.3.8.2.3-6",
     "1985-SR-IV.4.3.8.2.3-7",
-    "1985-GR-IV.4.3.8.2.4-1"
+    "1985-GR-IV.4.3.8.2.4-1",
+    "1985-GR-IV.4.3.8.2.4-2",
+    "1985-GR-IV.4.3.8.2.4-3",
+    "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies subscripting and indexing (IV.4.3.8.2), every row of its section. NIST's page-only reference is read as no rule (its chapter VI pages after ENTER are one short of the held text's, so a page is no boundary). A part of NIST's reference names no row of the held text and is read as no rule. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }

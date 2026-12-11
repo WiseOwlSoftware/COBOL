@@ -9,9 +9,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -29,8 +38,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-2",
@@ -39,9 +47,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -59,8 +76,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-3",
@@ -69,9 +85,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -89,8 +114,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-4",
@@ -99,9 +123,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -119,8 +152,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-5",
@@ -129,9 +161,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -149,8 +190,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-6",
@@ -159,9 +199,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -179,8 +228,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-7",
@@ -189,9 +237,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -209,8 +266,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-8",
@@ -219,9 +275,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -239,8 +304,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-9",
@@ -249,9 +313,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -269,8 +342,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-10",
@@ -279,9 +351,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -299,8 +380,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-11",
@@ -309,9 +389,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -329,8 +418,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-12",
@@ -339,9 +427,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -359,8 +456,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-13",
@@ -369,9 +465,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -389,8 +494,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-14",
@@ -399,9 +503,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -419,8 +532,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-15",
@@ -429,9 +541,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -449,8 +570,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F2-16",
@@ -459,9 +579,18 @@
    ],
    "feature": "QUALIFIED ADDITION",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -479,8 +608,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-17",
@@ -489,9 +617,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -509,8 +651,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-18",
@@ -519,9 +660,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -539,8 +694,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-19",
@@ -549,9 +703,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -569,8 +737,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-20",
@@ -579,9 +746,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -599,8 +780,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-21",
@@ -609,9 +789,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -629,8 +823,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-22",
@@ -639,9 +832,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -659,8 +866,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-23",
@@ -669,9 +875,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -689,8 +909,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F3-24",
@@ -699,9 +918,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -719,8 +952,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "ADD-TEST-F1-25",
@@ -729,13 +961,26 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "VI-2 1.3.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.6.2",
+    "1985-SR-VI.6.6.3-1",
+    "1985-SR-VI.6.6.3-2",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.6.3-4",
+    "1985-GR-VI.6.6.4-1",
+    "1985-GR-VI.6.6.4-2",
+    "1985-GR-VI.6.6.4-3",
+    "1985-GR-VI.6.6.4-4",
+    "1985-GR-VI.6.6.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-VI.1.3.2-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the add statement, held to every row of its section (VI.6.6); the CORRESPONDING phrase (VI.6.4.3), every row of its section; VI.1.3.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-1",
@@ -744,9 +989,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -764,8 +1018,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-2",
@@ -774,9 +1027,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -794,8 +1056,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-3",
@@ -804,9 +1065,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -824,8 +1094,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-4",
@@ -834,9 +1103,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -854,8 +1132,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-5",
@@ -864,9 +1141,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -884,8 +1170,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-6",
@@ -894,9 +1179,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -914,8 +1208,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-7",
@@ -924,9 +1217,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -944,8 +1246,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-8",
@@ -954,9 +1255,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -974,8 +1284,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-9",
@@ -984,9 +1293,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1004,8 +1322,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-10",
@@ -1014,9 +1331,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1034,8 +1360,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-11",
@@ -1044,9 +1369,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1064,8 +1398,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-12",
@@ -1074,9 +1407,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1094,8 +1436,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-13",
@@ -1104,9 +1445,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1124,8 +1474,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-14",
@@ -1134,9 +1483,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1154,8 +1512,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-15",
@@ -1164,9 +1521,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1184,8 +1550,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-16",
@@ -1194,9 +1559,18 @@
    ],
    "feature": "QUALIFIED SUBTRACT",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1214,8 +1588,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-17",
@@ -1224,9 +1597,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1244,8 +1631,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-18",
@@ -1254,9 +1640,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1274,8 +1674,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-19",
@@ -1284,9 +1683,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1304,8 +1717,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-20",
@@ -1314,9 +1726,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1334,8 +1760,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-21",
@@ -1344,9 +1769,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1364,8 +1803,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-22",
@@ -1374,9 +1812,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1394,8 +1846,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-23",
@@ -1404,9 +1855,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1424,8 +1889,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F3-24",
@@ -1434,9 +1898,23 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1454,8 +1932,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SUB-TEST-F2-25",
@@ -1464,13 +1941,26 @@
    ],
    "feature": "CORRESPONDING",
    "ansi": "VI-2 1.3.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.26.2",
+    "1985-SR-VI.6.26.3-1",
+    "1985-SR-VI.6.26.3-2",
+    "1985-SR-VI.6.26.3-3",
+    "1985-SR-VI.6.26.3-4",
+    "1985-GR-VI.6.26.4-1",
+    "1985-GR-VI.6.26.4-2",
+    "1985-GR-VI.6.26.4-3",
+    "1985-GR-VI.6.26.4-4",
+    "1985-GR-VI.6.26.4-5",
+    "1985-GR-VI.6.4.3-1",
+    "1985-GR-VI.6.4.3-2",
+    "1985-GR-VI.6.4.3-3",
+    "1985-GR-VI.6.4.3-4",
+    "1985-GR-VI.6.4.3-5",
     "1985-SR-VI.1.3.2-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the subtract statement, held to every row of its section (VI.6.26); the CORRESPONDING phrase (VI.6.4.3), every row of its section; VI.1.3.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-1",
@@ -1479,9 +1969,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1499,8 +1995,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-2",
@@ -1509,9 +2004,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1529,8 +2030,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-3",
@@ -1539,9 +2039,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1559,8 +2065,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-4",
@@ -1569,9 +2074,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1589,8 +2100,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-5",
@@ -1599,9 +2109,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1619,8 +2135,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-6",
@@ -1629,9 +2144,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1649,8 +2170,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-7",
@@ -1659,9 +2179,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1679,8 +2205,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-8",
@@ -1689,9 +2214,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1709,8 +2240,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-9",
@@ -1719,9 +2249,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1739,8 +2275,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-10",
@@ -1749,9 +2284,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1769,8 +2310,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-11",
@@ -1779,9 +2319,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1799,8 +2345,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-12",
@@ -1809,9 +2354,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1829,8 +2380,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-13",
@@ -1839,9 +2389,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1859,8 +2415,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-14",
@@ -1869,9 +2424,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1889,8 +2450,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-15",
@@ -1899,9 +2459,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1919,8 +2485,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-16",
@@ -1929,9 +2494,15 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1949,8 +2520,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MPY-TEST-F2-17",
@@ -1959,16 +2529,18 @@
    ],
    "feature": "QUALIFIED MULTIPLY",
    "ansi": "VI-2 1.3.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.20.2",
+    "1985-SR-VI.6.20.3-1",
+    "1985-SR-VI.6.20.3-2",
+    "1985-SR-VI.6.20.3-3",
+    "1985-GR-VI.6.20.4-1",
+    "1985-GR-VI.6.20.4-2",
+    "1985-GR-VI.6.20.4-3",
     "1985-SR-VI.1.3.2-p1"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-FMT-VI.6.20.2"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the multiply statement, held to every row of its section (VI.6.20); VI.1.3.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-1",
@@ -1977,9 +2549,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -1997,8 +2581,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-2",
@@ -2007,9 +2590,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2027,8 +2622,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-3",
@@ -2037,9 +2631,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2057,8 +2663,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-4",
@@ -2067,9 +2672,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2087,8 +2704,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-5",
@@ -2097,9 +2713,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2117,8 +2745,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-6",
@@ -2127,9 +2754,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2147,8 +2786,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-7",
@@ -2157,9 +2795,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2177,8 +2827,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-8",
@@ -2187,9 +2836,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2207,8 +2868,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-9",
@@ -2217,9 +2877,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2237,8 +2909,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-10",
@@ -2247,9 +2918,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2267,8 +2950,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-11",
@@ -2277,9 +2959,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2297,8 +2991,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-12",
@@ -2307,9 +3000,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2327,8 +3032,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-13",
@@ -2337,9 +3041,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2357,8 +3073,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-14",
@@ -2367,9 +3082,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2387,8 +3114,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-15",
@@ -2397,9 +3123,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2417,8 +3155,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-16",
@@ -2427,9 +3164,21 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "IV-18 4.3.8.1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-IV.4.3.8.1-1",
     "1985-SR-IV.4.3.8.1-L2.1",
     "1985-SR-IV.4.3.8.1-2",
@@ -2447,8 +3196,7 @@
     "1985-SR-IV.4.3.8.1-L2.9",
     "1985-SR-IV.4.3.8.1-L2.10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); IV.4.3.8.1, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "DIV-TEST-F3-17",
@@ -2457,16 +3205,24 @@
    ],
    "feature": "QUALIFIED DIVIDE",
    "ansi": "VI-2 1.3.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.11.2",
+    "1985-SR-VI.6.11.3-1",
+    "1985-SR-VI.6.11.3-2",
+    "1985-SR-VI.6.11.3-3",
+    "1985-GR-VI.6.11.4-1",
+    "1985-GR-VI.6.11.4-2",
+    "1985-GR-VI.6.11.4-3",
+    "1985-GR-VI.6.11.4-4",
+    "1985-GR-VI.6.11.4-5",
+    "1985-GR-VI.6.11.4-6",
+    "1985-GR-VI.6.11.4-7",
+    "1985-GR-VI.6.11.4-8",
+    "1985-GR-VI.6.11.4-9",
     "1985-SR-VI.1.3.2-p1"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-FMT-VI.6.11.2"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the divide statement, held to every row of its section (VI.6.11); VI.1.3.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CND-TEST-GF-1",
@@ -2475,13 +3231,14 @@
    ],
    "feature": "CONDITION NAME",
    "ansi": "VI-2 1.3.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.3.1.3-p1",
+    "1985-GR-VI.6.3.1.3-p2",
+    "1985-GR-VI.6.3.1.3-p3",
     "1985-SR-VI.1.3.2-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the condition-name condition (VI.6.3.1.3), every row of its section; VI.1.3.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }

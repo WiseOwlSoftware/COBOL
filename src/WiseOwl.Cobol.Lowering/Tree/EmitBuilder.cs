@@ -184,7 +184,8 @@ public sealed class EmitBuilder
     public If If(EmitExpr condition, Block then, Block? otherwise = null) => new(condition, then, otherwise) { Origin = Current };
     /// <summary>A <c>while</c>.</summary>
     public While While(EmitExpr condition, Block body) => new(condition, body) { Origin = Current };
-    public For For(LocalDecl init, EmitExpr condition, EmitExpr step, Block body) => new(init, condition, step, body) { Origin = Current };
+    /// <summary>A <c>for</c> whose declaration states the variables of <paramref name="init"/>, in order.</summary>
+    public For For(ImmutableArray<LocalDecl> init, EmitExpr condition, EmitExpr step, Block body) => new(init, condition, step, body) { Origin = Current };
     /// <summary>A <c>do … while</c>.</summary>
     public DoWhile DoWhile(Block body, EmitExpr condition) => new(body, condition) { Origin = Current };
     /// <summary>An endless loop.</summary>
