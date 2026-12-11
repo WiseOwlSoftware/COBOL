@@ -1,8 +1,4 @@
 {
-  "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#ActivationClauses.MoveViolation": {
-    "lines": 3,
-    "at85": "an EC-PROGRAM-ARG-MISMATCH conformance answer: the activation asks it only when argument-mismatch checking is enabled in both elements (ActivationConformance.Admit's mismatchChecked), which no COBOL-85 element can do (re-probed 2026-12-09: category-mismatched BY REFERENCE and BY CONTENT arguments at 85 print nothing); the compiler asks it for a nested CALL only from COBOL-2002"
-  },
   "src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#ActivationConformance.Admit": {
     "lines": 3,
     "at85": "an EC-PROGRAM-ARG-MISMATCH conformance answer: the activation asks it only when argument-mismatch checking is enabled in both elements (ActivationConformance.Admit's mismatchChecked), which no COBOL-85 element can do (re-probed 2026-12-09: category-mismatched BY REFERENCE and BY CONTENT arguments at 85 print nothing)"
@@ -76,7 +72,7 @@
     "at85": "object orientation (classes, INVOKE, object references, method signatures): COBOL-2002, refused at --std 85"
   },
   "src/WiseOwl.Cobol.Runtime/Control/ConformanceClauses.cs#ConformanceClauses.Iso2023": {
-    "lines": 8,
+    "lines": 10,
     "at85": "the COBOL-2023 arm of a per-edition citation table; the compiler hands a COBOL-85 site its own edition's arm (EditionInfo.Choose), and the run time shows nothing from it"
   },
   "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#ExternalTable.CheckFile": {

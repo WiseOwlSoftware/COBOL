@@ -142,8 +142,9 @@ public sealed class ConfigurationSlice
                 ? CurrencyDefinition.ImpliedDollar : CurrencyDefinition.DefaultDollar);
     }
 
-    /// <summary>True when SOURCE-COMPUTER declares WITH DEBUGGING MODE (the X3.23-1985 compile-time debug
-    /// switch) — consumed by the declaratives binder to decide the USE FOR DEBUGGING posture: with the switch the
+    /// <summary>True when the unit is in WITH DEBUGGING MODE (the X3.23-1985 compile-time debug switch; its own SOURCE-COMPUTER
+    /// clause or a containing unit's, §2023:12.3.5.4 GR1). Seeded by <see cref="ConfigurationStep.Produce"/> from the one decision,
+    /// <see cref="Frontend.Parsing.DebuggingModeUnits"/> — consumed by the declaratives binder to decide the USE FOR DEBUGGING posture: with the switch the
     /// debugging section is compiled AND its procedure-trigger leg is modeled (fires; the DEBUG-ITEM register
     /// resolves), without it the section is comment-treated (VCR Table 7 rows 7.9/7.17).</summary>
     public bool DebuggingModeDeclared { get; internal set; }

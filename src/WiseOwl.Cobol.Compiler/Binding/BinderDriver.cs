@@ -145,6 +145,7 @@ internal sealed class BinderDriver
             DirectiveSites = directives.DirectiveSites,
             CobolWords = words,
             Retypes = tree.TokenRetypes,
+            DebuggingMode = tree.DebuggingModeUnits,
             LeapSecond = leapSecond,
             CompilationVariables = directives.CompilationVariables,
             SearchSpace = searchSpace,
@@ -704,13 +705,14 @@ internal sealed class BinderDriver
         // The configuration slice (ISO §2023:12.3.4 GR1 / §2023:11.9.4 GR1; §2023:12.3.3 SR1 — a contained program cannot have its own
         // configuration section): ConfigurationStep, the slice's one producer, takes the WHOLE
         // configuration-derived state of the container — SPECIAL-NAMES (DECIMAL-POINT, CURRENCY, classes, alphabets,
-        // switches, mnemonic-names), the PROGRAM COLLATING SEQUENCE, DEBUGGING MODE, the REPOSITORY specifiers — and the
+        // switches, mnemonic-names), the PROGRAM COLLATING SEQUENCE, the REPOSITORY specifiers — and the
         // OPTIONS baseline, BEFORE this unit binds so its first literal and PICTURE already see them (a contained program under
         // DECIMAL-POINT IS COMMA reads NUMVAL("123,45") under the container's setting). One level suffices: the container inherits
         // from ITS container before it binds (units bind container-first).
+        // WITH DEBUGGING MODE is not inherited here: DebuggingLineRewriter decided it per unit, containment included, and the slice is seeded from that fact.
         ConfigurationStep.Produce(unit.Parent is { } container
             ? new ConfigurationSource.Contained(session.Binders.Of(container).Data.State.Configuration, session.Binders.Of(container).Data.Symbols)
-            : new ConfigurationSource.Own(), data);
+            : new ConfigurationSource.Own(), data, session.DebuggingMode.IsOn(definition));
         // The inheritance merge's seed half (InheritStep.Seed; ISO §2023:13.18.27.4 GR1–GR2): every container's
         // GLOBAL constant-names, type declarations, file-names, reports and data roots, and the C# member names their
         // GLOBAL roots occupy, nearest container first, BEFORE this unit binds, because its own data division reads them.

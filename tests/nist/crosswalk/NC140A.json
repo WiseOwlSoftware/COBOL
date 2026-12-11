@@ -9,9 +9,9 @@
    ],
    "feature": "SET IN UP BY INTEGER",
    "ansi": "VI-127 6.22.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
     "1985-GR-VI.6.23.4-1",
     "1985-GR-VI.6.23.4-2",
     "1985-GR-VI.6.23.4-3",
@@ -21,8 +21,7 @@
     "1985-GR-VI.6.23.4-7",
     "1985-GR-VI.6.23.4-8"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SET 001: SET-INIT-001, SET-TEST-001-01, SET-TEST-001-02, SET-TEST-001-03, SET-TEST-001-04, SET-TEST-001-05...) exercises SET (VI.6.23; lines 368, 369, 372, 373, 376, 377, 380, 381, 382, 387, 388, 393, 394, 399, 400, 401, 404, 405, 406); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SET-TEST-002",
@@ -31,9 +30,9 @@
    ],
    "feature": "SET IN DOWN BY INTEG",
    "ansi": "VI-127 6.22.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
     "1985-GR-VI.6.23.4-1",
     "1985-GR-VI.6.23.4-2",
     "1985-GR-VI.6.23.4-3",
@@ -43,8 +42,7 @@
     "1985-GR-VI.6.23.4-7",
     "1985-GR-VI.6.23.4-8"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SET 002: SET-INIT-002, SET-TEST-002-01, SET-TEST-002-02, SET-TEST-002-03, SET-TEST-002-04, SET-TEST-002-05...) exercises SET (VI.6.23; lines 424, 425, 428, 429, 432, 433, 436, 437, 438, 439, 444, 445, 446, 451, 452, 453, 458, 459, 460, 463, 464, 465, 466); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SET-TEST-003",
@@ -53,9 +51,9 @@
    ],
    "feature": "SET IN UP BY DATA-NM",
    "ansi": "VI-127 6.22.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
     "1985-GR-VI.6.23.4-1",
     "1985-GR-VI.6.23.4-2",
     "1985-GR-VI.6.23.4-3",
@@ -63,10 +61,45 @@
     "1985-GR-VI.6.23.4-5",
     "1985-GR-VI.6.23.4-6",
     "1985-GR-VI.6.23.4-7",
-    "1985-GR-VI.6.23.4-8"
+    "1985-GR-VI.6.23.4-8",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.14.2",
+    "1985-GR-VI.5.14.4-1",
+    "1985-GR-VI.5.14.4-2",
+    "1985-GR-VI.5.14.4-3",
+    "1985-GR-VI.5.14.4-4",
+    "1985-GR-VI.5.14.4-5",
+    "1985-GR-VI.5.14.4-6",
+    "1985-GR-VI.5.14.4-7",
+    "1985-GR-VI.5.14.4-8",
+    "1985-GR-VI.5.14.4-9",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
+    "1985-FMT-VI.5.12.2",
+    "1985-GR-VI.5.12.4-1",
+    "1985-GR-VI.5.12.4-2",
+    "1985-GR-VI.5.12.4-3",
+    "1985-GR-VI.5.12.4-4",
+    "1985-GR-VI.5.12.4-5",
+    "1985-GR-VI.5.12.4-6",
+    "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SET 003: SET-INIT-003, SET-TEST-003-01, SET-TEST-003-02, SET-TEST-003-03, SET-TEST-003-04, SET-TEST-003-05...) exercises SET (VI.6.23; lines 485, 487, 490, 492, 495, 497, 500, 502, 505, 507, 510, 512, 515, 517, 520, 522, 525, 527, 530, 532, 535, 537, 540, 542, 545, 547, 550, 552, 555, 557, 560, 562, 565, 566, 568, 571, 572, 574, 575, 580, 581, 582, 584, 589, 590, 591, 593); the PICTURE clause of CS-3, CU-3, DS-3, DS-LS-3, DS-TS-3, DU-3; the SIGN clause of DS-LS-3, DS-TS-3; the USAGE clause of CS-3, CU-3, DS-3, DU-3; the VALUE clause of CS-3, CU-3, DS-3, DS-LS-3, DS-TS-3, DU-3; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "SET-TEST-004",
@@ -75,9 +108,9 @@
    ],
    "feature": "SET IN DOWN BY DNAME",
    "ansi": "VI-127 6.22.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.23.2",
     "1985-GR-VI.6.23.4-1",
     "1985-GR-VI.6.23.4-2",
     "1985-GR-VI.6.23.4-3",
@@ -85,10 +118,45 @@
     "1985-GR-VI.6.23.4-5",
     "1985-GR-VI.6.23.4-6",
     "1985-GR-VI.6.23.4-7",
-    "1985-GR-VI.6.23.4-8"
+    "1985-GR-VI.6.23.4-8",
+    "1985-GR-VI.5.9.1-p1",
+    "1985-FMT-VI.5.9.2",
+    "1985-GR-VI.5.9.4-1",
+    "1985-GR-VI.5.9.4-2",
+    "1985-GR-VI.5.9.4-3",
+    "1985-GR-VI.5.9.4-4",
+    "1985-GR-VI.5.9.4-5",
+    "1985-GR-VI.5.9.4-6",
+    "1985-GR-VI.5.9.4-7",
+    "1985-GR-VI.5.9.4-8",
+    "1985-FMT-VI.5.14.2",
+    "1985-GR-VI.5.14.4-1",
+    "1985-GR-VI.5.14.4-2",
+    "1985-GR-VI.5.14.4-3",
+    "1985-GR-VI.5.14.4-4",
+    "1985-GR-VI.5.14.4-5",
+    "1985-GR-VI.5.14.4-6",
+    "1985-GR-VI.5.14.4-7",
+    "1985-GR-VI.5.14.4-8",
+    "1985-GR-VI.5.14.4-9",
+    "1985-FMT-VI.5.15.2",
+    "1985-GR-VI.5.15.4-1",
+    "1985-GR-VI.5.15.6-1",
+    "1985-GR-VI.5.15.6-2",
+    "1985-GR-VI.5.15.6-3",
+    "1985-GR-VI.5.15.6-4",
+    "1985-GR-VI.5.15.6-5",
+    "1985-GR-VI.5.15.6-6",
+    "1985-FMT-VI.5.12.2",
+    "1985-GR-VI.5.12.4-1",
+    "1985-GR-VI.5.12.4-2",
+    "1985-GR-VI.5.12.4-3",
+    "1985-GR-VI.5.12.4-4",
+    "1985-GR-VI.5.12.4-5",
+    "1985-GR-VI.5.12.4-6",
+    "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SET 004: SET-INIT-004, SET-TEST-004-01, SET-TEST-004-02, SET-TEST-004-03, SET-TEST-004-04, SET-TEST-004-05...) exercises SET (VI.6.23; lines 612, 614, 617, 619, 622, 624, 627, 629, 632, 634, 637, 639, 643, 644, 648, 649, 653, 654, 658, 659, 663, 664, 668, 669, 672, 674, 677, 679, 682, 684, 687, 689, 692, 693, 695, 698, 699, 700, 702, 707, 708, 709, 711, 717, 718, 719, 720); the PICTURE clause of CS-3, CU-3, DS-3, DS-LS-3, DS-TS-3, DU-3; the SIGN clause of DS-LS-3, DS-TS-3; the USAGE clause of CS-3, CU-3, DS-3, DU-3; the VALUE clause of CS-3, CU-3, DS-3, DS-LS-3, DS-TS-3, DU-3; NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }

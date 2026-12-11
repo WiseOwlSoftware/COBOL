@@ -299,7 +299,8 @@ public sealed class ZeroLengthLiteralMoveTests
         var fig = EditionHarness.Compile(Prog("ZLM09", "01 R-NUM PIC 9(3) VALUE 123.", "MOVE SPACE TO R-NUM."), edition);
         Assert.False(fig.Ok, "the WRITTEN figurative SPACE is refused by §2023:14.9.25.3 SR5 at every edition");
         EditionHarness.AssertHasDiagnostic(fig.Diagnostics, "COBOL0819");
-        EditionHarness.AssertHasDiagnostic(fig.Diagnostics, "§2023:14.9.25.3 SR5");
+        // The refusal names the rule of the edition the program compiles under: §2014:14.9.24.2 SR5 at 2014 (cite.py --check OK).
+        EditionHarness.AssertHasDiagnostic(fig.Diagnostics, edition == 2014 ? "§2014:14.9.24.2 SR5" : "§2023:14.9.25.3 SR5");
     }
 
     /// <summary>The Table 16 row read is the WRITTEN literal's category, never the substituted figurative's:

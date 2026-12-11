@@ -56,8 +56,9 @@ public sealed class BackendDiagnosticPlacementTests : WiseOwlCobolTestBase
         var facts = new ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
             options.Edition, () => DateTimeOffset.UnixEpoch, []);
         var frontend = CompilerDriver.NewFrontend(options, inputs, recordsListing: true);
-        Assert.NotNull(frontend.Parse(source, new DiagnosticBag()));
-        facts.DepositFrontend(frontend);
+        var parsed = frontend.Parse(source, new DiagnosticBag());
+        Assert.NotNull(parsed.Tree);
+        facts.DepositFrontend(parsed);
 
         // C# with an error on a line mapped to each file, its directive naming the file as the backend does.
         string root = SourceDocuments.RootOf(source);

@@ -110,10 +110,11 @@ public sealed class EditionExceptionNameTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             return RoslynBackend.Render(
-                new BinderDriver().Bind(tree!, new EditionContext(edition), frontend.Directives), "EDNAMEPROBE");
+                new BinderDriver().Bind(tree!, new EditionContext(edition), parsed.Directives), "EDNAMEPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

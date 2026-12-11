@@ -366,7 +366,8 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.CallBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec"
+      "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
+      "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::LiteralEnv": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator",
@@ -877,7 +878,8 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder::HasUnreferenceableLinkage": [
-      "WiseOwl.Cobol.Compiler.Binding.NameResolution"
+      "WiseOwl.Cobol.Compiler.Binding.NameResolution",
+      "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder::InheritedMemberNamesOf": [
       "WiseOwl.Cobol.Compiler.Binding.InheritStep"
@@ -908,7 +910,8 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder::UnreferenceableLinkageRecord": [
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::ActiveMethodDeclares": [
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder"
