@@ -99,7 +99,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test TEST 2: TEST-2, TEST-2-WRITE, TEST-2-2, TEST-2-2-WRITE, TEST-2-3, TEST-2-3-WRITE) exercises SET (VI.6.23; lines 403, 404, 419, 434, 435); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test TEST 2: TEST-2, TEST-2-WRITE, TEST-2-2-WRITE, TEST-2-3-WRITE) exercises SET (VI.6.23; lines 403, 404); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "TEST-2-2",
@@ -185,11 +185,6 @@
     "1985-GR-VI.6.23.4-6",
     "1985-GR-VI.6.23.4-7",
     "1985-GR-VI.6.23.4-8",
-    "1985-GR-VI.6.15.1-p1",
-    "1985-FMT-VI.6.15.2",
-    "1985-GR-VI.6.15.4-1",
-    "1985-GR-VI.6.15.4-2",
-    "1985-GR-VI.6.15.4-3",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -203,7 +198,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test TEST 3: TEST-3, TEST-3-WRITE, TEST-3-2, TEST-3-2-WRITE, TEST-3-3) exercises SET (VI.6.23; lines 451, 452, 453, 469, 485, 486, 487); GO (VI.6.15; lines 494, 497); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test TEST 3: TEST-3, TEST-3-WRITE, TEST-3-2-WRITE) exercises SET (VI.6.23; lines 451, 452, 453); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "TEST-3-2",
@@ -256,11 +251,6 @@
     "1985-GR-VI.6.23.4-6",
     "1985-GR-VI.6.23.4-7",
     "1985-GR-VI.6.23.4-8",
-    "1985-GR-VI.6.15.1-p1",
-    "1985-FMT-VI.6.15.2",
-    "1985-GR-VI.6.15.4-1",
-    "1985-GR-VI.6.15.4-2",
-    "1985-GR-VI.6.15.4-3",
     "1985-FMT-IV.4.3.8.2.2",
     "1985-SR-IV.4.3.8.2.3-1",
     "1985-SR-IV.4.3.8.2.3-2",
@@ -274,7 +264,7 @@
     "1985-GR-IV.4.3.8.2.4-3",
     "1985-GR-IV.4.3.8.2.4-4"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test TEST 3-3: TEST-3-3) exercises SET (VI.6.23; lines 485, 486, 487); GO (VI.6.15; lines 494, 497); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test TEST 3-3: TEST-3-3) exercises SET (VI.6.23; lines 485, 486, 487); the unit's own reference IV-21 4.3.8.2 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }

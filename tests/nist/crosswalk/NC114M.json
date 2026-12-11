@@ -232,26 +232,9 @@
    "ansi": "IV-44  7.2.1",
    "disposition": "rows",
    "rows": [
-    "1985-FMT-VI.6.21.2",
-    "1985-GR-VI.6.21.4-1",
-    "1985-GR-VI.6.21.4-2",
-    "1985-GR-VI.6.21.4-3",
-    "1985-GR-VI.6.21.4-4",
-    "1985-GR-VI.6.21.4-5",
-    "1985-GR-VI.6.21.4-6",
-    "1985-GR-VI.6.21.4-7",
-    "1985-GR-VI.6.21.4-8",
-    "1985-GR-VI.6.21.4-9",
-    "1985-GR-VI.6.21.4-10",
-    "1985-GR-VI.6.21.4-11",
-    "1985-GR-VI.6.21.4-12",
-    "1985-GR-VI.6.21.4-13",
-    "1985-GR-VI.6.21.4-14",
-    "1985-GR-VI.6.21.4-15",
-    "1985-GR-VI.6.21.4-16",
     "1985-SR-IV.7.2.1-p1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test SEQ 1: SEQ-NUM-TEST-1) exercises PERFORM (VI.6.21; line 483); the unit's own reference IV-44  7.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SEQ 1: SEQ-NUM-TEST-1) exercises the construct its own reference IV-44  7.2.1 names, written in a MOVE to a report item and read on the report line (the test holds no statement of its own to check); the unit's own reference IV-44  7.2.1 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }
