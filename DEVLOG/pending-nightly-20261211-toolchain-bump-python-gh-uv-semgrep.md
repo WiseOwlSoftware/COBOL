@@ -1,0 +1,16 @@
+## Nightly 2026-12-11: the toolchain bump (python, gh, uv, semgrep)
+
+The nightly run 48699339260 was red on `latest` alone: `python scripts/toolchain.py latest` printed `BEHIND — python
+3.15.2 → 3.15.3; gh 2.106.1 → 2.107.0; uv 0.13.13 → 0.13.14; semgrep 1.188.0 → 1.189.0`. `python scripts/toolchain.py
+bump` moved toolchain.env and scripts/cloud/setup-env.sh together. The owner ordered the bump run at once ("Do it now"),
+with account 1's session running ("Do the toolchain bump anyway. Coordinate if necessary"). Account 2's loop was stopped
+for the window, and account 1 was asked by mailbox to start no gate until the landing.
+
+The hosts follow in the same change. On the Windows dev box: uv by `winget upgrade --id astral-sh.uv`; gh from the
+release's MSI (`gh release download v2.107.0 --repo cli/cli`, SHA-256 checked against `gh_2.107.0_checksums.txt`,
+installed elevated) because winget's source had no 2.107.0 yet; semgrep by `uv tool install --force semgrep==1.189.0
+--python 3.14.10 --managed-python`; Python by the Python Install Manager (`py install --update 3.15`), which refuses
+(`FilesInUseError`) while any python.exe of the install runs, so it waits for a host with no gate or loop running.
+WSL by `scripts/wsl/setup-wsl.sh`.
+
+The paste of scripts/cloud/setup-env.sh into the cloud environment is the owner's.
