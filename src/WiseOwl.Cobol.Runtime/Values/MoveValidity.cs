@@ -57,7 +57,8 @@ public enum FigurativeSender
 
 /// <summary>⛔ THE CITATION OF EACH RULE <see cref="MoveValidity"/> STATES, as the edition in force numbers it (kb/Work PB4950: a
 /// diagnostic cites the rule of the edition the program compiles under). The rule texts are the runtime's, the editions are the
-/// compiler's, so the compiler hands the citations in: <see cref="Iso2023"/> for every edition from 2002 on and for the run time,
+/// compiler's, so the compiler hands the citations in: <see cref="Iso2002"/> and <see cref="Iso2014"/> at those editions
+/// (<c>ConformanceClauses.Move</c> carries each edition's), <see cref="Iso2023"/> at COBOL-2023 and for the run time,
 /// where nothing is shown, and for COBOL-85 the paragraphs of its MOVE statement (§1985:VI.6.19.4 general rule 3) that say what
 /// Table 16 prints. A rule COBOL-85 lacks (SR7's boolean figurative constants, SR8's binary-width usages, the National and
 /// Boolean rows of the table) cites its 2023 number at 85 too.</summary>
@@ -72,11 +73,24 @@ public enum FigurativeSender
 public sealed record MoveCitations(string Space, string Zero, string Boolean, string BinaryWidth, string ToNumeric,
     string NumericToAlphabetic, string Noninteger, string Table16)
 {
-    /// <summary>The citations of ISO §2023:14.9.25.3, which COBOL-2002 and later number the same way.</summary>
+    /// <summary>The citations of ISO §2023:14.9.25.3.</summary>
     public static readonly MoveCitations Iso2023 = new(
         "ISO §2023:14.9.25.3 SR5", "ISO §2023:14.9.25.3 SR6", "ISO §2023:14.9.25.3 SR7", "ISO §2023:14.9.25.3 SR8",
         "ISO §2023:14.9.25.3 SR10, Table 16", "ISO §2023:14.9.25.3 SR10, Table 16", "ISO §2023:14.9.25.3 SR10, Table 16",
         "ISO §2023:14.9.25.3 SR10, Table 16");
+
+    /// <summary>The citations of ISO §2002:14.8.24.2: SR5 to SR7 as printed, and SR8, which closes with Table 17, "Validity of types of
+    /// MOVE statements".</summary>
+    public static readonly MoveCitations Iso2002 = new(
+        "ISO §2002:14.8.24.2 SR5", "ISO §2002:14.8.24.2 SR6", "ISO §2002:14.8.24.2 SR7", "ISO §2002:14.8.24.2 SR8",
+        "ISO §2002:14.8.24.2 SR8, Table 17", "ISO §2002:14.8.24.2 SR8, Table 17", "ISO §2002:14.8.24.2 SR8, Table 17",
+        "ISO §2002:14.8.24.2 SR8, Table 17");
+
+    /// <summary>The citations of ISO §2014:14.9.24.2, whose SR10 is the table's rule, Table 17.</summary>
+    public static readonly MoveCitations Iso2014 = new(
+        "ISO §2014:14.9.24.2 SR5", "ISO §2014:14.9.24.2 SR6", "ISO §2014:14.9.24.2 SR7", "ISO §2014:14.9.24.2 SR8",
+        "ISO §2014:14.9.24.2 SR10, Table 17", "ISO §2014:14.9.24.2 SR10, Table 17", "ISO §2014:14.9.24.2 SR10, Table 17",
+        "ISO §2014:14.9.24.2 SR10, Table 17");
 }
 
 /// <summary>
