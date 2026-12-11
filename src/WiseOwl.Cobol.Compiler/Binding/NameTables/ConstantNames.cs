@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
 
@@ -156,7 +157,8 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     /// (§2023:8.4.6), whether or not its own bind succeeds.</summary>
     internal void Declare(DeclaredConstant constant, bool named)
     {
-        entries.Enter(NameClass.Constant, constant.Name, NameKeys.PositionOf(constant.Level.Start), constant);
+        entries.Enter(NameClass.Constant, constant.Name, NameKeys.PositionOf(constant.Level.Start), constant,
+            CobolWordRule.WrittenSpelling(constant.NameCtx, constant.Name));
         if (!named) return;
         var names = ConstantNamesOf(constant.Method);
         var key = NameKeys.Key(constant.Name);

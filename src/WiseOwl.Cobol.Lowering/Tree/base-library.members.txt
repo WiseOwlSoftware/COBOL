@@ -7,13 +7,14 @@
 # The numeric MOVE (Verbs/NumericMove.cs): a long value enters CobolNum.Store's Int128 parameter through Int128's implicit operator, and the Int128 the store
 # returns narrows to a long carrier through its explicit operator (the conversions the text left to C#, written explicit where B2 requires it). An unsigned
 # 8-byte binary item's ulong crosses the same two ways; a literal past 18 digits is Int128.Parse of its digits (EmitText.IntLiteralCore's text). An Int128
-# integer stored into a binary64 receiver converts through Int128's explicit operator to double.
+# integer stored into a binary64 receiver converts through Int128's explicit operator to double, and an unsigned 16-byte item's UInt128 through UInt128's.
 static ~[System.Runtime]System.Int128::op_Implicit(i8)~[System.Runtime]System.Int128
 static ~[System.Runtime]System.Int128::op_Implicit(u8)~[System.Runtime]System.Int128
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)i8
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)u8
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)r8
 static ~[System.Runtime]System.Int128::Parse(string)~[System.Runtime]System.Int128
+static [System.Runtime]System.UInt128::op_Explicit(~[System.Runtime]System.UInt128)r8
 #
 # DISPLAY (Verbs/DisplayNodes.cs, kb/Work PB6892): the standard display device is Console.Write or WriteLine of the operands' concatenated characters, and a
 # mnemonic bound to SYSERR writes the standard-error stream, Console.Error's TextWriter (§2023:14.9.11.3 SR2; with no UPON phrase the standard display device, §2023:14.9.11.4 GR8).

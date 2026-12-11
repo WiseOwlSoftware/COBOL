@@ -867,9 +867,13 @@ internal sealed record PrototypeRecord(int Index, RepositoryUnitKind Kind, strin
     RecordList<FormalRecord> Formals, DescriptionRecord? Returning);
 internal sealed record ExpansionIdentity(string DefinitionIdentity, RecordList<string> ActualIdentities, string Key, RecordList<string> Parts, bool OwnAssembly);
 internal sealed record ResolutionRecord(string Word, bool IsInterface, string Identity);
-internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, string Source,
-    RecordList<ResolutionRecord> Resolutions, CompileState State);
-/// EVERY compile-time input that changes what the skeleton's source MEANS (§10.5): the importer re-parses and re-binds under it.
+/// A definition another compilation binds again (a skeleton's expansion, §10.5; a copy of an imported class, OO_DESIGN):
+/// its post-text-manipulation source, its own REPOSITORY's class and interface resolutions, and the state it was compiled under.
+internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRecord> Resolutions, CompileState State);
+internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, CarriedDefinition Definition);
+/// EVERY compile-time input that changes what a carried definition's source MEANS (§10.5): the importer re-parses and re-binds under it.
+/// CompileStateDriftTests holds it exhaustive for every definition a module may carry (a skeleton, and a class definition from 2002 on,
+/// whose own ENVIRONMENT DIVISION travels in its text).
 /// The three text members are DIRECTIVE LINES (free-form source), so the one directive processor that read them the first time reads
 /// them again (CompileInputs.At(line) is the one producer; CobolWordsMap.DirectiveText writes its words half, CobolWordsDirectiveProcessor.ReadRecorded reads it back).
 internal sealed record CompileState(int Edition /* Options.Edition.Year */, bool Permissive, SignEncoding SignEncoding,

@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -73,7 +74,7 @@ public sealed partial class FileControlBinder
                             : "§1985:VII.2.3.3 SR2 (§1985:VIII.2.3.3 SR2, §1985:IX.2.3.3 SR2): \"Each file-name in the Data Division must be "
                               + "specified only once in the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.5.3 SR1: \"File-name-1 shall be specified in a file control entry.\""));
-                file = new FileModel { CobolName = name, SelectName = name };
+                file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(fdName, name) };
                 _host.Symbols.Files.Declare(file, name, selected: false);
             }
             if (DescriptionRepeated(fdName, fd.Start, name, "file description entry")) continue;
@@ -166,7 +167,7 @@ public sealed partial class FileControlBinder
                         "§1985:XI.2.3.3 SR1: \"Each sort or merge file described in the Data Division must be specified only once in "
                         + "the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.6.3 SR1: \"File-name-1 shall be specified in a file control entry.\""));
-                sdFile = new FileModel { CobolName = sdName, SelectName = sdName };
+                sdFile = new FileModel { CobolName = sdName, SelectName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName) };
                 _host.Symbols.Files.Declare(sdFile, sdName, selected: false);
             }
             if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry")) continue;

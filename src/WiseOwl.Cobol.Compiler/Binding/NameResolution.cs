@@ -146,7 +146,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             msg = $"'{text}' is the mnemonic-name of the {ImplementorNames.KindWord(mnemonic.Kind)} '{mnemonic.Name}' that SPECIAL-NAMES declares, "
                 + $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (nonData is { } declared)
-            msg = $"'{text}' {declared.DeclaredAs(text, name, data.Edition.Edition)}, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
+            msg = $"'{text}' {declared.DeclaredAs(text, spelled, data.Edition.Edition)}, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
             msg = $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
                 + $"the statement's reference identifies no resource ({data.Edition.Edition.Quoted()}). Check the spelling, or declare the item.";

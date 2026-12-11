@@ -22,7 +22,8 @@ internal sealed class ElementEntries(EntryStore group, SymbolTable element)
     internal bool RecordsReferences => group.RecordsReferences;
 
     /// <summary>Enter a name this element declares.</summary>
-    internal SymbolId Enter(NameClass @class, string name, SymbolPosition at, object symbol) => group.Enter(element, @class, name, at, symbol);
+    internal SymbolId Enter(NameClass @class, string name, SymbolPosition at, object symbol, string? written = null) =>
+        group.Enter(element, @class, name, at, symbol, written);
 
     /// <summary>The entry the declaration of <paramref name="symbol"/> made, in this element or any other of the group.</summary>
     internal SymbolId EntryOf(object symbol) => group.IdOf(symbol);

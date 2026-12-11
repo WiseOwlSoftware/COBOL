@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
@@ -62,7 +63,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// the report the scope, in the order written.</summary>
     internal void Declare(ReportModel model)
     {
-        entries.Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model);
+        entries.Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model, model.WrittenName);
         EnterReportEntries(model.WrittenEntries);
         reports.Declare(model);
         _ownReports.TryAdd(NameKeys.Key(model.Name), model);
@@ -144,7 +145,11 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     {
         foreach (var entry in groups)
             if (!entries.EntryOf(entry).IsSet)
-                entries.Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", NameKeys.PositionOf(entry.Start), entry);
+            {
+                string? name = entry.dataName().NameOrNull();
+                entries.Enter(NameClass.Data, name ?? "FILLER", NameKeys.PositionOf(entry.Start), entry,
+                    name is null ? null : CobolWordRule.WrittenSpelling(entry.dataName(), name));
+            }
     }
 
     /// <summary>The report a report-name denotes here: this element's own (<see cref="NameReach.Own"/>), else every visible one

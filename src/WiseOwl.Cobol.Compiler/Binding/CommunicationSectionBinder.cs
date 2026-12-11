@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Communication;
@@ -179,7 +180,10 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                     NoClauseRule2002(format)));
         var area = BuildArea(name, format, names, destinationTable, indexNames, rootNames);
         host.State.Forest.AddWorkingStorageRoots([area]);
-        host.Symbols.Communication.Declare(new CommunicationDescription(name, format, mode.INITIAL_() is not null, area, written));
+        host.Symbols.Communication.Declare(new CommunicationDescription(name, format, mode.INITIAL_() is not null, area, written)
+        {
+            WrittenName = CobolWordRule.WrittenSpelling(entry.cdName(), name),
+        });
     }
 
     /// <summary>Each CD's records and its interface area share one area (§2002:A.1.2.2 SR9). A record with no character window, a pointer-class
