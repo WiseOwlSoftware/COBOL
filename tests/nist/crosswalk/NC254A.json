@@ -9,13 +9,11 @@
    ],
    "feature": "",
    "ansi": "V1-89 6.15.4 GR2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.16.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-GF-1",
@@ -24,13 +22,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-GF-2",
@@ -39,13 +37,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-GF-3",
@@ -54,13 +52,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-GF-4",
@@ -69,13 +67,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-5",
@@ -84,13 +82,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-6",
@@ -99,13 +97,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-7",
@@ -114,13 +112,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SWH-TEST-8",
@@ -129,13 +127,13 @@
    ],
    "feature": "SWITCH-STATUS",
    "ansi": "V1-13 4.5.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2",
     "1985-FMT-VI.4.5.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the switch-status condition (VI.6.3.1.4), every row of its section; VI.4.5.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }
