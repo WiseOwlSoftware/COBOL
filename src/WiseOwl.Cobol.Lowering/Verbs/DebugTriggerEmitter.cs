@@ -154,8 +154,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// the execution of that statement" (§1985:IV.4.3.8), and DEBUG-SUB-n and DEBUG-CONTENTS describe "the occurrence number of each level" of that reference
     /// (§1985:XV.3.2.4 GR14) and the content of the item it names "at the time that control passes to the debugging section" (§1985:XV.3.2.4 GR24). A <see cref="Place"/> renders its subscripts at each point of use, so a fire that
     /// runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the NEW SUB names; each data fire's place is therefore frozen into statement locals
-    /// before anything of the statement runs (<see cref="PlaceIdentification.Freeze(Place, Func{string, string})"/>, the mechanism INSPECT, STRING, UNSTRING and
-    /// RECEIVE identify their operands by). Not frozen: a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
+    /// before anything of the statement runs (<see cref="PlaceIdentification.FreezeIntoLocals"/>: the statement locals of <see cref="PlaceIdentification.Hoister"/>,
+    /// which INSPECT, STRING, UNSTRING and RECEIVE identify their operands into, each declared as a node where it builds). Not frozen: a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
     /// statement that references the item, so its own subscripts are read then), a fire guarded by a phrase (the phrase may never be evaluated, and
     /// identifying its operands first could raise an exception the statement would not), and a fire with no data place (file-name, cd-name, counter register).
     /// <para>⛔ A RECEIVER ITS STATEMENT IDENTIFIES AT ITS STORE IS IDENTIFIED AGAIN THERE, INTO THE SAME LOCALS. The statement-start rule
@@ -170,7 +170,6 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         var identified = new Dictionary<Place, IReadOnlyList<string>>(ReferenceEqualityComparer.Instance);
         _identified = identified;
         if (!fires.Any(Identifiable)) return fires;
-        var hoist = PlaceIdentification.Hoister(ctx);
         // One freeze per reference the statement holds: every fire through it describes the one identification.
         var frozen = new Dictionary<Place, Place>(ReferenceEqualityComparer.Instance);
         return [.. fires.Select(f => Identifiable(f) ? f with { Referenced = Frozen(f.Referenced!) } : f)];
@@ -179,12 +178,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         {
             if (frozen.TryGetValue(referenced, out var place)) return place;
             var locals = new List<string>();
-            place = PlaceIdentification.Freeze(referenced, fragment =>
-            {
-                string local = hoist(fragment);
-                locals.Add(local);
-                return local;
-            });
+            // Each local is a node where its fragment builds, declared to the unit's PlaceTree, so the store that identifies the receiver again builds too.
+            place = PlaceIdentification.FreezeIntoLocals(ctx, Tree.EmitFamily.Debugging, referenced, locals);
             identified[referenced] = locals;
             return frozen[referenced] = place;
         }
