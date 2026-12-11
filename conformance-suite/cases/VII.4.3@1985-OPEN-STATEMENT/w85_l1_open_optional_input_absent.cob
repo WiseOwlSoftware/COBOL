@@ -27,7 +27,7 @@
       *>   a sequential READ — §2023:14.9.30.4 GR21: "If the file position
       *>     indicator indicates that an optional input file is not
       *>     present … the I-O status value … is set to '10', the at
-      *>     end condition exists"; also §2023:9.1.13.4 item 1c.
+      *>     end condition exists"; also §2023:9.1.13.4 GR1.
       *>   a START — §2023:14.9.41.4 GR5: "If, at the time of the execution
       *>     of the START statement, the file position indicator
       *>     indicates that an optional input file is not present, the

@@ -10,7 +10,7 @@
       *>   editions' successors of the 1985 rows named in `rules`.
       *>   §1985:VII.3.8.4 GR13 "It is implementor defined whether
       *>     format 3 of the RECORD clause produces fixed length"
-      *> ISO §2023:13.18.43.4 18) and 17) (DOC-A.1-148) — format 3 record sizes come from each description
+      *> ISO §2023:13.18.43.4 (items 18 and 17) (DOC-A.1-148) — format 3 record sizes come from each description
       *> GR18: "When format 3 of the RECORD clause is used, integer-4 and integer-5 refer to the minimum
       *>   number of bytes in the smallest size record and the maximum number of bytes in the largest
       *>   size record, respectively. However, in this case, the size of each record is completely

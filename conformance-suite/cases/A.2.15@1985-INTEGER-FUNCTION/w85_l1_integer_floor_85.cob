@@ -60,7 +60,7 @@
       *> golden conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family — no OPTIONS paragraph, so native — evidence
       *> for INTEGER-PART(-3.5) = -3; item 92 names that golden as its pin. The strictly NORMATIVE pin for
       *> §2023:15.49.4 RV1 remains the STANDARD-DECIMAL golden conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes, where
-      *> §2023:15.4.1 rule 1 makes equality mandatory; this file adds the 85 edition leg the row otherwise leaves
+      *> §2023:15.4.1 (rule 1) makes equality mandatory; this file adds the 85 edition leg the row otherwise leaves
       *> unmeasured.
       *>
       *> Rendering: the receiver's leftmost symbol is the FIXED INSERTION '+', which by §2023:13.18.40.5 GR5,
