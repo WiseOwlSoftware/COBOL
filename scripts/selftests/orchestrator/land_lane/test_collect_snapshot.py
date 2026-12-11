@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Cases of land_lane.py: the supervisor's snapshot of the queued attempts an enqueue unit starts with, and its collect
+when that unit ends done. The cases run in name order over ONE world (`fixtures.world()`, bound by case_000).
+Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_collect_snapshot.py"""
+from __future__ import annotations
+
+import sys
+import selftest_cases
+from standard_streams import ensure_utf8
+
+import fixtures
+import coord
+from fixtures import Fake, finish, fresh, row
+
+ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
+agent_work = ll.agent_work
+collect_snapshot = ll.collect_snapshot
+queued_ids = ll.queued_ids
+snapshot = ll.snapshot
+
+# the world's state: bound by the cases in order, read by the later ones
+cdir = fake = root = snap = None
+
+
+def _queued(reasons: list[str]) -> str:
+    """The branches agent_work names as queued attempts to complete, as one string ('' when none)."""
+    return next((r.split(": ", 1)[1] for r in reasons if r.startswith("landed by the lane")), "")
+
+
+def case_000_a_snapshot_names_each_queued_uncollected_attempt(expect):
+    global cdir, fake, root, snap
+    root = fixtures.world()
+    cdir = fresh("snapshot")
+    fake = Fake([row("q1", "WAITING TO LAND", "a1"), row("q2", "WAITING TO LAND", "b1")])
+    fake.tick(cdir)
+    finish(cdir, "q1", 0, "ENQUEUED", end_head="a1")
+    finish(cdir, "q2", 0, "ENQUEUED", end_head="b1")
+    fake.live.clear()
+    snap = root / "snapshot.queued.json"
+    snapshot(cdir, snap)
+    ids = coord.read_json(snap, {}).get("queued", [])
+    expect("the snapshot names the two queued, uncollected attempts by id, and agent_work names both branches",
+           sorted(ids) == sorted(queued_ids(cdir)) and len(ids) == 2
+           and _queued(agent_work(cdir).reasons) == "q1, q2", f"{ids} {agent_work(cdir).reasons}")
+
+
+def case_001_collect_takes_the_snapshot_s_attempts_and_leaves(expect):
+    # an attempt queued while the unit ran is not in the snapshot, and stays the next unit's work
+    fake.rows = [row("q3", "WAITING TO LAND", "c1")]
+    fake.tick(cdir)
+    finish(cdir, "q3", 0, "ENQUEUED", end_head="c1")
+    fake.live.clear()
+    said: list[str] = []
+    rc = collect_snapshot(cdir, snap, say=said.append)
+    expect("collect --snapshot collects exactly the two attempts it names; the one queued after it stays agent work",
+           rc == 0 and _queued(agent_work(cdir).reasons) == "q3" and said == [
+               "land lane: 2 of the 2 attempt(s) the enqueue unit started with collected"],
+           f"{rc} {said} {agent_work(cdir).reasons}")
+
+
+def case_002_a_second_collect_of_the_same_snapshot_changes(expect):
+    said: list[str] = []
+    rc = collect_snapshot(cdir, snap, say=said.append)
+    expect("collecting the same snapshot again changes nothing",
+           rc == 0 and said == ["land lane: 0 of the 2 attempt(s) the enqueue unit started with collected"]
+           and _queued(agent_work(cdir).reasons) == "q3", f"{said} {agent_work(cdir).reasons}")
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))
