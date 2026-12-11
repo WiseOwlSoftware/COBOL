@@ -1,5 +1,5 @@
 ---
-heading: "### 3.2 Nonstandard extensions (§2023:4.2.10; kb/Work PB1525)"
+heading: "### 3.2 Nonstandard extensions (§2023:4.2.10)"
 columns: ["Id", "Extension (class 1: a documented language element ISO does not define)", "Origin", "`--flag-extensions`", "Standard form"]
 ---
 §2023:4.2.10: "Documentation associated with an implementation shall identify nonstandard extensions for which support is

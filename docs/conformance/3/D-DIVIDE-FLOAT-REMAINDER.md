@@ -1,7 +1,7 @@
 - **D-DIVIDE-FLOAT-REMAINDER — DIVIDE ... GIVING identifier-3 REMAINDER identifier-4 with a floating-point identifier-3: the subsidiary quotient
-  (§2023:14.9.12.4 6) c), 7); kb/Work PB2923, 2026-10-26).** §2023:14.9.12.3 SR2 admits any elementary numeric or numeric-edited
+  (§2023:14.9.12.4 6) c), 7)).** §2023:14.9.12.3 SR2 admits any elementary numeric or numeric-edited
   identifier-3, so a floating-point numeric-edited item (`PIC +9.99E+99`) and a binary floating-point item (COMP-1/-2,
-  FLOAT-SHORT/-LONG/-EXTENDED, FLOAT-BINARY-32/-64; the wider FLOAT-BINARY-128 and FLOAT-DECIMAL-16/-34 are refused at the data description, COBOL1564, A.3 items 17 and 19) are legal; the PB2923 adjudication found that IBM Enterprise COBOL and Micro Focus reject them,
+  FLOAT-SHORT/-LONG/-EXTENDED, FLOAT-BINARY-32/-64; the wider FLOAT-BINARY-128 and FLOAT-DECIMAL-16/-34 are refused at the data description, COBOL1564, A.3 items 17 and 19) are legal; the adjudication found that IBM Enterprise COBOL and Micro Focus reject them,
   and that GnuCOBOL 3.2 has no floating-point numeric-edited item, so the ISO text decides. 6) c) gives the subsidiary quotient
   "the same number of digits and the same decimal point location as" identifier-3, which a floating-point item does not
   have as a pair, so WiseOwl COBOL takes the phrase to mean **identifier-3's own shape under truncation**: for a

@@ -1,4 +1,4 @@
-- **D-NUMVAL-F-EXPONENT-SPACE — NUMVAL-F — a space may not SPLIT the exponent's `n` (§2023:15.69.3 AR1/r5 · §2023:15.95.4 RV1b 1; kb/Work PB256).**
+- **D-NUMVAL-F-EXPONENT-SPACE — NUMVAL-F — a space may not SPLIT the exponent's `n` (§2023:15.69.3 AR1/r5 · §2023:15.95.4 RV1b 1).**
   §2023:15.69.3 AR5 says "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1 are
   ignored **except** between the first numeric digit and the last digit that precedes a letter 'E'" — i.e. its
   except-clause names only the SIGNIFICAND. Read as "elide the space and JOIN the digit runs on either side",

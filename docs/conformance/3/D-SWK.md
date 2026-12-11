@@ -2,10 +2,10 @@
   GR9; §2023:14.9.24.4 GR4, GR6)**: the standard says what a sort-merge file DOES, never where its records are kept — the SD
   entry "furnishes information concerning the physical structure pertaining to a sort or merge file" and nothing
   more — so the storage is the implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (CLAUDE.md rule 1: bounded sort
-  memory, sorted runs on temporary files, merged) (kb/Work PB3339). **(a) The memory limit** is `WISEOWL_COBOL_SORT_MEMORY`:
+  memory, sorted runs on temporary files, merged). **(a) The memory limit** is `WISEOWL_COBOL_SORT_MEMORY`:
   a byte count with an optional `K`, `M` or `G` suffix (powers of 1024, case-insensitive); unset or blank, it is
   **128 MiB** (GnuCOBOL's `COB_SORT_MEMORY` default); below **64 KiB** it is 64 KiB. A value that is not a size stops
-  the run unit, with a message naming the variable, its value and what it accepts (kb/Work PB5918), rather than sort
+  the run unit, with a message naming the variable, its value and what it accepts, rather than sort
   under a limit nobody asked for. It is read once per run unit, at its first SORT or MERGE (`SortFileTable.Memory`),
   inside the activation boundary whose abnormal-termination report carries that stop. A
   SORT or MERGE keeps at most that many bytes of records in memory (the estimate counts each record's UTF-16 image,
@@ -28,13 +28,13 @@
   other uses); no record is dropped silently. **(e) Two undefined results** this storage settles: a RETURN executed
   before the sequence phase, which only unchecked EC-FLOW-RETURN admits (§2023:14.9.34.4 GR1), finds the file at end; a
   RELEASE executed after it, which only unchecked EC-FLOW-RELEASE admits (§2023:14.9.32.4 GR1), releases to no phase and
-  the record is not returned. **(f) A record holding managed slots** (kb/Work PB4772) — a strongly-typed SD record with a
+  the record is not returned. **(f) A record holding managed slots** — a strongly-typed SD record with a
   message-tag, object-reference or pointer leaf, which has no byte form (D-SLOT, A.1 item 210) — is stored as its one-way
   transfer image, the positions the keys are windows over, and the slot values themselves stay RESIDENT for the
   statement's life, one small array per such record (`SortWork._carried`), because a managed reference cannot be written
   to a run file; the record's frame, which can spill, holds only the index of its array, and RETURN gives the array back
   with the record (§2023:14.9.32.4 GR2, §2023:14.9.34.4 GR3, GR5 b)). The memory limit of (a) therefore bounds the records' characters
-  and not these arrays. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file and a MERGE are all admitted (kb/Work PB4838): a file record
+  and not these arrays. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file and a MERGE are all admitted: a file record
   carries each pointer or message-tag leaf as its 8-position token (A.1 items 212/216), so USING decodes the record into
   the SD record and releases the slot vector beside its image (`SortEmitter.EmitInputFile`, `CobolSort.Release`'s `slots`), and
   GIVING writes the stored image, which is that token. Witnesses: `conformance-test:SortWorkSpillConformanceTests`

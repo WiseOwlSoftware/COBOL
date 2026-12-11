@@ -1,8 +1,7 @@
 ---
 order: 21
 ---
-> ⚖ **DETERMINATIONS — three points §2023:13.18.37.4 (the NEXT GROUP clause) leaves open** (2026-09-22; kb/Work
-> PB957). **(1) When WITH RESET resets PAGE-COUNTER.** §2023:8.4.3.15.4 GR2 says PAGE-COUNTER "is reset to 1 when a
+> ⚖ **DETERMINATIONS — three points §2023:13.18.37.4 (the NEXT GROUP clause) leaves open**. **(1) When WITH RESET resets PAGE-COUNTER.** §2023:8.4.3.15.4 GR2 says PAGE-COUNTER "is reset to 1 when a
 > report group that contains a NEXT GROUP clause with a RESET phrase is printed". §2023:13.18.37.4 GR6 places the reset
 > "immediately after the page feed caused by the next page advance, chronologically between the printing of any page
 > footing and the printing of any page heading", and §2023:14.9.16.4 GR6d makes it the PAGE-COUNTER step of that page

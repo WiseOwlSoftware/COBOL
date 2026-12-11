@@ -1,5 +1,4 @@
-- **D-READ-KEY-ACCESS — a READ with a KEY phrase on a file whose access mode is SEQUENTIAL is refused** (kb/Work
-  PB3569; COBOL0864, every edition). *The question:* does ISO bar a Format 2 READ on an indexed file in sequential
+- **D-READ-KEY-ACCESS — a READ with a KEY phrase on a file whose access mode is SEQUENTIAL is refused** (COBOL0864, every edition). *The question:* does ISO bar a Format 2 READ on an indexed file in sequential
   access mode? *The determination, one reading of SR8 and GR19 across the compiler:* §2023:14.9.30.3 SR8 ("If neither the
   NEXT phrase nor the PREVIOUS phrase is specified and ACCESS MODE SEQUENTIAL is specified in the file control entry
   for file-name-1, the NEXT phrase is implied") supplies the NEXT phrase of a READ on a SEQUENTIAL-access file, with

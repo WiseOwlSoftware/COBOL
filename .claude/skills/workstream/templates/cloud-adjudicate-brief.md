@@ -1,7 +1,7 @@
 # Cloud adjudication brief (one batch of rows, one cloud session or one subagent)
 
-The in-cloud counterpart of `wf_lane3_adjudicate.js` + `wf_lane3_refute.js`, for claude.ai/code cloud sessions
-(kb/Work PB1522). Proven on 90 Annex A.1 rows on 2026-09-24 (calibration #1 + wave 1): ~11–19 min and ~$0.34 per
+The in-cloud counterpart of `wf_lane3_adjudicate.js` + `wf_lane3_refute.js`, for claude.ai/code cloud sessions.
+Measured on 90 Annex A.1 rows: ~11–19 min and ~$0.34 per
 row. A batch is ~20 rows. Fill in `{BATCH}` (a short tag, e.g. `adj-w2-a1-s1`) and `{SLUGS}` (the input-file slugs)
 before use.
 

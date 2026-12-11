@@ -1,4 +1,5 @@
 #!/bin/bash
+# SELF-TEST-TEXT: scripts/wsl/setup-wsl.sh
 # ⛔ THE ONE PYTHON INTERPRETER the gate scripts run — sourced, never executed: `. "$(dirname "$0")/python-resolve.sh"`,
 # then `"$PY" script.py …`. A script with a verdict line of its own sources it in a subshell, so that a host with no
 # interpreter still ends on that line: `PY="$(. scripts/python-resolve.sh && printf '%s' "$PY")" || <its NOT RUN>`

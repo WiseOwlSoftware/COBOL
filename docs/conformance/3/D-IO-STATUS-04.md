@@ -1,10 +1,10 @@
 - **D-IO-STATUS-04 — I-O status '04' (record-length mismatch, §2023:14.9.30.4 GR14 / §2023:9.1.13.2 GR3)**: **emitted** on a
-  record-sequential READ (and, from PB5480, a relative or indexed READ) whose physical record is outside the reading connector's min/max record size (fixed leg: shorter than
+  record-sequential READ (and a relative or indexed READ) whose physical record is outside the reading connector's min/max record size (fixed leg: shorter than
   the record width; varying leg: outside [VaryMin, VaryMax]) — the READ is successful, the record is delivered,
   status '04' (VCR 21; golden `2002/io_status_04`). Line-sequential is excluded (§2023:14.9.30.4 GR15 pads short records
   with trailing spaces — its '06' write path remains unimplemented). The value is version-invariant — the E.2
   item 15 2023 delta only clarifies *when* it is set.
-  ⚖ **THE MEASURE IS THE FILE'S FIXED ATTRIBUTES, NOT THE READING PROGRAM'S DESCRIPTIONS** (kb/Work PB5238, a determination). §2023:14.9.30.4 GR14
+  ⚖ **THE MEASURE IS THE FILE'S FIXED ATTRIBUTES, NOT THE READING PROGRAM'S DESCRIPTIONS** (a determination). §2023:14.9.30.4 GR14
   (and §1985:VII.4.4.4 GR13, §1985:VIII.4.5.4 GR16, §1985:IX.4.5.4 GR18) state the conflict as a record shorter or longer than "the
   minimum/maximum size specified by the record description entries", while §2023:9.1.13.2 GR3 and §1985:VIII.1.3.4 GRL2.1b define
   '04' as a record outside "the fixed file attributes", and §2023:9.1.6 makes "the minimum and maximum logical record size" such an
@@ -17,11 +17,11 @@
   `RECORD VARYING 1 TO 80 DEPENDING ON n` over one `PIC X(80)`, and make the clause's integer-2 and integer-3 mean nothing to a READ; it
   was weighed and refused (the code read's refuter and the held-rows adjudication took it; measured on this tree, it turned 24 existing
   conformance tests red, each written from the same rules and expecting '00'). A RELATIVE or INDEXED record outside the
-  attributes reaches a READ only through a file whose attributes the OPEN could not check (kb/Work PB5480): the WRITE refuses it ('44')
+  attributes reaches a READ only through a file whose attributes the OPEN could not check: the WRITE refuses it ('44')
   and the OPEN refuses a file created under other bounds ('39', A.1 item 129), but a ZERO-BYTE store records no attributes
   (`KeyedConnector.FixedAttributeConflict`, `StoreFormat.Empty`), so a connector opened INPUT on one can read the records another connector
   writes later under wider bounds, where another connector may open the file beside the reader: from 2002 under a SHARING mode that
-  admits it. At `--std 85` it cannot, because that OPEN is an OPEN of a file in the open mode, '41' (§1985:VII.1.3.5; kb/Work PB6161), so
+  admits it. At `--std 85` it cannot, because that OPEN is an OPEN of a file in the open mode, '41' (§1985:VII.1.3.5), so
   at 85 such a record never reaches a READ. The relative and indexed READ (random and sequential) therefore tests the record's length against the
   reader's own minimum and maximum as the sequential READ does, through the one test `RecordArea.RecordLengthConflicts`: outside it the READ is
   successful, the long record truncated on the right to the maximum, status '04' (§1985:VIII.4.5.4 GR16, §1985:IX.4.5.4 GR18; every
